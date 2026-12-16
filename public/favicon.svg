@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#0E3124" stroke="#C89B54" stroke-width="3" />
+  <!-- Tilted left card silhouette -->
+  <rect x="13" y="14" width="26" height="36" rx="4.5" transform="rotate(-11 26 32)" fill="#164232" stroke="#C89B54" stroke-width="2" />
+  <!-- Front ivory card with antique gold diamond / die facet -->
+  <rect x="25" y="13" width="26" height="36" rx="4.5" transform="rotate(8 38 31)" fill="#FAF7F0" stroke="#C89B54" stroke-width="2" />
+  <polygon points="38,22 45,31 38,40 31,31" transform="rotate(8 38 31)" fill="#B4252A" />
+  <circle cx="38" cy="31" r="2.6" transform="rotate(8 38 31)" fill="#FAF7F0" />
+</svg>
