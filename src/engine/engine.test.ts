@@ -222,3 +222,31 @@ test('custom die sides validate cleanly (2..1000) and roll in exact bounds', asy
     }
   }
 });
+
+test('binaural ITD/ILD spatializer and material acoustic profiles behave physically', async () => {
+  const { computeBinauralParams, getMaterialAcousticProfile } = await import('./soundEngine');
+
+  const center = computeBinauralParams(0);
+  assert.equal(center.leftDelaySec, 0);
+  assert.equal(center.rightDelaySec, 0);
+  assert.ok(Math.abs(center.leftGain - center.rightGain) < 0.0001);
+  assert.equal(center.leftCutoffHz, 18000);
+  assert.equal(center.rightCutoffHz, 18000);
+
+  const left = computeBinauralParams(-0.6);
+  assert.equal(left.leftDelaySec, 0);
+  assert.ok(left.rightDelaySec > 0.0001 && left.rightDelaySec < 0.0005);
+  assert.ok(left.leftGain > left.rightGain);
+  assert.ok(left.rightCutoffHz < left.leftCutoffHz, 'Contralateral right ear should have head-shadow rolloff');
+
+  const right = computeBinauralParams(0.6);
+  assert.equal(right.rightDelaySec, 0);
+  assert.ok(right.leftDelaySec > 0.0001);
+  assert.ok(right.rightGain > right.leftGain);
+  assert.ok(right.leftCutoffHz < right.rightCutoffHz);
+
+  const brass = getMaterialAcousticProfile('brass');
+  const ivory = getMaterialAcousticProfile('ivory');
+  assert.ok(brass.decaySec > ivory.decaySec, 'Machined brass should ring longer than carved ivory');
+  assert.ok(brass.baseFreqMin > ivory.baseFreqMin);
+});

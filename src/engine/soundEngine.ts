@@ -1,270 +1,1113 @@
 /**
- * Procedural Web Audio synthesizer for tactile playing cards and polyhedral dice.
- * Zero external MP3 dependencies — crisp, stereophonic, low-latency synthesis.
+ * High-resolution Stereo Binaural ASMR Web Audio Synthesizer for Riffleroller.
+ * Zero external audio files — runs at native hardware sample rate (44.1 / 48 / 96 kHz)
+ * with true Interaural Time Delay (ITD), Head-Shadow ILD filtering, close-mic
+ * walnut-and-baize early reflections, and material-aware modal physical synthesis.
  */
+
+export type DiceAcousticMaterial = 'mixed' | 'ivory' | 'brass' | 'obsidian';
+
+export interface BinauralParams {
+  pan: number;
+  leftDelaySec: number;
+  rightDelaySec: number;
+  leftGain: number;
+  rightGain: number;
+  leftCutoffHz: number;
+  rightCutoffHz: number;
+}
+
+export interface MaterialAcousticProfile {
+  /** Primary modal body frequency range (Hz) */
+  baseFreqMin: number;
+  baseFreqMax: number;
+  /** Inharmonic overtone ratios characteristic of the material */
+  partials: readonly [number, number, number];
+  /** Partial amplitude weights */
+  partialWeights: readonly [number, number, number];
+  /** Modal ring decay duration (seconds) */
+  decaySec: number;
+  /** Contact click center frequency (Hz) */
+  clickFreqHz: number;
+  /** Felt thump weight (0..1) */
+  thumpWeight: number;
+}
+
+/**
+ * Pure binaural spatial math: computes subtle headphone-realistic Interaural Time Delay
+ * (up to 0.46ms), equal-power stereo gain, and far-ear head-shadow low-pass cutoff.
+ */
+export function computeBinauralParams(rawPan: number): BinauralParams {
+  const pan = Math.max(-1, Math.min(1, Number.isFinite(rawPan) ? rawPan : 0));
+  const absPan = Math.abs(pan);
+
+  // Max human close-field ITD ~0.46ms for comfortable tabletop width
+  const itdSec = absPan * 0.00046;
+  const leftDelaySec = pan > 0 ? itdSec : 0;
+  const rightDelaySec = pan < 0 ? itdSec : 0;
+
+  // Equal-power stereo law blended gently so close-mic tabletop never sounds unnaturally hard-panned
+  const theta = ((pan * 0.88 + 1) * Math.PI) / 4;
+  const leftGain = Math.cos(theta);
+  const rightGain = Math.sin(theta);
+
+  // Subtle pinna/head-shadow high-frequency rolloff on the contralateral ear (18kHz -> 4.6kHz)
+  const farCutoff = Math.round(18000 - absPan * 13400);
+  const leftCutoffHz = pan > 0 ? farCutoff : 18000;
+  const rightCutoffHz = pan < 0 ? farCutoff : 18000;
+
+  return {
+    pan,
+    leftDelaySec,
+    rightDelaySec,
+    leftGain,
+    rightGain,
+    leftCutoffHz,
+    rightCutoffHz,
+  };
+}
+
+/**
+ * Pure modal physical acoustic profiles for each dice material finish.
+ */
+export function getMaterialAcousticProfile(material: DiceAcousticMaterial = 'mixed'): MaterialAcousticProfile {
+  switch (material) {
+    case 'brass':
+      return {
+        baseFreqMin: 1680,
+        baseFreqMax: 2420,
+        partials: [1, 1.76, 2.83],
+        partialWeights: [0.62, 0.34, 0.2],
+        decaySec: 0.068,
+        clickFreqHz: 5200,
+        thumpWeight: 0.72,
+      };
+    case 'ivory':
+      return {
+        baseFreqMin: 1120,
+        baseFreqMax: 1640,
+        partials: [1, 1.92, 3.14],
+        partialWeights: [0.68, 0.28, 0.12],
+        decaySec: 0.026,
+        clickFreqHz: 3600,
+        thumpWeight: 0.58,
+      };
+    case 'obsidian':
+      return {
+        baseFreqMin: 1520,
+        baseFreqMax: 2240,
+        partials: [1, 2.18, 3.62],
+        partialWeights: [0.6, 0.32, 0.16],
+        decaySec: 0.04,
+        clickFreqHz: 4900,
+        thumpWeight: 0.62,
+      };
+    default:
+      // Classic jewel resin & ivory mix
+      return {
+        baseFreqMin: 1020,
+        baseFreqMax: 1780,
+        partials: [1, 1.84, 2.96],
+        partialWeights: [0.66, 0.28, 0.12],
+        decaySec: 0.032,
+        clickFreqHz: 3900,
+        thumpWeight: 0.64,
+      };
+  }
+}
 
 class TactileSoundEngine {
   private ctx: AudioContext | null = null;
-  private noiseBuffer: AudioBuffer | null = null;
+  private dryBus: GainNode | null = null;
+  private wetSend: GainNode | null = null;
+  private convolver: ConvolverNode | null = null;
+  private masterGain: GainNode | null = null;
+
+  /** 2-second native-rate 2-channel decorrelated silk/linen pink noise */
+  private linenNoiseBuffer: AudioBuffer | null = null;
+  /** 1-second native-rate 2-channel crisp transient micro-velvet noise */
+  private crispNoiseBuffer: AudioBuffer | null = null;
+
   private enabled = true;
   private volume = 0.75;
   private lastRiffleTickMs = 0;
 
   private ensureContext(): AudioContext | null {
     if (!this.enabled || typeof window === 'undefined') return null;
-    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     if (!AudioCtx) return null;
 
     if (!this.ctx) {
-      this.ctx = new AudioCtx();
+      this.ctx = new AudioCtx({ latencyHint: 'interactive' });
+      this.initMasteringGraph(this.ctx);
+      this.initHighResBuffers(this.ctx);
     }
+
     if (this.ctx.state === 'suspended') {
       void this.ctx.resume().catch(() => {});
     }
-    if (!this.noiseBuffer && this.ctx) {
-      const sampleRate = this.ctx.sampleRate;
-      const length = Math.floor(sampleRate * 0.25);
-      const buffer = this.ctx.createBuffer(1, length, sampleRate);
-      const data = buffer.getChannelData(0);
+
+    if (this.masterGain) {
+      this.masterGain.gain.setTargetAtTime(this.volume, this.ctx.currentTime, 0.015);
+    }
+
+    return this.ctx;
+  }
+
+  /**
+   * Builds a warm close-mic parlor mastering chain:
+   * - Clean sub-42Hz rumble filter
+   * - Silky +2.4dB ASMR presence/air shelf at 6.2kHz
+   * - Procedural stereo binaural close-tabletop room impulse (wood & baize felt early reflections)
+   * - Soft-knee DynamicsCompressor limiter so dense riffles/casts never clip
+   */
+  private initMasteringGraph(ctx: AudioContext) {
+    const dryBus = ctx.createGain();
+    dryBus.gain.value = 1.0;
+
+    const wetSend = ctx.createGain();
+    wetSend.gain.value = 0.22;
+
+    const convolver = ctx.createConvolver();
+    convolver.buffer = this.buildParlorImpulseResponse(ctx);
+
+    const rumbleCut = ctx.createBiquadFilter();
+    rumbleCut.type = 'highpass';
+    rumbleCut.frequency.value = 42;
+    rumbleCut.Q.value = 0.7;
+
+    const airShelf = ctx.createBiquadFilter();
+    airShelf.type = 'highshelf';
+    airShelf.frequency.value = 6200;
+    airShelf.gain.value = 2.4;
+
+    const warmBody = ctx.createBiquadFilter();
+    warmBody.type = 'peaking';
+    warmBody.frequency.value = 210;
+    warmBody.Q.value = 0.9;
+    warmBody.gain.value = 1.6;
+
+    const limiter = ctx.createDynamicsCompressor();
+    limiter.threshold.value = -7;
+    limiter.knee.value = 12;
+    limiter.ratio.value = 5;
+    limiter.attack.value = 0.0025;
+    limiter.release.value = 0.08;
+
+    const masterGain = ctx.createGain();
+    masterGain.gain.value = this.volume;
+
+    dryBus.connect(rumbleCut);
+    wetSend.connect(convolver);
+    convolver.connect(rumbleCut);
+
+    rumbleCut.connect(warmBody);
+    warmBody.connect(airShelf);
+    airShelf.connect(limiter);
+    limiter.connect(masterGain);
+    masterGain.connect(ctx.destination);
+
+    this.dryBus = dryBus;
+    this.wetSend = wetSend;
+    this.convolver = convolver;
+    this.masterGain = masterGain;
+  }
+
+  /**
+   * Generates a decorrelated stereo close-mic tabletop impulse response (~240ms)
+   * capturing asymmetric walnut-rail early reflections and plush baize felt absorption.
+   */
+  private buildParlorImpulseResponse(ctx: AudioContext): AudioBuffer {
+    const sr = ctx.sampleRate;
+    const durationSec = 0.24;
+    const length = Math.floor(sr * durationSec);
+    const ir = ctx.createBuffer(2, length, sr);
+
+    const earlyTapsL: Array<[number, number]> = [
+      [0.0016, 0.42],
+      [0.0038, 0.28],
+      [0.0067, 0.19],
+      [0.0112, 0.13],
+      [0.0168, 0.08],
+    ];
+    const earlyTapsR: Array<[number, number]> = [
+      [0.0021, 0.4],
+      [0.0044, 0.26],
+      [0.0075, 0.18],
+      [0.0124, 0.12],
+      [0.0181, 0.075],
+    ];
+
+    for (let ch = 0; ch < 2; ch++) {
+      const data = ir.getChannelData(ch);
+      const taps = ch === 0 ? earlyTapsL : earlyTapsR;
+      let lp = 0;
+
+      // Smooth warm baize diffuse tail
+      for (let i = 0; i < length; i++) {
+        const t = i / length;
+        const env = Math.pow(1 - t, 3.4) * 0.22;
+        const white = Math.random() * 2 - 1;
+        // Progressive felt absorption damping (higher frequencies decay faster)
+        const alpha = 0.16 * (1 - t * 0.65) + 0.04;
+        lp += alpha * (white - lp);
+        data[i] = lp * env;
+      }
+
+      // Inject crisp close-tabletop walnut rail early reflections
+      for (const [delaySec, amp] of taps) {
+        const idx = Math.floor(delaySec * sr);
+        if (idx > 1 && idx < length - 2) {
+          data[idx - 1] += amp * 0.25;
+          data[idx] += amp;
+          data[idx + 1] += amp * 0.35;
+        }
+      }
+    }
+
+    return ir;
+  }
+
+  /**
+   * Builds long, decorrelated 2-channel noise textures at native hardware sample rate
+   * so card linen friction and felt brushes never exhibit audible loops or metallic phasing.
+   */
+  private initHighResBuffers(ctx: AudioContext) {
+    const sr = ctx.sampleRate;
+
+    // 2.0s stereo Paul Kellet pink-silk linen buffer
+    const linenLen = Math.floor(sr * 2.0);
+    const linen = ctx.createBuffer(2, linenLen, sr);
+    for (let ch = 0; ch < 2; ch++) {
+      const data = linen.getChannelData(ch);
       let b0 = 0;
       let b1 = 0;
       let b2 = 0;
-      for (let i = 0; i < length; i++) {
+      let b3 = 0;
+      let b4 = 0;
+      let b5 = 0;
+      let b6 = 0;
+      for (let i = 0; i < linenLen; i++) {
         const white = Math.random() * 2 - 1;
-        b0 = 0.997 * b0 + white * 0.029;
-        b1 = 0.985 * b1 + white * 0.032;
-        b2 = 0.95 * b2 + white * 0.048;
-        data[i] = (b0 + b1 + b2 + white * 0.55) * 0.7;
+        b0 = 0.99886 * b0 + white * 0.0555179;
+        b1 = 0.99332 * b1 + white * 0.0750759;
+        b2 = 0.96900 * b2 + white * 0.1538520;
+        b3 = 0.86650 * b3 + white * 0.3104856;
+        b4 = 0.55000 * b4 + white * 0.5329522;
+        b5 = -0.7616 * b5 - white * 0.0168980;
+        const pink = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.14;
+        b6 = white * 0.115926;
+        // Blend subtle fine-weave air detail for crisp ASMR texture
+        data[i] = Math.max(-1, Math.min(1, pink * 0.78 + white * 0.22));
       }
-      this.noiseBuffer = buffer;
     }
-    return this.ctx;
+    this.linenNoiseBuffer = linen;
+
+    // 1.0s stereo ultra-crisp micro-transient buffer
+    const crispLen = Math.floor(sr * 1.0);
+    const crisp = ctx.createBuffer(2, crispLen, sr);
+    for (let ch = 0; ch < 2; ch++) {
+      const data = crisp.getChannelData(ch);
+      let prev = 0;
+      for (let i = 0; i < crispLen; i++) {
+        const white = Math.random() * 2 - 1;
+        // Mild high-emphasis velvet grain
+        data[i] = Math.max(-1, Math.min(1, white * 0.85 - prev * 0.28));
+        prev = white;
+      }
+    }
+    this.crispNoiseBuffer = crisp;
+  }
+
+  /**
+   * Routes a voice node through a true binaural ITD + head-shadow ILD network
+   * into both the direct stereo bus and the intimate parlor convolver.
+   * Returns a cleanup callback to disconnect all nodes safely once the voice ends.
+   */
+  private routeBinaural(
+    ctx: AudioContext,
+    sourceOut: AudioNode,
+    pan: number,
+    wetAmount = 1.0
+  ): () => void {
+    const dryBus = this.dryBus ?? ctx.destination;
+    const wetSend = this.wetSend;
+    const bp = computeBinauralParams(pan);
+    const now = ctx.currentTime;
+
+    const merger = ctx.createChannelMerger(2);
+
+    const delayL = ctx.createDelay(0.01);
+    const delayR = ctx.createDelay(0.01);
+    delayL.delayTime.setValueAtTime(bp.leftDelaySec, now);
+    delayR.delayTime.setValueAtTime(bp.rightDelaySec, now);
+
+    const filterL = ctx.createBiquadFilter();
+    const filterR = ctx.createBiquadFilter();
+    filterL.type = 'lowpass';
+    filterR.type = 'lowpass';
+    filterL.frequency.setValueAtTime(bp.leftCutoffHz, now);
+    filterR.frequency.setValueAtTime(bp.rightCutoffHz, now);
+
+    const gainL = ctx.createGain();
+    const gainR = ctx.createGain();
+    gainL.gain.setValueAtTime(bp.leftGain, now);
+    gainR.gain.setValueAtTime(bp.rightGain, now);
+
+    sourceOut.connect(delayL);
+    sourceOut.connect(delayR);
+    delayL.connect(filterL);
+    delayR.connect(filterR);
+    filterL.connect(gainL);
+    filterR.connect(gainR);
+    gainL.connect(merger, 0, 0);
+    gainR.connect(merger, 0, 1);
+
+    merger.connect(dryBus);
+
+    let wetTap: GainNode | null = null;
+    if (wetSend && wetAmount > 0.01) {
+      wetTap = ctx.createGain();
+      wetTap.gain.setValueAtTime(wetAmount, now);
+      merger.connect(wetTap);
+      wetTap.connect(wetSend);
+    }
+
+    return () => {
+      try {
+        sourceOut.disconnect();
+        delayL.disconnect();
+        delayR.disconnect();
+        filterL.disconnect();
+        filterR.disconnect();
+        gainL.disconnect();
+        gainR.disconnect();
+        merger.disconnect();
+        wetTap?.disconnect();
+      } catch {
+        // Already disconnected
+      }
+    };
   }
 
   public configure(enabled: boolean, volume: number) {
     this.enabled = enabled;
     this.volume = Math.max(0, Math.min(1, volume));
+    if (this.ctx && this.masterGain) {
+      this.masterGain.gain.setTargetAtTime(this.enabled ? this.volume : 0, this.ctx.currentTime, 0.015);
+    }
   }
 
-  /** Individual card leaf snapping off a thumb during a riffle interleave */
+  /**
+   * Individual card leaf snapping off the left or right thumb during a riffle interleave.
+   * Layered binaural cardstock: resonant linen edge snap + silky air micro-brush + paper body flex.
+   */
   public playRiffleTick(side: 'left' | 'right', progress = 0.5) {
     const perfNow = typeof performance !== 'undefined' ? performance.now() : Date.now();
-    if (perfNow - this.lastRiffleTickMs < 16) return;
+    if (perfNow - this.lastRiffleTickMs < 11) return;
     this.lastRiffleTickMs = perfNow;
 
     const ctx = this.ensureContext();
-    if (!ctx || !this.noiseBuffer) return;
+    if (!ctx || !this.linenNoiseBuffer || !this.crispNoiseBuffer) return;
 
     const now = ctx.currentTime;
-    const src = ctx.createBufferSource();
-    src.buffer = this.noiseBuffer;
+    const basePan = side === 'left' ? -0.54 : 0.54;
+    // Slight inward drift as cards interleave toward center + organic per-leaf micro-jitter
+    const pan = basePan * (1 - progress * 0.24) + (Math.random() - 0.5) * 0.09;
 
-    const filter = ctx.createBiquadFilter();
-    filter.type = 'bandpass';
-    // Subtle natural pitch progression as the packet bends and thins
-    const baseFreq = side === 'left' ? 1850 : 2150;
-    filter.frequency.setValueAtTime(baseFreq + progress * 650 + (Math.random() - 0.5) * 260, now);
-    filter.Q.setValueAtTime(2.6, now);
+    const voiceMix = ctx.createGain();
+    voiceMix.gain.setValueAtTime(1, now);
+    const cleanupBinaural = this.routeBinaural(ctx, voiceMix, pan, 0.72);
 
-    const gain = ctx.createGain();
-    const peak = 0.24 * this.volume;
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(peak, now + 0.0025);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.018);
+    // Layer 1: Crisp cardstock thumb-edge snap
+    const snapSrc = ctx.createBufferSource();
+    snapSrc.buffer = this.crispNoiseBuffer;
+    const snapBp = ctx.createBiquadFilter();
+    snapBp.type = 'bandpass';
+    const baseFreq = side === 'left' ? 2150 : 2420;
+    snapBp.frequency.setValueAtTime(baseFreq + progress * 920 + (Math.random() - 0.5) * 340, now);
+    snapBp.Q.setValueAtTime(2.4, now);
 
-    const panner = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
-    if (panner) {
-      panner.pan.setValueAtTime(side === 'left' ? -0.32 : 0.32, now);
-      src.connect(filter);
-      filter.connect(gain);
-      gain.connect(panner);
-      panner.connect(ctx.destination);
-    } else {
-      src.connect(filter);
-      filter.connect(gain);
-      gain.connect(ctx.destination);
-    }
+    const snapGain = ctx.createGain();
+    snapGain.gain.setValueAtTime(0.0001, now);
+    snapGain.gain.linearRampToValueAtTime(0.28, now + 0.0018);
+    snapGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.017);
 
-    src.onended = () => {
-      src.disconnect();
-      filter.disconnect();
-      gain.disconnect();
-      panner?.disconnect();
+    snapSrc.connect(snapBp);
+    snapBp.connect(snapGain);
+    snapGain.connect(voiceMix);
+
+    // Layer 2: Silky ASMR air-cushion linen whisper tail
+    const airSrc = ctx.createBufferSource();
+    airSrc.buffer = this.linenNoiseBuffer;
+    const airHp = ctx.createBiquadFilter();
+    airHp.type = 'bandpass';
+    airHp.frequency.setValueAtTime(5800 + Math.random() * 1900, now);
+    airHp.Q.setValueAtTime(1.1, now);
+
+    const airGain = ctx.createGain();
+    airGain.gain.setValueAtTime(0.0001, now);
+    airGain.gain.linearRampToValueAtTime(0.11, now + 0.003);
+    airGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.028);
+
+    airSrc.connect(airHp);
+    airHp.connect(airGain);
+    airGain.connect(voiceMix);
+
+    // Layer 3: Subtle card-flex body pop (gives parchment tactile thickness)
+    const bodyOsc = ctx.createOscillator();
+    bodyOsc.type = 'sine';
+    const bodyStart = 285 + progress * 75 + (Math.random() - 0.5) * 35;
+    bodyOsc.frequency.setValueAtTime(bodyStart, now);
+    bodyOsc.frequency.exponentialRampToValueAtTime(bodyStart * 0.48, now + 0.011);
+
+    const bodyGain = ctx.createGain();
+    bodyGain.gain.setValueAtTime(0.0001, now);
+    bodyGain.gain.linearRampToValueAtTime(0.065, now + 0.0015);
+    bodyGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.013);
+
+    bodyOsc.connect(bodyGain);
+    bodyGain.connect(voiceMix);
+
+    airSrc.onended = () => {
+      try {
+        snapSrc.disconnect();
+        snapBp.disconnect();
+        snapGain.disconnect();
+        airSrc.disconnect();
+        airHp.disconnect();
+        airGain.disconnect();
+        bodyOsc.disconnect();
+        bodyGain.disconnect();
+      } catch {
+        // Ignore
+      }
+      cleanupBinaural();
     };
-    src.start(now, Math.random() * 0.12, 0.025);
+
+    snapSrc.start(now, Math.random() * 0.7, 0.022);
+    airSrc.start(now, Math.random() * 1.5, 0.034);
+    bodyOsc.start(now);
+    bodyOsc.stop(now + 0.016);
   }
 
-  /** Soft linen friction when splitting the deck into two packets */
+  /**
+   * Dual-ear binaural linen parting whisper when splitting the deck into left and right halves.
+   */
   public playDeckSplit() {
     const ctx = this.ensureContext();
-    if (!ctx || !this.noiseBuffer) return;
+    if (!ctx || !this.linenNoiseBuffer) return;
 
     const now = ctx.currentTime;
-    const src = ctx.createBufferSource();
-    src.buffer = this.noiseBuffer;
+    const sides: Array<{ pan: number; delay: number; freqStart: number; freqEnd: number }> = [
+      { pan: -0.44, delay: 0, freqStart: 920, freqEnd: 2150 },
+      { pan: 0.44, delay: 0.018, freqStart: 1080, freqEnd: 2450 },
+    ];
 
-    const filter = ctx.createBiquadFilter();
-    filter.type = 'bandpass';
-    filter.frequency.setValueAtTime(950, now);
-    filter.frequency.exponentialRampToValueAtTime(1600, now + 0.09);
-    filter.Q.setValueAtTime(1.4, now);
+    for (const s of sides) {
+      const start = now + s.delay;
+      const voiceMix = ctx.createGain();
+      voiceMix.gain.setValueAtTime(1, start);
+      const cleanup = this.routeBinaural(ctx, voiceMix, s.pan, 0.85);
 
-    const gain = ctx.createGain();
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(0.12 * this.volume, now + 0.02);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
+      const src = ctx.createBufferSource();
+      src.buffer = this.linenNoiseBuffer;
 
-    src.connect(filter);
-    filter.connect(gain);
-    gain.connect(ctx.destination);
-    src.start(now, 0, 0.12);
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(s.freqStart, start);
+      bp.frequency.exponentialRampToValueAtTime(s.freqEnd, start + 0.095);
+      bp.Q.setValueAtTime(1.25, start);
+
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.linearRampToValueAtTime(0.12, start + 0.022);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.12);
+
+      // Subtle silk sheen layer
+      const silk = ctx.createBiquadFilter();
+      silk.type = 'highpass';
+      silk.frequency.setValueAtTime(4800, start);
+      const silkGain = ctx.createGain();
+      silkGain.gain.setValueAtTime(0.0001, start);
+      silkGain.gain.linearRampToValueAtTime(0.045, start + 0.025);
+      silkGain.gain.exponentialRampToValueAtTime(0.0001, start + 0.11);
+
+      src.connect(bp);
+      bp.connect(gain);
+      gain.connect(voiceMix);
+
+      src.connect(silk);
+      silk.connect(silkGain);
+      silkGain.connect(voiceMix);
+
+      src.onended = () => {
+        try {
+          src.disconnect();
+          bp.disconnect();
+          gain.disconnect();
+          silk.disconnect();
+          silkGain.disconnect();
+        } catch {
+          // Ignore
+        }
+        cleanup();
+      };
+      src.start(start, Math.random() * 1.4, 0.13);
+    }
   }
 
-  /** Satisfying papery spring & felt thump when bridging/squaring a shuffled deck */
+  /**
+   * Iconic ASMR bridge waterfall: alternating left/right cards sweeping inward into
+   * a crisp paper spring and plush baize-and-walnut tabletop settle thump.
+   */
   public playBridgeSpring() {
     const ctx = this.ensureContext();
-    if (!ctx || !this.noiseBuffer) return;
+    if (!ctx || !this.linenNoiseBuffer || !this.crispNoiseBuffer) return;
 
     const now = ctx.currentTime;
-    // Quick cascading flutter burst
-    for (let i = 0; i < 6; i++) {
-      const offset = i * 0.014;
+    const totalFlutters = 11;
+
+    for (let i = 0; i < totalFlutters; i++) {
+      const progress = i / (totalFlutters - 1);
+      // Accelerating waterfall timing
+      const offset = progress * 0.105 + Math.pow(progress, 2) * 0.015;
+      const start = now + offset;
+      // Converges from left/right outer edges cleanly into dead center
+      const pan = (i % 2 === 0 ? -1 : 1) * (0.56 * (1 - progress * 0.86));
+
+      const voiceMix = ctx.createGain();
+      voiceMix.gain.setValueAtTime(1, start);
+      const cleanup = this.routeBinaural(ctx, voiceMix, pan, 0.8);
+
       const src = ctx.createBufferSource();
-      src.buffer = this.noiseBuffer;
+      src.buffer = this.crispNoiseBuffer;
+
       const filter = ctx.createBiquadFilter();
       filter.type = 'bandpass';
-      filter.frequency.setValueAtTime(1500 + i * 240, now + offset);
-      filter.Q.setValueAtTime(2.2, now + offset);
+      filter.frequency.setValueAtTime(1550 + progress * 1950 + (Math.random() - 0.5) * 180, start);
+      filter.Q.setValueAtTime(2.0, start);
+
       const gain = ctx.createGain();
-      gain.gain.setValueAtTime(0.0001, now + offset);
-      gain.gain.linearRampToValueAtTime(0.15 * this.volume, now + offset + 0.004);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.024);
+      const envPeak = 0.14 + Math.sin(progress * Math.PI) * 0.09;
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.linearRampToValueAtTime(envPeak, start + 0.0025);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.022);
+
       src.connect(filter);
       filter.connect(gain);
-      gain.connect(ctx.destination);
-      src.start(now + offset, Math.random() * 0.1, 0.03);
+      gain.connect(voiceMix);
+
+      src.onended = () => {
+        try {
+          src.disconnect();
+          filter.disconnect();
+          gain.disconnect();
+        } catch {
+          // Ignore
+        }
+        cleanup();
+      };
+      src.start(start, Math.random() * 0.7, 0.028);
     }
 
-    // Soft baize table thump
+    // Warm two-hand baize felt & walnut table settle thump
+    const settleTime = now + 0.11;
+    const thumpMix = ctx.createGain();
+    thumpMix.gain.setValueAtTime(1, settleTime);
+    const cleanupThump = this.routeBinaural(ctx, thumpMix, 0, 1.0);
+
     const osc = ctx.createOscillator();
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(135, now + 0.07);
-    osc.frequency.exponentialRampToValueAtTime(52, now + 0.16);
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(118, settleTime);
+    osc.frequency.exponentialRampToValueAtTime(46, settleTime + 0.095);
+
     const thumpGain = ctx.createGain();
-    thumpGain.gain.setValueAtTime(0.0001, now + 0.07);
-    thumpGain.gain.linearRampToValueAtTime(0.2 * this.volume, now + 0.08);
-    thumpGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+    thumpGain.gain.setValueAtTime(0.0001, settleTime);
+    thumpGain.gain.linearRampToValueAtTime(0.24, settleTime + 0.008);
+    thumpGain.gain.exponentialRampToValueAtTime(0.0001, settleTime + 0.13);
+
+    // Subtle linen deck-squaring pat
+    const patSrc = ctx.createBufferSource();
+    patSrc.buffer = this.linenNoiseBuffer;
+    const patLp = ctx.createBiquadFilter();
+    patLp.type = 'lowpass';
+    patLp.frequency.setValueAtTime(1400, settleTime);
+    const patGain = ctx.createGain();
+    patGain.gain.setValueAtTime(0.0001, settleTime);
+    patGain.gain.linearRampToValueAtTime(0.11, settleTime + 0.006);
+    patGain.gain.exponentialRampToValueAtTime(0.0001, settleTime + 0.075);
+
     osc.connect(thumpGain);
-    thumpGain.connect(ctx.destination);
-    osc.start(now + 0.07);
-    osc.stop(now + 0.19);
+    thumpGain.connect(thumpMix);
+    patSrc.connect(patLp);
+    patLp.connect(patGain);
+    patGain.connect(thumpMix);
+
+    osc.onended = () => {
+      try {
+        osc.disconnect();
+        thumpGain.disconnect();
+        patSrc.disconnect();
+        patLp.disconnect();
+        patGain.disconnect();
+      } catch {
+        // Ignore
+      }
+      cleanupThump();
+    };
+
+    osc.start(settleTime);
+    osc.stop(settleTime + 0.145);
+    patSrc.start(settleTime, Math.random() * 1.4, 0.09);
   }
 
-  /** Crisp glide when dealing a card onto the felt */
-  public playCardDeal() {
+  /**
+   * Close-mic silky glide when dealing a card across the baize felt.
+   * Accepts a target stereo pan (-0.7..0.7) for spatial spread positioning.
+   */
+  public playCardDeal(pan = 0) {
     const ctx = this.ensureContext();
-    if (!ctx || !this.noiseBuffer) return;
+    if (!ctx || !this.linenNoiseBuffer || !this.crispNoiseBuffer) return;
 
     const now = ctx.currentTime;
-    const src = ctx.createBufferSource();
-    src.buffer = this.noiseBuffer;
+    const targetPan = Math.max(-0.75, Math.min(0.75, pan + (Math.random() - 0.5) * 0.08));
+    const voiceMix = ctx.createGain();
+    voiceMix.gain.setValueAtTime(1, now);
+    const cleanup = this.routeBinaural(ctx, voiceMix, targetPan, 0.9);
 
-    const filter = ctx.createBiquadFilter();
-    filter.type = 'bandpass';
-    filter.frequency.setValueAtTime(1250, now);
-    filter.frequency.exponentialRampToValueAtTime(2500, now + 0.085);
-    filter.Q.setValueAtTime(1.8, now);
+    // Layer 1: Plush baize felt slide friction
+    const feltSrc = ctx.createBufferSource();
+    feltSrc.buffer = this.linenNoiseBuffer;
+    const feltBp = ctx.createBiquadFilter();
+    feltBp.type = 'bandpass';
+    feltBp.frequency.setValueAtTime(980, now);
+    feltBp.frequency.exponentialRampToValueAtTime(2200, now + 0.095);
+    feltBp.Q.setValueAtTime(1.3, now);
 
-    const gain = ctx.createGain();
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(0.18 * this.volume, now + 0.015);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.1);
+    const feltGain = ctx.createGain();
+    feltGain.gain.setValueAtTime(0.0001, now);
+    feltGain.gain.linearRampToValueAtTime(0.19, now + 0.016);
+    feltGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.115);
 
-    src.connect(filter);
-    filter.connect(gain);
-    gain.connect(ctx.destination);
-    src.start(now, Math.random() * 0.08, 0.12);
+    // Layer 2: Crisp linen air kiss (high-frequency ASMR sheen)
+    const silkSrc = ctx.createBufferSource();
+    silkSrc.buffer = this.crispNoiseBuffer;
+    const silkBp = ctx.createBiquadFilter();
+    silkBp.type = 'bandpass';
+    silkBp.frequency.setValueAtTime(4800, now);
+    silkBp.frequency.exponentialRampToValueAtTime(7400, now + 0.085);
+    silkBp.Q.setValueAtTime(1.4, now);
+
+    const silkGain = ctx.createGain();
+    silkGain.gain.setValueAtTime(0.0001, now);
+    silkGain.gain.linearRampToValueAtTime(0.075, now + 0.012);
+    silkGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.095);
+
+    // Layer 3: Soft fingertip landing kiss on the felt
+    const landOsc = ctx.createOscillator();
+    landOsc.type = 'sine';
+    landOsc.frequency.setValueAtTime(155, now + 0.078);
+    landOsc.frequency.exponentialRampToValueAtTime(68, now + 0.118);
+    const landGain = ctx.createGain();
+    landGain.gain.setValueAtTime(0.0001, now + 0.078);
+    landGain.gain.linearRampToValueAtTime(0.07, now + 0.083);
+    landGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.125);
+
+    feltSrc.connect(feltBp);
+    feltBp.connect(feltGain);
+    feltGain.connect(voiceMix);
+
+    silkSrc.connect(silkBp);
+    silkBp.connect(silkGain);
+    silkGain.connect(voiceMix);
+
+    landOsc.connect(landGain);
+    landGain.connect(voiceMix);
+
+    landOsc.onended = () => {
+      try {
+        feltSrc.disconnect();
+        feltBp.disconnect();
+        feltGain.disconnect();
+        silkSrc.disconnect();
+        silkBp.disconnect();
+        silkGain.disconnect();
+        landOsc.disconnect();
+        landGain.disconnect();
+      } catch {
+        // Ignore
+      }
+      cleanup();
+    };
+
+    feltSrc.start(now, Math.random() * 1.4, 0.125);
+    silkSrc.start(now, Math.random() * 0.7, 0.105);
+    landOsc.start(now + 0.078);
+    landOsc.stop(now + 0.13);
   }
 
-  /** Snappy paper flick when turning a card over */
-  public playCardFlip() {
+  /**
+   * Two-stage crisp parchment flick when turning a card over on the felt.
+   */
+  public playCardFlip(pan = 0) {
     const ctx = this.ensureContext();
-    if (!ctx || !this.noiseBuffer) return;
+    if (!ctx || !this.crispNoiseBuffer || !this.linenNoiseBuffer) return;
 
     const now = ctx.currentTime;
-    const src = ctx.createBufferSource();
-    src.buffer = this.noiseBuffer;
+    const voiceMix = ctx.createGain();
+    voiceMix.gain.setValueAtTime(1, now);
+    const cleanup = this.routeBinaural(ctx, voiceMix, pan, 0.8);
 
-    const filter = ctx.createBiquadFilter();
-    filter.type = 'highpass';
-    filter.frequency.setValueAtTime(1750, now);
+    // Stage 1: Crisp cardstock corner lift
+    const liftSrc = ctx.createBufferSource();
+    liftSrc.buffer = this.crispNoiseBuffer;
+    const liftHp = ctx.createBiquadFilter();
+    liftHp.type = 'bandpass';
+    liftHp.frequency.setValueAtTime(3400, now);
+    liftHp.frequency.exponentialRampToValueAtTime(6400, now + 0.026);
+    liftHp.Q.setValueAtTime(1.5, now);
 
-    const gain = ctx.createGain();
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(0.16 * this.volume, now + 0.006);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.045);
+    const liftGain = ctx.createGain();
+    liftGain.gain.setValueAtTime(0.0001, now);
+    liftGain.gain.linearRampToValueAtTime(0.17, now + 0.003);
+    liftGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.032);
 
-    src.connect(filter);
-    filter.connect(gain);
-    gain.connect(ctx.destination);
-    src.start(now, Math.random() * 0.05, 0.055);
+    // Stage 2: Air-pocket settle slap on felt (24ms later)
+    const slapTime = now + 0.024;
+    const slapSrc = ctx.createBufferSource();
+    slapSrc.buffer = this.linenNoiseBuffer;
+    const slapBp = ctx.createBiquadFilter();
+    slapBp.type = 'bandpass';
+    slapBp.frequency.setValueAtTime(1500, slapTime);
+    slapBp.Q.setValueAtTime(1.1, slapTime);
+
+    const slapGain = ctx.createGain();
+    slapGain.gain.setValueAtTime(0.0001, slapTime);
+    slapGain.gain.linearRampToValueAtTime(0.14, slapTime + 0.004);
+    slapGain.gain.exponentialRampToValueAtTime(0.0001, slapTime + 0.045);
+
+    const bodyOsc = ctx.createOscillator();
+    bodyOsc.type = 'sine';
+    bodyOsc.frequency.setValueAtTime(210, slapTime);
+    bodyOsc.frequency.exponentialRampToValueAtTime(84, slapTime + 0.03);
+    const bodyGain = ctx.createGain();
+    bodyGain.gain.setValueAtTime(0.0001, slapTime);
+    bodyGain.gain.linearRampToValueAtTime(0.08, slapTime + 0.003);
+    bodyGain.gain.exponentialRampToValueAtTime(0.0001, slapTime + 0.036);
+
+    liftSrc.connect(liftHp);
+    liftHp.connect(liftGain);
+    liftGain.connect(voiceMix);
+
+    slapSrc.connect(slapBp);
+    slapBp.connect(slapGain);
+    slapGain.connect(voiceMix);
+
+    bodyOsc.connect(bodyGain);
+    bodyGain.connect(voiceMix);
+
+    slapSrc.onended = () => {
+      try {
+        liftSrc.disconnect();
+        liftHp.disconnect();
+        liftGain.disconnect();
+        slapSrc.disconnect();
+        slapBp.disconnect();
+        slapGain.disconnect();
+        bodyOsc.disconnect();
+        bodyGain.disconnect();
+      } catch {
+        // Ignore
+      }
+      cleanup();
+    };
+
+    liftSrc.start(now, Math.random() * 0.7, 0.038);
+    slapSrc.start(slapTime, Math.random() * 1.4, 0.052);
+    bodyOsc.start(slapTime);
+    bodyOsc.stop(slapTime + 0.042);
   }
 
-  /** Resonant resin/ivory clack inside the leather cup while shaking */
-  public playDiceRattle(intensity = 0.6) {
+  /**
+   * Subtle tactile detent sound when seating or lifting a die in its antique-brass cradle.
+   */
+  public playDieHold(held: boolean, pan = 0) {
+    const ctx = this.ensureContext();
+    if (!ctx || !this.crispNoiseBuffer) return;
+
+    const now = ctx.currentTime;
+    const voiceMix = ctx.createGain();
+    voiceMix.gain.setValueAtTime(1, now);
+    const cleanup = this.routeBinaural(ctx, voiceMix, pan, 0.85);
+
+    // Subtle brass detent chime when locking, softer felt lift when releasing
+    const f1 = held ? 1920 : 1280;
+    const f2 = held ? 3360 : 2040;
+    const dur = held ? 0.055 : 0.032;
+
+    const osc1 = ctx.createOscillator();
+    osc1.type = 'sine';
+    osc1.frequency.setValueAtTime(f1, now);
+    osc1.frequency.exponentialRampToValueAtTime(f1 * 0.94, now + dur);
+
+    const osc2 = ctx.createOscillator();
+    osc2.type = 'sine';
+    osc2.frequency.setValueAtTime(f2, now);
+
+    const g1 = ctx.createGain();
+    g1.gain.setValueAtTime(0.0001, now);
+    g1.gain.linearRampToValueAtTime(held ? 0.085 : 0.055, now + 0.002);
+    g1.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+    const g2 = ctx.createGain();
+    g2.gain.setValueAtTime(0.0001, now);
+    g2.gain.linearRampToValueAtTime(held ? 0.042 : 0.02, now + 0.0015);
+    g2.gain.exponentialRampToValueAtTime(0.0001, now + dur * 0.75);
+
+    const clickSrc = ctx.createBufferSource();
+    clickSrc.buffer = this.crispNoiseBuffer;
+    const clickBp = ctx.createBiquadFilter();
+    clickBp.type = 'bandpass';
+    clickBp.frequency.setValueAtTime(held ? 4200 : 2400, now);
+    clickBp.Q.setValueAtTime(2.5, now);
+    const clickGain = ctx.createGain();
+    clickGain.gain.setValueAtTime(0.0001, now);
+    clickGain.gain.linearRampToValueAtTime(0.09, now + 0.0015);
+    clickGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.012);
+
+    osc1.connect(g1);
+    g1.connect(voiceMix);
+    osc2.connect(g2);
+    g2.connect(voiceMix);
+    clickSrc.connect(clickBp);
+    clickBp.connect(clickGain);
+    clickGain.connect(voiceMix);
+
+    osc1.onended = () => {
+      try {
+        osc1.disconnect();
+        osc2.disconnect();
+        g1.disconnect();
+        g2.disconnect();
+        clickSrc.disconnect();
+        clickBp.disconnect();
+        clickGain.disconnect();
+      } catch {
+        // Ignore
+      }
+      cleanup();
+    };
+
+    osc1.start(now);
+    osc1.stop(now + dur + 0.008);
+    osc2.start(now);
+    osc2.stop(now + dur);
+    clickSrc.start(now, Math.random() * 0.7, 0.016);
+  }
+
+  /**
+   * Internal modal impact generator for a single physical die contact (either inside the leather cup
+   * or bouncing onto the baize-and-walnut tabletop).
+   */
+  private triggerModalDieHit(
+    ctx: AudioContext,
+    startTime: number,
+    pan: number,
+    amplitude: number,
+    profile: MaterialAcousticProfile,
+    inCup: boolean
+  ) {
+    if (!this.crispNoiseBuffer || !this.linenNoiseBuffer) return;
+
+    const voiceMix = ctx.createGain();
+    voiceMix.gain.setValueAtTime(1, startTime);
+    const cleanup = this.routeBinaural(ctx, voiceMix, pan, inCup ? 0.55 : 0.95);
+
+    // Optional soft leather-cup interior damping filter
+    let targetNode: AudioNode = voiceMix;
+    let cupFilter: BiquadFilterNode | null = null;
+    if (inCup) {
+      cupFilter = ctx.createBiquadFilter();
+      cupFilter.type = 'lowpass';
+      cupFilter.frequency.setValueAtTime(4800, startTime);
+      cupFilter.Q.setValueAtTime(1.1, startTime);
+      cupFilter.connect(voiceMix);
+      targetNode = cupFilter;
+    }
+
+    const baseFreq =
+      profile.baseFreqMin + Math.random() * (profile.baseFreqMax - profile.baseFreqMin);
+    const decay = profile.decaySec * (0.85 + Math.random() * 0.3);
+
+    const oscs: OscillatorNode[] = [];
+    const gains: GainNode[] = [];
+
+    // 3 inharmonic physical material partials
+    profile.partials.forEach((ratio, idx) => {
+      const osc = ctx.createOscillator();
+      osc.type = 'sine';
+      const f = baseFreq * ratio * (0.97 + Math.random() * 0.06);
+      osc.frequency.setValueAtTime(f, startTime);
+      osc.frequency.exponentialRampToValueAtTime(f * 0.92, startTime + decay);
+
+      const g = ctx.createGain();
+      const partialDecay = decay / (1 + idx * 0.48);
+      const peak = Math.max(0.0005, amplitude * profile.partialWeights[idx] * 0.24);
+      g.gain.setValueAtTime(0.0001, startTime);
+      g.gain.linearRampToValueAtTime(peak, startTime + 0.0014);
+      g.gain.exponentialRampToValueAtTime(0.0001, startTime + partialDecay);
+
+      osc.connect(g);
+      g.connect(targetNode);
+      oscs.push(osc);
+      gains.push(g);
+    });
+
+    // Hard contact transient click
+    const clickSrc = ctx.createBufferSource();
+    clickSrc.buffer = this.crispNoiseBuffer;
+    const clickBp = ctx.createBiquadFilter();
+    clickBp.type = 'bandpass';
+    clickBp.frequency.setValueAtTime(profile.clickFreqHz * (0.85 + Math.random() * 0.3), startTime);
+    clickBp.Q.setValueAtTime(1.9, startTime);
+    const clickGain = ctx.createGain();
+    clickGain.gain.setValueAtTime(0.0001, startTime);
+    clickGain.gain.linearRampToValueAtTime(Math.max(0.0005, amplitude * 0.22), startTime + 0.0012);
+    clickGain.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.011);
+    clickSrc.connect(clickBp);
+    clickBp.connect(clickGain);
+    clickGain.connect(targetNode);
+
+    // Baize-and-walnut tabletop or leather cup wall body thud
+    const thumpOsc = ctx.createOscillator();
+    thumpOsc.type = 'sine';
+    const thumpFreq = inCup ? 165 + Math.random() * 45 : 132 + Math.random() * 32;
+    thumpOsc.frequency.setValueAtTime(thumpFreq, startTime);
+    thumpOsc.frequency.exponentialRampToValueAtTime(thumpFreq * 0.42, startTime + 0.042);
+
+    const thumpGain = ctx.createGain();
+    thumpGain.gain.setValueAtTime(0.0001, startTime);
+    thumpGain.gain.linearRampToValueAtTime(
+      Math.max(0.0005, amplitude * profile.thumpWeight * (inCup ? 0.14 : 0.22)),
+      startTime + 0.003
+    );
+    thumpGain.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.052);
+    thumpOsc.connect(thumpGain);
+    thumpGain.connect(voiceMix);
+
+    const stopAt = startTime + Math.max(decay + 0.015, 0.062);
+
+    thumpOsc.onended = () => {
+      try {
+        oscs.forEach((o) => o.disconnect());
+        gains.forEach((g) => g.disconnect());
+        clickSrc.disconnect();
+        clickBp.disconnect();
+        clickGain.disconnect();
+        thumpOsc.disconnect();
+        thumpGain.disconnect();
+        cupFilter?.disconnect();
+      } catch {
+        // Ignore
+      }
+      cleanup();
+    };
+
+    oscs.forEach((o) => {
+      o.start(startTime);
+      o.stop(stopAt);
+    });
+    clickSrc.start(startTime, Math.random() * 0.7, 0.016);
+    thumpOsc.start(startTime);
+    thumpOsc.stop(stopAt);
+  }
+
+  /**
+   * Resonant material-accurate rattle swirling inside the leather dice cup while shaking.
+   */
+  public playDiceRattle(intensity = 0.6, material: DiceAcousticMaterial = 'mixed') {
     const ctx = this.ensureContext();
     if (!ctx) return;
 
     const now = ctx.currentTime;
+    const profile = getMaterialAcousticProfile(material);
     const taps = intensity > 0.65 ? 3 : 2;
+
     for (let i = 0; i < taps; i++) {
-      const offset = i * (0.018 + Math.random() * 0.016);
-      const osc = ctx.createOscillator();
-      osc.type = 'triangle';
-      const pitch = 780 + Math.random() * 980;
-      osc.frequency.setValueAtTime(pitch, now + offset);
-      osc.frequency.exponentialRampToValueAtTime(pitch * 0.48, now + offset + 0.022);
-
-      const gain = ctx.createGain();
-      const peak = (0.09 + intensity * 0.14) * this.volume;
-      gain.gain.setValueAtTime(0.0001, now + offset);
-      gain.gain.linearRampToValueAtTime(peak, now + offset + 0.002);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.028);
-
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now + offset);
-      osc.stop(now + offset + 0.032);
+      const offset = i * (0.019 + Math.random() * 0.018);
+      // Swirling stereo movement inside the cup
+      const pan = (Math.random() - 0.5) * 0.92;
+      const amp = 0.42 + intensity * 0.45;
+      this.triggerModalDieHit(ctx, now + offset, pan, amp, profile, true);
     }
   }
 
-  /** Realistic decaying clatter & felt bounces when dice are cast across the table */
-  public playDiceCast(dieCount: number, energy = 0.7) {
+  /**
+   * Physically decaying stereo binaural dice clatter across the baize-and-walnut tabletop.
+   * Accepts optional normalized stereo pans (-0.75..0.75) matching each rolled die's felt position.
+   */
+  public playDiceCast(
+    dieCount: number,
+    energy = 0.7,
+    material: DiceAcousticMaterial = 'mixed',
+    diePans?: number[]
+  ) {
     const ctx = this.ensureContext();
-    if (!ctx) return;
+    if (!ctx || !this.linenNoiseBuffer) return;
 
     const now = ctx.currentTime;
-    const bounces = Math.min(12, Math.max(4, dieCount * 2 + Math.round(energy * 3)));
+    const profile = getMaterialAcousticProfile(material);
+    const bounces = Math.min(14, Math.max(4, dieCount * 2 + Math.round(energy * 4)));
 
+    // Initial subtle leather-cup release swoosh
+    const cupVoice = ctx.createGain();
+    cupVoice.gain.setValueAtTime(1, now);
+    const cleanupCup = this.routeBinaural(ctx, cupVoice, 0, 0.75);
+    const cupSrc = ctx.createBufferSource();
+    cupSrc.buffer = this.linenNoiseBuffer;
+    const cupLp = ctx.createBiquadFilter();
+    cupLp.type = 'bandpass';
+    cupLp.frequency.setValueAtTime(620, now);
+    cupLp.frequency.exponentialRampToValueAtTime(1450, now + 0.07);
+    cupLp.Q.setValueAtTime(1.0, now);
+    const cupGain = ctx.createGain();
+    cupGain.gain.setValueAtTime(0.0001, now);
+    cupGain.gain.linearRampToValueAtTime(0.11 * (0.6 + energy * 0.4), now + 0.012);
+    cupGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.085);
+    cupSrc.connect(cupLp);
+    cupLp.connect(cupGain);
+    cupGain.connect(cupVoice);
+    cupSrc.onended = () => {
+      try {
+        cupSrc.disconnect();
+        cupLp.disconnect();
+        cupGain.disconnect();
+      } catch {
+        // Ignore
+      }
+      cleanupCup();
+    };
+    cupSrc.start(now, Math.random() * 1.4, 0.095);
+
+    // Spatially distributed tabletop bounces with accelerating gravity-settle cadence
+    let cursor = 0.018;
     for (let i = 0; i < bounces; i++) {
-      const decay = 1 - i / (bounces + 1);
-      const offset = i * 0.042 + (i * i) * 0.004 + Math.random() * 0.015;
-      const osc = ctx.createOscillator();
-      osc.type = i % 2 === 0 ? 'triangle' : 'sine';
-      const basePitch = 520 + Math.random() * 920;
-      osc.frequency.setValueAtTime(basePitch, now + offset);
-      osc.frequency.exponentialRampToValueAtTime(basePitch * 0.4, now + offset + 0.03);
+      const t = i / Math.max(1, bounces - 1);
+      const decay = Math.pow(1 - t * 0.78, 1.25);
+      const pan =
+        diePans && diePans.length > 0
+          ? diePans[i % diePans.length] + (Math.random() - 0.5) * 0.12
+          : (Math.random() - 0.5) * 1.3;
 
-      const gain = ctx.createGain();
-      const peak = (0.18 * decay * (0.65 + energy * 0.35)) * this.volume;
-      gain.gain.setValueAtTime(0.0001, now + offset);
-      gain.gain.linearRampToValueAtTime(peak, now + offset + 0.0025);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.036);
+      const amp = decay * (0.58 + energy * 0.42);
+      this.triggerModalDieHit(ctx, now + cursor, pan, amp, profile, false);
 
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now + offset);
-      osc.stop(now + offset + 0.04);
+      // Realistic bounce spacing: larger first arcs, tightening micro-skitters at settle
+      const step = (0.048 - t * 0.022) * (0.75 + Math.random() * 0.5);
+      cursor += Math.max(0.016, step);
     }
   }
 }

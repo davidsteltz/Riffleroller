@@ -82,6 +82,8 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
 
   const diceRef = useRef(dice);
   diceRef.current = dice;
+  const materialRef = useRef(materialPreset);
+  materialRef.current = materialPreset;
   const shakeEnergyRef = useRef(shakeEnergy);
   shakeEnergyRef.current = shakeEnergy;
   const isShakingRef = useRef(isShaking);
@@ -110,12 +112,13 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
 
   const handleSelectMaterial = useCallback((next: DiceMaterialPreset) => {
     setMaterialPreset(next);
+    materialRef.current = next;
     try {
       window.localStorage.setItem('riffleroller-dice-material', next);
     } catch {
       // ignore storage errors
     }
-    soundEngine.playCardFlip();
+    soundEngine.playDiceRattle(0.42, next);
     hapticsEngine.pulseCardTap();
   }, []);
 
@@ -138,10 +141,14 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
       setIsRolling(true);
       setShakeEnergy(0);
 
-      soundEngine.playDiceCast(unheldCount, energy);
+      const nextPool = castDicePool(current, energy);
+      const diePans = nextPool
+        .filter((d) => !d.held)
+        .map((d) => Math.max(-0.75, Math.min(0.75, ((d.x - 50) / 50) * 0.78)));
+
+      soundEngine.playDiceCast(unheldCount, energy, materialRef.current, diePans);
       hapticsEngine.pulseDiceCast(energy);
 
-      const nextPool = castDicePool(current, energy);
       setDice(nextPool);
       setRollCount((c) => c + 1);
 
@@ -181,7 +188,7 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
         return prev;
       }
       const next = appendDieToPool(prev, safeSides);
-      soundEngine.playDiceRattle(0.35);
+      soundEngine.playDiceRattle(0.35, materialRef.current);
       hapticsEngine.pulseCardTap();
       setAnnouncement(`Added d${safeSides}. Tray now has ${next.length} dice.`);
       return next;
@@ -237,7 +244,7 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
     setDice(next);
     setShakeEnergy(0);
     setIsShaking(false);
-    soundEngine.playDiceRattle(0.5);
+    soundEngine.playDiceRattle(0.5, materialRef.current);
     hapticsEngine.pulseCardTap();
     setAnnouncement(`Loaded ${label} preset.`);
   }, []);
@@ -247,7 +254,8 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
       prev.map((d) => {
         if (d.id !== id) return d;
         const nextHeld = !d.held;
-        soundEngine.playCardFlip();
+        const pan = Math.max(-0.72, Math.min(0.72, ((d.x - 50) / 50) * 0.72));
+        soundEngine.playDieHold(nextHeld, pan);
         hapticsEngine.pulseCardTap();
         setAnnouncement(`d${d.sides} showing ${d.value} is now ${nextHeld ? 'held' : 'released'}.`);
         return { ...d, held: nextHeld };
@@ -257,7 +265,7 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
 
   const handleReleaseAllHolds = useCallback(() => {
     setDice((prev) => prev.map((d) => ({ ...d, held: false })));
-    soundEngine.playCardFlip();
+    soundEngine.playDieHold(false, 0);
     hapticsEngine.pulseCardTap();
     setAnnouncement('Released all held dice.');
   }, []);
@@ -299,7 +307,7 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
             if (!isShakingRef.current) setIsShaking(true);
             setShakeEnergy((prev) => Math.min(1, prev + stickDrive * 0.045));
             if (now - lastRattleMs > 95) {
-              soundEngine.playDiceRattle(Math.max(0.35, shakeEnergyRef.current));
+              soundEngine.playDiceRattle(Math.max(0.35, shakeEnergyRef.current), materialRef.current);
               hapticsEngine.pulseDiceRattle(Math.max(0.35, shakeEnergyRef.current));
               lastRattleMs = now;
             }
@@ -316,7 +324,7 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
         if (keyHoldRef.current && diceRef.current.length > 0) {
           setShakeEnergy((prev) => Math.min(1, prev + 0.028));
           if (now - lastRattleMs > 105) {
-            soundEngine.playDiceRattle(Math.max(0.4, shakeEnergyRef.current));
+            soundEngine.playDiceRattle(Math.max(0.4, shakeEnergyRef.current), materialRef.current);
             hapticsEngine.pulseDiceRattle(Math.max(0.4, shakeEnergyRef.current));
             lastRattleMs = now;
           }
@@ -345,7 +353,7 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
         if (!keyHoldRef.current && diceRef.current.length > 0) {
           keyHoldRef.current = true;
           setIsShaking(true);
-          soundEngine.playDiceRattle(0.45);
+          soundEngine.playDiceRattle(0.45, materialRef.current);
         }
       } else if (e.key === 'Enter' && !targetIsButton) {
         e.preventDefault();
@@ -355,7 +363,7 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
         if (diceRef.current.length > 0) {
           setIsShaking(true);
           setShakeEnergy((prev) => Math.min(1, prev + 0.14));
-          soundEngine.playDiceRattle(0.55);
+          soundEngine.playDiceRattle(0.55, materialRef.current);
           hapticsEngine.pulseDiceRattle(0.5);
         }
       }
@@ -400,7 +408,7 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
     pointerShakeRef.current = { active: true, lastX: e.clientX, lastY: e.clientY };
     setIsShaking(true);
     setShakeEnergy((prev) => Math.max(0.18, prev));
-    soundEngine.playDiceRattle(0.4);
+    soundEngine.playDiceRattle(0.4, materialRef.current);
   };
 
   const handleArenaPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -415,7 +423,7 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
       setShakeEnergy((prev) => Math.min(1, prev + dist / 320));
       const now = performance.now();
       if (now - lastPointerRattleRef.current > 85) {
-        soundEngine.playDiceRattle(Math.max(0.4, shakeEnergyRef.current));
+        soundEngine.playDiceRattle(Math.max(0.4, shakeEnergyRef.current), materialRef.current);
         hapticsEngine.pulseDiceRattle(Math.max(0.4, shakeEnergyRef.current));
         lastPointerRattleRef.current = now;
       }
@@ -719,7 +727,7 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
                 buttonHoldStartRef.current = performance.now();
                 keyHoldRef.current = true;
                 setIsShaking(true);
-                soundEngine.playDiceRattle(0.45);
+                soundEngine.playDiceRattle(0.45, materialRef.current);
               }}
               onPointerUp={() => {
                 const started = buttonHoldStartRef.current;
@@ -803,7 +811,7 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
                 setShakeEnergy(v);
                 setIsShaking(v > 0.05);
                 if (v > 0.1) {
-                  soundEngine.playDiceRattle(v);
+                  soundEngine.playDiceRattle(v, materialRef.current);
                   hapticsEngine.pulseDiceRattle(v);
                 }
               }}

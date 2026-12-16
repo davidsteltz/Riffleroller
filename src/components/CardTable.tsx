@@ -694,8 +694,12 @@ export const CardTable: React.FC<CardTableProps> = ({
       setCutIndex((prev) => Math.max(1, Math.min(Math.max(1, remaining.length - 1), prev)));
 
       picked.forEach((_, idx) => {
+        const dealPan =
+          actualCount === 1
+            ? 0
+            : ((idx / Math.max(1, actualCount - 1)) - 0.5) * 0.92;
         scheduleTimeout(() => {
-          soundEngine.playCardDeal();
+          soundEngine.playCardDeal(dealPan);
           hapticsEngine.pulseCardTap();
         }, idx * 80);
       });
@@ -714,22 +718,30 @@ export const CardTable: React.FC<CardTableProps> = ({
   );
 
   const handleFlipCard = useCallback((cardId: string) => {
-    soundEngine.playCardFlip();
-    hapticsEngine.pulseCardTap();
-    setDrawn((prev) =>
-      prev.map((item) => (item.card.id === cardId ? { ...item, faceUp: !item.faceUp } : item))
-    );
+    setDrawn((prev) => {
+      const chronologicalIdx = prev.length - 1 - prev.findIndex((item) => item.card.id === cardId);
+      const pan =
+        prev.length <= 1
+          ? 0
+          : ((chronologicalIdx / Math.max(1, prev.length - 1)) - 0.5) * 0.88;
+      soundEngine.playCardFlip(pan);
+      hapticsEngine.pulseCardTap();
+      return prev.map((item) => (item.card.id === cardId ? { ...item, faceUp: !item.faceUp } : item));
+    });
   }, []);
 
   const handleFlipAll = useCallback(() => {
     setDrawn((prev) => {
       if (prev.length === 0) return prev;
       const anyFaceDown = prev.some((i) => !i.faceUp);
-      soundEngine.playCardFlip();
+      soundEngine.playCardFlip(prev.length > 1 ? -0.34 : 0);
+      if (prev.length > 1) {
+        scheduleTimeout(() => soundEngine.playCardFlip(0.34), 48);
+      }
       hapticsEngine.pulseCardTap();
       return prev.map((i) => ({ ...i, faceUp: anyFaceDown }));
     });
-  }, []);
+  }, [scheduleTimeout]);
 
   const handleReturnDrawn = useCallback(() => {
     setDrawn((prev) => {
