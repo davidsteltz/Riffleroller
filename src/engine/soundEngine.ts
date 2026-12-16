@@ -8,6 +8,7 @@ class TactileSoundEngine {
   private noiseBuffer: AudioBuffer | null = null;
   private enabled = true;
   private volume = 0.75;
+  private lastRiffleTickMs = 0;
 
   private ensureContext(): AudioContext | null {
     if (!this.enabled || typeof window === 'undefined') return null;
@@ -47,6 +48,10 @@ class TactileSoundEngine {
 
   /** Individual card leaf snapping off a thumb during a riffle interleave */
   public playRiffleTick(side: 'left' | 'right', progress = 0.5) {
+    const perfNow = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    if (perfNow - this.lastRiffleTickMs < 16) return;
+    this.lastRiffleTickMs = perfNow;
+
     const ctx = this.ensureContext();
     if (!ctx || !this.noiseBuffer) return;
 
@@ -80,6 +85,12 @@ class TactileSoundEngine {
       gain.connect(ctx.destination);
     }
 
+    src.onended = () => {
+      src.disconnect();
+      filter.disconnect();
+      gain.disconnect();
+      panner?.disconnect();
+    };
     src.start(now, Math.random() * 0.12, 0.025);
   }
 

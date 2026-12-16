@@ -46,6 +46,7 @@ export function useGamepadInput(
     }
 
     let rafId = 0;
+    let idleIntervalId = 0;
     let prevName: string | null = null;
     let prevLeftX = 0;
     let prevLeftY = 0;
@@ -53,108 +54,172 @@ export function useGamepadInput(
     let prevRightY = 0;
     const prevButtons: boolean[] = [];
 
-    const deadzone = (v: number, threshold = 0.12) => (Math.abs(v) < threshold ? 0 : v);
-    const rescalePull = (raw: number, threshold = 0.12) => {
+    const deadzone = (v: number, threshold = 0.14) => (Math.abs(v) < threshold ? 0 : v);
+    const rescalePull = (raw: number, threshold = 0.14) => {
       if (raw <= threshold) return 0;
-      return Math.min(1, (raw - threshold) / (1 - threshold));
+      const linear = Math.min(1, (raw - threshold) / (1 - threshold));
+      // Gentle precision curve: extra thumb resolution in the first half of travel
+      return Math.pow(linear, 1.35);
+    };
+
+    const findActivePad = (): Gamepad | null => {
+      try {
+        const pads = navigator.getGamepads();
+        for (const p of pads) {
+          if (p && p.connected) return p;
+        }
+      } catch {
+        // Ignore browser sandbox/permissions restrictions
+      }
+      return null;
+    };
+
+    const stopRaf = () => {
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
+
+    const resetDisconnectedState = () => {
+      if (prevName !== null) {
+        prevName = null;
+        setControllerName(null);
+      }
+      analogRef.current({
+        connected: false,
+        leftThumbPull: 0,
+        rightThumbPull: 0,
+        spread: 0,
+        bias: 0,
+        shakeVelocity: 0,
+        cutAxis: 0,
+      });
     };
 
     const poll = () => {
-      const pads = navigator.getGamepads();
-      let activePad: Gamepad | null = null;
-      for (const p of pads) {
-        if (p && p.connected) {
-          activePad = p;
-          break;
-        }
+      if (document.hidden) {
+        rafId = 0;
+        return;
       }
 
-      const nextName = activePad ? activePad.id.replace(/\s*\(.*?\)\s*/g, ' ').trim().slice(0, 34) : null;
+      const activePad = findActivePad();
+      if (!activePad) {
+        stopRaf();
+        resetDisconnectedState();
+        return;
+      }
+
+      const nextName = activePad.id.replace(/\s*\(.*?\)\s*/g, ' ').trim().slice(0, 34);
       if (nextName !== prevName) {
         prevName = nextName;
         setControllerName(nextName);
       }
 
-      if (activePad) {
-        const rawLx = activePad.axes[0] ?? 0;
-        const rawLy = activePad.axes[1] ?? 0;
-        const rawRx = activePad.axes[2] ?? 0;
-        const rawRy = activePad.axes[3] ?? 0;
+      const rawLx = activePad.axes[0] ?? 0;
+      const rawLy = activePad.axes[1] ?? 0;
+      const rawRx = activePad.axes[2] ?? 0;
+      const rawRy = activePad.axes[3] ?? 0;
 
-        const lx = deadzone(rawLx);
-        const ly = deadzone(rawLy);
-        const rx = deadzone(rawRx);
-        const ry = deadzone(rawRy);
+      const lx = deadzone(rawLx);
+      const ly = deadzone(rawLy);
+      const rx = deadzone(rawRx);
+      const ry = deadzone(rawRy);
 
-        const lTrigger = activePad.buttons[6]?.value ?? 0;
-        const rTrigger = activePad.buttons[7]?.value ?? 0;
+      const lTrigger = activePad.buttons[6]?.value ?? 0;
+      const rTrigger = activePad.buttons[7]?.value ?? 0;
 
-        // Independent continuous 0..1 thumb release travel: pull stick outward/downward or squeeze L2/R2
-        const leftThumbPull = Math.max(
-          rescalePull(-rawLx, 0.12),
-          rescalePull(rawLy, 0.12),
-          rescalePull(lTrigger, 0.04)
-        );
-        const rightThumbPull = Math.max(
-          rescalePull(rawRx, 0.12),
-          rescalePull(rawRy, 0.12),
-          rescalePull(rTrigger, 0.04)
-        );
+      // Independent continuous 0..1 thumb release travel: pull stick outward/downward or squeeze L2/R2
+      const leftThumbPull = Math.max(
+        rescalePull(-rawLx, 0.14),
+        rescalePull(rawLy, 0.14),
+        rescalePull(lTrigger, 0.06)
+      );
+      const rightThumbPull = Math.max(
+        rescalePull(rawRx, 0.14),
+        rescalePull(rawRy, 0.14),
+        rescalePull(rTrigger, 0.06)
+      );
 
-        const spread = Math.min(
-          1,
-          Math.max((leftThumbPull + rightThumbPull) * 0.65, Math.max(leftThumbPull, rightThumbPull) * 0.92)
-        );
-        const bias = Math.max(-1, Math.min(1, rightThumbPull - leftThumbPull));
+      const spread = Math.min(
+        1,
+        Math.max((leftThumbPull + rightThumbPull) * 0.65, Math.max(leftThumbPull, rightThumbPull) * 0.92)
+      );
+      const bias = Math.max(-1, Math.min(1, rightThumbPull - leftThumbPull));
 
-        const velocity = Math.min(
-          1,
-          (Math.hypot(lx - prevLeftX, ly - prevLeftY) + Math.hypot(rx - prevRightX, ry - prevRightY)) * 1.8
-        );
+      const velocity = Math.min(
+        1,
+        (Math.hypot(lx - prevLeftX, ly - prevLeftY) + Math.hypot(rx - prevRightX, ry - prevRightY)) * 1.8
+      );
 
-        prevLeftX = lx;
-        prevLeftY = ly;
-        prevRightX = rx;
-        prevRightY = ry;
+      prevLeftX = lx;
+      prevLeftY = ly;
+      prevRightX = rx;
+      prevRightY = ry;
 
-        analogRef.current({
-          connected: true,
-          leftThumbPull,
-          rightThumbPull,
-          spread,
-          bias,
-          shakeVelocity: velocity,
-          cutAxis: lx !== 0 ? lx : rx,
-        });
+      analogRef.current({
+        connected: true,
+        leftThumbPull,
+        rightThumbPull,
+        spread,
+        bias,
+        shakeVelocity: velocity,
+        cutAxis: lx !== 0 ? lx : rx,
+      });
 
-        const pressedNow = (idx: number) => Boolean(activePad?.buttons[idx]?.pressed);
-        const edge = (idx: number) => pressedNow(idx) && !prevButtons[idx];
+      const pressedNow = (idx: number) => Boolean(activePad.buttons[idx]?.pressed);
+      const edge = (idx: number) => pressedNow(idx) && !prevButtons[idx];
 
-        if (edge(0)) eventsRef.current.onPrimaryAction?.();
-        if (edge(1)) eventsRef.current.onSecondaryAction?.();
-        if (edge(2)) eventsRef.current.onTertiaryAction?.();
-        if (edge(3)) eventsRef.current.onResetAction?.();
-        if (edge(4)) eventsRef.current.onPrevTab?.();
-        if (edge(5)) eventsRef.current.onNextTab?.();
+      if (edge(0)) eventsRef.current.onPrimaryAction?.();
+      if (edge(1)) eventsRef.current.onSecondaryAction?.();
+      if (edge(2)) eventsRef.current.onTertiaryAction?.();
+      if (edge(3)) eventsRef.current.onResetAction?.();
+      if (edge(4)) eventsRef.current.onPrevTab?.();
+      if (edge(5)) eventsRef.current.onNextTab?.();
 
-        for (let i = 0; i < 8; i++) {
-          prevButtons[i] = pressedNow(i);
-        }
+      for (let i = 0; i < 8; i++) {
+        prevButtons[i] = pressedNow(i);
       }
 
       rafId = window.requestAnimationFrame(poll);
     };
 
-    const handleConnect = () => {
-      if (!rafId) rafId = window.requestAnimationFrame(poll);
+    const startIfConnected = () => {
+      if (document.hidden || rafId) return;
+      if (findActivePad()) {
+        rafId = window.requestAnimationFrame(poll);
+      }
     };
 
-    window.addEventListener('gamepadconnected', handleConnect);
-    rafId = window.requestAnimationFrame(poll);
+    const handleDisconnect = () => {
+      if (!findActivePad()) {
+        stopRaf();
+        resetDisconnectedState();
+      }
+    };
+
+    const handleVisibility = () => {
+      if (document.hidden) {
+        stopRaf();
+      } else {
+        startIfConnected();
+      }
+    };
+
+    window.addEventListener('gamepadconnected', startIfConnected);
+    window.addEventListener('gamepaddisconnected', handleDisconnect);
+    document.addEventListener('visibilitychange', handleVisibility);
+
+    // Lightweight check for already-connected controllers on load/wake without 60Hz idle spin
+    startIfConnected();
+    idleIntervalId = window.setInterval(startIfConnected, 450);
 
     return () => {
-      window.removeEventListener('gamepadconnected', handleConnect);
-      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('gamepadconnected', startIfConnected);
+      window.removeEventListener('gamepaddisconnected', handleDisconnect);
+      document.removeEventListener('visibilitychange', handleVisibility);
+      window.clearInterval(idleIntervalId);
+      stopRaf();
     };
   }, []);
 

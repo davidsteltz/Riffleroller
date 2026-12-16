@@ -238,37 +238,39 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
     let calmFrames = 0;
 
     const tick = (now: number) => {
-      const gp = gamepadFrameRef.current;
+      if (!document.hidden) {
+        const gp = gamepadFrameRef.current;
 
-      // 1. Gamepad thumbstick oscillation or outward pull shakes the cup
-      if (gp.connected && diceRef.current.length > 0) {
-        const stickDrive = Math.max(gp.shakeVelocity, gp.spread * 0.85);
-        if (stickDrive > 0.22) {
-          gamepadShaking = true;
-          calmFrames = 0;
-          if (!isShakingRef.current) setIsShaking(true);
-          setShakeEnergy((prev) => Math.min(1, prev + stickDrive * 0.045));
-          if (now - lastRattleMs > 95) {
-            soundEngine.playDiceRattle(Math.max(0.35, shakeEnergyRef.current));
-            hapticsEngine.pulseDiceRattle(Math.max(0.35, shakeEnergyRef.current));
-            lastRattleMs = now;
-          }
-        } else if (gamepadShaking) {
-          calmFrames++;
-          if (calmFrames > 10) {
-            gamepadShaking = false;
-            executeCast(Math.max(0.45, shakeEnergyRef.current));
+        // 1. Gamepad thumbstick oscillation or outward pull shakes the cup
+        if (gp.connected && diceRef.current.length > 0) {
+          const stickDrive = Math.max(gp.shakeVelocity, gp.spread * 0.85);
+          if (stickDrive > 0.22) {
+            gamepadShaking = true;
+            calmFrames = 0;
+            if (!isShakingRef.current) setIsShaking(true);
+            setShakeEnergy((prev) => Math.min(1, prev + stickDrive * 0.045));
+            if (now - lastRattleMs > 95) {
+              soundEngine.playDiceRattle(Math.max(0.35, shakeEnergyRef.current));
+              hapticsEngine.pulseDiceRattle(Math.max(0.35, shakeEnergyRef.current));
+              lastRattleMs = now;
+            }
+          } else if (gamepadShaking) {
+            calmFrames++;
+            if (calmFrames > 10) {
+              gamepadShaking = false;
+              executeCast(Math.max(0.45, shakeEnergyRef.current));
+            }
           }
         }
-      }
 
-      // 2. Keyboard hold Space to rattle cup
-      if (keyHoldRef.current && diceRef.current.length > 0) {
-        setShakeEnergy((prev) => Math.min(1, prev + 0.028));
-        if (now - lastRattleMs > 105) {
-          soundEngine.playDiceRattle(Math.max(0.4, shakeEnergyRef.current));
-          hapticsEngine.pulseDiceRattle(Math.max(0.4, shakeEnergyRef.current));
-          lastRattleMs = now;
+        // 2. Keyboard hold Space to rattle cup
+        if (keyHoldRef.current && diceRef.current.length > 0) {
+          setShakeEnergy((prev) => Math.min(1, prev + 0.028));
+          if (now - lastRattleMs > 105) {
+            soundEngine.playDiceRattle(Math.max(0.4, shakeEnergyRef.current));
+            hapticsEngine.pulseDiceRattle(Math.max(0.4, shakeEnergyRef.current));
+            lastRattleMs = now;
+          }
         }
       }
 
@@ -317,11 +319,26 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
       }
     };
 
+    const clearHeld = () => {
+      keyHoldRef.current = false;
+      pointerShakeRef.current.active = false;
+      buttonHoldStartRef.current = null;
+      setIsShaking(false);
+    };
+
+    const onVisibility = () => {
+      if (document.hidden) clearHeld();
+    };
+
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
+    window.addEventListener('blur', clearHeld);
+    document.addEventListener('visibilitychange', onVisibility);
     return () => {
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
+      window.removeEventListener('blur', clearHeld);
+      document.removeEventListener('visibilitychange', onVisibility);
     };
   }, [executeCast]);
 
@@ -411,17 +428,17 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
       <TableFrame theme={tableTheme} ariaLabel="Interactive dice tray">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div>
-            <h1 className="font-display text-2xl font-semibold tracking-tight text-[#FAF7F0]">
+            <h1 className="font-display optical-align text-2xl sm:text-[1.65rem] font-semibold text-[#FAF7F0]">
               Polyhedral Dice Tray
             </h1>
-            <p className="mt-0.5 text-xs text-[#A8BBB2]">
+            <p className="mt-0.5 text-xs text-[#C2D0C9]">
               Drag across the felt, hold Space, or shake controller sticks to rattle the dice cup; release to cast. Click any die to hold it.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
             {controllerName && (
-              <span className="text-xs text-[#E2C285]">Controller active: {controllerName}</span>
+              <span className="text-xs text-[#E6C580]">Controller active: {controllerName}</span>
             )}
             {/* Selectable Dice Material Finishes */}
             <div
@@ -444,7 +461,7 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
                     className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 ${
                       active
                         ? 'bg-[#C89B54] text-[#111915] font-semibold'
-                        : 'text-[#C2CFC8] hover:text-[#FAF7F0]'
+                        : 'text-[#C6D2CC] hover:text-[#FAF7F0]'
                     }`}
                   >
                     <span
@@ -462,6 +479,8 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
 
         {/* Physical Felt Drop Zone */}
         <div
+          role="region"
+          aria-label="Interactive dice rolling surface"
           data-testid="dice-arena"
           data-state={isShaking ? 'shaking' : isRolling ? 'rolling' : 'settled'}
           data-material={materialPreset}
@@ -482,8 +501,8 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
 
           {dice.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center gap-3 px-4 text-center">
-              <p className="font-display text-base text-[#E6DEC8]">Tray is empty</p>
-              <p className="text-xs text-[#9BB0A6]">
+              <p className="font-display text-base text-[#E8DFCB]">Tray is empty.</p>
+              <p className="text-xs text-[#BAC8C1]">
                 Add any combination of dice above or load a preset to start rolling.
               </p>
               <button
@@ -538,12 +557,12 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
           {/* Clean Unboxed Total & Breakdown (zero pills) */}
           <div data-testid="dice-total-summary" className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
             <div className="flex items-baseline gap-2">
-              <span className="text-xs font-medium text-[#A7B9B0]">Total</span>
+              <span className="text-xs font-medium text-[#C2D0C9]">Total</span>
               <span className="font-mono text-3xl font-semibold text-[#FAF7F0] tabular-nums">
                 {summary.total}
               </span>
             </div>
-            <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-[#BFD0C7] tabular-nums">
+            <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-[#C6D4CD] tabular-nums">
               <span>{summary.notation}</span>
               {summary.count > 0 && (
                 <>
@@ -620,7 +639,7 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
               type="button"
               onClick={handleRemoveLastDie}
               disabled={dice.length === 0}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#FAF7F0]/15 bg-[#FAF7F0]/6 px-3 py-2.5 text-xs font-medium text-[#D0DCD6] hover:bg-[#FAF7F0]/12 disabled:opacity-40 transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#FAF7F0]/15 bg-[#FAF7F0]/6 px-3 py-2.5 text-xs font-medium text-[#D4E0DA] hover:bg-[#FAF7F0]/12 disabled:opacity-40 transition-colors whitespace-nowrap"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               Remove Last
@@ -630,7 +649,7 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
               type="button"
               onClick={handleClearTray}
               disabled={dice.length === 0}
-              className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2.5 text-xs text-[#A5B8AE] hover:text-[#FAF7F0] disabled:opacity-40 transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2.5 text-xs text-[#C2D0C9] hover:text-[#FAF7F0] disabled:opacity-40 transition-colors whitespace-nowrap"
             >
               <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
               Clear
@@ -641,11 +660,11 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
         {/* Accessible Manual Shake Energy Slider */}
         {dice.length > 0 && (
           <div className="mt-5 border-t border-[#FAF7F0]/10 pt-4">
-            <div className="flex items-center justify-between text-xs text-[#B6C5BE] mb-2">
-              <label htmlFor="dice-shake-slider" className="font-medium text-[#E5DEC9]">
+            <div className="flex items-center justify-between text-xs text-[#C2D0C9] mb-2">
+              <label htmlFor="dice-shake-slider" className="font-medium text-[#E8DFCB]">
                 Manual Cup Shake Energy
               </label>
-              <span className="font-mono tabular-nums text-[#C89B54]">
+              <span className="font-mono tabular-nums text-[#E2BC72]">
                 {Math.round(shakeEnergy * 100)}%
               </span>
             </div>

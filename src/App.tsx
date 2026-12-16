@@ -37,14 +37,30 @@ const DEFAULT_PREFS: Preferences = {
   tableTheme: 'emerald',
 };
 
+function clampUnit(value: unknown, fallback: number, min = 0, max = 1): number {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return fallback;
+  return Math.max(min, Math.min(max, value));
+}
+
 function loadPreferences(): Preferences {
   try {
     const raw = window.localStorage.getItem('riffle-and-roll-prefs');
-    if (!raw) return DEFAULT_PREFS;
-    const parsed = JSON.parse(raw);
+    if (!raw || raw.length > 2048) return DEFAULT_PREFS;
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      return DEFAULT_PREFS;
+    }
+    const rec = parsed as Record<string, unknown>;
     const validTheme: TableThemeId =
-      parsed.tableTheme === 'midnight' || parsed.tableTheme === 'leather' ? parsed.tableTheme : 'emerald';
-    return { ...DEFAULT_PREFS, ...parsed, tableTheme: validTheme };
+      rec.tableTheme === 'midnight' || rec.tableTheme === 'leather' ? rec.tableTheme : 'emerald';
+    return {
+      soundEnabled: typeof rec.soundEnabled === 'boolean' ? rec.soundEnabled : DEFAULT_PREFS.soundEnabled,
+      soundVolume: clampUnit(rec.soundVolume, DEFAULT_PREFS.soundVolume, 0, 1),
+      hapticsEnabled: typeof rec.hapticsEnabled === 'boolean' ? rec.hapticsEnabled : DEFAULT_PREFS.hapticsEnabled,
+      hapticIntensity: clampUnit(rec.hapticIntensity, DEFAULT_PREFS.hapticIntensity, 0.1, 1),
+      tarotReversals: typeof rec.tarotReversals === 'boolean' ? rec.tarotReversals : DEFAULT_PREFS.tarotReversals,
+      tableTheme: validTheme,
+    };
   } catch {
     return DEFAULT_PREFS;
   }
@@ -154,31 +170,47 @@ export default function App() {
         />
       </div>
 
+      {/* WCAG 2.4.1 Skip Navigation Link */}
+      <a
+        href="#tabletop"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-[#C89B54] focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-[#111915] focus:shadow-lg"
+      >
+        Skip to tabletop
+      </a>
+
       {/* Strict 3-Zone Top Bar Contract */}
       <header
-        className="sticky top-0 z-30 border-b border-[#C89B54]/20 backdrop-blur-md transition-colors duration-300"
+        className="sticky top-0 z-40 border-b border-[#C89B54]/20 backdrop-blur-md transition-colors duration-300"
         style={{ backgroundColor: activeTheme.headerBg }}
       >
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2.5 sm:gap-8 px-3 sm:px-6">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 sm:gap-8 px-3 sm:px-6">
           {/* Zone 1: Single-element brand wordmark */}
           <a
             href="#tabletop"
             onClick={(e) => {
               e.preventDefault();
               setMode('cards');
+              setHistoryOpen(false);
+              setControlsOpen(false);
+              setAudioOpen(false);
             }}
-            className="font-display text-base sm:text-xl font-semibold tracking-tight text-[#FAF7F0] whitespace-nowrap shrink-0"
+            className="font-display wordmark-display text-base sm:text-xl font-semibold text-[#FAF7F0] whitespace-nowrap shrink-0 py-2"
           >
             Riffleroller
           </a>
 
           {/* Zone 2: 4 concise single-line navigation links */}
-          <nav aria-label="Primary" className="flex items-center gap-3 sm:gap-7 text-xs sm:text-sm font-medium">
+          <nav aria-label="Primary" className="flex items-center gap-1 sm:gap-7 text-xs sm:text-sm font-medium">
             <button
               type="button"
-              onClick={() => setMode('cards')}
+              onClick={() => {
+                setMode('cards');
+                setHistoryOpen(false);
+                setControlsOpen(false);
+                setAudioOpen(false);
+              }}
               aria-current={mode === 'cards' ? 'page' : undefined}
-              className={`py-1 transition-colors whitespace-nowrap shrink-0 border-b-2 ${
+              className={`cursor-pointer min-h-[40px] px-2 sm:px-0.5 inline-flex items-center transition-colors whitespace-nowrap shrink-0 border-b-2 ${
                 mode === 'cards'
                   ? 'border-[#C89B54] text-[#FAF7F0]'
                   : 'border-transparent text-[#B5C4BD] hover:text-[#FAF7F0]'
@@ -189,9 +221,14 @@ export default function App() {
             </button>
             <button
               type="button"
-              onClick={() => setMode('dice')}
+              onClick={() => {
+                setMode('dice');
+                setHistoryOpen(false);
+                setControlsOpen(false);
+                setAudioOpen(false);
+              }}
               aria-current={mode === 'dice' ? 'page' : undefined}
-              className={`py-1 transition-colors whitespace-nowrap shrink-0 border-b-2 ${
+              className={`cursor-pointer min-h-[40px] px-2 sm:px-0.5 inline-flex items-center transition-colors whitespace-nowrap shrink-0 border-b-2 ${
                 mode === 'dice'
                   ? 'border-[#C89B54] text-[#FAF7F0]'
                   : 'border-transparent text-[#B5C4BD] hover:text-[#FAF7F0]'
@@ -202,16 +239,34 @@ export default function App() {
             </button>
             <button
               type="button"
-              onClick={() => setHistoryOpen(true)}
-              className="py-1 border-b-2 border-transparent text-[#B5C4BD] hover:text-[#FAF7F0] transition-colors whitespace-nowrap shrink-0"
+              onClick={() => {
+                setControlsOpen(false);
+                setAudioOpen(false);
+                setHistoryOpen((open) => !open);
+              }}
+              aria-expanded={historyOpen}
+              className={`cursor-pointer min-h-[40px] px-2 sm:px-0.5 inline-flex items-center border-b-2 transition-colors whitespace-nowrap shrink-0 ${
+                historyOpen
+                  ? 'border-[#C89B54] text-[#FAF7F0]'
+                  : 'border-transparent text-[#B5C4BD] hover:text-[#FAF7F0]'
+              }`}
             >
               <span className="sm:hidden">Log</span>
               <span className="hidden sm:inline">Table Log</span>
             </button>
             <button
               type="button"
-              onClick={() => setControlsOpen(true)}
-              className="hidden sm:inline-block py-1 border-b-2 border-transparent text-[#B5C4BD] hover:text-[#FAF7F0] transition-colors whitespace-nowrap shrink-0"
+              onClick={() => {
+                setHistoryOpen(false);
+                setAudioOpen(false);
+                setControlsOpen((open) => !open);
+              }}
+              aria-expanded={controlsOpen}
+              className={`hidden sm:inline-flex cursor-pointer min-h-[40px] px-0.5 items-center border-b-2 transition-colors whitespace-nowrap shrink-0 ${
+                controlsOpen
+                  ? 'border-[#C89B54] text-[#FAF7F0]'
+                  : 'border-transparent text-[#B5C4BD] hover:text-[#FAF7F0]'
+              }`}
             >
               Input Guide
             </button>
@@ -221,10 +276,18 @@ export default function App() {
           <div className="shrink-0">
             <button
               type="button"
-              onClick={() => setAudioOpen((o) => !o)}
+              onClick={() => {
+                setHistoryOpen(false);
+                setControlsOpen(false);
+                setAudioOpen((o) => !o);
+              }}
               aria-expanded={audioOpen}
               aria-label="Open table surface, audio, and haptics settings"
-              className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#C89B54]/35 bg-[#FAF7F0]/8 px-2.5 sm:px-3.5 py-2 text-xs font-medium text-[#FAF7F0] hover:bg-[#FAF7F0]/14 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54]"
+              className={`cursor-pointer inline-flex items-center justify-center gap-2 rounded-lg border px-2.5 sm:px-3.5 py-2 text-xs font-medium text-[#FAF7F0] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54] ${
+                audioOpen
+                  ? 'border-[#C89B54] bg-[#C89B54]/20'
+                  : 'border-[#C89B54]/35 bg-[#FAF7F0]/8 hover:bg-[#FAF7F0]/14'
+              }`}
             >
               {prefs.soundEnabled ? (
                 <Volume2 className="h-4 w-4 sm:h-3.5 sm:w-3.5 text-[#C89B54]" aria-hidden="true" />
@@ -238,7 +301,7 @@ export default function App() {
       </header>
 
       {/* Main Tabletop Workspace */}
-      <main id="tabletop" className="relative z-10 mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
+      <main id="tabletop" tabIndex={-1} className="relative z-10 mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8 focus:outline-none">
         {mode === 'cards' ? (
           <CardTable
             tableTheme={prefs.tableTheme}
@@ -261,12 +324,16 @@ export default function App() {
 
       {/* Quiet Accessible Footer with Mobile Input Guide link */}
       <footer className="relative z-10 mx-auto max-w-6xl border-t border-[#FAF7F0]/10 px-4 py-5 sm:px-6">
-        <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-[#8FA39A]">
+        <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-[#B8C7BF]">
           <span>Keyboard: ← / → part deck · Q / E leaf left &amp; right · ↓ pace · Space bridge · Enter draw or roll</span>
           <button
             type="button"
-            onClick={() => setControlsOpen(true)}
-            className="text-[#C89B54] hover:text-[#DFB672] underline-offset-4 hover:underline whitespace-nowrap"
+            onClick={() => {
+              setHistoryOpen(false);
+              setAudioOpen(false);
+              setControlsOpen(true);
+            }}
+            className="text-[#E2B86B] hover:text-[#F0CC88] underline-offset-4 hover:underline whitespace-nowrap"
           >
             Controller &amp; Accessibility Guide
           </button>

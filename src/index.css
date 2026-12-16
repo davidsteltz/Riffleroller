@@ -12,7 +12,25 @@
     font-family: var(--font-sans);
     background-color: #0b221a;
     color: #f5f1e6;
-    overflow-x: hidden;
+    overflow-x: clip;
+    font-kerning: normal;
+    font-optical-sizing: auto;
+    font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  /* Universal WCAG 2.4.7 keyboard focus visibility */
+  :is(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid #e6be72;
+    outline-offset: 2px;
   }
 
   h1,
@@ -20,7 +38,46 @@
   h3,
   .font-display {
     font-family: var(--font-display);
+    font-kerning: normal;
+    font-optical-sizing: auto;
+    font-feature-settings: "kern" 1, "liga" 1, "dlig" 0;
+    font-variation-settings: "opsz" 48, "SOFT" 45;
+    text-wrap: balance;
+    hanging-punctuation: first allow-end last;
   }
+
+  h1 {
+    font-variation-settings: "opsz" 84, "SOFT" 40;
+    letter-spacing: -0.024em;
+    line-height: 1.14;
+  }
+
+  h2 {
+    font-variation-settings: "opsz" 40, "SOFT" 50;
+    letter-spacing: -0.016em;
+    line-height: 1.22;
+  }
+
+  p {
+    text-wrap: pretty;
+    hanging-punctuation: first allow-end last;
+  }
+
+  .font-mono {
+    font-feature-settings: "tnum" 1, "zero" 1;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Optical left-margin alignment for large Fraunces display glyphs (S, T, P, R, C) */
+.optical-align {
+  text-indent: -0.045em;
+}
+
+.wordmark-display {
+  font-variation-settings: "opsz" 72, "SOFT" 35;
+  letter-spacing: -0.028em;
+  text-indent: -0.03em;
 }
 
 .perspective-1200 {

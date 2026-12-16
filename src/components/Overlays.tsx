@@ -1,6 +1,53 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Gamepad2, Keyboard, MousePointerClick, Smartphone, Trash2, Volume2, VolumeX, X } from 'lucide-react';
 import { TABLE_THEME_LIST, type TableThemeId } from '../engine/tableThemes';
+
+function useDialogFocus(open: boolean, containerRef: React.RefObject<HTMLDivElement | null>, onClose: () => void, trapFocus = true) {
+  useEffect(() => {
+    if (!open) return;
+    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const container = containerRef.current;
+
+    const getFocusable = () => {
+      if (!container) return [] as HTMLElement[];
+      return Array.from(
+        container.querySelectorAll<HTMLElement>(
+          'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])'
+        )
+      );
+    };
+
+    const focusables = getFocusable();
+    (focusables[0] ?? container)?.focus();
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onClose();
+        return;
+      }
+      if (trapFocus && e.key === 'Tab') {
+        const list = getFocusable();
+        if (list.length === 0) return;
+        const first = list[0];
+        const last = list[list.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      previousFocus?.focus();
+    };
+  }, [open, containerRef, onClose, trapFocus]);
+}
 
 export interface HistoryEntry {
   id: string;
@@ -18,14 +65,8 @@ interface HistoryDrawerProps {
 }
 
 export const HistoryDrawer: React.FC<HistoryDrawerProps> = ({ open, entries, onClose, onClear }) => {
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open, onClose]);
+  const panelRef = useRef<HTMLDivElement | null>(null);
+  useDialogFocus(open, panelRef, onClose, true);
 
   if (!open) return null;
 
@@ -34,17 +75,21 @@ export const HistoryDrawer: React.FC<HistoryDrawerProps> = ({ open, entries, onC
       className="fixed inset-0 z-50 flex justify-end bg-black/55 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
-      aria-label="Draw and Roll History"
+      aria-labelledby="table-log-heading"
       onClick={onClose}
     >
       <div
-        className="flex h-full w-full max-w-md flex-col border-l border-[#C89B54]/25 bg-[#121C18] text-[#F5F1E6] shadow-2xl"
+        ref={panelRef}
+        tabIndex={-1}
+        className="flex h-full w-full max-w-md flex-col border-l border-[#C89B54]/25 bg-[#121C18] text-[#F5F1E6] shadow-2xl focus:outline-none"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-[#FAF7F0]/10 px-6 py-4">
           <div>
-            <h2 className="font-display text-lg font-semibold text-[#FAF7F0]">Table Log</h2>
-            <p className="text-xs text-[#A7B5AE] tabular-nums">
+            <h2 id="table-log-heading" className="font-display optical-align text-lg font-semibold text-[#FAF7F0]">
+              Table Log
+            </h2>
+            <p className="text-xs text-[#B9C8C0] tabular-nums">
               {entries.length} {entries.length === 1 ? 'event' : 'events'} recorded
             </p>
           </div>
@@ -73,8 +118,8 @@ export const HistoryDrawer: React.FC<HistoryDrawerProps> = ({ open, entries, onC
         <div className="flex-1 overflow-y-auto px-6 py-4">
           {entries.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center py-16 text-center">
-              <p className="font-display text-base text-[#E5DEC9]">No draws or rolls yet</p>
-              <p className="mt-1.5 max-w-xs text-sm text-[#95A69E]">
+              <p className="font-display text-base text-[#E5DEC9]">No draws or rolls yet.</p>
+              <p className="mt-1.5 max-w-xs text-sm text-[#B9C8C0]">
                 Riffle a deck, draw cards, or cast your dice pool and every outcome will appear here.
               </p>
             </div>
@@ -82,12 +127,12 @@ export const HistoryDrawer: React.FC<HistoryDrawerProps> = ({ open, entries, onC
             <ol className="divide-y divide-[#FAF7F0]/10">
               {entries.map((entry) => (
                 <li key={entry.id} className="py-3.5">
-                  <div className="flex items-center justify-between gap-2 text-xs text-[#9DB0A7]">
+                  <div className="flex items-center justify-between gap-2 text-xs text-[#B9C8C0]">
                     <span>{entry.category}</span>
                     <span className="font-mono tabular-nums">{entry.timestamp}</span>
                   </div>
                   <p className="mt-1 text-sm font-semibold text-[#FAF7F0]">{entry.summary}</p>
-                  <p className="mt-0.5 text-xs text-[#B7C2BC]">{entry.detail}</p>
+                  <p className="mt-0.5 text-xs text-[#C6D2CC]">{entry.detail}</p>
                 </li>
               ))}
             </ol>
@@ -105,14 +150,8 @@ interface ControlsModalProps {
 }
 
 export const ControlsGuideModal: React.FC<ControlsModalProps> = ({ open, controllerName, onClose }) => {
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open, onClose]);
+  const modalRef = useRef<HTMLDivElement | null>(null);
+  useDialogFocus(open, modalRef, onClose, true);
 
   if (!open) return null;
 
@@ -121,19 +160,21 @@ export const ControlsGuideModal: React.FC<ControlsModalProps> = ({ open, control
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
-      aria-label="Accessible Input and Haptics Guide"
+      aria-labelledby="controls-guide-heading"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-2xl rounded-2xl border border-[#C89B54]/30 bg-[#121D19] p-6 text-[#F5F1E6] shadow-2xl"
+        ref={modalRef}
+        tabIndex={-1}
+        className="w-full max-w-2xl rounded-2xl border border-[#C89B54]/30 bg-[#121D19] p-6 text-[#F5F1E6] shadow-2xl focus:outline-none"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4 border-b border-[#FAF7F0]/10 pb-4">
           <div>
-            <h2 className="font-display text-xl font-semibold text-[#FAF7F0]">
+            <h2 id="controls-guide-heading" className="font-display optical-align text-xl font-semibold text-[#FAF7F0]">
               Tactile Controls &amp; Haptics
             </h2>
-            <p className="mt-1 text-sm text-[#A5B6AE]">
+            <p className="mt-1 text-sm text-[#B9C8C0]">
               Every shuffle, cut, and dice shake responds continuously to keyboard, pointer, touch, and game controllers.
             </p>
           </div>
@@ -156,7 +197,7 @@ export const ControlsGuideModal: React.FC<ControlsModalProps> = ({ open, control
             <p className="text-xs leading-relaxed text-[#C6D0CB]">
               Pull <strong>Left Stick (left/down or L2)</strong> and <strong>Right Stick (right/down or R2)</strong> independently: each stick&apos;s travel drops cards 1-to-1 from its hand with left/right rumble ticks. Move both sticks evenly for a <strong>100% Faro weave</strong>, or let one hand lead to drop natural clumps.
             </p>
-            <p className="text-xs text-[#9CB0A6]">
+            <p className="text-xs text-[#B9C8C0]">
               {controllerName ? `Connected: ${controllerName}` : 'Connect any Xbox, PlayStation, or USB/Bluetooth gamepad and press a button to wake it.'}
             </p>
           </div>
@@ -239,21 +280,29 @@ export const AudioSettingsPopover: React.FC<AudioSettingsPopoverProps> = ({
   onToggleTarotReversals,
   onClose,
 }) => {
+  const popoverRef = useRef<HTMLDivElement | null>(null);
+  useDialogFocus(open, popoverRef, onClose, false);
+
   if (!open) return null;
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-start justify-end p-4 pt-16 sm:pr-6"
-      role="dialog"
-      aria-label="Table Surface, Audio, and Haptics Settings"
-      onClick={onClose}
-    >
+    <>
       <div
-        className="w-80 rounded-xl border border-[#C89B54]/30 bg-[#121C19]/98 p-5 text-[#F5F1E6] shadow-2xl backdrop-blur-md"
-        onClick={(e) => e.stopPropagation()}
+        className="fixed inset-0 top-16 z-30"
+        aria-hidden="true"
+        onClick={onClose}
+      />
+      <div
+        ref={popoverRef}
+        tabIndex={-1}
+        role="dialog"
+        aria-labelledby="table-audio-heading"
+        className="fixed right-4 top-[4.5rem] z-50 w-80 max-w-[calc(100vw-2rem)] rounded-xl border border-[#C89B54]/30 bg-[#121C19]/98 p-5 text-[#F5F1E6] shadow-2xl backdrop-blur-md focus:outline-none sm:right-6"
       >
         <div className="flex items-center justify-between pb-3 border-b border-[#FAF7F0]/10">
-          <h2 className="font-display text-base font-semibold text-[#FAF7F0]">Table &amp; Audio</h2>
+          <h2 id="table-audio-heading" className="font-display optical-align text-base font-semibold text-[#FAF7F0]">
+            Table &amp; Audio
+          </h2>
           <button
             type="button"
             onClick={onClose}
@@ -353,7 +402,7 @@ export const AudioSettingsPopover: React.FC<AudioSettingsPopoverProps> = ({
           <div className="flex items-center justify-between border-t border-[#FAF7F0]/10 pt-3">
             <div>
               <p className="text-xs font-medium text-[#D8D3C5]">Tarot Reversals</p>
-              <p className="text-[11px] text-[#95A69E]">Allow inverted cards during shuffles</p>
+              <p className="text-[11px] text-[#B9C8C0]">Allow inverted cards during shuffles</p>
             </div>
             <button
               type="button"
@@ -370,6 +419,6 @@ export const AudioSettingsPopover: React.FC<AudioSettingsPopoverProps> = ({
           </div>
         </div>
       </div>
-    </div>
+    </>
   );
 };
