@@ -240,6 +240,65 @@ input[type="range"].tactile-slider::-moz-range-thumb {
   animation: die-crit-glint 950ms cubic-bezier(0.22, 1, 0.36, 1) 120ms 1 both;
 }
 
+/* Individual parabolic card leaf peel-and-land arcs during riffle weave */
+@keyframes riffle-leaf-left {
+  0% {
+    opacity: 0.94;
+    transform: perspective(1100px) translate3d(calc(var(--riffle-spread, 120px) * -0.68), -12px, 0) rotate(-11deg) rotateY(20deg) rotateX(7deg) scale(1.02);
+  }
+  42% {
+    opacity: 1;
+    transform: perspective(1100px) translate3d(calc(var(--riffle-spread, 120px) * -0.24), -22px, 0) rotate(-4.5deg) rotateY(9deg) rotateX(3deg) scale(1.01);
+  }
+  100% {
+    opacity: 0.98;
+    transform: perspective(1100px) translate3d(var(--leaf-end-x, -7px), var(--leaf-end-y, 2px), 0) rotate(var(--leaf-end-rot, -1.8deg)) rotateY(0deg) rotateX(1deg) scale(1);
+  }
+}
+
+@keyframes riffle-leaf-right {
+  0% {
+    opacity: 0.94;
+    transform: perspective(1100px) translate3d(calc(var(--riffle-spread, 120px) * 0.68), -12px, 0) rotate(11deg) rotateY(-20deg) rotateX(7deg) scale(1.02);
+  }
+  42% {
+    opacity: 1;
+    transform: perspective(1100px) translate3d(calc(var(--riffle-spread, 120px) * 0.24), -22px, 0) rotate(4.5deg) rotateY(-9deg) rotateX(3deg) scale(1.01);
+  }
+  100% {
+    opacity: 0.98;
+    transform: perspective(1100px) translate3d(var(--leaf-end-x, 7px), var(--leaf-end-y, 2px), 0) rotate(var(--leaf-end-rot, 1.8deg)) rotateY(0deg) rotateX(1deg) scale(1);
+  }
+}
+
+.riffle-leaf-left {
+  animation: riffle-leaf-left 210ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.riffle-leaf-right {
+  animation: riffle-leaf-right 210ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Rapid cascading bow-up bridge waterfall leaves */
+@keyframes bridge-waterfall-drop {
+  0% {
+    opacity: 0;
+    transform: perspective(1100px) translate3d(var(--wf-start-x, 0px), -18px, 0) rotate(var(--wf-rot, 0deg)) rotateX(18deg) scale(1.03);
+  }
+  28% {
+    opacity: 1;
+    transform: perspective(1100px) translate3d(calc(var(--wf-start-x, 0px) * 0.42), -9px, 0) rotate(calc(var(--wf-rot, 0deg) * 0.42)) rotateX(9deg) scale(1.015);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1100px) translate3d(0px, var(--wf-end-y, 0px), 0) rotate(0deg) rotateX(0deg) scale(1);
+  }
+}
+
+.bridge-waterfall-card {
+  animation: bridge-waterfall-drop 220ms cubic-bezier(0.18, 0.9, 0.24, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

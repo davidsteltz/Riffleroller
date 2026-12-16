@@ -250,3 +250,61 @@ test('binaural ITD/ILD spatializer and material acoustic profiles behave physica
   assert.ok(brass.decaySec > ivory.decaySec, 'Machined brass should ring longer than carved ivory');
   assert.ok(brass.baseFreqMin > ivory.baseFreqMin);
 });
+
+test('riffleKinematics models independent hand curl, diamond interlock, seam bias, and bow-up bridge', async () => {
+  const { computeRiffleKinematics } = await import('./riffleKinematics');
+
+  // 1. Splitting with left-heavy splitRatio emphasizes left split seam glint
+  const splitLeftHeavy = computeRiffleKinematics({
+    splitProgress: 0.8,
+    cascadeProgress: 0,
+    splitRatio: 0.68,
+    leftThumbProgress: 0,
+    rightThumbProgress: 0,
+    phase: 'splitting',
+    bridgeProgress: 0,
+  });
+  assert.ok(splitLeftHeavy.left.seamGlintOpacity > splitLeftHeavy.right.seamGlintOpacity);
+  assert.ok(splitLeftHeavy.left.curlTension > 0.7);
+  assert.ok(splitLeftHeavy.left.thumbShadowOpacity > 0.5);
+
+  // 2. Releasing only left thumb relaxes left curl while right remains bent in tension
+  const weavingAsym = computeRiffleKinematics({
+    splitProgress: 0.75,
+    cascadeProgress: 0.4,
+    splitRatio: 0.5,
+    leftThumbProgress: 0.85,
+    rightThumbProgress: 0.1,
+    phase: 'cascading',
+    bridgeProgress: 0,
+  });
+  assert.ok(weavingAsym.left.curlTension < weavingAsym.right.curlTension);
+  assert.ok(Math.abs(weavingAsym.left.spreadFactor) < 0.75, 'Packets tuck inward for corner-to-corner diamond overlap');
+
+  // 3. Bridging beats: bow-up spine peak around 0.36, waterfall active mid-bridge, settle at 1.0
+  const bowPeak = computeRiffleKinematics({
+    splitProgress: 0.4,
+    cascadeProgress: 1,
+    splitRatio: 0.5,
+    leftThumbProgress: 1,
+    rightThumbProgress: 1,
+    phase: 'bridging',
+    bridgeProgress: 0.35,
+  });
+  assert.ok(bowPeak.bridgeSpineGlow > 0.9);
+  assert.ok(bowPeak.bridgeLiftPx < -10);
+  assert.ok(bowPeak.left.rotateYDeg > 20 && bowPeak.right.rotateYDeg < -20);
+
+  const bridgeEnd = computeRiffleKinematics({
+    splitProgress: 0.4,
+    cascadeProgress: 1,
+    splitRatio: 0.5,
+    leftThumbProgress: 1,
+    rightThumbProgress: 1,
+    phase: 'bridging',
+    bridgeProgress: 1,
+  });
+  assert.equal(bridgeEnd.waterfallProgress, 1);
+  assert.equal(bridgeEnd.left.opacity, 0);
+  assert.equal(bridgeEnd.bridgeSpineGlow, 0);
+});

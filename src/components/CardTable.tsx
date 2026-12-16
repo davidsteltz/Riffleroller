@@ -22,6 +22,7 @@ import {
   type RifflePlan,
   type ShuffleStyle,
 } from '../engine/shuffleEngine';
+import { computeRiffleKinematics } from '../engine/riffleKinematics';
 import { soundEngine } from '../engine/soundEngine';
 import { hapticsEngine } from '../engine/hapticsEngine';
 import { TABLE_THEMES, type TableThemeId } from '../engine/tableThemes';
@@ -82,6 +83,7 @@ export const CardTable: React.FC<CardTableProps> = ({
   const [splitProgress, setSplitProgress] = useState(0); // 0..1
   const [splitRatio, setSplitRatio] = useState(0.5); // 0.25..0.75
   const [cascadeProgress, setCascadeProgress] = useState(0); // 0..1
+  const [bridgeProgress, setBridgeProgress] = useState(0); // 0..1 during bow-up bridge waterfall
   const [manualSession, setManualSession] = useState<ManualRiffleSession | null>(null);
   const [cutIndex, setCutIndex] = useState(26);
   const [overhandShift, setOverhandShift] = useState(0); // 0..1
@@ -214,7 +216,7 @@ export const CardTable: React.FC<CardTableProps> = ({
       // Lock out held inputs & drags until released so riffles never accidentally loop
       gamepadNeedsReturnRef.current = true;
       keyboardNeedsReleaseRef.current = true;
-      riffleCooldownUntilRef.current = performance.now() + 540;
+      riffleCooldownUntilRef.current = performance.now() + 720;
       keyHoldDurationRef.current = 0;
       buttonHoldStartRef.current = null;
       keyHoldRef.current.buttonSplit = false;
@@ -222,8 +224,11 @@ export const CardTable: React.FC<CardTableProps> = ({
       dragStateRef.current.pointerId = null;
       dragStateRef.current.dualTouch = null;
 
+      stopAnimation();
       setPhase('bridging');
       setCascadeProgress(1);
+      setBridgeProgress(0);
+      setActiveLeaves([]);
       soundEngine.playBridgeSpring();
       hapticsEngine.pulseBridgeSnap();
 
@@ -238,19 +243,31 @@ export const CardTable: React.FC<CardTableProps> = ({
         `Split ${plan.leftPacket.length}/${plan.rightPacket.length} · ${nextDisorder}% mixed`
       );
 
-      scheduleTimeout(() => {
-        setSplitProgress(0);
-        setSplitRatio(0.5);
-        setCascadeProgress(0);
-        setManualSession(null);
-        manualSessionRef.current = null;
-        setActiveLeaves([]);
-        setPhase('idle');
-        activePlanRef.current = null;
-        lastLeafIndexRef.current = -1;
-      }, 300);
+      // Smooth 460ms 3-beat bridge waterfall animation (bow-up -> cascade -> felt settle)
+      const bridgeStart = performance.now();
+      const bridgeDurationMs = 460;
+      const tickBridge = (now: number) => {
+        const t = Math.min(1, (now - bridgeStart) / bridgeDurationMs);
+        setBridgeProgress(t);
+        if (t < 1) {
+          animFrameRef.current = window.requestAnimationFrame(tickBridge);
+        } else {
+          animFrameRef.current = 0;
+          setSplitProgress(0);
+          setSplitRatio(0.5);
+          setCascadeProgress(0);
+          setBridgeProgress(0);
+          setManualSession(null);
+          manualSessionRef.current = null;
+          setActiveLeaves([]);
+          setPhase('idle');
+          activePlanRef.current = null;
+          lastLeafIndexRef.current = -1;
+        }
+      };
+      animFrameRef.current = window.requestAnimationFrame(tickBridge);
     },
-    [onLogEvent, scheduleTimeout]
+    [onLogEvent, stopAnimation]
   );
 
   const commitManualSession = useCallback(
@@ -285,6 +302,7 @@ export const CardTable: React.FC<CardTableProps> = ({
     setSplitProgress(0);
     setSplitRatio(0.5);
     setCascadeProgress(0);
+    setBridgeProgress(0);
     setActiveLeaves([]);
     setPhase('idle');
     soundEngine.playCardFlip();
@@ -632,6 +650,7 @@ export const CardTable: React.FC<CardTableProps> = ({
       setSplitProgress(0);
       setSplitRatio(0.5);
       setCascadeProgress(0);
+      setBridgeProgress(0);
       setManualSession(null);
       manualSessionRef.current = null;
       activePlanRef.current = null;
@@ -657,6 +676,7 @@ export const CardTable: React.FC<CardTableProps> = ({
     setSplitProgress(0);
     setSplitRatio(0.5);
     setCascadeProgress(0);
+    setBridgeProgress(0);
     setManualSession(null);
     manualSessionRef.current = null;
     activePlanRef.current = null;
@@ -923,15 +943,24 @@ export const CardTable: React.FC<CardTableProps> = ({
 
   // Global Keyboard Shortcuts (smooth dual-thumb riffle + single-card precision)
   useEffect(() => {
-    const isInteractiveInput = (target: EventTarget | null) => {
+    const isTextInput = (target: EventTarget | null) => {
       if (!(target instanceof HTMLElement)) return false;
+      if (target instanceof HTMLInputElement && target.type === 'range') return false;
       const tag = target.tagName;
       return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
     };
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (isInteractiveInput(e.target)) return;
+      if (isTextInput(e.target)) return;
       if (document.querySelector('[role="dialog"]')) return;
+      // Preserve native arrow-key scrubbing when a range slider is focused, while letting Q/E/Space/Escape riffle seamlessly
+      if (
+        e.target instanceof HTMLInputElement &&
+        e.target.type === 'range' &&
+        (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.key === 'ArrowDown')
+      ) {
+        return;
+      }
 
       const key = e.key.toLowerCase();
       const targetIsButton = e.target instanceof HTMLButtonElement;
@@ -1314,21 +1343,38 @@ export const CardTable: React.FC<CardTableProps> = ({
       : 0;
 
   const isPartedOrWeaving = shuffleStyle === 'riffle' && (splitProgress > 0.03 || cascadeProgress > 0.03 || phase === 'bridging');
-  const leftLayers = isPartedOrWeaving
-    ? rawLeftCount === 0
-      ? 0
-      : Math.min(6, Math.max(1, Math.ceil(rawLeftCount / 7)))
-    : Math.max(1, Math.ceil(fullStackLayers / 2));
-  const rightLayers = isPartedOrWeaving
-    ? rawRightCount === 0
-      ? 0
-      : Math.min(6, Math.max(1, Math.ceil(rawRightCount / 7)))
-    : Math.max(1, Math.floor(fullStackLayers / 2));
-  const wovenLayers = wovenCount > 0 ? Math.min(8, Math.max(1, Math.ceil(wovenCount / 8))) : 0;
+  const leftLayers =
+    phase === 'bridging'
+      ? Math.max(2, Math.ceil(fullStackLayers / 2))
+      : isPartedOrWeaving
+        ? rawLeftCount === 0
+          ? 0
+          : Math.min(6, Math.max(1, Math.ceil(rawLeftCount / 7)))
+        : Math.max(1, Math.ceil(fullStackLayers / 2));
+  const rightLayers =
+    phase === 'bridging'
+      ? Math.max(2, Math.floor(fullStackLayers / 2))
+      : isPartedOrWeaving
+        ? rawRightCount === 0
+          ? 0
+          : Math.min(6, Math.max(1, Math.ceil(rawRightCount / 7)))
+        : Math.max(1, Math.floor(fullStackLayers / 2));
+  const wovenLayers =
+    phase === 'bridging'
+      ? Math.max(3, fullStackLayers)
+      : wovenCount > 0
+        ? Math.min(8, Math.max(1, Math.ceil(wovenCount / 8)))
+        : 0;
 
-  const packetTiltDeg = Number((splitProgress * 10).toFixed(1));
-  const packetArchYDeg = Number((splitProgress * 16).toFixed(1));
-  const bridgeLiftPx = phase === 'bridging' ? -15 : 0;
+  const kinematics = computeRiffleKinematics({
+    splitProgress,
+    cascadeProgress,
+    splitRatio,
+    leftThumbProgress: manualSession ? manualSession.leftProgress : cascadeProgress,
+    rightThumbProgress: manualSession ? manualSession.rightProgress : cascadeProgress,
+    phase,
+    bridgeProgress,
+  });
 
   const threeCardLabels = deckType === 'tarot' ? ['Past', 'Present', 'Future'] : ['Card I', 'Card II', 'Card III'];
   // Order drawn cards chronologically left-to-right for Fan and 3-Card spreads
@@ -1478,7 +1524,7 @@ export const CardTable: React.FC<CardTableProps> = ({
             onTouchMove={handleTouchMove}
             onTouchEnd={handleTouchEnd}
             style={{ backgroundColor: themeConfig.arenaInnerBg }}
-            className="perspective-1200 relative flex shrink-0 lg:shrink lg:flex-1 min-w-0 h-[312px] sm:h-[388px] w-full [--riffle-spread:58px] sm:[--riffle-spread:116px] xl:[--riffle-spread:122px] cursor-grab active:cursor-grabbing select-none touch-none items-center justify-center rounded-xl border border-dashed border-[#C89B54]/28 shadow-[inset_0_4px_20px_rgba(0,0,0,0.42)]"
+            className="relative flex shrink-0 lg:shrink lg:flex-1 min-w-0 h-[312px] sm:h-[388px] w-full [--riffle-spread:66px] sm:[--riffle-spread:120px] xl:[--riffle-spread:126px] cursor-grab active:cursor-grabbing select-none touch-none items-center justify-center rounded-xl border border-dashed border-[#C89B54]/28 shadow-[inset_0_4px_20px_rgba(0,0,0,0.42)]"
           >
             {deck.length === 0 ? (
               <div className="flex flex-col items-center gap-3 text-center px-4">
@@ -1493,125 +1539,270 @@ export const CardTable: React.FC<CardTableProps> = ({
                 </button>
               </div>
             ) : (
-              <div className="preserve-3d relative flex h-full w-full items-center justify-center pb-6">
+              <div className="relative flex h-full w-full items-center justify-center pb-6">
                 {/* Soft Dynamic Ground Shadow across Felt */}
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute top-[53%] h-[206px] w-[154px] sm:h-[258px] sm:w-[196px] -translate-y-1/2 rounded-[16px] bg-black/48 blur-xl transition-all duration-100"
+                  className="pointer-events-none absolute top-[53%] z-0 h-[206px] w-[154px] sm:h-[258px] sm:w-[196px] -translate-y-1/2 rounded-[16px] bg-black/52 blur-xl transition-all duration-100"
                   style={{
-                    transform: `translate3d(0, ${phase === 'bridging' ? 12 : 6}px, 0) scaleX(${
-                      1 + splitProgress * 1.4
-                    }) scaleY(${phase === 'bridging' ? 1.08 : 1})`,
-                    opacity: phase === 'bridging' ? 0.5 : 0.64,
+                    transform: `translate3d(0, ${kinematics.shadowOffsetY.toFixed(1)}px, 0) scaleX(${kinematics.shadowScaleX.toFixed(3)}) scaleY(${
+                      phase === 'bridging' ? 1.08 : 1
+                    })`,
+                    opacity: kinematics.shadowOpacity,
                   }}
                 />
 
-                {/* Growing Center Woven Bridge Stack (visible as leaves interleave) */}
+                {/* Growing Center Woven Diamond Stack & Bow-Up Bridge Spine */}
                 {wovenLayers > 0 && (
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute h-[214px] w-[152px] sm:h-[268px] sm:w-[192px] transition-transform duration-150 will-change-transform"
+                    className="pointer-events-none absolute z-10 h-[214px] w-[152px] sm:h-[268px] sm:w-[192px] will-change-transform"
                     style={{
-                      transform: `translate3d(0, ${bridgeLiftPx + 8 - wovenLayers * 1.1}px, 0) rotateX(${
-                        phase === 'bridging' ? 16 : 6
-                      }deg) scale(${phase === 'bridging' ? 1.04 : 0.99})`,
+                      transform: `perspective(1100px) translate3d(0, ${(kinematics.bridgeLiftPx + 8 - wovenLayers * 1.05).toFixed(1)}px, 0) rotateX(${kinematics.bridgeArchXDeg.toFixed(1)}deg) scale(${kinematics.bridgeScale.toFixed(3)})`,
+                      transition: phase === 'bridging' ? 'none' : 'transform 140ms cubic-bezier(0.16, 1, 0.3, 1)',
                     }}
                   >
-                    {Array.from({ length: wovenLayers }).map((_, i) => (
-                      <div
-                        key={i}
-                        className="absolute inset-0 rounded-[12px] border border-[#D8CEB6]/75 bg-[#EFE8D5]"
-                        style={{
-                          transform: `translate3d(${i % 2 === 0 ? -1.4 : 1.4}px, ${(wovenLayers - i) * 2.2}px, 0)`,
-                        }}
+                    {Array.from({ length: wovenLayers }).map((_, i) => {
+                      const interlockOffset =
+                        phase === 'bridging'
+                          ? (i % 2 === 0 ? -2.2 : 2.2) * (1 - kinematics.waterfallProgress)
+                          : i % 2 === 0
+                            ? -2.6
+                            : 2.6;
+                      return (
+                        <div
+                          key={i}
+                          className="absolute inset-0 rounded-[12px] border border-[#DDD3BC]/80 bg-[#EFE8D5]"
+                          style={{
+                            transform: `translate3d(${interlockOffset.toFixed(2)}px, ${(wovenLayers - i) * 2.2}px, 0)`,
+                          }}
+                        />
+                      );
+                    })}
+                    <div className="relative h-full w-full overflow-hidden rounded-[12px]">
+                      <CardBackArt
+                        deckType={deckType}
+                        className="relative h-full w-full shadow-[0_16px_30px_rgba(0,0,0,0.5)]"
                       />
-                    ))}
-                    <CardBackArt
-                      deckType={deckType}
-                      className="relative h-full w-full shadow-[0_16px_30px_rgba(0,0,0,0.5)]"
-                    />
+                      {/* Arched spine highlight visible during bow-up bridge */}
+                      {kinematics.bridgeSpineGlow > 0.02 && (
+                        <div
+                          className="pointer-events-none absolute inset-0"
+                          style={{
+                            opacity: kinematics.bridgeSpineGlow * 0.72,
+                            background:
+                              'linear-gradient(90deg, rgba(0,0,0,0.24) 0%, rgba(255,244,214,0.28) 48%, rgba(255,250,235,0.42) 50%, rgba(255,244,214,0.22) 52%, rgba(0,0,0,0.26) 100%)',
+                          }}
+                        />
+                      )}
+                    </div>
                   </div>
                 )}
 
-                {/* Left Packet (dynamically thins as left cards drop into bridge) */}
+                {/* Rapid Cascading Bow-Up Bridge Waterfall Leaves */}
+                {phase === 'bridging' && (
+                  <div
+                    key={`bridge-wf-${shuffleCount}`}
+                    aria-hidden="true"
+                    className="pointer-events-none absolute z-30 flex items-center justify-center"
+                  >
+                    {Array.from({ length: 9 }).map((_, idx) => {
+                      const fromLeft = idx % 2 === 0;
+                      const startX = (fromLeft ? -1 : 1) * (20 - idx * 1.8);
+                      const rot = (fromLeft ? -1 : 1) * (5.5 - idx * 0.5);
+                      const endY = (8 - idx) * 0.7;
+                      return (
+                        <div
+                          key={idx}
+                          className="bridge-waterfall-card pointer-events-none absolute h-[212px] w-[150px] sm:h-[266px] sm:w-[190px] will-change-transform"
+                          style={
+                            {
+                              animationDelay: `${68 + idx * 18}ms`,
+                              '--wf-start-x': `${startX.toFixed(1)}px`,
+                              '--wf-rot': `${rot.toFixed(1)}deg`,
+                              '--wf-end-y': `${endY.toFixed(1)}px`,
+                            } as React.CSSProperties
+                          }
+                        >
+                          <CardBackArt
+                            deckType={deckType}
+                            className="h-full w-full shadow-[0_10px_18px_rgba(0,0,0,0.34)]"
+                          />
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {/* Left Packet (corner-to-corner V-interlock + live thumb curl + split seam glint) */}
                 {leftLayers > 0 && (
                   <div
-                    className="absolute h-[214px] w-[152px] sm:h-[268px] sm:w-[192px] transition-transform duration-100 will-change-transform"
+                    className="absolute z-20 h-[214px] w-[152px] sm:h-[268px] sm:w-[192px] will-change-transform"
                     style={{
                       transform:
                         shuffleStyle === 'overhand'
                           ? `translate3d(${-overhandShift * 42}px, ${-overhandShift * 26}px, 0) rotate(${-overhandShift * 7}deg)`
                           : phase === 'cutting'
                             ? 'translate3d(-88px, -16px, 0) rotate(-6deg)'
-                            : `translate3d(calc(var(--riffle-spread) * ${-splitProgress}), ${-splitProgress * 8 + bridgeLiftPx * 0.5}px, 0) rotate(${-packetTiltDeg}deg) rotateY(${packetArchYDeg}deg) rotateX(${
-                                splitProgress * 7
-                              }deg)`,
-                      opacity: phase === 'bridging' && wovenCount >= totalInDeck ? 0 : 1,
+                            : `perspective(1100px) translate3d(calc(var(--riffle-spread) * ${kinematics.left.spreadFactor.toFixed(3)}), ${kinematics.left.liftPx.toFixed(1)}px, 0) rotate(${kinematics.left.rotateZDeg.toFixed(1)}deg) rotateY(${kinematics.left.rotateYDeg.toFixed(1)}deg) rotateX(${kinematics.left.rotateXDeg.toFixed(1)}deg) scale(${kinematics.left.scale.toFixed(3)})`,
+                      opacity: kinematics.left.opacity,
+                      transition: phase === 'bridging' ? 'none' : 'transform 105ms cubic-bezier(0.2, 0.9, 0.3, 1), opacity 100ms linear',
                     }}
                   >
                     {Array.from({ length: leftLayers }).map((_, i) => (
                       <div
                         key={i}
-                        className="pointer-events-none absolute inset-0 rounded-[12px] border border-[#D6CCB2]/70 bg-[#F0E9D8]"
+                        className="pointer-events-none absolute inset-0 rounded-[12px] border border-[#D8CEB5]/75 bg-[#F2EBDA]"
                         style={{
-                          transform: `translate3d(${-i * 0.4}px, ${(i + 1) * 2.4}px, 0)`,
+                          transform: `translate3d(${-i * 0.45}px, ${(i + 1) * 2.4}px, 0)`,
                         }}
                       />
                     ))}
-                    <CardBackArt deckType={deckType} className="relative h-full w-full" />
+                    <div className="relative h-full w-full overflow-hidden rounded-[12px]">
+                      <CardBackArt deckType={deckType} className="relative h-full w-full" />
+
+                      {/* Live Inner-Corner Paper Bend & Curl Specular Shading */}
+                      {shuffleStyle === 'riffle' && kinematics.left.curlTension > 0.03 && (
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-0"
+                          style={{
+                            opacity: kinematics.left.curlTension,
+                            background:
+                              'linear-gradient(122deg, rgba(0,0,0,0) 42%, rgba(255,244,214,0.22) 72%, rgba(255,250,235,0.34) 84%, rgba(0,0,0,0.32) 100%)',
+                          }}
+                        />
+                      )}
+
+                      {/* Tactile Overhead Thumb-Press Shadow (inner-bottom thumb grip zone) */}
+                      {shuffleStyle === 'riffle' && kinematics.left.thumbShadowOpacity > 0.04 && (
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-0"
+                          style={{
+                            opacity: kinematics.left.thumbShadowOpacity,
+                            background:
+                              'radial-gradient(ellipse 52% 40% at 88% 82%, rgba(18,12,8,0.46) 0%, rgba(28,18,10,0.2) 52%, transparent 80%)',
+                          }}
+                        />
+                      )}
+
+                      {/* Cream Parchment Card-Edge Split Seam Preview Glint */}
+                      {shuffleStyle === 'riffle' && kinematics.left.seamGlintOpacity > 0.04 && (
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute right-0 top-[6px] bottom-[6px] w-[4px] rounded-r-[8px]"
+                          style={{
+                            opacity: kinematics.left.seamGlintOpacity,
+                            background:
+                              'linear-gradient(180deg, rgba(255,248,230,0.25) 0%, rgba(255,248,228,0.92) 48%, rgba(235,220,185,0.35) 100%)',
+                            boxShadow: '-1px 0 6px rgba(255,244,214,0.45)',
+                          }}
+                        />
+                      )}
+                    </div>
                   </div>
                 )}
 
-                {/* Right Packet (dynamically thins as right cards drop into bridge) */}
+                {/* Right Packet (corner-to-corner V-interlock + live thumb curl + split seam glint) */}
                 {rightLayers > 0 && (
                   <div
-                    className="absolute h-[214px] w-[152px] sm:h-[268px] sm:w-[192px] transition-transform duration-100 will-change-transform"
+                    className="absolute z-20 h-[214px] w-[152px] sm:h-[268px] sm:w-[192px] will-change-transform"
                     style={{
                       transform:
                         shuffleStyle === 'overhand'
                           ? `translate3d(${overhandShift * 34}px, ${overhandShift * 14}px, 0) rotate(${overhandShift * 4}deg)`
                           : phase === 'cutting'
                             ? 'translate3d(88px, 16px, 0) rotate(6deg)'
-                            : `translate3d(calc(var(--riffle-spread) * ${splitProgress}), ${-splitProgress * 8 + bridgeLiftPx * 0.5}px, 0) rotate(${packetTiltDeg}deg) rotateY(${-packetArchYDeg}deg) rotateX(${
-                                splitProgress * 7
-                              }deg)`,
-                      opacity: phase === 'bridging' && wovenCount >= totalInDeck ? 0 : 1,
+                            : `perspective(1100px) translate3d(calc(var(--riffle-spread) * ${kinematics.right.spreadFactor.toFixed(3)}), ${kinematics.right.liftPx.toFixed(1)}px, 0) rotate(${kinematics.right.rotateZDeg.toFixed(1)}deg) rotateY(${kinematics.right.rotateYDeg.toFixed(1)}deg) rotateX(${kinematics.right.rotateXDeg.toFixed(1)}deg) scale(${kinematics.right.scale.toFixed(3)})`,
+                      opacity: kinematics.right.opacity,
+                      transition: phase === 'bridging' ? 'none' : 'transform 105ms cubic-bezier(0.2, 0.9, 0.3, 1), opacity 100ms linear',
                     }}
                   >
                     {Array.from({ length: rightLayers }).map((_, i) => (
                       <div
                         key={i}
-                        className="pointer-events-none absolute inset-0 rounded-[12px] border border-[#D6CCB2]/70 bg-[#F0E9D8]"
+                        className="pointer-events-none absolute inset-0 rounded-[12px] border border-[#D8CEB5]/75 bg-[#F2EBDA]"
                         style={{
-                          transform: `translate3d(${i * 0.4}px, ${(i + 1) * 2.4}px, 0)`,
+                          transform: `translate3d(${i * 0.45}px, ${(i + 1) * 2.4}px, 0)`,
                         }}
                       />
                     ))}
-                    <CardBackArt deckType={deckType} className="relative h-full w-full" />
+                    <div className="relative h-full w-full overflow-hidden rounded-[12px]">
+                      <CardBackArt deckType={deckType} className="relative h-full w-full" />
+
+                      {/* Live Inner-Corner Paper Bend & Curl Specular Shading */}
+                      {shuffleStyle === 'riffle' && kinematics.right.curlTension > 0.03 && (
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-0"
+                          style={{
+                            opacity: kinematics.right.curlTension,
+                            background:
+                              'linear-gradient(238deg, rgba(0,0,0,0) 42%, rgba(255,244,214,0.22) 72%, rgba(255,250,235,0.34) 84%, rgba(0,0,0,0.32) 100%)',
+                          }}
+                        />
+                      )}
+
+                      {/* Tactile Overhead Thumb-Press Shadow (inner-bottom thumb grip zone) */}
+                      {shuffleStyle === 'riffle' && kinematics.right.thumbShadowOpacity > 0.04 && (
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-0"
+                          style={{
+                            opacity: kinematics.right.thumbShadowOpacity,
+                            background:
+                              'radial-gradient(ellipse 52% 40% at 12% 82%, rgba(18,12,8,0.46) 0%, rgba(28,18,10,0.2) 52%, transparent 80%)',
+                          }}
+                        />
+                      )}
+
+                      {/* Cream Parchment Card-Edge Split Seam Preview Glint */}
+                      {shuffleStyle === 'riffle' && kinematics.right.seamGlintOpacity > 0.04 && (
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute left-0 top-[6px] bottom-[6px] w-[4px] rounded-l-[8px]"
+                          style={{
+                            opacity: kinematics.right.seamGlintOpacity,
+                            background:
+                              'linear-gradient(180deg, rgba(255,248,230,0.25) 0%, rgba(255,248,228,0.92) 48%, rgba(235,220,185,0.35) 100%)',
+                            boxShadow: '1px 0 6px rgba(255,244,214,0.45)',
+                          }}
+                        />
+                      )}
+                    </div>
                   </div>
                 )}
 
-                {/* Fluttering Interleaving Riffle Leaves in the Center Bridge */}
-                {activeLeaves.map((leaf) => {
-                  const isLeft = leaf.side === 'left';
-                  const archLift = phase === 'bridging' ? -20 + leaf.index * 1.5 : -18 + leaf.index * 1.6;
-                  return (
-                    <div
-                      key={leaf.id}
-                      className="pointer-events-none absolute h-[208px] w-[148px] sm:h-[260px] sm:w-[186px] transition-transform duration-75 will-change-transform"
-                      style={{
-                        transform: `translate3d(${isLeft ? -18 + leaf.index * 1.4 : 18 - leaf.index * 1.4}px, ${archLift}px, 0) rotate(${
-                          isLeft ? -5.5 + leaf.index * 0.4 : 5.5 - leaf.index * 0.4
-                        }deg) rotateY(${isLeft ? 10 : -10}deg) scale(${phase === 'bridging' ? 1.04 : 0.98})`,
-                      }}
-                    >
-                      <CardBackArt
-                        deckType={deckType}
-                        className="h-full w-full opacity-95 shadow-[0_10px_18px_rgba(0,0,0,0.4)]"
-                      />
-                    </div>
-                  );
-                })}
+                {/* Individual Parabolic Falling Riffle Leaves Peeling Off Left/Right Corners */}
+                {phase !== 'bridging' &&
+                  activeLeaves.map((leaf) => {
+                    const isLeft = leaf.side === 'left';
+                    const endX = (isLeft ? -11 : 11) + (leaf.id % 3 - 1) * 1.4;
+                    const endY = 5 - leaf.index * 0.9;
+                    const endRot = (isLeft ? -2.4 : 2.4) + (leaf.id % 3 - 1) * 0.45;
+                    return (
+                      <div
+                        key={leaf.id}
+                        className={`pointer-events-none absolute h-[210px] w-[150px] sm:h-[264px] sm:w-[188px] will-change-transform ${
+                          isLeft ? 'riffle-leaf-left' : 'riffle-leaf-right'
+                        }`}
+                        style={
+                          {
+                            zIndex: 30 + leaf.index,
+                            '--leaf-end-x': `${endX.toFixed(1)}px`,
+                            '--leaf-end-y': `${endY.toFixed(1)}px`,
+                            '--leaf-end-rot': `${endRot.toFixed(1)}deg`,
+                          } as React.CSSProperties
+                        }
+                      >
+                        <CardBackArt
+                          deckType={deckType}
+                          className="h-full w-full shadow-[0_12px_20px_rgba(0,0,0,0.44)]"
+                        />
+                      </div>
+                    );
+                  })}
 
                 {/* Cut Position Indicator when in Cut Mode */}
                 {shuffleStyle === 'cut' && (
