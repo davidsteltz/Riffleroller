@@ -94,6 +94,15 @@ const FINISH_PALETTES: Record<DieFinish | 'brass', DiePalette> = {
     accent: '#E2B86B',
     specularOpacity: 0.36,
   },
+  plum: {
+    hi: '#8F4D7B',
+    fill: '#5B294D',
+    shade: '#2E1126',
+    stroke: '#DFB67E',
+    ink: '#FAF4EA',
+    accent: '#F0C77B',
+    specularOpacity: 0.4,
+  },
 };
 
 const D6_PIP_COORDS: Record<number, Array<[number, number]>> = {
@@ -163,6 +172,34 @@ export const DieVisual: React.FC<DieVisualProps> = ({
 
   const renderShape = () => {
     switch (die.sides) {
+      case 2:
+        return (
+          <>
+            <circle
+              cx="40"
+              cy="40"
+              r="31"
+              fill={`url(#${gradBodyId})`}
+              stroke={palette.stroke}
+              strokeWidth="2.4"
+            />
+            <circle
+              cx="40"
+              cy="40"
+              r="25"
+              fill="none"
+              stroke={palette.stroke}
+              strokeWidth="1.2"
+              strokeDasharray="3 2.5"
+              opacity="0.72"
+            />
+            <path
+              d="M16,28 A27,27 0 0,1 62,22 Q40,32 16,44 Z"
+              fill={`url(#${gradSheenId})`}
+              opacity={palette.specularOpacity}
+            />
+          </>
+        );
       case 4:
         return (
           <>
@@ -278,7 +315,6 @@ export const DieVisual: React.FC<DieVisualProps> = ({
           </>
         );
       case 20:
-      default:
         return (
           <>
             <polygon
@@ -300,6 +336,28 @@ export const DieVisual: React.FC<DieVisualProps> = ({
             <line x1="40" y1="5" x2="40" y2="15" stroke={palette.stroke} strokeWidth="1.1" opacity="0.62" />
             <line x1="70" y1="22" x2="62" y2="55" stroke={palette.stroke} strokeWidth="1.1" opacity="0.62" />
             <line x1="10" y1="22" x2="18" y2="55" stroke={palette.stroke} strokeWidth="1.1" opacity="0.62" />
+          </>
+        );
+      default:
+        // Custom polyhedron (d3, d5, d7, d24, d30, d1000, etc.): bespoke 10-facet jewel medallion
+        return (
+          <>
+            <polygon
+              points="40,5 60,11 73,29 73,51 60,69 40,75 20,69 7,51 7,29 20,11"
+              fill={`url(#${gradBodyId})`}
+              stroke={palette.stroke}
+              strokeWidth="2.2"
+              strokeLinejoin="round"
+            />
+            <polygon points="40,5 60,11 73,29 58,34 40,17" fill={palette.shade} opacity="0.26" />
+            <polygon points="40,5 40,17 22,34 7,29 20,11" fill={`url(#${gradSheenId})`} opacity={palette.specularOpacity} />
+            <polygon
+              points="40,17 58,26 62,46 50,62 30,62 18,46 22,26"
+              fill={palette.shade}
+              opacity="0.22"
+              stroke={palette.stroke}
+              strokeWidth="1.15"
+            />
           </>
         );
     }
@@ -360,12 +418,20 @@ export const DieVisual: React.FC<DieVisualProps> = ({
             {die.sides !== 6 && (
               <text
                 x="40"
-                y={die.sides === 4 ? '52' : '46'}
+                y={die.sides === 4 ? '52' : displayValue.length >= 4 ? '44' : '46'}
                 textAnchor="middle"
                 fill={isMaxCrit ? '#F5C463' : palette.ink}
                 fontFamily="JetBrains Mono, monospace"
                 fontWeight="700"
-                fontSize={die.sides === 100 ? '17' : '20'}
+                fontSize={
+                  displayValue.length >= 4
+                    ? '13'
+                    : displayValue.length === 3
+                      ? '16'
+                      : die.sides === 100
+                        ? '17'
+                        : '20'
+                }
                 style={{
                   filter:
                     materialPreset === 'ivory' || materialPreset === 'brass'

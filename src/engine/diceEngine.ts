@@ -1,4 +1,16 @@
-export type DieSides = 4 | 6 | 8 | 10 | 12 | 20 | 100;
+export type StandardDieSides = 4 | 6 | 8 | 10 | 12 | 20 | 100;
+export type DieSides = number;
+
+export const MIN_CUSTOM_SIDES = 2;
+export const MAX_CUSTOM_SIDES = 1000;
+
+export function sanitizeDieSides(raw: number): number | null {
+  if (!Number.isFinite(raw)) return null;
+  const rounded = Math.trunc(raw);
+  if (rounded !== raw) return null;
+  if (rounded < MIN_CUSTOM_SIDES || rounded > MAX_CUSTOM_SIDES) return null;
+  return rounded;
+}
 
 export interface DieInstance {
   id: string;
@@ -14,7 +26,7 @@ export interface DieInstance {
   finish: DieFinish;
 }
 
-export type DieFinish = 'ivory' | 'emerald' | 'obsidian' | 'amber' | 'crimson' | 'slate' | 'cobalt';
+export type DieFinish = 'ivory' | 'emerald' | 'obsidian' | 'amber' | 'crimson' | 'slate' | 'cobalt' | 'plum';
 
 export interface DicePreset {
   id: string;
@@ -44,20 +56,21 @@ export const DICE_PRESETS: DicePreset[] = [
 let dieCounter = 1;
 
 export function getFinishForSides(sides: DieSides): DieFinish {
-  return DIE_TYPES.find((d) => d.sides === sides)?.finish ?? 'ivory';
+  return DIE_TYPES.find((d) => d.sides === sides)?.finish ?? 'plum';
 }
 
 export function createDie(sides: DieSides, index = 0, total = 1, rng: () => number = Math.random): DieInstance {
+  const safeSides = sanitizeDieSides(sides) ?? 6;
   const pos = computeTidySlot(index, Math.max(1, total));
   return {
-    id: `die-${sides}-${dieCounter++}`,
-    sides,
-    value: rollDieFace(sides, rng),
+    id: `die-${safeSides}-${dieCounter++}`,
+    sides: safeSides,
+    value: rollDieFace(safeSides, rng),
     held: false,
     x: pos.x,
     y: pos.y,
     rotation: Math.round((rng() - 0.5) * 18),
-    finish: getFinishForSides(sides),
+    finish: getFinishForSides(safeSides),
   };
 }
 

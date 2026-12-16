@@ -1,11 +1,14 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Dices, Plus, RotateCcw, Trash2, Unlock } from 'lucide-react';
+import { Dices, Plus, RotateCcw, Trash2, Unlock, X } from 'lucide-react';
 import {
   DICE_PRESETS,
   DIE_TYPES,
+  MAX_CUSTOM_SIDES,
+  MIN_CUSTOM_SIDES,
   castDicePool,
   createDiceFromSides,
   createDie,
+  sanitizeDieSides,
   summarizeDicePool,
   type DieInstance,
   type DieSides,
@@ -71,6 +74,11 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
   const [shakeEnergy, setShakeEnergy] = useState(0); // 0..1
   const [rollCount, setRollCount] = useState(0);
   const [announcement, setAnnouncement] = useState('Dice tray ready with 2d6 and 1d20.');
+  const [customOpen, setCustomOpen] = useState(false);
+  const [customSidesInput, setCustomSidesInput] = useState('30');
+  const [customError, setCustomError] = useState<string | null>(null);
+  const customInputRef = useRef<HTMLInputElement | null>(null);
+  const customTriggerRef = useRef<HTMLButtonElement | null>(null);
 
   const diceRef = useRef(dice);
   diceRef.current = dice;
@@ -165,18 +173,54 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
   );
 
   const handleAddDie = useCallback((sides: DieSides) => {
+    const safeSides = sanitizeDieSides(sides);
+    if (safeSides === null) return;
     setDice((prev) => {
       if (prev.length >= MAX_DICE) {
         setAnnouncement(`Tray holds up to ${MAX_DICE} dice at once.`);
         return prev;
       }
-      const next = [...prev, createDie(sides, prev.length, prev.length + 1)];
+      const next = [...prev, createDie(safeSides, prev.length, prev.length + 1)];
       soundEngine.playDiceRattle(0.35);
       hapticsEngine.pulseCardTap();
-      setAnnouncement(`Added d${sides}. Tray now has ${next.length} dice.`);
+      setAnnouncement(`Added d${safeSides}. Tray now has ${next.length} dice.`);
       return next;
     });
   }, []);
+
+  const handleOpenCustomDie = useCallback(() => {
+    setCustomError(null);
+    setCustomOpen(true);
+    window.requestAnimationFrame(() => {
+      customInputRef.current?.focus();
+      customInputRef.current?.select();
+    });
+  }, []);
+
+  const handleCloseCustomDie = useCallback(() => {
+    setCustomOpen(false);
+    setCustomError(null);
+    window.requestAnimationFrame(() => {
+      customTriggerRef.current?.focus();
+    });
+  }, []);
+
+  const handleSubmitCustomDie = useCallback(
+    (e: React.FormEvent) => {
+      e.preventDefault();
+      const trimmed = customSidesInput.trim();
+      const parsed = /^\d+$/.test(trimmed) ? Number(trimmed) : Number.NaN;
+      const valid = sanitizeDieSides(parsed);
+      if (valid === null) {
+        setCustomError(`Enter ${MIN_CUSTOM_SIDES}–${MAX_CUSTOM_SIDES}`);
+        return;
+      }
+      setCustomError(null);
+      handleAddDie(valid);
+      setCustomOpen(false);
+    },
+    [customSidesInput, handleAddDie]
+  );
 
   const handleRemoveLastDie = useCallback(() => {
     setDice((prev) => {
@@ -410,6 +454,75 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
               {dt.label}
             </button>
           ))}
+
+          {/* Custom dX Die Composer */}
+          {customOpen ? (
+            <form
+              onSubmit={handleSubmitCustomDie}
+              style={{ backgroundColor: themeConfig.controlTrayBg }}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#C89B54]/65 px-2 py-1"
+            >
+              <label htmlFor="custom-die-sides" className="pl-1 text-xs font-mono font-semibold text-[#E6C580]">
+                d
+              </label>
+              <input
+                ref={customInputRef}
+                id="custom-die-sides"
+                type="number"
+                inputMode="numeric"
+                min={MIN_CUSTOM_SIDES}
+                max={MAX_CUSTOM_SIDES}
+                step={1}
+                value={customSidesInput}
+                onChange={(e) => {
+                  setCustomSidesInput(e.target.value);
+                  if (customError) setCustomError(null);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape') {
+                    e.preventDefault();
+                    handleCloseCustomDie();
+                  }
+                }}
+                aria-label={`Custom die sides (${MIN_CUSTOM_SIDES} to ${MAX_CUSTOM_SIDES})`}
+                aria-invalid={customError ? true : undefined}
+                className="w-16 rounded bg-[#FAF7F0]/10 px-1.5 py-1 text-xs font-mono text-[#FAF7F0] tabular-nums focus:outline-none focus:ring-1 focus:ring-[#C89B54]"
+              />
+              <button
+                type="submit"
+                disabled={dice.length >= MAX_DICE}
+                className="rounded-md bg-[#C89B54] px-2.5 py-1 text-xs font-semibold text-[#111915] hover:bg-[#D7AC67] disabled:opacity-40 transition-colors whitespace-nowrap"
+              >
+                Add
+              </button>
+              <button
+                type="button"
+                onClick={handleCloseCustomDie}
+                aria-label="Cancel custom die"
+                className="flex h-6 w-6 items-center justify-center rounded text-[#B9C8C0] hover:bg-[#FAF7F0]/10 hover:text-[#FAF7F0] transition-colors"
+              >
+                <X className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+              {customError && (
+                <span role="alert" className="pr-1 text-[11px] font-medium text-[#F5B096] whitespace-nowrap">
+                  {customError}
+                </span>
+              )}
+            </form>
+          ) : (
+            <button
+              ref={customTriggerRef}
+              type="button"
+              onClick={handleOpenCustomDie}
+              disabled={dice.length >= MAX_DICE}
+              aria-label="Add custom sided die (dX)"
+              style={{ backgroundColor: themeConfig.controlTrayBg }}
+              className="inline-flex items-center gap-1 rounded-lg border border-[#C89B54]/40 px-3 py-2 text-xs font-mono font-medium text-[#F2D59B] hover:border-[#C89B54] hover:brightness-125 disabled:opacity-40 transition-all whitespace-nowrap shrink-0"
+            >
+              <Plus className="h-3 w-3 text-[#C89B54]" aria-hidden="true" />
+              dX
+            </button>
+          )}
         </div>
 
         <div className="flex flex-wrap items-center gap-2">

@@ -189,3 +189,24 @@ test('diceEngine rolls valid ranges, preserves held dice, and sums accurately', 
   assert.equal(summary.heldCount, 1);
   assert.equal(summary.notation, '1d4 + 1d6 + 1d8 + 1d20 + 1d100');
 });
+
+test('custom die sides validate cleanly (2..1000) and roll in exact bounds', async () => {
+  const { sanitizeDieSides } = await import('./diceEngine');
+  assert.equal(sanitizeDieSides(2), 2);
+  assert.equal(sanitizeDieSides(30), 30);
+  assert.equal(sanitizeDieSides(1000), 1000);
+  assert.equal(sanitizeDieSides(1), null);
+  assert.equal(sanitizeDieSides(0), null);
+  assert.equal(sanitizeDieSides(-6), null);
+  assert.equal(sanitizeDieSides(1001), null);
+  assert.equal(sanitizeDieSides(Number.NaN), null);
+  assert.equal(sanitizeDieSides(6.5), null);
+
+  const rng = makeSeededRng(777);
+  const customPool = createDiceFromSides([2, 7, 30, 1000], rng);
+  const cast = castDicePool(customPool, 0.8, rng);
+  for (const die of cast) {
+    assert.ok(die.value >= 1 && die.value <= die.sides);
+  }
+  assert.equal(summarizeDicePool(cast).notation, '1d2 + 1d7 + 1d30 + 1d1000');
+});
