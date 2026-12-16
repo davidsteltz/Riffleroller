@@ -148,7 +148,7 @@ export default function App() {
             }}
             className="font-display text-base sm:text-xl font-semibold tracking-tight text-[#FAF7F0] whitespace-nowrap shrink-0"
           >
-            Riffle &amp; Roll
+            Riffleroller
           </a>
 
           {/* Zone 2: 4 concise single-line navigation links */}
