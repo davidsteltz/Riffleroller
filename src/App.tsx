@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Volume2, VolumeX } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import { CardTable } from './components/CardTable';
 import { DiceTray } from './components/DiceTray';
 import {
-  AudioSettingsPopover,
   ControlsGuideModal,
   HistoryDrawer,
+  ParlorMenuDrawer,
   type HistoryEntry,
 } from './components/Overlays';
 import { soundEngine } from './engine/soundEngine';
@@ -71,7 +71,7 @@ export default function App() {
   const [prefs, setPrefs] = useState<Preferences>(loadPreferences);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [controlsOpen, setControlsOpen] = useState(false);
-  const [audioOpen, setAudioOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [history, setHistory] = useState<HistoryEntry[]>([]);
   const [feltError, setFeltError] = useState(false);
 
@@ -192,13 +192,12 @@ export default function App() {
         Skip to tabletop
       </a>
 
-      {/* Strict 3-Zone Top Bar Contract */}
+      {/* Quiet Editorial Top Bar: 3rem Wordmark + Unified Menu Flyout Trigger */}
       <header
         className="sticky top-0 z-40 border-b border-[#C89B54]/20 backdrop-blur-md transition-colors duration-300"
         style={{ backgroundColor: activeTheme.headerBg }}
       >
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 sm:gap-8 px-3 sm:px-6">
-          {/* Zone 1: Single-element brand wordmark */}
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-6 px-4 py-3 sm:px-6 sm:py-4">
           <a
             href="#tabletop"
             onClick={(e) => {
@@ -206,111 +205,36 @@ export default function App() {
               setMode('cards');
               setHistoryOpen(false);
               setControlsOpen(false);
-              setAudioOpen(false);
+              setMenuOpen(false);
             }}
-            className="font-display wordmark-display text-base sm:text-xl font-semibold text-[#FAF7F0] whitespace-nowrap shrink-0 py-2"
+            className="font-display wordmark-display text-[2.1rem] sm:text-[3rem] font-semibold text-[#FAF7F0] whitespace-nowrap shrink-0"
           >
             Riffleroller
           </a>
 
-          {/* Zone 2: 4 concise single-line navigation links */}
-          <nav aria-label="Primary" className="flex items-center gap-1 sm:gap-7 text-xs sm:text-sm font-medium">
-            <button
-              type="button"
-              onClick={() => {
-                setMode('cards');
-                setHistoryOpen(false);
-                setControlsOpen(false);
-                setAudioOpen(false);
-              }}
-              aria-current={mode === 'cards' ? 'page' : undefined}
-              className={`cursor-pointer min-h-[40px] px-2 sm:px-0.5 inline-flex items-center transition-colors whitespace-nowrap shrink-0 border-b-2 ${
-                mode === 'cards'
-                  ? 'border-[#C89B54] text-[#FAF7F0]'
-                  : 'border-transparent text-[#B5C4BD] hover:text-[#FAF7F0]'
-              }`}
-            >
-              <span className="sm:hidden">Cards</span>
-              <span className="hidden sm:inline">Card Table</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setMode('dice');
-                setHistoryOpen(false);
-                setControlsOpen(false);
-                setAudioOpen(false);
-              }}
-              aria-current={mode === 'dice' ? 'page' : undefined}
-              className={`cursor-pointer min-h-[40px] px-2 sm:px-0.5 inline-flex items-center transition-colors whitespace-nowrap shrink-0 border-b-2 ${
-                mode === 'dice'
-                  ? 'border-[#C89B54] text-[#FAF7F0]'
-                  : 'border-transparent text-[#B5C4BD] hover:text-[#FAF7F0]'
-              }`}
-            >
-              <span className="sm:hidden">Dice</span>
-              <span className="hidden sm:inline">Dice Tray</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setControlsOpen(false);
-                setAudioOpen(false);
-                setHistoryOpen((open) => !open);
-              }}
-              aria-expanded={historyOpen}
-              className={`cursor-pointer min-h-[40px] px-2 sm:px-0.5 inline-flex items-center border-b-2 transition-colors whitespace-nowrap shrink-0 ${
-                historyOpen
-                  ? 'border-[#C89B54] text-[#FAF7F0]'
-                  : 'border-transparent text-[#B5C4BD] hover:text-[#FAF7F0]'
-              }`}
-            >
-              <span className="sm:hidden">Log</span>
-              <span className="hidden sm:inline">Table Log</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setHistoryOpen(false);
-                setAudioOpen(false);
-                setControlsOpen((open) => !open);
-              }}
-              aria-expanded={controlsOpen}
-              className={`hidden sm:inline-flex cursor-pointer min-h-[40px] px-0.5 items-center border-b-2 transition-colors whitespace-nowrap shrink-0 ${
-                controlsOpen
-                  ? 'border-[#C89B54] text-[#FAF7F0]'
-                  : 'border-transparent text-[#B5C4BD] hover:text-[#FAF7F0]'
-              }`}
-            >
-              Input Guide
-            </button>
-          </nav>
-
-          {/* Zone 3: 1 primary header control */}
-          <div className="shrink-0">
-            <button
-              type="button"
-              onClick={() => {
-                setHistoryOpen(false);
-                setControlsOpen(false);
-                setAudioOpen((o) => !o);
-              }}
-              aria-expanded={audioOpen}
-              aria-label="Open table surface, audio, and haptics settings"
-              className={`cursor-pointer inline-flex items-center justify-center gap-2 rounded-lg border px-2.5 sm:px-3.5 py-2 text-xs font-medium text-[#FAF7F0] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54] ${
-                audioOpen
-                  ? 'border-[#C89B54] bg-[#C89B54]/20'
-                  : 'border-[#C89B54]/35 bg-[#FAF7F0]/8 hover:bg-[#FAF7F0]/14'
-              }`}
-            >
-              {prefs.soundEnabled ? (
-                <Volume2 className="h-4 w-4 sm:h-3.5 sm:w-3.5 text-[#C89B54]" aria-hidden="true" />
-              ) : (
-                <VolumeX className="h-4 w-4 sm:h-3.5 sm:w-3.5 text-[#9CB0A6]" aria-hidden="true" />
-              )}
-              <span className="hidden sm:inline">Table &amp; Audio</span>
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setHistoryOpen(false);
+              setControlsOpen(false);
+              setMenuOpen((open) => !open);
+            }}
+            aria-expanded={menuOpen}
+            aria-controls="parlor-menu-drawer"
+            aria-label={menuOpen ? 'Close navigation and table settings menu' : 'Open navigation and table settings menu'}
+            className={`cursor-pointer inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-xl border px-3 sm:px-4 py-2 text-sm font-medium text-[#FAF7F0] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54] ${
+              menuOpen
+                ? 'border-[#C89B54] bg-[#C89B54]/20'
+                : 'border-[#C89B54]/35 bg-[#FAF7F0]/8 hover:bg-[#FAF7F0]/14'
+            }`}
+          >
+            {menuOpen ? (
+              <X className="h-5 w-5 text-[#E6C580]" aria-hidden="true" />
+            ) : (
+              <Menu className="h-5 w-5 text-[#E6C580]" aria-hidden="true" />
+            )}
+            <span className="hidden sm:inline">Menu</span>
+          </button>
         </div>
       </header>
 
@@ -324,7 +248,7 @@ export default function App() {
             controllerName={controllerName}
             onOpenControls={() => {
               setHistoryOpen(false);
-              setAudioOpen(false);
+              setMenuOpen(false);
               setControlsOpen(true);
             }}
             onLogEvent={handleLogEvent}
@@ -337,7 +261,7 @@ export default function App() {
             controllerName={controllerName}
             onOpenControls={() => {
               setHistoryOpen(false);
-              setAudioOpen(false);
+              setMenuOpen(false);
               setControlsOpen(true);
             }}
             onLogEvent={handleLogEvent}
@@ -354,7 +278,7 @@ export default function App() {
             type="button"
             onClick={() => {
               setHistoryOpen(false);
-              setAudioOpen(false);
+              setMenuOpen(false);
               setControlsOpen(true);
             }}
             className="text-[#E2B86B] hover:text-[#F0CC88] underline-offset-4 hover:underline whitespace-nowrap"
@@ -365,6 +289,37 @@ export default function App() {
       </footer>
 
       {/* Overlays */}
+      <ParlorMenuDrawer
+        open={menuOpen}
+        mode={mode}
+        historyCount={history.length}
+        controllerName={controllerName}
+        tableTheme={prefs.tableTheme}
+        soundEnabled={prefs.soundEnabled}
+        soundVolume={prefs.soundVolume}
+        hapticsEnabled={prefs.hapticsEnabled}
+        hapticIntensity={prefs.hapticIntensity}
+        tarotReversals={prefs.tarotReversals}
+        onSelectMode={(nextMode) => setMode(nextMode)}
+        onOpenHistory={() => {
+          setMenuOpen(false);
+          setControlsOpen(false);
+          setHistoryOpen(true);
+        }}
+        onOpenControls={() => {
+          setMenuOpen(false);
+          setHistoryOpen(false);
+          setControlsOpen(true);
+        }}
+        onSelectTableTheme={(theme) => setPrefs((p) => ({ ...p, tableTheme: theme }))}
+        onToggleSound={() => setPrefs((p) => ({ ...p, soundEnabled: !p.soundEnabled }))}
+        onSoundVolumeChange={(v) => setPrefs((p) => ({ ...p, soundVolume: v }))}
+        onToggleHaptics={() => setPrefs((p) => ({ ...p, hapticsEnabled: !p.hapticsEnabled }))}
+        onHapticIntensityChange={(v) => setPrefs((p) => ({ ...p, hapticIntensity: v }))}
+        onToggleTarotReversals={() => setPrefs((p) => ({ ...p, tarotReversals: !p.tarotReversals }))}
+        onClose={() => setMenuOpen(false)}
+      />
+
       <HistoryDrawer
         open={historyOpen}
         entries={history}
@@ -379,23 +334,6 @@ export default function App() {
         hasReceivedInput={hasReceivedInput}
         onSelectController={selectController}
         onClose={() => setControlsOpen(false)}
-      />
-
-      <AudioSettingsPopover
-        open={audioOpen}
-        tableTheme={prefs.tableTheme}
-        soundEnabled={prefs.soundEnabled}
-        soundVolume={prefs.soundVolume}
-        hapticsEnabled={prefs.hapticsEnabled}
-        hapticIntensity={prefs.hapticIntensity}
-        tarotReversals={prefs.tarotReversals}
-        onSelectTableTheme={(theme) => setPrefs((p) => ({ ...p, tableTheme: theme }))}
-        onToggleSound={() => setPrefs((p) => ({ ...p, soundEnabled: !p.soundEnabled }))}
-        onSoundVolumeChange={(v) => setPrefs((p) => ({ ...p, soundVolume: v }))}
-        onToggleHaptics={() => setPrefs((p) => ({ ...p, hapticsEnabled: !p.hapticsEnabled }))}
-        onHapticIntensityChange={(v) => setPrefs((p) => ({ ...p, hapticIntensity: v }))}
-        onToggleTarotReversals={() => setPrefs((p) => ({ ...p, tarotReversals: !p.tarotReversals }))}
-        onClose={() => setAudioOpen(false)}
       />
     </div>
   );

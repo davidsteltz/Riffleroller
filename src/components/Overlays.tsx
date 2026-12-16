@@ -1,5 +1,17 @@
 import React, { useEffect, useRef } from 'react';
-import { Gamepad2, Keyboard, MousePointerClick, Smartphone, Trash2, Volume2, VolumeX, X } from 'lucide-react';
+import {
+  Dices,
+  Gamepad2,
+  History,
+  Keyboard,
+  Layers,
+  MousePointerClick,
+  Smartphone,
+  Trash2,
+  Volume2,
+  VolumeX,
+  X,
+} from 'lucide-react';
 import { TABLE_THEME_LIST, type TableThemeId } from '../engine/tableThemes';
 import type { ConnectedControllerInfo } from '../hooks/useGamepadInput';
 
@@ -289,14 +301,20 @@ export const ControlsGuideModal: React.FC<ControlsModalProps> = ({
   );
 };
 
-interface AudioSettingsPopoverProps {
+interface ParlorMenuDrawerProps {
   open: boolean;
+  mode: 'cards' | 'dice';
+  historyCount: number;
+  controllerName: string | null;
   tableTheme: TableThemeId;
   soundEnabled: boolean;
   soundVolume: number;
   hapticsEnabled: boolean;
   hapticIntensity: number;
   tarotReversals: boolean;
+  onSelectMode: (mode: 'cards' | 'dice') => void;
+  onOpenHistory: () => void;
+  onOpenControls: () => void;
   onSelectTableTheme: (theme: TableThemeId) => void;
   onToggleSound: () => void;
   onSoundVolumeChange: (v: number) => void;
@@ -306,14 +324,20 @@ interface AudioSettingsPopoverProps {
   onClose: () => void;
 }
 
-export const AudioSettingsPopover: React.FC<AudioSettingsPopoverProps> = ({
+export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
   open,
+  mode,
+  historyCount,
+  controllerName,
   tableTheme,
   soundEnabled,
   soundVolume,
   hapticsEnabled,
   hapticIntensity,
   tarotReversals,
+  onSelectMode,
+  onOpenHistory,
+  onOpenControls,
   onSelectTableTheme,
   onToggleSound,
   onSoundVolumeChange,
@@ -322,145 +346,232 @@ export const AudioSettingsPopover: React.FC<AudioSettingsPopoverProps> = ({
   onToggleTarotReversals,
   onClose,
 }) => {
-  const popoverRef = useRef<HTMLDivElement | null>(null);
-  useDialogFocus(open, popoverRef, onClose, false);
+  const drawerRef = useRef<HTMLDivElement | null>(null);
+  useDialogFocus(open, drawerRef, onClose, true);
 
   if (!open) return null;
 
   return (
-    <>
+    <div
+      className="fixed inset-0 z-50 flex justify-end bg-black/55 backdrop-blur-[2px]"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="parlor-menu-heading"
+      onClick={onClose}
+    >
       <div
-        className="fixed inset-0 top-16 z-30"
-        aria-hidden="true"
-        onClick={onClose}
-      />
-      <div
-        ref={popoverRef}
+        id="parlor-menu-drawer"
+        ref={drawerRef}
         tabIndex={-1}
-        role="dialog"
-        aria-labelledby="table-audio-heading"
-        className="fixed right-4 top-[4.5rem] z-50 w-80 max-w-[calc(100vw-2rem)] rounded-xl border border-[#C89B54]/30 bg-[#121C19]/98 p-5 text-[#F5F1E6] shadow-2xl backdrop-blur-md focus:outline-none sm:right-6"
+        className="flex h-full w-full max-w-sm flex-col border-l border-[#C89B54]/25 bg-[#111B17]/98 text-[#F5F1E6] shadow-2xl backdrop-blur-md focus:outline-none"
+        onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between pb-3 border-b border-[#FAF7F0]/10">
-          <h2 id="table-audio-heading" className="font-display optical-align text-base font-semibold text-[#FAF7F0]">
-            Table &amp; Audio
+        <div className="flex items-center justify-between border-b border-[#FAF7F0]/10 px-6 py-4">
+          <h2 id="parlor-menu-heading" className="font-display optical-align text-xl font-semibold text-[#FAF7F0]">
+            Menu
           </h2>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close table and audio settings"
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-[#B5C2BC] hover:bg-[#FAF7F0]/10"
+            aria-label="Close menu"
+            className="flex h-10 w-10 items-center justify-center rounded-lg text-[#C9C3B4] hover:bg-[#FAF7F0]/10 hover:text-[#FAF7F0] transition-colors"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 
-        <div className="mt-4 space-y-4">
-          {/* Switchable Table Surface Finish */}
-          <div className="space-y-2 border-b border-[#FAF7F0]/10 pb-4">
-            <p className="text-xs font-medium text-[#D8D3C5]">Table Surface</p>
-            <div className="grid grid-cols-3 gap-1.5" role="radiogroup" aria-label="Choose table surface finish">
-              {TABLE_THEME_LIST.map((option) => {
-                const active = option.id === tableTheme;
-                return (
-                  <button
-                    key={option.id}
-                    type="button"
-                    role="radio"
-                    aria-checked={active}
-                    onClick={() => onSelectTableTheme(option.id)}
-                    className={`flex flex-col items-center gap-1.5 rounded-lg border px-2 py-2 text-center transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54] ${
-                      active
-                        ? 'border-[#C89B54] bg-[#C89B54]/15 text-[#FAF7F0]'
-                        : 'border-[#FAF7F0]/12 bg-[#FAF7F0]/5 text-[#BFC9C4] hover:border-[#FAF7F0]/25 hover:text-[#FAF7F0]'
-                    }`}
-                  >
-                    <span
-                      className="h-4 w-4 rounded-full border border-[#FAF7F0]/40 shadow-inner"
-                      style={{ backgroundColor: option.swatchHex }}
-                      aria-hidden="true"
-                    />
-                    <span className="text-[11px] font-medium leading-tight">
-                      {option.label.split(' ')[0]}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <label htmlFor="sound-volume-slider" className="text-xs font-medium text-[#D8D3C5]">
-                Tabletop Sound
-              </label>
-              <button
-                type="button"
-                onClick={onToggleSound}
-                aria-pressed={soundEnabled}
-                className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium bg-[#FAF7F0]/10 text-[#FAF7F0] hover:bg-[#FAF7F0]/15 transition-colors"
-              >
-                {soundEnabled ? <Volume2 className="h-3.5 w-3.5" aria-hidden="true" /> : <VolumeX className="h-3.5 w-3.5" aria-hidden="true" />}
-                {soundEnabled ? 'On' : 'Muted'}
-              </button>
-            </div>
-            <input
-              id="sound-volume-slider"
-              type="range"
-              min={0}
-              max={100}
-              value={Math.round(soundVolume * 100)}
-              onChange={(e) => onSoundVolumeChange(Number(e.target.value) / 100)}
-              disabled={!soundEnabled}
-              className="tactile-slider w-full disabled:opacity-40"
-            />
-          </div>
-
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <label htmlFor="haptic-intensity-slider" className="text-xs font-medium text-[#D8D3C5]">
-                Controller &amp; Touch Haptics
-              </label>
-              <button
-                type="button"
-                onClick={onToggleHaptics}
-                aria-pressed={hapticsEnabled}
-                className="rounded-md px-2.5 py-1 text-xs font-medium bg-[#FAF7F0]/10 text-[#FAF7F0] hover:bg-[#FAF7F0]/15 transition-colors"
-              >
-                {hapticsEnabled ? 'On' : 'Off'}
-              </button>
-            </div>
-            <input
-              id="haptic-intensity-slider"
-              type="range"
-              min={10}
-              max={100}
-              value={Math.round(hapticIntensity * 100)}
-              onChange={(e) => onHapticIntensityChange(Number(e.target.value) / 100)}
-              disabled={!hapticsEnabled}
-              className="tactile-slider w-full disabled:opacity-40"
-            />
-          </div>
-
-          <div className="flex items-center justify-between border-t border-[#FAF7F0]/10 pt-3">
-            <div>
-              <p className="text-xs font-medium text-[#D8D3C5]">Tarot Reversals</p>
-              <p className="text-[11px] text-[#B9C8C0]">Allow inverted cards during shuffles</p>
-            </div>
+        <div className="flex-1 overflow-y-auto px-6 py-5 space-y-6">
+          {/* Section 1: Workspace Navigation */}
+          <nav aria-label="Tabletop modes" className="space-y-1.5">
+            <p className="text-xs font-medium text-[#B9C8C0] pb-1">Tabletop</p>
             <button
               type="button"
-              onClick={onToggleTarotReversals}
-              aria-pressed={tarotReversals}
-              className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
-                tarotReversals
-                  ? 'bg-[#C89B54] text-[#141A17]'
-                  : 'bg-[#FAF7F0]/10 text-[#D8D3C5] hover:bg-[#FAF7F0]/15'
+              aria-current={mode === 'cards' ? 'page' : undefined}
+              onClick={() => {
+                onSelectMode('cards');
+                onClose();
+              }}
+              className={`flex w-full items-center justify-between rounded-xl px-3.5 py-3 text-left text-sm font-medium transition-colors ${
+                mode === 'cards'
+                  ? 'bg-[#C89B54]/18 text-[#FAF7F0] border border-[#C89B54]/45'
+                  : 'text-[#D2DDD7] border border-transparent hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0]'
               }`}
             >
-              {tarotReversals ? 'Enabled' : 'Upright Only'}
+              <span className="inline-flex items-center gap-3">
+                <Layers className="h-4 w-4 text-[#C89B54] shrink-0" aria-hidden="true" />
+                Card Table
+              </span>
+              {mode === 'cards' && <span className="text-xs text-[#E6C580]">Active</span>}
             </button>
+
+            <button
+              type="button"
+              aria-current={mode === 'dice' ? 'page' : undefined}
+              onClick={() => {
+                onSelectMode('dice');
+                onClose();
+              }}
+              className={`flex w-full items-center justify-between rounded-xl px-3.5 py-3 text-left text-sm font-medium transition-colors ${
+                mode === 'dice'
+                  ? 'bg-[#C89B54]/18 text-[#FAF7F0] border border-[#C89B54]/45'
+                  : 'text-[#D2DDD7] border border-transparent hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0]'
+              }`}
+            >
+              <span className="inline-flex items-center gap-3">
+                <Dices className="h-4 w-4 text-[#C89B54] shrink-0" aria-hidden="true" />
+                Dice Tray
+              </span>
+              {mode === 'dice' && <span className="text-xs text-[#E6C580]">Active</span>}
+            </button>
+          </nav>
+
+          {/* Section 2: Log & Controls Reference */}
+          <div className="space-y-1.5 border-t border-[#FAF7F0]/10 pt-5">
+            <p className="text-xs font-medium text-[#B9C8C0] pb-1">Reference</p>
+            <button
+              type="button"
+              onClick={onOpenHistory}
+              className="flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-left text-sm font-medium text-[#D2DDD7] hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0] transition-colors"
+            >
+              <span className="inline-flex items-center gap-3">
+                <History className="h-4 w-4 text-[#C89B54] shrink-0" aria-hidden="true" />
+                Table Log
+              </span>
+              {historyCount > 0 && (
+                <span className="font-mono text-xs text-[#B9C8C0] tabular-nums">{historyCount}</span>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={onOpenControls}
+              className="flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-left text-sm font-medium text-[#D2DDD7] hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0] transition-colors"
+            >
+              <span className="inline-flex items-center gap-3">
+                <Gamepad2 className="h-4 w-4 text-[#C89B54] shrink-0" aria-hidden="true" />
+                Input &amp; Controller Guide
+              </span>
+              {controllerName && (
+                <span className="max-w-[110px] truncate text-xs text-[#E6C580]">{controllerName}</span>
+              )}
+            </button>
+          </div>
+
+          {/* Section 3: Table Surface, Audio & Haptics */}
+          <div className="space-y-4 border-t border-[#FAF7F0]/10 pt-5">
+            <p className="text-xs font-medium text-[#B9C8C0]">Table &amp; Audio</p>
+
+            {/* Switchable Table Surface Finish */}
+            <div className="space-y-2">
+              <p className="text-xs font-medium text-[#D8D3C5]">Table Surface</p>
+              <div className="grid grid-cols-3 gap-1.5" role="radiogroup" aria-label="Choose table surface finish">
+                {TABLE_THEME_LIST.map((option) => {
+                  const active = option.id === tableTheme;
+                  return (
+                    <button
+                      key={option.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={active}
+                      onClick={() => onSelectTableTheme(option.id)}
+                      className={`flex flex-col items-center gap-1.5 rounded-lg border px-2 py-2.5 text-center transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54] ${
+                        active
+                          ? 'border-[#C89B54] bg-[#C89B54]/15 text-[#FAF7F0]'
+                          : 'border-[#FAF7F0]/12 bg-[#FAF7F0]/5 text-[#BFC9C4] hover:border-[#FAF7F0]/25 hover:text-[#FAF7F0]'
+                      }`}
+                    >
+                      <span
+                        className="h-4 w-4 rounded-full border border-[#FAF7F0]/40 shadow-inner"
+                        style={{ backgroundColor: option.swatchHex }}
+                        aria-hidden="true"
+                      />
+                      <span className="text-[11px] font-medium leading-tight">
+                        {option.label.split(' ')[0]}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <label htmlFor="sound-volume-slider" className="text-xs font-medium text-[#D8D3C5]">
+                  Tabletop Sound
+                </label>
+                <button
+                  type="button"
+                  onClick={onToggleSound}
+                  aria-pressed={soundEnabled}
+                  className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium bg-[#FAF7F0]/10 text-[#FAF7F0] hover:bg-[#FAF7F0]/15 transition-colors"
+                >
+                  {soundEnabled ? (
+                    <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  ) : (
+                    <VolumeX className="h-3.5 w-3.5" aria-hidden="true" />
+                  )}
+                  {soundEnabled ? 'On' : 'Muted'}
+                </button>
+              </div>
+              <input
+                id="sound-volume-slider"
+                type="range"
+                min={0}
+                max={100}
+                value={Math.round(soundVolume * 100)}
+                onChange={(e) => onSoundVolumeChange(Number(e.target.value) / 100)}
+                disabled={!soundEnabled}
+                className="tactile-slider w-full disabled:opacity-40"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <label htmlFor="haptic-intensity-slider" className="text-xs font-medium text-[#D8D3C5]">
+                  Controller &amp; Touch Haptics
+                </label>
+                <button
+                  type="button"
+                  onClick={onToggleHaptics}
+                  aria-pressed={hapticsEnabled}
+                  className="rounded-md px-2.5 py-1 text-xs font-medium bg-[#FAF7F0]/10 text-[#FAF7F0] hover:bg-[#FAF7F0]/15 transition-colors"
+                >
+                  {hapticsEnabled ? 'On' : 'Off'}
+                </button>
+              </div>
+              <input
+                id="haptic-intensity-slider"
+                type="range"
+                min={10}
+                max={100}
+                value={Math.round(hapticIntensity * 100)}
+                onChange={(e) => onHapticIntensityChange(Number(e.target.value) / 100)}
+                disabled={!hapticsEnabled}
+                className="tactile-slider w-full disabled:opacity-40"
+              />
+            </div>
+
+            <div className="flex items-center justify-between border-t border-[#FAF7F0]/10 pt-3">
+              <div>
+                <p className="text-xs font-medium text-[#D8D3C5]">Tarot Reversals</p>
+                <p className="text-[11px] text-[#B9C8C0]">Allow inverted cards during shuffles</p>
+              </div>
+              <button
+                type="button"
+                onClick={onToggleTarotReversals}
+                aria-pressed={tarotReversals}
+                className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+                  tarotReversals
+                    ? 'bg-[#C89B54] text-[#141A17]'
+                    : 'bg-[#FAF7F0]/10 text-[#D8D3C5] hover:bg-[#FAF7F0]/15'
+                }`}
+              >
+                {tarotReversals ? 'Enabled' : 'Upright Only'}
+              </button>
+            </div>
           </div>
         </div>
       </div>
-    </>
+    </div>
   );
 };

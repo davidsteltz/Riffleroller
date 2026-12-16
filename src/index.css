@@ -75,9 +75,10 @@
 }
 
 .wordmark-display {
-  font-variation-settings: "opsz" 72, "SOFT" 35;
-  letter-spacing: -0.028em;
-  text-indent: -0.03em;
+  font-variation-settings: "opsz" 110, "SOFT" 45;
+  letter-spacing: -0.032em;
+  line-height: 1.02;
+  text-indent: -0.035em;
 }
 
 .perspective-1200 {
