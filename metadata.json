@@ -1,0 +1,6 @@
+{
+  "name": "Riffle & Roll",
+  "description": "Tactile card deck and polyhedral dice tabletop simulator with user-controlled riffle shuffling, cup shaking, procedural sound, and accessible keyboard, touch, mouse, and game controller haptic feedback.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,1550 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Layers, RotateCcw, Scissors, Shuffle, Sparkles } from 'lucide-react';
+import {
+  DECK_DEFINITIONS,
+  createDeck,
+  getDeckDefinition,
+  type DeckType,
+  type PlayingCard,
+} from '../engine/decks';
+import {
+  applyOverhandPass,
+  buildRifflePlan,
+  createManualRiffleSession,
+  cutDeckAtIndex,
+  estimateDeckDisorder,
+  finishManualRiffle,
+  stepManualRiffleBalanced,
+  stepManualRiffleSide,
+  type ManualRiffleSession,
+  type RifflePlan,
+  type ShuffleStyle,
+} from '../engine/shuffleEngine';
+import { soundEngine } from '../engine/soundEngine';
+import { hapticsEngine } from '../engine/hapticsEngine';
+import type { GamepadAnalogFrame } from '../hooks/useGamepadInput';
+import { CardBackArt, InteractiveCard } from './CardVisual';
+
+interface DrawnCardItem {
+  card: PlayingCard;
+  faceUp: boolean;
+  drawnAt: number;
+}
+
+interface CardTableProps {
+  tarotReversals: boolean;
+  gamepadFrameRef: React.MutableRefObject<GamepadAnalogFrame>;
+  controllerName: string | null;
+  onLogEvent: (category: 'Card Draw' | 'Deck Shuffle', summary: string, detail: string) => void;
+  registerGamepadActions: (actions: {
+    primary: () => void;
+    secondary: () => void;
+    tertiary: () => void;
+    reset: () => void;
+  }) => void;
+}
+
+type RifflePhase = 'idle' | 'splitting' | 'cascading' | 'bridging' | 'overhand' | 'cutting';
+
+export const CardTable: React.FC<CardTableProps> = ({
+  tarotReversals,
+  gamepadFrameRef,
+  controllerName,
+  onLogEvent,
+  registerGamepadActions,
+}) => {
+  const [deckType, setDeckType] = useState<DeckType>('standard');
+  const [canonicalDeck, setCanonicalDeck] = useState<PlayingCard[]>(() => createDeck('standard'));
+  const [deck, setDeck] = useState<PlayingCard[]>(() => createDeck('standard'));
+  const [drawn, setDrawn] = useState<DrawnCardItem[]>([]);
+  const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
+  const [shuffleStyle, setShuffleStyle] = useState<ShuffleStyle>('riffle');
+  const [shuffleCount, setShuffleCount] = useState(0);
+  const [announcement, setAnnouncement] = useState('Standard 52 deck ready on the table.');
+
+  // Tactile shuffle visual state
+  const [phase, setPhase] = useState<RifflePhase>('idle');
+  const [splitProgress, setSplitProgress] = useState(0); // 0..1
+  const [splitRatio, setSplitRatio] = useState(0.5); // 0.25..0.75
+  const [cascadeProgress, setCascadeProgress] = useState(0); // 0..1
+  const [manualSession, setManualSession] = useState<ManualRiffleSession | null>(null);
+  const [cutIndex, setCutIndex] = useState(26);
+  const [overhandShift, setOverhandShift] = useState(0); // 0..1
+  const [activeLeaves, setActiveLeaves] = useState<Array<{ id: number; side: 'left' | 'right'; index: number }>>([]);
+
+  // Refs for low-latency interaction without stale closures
+  const deckRef = useRef(deck);
+  deckRef.current = deck;
+  const deckTypeRef = useRef(deckType);
+  deckTypeRef.current = deckType;
+  const shuffleStyleRef = useRef(shuffleStyle);
+  shuffleStyleRef.current = shuffleStyle;
+  const tarotReversalsRef = useRef(tarotReversals);
+  tarotReversalsRef.current = tarotReversals;
+  const phaseRef = useRef(phase);
+  phaseRef.current = phase;
+  const splitRef = useRef(splitProgress);
+  splitRef.current = splitProgress;
+  const splitRatioRef = useRef(splitRatio);
+  splitRatioRef.current = splitRatio;
+  const manualSessionRef = useRef<ManualRiffleSession | null>(manualSession);
+  manualSessionRef.current = manualSession;
+  const cutIndexRef = useRef(cutIndex);
+  cutIndexRef.current = cutIndex;
+
+  const activePlanRef = useRef<RifflePlan | null>(null);
+  const lastLeafIndexRef = useRef(-1);
+  const animFrameRef = useRef<number>(0);
+  const keyHoldRef = useRef<{
+    left: boolean;
+    right: boolean;
+    up: boolean;
+    down: boolean;
+    thumbLeft: boolean;
+    thumbRight: boolean;
+    space: boolean;
+    buttonSplit: boolean;
+  }>({
+    left: false,
+    right: false,
+    up: false,
+    down: false,
+    thumbLeft: false,
+    thumbRight: false,
+    space: false,
+    buttonSplit: false,
+  });
+  const buttonHoldStartRef = useRef<number | null>(null);
+  const dragStateRef = useRef<{
+    active: boolean;
+    startX: number;
+    startY: number;
+    initialPinchDist: number | null;
+    maxSpread: number;
+    pointerId: number | null;
+  }>({
+    active: false,
+    startX: 0,
+    startY: 0,
+    initialPinchDist: null,
+    maxSpread: 0,
+    pointerId: null,
+  });
+
+  const deckDef = useMemo(() => getDeckDefinition(deckType), [deckType]);
+  const disorderPercent = useMemo(() => estimateDeckDisorder(deck, canonicalDeck), [deck, canonicalDeck]);
+
+  const stopAnimation = useCallback(() => {
+    if (animFrameRef.current) {
+      window.cancelAnimationFrame(animFrameRef.current);
+      animFrameRef.current = 0;
+    }
+  }, []);
+
+  const commitRifflePlan = useCallback(
+    (plan: RifflePlan, methodLabel = 'Riffle shuffle') => {
+      setPhase('bridging');
+      setCascadeProgress(1);
+      soundEngine.playBridgeSpring();
+      hapticsEngine.pulseBridgeSnap();
+
+      setDeck(plan.resultDeck);
+      setShuffleCount((c) => c + 1);
+      const def = getDeckDefinition(deckTypeRef.current);
+      const nextDisorder = estimateDeckDisorder(plan.resultDeck, createDeck(deckTypeRef.current));
+      setAnnouncement(`${methodLabel} complete on ${def.label}. Deck mix is ${nextDisorder}%.`);
+      onLogEvent(
+        'Deck Shuffle',
+        `${methodLabel} — ${def.label}`,
+        `Split ${plan.leftPacket.length}/${plan.rightPacket.length} · ${nextDisorder}% mixed`
+      );
+
+      window.setTimeout(() => {
+        setSplitProgress(0);
+        setSplitRatio(0.5);
+        setCascadeProgress(0);
+        setManualSession(null);
+        setActiveLeaves([]);
+        setPhase('idle');
+        activePlanRef.current = null;
+        lastLeafIndexRef.current = -1;
+      }, 260);
+    },
+    [onLogEvent]
+  );
+
+  const commitManualSession = useCallback(
+    (session: ManualRiffleSession, methodLabel = 'Manual thumb riffle') => {
+      const resultDeck = finishManualRiffle(session);
+      const plan: RifflePlan = {
+        leftPacket: deckRef.current.slice(0, session.splitIndex),
+        rightPacket: deckRef.current.slice(session.splitIndex),
+        dropSequence: session.dropHistory,
+        resultDeck,
+        splitIndex: session.splitIndex,
+      };
+      commitRifflePlan(plan, methodLabel);
+    },
+    [commitRifflePlan]
+  );
+
+  const cancelManualSplit = useCallback(() => {
+    stopAnimation();
+    setManualSession(null);
+    activePlanRef.current = null;
+    lastLeafIndexRef.current = -1;
+    setSplitProgress(0);
+    setSplitRatio(0.5);
+    setCascadeProgress(0);
+    setActiveLeaves([]);
+    setPhase('idle');
+    soundEngine.playCardFlip();
+    setAnnouncement('Deck squared back without shuffling.');
+  }, [stopAnimation]);
+
+  /** Granular leaf-by-leaf step for keyboard Q (left thumb), E (right thumb), and Down/S (balanced pace) */
+  const stepManualLeaves = useCallback(
+    (mode: 'left' | 'right' | 'balanced', count = 2) => {
+      if (deckRef.current.length <= 1 || phaseRef.current === 'bridging') return;
+      stopAnimation();
+
+      let current = manualSessionRef.current;
+      if (!current) {
+        current = createManualRiffleSession(
+          deckRef.current,
+          splitRatioRef.current,
+          deckTypeRef.current === 'tarot' && tarotReversalsRef.current
+        );
+        if (splitRef.current < 0.35) {
+          setSplitProgress(0.62);
+          soundEngine.playDeckSplit();
+        }
+      }
+
+      const stepRes =
+        mode === 'balanced'
+          ? stepManualRiffleBalanced(current, count)
+          : stepManualRiffleSide(current, mode, count);
+
+      const nextSession = stepRes.session;
+      manualSessionRef.current = nextSession;
+      setManualSession(nextSession);
+      setPhase('cascading');
+
+      const prog = nextSession.interleaved.length / Math.max(1, nextSession.totalCards);
+      setCascadeProgress(prog);
+      setSplitProgress((prev) => Math.max(0.24, Math.max(prev, 0.55) * (1 - prog * 0.45)));
+
+      stepRes.dropped.forEach((side, idx) => {
+        window.setTimeout(() => {
+          soundEngine.playRiffleTick(side, prog);
+          hapticsEngine.pulseCardLeaf(side);
+        }, idx * 24);
+      });
+
+      const history = nextSession.dropHistory;
+      const start = Math.max(0, history.length - 10);
+      setActiveLeaves(
+        history.slice(start).map((side, i) => ({
+          id: start + i,
+          side,
+          index: i,
+        }))
+      );
+
+      if (nextSession.leftRemaining.length === 0 && nextSession.rightRemaining.length === 0) {
+        commitManualSession(nextSession, 'Manual thumb riffle');
+      }
+    },
+    [commitManualSession, stopAnimation]
+  );
+
+  const emitCascadeTicks = useCallback((plan: RifflePlan, progress: number) => {
+    const totalLeaves = plan.dropSequence.length;
+    const targetLeaf = Math.min(totalLeaves - 1, Math.floor(progress * totalLeaves));
+    if (targetLeaf > lastLeafIndexRef.current) {
+      // Emit sound/haptic tick for newly dropped leaves (throttled to feel crisp, not noisy)
+      const step = Math.max(1, Math.floor((targetLeaf - lastLeafIndexRef.current) / 2));
+      for (let i = lastLeafIndexRef.current + 1; i <= targetLeaf; i += step) {
+        const side = plan.dropSequence[i];
+        if (i % 2 === 0 || totalLeaves <= 28) {
+          soundEngine.playRiffleTick(side, i / totalLeaves);
+          hapticsEngine.pulseCardLeaf(side);
+        }
+      }
+      lastLeafIndexRef.current = targetLeaf;
+      // Show up to 10 visible interleaving leaves at the center bridge
+      const start = Math.max(0, targetLeaf - 9);
+      const nextLeaves = [];
+      for (let i = start; i <= targetLeaf; i++) {
+        nextLeaves.push({ id: i, side: plan.dropSequence[i], index: i - start });
+      }
+      setActiveLeaves(nextLeaves);
+    }
+  }, []);
+
+  /** Smoothly runs the card-by-card cascade from current split down into a bridged stack */
+  const runAutoCascade = useCallback(
+    (handBias = 0) => {
+      if (deckRef.current.length <= 1) return;
+      stopAnimation();
+
+      const plan =
+        activePlanRef.current ??
+        buildRifflePlan(deckRef.current, {
+          splitRatio: splitRatioRef.current,
+          handBias,
+          allowReversals: deckTypeRef.current === 'tarot' && tarotReversalsRef.current,
+        });
+      activePlanRef.current = plan;
+      lastLeafIndexRef.current = -1;
+      setPhase('cascading');
+
+      const startTime = performance.now();
+      const durationMs = Math.min(680, Math.max(360, plan.resultDeck.length * 10));
+      const initialSplit = Math.max(0.55, splitRef.current);
+
+      const tick = (now: number) => {
+        const t = Math.min(1, (now - startTime) / durationMs);
+        // Smooth ease-in-out cascade
+        const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+        setCascadeProgress(eased);
+        setSplitProgress(initialSplit * (1 - eased * 0.72));
+        emitCascadeTicks(plan, eased);
+
+        if (t < 1) {
+          animFrameRef.current = window.requestAnimationFrame(tick);
+        } else {
+          animFrameRef.current = 0;
+          commitRifflePlan(plan, 'Riffle shuffle');
+        }
+      };
+
+      animFrameRef.current = window.requestAnimationFrame(tick);
+    },
+    [commitRifflePlan, emitCascadeTicks, stopAnimation]
+  );
+
+  /** Smoothly finishes any remaining leaves from a manual session (when pressing Space/Bridge) */
+  const bridgeManualSession = useCallback(() => {
+    const current = manualSessionRef.current;
+    if (!current) {
+      runAutoCascade((splitRatioRef.current - 0.5) * 2);
+      return;
+    }
+    const remaining = current.leftRemaining.length + current.rightRemaining.length;
+    if (remaining <= 0) {
+      commitManualSession(current, 'Manual thumb riffle');
+      return;
+    }
+
+    stopAnimation();
+    setPhase('cascading');
+    const stepPerFrame = Math.max(1, Math.ceil(remaining / 16));
+
+    const drain = () => {
+      const latest = manualSessionRef.current;
+      if (!latest) return;
+      const leftAndRight = latest.leftRemaining.length + latest.rightRemaining.length;
+      if (leftAndRight <= stepPerFrame) {
+        commitManualSession(latest, 'Manual thumb riffle');
+        return;
+      }
+      const { session: next, dropped } = stepManualRiffleBalanced(latest, stepPerFrame);
+      manualSessionRef.current = next;
+      setManualSession(next);
+      const prog = next.interleaved.length / Math.max(1, next.totalCards);
+      setCascadeProgress(prog);
+      setSplitProgress(Math.max(0.18, 0.72 * (1 - prog * 0.75)));
+      if (dropped.length > 0) {
+        soundEngine.playRiffleTick(dropped[0], prog);
+        hapticsEngine.pulseCardLeaf(dropped[0]);
+      }
+      const start = Math.max(0, next.dropHistory.length - 10);
+      setActiveLeaves(next.dropHistory.slice(start).map((side, i) => ({ id: start + i, side, index: i })));
+      animFrameRef.current = window.requestAnimationFrame(drain);
+    };
+
+    animFrameRef.current = window.requestAnimationFrame(drain);
+  }, [commitManualSession, runAutoCascade, stopAnimation]);
+
+  /** Triggers a complete split -> cascade -> bridge riffle on a quick click/tap */
+  const runFullRiffleSequence = useCallback(() => {
+    if (deckRef.current.length <= 1 || phaseRef.current === 'cascading' || phaseRef.current === 'bridging') {
+      return;
+    }
+    stopAnimation();
+    setPhase('splitting');
+    soundEngine.playDeckSplit();
+    hapticsEngine.pulseDeckTension(0.45);
+
+    const startTime = performance.now();
+    const splitDuration = 260;
+
+    const tickSplit = (now: number) => {
+      const t = Math.min(1, (now - startTime) / splitDuration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      setSplitProgress(eased);
+      if (t < 1) {
+        animFrameRef.current = window.requestAnimationFrame(tickSplit);
+      } else {
+        animFrameRef.current = 0;
+        runAutoCascade(0);
+      }
+    };
+    animFrameRef.current = window.requestAnimationFrame(tickSplit);
+  }, [runAutoCascade, stopAnimation]);
+
+  /** Overhand packet-strip shuffle pass */
+  const runOverhandShuffle = useCallback(() => {
+    if (deckRef.current.length <= 2 || phaseRef.current !== 'idle') return;
+    setPhase('overhand');
+    setOverhandShift(1);
+    soundEngine.playDeckSplit();
+    hapticsEngine.pulseCardTap();
+
+    const passes = 3;
+    let step = 0;
+    const interval = window.setInterval(() => {
+      step++;
+      soundEngine.playRiffleTick(step % 2 === 0 ? 'left' : 'right', step / passes);
+      hapticsEngine.pulseCardLeaf(step % 2 === 0 ? 'left' : 'right');
+      setOverhandShift(step % 2 === 0 ? 0.35 : 0.95);
+
+      if (step >= passes) {
+        window.clearInterval(interval);
+        const nextDeck = applyOverhandPass(
+          deckRef.current,
+          0.65,
+          deckTypeRef.current === 'tarot' && tarotReversalsRef.current
+        );
+        setDeck(nextDeck);
+        setShuffleCount((c) => c + 1);
+        setOverhandShift(0);
+        setPhase('idle');
+        const def = getDeckDefinition(deckTypeRef.current);
+        setAnnouncement(`Overhand shuffle pass complete on ${def.label}.`);
+        onLogEvent('Deck Shuffle', `Overhand pass — ${def.label}`, `${nextDeck.length} cards stripped and stacked`);
+      }
+    }, 125);
+  }, [onLogEvent]);
+
+  /** Exact-index deck cut */
+  const runExactCut = useCallback(
+    (indexOverride?: number) => {
+      if (deckRef.current.length <= 1 || phaseRef.current !== 'idle') return;
+      const targetIdx = Math.max(1, Math.min(deckRef.current.length - 1, indexOverride ?? cutIndexRef.current));
+      setPhase('cutting');
+      soundEngine.playDeckSplit();
+      hapticsEngine.pulseCardTap();
+
+      window.setTimeout(() => {
+        const nextDeck = cutDeckAtIndex(deckRef.current, targetIdx);
+        setDeck(nextDeck);
+        setShuffleCount((c) => c + 1);
+        soundEngine.playBridgeSpring();
+        hapticsEngine.pulseBridgeSnap();
+        setPhase('idle');
+        const def = getDeckDefinition(deckTypeRef.current);
+        setAnnouncement(`Cut ${def.label} at card ${targetIdx}.`);
+        onLogEvent('Deck Shuffle', `Cut deck — ${def.label}`, `Cut cleanly at card #${targetIdx}`);
+      }, 220);
+    },
+    [onLogEvent]
+  );
+
+  /** Switch between Standard 52, Spanish 48, Tarot 78, Euchre 24 */
+  const handleSelectDeck = useCallback(
+    (nextType: DeckType) => {
+      stopAnimation();
+      const fresh = createDeck(nextType);
+      setDeckType(nextType);
+      setCanonicalDeck(fresh);
+      setDeck(fresh);
+      setDrawn([]);
+      setSelectedCardId(null);
+      setShuffleCount(0);
+      setSplitProgress(0);
+      setCascadeProgress(0);
+      setActiveLeaves([]);
+      setPhase('idle');
+      setCutIndex(Math.floor(fresh.length / 2));
+      soundEngine.playDeckSplit();
+      const def = getDeckDefinition(nextType);
+      setAnnouncement(`${def.label} placed on table with ${fresh.length} cards.`);
+    },
+    [stopAnimation]
+  );
+
+  const handleResetDeck = useCallback(() => {
+    stopAnimation();
+    const fresh = createDeck(deckTypeRef.current);
+    setCanonicalDeck(fresh);
+    setDeck(fresh);
+    setDrawn([]);
+    setSelectedCardId(null);
+    setShuffleCount(0);
+    setSplitProgress(0);
+    setCascadeProgress(0);
+    setActiveLeaves([]);
+    setPhase('idle');
+    setCutIndex(Math.floor(fresh.length / 2));
+    soundEngine.playBridgeSpring();
+    hapticsEngine.pulseCardTap();
+    const def = getDeckDefinition(deckTypeRef.current);
+    setAnnouncement(`${def.label} returned to fresh order.`);
+  }, [stopAnimation]);
+
+  const handleDrawCards = useCallback(
+    (count: number) => {
+      if (deckRef.current.length === 0) {
+        setAnnouncement('Deck is empty. Reset the deck to continue drawing.');
+        return;
+      }
+      const actualCount = Math.min(count, deckRef.current.length);
+      const picked = deckRef.current.slice(0, actualCount);
+      const remaining = deckRef.current.slice(actualCount);
+
+      setDeck(remaining);
+      const now = Date.now();
+      const newItems: DrawnCardItem[] = picked.map((card, i) => ({
+        card,
+        faceUp: true,
+        drawnAt: now + i,
+      }));
+      setDrawn((prev) => [...newItems, ...prev]);
+      setSelectedCardId(picked[0].id);
+      setCutIndex((prev) => Math.max(1, Math.min(Math.max(1, remaining.length - 1), prev)));
+
+      picked.forEach((_, idx) => {
+        window.setTimeout(() => {
+          soundEngine.playCardDeal();
+          hapticsEngine.pulseCardTap();
+        }, idx * 80);
+      });
+
+      const names = picked
+        .map((c) => (c.deckType === 'tarot' && c.reversed ? `${c.name} (Reversed)` : c.name))
+        .join(', ');
+      setAnnouncement(`Drew ${names}. ${remaining.length} cards remaining in deck.`);
+      onLogEvent(
+        'Card Draw',
+        actualCount === 1 ? picked[0].name : `Drew ${actualCount} cards`,
+        names
+      );
+    },
+    [onLogEvent]
+  );
+
+  const handleFlipCard = useCallback((cardId: string) => {
+    soundEngine.playCardFlip();
+    hapticsEngine.pulseCardTap();
+    setDrawn((prev) =>
+      prev.map((item) => (item.card.id === cardId ? { ...item, faceUp: !item.faceUp } : item))
+    );
+  }, []);
+
+  const handleFlipAll = useCallback(() => {
+    setDrawn((prev) => {
+      if (prev.length === 0) return prev;
+      const anyFaceDown = prev.some((i) => !i.faceUp);
+      soundEngine.playCardFlip();
+      hapticsEngine.pulseCardTap();
+      return prev.map((i) => ({ ...i, faceUp: anyFaceDown }));
+    });
+  }, []);
+
+  const handleReturnDrawn = useCallback(() => {
+    setDrawn((prev) => {
+      if (prev.length === 0) return prev;
+      const returnedCards = prev.map((i) => i.card);
+      setDeck((current) => [...current, ...returnedCards]);
+      soundEngine.playBridgeSpring();
+      hapticsEngine.pulseCardTap();
+      setAnnouncement(`Returned ${returnedCards.length} drawn cards to the bottom of the deck.`);
+      return [];
+    });
+    setSelectedCardId(null);
+  }, []);
+
+  // Register gamepad face buttons for this active tabletop mode
+  useEffect(() => {
+    registerGamepadActions({
+      primary: () => handleDrawCards(1),
+      secondary: () => handleFlipAll(),
+      tertiary: () => {
+        if (shuffleStyleRef.current === 'cut') runExactCut();
+        else if (shuffleStyleRef.current === 'overhand') runOverhandShuffle();
+        else runFullRiffleSequence();
+      },
+      reset: () => handleResetDeck(),
+    });
+  }, [handleDrawCards, handleFlipAll, handleResetDeck, registerGamepadActions, runExactCut, runFullRiffleSequence, runOverhandShuffle]);
+
+  // Continuous Keyboard + Gamepad Analog Loop for User-Controlled Tactile Shuffling
+  useEffect(() => {
+    let loopId = 0;
+    let peakGamepadSpread = 0;
+    let lastTensionPulse = 0;
+
+    const step = (now: number) => {
+      const gp = gamepadFrameRef.current;
+
+      // 1. Gamepad continuous analog riffle / cut control
+      if (gp.connected && deckRef.current.length > 1) {
+        if (shuffleStyleRef.current === 'riffle') {
+          if (gp.spread > 0.14) {
+            if (gp.spread >= peakGamepadSpread - 0.04) {
+              // Pulling sticks apart: split the deck proportionally
+              peakGamepadSpread = Math.max(peakGamepadSpread, gp.spread);
+              if (phaseRef.current === 'idle') {
+                setPhase('splitting');
+                soundEngine.playDeckSplit();
+              }
+              setSplitProgress(gp.spread);
+              if (now - lastTensionPulse > 95) {
+                hapticsEngine.pulseDeckTension(gp.spread);
+                lastTensionPulse = now;
+              }
+            } else if (peakGamepadSpread > 0.42) {
+              // Slowly easing sticks back inward: user-paced leaf-by-leaf interleave!
+              if (!activePlanRef.current) {
+                activePlanRef.current = buildRifflePlan(deckRef.current, {
+                  splitRatio: 0.5 + gp.bias * 0.12,
+                  handBias: gp.bias,
+                  allowReversals: deckTypeRef.current === 'tarot' && tarotReversalsRef.current,
+                });
+                lastLeafIndexRef.current = -1;
+                setPhase('cascading');
+              }
+              const manualProgress = Math.min(1, Math.max(0, (peakGamepadSpread - gp.spread) / (peakGamepadSpread - 0.14)));
+              setCascadeProgress(manualProgress);
+              setSplitProgress(gp.spread);
+              emitCascadeTicks(activePlanRef.current, manualProgress);
+            }
+          } else if (peakGamepadSpread > 0.35) {
+            // Sticks returned to center -> finish cascade & bridge!
+            const plan = activePlanRef.current;
+            peakGamepadSpread = 0;
+            if (plan && lastLeafIndexRef.current >= plan.dropSequence.length * 0.72) {
+              commitRifflePlan(plan, 'Controller riffle');
+            } else {
+              runAutoCascade(gp.bias);
+            }
+          }
+        } else if (shuffleStyleRef.current === 'cut' && Math.abs(gp.cutAxis) > 0.2 && now - lastTensionPulse > 70) {
+          lastTensionPulse = now;
+          setCutIndex((prev) => {
+            const delta = gp.cutAxis > 0 ? 1 : -1;
+            return Math.max(1, Math.min(Math.max(1, deckRef.current.length - 1), prev + delta));
+          });
+        }
+      }
+
+      // 2. Granular keyboard continuous controls (stops immediately on key release!)
+      if (shuffleStyleRef.current === 'riffle' && deckRef.current.length > 1 && phaseRef.current !== 'bridging') {
+        const kh = keyHoldRef.current;
+
+        // Smooth controlled split outward (A / Left, D / Right, Space, or Hold button)
+        if ((kh.left || kh.right || kh.space || kh.buttonSplit) && !manualSessionRef.current) {
+          const speed = kh.left && kh.right ? 0.02 : 0.014;
+          setSplitProgress((prev) => {
+            const next = Math.min(1, prev + speed);
+            if (next > prev && now - lastTensionPulse > 120) {
+              hapticsEngine.pulseDeckTension(next);
+              lastTensionPulse = now;
+            }
+            return next;
+          });
+          // Pulling Left (A/ArrowLeft) vs Right (D/ArrowRight) subtly adjusts packet balance!
+          if (kh.left && !kh.right) {
+            setSplitRatio((r) => Math.max(0.28, Number((r - 0.004).toFixed(3))));
+          } else if (kh.right && !kh.left) {
+            setSplitRatio((r) => Math.min(0.72, Number((r + 0.004).toFixed(3))));
+          }
+        }
+
+        // Ease parted halves back inward with Up / W before interleaving starts
+        if (kh.up && !manualSessionRef.current && splitRef.current > 0) {
+          setSplitProgress((prev) => {
+            const next = Math.max(0, prev - 0.018);
+            if (next === 0) setPhase('idle');
+            return next;
+          });
+        }
+
+        // Continuous paced leaf dropping while holding Q (left thumb), E (right thumb), or Down/S (balanced)
+        if ((kh.thumbLeft || kh.thumbRight || kh.down) && now - lastTensionPulse > 88) {
+          lastTensionPulse = now;
+          if (kh.thumbLeft && !kh.thumbRight) {
+            stepManualLeaves('left', 1);
+          } else if (kh.thumbRight && !kh.thumbLeft) {
+            stepManualLeaves('right', 1);
+          } else {
+            stepManualLeaves('balanced', 2);
+          }
+        }
+      }
+
+      loopId = window.requestAnimationFrame(step);
+    };
+
+    loopId = window.requestAnimationFrame(step);
+    return () => window.cancelAnimationFrame(loopId);
+  }, [commitRifflePlan, emitCascadeTicks, gamepadFrameRef, runAutoCascade, stepManualLeaves]);
+
+  // Global Keyboard Shortcuts (granular two-hand & one-hand riffle control)
+  useEffect(() => {
+    const isInteractiveInput = (target: EventTarget | null) => {
+      if (!(target instanceof HTMLElement)) return false;
+      const tag = target.tagName;
+      return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+    };
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (isInteractiveInput(e.target)) return;
+      if (document.querySelector('[role="dialog"]')) return;
+
+      const key = e.key.toLowerCase();
+      const targetIsButton = e.target instanceof HTMLButtonElement;
+
+      if (e.key === 'Escape' && (phaseRef.current === 'splitting' || phaseRef.current === 'cascading')) {
+        e.preventDefault();
+        cancelManualSplit();
+        return;
+      }
+
+      if (e.code === 'Space' && !targetIsButton) {
+        e.preventDefault();
+        if (e.repeat) return;
+        if (shuffleStyleRef.current === 'riffle' && deckRef.current.length > 1) {
+          // If already parted or partially interleaved, Space smoothly bridges & finishes!
+          if (phaseRef.current === 'splitting' || phaseRef.current === 'cascading') {
+            bridgeManualSession();
+            return;
+          }
+          if (phaseRef.current === 'idle') {
+            keyHoldRef.current.space = true;
+            setPhase('splitting');
+            setSplitProgress((p) => Math.max(0.14, p));
+            soundEngine.playDeckSplit();
+          }
+        } else if (shuffleStyleRef.current === 'overhand') {
+          runOverhandShuffle();
+        } else if (shuffleStyleRef.current === 'cut') {
+          runExactCut();
+        }
+        return;
+      }
+
+      // Granular split apart: A / ArrowLeft and D / ArrowRight (stops where you release!)
+      if (
+        shuffleStyleRef.current === 'riffle' &&
+        (key === 'a' || key === 'd' || e.key === 'ArrowLeft' || e.key === 'ArrowRight')
+      ) {
+        e.preventDefault();
+        if (deckRef.current.length <= 1 || phaseRef.current === 'bridging') return;
+        const isLeft = key === 'a' || e.key === 'ArrowLeft';
+        if (isLeft) keyHoldRef.current.left = true;
+        else keyHoldRef.current.right = true;
+
+        if (!e.repeat && !manualSessionRef.current) {
+          if (phaseRef.current === 'idle') {
+            setPhase('splitting');
+            soundEngine.playDeckSplit();
+          }
+          setSplitProgress((prev) => Math.min(1, prev + 0.1));
+          setSplitRatio((r) =>
+            isLeft ? Math.max(0.28, Number((r - 0.025).toFixed(3))) : Math.min(0.72, Number((r + 0.025).toFixed(3)))
+          );
+          hapticsEngine.pulseDeckTension(Math.max(0.25, splitRef.current));
+        }
+        return;
+      }
+
+      // Ease halves back together: W / ArrowUp
+      if (shuffleStyleRef.current === 'riffle' && (key === 'w' || e.key === 'ArrowUp')) {
+        e.preventDefault();
+        keyHoldRef.current.up = true;
+        if (!e.repeat && !manualSessionRef.current && splitRef.current > 0) {
+          setSplitProgress((prev) => {
+            const next = Math.max(0, prev - 0.1);
+            if (next === 0) setPhase('idle');
+            return next;
+          });
+        }
+        return;
+      }
+
+      // Granular Left Thumb (Q / J), Right Thumb (E / L), and Balanced Pace (S / ArrowDown)
+      if (shuffleStyleRef.current === 'riffle' && (key === 'q' || key === 'j')) {
+        e.preventDefault();
+        keyHoldRef.current.thumbLeft = true;
+        if (!e.repeat) stepManualLeaves('left', 2);
+        return;
+      }
+      if (shuffleStyleRef.current === 'riffle' && (key === 'e' || key === 'l')) {
+        e.preventDefault();
+        keyHoldRef.current.thumbRight = true;
+        if (!e.repeat) stepManualLeaves('right', 2);
+        return;
+      }
+      if (shuffleStyleRef.current === 'riffle' && (key === 's' || e.key === 'ArrowDown')) {
+        e.preventDefault();
+        keyHoldRef.current.down = true;
+        if (!e.repeat) stepManualLeaves('balanced', 3);
+        return;
+      }
+
+      if (shuffleStyleRef.current === 'cut' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+        e.preventDefault();
+        setCutIndex((prev) =>
+          Math.max(1, Math.min(Math.max(1, deckRef.current.length - 1), prev + (e.key === 'ArrowRight' ? 1 : -1)))
+        );
+        return;
+      }
+
+      if (e.key === 'Enter' && !targetIsButton) {
+        e.preventDefault();
+        if (shuffleStyleRef.current === 'cut') {
+          runExactCut();
+        } else if (phaseRef.current === 'splitting' || phaseRef.current === 'cascading') {
+          bridgeManualSession();
+        } else {
+          handleDrawCards(1);
+        }
+      } else if (key === 'f' && !e.metaKey && !e.ctrlKey) {
+        handleFlipAll();
+      } else if (key === 'r' && !e.metaKey && !e.ctrlKey) {
+        handleResetDeck();
+      }
+    };
+
+    const onKeyUp = (e: KeyboardEvent) => {
+      const key = e.key.toLowerCase();
+      if (e.code === 'Space') {
+        const wasHoldingSpace = keyHoldRef.current.space;
+        keyHoldRef.current.space = false;
+        // Releasing Space only auto-bridges if held all the way past 85%; otherwise holds parted for manual leafing!
+        if (wasHoldingSpace && phaseRef.current === 'splitting' && splitRef.current >= 0.85) {
+          runAutoCascade((splitRatioRef.current - 0.5) * 2);
+        }
+      }
+      if (key === 'a' || e.key === 'ArrowLeft') keyHoldRef.current.left = false;
+      if (key === 'd' || e.key === 'ArrowRight') keyHoldRef.current.right = false;
+      if (key === 'w' || e.key === 'ArrowUp') keyHoldRef.current.up = false;
+      if (key === 's' || e.key === 'ArrowDown') keyHoldRef.current.down = false;
+      if (key === 'q' || key === 'j') keyHoldRef.current.thumbLeft = false;
+      if (key === 'e' || key === 'l') keyHoldRef.current.thumbRight = false;
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keyup', onKeyUp);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keyup', onKeyUp);
+    };
+  }, [
+    bridgeManualSession,
+    cancelManualSplit,
+    handleDrawCards,
+    handleFlipAll,
+    handleResetDeck,
+    runAutoCascade,
+    runExactCut,
+    runOverhandShuffle,
+    stepManualLeaves,
+  ]);
+
+  // Direct Mouse & Two-Finger Touch Pull-Apart Handlers on the Deck Stage
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (deck.length <= 1 || phase === 'cascading' || phase === 'bridging') return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    dragStateRef.current = {
+      active: true,
+      startX: e.clientX,
+      startY: e.clientY,
+      initialPinchDist: null,
+      maxSpread: 0,
+      pointerId: e.pointerId,
+    };
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!dragStateRef.current.active || dragStateRef.current.pointerId !== e.pointerId) return;
+    const dx = Math.abs(e.clientX - dragStateRef.current.startX);
+    const dy = e.clientY - dragStateRef.current.startY;
+
+    if (shuffleStyle === 'riffle') {
+      const spread = Math.min(1, dx / 135);
+      if (spread > 0.08 && phaseRef.current === 'idle') {
+        setPhase('splitting');
+        soundEngine.playDeckSplit();
+      }
+      if (spread >= dragStateRef.current.maxSpread - 0.04) {
+        dragStateRef.current.maxSpread = Math.max(dragStateRef.current.maxSpread, spread);
+        setSplitProgress(spread);
+      } else if (dragStateRef.current.maxSpread > 0.45) {
+        // User pulled apart and is now dragging back inward to manually control riffle speed
+        if (!activePlanRef.current) {
+          activePlanRef.current = buildRifflePlan(deckRef.current, {
+            allowReversals: deckTypeRef.current === 'tarot' && tarotReversalsRef.current,
+          });
+          lastLeafIndexRef.current = -1;
+          setPhase('cascading');
+        }
+        const manualProg = Math.min(
+          1,
+          Math.max(0, (dragStateRef.current.maxSpread - spread) / Math.max(0.25, dragStateRef.current.maxSpread))
+        );
+        setCascadeProgress(manualProg);
+        setSplitProgress(spread);
+        emitCascadeTicks(activePlanRef.current, manualProg);
+      }
+    } else if (shuffleStyle === 'overhand' && Math.abs(dy) > 42) {
+      dragStateRef.current.active = false;
+      runOverhandShuffle();
+    } else if (shuffleStyle === 'cut') {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const rel = Math.max(0.05, Math.min(0.95, (e.clientX - rect.left) / rect.width));
+      setCutIndex(Math.max(1, Math.min(deck.length - 1, Math.round(rel * deck.length))));
+    }
+  };
+
+  const handlePointerUp = () => {
+    if (!dragStateRef.current.active) return;
+    const maxSpread = dragStateRef.current.maxSpread;
+    dragStateRef.current.active = false;
+    dragStateRef.current.pointerId = null;
+
+    if (shuffleStyle === 'riffle') {
+      if (activePlanRef.current && lastLeafIndexRef.current >= activePlanRef.current.dropSequence.length * 0.72) {
+        commitRifflePlan(activePlanRef.current, 'Manual riffle');
+      } else if (maxSpread >= 0.2) {
+        runAutoCascade(0);
+      } else {
+        setSplitProgress(0);
+        setPhase('idle');
+      }
+    }
+  };
+
+  // Native two-finger pinch-out / pull-apart gesture for touch screens
+  const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (e.touches.length === 2 && shuffleStyle === 'riffle' && deck.length > 1) {
+      const dist = Math.hypot(
+        e.touches[0].clientX - e.touches[1].clientX,
+        e.touches[0].clientY - e.touches[1].clientY
+      );
+      dragStateRef.current.initialPinchDist = dist;
+      dragStateRef.current.maxSpread = 0;
+      setPhase('splitting');
+      soundEngine.playDeckSplit();
+    }
+  };
+
+  const handleTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (e.touches.length === 2 && dragStateRef.current.initialPinchDist !== null && shuffleStyle === 'riffle') {
+      const dist = Math.hypot(
+        e.touches[0].clientX - e.touches[1].clientX,
+        e.touches[0].clientY - e.touches[1].clientY
+      );
+      const delta = Math.max(0, dist - dragStateRef.current.initialPinchDist);
+      const spread = Math.min(1, delta / 140);
+      dragStateRef.current.maxSpread = Math.max(dragStateRef.current.maxSpread, spread);
+      setSplitProgress(spread);
+    }
+  };
+
+  const handleTouchEnd = () => {
+    if (dragStateRef.current.initialPinchDist !== null) {
+      const maxSpread = dragStateRef.current.maxSpread;
+      dragStateRef.current.initialPinchDist = null;
+      if (maxSpread >= 0.25) {
+        runAutoCascade(0);
+      } else {
+        setSplitProgress(0);
+        setPhase('idle');
+      }
+    }
+  };
+
+  // Accessible Tactile Scrubber (0..100: 0..50 pulls packets apart, 50..100 manually interleaves cards!)
+  const scrubberValue =
+    phase === 'cascading' || phase === 'bridging'
+      ? Math.round(50 + cascadeProgress * 50)
+      : Math.round(splitProgress * 50);
+
+  const handleRiffleScrubberChange = (rawVal: number) => {
+    if (deck.length <= 1) return;
+    if (rawVal <= 50) {
+      const sp = rawVal / 50;
+      if (sp > 0.04 && phase === 'idle') {
+        setPhase('splitting');
+        soundEngine.playDeckSplit();
+      } else if (sp === 0) {
+        setPhase('idle');
+      }
+      setSplitProgress(sp);
+      setCascadeProgress(0);
+      setActiveLeaves([]);
+    } else {
+      if (!activePlanRef.current) {
+        activePlanRef.current = buildRifflePlan(deckRef.current, {
+          allowReversals: deckType === 'tarot' && tarotReversals,
+        });
+        lastLeafIndexRef.current = -1;
+        setPhase('cascading');
+      }
+      const prog = (rawVal - 50) / 50;
+      setCascadeProgress(prog);
+      setSplitProgress(Math.max(0.18, 1 - prog * 0.78));
+      emitCascadeTicks(activePlanRef.current, prog);
+
+      if (rawVal >= 98) {
+        commitRifflePlan(activePlanRef.current, 'Precision riffle');
+      }
+    }
+  };
+
+  const handleRiffleScrubberRelease = () => {
+    if (phase === 'splitting' && splitProgress >= 0.28) {
+      runAutoCascade(0);
+    } else if (phase === 'cascading' && activePlanRef.current) {
+      runAutoCascade(0);
+    } else if (phase === 'splitting') {
+      setSplitProgress(0);
+      setPhase('idle');
+    }
+  };
+
+  const selectedDrawn = drawn.find((d) => d.card.id === selectedCardId) ?? drawn[0] ?? null;
+  const stackLayers = Math.min(7, Math.max(1, Math.ceil(deck.length / 10)));
+  const packetOffsetPx = Math.round(splitProgress * 102);
+  const packetTiltDeg = Number((splitProgress * 10.5).toFixed(1));
+
+  return (
+    <div className="flex flex-col gap-6">
+      {/* Screen-reader live region */}
+      <div className="sr-only" aria-live="polite" aria-atomic="true">
+        {announcement}
+      </div>
+
+      {/* Slim Deck Selector & Quiet Metadata Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#FAF7F0]/10 pb-4">
+        <div
+          role="tablist"
+          aria-label="Choose card deck"
+          className="inline-flex flex-wrap items-center gap-1 rounded-xl bg-[#091A14]/75 p-1 border border-[#FAF7F0]/10"
+        >
+          {DECK_DEFINITIONS.map((def) => {
+            const active = def.id === deckType;
+            return (
+              <button
+                key={def.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={(e) => {
+                  if (e.detail > 0) e.currentTarget.blur();
+                  handleSelectDeck(def.id);
+                }}
+                className={`rounded-lg px-3.5 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54] ${
+                  active
+                    ? 'bg-[#C89B54] text-[#111915] font-semibold shadow-sm'
+                    : 'text-[#C8D4CE] hover:text-[#FAF7F0] hover:bg-[#FAF7F0]/5'
+                }`}
+              >
+                {def.label}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Clean unboxed deck stats (zero pills) */}
+        <div
+          data-testid="deck-status-summary"
+          className="flex flex-wrap items-center gap-2.5 text-xs text-[#C6D2CC] font-mono tabular-nums"
+        >
+          <span>{deck.length} in deck</span>
+          <span aria-hidden="true" className="text-[#C89B54]/60">·</span>
+          <span>{drawn.length} drawn</span>
+          <span aria-hidden="true" className="text-[#C89B54]/60">·</span>
+          <span>
+            {shuffleCount} {shuffleCount === 1 ? 'shuffle' : 'shuffles'}
+          </span>
+          <span aria-hidden="true" className="text-[#C89B54]/60">·</span>
+          <span>{disorderPercent}% mixed</span>
+        </div>
+      </div>
+
+      {/* Interactive Physical Deck & Tactile Shuffle Stage */}
+      <section
+        aria-label="Interactive card deck and shuffle table"
+        className="relative overflow-hidden rounded-2xl border border-[#C89B54]/25 bg-[#0D2E22]/70 px-5 py-6 sm:px-8 sm:py-8 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
+      >
+        <div className="flex flex-col items-center justify-between gap-6 lg:flex-row lg:items-center">
+          {/* Left Context & Shuffle Style Switcher */}
+          <div className="w-full max-w-xs space-y-4 text-center lg:text-left">
+            <div>
+              <h1 className="font-display text-2xl font-semibold tracking-tight text-[#FAF7F0] text-balance">
+                {deckDef.label}
+              </h1>
+              <p className="mt-1 text-xs text-[#AFC0B8]">{deckDef.subtitle}</p>
+            </div>
+
+            <div className="inline-flex items-center gap-1 rounded-lg bg-[#091A14]/75 p-1 border border-[#FAF7F0]/10">
+              {(
+                [
+                  { id: 'riffle', label: 'Riffle' },
+                  { id: 'overhand', label: 'Overhand' },
+                  { id: 'cut', label: 'Cut' },
+                ] as Array<{ id: ShuffleStyle; label: string }>
+              ).map((style) => {
+                const active = shuffleStyle === style.id;
+                return (
+                  <button
+                    key={style.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => {
+                      setShuffleStyle(style.id);
+                      setSplitProgress(0);
+                      setCascadeProgress(0);
+                      setActiveLeaves([]);
+                      setPhase('idle');
+                    }}
+                    className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                      active
+                        ? 'bg-[#FAF7F0] text-[#111915] font-semibold'
+                        : 'text-[#C2CFC8] hover:text-[#FAF7F0]'
+                    }`}
+                  >
+                    {style.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <p className="text-xs leading-relaxed text-[#A8BBB2]">
+              {shuffleStyle === 'riffle'
+                ? 'Tap/hold A or D (← / →) to part the deck at your chosen balance, then press Q (left thumb), E (right thumb), or ↓ to weave leaves card by card. Press Space to bridge.'
+                : shuffleStyle === 'overhand'
+                  ? 'Drag vertically on the stack or press Space to strip and layer packets.'
+                  : 'Slide the cut marker to choose your exact split card, then press Enter or Cut Deck.'}
+            </p>
+            {controllerName && (
+              <p className="text-xs text-[#E2C285]">Controller active: {controllerName}</p>
+            )}
+          </div>
+
+          {/* Center Physical Card Stack Arena */}
+          <div
+            data-testid="card-shuffle-stage"
+            data-phase={phase}
+            onPointerDown={handlePointerDown}
+            onPointerMove={handlePointerMove}
+            onPointerUp={handlePointerUp}
+            onPointerCancel={handlePointerUp}
+            onTouchStart={handleTouchStart}
+            onTouchMove={handleTouchMove}
+            onTouchEnd={handleTouchEnd}
+            className="relative flex h-[264px] w-full max-w-[440px] cursor-grab active:cursor-grabbing select-none touch-none items-center justify-center rounded-xl border border-dashed border-[#C89B54]/25 bg-[#0A231A]/45"
+          >
+            {deck.length === 0 ? (
+              <div className="flex flex-col items-center gap-3 text-center px-4">
+                <p className="font-display text-base text-[#E7DEC8]">Deck Empty</p>
+                <p className="text-xs text-[#9CB0A6]">All cards have been dealt onto the felt.</p>
+                <button
+                  type="button"
+                  onClick={handleResetDeck}
+                  className="rounded-lg bg-[#C89B54] px-4 py-2 text-xs font-semibold text-[#111915] hover:bg-[#D7AC67] transition-colors whitespace-nowrap"
+                >
+                  Restack {deckDef.label}
+                </button>
+              </div>
+            ) : (
+              <div className="relative flex h-full w-full items-center justify-center pb-6">
+                {/* Left Packet (visible during Riffle split/cascade) */}
+                <div
+                  className="absolute h-[176px] w-[122px] transition-transform duration-75 will-change-transform"
+                  style={{
+                    transform:
+                      shuffleStyle === 'overhand'
+                        ? `translate3d(${-overhandShift * 34}px, ${-overhandShift * 22}px, 0) rotate(${-overhandShift * 7}deg)`
+                        : phase === 'cutting'
+                          ? 'translate3d(-72px, -14px, 0) rotate(-6deg)'
+                          : `translate3d(${-packetOffsetPx}px, ${-splitProgress * 6}px, 0) rotate(${-packetTiltDeg}deg)`,
+                  }}
+                >
+                  {/* Layered paper thickness edge */}
+                  {Array.from({ length: Math.max(1, Math.ceil(stackLayers / 2)) }).map((_, i) => (
+                    <div
+                      key={i}
+                      className="pointer-events-none absolute inset-0 rounded-[10px] border border-[#DDD3BC]/65 bg-[#EFE8D5]"
+                      style={{ transform: `translateY(${(i + 1) * 2.2}px)` }}
+                    />
+                  ))}
+                  <CardBackArt deckType={deckType} className="relative h-full w-full" />
+                </div>
+
+                {/* Right Packet */}
+                <div
+                  className="absolute h-[176px] w-[122px] transition-transform duration-75 will-change-transform"
+                  style={{
+                    transform:
+                      shuffleStyle === 'overhand'
+                        ? `translate3d(${overhandShift * 26}px, ${overhandShift * 12}px, 0) rotate(${overhandShift * 4}deg)`
+                        : phase === 'cutting'
+                          ? 'translate3d(72px, 14px, 0) rotate(6deg)'
+                          : `translate3d(${packetOffsetPx}px, ${-splitProgress * 6}px, 0) rotate(${packetTiltDeg}deg)`,
+                  }}
+                >
+                  {Array.from({ length: Math.max(1, Math.floor(stackLayers / 2)) }).map((_, i) => (
+                    <div
+                      key={i}
+                      className="pointer-events-none absolute inset-0 rounded-[10px] border border-[#DDD3BC]/65 bg-[#EFE8D5]"
+                      style={{ transform: `translateY(${(i + 1) * 2.2}px)` }}
+                    />
+                  ))}
+                  <CardBackArt deckType={deckType} className="relative h-full w-full" />
+                </div>
+
+                {/* Interleaving Riffle Bridge Leaves in the Center */}
+                {activeLeaves.map((leaf) => (
+                  <div
+                    key={leaf.id}
+                    className="pointer-events-none absolute h-[172px] w-[118px] transition-transform duration-75"
+                    style={{
+                      transform: `translate3d(${leaf.side === 'left' ? -10 + leaf.index * 1.1 : 10 - leaf.index * 1.1}px, ${
+                        -12 + leaf.index * 1.4
+                      }px, 0) rotate(${leaf.side === 'left' ? -4 : 4}deg) scale(${phase === 'bridging' ? 1.03 : 0.98})`,
+                    }}
+                  >
+                    <CardBackArt deckType={deckType} className="h-full w-full opacity-95" />
+                  </div>
+                ))}
+
+                {/* Cut Position Indicator when in Cut Mode */}
+                {shuffleStyle === 'cut' && (
+                  <div
+                    className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md bg-[#091D16]/85 px-2.5 py-0.5 text-center"
+                    aria-hidden="true"
+                  >
+                    <span className="font-mono text-xs text-[#E8D09B] tabular-nums">
+                      Cut line · Card {cutIndex} of {deck.length}
+                    </span>
+                  </div>
+                )}
+
+                {/* Subtle Split Tension & Live Packet Readout */}
+                {shuffleStyle === 'riffle' && (splitProgress > 0.05 || cascadeProgress > 0.05) && (
+                  <div
+                    data-testid="riffle-live-status"
+                    className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md bg-[#091D16]/90 px-2.5 py-0.5 font-mono text-[11px] text-[#E8D09B] tabular-nums"
+                  >
+                    {phase === 'bridging'
+                      ? 'Bridging deck'
+                      : manualSession
+                        ? `L ${manualSession.leftRemaining.length} · R ${manualSession.rightRemaining.length} · ${Math.round(cascadeProgress * 100)}% woven`
+                        : phase === 'cascading'
+                          ? `Interleaving ${Math.round(cascadeProgress * 100)}%`
+                          : `Split ${Math.round(splitProgress * 100)}% (${Math.round(deck.length * splitRatio)} / ${deck.length - Math.round(deck.length * splitRatio)}) · Q/E leaf · Space bridge`}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* Right Primary Action Column */}
+          <div className="flex w-full max-w-xs flex-col gap-3">
+            <button
+              type="button"
+              onClick={() => handleDrawCards(1)}
+              disabled={deck.length === 0}
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#C89B54] px-5 py-3 text-sm font-semibold text-[#111915] shadow-sm hover:bg-[#D7AC67] disabled:opacity-40 transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FAF7F0]"
+            >
+              <Layers className="h-4 w-4 shrink-0" aria-hidden="true" />
+              Draw Card
+            </button>
+
+            <div className="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={() => handleDrawCards(3)}
+                disabled={deck.length === 0}
+                className="flex items-center justify-center gap-1.5 rounded-xl border border-[#FAF7F0]/15 bg-[#FAF7F0]/8 px-3 py-2.5 text-xs font-medium text-[#FAF7F0] hover:bg-[#FAF7F0]/14 disabled:opacity-40 transition-colors whitespace-nowrap"
+              >
+                <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                Draw 3
+              </button>
+
+              {shuffleStyle === 'riffle' ? (
+                <button
+                  type="button"
+                  disabled={deck.length <= 1}
+                  onPointerDown={() => {
+                    if (deck.length <= 1 || phase !== 'idle') return;
+                    buttonHoldStartRef.current = performance.now();
+                    keyHoldRef.current.buttonSplit = true;
+                    setPhase('splitting');
+                    soundEngine.playDeckSplit();
+                  }}
+                  onPointerUp={() => {
+                    const started = buttonHoldStartRef.current;
+                    buttonHoldStartRef.current = null;
+                    keyHoldRef.current.buttonSplit = false;
+                    if (!started) return;
+                    const heldMs = performance.now() - started;
+                    if (heldMs < 240 || splitRef.current < 0.25) {
+                      runFullRiffleSequence();
+                    } else {
+                      runAutoCascade((splitRatioRef.current - 0.5) * 2);
+                    }
+                  }}
+                  onPointerLeave={() => {
+                    if (buttonHoldStartRef.current !== null) {
+                      buttonHoldStartRef.current = null;
+                      keyHoldRef.current.buttonSplit = false;
+                      if (splitRef.current >= 0.25) runAutoCascade((splitRatioRef.current - 0.5) * 2);
+                      else {
+                        setSplitProgress(0);
+                        setPhase('idle');
+                      }
+                    }
+                  }}
+                  onClick={(e) => {
+                    if (e.detail === 0) {
+                      runFullRiffleSequence();
+                    }
+                  }}
+                  className="flex items-center justify-center gap-1.5 rounded-xl border border-[#C89B54]/45 bg-[#C89B54]/14 px-3 py-2.5 text-xs font-medium text-[#F5DFB0] hover:bg-[#C89B54]/24 disabled:opacity-40 transition-colors whitespace-nowrap"
+                >
+                  <Shuffle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  Pull &amp; Riffle
+                </button>
+              ) : shuffleStyle === 'overhand' ? (
+                <button
+                  type="button"
+                  disabled={deck.length <= 2}
+                  onClick={runOverhandShuffle}
+                  className="flex items-center justify-center gap-1.5 rounded-xl border border-[#C89B54]/45 bg-[#C89B54]/14 px-3 py-2.5 text-xs font-medium text-[#F5DFB0] hover:bg-[#C89B54]/24 disabled:opacity-40 transition-colors whitespace-nowrap"
+                >
+                  <Shuffle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  Strip Pass
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  disabled={deck.length <= 1}
+                  onClick={() => runExactCut()}
+                  className="flex items-center justify-center gap-1.5 rounded-xl border border-[#C89B54]/45 bg-[#C89B54]/14 px-3 py-2.5 text-xs font-medium text-[#F5DFB0] hover:bg-[#C89B54]/24 disabled:opacity-40 transition-colors whitespace-nowrap"
+                >
+                  <Scissors className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  Cut Deck
+                </button>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={handleResetDeck}
+              className="inline-flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs text-[#A5B8AE] hover:text-[#FAF7F0] transition-colors whitespace-nowrap"
+            >
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              Reset Deck Order
+            </button>
+          </div>
+        </div>
+
+        {/* Accessible Tactile Control Bar (Precision Riffle Scrubber + Granular Left/Right Thumb Controls) */}
+        {shuffleStyle === 'riffle' && deck.length > 1 && (
+          <div className="mt-6 border-t border-[#FAF7F0]/10 pt-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#B6C5BE] mb-2">
+              <label htmlFor="riffle-scrubber" className="font-medium text-[#E5DEC9]">
+                Manual Riffle Control
+              </label>
+              <span className="font-mono tabular-nums text-[#C89B54]">
+                {scrubberValue === 0
+                  ? 'Squared'
+                  : manualSession
+                    ? `Left ${manualSession.leftRemaining.length} · Right ${manualSession.rightRemaining.length} · Woven ${manualSession.interleaved.length}/${manualSession.totalCards}`
+                    : scrubberValue <= 50
+                      ? `Parted (${scrubberValue * 2}%)`
+                      : `Interleaving (${(scrubberValue - 50) * 2}%)`}
+              </span>
+            </div>
+            <input
+              id="riffle-scrubber"
+              type="range"
+              min={0}
+              max={100}
+              value={scrubberValue}
+              onChange={(e) => handleRiffleScrubberChange(Number(e.target.value))}
+              onPointerUp={handleRiffleScrubberRelease}
+              onKeyUp={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') handleRiffleScrubberRelease();
+              }}
+              aria-valuetext={
+                scrubberValue <= 50
+                  ? `Splitting deck ${scrubberValue * 2} percent`
+                  : `Interleaving cards ${(scrubberValue - 50) * 2} percent`
+              }
+              className="tactile-slider w-full"
+            />
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2 text-[11px] text-[#8DA298]">
+                <span>← / → Part &amp; bias</span>
+                <span aria-hidden="true">·</span>
+                <span>Q / E Leaf left or right</span>
+                <span aria-hidden="true">·</span>
+                <span>↓ Pace both</span>
+                <span aria-hidden="true">·</span>
+                <span>Space Bridge</span>
+              </div>
+
+              {(phase === 'splitting' || phase === 'cascading') && (
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      if (e.detail > 0) e.currentTarget.blur();
+                      stepManualLeaves('left', 2);
+                    }}
+                    className="rounded-md border border-[#FAF7F0]/15 bg-[#091A14]/80 px-2.5 py-1 text-[11px] font-medium text-[#E8DEC7] hover:border-[#C89B54]/60 transition-colors whitespace-nowrap"
+                  >
+                    Left Leaf (Q)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      if (e.detail > 0) e.currentTarget.blur();
+                      stepManualLeaves('right', 2);
+                    }}
+                    className="rounded-md border border-[#FAF7F0]/15 bg-[#091A14]/80 px-2.5 py-1 text-[11px] font-medium text-[#E8DEC7] hover:border-[#C89B54]/60 transition-colors whitespace-nowrap"
+                  >
+                    Right Leaf (E)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      if (e.detail > 0) e.currentTarget.blur();
+                      bridgeManualSession();
+                    }}
+                    className="rounded-md bg-[#C89B54] px-2.5 py-1 text-[11px] font-semibold text-[#111915] hover:bg-[#D7AC67] transition-colors whitespace-nowrap"
+                  >
+                    Bridge (Space)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      if (e.detail > 0) e.currentTarget.blur();
+                      cancelManualSplit();
+                    }}
+                    className="rounded-md px-2 py-1 text-[11px] text-[#9BB0A6] hover:text-[#FAF7F0] transition-colors whitespace-nowrap"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {shuffleStyle === 'cut' && deck.length > 1 && (
+          <div className="mt-6 border-t border-[#FAF7F0]/10 pt-4">
+            <div className="flex items-center justify-between text-xs text-[#B6C5BE] mb-2">
+              <label htmlFor="cut-position-slider" className="font-medium text-[#E5DEC9]">
+                Exact Cut Position
+              </label>
+              <span className="font-mono tabular-nums text-[#C89B54]">
+                Card {cutIndex} / {deck.length}
+              </span>
+            </div>
+            <input
+              id="cut-position-slider"
+              type="range"
+              min={1}
+              max={Math.max(1, deck.length - 1)}
+              value={Math.min(cutIndex, Math.max(1, deck.length - 1))}
+              onChange={(e) => setCutIndex(Number(e.target.value))}
+              className="tactile-slider w-full"
+            />
+          </div>
+        )}
+      </section>
+
+      {/* Drawn Cards Spread on the Felt */}
+      <section aria-label="Drawn cards on the table" className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-baseline gap-3">
+            <h2 className="font-display text-lg font-semibold text-[#FAF7F0]">Table Spread</h2>
+            {selectedDrawn && selectedDrawn.faceUp && (
+              <p className="text-xs text-[#C8D4CE]">
+                <span className="font-semibold text-[#E8D5AE]">
+                  {selectedDrawn.card.name}
+                  {selectedDrawn.card.deckType === 'tarot' && selectedDrawn.card.reversed ? ' (Reversed)' : ''}
+                </span>
+                {selectedDrawn.card.isMajorArcana && (
+                  <>
+                    <span aria-hidden="true" className="mx-1.5 text-[#C89B54]/60">·</span>
+                    <span>
+                      {selectedDrawn.card.reversed
+                        ? selectedDrawn.card.reversedMeaning
+                        : selectedDrawn.card.uprightMeaning}
+                    </span>
+                  </>
+                )}
+              </p>
+            )}
+          </div>
+
+          {drawn.length > 0 && (
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={handleFlipAll}
+                className="text-xs font-medium text-[#D6CFC0] hover:text-[#FAF7F0] underline-offset-4 hover:underline whitespace-nowrap"
+              >
+                Flip All
+              </button>
+              <span aria-hidden="true" className="text-[#FAF7F0]/20">/</span>
+              <button
+                type="button"
+                onClick={handleReturnDrawn}
+                className="text-xs font-medium text-[#D6CFC0] hover:text-[#FAF7F0] underline-offset-4 hover:underline whitespace-nowrap"
+              >
+                Return to Deck
+              </button>
+            </div>
+          )}
+        </div>
+
+        {drawn.length === 0 ? (
+          <div className="rounded-2xl border border-[#FAF7F0]/10 bg-[#0A231A]/45 px-6 py-10 text-center">
+            <p className="font-display text-base text-[#E2DAC7]">Felt is clear</p>
+            <p className="mt-1 text-xs text-[#9BB0A6]">
+              Riffle the deck above, then draw a card or press Enter to deal onto the table. Click any dealt card to turn it over.
+            </p>
+          </div>
+        ) : (
+          <div
+            data-testid="drawn-cards-spread"
+            className="flex flex-wrap items-start gap-4 rounded-2xl border border-[#FAF7F0]/10 bg-[#0A231A]/45 p-5"
+          >
+            {drawn.map((item) => (
+              <InteractiveCard
+                key={`${item.card.id}-${item.drawnAt}`}
+                card={item.card}
+                faceUp={item.faceUp}
+                selected={selectedCardId === item.card.id}
+                onFlip={() => handleFlipCard(item.card.id)}
+                onSelect={() => setSelectedCardId(item.card.id)}
+              />
+            ))}
+          </div>
+        )}
+      </section>
+    </div>
+  );
+};

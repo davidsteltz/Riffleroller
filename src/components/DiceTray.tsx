@@ -1,0 +1,583 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Dices, Plus, RotateCcw, Trash2, Unlock } from 'lucide-react';
+import {
+  DICE_PRESETS,
+  DIE_TYPES,
+  castDicePool,
+  createDiceFromSides,
+  createDie,
+  summarizeDicePool,
+  type DieInstance,
+  type DieSides,
+} from '../engine/diceEngine';
+import { soundEngine } from '../engine/soundEngine';
+import { hapticsEngine } from '../engine/hapticsEngine';
+import type { GamepadAnalogFrame } from '../hooks/useGamepadInput';
+import { DieVisual } from './DieVisual';
+
+const MAX_DICE = 12;
+
+interface DiceTrayProps {
+  gamepadFrameRef: React.MutableRefObject<GamepadAnalogFrame>;
+  controllerName: string | null;
+  onLogEvent: (category: 'Dice Roll', summary: string, detail: string) => void;
+  registerGamepadActions: (actions: {
+    primary: () => void;
+    secondary: () => void;
+    tertiary: () => void;
+    reset: () => void;
+  }) => void;
+}
+
+export const DiceTray: React.FC<DiceTrayProps> = ({
+  gamepadFrameRef,
+  controllerName,
+  onLogEvent,
+  registerGamepadActions,
+}) => {
+  const [dice, setDice] = useState<DieInstance[]>(() => createDiceFromSides([6, 6, 20]));
+  const [isShaking, setIsShaking] = useState(false);
+  const [isRolling, setIsRolling] = useState(false);
+  const [shakeEnergy, setShakeEnergy] = useState(0); // 0..1
+  const [rollCount, setRollCount] = useState(0);
+  const [announcement, setAnnouncement] = useState('Dice tray ready with 2d6 and 1d20.');
+
+  const diceRef = useRef(dice);
+  diceRef.current = dice;
+  const shakeEnergyRef = useRef(shakeEnergy);
+  shakeEnergyRef.current = shakeEnergy;
+  const isShakingRef = useRef(isShaking);
+  isShakingRef.current = isShaking;
+
+  const keyHoldRef = useRef(false);
+  const pointerShakeRef = useRef<{ active: boolean; lastX: number; lastY: number }>({
+    active: false,
+    lastX: 0,
+    lastY: 0,
+  });
+  const buttonHoldStartRef = useRef<number | null>(null);
+
+  const summary = useMemo(() => summarizeDicePool(dice), [dice]);
+
+  const executeCast = useCallback(
+    (energyOverride?: number) => {
+      const current = diceRef.current;
+      if (current.length === 0) return;
+
+      const unheldCount = current.filter((d) => !d.held).length;
+      if (unheldCount === 0) {
+        setAnnouncement('All dice are held. Release a die to roll again.');
+        setIsShaking(false);
+        setShakeEnergy(0);
+        return;
+      }
+
+      const energy = Math.min(1, Math.max(0.35, energyOverride ?? shakeEnergyRef.current));
+      setIsShaking(false);
+      setIsRolling(true);
+      setShakeEnergy(0);
+
+      soundEngine.playDiceCast(unheldCount, energy);
+      hapticsEngine.pulseDiceCast(energy);
+
+      const nextPool = castDicePool(current, energy);
+      setDice(nextPool);
+      setRollCount((c) => c + 1);
+
+      const nextSummary = summarizeDicePool(nextPool);
+      const breakdown = nextPool.map((d) => `d${d.sides}:${d.value}${d.held ? '(held)' : ''}`).join(', ');
+      setAnnouncement(`Rolled ${nextSummary.notation} for a total of ${nextSummary.total}.`);
+      onLogEvent('Dice Roll', `Total ${nextSummary.total} (${nextSummary.notation})`, breakdown);
+
+      window.setTimeout(() => {
+        setIsRolling(false);
+      }, 480);
+    },
+    [onLogEvent]
+  );
+
+  const handleAddDie = useCallback((sides: DieSides) => {
+    setDice((prev) => {
+      if (prev.length >= MAX_DICE) {
+        setAnnouncement(`Tray holds up to ${MAX_DICE} dice at once.`);
+        return prev;
+      }
+      const next = [...prev, createDie(sides, prev.length, prev.length + 1)];
+      soundEngine.playDiceRattle(0.35);
+      hapticsEngine.pulseCardTap();
+      setAnnouncement(`Added d${sides}. Tray now has ${next.length} dice.`);
+      return next;
+    });
+  }, []);
+
+  const handleRemoveLastDie = useCallback(() => {
+    setDice((prev) => {
+      if (prev.length === 0) return prev;
+      const removed = prev[prev.length - 1];
+      const next = prev.slice(0, -1);
+      setAnnouncement(`Removed d${removed.sides}. ${next.length} dice remaining.`);
+      return next;
+    });
+  }, []);
+
+  const handleApplyPreset = useCallback((sidesList: DieSides[], label: string) => {
+    const next = createDiceFromSides(sidesList);
+    setDice(next);
+    setShakeEnergy(0);
+    setIsShaking(false);
+    soundEngine.playDiceRattle(0.5);
+    hapticsEngine.pulseCardTap();
+    setAnnouncement(`Loaded ${label} preset.`);
+  }, []);
+
+  const handleToggleHold = useCallback((id: string) => {
+    setDice((prev) =>
+      prev.map((d) => {
+        if (d.id !== id) return d;
+        const nextHeld = !d.held;
+        soundEngine.playCardFlip();
+        hapticsEngine.pulseCardTap();
+        setAnnouncement(`d${d.sides} showing ${d.value} is now ${nextHeld ? 'held' : 'released'}.`);
+        return { ...d, held: nextHeld };
+      })
+    );
+  }, []);
+
+  const handleReleaseAllHolds = useCallback(() => {
+    setDice((prev) => prev.map((d) => ({ ...d, held: false })));
+    soundEngine.playCardFlip();
+    hapticsEngine.pulseCardTap();
+    setAnnouncement('Released all held dice.');
+  }, []);
+
+  const handleClearTray = useCallback(() => {
+    setDice([]);
+    setShakeEnergy(0);
+    setIsShaking(false);
+    setAnnouncement('Cleared all dice from tray.');
+  }, []);
+
+  // Register gamepad face buttons for Dice Tray mode
+  useEffect(() => {
+    registerGamepadActions({
+      primary: () => executeCast(0.75),
+      secondary: () => handleReleaseAllHolds(),
+      tertiary: () => handleAddDie(6),
+      reset: () => handleApplyPreset([6, 6, 20], 'Default 2d6 + d20'),
+    });
+  }, [executeCast, handleAddDie, handleApplyPreset, handleReleaseAllHolds, registerGamepadActions]);
+
+  // Continuous Keyboard + Gamepad Shake Cup Loop
+  useEffect(() => {
+    let rafId = 0;
+    let lastRattleMs = 0;
+    let gamepadShaking = false;
+    let calmFrames = 0;
+
+    const tick = (now: number) => {
+      const gp = gamepadFrameRef.current;
+
+      // 1. Gamepad thumbstick oscillation or outward pull shakes the cup
+      if (gp.connected && diceRef.current.length > 0) {
+        const stickDrive = Math.max(gp.shakeVelocity, gp.spread * 0.85);
+        if (stickDrive > 0.22) {
+          gamepadShaking = true;
+          calmFrames = 0;
+          if (!isShakingRef.current) setIsShaking(true);
+          setShakeEnergy((prev) => Math.min(1, prev + stickDrive * 0.045));
+          if (now - lastRattleMs > 95) {
+            soundEngine.playDiceRattle(Math.max(0.35, shakeEnergyRef.current));
+            hapticsEngine.pulseDiceRattle(Math.max(0.35, shakeEnergyRef.current));
+            lastRattleMs = now;
+          }
+        } else if (gamepadShaking) {
+          calmFrames++;
+          if (calmFrames > 10) {
+            gamepadShaking = false;
+            executeCast(Math.max(0.45, shakeEnergyRef.current));
+          }
+        }
+      }
+
+      // 2. Keyboard hold Space to rattle cup
+      if (keyHoldRef.current && diceRef.current.length > 0) {
+        setShakeEnergy((prev) => Math.min(1, prev + 0.028));
+        if (now - lastRattleMs > 105) {
+          soundEngine.playDiceRattle(Math.max(0.4, shakeEnergyRef.current));
+          hapticsEngine.pulseDiceRattle(Math.max(0.4, shakeEnergyRef.current));
+          lastRattleMs = now;
+        }
+      }
+
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    rafId = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [executeCast, gamepadFrameRef]);
+
+  // Keyboard shortcuts for Dice Tray
+  useEffect(() => {
+    const isInput = (t: EventTarget | null) =>
+      t instanceof HTMLElement && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT');
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (isInput(e.target)) return;
+      if (document.querySelector('[role="dialog"]')) return;
+      const targetIsButton = e.target instanceof HTMLButtonElement;
+
+      if (e.code === 'Space' && !targetIsButton) {
+        e.preventDefault();
+        if (!keyHoldRef.current && diceRef.current.length > 0) {
+          keyHoldRef.current = true;
+          setIsShaking(true);
+          soundEngine.playDiceRattle(0.45);
+        }
+      } else if (e.key === 'Enter' && !targetIsButton) {
+        e.preventDefault();
+        executeCast(0.75);
+      } else if ((e.key === 'a' || e.key === 'd' || e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !targetIsButton) {
+        // Oscillating A/D or Left/Right shakes the cup incrementally
+        if (diceRef.current.length > 0) {
+          setIsShaking(true);
+          setShakeEnergy((prev) => Math.min(1, prev + 0.14));
+          soundEngine.playDiceRattle(0.55);
+          hapticsEngine.pulseDiceRattle(0.5);
+        }
+      }
+    };
+
+    const onKeyUp = (e: KeyboardEvent) => {
+      if (e.code === 'Space' && keyHoldRef.current) {
+        keyHoldRef.current = false;
+        executeCast(Math.max(0.45, shakeEnergyRef.current));
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keyup', onKeyUp);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keyup', onKeyUp);
+    };
+  }, [executeCast]);
+
+  // Pointer / Touch drag-to-shake inside the Dice Arena
+  const lastPointerRattleRef = useRef(0);
+  const handleArenaPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if ((e.target as HTMLElement).closest('button')) return;
+    if (dice.length === 0) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    pointerShakeRef.current = { active: true, lastX: e.clientX, lastY: e.clientY };
+    setIsShaking(true);
+    setShakeEnergy((prev) => Math.max(0.18, prev));
+    soundEngine.playDiceRattle(0.4);
+  };
+
+  const handleArenaPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!pointerShakeRef.current.active) return;
+    const dist = Math.hypot(
+      e.clientX - pointerShakeRef.current.lastX,
+      e.clientY - pointerShakeRef.current.lastY
+    );
+    pointerShakeRef.current.lastX = e.clientX;
+    pointerShakeRef.current.lastY = e.clientY;
+    if (dist > 4) {
+      setShakeEnergy((prev) => Math.min(1, prev + dist / 320));
+      const now = performance.now();
+      if (now - lastPointerRattleRef.current > 85) {
+        soundEngine.playDiceRattle(Math.max(0.4, shakeEnergyRef.current));
+        hapticsEngine.pulseDiceRattle(Math.max(0.4, shakeEnergyRef.current));
+        lastPointerRattleRef.current = now;
+      }
+    }
+  };
+
+  const handleArenaPointerUp = () => {
+    if (!pointerShakeRef.current.active) return;
+    pointerShakeRef.current.active = false;
+    executeCast(Math.max(0.42, shakeEnergyRef.current));
+  };
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="sr-only" aria-live="polite" aria-atomic="true">
+        {announcement}
+      </div>
+
+      {/* Dice Builder & Preset Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#FAF7F0]/10 pb-4">
+        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Add polyhedral dice">
+          {DIE_TYPES.map((dt) => (
+            <button
+              key={dt.sides}
+              type="button"
+              onClick={(e) => {
+                if (e.detail > 0) e.currentTarget.blur();
+                handleAddDie(dt.sides);
+              }}
+              disabled={dice.length >= MAX_DICE}
+              aria-label={`Add ${dt.label}`}
+              className="inline-flex items-center gap-1 rounded-lg border border-[#FAF7F0]/15 bg-[#091A14]/80 px-3 py-2 text-xs font-mono font-medium text-[#EFEAD8] hover:border-[#C89B54]/60 hover:bg-[#133226] disabled:opacity-40 transition-colors whitespace-nowrap shrink-0"
+            >
+              <Plus className="h-3 w-3 text-[#C89B54]" aria-hidden="true" />
+              {dt.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          {DICE_PRESETS.slice(0, 4).map((preset) => (
+            <button
+              key={preset.id}
+              type="button"
+              onClick={(e) => {
+                if (e.detail > 0) e.currentTarget.blur();
+                handleApplyPreset(preset.dice, preset.label);
+              }}
+              className="rounded-lg px-2.5 py-1.5 text-xs text-[#C5D2CC] hover:bg-[#FAF7F0]/10 hover:text-[#FAF7F0] transition-colors whitespace-nowrap shrink-0"
+            >
+              {preset.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Felt-Lined Dice Arena & Tactile Cup Shake Zone */}
+      <section
+        aria-label="Interactive dice tray"
+        className="relative overflow-hidden rounded-2xl border border-[#C89B54]/25 bg-[#0D2E22]/70 p-5 sm:p-7 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
+      >
+        <div className="flex flex-wrap items-baseline justify-between gap-3 mb-4">
+          <div>
+            <h1 className="font-display text-2xl font-semibold tracking-tight text-[#FAF7F0]">
+              Polyhedral Dice Tray
+            </h1>
+            <p className="mt-0.5 text-xs text-[#A8BBB2]">
+              Drag across the felt, hold Space, or shake controller sticks to rattle the dice cup; release to cast. Click any die to hold it.
+            </p>
+          </div>
+          {controllerName && (
+            <span className="text-xs text-[#E2C285]">Controller active: {controllerName}</span>
+          )}
+        </div>
+
+        {/* Physical Felt Drop Zone */}
+        <div
+          data-testid="dice-arena"
+          data-state={isShaking ? 'shaking' : isRolling ? 'rolling' : 'settled'}
+          onPointerDown={handleArenaPointerDown}
+          onPointerMove={handleArenaPointerMove}
+          onPointerUp={handleArenaPointerUp}
+          onPointerCancel={handleArenaPointerUp}
+          className="relative h-[300px] sm:h-[330px] w-full cursor-grab active:cursor-grabbing select-none touch-none overflow-hidden rounded-xl border border-[#C89B54]/30 bg-[#0A231A]/55 shadow-[inset_0_8px_28px_rgba(0,0,0,0.45)]"
+        >
+          {/* Subtle Brass Leather Cup Ring when Shaking */}
+          <div
+            aria-hidden="true"
+            className={`pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-dashed border-[#C89B54]/60 bg-[#241A15]/45 transition-all duration-200 ${
+              isShaking ? 'h-48 w-48 opacity-100 scale-100' : 'h-32 w-32 opacity-0 scale-75'
+            }`}
+          />
+
+          {dice.length === 0 ? (
+            <div className="flex h-full flex-col items-center justify-center gap-3 px-4 text-center">
+              <p className="font-display text-base text-[#E6DEC8]">Tray is empty</p>
+              <p className="text-xs text-[#9BB0A6]">
+                Add any combination of dice above or load a preset to start rolling.
+              </p>
+              <button
+                type="button"
+                onClick={() => handleApplyPreset([6, 6, 20], '2d6 + d20')}
+                className="rounded-lg bg-[#C89B54] px-4 py-2 text-xs font-semibold text-[#111915] hover:bg-[#D7AC67] transition-colors whitespace-nowrap"
+              >
+                Load 2d6 + d20
+              </button>
+            </div>
+          ) : (
+            dice.map((die, idx) => {
+              // When shaking, unlocked dice gather and rattle rapidly inside the central cup zone
+              const rattleAngle = idx * 1.45 + shakeEnergy * 18;
+              const rattleRadius = 10 + (idx % 3) * 6;
+              const posX = isShaking && !die.held ? 50 + Math.cos(rattleAngle) * rattleRadius : die.x;
+              const posY = isShaking && !die.held ? 50 + Math.sin(rattleAngle) * rattleRadius : die.y;
+
+              return (
+                <div
+                  key={die.id}
+                  className={`absolute -translate-x-1/2 -translate-y-1/2 scale-[0.86] sm:scale-100 transition-all ${
+                    isShaking && !die.held
+                      ? 'duration-75 ease-linear'
+                      : 'duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]'
+                  }`}
+                  style={{ left: `${posX}%`, top: `${posY}%` }}
+                >
+                  <DieVisual
+                    die={die}
+                    isShaking={isShaking}
+                    isRolling={isRolling}
+                    onToggleHold={() => handleToggleHold(die.id)}
+                  />
+                </div>
+              );
+            })
+          )}
+
+          {/* Live Shake Energy Caption */}
+          {isShaking && (
+            <div className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 font-mono text-xs text-[#F2D59B] tabular-nums">
+              Shaking cup · {Math.round(shakeEnergy * 100)}% kinetic energy — release to cast
+            </div>
+          )}
+        </div>
+
+        {/* Bottom Control Strip: Total Readout + Tactile Shake & Cast Controls */}
+        <div className="mt-5 flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+          {/* Clean Unboxed Total & Breakdown (zero pills) */}
+          <div data-testid="dice-total-summary" className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+            <div className="flex items-baseline gap-2">
+              <span className="text-xs font-medium text-[#A7B9B0]">Total</span>
+              <span className="font-mono text-3xl font-semibold text-[#FAF7F0] tabular-nums">
+                {summary.total}
+              </span>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-[#BFD0C7] tabular-nums">
+              <span>{summary.notation}</span>
+              {summary.count > 0 && (
+                <>
+                  <span aria-hidden="true" className="text-[#C89B54]/60">·</span>
+                  <span>High {summary.highest}</span>
+                  <span aria-hidden="true" className="text-[#C89B54]/60">·</span>
+                  <span>Low {summary.lowest}</span>
+                </>
+              )}
+              {summary.heldCount > 0 && (
+                <>
+                  <span aria-hidden="true" className="text-[#C89B54]/60">·</span>
+                  <span className="text-[#E6C584]">{summary.heldCount} held</span>
+                </>
+              )}
+              <span aria-hidden="true" className="text-[#C89B54]/60">·</span>
+              <span>
+                {rollCount} {rollCount === 1 ? 'roll' : 'rolls'}
+              </span>
+            </div>
+          </div>
+
+          {/* Primary Shake & Cast Buttons */}
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              disabled={dice.length === 0}
+              onPointerDown={() => {
+                if (dice.length === 0) return;
+                buttonHoldStartRef.current = performance.now();
+                keyHoldRef.current = true;
+                setIsShaking(true);
+                soundEngine.playDiceRattle(0.45);
+              }}
+              onPointerUp={() => {
+                const started = buttonHoldStartRef.current;
+                buttonHoldStartRef.current = null;
+                keyHoldRef.current = false;
+                if (!started) return;
+                const heldMs = performance.now() - started;
+                executeCast(heldMs < 200 ? 0.72 : Math.max(0.45, shakeEnergyRef.current));
+              }}
+              onPointerLeave={() => {
+                if (buttonHoldStartRef.current !== null) {
+                  buttonHoldStartRef.current = null;
+                  keyHoldRef.current = false;
+                  executeCast(Math.max(0.45, shakeEnergyRef.current));
+                }
+              }}
+              onClick={(e) => {
+                // Keyboard Enter/Space activation on focused button casts cleanly
+                if (e.detail === 0) {
+                  executeCast(0.76);
+                }
+              }}
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#C89B54] px-5 py-2.5 text-sm font-semibold text-[#111915] hover:bg-[#D7AC67] disabled:opacity-40 transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FAF7F0]"
+            >
+              <Dices className="h-4 w-4 shrink-0" aria-hidden="true" />
+              Shake &amp; Cast
+            </button>
+
+            {summary.heldCount > 0 && (
+              <button
+                type="button"
+                onClick={handleReleaseAllHolds}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#FAF7F0]/15 bg-[#FAF7F0]/8 px-3.5 py-2.5 text-xs font-medium text-[#FAF7F0] hover:bg-[#FAF7F0]/14 transition-colors whitespace-nowrap"
+              >
+                <Unlock className="h-3.5 w-3.5" aria-hidden="true" />
+                Release Holds
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={handleRemoveLastDie}
+              disabled={dice.length === 0}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#FAF7F0]/15 bg-[#FAF7F0]/6 px-3 py-2.5 text-xs font-medium text-[#D0DCD6] hover:bg-[#FAF7F0]/12 disabled:opacity-40 transition-colors whitespace-nowrap"
+            >
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              Remove Last
+            </button>
+
+            <button
+              type="button"
+              onClick={handleClearTray}
+              disabled={dice.length === 0}
+              className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2.5 text-xs text-[#A5B8AE] hover:text-[#FAF7F0] disabled:opacity-40 transition-colors whitespace-nowrap"
+            >
+              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+              Clear
+            </button>
+          </div>
+        </div>
+
+        {/* Accessible Manual Shake Energy Slider */}
+        {dice.length > 0 && (
+          <div className="mt-5 border-t border-[#FAF7F0]/10 pt-4">
+            <div className="flex items-center justify-between text-xs text-[#B6C5BE] mb-2">
+              <label htmlFor="dice-shake-slider" className="font-medium text-[#E5DEC9]">
+                Manual Cup Shake Energy
+              </label>
+              <span className="font-mono tabular-nums text-[#C89B54]">
+                {Math.round(shakeEnergy * 100)}%
+              </span>
+            </div>
+            <input
+              id="dice-shake-slider"
+              type="range"
+              min={0}
+              max={100}
+              value={Math.round(shakeEnergy * 100)}
+              onChange={(e) => {
+                const v = Number(e.target.value) / 100;
+                setShakeEnergy(v);
+                setIsShaking(v > 0.05);
+                if (v > 0.1) {
+                  soundEngine.playDiceRattle(v);
+                  hapticsEngine.pulseDiceRattle(v);
+                }
+              }}
+              onPointerUp={() => {
+                if (shakeEnergyRef.current > 0.1) {
+                  executeCast(shakeEnergyRef.current);
+                }
+              }}
+              onKeyUp={(e) => {
+                if ((e.key === 'Enter' || e.key === ' ') && shakeEnergyRef.current > 0.1) {
+                  executeCast(shakeEnergyRef.current);
+                }
+              }}
+              aria-valuetext={`${Math.round(shakeEnergy * 100)} percent shake energy. Release to cast dice.`}
+              className="tactile-slider w-full"
+            />
+          </div>
+        )}
+      </section>
+    </div>
+  );
+};

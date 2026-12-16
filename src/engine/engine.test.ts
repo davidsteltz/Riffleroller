@@ -1,0 +1,144 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createDeck } from './decks';
+import {
+  buildRifflePlan,
+  applyOverhandPass,
+  cutDeckAtIndex,
+  washShuffle,
+  estimateDeckDisorder,
+  createManualRiffleSession,
+  stepManualRiffleSide,
+  stepManualRiffleBalanced,
+  finishManualRiffle,
+} from './shuffleEngine';
+import {
+  createDiceFromSides,
+  castDicePool,
+  summarizeDicePool,
+} from './diceEngine';
+
+function makeSeededRng(seed = 42): () => number {
+  let state = seed >>> 0;
+  return () => {
+    state = (1664525 * state + 1013904223) >>> 0;
+    return state / 0x100000000;
+  };
+}
+
+test('createDeck produces exact counts and unique ids for all deck types', () => {
+  const std = createDeck('standard');
+  assert.equal(std.length, 52);
+  assert.equal(new Set(std.map((c) => c.id)).size, 52);
+
+  const esp = createDeck('spanish');
+  assert.equal(esp.length, 48);
+  assert.equal(new Set(esp.map((c) => c.id)).size, 48);
+  assert.ok(esp.some((c) => c.suit === 'Oros' && c.name === 'Rey de Oros'));
+
+  const tarot = createDeck('tarot');
+  assert.equal(tarot.length, 78);
+  assert.equal(tarot.filter((c) => c.isMajorArcana).length, 22);
+  assert.equal(tarot.filter((c) => !c.isMajorArcana).length, 56);
+  assert.equal(new Set(tarot.map((c) => c.id)).size, 78);
+
+  const euchre = createDeck('euchre');
+  assert.equal(euchre.length, 24);
+  assert.equal(new Set(euchre.map((c) => c.id)).size, 24);
+});
+
+test('buildRifflePlan conserves every card and genuinely interleaves packets', () => {
+  const deck = createDeck('standard');
+  const rng = makeSeededRng(101);
+  const plan = buildRifflePlan(deck, { splitRatio: 0.5, handBias: 0, rng });
+
+  assert.equal(plan.leftPacket.length, 26);
+  assert.equal(plan.rightPacket.length, 26);
+  assert.equal(plan.dropSequence.length, 52);
+  assert.equal(plan.resultDeck.length, 52);
+
+  const originalIds = new Set(deck.map((c) => c.id));
+  const resultIds = new Set(plan.resultDeck.map((c) => c.id));
+  assert.deepEqual(resultIds, originalIds);
+
+  // Order must change noticeably after a riffle
+  const disorder = estimateDeckDisorder(plan.resultDeck, deck);
+  assert.ok(disorder >= 40, `Expected meaningful disorder, got ${disorder}%`);
+});
+
+test('manual leaf-by-leaf riffle session respects custom left/right drops and conserves all cards', () => {
+  const deck = createDeck('standard');
+  const rng = makeSeededRng(99);
+  let session = createManualRiffleSession(deck, 0.4, false, rng);
+
+  assert.equal(session.leftRemaining.length, 21);
+  assert.equal(session.rightRemaining.length, 31);
+
+  // Drop 2 specifically from left, then 3 from right, then 4 balanced
+  const step1 = stepManualRiffleSide(session, 'left', 2);
+  session = step1.session;
+  assert.deepEqual(step1.dropped, ['left', 'left']);
+  assert.equal(session.leftRemaining.length, 19);
+  assert.equal(session.interleaved.length, 2);
+
+  const step2 = stepManualRiffleSide(session, 'right', 3);
+  session = step2.session;
+  assert.deepEqual(step2.dropped, ['right', 'right', 'right']);
+  assert.equal(session.rightRemaining.length, 28);
+  assert.equal(session.interleaved.length, 5);
+
+  const step3 = stepManualRiffleBalanced(session, 4, rng);
+  session = step3.session;
+  assert.equal(session.interleaved.length, 9);
+
+  const finalDeck = finishManualRiffle(session, rng);
+  assert.equal(finalDeck.length, 52);
+  assert.deepEqual(new Set(finalDeck.map((c) => c.id)), new Set(deck.map((c) => c.id)));
+  assert.equal(finalDeck[0].id, deck[0].id);
+  assert.equal(finalDeck[2].id, deck[21].id);
+});
+
+test('applyOverhandPass, cutDeckAtIndex, and washShuffle preserve all cards', () => {
+  const tarot = createDeck('tarot');
+  const rng = makeSeededRng(77);
+
+  const cut = cutDeckAtIndex(tarot, 20);
+  assert.equal(cut.length, 78);
+  assert.equal(cut[0].id, tarot[20].id);
+  assert.equal(cut[cut.length - 1].id, tarot[19].id);
+
+  const overhand = applyOverhandPass(tarot, 0.7, true, rng);
+  assert.equal(overhand.length, 78);
+  assert.equal(new Set(overhand.map((c) => c.id)).size, 78);
+
+  const washed = washShuffle(tarot, true, rng);
+  assert.equal(washed.length, 78);
+  assert.equal(new Set(washed.map((c) => c.id)).size, 78);
+  assert.ok(washed.some((c) => c.reversed), 'Tarot wash should reverse some cards');
+});
+
+test('diceEngine rolls valid ranges, preserves held dice, and sums accurately', () => {
+  const rng = makeSeededRng(2026);
+  const pool = createDiceFromSides([4, 6, 8, 20, 100], rng);
+  assert.equal(pool.length, 5);
+
+  // Lock the d20
+  pool[3].held = true;
+  const lockedValue = pool[3].value;
+  const lockedX = pool[3].x;
+
+  const rolled = castDicePool(pool, 0.85, rng);
+  assert.equal(rolled.length, 5);
+  assert.equal(rolled[3].value, lockedValue);
+  assert.equal(rolled[3].x, lockedX);
+
+  for (const die of rolled) {
+    assert.ok(die.value >= 1 && die.value <= die.sides, `Out of bounds: ${die.value} for d${die.sides}`);
+  }
+
+  const summary = summarizeDicePool(rolled);
+  const expectedSum = rolled.reduce((acc, d) => acc + d.value, 0);
+  assert.equal(summary.total, expectedSum);
+  assert.equal(summary.heldCount, 1);
+  assert.equal(summary.notation, '1d4 + 1d6 + 1d8 + 1d20 + 1d100');
+});
