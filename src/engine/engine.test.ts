@@ -209,4 +209,16 @@ test('custom die sides validate cleanly (2..1000) and roll in exact bounds', asy
     assert.ok(die.value >= 1 && die.value <= die.sides);
   }
   assert.equal(summarizeDicePool(cast).notation, '1d2 + 1d7 + 1d30 + 1d1000');
+
+  // Adding dice to a 6-die preset must never overlap an existing die
+  const { appendDieToPool } = await import('./diceEngine');
+  let expanded = createDiceFromSides([4, 6, 8, 10, 12, 20], rng);
+  expanded = appendDieToPool(expanded, 2, rng);
+  expanded = appendDieToPool(expanded, 30, rng);
+  for (let i = 0; i < expanded.length; i++) {
+    for (let j = i + 1; j < expanded.length; j++) {
+      const dist = Math.hypot((expanded[i].x - expanded[j].x) / 10, (expanded[i].y - expanded[j].y) / 27);
+      assert.ok(dist >= 0.95, `Dice ${i} and ${j} overlapped: normDist=${dist.toFixed(2)}`);
+    }
+  }
 });

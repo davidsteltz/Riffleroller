@@ -83,16 +83,24 @@ export function rollDieFace(sides: DieSides, rng: () => number = Math.random): n
 }
 
 /**
- * Computes tidy non-overlapping base coordinates inside the felt tray (16..84%).
+ * Aspect-aware overlap check for the wide (~3.2:1) felt dice arena.
+ * Ensures ~10% horizontal (~105px) and ~27% vertical (~90px) clearance.
+ */
+function normalizedDieDistance(a: { x: number; y: number }, b: { x: number; y: number }): number {
+  return Math.hypot((a.x - b.x) / 10, (a.y - b.y) / 27);
+}
+
+/**
+ * Computes tidy non-overlapping base coordinates inside the felt tray (12..88% x, 20..80% y).
  */
 export function computeTidySlot(index: number, total: number): { x: number; y: number } {
-  const cols = total <= 3 ? total : total <= 6 ? 3 : 4;
+  const cols = total <= 4 ? total : total <= 8 ? Math.ceil(total / 2) : 4;
   const rows = Math.ceil(total / cols);
   const col = index % cols;
   const row = Math.floor(index / cols);
 
-  const xSpacing = cols === 1 ? 0 : Math.min(22, 68 / (cols - 1));
-  const ySpacing = rows === 1 ? 0 : Math.min(28, 56 / (rows - 1));
+  const xSpacing = cols === 1 ? 0 : Math.min(21, 74 / (cols - 1));
+  const ySpacing = rows === 1 ? 0 : rows === 2 ? 40 : 29;
 
   const rowCount = row === rows - 1 ? total - row * cols : cols;
   const rowStartX = 50 - ((rowCount - 1) * xSpacing) / 2;
@@ -102,6 +110,64 @@ export function computeTidySlot(index: number, total: number): { x: number; y: n
     x: Number((rowStartX + col * xSpacing).toFixed(1)),
     y: Number((startY + row * ySpacing).toFixed(1)),
   };
+}
+
+/**
+ * Appends a new die to an existing pool without stacking it on top of any existing die.
+ */
+export function appendDieToPool(
+  pool: DieInstance[],
+  sides: DieSides,
+  rng: () => number = Math.random
+): DieInstance[] {
+  const nextTotal = pool.length + 1;
+  const die = createDie(sides, pool.length, nextTotal, rng);
+
+  if (pool.length === 0) {
+    return [die];
+  }
+
+  const preferred = { x: die.x, y: die.y };
+  const collides = (pos: { x: number; y: number }) =>
+    pool.some((existing) => normalizedDieDistance(existing, pos) < 1);
+
+  if (!collides(preferred)) {
+    return [...pool, die];
+  }
+
+  // Try all tidy slots for nextTotal first, then a fine felt grid, picking the clearest spot
+  const candidates: Array<{ x: number; y: number }> = [];
+  for (let i = 0; i < nextTotal; i++) {
+    candidates.push(computeTidySlot(i, nextTotal));
+  }
+  for (const y of [24, 50, 76, 36, 64]) {
+    for (let x = 14; x <= 86; x += 8) {
+      candidates.push({ x, y });
+    }
+  }
+
+  let bestPos = preferred;
+  let bestMinDist = -1;
+  for (const cand of candidates) {
+    let minDist = Infinity;
+    for (const existing of pool) {
+      const d = normalizedDieDistance(existing, cand);
+      if (d < minDist) minDist = d;
+    }
+    if (minDist > bestMinDist) {
+      bestMinDist = minDist;
+      bestPos = cand;
+    }
+  }
+
+  return [
+    ...pool,
+    {
+      ...die,
+      x: Number(bestPos.x.toFixed(1)),
+      y: Number(bestPos.y.toFixed(1)),
+    },
+  ];
 }
 
 /**
@@ -126,17 +192,28 @@ export function castDicePool(
     const base = computeTidySlot(idx, pool.length);
     let candidateX = base.x;
     let candidateY = base.y;
+    let bestFallbackDist = -1;
 
-    // Try scattered placements with collision avoidance so dice don't stack on top of each other
-    const spread = 6 + energy * 14;
-    for (let attempt = 0; attempt < 18; attempt++) {
-      const rx = Math.max(13, Math.min(87, base.x + (rng() - 0.5) * spread * 2));
-      const ry = Math.max(18, Math.min(82, base.y + (rng() - 0.5) * spread * 1.6));
-      const tooClose = placed.some((p) => Math.hypot(p.x - rx, p.y - ry) < 13);
-      if (!tooClose) {
+    // Try scattered placements with aspect-aware collision avoidance so dice don't stack
+    const spreadX = 5 + energy * 11;
+    const spreadY = 4 + energy * 10;
+    for (let attempt = 0; attempt < 24; attempt++) {
+      const rx = attempt === 0 ? base.x : Math.max(12, Math.min(88, base.x + (rng() - 0.5) * spreadX * 2));
+      const ry = attempt === 0 ? base.y : Math.max(20, Math.min(80, base.y + (rng() - 0.5) * spreadY * 2));
+      let minDist = Infinity;
+      for (const p of placed) {
+        const d = normalizedDieDistance(p, { x: rx, y: ry });
+        if (d < minDist) minDist = d;
+      }
+      if (minDist >= 1) {
         candidateX = rx;
         candidateY = ry;
         break;
+      }
+      if (minDist > bestFallbackDist) {
+        bestFallbackDist = minDist;
+        candidateX = rx;
+        candidateY = ry;
       }
     }
 

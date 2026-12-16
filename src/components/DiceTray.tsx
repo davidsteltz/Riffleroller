@@ -5,9 +5,9 @@ import {
   DIE_TYPES,
   MAX_CUSTOM_SIDES,
   MIN_CUSTOM_SIDES,
+  appendDieToPool,
   castDicePool,
   createDiceFromSides,
-  createDie,
   sanitizeDieSides,
   summarizeDicePool,
   type DieInstance,
@@ -180,7 +180,7 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
         setAnnouncement(`Tray holds up to ${MAX_DICE} dice at once.`);
         return prev;
       }
-      const next = [...prev, createDie(safeSides, prev.length, prev.length + 1)];
+      const next = appendDieToPool(prev, safeSides);
       soundEngine.playDiceRattle(0.35);
       hapticsEngine.pulseCardTap();
       setAnnouncement(`Added d${safeSides}. Tray now has ${next.length} dice.`);
