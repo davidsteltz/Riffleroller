@@ -1,9 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect x="2" y="2" width="60" height="60" rx="14" fill="#0E3124" stroke="#C89B54" stroke-width="3" />
-  <!-- Tilted left card silhouette -->
-  <rect x="13" y="14" width="26" height="36" rx="4.5" transform="rotate(-11 26 32)" fill="#164232" stroke="#C89B54" stroke-width="2" />
-  <!-- Front ivory card with antique gold diamond / die facet -->
-  <rect x="25" y="13" width="26" height="36" rx="4.5" transform="rotate(8 38 31)" fill="#FAF7F0" stroke="#C89B54" stroke-width="2" />
-  <polygon points="38,22 45,31 38,40 31,31" transform="rotate(8 38 31)" fill="#B4252A" />
-  <circle cx="38" cy="31" r="2.6" transform="rotate(8 38 31)" fill="#FAF7F0" />
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#FAF7F0" stroke="#D2C8B2" stroke-width="2" />
+  <!-- Single classically curved French playing-card black spade -->
+  <path
+    d="M32 9
+       C32 9 14 25.5 14 36.5
+       C14 43.2 19 47.4 24.4 47.4
+       C27.5 47.4 29.9 45.7 31 43.4
+       C30.8 48.2 28.6 51.8 24.5 54
+       L39.5 54
+       C35.4 51.8 33.2 48.2 33 43.4
+       C34.1 45.7 36.5 47.4 39.6 47.4
+       C45 47.4 50 43.2 50 36.5
+       C50 25.5 32 9 32 9 Z"
+    fill="#111315"
+  />
 </svg>

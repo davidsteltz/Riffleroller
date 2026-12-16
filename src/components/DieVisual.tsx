@@ -1,18 +1,99 @@
-import React from 'react';
+import React, { useId } from 'react';
 import { Lock } from 'lucide-react';
 import type { DieFinish, DieInstance } from '../engine/diceEngine';
 
-const FINISH_PALETTES: Record<
-  DieFinish,
-  { fill: string; shade: string; stroke: string; ink: string; accent: string }
-> = {
-  ivory: { fill: '#FAF5E8', shade: '#E7DEC8', stroke: '#C4B696', ink: '#1B1C1E', accent: '#B4252A' },
-  emerald: { fill: '#19543D', shade: '#103A29', stroke: '#4C8B70', ink: '#FAF7F0', accent: '#C89B54' },
-  obsidian: { fill: '#222428', shade: '#131518', stroke: '#C89B54', ink: '#F6E7C1', accent: '#C89B54' },
-  amber: { fill: '#B06A22', shade: '#7E4912', stroke: '#E4B16E', ink: '#FFFBF2', accent: '#F6E7C1' },
-  crimson: { fill: '#8B2328', shade: '#5F1418', stroke: '#D47B7F', ink: '#FAF7F0', accent: '#F6E7C1' },
-  cobalt: { fill: '#1F3F73', shade: '#142A4F', stroke: '#7A9CD4', ink: '#F7FAFF', accent: '#C89B54' },
-  slate: { fill: '#3B4652', shade: '#252D36', stroke: '#8E9EAD', ink: '#F5F7FA', accent: '#C89B54' },
+export type DiceMaterialPreset = 'mixed' | 'ivory' | 'brass' | 'obsidian';
+
+export const DICE_MATERIAL_OPTIONS: Array<{ id: DiceMaterialPreset; label: string; swatch: string }> = [
+  { id: 'mixed', label: 'Classic', swatch: '#1F6B4E' },
+  { id: 'ivory', label: 'Ivory', swatch: '#F5EEDB' },
+  { id: 'brass', label: 'Brass', swatch: '#C99B4E' },
+  { id: 'obsidian', label: 'Obsidian', swatch: '#1C1F24' },
+];
+
+interface DiePalette {
+  hi: string;
+  fill: string;
+  shade: string;
+  stroke: string;
+  ink: string;
+  accent: string;
+  specularOpacity: number;
+}
+
+const FINISH_PALETTES: Record<DieFinish | 'brass', DiePalette> = {
+  ivory: {
+    hi: '#FFFDF7',
+    fill: '#F7F0DE',
+    shade: '#D9CBAE',
+    stroke: '#BBA984',
+    ink: '#1A1C1E',
+    accent: '#A91F25',
+    specularOpacity: 0.48,
+  },
+  brass: {
+    hi: '#F6DF9F',
+    fill: '#C99A49',
+    shade: '#7E581D',
+    stroke: '#F0CF84',
+    ink: '#1A1207',
+    accent: '#3F140A',
+    specularOpacity: 0.56,
+  },
+  emerald: {
+    hi: '#2E8764',
+    fill: '#18543C',
+    shade: '#0B2D1F',
+    stroke: '#64AD8E',
+    ink: '#FAF7F0',
+    accent: '#E2B86B',
+    specularOpacity: 0.34,
+  },
+  obsidian: {
+    hi: '#454A54',
+    fill: '#202328',
+    shade: '#0C0E11',
+    stroke: '#D2A65B',
+    ink: '#F6E4BA',
+    accent: '#E2B86B',
+    specularOpacity: 0.38,
+  },
+  amber: {
+    hi: '#E59D4B',
+    fill: '#B06A22',
+    shade: '#6A3B0B',
+    stroke: '#F0C284',
+    ink: '#FFFBF2',
+    accent: '#FFE5B2',
+    specularOpacity: 0.4,
+  },
+  crimson: {
+    hi: '#C7444A',
+    fill: '#8B2328',
+    shade: '#4D0E12',
+    stroke: '#DF8B8F',
+    ink: '#FAF7F0',
+    accent: '#F6E7C1',
+    specularOpacity: 0.36,
+  },
+  cobalt: {
+    hi: '#3C6BB0',
+    fill: '#1F3F73',
+    shade: '#0F2140',
+    stroke: '#89ACE2',
+    ink: '#F7FAFF',
+    accent: '#E2B86B',
+    specularOpacity: 0.38,
+  },
+  slate: {
+    hi: '#647587',
+    fill: '#3B4652',
+    shade: '#1D242C',
+    stroke: '#A3B3C2',
+    ink: '#F5F7FA',
+    accent: '#E2B86B',
+    specularOpacity: 0.36,
+  },
 };
 
 const D6_PIP_COORDS: Record<number, Array<[number, number]>> = {
@@ -51,58 +132,125 @@ const D6_PIP_COORDS: Record<number, Array<[number, number]>> = {
 
 interface DieVisualProps {
   die: DieInstance;
+  materialPreset: DiceMaterialPreset;
+  transientValue?: number;
   isShaking: boolean;
   isRolling: boolean;
   onToggleHold: () => void;
 }
 
-export const DieVisual: React.FC<DieVisualProps> = ({ die, isShaking, isRolling, onToggleHold }) => {
-  const palette = FINISH_PALETTES[die.finish];
-  const isMaxCrit = die.sides >= 10 && die.value === die.sides;
-  const displayValue = die.sides === 100 ? String(die.value).padStart(2, '0') : String(die.value);
+export const DieVisual: React.FC<DieVisualProps> = ({
+  die,
+  materialPreset,
+  transientValue,
+  isShaking,
+  isRolling,
+  onToggleHold,
+}) => {
+  const uid = useId().replace(/:/g, '');
+  const gradBodyId = `die-body-${uid}`;
+  const gradSheenId = `die-sheen-${uid}`;
+
+  const palette =
+    materialPreset === 'mixed'
+      ? FINISH_PALETTES[die.finish]
+      : FINISH_PALETTES[materialPreset];
+
+  const activeValue = transientValue ?? die.value;
+  const isMaxCrit = !transientValue && die.sides >= 10 && activeValue === die.sides;
+  const displayValue = die.sides === 100 ? String(activeValue).padStart(2, '0') : String(activeValue);
+  const isAirborne = (isShaking || isRolling) && !die.held;
 
   const renderShape = () => {
     switch (die.sides) {
       case 4:
         return (
           <>
-            <polygon points="40,7 72,66 8,66" fill={palette.fill} stroke={palette.stroke} strokeWidth="2.4" strokeLinejoin="round" />
-            <polygon points="40,7 72,66 40,51" fill={palette.shade} opacity="0.48" />
-            <line x1="40" y1="7" x2="40" y2="51" stroke={palette.stroke} strokeWidth="1.1" opacity="0.55" />
+            <polygon
+              points="40,7 72,66 8,66"
+              fill={`url(#${gradBodyId})`}
+              stroke={palette.stroke}
+              strokeWidth="2.2"
+              strokeLinejoin="round"
+            />
+            <polygon points="40,7 72,66 40,51" fill={palette.shade} opacity="0.46" />
+            <polygon points="40,7 40,51 11,64" fill={`url(#${gradSheenId})`} opacity={palette.specularOpacity} />
+            <line x1="40" y1="7" x2="40" y2="51" stroke={palette.stroke} strokeWidth="1.1" opacity="0.58" />
           </>
         );
       case 6:
         return (
           <>
-            <rect x="10" y="10" width="60" height="60" rx="13" fill={palette.fill} stroke={palette.stroke} strokeWidth="2.5" />
-            <rect x="15" y="15" width="50" height="50" rx="9" fill={palette.shade} opacity="0.24" />
-            {(D6_PIP_COORDS[die.value] ?? D6_PIP_COORDS[1]).map(([cx, cy], idx) => (
-              <circle
-                key={idx}
-                cx={cx}
-                cy={cy}
-                r="5.2"
-                fill={die.value === 1 ? palette.accent : palette.ink}
-              />
+            <rect
+              x="10"
+              y="10"
+              width="60"
+              height="60"
+              rx="13"
+              fill={`url(#${gradBodyId})`}
+              stroke={palette.stroke}
+              strokeWidth="2.3"
+            />
+            <rect
+              x="14.5"
+              y="14.5"
+              width="51"
+              height="51"
+              rx="9.5"
+              fill="none"
+              stroke="#FFFFFF"
+              strokeWidth="1"
+              opacity={palette.specularOpacity * 0.55}
+            />
+            <path
+              d="M15,24 Q15,14 25,14 L56,14 Q36,24 15,44 Z"
+              fill={`url(#${gradSheenId})`}
+              opacity={palette.specularOpacity}
+            />
+            {(D6_PIP_COORDS[activeValue] ?? D6_PIP_COORDS[1]).map(([cx, cy], idx) => (
+              <g key={idx}>
+                <circle cx={cx} cy={cy + 0.8} r="5.1" fill="#FFFFFF" opacity="0.18" />
+                <circle
+                  cx={cx}
+                  cy={cy}
+                  r="5.0"
+                  fill={activeValue === 1 ? palette.accent : palette.ink}
+                />
+              </g>
             ))}
           </>
         );
       case 8:
         return (
           <>
-            <polygon points="40,6 72,40 40,74 8,40" fill={palette.fill} stroke={palette.stroke} strokeWidth="2.4" strokeLinejoin="round" />
-            <polygon points="40,6 72,40 40,40" fill={palette.shade} opacity="0.45" />
-            <polygon points="40,40 72,40 40,74" fill={palette.shade} opacity="0.25" />
-            <polygon points="40,18 59,40 40,62 21,40" fill="none" stroke={palette.stroke} strokeWidth="1" opacity="0.55" />
+            <polygon
+              points="40,6 72,40 40,74 8,40"
+              fill={`url(#${gradBodyId})`}
+              stroke={palette.stroke}
+              strokeWidth="2.2"
+              strokeLinejoin="round"
+            />
+            <polygon points="40,6 72,40 40,40" fill={palette.shade} opacity="0.42" />
+            <polygon points="40,40 72,40 40,74" fill={palette.shade} opacity="0.28" />
+            <polygon points="40,6 40,40 8,40" fill={`url(#${gradSheenId})`} opacity={palette.specularOpacity} />
+            <polygon points="40,18 59,40 40,62 21,40" fill="none" stroke={palette.stroke} strokeWidth="1.1" opacity="0.6" />
           </>
         );
       case 10:
       case 100:
         return (
           <>
-            <polygon points="40,6 71,33 58,70 22,70 9,33" fill={palette.fill} stroke={palette.stroke} strokeWidth="2.4" strokeLinejoin="round" />
+            <polygon
+              points="40,6 71,33 58,70 22,70 9,33"
+              fill={`url(#${gradBodyId})`}
+              stroke={palette.stroke}
+              strokeWidth="2.2"
+              strokeLinejoin="round"
+            />
             <polygon points="40,6 71,33 40,50" fill={palette.shade} opacity="0.42" />
-            <polygon points="40,50 71,33 58,70" fill={palette.shade} opacity="0.26" />
+            <polygon points="40,50 71,33 58,70" fill={palette.shade} opacity="0.28" />
+            <polygon points="40,6 40,50 9,33" fill={`url(#${gradSheenId})`} opacity={palette.specularOpacity} />
+            <line x1="40" y1="6" x2="40" y2="50" stroke={palette.stroke} strokeWidth="1" opacity="0.5" />
           </>
         );
       case 12:
@@ -110,17 +258,22 @@ export const DieVisual: React.FC<DieVisualProps> = ({ die, isShaking, isRolling,
           <>
             <polygon
               points="40,6 64,15 74,40 64,65 40,74 16,65 6,40 16,15"
-              fill={palette.fill}
+              fill={`url(#${gradBodyId})`}
               stroke={palette.stroke}
-              strokeWidth="2.4"
+              strokeWidth="2.2"
               strokeLinejoin="round"
+            />
+            <polygon
+              points="40,6 64,15 40,19 16,15"
+              fill={`url(#${gradSheenId})`}
+              opacity={palette.specularOpacity}
             />
             <polygon
               points="40,19 59,33 52,56 28,56 21,33"
               fill={palette.shade}
-              opacity="0.34"
+              opacity="0.32"
               stroke={palette.stroke}
-              strokeWidth="1.2"
+              strokeWidth="1.25"
             />
           </>
         );
@@ -130,21 +283,23 @@ export const DieVisual: React.FC<DieVisualProps> = ({ die, isShaking, isRolling,
           <>
             <polygon
               points="40,5 70,22 70,58 40,75 10,58 10,22"
-              fill={palette.fill}
+              fill={`url(#${gradBodyId})`}
               stroke={palette.stroke}
-              strokeWidth="2.4"
+              strokeWidth="2.2"
               strokeLinejoin="round"
             />
+            <polygon points="40,5 70,22 62,55 40,15" fill={palette.shade} opacity="0.32" />
+            <polygon points="40,5 40,15 18,55 10,22" fill={`url(#${gradSheenId})`} opacity={palette.specularOpacity} />
             <polygon
               points="40,15 62,55 18,55"
               fill={palette.shade}
-              opacity="0.35"
+              opacity="0.24"
               stroke={palette.stroke}
-              strokeWidth="1.3"
+              strokeWidth="1.35"
             />
-            <line x1="40" y1="5" x2="40" y2="15" stroke={palette.stroke} strokeWidth="1.1" opacity="0.6" />
-            <line x1="70" y1="22" x2="62" y2="55" stroke={palette.stroke} strokeWidth="1.1" opacity="0.6" />
-            <line x1="10" y1="22" x2="18" y2="55" stroke={palette.stroke} strokeWidth="1.1" opacity="0.6" />
+            <line x1="40" y1="5" x2="40" y2="15" stroke={palette.stroke} strokeWidth="1.1" opacity="0.62" />
+            <line x1="70" y1="22" x2="62" y2="55" stroke={palette.stroke} strokeWidth="1.1" opacity="0.62" />
+            <line x1="10" y1="22" x2="18" y2="55" stroke={palette.stroke} strokeWidth="1.1" opacity="0.62" />
           </>
         );
     }
@@ -156,36 +311,73 @@ export const DieVisual: React.FC<DieVisualProps> = ({ die, isShaking, isRolling,
       onClick={onToggleHold}
       aria-pressed={die.held}
       aria-label={`d${die.sides} showing ${die.value}${die.held ? ', held' : ''}. Press to ${die.held ? 'release' : 'hold'} die.`}
-      className={`group relative flex h-[78px] w-[78px] flex-col items-center justify-center rounded-xl transition-transform duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D2E22] ${
+      className={`group relative flex h-[86px] w-[80px] flex-col items-center justify-center rounded-xl transition-transform duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D2E22] ${
         die.held ? 'scale-105' : 'hover:scale-105'
       }`}
     >
-      <div
-        className={`relative flex h-[72px] w-[72px] items-center justify-center drop-shadow-[0_9px_14px_rgba(0,0,0,0.48)] transition-transform ${
-          isRolling ? 'duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]' : 'duration-200'
-        }`}
+      {/* Dynamic Felt Ground Shadow that lifts, widens, and softens during cup shake & cast bounce */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-[18px] h-4 w-12 rounded-full bg-black/55 blur-[5px] transition-all duration-200"
         style={{
-          transform: `rotate(${isShaking && !die.held ? die.rotation + 14 : die.rotation}deg) scale(${
-            isShaking && !die.held ? 0.94 : 1
-          })`,
+          transform: isAirborne
+            ? 'translate3d(4px, 8px, 0) scale(1.24, 0.85)'
+            : die.held
+              ? 'translate3d(0, 1px, 0) scale(1.04, 0.92)'
+              : 'translate3d(1px, 2px, 0) scale(0.95, 0.88)',
+          opacity: isAirborne ? 0.36 : 0.65,
         }}
-      >
-        <svg viewBox="0 0 80 80" className="h-full w-full overflow-visible" aria-hidden="true">
-          {renderShape()}
-          {die.sides !== 6 && (
-            <text
-              x="40"
-              y={die.sides === 4 ? '52' : '46'}
-              textAnchor="middle"
-              fill={isMaxCrit ? '#F5C463' : palette.ink}
-              fontFamily="JetBrains Mono, monospace"
-              fontWeight="700"
-              fontSize={die.sides === 100 ? '17' : '20'}
-            >
-              {displayValue}
-            </text>
-          )}
-        </svg>
+      />
+
+      {/* Die Body with Physical Bounce Hop on Cast */}
+      <div className={isRolling && !die.held ? 'die-bounce-hop' : ''}>
+        <div
+          className={`relative flex h-[72px] w-[72px] items-center justify-center drop-shadow-[0_6px_10px_rgba(0,0,0,0.42)] transition-transform ${
+            isRolling ? 'duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]' : 'duration-200'
+          }`}
+          style={{
+            transform: `rotate(${isShaking && !die.held ? die.rotation + 18 : die.rotation}deg) scale(${
+              isShaking && !die.held ? 0.95 : 1
+            })`,
+          }}
+        >
+          <svg viewBox="0 0 80 80" className="h-full w-full overflow-visible" aria-hidden="true">
+            <defs>
+              <linearGradient id={gradBodyId} x1="12%" y1="8%" x2="88%" y2="92%">
+                <stop offset="0%" stopColor={palette.hi} />
+                <stop offset="48%" stopColor={palette.fill} />
+                <stop offset="100%" stopColor={palette.shade} />
+              </linearGradient>
+              <linearGradient id={gradSheenId} x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.88" />
+                <stop offset="60%" stopColor="#FFFFFF" stopOpacity="0.18" />
+                <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+              </linearGradient>
+            </defs>
+
+            {renderShape()}
+
+            {die.sides !== 6 && (
+              <text
+                x="40"
+                y={die.sides === 4 ? '52' : '46'}
+                textAnchor="middle"
+                fill={isMaxCrit ? '#F5C463' : palette.ink}
+                fontFamily="JetBrains Mono, monospace"
+                fontWeight="700"
+                fontSize={die.sides === 100 ? '17' : '20'}
+                style={{
+                  filter:
+                    materialPreset === 'ivory' || materialPreset === 'brass'
+                      ? 'none'
+                      : 'drop-shadow(0 1px 1px rgba(0,0,0,0.5))',
+                }}
+              >
+                {displayValue}
+              </text>
+            )}
+          </svg>
+        </div>
       </div>
 
       {/* Quiet label beneath die (never color-only state signaling) */}

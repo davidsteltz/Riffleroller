@@ -12,12 +12,34 @@ import {
 } from '../engine/diceEngine';
 import { soundEngine } from '../engine/soundEngine';
 import { hapticsEngine } from '../engine/hapticsEngine';
+import { TABLE_THEMES, type TableThemeId } from '../engine/tableThemes';
 import type { GamepadAnalogFrame } from '../hooks/useGamepadInput';
-import { DieVisual } from './DieVisual';
+import { DICE_MATERIAL_OPTIONS, DieVisual, type DiceMaterialPreset } from './DieVisual';
+import { TableFrame } from './TableFrame';
 
 const MAX_DICE = 12;
 
+function loadDiceMaterial(): DiceMaterialPreset {
+  try {
+    const saved = window.localStorage.getItem('riffleroller-dice-material');
+    if (saved === 'ivory' || saved === 'brass' || saved === 'obsidian' || saved === 'mixed') {
+      return saved;
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return 'mixed';
+}
+
+function randomFaceForSides(sides: DieSides): number {
+  if (sides === 100) {
+    return (Math.floor(Math.random() * 10) + 1) * 10;
+  }
+  return Math.floor(Math.random() * sides) + 1;
+}
+
 interface DiceTrayProps {
+  tableTheme: TableThemeId;
   gamepadFrameRef: React.MutableRefObject<GamepadAnalogFrame>;
   controllerName: string | null;
   onLogEvent: (category: 'Dice Roll', summary: string, detail: string) => void;
@@ -30,12 +52,15 @@ interface DiceTrayProps {
 }
 
 export const DiceTray: React.FC<DiceTrayProps> = ({
+  tableTheme,
   gamepadFrameRef,
   controllerName,
   onLogEvent,
   registerGamepadActions,
 }) => {
   const [dice, setDice] = useState<DieInstance[]>(() => createDiceFromSides([6, 6, 20]));
+  const [materialPreset, setMaterialPreset] = useState<DiceMaterialPreset>(loadDiceMaterial);
+  const [tumbleValues, setTumbleValues] = useState<Record<string, number>>({});
   const [isShaking, setIsShaking] = useState(false);
   const [isRolling, setIsRolling] = useState(false);
   const [shakeEnergy, setShakeEnergy] = useState(0); // 0..1
@@ -50,6 +75,7 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
   isShakingRef.current = isShaking;
 
   const keyHoldRef = useRef(false);
+  const tumbleTimersRef = useRef<number[]>([]);
   const pointerShakeRef = useRef<{ active: boolean; lastX: number; lastY: number }>({
     active: false,
     lastX: 0,
@@ -58,6 +84,27 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
   const buttonHoldStartRef = useRef<number | null>(null);
 
   const summary = useMemo(() => summarizeDicePool(dice), [dice]);
+  const themeConfig = TABLE_THEMES[tableTheme];
+
+  const clearTumbleTimers = useCallback(() => {
+    tumbleTimersRef.current.forEach((id) => window.clearTimeout(id));
+    tumbleTimersRef.current = [];
+  }, []);
+
+  useEffect(() => {
+    return () => clearTumbleTimers();
+  }, [clearTumbleTimers]);
+
+  const handleSelectMaterial = useCallback((next: DiceMaterialPreset) => {
+    setMaterialPreset(next);
+    try {
+      window.localStorage.setItem('riffleroller-dice-material', next);
+    } catch {
+      // ignore storage errors
+    }
+    soundEngine.playCardFlip();
+    hapticsEngine.pulseCardTap();
+  }, []);
 
   const executeCast = useCallback(
     (energyOverride?: number) => {
@@ -73,6 +120,7 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
       }
 
       const energy = Math.min(1, Math.max(0.35, energyOverride ?? shakeEnergyRef.current));
+      clearTumbleTimers();
       setIsShaking(false);
       setIsRolling(true);
       setShakeEnergy(0);
@@ -84,16 +132,31 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
       setDice(nextPool);
       setRollCount((c) => c + 1);
 
+      // Rapid decaying mid-roll face tumbling before settling on exact rolled values
+      const tumbleDelays = [0, 75, 165, 275];
+      tumbleDelays.forEach((delayMs) => {
+        const timerId = window.setTimeout(() => {
+          const transient: Record<string, number> = {};
+          nextPool.forEach((d) => {
+            if (!d.held) transient[d.id] = randomFaceForSides(d.sides);
+          });
+          setTumbleValues(transient);
+        }, delayMs);
+        tumbleTimersRef.current.push(timerId);
+      });
+
+      const settleTimerId = window.setTimeout(() => {
+        setTumbleValues({});
+        setIsRolling(false);
+      }, 450);
+      tumbleTimersRef.current.push(settleTimerId);
+
       const nextSummary = summarizeDicePool(nextPool);
       const breakdown = nextPool.map((d) => `d${d.sides}:${d.value}${d.held ? '(held)' : ''}`).join(', ');
       setAnnouncement(`Rolled ${nextSummary.notation} for a total of ${nextSummary.total}.`);
       onLogEvent('Dice Roll', `Total ${nextSummary.total} (${nextSummary.notation})`, breakdown);
-
-      window.setTimeout(() => {
-        setIsRolling(false);
-      }, 480);
     },
-    [onLogEvent]
+    [clearTumbleTimers, onLogEvent]
   );
 
   const handleAddDie = useCallback((sides: DieSides) => {
@@ -318,7 +381,8 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
               }}
               disabled={dice.length >= MAX_DICE}
               aria-label={`Add ${dt.label}`}
-              className="inline-flex items-center gap-1 rounded-lg border border-[#FAF7F0]/15 bg-[#091A14]/80 px-3 py-2 text-xs font-mono font-medium text-[#EFEAD8] hover:border-[#C89B54]/60 hover:bg-[#133226] disabled:opacity-40 transition-colors whitespace-nowrap shrink-0"
+              style={{ backgroundColor: themeConfig.controlTrayBg }}
+              className="inline-flex items-center gap-1 rounded-lg border border-[#FAF7F0]/15 px-3 py-2 text-xs font-mono font-medium text-[#EFEAD8] hover:border-[#C89B54]/60 hover:brightness-125 disabled:opacity-40 transition-all whitespace-nowrap shrink-0"
             >
               <Plus className="h-3 w-3 text-[#C89B54]" aria-hidden="true" />
               {dt.label}
@@ -343,12 +407,9 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
         </div>
       </div>
 
-      {/* Felt-Lined Dice Arena & Tactile Cup Shake Zone */}
-      <section
-        aria-label="Interactive dice tray"
-        className="relative overflow-hidden rounded-2xl border border-[#C89B54]/25 bg-[#0D2E22]/70 p-5 sm:p-7 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
-      >
-        <div className="flex flex-wrap items-baseline justify-between gap-3 mb-4">
+      {/* Felt-Lined Dice Arena & Tactile Cup Shake Zone inside Walnut Table Rail */}
+      <TableFrame theme={tableTheme} ariaLabel="Interactive dice tray">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div>
             <h1 className="font-display text-2xl font-semibold tracking-tight text-[#FAF7F0]">
               Polyhedral Dice Tray
@@ -357,20 +418,59 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
               Drag across the felt, hold Space, or shake controller sticks to rattle the dice cup; release to cast. Click any die to hold it.
             </p>
           </div>
-          {controllerName && (
-            <span className="text-xs text-[#E2C285]">Controller active: {controllerName}</span>
-          )}
+
+          <div className="flex flex-wrap items-center gap-3">
+            {controllerName && (
+              <span className="text-xs text-[#E2C285]">Controller active: {controllerName}</span>
+            )}
+            {/* Selectable Dice Material Finishes */}
+            <div
+              role="group"
+              aria-label="Choose dice material finish"
+              style={{ backgroundColor: themeConfig.controlTrayBg }}
+              className="inline-flex items-center gap-0.5 rounded-lg border border-[#FAF7F0]/12 p-0.5"
+            >
+              {DICE_MATERIAL_OPTIONS.map((opt) => {
+                const active = materialPreset === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={(e) => {
+                      if (e.detail > 0) e.currentTarget.blur();
+                      handleSelectMaterial(opt.id);
+                    }}
+                    className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 ${
+                      active
+                        ? 'bg-[#C89B54] text-[#111915] font-semibold'
+                        : 'text-[#C2CFC8] hover:text-[#FAF7F0]'
+                    }`}
+                  >
+                    <span
+                      className="h-2.5 w-2.5 rounded-full border border-black/35"
+                      style={{ backgroundColor: opt.swatch }}
+                      aria-hidden="true"
+                    />
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
 
         {/* Physical Felt Drop Zone */}
         <div
           data-testid="dice-arena"
           data-state={isShaking ? 'shaking' : isRolling ? 'rolling' : 'settled'}
+          data-material={materialPreset}
           onPointerDown={handleArenaPointerDown}
           onPointerMove={handleArenaPointerMove}
           onPointerUp={handleArenaPointerUp}
           onPointerCancel={handleArenaPointerUp}
-          className="relative h-[300px] sm:h-[330px] w-full cursor-grab active:cursor-grabbing select-none touch-none overflow-hidden rounded-xl border border-[#C89B54]/30 bg-[#0A231A]/55 shadow-[inset_0_8px_28px_rgba(0,0,0,0.45)]"
+          style={{ backgroundColor: themeConfig.arenaInnerBg }}
+          className="relative h-[300px] sm:h-[330px] w-full cursor-grab active:cursor-grabbing select-none touch-none overflow-hidden rounded-xl border border-[#C89B54]/30 shadow-[inset_0_8px_28px_rgba(0,0,0,0.48)]"
         >
           {/* Subtle Brass Leather Cup Ring when Shaking */}
           <div
@@ -414,6 +514,8 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
                 >
                   <DieVisual
                     die={die}
+                    materialPreset={materialPreset}
+                    transientValue={tumbleValues[die.id]}
                     isShaking={isShaking}
                     isRolling={isRolling}
                     onToggleHold={() => handleToggleHold(die.id)}
@@ -577,7 +679,7 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
             />
           </div>
         )}
-      </section>
+      </TableFrame>
     </div>
   );
 };

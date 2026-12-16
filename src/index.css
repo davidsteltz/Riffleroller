@@ -90,6 +90,64 @@ input[type="range"].tactile-slider::-moz-range-thumb {
   cursor: grab;
 }
 
+/* Handcrafted beveled walnut wood rail */
+.walnut-rail {
+  background:
+    repeating-linear-gradient(
+      92deg,
+      rgba(255, 218, 170, 0.03) 0px,
+      rgba(255, 218, 170, 0.03) 2px,
+      transparent 2px,
+      transparent 11px
+    ),
+    linear-gradient(155deg, #4b2d1b 0%, #311b0f 38%, #22120a 72%, #3d2415 100%);
+  box-shadow:
+    0 22px 46px rgba(0, 0, 0, 0.52),
+    inset 0 1px 0 rgba(255, 226, 182, 0.24),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.65),
+    0 0 0 1px rgba(200, 155, 84, 0.24);
+}
+
+/* Smooth deal-flight entrance animation when cards are dealt onto the felt */
+@keyframes card-deal-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -34px, 0) scale(0.88) rotate(-5deg);
+  }
+  70% {
+    opacity: 1;
+    transform: translate3d(0, 2px, 0) scale(1.01) rotate(0.6deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+  }
+}
+
+.card-deal-in {
+  animation: card-deal-in 340ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Physical polyhedral die bounce arc when cast onto the felt */
+@keyframes die-bounce-hop {
+  0% {
+    transform: translate3d(0, -18px, 0) scale(1.12);
+  }
+  42% {
+    transform: translate3d(0, 1px, 0) scale(0.96);
+  }
+  68% {
+    transform: translate3d(0, -7px, 0) scale(1.04);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.die-bounce-hop {
+  animation: die-bounce-hop 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

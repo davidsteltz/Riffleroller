@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import type { DeckType, PlayingCard } from '../engine/decks';
 import cardBackFiligree from '../assets/images/card_back_filigree_1797437005036.jpg';
 import tarotCardBack from '../assets/images/tarot_card_back_1797436999247.jpg';
+import { TarotIllustration } from './TarotArt';
 
 export const CARD_BACK_FILIGREE = cardBackFiligree;
 export const TAROT_CARD_BACK = tarotCardBack;
@@ -61,11 +62,186 @@ function getSuitInkColor(card: PlayingCard): string {
     case 'indigo':
       return 'text-[#213B6E]';
     default:
-      return 'text-[#1A1D21]';
+      return 'text-[#16191D]';
   }
 }
 
-const SpanishSuitGlyph: React.FC<{ suit: string; className?: string }> = ({ suit, className = 'w-10 h-10' }) => {
+/**
+ * Authentic symmetrical pip layouts (x%, y%, inverted) matching classic French playing cards (2-10).
+ */
+const PIP_LAYOUTS: Record<number, Array<[number, number, boolean]>> = {
+  2: [
+    [50, 18, false],
+    [50, 82, true],
+  ],
+  3: [
+    [50, 18, false],
+    [50, 50, false],
+    [50, 82, true],
+  ],
+  4: [
+    [28, 19, false],
+    [72, 19, false],
+    [28, 81, true],
+    [72, 81, true],
+  ],
+  5: [
+    [28, 19, false],
+    [72, 19, false],
+    [50, 50, false],
+    [28, 81, true],
+    [72, 81, true],
+  ],
+  6: [
+    [28, 19, false],
+    [72, 19, false],
+    [28, 50, false],
+    [72, 50, false],
+    [28, 81, true],
+    [72, 81, true],
+  ],
+  7: [
+    [28, 19, false],
+    [72, 19, false],
+    [50, 34, false],
+    [28, 50, false],
+    [72, 50, false],
+    [28, 81, true],
+    [72, 81, true],
+  ],
+  8: [
+    [28, 19, false],
+    [72, 19, false],
+    [50, 34, false],
+    [28, 50, false],
+    [72, 50, false],
+    [50, 66, true],
+    [28, 81, true],
+    [72, 81, true],
+  ],
+  9: [
+    [27, 17, false],
+    [73, 17, false],
+    [27, 39, false],
+    [73, 39, false],
+    [50, 50, false],
+    [27, 61, true],
+    [73, 61, true],
+    [27, 83, true],
+    [73, 83, true],
+  ],
+  10: [
+    [27, 17, false],
+    [73, 17, false],
+    [50, 28, false],
+    [27, 39, false],
+    [73, 39, false],
+    [27, 61, true],
+    [73, 61, true],
+    [50, 72, true],
+    [27, 83, true],
+    [73, 83, true],
+  ],
+};
+
+const CourtMedallion: React.FC<{ card: PlayingCard }> = ({ card }) => {
+  const isRed = card.colorTone === 'red';
+  const strokeMain = isRed ? '#A42328' : '#1A1E24';
+  const accentGold = '#B6893D';
+  const rankLabel = card.numericValue === 11 ? 'JACK' : card.numericValue === 12 ? 'QUEEN' : 'KING';
+
+  return (
+    <div className="relative flex h-full w-full flex-col items-center justify-center rounded-[5px] border border-[#C89B54]/65 bg-gradient-to-b from-[#F5EFE0] via-[#FAF7F0] to-[#F3ECDC] px-1.5 py-1">
+      <div className="pointer-events-none absolute inset-[3px] rounded-[3px] border border-[#C89B54]/35" />
+      <svg viewBox="0 0 72 92" className="h-[88px] w-[66px]" aria-hidden="true">
+        {/* Decorative symmetrical royal frame */}
+        <path d="M12 16 H60 M12 76 H60" stroke={accentGold} strokeWidth="1" opacity="0.65" />
+        {/* Upper royal crest */}
+        {card.numericValue === 13 && (
+          <path d="M22 30 L26 19 L36 25 L46 19 L50 30 Z" fill={accentGold} stroke={strokeMain} strokeWidth="1.4" strokeLinejoin="round" />
+        )}
+        {card.numericValue === 12 && (
+          <>
+            <path d="M24 30 L28 21 L36 26 L44 21 L48 30 Z" fill={accentGold} opacity="0.85" stroke={strokeMain} strokeWidth="1.3" />
+            <circle cx="36" cy="18" r="2.2" fill={strokeMain} />
+          </>
+        )}
+        {card.numericValue === 11 && (
+          <path d="M25 29 Q36 16 47 29 Z" fill={accentGold} opacity="0.65" stroke={strokeMain} strokeWidth="1.4" />
+        )}
+
+        {/* Center suit emblem */}
+        <text
+          x="36"
+          y="53"
+          textAnchor="middle"
+          fill={strokeMain}
+          fontSize="24"
+          fontFamily="Georgia, serif"
+        >
+          {card.suitSymbol}
+        </text>
+
+        {/* Mirrored lower crest */}
+        <g transform="rotate(180 36 46)">
+          {card.numericValue === 13 && (
+            <path d="M22 30 L26 19 L36 25 L46 19 L50 30 Z" fill={accentGold} stroke={strokeMain} strokeWidth="1.4" strokeLinejoin="round" />
+          )}
+          {card.numericValue === 12 && (
+            <path d="M24 30 L28 21 L36 26 L44 21 L48 30 Z" fill={accentGold} opacity="0.85" stroke={strokeMain} strokeWidth="1.3" />
+          )}
+          {card.numericValue === 11 && (
+            <path d="M25 29 Q36 16 47 29 Z" fill={accentGold} opacity="0.65" stroke={strokeMain} strokeWidth="1.4" />
+          )}
+        </g>
+
+        <text
+          x="36"
+          y="87"
+          textAnchor="middle"
+          fill="#6E5A35"
+          fontSize="7.5"
+          fontFamily="Plus Jakarta Sans, sans-serif"
+          fontWeight="600"
+          letterSpacing="1.4"
+        >
+          {rankLabel}
+        </text>
+      </svg>
+    </div>
+  );
+};
+
+const AceCenterpiece: React.FC<{ card: PlayingCard }> = ({ card }) => {
+  const ink = getSuitInkColor(card);
+  const isSpade = card.suit === 'Spades';
+
+  if (isSpade) {
+    return (
+      <div className="relative flex h-full w-full items-center justify-center">
+        <svg viewBox="0 0 80 100" className="h-[92px] w-[72px]" aria-hidden="true">
+          <circle cx="40" cy="50" r="30" fill="none" stroke="#C89B54" strokeWidth="1.2" strokeDasharray="2.5 2.5" />
+          <circle cx="40" cy="50" r="24" fill="none" stroke="#C89B54" strokeWidth="0.9" opacity="0.7" />
+          <path
+            d="M40 20 C40 20 21 37 21 49 C21 56 26.5 60.5 32.2 60.5 C35.5 60.5 38 58.6 39 56.2 C38.8 61.5 36.4 65.4 32 68 L48 68 C43.6 65.4 41.2 61.5 41 56.2 C42 58.6 44.5 60.5 47.8 60.5 C53.5 60.5 59 56 59 49 C59 37 40 20 40 20 Z"
+            fill="#16191D"
+          />
+          <circle cx="40" cy="46" r="3.2" fill="#FAF7F0" />
+        </svg>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex h-full w-full items-center justify-center">
+      <span className={`text-[46px] leading-none drop-shadow-[0_1px_1px_rgba(0,0,0,0.12)] ${ink}`} aria-hidden="true">
+        {card.suitSymbol}
+      </span>
+    </div>
+  );
+};
+
+const SpanishSuitGlyph: React.FC<{ suit: string; className?: string }> = ({ suit, className = 'w-11 h-11' }) => {
   if (suit === 'Oros') {
     return (
       <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
@@ -100,7 +276,6 @@ const SpanishSuitGlyph: React.FC<{ suit: string; className?: string }> = ({ suit
       </svg>
     );
   }
-  // Bastos
   return (
     <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
       <path
@@ -116,74 +291,14 @@ const SpanishSuitGlyph: React.FC<{ suit: string; className?: string }> = ({ suit
   );
 };
 
-const TarotEmblem: React.FC<{ card: PlayingCard }> = ({ card }) => {
-  const inverted = card.reversed ? 'rotate-180' : '';
-
-  if (card.isMajorArcana) {
-    return (
-      <svg viewBox="0 0 80 80" className={`h-14 w-14 text-[#8C6422] transition-transform ${inverted}`} aria-hidden="true">
-        <circle cx="40" cy="40" r="30" fill="none" stroke="currentColor" strokeWidth="1.4" strokeDasharray="2.5 2.5" />
-        <circle cx="40" cy="40" r="22" fill="none" stroke="currentColor" strokeWidth="1.2" />
-        <path
-          d="M40 12 L44.5 33.5 L66 40 L44.5 46.5 L40 68 L35.5 46.5 L14 40 L35.5 33.5 Z"
-          fill="currentColor"
-          opacity="0.18"
-          stroke="currentColor"
-          strokeWidth="1.3"
-        />
-        <circle cx="40" cy="40" r="6" fill="currentColor" />
-      </svg>
-    );
-  }
-
-  if (card.suit === 'Cups') {
-    return (
-      <svg viewBox="0 0 64 64" className={`h-12 w-12 text-[#213B6E] ${inverted}`} aria-hidden="true">
-        <path d="M18 14 H46 C46 28 39 36 32 37 C25 36 18 28 18 14 Z" fill="currentColor" opacity="0.18" stroke="currentColor" strokeWidth="2" />
-        <line x1="32" y1="37" x2="32" y2="50" stroke="currentColor" strokeWidth="2.2" />
-        <path d="M21 51 H43" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
-      </svg>
-    );
-  }
-  if (card.suit === 'Wands') {
-    return (
-      <svg viewBox="0 0 64 64" className={`h-12 w-12 text-[#9A6E1E] ${inverted}`} aria-hidden="true">
-        <line x1="32" y1="10" x2="32" y2="54" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
-        <path d="M32 22 L42 16 M32 34 L22 28 M32 44 L41 39" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-        <circle cx="32" cy="10" r="3" fill="currentColor" />
-      </svg>
-    );
-  }
-  if (card.suit === 'Swords') {
-    return (
-      <svg viewBox="0 0 64 64" className={`h-12 w-12 text-[#1F2937] ${inverted}`} aria-hidden="true">
-        <path d="M32 8 L36 40 H28 Z" fill="currentColor" opacity="0.18" stroke="currentColor" strokeWidth="1.8" />
-        <line x1="20" y1="41" x2="44" y2="41" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
-        <line x1="32" y1="41" x2="32" y2="54" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
-      </svg>
-    );
-  }
-  // Pentacles
-  return (
-    <svg viewBox="0 0 64 64" className={`h-12 w-12 text-[#186043] ${inverted}`} aria-hidden="true">
-      <circle cx="32" cy="32" r="20" fill="currentColor" opacity="0.14" stroke="currentColor" strokeWidth="2" />
-      <polygon
-        points="32,15 36.8,26.8 49.5,27.7 39.7,35.9 42.8,48.3 32,41.6 21.2,48.3 24.3,35.9 14.5,27.7 27.2,26.8"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.7"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-};
-
 interface InteractiveCardProps {
   card: PlayingCard;
   faceUp: boolean;
   selected?: boolean;
   onFlip: () => void;
   onSelect?: () => void;
+  style?: React.CSSProperties;
+  className?: string;
 }
 
 export const InteractiveCard: React.FC<InteractiveCardProps> = ({
@@ -192,6 +307,8 @@ export const InteractiveCard: React.FC<InteractiveCardProps> = ({
   selected = false,
   onFlip,
   onSelect,
+  style,
+  className = '',
 }) => {
   const ink = getSuitInkColor(card);
   const isTarot = card.deckType === 'tarot';
@@ -202,9 +319,10 @@ export const InteractiveCard: React.FC<InteractiveCardProps> = ({
     ? `${card.name}${orientationText}. Press to turn face down.`
     : `Face-down card from ${card.deckType} deck. Press to turn face up.`;
 
-  // Traditional Spanish "pintas" border breaks: Oros 0, Copas 1, Espadas 2, Bastos 3
   const spanishBreaks =
     card.suit === 'Oros' ? 0 : card.suit === 'Copas' ? 1 : card.suit === 'Espadas' ? 2 : 3;
+
+  const pipCoords = !isTarot && !isSpanish ? PIP_LAYOUTS[card.numericValue] : undefined;
 
   return (
     <button
@@ -216,9 +334,10 @@ export const InteractiveCard: React.FC<InteractiveCardProps> = ({
       onFocus={() => onSelect?.()}
       aria-label={ariaLabel}
       aria-pressed={faceUp}
-      className={`group perspective-1200 relative h-[182px] w-[126px] shrink-0 rounded-[11px] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D2E22] transition-transform duration-200 hover:-translate-y-1.5 ${
-        selected ? 'ring-2 ring-[#C89B54]/80 ring-offset-2 ring-offset-[#0D2E22]' : ''
-      }`}
+      style={style}
+      className={`card-deal-in group perspective-1200 relative h-[184px] w-[128px] shrink-0 rounded-[11px] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D2E22] transition-transform duration-200 hover:-translate-y-2 hover:z-20 ${
+        selected ? 'ring-2 ring-[#C89B54]/85 ring-offset-2 ring-offset-[#0D2E22]' : ''
+      } ${className}`}
     >
       <div
         className={`preserve-3d relative h-full w-full transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
@@ -226,16 +345,16 @@ export const InteractiveCard: React.FC<InteractiveCardProps> = ({
         }`}
       >
         {/* Front Face */}
-        <div className="backface-hidden absolute inset-0 overflow-hidden rounded-[10px] border border-[#D8CEB8] bg-[#FAF7F0] shadow-[0_8px_22px_rgba(0,0,0,0.38)]">
-          <div className="flex h-full w-full flex-col justify-between p-2.5">
+        <div className="backface-hidden absolute inset-0 overflow-hidden rounded-[10px] border border-[#D4C9B1] bg-[#FAF7F0] shadow-[0_10px_24px_rgba(0,0,0,0.42)]">
+          <div className="flex h-full w-full flex-col justify-between p-2">
             {isTarot ? (
-              <div className="flex h-full flex-col items-center justify-between rounded-[6px] border border-[#C89B54]/55 px-2 py-2 text-center">
+              <div className="flex h-full flex-col items-center justify-between rounded-[6px] border border-[#C89B54]/60 bg-gradient-to-b from-[#FAF7F0] to-[#F3ECD9] px-2 py-2 text-center">
                 <span className="font-mono text-[11px] font-semibold tracking-wider text-[#6D5428] tabular-nums">
                   {card.shortRank}
                 </span>
-                <TarotEmblem card={card} />
+                <TarotIllustration card={card} />
                 <div>
-                  <p className="font-display text-[12px] font-semibold leading-tight text-[#1E1A16]">
+                  <p className="font-display text-[11.5px] font-semibold leading-tight text-[#1E1A16]">
                     {card.name}
                   </p>
                   <p className="mt-0.5 text-[10px] font-medium text-[#7C5A21]">
@@ -244,8 +363,7 @@ export const InteractiveCard: React.FC<InteractiveCardProps> = ({
                 </div>
               </div>
             ) : isSpanish ? (
-              <div className="relative flex h-full flex-col justify-between rounded-[6px] border-2 border-[#3C2F23]/65 px-2 py-1.5">
-                {/* Authentic Spanish pinta notches along top hairline */}
+              <div className="relative flex h-full flex-col justify-between rounded-[6px] border-2 border-[#3C2F23]/65 bg-gradient-to-b from-[#FAF7F0] to-[#F5EEDD] px-2 py-1.5">
                 {spanishBreaks > 0 && (
                   <div className="pointer-events-none absolute -top-[2px] left-1/2 flex -translate-x-1/2 gap-1.5">
                     {Array.from({ length: spanishBreaks }).map((_, i) => (
@@ -275,33 +393,48 @@ export const InteractiveCard: React.FC<InteractiveCardProps> = ({
                 </div>
               </div>
             ) : (
-              /* Standard 52 & Euchre */
-              <>
-                <div className={`flex flex-col items-start leading-none ${ink}`}>
-                  <span className="font-display text-lg font-bold tracking-tight tabular-nums">
+              /* Standard 52 & Euchre — Corner indices + authentic pip layouts / court medallions */
+              <div className="relative h-full w-full">
+                {/* Top-Left Index */}
+                <div className={`absolute left-0.5 top-0 flex flex-col items-center leading-none ${ink}`}>
+                  <span className="font-display text-[15px] font-bold tracking-tight tabular-nums">
                     {card.shortRank}
                   </span>
-                  <span className="text-sm">{card.suitSymbol}</span>
+                  <span className="text-[11px]">{card.suitSymbol}</span>
                 </div>
 
-                <div className="flex flex-col items-center justify-center">
-                  <span className={`text-5xl leading-none ${ink}`} aria-hidden="true">
-                    {card.suitSymbol}
-                  </span>
-                  {(card.numericValue === 1 || card.numericValue >= 11) && (
-                    <span className="mt-1 font-display text-[10px] font-semibold tracking-wide text-[#57524A]">
-                      {card.name.split(' ')[0]}
-                    </span>
-                  )}
+                {/* Inner Artwork Field */}
+                <div className="absolute inset-x-[19px] inset-y-[12px]">
+                  {card.numericValue === 1 ? (
+                    <AceCenterpiece card={card} />
+                  ) : card.numericValue >= 11 ? (
+                    <CourtMedallion card={card} />
+                  ) : pipCoords ? (
+                    <div className="relative h-full w-full">
+                      {pipCoords.map(([x, y, inv], idx) => (
+                        <span
+                          key={idx}
+                          aria-hidden="true"
+                          className={`absolute -translate-x-1/2 -translate-y-1/2 leading-none ${
+                            card.numericValue >= 8 ? 'text-[15px]' : 'text-[17px]'
+                          } ${ink} ${inv ? 'rotate-180' : ''}`}
+                          style={{ left: `${x}%`, top: `${y}%` }}
+                        >
+                          {card.suitSymbol}
+                        </span>
+                      ))}
+                    </div>
+                  ) : null}
                 </div>
 
-                <div className={`flex rotate-180 flex-col items-start leading-none ${ink}`}>
-                  <span className="font-display text-lg font-bold tracking-tight tabular-nums">
+                {/* Bottom-Right Index */}
+                <div className={`absolute bottom-0 right-0.5 flex rotate-180 flex-col items-center leading-none ${ink}`}>
+                  <span className="font-display text-[15px] font-bold tracking-tight tabular-nums">
                     {card.shortRank}
                   </span>
-                  <span className="text-sm">{card.suitSymbol}</span>
+                  <span className="text-[11px]">{card.suitSymbol}</span>
                 </div>
-              </>
+              </div>
             )}
           </div>
         </div>

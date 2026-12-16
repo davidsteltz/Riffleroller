@@ -22,16 +22,22 @@ import {
 } from '../engine/shuffleEngine';
 import { soundEngine } from '../engine/soundEngine';
 import { hapticsEngine } from '../engine/hapticsEngine';
+import { TABLE_THEMES, type TableThemeId } from '../engine/tableThemes';
 import type { GamepadAnalogFrame } from '../hooks/useGamepadInput';
 import { CardBackArt, InteractiveCard } from './CardVisual';
+import { TableFrame } from './TableFrame';
+
+type SpreadLayout = 'fan' | 'grid' | 'three-card';
 
 interface DrawnCardItem {
   card: PlayingCard;
   faceUp: boolean;
   drawnAt: number;
+  dealOrder: number;
 }
 
 interface CardTableProps {
+  tableTheme: TableThemeId;
   tarotReversals: boolean;
   gamepadFrameRef: React.MutableRefObject<GamepadAnalogFrame>;
   controllerName: string | null;
@@ -47,6 +53,7 @@ interface CardTableProps {
 type RifflePhase = 'idle' | 'splitting' | 'cascading' | 'bridging' | 'overhand' | 'cutting';
 
 export const CardTable: React.FC<CardTableProps> = ({
+  tableTheme,
   tarotReversals,
   gamepadFrameRef,
   controllerName,
@@ -58,6 +65,7 @@ export const CardTable: React.FC<CardTableProps> = ({
   const [deck, setDeck] = useState<PlayingCard[]>(() => createDeck('standard'));
   const [drawn, setDrawn] = useState<DrawnCardItem[]>([]);
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
+  const [spreadLayout, setSpreadLayout] = useState<SpreadLayout>('fan');
   const [shuffleStyle, setShuffleStyle] = useState<ShuffleStyle>('riffle');
   const [shuffleCount, setShuffleCount] = useState(0);
   const [announcement, setAnnouncement] = useState('Standard 52 deck ready on the table.');
@@ -511,9 +519,11 @@ export const CardTable: React.FC<CardTableProps> = ({
         card,
         faceUp: true,
         drawnAt: now + i,
+        dealOrder: i,
       }));
-      setDrawn((prev) => [...newItems, ...prev]);
-      setSelectedCardId(picked[0].id);
+      // Store newest-first so Grid shows latest card first while reversed Fan/3-Card reads chronologically left-to-right
+      setDrawn((prev) => [...[...newItems].reverse(), ...prev]);
+      setSelectedCardId(picked[picked.length - 1].id);
       setCutIndex((prev) => Math.max(1, Math.min(Math.max(1, remaining.length - 1), prev)));
 
       picked.forEach((_, idx) => {
@@ -1018,10 +1028,49 @@ export const CardTable: React.FC<CardTableProps> = ({
     }
   };
 
+  const themeConfig = TABLE_THEMES[tableTheme];
   const selectedDrawn = drawn.find((d) => d.card.id === selectedCardId) ?? drawn[0] ?? null;
-  const stackLayers = Math.min(7, Math.max(1, Math.ceil(deck.length / 10)));
-  const packetOffsetPx = Math.round(splitProgress * 102);
-  const packetTiltDeg = Number((splitProgress * 10.5).toFixed(1));
+
+  // Dynamic 3D packet thickness: packets visibly thin card-by-card while the center bridge stack grows!
+  const totalInDeck = deck.length;
+  const fullStackLayers = Math.min(8, Math.max(1, Math.ceil(totalInDeck / 9)));
+  const rawLeftCount = manualSession
+    ? manualSession.leftRemaining.length
+    : phase === 'cascading' || phase === 'bridging'
+      ? Math.max(0, Math.round(totalInDeck * splitRatio * (1 - cascadeProgress)))
+      : Math.round(totalInDeck * splitRatio);
+  const rawRightCount = manualSession
+    ? manualSession.rightRemaining.length
+    : phase === 'cascading' || phase === 'bridging'
+      ? Math.max(0, Math.round(totalInDeck * (1 - splitRatio) * (1 - cascadeProgress)))
+      : Math.max(0, totalInDeck - Math.round(totalInDeck * splitRatio));
+  const wovenCount = manualSession
+    ? manualSession.interleaved.length
+    : phase === 'cascading' || phase === 'bridging'
+      ? Math.round(totalInDeck * cascadeProgress)
+      : 0;
+
+  const isPartedOrWeaving = shuffleStyle === 'riffle' && (splitProgress > 0.03 || cascadeProgress > 0.03 || phase === 'bridging');
+  const leftLayers = isPartedOrWeaving
+    ? rawLeftCount === 0
+      ? 0
+      : Math.min(6, Math.max(1, Math.ceil(rawLeftCount / 7)))
+    : Math.max(1, Math.ceil(fullStackLayers / 2));
+  const rightLayers = isPartedOrWeaving
+    ? rawRightCount === 0
+      ? 0
+      : Math.min(6, Math.max(1, Math.ceil(rawRightCount / 7)))
+    : Math.max(1, Math.floor(fullStackLayers / 2));
+  const wovenLayers = wovenCount > 0 ? Math.min(8, Math.max(1, Math.ceil(wovenCount / 8))) : 0;
+
+  const packetOffsetPx = Math.round(splitProgress * 106);
+  const packetTiltDeg = Number((splitProgress * 11).toFixed(1));
+  const packetArchYDeg = Number((splitProgress * 17).toFixed(1));
+  const bridgeLiftPx = phase === 'bridging' ? -14 : 0;
+
+  const threeCardLabels = deckType === 'tarot' ? ['Past', 'Present', 'Future'] : ['Card I', 'Card II', 'Card III'];
+  // Order drawn cards chronologically left-to-right for Fan and 3-Card spreads
+  const spreadCardsOrdered = useMemo(() => [...drawn].reverse(), [drawn]);
 
   return (
     <div className="flex flex-col gap-6">
@@ -1035,7 +1084,8 @@ export const CardTable: React.FC<CardTableProps> = ({
         <div
           role="tablist"
           aria-label="Choose card deck"
-          className="inline-flex flex-wrap items-center gap-1 rounded-xl bg-[#091A14]/75 p-1 border border-[#FAF7F0]/10"
+          className="inline-flex flex-wrap items-center gap-1 rounded-xl p-1 border border-[#FAF7F0]/10"
+          style={{ backgroundColor: themeConfig.controlTrayBg }}
         >
           {DECK_DEFINITIONS.map((def) => {
             const active = def.id === deckType;
@@ -1078,11 +1128,8 @@ export const CardTable: React.FC<CardTableProps> = ({
         </div>
       </div>
 
-      {/* Interactive Physical Deck & Tactile Shuffle Stage */}
-      <section
-        aria-label="Interactive card deck and shuffle table"
-        className="relative overflow-hidden rounded-2xl border border-[#C89B54]/25 bg-[#0D2E22]/70 px-5 py-6 sm:px-8 sm:py-8 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
-      >
+      {/* Interactive Physical Deck & Tactile Shuffle Stage inside Beveled Walnut Rail */}
+      <TableFrame theme={tableTheme} ariaLabel="Interactive card deck and shuffle table">
         <div className="flex flex-col items-center justify-between gap-6 lg:flex-row lg:items-center">
           {/* Left Context & Shuffle Style Switcher */}
           <div className="w-full max-w-xs space-y-4 text-center lg:text-left">
@@ -1093,7 +1140,10 @@ export const CardTable: React.FC<CardTableProps> = ({
               <p className="mt-1 text-xs text-[#AFC0B8]">{deckDef.subtitle}</p>
             </div>
 
-            <div className="inline-flex items-center gap-1 rounded-lg bg-[#091A14]/75 p-1 border border-[#FAF7F0]/10">
+            <div
+              className="inline-flex items-center gap-1 rounded-lg p-1 border border-[#FAF7F0]/10"
+              style={{ backgroundColor: themeConfig.controlTrayBg }}
+            >
               {(
                 [
                   { id: 'riffle', label: 'Riffle' },
@@ -1138,7 +1188,7 @@ export const CardTable: React.FC<CardTableProps> = ({
             )}
           </div>
 
-          {/* Center Physical Card Stack Arena */}
+          {/* Center Physical Card Stack Arena with 3D Riffle Depth */}
           <div
             data-testid="card-shuffle-stage"
             data-phase={phase}
@@ -1149,7 +1199,8 @@ export const CardTable: React.FC<CardTableProps> = ({
             onTouchStart={handleTouchStart}
             onTouchMove={handleTouchMove}
             onTouchEnd={handleTouchEnd}
-            className="relative flex h-[264px] w-full max-w-[440px] cursor-grab active:cursor-grabbing select-none touch-none items-center justify-center rounded-xl border border-dashed border-[#C89B54]/25 bg-[#0A231A]/45"
+            style={{ backgroundColor: themeConfig.arenaInnerBg }}
+            className="perspective-1200 relative flex h-[274px] w-full max-w-[450px] cursor-grab active:cursor-grabbing select-none touch-none items-center justify-center rounded-xl border border-dashed border-[#C89B54]/28 shadow-[inset_0_4px_20px_rgba(0,0,0,0.42)]"
           >
             {deck.length === 0 ? (
               <div className="flex flex-col items-center gap-3 text-center px-4">
@@ -1164,71 +1215,130 @@ export const CardTable: React.FC<CardTableProps> = ({
                 </button>
               </div>
             ) : (
-              <div className="relative flex h-full w-full items-center justify-center pb-6">
-                {/* Left Packet (visible during Riffle split/cascade) */}
+              <div className="preserve-3d relative flex h-full w-full items-center justify-center pb-7">
+                {/* Soft Dynamic Ground Shadow across Felt */}
                 <div
-                  className="absolute h-[176px] w-[122px] transition-transform duration-75 will-change-transform"
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-[54%] h-[168px] w-[124px] -translate-y-1/2 rounded-[14px] bg-black/45 blur-xl transition-all duration-100"
                   style={{
-                    transform:
-                      shuffleStyle === 'overhand'
-                        ? `translate3d(${-overhandShift * 34}px, ${-overhandShift * 22}px, 0) rotate(${-overhandShift * 7}deg)`
-                        : phase === 'cutting'
-                          ? 'translate3d(-72px, -14px, 0) rotate(-6deg)'
-                          : `translate3d(${-packetOffsetPx}px, ${-splitProgress * 6}px, 0) rotate(${-packetTiltDeg}deg)`,
+                    transform: `translate3d(0, ${phase === 'bridging' ? 10 : 4}px, 0) scaleX(${
+                      1 + splitProgress * 1.45
+                    }) scaleY(${phase === 'bridging' ? 1.1 : 1})`,
+                    opacity: phase === 'bridging' ? 0.5 : 0.62,
                   }}
-                >
-                  {/* Layered paper thickness edge */}
-                  {Array.from({ length: Math.max(1, Math.ceil(stackLayers / 2)) }).map((_, i) => (
-                    <div
-                      key={i}
-                      className="pointer-events-none absolute inset-0 rounded-[10px] border border-[#DDD3BC]/65 bg-[#EFE8D5]"
-                      style={{ transform: `translateY(${(i + 1) * 2.2}px)` }}
-                    />
-                  ))}
-                  <CardBackArt deckType={deckType} className="relative h-full w-full" />
-                </div>
+                />
 
-                {/* Right Packet */}
-                <div
-                  className="absolute h-[176px] w-[122px] transition-transform duration-75 will-change-transform"
-                  style={{
-                    transform:
-                      shuffleStyle === 'overhand'
-                        ? `translate3d(${overhandShift * 26}px, ${overhandShift * 12}px, 0) rotate(${overhandShift * 4}deg)`
-                        : phase === 'cutting'
-                          ? 'translate3d(72px, 14px, 0) rotate(6deg)'
-                          : `translate3d(${packetOffsetPx}px, ${-splitProgress * 6}px, 0) rotate(${packetTiltDeg}deg)`,
-                  }}
-                >
-                  {Array.from({ length: Math.max(1, Math.floor(stackLayers / 2)) }).map((_, i) => (
-                    <div
-                      key={i}
-                      className="pointer-events-none absolute inset-0 rounded-[10px] border border-[#DDD3BC]/65 bg-[#EFE8D5]"
-                      style={{ transform: `translateY(${(i + 1) * 2.2}px)` }}
-                    />
-                  ))}
-                  <CardBackArt deckType={deckType} className="relative h-full w-full" />
-                </div>
-
-                {/* Interleaving Riffle Bridge Leaves in the Center */}
-                {activeLeaves.map((leaf) => (
+                {/* Growing Center Woven Bridge Stack (visible as leaves interleave) */}
+                {wovenLayers > 0 && (
                   <div
-                    key={leaf.id}
-                    className="pointer-events-none absolute h-[172px] w-[118px] transition-transform duration-75"
+                    aria-hidden="true"
+                    className="pointer-events-none absolute h-[176px] w-[122px] transition-transform duration-150 will-change-transform"
                     style={{
-                      transform: `translate3d(${leaf.side === 'left' ? -10 + leaf.index * 1.1 : 10 - leaf.index * 1.1}px, ${
-                        -12 + leaf.index * 1.4
-                      }px, 0) rotate(${leaf.side === 'left' ? -4 : 4}deg) scale(${phase === 'bridging' ? 1.03 : 0.98})`,
+                      transform: `translate3d(0, ${bridgeLiftPx + 8 - wovenLayers * 1.1}px, 0) rotateX(${
+                        phase === 'bridging' ? 16 : 6
+                      }deg) scale(${phase === 'bridging' ? 1.04 : 0.99})`,
                     }}
                   >
-                    <CardBackArt deckType={deckType} className="h-full w-full opacity-95" />
+                    {Array.from({ length: wovenLayers }).map((_, i) => (
+                      <div
+                        key={i}
+                        className="absolute inset-0 rounded-[10px] border border-[#D8CEB6]/75 bg-[#EFE8D5]"
+                        style={{
+                          transform: `translate3d(${i % 2 === 0 ? -1.4 : 1.4}px, ${(wovenLayers - i) * 2.1}px, 0)`,
+                        }}
+                      />
+                    ))}
+                    <CardBackArt
+                      deckType={deckType}
+                      className="relative h-full w-full shadow-[0_14px_26px_rgba(0,0,0,0.48)]"
+                    />
                   </div>
-                ))}
+                )}
+
+                {/* Left Packet (dynamically thins as left cards drop into bridge) */}
+                {leftLayers > 0 && (
+                  <div
+                    className="absolute h-[176px] w-[122px] transition-transform duration-100 will-change-transform"
+                    style={{
+                      transform:
+                        shuffleStyle === 'overhand'
+                          ? `translate3d(${-overhandShift * 34}px, ${-overhandShift * 22}px, 0) rotate(${-overhandShift * 7}deg)`
+                          : phase === 'cutting'
+                            ? 'translate3d(-74px, -14px, 0) rotate(-6deg)'
+                            : `translate3d(${-packetOffsetPx}px, ${-splitProgress * 8 + bridgeLiftPx * 0.5}px, 0) rotate(${-packetTiltDeg}deg) rotateY(${packetArchYDeg}deg) rotateX(${
+                                splitProgress * 7
+                              }deg)`,
+                      opacity: phase === 'bridging' && wovenCount >= totalInDeck ? 0 : 1,
+                    }}
+                  >
+                    {Array.from({ length: leftLayers }).map((_, i) => (
+                      <div
+                        key={i}
+                        className="pointer-events-none absolute inset-0 rounded-[10px] border border-[#D6CCB2]/70 bg-[#F0E9D8]"
+                        style={{
+                          transform: `translate3d(${-i * 0.35}px, ${(i + 1) * 2.25}px, 0)`,
+                        }}
+                      />
+                    ))}
+                    <CardBackArt deckType={deckType} className="relative h-full w-full" />
+                  </div>
+                )}
+
+                {/* Right Packet (dynamically thins as right cards drop into bridge) */}
+                {rightLayers > 0 && (
+                  <div
+                    className="absolute h-[176px] w-[122px] transition-transform duration-100 will-change-transform"
+                    style={{
+                      transform:
+                        shuffleStyle === 'overhand'
+                          ? `translate3d(${overhandShift * 26}px, ${overhandShift * 12}px, 0) rotate(${overhandShift * 4}deg)`
+                          : phase === 'cutting'
+                            ? 'translate3d(74px, 14px, 0) rotate(6deg)'
+                            : `translate3d(${packetOffsetPx}px, ${-splitProgress * 8 + bridgeLiftPx * 0.5}px, 0) rotate(${packetTiltDeg}deg) rotateY(${-packetArchYDeg}deg) rotateX(${
+                                splitProgress * 7
+                              }deg)`,
+                      opacity: phase === 'bridging' && wovenCount >= totalInDeck ? 0 : 1,
+                    }}
+                  >
+                    {Array.from({ length: rightLayers }).map((_, i) => (
+                      <div
+                        key={i}
+                        className="pointer-events-none absolute inset-0 rounded-[10px] border border-[#D6CCB2]/70 bg-[#F0E9D8]"
+                        style={{
+                          transform: `translate3d(${i * 0.35}px, ${(i + 1) * 2.25}px, 0)`,
+                        }}
+                      />
+                    ))}
+                    <CardBackArt deckType={deckType} className="relative h-full w-full" />
+                  </div>
+                )}
+
+                {/* Fluttering Interleaving Riffle Leaves in the Center Bridge */}
+                {activeLeaves.map((leaf) => {
+                  const isLeft = leaf.side === 'left';
+                  const archLift = phase === 'bridging' ? -18 + leaf.index * 1.4 : -16 + leaf.index * 1.5;
+                  return (
+                    <div
+                      key={leaf.id}
+                      className="pointer-events-none absolute h-[172px] w-[118px] transition-transform duration-75 will-change-transform"
+                      style={{
+                        transform: `translate3d(${isLeft ? -14 + leaf.index * 1.25 : 14 - leaf.index * 1.25}px, ${archLift}px, 0) rotate(${
+                          isLeft ? -5.5 + leaf.index * 0.4 : 5.5 - leaf.index * 0.4
+                        }deg) rotateY(${isLeft ? 10 : -10}deg) scale(${phase === 'bridging' ? 1.04 : 0.98})`,
+                      }}
+                    >
+                      <CardBackArt
+                        deckType={deckType}
+                        className="h-full w-full opacity-95 shadow-[0_8px_16px_rgba(0,0,0,0.36)]"
+                      />
+                    </div>
+                  );
+                })}
 
                 {/* Cut Position Indicator when in Cut Mode */}
                 {shuffleStyle === 'cut' && (
                   <div
-                    className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md bg-[#091D16]/85 px-2.5 py-0.5 text-center"
+                    className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md bg-black/55 px-2.5 py-0.5 text-center backdrop-blur-xs"
                     aria-hidden="true"
                   >
                     <span className="font-mono text-xs text-[#E8D09B] tabular-nums">
@@ -1241,7 +1351,7 @@ export const CardTable: React.FC<CardTableProps> = ({
                 {shuffleStyle === 'riffle' && (splitProgress > 0.05 || cascadeProgress > 0.05) && (
                   <div
                     data-testid="riffle-live-status"
-                    className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md bg-[#091D16]/90 px-2.5 py-0.5 font-mono text-[11px] text-[#E8D09B] tabular-nums"
+                    className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md bg-black/60 px-2.5 py-0.5 font-mono text-[11px] text-[#E8D09B] tabular-nums backdrop-blur-xs"
                   >
                     {phase === 'bridging'
                       ? 'Bridging deck'
@@ -1411,7 +1521,8 @@ export const CardTable: React.FC<CardTableProps> = ({
                       if (e.detail > 0) e.currentTarget.blur();
                       stepManualLeaves('left', 2);
                     }}
-                    className="rounded-md border border-[#FAF7F0]/15 bg-[#091A14]/80 px-2.5 py-1 text-[11px] font-medium text-[#E8DEC7] hover:border-[#C89B54]/60 transition-colors whitespace-nowrap"
+                    style={{ backgroundColor: themeConfig.controlTrayBg }}
+                    className="rounded-md border border-[#FAF7F0]/15 px-2.5 py-1 text-[11px] font-medium text-[#E8DEC7] hover:border-[#C89B54]/60 transition-colors whitespace-nowrap"
                   >
                     Left Leaf (Q)
                   </button>
@@ -1421,7 +1532,8 @@ export const CardTable: React.FC<CardTableProps> = ({
                       if (e.detail > 0) e.currentTarget.blur();
                       stepManualLeaves('right', 2);
                     }}
-                    className="rounded-md border border-[#FAF7F0]/15 bg-[#091A14]/80 px-2.5 py-1 text-[11px] font-medium text-[#E8DEC7] hover:border-[#C89B54]/60 transition-colors whitespace-nowrap"
+                    style={{ backgroundColor: themeConfig.controlTrayBg }}
+                    className="rounded-md border border-[#FAF7F0]/15 px-2.5 py-1 text-[11px] font-medium text-[#E8DEC7] hover:border-[#C89B54]/60 transition-colors whitespace-nowrap"
                   >
                     Right Leaf (E)
                   </button>
@@ -1472,12 +1584,12 @@ export const CardTable: React.FC<CardTableProps> = ({
             />
           </div>
         )}
-      </section>
+      </TableFrame>
 
-      {/* Drawn Cards Spread on the Felt */}
+      {/* Drawn Cards Spread on the Felt with Fan / Grid / 3-Card Layout Switcher */}
       <section aria-label="Drawn cards on the table" className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-baseline gap-3">
+          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
             <h2 className="font-display text-lg font-semibold text-[#FAF7F0]">Table Spread</h2>
             {selectedDrawn && selectedDrawn.faceUp && (
               <p className="text-xs text-[#C8D4CE]">
@@ -1499,38 +1611,197 @@ export const CardTable: React.FC<CardTableProps> = ({
             )}
           </div>
 
-          {drawn.length > 0 && (
-            <div className="flex items-center gap-3">
-              <button
-                type="button"
-                onClick={handleFlipAll}
-                className="text-xs font-medium text-[#D6CFC0] hover:text-[#FAF7F0] underline-offset-4 hover:underline whitespace-nowrap"
-              >
-                Flip All
-              </button>
-              <span aria-hidden="true" className="text-[#FAF7F0]/20">/</span>
-              <button
-                type="button"
-                onClick={handleReturnDrawn}
-                className="text-xs font-medium text-[#D6CFC0] hover:text-[#FAF7F0] underline-offset-4 hover:underline whitespace-nowrap"
-              >
-                Return to Deck
-              </button>
+          <div className="flex flex-wrap items-center gap-3">
+            {/* Spread Layout Switcher */}
+            <div
+              role="group"
+              aria-label="Table spread layout"
+              className="inline-flex items-center gap-0.5 rounded-lg border border-[#FAF7F0]/12 p-0.5"
+              style={{ backgroundColor: themeConfig.controlTrayBg }}
+            >
+              {(
+                [
+                  { id: 'fan', label: 'Fan' },
+                  { id: 'grid', label: 'Grid' },
+                  { id: 'three-card', label: '3-Card' },
+                ] as Array<{ id: SpreadLayout; label: string }>
+              ).map((opt) => {
+                const active = spreadLayout === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={(e) => {
+                      if (e.detail > 0) e.currentTarget.blur();
+                      setSpreadLayout(opt.id);
+                    }}
+                    className={`rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 ${
+                      active
+                        ? 'bg-[#C89B54] text-[#111915] font-semibold'
+                        : 'text-[#C2CFC8] hover:text-[#FAF7F0]'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
             </div>
-          )}
+
+            {drawn.length > 0 && (
+              <div className="flex items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={handleFlipAll}
+                  className="text-xs font-medium text-[#D6CFC0] hover:text-[#FAF7F0] underline-offset-4 hover:underline whitespace-nowrap"
+                >
+                  Flip All
+                </button>
+                <span aria-hidden="true" className="text-[#FAF7F0]/20">/</span>
+                <button
+                  type="button"
+                  onClick={handleReturnDrawn}
+                  className="text-xs font-medium text-[#D6CFC0] hover:text-[#FAF7F0] underline-offset-4 hover:underline whitespace-nowrap"
+                >
+                  Return to Deck
+                </button>
+              </div>
+            )}
+          </div>
         </div>
 
-        {drawn.length === 0 ? (
-          <div className="rounded-2xl border border-[#FAF7F0]/10 bg-[#0A231A]/45 px-6 py-10 text-center">
+        {/* Spread Canvas */}
+        {spreadLayout === 'three-card' ? (
+          <div
+            data-testid="drawn-cards-spread"
+            data-layout="three-card"
+            style={{ backgroundColor: themeConfig.spreadBg }}
+            className="rounded-2xl border border-[#C89B54]/20 p-5 sm:p-7"
+          >
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-3 justify-items-center">
+              {threeCardLabels.map((slotLabel, slotIdx) => {
+                const slotItem = spreadCardsOrdered[slotIdx];
+                return (
+                  <div key={slotLabel} className="flex flex-col items-center gap-2.5">
+                    <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#D8BE87]">
+                      {slotLabel}
+                    </span>
+                    {slotItem ? (
+                      <InteractiveCard
+                        key={`${slotItem.card.id}-${slotItem.drawnAt}`}
+                        card={slotItem.card}
+                        faceUp={slotItem.faceUp}
+                        selected={selectedCardId === slotItem.card.id}
+                        onFlip={() => handleFlipCard(slotItem.card.id)}
+                        onSelect={() => setSelectedCardId(slotItem.card.id)}
+                        style={{ animationDelay: `${slotItem.dealOrder * 80}ms` }}
+                      />
+                    ) : (
+                      <div className="flex h-[204px] w-[140px] flex-col items-center justify-center rounded-[12px] border border-dashed border-[#C89B54]/30 bg-black/15 text-center px-3">
+                        <span className="font-display text-lg text-[#C89B54]/45">
+                          {slotIdx === 0 ? 'I' : slotIdx === 1 ? 'II' : 'III'}
+                        </span>
+                        <span className="mt-1 text-[11px] text-[#95A69E]">{slotLabel}</span>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            {drawn.length === 0 && (
+              <div className="mt-6 flex justify-center">
+                <button
+                  type="button"
+                  disabled={deck.length === 0}
+                  onClick={(e) => {
+                    if (e.detail > 0) e.currentTarget.blur();
+                    handleDrawCards(3);
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#C89B54] px-4 py-2 text-xs font-semibold text-[#111915] hover:bg-[#D7AC67] disabled:opacity-40 transition-colors whitespace-nowrap"
+                >
+                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                  Deal 3-Card Spread
+                </button>
+              </div>
+            )}
+
+            {spreadCardsOrdered.length > 3 && (
+              <div className="mt-6 border-t border-[#FAF7F0]/10 pt-5">
+                <p className="mb-3 text-center text-[11px] uppercase tracking-[0.14em] text-[#9CB0A6]">
+                  Additional Drawn Cards
+                </p>
+                <div className="flex flex-wrap items-start justify-center gap-4">
+                  {spreadCardsOrdered.slice(3).map((item) => (
+                    <InteractiveCard
+                      key={`${item.card.id}-${item.drawnAt}`}
+                      card={item.card}
+                      faceUp={item.faceUp}
+                      selected={selectedCardId === item.card.id}
+                      onFlip={() => handleFlipCard(item.card.id)}
+                      onSelect={() => setSelectedCardId(item.card.id)}
+                      style={{ animationDelay: `${item.dealOrder * 70}ms` }}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        ) : drawn.length === 0 ? (
+          <div
+            style={{ backgroundColor: themeConfig.spreadBg }}
+            className="rounded-2xl border border-[#FAF7F0]/10 px-6 py-10 text-center"
+          >
             <p className="font-display text-base text-[#E2DAC7]">Felt is clear</p>
             <p className="mt-1 text-xs text-[#9BB0A6]">
               Riffle the deck above, then draw a card or press Enter to deal onto the table. Click any dealt card to turn it over.
             </p>
           </div>
+        ) : spreadLayout === 'fan' ? (
+          <div
+            data-testid="drawn-cards-spread"
+            data-layout="fan"
+            style={{ backgroundColor: themeConfig.spreadBg }}
+            className="rounded-2xl border border-[#C89B54]/18 px-4 py-7 sm:px-8 sm:py-9 overflow-x-auto"
+          >
+            <div className="flex min-h-[228px] flex-wrap sm:flex-nowrap items-center justify-center gap-3 sm:gap-0 pt-2 pb-3">
+              {spreadCardsOrdered.map((item, idx) => {
+                const count = spreadCardsOrdered.length;
+                const center = (count - 1) / 2;
+                const offset = idx - center;
+                const anglePerCard = count <= 3 ? 5.5 : count <= 6 ? 4.2 : 2.8;
+                const rotDeg = Math.max(-18, Math.min(18, offset * anglePerCard));
+                const arcY = Math.round(Math.pow(offset, 2) * (count <= 5 ? 3.2 : 1.5));
+                const overlapClass = idx > 0 ? (count > 7 ? 'sm:-ml-12' : count > 4 ? 'sm:-ml-8' : 'sm:-ml-3') : '';
+
+                return (
+                  <div
+                    key={`${item.card.id}-${item.drawnAt}`}
+                    className={`relative shrink-0 transition-transform duration-200 hover:z-30 hover:-translate-y-4 focus-within:z-30 ${overlapClass}`}
+                    style={{
+                      transform: `translateY(${arcY}px) rotate(${rotDeg}deg)`,
+                      zIndex: selectedCardId === item.card.id ? 25 : idx + 1,
+                    }}
+                  >
+                    <InteractiveCard
+                      card={item.card}
+                      faceUp={item.faceUp}
+                      selected={selectedCardId === item.card.id}
+                      onFlip={() => handleFlipCard(item.card.id)}
+                      onSelect={() => setSelectedCardId(item.card.id)}
+                      style={{ animationDelay: `${item.dealOrder * 75}ms` }}
+                    />
+                  </div>
+                );
+              })}
+            </div>
+          </div>
         ) : (
           <div
             data-testid="drawn-cards-spread"
-            className="flex flex-wrap items-start gap-4 rounded-2xl border border-[#FAF7F0]/10 bg-[#0A231A]/45 p-5"
+            data-layout="grid"
+            style={{ backgroundColor: themeConfig.spreadBg }}
+            className="flex flex-wrap items-start gap-4 rounded-2xl border border-[#FAF7F0]/10 p-5"
           >
             {drawn.map((item) => (
               <InteractiveCard
@@ -1540,6 +1811,7 @@ export const CardTable: React.FC<CardTableProps> = ({
                 selected={selectedCardId === item.card.id}
                 onFlip={() => handleFlipCard(item.card.id)}
                 onSelect={() => setSelectedCardId(item.card.id)}
+                style={{ animationDelay: `${item.dealOrder * 70}ms` }}
               />
             ))}
           </div>

@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { Gamepad2, Keyboard, MousePointerClick, Smartphone, Trash2, Volume2, VolumeX, X } from 'lucide-react';
+import { TABLE_THEME_LIST, type TableThemeId } from '../engine/tableThemes';
 
 export interface HistoryEntry {
   id: string;
@@ -207,11 +208,13 @@ export const ControlsGuideModal: React.FC<ControlsModalProps> = ({ open, control
 
 interface AudioSettingsPopoverProps {
   open: boolean;
+  tableTheme: TableThemeId;
   soundEnabled: boolean;
   soundVolume: number;
   hapticsEnabled: boolean;
   hapticIntensity: number;
   tarotReversals: boolean;
+  onSelectTableTheme: (theme: TableThemeId) => void;
   onToggleSound: () => void;
   onSoundVolumeChange: (v: number) => void;
   onToggleHaptics: () => void;
@@ -222,11 +225,13 @@ interface AudioSettingsPopoverProps {
 
 export const AudioSettingsPopover: React.FC<AudioSettingsPopoverProps> = ({
   open,
+  tableTheme,
   soundEnabled,
   soundVolume,
   hapticsEnabled,
   hapticIntensity,
   tarotReversals,
+  onSelectTableTheme,
   onToggleSound,
   onSoundVolumeChange,
   onToggleHaptics,
@@ -240,19 +245,19 @@ export const AudioSettingsPopover: React.FC<AudioSettingsPopoverProps> = ({
     <div
       className="fixed inset-0 z-50 flex items-start justify-end p-4 pt-16 sm:pr-6"
       role="dialog"
-      aria-label="Audio and Haptics Settings"
+      aria-label="Table Surface, Audio, and Haptics Settings"
       onClick={onClose}
     >
       <div
-        className="w-80 rounded-xl border border-[#C89B54]/30 bg-[#121D19] p-5 text-[#F5F1E6] shadow-2xl"
+        className="w-80 rounded-xl border border-[#C89B54]/30 bg-[#121C19]/98 p-5 text-[#F5F1E6] shadow-2xl backdrop-blur-md"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between pb-3 border-b border-[#FAF7F0]/10">
-          <h2 className="font-display text-base font-semibold text-[#FAF7F0]">Audio &amp; Haptics</h2>
+          <h2 className="font-display text-base font-semibold text-[#FAF7F0]">Table &amp; Audio</h2>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close audio settings"
+            aria-label="Close table and audio settings"
             className="flex h-8 w-8 items-center justify-center rounded-lg text-[#B5C2BC] hover:bg-[#FAF7F0]/10"
           >
             <X className="h-4 w-4" aria-hidden="true" />
@@ -260,6 +265,38 @@ export const AudioSettingsPopover: React.FC<AudioSettingsPopoverProps> = ({
         </div>
 
         <div className="mt-4 space-y-4">
+          {/* Switchable Table Surface Finish */}
+          <div className="space-y-2 border-b border-[#FAF7F0]/10 pb-4">
+            <p className="text-xs font-medium text-[#D8D3C5]">Table Surface</p>
+            <div className="grid grid-cols-3 gap-1.5" role="radiogroup" aria-label="Choose table surface finish">
+              {TABLE_THEME_LIST.map((option) => {
+                const active = option.id === tableTheme;
+                return (
+                  <button
+                    key={option.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    onClick={() => onSelectTableTheme(option.id)}
+                    className={`flex flex-col items-center gap-1.5 rounded-lg border px-2 py-2 text-center transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54] ${
+                      active
+                        ? 'border-[#C89B54] bg-[#C89B54]/15 text-[#FAF7F0]'
+                        : 'border-[#FAF7F0]/12 bg-[#FAF7F0]/5 text-[#BFC9C4] hover:border-[#FAF7F0]/25 hover:text-[#FAF7F0]'
+                    }`}
+                  >
+                    <span
+                      className="h-4 w-4 rounded-full border border-[#FAF7F0]/40 shadow-inner"
+                      style={{ backgroundColor: option.swatchHex }}
+                      aria-hidden="true"
+                    />
+                    <span className="text-[11px] font-medium leading-tight">
+                      {option.label.split(' ')[0]}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <label htmlFor="sound-volume-slider" className="text-xs font-medium text-[#D8D3C5]">
