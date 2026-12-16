@@ -11,6 +11,7 @@ import {
 import { soundEngine } from './engine/soundEngine';
 import { hapticsEngine } from './engine/hapticsEngine';
 import { TABLE_THEMES, type TableThemeId } from './engine/tableThemes';
+import { SurfaceTexture } from './components/SurfaceTexture';
 import { useGamepadInput, type GamepadAnalogFrame } from './hooks/useGamepadInput';
 import tableFeltTexture from './assets/images/table_baize_felt_1797437003642.jpg';
 
@@ -135,7 +136,7 @@ export default function App() {
       className="relative min-h-screen text-[#F5F1E6] transition-colors duration-300"
       style={{ backgroundColor: activeTheme.pageBg }}
     >
-      {/* Luxury Switchable Parlor Tabletop Backdrop */}
+      {/* Luxury Switchable Parlor Tabletop Backdrop (Macro photo + Native-DPI 4K/Retina micro-texture) */}
       <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
         {!feltError && (
           <img
@@ -143,9 +144,10 @@ export default function App() {
             alt=""
             referrerPolicy="no-referrer"
             onError={() => setFeltError(true)}
-            className={`h-full w-full object-cover transition-all duration-500 ${activeTheme.feltOpacityClass}`}
+            className={`h-full w-full scale-[1.02] object-cover blur-[0.8px] transition-all duration-500 ${activeTheme.feltOpacityClass}`}
           />
         )}
+        <SurfaceTexture theme={prefs.tableTheme} variant="backdrop" />
         <div
           className="absolute inset-0 transition-all duration-500"
           style={{ background: activeTheme.vignetteBg }}

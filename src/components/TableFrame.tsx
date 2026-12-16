@@ -1,5 +1,6 @@
 import React from 'react';
 import { TABLE_THEMES, type TableThemeId } from '../engine/tableThemes';
+import { SurfaceTexture } from './SurfaceTexture';
 
 interface TableFrameProps {
   theme: TableThemeId;
@@ -64,6 +65,7 @@ export const TableFrame: React.FC<TableFrameProps> = ({
         className="relative overflow-hidden rounded-[16px] border border-[#C89B54]/35 px-5 py-6 sm:px-8 sm:py-7 shadow-[inset_0_6px_26px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,244,218,0.08)]"
         style={{ background: themeConfig.arenaBg }}
       >
+        <SurfaceTexture theme={theme} variant="arena" />
         {/* Soft Overhead Parlor Lamp Sheen */}
         <div
           aria-hidden="true"
