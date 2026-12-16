@@ -25,7 +25,7 @@ export const CardBackArt: React.FC<CardBackProps> = ({ deckType, className = '' 
 
   return (
     <div
-      className={`relative overflow-hidden rounded-[10px] border border-[#E7DEC8]/75 bg-[#102E24] shadow-[0_6px_18px_rgba(0,0,0,0.42)] ${className}`}
+      className={`relative overflow-hidden rounded-[12px] border border-[#EDE4CF]/80 bg-[#0E2B21] shadow-[0_8px_22px_rgba(0,0,0,0.48)] ${className}`}
     >
       {!imgError ? (
         <img
@@ -44,7 +44,9 @@ export const CardBackArt: React.FC<CardBackProps> = ({ deckType, className = '' 
         </div>
       )}
       {tintOverlay && <div className={`pointer-events-none absolute inset-0 ${tintOverlay}`} />}
-      <div className="pointer-events-none absolute inset-[4px] rounded-[7px] border border-[#FAF7F0]/35" />
+      {/* Subtle linen-finish parlor lamp sheen */}
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/[0.09] via-transparent to-black/[0.16]" />
+      <div className="pointer-events-none absolute inset-[5px] rounded-[8px] border border-[#FAF7F0]/28" />
     </div>
   );
 };
@@ -153,7 +155,7 @@ const CourtMedallion: React.FC<{ card: PlayingCard }> = ({ card }) => {
   return (
     <div className="relative flex h-full w-full flex-col items-center justify-center rounded-[5px] border border-[#C89B54]/65 bg-gradient-to-b from-[#F5EFE0] via-[#FAF7F0] to-[#F3ECDC] px-1.5 py-1">
       <div className="pointer-events-none absolute inset-[3px] rounded-[3px] border border-[#C89B54]/35" />
-      <svg viewBox="0 0 72 92" className="h-[88px] w-[66px]" aria-hidden="true">
+      <svg viewBox="0 0 72 92" className="h-[104px] w-[80px] sm:h-[118px] sm:w-[90px]" aria-hidden="true">
         {/* Decorative symmetrical royal frame */}
         <path d="M12 16 H60 M12 76 H60" stroke={accentGold} strokeWidth="1" opacity="0.65" />
         {/* Upper royal crest */}
@@ -219,7 +221,7 @@ const AceCenterpiece: React.FC<{ card: PlayingCard }> = ({ card }) => {
   if (isSpade) {
     return (
       <div className="relative flex h-full w-full items-center justify-center">
-        <svg viewBox="0 0 80 100" className="h-[92px] w-[72px]" aria-hidden="true">
+        <svg viewBox="0 0 80 100" className="h-[106px] w-[84px] sm:h-[120px] sm:w-[96px]" aria-hidden="true">
           <circle cx="40" cy="50" r="30" fill="none" stroke="#C89B54" strokeWidth="1.2" strokeDasharray="2.5 2.5" />
           <circle cx="40" cy="50" r="24" fill="none" stroke="#C89B54" strokeWidth="0.9" opacity="0.7" />
           <path
@@ -234,7 +236,7 @@ const AceCenterpiece: React.FC<{ card: PlayingCard }> = ({ card }) => {
 
   return (
     <div className="flex h-full w-full items-center justify-center">
-      <span className={`text-[46px] leading-none drop-shadow-[0_1px_1px_rgba(0,0,0,0.12)] ${ink}`} aria-hidden="true">
+      <span className={`text-[54px] sm:text-[62px] leading-none drop-shadow-[0_1px_1px_rgba(0,0,0,0.12)] ${ink}`} aria-hidden="true">
         {card.suitSymbol}
       </span>
     </div>
@@ -335,7 +337,7 @@ export const InteractiveCard: React.FC<InteractiveCardProps> = ({
       aria-label={ariaLabel}
       aria-pressed={faceUp}
       style={style}
-      className={`card-deal-in group perspective-1200 relative h-[184px] w-[128px] shrink-0 rounded-[11px] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D2E22] transition-transform duration-200 hover:-translate-y-2 hover:z-20 ${
+      className={`card-deal-in group perspective-1200 relative h-[214px] w-[152px] sm:h-[238px] sm:w-[170px] shrink-0 rounded-[12px] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D2E22] transition-transform duration-200 hover:-translate-y-2 hover:z-20 ${
         selected ? 'ring-2 ring-[#C89B54]/85 ring-offset-2 ring-offset-[#0D2E22]' : ''
       } ${className}`}
     >
@@ -345,51 +347,51 @@ export const InteractiveCard: React.FC<InteractiveCardProps> = ({
         }`}
       >
         {/* Front Face */}
-        <div className="backface-hidden absolute inset-0 overflow-hidden rounded-[10px] border border-[#D4C9B1] bg-[#FAF7F0] shadow-[0_10px_24px_rgba(0,0,0,0.42)]">
-          <div className="flex h-full w-full flex-col justify-between p-2">
+        <div className="backface-hidden absolute inset-0 overflow-hidden rounded-[12px] border border-[#D4C9B1] bg-[#FAF7F0] shadow-[0_12px_28px_rgba(0,0,0,0.44)]">
+          <div className="flex h-full w-full flex-col justify-between p-2.5">
             {isTarot ? (
-              <div className="flex h-full flex-col items-center justify-between rounded-[6px] border border-[#C89B54]/60 bg-gradient-to-b from-[#FAF7F0] to-[#F3ECD9] px-2 py-2 text-center">
-                <span className="font-mono text-[11px] font-semibold tracking-wider text-[#6D5428] tabular-nums">
+              <div className="flex h-full flex-col items-center justify-between rounded-[7px] border border-[#C89B54]/60 bg-gradient-to-b from-[#FAF7F0] to-[#F3ECD9] px-2.5 py-2.5 text-center">
+                <span className="font-mono text-xs font-semibold tracking-wider text-[#6D5428] tabular-nums">
                   {card.shortRank}
                 </span>
                 <TarotIllustration card={card} />
                 <div>
-                  <p className="font-display text-[11.5px] font-semibold leading-tight text-[#1E1A16]">
+                  <p className="font-display text-xs sm:text-[13px] font-semibold leading-tight text-[#1E1A16]">
                     {card.name}
                   </p>
-                  <p className="mt-0.5 text-[10px] font-medium text-[#7C5A21]">
+                  <p className="mt-0.5 text-[10.5px] font-medium text-[#7C5A21]">
                     {card.reversed ? 'Reversed ↓' : card.isMajorArcana ? 'Major Arcana' : card.suit}
                   </p>
                 </div>
               </div>
             ) : isSpanish ? (
-              <div className="relative flex h-full flex-col justify-between rounded-[6px] border-2 border-[#3C2F23]/65 bg-gradient-to-b from-[#FAF7F0] to-[#F5EEDD] px-2 py-1.5">
+              <div className="relative flex h-full flex-col justify-between rounded-[7px] border-2 border-[#3C2F23]/65 bg-gradient-to-b from-[#FAF7F0] to-[#F5EEDD] px-2.5 py-2">
                 {spanishBreaks > 0 && (
                   <div className="pointer-events-none absolute -top-[2px] left-1/2 flex -translate-x-1/2 gap-1.5">
                     {Array.from({ length: spanishBreaks }).map((_, i) => (
-                      <span key={i} className="block h-[3px] w-2 bg-[#FAF7F0]" />
+                      <span key={i} className="block h-[3px] w-2.5 bg-[#FAF7F0]" />
                     ))}
                   </div>
                 )}
                 <div className="flex items-start justify-between">
-                  <span className={`font-display text-base font-bold leading-none tabular-nums ${ink}`}>
+                  <span className={`font-display text-lg font-bold leading-none tabular-nums ${ink}`}>
                     {card.shortRank}
                   </span>
-                  <span className="text-[10px] font-medium text-[#5A4E40]">{card.suit}</span>
+                  <span className="text-[11px] font-medium text-[#5A4E40]">{card.suit}</span>
                 </div>
                 <div className="flex flex-col items-center justify-center">
-                  <SpanishSuitGlyph suit={card.suit} className="h-12 w-12" />
+                  <SpanishSuitGlyph suit={card.suit} className="h-14 w-14 sm:h-16 sm:w-16" />
                   {card.numericValue >= 10 && (
-                    <span className={`mt-1 font-display text-[11px] font-semibold ${ink}`}>
+                    <span className={`mt-1.5 font-display text-xs font-semibold ${ink}`}>
                       {card.name.split(' ')[0]}
                     </span>
                   )}
                 </div>
                 <div className="flex items-end justify-between rotate-180">
-                  <span className={`font-display text-base font-bold leading-none tabular-nums ${ink}`}>
+                  <span className={`font-display text-lg font-bold leading-none tabular-nums ${ink}`}>
                     {card.shortRank}
                   </span>
-                  <span className="text-[10px] font-medium text-[#5A4E40]">{card.suit}</span>
+                  <span className="text-[11px] font-medium text-[#5A4E40]">{card.suit}</span>
                 </div>
               </div>
             ) : (
@@ -397,14 +399,14 @@ export const InteractiveCard: React.FC<InteractiveCardProps> = ({
               <div className="relative h-full w-full">
                 {/* Top-Left Index */}
                 <div className={`absolute left-0.5 top-0 flex flex-col items-center leading-none ${ink}`}>
-                  <span className="font-display text-[15px] font-bold tracking-tight tabular-nums">
+                  <span className="font-display text-[17px] sm:text-[18px] font-bold tracking-tight tabular-nums">
                     {card.shortRank}
                   </span>
-                  <span className="text-[11px]">{card.suitSymbol}</span>
+                  <span className="text-[12px] sm:text-[13px]">{card.suitSymbol}</span>
                 </div>
 
                 {/* Inner Artwork Field */}
-                <div className="absolute inset-x-[19px] inset-y-[12px]">
+                <div className="absolute inset-x-[22px] sm:inset-x-[25px] inset-y-[14px] sm:inset-y-[16px]">
                   {card.numericValue === 1 ? (
                     <AceCenterpiece card={card} />
                   ) : card.numericValue >= 11 ? (
@@ -416,7 +418,7 @@ export const InteractiveCard: React.FC<InteractiveCardProps> = ({
                           key={idx}
                           aria-hidden="true"
                           className={`absolute -translate-x-1/2 -translate-y-1/2 leading-none ${
-                            card.numericValue >= 8 ? 'text-[15px]' : 'text-[17px]'
+                            card.numericValue >= 8 ? 'text-[16px] sm:text-[19px]' : 'text-[19px] sm:text-[22px]'
                           } ${ink} ${inv ? 'rotate-180' : ''}`}
                           style={{ left: `${x}%`, top: `${y}%` }}
                         >
@@ -429,10 +431,10 @@ export const InteractiveCard: React.FC<InteractiveCardProps> = ({
 
                 {/* Bottom-Right Index */}
                 <div className={`absolute bottom-0 right-0.5 flex rotate-180 flex-col items-center leading-none ${ink}`}>
-                  <span className="font-display text-[15px] font-bold tracking-tight tabular-nums">
+                  <span className="font-display text-[17px] sm:text-[18px] font-bold tracking-tight tabular-nums">
                     {card.shortRank}
                   </span>
-                  <span className="text-[11px]">{card.suitSymbol}</span>
+                  <span className="text-[12px] sm:text-[13px]">{card.suitSymbol}</span>
                 </div>
               </div>
             )}

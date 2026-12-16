@@ -1314,10 +1314,9 @@ export const CardTable: React.FC<CardTableProps> = ({
     : Math.max(1, Math.floor(fullStackLayers / 2));
   const wovenLayers = wovenCount > 0 ? Math.min(8, Math.max(1, Math.ceil(wovenCount / 8))) : 0;
 
-  const packetOffsetPx = Math.round(splitProgress * 106);
-  const packetTiltDeg = Number((splitProgress * 11).toFixed(1));
-  const packetArchYDeg = Number((splitProgress * 17).toFixed(1));
-  const bridgeLiftPx = phase === 'bridging' ? -14 : 0;
+  const packetTiltDeg = Number((splitProgress * 10).toFixed(1));
+  const packetArchYDeg = Number((splitProgress * 16).toFixed(1));
+  const bridgeLiftPx = phase === 'bridging' ? -15 : 0;
 
   const threeCardLabels = deckType === 'tarot' ? ['Past', 'Present', 'Future'] : ['Card I', 'Card II', 'Card III'];
   // Order drawn cards chronologically left-to-right for Fan and 3-Card spreads
@@ -1381,9 +1380,9 @@ export const CardTable: React.FC<CardTableProps> = ({
 
       {/* Interactive Physical Deck & Tactile Shuffle Stage inside Beveled Walnut Rail */}
       <TableFrame theme={tableTheme} ariaLabel="Interactive card deck and shuffle table">
-        <div className="flex flex-col items-center justify-between gap-6 lg:flex-row lg:items-center">
+        <div className="flex flex-col items-center justify-between gap-5 lg:flex-row lg:items-center lg:gap-5">
           {/* Left Context & Shuffle Style Switcher */}
-          <div className="w-full max-w-xs space-y-4 text-center lg:text-left">
+          <div className="w-full max-w-sm lg:w-[216px] xl:w-[232px] shrink-0 space-y-3.5 text-center lg:text-left">
             <div>
               <h1 className="font-display optical-align text-2xl sm:text-[1.65rem] font-semibold text-[#FAF7F0]">
                 {deckDef.label}
@@ -1467,7 +1466,7 @@ export const CardTable: React.FC<CardTableProps> = ({
             onTouchMove={handleTouchMove}
             onTouchEnd={handleTouchEnd}
             style={{ backgroundColor: themeConfig.arenaInnerBg }}
-            className="perspective-1200 relative flex h-[274px] w-full max-w-[450px] cursor-grab active:cursor-grabbing select-none touch-none items-center justify-center rounded-xl border border-dashed border-[#C89B54]/28 shadow-[inset_0_4px_20px_rgba(0,0,0,0.42)]"
+            className="perspective-1200 relative flex shrink-0 lg:shrink lg:flex-1 min-w-0 h-[312px] sm:h-[388px] w-full [--riffle-spread:58px] sm:[--riffle-spread:116px] xl:[--riffle-spread:122px] cursor-grab active:cursor-grabbing select-none touch-none items-center justify-center rounded-xl border border-dashed border-[#C89B54]/28 shadow-[inset_0_4px_20px_rgba(0,0,0,0.42)]"
           >
             {deck.length === 0 ? (
               <div className="flex flex-col items-center gap-3 text-center px-4">
@@ -1482,16 +1481,16 @@ export const CardTable: React.FC<CardTableProps> = ({
                 </button>
               </div>
             ) : (
-              <div className="preserve-3d relative flex h-full w-full items-center justify-center pb-7">
+              <div className="preserve-3d relative flex h-full w-full items-center justify-center pb-6">
                 {/* Soft Dynamic Ground Shadow across Felt */}
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute top-[54%] h-[168px] w-[124px] -translate-y-1/2 rounded-[14px] bg-black/45 blur-xl transition-all duration-100"
+                  className="pointer-events-none absolute top-[53%] h-[206px] w-[154px] sm:h-[258px] sm:w-[196px] -translate-y-1/2 rounded-[16px] bg-black/48 blur-xl transition-all duration-100"
                   style={{
-                    transform: `translate3d(0, ${phase === 'bridging' ? 10 : 4}px, 0) scaleX(${
-                      1 + splitProgress * 1.45
-                    }) scaleY(${phase === 'bridging' ? 1.1 : 1})`,
-                    opacity: phase === 'bridging' ? 0.5 : 0.62,
+                    transform: `translate3d(0, ${phase === 'bridging' ? 12 : 6}px, 0) scaleX(${
+                      1 + splitProgress * 1.4
+                    }) scaleY(${phase === 'bridging' ? 1.08 : 1})`,
+                    opacity: phase === 'bridging' ? 0.5 : 0.64,
                   }}
                 />
 
@@ -1499,7 +1498,7 @@ export const CardTable: React.FC<CardTableProps> = ({
                 {wovenLayers > 0 && (
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute h-[176px] w-[122px] transition-transform duration-150 will-change-transform"
+                    className="pointer-events-none absolute h-[214px] w-[152px] sm:h-[268px] sm:w-[192px] transition-transform duration-150 will-change-transform"
                     style={{
                       transform: `translate3d(0, ${bridgeLiftPx + 8 - wovenLayers * 1.1}px, 0) rotateX(${
                         phase === 'bridging' ? 16 : 6
@@ -1509,15 +1508,15 @@ export const CardTable: React.FC<CardTableProps> = ({
                     {Array.from({ length: wovenLayers }).map((_, i) => (
                       <div
                         key={i}
-                        className="absolute inset-0 rounded-[10px] border border-[#D8CEB6]/75 bg-[#EFE8D5]"
+                        className="absolute inset-0 rounded-[12px] border border-[#D8CEB6]/75 bg-[#EFE8D5]"
                         style={{
-                          transform: `translate3d(${i % 2 === 0 ? -1.4 : 1.4}px, ${(wovenLayers - i) * 2.1}px, 0)`,
+                          transform: `translate3d(${i % 2 === 0 ? -1.4 : 1.4}px, ${(wovenLayers - i) * 2.2}px, 0)`,
                         }}
                       />
                     ))}
                     <CardBackArt
                       deckType={deckType}
-                      className="relative h-full w-full shadow-[0_14px_26px_rgba(0,0,0,0.48)]"
+                      className="relative h-full w-full shadow-[0_16px_30px_rgba(0,0,0,0.5)]"
                     />
                   </div>
                 )}
@@ -1525,14 +1524,14 @@ export const CardTable: React.FC<CardTableProps> = ({
                 {/* Left Packet (dynamically thins as left cards drop into bridge) */}
                 {leftLayers > 0 && (
                   <div
-                    className="absolute h-[176px] w-[122px] transition-transform duration-100 will-change-transform"
+                    className="absolute h-[214px] w-[152px] sm:h-[268px] sm:w-[192px] transition-transform duration-100 will-change-transform"
                     style={{
                       transform:
                         shuffleStyle === 'overhand'
-                          ? `translate3d(${-overhandShift * 34}px, ${-overhandShift * 22}px, 0) rotate(${-overhandShift * 7}deg)`
+                          ? `translate3d(${-overhandShift * 42}px, ${-overhandShift * 26}px, 0) rotate(${-overhandShift * 7}deg)`
                           : phase === 'cutting'
-                            ? 'translate3d(-74px, -14px, 0) rotate(-6deg)'
-                            : `translate3d(${-packetOffsetPx}px, ${-splitProgress * 8 + bridgeLiftPx * 0.5}px, 0) rotate(${-packetTiltDeg}deg) rotateY(${packetArchYDeg}deg) rotateX(${
+                            ? 'translate3d(-88px, -16px, 0) rotate(-6deg)'
+                            : `translate3d(calc(var(--riffle-spread) * ${-splitProgress}), ${-splitProgress * 8 + bridgeLiftPx * 0.5}px, 0) rotate(${-packetTiltDeg}deg) rotateY(${packetArchYDeg}deg) rotateX(${
                                 splitProgress * 7
                               }deg)`,
                       opacity: phase === 'bridging' && wovenCount >= totalInDeck ? 0 : 1,
@@ -1541,9 +1540,9 @@ export const CardTable: React.FC<CardTableProps> = ({
                     {Array.from({ length: leftLayers }).map((_, i) => (
                       <div
                         key={i}
-                        className="pointer-events-none absolute inset-0 rounded-[10px] border border-[#D6CCB2]/70 bg-[#F0E9D8]"
+                        className="pointer-events-none absolute inset-0 rounded-[12px] border border-[#D6CCB2]/70 bg-[#F0E9D8]"
                         style={{
-                          transform: `translate3d(${-i * 0.35}px, ${(i + 1) * 2.25}px, 0)`,
+                          transform: `translate3d(${-i * 0.4}px, ${(i + 1) * 2.4}px, 0)`,
                         }}
                       />
                     ))}
@@ -1554,14 +1553,14 @@ export const CardTable: React.FC<CardTableProps> = ({
                 {/* Right Packet (dynamically thins as right cards drop into bridge) */}
                 {rightLayers > 0 && (
                   <div
-                    className="absolute h-[176px] w-[122px] transition-transform duration-100 will-change-transform"
+                    className="absolute h-[214px] w-[152px] sm:h-[268px] sm:w-[192px] transition-transform duration-100 will-change-transform"
                     style={{
                       transform:
                         shuffleStyle === 'overhand'
-                          ? `translate3d(${overhandShift * 26}px, ${overhandShift * 12}px, 0) rotate(${overhandShift * 4}deg)`
+                          ? `translate3d(${overhandShift * 34}px, ${overhandShift * 14}px, 0) rotate(${overhandShift * 4}deg)`
                           : phase === 'cutting'
-                            ? 'translate3d(74px, 14px, 0) rotate(6deg)'
-                            : `translate3d(${packetOffsetPx}px, ${-splitProgress * 8 + bridgeLiftPx * 0.5}px, 0) rotate(${packetTiltDeg}deg) rotateY(${-packetArchYDeg}deg) rotateX(${
+                            ? 'translate3d(88px, 16px, 0) rotate(6deg)'
+                            : `translate3d(calc(var(--riffle-spread) * ${splitProgress}), ${-splitProgress * 8 + bridgeLiftPx * 0.5}px, 0) rotate(${packetTiltDeg}deg) rotateY(${-packetArchYDeg}deg) rotateX(${
                                 splitProgress * 7
                               }deg)`,
                       opacity: phase === 'bridging' && wovenCount >= totalInDeck ? 0 : 1,
@@ -1570,9 +1569,9 @@ export const CardTable: React.FC<CardTableProps> = ({
                     {Array.from({ length: rightLayers }).map((_, i) => (
                       <div
                         key={i}
-                        className="pointer-events-none absolute inset-0 rounded-[10px] border border-[#D6CCB2]/70 bg-[#F0E9D8]"
+                        className="pointer-events-none absolute inset-0 rounded-[12px] border border-[#D6CCB2]/70 bg-[#F0E9D8]"
                         style={{
-                          transform: `translate3d(${i * 0.35}px, ${(i + 1) * 2.25}px, 0)`,
+                          transform: `translate3d(${i * 0.4}px, ${(i + 1) * 2.4}px, 0)`,
                         }}
                       />
                     ))}
@@ -1583,20 +1582,20 @@ export const CardTable: React.FC<CardTableProps> = ({
                 {/* Fluttering Interleaving Riffle Leaves in the Center Bridge */}
                 {activeLeaves.map((leaf) => {
                   const isLeft = leaf.side === 'left';
-                  const archLift = phase === 'bridging' ? -18 + leaf.index * 1.4 : -16 + leaf.index * 1.5;
+                  const archLift = phase === 'bridging' ? -20 + leaf.index * 1.5 : -18 + leaf.index * 1.6;
                   return (
                     <div
                       key={leaf.id}
-                      className="pointer-events-none absolute h-[172px] w-[118px] transition-transform duration-75 will-change-transform"
+                      className="pointer-events-none absolute h-[208px] w-[148px] sm:h-[260px] sm:w-[186px] transition-transform duration-75 will-change-transform"
                       style={{
-                        transform: `translate3d(${isLeft ? -14 + leaf.index * 1.25 : 14 - leaf.index * 1.25}px, ${archLift}px, 0) rotate(${
+                        transform: `translate3d(${isLeft ? -18 + leaf.index * 1.4 : 18 - leaf.index * 1.4}px, ${archLift}px, 0) rotate(${
                           isLeft ? -5.5 + leaf.index * 0.4 : 5.5 - leaf.index * 0.4
                         }deg) rotateY(${isLeft ? 10 : -10}deg) scale(${phase === 'bridging' ? 1.04 : 0.98})`,
                       }}
                     >
                       <CardBackArt
                         deckType={deckType}
-                        className="h-full w-full opacity-95 shadow-[0_8px_16px_rgba(0,0,0,0.36)]"
+                        className="h-full w-full opacity-95 shadow-[0_10px_18px_rgba(0,0,0,0.4)]"
                       />
                     </div>
                   );
@@ -1679,7 +1678,7 @@ export const CardTable: React.FC<CardTableProps> = ({
           </div>
 
           {/* Right Primary Action Column */}
-          <div className="flex w-full max-w-xs flex-col gap-3">
+          <div className="flex w-full max-w-sm lg:w-[206px] xl:w-[218px] shrink-0 flex-col gap-2.5">
             <button
               type="button"
               onClick={() => handleDrawCards(1)}
@@ -2009,7 +2008,7 @@ export const CardTable: React.FC<CardTableProps> = ({
                         style={{ animationDelay: `${slotItem.dealOrder * 80}ms` }}
                       />
                     ) : (
-                      <div className="flex h-[204px] w-[140px] flex-col items-center justify-center rounded-[12px] border border-dashed border-[#C89B54]/30 bg-black/15 text-center px-3">
+                      <div className="flex h-[214px] w-[152px] sm:h-[238px] sm:w-[170px] flex-col items-center justify-center rounded-[12px] border border-dashed border-[#C89B54]/30 bg-black/15 text-center px-3">
                         <span className="font-display text-lg text-[#D8BE87]/75">
                           {slotIdx === 0 ? 'I' : slotIdx === 1 ? 'II' : 'III'}
                         </span>
@@ -2076,7 +2075,7 @@ export const CardTable: React.FC<CardTableProps> = ({
             style={{ backgroundColor: themeConfig.spreadBg }}
             className="rounded-2xl border border-[#C89B54]/18 px-4 py-7 sm:px-8 sm:py-9 overflow-x-auto"
           >
-            <div className="flex min-h-[228px] flex-wrap sm:flex-nowrap items-center justify-center gap-3 sm:gap-0 pt-2 pb-3">
+            <div className="flex min-h-[256px] sm:min-h-[282px] flex-wrap sm:flex-nowrap items-center justify-center gap-3 sm:gap-0 pt-2 pb-3">
               {spreadCardsOrdered.map((item, idx) => {
                 const count = spreadCardsOrdered.length;
                 const center = (count - 1) / 2;
@@ -2084,7 +2083,7 @@ export const CardTable: React.FC<CardTableProps> = ({
                 const anglePerCard = count <= 3 ? 5.5 : count <= 6 ? 4.2 : 2.8;
                 const rotDeg = Math.max(-18, Math.min(18, offset * anglePerCard));
                 const arcY = Math.round(Math.pow(offset, 2) * (count <= 5 ? 3.2 : 1.5));
-                const overlapClass = idx > 0 ? (count > 7 ? 'sm:-ml-12' : count > 4 ? 'sm:-ml-8' : 'sm:-ml-3') : '';
+                const overlapClass = idx > 0 ? (count > 7 ? 'sm:-ml-16' : count > 4 ? 'sm:-ml-10' : 'sm:-ml-4') : '';
 
                 return (
                   <div

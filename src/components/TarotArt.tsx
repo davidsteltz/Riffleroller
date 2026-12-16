@@ -11,7 +11,7 @@ export const TarotIllustration: React.FC<{ card: PlayingCard }> = ({ card }) => 
   if (!card.isMajorArcana) {
     if (card.suit === 'Cups') {
       return (
-        <svg viewBox="0 0 64 64" className={`h-14 w-14 text-[#213B6E] transition-transform ${inverted}`} aria-hidden="true">
+        <svg viewBox="0 0 64 64" className={`h-16 w-16 sm:h-[74px] sm:w-[74px] text-[#213B6E] transition-transform ${inverted}`} aria-hidden="true">
           <path d="M16 14 H48 C48 29 40 37 32 38 C24 37 16 29 16 14 Z" fill="currentColor" opacity="0.16" stroke="currentColor" strokeWidth="1.9" />
           <path d="M21 19 H43" stroke="currentColor" strokeWidth="1.2" opacity="0.6" />
           <line x1="32" y1="38" x2="32" y2="50" stroke="currentColor" strokeWidth="2.2" />
@@ -22,7 +22,7 @@ export const TarotIllustration: React.FC<{ card: PlayingCard }> = ({ card }) => 
     }
     if (card.suit === 'Wands') {
       return (
-        <svg viewBox="0 0 64 64" className={`h-14 w-14 text-[#8C5F18] transition-transform ${inverted}`} aria-hidden="true">
+        <svg viewBox="0 0 64 64" className={`h-16 w-16 sm:h-[74px] sm:w-[74px] text-[#8C5F18] transition-transform ${inverted}`} aria-hidden="true">
           <line x1="32" y1="10" x2="32" y2="54" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" />
           <path d="M32 22 C37 19 41 16 43 13 M32 32 C26 29 22 26 20 23 M32 42 C37 40 41 37 43 34" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
           <circle cx="43" cy="13" r="2.2" fill="#186043" />
@@ -34,7 +34,7 @@ export const TarotIllustration: React.FC<{ card: PlayingCard }> = ({ card }) => 
     }
     if (card.suit === 'Swords') {
       return (
-        <svg viewBox="0 0 64 64" className={`h-14 w-14 text-[#232A33] transition-transform ${inverted}`} aria-hidden="true">
+        <svg viewBox="0 0 64 64" className={`h-16 w-16 sm:h-[74px] sm:w-[74px] text-[#232A33] transition-transform ${inverted}`} aria-hidden="true">
           <path d="M32 7 L36.5 40 H27.5 Z" fill="currentColor" opacity="0.14" stroke="currentColor" strokeWidth="1.8" />
           <line x1="32" y1="11" x2="32" y2="39" stroke="currentColor" strokeWidth="1.2" opacity="0.7" />
           <path d="M18 41 Q32 38 46 41" fill="none" stroke="#9A6E1E" strokeWidth="2.6" strokeLinecap="round" />
@@ -45,7 +45,7 @@ export const TarotIllustration: React.FC<{ card: PlayingCard }> = ({ card }) => 
     }
     // Pentacles
     return (
-      <svg viewBox="0 0 64 64" className={`h-14 w-14 text-[#186043] transition-transform ${inverted}`} aria-hidden="true">
+      <svg viewBox="0 0 64 64" className={`h-16 w-16 sm:h-[74px] sm:w-[74px] text-[#186043] transition-transform ${inverted}`} aria-hidden="true">
         <circle cx="32" cy="32" r="21" fill="#C89B54" opacity="0.16" stroke="currentColor" strokeWidth="1.9" />
         <circle cx="32" cy="32" r="17.5" fill="none" stroke="#9A6E1E" strokeWidth="1" strokeDasharray="2 2" />
         <polygon
@@ -288,7 +288,7 @@ export const TarotIllustration: React.FC<{ card: PlayingCard }> = ({ card }) => 
   };
 
   return (
-    <svg viewBox="0 0 80 80" className={`h-16 w-16 text-[#7D571A] transition-transform ${inverted}`} aria-hidden="true">
+    <svg viewBox="0 0 80 80" className={`h-[76px] w-[76px] sm:h-[88px] sm:w-[88px] text-[#7D571A] transition-transform ${inverted}`} aria-hidden="true">
       {renderMajor(card.numericValue)}
     </svg>
   );
