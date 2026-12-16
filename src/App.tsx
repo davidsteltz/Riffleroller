@@ -194,7 +194,7 @@ export default function App() {
 
       {/* Quiet Editorial Top Bar: 3rem Wordmark + Unified Menu Flyout Trigger */}
       <header
-        className="sticky top-0 z-40 border-b border-[#C89B54]/20 backdrop-blur-md transition-colors duration-300"
+        className="relative sm:sticky sm:top-0 z-40 border-b border-[#C89B54]/20 backdrop-blur-md transition-colors duration-300"
         style={{ backgroundColor: activeTheme.headerBg }}
       >
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-6 px-4 py-3 sm:px-6 sm:py-4">
@@ -238,10 +238,11 @@ export default function App() {
         </div>
       </header>
 
-      {/* Main Tabletop Workspace */}
+      {/* Main Tabletop Workspace — both tables stay mounted so switching views preserves deck, draws, and dice */}
       <main id="tabletop" tabIndex={-1} className="relative z-10 mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8 focus:outline-none">
-        {mode === 'cards' ? (
+        <div className={mode === 'cards' ? '' : 'hidden'} aria-hidden={mode !== 'cards'}>
           <CardTable
+            isActive={mode === 'cards'}
             tableTheme={prefs.tableTheme}
             tarotReversals={prefs.tarotReversals}
             gamepadFrameRef={gamepadFrameRef}
@@ -254,8 +255,10 @@ export default function App() {
             onLogEvent={handleLogEvent}
             registerGamepadActions={registerGamepadActions}
           />
-        ) : (
+        </div>
+        <div className={mode === 'dice' ? '' : 'hidden'} aria-hidden={mode !== 'dice'}>
           <DiceTray
+            isActive={mode === 'dice'}
             tableTheme={prefs.tableTheme}
             gamepadFrameRef={gamepadFrameRef}
             controllerName={controllerName}
@@ -267,12 +270,12 @@ export default function App() {
             onLogEvent={handleLogEvent}
             registerGamepadActions={registerGamepadActions}
           />
-        )}
+        </div>
       </main>
 
       {/* Quiet Accessible Footer with Mobile Input Guide link */}
       <footer className="relative z-10 mx-auto max-w-6xl border-t border-[#FAF7F0]/10 px-4 py-5 sm:px-6">
-        <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-[#B8C7BF]">
+        <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-[#DCE6E0]">
           <span>Keyboard: ← / → part deck · Q / E leaf left &amp; right · ↓ pace · Space bridge · Enter draw or roll</span>
           <button
             type="button"
@@ -281,7 +284,7 @@ export default function App() {
               setMenuOpen(false);
               setControlsOpen(true);
             }}
-            className="text-[#E2B86B] hover:text-[#F0CC88] underline-offset-4 hover:underline whitespace-nowrap"
+            className="text-[#E8C478] hover:text-[#F4D594] underline-offset-4 hover:underline whitespace-nowrap"
           >
             Controller &amp; Accessibility Guide
           </button>

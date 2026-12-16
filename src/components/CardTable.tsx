@@ -10,6 +10,7 @@ import {
 import {
   advanceDualThumbRiffle,
   applyOverhandPass,
+  bridgePartialManualRiffle,
   buildRifflePlan,
   createManualRiffleSession,
   cutDeckAtIndex,
@@ -40,6 +41,7 @@ interface DrawnCardItem {
 }
 
 interface CardTableProps {
+  isActive: boolean;
   tableTheme: TableThemeId;
   tarotReversals: boolean;
   gamepadFrameRef: React.MutableRefObject<GamepadAnalogFrame>;
@@ -60,6 +62,7 @@ interface CardTableProps {
 type RifflePhase = 'idle' | 'splitting' | 'cascading' | 'bridging' | 'overhand' | 'cutting';
 
 export const CardTable: React.FC<CardTableProps> = ({
+  isActive,
   tableTheme,
   tarotReversals,
   gamepadFrameRef,
@@ -272,6 +275,25 @@ export const CardTable: React.FC<CardTableProps> = ({
 
   const commitManualSession = useCallback(
     (session: ManualRiffleSession, methodLabel = 'Dual-thumb riffle') => {
+      const remaining = session.leftRemaining.length + session.rightRemaining.length;
+      if (remaining > 0) {
+        // Honest sloppy/partial bridge: preserve exact woven portion and stack un-woven clumps intact
+        const bridged = bridgePartialManualRiffle(session);
+        const evenness = evaluateRiffleEvenness(bridged.dropHistory);
+        const plan: RifflePlan = {
+          leftPacket: deckRef.current.slice(0, session.splitIndex),
+          rightPacket: deckRef.current.slice(session.splitIndex),
+          dropSequence: bridged.dropHistory,
+          resultDeck: bridged.resultDeck,
+          splitIndex: session.splitIndex,
+        };
+        commitRifflePlan(
+          plan,
+          `Partial bridge (${bridged.wovenCount}/${session.totalCards} woven · ${evenness.alternatingPercent}% weave)`
+        );
+        return;
+      }
+
       const resultDeck = finishManualRiffle(session);
       const evenness = evaluateRiffleEvenness(session.dropHistory);
       const finalLabel =
@@ -498,48 +520,15 @@ export const CardTable: React.FC<CardTableProps> = ({
     [commitRifflePlan, emitCascadeTicks, stopAnimation]
   );
 
-  /** Smoothly finishes any remaining leaves from a manual session (when pressing Space/Bridge) */
+  /** Bridges the manual weave right where you stopped (or runs a full cascade if only parted with 0 woven cards) */
   const bridgeManualSession = useCallback(() => {
     const current = manualSessionRef.current;
-    if (!current) {
+    if (!current || current.interleaved.length === 0) {
       runAutoCascade((splitRatioRef.current - 0.5) * 2);
       return;
     }
-    const remaining = current.leftRemaining.length + current.rightRemaining.length;
-    if (remaining <= 0) {
-      commitManualSession(current, 'Manual thumb riffle');
-      return;
-    }
-
-    stopAnimation();
-    setPhase('cascading');
-    const stepPerFrame = Math.max(1, Math.ceil(remaining / 28));
-
-    const drain = () => {
-      const latest = manualSessionRef.current;
-      if (!latest) return;
-      const leftAndRight = latest.leftRemaining.length + latest.rightRemaining.length;
-      if (leftAndRight <= stepPerFrame) {
-        commitManualSession(latest, 'Manual thumb riffle');
-        return;
-      }
-      const { session: next, dropped } = stepManualRiffleBalanced(latest, stepPerFrame);
-      manualSessionRef.current = next;
-      setManualSession(next);
-      const prog = next.interleaved.length / Math.max(1, next.totalCards);
-      setCascadeProgress(prog);
-      setSplitProgress(Math.max(0.18, 0.72 * (1 - prog * 0.75)));
-      if (dropped.length > 0) {
-        soundEngine.playRiffleTick(dropped[0], prog);
-        hapticsEngine.pulseCardLeaf(dropped[0]);
-      }
-      const start = Math.max(0, next.dropHistory.length - 10);
-      setActiveLeaves(next.dropHistory.slice(start).map((side, i) => ({ id: start + i, side, index: i })));
-      animFrameRef.current = window.requestAnimationFrame(drain);
-    };
-
-    animFrameRef.current = window.requestAnimationFrame(drain);
-  }, [commitManualSession, runAutoCascade, stopAnimation]);
+    commitManualSession(current, 'Manual thumb riffle');
+  }, [commitManualSession, runAutoCascade]);
 
   /** Triggers a complete split -> cascade -> bridge riffle on a quick click/tap */
   const runFullRiffleSequence = useCallback(() => {
@@ -704,7 +693,7 @@ export const CardTable: React.FC<CardTableProps> = ({
       const now = Date.now();
       const newItems: DrawnCardItem[] = picked.map((card, i) => ({
         card,
-        faceUp: true,
+        faceUp: false,
         drawnAt: now + i,
         dealOrder: i,
       }));
@@ -724,33 +713,52 @@ export const CardTable: React.FC<CardTableProps> = ({
         }, idx * 80);
       });
 
-      const names = picked
-        .map((c) => (c.deckType === 'tarot' && c.reversed ? `${c.name} (Reversed)` : c.name))
-        .join(', ');
-      setAnnouncement(`Drew ${names}. ${remaining.length} cards remaining in deck.`);
+      const remainingLabel = `${remaining.length} ${remaining.length === 1 ? 'card' : 'cards'} remaining in deck`;
+      setAnnouncement(
+        `Drew ${actualCount === 1 ? '1 card' : `${actualCount} cards`} face down onto the table. ${remainingLabel}. Click any card to flip and reveal it.`
+      );
       onLogEvent(
         'Card Draw',
-        actualCount === 1 ? picked[0].name : `Drew ${actualCount} cards`,
-        names
+        actualCount === 1 ? 'Drew 1 card face down' : `Drew ${actualCount} cards face down`,
+        remainingLabel
       );
     },
     [onLogEvent, scheduleTimeout]
   );
 
-  const handleFlipCard = useCallback((cardId: string) => {
-    setDrawn((prev) => {
-      const chronologicalIdx = prev.length - 1 - prev.findIndex((item) => item.card.id === cardId);
-      const pan =
-        prev.length <= 1
-          ? 0
-          : ((chronologicalIdx / Math.max(1, prev.length - 1)) - 0.5) * 0.88;
-      soundEngine.playCardFlip(pan);
-      hapticsEngine.pulseCardTap();
-      return prev.map((item) => (item.card.id === cardId ? { ...item, faceUp: !item.faceUp } : item));
-    });
-  }, []);
+  const handleFlipCard = useCallback(
+    (cardId: string) => {
+      let flippedCard: { card: PlayingCard; nextFaceUp: boolean } | null = null;
+      setDrawn((prev) => {
+        const idx = prev.findIndex((item) => item.card.id === cardId);
+        if (idx === -1) return prev;
+        const chronologicalIdx = prev.length - 1 - idx;
+        const pan =
+          prev.length <= 1
+            ? 0
+            : ((chronologicalIdx / Math.max(1, prev.length - 1)) - 0.5) * 0.88;
+        soundEngine.playCardFlip(pan);
+        hapticsEngine.pulseCardTap();
+        const target = prev[idx];
+        flippedCard = { card: target.card, nextFaceUp: !target.faceUp };
+        return prev.map((item) => (item.card.id === cardId ? { ...item, faceUp: !item.faceUp } : item));
+      });
+      if (flippedCard) {
+        const { card, nextFaceUp } = flippedCard as { card: PlayingCard; nextFaceUp: boolean };
+        const label = card.deckType === 'tarot' && card.reversed ? `${card.name} (Reversed)` : card.name;
+        if (nextFaceUp) {
+          setAnnouncement(`Revealed ${label}.`);
+          onLogEvent('Card Draw', `Revealed ${label}`, card.suit);
+        } else {
+          setAnnouncement(`Turned ${label} face down.`);
+        }
+      }
+    },
+    [onLogEvent]
+  );
 
   const handleFlipAll = useCallback(() => {
+    let revealInfo: { revealing: boolean; names: string; count: number } | null = null;
     setDrawn((prev) => {
       if (prev.length === 0) return prev;
       const anyFaceDown = prev.some((i) => !i.faceUp);
@@ -759,9 +767,31 @@ export const CardTable: React.FC<CardTableProps> = ({
         scheduleTimeout(() => soundEngine.playCardFlip(0.34), 48);
       }
       hapticsEngine.pulseCardTap();
+      if (anyFaceDown) {
+        const hiddenCards = prev.filter((i) => !i.faceUp);
+        const names = hiddenCards
+          .map((i) => (i.card.deckType === 'tarot' && i.card.reversed ? `${i.card.name} (Reversed)` : i.card.name))
+          .join(', ');
+        revealInfo = { revealing: true, names, count: hiddenCards.length };
+      } else {
+        revealInfo = { revealing: false, names: '', count: prev.length };
+      }
       return prev.map((i) => ({ ...i, faceUp: anyFaceDown }));
     });
-  }, [scheduleTimeout]);
+    if (revealInfo) {
+      const info = revealInfo as { revealing: boolean; names: string; count: number };
+      if (info.revealing) {
+        setAnnouncement(`Revealed ${info.count} ${info.count === 1 ? 'card' : 'cards'}: ${info.names}.`);
+        onLogEvent(
+          'Card Draw',
+          info.count === 1 ? `Revealed ${info.names}` : `Revealed ${info.count} cards`,
+          info.names
+        );
+      } else {
+        setAnnouncement(`Turned all ${info.count} ${info.count === 1 ? 'card' : 'cards'} face down.`);
+      }
+    }
+  }, [onLogEvent, scheduleTimeout]);
 
   const handleReturnDrawn = useCallback(() => {
     setDrawn((prev) => {
@@ -770,14 +800,17 @@ export const CardTable: React.FC<CardTableProps> = ({
       setDeck((current) => [...current, ...returnedCards]);
       soundEngine.playBridgeSpring();
       hapticsEngine.pulseCardTap();
-      setAnnouncement(`Returned ${returnedCards.length} drawn cards to the bottom of the deck.`);
+      setAnnouncement(
+        `Returned ${returnedCards.length} drawn ${returnedCards.length === 1 ? 'card' : 'cards'} to the bottom of the deck.`
+      );
       return [];
     });
     setSelectedCardId(null);
   }, []);
 
-  // Register gamepad face buttons & D-pad for this active tabletop mode
+  // Register gamepad face buttons & D-pad only when Card Table is the active view
   useEffect(() => {
+    if (!isActive) return;
     registerGamepadActions({
       primary: () => {
         if (phaseRef.current === 'splitting' || phaseRef.current === 'cascading') {
@@ -824,6 +857,7 @@ export const CardTable: React.FC<CardTableProps> = ({
       },
     });
   }, [
+    isActive,
     bridgeManualSession,
     cancelManualSplit,
     handleDrawCards,
@@ -836,8 +870,23 @@ export const CardTable: React.FC<CardTableProps> = ({
     stepManualLeaves,
   ]);
 
-  // Continuous Keyboard + Gamepad Dual-Thumb Analog Loop (framerate-independent, paused when hidden)
+  // Continuous Keyboard + Gamepad Dual-Thumb Analog Loop (runs only when Card Table is active)
   useEffect(() => {
+    if (!isActive) {
+      keyHoldRef.current = {
+        left: false,
+        right: false,
+        up: false,
+        down: false,
+        thumbLeft: false,
+        thumbRight: false,
+        shift: false,
+        space: false,
+        buttonSplit: false,
+      };
+      return;
+    }
+
     let loopId = 0;
     let lastFrameMs = performance.now();
     let lastTensionPulse = 0;
@@ -939,10 +988,12 @@ export const CardTable: React.FC<CardTableProps> = ({
 
     loopId = window.requestAnimationFrame(step);
     return () => window.cancelAnimationFrame(loopId);
-  }, [applyDualThumbProgress, gamepadFrameRef]);
+  }, [isActive, applyDualThumbProgress, gamepadFrameRef]);
 
-  // Global Keyboard Shortcuts (smooth dual-thumb riffle + single-card precision)
+  // Global Keyboard Shortcuts (active Card Table view only)
   useEffect(() => {
+    if (!isActive) return;
+
     const isTextInput = (target: EventTarget | null) => {
       if (!(target instanceof HTMLElement)) return false;
       if (target instanceof HTMLInputElement && target.type === 'range') return false;
@@ -1136,6 +1187,7 @@ export const CardTable: React.FC<CardTableProps> = ({
       document.removeEventListener('visibilitychange', onVisibilityChange);
     };
   }, [
+    isActive,
     applyDualThumbProgress,
     bridgeManualSession,
     cancelManualSplit,
@@ -1363,8 +1415,24 @@ export const CardTable: React.FC<CardTableProps> = ({
     phase === 'bridging'
       ? Math.max(3, fullStackLayers)
       : wovenCount > 0
-        ? Math.min(8, Math.max(1, Math.ceil(wovenCount / 8)))
+        ? Math.min(10, Math.max(1, Math.ceil(wovenCount / 5)))
         : 0;
+
+  // Drive center woven stack edge striations from the actual recent drop sequence so 1:1 Faro vs clumps is visibly unmistakable
+  const wovenLayerSides: Array<'left' | 'right'> = useMemo(() => {
+    if (wovenLayers <= 0) return [];
+    const source = manualSession
+      ? manualSession.dropHistory
+      : activeLeaves.length > 0
+        ? activeLeaves.map((l) => l.side)
+        : [];
+    if (source.length >= wovenLayers) {
+      return source.slice(source.length - wovenLayers);
+    }
+    return Array.from({ length: wovenLayers }, (_, i) =>
+      source[i] ?? (i % 2 === 0 ? 'left' : 'right')
+    );
+  }, [wovenLayers, manualSession, activeLeaves]);
 
   const kinematics = computeRiffleKinematics({
     splitProgress,
@@ -1379,13 +1447,16 @@ export const CardTable: React.FC<CardTableProps> = ({
   const threeCardLabels = deckType === 'tarot' ? ['Past', 'Present', 'Future'] : ['Card I', 'Card II', 'Card III'];
   // Order drawn cards chronologically left-to-right for Fan and 3-Card spreads
   const spreadCardsOrdered = useMemo(() => [...drawn].reverse(), [drawn]);
+  const anyDrawnFaceDown = useMemo(() => drawn.some((item) => !item.faceUp), [drawn]);
 
   return (
     <div className="flex flex-col gap-6">
-      {/* Screen-reader live region */}
-      <div className="sr-only" aria-live="polite" aria-atomic="true">
-        {announcement}
-      </div>
+      {/* Screen-reader live region (active view only) */}
+      {isActive && (
+        <div className="sr-only" aria-live="polite" aria-atomic="true">
+          {announcement}
+        </div>
+      )}
 
       {/* Slim Deck Selector & Quiet Metadata Bar */}
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#FAF7F0]/10 pb-4">
@@ -1410,7 +1481,7 @@ export const CardTable: React.FC<CardTableProps> = ({
                 className={`rounded-lg px-3.5 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54] ${
                   active
                     ? 'bg-[#C89B54] text-[#111915] font-semibold shadow-sm'
-                    : 'text-[#C8D4CE] hover:text-[#FAF7F0] hover:bg-[#FAF7F0]/5'
+                    : 'text-[#DCE6E0] hover:text-[#FAF7F0] hover:bg-[#FAF7F0]/5'
                 }`}
               >
                 {def.label}
@@ -1422,7 +1493,7 @@ export const CardTable: React.FC<CardTableProps> = ({
         {/* Clean unboxed deck stats (zero pills) */}
         <div
           data-testid="deck-status-summary"
-          className="flex flex-wrap items-center gap-2.5 text-xs text-[#C6D2CC] font-mono tabular-nums"
+          className="flex flex-wrap items-center gap-2.5 text-xs text-[#DCE6E0] font-mono tabular-nums"
         >
           <span>{deck.length} in deck</span>
           <span aria-hidden="true" className="text-[#C89B54]/60">·</span>
@@ -1445,7 +1516,7 @@ export const CardTable: React.FC<CardTableProps> = ({
               <h1 className="font-display optical-align text-2xl sm:text-[1.65rem] font-semibold text-[#FAF7F0]">
                 {deckDef.label}
               </h1>
-              <p className="mt-1 text-xs text-[#C2D0C9]">{deckDef.subtitle}</p>
+              <p className="mt-1 text-xs text-[#DCE6E0]">{deckDef.subtitle}</p>
             </div>
 
             <div
@@ -1481,7 +1552,7 @@ export const CardTable: React.FC<CardTableProps> = ({
                     className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                       active
                         ? 'bg-[#FAF7F0] text-[#111915] font-semibold'
-                        : 'text-[#C6D2CC] hover:text-[#FAF7F0]'
+                        : 'text-[#DCE6E0] hover:text-[#FAF7F0]'
                     }`}
                   >
                     {style.label}
@@ -1490,15 +1561,15 @@ export const CardTable: React.FC<CardTableProps> = ({
               })}
             </div>
 
-            <p className="text-xs leading-relaxed text-[#C2D0C9]">
+            <p className="text-xs leading-relaxed text-[#DCE6E0]">
               {shuffleStyle === 'riffle'
-                ? 'Drag straight down for a 1:1 Faro weave (lean left or right to drop clumps), pull both controller sticks or touch thumbs independently, or hold Q / E (Shift for precision).'
+                ? 'Drag down to weave a 1:1 Faro (lean left or right to clump), pull dual controller sticks or touch thumbs, or hold Q / E.'
                 : shuffleStyle === 'overhand'
                   ? 'Drag vertically on the stack or press Space to strip and layer packets.'
                   : 'Slide the cut marker to choose your exact split card, then press Enter or Cut Deck.'}
             </p>
             {controllerName && (
-              <p className="text-xs text-[#E6C580]">
+              <p className="text-xs text-[#E8C882]">
                 <button
                   type="button"
                   onClick={onOpenControls}
@@ -1524,12 +1595,12 @@ export const CardTable: React.FC<CardTableProps> = ({
             onTouchMove={handleTouchMove}
             onTouchEnd={handleTouchEnd}
             style={{ backgroundColor: themeConfig.arenaInnerBg }}
-            className="relative flex shrink-0 lg:shrink lg:flex-1 min-w-0 h-[312px] sm:h-[388px] w-full [--riffle-spread:66px] sm:[--riffle-spread:120px] xl:[--riffle-spread:126px] cursor-grab active:cursor-grabbing select-none touch-none items-center justify-center rounded-xl border border-dashed border-[#C89B54]/28 shadow-[inset_0_4px_20px_rgba(0,0,0,0.42)]"
+            className="relative flex shrink-0 lg:shrink lg:flex-1 min-w-0 h-[312px] sm:h-[388px] w-full overflow-hidden [--riffle-spread:64px] sm:[--riffle-spread:102px] lg:[--riffle-spread:90px] xl:[--riffle-spread:122px] cursor-grab active:cursor-grabbing select-none touch-none items-center justify-center rounded-xl border border-dashed border-[#C89B54]/28 shadow-[inset_0_4px_20px_rgba(0,0,0,0.42)]"
           >
             {deck.length === 0 ? (
               <div className="flex flex-col items-center gap-3 text-center px-4">
                 <p className="font-display text-base text-[#E7DEC8]">Deck Empty.</p>
-                <p className="text-xs text-[#BAC8C1]">All cards have been dealt onto the felt.</p>
+                <p className="text-xs text-[#DCE6E0]">All cards have been dealt onto the felt.</p>
                 <button
                   type="button"
                   onClick={handleResetDeck}
@@ -1558,23 +1629,31 @@ export const CardTable: React.FC<CardTableProps> = ({
                     aria-hidden="true"
                     className="pointer-events-none absolute z-10 h-[214px] w-[152px] sm:h-[268px] sm:w-[192px] will-change-transform"
                     style={{
-                      transform: `perspective(1100px) translate3d(0, ${(kinematics.bridgeLiftPx + 8 - wovenLayers * 1.05).toFixed(1)}px, 0) rotateX(${kinematics.bridgeArchXDeg.toFixed(1)}deg) scale(${kinematics.bridgeScale.toFixed(3)})`,
+                      transform: `perspective(1100px) translate3d(0, ${(kinematics.bridgeLiftPx + 8 - wovenLayers * 0.95).toFixed(1)}px, 0) rotateX(${kinematics.bridgeArchXDeg.toFixed(1)}deg) scale(${kinematics.bridgeScale.toFixed(3)})`,
                       transition: phase === 'bridging' ? 'none' : 'transform 140ms cubic-bezier(0.16, 1, 0.3, 1)',
                     }}
                   >
-                    {Array.from({ length: wovenLayers }).map((_, i) => {
+                    {wovenLayerSides.map((side, i) => {
+                      const isLeftLayer = side === 'left';
+                      const rawOffset = isLeftLayer ? -6.5 : 6.5;
                       const interlockOffset =
                         phase === 'bridging'
-                          ? (i % 2 === 0 ? -2.2 : 2.2) * (1 - kinematics.waterfallProgress)
-                          : i % 2 === 0
-                            ? -2.6
-                            : 2.6;
+                          ? rawOffset * 0.55 * (1 - kinematics.waterfallProgress)
+                          : rawOffset;
+                      const edgeTint = isLeftLayer ? '#F8E8C8' : '#DAEBE2';
+                      const edgeBorder = isLeftLayer ? '#DFBE7E' : '#A9C7B7';
+                      const edgeShadow = isLeftLayer
+                        ? '-2px 2px 4px rgba(0, 0, 0, 0.44)'
+                        : '2px 2px 4px rgba(0, 0, 0, 0.44)';
                       return (
                         <div
                           key={i}
-                          className="absolute inset-0 rounded-[12px] border border-[#DDD3BC]/80 bg-[#EFE8D5]"
+                          className="absolute inset-0 rounded-[12px] border"
                           style={{
-                            transform: `translate3d(${interlockOffset.toFixed(2)}px, ${(wovenLayers - i) * 2.2}px, 0)`,
+                            backgroundColor: edgeTint,
+                            borderColor: edgeBorder,
+                            boxShadow: edgeShadow,
+                            transform: `translate3d(${interlockOffset.toFixed(2)}px, ${(wovenLayers - i) * 2.1}px, 0)`,
                           }}
                         />
                       );
@@ -1778,9 +1857,9 @@ export const CardTable: React.FC<CardTableProps> = ({
                 {phase !== 'bridging' &&
                   activeLeaves.map((leaf) => {
                     const isLeft = leaf.side === 'left';
-                    const endX = (isLeft ? -11 : 11) + (leaf.id % 3 - 1) * 1.4;
+                    const endX = (isLeft ? -15 : 15) + (leaf.id % 3 - 1) * 1.4;
                     const endY = 5 - leaf.index * 0.9;
-                    const endRot = (isLeft ? -2.4 : 2.4) + (leaf.id % 3 - 1) * 0.45;
+                    const endRot = (isLeft ? -2.8 : 2.8) + (leaf.id % 3 - 1) * 0.45;
                     return (
                       <div
                         key={leaf.id}
@@ -1796,10 +1875,25 @@ export const CardTable: React.FC<CardTableProps> = ({
                           } as React.CSSProperties
                         }
                       >
-                        <CardBackArt
-                          deckType={deckType}
-                          className="h-full w-full shadow-[0_12px_20px_rgba(0,0,0,0.44)]"
-                        />
+                        <div className="relative h-full w-full overflow-hidden rounded-[12px]">
+                          <CardBackArt
+                            deckType={deckType}
+                            className="h-full w-full shadow-[0_14px_22px_rgba(0,0,0,0.52)]"
+                          />
+                          {/* Subtle warm-left vs cool-right directional paper-edge tint & shadow so 1:1 interleaving reads at a glance */}
+                          <div
+                            aria-hidden="true"
+                            className="pointer-events-none absolute inset-0 rounded-[12px]"
+                            style={{
+                              boxShadow: isLeft
+                                ? 'inset 3px 0 0 rgba(246, 220, 162, 0.55), inset -1px 0 10px rgba(0, 0, 0, 0.28)'
+                                : 'inset -3px 0 0 rgba(196, 232, 218, 0.55), inset 1px 0 10px rgba(0, 0, 0, 0.28)',
+                              background: isLeft
+                                ? 'linear-gradient(90deg, rgba(255, 235, 184, 0.14) 0%, transparent 28%)'
+                                : 'linear-gradient(270deg, rgba(194, 235, 220, 0.14) 0%, transparent 28%)',
+                            }}
+                          />
+                        </div>
                       </div>
                     );
                   })}
@@ -1823,14 +1917,14 @@ export const CardTable: React.FC<CardTableProps> = ({
                       aria-hidden="true"
                       className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 flex flex-col items-center gap-1.5"
                     >
-                      <span className="font-mono text-[10px] font-semibold text-[#D8BE87]">L</span>
+                      <span className="font-mono text-[10px] font-semibold text-[#E8C882]">L</span>
                       <div className="relative h-28 w-1.5 overflow-hidden rounded-full bg-black/45 ring-1 ring-[#C89B54]/25">
                         <div
                           className="absolute bottom-0 left-0 right-0 rounded-full bg-[#C89B54] transition-all duration-75"
                           style={{ height: `${Math.round(manualSession.leftProgress * 100)}%` }}
                         />
                       </div>
-                      <span className="font-mono text-[10px] text-[#B8C5BE] tabular-nums">
+                      <span className="font-mono text-[10px] text-[#DCE6E0] tabular-nums">
                         {manualSession.leftRemaining.length}
                       </span>
                     </div>
@@ -1838,14 +1932,14 @@ export const CardTable: React.FC<CardTableProps> = ({
                       aria-hidden="true"
                       className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 flex flex-col items-center gap-1.5"
                     >
-                      <span className="font-mono text-[10px] font-semibold text-[#D8BE87]">R</span>
+                      <span className="font-mono text-[10px] font-semibold text-[#E8C882]">R</span>
                       <div className="relative h-28 w-1.5 overflow-hidden rounded-full bg-black/45 ring-1 ring-[#C89B54]/25">
                         <div
                           className="absolute bottom-0 left-0 right-0 rounded-full bg-[#C89B54] transition-all duration-75"
                           style={{ height: `${Math.round(manualSession.rightProgress * 100)}%` }}
                         />
                       </div>
-                      <span className="font-mono text-[10px] text-[#B8C5BE] tabular-nums">
+                      <span className="font-mono text-[10px] text-[#DCE6E0] tabular-nums">
                         {manualSession.rightRemaining.length}
                       </span>
                     </div>
@@ -1973,7 +2067,7 @@ export const CardTable: React.FC<CardTableProps> = ({
             <button
               type="button"
               onClick={handleResetDeck}
-              className="inline-flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs text-[#C2D0C9] hover:text-[#FAF7F0] transition-colors whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs text-[#DCE6E0] hover:text-[#FAF7F0] transition-colors whitespace-nowrap"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               Reset Deck Order
@@ -1984,11 +2078,11 @@ export const CardTable: React.FC<CardTableProps> = ({
         {/* Accessible Tactile Control Bar (Precision Riffle Scrubber + Granular Left/Right Thumb Controls) */}
         {shuffleStyle === 'riffle' && deck.length > 1 && (
           <div className="mt-6 border-t border-[#FAF7F0]/10 pt-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#C2D0C9] mb-2">
-              <label htmlFor="riffle-scrubber" className="font-medium text-[#E8DFCB]">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#DCE6E0] mb-2">
+              <label htmlFor="riffle-scrubber" className="font-medium text-[#EFE6D2]">
                 Manual Riffle Control
               </label>
-              <span className="font-mono tabular-nums text-[#E2BC72]">
+              <span className="font-mono tabular-nums text-[#E8C478]">
                 {scrubberValue === 0
                   ? 'Squared'
                   : manualSession
@@ -2017,14 +2111,20 @@ export const CardTable: React.FC<CardTableProps> = ({
               className="tactile-slider w-full"
             />
             <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#BAC8C1]">
-                <span>← / → Balance</span>
-                <span aria-hidden="true">·</span>
-                <span>Hold Q / E Independent thumbs (Shift fine)</span>
-                <span aria-hidden="true">·</span>
+              <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#DCE6E0]">
+                <span>
+                  <span className="font-mono text-[#F2E7CF]">← / →:</span> Balance
+                </span>
+                <span aria-hidden="true" className="text-[#C89B54]/70">·</span>
+                <span>
+                  <span className="font-mono text-[#F2E7CF]">Hold Q / E:</span> Independent thumbs (Shift fine)
+                </span>
+                <span aria-hidden="true" className="text-[#C89B54]/70">·</span>
                 <span>Drag down &amp; lean</span>
-                <span aria-hidden="true">·</span>
-                <span>Space Bridge</span>
+                <span aria-hidden="true" className="text-[#C89B54]/70">·</span>
+                <span>
+                  <span className="font-mono text-[#F2E7CF]">Space:</span> Bridge
+                </span>
               </div>
 
               {(phase === 'splitting' || phase === 'cascading') && (
@@ -2036,7 +2136,7 @@ export const CardTable: React.FC<CardTableProps> = ({
                       stepManualLeaves('left', 1);
                     }}
                     style={{ backgroundColor: themeConfig.controlTrayBg }}
-                    className="rounded-md border border-[#FAF7F0]/15 px-2.5 py-1 text-[11px] font-medium text-[#E8DEC7] hover:border-[#C89B54]/60 transition-colors whitespace-nowrap"
+                    className="rounded-md border border-[#FAF7F0]/15 px-2.5 py-1 text-[11px] font-medium text-[#EFE6D2] hover:border-[#C89B54]/60 transition-colors whitespace-nowrap"
                   >
                     Left Leaf (Q)
                   </button>
@@ -2047,7 +2147,7 @@ export const CardTable: React.FC<CardTableProps> = ({
                       stepManualLeaves('right', 1);
                     }}
                     style={{ backgroundColor: themeConfig.controlTrayBg }}
-                    className="rounded-md border border-[#FAF7F0]/15 px-2.5 py-1 text-[11px] font-medium text-[#E8DEC7] hover:border-[#C89B54]/60 transition-colors whitespace-nowrap"
+                    className="rounded-md border border-[#FAF7F0]/15 px-2.5 py-1 text-[11px] font-medium text-[#EFE6D2] hover:border-[#C89B54]/60 transition-colors whitespace-nowrap"
                   >
                     Right Leaf (E)
                   </button>
@@ -2067,7 +2167,7 @@ export const CardTable: React.FC<CardTableProps> = ({
                       if (e.detail > 0) e.currentTarget.blur();
                       cancelManualSplit();
                     }}
-                    className="rounded-md px-2 py-1 text-[11px] text-[#C2D0C9] hover:text-[#FAF7F0] transition-colors whitespace-nowrap"
+                    className="rounded-md px-2 py-1 text-[11px] text-[#DCE6E0] hover:text-[#FAF7F0] transition-colors whitespace-nowrap"
                   >
                     Cancel
                   </button>
@@ -2079,11 +2179,11 @@ export const CardTable: React.FC<CardTableProps> = ({
 
         {shuffleStyle === 'cut' && deck.length > 1 && (
           <div className="mt-6 border-t border-[#FAF7F0]/10 pt-4">
-            <div className="flex items-center justify-between text-xs text-[#C2D0C9] mb-2">
-              <label htmlFor="cut-position-slider" className="font-medium text-[#E8DFCB]">
+            <div className="flex items-center justify-between text-xs text-[#DCE6E0] mb-2">
+              <label htmlFor="cut-position-slider" className="font-medium text-[#EFE6D2]">
                 Exact Cut Position
               </label>
-              <span className="font-mono tabular-nums text-[#E2BC72]">
+              <span className="font-mono tabular-nums text-[#E8C478]">
                 Card {cutIndex} / {deck.length}
               </span>
             </div>
@@ -2106,8 +2206,8 @@ export const CardTable: React.FC<CardTableProps> = ({
           <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
             <h2 className="font-display optical-align text-lg font-semibold text-[#FAF7F0]">Table Spread</h2>
             {selectedDrawn && selectedDrawn.faceUp && (
-              <p className="text-xs text-[#C8D4CE]">
-                <span className="font-semibold text-[#E8D5AE]">
+              <p className="text-xs text-[#DCE6E0]">
+                <span className="font-semibold text-[#F0DFBA]">
                   {selectedDrawn.card.name}
                   {selectedDrawn.card.deckType === 'tarot' && selectedDrawn.card.reversed ? ' (Reversed)' : ''}
                 </span>
@@ -2153,7 +2253,7 @@ export const CardTable: React.FC<CardTableProps> = ({
                     className={`rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 ${
                       active
                         ? 'bg-[#C89B54] text-[#111915] font-semibold'
-                        : 'text-[#C2CFC8] hover:text-[#FAF7F0]'
+                        : 'text-[#DCE6E0] hover:text-[#FAF7F0]'
                     }`}
                   >
                     {opt.label}
@@ -2167,15 +2267,15 @@ export const CardTable: React.FC<CardTableProps> = ({
                 <button
                   type="button"
                   onClick={handleFlipAll}
-                  className="text-xs font-medium text-[#D6CFC0] hover:text-[#FAF7F0] underline-offset-4 hover:underline whitespace-nowrap"
+                  className="text-xs font-medium text-[#E8DFCB] hover:text-[#FAF7F0] underline-offset-4 hover:underline whitespace-nowrap"
                 >
-                  Flip All
+                  {anyDrawnFaceDown ? 'Reveal All' : 'Turn Face Down'}
                 </button>
-                <span aria-hidden="true" className="text-[#FAF7F0]/20">/</span>
+                <span aria-hidden="true" className="text-[#FAF7F0]/25">/</span>
                 <button
                   type="button"
                   onClick={handleReturnDrawn}
-                  className="text-xs font-medium text-[#D6CFC0] hover:text-[#FAF7F0] underline-offset-4 hover:underline whitespace-nowrap"
+                  className="text-xs font-medium text-[#E8DFCB] hover:text-[#FAF7F0] underline-offset-4 hover:underline whitespace-nowrap"
                 >
                   Return to Deck
                 </button>
@@ -2215,7 +2315,7 @@ export const CardTable: React.FC<CardTableProps> = ({
                         <span className="font-display text-lg text-[#D8BE87]/75">
                           {slotIdx === 0 ? 'I' : slotIdx === 1 ? 'II' : 'III'}
                         </span>
-                        <span className="mt-1 text-[11px] text-[#BAC8C1]">{slotLabel}</span>
+                        <span className="mt-1 text-[11px] text-[#DCE6E0]">{slotLabel}</span>
                       </div>
                     )}
                   </div>
@@ -2242,7 +2342,7 @@ export const CardTable: React.FC<CardTableProps> = ({
 
             {spreadCardsOrdered.length > 3 && (
               <div className="mt-6 border-t border-[#FAF7F0]/10 pt-5">
-                <p className="mb-3 text-center text-[11px] uppercase tracking-[0.14em] text-[#BAC8C1]">
+                <p className="mb-3 text-center text-[11px] uppercase tracking-[0.14em] text-[#DCE6E0]">
                   Additional Drawn Cards
                 </p>
                 <div className="flex flex-wrap items-start justify-center gap-4">
@@ -2266,9 +2366,9 @@ export const CardTable: React.FC<CardTableProps> = ({
             style={{ backgroundColor: themeConfig.spreadBg }}
             className="rounded-2xl border border-[#FAF7F0]/10 px-6 py-10 text-center"
           >
-            <p className="font-display text-base text-[#E8DFCB]">Felt is clear.</p>
-            <p className="mt-1 text-xs text-[#BAC8C1]">
-              Riffle the deck above, then draw a card or press Enter to deal onto the table. Click any dealt card to turn it over.
+            <p className="font-display text-base text-[#EFE6D2]">Felt is clear.</p>
+            <p className="mt-1 text-xs text-[#DCE6E0]">
+              Riffle the deck above, then draw a card or press Enter to deal onto the table. Click any dealt card to flip and reveal it.
             </p>
           </div>
         ) : spreadLayout === 'fan' ? (

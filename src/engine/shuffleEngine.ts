@@ -497,6 +497,37 @@ export function finishManualRiffle(
 }
 
 /**
+ * Bridges a manual riffle immediately wherever the user stopped weaving:
+ * the interleaved portion stays woven, while any un-woven cards still pinched
+ * in the left and right thumbs stack as intact clumps rather than magically interleaving.
+ */
+export function bridgePartialManualRiffle(session: ManualRiffleSession): {
+  resultDeck: PlayingCard[];
+  dropHistory: Array<'left' | 'right'>;
+  wovenCount: number;
+  unWovenCount: number;
+} {
+  const wovenCount = session.interleaved.length;
+  const unWovenCount = session.leftRemaining.length + session.rightRemaining.length;
+  const resultDeck: PlayingCard[] = [
+    ...session.interleaved,
+    ...session.leftRemaining,
+    ...session.rightRemaining,
+  ];
+  const dropHistory: Array<'left' | 'right'> = [
+    ...session.dropHistory,
+    ...session.leftRemaining.map(() => 'left' as const),
+    ...session.rightRemaining.map(() => 'right' as const),
+  ];
+  return {
+    resultDeck,
+    dropHistory,
+    wovenCount,
+    unWovenCount,
+  };
+}
+
+/**
  * Computes a normalized entropy/disorder estimate (0..100%) comparing the current
  * deck order against its canonical factory order using adjacent-pair disruption.
  */

@@ -13,6 +13,7 @@ import {
   stepManualRiffleSide,
   stepManualRiffleBalanced,
   finishManualRiffle,
+  bridgePartialManualRiffle,
 } from './shuffleEngine';
 import {
   createDiceFromSides,
@@ -98,6 +99,41 @@ test('manual leaf-by-leaf riffle session respects custom left/right drops and co
   assert.deepEqual(new Set(finalDeck.map((c) => c.id)), new Set(deck.map((c) => c.id)));
   assert.equal(finalDeck[0].id, deck[0].id);
   assert.equal(finalDeck[2].id, deck[21].id);
+});
+
+test('bridgePartialManualRiffle preserves the woven portion and stacks un-woven clumps intact', () => {
+  const deck = createDeck('standard');
+  let session = createManualRiffleSession(deck, 0.5, false);
+  // Manually weave 14 cards (7L + 7R alternating) leaving 19L + 19R un-woven
+  for (let i = 0; i < 7; i++) {
+    session = stepManualRiffleSide(session, 'left', 1).session;
+    session = stepManualRiffleSide(session, 'right', 1).session;
+  }
+  assert.equal(session.interleaved.length, 14);
+  assert.equal(session.leftRemaining.length, 19);
+  assert.equal(session.rightRemaining.length, 19);
+
+  const bridged = bridgePartialManualRiffle(session);
+  assert.equal(bridged.wovenCount, 14);
+  assert.equal(bridged.unWovenCount, 38);
+  assert.equal(bridged.resultDeck.length, 52);
+  assert.deepEqual(new Set(bridged.resultDeck.map((c) => c.id)), new Set(deck.map((c) => c.id)));
+
+  // First 14 cards must match exact interleaved order
+  for (let i = 0; i < 14; i++) {
+    assert.equal(bridged.resultDeck[i].id, session.interleaved[i].id);
+  }
+  // Remaining 38 cards must remain intact left clump then right clump (NOT artificially interleaved)
+  for (let i = 0; i < 19; i++) {
+    assert.equal(bridged.resultDeck[14 + i].id, session.leftRemaining[i].id);
+    assert.equal(bridged.resultDeck[33 + i].id, session.rightRemaining[i].id);
+  }
+
+  // Honest evenness reflects the un-woven clump tail (never falsely claiming Perfect Faro)
+  assert.equal(bridged.dropHistory.length, 52);
+  const metrics = evaluateRiffleEvenness(bridged.dropHistory);
+  assert.equal(metrics.isPerfectFaro, false);
+  assert.ok(metrics.alternatingPercent < 40, `Expected sloppy partial bridge evenness < 40%, got ${metrics.alternatingPercent}%`);
 });
 
 test('advanceDualThumbRiffle produces a perfect 1:1 Faro weave when both thumbs move evenly and clumps when uneven', () => {
