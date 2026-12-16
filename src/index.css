@@ -90,22 +90,38 @@ input[type="range"].tactile-slider::-moz-range-thumb {
   cursor: grab;
 }
 
-/* Handcrafted beveled walnut wood rail */
+/* Handcrafted beveled American black walnut cabinet rail */
 .walnut-rail {
   background:
-    repeating-linear-gradient(
-      92deg,
-      rgba(255, 218, 170, 0.03) 0px,
-      rgba(255, 218, 170, 0.03) 2px,
-      transparent 2px,
-      transparent 11px
-    ),
-    linear-gradient(155deg, #4b2d1b 0%, #311b0f 38%, #22120a 72%, #3d2415 100%);
+    radial-gradient(ellipse 64% 38% at 50% 0%, rgba(255, 224, 174, 0.24) 0%, transparent 72%),
+    radial-gradient(ellipse 52% 24% at 50% 100%, rgba(196, 134, 72, 0.12) 0%, transparent 70%),
+    linear-gradient(162deg, #633b20 0%, #442512 28%, #2b150a 64%, #3c2010 86%, #4f2c16 100%);
   box-shadow:
-    0 22px 46px rgba(0, 0, 0, 0.52),
-    inset 0 1px 0 rgba(255, 226, 182, 0.24),
-    inset 0 -2px 4px rgba(0, 0, 0, 0.65),
-    0 0 0 1px rgba(200, 155, 84, 0.24);
+    0 26px 54px rgba(0, 0, 0, 0.58),
+    0 6px 16px rgba(0, 0, 0, 0.42),
+    inset 0 1.5px 0 rgba(255, 232, 192, 0.34),
+    inset 1px 0 0 rgba(255, 220, 168, 0.14),
+    inset -1px 0 0 rgba(0, 0, 0, 0.45),
+    inset 0 -2.5px 4px rgba(0, 0, 0, 0.78),
+    0 0 0 1px rgba(212, 166, 94, 0.22);
+}
+
+.walnut-miter-left {
+  clip-path: polygon(0 0, 100% 14px, 100% calc(100% - 14px), 0 100%);
+}
+
+.walnut-miter-right {
+  clip-path: polygon(100% 0, 0 14px, 0 calc(100% - 14px), 100% 100%);
+}
+
+@media (min-width: 640px) {
+  .walnut-miter-left {
+    clip-path: polygon(0 0, 100% 19px, 100% calc(100% - 19px), 0 100%);
+  }
+
+  .walnut-miter-right {
+    clip-path: polygon(100% 0, 0 19px, 0 calc(100% - 19px), 100% 100%);
+  }
 }
 
 /* Smooth deal-flight entrance animation when cards are dealt onto the felt */
