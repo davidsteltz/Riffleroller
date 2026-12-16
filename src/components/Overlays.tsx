@@ -151,10 +151,10 @@ export const ControlsGuideModal: React.FC<ControlsModalProps> = ({ open, control
           <div className="space-y-1.5">
             <div className="flex items-center gap-2 text-sm font-semibold text-[#E8D5AE]">
               <Gamepad2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>Game Controller + Haptics</span>
+              <span>Dual-Thumb Controller + Haptics</span>
             </div>
             <p className="text-xs leading-relaxed text-[#C6D0CB]">
-              Pull <strong>Left Stick left &amp; Right Stick right</strong> (or squeeze L2 + R2) to split the deck apart, then slowly ease them back to feel every card leaf interleave with dual-rumble feedback. Oscillate either stick to rattle the dice cup, then release to cast. Press <strong>A / Cross</strong> to draw or roll.
+              Pull <strong>Left Stick (left/down or L2)</strong> and <strong>Right Stick (right/down or R2)</strong> independently: each stick&apos;s travel drops cards 1-to-1 from its hand with left/right rumble ticks. Move both sticks evenly for a <strong>100% Faro weave</strong>, or let one hand lead to drop natural clumps.
             </p>
             <p className="text-xs text-[#9CB0A6]">
               {controllerName ? `Connected: ${controllerName}` : 'Connect any Xbox, PlayStation, or USB/Bluetooth gamepad and press a button to wake it.'}
@@ -164,30 +164,30 @@ export const ControlsGuideModal: React.FC<ControlsModalProps> = ({ open, control
           <div className="space-y-1.5">
             <div className="flex items-center gap-2 text-sm font-semibold text-[#E8D5AE]">
               <Keyboard className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>Keyboard (Granular Precision)</span>
+              <span>Keyboard (Smooth Dual Thumbs)</span>
             </div>
             <p className="text-xs leading-relaxed text-[#C6D0CB]">
-              Tap or hold <strong>A / D</strong> (or <strong>← / →</strong>) to part the deck to any depth and balance (stops where you release). Press <strong>Q</strong> to drop leaves from the left thumb, <strong>E</strong> from the right thumb, or <strong>↓ / S</strong> to weave both steadily. Press <strong>Space</strong> to bridge &amp; finish, <strong>Esc</strong> to square back up, <strong>Enter</strong> to draw/cast, and <strong>F</strong> to flip.
+              Use <strong>A / D (← / →)</strong> to adjust split balance, then hold <strong>Q</strong> (Left thumb) and <strong>E</strong> (Right thumb) independently—or hold both together for a perfect Faro weave. Hold <strong>Shift</strong> for slow single-card precision, tap <strong>Q / E</strong> to drop 1 leaf, <strong>Space</strong> to bridge, and <strong>Esc</strong> to square up.
             </p>
           </div>
 
           <div className="space-y-1.5">
             <div className="flex items-center gap-2 text-sm font-semibold text-[#E8D5AE]">
               <MousePointerClick className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>Mouse &amp; Precision Slider</span>
+              <span>Mouse Glide-and-Lean</span>
             </div>
             <p className="text-xs leading-relaxed text-[#C6D0CB]">
-              Drag horizontally outward on the deck to split packets and drag back inward to manually riffle-cascade, or use the accessible tactile range slider below the table. Drag rapidly across the dice tray to rattle the cup before releasing.
+              Drag <strong>straight down</strong> on the deck to glide both thumbs evenly into a 1:1 Faro interleave; <strong>lean left or right</strong> as you drag to advance either hand faster and create organic clumps. Drag rapidly across the dice tray to rattle the cup before releasing.
             </p>
           </div>
 
           <div className="space-y-1.5">
             <div className="flex items-center gap-2 text-sm font-semibold text-[#E8D5AE]">
               <Smartphone className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>Touch &amp; Mobile Vibration</span>
+              <span>Dual-Thumb Touch &amp; Vibration</span>
             </div>
             <p className="text-xs leading-relaxed text-[#C6D0CB]">
-              Use a <strong>two-finger pull apart</strong> gesture on the card stack to split the halves, then bring fingers together to riffle. Single-finger drag and haptic tap feedback are supported on touch screens.
+              Place <strong>two thumbs</strong> on the left and right halves of the deck and slide each thumb independently to control how many cards drop from each hand, with haptic vibration on every leaf.
             </p>
           </div>
         </div>

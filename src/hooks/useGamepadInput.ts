@@ -2,6 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 
 export interface GamepadAnalogFrame {
   connected: boolean;
+  /** 0..1 independent continuous left thumb pull (Left Stick left/down or L2), rescaled past deadzone */
+  leftThumbPull: number;
+  /** 0..1 independent continuous right thumb pull (Right Stick right/down or R2), rescaled past deadzone */
+  rightThumbPull: number;
   /** 0..1 outward pull apart from opposing sticks (Left stick left + Right stick right) or L2+R2 */
   spread: number;
   /** -1..+1 relative hand bias (negative = left leads, positive = right leads) */
@@ -49,7 +53,11 @@ export function useGamepadInput(
     let prevRightY = 0;
     const prevButtons: boolean[] = [];
 
-    const deadzone = (v: number, threshold = 0.14) => (Math.abs(v) < threshold ? 0 : v);
+    const deadzone = (v: number, threshold = 0.12) => (Math.abs(v) < threshold ? 0 : v);
+    const rescalePull = (raw: number, threshold = 0.12) => {
+      if (raw <= threshold) return 0;
+      return Math.min(1, (raw - threshold) / (1 - threshold));
+    };
 
     const poll = () => {
       const pads = navigator.getGamepads();
@@ -68,20 +76,36 @@ export function useGamepadInput(
       }
 
       if (activePad) {
-        const lx = deadzone(activePad.axes[0] ?? 0);
-        const ly = deadzone(activePad.axes[1] ?? 0);
-        const rx = deadzone(activePad.axes[2] ?? 0);
-        const ry = deadzone(activePad.axes[3] ?? 0);
+        const rawLx = activePad.axes[0] ?? 0;
+        const rawLy = activePad.axes[1] ?? 0;
+        const rawRx = activePad.axes[2] ?? 0;
+        const rawRy = activePad.axes[3] ?? 0;
+
+        const lx = deadzone(rawLx);
+        const ly = deadzone(rawLy);
+        const rx = deadzone(rawRx);
+        const ry = deadzone(rawRy);
 
         const lTrigger = activePad.buttons[6]?.value ?? 0;
         const rTrigger = activePad.buttons[7]?.value ?? 0;
 
-        // Pulling left stick left (negative) and right stick right (positive), OR squeezing L2+R2
-        const leftPull = Math.max(0, -lx, lTrigger);
-        const rightPull = Math.max(0, rx, rTrigger);
-        // Also allow single-stick outward pull on either stick for one-handed accessibility
-        const spread = Math.min(1, Math.max((leftPull + rightPull) * 0.65, Math.max(leftPull, rightPull) * 0.92));
-        const bias = Math.max(-1, Math.min(1, rightPull - leftPull));
+        // Independent continuous 0..1 thumb release travel: pull stick outward/downward or squeeze L2/R2
+        const leftThumbPull = Math.max(
+          rescalePull(-rawLx, 0.12),
+          rescalePull(rawLy, 0.12),
+          rescalePull(lTrigger, 0.04)
+        );
+        const rightThumbPull = Math.max(
+          rescalePull(rawRx, 0.12),
+          rescalePull(rawRy, 0.12),
+          rescalePull(rTrigger, 0.04)
+        );
+
+        const spread = Math.min(
+          1,
+          Math.max((leftThumbPull + rightThumbPull) * 0.65, Math.max(leftThumbPull, rightThumbPull) * 0.92)
+        );
+        const bias = Math.max(-1, Math.min(1, rightThumbPull - leftThumbPull));
 
         const velocity = Math.min(
           1,
@@ -95,6 +119,8 @@ export function useGamepadInput(
 
         analogRef.current({
           connected: true,
+          leftThumbPull,
+          rightThumbPull,
           spread,
           bias,
           shakeVelocity: velocity,

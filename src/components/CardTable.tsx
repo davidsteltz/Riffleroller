@@ -8,11 +8,13 @@ import {
   type PlayingCard,
 } from '../engine/decks';
 import {
+  advanceDualThumbRiffle,
   applyOverhandPass,
   buildRifflePlan,
   createManualRiffleSession,
   cutDeckAtIndex,
   estimateDeckDisorder,
+  evaluateRiffleEvenness,
   finishManualRiffle,
   stepManualRiffleBalanced,
   stepManualRiffleSide,
@@ -103,6 +105,7 @@ export const CardTable: React.FC<CardTableProps> = ({
   const activePlanRef = useRef<RifflePlan | null>(null);
   const lastLeafIndexRef = useRef(-1);
   const animFrameRef = useRef<number>(0);
+  const gamepadNeedsReturnRef = useRef(false);
   const keyHoldRef = useRef<{
     left: boolean;
     right: boolean;
@@ -110,6 +113,7 @@ export const CardTable: React.FC<CardTableProps> = ({
     down: boolean;
     thumbLeft: boolean;
     thumbRight: boolean;
+    shift: boolean;
     space: boolean;
     buttonSplit: boolean;
   }>({
@@ -119,6 +123,7 @@ export const CardTable: React.FC<CardTableProps> = ({
     down: false,
     thumbLeft: false,
     thumbRight: false,
+    shift: false,
     space: false,
     buttonSplit: false,
   });
@@ -127,16 +132,34 @@ export const CardTable: React.FC<CardTableProps> = ({
     active: boolean;
     startX: number;
     startY: number;
-    initialPinchDist: number | null;
-    maxSpread: number;
+    lastX: number;
+    lastY: number;
+    leftAcc: number;
+    rightAcc: number;
+    moved: boolean;
     pointerId: number | null;
+    dualTouch: {
+      active: boolean;
+      leftId: number;
+      rightId: number;
+      leftStartX: number;
+      leftStartY: number;
+      rightStartX: number;
+      rightStartY: number;
+      leftBase: number;
+      rightBase: number;
+    } | null;
   }>({
     active: false,
     startX: 0,
     startY: 0,
-    initialPinchDist: null,
-    maxSpread: 0,
+    lastX: 0,
+    lastY: 0,
+    leftAcc: 0,
+    rightAcc: 0,
+    moved: false,
     pointerId: null,
+    dualTouch: null,
   });
 
   const deckDef = useMemo(() => getDeckDefinition(deckType), [deckType]);
@@ -182,8 +205,13 @@ export const CardTable: React.FC<CardTableProps> = ({
   );
 
   const commitManualSession = useCallback(
-    (session: ManualRiffleSession, methodLabel = 'Manual thumb riffle') => {
+    (session: ManualRiffleSession, methodLabel = 'Dual-thumb riffle') => {
       const resultDeck = finishManualRiffle(session);
+      const evenness = evaluateRiffleEvenness(session.dropHistory);
+      const finalLabel =
+        evenness.isPerfectFaro && session.dropHistory.length === session.totalCards
+          ? 'Perfect Faro riffle'
+          : methodLabel;
       const plan: RifflePlan = {
         leftPacket: deckRef.current.slice(0, session.splitIndex),
         rightPacket: deckRef.current.slice(session.splitIndex),
@@ -191,7 +219,11 @@ export const CardTable: React.FC<CardTableProps> = ({
         resultDeck,
         splitIndex: session.splitIndex,
       };
-      commitRifflePlan(plan, methodLabel);
+      gamepadNeedsReturnRef.current = true;
+      commitRifflePlan(
+        plan,
+        evenness.isPerfectFaro ? finalLabel : `${finalLabel} (${evenness.alternatingPercent}% weave)`
+      );
     },
     [commitRifflePlan]
   );
@@ -199,6 +231,7 @@ export const CardTable: React.FC<CardTableProps> = ({
   const cancelManualSplit = useCallback(() => {
     stopAnimation();
     setManualSession(null);
+    manualSessionRef.current = null;
     activePlanRef.current = null;
     lastLeafIndexRef.current = -1;
     setSplitProgress(0);
@@ -210,9 +243,13 @@ export const CardTable: React.FC<CardTableProps> = ({
     setAnnouncement('Deck squared back without shuffling.');
   }, [stopAnimation]);
 
-  /** Granular leaf-by-leaf step for keyboard Q (left thumb), E (right thumb), and Down/S (balanced pace) */
-  const stepManualLeaves = useCallback(
-    (mode: 'left' | 'right' | 'balanced', count = 2) => {
+  /**
+   * Advances continuous independent left & right thumb release (0..1 each).
+   * Used identically by Gamepad dual analog sticks/triggers, Dual-Touch thumbs,
+   * Mouse Glide-and-Lean, and Smooth Keyboard Q/E holds.
+   */
+  const applyDualThumbProgress = useCallback(
+    (targetLeft: number, targetRight: number, methodLabel = 'Dual-thumb riffle') => {
       if (deckRef.current.length <= 1 || phaseRef.current === 'bridging') return;
       stopAnimation();
 
@@ -223,8 +260,68 @@ export const CardTable: React.FC<CardTableProps> = ({
           splitRatioRef.current,
           deckTypeRef.current === 'tarot' && tarotReversalsRef.current
         );
-        if (splitRef.current < 0.35) {
-          setSplitProgress(0.62);
+        if (splitRef.current < 0.45) {
+          setSplitProgress(0.76);
+          soundEngine.playDeckSplit();
+        }
+      }
+
+      const { session: nextSession, dropped } = advanceDualThumbRiffle(current, targetLeft, targetRight);
+      if (nextSession === current && dropped.length === 0) return;
+
+      manualSessionRef.current = nextSession;
+      setManualSession(nextSession);
+      setPhase('cascading');
+
+      const prog = nextSession.interleaved.length / Math.max(1, nextSession.totalCards);
+      setCascadeProgress(prog);
+      setSplitProgress(Math.max(0.24, 0.82 * (1 - prog * 0.5)));
+
+      if (dropped.length > 0) {
+        // Emit crisp stereophonic audio + dual-motor haptics (cap simultaneous burst to 3 ticks)
+        const stride = Math.max(1, Math.ceil(dropped.length / 3));
+        for (let i = 0; i < dropped.length; i += stride) {
+          const side = dropped[i];
+          const delay = Math.min(40, i * 14);
+          window.setTimeout(() => {
+            soundEngine.playRiffleTick(side, prog);
+            hapticsEngine.pulseCardLeaf(side);
+          }, delay);
+        }
+
+        const history = nextSession.dropHistory;
+        const start = Math.max(0, history.length - 10);
+        setActiveLeaves(
+          history.slice(start).map((side, i) => ({
+            id: start + i,
+            side,
+            index: i,
+          }))
+        );
+      }
+
+      if (nextSession.leftRemaining.length === 0 && nextSession.rightRemaining.length === 0) {
+        commitManualSession(nextSession, methodLabel);
+      }
+    },
+    [commitManualSession, stopAnimation]
+  );
+
+  /** Granular single-card tap step for keyboard Q (left thumb), E (right thumb), and Down/S */
+  const stepManualLeaves = useCallback(
+    (mode: 'left' | 'right' | 'balanced', count = 1) => {
+      if (deckRef.current.length <= 1 || phaseRef.current === 'bridging') return;
+      stopAnimation();
+
+      let current = manualSessionRef.current;
+      if (!current) {
+        current = createManualRiffleSession(
+          deckRef.current,
+          splitRatioRef.current,
+          deckTypeRef.current === 'tarot' && tarotReversalsRef.current
+        );
+        if (splitRef.current < 0.45) {
+          setSplitProgress(0.76);
           soundEngine.playDeckSplit();
         }
       }
@@ -241,7 +338,7 @@ export const CardTable: React.FC<CardTableProps> = ({
 
       const prog = nextSession.interleaved.length / Math.max(1, nextSession.totalCards);
       setCascadeProgress(prog);
-      setSplitProgress((prev) => Math.max(0.24, Math.max(prev, 0.55) * (1 - prog * 0.45)));
+      setSplitProgress(Math.max(0.24, 0.82 * (1 - prog * 0.5)));
 
       stepRes.dropped.forEach((side, idx) => {
         window.setTimeout(() => {
@@ -261,7 +358,7 @@ export const CardTable: React.FC<CardTableProps> = ({
       );
 
       if (nextSession.leftRemaining.length === 0 && nextSession.rightRemaining.length === 0) {
-        commitManualSession(nextSession, 'Manual thumb riffle');
+        commitManualSession(nextSession, 'Dual-thumb riffle');
       }
     },
     [commitManualSession, stopAnimation]
@@ -591,56 +688,26 @@ export const CardTable: React.FC<CardTableProps> = ({
     });
   }, [handleDrawCards, handleFlipAll, handleResetDeck, registerGamepadActions, runExactCut, runFullRiffleSequence, runOverhandShuffle]);
 
-  // Continuous Keyboard + Gamepad Analog Loop for User-Controlled Tactile Shuffling
+  // Continuous Keyboard + Gamepad Dual-Thumb Analog Loop (60Hz framerate-independent)
   useEffect(() => {
     let loopId = 0;
-    let peakGamepadSpread = 0;
+    let lastFrameMs = performance.now();
     let lastTensionPulse = 0;
 
     const step = (now: number) => {
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameMs) / 1000));
+      lastFrameMs = now;
       const gp = gamepadFrameRef.current;
 
-      // 1. Gamepad continuous analog riffle / cut control
+      // 1. Gamepad 1-to-1 continuous dual-thumb riffle (pull distance = exact cards dropped per hand)
       if (gp.connected && deckRef.current.length > 1) {
         if (shuffleStyleRef.current === 'riffle') {
-          if (gp.spread > 0.14) {
-            if (gp.spread >= peakGamepadSpread - 0.04) {
-              // Pulling sticks apart: split the deck proportionally
-              peakGamepadSpread = Math.max(peakGamepadSpread, gp.spread);
-              if (phaseRef.current === 'idle') {
-                setPhase('splitting');
-                soundEngine.playDeckSplit();
-              }
-              setSplitProgress(gp.spread);
-              if (now - lastTensionPulse > 95) {
-                hapticsEngine.pulseDeckTension(gp.spread);
-                lastTensionPulse = now;
-              }
-            } else if (peakGamepadSpread > 0.42) {
-              // Slowly easing sticks back inward: user-paced leaf-by-leaf interleave!
-              if (!activePlanRef.current) {
-                activePlanRef.current = buildRifflePlan(deckRef.current, {
-                  splitRatio: 0.5 + gp.bias * 0.12,
-                  handBias: gp.bias,
-                  allowReversals: deckTypeRef.current === 'tarot' && tarotReversalsRef.current,
-                });
-                lastLeafIndexRef.current = -1;
-                setPhase('cascading');
-              }
-              const manualProgress = Math.min(1, Math.max(0, (peakGamepadSpread - gp.spread) / (peakGamepadSpread - 0.14)));
-              setCascadeProgress(manualProgress);
-              setSplitProgress(gp.spread);
-              emitCascadeTicks(activePlanRef.current, manualProgress);
+          if (gamepadNeedsReturnRef.current) {
+            if (gp.leftThumbPull < 0.12 && gp.rightThumbPull < 0.12) {
+              gamepadNeedsReturnRef.current = false;
             }
-          } else if (peakGamepadSpread > 0.35) {
-            // Sticks returned to center -> finish cascade & bridge!
-            const plan = activePlanRef.current;
-            peakGamepadSpread = 0;
-            if (plan && lastLeafIndexRef.current >= plan.dropSequence.length * 0.72) {
-              commitRifflePlan(plan, 'Controller riffle');
-            } else {
-              runAutoCascade(gp.bias);
-            }
+          } else if (phaseRef.current !== 'bridging' && (gp.leftThumbPull > 0.04 || gp.rightThumbPull > 0.04)) {
+            applyDualThumbProgress(gp.leftThumbPull, gp.rightThumbPull, 'Dual-stick riffle');
           }
         } else if (shuffleStyleRef.current === 'cut' && Math.abs(gp.cutAxis) > 0.2 && now - lastTensionPulse > 70) {
           lastTensionPulse = now;
@@ -651,48 +718,45 @@ export const CardTable: React.FC<CardTableProps> = ({
         }
       }
 
-      // 2. Granular keyboard continuous controls (stops immediately on key release!)
+      // 2. Smooth independent keyboard dual-thumb controls (Q = Left thumb, E = Right thumb, Shift = fine precision)
       if (shuffleStyleRef.current === 'riffle' && deckRef.current.length > 1 && phaseRef.current !== 'bridging') {
         const kh = keyHoldRef.current;
 
-        // Smooth controlled split outward (A / Left, D / Right, Space, or Hold button)
+        // Smooth controlled split & balance adjustment before weaving starts
         if ((kh.left || kh.right || kh.space || kh.buttonSplit) && !manualSessionRef.current) {
-          const speed = kh.left && kh.right ? 0.02 : 0.014;
+          const speed = kh.left && kh.right ? 1.2 : 0.85;
           setSplitProgress((prev) => {
-            const next = Math.min(1, prev + speed);
+            const next = Math.min(1, prev + speed * dt);
             if (next > prev && now - lastTensionPulse > 120) {
               hapticsEngine.pulseDeckTension(next);
               lastTensionPulse = now;
             }
             return next;
           });
-          // Pulling Left (A/ArrowLeft) vs Right (D/ArrowRight) subtly adjusts packet balance!
           if (kh.left && !kh.right) {
-            setSplitRatio((r) => Math.max(0.28, Number((r - 0.004).toFixed(3))));
+            setSplitRatio((r) => Math.max(0.28, Number((r - 0.24 * dt).toFixed(3))));
           } else if (kh.right && !kh.left) {
-            setSplitRatio((r) => Math.min(0.72, Number((r + 0.004).toFixed(3))));
+            setSplitRatio((r) => Math.min(0.72, Number((r + 0.24 * dt).toFixed(3))));
           }
         }
 
-        // Ease parted halves back inward with Up / W before interleaving starts
+        // Ease parted halves back inward with Up / W before weaving starts
         if (kh.up && !manualSessionRef.current && splitRef.current > 0) {
           setSplitProgress((prev) => {
-            const next = Math.max(0, prev - 0.018);
+            const next = Math.max(0, prev - 1.05 * dt);
             if (next === 0) setPhase('idle');
             return next;
           });
         }
 
-        // Continuous paced leaf dropping while holding Q (left thumb), E (right thumb), or Down/S (balanced)
-        if ((kh.thumbLeft || kh.thumbRight || kh.down) && now - lastTensionPulse > 88) {
-          lastTensionPulse = now;
-          if (kh.thumbLeft && !kh.thumbRight) {
-            stepManualLeaves('left', 1);
-          } else if (kh.thumbRight && !kh.thumbLeft) {
-            stepManualLeaves('right', 1);
-          } else {
-            stepManualLeaves('balanced', 2);
-          }
+        // Continuous smooth dual-thumb release while holding Q (Left), E (Right), or Down/S (Both in lockstep)
+        if (kh.thumbLeft || kh.thumbRight || kh.down) {
+          const rate = kh.shift ? 0.18 : 0.56; // Full sweep in ~1.8s normal, ~5.5s Shift fine mode
+          const curLeft = manualSessionRef.current?.leftProgress ?? 0;
+          const curRight = manualSessionRef.current?.rightProgress ?? 0;
+          const nextLeft = kh.thumbLeft || kh.down ? Math.min(1, curLeft + rate * dt) : curLeft;
+          const nextRight = kh.thumbRight || kh.down ? Math.min(1, curRight + rate * dt) : curRight;
+          applyDualThumbProgress(nextLeft, nextRight, 'Dual-thumb riffle');
         }
       }
 
@@ -701,9 +765,9 @@ export const CardTable: React.FC<CardTableProps> = ({
 
     loopId = window.requestAnimationFrame(step);
     return () => window.cancelAnimationFrame(loopId);
-  }, [commitRifflePlan, emitCascadeTicks, gamepadFrameRef, runAutoCascade, stepManualLeaves]);
+  }, [applyDualThumbProgress, gamepadFrameRef]);
 
-  // Global Keyboard Shortcuts (granular two-hand & one-hand riffle control)
+  // Global Keyboard Shortcuts (smooth dual-thumb riffle + single-card precision)
   useEffect(() => {
     const isInteractiveInput = (target: EventTarget | null) => {
       if (!(target instanceof HTMLElement)) return false;
@@ -717,6 +781,9 @@ export const CardTable: React.FC<CardTableProps> = ({
 
       const key = e.key.toLowerCase();
       const targetIsButton = e.target instanceof HTMLButtonElement;
+      if (e.key === 'Shift') {
+        keyHoldRef.current.shift = true;
+      }
 
       if (e.key === 'Escape' && (phaseRef.current === 'splitting' || phaseRef.current === 'cascading')) {
         e.preventDefault();
@@ -728,7 +795,6 @@ export const CardTable: React.FC<CardTableProps> = ({
         e.preventDefault();
         if (e.repeat) return;
         if (shuffleStyleRef.current === 'riffle' && deckRef.current.length > 1) {
-          // If already parted or partially interleaved, Space smoothly bridges & finishes!
           if (phaseRef.current === 'splitting' || phaseRef.current === 'cascading') {
             bridgeManualSession();
             return;
@@ -736,7 +802,7 @@ export const CardTable: React.FC<CardTableProps> = ({
           if (phaseRef.current === 'idle') {
             keyHoldRef.current.space = true;
             setPhase('splitting');
-            setSplitProgress((p) => Math.max(0.14, p));
+            setSplitProgress((p) => Math.max(0.18, p));
             soundEngine.playDeckSplit();
           }
         } else if (shuffleStyleRef.current === 'overhand') {
@@ -747,7 +813,7 @@ export const CardTable: React.FC<CardTableProps> = ({
         return;
       }
 
-      // Granular split apart: A / ArrowLeft and D / ArrowRight (stops where you release!)
+      // Split balance adjustment before weaving: A / ArrowLeft and D / ArrowRight
       if (
         shuffleStyleRef.current === 'riffle' &&
         (key === 'a' || key === 'd' || e.key === 'ArrowLeft' || e.key === 'ArrowRight')
@@ -763,7 +829,7 @@ export const CardTable: React.FC<CardTableProps> = ({
             setPhase('splitting');
             soundEngine.playDeckSplit();
           }
-          setSplitProgress((prev) => Math.min(1, prev + 0.1));
+          setSplitProgress((prev) => Math.min(1, prev + 0.12));
           setSplitRatio((r) =>
             isLeft ? Math.max(0.28, Number((r - 0.025).toFixed(3))) : Math.min(0.72, Number((r + 0.025).toFixed(3)))
           );
@@ -772,13 +838,13 @@ export const CardTable: React.FC<CardTableProps> = ({
         return;
       }
 
-      // Ease halves back together: W / ArrowUp
+      // Ease parted halves back together: W / ArrowUp
       if (shuffleStyleRef.current === 'riffle' && (key === 'w' || e.key === 'ArrowUp')) {
         e.preventDefault();
         keyHoldRef.current.up = true;
         if (!e.repeat && !manualSessionRef.current && splitRef.current > 0) {
           setSplitProgress((prev) => {
-            const next = Math.max(0, prev - 0.1);
+            const next = Math.max(0, prev - 0.12);
             if (next === 0) setPhase('idle');
             return next;
           });
@@ -786,23 +852,28 @@ export const CardTable: React.FC<CardTableProps> = ({
         return;
       }
 
-      // Granular Left Thumb (Q / J), Right Thumb (E / L), and Balanced Pace (S / ArrowDown)
+      // Independent Left Thumb (Q / J), Right Thumb (E / L), and Lockstep Both (S / ArrowDown)
       if (shuffleStyleRef.current === 'riffle' && (key === 'q' || key === 'j')) {
         e.preventDefault();
         keyHoldRef.current.thumbLeft = true;
-        if (!e.repeat) stepManualLeaves('left', 2);
+        if (!e.repeat) stepManualLeaves('left', 1);
         return;
       }
       if (shuffleStyleRef.current === 'riffle' && (key === 'e' || key === 'l')) {
         e.preventDefault();
         keyHoldRef.current.thumbRight = true;
-        if (!e.repeat) stepManualLeaves('right', 2);
+        if (!e.repeat) stepManualLeaves('right', 1);
         return;
       }
       if (shuffleStyleRef.current === 'riffle' && (key === 's' || e.key === 'ArrowDown')) {
         e.preventDefault();
         keyHoldRef.current.down = true;
-        if (!e.repeat) stepManualLeaves('balanced', 3);
+        if (!e.repeat) {
+          const curL = manualSessionRef.current?.leftProgress ?? 0;
+          const curR = manualSessionRef.current?.rightProgress ?? 0;
+          const cardStep = 1 / Math.max(1, Math.floor(deckRef.current.length / 2));
+          applyDualThumbProgress(curL + cardStep, curR + cardStep, 'Dual-thumb riffle');
+        }
         return;
       }
 
@@ -832,10 +903,10 @@ export const CardTable: React.FC<CardTableProps> = ({
 
     const onKeyUp = (e: KeyboardEvent) => {
       const key = e.key.toLowerCase();
+      if (e.key === 'Shift') keyHoldRef.current.shift = false;
       if (e.code === 'Space') {
         const wasHoldingSpace = keyHoldRef.current.space;
         keyHoldRef.current.space = false;
-        // Releasing Space only auto-bridges if held all the way past 85%; otherwise holds parted for manual leafing!
         if (wasHoldingSpace && phaseRef.current === 'splitting' && splitRef.current >= 0.85) {
           runAutoCascade((splitRatioRef.current - 0.5) * 2);
         }
@@ -855,6 +926,7 @@ export const CardTable: React.FC<CardTableProps> = ({
       window.removeEventListener('keyup', onKeyUp);
     };
   }, [
+    applyDualThumbProgress,
     bridgeManualSession,
     cancelManualSplit,
     handleDrawCards,
@@ -866,53 +938,57 @@ export const CardTable: React.FC<CardTableProps> = ({
     stepManualLeaves,
   ]);
 
-  // Direct Mouse & Two-Finger Touch Pull-Apart Handlers on the Deck Stage
+  // Mouse Glide-and-Lean Pointer Handlers on the Deck Stage
+  // Drag downward straight dead-center = 1:1 Perfect Faro; lean left/right to lead either hand!
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (deck.length <= 1 || phase === 'cascading' || phase === 'bridging') return;
+    if (deck.length <= 1 || phase === 'bridging') return;
+    if (dragStateRef.current.dualTouch?.active) return;
     e.currentTarget.setPointerCapture(e.pointerId);
+    const curLeft = manualSessionRef.current?.leftProgress ?? 0;
+    const curRight = manualSessionRef.current?.rightProgress ?? 0;
     dragStateRef.current = {
       active: true,
       startX: e.clientX,
       startY: e.clientY,
-      initialPinchDist: null,
-      maxSpread: 0,
+      lastX: e.clientX,
+      lastY: e.clientY,
+      leftAcc: curLeft,
+      rightAcc: curRight,
+      moved: false,
       pointerId: e.pointerId,
+      dualTouch: dragStateRef.current.dualTouch,
     };
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!dragStateRef.current.active || dragStateRef.current.pointerId !== e.pointerId) return;
-    const dx = Math.abs(e.clientX - dragStateRef.current.startX);
-    const dy = e.clientY - dragStateRef.current.startY;
+    const ds = dragStateRef.current;
+    if (!ds.active || ds.pointerId !== e.pointerId || ds.dualTouch?.active) return;
+
+    const totalDx = e.clientX - ds.startX;
+    const totalDy = e.clientY - ds.startY;
+    const stepDy = e.clientY - ds.lastY;
+    const prevAbsDx = Math.abs(ds.lastX - ds.startX);
+    const curAbsDx = Math.abs(totalDx);
+    ds.lastX = e.clientX;
+    ds.lastY = e.clientY;
 
     if (shuffleStyle === 'riffle') {
-      const spread = Math.min(1, dx / 135);
-      if (spread > 0.08 && phaseRef.current === 'idle') {
-        setPhase('splitting');
-        soundEngine.playDeckSplit();
+      // Forward glide: downward drag primarily, plus gentle outward drag fallback
+      const outwardGain = Math.max(0, curAbsDx - prevAbsDx);
+      const forwardPx = Math.max(0, stepDy) + outwardGain * 0.45;
+      if (forwardPx > 0.35) {
+        ds.moved = true;
+        const delta = forwardPx / 165;
+        // Deadband of ±12px keeps straight downward drag a crisp 1:1 Faro weave
+        const lean = Math.abs(totalDx) < 12 ? 0 : Math.max(-1, Math.min(1, (totalDx - Math.sign(totalDx) * 12) / 90));
+        const leftFactor = lean < 0 ? 1 + Math.abs(lean) * 0.95 : Math.max(0.06, 1 - lean * 0.94);
+        const rightFactor = lean > 0 ? 1 + lean * 0.95 : Math.max(0.06, 1 - Math.abs(lean) * 0.94);
+        ds.leftAcc = Math.min(1, ds.leftAcc + delta * leftFactor);
+        ds.rightAcc = Math.min(1, ds.rightAcc + delta * rightFactor);
+        applyDualThumbProgress(ds.leftAcc, ds.rightAcc, 'Mouse glide riffle');
       }
-      if (spread >= dragStateRef.current.maxSpread - 0.04) {
-        dragStateRef.current.maxSpread = Math.max(dragStateRef.current.maxSpread, spread);
-        setSplitProgress(spread);
-      } else if (dragStateRef.current.maxSpread > 0.45) {
-        // User pulled apart and is now dragging back inward to manually control riffle speed
-        if (!activePlanRef.current) {
-          activePlanRef.current = buildRifflePlan(deckRef.current, {
-            allowReversals: deckTypeRef.current === 'tarot' && tarotReversalsRef.current,
-          });
-          lastLeafIndexRef.current = -1;
-          setPhase('cascading');
-        }
-        const manualProg = Math.min(
-          1,
-          Math.max(0, (dragStateRef.current.maxSpread - spread) / Math.max(0.25, dragStateRef.current.maxSpread))
-        );
-        setCascadeProgress(manualProg);
-        setSplitProgress(spread);
-        emitCascadeTicks(activePlanRef.current, manualProg);
-      }
-    } else if (shuffleStyle === 'overhand' && Math.abs(dy) > 42) {
-      dragStateRef.current.active = false;
+    } else if (shuffleStyle === 'overhand' && Math.abs(totalDy) > 42) {
+      ds.active = false;
       runOverhandShuffle();
     } else if (shuffleStyle === 'cut') {
       const rect = e.currentTarget.getBoundingClientRect();
@@ -922,64 +998,78 @@ export const CardTable: React.FC<CardTableProps> = ({
   };
 
   const handlePointerUp = () => {
-    if (!dragStateRef.current.active) return;
-    const maxSpread = dragStateRef.current.maxSpread;
-    dragStateRef.current.active = false;
-    dragStateRef.current.pointerId = null;
+    const ds = dragStateRef.current;
+    if (!ds.active) return;
+    ds.active = false;
+    ds.pointerId = null;
 
-    if (shuffleStyle === 'riffle') {
-      if (activePlanRef.current && lastLeafIndexRef.current >= activePlanRef.current.dropSequence.length * 0.72) {
-        commitRifflePlan(activePlanRef.current, 'Manual riffle');
-      } else if (maxSpread >= 0.2) {
-        runAutoCascade(0);
-      } else {
-        setSplitProgress(0);
-        setPhase('idle');
+    if (shuffleStyle === 'riffle' && manualSessionRef.current) {
+      const prog = manualSessionRef.current.interleaved.length / Math.max(1, manualSessionRef.current.totalCards);
+      // If user glided nearly to the end (>= 90%), bridge smoothly; otherwise hold exact partial weave!
+      if (prog >= 0.9) {
+        bridgeManualSession();
       }
     }
   };
 
-  // Native two-finger pinch-out / pull-apart gesture for touch screens
+  // Native Dual-Thumb Multi-Touch Handlers (two fingers control Left & Right hands independently!)
   const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
-    if (e.touches.length === 2 && shuffleStyle === 'riffle' && deck.length > 1) {
-      const dist = Math.hypot(
-        e.touches[0].clientX - e.touches[1].clientX,
-        e.touches[0].clientY - e.touches[1].clientY
-      );
-      dragStateRef.current.initialPinchDist = dist;
-      dragStateRef.current.maxSpread = 0;
-      setPhase('splitting');
-      soundEngine.playDeckSplit();
+    if (e.touches.length === 2 && shuffleStyle === 'riffle' && deck.length > 1 && phaseRef.current !== 'bridging') {
+      const [t0, t1] = [e.touches[0], e.touches[1]];
+      const leftTouch = t0.clientX <= t1.clientX ? t0 : t1;
+      const rightTouch = t0.clientX <= t1.clientX ? t1 : t0;
+      dragStateRef.current.active = false;
+      dragStateRef.current.dualTouch = {
+        active: true,
+        leftId: leftTouch.identifier,
+        rightId: rightTouch.identifier,
+        leftStartX: leftTouch.clientX,
+        leftStartY: leftTouch.clientY,
+        rightStartX: rightTouch.clientX,
+        rightStartY: rightTouch.clientY,
+        leftBase: manualSessionRef.current?.leftProgress ?? 0,
+        rightBase: manualSessionRef.current?.rightProgress ?? 0,
+      };
+      if (!manualSessionRef.current) {
+        setPhase('splitting');
+        setSplitProgress(0.76);
+        soundEngine.playDeckSplit();
+      }
     }
   };
 
   const handleTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
-    if (e.touches.length === 2 && dragStateRef.current.initialPinchDist !== null && shuffleStyle === 'riffle') {
-      const dist = Math.hypot(
-        e.touches[0].clientX - e.touches[1].clientX,
-        e.touches[0].clientY - e.touches[1].clientY
-      );
-      const delta = Math.max(0, dist - dragStateRef.current.initialPinchDist);
-      const spread = Math.min(1, delta / 140);
-      dragStateRef.current.maxSpread = Math.max(dragStateRef.current.maxSpread, spread);
-      setSplitProgress(spread);
+    const dt = dragStateRef.current.dualTouch;
+    if (!dt?.active || shuffleStyle !== 'riffle') return;
+
+    let leftProg = dt.leftBase;
+    let rightProg = dt.rightBase;
+    for (let i = 0; i < e.touches.length; i++) {
+      const t = e.touches[i];
+      if (t.identifier === dt.leftId) {
+        const travel = Math.max(0, t.clientY - dt.leftStartY, dt.leftStartX - t.clientX);
+        leftProg = Math.min(1, dt.leftBase + travel / 140);
+      } else if (t.identifier === dt.rightId) {
+        const travel = Math.max(0, t.clientY - dt.rightStartY, t.clientX - dt.rightStartX);
+        rightProg = Math.min(1, dt.rightBase + travel / 140);
+      }
     }
+    applyDualThumbProgress(leftProg, rightProg, 'Dual-touch riffle');
   };
 
-  const handleTouchEnd = () => {
-    if (dragStateRef.current.initialPinchDist !== null) {
-      const maxSpread = dragStateRef.current.maxSpread;
-      dragStateRef.current.initialPinchDist = null;
-      if (maxSpread >= 0.25) {
-        runAutoCascade(0);
-      } else {
-        setSplitProgress(0);
-        setPhase('idle');
+  const handleTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (dragStateRef.current.dualTouch?.active && e.touches.length < 2) {
+      dragStateRef.current.dualTouch = null;
+      if (manualSessionRef.current) {
+        const prog = manualSessionRef.current.interleaved.length / Math.max(1, manualSessionRef.current.totalCards);
+        if (prog >= 0.9) {
+          bridgeManualSession();
+        }
       }
     }
   };
 
-  // Accessible Tactile Scrubber (0..100: 0..50 pulls packets apart, 50..100 manually interleaves cards!)
+  // Accessible Tactile Scrubber (0..100: 0..50 splits deck, 50..100 drives balanced dual-thumb release)
   const scrubberValue =
     phase === 'cascading' || phase === 'bridging'
       ? Math.round(50 + cascadeProgress * 50)
@@ -987,7 +1077,7 @@ export const CardTable: React.FC<CardTableProps> = ({
 
   const handleRiffleScrubberChange = (rawVal: number) => {
     if (deck.length <= 1) return;
-    if (rawVal <= 50) {
+    if (rawVal <= 50 && !manualSessionRef.current) {
       const sp = rawVal / 50;
       if (sp > 0.04 && phase === 'idle') {
         setPhase('splitting');
@@ -998,30 +1088,18 @@ export const CardTable: React.FC<CardTableProps> = ({
       setSplitProgress(sp);
       setCascadeProgress(0);
       setActiveLeaves([]);
-    } else {
-      if (!activePlanRef.current) {
-        activePlanRef.current = buildRifflePlan(deckRef.current, {
-          allowReversals: deckType === 'tarot' && tarotReversals,
-        });
-        lastLeafIndexRef.current = -1;
-        setPhase('cascading');
-      }
+    } else if (rawVal > 50) {
       const prog = (rawVal - 50) / 50;
-      setCascadeProgress(prog);
-      setSplitProgress(Math.max(0.18, 1 - prog * 0.78));
-      emitCascadeTicks(activePlanRef.current, prog);
-
-      if (rawVal >= 98) {
-        commitRifflePlan(activePlanRef.current, 'Precision riffle');
-      }
+      applyDualThumbProgress(prog, prog, 'Precision riffle');
     }
   };
 
   const handleRiffleScrubberRelease = () => {
     if (phase === 'splitting' && splitProgress >= 0.28) {
       runAutoCascade(0);
-    } else if (phase === 'cascading' && activePlanRef.current) {
-      runAutoCascade(0);
+    } else if (phase === 'cascading' && manualSessionRef.current) {
+      const prog = manualSessionRef.current.interleaved.length / Math.max(1, manualSessionRef.current.totalCards);
+      if (prog >= 0.9) bridgeManualSession();
     } else if (phase === 'splitting') {
       setSplitProgress(0);
       setPhase('idle');
@@ -1178,7 +1256,7 @@ export const CardTable: React.FC<CardTableProps> = ({
 
             <p className="text-xs leading-relaxed text-[#A8BBB2]">
               {shuffleStyle === 'riffle'
-                ? 'Tap/hold A or D (← / →) to part the deck at your chosen balance, then press Q (left thumb), E (right thumb), or ↓ to weave leaves card by card. Press Space to bridge.'
+                ? 'Drag straight down for a 1:1 Faro weave (lean left or right to drop clumps), pull both controller sticks or touch thumbs independently, or hold Q / E (Shift for precision).'
                 : shuffleStyle === 'overhand'
                   ? 'Drag vertically on the stack or press Space to strip and layer packets.'
                   : 'Slide the cut marker to choose your exact split card, then press Enter or Cut Deck.'}
@@ -1347,19 +1425,64 @@ export const CardTable: React.FC<CardTableProps> = ({
                   </div>
                 )}
 
-                {/* Subtle Split Tension & Live Packet Readout */}
+                {/* Dual Brass Thumb Release Gauges (visible only during active manual riffle) */}
+                {shuffleStyle === 'riffle' && manualSession && phase !== 'bridging' && (
+                  <>
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 flex flex-col items-center gap-1.5"
+                    >
+                      <span className="font-mono text-[10px] font-semibold text-[#D8BE87]">L</span>
+                      <div className="relative h-28 w-1.5 overflow-hidden rounded-full bg-black/45 ring-1 ring-[#C89B54]/25">
+                        <div
+                          className="absolute bottom-0 left-0 right-0 rounded-full bg-[#C89B54] transition-all duration-75"
+                          style={{ height: `${Math.round(manualSession.leftProgress * 100)}%` }}
+                        />
+                      </div>
+                      <span className="font-mono text-[10px] text-[#B8C5BE] tabular-nums">
+                        {manualSession.leftRemaining.length}
+                      </span>
+                    </div>
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 flex flex-col items-center gap-1.5"
+                    >
+                      <span className="font-mono text-[10px] font-semibold text-[#D8BE87]">R</span>
+                      <div className="relative h-28 w-1.5 overflow-hidden rounded-full bg-black/45 ring-1 ring-[#C89B54]/25">
+                        <div
+                          className="absolute bottom-0 left-0 right-0 rounded-full bg-[#C89B54] transition-all duration-75"
+                          style={{ height: `${Math.round(manualSession.rightProgress * 100)}%` }}
+                        />
+                      </div>
+                      <span className="font-mono text-[10px] text-[#B8C5BE] tabular-nums">
+                        {manualSession.rightRemaining.length}
+                      </span>
+                    </div>
+                  </>
+                )}
+
+                {/* Subtle Split Tension & Live Packet / Faro Weave Readout */}
                 {shuffleStyle === 'riffle' && (splitProgress > 0.05 || cascadeProgress > 0.05) && (
                   <div
                     data-testid="riffle-live-status"
-                    className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md bg-black/60 px-2.5 py-0.5 font-mono text-[11px] text-[#E8D09B] tabular-nums backdrop-blur-xs"
+                    className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md bg-black/65 px-2.5 py-0.5 font-mono text-[11px] text-[#E8D09B] tabular-nums backdrop-blur-xs"
                   >
                     {phase === 'bridging'
                       ? 'Bridging deck'
                       : manualSession
-                        ? `L ${manualSession.leftRemaining.length} · R ${manualSession.rightRemaining.length} · ${Math.round(cascadeProgress * 100)}% woven`
+                        ? (() => {
+                            const ev = evaluateRiffleEvenness(manualSession.dropHistory);
+                            const quality =
+                              manualSession.dropHistory.length >= 4
+                                ? ev.isPerfectFaro
+                                  ? '100% Faro'
+                                  : `${ev.alternatingPercent}% weave`
+                                : `${Math.round(cascadeProgress * 100)}% woven`;
+                            return `L ${manualSession.leftRemaining.length} · R ${manualSession.rightRemaining.length} · ${quality}`;
+                          })()
                         : phase === 'cascading'
                           ? `Interleaving ${Math.round(cascadeProgress * 100)}%`
-                          : `Split ${Math.round(splitProgress * 100)}% (${Math.round(deck.length * splitRatio)} / ${deck.length - Math.round(deck.length * splitRatio)}) · Q/E leaf · Space bridge`}
+                          : `Split ${Math.round(splitProgress * 100)}% (${Math.round(deck.length * splitRatio)} / ${deck.length - Math.round(deck.length * splitRatio)}) · Q/E thumbs · Space bridge`}
                   </div>
                 )}
               </div>
@@ -1503,12 +1626,12 @@ export const CardTable: React.FC<CardTableProps> = ({
               className="tactile-slider w-full"
             />
             <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2 text-[11px] text-[#8DA298]">
-                <span>← / → Part &amp; bias</span>
+              <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#8DA298]">
+                <span>← / → Balance</span>
                 <span aria-hidden="true">·</span>
-                <span>Q / E Leaf left or right</span>
+                <span>Hold Q / E Independent thumbs (Shift fine)</span>
                 <span aria-hidden="true">·</span>
-                <span>↓ Pace both</span>
+                <span>Drag down &amp; lean</span>
                 <span aria-hidden="true">·</span>
                 <span>Space Bridge</span>
               </div>
@@ -1519,7 +1642,7 @@ export const CardTable: React.FC<CardTableProps> = ({
                     type="button"
                     onClick={(e) => {
                       if (e.detail > 0) e.currentTarget.blur();
-                      stepManualLeaves('left', 2);
+                      stepManualLeaves('left', 1);
                     }}
                     style={{ backgroundColor: themeConfig.controlTrayBg }}
                     className="rounded-md border border-[#FAF7F0]/15 px-2.5 py-1 text-[11px] font-medium text-[#E8DEC7] hover:border-[#C89B54]/60 transition-colors whitespace-nowrap"
@@ -1530,7 +1653,7 @@ export const CardTable: React.FC<CardTableProps> = ({
                     type="button"
                     onClick={(e) => {
                       if (e.detail > 0) e.currentTarget.blur();
-                      stepManualLeaves('right', 2);
+                      stepManualLeaves('right', 1);
                     }}
                     style={{ backgroundColor: themeConfig.controlTrayBg }}
                     className="rounded-md border border-[#FAF7F0]/15 px-2.5 py-1 text-[11px] font-medium text-[#E8DEC7] hover:border-[#C89B54]/60 transition-colors whitespace-nowrap"

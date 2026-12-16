@@ -8,6 +8,8 @@ import {
   washShuffle,
   estimateDeckDisorder,
   createManualRiffleSession,
+  advanceDualThumbRiffle,
+  evaluateRiffleEvenness,
   stepManualRiffleSide,
   stepManualRiffleBalanced,
   finishManualRiffle,
@@ -96,6 +98,51 @@ test('manual leaf-by-leaf riffle session respects custom left/right drops and co
   assert.deepEqual(new Set(finalDeck.map((c) => c.id)), new Set(deck.map((c) => c.id)));
   assert.equal(finalDeck[0].id, deck[0].id);
   assert.equal(finalDeck[2].id, deck[21].id);
+});
+
+test('advanceDualThumbRiffle produces a perfect 1:1 Faro weave when both thumbs move evenly and clumps when uneven', () => {
+  // 1. Even movement across all 78 Tarot cards (39 left, 39 right) in 120 analog steps
+  const tarot = createDeck('tarot');
+  let evenSession = createManualRiffleSession(tarot, 0.5, false);
+  for (let step = 1; step <= 120; step++) {
+    const p = step / 120;
+    evenSession = advanceDualThumbRiffle(evenSession, p, p).session;
+  }
+  assert.equal(evenSession.leftRemaining.length, 0);
+  assert.equal(evenSession.rightRemaining.length, 0);
+  assert.equal(evenSession.interleaved.length, 78);
+  assert.deepEqual(new Set(evenSession.interleaved.map((c) => c.id)), new Set(tarot.map((c) => c.id)));
+
+  const evenMetrics = evaluateRiffleEvenness(evenSession.dropHistory);
+  assert.equal(evenMetrics.isPerfectFaro, true);
+  assert.equal(evenMetrics.alternatingPercent, 100);
+  // First 4 cards must alternate cleanly L0, R0, L1, R1
+  assert.equal(evenSession.interleaved[0].id, tarot[0].id);
+  assert.equal(evenSession.interleaved[1].id, tarot[39].id);
+  assert.equal(evenSession.interleaved[2].id, tarot[1].id);
+  assert.equal(evenSession.interleaved[3].id, tarot[40].id);
+
+  // 2. Uneven movement: Right thumb surges ahead (50%) while Left stays at 10%, plus ratchet check
+  const std = createDeck('standard');
+  let uneven = createManualRiffleSession(std, 0.5, false);
+  uneven = advanceDualThumbRiffle(uneven, 0.0, 0.25).session; // ~6 right cards drop first
+  const rightClumpCount = uneven.dropHistory.filter((s) => s === 'right').length;
+  assert.ok(rightClumpCount >= 6, `Expected right clump >= 6, got ${rightClumpCount}`);
+  assert.equal(uneven.dropHistory.filter((s) => s === 'left').length, 0);
+
+  // Pulling stick back toward 0 must NOT un-drop cards (monotonic ratchet)
+  const ratcheted = advanceDualThumbRiffle(uneven, 0.0, 0.05);
+  assert.equal(ratcheted.dropped.length, 0);
+  assert.equal(ratcheted.session.interleaved.length, uneven.interleaved.length);
+  assert.equal(ratcheted.session.rightProgress, 0.25);
+
+  // Finish both thumbs to 100%
+  uneven = advanceDualThumbRiffle(ratcheted.session, 1, 1).session;
+  assert.equal(uneven.interleaved.length, 52);
+  assert.deepEqual(new Set(uneven.interleaved.map((c) => c.id)), new Set(std.map((c) => c.id)));
+  const unevenMetrics = evaluateRiffleEvenness(uneven.dropHistory);
+  assert.equal(unevenMetrics.isPerfectFaro, false);
+  assert.ok(unevenMetrics.alternatingPercent < 100);
 });
 
 test('applyOverhandPass, cutDeckAtIndex, and washShuffle preserve all cards', () => {

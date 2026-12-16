@@ -175,10 +175,16 @@ export interface ManualRiffleSession {
   dropHistory: Array<'left' | 'right'>;
   totalCards: number;
   splitIndex: number;
+  leftInitialCount: number;
+  rightInitialCount: number;
+  /** Monotonic 0..1 continuous release progress for the left thumb */
+  leftProgress: number;
+  /** Monotonic 0..1 continuous release progress for the right thumb */
+  rightProgress: number;
 }
 
 /**
- * Starts a manual leaf-by-leaf riffle session splitting the deck at splitRatio (0.25..0.75).
+ * Starts a manual dual-thumb riffle session splitting the deck at splitRatio (0.25..0.75).
  */
 export function createManualRiffleSession(
   deck: PlayingCard[],
@@ -194,6 +200,10 @@ export function createManualRiffleSession(
       dropHistory: [],
       totalCards: deck.length,
       splitIndex: deck.length,
+      leftInitialCount: deck.length,
+      rightInitialCount: 0,
+      leftProgress: 0,
+      rightProgress: 1,
     };
   }
 
@@ -215,6 +225,142 @@ export function createManualRiffleSession(
     dropHistory: [],
     totalCards: deck.length,
     splitIndex,
+    leftInitialCount: leftRemaining.length,
+    rightInitialCount: rightRemaining.length,
+    leftProgress: 0,
+    rightProgress: 0,
+  };
+}
+
+/**
+ * Advances a manual riffle session from independent continuous left & right thumb positions (0..1).
+ * Uses a monotonic ratchet (cards already released on the felt never un-drop).
+ * Moving both thumbs at identical progress produces a deterministic 1:1 Faro interleave;
+ * any lead on one thumb drops proportionally more cards from that hand first.
+ */
+export function advanceDualThumbRiffle(
+  session: ManualRiffleSession,
+  targetLeftProgress: number,
+  targetRightProgress: number
+): { session: ManualRiffleSession; dropped: Array<'left' | 'right'> } {
+  const nextLeftProgress = Math.max(session.leftProgress, Math.min(1, targetLeftProgress));
+  const nextRightProgress = Math.max(session.rightProgress, Math.min(1, targetRightProgress));
+
+  const targetLeftTotal =
+    session.leftInitialCount === 0
+      ? 0
+      : nextLeftProgress >= 0.999
+        ? session.leftInitialCount
+        : Math.min(session.leftInitialCount, Math.floor(nextLeftProgress * session.leftInitialCount + 1e-9));
+
+  const targetRightTotal =
+    session.rightInitialCount === 0
+      ? 0
+      : nextRightProgress >= 0.999
+        ? session.rightInitialCount
+        : Math.min(session.rightInitialCount, Math.floor(nextRightProgress * session.rightInitialCount + 1e-9));
+
+  const droppedLeftSoFar = session.leftInitialCount - session.leftRemaining.length;
+  const droppedRightSoFar = session.rightInitialCount - session.rightRemaining.length;
+
+  let newLeft = Math.max(0, targetLeftTotal - droppedLeftSoFar);
+  let newRight = Math.max(0, targetRightTotal - droppedRightSoFar);
+
+  if (newLeft === 0 && newRight === 0) {
+    if (nextLeftProgress === session.leftProgress && nextRightProgress === session.rightProgress) {
+      return { session, dropped: [] };
+    }
+    return {
+      session: {
+        ...session,
+        leftProgress: nextLeftProgress,
+        rightProgress: nextRightProgress,
+      },
+      dropped: [],
+    };
+  }
+
+  const left = [...session.leftRemaining];
+  const right = [...session.rightRemaining];
+  const interleaved = [...session.interleaved];
+  const dropHistory = [...session.dropHistory];
+  const dropped: Array<'left' | 'right'> = [];
+
+  let leftCursor = droppedLeftSoFar;
+  let rightCursor = droppedRightSoFar;
+
+  // Merge newly released cards in exact normalized release-threshold order
+  while (newLeft > 0 || newRight > 0) {
+    let pickLeft: boolean;
+    if (newLeft === 0) {
+      pickLeft = false;
+    } else if (newRight === 0) {
+      pickLeft = true;
+    } else {
+      // Normalized release threshold of the next card on each thumb
+      const leftThreshold = (leftCursor + 1) / Math.max(1, session.leftInitialCount);
+      const rightThreshold = (rightCursor + 1) / Math.max(1, session.rightInitialCount);
+      if (Math.abs(leftThreshold - rightThreshold) < 1e-6) {
+        // Exact tie -> alternate cleanly from last dropped side for a true 1:1 Faro weave
+        const lastSide = dropHistory[dropHistory.length - 1];
+        pickLeft = lastSide === 'right' || lastSide === undefined;
+      } else {
+        pickLeft = leftThreshold < rightThreshold;
+      }
+    }
+
+    if (pickLeft && left.length > 0) {
+      interleaved.push(left.shift()!);
+      dropHistory.push('left');
+      dropped.push('left');
+      leftCursor++;
+      newLeft--;
+    } else if (right.length > 0) {
+      interleaved.push(right.shift()!);
+      dropHistory.push('right');
+      dropped.push('right');
+      rightCursor++;
+      newRight--;
+    } else {
+      break;
+    }
+  }
+
+  return {
+    session: {
+      ...session,
+      leftRemaining: left,
+      rightRemaining: right,
+      interleaved,
+      dropHistory,
+      leftProgress: nextLeftProgress,
+      rightProgress: nextRightProgress,
+    },
+    dropped,
+  };
+}
+
+/**
+ * Evaluates how evenly a riffle alternated between left and right hands (0..100%).
+ * 100% with an even split indicates a true 1:1 Faro shuffle.
+ */
+export function evaluateRiffleEvenness(dropHistory: Array<'left' | 'right'>): {
+  alternatingPercent: number;
+  isPerfectFaro: boolean;
+} {
+  if (dropHistory.length <= 1) {
+    return { alternatingPercent: 100, isPerfectFaro: false };
+  }
+  let alternations = 0;
+  for (let i = 1; i < dropHistory.length; i++) {
+    if (dropHistory[i] !== dropHistory[i - 1]) {
+      alternations++;
+    }
+  }
+  const alternatingPercent = Math.round((alternations / (dropHistory.length - 1)) * 100);
+  return {
+    alternatingPercent,
+    isPerfectFaro: dropHistory.length >= 4 && alternations === dropHistory.length - 1,
   };
 }
 
@@ -225,7 +371,7 @@ export function createManualRiffleSession(
 export function stepManualRiffleSide(
   session: ManualRiffleSession,
   side: 'left' | 'right',
-  count = 2
+  count = 1
 ): { session: ManualRiffleSession; dropped: Array<'left' | 'right'> } {
   const left = [...session.leftRemaining];
   const right = [...session.rightRemaining];
@@ -247,6 +393,15 @@ export function stepManualRiffleSide(
     }
   }
 
+  const nextLeftProg =
+    session.leftInitialCount === 0
+      ? 1
+      : Math.max(session.leftProgress, (session.leftInitialCount - left.length) / session.leftInitialCount);
+  const nextRightProg =
+    session.rightInitialCount === 0
+      ? 1
+      : Math.max(session.rightProgress, (session.rightInitialCount - right.length) / session.rightInitialCount);
+
   return {
     session: {
       ...session,
@@ -254,6 +409,8 @@ export function stepManualRiffleSide(
       rightRemaining: right,
       interleaved,
       dropHistory,
+      leftProgress: nextLeftProg,
+      rightProgress: nextRightProg,
     },
     dropped,
   };
@@ -264,7 +421,7 @@ export function stepManualRiffleSide(
  */
 export function stepManualRiffleBalanced(
   session: ManualRiffleSession,
-  count = 3,
+  count = 2,
   rng: () => number = Math.random
 ): { session: ManualRiffleSession; dropped: Array<'left' | 'right'> } {
   const left = [...session.leftRemaining];
@@ -300,6 +457,15 @@ export function stepManualRiffleBalanced(
     }
   }
 
+  const nextLeftProg =
+    session.leftInitialCount === 0
+      ? 1
+      : Math.max(session.leftProgress, (session.leftInitialCount - left.length) / session.leftInitialCount);
+  const nextRightProg =
+    session.rightInitialCount === 0
+      ? 1
+      : Math.max(session.rightProgress, (session.rightInitialCount - right.length) / session.rightInitialCount);
+
   return {
     session: {
       ...session,
@@ -307,6 +473,8 @@ export function stepManualRiffleBalanced(
       rightRemaining: right,
       interleaved,
       dropHistory,
+      leftProgress: nextLeftProg,
+      rightProgress: nextRightProg,
     },
     dropped,
   };

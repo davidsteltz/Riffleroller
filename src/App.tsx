@@ -60,6 +60,8 @@ export default function App() {
 
   const gamepadFrameRef = useRef<GamepadAnalogFrame>({
     connected: false,
+    leftThumbPull: 0,
+    rightThumbPull: 0,
     spread: 0,
     bias: 0,
     shakeVelocity: 0,
