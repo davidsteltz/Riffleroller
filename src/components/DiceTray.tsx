@@ -42,12 +42,16 @@ interface DiceTrayProps {
   tableTheme: TableThemeId;
   gamepadFrameRef: React.MutableRefObject<GamepadAnalogFrame>;
   controllerName: string | null;
+  onOpenControls?: () => void;
   onLogEvent: (category: 'Dice Roll', summary: string, detail: string) => void;
   registerGamepadActions: (actions: {
     primary: () => void;
     secondary: () => void;
     tertiary: () => void;
     reset: () => void;
+    dpadLeft?: () => void;
+    dpadRight?: () => void;
+    dpadDown?: () => void;
   }) => void;
 }
 
@@ -55,6 +59,7 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
   tableTheme,
   gamepadFrameRef,
   controllerName,
+  onOpenControls,
   onLogEvent,
   registerGamepadActions,
 }) => {
@@ -438,7 +443,13 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
 
           <div className="flex flex-wrap items-center gap-3">
             {controllerName && (
-              <span className="text-xs text-[#E6C580]">Controller active: {controllerName}</span>
+              <button
+                type="button"
+                onClick={onOpenControls}
+                className="text-xs text-[#E6C580] hover:underline underline-offset-4"
+              >
+                Controller active: {controllerName}
+              </button>
             )}
             {/* Selectable Dice Material Finishes */}
             <div

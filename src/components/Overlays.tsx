@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { Gamepad2, Keyboard, MousePointerClick, Smartphone, Trash2, Volume2, VolumeX, X } from 'lucide-react';
 import { TABLE_THEME_LIST, type TableThemeId } from '../engine/tableThemes';
+import type { ConnectedControllerInfo } from '../hooks/useGamepadInput';
 
 function useDialogFocus(open: boolean, containerRef: React.RefObject<HTMLDivElement | null>, onClose: () => void, trapFocus = true) {
   useEffect(() => {
@@ -146,10 +147,20 @@ export const HistoryDrawer: React.FC<HistoryDrawerProps> = ({ open, entries, onC
 interface ControlsModalProps {
   open: boolean;
   controllerName: string | null;
+  controllers: ConnectedControllerInfo[];
+  hasReceivedInput: boolean;
+  onSelectController: (index: number | null) => void;
   onClose: () => void;
 }
 
-export const ControlsGuideModal: React.FC<ControlsModalProps> = ({ open, controllerName, onClose }) => {
+export const ControlsGuideModal: React.FC<ControlsModalProps> = ({
+  open,
+  controllerName,
+  controllers,
+  hasReceivedInput,
+  onSelectController,
+  onClose,
+}) => {
   const modalRef = useRef<HTMLDivElement | null>(null);
   useDialogFocus(open, modalRef, onClose, true);
 
@@ -195,11 +206,42 @@ export const ControlsGuideModal: React.FC<ControlsModalProps> = ({ open, control
               <span>Dual-Thumb Controller + Haptics</span>
             </div>
             <p className="text-xs leading-relaxed text-[#C6D0CB]">
-              Pull <strong>Left Stick (left/down or L2)</strong> and <strong>Right Stick (right/down or R2)</strong> independently: each stick&apos;s travel drops cards 1-to-1 from its hand with left/right rumble ticks. Move both sticks evenly for a <strong>100% Faro weave</strong>, or let one hand lead to drop natural clumps.
+              Pull <strong>Left Stick (left/down or L2)</strong> and <strong>Right Stick (right/down or R2)</strong> independently: each stick&apos;s travel drops cards 1-to-1 from its hand with left/right rumble ticks. Move both sticks evenly for a <strong>100% Faro weave</strong>, or let one hand lead to drop natural clumps. Face buttons: <strong>A</strong> draw/bridge/roll · <strong>B</strong> flip/cancel · <strong>X</strong> riffle/add d6 · <strong>Y</strong> reset · <strong>LB/RB</strong> switch table.
             </p>
-            <p className="text-xs text-[#B9C8C0]">
-              {controllerName ? `Connected: ${controllerName}` : 'Connect any Xbox, PlayStation, or USB/Bluetooth gamepad and press a button to wake it.'}
+            <p className="text-xs text-[#E6C580]">
+              {controllerName
+                ? hasReceivedInput
+                  ? `Connected & responding: ${controllerName}`
+                  : `Connected: ${controllerName} — press A or move a stick to test.`
+                : 'Connect any Xbox, PlayStation, Stadia, or USB/Bluetooth gamepad and press a button to wake it.'}
             </p>
+            {controllers.length > 1 && (
+              <div className="pt-1 space-y-1">
+                <p className="text-[11px] font-medium text-[#D8D3C5]">Switch active controller slot:</p>
+                <div className="flex flex-wrap gap-1.5">
+                  {controllers.map((pad) => (
+                    <button
+                      key={pad.index}
+                      type="button"
+                      aria-pressed={pad.active}
+                      onClick={() => onSelectController(pad.index)}
+                      className={`rounded-md border px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                        pad.active
+                          ? 'border-[#C89B54] bg-[#C89B54] text-[#111915] font-semibold'
+                          : 'border-[#FAF7F0]/15 bg-[#FAF7F0]/8 text-[#D8E2DD] hover:border-[#C89B54]/60'
+                      }`}
+                    >
+                      #{pad.index + 1} {pad.name}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+            {controllerName && !hasReceivedInput && controllers.some((c) => c.active && (c.isStadia || !c.isStandardMapping)) && (
+              <p className="text-[11px] leading-relaxed text-[#B9C8C0]">
+                Using a Stadia controller over Windows Bluetooth? Windows can hold a Bluetooth controller connected with frozen buttons after sleep—re-pairing it in Bluetooth settings or plugging in via USB-C restores inputs immediately.
+              </p>
+            )}
           </div>
 
           <div className="space-y-1.5">

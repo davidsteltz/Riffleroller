@@ -90,6 +90,9 @@ export default function App() {
     secondary: () => void;
     tertiary: () => void;
     reset: () => void;
+    dpadLeft?: () => void;
+    dpadRight?: () => void;
+    dpadDown?: () => void;
   }>({
     primary: () => {},
     secondary: () => {},
@@ -98,7 +101,15 @@ export default function App() {
   });
 
   const registerGamepadActions = useCallback(
-    (actions: { primary: () => void; secondary: () => void; tertiary: () => void; reset: () => void }) => {
+    (actions: {
+      primary: () => void;
+      secondary: () => void;
+      tertiary: () => void;
+      reset: () => void;
+      dpadLeft?: () => void;
+      dpadRight?: () => void;
+      dpadDown?: () => void;
+    }) => {
       activeGamepadActionsRef.current = actions;
     },
     []
@@ -115,7 +126,7 @@ export default function App() {
     }
   }, [prefs]);
 
-  const { controllerName } = useGamepadInput(
+  const { controllerName, controllers, selectController, hasReceivedInput } = useGamepadInput(
     useCallback((frame: GamepadAnalogFrame) => {
       gamepadFrameRef.current = frame;
     }, []),
@@ -126,6 +137,9 @@ export default function App() {
       onResetAction: () => activeGamepadActionsRef.current.reset(),
       onPrevTab: () => setMode('cards'),
       onNextTab: () => setMode('dice'),
+      onDpadLeft: () => activeGamepadActionsRef.current.dpadLeft?.(),
+      onDpadRight: () => activeGamepadActionsRef.current.dpadRight?.(),
+      onDpadDown: () => activeGamepadActionsRef.current.dpadDown?.(),
     }
   );
 
@@ -308,6 +322,11 @@ export default function App() {
             tarotReversals={prefs.tarotReversals}
             gamepadFrameRef={gamepadFrameRef}
             controllerName={controllerName}
+            onOpenControls={() => {
+              setHistoryOpen(false);
+              setAudioOpen(false);
+              setControlsOpen(true);
+            }}
             onLogEvent={handleLogEvent}
             registerGamepadActions={registerGamepadActions}
           />
@@ -316,6 +335,11 @@ export default function App() {
             tableTheme={prefs.tableTheme}
             gamepadFrameRef={gamepadFrameRef}
             controllerName={controllerName}
+            onOpenControls={() => {
+              setHistoryOpen(false);
+              setAudioOpen(false);
+              setControlsOpen(true);
+            }}
             onLogEvent={handleLogEvent}
             registerGamepadActions={registerGamepadActions}
           />
@@ -351,6 +375,9 @@ export default function App() {
       <ControlsGuideModal
         open={controlsOpen}
         controllerName={controllerName}
+        controllers={controllers}
+        hasReceivedInput={hasReceivedInput}
+        onSelectController={selectController}
         onClose={() => setControlsOpen(false)}
       />
 

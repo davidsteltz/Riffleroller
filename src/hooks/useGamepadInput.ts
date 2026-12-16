@@ -1,4 +1,17 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  captureAxisBaseline,
+  detectControllerProfile,
+  formatControllerName,
+  hasPadInputActivity,
+  isStadiaGamepadId,
+  normalizeGamepadState,
+  selectActiveGamepadIndex,
+  type AxisBaseline,
+  type ControllerProfile,
+  type GamepadLike,
+  type NormalizedGamepadButtons,
+} from '../engine/gamepadMapping';
 
 export interface GamepadAnalogFrame {
   connected: boolean;
@@ -21,24 +34,80 @@ export interface GamepadButtonEvents {
   onSecondaryAction?: () => void; // B / Circle
   onTertiaryAction?: () => void; // X / Square
   onResetAction?: () => void; // Y / Triangle
-  onPrevTab?: () => void; // LB
-  onNextTab?: () => void; // RB
+  onPrevTab?: () => void; // LB / L1
+  onNextTab?: () => void; // RB / R1
+  onDpadLeft?: () => void;
+  onDpadRight?: () => void;
+  onDpadDown?: () => void;
+}
+
+export interface ConnectedControllerInfo {
+  index: number;
+  name: string;
+  profile: ControllerProfile;
+  isStadia: boolean;
+  isStandardMapping: boolean;
+  active: boolean;
+}
+
+type ButtonKey =
+  | 'primary'
+  | 'secondary'
+  | 'tertiary'
+  | 'reset'
+  | 'prevTab'
+  | 'nextTab'
+  | 'dpadLeft'
+  | 'dpadRight'
+  | 'dpadDown';
+
+interface SlotMotionState {
+  prevLx: number;
+  prevLy: number;
+  prevRx: number;
+  prevRy: number;
+  prevButtons: Record<ButtonKey, boolean>;
+}
+
+function emptyButtons(): Record<ButtonKey, boolean> {
+  return {
+    primary: false,
+    secondary: false,
+    tertiary: false,
+    reset: false,
+    prevTab: false,
+    nextTab: false,
+    dpadLeft: false,
+    dpadRight: false,
+    dpadDown: false,
+  };
 }
 
 /**
- * Polls navigator.getGamepads() smoothly inside requestAnimationFrame without triggering
- * React state updates at 60Hz. Passes analog frames through a stable callback ref.
+ * Polls all connected slots from navigator.getGamepads() smoothly inside requestAnimationFrame
+ * without triggering 60Hz React state updates. Automatically prioritizes standard and Stadia
+ * (18d1:9400) controllers over phantom "Unknown Gamepad" HID devices, calibrates resting trigger
+ * axes, and hot-switches to whichever controller receives live input.
  */
 export function useGamepadInput(
   onAnalogFrame: (frame: GamepadAnalogFrame) => void,
   events: GamepadButtonEvents
 ) {
   const [controllerName, setControllerName] = useState<string | null>(null);
+  const [controllers, setControllers] = useState<ConnectedControllerInfo[]>([]);
+  const [selectedControllerIndex, setSelectedControllerIndex] = useState<number | null>(null);
+  const [hasReceivedInput, setHasReceivedInput] = useState(false);
 
   const analogRef = useRef(onAnalogFrame);
   const eventsRef = useRef(events);
+  const preferredIndexRef = useRef<number | null>(null);
   analogRef.current = onAnalogFrame;
   eventsRef.current = events;
+
+  const selectController = useCallback((index: number | null) => {
+    preferredIndexRef.current = index;
+    setSelectedControllerIndex(index);
+  }, []);
 
   useEffect(() => {
     if (typeof window === 'undefined' || typeof navigator.getGamepads !== 'function') {
@@ -47,31 +116,27 @@ export function useGamepadInput(
 
     let rafId = 0;
     let idleIntervalId = 0;
+    let currentActiveIndex: number | null = null;
     let prevName: string | null = null;
-    let prevLeftX = 0;
-    let prevLeftY = 0;
-    let prevRightX = 0;
-    let prevRightY = 0;
-    const prevButtons: boolean[] = [];
+    let prevRosterKey = '';
+    let seenInput = false;
 
-    const deadzone = (v: number, threshold = 0.14) => (Math.abs(v) < threshold ? 0 : v);
-    const rescalePull = (raw: number, threshold = 0.14) => {
-      if (raw <= threshold) return 0;
-      const linear = Math.min(1, (raw - threshold) / (1 - threshold));
-      // Gentle precision curve: extra thumb resolution in the first half of travel
-      return Math.pow(linear, 1.35);
-    };
+    const baselines = new Map<number, AxisBaseline>();
+    const motionBySlot = new Map<number, SlotMotionState>();
 
-    const findActivePad = (): Gamepad | null => {
+    const getConnectedPads = (): GamepadLike[] => {
+      const result: GamepadLike[] = [];
       try {
         const pads = navigator.getGamepads();
         for (const p of pads) {
-          if (p && p.connected) return p;
+          if (p && p.connected) {
+            result.push(p);
+          }
         }
       } catch {
         // Ignore browser sandbox/permissions restrictions
       }
-      return null;
+      return result;
     };
 
     const stopRaf = () => {
@@ -82,9 +147,21 @@ export function useGamepadInput(
     };
 
     const resetDisconnectedState = () => {
+      currentActiveIndex = null;
+      baselines.clear();
+      motionBySlot.clear();
       if (prevName !== null) {
         prevName = null;
         setControllerName(null);
+      }
+      if (prevRosterKey !== '') {
+        prevRosterKey = '';
+        setControllers([]);
+        setSelectedControllerIndex(null);
+      }
+      if (seenInput) {
+        seenInput = false;
+        setHasReceivedInput(false);
       }
       analogRef.current({
         connected: false,
@@ -97,88 +174,157 @@ export function useGamepadInput(
       });
     };
 
+    const syncRoster = (pads: GamepadLike[], activeIdx: number | null) => {
+      const nextList: ConnectedControllerInfo[] = pads.map((pad) => ({
+        index: pad.index,
+        name: formatControllerName(pad.id),
+        profile: detectControllerProfile(pad),
+        isStadia: isStadiaGamepadId(pad.id),
+        isStandardMapping: pad.mapping === 'standard',
+        active: pad.index === activeIdx,
+      }));
+      const key = nextList.map((c) => `${c.index}:${c.name}:${c.active ? 1 : 0}`).join('|');
+      if (key !== prevRosterKey) {
+        prevRosterKey = key;
+        setControllers(nextList);
+        setSelectedControllerIndex(activeIdx);
+      }
+    };
+
     const poll = () => {
       if (document.hidden) {
         rafId = 0;
         return;
       }
 
-      const activePad = findActivePad();
-      if (!activePad) {
+      const connectedPads = getConnectedPads();
+      if (connectedPads.length === 0) {
         stopRaf();
         resetDisconnectedState();
         return;
       }
 
-      const nextName = activePad.id.replace(/\s*\(.*?\)\s*/g, ' ').trim().slice(0, 34);
-      if (nextName !== prevName) {
-        prevName = nextName;
-        setControllerName(nextName);
+      // Prune disconnected slots and initialize axis baselines for newly seen pads
+      const liveIndices = new Set(connectedPads.map((p) => p.index));
+      for (const idx of baselines.keys()) {
+        if (!liveIndices.has(idx)) {
+          baselines.delete(idx);
+          motionBySlot.delete(idx);
+        }
+      }
+      for (const pad of connectedPads) {
+        if (!baselines.has(pad.index)) {
+          baselines.set(pad.index, captureAxisBaseline(pad.axes));
+        }
+        if (!motionBySlot.has(pad.index)) {
+          motionBySlot.set(pad.index, {
+            prevLx: 0,
+            prevLy: 0,
+            prevRx: 0,
+            prevRy: 0,
+            prevButtons: emptyButtons(),
+          });
+        }
       }
 
-      const rawLx = activePad.axes[0] ?? 0;
-      const rawLy = activePad.axes[1] ?? 0;
-      const rawRx = activePad.axes[2] ?? 0;
-      const rawRy = activePad.axes[3] ?? 0;
+      if (preferredIndexRef.current !== null && !liveIndices.has(preferredIndexRef.current)) {
+        preferredIndexRef.current = null;
+      }
 
-      const lx = deadzone(rawLx);
-      const ly = deadzone(rawLy);
-      const rx = deadzone(rawRx);
-      const ry = deadzone(rawRy);
-
-      const lTrigger = activePad.buttons[6]?.value ?? 0;
-      const rTrigger = activePad.buttons[7]?.value ?? 0;
-
-      // Independent continuous 0..1 thumb release travel: pull stick outward/downward or squeeze L2/R2
-      const leftThumbPull = Math.max(
-        rescalePull(-rawLx, 0.14),
-        rescalePull(rawLy, 0.14),
-        rescalePull(lTrigger, 0.06)
+      const activeIdx = selectActiveGamepadIndex(
+        connectedPads,
+        baselines,
+        currentActiveIndex,
+        preferredIndexRef.current
       );
-      const rightThumbPull = Math.max(
-        rescalePull(rawRx, 0.14),
-        rescalePull(rawRy, 0.14),
-        rescalePull(rTrigger, 0.06)
-      );
+      currentActiveIndex = activeIdx;
+      const activePad = connectedPads.find((p) => p.index === activeIdx) ?? connectedPads[0];
+      const activeBaseline = baselines.get(activePad.index) ?? captureAxisBaseline(activePad.axes);
+      const activeMotion = motionBySlot.get(activePad.index)!;
 
-      const spread = Math.min(
-        1,
-        Math.max((leftThumbPull + rightThumbPull) * 0.65, Math.max(leftThumbPull, rightThumbPull) * 0.92)
-      );
-      const bias = Math.max(-1, Math.min(1, rightThumbPull - leftThumbPull));
+      const normalized = normalizeGamepadState(activePad, activeBaseline);
+
+      if (normalized.displayName !== prevName) {
+        prevName = normalized.displayName;
+        setControllerName(normalized.displayName);
+      }
+      syncRoster(connectedPads, activePad.index);
+
+      if (!seenInput && hasPadInputActivity(activePad, activeBaseline)) {
+        seenInput = true;
+        setHasReceivedInput(true);
+      }
 
       const velocity = Math.min(
         1,
-        (Math.hypot(lx - prevLeftX, ly - prevLeftY) + Math.hypot(rx - prevRightX, ry - prevRightY)) * 1.8
+        (Math.hypot(normalized.lx - activeMotion.prevLx, normalized.ly - activeMotion.prevLy) +
+          Math.hypot(normalized.rx - activeMotion.prevRx, normalized.ry - activeMotion.prevRy)) *
+          1.8
       );
 
-      prevLeftX = lx;
-      prevLeftY = ly;
-      prevRightX = rx;
-      prevRightY = ry;
+      activeMotion.prevLx = normalized.lx;
+      activeMotion.prevLy = normalized.ly;
+      activeMotion.prevRx = normalized.rx;
+      activeMotion.prevRy = normalized.ry;
 
       analogRef.current({
         connected: true,
-        leftThumbPull,
-        rightThumbPull,
-        spread,
-        bias,
+        leftThumbPull: normalized.leftThumbPull,
+        rightThumbPull: normalized.rightThumbPull,
+        spread: normalized.spread,
+        bias: normalized.bias,
         shakeVelocity: velocity,
-        cutAxis: lx !== 0 ? lx : rx,
+        cutAxis: normalized.cutAxis,
       });
 
-      const pressedNow = (idx: number) => Boolean(activePad.buttons[idx]?.pressed);
-      const edge = (idx: number) => pressedNow(idx) && !prevButtons[idx];
+      const curBtns: NormalizedGamepadButtons = normalized.buttons;
+      const prevBtns = activeMotion.prevButtons;
+      const edge = (key: ButtonKey) => curBtns[key] && !prevBtns[key];
 
-      if (edge(0)) eventsRef.current.onPrimaryAction?.();
-      if (edge(1)) eventsRef.current.onSecondaryAction?.();
-      if (edge(2)) eventsRef.current.onTertiaryAction?.();
-      if (edge(3)) eventsRef.current.onResetAction?.();
-      if (edge(4)) eventsRef.current.onPrevTab?.();
-      if (edge(5)) eventsRef.current.onNextTab?.();
+      if (edge('primary')) eventsRef.current.onPrimaryAction?.();
+      if (edge('secondary')) eventsRef.current.onSecondaryAction?.();
+      if (edge('tertiary')) eventsRef.current.onTertiaryAction?.();
+      if (edge('reset')) eventsRef.current.onResetAction?.();
+      if (edge('prevTab')) eventsRef.current.onPrevTab?.();
+      if (edge('nextTab')) eventsRef.current.onNextTab?.();
+      if (edge('dpadLeft')) eventsRef.current.onDpadLeft?.();
+      if (edge('dpadRight')) eventsRef.current.onDpadRight?.();
+      if (edge('dpadDown')) eventsRef.current.onDpadDown?.();
 
-      for (let i = 0; i < 8; i++) {
-        prevButtons[i] = pressedNow(i);
+      // Update previous button state for active slot (and keep inactive slots synced)
+      activeMotion.prevButtons = {
+        primary: curBtns.primary,
+        secondary: curBtns.secondary,
+        tertiary: curBtns.tertiary,
+        reset: curBtns.reset,
+        prevTab: curBtns.prevTab,
+        nextTab: curBtns.nextTab,
+        dpadLeft: curBtns.dpadLeft,
+        dpadRight: curBtns.dpadRight,
+        dpadDown: curBtns.dpadDown,
+      };
+
+      for (const pad of connectedPads) {
+        if (pad.index === activePad.index) continue;
+        const base = baselines.get(pad.index);
+        const motion = motionBySlot.get(pad.index);
+        if (!base || !motion) continue;
+        const other = normalizeGamepadState(pad, base);
+        motion.prevLx = other.lx;
+        motion.prevLy = other.ly;
+        motion.prevRx = other.rx;
+        motion.prevRy = other.ry;
+        motion.prevButtons = {
+          primary: other.buttons.primary,
+          secondary: other.buttons.secondary,
+          tertiary: other.buttons.tertiary,
+          reset: other.buttons.reset,
+          prevTab: other.buttons.prevTab,
+          nextTab: other.buttons.nextTab,
+          dpadLeft: other.buttons.dpadLeft,
+          dpadRight: other.buttons.dpadRight,
+          dpadDown: other.buttons.dpadDown,
+        };
       }
 
       rafId = window.requestAnimationFrame(poll);
@@ -186,13 +332,13 @@ export function useGamepadInput(
 
     const startIfConnected = () => {
       if (document.hidden || rafId) return;
-      if (findActivePad()) {
+      if (getConnectedPads().length > 0) {
         rafId = window.requestAnimationFrame(poll);
       }
     };
 
     const handleDisconnect = () => {
-      if (!findActivePad()) {
+      if (getConnectedPads().length === 0) {
         stopRaf();
         resetDisconnectedState();
       }
@@ -223,5 +369,11 @@ export function useGamepadInput(
     };
   }, []);
 
-  return { controllerName };
+  return {
+    controllerName,
+    controllers,
+    selectedControllerIndex,
+    selectController,
+    hasReceivedInput,
+  };
 }

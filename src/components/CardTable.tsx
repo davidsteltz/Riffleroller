@@ -43,12 +43,16 @@ interface CardTableProps {
   tarotReversals: boolean;
   gamepadFrameRef: React.MutableRefObject<GamepadAnalogFrame>;
   controllerName: string | null;
+  onOpenControls?: () => void;
   onLogEvent: (category: 'Card Draw' | 'Deck Shuffle', summary: string, detail: string) => void;
   registerGamepadActions: (actions: {
     primary: () => void;
     secondary: () => void;
     tertiary: () => void;
     reset: () => void;
+    dpadLeft?: () => void;
+    dpadRight?: () => void;
+    dpadDown?: () => void;
   }) => void;
 }
 
@@ -59,6 +63,7 @@ export const CardTable: React.FC<CardTableProps> = ({
   tarotReversals,
   gamepadFrameRef,
   controllerName,
+  onOpenControls,
   onLogEvent,
   registerGamepadActions,
 }) => {
@@ -739,19 +744,65 @@ export const CardTable: React.FC<CardTableProps> = ({
     setSelectedCardId(null);
   }, []);
 
-  // Register gamepad face buttons for this active tabletop mode
+  // Register gamepad face buttons & D-pad for this active tabletop mode
   useEffect(() => {
     registerGamepadActions({
-      primary: () => handleDrawCards(1),
-      secondary: () => handleFlipAll(),
+      primary: () => {
+        if (phaseRef.current === 'splitting' || phaseRef.current === 'cascading') {
+          bridgeManualSession();
+        } else {
+          handleDrawCards(1);
+        }
+      },
+      secondary: () => {
+        if (phaseRef.current === 'splitting' || phaseRef.current === 'cascading') {
+          cancelManualSplit();
+        } else {
+          handleFlipAll();
+        }
+      },
       tertiary: () => {
         if (shuffleStyleRef.current === 'cut') runExactCut();
         else if (shuffleStyleRef.current === 'overhand') runOverhandShuffle();
         else runFullRiffleSequence();
       },
       reset: () => handleResetDeck(),
+      dpadLeft: () => {
+        if (shuffleStyleRef.current === 'cut') {
+          setCutIndex((prev) => Math.max(1, prev - 1));
+        } else if (shuffleStyleRef.current === 'riffle' && !manualSessionRef.current) {
+          setSplitRatio((r) => Math.max(0.28, Number((r - 0.04).toFixed(3))));
+        } else if (shuffleStyleRef.current === 'riffle') {
+          stepManualLeaves('left', 1);
+        }
+      },
+      dpadRight: () => {
+        if (shuffleStyleRef.current === 'cut') {
+          setCutIndex((prev) => Math.min(Math.max(1, deckRef.current.length - 1), prev + 1));
+        } else if (shuffleStyleRef.current === 'riffle' && !manualSessionRef.current) {
+          setSplitRatio((r) => Math.min(0.72, Number((r + 0.04).toFixed(3))));
+        } else if (shuffleStyleRef.current === 'riffle') {
+          stepManualLeaves('right', 1);
+        }
+      },
+      dpadDown: () => {
+        if (shuffleStyleRef.current === 'riffle') {
+          stepManualLeaves('balanced', 1);
+        }
+      },
     });
-  }, [handleDrawCards, handleFlipAll, handleResetDeck, registerGamepadActions, runExactCut, runFullRiffleSequence, runOverhandShuffle]);
+  }, [
+    bridgeManualSession,
+    cancelManualSplit,
+    handleDrawCards,
+    handleFlipAll,
+    handleResetDeck,
+    registerGamepadActions,
+    runExactCut,
+    runFullRiffleSequence,
+    runOverhandShuffle,
+    stepManualLeaves,
+  ]);
 
   // Continuous Keyboard + Gamepad Dual-Thumb Analog Loop (framerate-independent, paused when hidden)
   useEffect(() => {
@@ -1390,7 +1441,15 @@ export const CardTable: React.FC<CardTableProps> = ({
                   : 'Slide the cut marker to choose your exact split card, then press Enter or Cut Deck.'}
             </p>
             {controllerName && (
-              <p className="text-xs text-[#E6C580]">Controller active: {controllerName}</p>
+              <p className="text-xs text-[#E6C580]">
+                <button
+                  type="button"
+                  onClick={onOpenControls}
+                  className="text-left hover:underline underline-offset-4"
+                >
+                  Controller active: {controllerName}
+                </button>
+              </p>
             )}
           </div>
 
