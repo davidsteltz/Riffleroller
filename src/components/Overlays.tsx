@@ -85,7 +85,7 @@ export const HistoryDrawer: React.FC<HistoryDrawerProps> = ({ open, entries, onC
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-black/55 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex justify-end bg-black/40 backdrop-blur-[5px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="table-log-heading"
@@ -94,7 +94,7 @@ export const HistoryDrawer: React.FC<HistoryDrawerProps> = ({ open, entries, onC
       <div
         ref={panelRef}
         tabIndex={-1}
-        className="flex h-full w-full max-w-md flex-col border-l border-[#C89B54]/25 bg-[#121C18] text-[#F5F1E6] shadow-2xl focus:outline-none"
+        className="flex h-full w-full max-w-md flex-col border-l border-[#C89B54]/28 bg-[#0B0B0D]/66 text-[#F5F1E6] shadow-[0_24px_64px_rgba(0,0,0,0.72)] backdrop-blur-2xl focus:outline-none"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-[#FAF7F0]/10 px-6 py-4">
@@ -180,7 +180,7 @@ export const ControlsGuideModal: React.FC<ControlsModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/42 p-4 backdrop-blur-[5px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="controls-guide-heading"
@@ -189,7 +189,7 @@ export const ControlsGuideModal: React.FC<ControlsModalProps> = ({
       <div
         ref={modalRef}
         tabIndex={-1}
-        className="w-full max-w-2xl rounded-2xl border border-[#C89B54]/30 bg-[#121D19] p-6 text-[#F5F1E6] shadow-2xl focus:outline-none"
+        className="w-full max-w-2xl rounded-2xl border border-[#C89B54]/30 bg-[#0B0B0D]/68 p-6 text-[#F5F1E6] shadow-[0_24px_64px_rgba(0,0,0,0.72)] backdrop-blur-2xl focus:outline-none"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4 border-b border-[#FAF7F0]/10 pb-4">
@@ -357,7 +357,7 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-black/55 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex justify-end bg-black/40 backdrop-blur-[5px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="parlor-menu-heading"
@@ -367,7 +367,7 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
         id="parlor-menu-drawer"
         ref={drawerRef}
         tabIndex={-1}
-        className="flex h-full w-full max-w-sm flex-col border-l border-[#C89B54]/25 bg-[#111B17]/98 text-[#F5F1E6] shadow-2xl backdrop-blur-md focus:outline-none"
+        className="flex h-full w-full max-w-sm flex-col border-l border-[#C89B54]/28 bg-[#0B0B0D]/64 text-[#F5F1E6] shadow-[0_24px_64px_rgba(0,0,0,0.72)] backdrop-blur-2xl focus:outline-none"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-[#FAF7F0]/10 px-6 py-4">
@@ -387,7 +387,7 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
         <div className="flex-1 overflow-y-auto px-6 py-5 space-y-6">
           {/* Section 1: Workspace Navigation */}
           <nav aria-label="Tabletop modes" className="space-y-1.5">
-            <p className="text-xs font-medium text-[#B9C8C0] pb-1">Tabletop</p>
+            <p className="text-xs font-medium text-[#B6B6BC] pb-1">Tabletop</p>
             <button
               type="button"
               aria-current={mode === 'cards' ? 'page' : undefined}
@@ -398,7 +398,7 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
               className={`flex w-full items-center justify-between rounded-xl px-3.5 py-3 text-left text-sm font-medium transition-colors ${
                 mode === 'cards'
                   ? 'bg-[#C89B54]/18 text-[#FAF7F0] border border-[#C89B54]/45'
-                  : 'text-[#D2DDD7] border border-transparent hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0]'
+                  : 'text-[#E2DFD9] border border-transparent hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0]'
               }`}
             >
               <span className="inline-flex items-center gap-3">
@@ -418,7 +418,7 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
               className={`flex w-full items-center justify-between rounded-xl px-3.5 py-3 text-left text-sm font-medium transition-colors ${
                 mode === 'dice'
                   ? 'bg-[#C89B54]/18 text-[#FAF7F0] border border-[#C89B54]/45'
-                  : 'text-[#D2DDD7] border border-transparent hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0]'
+                  : 'text-[#E2DFD9] border border-transparent hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0]'
               }`}
             >
               <span className="inline-flex items-center gap-3">
@@ -431,25 +431,25 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
 
           {/* Section 2: Log & Controls Reference */}
           <div className="space-y-1.5 border-t border-[#FAF7F0]/10 pt-5">
-            <p className="text-xs font-medium text-[#B9C8C0] pb-1">Reference</p>
+            <p className="text-xs font-medium text-[#B6B6BC] pb-1">Reference</p>
             <button
               type="button"
               onClick={onOpenHistory}
-              className="flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-left text-sm font-medium text-[#D2DDD7] hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0] transition-colors"
+              className="flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-left text-sm font-medium text-[#E2DFD9] hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0] transition-colors"
             >
               <span className="inline-flex items-center gap-3">
                 <History className="h-4 w-4 text-[#C89B54] shrink-0" aria-hidden="true" />
                 Table Log
               </span>
               {historyCount > 0 && (
-                <span className="font-mono text-xs text-[#B9C8C0] tabular-nums">{historyCount}</span>
+                <span className="font-mono text-xs text-[#B6B6BC] tabular-nums">{historyCount}</span>
               )}
             </button>
 
             <button
               type="button"
               onClick={onOpenControls}
-              className="flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-left text-sm font-medium text-[#D2DDD7] hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0] transition-colors"
+              className="flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-left text-sm font-medium text-[#E2DFD9] hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0] transition-colors"
             >
               <span className="inline-flex items-center gap-3">
                 <Gamepad2 className="h-4 w-4 text-[#C89B54] shrink-0" aria-hidden="true" />
@@ -463,7 +463,7 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
 
           {/* Section 3: Table Surface, Audio & Haptics */}
           <div className="space-y-4 border-t border-[#FAF7F0]/10 pt-5">
-            <p className="text-xs font-medium text-[#B9C8C0]">Table &amp; Audio</p>
+            <p className="text-xs font-medium text-[#B6B6BC]">Table &amp; Audio</p>
 
             {/* Switchable Table Surface Finish (3×2 grid: 2 Baize · 2 Velvet · 2 Leather) */}
             <div className="space-y-2.5">
@@ -482,8 +482,8 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
                       onClick={() => onSelectTableTheme(option.id)}
                       className={`flex flex-col items-center gap-1 rounded-lg border px-2 py-2 text-center transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54] ${
                         active
-                          ? 'border-[#C89B54] bg-[#C89B54]/15 text-[#FAF7F0]'
-                          : 'border-[#FAF7F0]/12 bg-[#FAF7F0]/5 text-[#C8D4CE] hover:border-[#FAF7F0]/25 hover:text-[#FAF7F0]'
+                          ? 'border-[#C89B54] bg-[#C89B54]/18 text-[#FAF7F0]'
+                          : 'border-[#FAF7F0]/12 bg-[#FAF7F0]/[0.05] text-[#DDDAD4] hover:border-[#FAF7F0]/25 hover:text-[#FAF7F0]'
                       }`}
                     >
                       <span
@@ -494,7 +494,7 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
                       <span className="text-[11px] font-semibold leading-tight">
                         {option.shortName}
                       </span>
-                      <span className="text-[10px] leading-none text-[#B4C4BC]">
+                      <span className="text-[10px] leading-none text-[#B6B6BC]">
                         {option.materialLabel}
                       </span>
                     </button>
@@ -504,7 +504,7 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
               <div className="flex items-center justify-between gap-2 pt-0.5">
                 <div className="min-w-0">
                   <p className="text-xs font-medium text-[#D8D3C5]">Match surface to deck</p>
-                  <p className="text-[11px] text-[#B4C4BC]">
+                  <p className="text-[11px] text-[#B6B6BC]">
                     Auto-pair each deck with its default table
                   </p>
                 </div>
@@ -590,7 +590,7 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
             <div className="flex items-center justify-between border-t border-[#FAF7F0]/10 pt-3">
               <div>
                 <p className="text-xs font-medium text-[#D8D3C5]">Tarot Reversals</p>
-                <p className="text-[11px] text-[#B9C8C0]">Allow inverted cards during shuffles</p>
+                <p className="text-[11px] text-[#B6B6BC]">Allow inverted cards during shuffles</p>
               </div>
               <button
                 type="button"
@@ -598,7 +598,7 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
                 aria-pressed={tarotReversals}
                 className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
                   tarotReversals
-                    ? 'bg-[#C89B54] text-[#141A17]'
+                    ? 'bg-[#C89B54] text-[#111113]'
                     : 'bg-[#FAF7F0]/10 text-[#D8D3C5] hover:bg-[#FAF7F0]/15'
                 }`}
               >
