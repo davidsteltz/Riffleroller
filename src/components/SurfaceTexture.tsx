@@ -1,5 +1,5 @@
 import React from 'react';
-import type { TableThemeId } from '../engine/tableThemes';
+import { TABLE_THEMES, type TableThemeId } from '../engine/tableThemes';
 
 /**
  * Seamless high-DPI SVG micro-grain & textile weave data URIs.
@@ -22,15 +22,16 @@ interface SurfaceTextureProps {
 
 export const SurfaceTexture: React.FC<SurfaceTextureProps> = ({ theme, variant = 'backdrop' }) => {
   const isArena = variant === 'arena';
+  const material = TABLE_THEMES[theme].material;
 
-  const grainImage = theme === 'leather' ? LEATHER_GRAIN_SVG : FELT_GRAIN_SVG;
-  const grainSize = theme === 'leather' ? '240px 240px' : '220px 220px';
+  const grainImage = material === 'leather' ? LEATHER_GRAIN_SVG : FELT_GRAIN_SVG;
+  const grainSize = material === 'leather' ? '240px 240px' : '220px 220px';
   const grainOpacity =
-    theme === 'leather'
+    material === 'leather'
       ? isArena
-        ? 0.12
-        : 0.14
-      : theme === 'midnight'
+        ? 0.13
+        : 0.15
+      : material === 'velvet'
         ? isArena
           ? 0.08
           : 0.1
@@ -38,8 +39,9 @@ export const SurfaceTexture: React.FC<SurfaceTextureProps> = ({ theme, variant =
           ? 0.11
           : 0.13;
 
-  const weaveImage = theme === 'midnight' ? VELVET_NAP_SVG : theme === 'emerald' ? BAIZE_TWILL_SVG : null;
-  const weaveSize = theme === 'midnight' ? '6px 6px' : '8px 8px';
+  const weaveImage =
+    material === 'velvet' ? VELVET_NAP_SVG : material === 'baize' ? BAIZE_TWILL_SVG : null;
+  const weaveSize = material === 'velvet' ? '6px 6px' : '8px 8px';
   const weaveOpacity = isArena ? 0.14 : 0.11;
 
   return (

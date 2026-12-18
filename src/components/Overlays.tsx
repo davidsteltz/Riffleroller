@@ -307,6 +307,7 @@ interface ParlorMenuDrawerProps {
   historyCount: number;
   controllerName: string | null;
   tableTheme: TableThemeId;
+  matchDeckTheme: boolean;
   soundEnabled: boolean;
   soundVolume: number;
   hapticsEnabled: boolean;
@@ -316,6 +317,7 @@ interface ParlorMenuDrawerProps {
   onOpenHistory: () => void;
   onOpenControls: () => void;
   onSelectTableTheme: (theme: TableThemeId) => void;
+  onToggleMatchDeckTheme: () => void;
   onToggleSound: () => void;
   onSoundVolumeChange: (v: number) => void;
   onToggleHaptics: () => void;
@@ -330,6 +332,7 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
   historyCount,
   controllerName,
   tableTheme,
+  matchDeckTheme,
   soundEnabled,
   soundVolume,
   hapticsEnabled,
@@ -339,6 +342,7 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
   onOpenHistory,
   onOpenControls,
   onSelectTableTheme,
+  onToggleMatchDeckTheme,
   onToggleSound,
   onSoundVolumeChange,
   onToggleHaptics,
@@ -461,8 +465,8 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
           <div className="space-y-4 border-t border-[#FAF7F0]/10 pt-5">
             <p className="text-xs font-medium text-[#B9C8C0]">Table &amp; Audio</p>
 
-            {/* Switchable Table Surface Finish */}
-            <div className="space-y-2">
+            {/* Switchable Table Surface Finish (3×2 grid: 2 Baize · 2 Velvet · 2 Leather) */}
+            <div className="space-y-2.5">
               <p className="text-xs font-medium text-[#D8D3C5]">Table Surface</p>
               <div className="grid grid-cols-3 gap-1.5" role="radiogroup" aria-label="Choose table surface finish">
                 {TABLE_THEME_LIST.map((option) => {
@@ -473,24 +477,56 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
                       type="button"
                       role="radio"
                       aria-checked={active}
+                      aria-label={option.label}
+                      title={`${option.label} — ${option.subtitle}`}
                       onClick={() => onSelectTableTheme(option.id)}
-                      className={`flex flex-col items-center gap-1.5 rounded-lg border px-2 py-2.5 text-center transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54] ${
+                      className={`flex flex-col items-center gap-1 rounded-lg border px-2 py-2 text-center transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54] ${
                         active
                           ? 'border-[#C89B54] bg-[#C89B54]/15 text-[#FAF7F0]'
-                          : 'border-[#FAF7F0]/12 bg-[#FAF7F0]/5 text-[#BFC9C4] hover:border-[#FAF7F0]/25 hover:text-[#FAF7F0]'
+                          : 'border-[#FAF7F0]/12 bg-[#FAF7F0]/5 text-[#C8D4CE] hover:border-[#FAF7F0]/25 hover:text-[#FAF7F0]'
                       }`}
                     >
                       <span
-                        className="h-4 w-4 rounded-full border border-[#FAF7F0]/40 shadow-inner"
+                        className="h-4 w-4 rounded-full border border-[#FAF7F0]/45 shadow-inner"
                         style={{ backgroundColor: option.swatchHex }}
                         aria-hidden="true"
                       />
-                      <span className="text-[11px] font-medium leading-tight">
-                        {option.label.split(' ')[0]}
+                      <span className="text-[11px] font-semibold leading-tight">
+                        {option.shortName}
+                      </span>
+                      <span className="text-[10px] leading-none text-[#B4C4BC]">
+                        {option.materialLabel}
                       </span>
                     </button>
                   );
                 })}
+              </div>
+              <div className="flex items-center justify-between gap-2 pt-0.5">
+                <div className="min-w-0">
+                  <p className="text-xs font-medium text-[#D8D3C5]">Match surface to deck</p>
+                  <p className="text-[11px] text-[#B4C4BC]">
+                    Auto-pair each deck with its default table
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={matchDeckTheme}
+                  onClick={onToggleMatchDeckTheme}
+                  className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54] ${
+                    matchDeckTheme
+                      ? 'border-[#C89B54] bg-[#C89B54]/80'
+                      : 'border-[#FAF7F0]/20 bg-[#FAF7F0]/10'
+                  }`}
+                >
+                  <span className="sr-only">Match surface to deck</span>
+                  <span
+                    aria-hidden="true"
+                    className={`inline-block h-4 w-4 rounded-full bg-[#FAF7F0] shadow transition-transform ${
+                      matchDeckTheme ? 'translate-x-5' : 'translate-x-1'
+                    }`}
+                  />
+                </button>
               </div>
             </div>
 

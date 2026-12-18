@@ -10,7 +10,13 @@ import {
 } from './components/Overlays';
 import { soundEngine } from './engine/soundEngine';
 import { hapticsEngine } from './engine/hapticsEngine';
-import { TABLE_THEMES, type TableThemeId } from './engine/tableThemes';
+import type { DeckType } from './engine/decks';
+import {
+  TABLE_THEMES,
+  isValidTableThemeId,
+  resolveTableThemeForDeck,
+  type TableThemeId,
+} from './engine/tableThemes';
 import { SurfaceTexture } from './components/SurfaceTexture';
 import { useGamepadInput, type GamepadAnalogFrame } from './hooks/useGamepadInput';
 import tableFeltTexture from './assets/images/table_baize_felt_1797437003642.jpg';
@@ -26,6 +32,7 @@ interface Preferences {
   hapticIntensity: number;
   tarotReversals: boolean;
   tableTheme: TableThemeId;
+  matchDeckTheme: boolean;
 }
 
 const DEFAULT_PREFS: Preferences = {
@@ -35,6 +42,7 @@ const DEFAULT_PREFS: Preferences = {
   hapticIntensity: 0.85,
   tarotReversals: true,
   tableTheme: 'emerald',
+  matchDeckTheme: true,
 };
 
 function clampUnit(value: unknown, fallback: number, min = 0, max = 1): number {
@@ -51,8 +59,7 @@ function loadPreferences(): Preferences {
       return DEFAULT_PREFS;
     }
     const rec = parsed as Record<string, unknown>;
-    const validTheme: TableThemeId =
-      rec.tableTheme === 'midnight' || rec.tableTheme === 'leather' ? rec.tableTheme : 'emerald';
+    const validTheme: TableThemeId = isValidTableThemeId(rec.tableTheme) ? rec.tableTheme : 'emerald';
     return {
       soundEnabled: typeof rec.soundEnabled === 'boolean' ? rec.soundEnabled : DEFAULT_PREFS.soundEnabled,
       soundVolume: clampUnit(rec.soundVolume, DEFAULT_PREFS.soundVolume, 0, 1),
@@ -60,6 +67,7 @@ function loadPreferences(): Preferences {
       hapticIntensity: clampUnit(rec.hapticIntensity, DEFAULT_PREFS.hapticIntensity, 0.1, 1),
       tarotReversals: typeof rec.tarotReversals === 'boolean' ? rec.tarotReversals : DEFAULT_PREFS.tarotReversals,
       tableTheme: validTheme,
+      matchDeckTheme: typeof rec.matchDeckTheme === 'boolean' ? rec.matchDeckTheme : DEFAULT_PREFS.matchDeckTheme,
     };
   } catch {
     return DEFAULT_PREFS;
@@ -68,6 +76,7 @@ function loadPreferences(): Preferences {
 
 export default function App() {
   const [mode, setMode] = useState<TableMode>('cards');
+  const [activeDeckType, setActiveDeckType] = useState<DeckType>('standard');
   const [prefs, setPrefs] = useState<Preferences>(loadPreferences);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [controlsOpen, setControlsOpen] = useState(false);
@@ -159,7 +168,12 @@ export default function App() {
     []
   );
 
-  const activeTheme = TABLE_THEMES[prefs.tableTheme];
+  const effectiveTableTheme = resolveTableThemeForDeck(
+    activeDeckType,
+    prefs.tableTheme,
+    prefs.matchDeckTheme
+  );
+  const activeTheme = TABLE_THEMES[effectiveTableTheme];
 
   return (
     <div
@@ -174,12 +188,12 @@ export default function App() {
             alt=""
             referrerPolicy="no-referrer"
             onError={() => setFeltError(true)}
-            className={`h-full w-full scale-[1.02] object-cover blur-[0.8px] transition-all duration-500 ${activeTheme.feltOpacityClass}`}
+            className={`h-full w-full scale-[1.02] object-cover blur-[0.8px] transition-opacity duration-300 ${activeTheme.feltOpacityClass}`}
           />
         )}
-        <SurfaceTexture theme={prefs.tableTheme} variant="backdrop" />
+        <SurfaceTexture theme={effectiveTableTheme} variant="backdrop" />
         <div
-          className="absolute inset-0 transition-all duration-500"
+          className="absolute inset-0"
           style={{ background: activeTheme.vignetteBg }}
         />
       </div>
@@ -243,10 +257,11 @@ export default function App() {
         <div className={mode === 'cards' ? '' : 'hidden'} aria-hidden={mode !== 'cards'}>
           <CardTable
             isActive={mode === 'cards'}
-            tableTheme={prefs.tableTheme}
+            tableTheme={effectiveTableTheme}
             tarotReversals={prefs.tarotReversals}
             gamepadFrameRef={gamepadFrameRef}
             controllerName={controllerName}
+            onDeckTypeChange={setActiveDeckType}
             onOpenControls={() => {
               setHistoryOpen(false);
               setMenuOpen(false);
@@ -259,7 +274,7 @@ export default function App() {
         <div className={mode === 'dice' ? '' : 'hidden'} aria-hidden={mode !== 'dice'}>
           <DiceTray
             isActive={mode === 'dice'}
-            tableTheme={prefs.tableTheme}
+            tableTheme={effectiveTableTheme}
             gamepadFrameRef={gamepadFrameRef}
             controllerName={controllerName}
             onOpenControls={() => {
@@ -297,7 +312,8 @@ export default function App() {
         mode={mode}
         historyCount={history.length}
         controllerName={controllerName}
-        tableTheme={prefs.tableTheme}
+        tableTheme={effectiveTableTheme}
+        matchDeckTheme={prefs.matchDeckTheme}
         soundEnabled={prefs.soundEnabled}
         soundVolume={prefs.soundVolume}
         hapticsEnabled={prefs.hapticsEnabled}
@@ -314,7 +330,16 @@ export default function App() {
           setHistoryOpen(false);
           setControlsOpen(true);
         }}
-        onSelectTableTheme={(theme) => setPrefs((p) => ({ ...p, tableTheme: theme }))}
+        onSelectTableTheme={(theme) =>
+          setPrefs((p) => ({ ...p, tableTheme: theme, matchDeckTheme: false }))
+        }
+        onToggleMatchDeckTheme={() =>
+          setPrefs((p) => ({
+            ...p,
+            matchDeckTheme: !p.matchDeckTheme,
+            tableTheme: p.matchDeckTheme ? effectiveTableTheme : p.tableTheme,
+          }))
+        }
         onToggleSound={() => setPrefs((p) => ({ ...p, soundEnabled: !p.soundEnabled }))}
         onSoundVolumeChange={(v) => setPrefs((p) => ({ ...p, soundVolume: v }))}
         onToggleHaptics={() => setPrefs((p) => ({ ...p, hapticsEnabled: !p.hapticsEnabled }))}

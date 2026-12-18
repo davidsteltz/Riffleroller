@@ -1,11 +1,50 @@
 import React, { useState } from 'react';
 import type { DeckType, PlayingCard } from '../engine/decks';
 import cardBackFiligree from '../assets/images/card_back_filigree_1797437005036.jpg';
+import spanishCardBack from '../assets/images/spanish_card_back_1797604536531.jpg';
 import tarotCardBack from '../assets/images/tarot_card_back_1797436999247.jpg';
+import euchreCardBack from '../assets/images/euchre_card_back_1797604536496.jpg';
 import { TarotIllustration } from './TarotArt';
 
 export const CARD_BACK_FILIGREE = cardBackFiligree;
+export const SPANISH_CARD_BACK = spanishCardBack;
 export const TAROT_CARD_BACK = tarotCardBack;
+export const EUCHRE_CARD_BACK = euchreCardBack;
+
+const DECK_BACK_META: Record<
+  DeckType,
+  {
+    src: string;
+    bgClass: string;
+    scaleClass: string;
+    fallbackClass: string;
+  }
+> = {
+  standard: {
+    src: CARD_BACK_FILIGREE,
+    bgClass: 'bg-[#0E2B21]',
+    scaleClass: 'scale-[1.09]',
+    fallbackClass: 'from-[#13382B] to-[#0A1F18]',
+  },
+  spanish: {
+    src: SPANISH_CARD_BACK,
+    bgClass: 'bg-[#460B12]',
+    scaleClass: 'scale-[1.09]',
+    fallbackClass: 'from-[#5A111A] to-[#2F070C]',
+  },
+  tarot: {
+    src: TAROT_CARD_BACK,
+    bgClass: 'bg-[#081A38]',
+    scaleClass: 'scale-[1.09]',
+    fallbackClass: 'from-[#0D244D] to-[#061229]',
+  },
+  euchre: {
+    src: EUCHRE_CARD_BACK,
+    bgClass: 'bg-[#260D2E]',
+    scaleClass: 'scale-[1.08]',
+    fallbackClass: 'from-[#361341] to-[#1B0822]',
+  },
+};
 
 interface CardBackProps {
   deckType: DeckType;
@@ -13,40 +52,35 @@ interface CardBackProps {
 }
 
 export const CardBackArt: React.FC<CardBackProps> = ({ deckType, className = '' }) => {
-  const [imgError, setImgError] = useState(false);
-  const src = deckType === 'tarot' ? TAROT_CARD_BACK : CARD_BACK_FILIGREE;
-
-  const tintOverlay =
-    deckType === 'spanish'
-      ? 'bg-[#5A1E1B]/35 mix-blend-multiply'
-      : deckType === 'euchre'
-        ? 'bg-[#17304F]/30 mix-blend-multiply'
-        : '';
+  const [failedDecks, setFailedDecks] = useState<Partial<Record<DeckType, boolean>>>({});
+  const meta = DECK_BACK_META[deckType];
+  const imgError = Boolean(failedDecks[deckType]);
 
   return (
     <div
-      className={`relative overflow-hidden rounded-[12px] border border-[#EDE4CF]/80 bg-[#0E2B21] shadow-[0_8px_22px_rgba(0,0,0,0.48)] ${className}`}
+      className={`relative overflow-hidden rounded-[12px] border border-[#EDE4CF]/85 ${meta.bgClass} shadow-[0_1.5px_0_rgba(18,13,8,0.52),0_8px_22px_rgba(0,0,0,0.48)] ${className}`}
     >
       {!imgError ? (
         <img
-          src={src}
+          src={meta.src}
           alt=""
           aria-hidden="true"
           referrerPolicy="no-referrer"
-          onError={() => setImgError(true)}
-          className="h-full w-full scale-[1.09] object-cover select-none pointer-events-none"
+          onError={() => setFailedDecks((prev) => ({ ...prev, [deckType]: true }))}
+          className={`h-full w-full ${meta.scaleClass} object-cover select-none pointer-events-none`}
         />
       ) : (
-        <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#13382B] to-[#0A1F18] p-2">
+        <div
+          className={`flex h-full w-full items-center justify-center bg-gradient-to-br ${meta.fallbackClass} p-2`}
+        >
           <div className="flex h-full w-full items-center justify-center rounded-md border border-[#C89B54]/60">
             <span className="font-display text-lg text-[#C89B54]">✦</span>
           </div>
         </div>
       )}
-      {tintOverlay && <div className={`pointer-events-none absolute inset-0 ${tintOverlay}`} />}
       {/* Subtle linen-finish parlor lamp sheen */}
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/[0.09] via-transparent to-black/[0.16]" />
-      <div className="pointer-events-none absolute inset-[5px] rounded-[8px] border border-[#FAF7F0]/28" />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/[0.08] via-transparent to-black/[0.15]" />
+      <div className="pointer-events-none absolute inset-[5px] rounded-[8px] border border-[#FAF7F0]/26" />
     </div>
   );
 };

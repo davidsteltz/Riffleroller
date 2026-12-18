@@ -344,3 +344,39 @@ test('riffleKinematics models independent hand curl, diamond interlock, seam bia
   assert.equal(bridgeEnd.left.opacity, 0);
   assert.equal(bridgeEnd.bridgeSpineGlow, 0);
 });
+
+test('tableThemes exposes 6 material-balanced surfaces and authentic default deck pairings', async () => {
+  const { TABLE_THEME_LIST, DECK_DEFAULT_THEMES, isValidTableThemeId, resolveTableThemeForDeck } =
+    await import('./tableThemes');
+
+  assert.equal(TABLE_THEME_LIST.length, 6);
+  const materialCounts = TABLE_THEME_LIST.reduce<Record<string, number>>((acc, t) => {
+    acc[t.material] = (acc[t.material] ?? 0) + 1;
+    return acc;
+  }, {});
+  assert.deepEqual(materialCounts, { baize: 2, velvet: 2, leather: 2 });
+
+  assert.equal(isValidTableThemeId('claret'), true);
+  assert.equal(isValidTableThemeId('smoked'), true);
+  assert.equal(isValidTableThemeId('cognac'), true);
+  assert.equal(isValidTableThemeId('unknown'), false);
+  assert.equal(isValidTableThemeId(42), false);
+
+  assert.deepEqual(DECK_DEFAULT_THEMES, {
+    standard: 'emerald',
+    spanish: 'leather',
+    tarot: 'midnight',
+    euchre: 'claret',
+  });
+
+  // Auto-pairing on: follows deck default
+  assert.equal(resolveTableThemeForDeck('spanish', 'cognac', true), 'leather');
+  assert.equal(resolveTableThemeForDeck('euchre', 'emerald', true), 'claret');
+  assert.equal(resolveTableThemeForDeck('tarot', 'smoked', true), 'midnight');
+  assert.equal(resolveTableThemeForDeck('standard', 'claret', true), 'emerald');
+
+  // Auto-pairing off: respects manual theme across all decks
+  assert.equal(resolveTableThemeForDeck('spanish', 'cognac', false), 'cognac');
+  assert.equal(resolveTableThemeForDeck('euchre', 'smoked', false), 'smoked');
+});
+

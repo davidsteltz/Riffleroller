@@ -46,6 +46,7 @@ interface CardTableProps {
   tarotReversals: boolean;
   gamepadFrameRef: React.MutableRefObject<GamepadAnalogFrame>;
   controllerName: string | null;
+  onDeckTypeChange?: (deckType: DeckType) => void;
   onOpenControls?: () => void;
   onLogEvent: (category: 'Card Draw' | 'Deck Shuffle', summary: string, detail: string) => void;
   registerGamepadActions: (actions: {
@@ -67,6 +68,7 @@ export const CardTable: React.FC<CardTableProps> = ({
   tarotReversals,
   gamepadFrameRef,
   controllerName,
+  onDeckTypeChange,
   onOpenControls,
   onLogEvent,
   registerGamepadActions,
@@ -631,6 +633,7 @@ export const CardTable: React.FC<CardTableProps> = ({
       stopAnimation();
       const fresh = createDeck(nextType);
       setDeckType(nextType);
+      onDeckTypeChange?.(nextType);
       setCanonicalDeck(fresh);
       setDeck(fresh);
       setDrawn([]);
@@ -651,7 +654,7 @@ export const CardTable: React.FC<CardTableProps> = ({
       const def = getDeckDefinition(nextType);
       setAnnouncement(`${def.label} placed on table with ${fresh.length} cards.`);
     },
-    [stopAnimation]
+    [onDeckTypeChange, stopAnimation]
   );
 
   const handleResetDeck = useCallback(() => {
@@ -1377,7 +1380,7 @@ export const CardTable: React.FC<CardTableProps> = ({
 
   // Dynamic 3D packet thickness: packets visibly thin card-by-card while the center bridge stack grows!
   const totalInDeck = deck.length;
-  const fullStackLayers = Math.min(8, Math.max(1, Math.ceil(totalInDeck / 9)));
+  const fullStackLayers = Math.min(8, Math.max(1, Math.ceil(totalInDeck / 10)));
   const rawLeftCount = manualSession
     ? manualSession.leftRemaining.length
     : phase === 'cascading' || phase === 'bridging'
@@ -1402,7 +1405,7 @@ export const CardTable: React.FC<CardTableProps> = ({
         ? rawLeftCount === 0
           ? 0
           : Math.min(6, Math.max(1, Math.ceil(rawLeftCount / 7)))
-        : Math.max(1, Math.ceil(fullStackLayers / 2));
+        : Math.max(1, fullStackLayers - 1);
   const rightLayers =
     phase === 'bridging'
       ? Math.max(2, Math.floor(fullStackLayers / 2))
@@ -1410,7 +1413,7 @@ export const CardTable: React.FC<CardTableProps> = ({
         ? rawRightCount === 0
           ? 0
           : Math.min(6, Math.max(1, Math.ceil(rawRightCount / 7)))
-        : Math.max(1, Math.floor(fullStackLayers / 2));
+        : fullStackLayers;
   const wovenLayers =
     phase === 'bridging'
       ? Math.max(3, fullStackLayers)
@@ -1640,20 +1643,24 @@ export const CardTable: React.FC<CardTableProps> = ({
                         phase === 'bridging'
                           ? rawOffset * 0.55 * (1 - kinematics.waterfallProgress)
                           : rawOffset;
-                      const edgeTint = isLeftLayer ? '#F8E8C8' : '#DAEBE2';
-                      const edgeBorder = isLeftLayer ? '#DFBE7E' : '#A9C7B7';
+                      const edgeTint = isLeftLayer ? '#F6E6C6' : '#DCEBE2';
+                      const edgeBorder = isLeftLayer ? '#D6B67A' : '#9EBFAF';
+                      const edgeBottom = isLeftLayer ? '#8E7342' : '#587868';
                       const edgeShadow = isLeftLayer
-                        ? '-2px 2px 4px rgba(0, 0, 0, 0.44)'
-                        : '2px 2px 4px rgba(0, 0, 0, 0.44)';
+                        ? '-2px 1.5px 2px rgba(0, 0, 0, 0.42)'
+                        : '2px 1.5px 2px rgba(0, 0, 0, 0.42)';
                       return (
                         <div
                           key={i}
                           className="absolute inset-0 rounded-[12px] border"
                           style={{
                             backgroundColor: edgeTint,
-                            borderColor: edgeBorder,
+                            borderTopColor: edgeBorder,
+                            borderRightColor: edgeBorder,
+                            borderLeftColor: edgeBorder,
+                            borderBottomColor: edgeBottom,
                             boxShadow: edgeShadow,
-                            transform: `translate3d(${interlockOffset.toFixed(2)}px, ${(wovenLayers - i) * 2.1}px, 0)`,
+                            transform: `translate3d(${interlockOffset.toFixed(2)}px, ${(wovenLayers - i) * 2.2}px, 0)`,
                           }}
                         />
                       );
@@ -1728,15 +1735,27 @@ export const CardTable: React.FC<CardTableProps> = ({
                       transition: phase === 'bridging' ? 'none' : 'transform 105ms cubic-bezier(0.2, 0.9, 0.3, 1), opacity 100ms linear',
                     }}
                   >
-                    {Array.from({ length: leftLayers }).map((_, i) => (
-                      <div
-                        key={i}
-                        className="pointer-events-none absolute inset-0 rounded-[12px] border border-[#D8CEB5]/75 bg-[#F2EBDA]"
-                        style={{
-                          transform: `translate3d(${-i * 0.45}px, ${(i + 1) * 2.4}px, 0)`,
-                        }}
-                      />
-                    ))}
+                    {Array.from({ length: leftLayers }).map((_, i) => {
+                      // Paint bottom-most card first so each upper card leaves a crisp horizontal edge striation visible
+                      const depth = leftLayers - i;
+                      const isEven = depth % 2 === 0;
+                      const sideBorder = isEven ? '#BFA984' : '#D3C5A8';
+                      return (
+                        <div
+                          key={i}
+                          className="pointer-events-none absolute inset-0 rounded-[12px] border"
+                          style={{
+                            backgroundColor: isEven ? '#E6DCC5' : '#F3ECDA',
+                            borderTopColor: sideBorder,
+                            borderRightColor: sideBorder,
+                            borderLeftColor: sideBorder,
+                            borderBottomColor: '#7E6F56',
+                            boxShadow: '0 1px 0 rgba(16, 12, 8, 0.36)',
+                            transform: `translate3d(${-(depth - 1) * 0.38}px, ${depth * 2.35}px, 0)`,
+                          }}
+                        />
+                      );
+                    })}
                     <div className="relative h-full w-full overflow-hidden rounded-[12px]">
                       <CardBackArt deckType={deckType} className="relative h-full w-full" />
 
@@ -1798,15 +1817,28 @@ export const CardTable: React.FC<CardTableProps> = ({
                       transition: phase === 'bridging' ? 'none' : 'transform 105ms cubic-bezier(0.2, 0.9, 0.3, 1), opacity 100ms linear',
                     }}
                   >
-                    {Array.from({ length: rightLayers }).map((_, i) => (
-                      <div
-                        key={i}
-                        className="pointer-events-none absolute inset-0 rounded-[12px] border border-[#D8CEB5]/75 bg-[#F2EBDA]"
-                        style={{
-                          transform: `translate3d(${i * 0.45}px, ${(i + 1) * 2.4}px, 0)`,
-                        }}
-                      />
-                    ))}
+                    {Array.from({ length: rightLayers }).map((_, i) => {
+                      // Paint bottom-most card first so each upper card leaves a crisp horizontal edge striation visible
+                      const depth = rightLayers - i;
+                      const isEven = depth % 2 === 0;
+                      const xShift = isPartedOrWeaving ? (depth - 1) * 0.38 : 0;
+                      const sideBorder = isEven ? '#BFA984' : '#D3C5A8';
+                      return (
+                        <div
+                          key={i}
+                          className="pointer-events-none absolute inset-0 rounded-[12px] border"
+                          style={{
+                            backgroundColor: isEven ? '#E6DCC5' : '#F3ECDA',
+                            borderTopColor: sideBorder,
+                            borderRightColor: sideBorder,
+                            borderLeftColor: sideBorder,
+                            borderBottomColor: '#7E6F56',
+                            boxShadow: '0 1px 0 rgba(16, 12, 8, 0.36)',
+                            transform: `translate3d(${xShift}px, ${depth * 2.35}px, 0)`,
+                          }}
+                        />
+                      );
+                    })}
                     <div className="relative h-full w-full overflow-hidden rounded-[12px]">
                       <CardBackArt deckType={deckType} className="relative h-full w-full" />
 
