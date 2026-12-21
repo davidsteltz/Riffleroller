@@ -303,6 +303,53 @@ input[type="range"].tactile-slider::-moz-range-thumb {
   animation: bridge-waterfall-drop 220ms cubic-bezier(0.18, 0.9, 0.24, 1) both;
 }
 
+/* Tactile parlor wash shuffle scatter & swirl */
+@keyframes wash-swirl-card {
+  0% {
+    opacity: 0.96;
+    transform: translate3d(0px, 0px, 0) rotate(0deg) scale(1);
+  }
+  26% {
+    opacity: 1;
+    transform: translate3d(var(--wash-x1, 48px), var(--wash-y1, -24px), 0) rotate(var(--wash-r1, 24deg)) scale(0.98);
+  }
+  58% {
+    opacity: 0.98;
+    transform: translate3d(var(--wash-x2, -56px), var(--wash-y2, 22px), 0) rotate(var(--wash-r2, -32deg)) scale(1.01);
+  }
+  84% {
+    opacity: 0.96;
+    transform: translate3d(calc(var(--wash-x1, 48px) * 0.2), calc(var(--wash-y2, 22px) * 0.2), 0) rotate(calc(var(--wash-r1, 24deg) * 0.25)) scale(0.99);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0px, 0px, 0) rotate(0deg) scale(1);
+  }
+}
+
+.wash-swirl-card {
+  animation: wash-swirl-card 760ms cubic-bezier(0.28, 0.85, 0.34, 1) both;
+}
+
+/* Subtle brass glint / dust-mote shimmer around dice cup when shaking energetically */
+@keyframes cup-mote-drift {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.6);
+  }
+  30% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--mote-dx, 14px), var(--mote-dy, -18px), 0) scale(1.15);
+  }
+}
+
+.cup-mote {
+  animation: cup-mote-drift 680ms ease-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

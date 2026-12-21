@@ -1,0 +1,198 @@
+import type { DeckType, PlayingCard } from './decks';
+import type { DiceRollRule, DieInstance } from './diceEngine';
+import type { DiceMaterialPreset } from '../components/DieVisual';
+import type { HistoryEntry } from '../components/Overlays';
+
+const CARD_STATE_KEY = 'riffleroller-card-session-v1';
+const DICE_STATE_KEY = 'riffleroller-dice-session-v1';
+const HISTORY_STATE_KEY = 'riffleroller-history-v1';
+
+export interface SavedCardSession {
+  deckType: DeckType;
+  canonicalDeck: PlayingCard[];
+  deck: PlayingCard[];
+  drawn: Array<{
+    card: PlayingCard;
+    faceUp: boolean;
+    drawnAt: number;
+    dealOrder: number;
+  }>;
+  spreadLayout: 'fan' | 'grid' | 'three-card';
+  shuffleStyle: 'riffle' | 'overhand' | 'cut' | 'wash';
+  shuffleCount: number;
+}
+
+export interface SavedDiceSession {
+  dice: DieInstance[];
+  rollCount: number;
+  modifier: number;
+  rollRule: DiceRollRule;
+  materialPreset?: DiceMaterialPreset;
+}
+
+const VALID_DECK_TYPES = new Set<string>(['standard', 'spanish', 'tarot', 'euchre']);
+const VALID_SPREADS = new Set<string>(['fan', 'grid', 'three-card']);
+const VALID_STYLES = new Set<string>(['riffle', 'overhand', 'cut', 'wash']);
+const VALID_RULES = new Set<string>(['sum', 'advantage', 'disadvantage', 'drop-lowest']);
+
+function isValidCard(raw: unknown): raw is PlayingCard {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return false;
+  const c = raw as Record<string, unknown>;
+  return (
+    typeof c.id === 'string' &&
+    typeof c.deckType === 'string' &&
+    VALID_DECK_TYPES.has(c.deckType) &&
+    typeof c.name === 'string' &&
+    typeof c.shortRank === 'string' &&
+    typeof c.suit === 'string' &&
+    typeof c.suitSymbol === 'string' &&
+    typeof c.colorTone === 'string' &&
+    typeof c.numericValue === 'number' &&
+    Number.isFinite(c.numericValue)
+  );
+}
+
+function isValidDie(raw: unknown): raw is DieInstance {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return false;
+  const d = raw as Record<string, unknown>;
+  return (
+    typeof d.id === 'string' &&
+    typeof d.sides === 'number' &&
+    Number.isInteger(d.sides) &&
+    d.sides >= 2 &&
+    d.sides <= 1000 &&
+    typeof d.value === 'number' &&
+    Number.isFinite(d.value) &&
+    typeof d.held === 'boolean' &&
+    typeof d.x === 'number' &&
+    typeof d.y === 'number' &&
+    typeof d.rotation === 'number' &&
+    typeof d.finish === 'string'
+  );
+}
+
+export function loadCardSession(): SavedCardSession | null {
+  try {
+    const raw = window.localStorage.getItem(CARD_STATE_KEY);
+    if (!raw || raw.length > 180_000) return null;
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+    const rec = parsed as Record<string, unknown>;
+    if (typeof rec.deckType !== 'string' || !VALID_DECK_TYPES.has(rec.deckType)) return null;
+    if (!Array.isArray(rec.canonicalDeck) || !Array.isArray(rec.deck) || !Array.isArray(rec.drawn)) {
+      return null;
+    }
+    if (!rec.canonicalDeck.every(isValidCard) || !rec.deck.every(isValidCard)) return null;
+    const validDrawn = rec.drawn.filter((item): item is SavedCardSession['drawn'][number] => {
+      if (!item || typeof item !== 'object' || Array.isArray(item)) return false;
+      const e = item as Record<string, unknown>;
+      return (
+        isValidCard(e.card) &&
+        typeof e.faceUp === 'boolean' &&
+        typeof e.drawnAt === 'number' &&
+        typeof e.dealOrder === 'number'
+      );
+    });
+    if (validDrawn.length !== rec.drawn.length) return null;
+    if (rec.deck.length + validDrawn.length !== rec.canonicalDeck.length) return null;
+
+    return {
+      deckType: rec.deckType as DeckType,
+      canonicalDeck: rec.canonicalDeck,
+      deck: rec.deck,
+      drawn: validDrawn,
+      spreadLayout:
+        typeof rec.spreadLayout === 'string' && VALID_SPREADS.has(rec.spreadLayout)
+          ? (rec.spreadLayout as SavedCardSession['spreadLayout'])
+          : 'fan',
+      shuffleStyle:
+        typeof rec.shuffleStyle === 'string' && VALID_STYLES.has(rec.shuffleStyle)
+          ? (rec.shuffleStyle as SavedCardSession['shuffleStyle'])
+          : 'riffle',
+      shuffleCount:
+        typeof rec.shuffleCount === 'number' && Number.isFinite(rec.shuffleCount) && rec.shuffleCount >= 0
+          ? Math.trunc(rec.shuffleCount)
+          : 0,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function saveCardSession(session: SavedCardSession): void {
+  try {
+    window.localStorage.setItem(CARD_STATE_KEY, JSON.stringify(session));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+export function loadDiceSession(): SavedDiceSession | null {
+  try {
+    const raw = window.localStorage.getItem(DICE_STATE_KEY);
+    if (!raw || raw.length > 32_000) return null;
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+    const rec = parsed as Record<string, unknown>;
+    if (!Array.isArray(rec.dice) || !rec.dice.every(isValidDie) || rec.dice.length > 12) {
+      return null;
+    }
+    return {
+      dice: rec.dice,
+      rollCount:
+        typeof rec.rollCount === 'number' && Number.isFinite(rec.rollCount) && rec.rollCount >= 0
+          ? Math.trunc(rec.rollCount)
+          : 0,
+      modifier:
+        typeof rec.modifier === 'number' && Number.isFinite(rec.modifier)
+          ? Math.max(-99, Math.min(99, Math.trunc(rec.modifier)))
+          : 0,
+      rollRule:
+        typeof rec.rollRule === 'string' && VALID_RULES.has(rec.rollRule)
+          ? (rec.rollRule as DiceRollRule)
+          : 'sum',
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function saveDiceSession(session: SavedDiceSession): void {
+  try {
+    window.localStorage.setItem(DICE_STATE_KEY, JSON.stringify(session));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+export function loadHistoryEntries(): HistoryEntry[] {
+  try {
+    const raw = window.localStorage.getItem(HISTORY_STATE_KEY);
+    if (!raw || raw.length > 48_000) return [];
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter((item): item is HistoryEntry => {
+        if (!item || typeof item !== 'object' || Array.isArray(item)) return false;
+        const e = item as Record<string, unknown>;
+        return (
+          typeof e.id === 'string' &&
+          typeof e.timestamp === 'string' &&
+          (e.category === 'Card Draw' || e.category === 'Deck Shuffle' || e.category === 'Dice Roll') &&
+          typeof e.summary === 'string' &&
+          typeof e.detail === 'string'
+        );
+      })
+      .slice(0, 60);
+  } catch {
+    return [];
+  }
+}
+
+export function saveHistoryEntries(entries: HistoryEntry[]): void {
+  try {
+    window.localStorage.setItem(HISTORY_STATE_KEY, JSON.stringify(entries.slice(0, 60)));
+  } catch {
+    // Ignore storage quota errors
+  }
+}

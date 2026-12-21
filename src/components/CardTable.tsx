@@ -19,6 +19,7 @@ import {
   finishManualRiffle,
   stepManualRiffleBalanced,
   stepManualRiffleSide,
+  washShuffle,
   type ManualRiffleSession,
   type RifflePlan,
   type ShuffleStyle,
@@ -26,10 +27,23 @@ import {
 import { computeRiffleKinematics } from '../engine/riffleKinematics';
 import { soundEngine } from '../engine/soundEngine';
 import { hapticsEngine } from '../engine/hapticsEngine';
+import { getTarotCardReading } from '../engine/tarotMeanings';
+import { loadCardSession, saveCardSession } from '../engine/sessionStorage';
 import { TABLE_THEMES, type TableThemeId } from '../engine/tableThemes';
 import type { GamepadAnalogFrame } from '../hooks/useGamepadInput';
 import { CardBackArt, InteractiveCard } from './CardVisual';
 import { TableFrame } from './TableFrame';
+
+const WASH_SCATTER_CARDS: Array<{ x1: number; y1: number; r1: number; x2: number; y2: number; r2: number; delayMs: number }> = [
+  { x1: -72, y1: -32, r1: -28, x2: 52, y2: 26, r2: 34, delayMs: 0 },
+  { x1: 68, y1: -26, r1: 24, x2: -60, y2: 22, r2: -22, delayMs: 25 },
+  { x1: -48, y1: 30, r1: 18, x2: 72, y2: -20, r2: -35, delayMs: 45 },
+  { x1: 44, y1: 34, r1: -20, x2: -54, y2: -32, r2: 28, delayMs: 15 },
+  { x1: -86, y1: 6, r1: -40, x2: 32, y2: -38, r2: 18, delayMs: 60 },
+  { x1: 82, y1: -4, r1: 36, x2: -36, y2: 36, r2: -26, delayMs: 35 },
+  { x1: 8, y1: -42, r1: 12, x2: -14, y2: 38, r2: -14, delayMs: 50 },
+  { x1: -12, y1: 42, r1: -16, x2: 18, y2: -36, r2: 22, delayMs: 10 },
+];
 
 type SpreadLayout = 'fan' | 'grid' | 'three-card';
 
@@ -60,7 +74,7 @@ interface CardTableProps {
   }) => void;
 }
 
-type RifflePhase = 'idle' | 'splitting' | 'cascading' | 'bridging' | 'overhand' | 'cutting';
+type RifflePhase = 'idle' | 'splitting' | 'cascading' | 'bridging' | 'overhand' | 'cutting' | 'washing';
 
 export const CardTable: React.FC<CardTableProps> = ({
   isActive,
@@ -73,15 +87,53 @@ export const CardTable: React.FC<CardTableProps> = ({
   onLogEvent,
   registerGamepadActions,
 }) => {
-  const [deckType, setDeckType] = useState<DeckType>('standard');
-  const [canonicalDeck, setCanonicalDeck] = useState<PlayingCard[]>(() => createDeck('standard'));
-  const [deck, setDeck] = useState<PlayingCard[]>(() => createDeck('standard'));
-  const [drawn, setDrawn] = useState<DrawnCardItem[]>([]);
-  const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
-  const [spreadLayout, setSpreadLayout] = useState<SpreadLayout>('fan');
-  const [shuffleStyle, setShuffleStyle] = useState<ShuffleStyle>('riffle');
-  const [shuffleCount, setShuffleCount] = useState(0);
-  const [announcement, setAnnouncement] = useState('Standard 52 deck ready on the table.');
+  const initialCardSessionRef = useRef<ReturnType<typeof loadCardSession> | undefined>(undefined);
+  if (initialCardSessionRef.current === undefined) {
+    initialCardSessionRef.current = loadCardSession();
+  }
+  const initialCardSession = initialCardSessionRef.current;
+
+  const [deckType, setDeckType] = useState<DeckType>(() => initialCardSession?.deckType ?? 'standard');
+  const [canonicalDeck, setCanonicalDeck] = useState<PlayingCard[]>(() =>
+    initialCardSession ? initialCardSession.canonicalDeck : createDeck('standard')
+  );
+  const [deck, setDeck] = useState<PlayingCard[]>(() =>
+    initialCardSession ? initialCardSession.deck : createDeck('standard')
+  );
+  const [drawn, setDrawn] = useState<DrawnCardItem[]>(() =>
+    initialCardSession ? initialCardSession.drawn : []
+  );
+  const [selectedCardId, setSelectedCardId] = useState<string | null>(() =>
+    initialCardSession?.drawn[0]?.card.id ?? null
+  );
+  const [spreadLayout, setSpreadLayout] = useState<SpreadLayout>(
+    () => initialCardSession?.spreadLayout ?? 'fan'
+  );
+  const [shuffleStyle, setShuffleStyle] = useState<ShuffleStyle>(
+    () => initialCardSession?.shuffleStyle ?? 'riffle'
+  );
+  const [shuffleCount, setShuffleCount] = useState(() => initialCardSession?.shuffleCount ?? 0);
+  const [announcement, setAnnouncement] = useState('Card table ready.');
+
+  // Sync restored deck type upward once on mount so paired table themes match immediately
+  useEffect(() => {
+    if (initialCardSession?.deckType) {
+      onDeckTypeChange?.(initialCardSession.deckType);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    saveCardSession({
+      deckType,
+      canonicalDeck,
+      deck,
+      drawn,
+      spreadLayout,
+      shuffleStyle,
+      shuffleCount,
+    });
+  }, [deckType, canonicalDeck, deck, drawn, spreadLayout, shuffleStyle, shuffleCount]);
 
   // Tactile shuffle visual state
   const [phase, setPhase] = useState<RifflePhase>('idle');
@@ -97,6 +149,8 @@ export const CardTable: React.FC<CardTableProps> = ({
   // Refs for low-latency interaction without stale closures
   const deckRef = useRef(deck);
   deckRef.current = deck;
+  const drawnRef = useRef(drawn);
+  drawnRef.current = drawn;
   const deckTypeRef = useRef(deckType);
   deckTypeRef.current = deckType;
   const shuffleStyleRef = useRef(shuffleStyle);
@@ -627,6 +681,30 @@ export const CardTable: React.FC<CardTableProps> = ({
     [onLogEvent, scheduleTimeout, stopAnimation]
   );
 
+  /** Full parlor tabletop wash (casino scramble) shuffle */
+  const runWashShuffle = useCallback(() => {
+    if (deckRef.current.length <= 1 || phaseRef.current !== 'idle') return;
+    stopAnimation();
+    setPhase('washing');
+    soundEngine.playWashSwirl();
+    hapticsEngine.pulseDeckTension(0.55);
+
+    scheduleTimeout(() => {
+      const nextDeck = washShuffle(
+        deckRef.current,
+        deckTypeRef.current === 'tarot' && tarotReversalsRef.current
+      );
+      setDeck(nextDeck);
+      setShuffleCount((c) => c + 1);
+      setPhase('idle');
+      soundEngine.playBridgeSpring();
+      hapticsEngine.pulseBridgeSnap();
+      const def = getDeckDefinition(deckTypeRef.current);
+      setAnnouncement(`Wash shuffled ${def.label}.`);
+      onLogEvent('Deck Shuffle', `Wash shuffle — ${def.label}`, `${nextDeck.length} cards scrambled across felt`);
+    }, 780);
+  }, [onLogEvent, scheduleTimeout, stopAnimation]);
+
   /** Switch between Standard 52, Spanish 48, Tarot 78, Euchre 24 */
   const handleSelectDeck = useCallback(
     (nextType: DeckType) => {
@@ -811,6 +889,22 @@ export const CardTable: React.FC<CardTableProps> = ({
     setSelectedCardId(null);
   }, []);
 
+  const handleReturnCardToBottom = useCallback(
+    (cardId: string) => {
+      const target = drawnRef.current.find((i) => i.card.id === cardId);
+      if (!target) return;
+      const remaining = drawnRef.current.filter((i) => i.card.id !== cardId);
+      setDrawn(remaining);
+      setDeck((current) => [...current, target.card]);
+      setSelectedCardId(remaining[0]?.card.id ?? null);
+      soundEngine.playCardFlip(0);
+      hapticsEngine.pulseCardTap();
+      setAnnouncement(`Returned ${target.card.name} to the bottom of the deck.`);
+      onLogEvent('Card Draw', `Returned ${target.card.name} to bottom`, 'Single card tucked back under deck');
+    },
+    [onLogEvent]
+  );
+
   // Register gamepad face buttons & D-pad only when Card Table is the active view
   useEffect(() => {
     if (!isActive) return;
@@ -832,6 +926,7 @@ export const CardTable: React.FC<CardTableProps> = ({
       tertiary: () => {
         if (shuffleStyleRef.current === 'cut') runExactCut();
         else if (shuffleStyleRef.current === 'overhand') runOverhandShuffle();
+        else if (shuffleStyleRef.current === 'wash') runWashShuffle();
         else runFullRiffleSequence();
       },
       reset: () => handleResetDeck(),
@@ -870,6 +965,7 @@ export const CardTable: React.FC<CardTableProps> = ({
     runExactCut,
     runFullRiffleSequence,
     runOverhandShuffle,
+    runWashShuffle,
     stepManualLeaves,
   ]);
 
@@ -1044,6 +1140,8 @@ export const CardTable: React.FC<CardTableProps> = ({
           }
         } else if (shuffleStyleRef.current === 'overhand') {
           runOverhandShuffle();
+        } else if (shuffleStyleRef.current === 'wash') {
+          runWashShuffle();
         } else if (shuffleStyleRef.current === 'cut') {
           runExactCut();
         }
@@ -1200,6 +1298,7 @@ export const CardTable: React.FC<CardTableProps> = ({
     runAutoCascade,
     runExactCut,
     runOverhandShuffle,
+    runWashShuffle,
     stepManualLeaves,
   ]);
 
@@ -1258,6 +1357,9 @@ export const CardTable: React.FC<CardTableProps> = ({
     } else if (shuffleStyle === 'overhand' && Math.abs(totalDy) > 48) {
       ds.active = false;
       runOverhandShuffle();
+    } else if (shuffleStyle === 'wash' && Math.hypot(totalDx, totalDy) > 42) {
+      ds.active = false;
+      runWashShuffle();
     } else if (shuffleStyle === 'cut') {
       const rect = e.currentTarget.getBoundingClientRect();
       const rel = Math.max(0.05, Math.min(0.95, (e.clientX - rect.left) / rect.width));
@@ -1514,7 +1616,7 @@ export const CardTable: React.FC<CardTableProps> = ({
       <TableFrame theme={tableTheme} ariaLabel="Interactive card deck and shuffle table">
         <div className="flex flex-col items-center justify-between gap-5 lg:flex-row lg:items-center lg:gap-5">
           {/* Left Context & Shuffle Style Switcher */}
-          <div className="w-full max-w-sm lg:w-[216px] xl:w-[232px] shrink-0 space-y-3.5 text-center lg:text-left">
+          <div className="w-full max-w-sm lg:w-[244px] xl:w-[262px] shrink-0 space-y-3.5 text-center lg:text-left">
             <div>
               <h1 className="font-display optical-align text-2xl sm:text-[1.65rem] font-semibold text-[#FAF7F0]">
                 {deckDef.label}
@@ -1523,13 +1625,14 @@ export const CardTable: React.FC<CardTableProps> = ({
             </div>
 
             <div
-              className="inline-flex items-center gap-1 rounded-lg p-1 border border-[#FAF7F0]/10"
+              className="inline-flex max-w-full flex-wrap items-center justify-center lg:justify-start gap-0.5 rounded-lg p-1 border border-[#FAF7F0]/10"
               style={{ backgroundColor: themeConfig.controlTrayBg }}
             >
               {(
                 [
                   { id: 'riffle', label: 'Riffle' },
                   { id: 'overhand', label: 'Overhand' },
+                  { id: 'wash', label: 'Wash' },
                   { id: 'cut', label: 'Cut' },
                 ] as Array<{ id: ShuffleStyle; label: string }>
               ).map((style) => {
@@ -1552,7 +1655,7 @@ export const CardTable: React.FC<CardTableProps> = ({
                       setActiveLeaves([]);
                       setPhase('idle');
                     }}
-                    className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                    className={`rounded-md px-2.5 py-1.5 text-[11.5px] font-medium transition-colors whitespace-nowrap shrink-0 ${
                       active
                         ? 'bg-[#FAF7F0] text-[#111915] font-semibold'
                         : 'text-[#DCE6E0] hover:text-[#FAF7F0]'
@@ -1569,7 +1672,9 @@ export const CardTable: React.FC<CardTableProps> = ({
                 ? 'Drag down to weave a 1:1 Faro (lean left or right to clump), pull dual controller sticks or touch thumbs, or hold Q / E.'
                 : shuffleStyle === 'overhand'
                   ? 'Drag vertically on the stack or press Space to strip and layer packets.'
-                  : 'Slide the cut marker to choose your exact split card, then press Enter or Cut Deck.'}
+                  : shuffleStyle === 'wash'
+                    ? 'Swipe across the felt or press Space to swirl and scramble the full deck.'
+                    : 'Slide the cut marker to choose your exact split card, then press Enter or Cut Deck.'}
             </p>
             {controllerName && (
               <p className="text-xs text-[#E8C882]">
@@ -1720,8 +1825,36 @@ export const CardTable: React.FC<CardTableProps> = ({
                   </div>
                 )}
 
+                {/* Swirling Tabletop Wash Shuffle Cards */}
+                {phase === 'washing' && (
+                  <div className="pointer-events-none absolute inset-0 z-40 flex items-center justify-center" aria-hidden="true">
+                    {WASH_SCATTER_CARDS.map((card, i) => (
+                      <div
+                        key={i}
+                        className="wash-swirl-card absolute h-[180px] w-[128px] sm:h-[224px] sm:w-[160px]"
+                        style={
+                          {
+                            animationDelay: `${card.delayMs}ms`,
+                            '--wash-x1': `${card.x1}px`,
+                            '--wash-y1': `${card.y1}px`,
+                            '--wash-r1': `${card.r1}deg`,
+                            '--wash-x2': `${card.x2}px`,
+                            '--wash-y2': `${card.y2}px`,
+                            '--wash-r2': `${card.r2}deg`,
+                          } as React.CSSProperties
+                        }
+                      >
+                        <CardBackArt
+                          deckType={deckType}
+                          className="h-full w-full shadow-[0_12px_24px_rgba(0,0,0,0.46)]"
+                        />
+                      </div>
+                    ))}
+                  </div>
+                )}
+
                 {/* Left Packet (corner-to-corner V-interlock + live thumb curl + split seam glint) */}
-                {leftLayers > 0 && (
+                {leftLayers > 0 && phase !== 'washing' && (
                   <div
                     className="absolute z-20 h-[214px] w-[152px] sm:h-[268px] sm:w-[192px] will-change-transform"
                     style={{
@@ -1803,7 +1936,7 @@ export const CardTable: React.FC<CardTableProps> = ({
                 )}
 
                 {/* Right Packet (corner-to-corner V-interlock + live thumb curl + split seam glint) */}
-                {rightLayers > 0 && (
+                {rightLayers > 0 && phase !== 'washing' && (
                   <div
                     className="absolute z-20 h-[214px] w-[152px] sm:h-[268px] sm:w-[192px] will-change-transform"
                     style={{
@@ -2083,6 +2216,16 @@ export const CardTable: React.FC<CardTableProps> = ({
                   <Shuffle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   Strip Pass
                 </button>
+              ) : shuffleStyle === 'wash' ? (
+                <button
+                  type="button"
+                  disabled={deck.length <= 1 || phase === 'washing'}
+                  onClick={runWashShuffle}
+                  className="flex items-center justify-center gap-1.5 rounded-xl border border-[#C89B54]/45 bg-[#C89B54]/14 px-3 py-2.5 text-xs font-medium text-[#F5DFB0] hover:bg-[#C89B54]/24 disabled:opacity-40 transition-colors whitespace-nowrap"
+                >
+                  <Shuffle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  Wash Deck
+                </button>
               ) : (
                 <button
                   type="button"
@@ -2237,24 +2380,25 @@ export const CardTable: React.FC<CardTableProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
             <h2 className="font-display optical-align text-lg font-semibold text-[#FAF7F0]">Table Spread</h2>
-            {selectedDrawn && selectedDrawn.faceUp && (
-              <p className="text-xs text-[#DCE6E0]">
-                <span className="font-semibold text-[#F0DFBA]">
-                  {selectedDrawn.card.name}
-                  {selectedDrawn.card.deckType === 'tarot' && selectedDrawn.card.reversed ? ' (Reversed)' : ''}
-                </span>
-                {selectedDrawn.card.isMajorArcana && (
-                  <>
-                    <span aria-hidden="true" className="mx-1.5 text-[#C89B54]/60">·</span>
-                    <span>
-                      {selectedDrawn.card.reversed
-                        ? selectedDrawn.card.reversedMeaning
-                        : selectedDrawn.card.uprightMeaning}
-                    </span>
-                  </>
-                )}
-              </p>
-            )}
+            {selectedDrawn && selectedDrawn.faceUp && (() => {
+              const reading = getTarotCardReading(selectedDrawn.card);
+              return (
+                <p className="text-xs text-[#DCE6E0] max-w-2xl leading-relaxed" data-testid="selected-card-reading">
+                  <span className="font-semibold text-[#F0DFBA]">
+                    {selectedDrawn.card.name}
+                    {reading?.orientation === 'Reversed' ? ' (Reversed)' : ''}
+                  </span>
+                  {reading && (
+                    <>
+                      <span aria-hidden="true" className="mx-1.5 text-[#C89B54]/60">·</span>
+                      <span className="text-[#E6C584]">{reading.tag}</span>
+                      <span aria-hidden="true" className="mx-1.5 text-[#C89B54]/60">·</span>
+                      <span>{reading.meaning}</span>
+                    </>
+                  )}
+                </p>
+              );
+            })()}
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
@@ -2295,7 +2439,19 @@ export const CardTable: React.FC<CardTableProps> = ({
             </div>
 
             {drawn.length > 0 && (
-              <div className="flex items-center gap-2.5">
+              <div className="flex flex-wrap items-center gap-2.5">
+                {selectedDrawn && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => handleReturnCardToBottom(selectedDrawn.card.id)}
+                      className="text-xs font-medium text-[#E8C882] hover:text-[#F4D594] underline-offset-4 hover:underline whitespace-nowrap"
+                    >
+                      Return Card to Bottom
+                    </button>
+                    <span aria-hidden="true" className="text-[#FAF7F0]/25">/</span>
+                  </>
+                )}
                 <button
                   type="button"
                   onClick={handleFlipAll}

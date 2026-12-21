@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Dices, Plus, RotateCcw, Trash2, Unlock, X } from 'lucide-react';
+import { Minus, Dices, Plus, RotateCcw, Trash2, Unlock, X } from 'lucide-react';
 import {
   DICE_PRESETS,
   DIE_TYPES,
@@ -7,18 +7,40 @@ import {
   MIN_CUSTOM_SIDES,
   appendDieToPool,
   castDicePool,
+  clampDiceModifier,
   createDiceFromSides,
+  rerollSingleDie,
   sanitizeDieSides,
   summarizeDicePool,
+  type DiceRollRule,
   type DieInstance,
   type DieSides,
 } from '../engine/diceEngine';
 import { soundEngine } from '../engine/soundEngine';
 import { hapticsEngine } from '../engine/hapticsEngine';
+import { loadDiceSession, saveDiceSession } from '../engine/sessionStorage';
 import { TABLE_THEMES, type TableThemeId } from '../engine/tableThemes';
 import type { GamepadAnalogFrame } from '../hooks/useGamepadInput';
 import { DICE_MATERIAL_OPTIONS, DieVisual, type DiceMaterialPreset } from './DieVisual';
 import { TableFrame } from './TableFrame';
+
+const CUP_MOTES: Array<{ angleDeg: number; dx: number; dy: number; delayMs: number; size: number }> = [
+  { angleDeg: -35, dx: 22, dy: -16, delayMs: 0, size: 3.5 },
+  { angleDeg: 25, dx: 24, dy: 12, delayMs: 110, size: 3 },
+  { angleDeg: 85, dx: 6, dy: 24, delayMs: 220, size: 2.5 },
+  { angleDeg: 145, dx: -22, dy: 18, delayMs: 320, size: 3.5 },
+  { angleDeg: -145, dx: -24, dy: -14, delayMs: 180, size: 3 },
+  { angleDeg: -95, dx: -8, dy: -26, delayMs: 410, size: 2.5 },
+  { angleDeg: -10, dx: 26, dy: -6, delayMs: 280, size: 2.5 },
+  { angleDeg: 175, dx: -26, dy: 2, delayMs: 60, size: 3 },
+];
+
+const ROLL_RULES: Array<{ id: DiceRollRule; label: string; title: string }> = [
+  { id: 'sum', label: 'Sum', title: 'Add all dice together' },
+  { id: 'advantage', label: 'Adv', title: 'Keep single highest die' },
+  { id: 'disadvantage', label: 'Dis', title: 'Keep single lowest die' },
+  { id: 'drop-lowest', label: 'Drop Low', title: 'Drop the lowest die (e.g. 4d6)' },
+];
 
 const MAX_DICE = 12;
 
@@ -68,14 +90,24 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
   onLogEvent,
   registerGamepadActions,
 }) => {
-  const [dice, setDice] = useState<DieInstance[]>(() => createDiceFromSides([6, 6, 20]));
+  const initialSessionRef = useRef<ReturnType<typeof loadDiceSession> | undefined>(undefined);
+  if (initialSessionRef.current === undefined) {
+    initialSessionRef.current = loadDiceSession();
+  }
+  const initialSession = initialSessionRef.current;
+
+  const [dice, setDice] = useState<DieInstance[]>(() =>
+    initialSession ? initialSession.dice : createDiceFromSides([6, 6, 20])
+  );
   const [materialPreset, setMaterialPreset] = useState<DiceMaterialPreset>(loadDiceMaterial);
   const [tumbleValues, setTumbleValues] = useState<Record<string, number>>({});
   const [isShaking, setIsShaking] = useState(false);
   const [isRolling, setIsRolling] = useState(false);
   const [shakeEnergy, setShakeEnergy] = useState(0); // 0..1
-  const [rollCount, setRollCount] = useState(0);
-  const [announcement, setAnnouncement] = useState('Dice tray ready with 2d6 and 1d20.');
+  const [rollCount, setRollCount] = useState(() => initialSession?.rollCount ?? 0);
+  const [modifier, setModifier] = useState(() => initialSession?.modifier ?? 0);
+  const [rollRule, setRollRule] = useState<DiceRollRule>(() => initialSession?.rollRule ?? 'sum');
+  const [announcement, setAnnouncement] = useState('Dice tray ready.');
   const [customOpen, setCustomOpen] = useState(false);
   const [customSidesInput, setCustomSidesInput] = useState('30');
   const [customError, setCustomError] = useState<string | null>(null);
@@ -90,6 +122,10 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
   shakeEnergyRef.current = shakeEnergy;
   const isShakingRef = useRef(isShaking);
   isShakingRef.current = isShaking;
+  const modifierRef = useRef(modifier);
+  modifierRef.current = modifier;
+  const rollRuleRef = useRef(rollRule);
+  rollRuleRef.current = rollRule;
 
   const keyHoldRef = useRef(false);
   const tumbleTimersRef = useRef<number[]>([]);
@@ -100,8 +136,21 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
   });
   const buttonHoldStartRef = useRef<number | null>(null);
 
-  const summary = useMemo(() => summarizeDicePool(dice), [dice]);
+  const summary = useMemo(
+    () => summarizeDicePool(dice, { rule: rollRule, modifier }),
+    [dice, rollRule, modifier]
+  );
+  const droppedSet = useMemo(() => new Set(summary.droppedIds), [summary.droppedIds]);
   const themeConfig = TABLE_THEMES[tableTheme];
+
+  useEffect(() => {
+    saveDiceSession({
+      dice,
+      rollCount,
+      modifier,
+      rollRule,
+    });
+  }, [dice, rollCount, modifier, rollRule]);
 
   const clearTumbleTimers = useCallback(() => {
     tumbleTimersRef.current.forEach((id) => window.clearTimeout(id));
@@ -173,12 +222,66 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
       }, 450);
       tumbleTimersRef.current.push(settleTimerId);
 
-      const nextSummary = summarizeDicePool(nextPool);
-      const breakdown = nextPool.map((d) => `d${d.sides}:${d.value}${d.held ? '(held)' : ''}`).join(', ');
-      setAnnouncement(`Rolled ${nextSummary.notation} for a total of ${nextSummary.total}.`);
-      onLogEvent('Dice Roll', `Total ${nextSummary.total} (${nextSummary.notation})`, breakdown);
+      const nextSummary = summarizeDicePool(nextPool, {
+        rule: rollRuleRef.current,
+        modifier: modifierRef.current,
+      });
+      const modStr =
+        nextSummary.modifier === 0
+          ? ''
+          : nextSummary.modifier > 0
+          ? ` + ${nextSummary.modifier}`
+          : ` - ${Math.abs(nextSummary.modifier)}`;
+      const ruleLabel =
+        nextSummary.rule === 'sum'
+          ? ''
+          : nextSummary.rule === 'advantage'
+          ? ' [Adv]'
+          : nextSummary.rule === 'disadvantage'
+          ? ' [Dis]'
+          : ' [Drop Low]';
+      const breakdown = nextPool
+        .map((d) => `d${d.sides}:${d.value}${d.held ? '(held)' : ''}`)
+        .join(', ');
+      setAnnouncement(
+        `Rolled ${nextSummary.notation}${ruleLabel}${modStr} for a final total of ${nextSummary.finalTotal}.`
+      );
+      onLogEvent(
+        'Dice Roll',
+        `Total ${nextSummary.finalTotal} (${nextSummary.notation}${ruleLabel}${modStr})`,
+        breakdown
+      );
     },
     [clearTumbleTimers, onLogEvent]
+  );
+
+  const handleRerollSingleDie = useCallback(
+    (dieId: string) => {
+      const target = diceRef.current.find((d) => d.id === dieId);
+      if (!target) return;
+      const nextPool = rerollSingleDie(diceRef.current, dieId);
+      const updated = nextPool.find((d) => d.id === dieId);
+      if (!updated) return;
+
+      const pan = Math.max(-0.75, Math.min(0.75, ((target.x - 50) / 50) * 0.78));
+      soundEngine.playDiceCast(1, 0.52, materialRef.current, [pan]);
+      hapticsEngine.pulseCardTap();
+
+      setDice(nextPool);
+      setRollCount((c) => c + 1);
+
+      const nextSummary = summarizeDicePool(nextPool, {
+        rule: rollRuleRef.current,
+        modifier: modifierRef.current,
+      });
+      setAnnouncement(`Rerolled d${updated.sides} to ${updated.value}. New total ${nextSummary.finalTotal}.`);
+      onLogEvent(
+        'Dice Roll',
+        `Rerolled d${updated.sides} → ${updated.value}`,
+        `Total now ${nextSummary.finalTotal} (${nextSummary.notation})`
+      );
+    },
+    [onLogEvent]
   );
 
   const handleAddDie = useCallback((sides: DieSides) => {
@@ -637,13 +740,39 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
           style={{ backgroundColor: themeConfig.arenaInnerBg }}
           className="relative h-[300px] sm:h-[330px] w-full cursor-grab active:cursor-grabbing select-none touch-none overflow-hidden rounded-xl border border-[#C89B54]/30 shadow-[inset_0_8px_28px_rgba(0,0,0,0.48)]"
         >
-          {/* Subtle Brass Leather Cup Ring when Shaking */}
+          {/* Subtle Brass Leather Cup Ring when Shaking + Glint Dust Motes on Energetic Shakes */}
           <div
             aria-hidden="true"
-            className={`pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-dashed border-[#C89B54]/60 bg-[#241A15]/45 transition-all duration-200 ${
+            className={`pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-dashed border-[#C89B54]/60 bg-[#241A15]/45 transition-[opacity,transform] duration-200 ${
               isShaking ? 'h-48 w-48 opacity-100 scale-100' : 'h-32 w-32 opacity-0 scale-75'
             }`}
           />
+          {isShaking && shakeEnergy > 0.35 && (
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+              {CUP_MOTES.map((mote, i) => {
+                const rad = (mote.angleDeg * Math.PI) / 180;
+                const radius = 84;
+                return (
+                  <span
+                    key={i}
+                    className="cup-mote absolute left-1/2 top-1/2 rounded-full bg-[#F5D68E]"
+                    style={
+                      {
+                        width: `${mote.size}px`,
+                        height: `${mote.size}px`,
+                        marginLeft: `${Math.cos(rad) * radius}px`,
+                        marginTop: `${Math.sin(rad) * radius}px`,
+                        animationDelay: `${mote.delayMs}ms`,
+                        boxShadow: '0 0 6px rgba(245, 214, 142, 0.85)',
+                        '--mote-dx': `${mote.dx}px`,
+                        '--mote-dy': `${mote.dy}px`,
+                      } as React.CSSProperties
+                    }
+                  />
+                );
+              })}
+            </div>
+          )}
 
           {dice.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center gap-3 px-4 text-center">
@@ -683,7 +812,9 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
                     transientValue={tumbleValues[die.id]}
                     isShaking={isShaking}
                     isRolling={isRolling}
+                    dropped={droppedSet.has(die.id)}
                     onToggleHold={() => handleToggleHold(die.id)}
+                    onReroll={() => handleRerollSingleDie(die.id)}
                   />
                 </div>
               );
@@ -700,34 +831,112 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
 
         {/* Bottom Control Strip: Total Readout + Tactile Shake & Cast Controls */}
         <div className="mt-5 flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-          {/* Clean Unboxed Total & Breakdown (zero pills) */}
-          <div data-testid="dice-total-summary" className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-            <div className="flex items-baseline gap-2">
-              <span className="text-xs font-medium text-[#DCE6E0]">Total</span>
-              <span className="font-mono text-3xl font-semibold text-[#FAF7F0] tabular-nums">
-                {summary.total}
-              </span>
+          {/* Clean Unboxed Total & RPG Rule/Modifier Controls */}
+          <div className="flex flex-col gap-3">
+            <div data-testid="dice-total-summary" className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+              <div className="flex items-baseline gap-2">
+                <span className="text-xs font-medium text-[#DCE6E0]">Total</span>
+                <span className="font-mono text-3xl font-semibold text-[#FAF7F0] tabular-nums">
+                  {summary.finalTotal}
+                </span>
+                {(summary.modifier !== 0 || summary.droppedIds.length > 0) && summary.count > 0 && (
+                  <span className="font-mono text-xs text-[#E8C882] tabular-nums">
+                    ({summary.keptTotal}
+                    {summary.modifier > 0 ? ` + ${summary.modifier}` : summary.modifier < 0 ? ` − ${Math.abs(summary.modifier)}` : ''}
+                    )
+                  </span>
+                )}
+              </div>
+              <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-[#DCE6E0] tabular-nums">
+                <span>{summary.notation}</span>
+                {summary.count > 0 && (
+                  <>
+                    <span aria-hidden="true" className="text-[#C89B54]/60">·</span>
+                    <span>High {summary.highest}</span>
+                    <span aria-hidden="true" className="text-[#C89B54]/60">·</span>
+                    <span>Low {summary.lowest}</span>
+                  </>
+                )}
+                {summary.droppedIds.length > 0 && (
+                  <>
+                    <span aria-hidden="true" className="text-[#C89B54]/60">·</span>
+                    <span>{summary.droppedIds.length} dropped</span>
+                  </>
+                )}
+                {summary.heldCount > 0 && (
+                  <>
+                    <span aria-hidden="true" className="text-[#C89B54]/60">·</span>
+                    <span className="text-[#E6C584]">{summary.heldCount} held</span>
+                  </>
+                )}
+                <span aria-hidden="true" className="text-[#C89B54]/60">·</span>
+                <span>
+                  {rollCount} {rollCount === 1 ? 'roll' : 'rolls'}
+                </span>
+              </div>
             </div>
-            <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-[#DCE6E0] tabular-nums">
-              <span>{summary.notation}</span>
-              {summary.count > 0 && (
-                <>
-                  <span aria-hidden="true" className="text-[#C89B54]/60">·</span>
-                  <span>High {summary.highest}</span>
-                  <span aria-hidden="true" className="text-[#C89B54]/60">·</span>
-                  <span>Low {summary.lowest}</span>
-                </>
-              )}
-              {summary.heldCount > 0 && (
-                <>
-                  <span aria-hidden="true" className="text-[#C89B54]/60">·</span>
-                  <span className="text-[#E6C584]">{summary.heldCount} held</span>
-                </>
-              )}
-              <span aria-hidden="true" className="text-[#C89B54]/60">·</span>
-              <span>
-                {rollCount} {rollCount === 1 ? 'roll' : 'rolls'}
-              </span>
+
+            {/* Quiet RPG Roll Rule & Modifier Strip */}
+            <div className="flex flex-wrap items-center gap-3">
+              <div
+                role="group"
+                aria-label="Dice scoring rule"
+                style={{ backgroundColor: themeConfig.controlTrayBg }}
+                className="inline-flex items-center gap-0.5 rounded-lg border border-[#FAF7F0]/12 p-0.5"
+              >
+                {ROLL_RULES.map((opt) => {
+                  const active = rollRule === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      title={opt.title}
+                      aria-pressed={active}
+                      onClick={(e) => {
+                        if (e.detail > 0) e.currentTarget.blur();
+                        setRollRule(opt.id);
+                      }}
+                      className={`rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 ${
+                        active
+                          ? 'bg-[#C89B54] text-[#111915] font-semibold'
+                          : 'text-[#DCE6E0] hover:text-[#FAF7F0]'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div
+                style={{ backgroundColor: themeConfig.controlTrayBg }}
+                className="inline-flex items-center gap-1 rounded-lg border border-[#FAF7F0]/12 px-1 py-0.5"
+                aria-label="Roll modifier"
+              >
+                <span className="pl-1.5 pr-1 text-[11px] text-[#DCE6E0]">Mod</span>
+                <button
+                  type="button"
+                  aria-label="Decrease roll modifier"
+                  onClick={() => setModifier((m) => clampDiceModifier(m - 1))}
+                  className="flex h-6 w-6 items-center justify-center rounded text-[#DCE6E0] hover:bg-[#FAF7F0]/12 hover:text-[#FAF7F0] transition-colors"
+                >
+                  <Minus className="h-3 w-3" aria-hidden="true" />
+                </button>
+                <span
+                  data-testid="dice-modifier-value"
+                  className="min-w-[2.25rem] text-center font-mono text-xs font-semibold text-[#F2D59B] tabular-nums"
+                >
+                  {modifier > 0 ? `+${modifier}` : modifier}
+                </span>
+                <button
+                  type="button"
+                  aria-label="Increase roll modifier"
+                  onClick={() => setModifier((m) => clampDiceModifier(m + 1))}
+                  className="flex h-6 w-6 items-center justify-center rounded text-[#DCE6E0] hover:bg-[#FAF7F0]/12 hover:text-[#FAF7F0] transition-colors"
+                >
+                  <Plus className="h-3 w-3" aria-hidden="true" />
+                </button>
+              </div>
             </div>
           </div>
 

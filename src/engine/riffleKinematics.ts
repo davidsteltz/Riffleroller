@@ -4,7 +4,7 @@
  * and the three-beat bow-up bridge waterfall finale.
  */
 
-export type RiffleVisualPhase = 'idle' | 'splitting' | 'cascading' | 'bridging' | 'overhand' | 'cutting';
+export type RiffleVisualPhase = 'idle' | 'splitting' | 'cascading' | 'bridging' | 'overhand' | 'cutting' | 'washing';
 
 export interface RiffleKinematicsInput {
   splitProgress: number; // 0..1

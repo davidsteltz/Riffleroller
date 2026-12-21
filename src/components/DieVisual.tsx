@@ -1,4 +1,4 @@
-import React, { useId } from 'react';
+import React, { useEffect, useId, useRef } from 'react';
 import { Lock } from 'lucide-react';
 import type { DieFinish, DieInstance } from '../engine/diceEngine';
 
@@ -205,7 +205,9 @@ interface DieVisualProps {
   transientValue?: number;
   isShaking: boolean;
   isRolling: boolean;
+  dropped?: boolean;
   onToggleHold: () => void;
+  onReroll?: () => void;
 }
 
 export const DieVisual: React.FC<DieVisualProps> = ({
@@ -214,8 +216,19 @@ export const DieVisual: React.FC<DieVisualProps> = ({
   transientValue,
   isShaking,
   isRolling,
+  dropped = false,
   onToggleHold,
+  onReroll,
 }) => {
+  const clickTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (clickTimerRef.current !== null) {
+        window.clearTimeout(clickTimerRef.current);
+      }
+    };
+  }, []);
   const uid = useId().replace(/:/g, '');
   const gradBodyId = `die-body-${uid}`;
   const gradSheenId = `die-sheen-${uid}`;
@@ -678,15 +691,56 @@ export const DieVisual: React.FC<DieVisualProps> = ({
     }
   };
 
+  const handleButtonClick = (e: React.MouseEvent<HTMLButtonElement>) => {
+    if (!onReroll || e.detail === 0) {
+      onToggleHold();
+      return;
+    }
+    if (e.detail >= 2) {
+      if (clickTimerRef.current !== null) {
+        window.clearTimeout(clickTimerRef.current);
+        clickTimerRef.current = null;
+      }
+      return;
+    }
+    if (clickTimerRef.current !== null) {
+      window.clearTimeout(clickTimerRef.current);
+    }
+    clickTimerRef.current = window.setTimeout(() => {
+      clickTimerRef.current = null;
+      onToggleHold();
+    }, 200);
+  };
+
+  const handleButtonDoubleClick = () => {
+    if (!onReroll) return;
+    if (clickTimerRef.current !== null) {
+      window.clearTimeout(clickTimerRef.current);
+      clickTimerRef.current = null;
+    }
+    onReroll();
+  };
+
+  const handleButtonKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
+    if (onReroll && (e.key === 'r' || e.key === 'R') && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      e.preventDefault();
+      e.stopPropagation();
+      onReroll();
+    }
+  };
+
   return (
     <button
       type="button"
-      onClick={onToggleHold}
+      onClick={handleButtonClick}
+      onDoubleClick={handleButtonDoubleClick}
+      onKeyDown={handleButtonKeyDown}
+      title={onReroll ? 'Click to hold · Double-click or press R to reroll' : 'Click to hold'}
       aria-pressed={die.held}
-      aria-label={`d${die.sides} showing ${die.value}${die.held ? ', held' : ''}. Press to ${die.held ? 'release' : 'hold'} die.`}
-      className={`group relative flex h-[86px] w-[80px] flex-col items-center justify-center rounded-xl transition-transform duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D2E22] ${
+      aria-label={`d${die.sides} showing ${die.value}${die.held ? ', held' : ''}${dropped ? ', dropped' : ''}. Press to ${die.held ? 'release' : 'hold'} die${onReroll ? ', double-click or press R to reroll' : ''}.`}
+      className={`group relative flex h-[86px] w-[80px] flex-col items-center justify-center rounded-xl transition-[transform,opacity] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D2E22] ${
         die.held ? 'scale-[1.04]' : 'hover:scale-105'
-      }`}
+      } ${dropped ? 'opacity-45' : ''}`}
     >
       {/* Recessed Brass Cradle Ring beneath Held Dice */}
       {die.held && (
@@ -889,8 +943,9 @@ export const DieVisual: React.FC<DieVisualProps> = ({
       {/* Quiet label beneath die (never color-only state signaling) */}
       <span className="mt-0.5 flex items-center gap-1 text-[11px] font-mono text-[#E8DFC8] tabular-nums drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)]">
         {die.held && <Lock className="h-2.5 w-2.5 text-[#E6BE72]" aria-hidden="true" />}
-        <span>d{die.sides}</span>
+        <span className={dropped ? 'line-through text-[#C8CFCB]' : ''}>d{die.sides}</span>
         {die.held && <span className="text-[#E6BE72]">Held</span>}
+        {!die.held && dropped && <span className="text-[10px] text-[#DCE6E0]">Drop</span>}
       </span>
     </button>
   );

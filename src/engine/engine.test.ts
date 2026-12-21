@@ -380,3 +380,122 @@ test('tableThemes exposes 6 material-balanced surfaces and authentic default dec
   assert.equal(resolveTableThemeForDeck('euchre', 'smoked', false), 'smoked');
 });
 
+test('navHeadroom hides sticky header on scroll down, reveals on scroll up, and filters jitter', async () => {
+  const { createNavHeadroomState, stepNavHeadroom } = await import('./navHeadroom');
+
+  let state = createNavHeadroomState(0);
+  assert.equal(state.visible, true);
+
+  // Near top of page stays visible
+  state = stepNavHeadroom(state, 40);
+  assert.equal(state.visible, true);
+
+  // Scrolling down past threshold hides header
+  state = stepNavHeadroom(state, 120);
+  assert.equal(state.visible, false);
+
+  // Tiny 3px upward jitter should NOT flash the header back
+  state = stepNavHeadroom(state, 117);
+  assert.equal(state.visible, false);
+
+  // Intentional upward scroll (>= 6px cumulative) reveals header
+  state = stepNavHeadroom(state, 110);
+  assert.equal(state.visible, true);
+
+  // Tiny 4px downward jitter should keep it visible
+  state = stepNavHeadroom(state, 114);
+  assert.equal(state.visible, true);
+
+  // Larger downward scroll hides it again
+  state = stepNavHeadroom(state, 150);
+  assert.equal(state.visible, false);
+
+  // Pinned overlay forces visible even deep down the page
+  state = stepNavHeadroom(state, 180, { pinned: true });
+  assert.equal(state.visible, true);
+
+  // Returning to top (or negative iOS bounce) always reveals
+  state = stepNavHeadroom({ visible: false, anchorY: 200, lastY: 200 }, -8);
+  assert.equal(state.visible, true);
+});
+
+test('surface acoustic profiles differentiate baize, velvet, and leather physically', async () => {
+  const { getSurfaceAcousticProfile } = await import('./soundEngine');
+
+  const baize = getSurfaceAcousticProfile('baize');
+  const velvet = getSurfaceAcousticProfile('velvet');
+  const leather = getSurfaceAcousticProfile('leather');
+
+  assert.ok(leather.tableCutoffHz > baize.tableCutoffHz, 'Leather should strike brighter than wool baize');
+  assert.ok(baize.tableCutoffHz > velvet.tableCutoffHz, 'Velvet pile should damp high frequencies more than baize');
+  assert.ok(leather.thumpGainMult > velvet.thumpGainMult);
+  assert.ok(velvet.wetMixMult < baize.wetMixMult, 'Velvet should absorb more room reflections');
+});
+
+test('getTarotCardReading covers all 22 Major and all 56 Minor Arcana upright and reversed', async () => {
+  const { getTarotCardReading } = await import('./tarotMeanings');
+  const tarot = createDeck('tarot');
+  assert.equal(tarot.length, 78);
+
+  for (const card of tarot) {
+    const upright = getTarotCardReading({ ...card, reversed: false });
+    assert.ok(upright, `Missing upright reading for ${card.name}`);
+    assert.equal(upright.orientation, 'Upright');
+    assert.ok(upright.meaning.length > 6);
+
+    const reversed = getTarotCardReading({ ...card, reversed: true });
+    assert.ok(reversed, `Missing reversed reading for ${card.name}`);
+    assert.equal(reversed.orientation, 'Reversed');
+    assert.ok(reversed.meaning.length > 6);
+    assert.notEqual(reversed.meaning, upright.meaning, `Reversed should differ from upright for ${card.name}`);
+  }
+
+  // Non-tarot cards return null cleanly
+  const std = createDeck('standard')[0];
+  assert.equal(getTarotCardReading(std), null);
+});
+
+test('summarizeDicePool handles RPG rules, modifiers, ties, and rerollSingleDie isolates target die', async () => {
+  const { rerollSingleDie, clampDiceModifier } = await import('./diceEngine');
+  const pool = createDiceFromSides([6, 6, 6, 6], makeSeededRng(11));
+  pool[0].value = 2;
+  pool[1].value = 5;
+  pool[2].value = 2; // Tie for lowest
+  pool[3].value = 6;
+
+  assert.equal(clampDiceModifier(150), 99);
+  assert.equal(clampDiceModifier(-150), -99);
+  assert.equal(clampDiceModifier(Number.NaN), 0);
+
+  const sumWithMod = summarizeDicePool(pool, { rule: 'sum', modifier: 3 });
+  assert.equal(sumWithMod.keptTotal, 15);
+  assert.equal(sumWithMod.finalTotal, 18);
+  assert.equal(sumWithMod.droppedIds.length, 0);
+
+  const dropLow = summarizeDicePool(pool, { rule: 'drop-lowest', modifier: 2 });
+  assert.deepEqual(dropLow.droppedIds, [pool[0].id], 'Tie drops only the single first lowest die');
+  assert.equal(dropLow.keptTotal, 13);
+  assert.equal(dropLow.finalTotal, 15);
+
+  const adv = summarizeDicePool(pool, { rule: 'advantage', modifier: -1 });
+  assert.equal(adv.droppedIds.length, 3);
+  assert.equal(adv.keptTotal, 6);
+  assert.equal(adv.finalTotal, 5);
+
+  const dis = summarizeDicePool(pool, { rule: 'disadvantage', modifier: 0 });
+  assert.equal(dis.droppedIds.length, 3);
+  assert.equal(dis.keptTotal, 2);
+  assert.equal(dis.finalTotal, 2);
+
+  // Single-die reroll must only change the targeted die
+  const beforeValues = pool.map((d) => d.value);
+  const rerolled = rerollSingleDie(pool, pool[1].id, () => 0.99);
+  assert.equal(rerolled[0].value, beforeValues[0]);
+  assert.equal(rerolled[2].value, beforeValues[2]);
+  assert.equal(rerolled[3].value, beforeValues[3]);
+  assert.equal(rerolled[1].value, 6);
+  assert.equal(rerolled[1].held, false);
+});
+
+
+

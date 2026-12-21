@@ -327,6 +327,87 @@ const SpanishSuitGlyph: React.FC<{ suit: string; className?: string }> = ({ suit
   );
 };
 
+const SpanishPipField: React.FC<{ suit: string; value: number }> = ({ suit, value }) => {
+  if (value === 1) {
+    return (
+      <div className="relative flex h-full w-full items-center justify-center">
+        <svg viewBox="0 0 80 100" className="pointer-events-none absolute h-[96px] w-[76px] opacity-65" aria-hidden="true">
+          <circle cx="40" cy="50" r="31" fill="none" stroke="#B6893D" strokeWidth="1.2" strokeDasharray="3 2.5" />
+          <circle cx="40" cy="50" r="24" fill="none" stroke="#B6893D" strokeWidth="0.9" />
+        </svg>
+        <SpanishSuitGlyph suit={suit} className="relative h-14 w-14 sm:h-16 sm:w-16 drop-shadow-[0_1px_1px_rgba(0,0,0,0.12)]" />
+      </div>
+    );
+  }
+
+  const layout = PIP_LAYOUTS[value] ?? [];
+  const pipSize =
+    value <= 3
+      ? 'h-8 w-8 sm:h-9 sm:w-9'
+      : value <= 6
+      ? 'h-6 w-6 sm:h-7 sm:w-7'
+      : 'h-[21px] w-[21px] sm:h-6 sm:w-6';
+
+  return (
+    <div className="relative h-full w-full">
+      {layout.map(([x, y, inv], idx) => (
+        <div
+          key={idx}
+          className={`absolute -translate-x-1/2 -translate-y-1/2 ${inv ? 'rotate-180' : ''}`}
+          style={{ left: `${x}%`, top: `${y}%` }}
+        >
+          <SpanishSuitGlyph suit={suit} className={pipSize} />
+        </div>
+      ))}
+    </div>
+  );
+};
+
+const SpanishCourtMedallion: React.FC<{ card: PlayingCard }> = ({ card }) => {
+  const rankTitle =
+    card.numericValue === 10 ? 'SOTA' : card.numericValue === 11 ? 'CABALLO' : 'REY';
+  const strokeAccent =
+    card.suit === 'Oros'
+      ? '#8C6214'
+      : card.suit === 'Copas'
+      ? '#75171C'
+      : card.suit === 'Espadas'
+      ? '#1D3966'
+      : '#164A32';
+
+  return (
+    <div className="relative flex h-full w-full flex-col items-center justify-between rounded-[5px] border border-[#C89B54]/70 bg-gradient-to-b from-[#F4ECE0] via-[#FAF7F0] to-[#EFE5D0] px-1.5 py-2">
+      <div className="pointer-events-none absolute inset-[3px] rounded-[3px] border border-[#C89B54]/35" />
+      <svg viewBox="0 0 80 34" className="h-6 w-14 shrink-0" aria-hidden="true">
+        {card.numericValue === 12 ? (
+          <>
+            <path d="M18 27 L23 11 L32 19 L40 8 L48 19 L57 11 L62 27 Z" fill="#D4A33A" stroke={strokeAccent} strokeWidth="1.6" strokeLinejoin="round" />
+            <circle cx="40" cy="6" r="2.1" fill={strokeAccent} />
+          </>
+        ) : card.numericValue === 11 ? (
+          <>
+            <path d="M22 27 C24 16 31 10 42 10 L51 15 L47 19 L43 17 L44 27 Z" fill="#D4A33A" stroke={strokeAccent} strokeWidth="1.5" strokeLinejoin="round" />
+            <path d="M18 28 H62" stroke={strokeAccent} strokeWidth="1.4" strokeLinecap="round" />
+          </>
+        ) : (
+          <>
+            <path d="M22 26 Q40 8 58 26 Z" fill="#D4A33A" opacity="0.88" stroke={strokeAccent} strokeWidth="1.5" />
+            <path d="M18 26 H62" stroke={strokeAccent} strokeWidth="1.6" strokeLinecap="round" />
+            <path d="M40 12 L42 17 L40 20 L38 17 Z" fill="#FAF7F0" stroke={strokeAccent} strokeWidth="0.9" />
+          </>
+        )}
+      </svg>
+      <SpanishSuitGlyph suit={card.suit} className="h-12 w-12 sm:h-14 sm:w-14 drop-shadow-[0_1px_1px_rgba(0,0,0,0.14)]" />
+      <span
+        className="font-display text-[10px] font-bold tracking-[0.18em]"
+        style={{ color: strokeAccent }}
+      >
+        {rankTitle}
+      </span>
+    </div>
+  );
+};
+
 interface InteractiveCardProps {
   card: PlayingCard;
   faceUp: boolean;
@@ -399,7 +480,7 @@ export const InteractiveCard: React.FC<InteractiveCardProps> = ({
                 </div>
               </div>
             ) : isSpanish ? (
-              <div className="relative flex h-full flex-col justify-between rounded-[7px] border-2 border-[#3C2F23]/65 bg-gradient-to-b from-[#FAF7F0] to-[#F5EEDD] px-2.5 py-2">
+              <div className="relative flex h-full flex-col justify-between rounded-[7px] border-2 border-[#3C2F23]/65 bg-gradient-to-b from-[#FAF7F0] to-[#F5EEDD] px-2 py-1.5">
                 {spanishBreaks > 0 && (
                   <div className="pointer-events-none absolute -top-[2px] left-1/2 flex -translate-x-1/2 gap-1.5">
                     {Array.from({ length: spanishBreaks }).map((_, i) => (
@@ -407,25 +488,31 @@ export const InteractiveCard: React.FC<InteractiveCardProps> = ({
                     ))}
                   </div>
                 )}
-                <div className="flex items-start justify-between">
-                  <span className={`font-display text-lg font-bold leading-none tabular-nums ${ink}`}>
+                {spanishBreaks > 0 && (
+                  <div className="pointer-events-none absolute -bottom-[2px] left-1/2 flex -translate-x-1/2 gap-1.5">
+                    {Array.from({ length: spanishBreaks }).map((_, i) => (
+                      <span key={i} className="block h-[3px] w-2.5 bg-[#F5EEDD]" />
+                    ))}
+                  </div>
+                )}
+                <div className="flex items-start justify-between px-0.5">
+                  <span className={`font-display text-[15px] font-bold leading-none tabular-nums ${ink}`}>
                     {card.shortRank}
                   </span>
-                  <span className="text-[11px] font-medium text-[#5A4E40]">{card.suit}</span>
+                  <span className="text-[10px] font-medium text-[#5A4E40]">{card.suit}</span>
                 </div>
-                <div className="flex flex-col items-center justify-center">
-                  <SpanishSuitGlyph suit={card.suit} className="h-14 w-14 sm:h-16 sm:w-16" />
-                  {card.numericValue >= 10 && (
-                    <span className={`mt-1.5 font-display text-xs font-semibold ${ink}`}>
-                      {card.name.split(' ')[0]}
-                    </span>
+                <div className="relative my-1 flex-1 min-h-0 px-0.5">
+                  {card.numericValue >= 10 ? (
+                    <SpanishCourtMedallion card={card} />
+                  ) : (
+                    <SpanishPipField suit={card.suit} value={card.numericValue} />
                   )}
                 </div>
-                <div className="flex items-end justify-between rotate-180">
-                  <span className={`font-display text-lg font-bold leading-none tabular-nums ${ink}`}>
+                <div className="flex items-end justify-between px-0.5 rotate-180">
+                  <span className={`font-display text-[15px] font-bold leading-none tabular-nums ${ink}`}>
                     {card.shortRank}
                   </span>
-                  <span className="text-[11px] font-medium text-[#5A4E40]">{card.suit}</span>
+                  <span className="text-[10px] font-medium text-[#5A4E40]">{card.suit}</span>
                 </div>
               </div>
             ) : (

@@ -10,6 +10,7 @@ import {
 } from './components/Overlays';
 import { soundEngine } from './engine/soundEngine';
 import { hapticsEngine } from './engine/hapticsEngine';
+import { loadHistoryEntries, saveHistoryEntries } from './engine/sessionStorage';
 import type { DeckType } from './engine/decks';
 import {
   TABLE_THEMES,
@@ -18,6 +19,7 @@ import {
   type TableThemeId,
 } from './engine/tableThemes';
 import { SurfaceTexture } from './components/SurfaceTexture';
+import { createNavHeadroomState, stepNavHeadroom } from './engine/navHeadroom';
 import { useGamepadInput, type GamepadAnalogFrame } from './hooks/useGamepadInput';
 import tableFeltTexture from './assets/images/table_baize_felt_1797437003642.jpg';
 
@@ -81,8 +83,49 @@ export default function App() {
   const [historyOpen, setHistoryOpen] = useState(false);
   const [controlsOpen, setControlsOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [history, setHistory] = useState<HistoryEntry[]>([]);
+  const [navVisible, setNavVisible] = useState(true);
+  const [history, setHistory] = useState<HistoryEntry[]>(() => loadHistoryEntries());
   const [feltError, setFeltError] = useState(false);
+
+  const headroomRef = useRef(createNavHeadroomState(0));
+  const navPinned = menuOpen || historyOpen || controlsOpen;
+  const navPinnedRef = useRef(navPinned);
+  navPinnedRef.current = navPinned;
+
+  // Keep header visible whenever an overlay opens
+  useEffect(() => {
+    if (navPinned) {
+      headroomRef.current = createNavHeadroomState(window.scrollY);
+      setNavVisible(true);
+    }
+  }, [navPinned]);
+
+  // Passive rAF-throttled scroll listener: hide sticky nav on scroll down, reveal on scroll up
+  useEffect(() => {
+    headroomRef.current = createNavHeadroomState(window.scrollY);
+    let rafId = 0;
+
+    const handleScroll = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0;
+        const next = stepNavHeadroom(headroomRef.current, window.scrollY, {
+          pinned: navPinnedRef.current,
+        });
+        const changed = next.visible !== headroomRef.current.visible;
+        headroomRef.current = next;
+        if (changed) {
+          setNavVisible(next.visible);
+        }
+      });
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, []);
 
   const gamepadFrameRef = useRef<GamepadAnalogFrame>({
     connected: false,
@@ -175,6 +218,14 @@ export default function App() {
   );
   const activeTheme = TABLE_THEMES[effectiveTableTheme];
 
+  useEffect(() => {
+    soundEngine.setSurface(activeTheme.material);
+  }, [activeTheme.material]);
+
+  useEffect(() => {
+    saveHistoryEntries(history);
+  }, [history]);
+
   return (
     <div
       className="relative min-h-screen text-[#F5F1E6] transition-colors duration-300"
@@ -206,9 +257,17 @@ export default function App() {
         Skip to tabletop
       </a>
 
-      {/* Quiet Editorial Top Bar: 3rem Wordmark + Unified Menu Flyout Trigger */}
+      {/* Quiet Editorial Top Bar: sticky headroom hides on scroll down and reveals on scroll up */}
       <header
-        className="relative sm:sticky sm:top-0 z-40 border-b border-[#C89B54]/20 backdrop-blur-md transition-colors duration-300"
+        data-testid="site-header"
+        data-nav-visible={navVisible ? 'true' : 'false'}
+        onFocus={() => {
+          headroomRef.current = createNavHeadroomState(window.scrollY);
+          setNavVisible(true);
+        }}
+        className={`sticky top-0 z-40 border-b border-[#C89B54]/20 backdrop-blur-md transition-[transform,background-color] duration-200 ease-out motion-reduce:transition-none will-change-transform ${
+          navVisible ? 'translate-y-0' : '-translate-y-full pointer-events-none'
+        }`}
         style={{ backgroundColor: activeTheme.headerBg }}
       >
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-6 px-4 py-3 sm:px-6 sm:py-4">

@@ -1,6 +1,6 @@
 import type { PlayingCard } from './decks';
 
-export type ShuffleStyle = 'riffle' | 'overhand' | 'cut';
+export type ShuffleStyle = 'riffle' | 'overhand' | 'cut' | 'wash';
 
 export interface RifflePlan {
   leftPacket: PlayingCard[];

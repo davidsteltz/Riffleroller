@@ -232,8 +232,32 @@ export function castDicePool(
   });
 }
 
+export type DiceRollRule = 'sum' | 'advantage' | 'disadvantage' | 'drop-lowest';
+
+export function rerollSingleDie(
+  pool: DieInstance[],
+  dieId: string,
+  rng: () => number = Math.random
+): DieInstance[] {
+  return pool.map((die) => {
+    if (die.id !== dieId) return die;
+    const finalAngle = Math.round((rng() - 0.5) * 32);
+    return {
+      ...die,
+      held: false,
+      value: rollDieFace(die.sides, rng),
+      rotation: die.rotation + 360 + finalAngle,
+    };
+  });
+}
+
 export interface DiceSummary {
   total: number;
+  keptTotal: number;
+  finalTotal: number;
+  modifier: number;
+  rule: DiceRollRule;
+  droppedIds: string[];
   count: number;
   heldCount: number;
   highest: number;
@@ -241,24 +265,81 @@ export interface DiceSummary {
   notation: string;
 }
 
-export function summarizeDicePool(pool: DieInstance[]): DiceSummary {
+export interface SummarizeDiceOptions {
+  rule?: DiceRollRule;
+  modifier?: number;
+}
+
+export function clampDiceModifier(raw: number): number {
+  if (!Number.isFinite(raw)) return 0;
+  return Math.max(-99, Math.min(99, Math.trunc(raw)));
+}
+
+export function summarizeDicePool(pool: DieInstance[], options: SummarizeDiceOptions = {}): DiceSummary {
+  const rule: DiceRollRule = options.rule ?? 'sum';
+  const modifier = clampDiceModifier(options.modifier ?? 0);
+
   if (pool.length === 0) {
-    return { total: 0, count: 0, heldCount: 0, highest: 0, lowest: 0, notation: 'Empty tray' };
+    return {
+      total: 0,
+      keptTotal: 0,
+      finalTotal: modifier,
+      modifier,
+      rule,
+      droppedIds: [],
+      count: 0,
+      heldCount: 0,
+      highest: 0,
+      lowest: 0,
+      notation: 'Empty tray',
+    };
   }
 
   let total = 0;
   let heldCount = 0;
   let highest = -Infinity;
   let lowest = Infinity;
+  let highestIdx = 0;
+  let lowestIdx = 0;
   const grouped = new Map<DieSides, number>();
 
-  for (const die of pool) {
+  for (let i = 0; i < pool.length; i++) {
+    const die = pool[i];
     total += die.value;
     if (die.held) heldCount++;
-    if (die.value > highest) highest = die.value;
-    if (die.value < lowest) lowest = die.value;
+    if (die.value > highest) {
+      highest = die.value;
+      highestIdx = i;
+    }
+    if (die.value < lowest) {
+      lowest = die.value;
+      lowestIdx = i;
+    }
     grouped.set(die.sides, (grouped.get(die.sides) ?? 0) + 1);
   }
+
+  const droppedIds: string[] = [];
+  if (pool.length > 1) {
+    if (rule === 'advantage') {
+      for (let i = 0; i < pool.length; i++) {
+        if (i !== highestIdx) droppedIds.push(pool[i].id);
+      }
+    } else if (rule === 'disadvantage') {
+      for (let i = 0; i < pool.length; i++) {
+        if (i !== lowestIdx) droppedIds.push(pool[i].id);
+      }
+    } else if (rule === 'drop-lowest') {
+      droppedIds.push(pool[lowestIdx].id);
+    }
+  }
+
+  const droppedSet = new Set(droppedIds);
+  let keptTotal = 0;
+  for (const die of pool) {
+    if (!droppedSet.has(die.id)) keptTotal += die.value;
+  }
+
+  const finalTotal = keptTotal + modifier;
 
   const notation = Array.from(grouped.entries())
     .sort((a, b) => a[0] - b[0])
@@ -267,6 +348,11 @@ export function summarizeDicePool(pool: DieInstance[]): DiceSummary {
 
   return {
     total,
+    keptTotal,
+    finalTotal,
+    modifier,
+    rule,
+    droppedIds,
     count: pool.length,
     heldCount,
     highest,

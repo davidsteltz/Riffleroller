@@ -6,6 +6,22 @@
  */
 
 export type DiceAcousticMaterial = 'mixed' | 'ivory' | 'brass' | 'obsidian';
+export type TableAcousticSurface = 'baize' | 'velvet' | 'leather';
+
+export interface SurfaceAcousticProfile {
+  /** Low-end tabletop body thump center frequency (Hz) */
+  thumpFreqHz: number;
+  /** Thump gain multiplier */
+  thumpGainMult: number;
+  /** Thump decay tail (seconds) */
+  thumpDecaySec: number;
+  /** Low-pass damping cutoff (Hz) simulating cloth absorption */
+  tableCutoffHz: number;
+  /** Parlor early-reflection wet send multiplier */
+  wetMixMult: number;
+  /** Softness of card slides/flips on this surface */
+  slideFreqHz: number;
+}
 
 export interface BinauralParams {
   pan: number;
@@ -116,6 +132,46 @@ export function getMaterialAcousticProfile(material: DiceAcousticMaterial = 'mix
   }
 }
 
+/**
+ * Pure acoustic surface response for the three parlor materials:
+ * - Baize: warm classic wool felt thud
+ * - Velvet: hushed, plush, ultra-dampened whisper
+ * - Leather: taut, slightly brighter drum-like hide slap
+ */
+export function getSurfaceAcousticProfile(
+  surface: TableAcousticSurface = 'baize'
+): SurfaceAcousticProfile {
+  switch (surface) {
+    case 'velvet':
+      return {
+        thumpFreqHz: 96,
+        thumpGainMult: 0.64,
+        thumpDecaySec: 0.036,
+        tableCutoffHz: 4200,
+        wetMixMult: 0.62,
+        slideFreqHz: 1180,
+      };
+    case 'leather':
+      return {
+        thumpFreqHz: 172,
+        thumpGainMult: 1.28,
+        thumpDecaySec: 0.044,
+        tableCutoffHz: 11400,
+        wetMixMult: 1.22,
+        slideFreqHz: 2150,
+      };
+    default:
+      return {
+        thumpFreqHz: 126,
+        thumpGainMult: 1.0,
+        thumpDecaySec: 0.056,
+        tableCutoffHz: 7000,
+        wetMixMult: 0.96,
+        slideFreqHz: 1580,
+      };
+  }
+}
+
 class TactileSoundEngine {
   private ctx: AudioContext | null = null;
   private dryBus: GainNode | null = null;
@@ -130,7 +186,17 @@ class TactileSoundEngine {
 
   private enabled = true;
   private volume = 0.75;
+  private surface: TableAcousticSurface = 'baize';
   private lastRiffleTickMs = 0;
+
+  /** Updates the active tabletop acoustic surface (baize wool, velvet plush, or leather hide). */
+  public setSurface(surface: TableAcousticSurface) {
+    this.surface = surface;
+    if (this.ctx && this.wetSend) {
+      const profile = getSurfaceAcousticProfile(surface);
+      this.wetSend.gain.setTargetAtTime(0.22 * profile.wetMixMult, this.ctx.currentTime, 0.04);
+    }
+  }
 
   private ensureContext(): AudioContext | null {
     if (!this.enabled || typeof window === 'undefined') return null;
@@ -922,21 +988,26 @@ class TactileSoundEngine {
   ) {
     if (!this.crispNoiseBuffer || !this.linenNoiseBuffer) return;
 
+    const surfaceProfile = getSurfaceAcousticProfile(this.surface);
+
     const voiceMix = ctx.createGain();
     voiceMix.gain.setValueAtTime(1, startTime);
-    const cleanup = this.routeBinaural(ctx, voiceMix, pan, inCup ? 0.55 : 0.95);
+    const cleanup = this.routeBinaural(
+      ctx,
+      voiceMix,
+      pan,
+      (inCup ? 0.55 : 0.95) * surfaceProfile.wetMixMult
+    );
 
-    // Optional soft leather-cup interior damping filter
+    // Optional soft leather-cup interior damping or surface cloth absorption filter
     let targetNode: AudioNode = voiceMix;
     let cupFilter: BiquadFilterNode | null = null;
-    if (inCup) {
-      cupFilter = ctx.createBiquadFilter();
-      cupFilter.type = 'lowpass';
-      cupFilter.frequency.setValueAtTime(4800, startTime);
-      cupFilter.Q.setValueAtTime(1.1, startTime);
-      cupFilter.connect(voiceMix);
-      targetNode = cupFilter;
-    }
+    cupFilter = ctx.createBiquadFilter();
+    cupFilter.type = 'lowpass';
+    cupFilter.frequency.setValueAtTime(inCup ? 4600 : surfaceProfile.tableCutoffHz, startTime);
+    cupFilter.Q.setValueAtTime(inCup ? 1.1 : 0.75, startTime);
+    cupFilter.connect(voiceMix);
+    targetNode = cupFilter;
 
     const baseFreq =
       profile.baseFreqMin + Math.random() * (profile.baseFreqMax - profile.baseFreqMin);
@@ -981,24 +1052,32 @@ class TactileSoundEngine {
     clickBp.connect(clickGain);
     clickGain.connect(targetNode);
 
-    // Baize-and-walnut tabletop or leather cup wall body thud
+    // Surface-tuned tabletop or leather cup wall body thud
     const thumpOsc = ctx.createOscillator();
     thumpOsc.type = 'sine';
-    const thumpFreq = inCup ? 165 + Math.random() * 45 : 132 + Math.random() * 32;
+    const thumpFreq = inCup
+      ? 165 + Math.random() * 45
+      : surfaceProfile.thumpFreqHz + (Math.random() - 0.5) * 28;
+    const thumpDecay = inCup ? 0.044 : surfaceProfile.thumpDecaySec;
     thumpOsc.frequency.setValueAtTime(thumpFreq, startTime);
-    thumpOsc.frequency.exponentialRampToValueAtTime(thumpFreq * 0.42, startTime + 0.042);
+    thumpOsc.frequency.exponentialRampToValueAtTime(thumpFreq * 0.42, startTime + thumpDecay);
 
     const thumpGain = ctx.createGain();
     thumpGain.gain.setValueAtTime(0.0001, startTime);
     thumpGain.gain.linearRampToValueAtTime(
-      Math.max(0.0005, amplitude * profile.thumpWeight * (inCup ? 0.14 : 0.22)),
+      Math.max(
+        0.0005,
+        amplitude *
+          profile.thumpWeight *
+          (inCup ? 0.14 : 0.22 * surfaceProfile.thumpGainMult)
+      ),
       startTime + 0.003
     );
-    thumpGain.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.052);
+    thumpGain.gain.exponentialRampToValueAtTime(0.0001, startTime + thumpDecay + 0.01);
     thumpOsc.connect(thumpGain);
     thumpGain.connect(voiceMix);
 
-    const stopAt = startTime + Math.max(decay + 0.015, 0.062);
+    const stopAt = startTime + Math.max(decay + 0.015, thumpDecay + 0.02);
 
     thumpOsc.onended = () => {
       try {
@@ -1105,9 +1184,129 @@ class TactileSoundEngine {
       const amp = decay * (0.58 + energy * 0.42);
       this.triggerModalDieHit(ctx, now + cursor, pan, amp, profile, false);
 
+      // Subtle resonant American black walnut wall clack on energetic wide bounces
+      if (i > 0 && i < 5 && energy > 0.55 && Math.abs(pan) > 0.36 && Math.random() < 0.52) {
+        this.triggerWalnutRailClack(ctx, now + cursor + 0.008, pan * 1.15, amp * 0.68);
+      }
+
       // Realistic bounce spacing: larger first arcs, tightening micro-skitters at settle
       const step = (0.048 - t * 0.022) * (0.75 + Math.random() * 0.5);
       cursor += Math.max(0.016, step);
+    }
+  }
+
+  /**
+   * Warm wooden walnut-rail rim clack when a die ricochets near the table border.
+   */
+  private triggerWalnutRailClack(
+    ctx: AudioContext,
+    startTime: number,
+    pan: number,
+    amplitude: number
+  ) {
+    if (!this.crispNoiseBuffer) return;
+
+    const voiceMix = ctx.createGain();
+    voiceMix.gain.setValueAtTime(1, startTime);
+    const cleanup = this.routeBinaural(ctx, voiceMix, pan, 1.05);
+
+    const woodyFreq = 610 + Math.random() * 140;
+    const osc = ctx.createOscillator();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(woodyFreq, startTime);
+    osc.frequency.exponentialRampToValueAtTime(woodyFreq * 0.58, startTime + 0.036);
+
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, startTime);
+    g.gain.linearRampToValueAtTime(Math.max(0.0005, amplitude * 0.16), startTime + 0.0018);
+    g.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.042);
+
+    const knockSrc = ctx.createBufferSource();
+    knockSrc.buffer = this.crispNoiseBuffer;
+    const knockBp = ctx.createBiquadFilter();
+    knockBp.type = 'bandpass';
+    knockBp.frequency.setValueAtTime(1180 + Math.random() * 260, startTime);
+    knockBp.Q.setValueAtTime(2.6, startTime);
+    const knockGain = ctx.createGain();
+    knockGain.gain.setValueAtTime(0.0001, startTime);
+    knockGain.gain.linearRampToValueAtTime(Math.max(0.0005, amplitude * 0.18), startTime + 0.0015);
+    knockGain.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.016);
+
+    osc.connect(g);
+    g.connect(voiceMix);
+    knockSrc.connect(knockBp);
+    knockBp.connect(knockGain);
+    knockGain.connect(voiceMix);
+
+    osc.onended = () => {
+      try {
+        osc.disconnect();
+        g.disconnect();
+        knockSrc.disconnect();
+        knockBp.disconnect();
+        knockGain.disconnect();
+      } catch {
+        // Ignore
+      }
+      cleanup();
+    };
+
+    osc.start(startTime);
+    osc.stop(startTime + 0.048);
+    knockSrc.start(startTime, Math.random() * 0.65, 0.02);
+  }
+
+  /**
+   * Stereo binaural linen-card swirl ASMR sweep for the tabletop Wash shuffle.
+   */
+  public playWashSwirl() {
+    const ctx = this.ensureContext();
+    if (!ctx || !this.linenNoiseBuffer) return;
+
+    const now = ctx.currentTime;
+    const surfaceProfile = getSurfaceAcousticProfile(this.surface);
+    const sweeps = [
+      { delay: 0, dur: 0.24, pan: -0.45, gain: 0.13 },
+      { delay: 0.16, dur: 0.26, pan: 0.42, gain: 0.12 },
+      { delay: 0.34, dur: 0.22, pan: -0.15, gain: 0.1 },
+    ];
+
+    for (const s of sweeps) {
+      const voiceMix = ctx.createGain();
+      voiceMix.gain.setValueAtTime(1, now + s.delay);
+      const cleanup = this.routeBinaural(ctx, voiceMix, s.pan, surfaceProfile.wetMixMult);
+
+      const src = ctx.createBufferSource();
+      src.buffer = this.linenNoiseBuffer;
+
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(surfaceProfile.slideFreqHz * 0.65, now + s.delay);
+      bp.frequency.exponentialRampToValueAtTime(surfaceProfile.slideFreqHz * 1.45, now + s.delay + s.dur * 0.55);
+      bp.frequency.exponentialRampToValueAtTime(surfaceProfile.slideFreqHz * 0.8, now + s.delay + s.dur);
+      bp.Q.setValueAtTime(1.15, now + s.delay);
+
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, now + s.delay);
+      g.gain.linearRampToValueAtTime(s.gain, now + s.delay + s.dur * 0.28);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + s.delay + s.dur);
+
+      src.connect(bp);
+      bp.connect(g);
+      g.connect(voiceMix);
+
+      src.onended = () => {
+        try {
+          src.disconnect();
+          bp.disconnect();
+          g.disconnect();
+        } catch {
+          // Ignore
+        }
+        cleanup();
+      };
+
+      src.start(now + s.delay, Math.random() * 1.2, s.dur + 0.02);
     }
   }
 }
