@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
 import { Check } from 'lucide-react';
 import type { DeckType, PlayingCard } from '../engine/decks';
 import cardBackFiligree from '../assets/images/card_back_filigree_1797437005036.jpg';
@@ -234,79 +234,265 @@ const OrnateCornerFlourishes: React.FC<{ stroke?: string; opacity?: number }> = 
   </svg>
 );
 
-/** Hand-engraved woodcut French suit glyphs (replacing flat plain Unicode font symbols!) */
+/** Hand-engraved copperplate French suit glyphs with beveled gradients, vector burin hatching & gilt accents */
 const FrenchSuitGlyph: React.FC<{ suit: string; className?: string }> = ({
   suit,
   className = 'h-5 w-5',
 }) => {
+  const uid = useId().replace(/:/g, '');
+
   if (suit === 'Hearts') {
+    const gradId = `h-g-${uid}`;
     return (
       <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
+        <defs>
+          <radialGradient id={gradId} cx="35%" cy="30%" r="72%">
+            <stop offset="0%" stopColor="#CC383D" />
+            <stop offset="52%" stopColor="#9A1B21" />
+            <stop offset="100%" stopColor="#5A0C10" />
+          </radialGradient>
+        </defs>
         <path
           d="M20 35 C20 35 6 26 6 15.5 C6 10.5 9.8 7 14.5 7 C17.3 7 19.3 8.5 20 10.6 C20.7 8.5 22.7 7 25.5 7 C30.2 7 34 10.5 34 15.5 C34 26 20 35 20 35 Z"
-          fill="#9E1E24"
-          stroke="#4F0E12"
+          fill={`url(#${gradId})`}
+          stroke="#460B0E"
           strokeWidth="1.5"
           strokeLinejoin="round"
         />
+        {/* Direct copperplate burin shadow hatching along lower-right lobe */}
         <path
-          d="M12.5 12.2 C10.4 13 9.7 15.2 10.2 17.5"
+          d="M29.8 11.4 L32.2 14.2 M28.2 14.8 L32.6 19.5 M26 18.8 L31 23.8 M23.5 22.8 L28.4 27.6 M21 26.8 L25.2 30.8"
           fill="none"
-          stroke="#F4D3B8"
-          strokeWidth="1.3"
+          stroke="#3E070A"
+          strokeWidth="0.72"
           strokeLinecap="round"
-          opacity="0.7"
+          opacity="0.48"
         />
-        <path d="M24 23 L29 18" stroke="#621317" strokeWidth="1" opacity="0.45" strokeLinecap="round" />
+        <path
+          d="M20 32.3 C20 32.3 8.4 24.4 8.4 15.7 C8.4 11.7 11.1 9.2 14.5 9.2 C17 9.2 18.6 10.6 20 13.1 C21.4 10.6 23 9.2 25.5 9.2 C28.9 9.2 31.6 11.7 31.6 15.7 C31.6 24.4 20 32.3 20 32.3 Z"
+          fill="none"
+          stroke="#F0C89B"
+          strokeWidth="0.7"
+          opacity="0.48"
+        />
+        <path
+          d="M12.2 12 C10.3 12.9 9.7 15.1 10.3 17.5"
+          fill="none"
+          stroke="#FCE4CC"
+          strokeWidth="1.35"
+          strokeLinecap="round"
+          opacity="0.76"
+        />
+        <circle cx="13.8" cy="11.8" r="0.95" fill="#FFF0DF" opacity="0.62" />
       </svg>
     );
   }
+
   if (suit === 'Diamonds') {
+    const gradL = `d-l-${uid}`;
+    const gradR = `d-r-${uid}`;
     return (
       <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
+        <defs>
+          <linearGradient id={gradL} x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#D44638" />
+            <stop offset="100%" stopColor="#9E1E19" />
+          </linearGradient>
+          <linearGradient id={gradR} x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#8F1A15" />
+            <stop offset="100%" stopColor="#5C0E0B" />
+          </linearGradient>
+        </defs>
         <path
           d="M20 4 C23.5 11.5 28.5 16.5 35 20 C28.5 23.5 23.5 28.5 20 36 C16.5 28.5 11.5 23.5 5 20 C11.5 16.5 16.5 11.5 20 4 Z"
-          fill="#A9241E"
-          stroke="#4E160F"
+          fill={`url(#${gradL})`}
+          stroke="#4A120D"
           strokeWidth="1.5"
           strokeLinejoin="round"
         />
+        {/* Shaded faceted right-lower half for carved gemstone depth */}
+        <path d="M20 4 C23.5 11.5 28.5 16.5 35 20 C28.5 23.5 23.5 28.5 20 36 Z" fill={`url(#${gradR})`} opacity="0.6" />
+        {/* Direct burin facet lines on lower-right bevel */}
         <path
-          d="M20 9.5 C22 14 25.5 17.5 29.5 20 C25.5 22.5 22 26 20 30.5 C18 26 14.5 22.5 10.5 20 C14.5 17.5 18 14 20 9.5 Z"
-          fill="none"
-          stroke="#E8C684"
-          strokeWidth="0.95"
-          opacity="0.72"
+          d="M22.2 21.6 L28.2 21.6 M21.4 24.4 L26 24.4 M20.8 27.4 L24 27.4 M20.5 30.4 L22.4 30.4"
+          stroke="#3E0806"
+          strokeWidth="0.65"
+          strokeLinecap="round"
+          opacity="0.46"
         />
+        <path
+          d="M20 9.6 C22 14.1 25.4 17.5 29.4 20 C25.4 22.5 22 25.9 20 30.4 C18 25.9 14.6 22.5 10.6 20 C14.6 17.5 18 14.1 20 9.6 Z"
+          fill="none"
+          stroke="#F0CE8C"
+          strokeWidth="0.95"
+          opacity="0.8"
+        />
+        <path d="M20 12.2 L20 27.8 M13 20 L27 20" stroke="#F8E2B4" strokeWidth="0.55" opacity="0.5" />
+        <circle cx="20" cy="20" r="1.7" fill="#F0C978" opacity="0.9" />
       </svg>
     );
   }
+
   if (suit === 'Clubs') {
+    const gradId = `c-g-${uid}`;
     return (
       <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
+        <defs>
+          <radialGradient id={gradId} cx="36%" cy="28%" r="72%">
+            <stop offset="0%" stopColor="#3B554A" />
+            <stop offset="56%" stopColor="#1A2621" />
+            <stop offset="100%" stopColor="#0C1310" />
+          </radialGradient>
+        </defs>
         <path
           d="M20 6 C15.6 6 12.6 9.4 13.4 13.7 C13.6 14.8 14.1 15.8 14.8 16.6 C10.6 15.2 6 18 6 22.5 C6 26.8 9.8 29.5 13.8 28.4 C15.8 27.8 17.4 26.5 18.2 24.7 C18.1 29.4 16.4 33 13.3 35 H26.7 C23.6 33 21.9 29.4 21.8 24.7 C22.6 26.5 24.2 27.8 26.2 28.4 C30.2 29.5 34 26.8 34 22.5 C34 18 29.4 15.2 25.2 16.6 C25.9 15.8 26.4 14.8 26.6 13.7 C27.4 9.4 24.4 6 20 6 Z"
-          fill="#1B2622"
-          stroke="#0D1412"
-          strokeWidth="1.2"
+          fill={`url(#${gradId})`}
+          stroke="#0A100E"
+          strokeWidth="1.25"
           strokeLinejoin="round"
         />
-        <circle cx="20" cy="19.5" r="1.9" fill="#C9A258" opacity="0.88" />
+        {/* Direct engraving strokes across lobes & stem */}
+        <path
+          d="M22.5 8.8 L25.2 11.4 M22 11.6 L25 14.4 M28.8 18.8 L32.2 21.8 M26.8 21.4 L31.2 25.2 M24.2 24 L27.8 27 M20.5 28 L23.5 31.2 M18.2 31 L22 33.8"
+          stroke="#070C0A"
+          strokeWidth="0.65"
+          strokeLinecap="round"
+          opacity="0.52"
+        />
+        <path d="M16.5 10.6 C15.4 11.4 15 13 15.3 14.5" fill="none" stroke="#BDD0C6" strokeWidth="0.95" strokeLinecap="round" opacity="0.56" />
+        <path d="M9.8 19.3 C8.4 20.1 8 21.7 8.4 23.1" fill="none" stroke="#BDD0C6" strokeWidth="0.9" strokeLinecap="round" opacity="0.5" />
+        <circle cx="20" cy="19.5" r="2.2" fill="#D8B162" stroke="#18211E" strokeWidth="0.65" />
+        <circle cx="19.4" cy="18.9" r="0.68" fill="#FFF3D2" opacity="0.88" />
       </svg>
     );
   }
+
+  const gradL = `s-l-${uid}`;
+  const gradR = `s-r-${uid}`;
   return (
     <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
+      <defs>
+        <linearGradient id={gradL} x1="0%" y1="0%" x2="100%" y2="85%">
+          <stop offset="0%" stopColor="#3F4B5C" />
+          <stop offset="55%" stopColor="#1A1F26" />
+          <stop offset="100%" stopColor="#0C0F14" />
+        </linearGradient>
+        <linearGradient id={gradR} x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stopColor="#101318" stopOpacity="0.1" />
+          <stop offset="100%" stopColor="#07090C" stopOpacity="0.58" />
+        </linearGradient>
+      </defs>
       <path
         d="M20 4.5 C20 4.5 7 15.5 7 22.8 C7 27.4 10.6 30.2 14.3 30.2 C16.4 30.2 18.1 29 18.8 27.2 C18.7 30.7 16.8 33.4 13.5 35.5 H26.5 C23.2 33.4 21.3 30.7 21.2 27.2 C21.9 29 23.6 30.2 25.7 30.2 C29.4 30.2 33 27.4 33 22.8 C33 15.5 20 4.5 20 4.5 Z"
-        fill="#191D23"
-        stroke="#0C0E12"
-        strokeWidth="1.2"
+        fill={`url(#${gradL})`}
+        stroke="#0A0D12"
+        strokeWidth="1.25"
         strokeLinejoin="round"
       />
-      <path d="M20 11 L20 26" stroke="#D5B26E" strokeWidth="1" opacity="0.65" strokeLinecap="round" />
-      <circle cx="20" cy="21" r="1.8" fill="#D5B26E" opacity="0.82" />
+      <path d="M20 5 C20 5 33 15.5 33 22.8 C33 27.2 29.4 30 25.7 30 C23.6 30 21.9 28.8 21.2 27 L20 27 Z" fill={`url(#${gradR})`} />
+      {/* Direct engraved burin lines across right lobe */}
+      <path
+        d="M21.8 11.4 L25 14.2 M21.8 15 L28 20 M21.8 18.6 L30.8 25.2 M22.2 22.4 L28.2 27.8 M19 30.4 L23.5 34"
+        stroke="#06080B"
+        strokeWidth="0.65"
+        strokeLinecap="round"
+        opacity="0.54"
+      />
+      <path d="M18.2 9.4 C15.2 12.6 10.2 18 9.7 22.2" fill="none" stroke="#BDC8D6" strokeWidth="0.95" strokeLinecap="round" opacity="0.56" />
+      <path d="M20 10.5 L20 26.5" stroke="#E0C384" strokeWidth="1.05" opacity="0.75" strokeLinecap="round" />
+      <circle cx="20" cy="21" r="2.05" fill="#E0C384" stroke="#101318" strokeWidth="0.6" />
+      <circle cx="19.5" cy="20.4" r="0.62" fill="#FFF4D8" opacity="0.88" />
     </svg>
+  );
+};
+
+/**
+ * Subtle engraved antique press watermark layered behind every non-court card:
+ * woven laid-paper lines + deck-authentic filigree (guilloché diamond lattice for French/Euchre,
+ * Mudéjar 8-point rosette for Spanish naipes).
+ */
+const MinorCardWatermark: React.FC<{
+  variant: 'french' | 'spanish';
+  suit: string;
+  isAce?: boolean;
+}> = ({ variant, suit, isAce = false }) => {
+  const stroke =
+    suit === 'Hearts' || suit === 'Copas'
+      ? '#8F2127'
+      : suit === 'Diamonds'
+      ? '#9D2F1E'
+      : suit === 'Clubs' || suit === 'Bastos'
+      ? '#1A4B35'
+      : suit === 'Oros'
+      ? '#966A1A'
+      : suit === 'Espadas'
+      ? '#1E3A69'
+      : '#262C36';
+
+  const weaveTint =
+    suit === 'Hearts' || suit === 'Copas'
+      ? 'rgba(143,33,39,0.055)'
+      : suit === 'Diamonds'
+      ? 'rgba(157,47,30,0.055)'
+      : suit === 'Clubs' || suit === 'Bastos'
+      ? 'rgba(26,75,53,0.055)'
+      : suit === 'Oros'
+      ? 'rgba(150,106,26,0.075)'
+      : suit === 'Espadas'
+      ? 'rgba(30,58,105,0.055)'
+      : 'rgba(38,44,54,0.05)';
+
+  return (
+    <>
+      {/* Lightweight CSS woven laid-paper & diamond lattice press texture (zero SVG <pattern> cost) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          backgroundImage: `repeating-linear-gradient(0deg, transparent 0px, transparent 8px, rgba(90,70,38,0.045) 8px, rgba(90,70,38,0.045) 9px), repeating-linear-gradient(45deg, transparent 0px, transparent 10px, ${weaveTint} 10px, ${weaveTint} 11px), repeating-linear-gradient(-45deg, transparent 0px, transparent 10px, ${weaveTint} 10px, ${weaveTint} 11px)`,
+          opacity: isAce ? 0.95 : 0.78,
+        }}
+      />
+      {variant === 'spanish' ? (
+        <svg
+          viewBox="0 0 120 180"
+          preserveAspectRatio="none"
+          className="pointer-events-none absolute inset-0 h-full w-full"
+          aria-hidden="true"
+        >
+          {/* Centered Mudéjar eight-point compass rosette watermark */}
+          <g transform="translate(60, 90)" fill="none" stroke={stroke} opacity={isAce ? 0.18 : 0.12}>
+            <circle r="40" strokeWidth="0.85" strokeDasharray="2 2.5" />
+            <circle r="31" strokeWidth="0.65" />
+            <rect x="-22" y="-22" width="44" height="44" strokeWidth="0.75" />
+            <rect x="-22" y="-22" width="44" height="44" transform="rotate(45)" strokeWidth="0.75" />
+            <circle r="11" strokeWidth="0.65" />
+          </g>
+          <g fill="none" stroke={stroke} strokeWidth="0.65" opacity="0.24">
+            <path d="M4 11 V4 H11 M109 4 H116 V11 M4 169 V176 H11 M109 176 H116 V169" />
+          </g>
+        </svg>
+      ) : (
+        <svg
+          viewBox="0 0 120 180"
+          preserveAspectRatio="none"
+          className="pointer-events-none absolute inset-0 h-full w-full"
+          aria-hidden="true"
+        >
+          {/* Soft centered compass-rose laurel watermark */}
+          <g transform="translate(60, 90)" fill="none" stroke={stroke} opacity={isAce ? 0.17 : 0.115}>
+            <ellipse rx="36" ry="50" strokeWidth="0.8" strokeDasharray="3 2.5" />
+            <ellipse rx="28" ry="40" strokeWidth="0.65" />
+            <path d="M0 -58 V-44 M0 44 V58 M-42 0 H-30 M30 0 H42" strokeWidth="0.9" />
+            <path d="M-24 -30 L24 30 M24 -30 L-24 30" strokeWidth="0.5" opacity="0.75" />
+            <circle r="14" strokeWidth="0.65" />
+          </g>
+          <g fill="none" stroke={stroke} strokeWidth="0.65" opacity="0.25">
+            <path d="M4 11 V4 H11 M109 4 H116 V11 M4 169 V176 H11 M109 176 H116 V169" />
+          </g>
+        </svg>
+      )}
+    </>
   );
 };
 
@@ -529,74 +715,193 @@ const AceCenterpiece: React.FC<{ card: PlayingCard }> = ({ card }) => {
   }
 
   return (
-    <div className="relative flex h-full w-full items-center justify-center">
-      <svg viewBox="0 0 100 120" className="pointer-events-none absolute h-[118px] w-[102px] sm:h-[132px] sm:w-[114px]" aria-hidden="true">
-        <circle cx="50" cy="60" r="42" fill={wash} stroke="#A87E32" strokeWidth="1" strokeDasharray="3 2.5" />
-        <circle cx="50" cy="60" r="35" fill="none" stroke="#A87E32" strokeWidth="1.15" />
-        <path d="M50 13 V20 M50 100 V107 M8 60 H15 M85 60 H92" stroke="#A87E32" strokeWidth="1.2" strokeLinecap="round" />
+    <div className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-[6px]">
+      <MinorCardWatermark variant="french" suit={card.suit} isAce />
+      <svg viewBox="0 0 110 130" className="pointer-events-none absolute h-[132px] w-[112px] sm:h-[146px] sm:w-[124px]" aria-hidden="true">
+        <circle cx="55" cy="65" r="48" fill="none" stroke="#9F7832" strokeWidth="0.7" strokeDasharray="1.8 2.8" opacity="0.62" />
+        <circle cx="55" cy="65" r="43" fill={wash} stroke="#A87E32" strokeWidth="1.15" />
+        <circle cx="55" cy="65" r="36" fill="none" stroke="#A87E32" strokeWidth="0.95" strokeDasharray="3 2" />
+        <circle cx="55" cy="65" r="31.5" fill="none" stroke="#A87E32" strokeWidth="0.65" opacity="0.7" />
+        {Array.from({ length: 12 }).map((_, i) => {
+          const a = (i * 30 * Math.PI) / 180;
+          const inner = i % 3 === 0 ? 44 : 45.5;
+          const outer = i % 3 === 0 ? 53 : 49.5;
+          return (
+            <line
+              key={i}
+              x1={55 + Math.cos(a) * inner}
+              y1={65 + Math.sin(a) * inner}
+              x2={55 + Math.cos(a) * outer}
+              y2={65 + Math.sin(a) * outer}
+              stroke="#9F7832"
+              strokeWidth={i % 3 === 0 ? '1.3' : '0.8'}
+              strokeLinecap="round"
+            />
+          );
+        })}
       </svg>
-      <FrenchSuitGlyph suit={card.suit} className="relative h-14 w-14 sm:h-[62px] sm:w-[62px] drop-shadow-[0_1.5px_2px_rgba(0,0,0,0.14)]" />
+      <FrenchSuitGlyph suit={card.suit} className="relative h-14 w-14 sm:h-[64px] sm:w-[64px] drop-shadow-[0_2px_2.5px_rgba(0,0,0,0.2)]" />
     </div>
   );
 };
 
-/** Hand-engraved Spanish Deck suit glyphs with period ink strokes, crosshatch bands & gilt highlights */
+/** Hand-engraved Spanish Deck suit glyphs with metallic/woodgrain gradients, burin hatching & gilt bevels */
 const SpanishSuitGlyph: React.FC<{ suit: string; className?: string }> = ({
   suit,
   className = 'w-11 h-11',
 }) => {
+  const uid = useId().replace(/:/g, '');
+
   if (suit === 'Oros') {
+    const coinGrad = `or-c-${uid}`;
+    const starGrad = `or-s-${uid}`;
     return (
       <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
-        <circle cx="32" cy="32" r="22" fill="#D5A33A" stroke="#4D330C" strokeWidth="2.5" />
-        <circle cx="32" cy="32" r="17" fill="none" stroke="#FAF2D4" strokeWidth="1.25" strokeDasharray="2.5 2" />
-        <circle cx="32" cy="32" r="11.5" fill="#A67418" opacity="0.28" stroke="#4D330C" strokeWidth="0.9" />
+        <defs>
+          <radialGradient id={coinGrad} cx="35%" cy="30%" r="72%">
+            <stop offset="0%" stopColor="#F5D783" />
+            <stop offset="48%" stopColor="#D4A034" />
+            <stop offset="100%" stopColor="#8A5C12" />
+          </radialGradient>
+          <linearGradient id={starGrad} x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#FFF8E2" />
+            <stop offset="100%" stopColor="#E6C26D" />
+          </linearGradient>
+        </defs>
+        <circle cx="32" cy="32" r="22.5" fill={`url(#${coinGrad})`} stroke="#452B07" strokeWidth="2.3" />
+        {/* Milled coin rim notches */}
+        <circle cx="32" cy="32" r="19.8" fill="none" stroke="#6E4A0E" strokeWidth="1.2" strokeDasharray="1.8 2.1" opacity="0.65" />
+        <circle cx="32" cy="32" r="17" fill="none" stroke="#FAF2D4" strokeWidth="1.2" strokeDasharray="2.5 2" />
+        <circle cx="32" cy="32" r="12.2" fill="rgba(110,72,14,0.14)" stroke="#4D330C" strokeWidth="0.9" />
+        {/* Subtle engraved rays inside recessed disc */}
+        <path
+          d="M23 23 L41 41 M21 29 L35 43 M29 21 L43 35"
+          stroke="#5A3908"
+          strokeWidth="0.65"
+          opacity="0.32"
+        />
         {/* Classic six-pointed star (hexagram) */}
-        <polygon points="32,16.5 45.4,39.75 18.6,39.75" fill="#FAF2D4" stroke="#4D330C" strokeWidth="1.15" strokeLinejoin="round" />
-        <polygon points="32,47.5 45.4,24.25 18.6,24.25" fill="#FAF2D4" stroke="#4D330C" strokeWidth="1.15" strokeLinejoin="round" />
-        <circle cx="32" cy="32" r="2.2" fill="#D5A33A" stroke="#4D330C" strokeWidth="0.9" />
+        <polygon points="32,16.5 45.4,39.75 18.6,39.75" fill={`url(#${starGrad})`} stroke="#4D330C" strokeWidth="1.2" strokeLinejoin="round" />
+        <polygon points="32,47.5 45.4,24.25 18.6,24.25" fill={`url(#${starGrad})`} stroke="#4D330C" strokeWidth="1.2" strokeLinejoin="round" />
+        <circle cx="32" cy="32" r="2.7" fill={`url(#${coinGrad})`} stroke="#4D330C" strokeWidth="0.95" />
+        <circle cx="31.2" cy="31.2" r="0.85" fill="#FFF8E2" opacity="0.88" />
       </svg>
     );
   }
+
   if (suit === 'Copas') {
+    const bowlGrad = `cp-b-${uid}`;
+    const goldGrad = `cp-g-${uid}`;
     return (
       <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
+        <defs>
+          <linearGradient id={bowlGrad} x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#6E1216" />
+            <stop offset="32%" stopColor="#C4383D" />
+            <stop offset="68%" stopColor="#941D22" />
+            <stop offset="100%" stopColor="#4F0B0E" />
+          </linearGradient>
+          <linearGradient id={goldGrad} x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#9B6E22" />
+            <stop offset="38%" stopColor="#F0CF7F" />
+            <stop offset="100%" stopColor="#7C5314" />
+          </linearGradient>
+        </defs>
         <path
           d="M16 13 H48 C48 29 40 37 32 38 C24 37 16 29 16 13 Z"
-          fill="#9E2429"
-          stroke="#490F12"
-          strokeWidth="2.4"
+          fill={`url(#${bowlGrad})`}
+          stroke="#420C0F"
+          strokeWidth="2.3"
         />
-        <path d="M21 18 H43" stroke="#F4D59E" strokeWidth="1.4" opacity="0.9" />
-        <path d="M23 23 H36 M25 28 H34" stroke="#E8C2B0" strokeWidth="1" opacity="0.55" />
-        <rect x="29" y="37" width="6" height="11" fill="#C89B54" stroke="#490F12" strokeWidth="1.8" />
-        <path d="M18 52 H46 L41 47 H23 Z" fill="#C89B54" stroke="#490F12" strokeWidth="1.9" />
+        {/* Direct horizontal burin shading lines on right half of goblet */}
+        <path
+          d="M34 18 H46 M34.5 22.5 H45 M34 27 H43.2 M33.2 31.5 H40"
+          stroke="#3D090B"
+          strokeWidth="0.7"
+          strokeLinecap="round"
+          opacity="0.38"
+        />
+        <rect x="15.2" y="11.5" width="33.6" height="4" rx="1.6" fill={`url(#${goldGrad})`} stroke="#420C0F" strokeWidth="1.4" />
+        <path d="M21.5 20.5 C21.5 27 24.5 32 28.5 34" fill="none" stroke="#F6DFC2" strokeWidth="1.45" strokeLinecap="round" opacity="0.65" />
+        <path d="M22 21 H42 M24 27 H40" stroke="#F0D09B" strokeWidth="0.85" opacity="0.45" />
+        {/* Turned brass stem, knop collar & flared pedestal */}
+        <rect x="29" y="37" width="6" height="11" fill={`url(#${goldGrad})`} stroke="#420C0F" strokeWidth="1.7" />
+        <ellipse cx="32" cy="41.5" rx="5.2" ry="2.2" fill={`url(#${goldGrad})`} stroke="#420C0F" strokeWidth="1.4" />
+        <path d="M18 52 H46 L41 47 H23 Z" fill={`url(#${goldGrad})`} stroke="#420C0F" strokeWidth="1.9" strokeLinejoin="round" />
       </svg>
     );
   }
+
   if (suit === 'Espadas') {
+    const bladeL = `es-l-${uid}`;
+    const bladeR = `es-r-${uid}`;
+    const goldGrad = `es-g-${uid}`;
     return (
       <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
-        <path d="M32 7 L38 40 H26 Z" fill="#2A4C80" stroke="#12233E" strokeWidth="2.2" />
-        <line x1="32" y1="11" x2="32" y2="39" stroke="#E0EBF8" strokeWidth="1.6" />
-        <rect x="18" y="40" width="28" height="4.5" rx="2" fill="#C89B54" stroke="#12233E" strokeWidth="1.7" />
-        <rect x="29" y="44.5" width="6" height="9" fill="#4E3120" stroke="#12233E" strokeWidth="1.4" />
-        <circle cx="32" cy="56" r="3.6" fill="#C89B54" stroke="#12233E" strokeWidth="1.5" />
+        <defs>
+          <linearGradient id={bladeL} x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#9DB8DC" />
+            <stop offset="100%" stopColor="#3B629B" />
+          </linearGradient>
+          <linearGradient id={bladeR} x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#284A7E" />
+            <stop offset="100%" stopColor="#142847" />
+          </linearGradient>
+          <linearGradient id={goldGrad} x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#9A6E24" />
+            <stop offset="40%" stopColor="#F1D07F" />
+            <stop offset="100%" stopColor="#7C5214" />
+          </linearGradient>
+        </defs>
+        {/* Two-tone beveled forged steel blade */}
+        <path d="M32 6 L32 40 H25.5 Z" fill={`url(#${bladeL})`} />
+        <path d="M32 6 L38.5 40 H32 Z" fill={`url(#${bladeR})`} />
+        <path d="M32 6 L38.5 40 H25.5 Z" fill="none" stroke="#11223B" strokeWidth="2.1" strokeLinejoin="round" />
+        <line x1="32" y1="10" x2="32" y2="39" stroke="#E9F2FC" strokeWidth="1.45" />
+        <path d="M29 22 L31.2 21 M28.3 29 L31.2 28 M32.8 25 L35.4 26 M32.8 32 L36.1 33" stroke="#11223B" strokeWidth="0.7" opacity="0.45" />
+        <rect x="17" y="40" width="30" height="5" rx="2.2" fill={`url(#${goldGrad})`} stroke="#11223B" strokeWidth="1.7" />
+        <rect x="28.8" y="45" width="6.4" height="8.5" fill="#4E3120" stroke="#11223B" strokeWidth="1.4" />
+        <path d="M29 47 L35 48.8 M29 50.2 L35 52" stroke="#C89B54" strokeWidth="0.85" opacity="0.7" />
+        <circle cx="32" cy="56.2" r="3.9" fill={`url(#${goldGrad})`} stroke="#11223B" strokeWidth="1.5" />
       </svg>
     );
   }
+
+  const woodGrad = `ba-w-${uid}`;
+  const goldGrad = `ba-g-${uid}`;
   return (
     <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
+      <defs>
+        <linearGradient id={woodGrad} x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stopColor="#14442C" />
+          <stop offset="36%" stopColor="#3B875F" />
+          <stop offset="72%" stopColor="#216243" />
+          <stop offset="100%" stopColor="#0D2C1D" />
+        </linearGradient>
+        <linearGradient id={goldGrad} x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stopColor="#9A6E24" />
+          <stop offset="50%" stopColor="#F0CE7C" />
+          <stop offset="100%" stopColor="#7C5214" />
+        </linearGradient>
+      </defs>
+      <path d="M26 23 L16 18 M38 29 L48 24 M25 38 L15 33 M39 42 L48 38" stroke="#0D281A" strokeWidth="2.9" strokeLinecap="round" />
+      <path d="M26 23 L16 18 M38 29 L48 24 M25 38 L15 33 M39 42 L48 38" stroke="#3D875F" strokeWidth="1.1" strokeLinecap="round" />
+      {/* Tiny budding olive leaves */}
+      <path d="M16 18 C13 15 11 18 14 21 Z" fill="#4B9A6D" stroke="#0E2C1D" strokeWidth="0.9" />
+      <path d="M48 24 C51 21 53 24 50 27 Z" fill="#4B9A6D" stroke="#0E2C1D" strokeWidth="0.9" />
       <path
         d="M27 12 C27 8.5 37 8.5 37 12 L40.5 50 C40.5 54 23.5 54 23.5 50 Z"
-        fill="#216243"
-        stroke="#0F3020"
-        strokeWidth="2.3"
+        fill={`url(#${woodGrad})`}
+        stroke="#0D2B1C"
+        strokeWidth="2.2"
       />
-      <path d="M26 23 L17 19 M38 29 L47 25 M25 38 L16 34 M39 42 L47 39" stroke="#0F3020" strokeWidth="2.4" strokeLinecap="round" />
-      <line x1="31" y1="14" x2="31" y2="49" stroke="#B7D6C2" strokeWidth="1" opacity="0.5" />
-      <circle cx="32" cy="21" r="2.4" fill="#D5A63E" stroke="#0F3020" strokeWidth="0.9" />
-      <circle cx="32" cy="36" r="2.4" fill="#D5A63E" stroke="#0F3020" strokeWidth="0.9" />
+      {/* Bark grain burin lines */}
+      <path d="M29 14 L27.5 49 M32.5 13 L33.5 50 M36 16 L37.8 48" stroke="#0E2C1D" strokeWidth="0.85" opacity="0.48" />
+      <line x1="31" y1="14" x2="30.5" y2="48" stroke="#C5DFCF" strokeWidth="1" opacity="0.52" />
+      <rect x="25.5" y="13.5" width="13" height="2.4" rx="1" fill={`url(#${goldGrad})`} stroke="#0E2C1D" strokeWidth="0.7" />
+      <rect x="23.8" y="47" width="16.4" height="2.6" rx="1" fill={`url(#${goldGrad})`} stroke="#0E2C1D" strokeWidth="0.7" />
+      <ellipse cx="32" cy="24" rx="2.6" ry="2.2" fill="#D5A63E" stroke="#0F3020" strokeWidth="0.9" />
+      <ellipse cx="32" cy="37" rx="2.8" ry="2.3" fill="#D5A63E" stroke="#0F3020" strokeWidth="0.9" />
     </svg>
   );
 };
@@ -604,12 +909,29 @@ const SpanishSuitGlyph: React.FC<{ suit: string; className?: string }> = ({
 const SpanishPipField: React.FC<{ suit: string; value: number }> = ({ suit, value }) => {
   if (value === 1) {
     return (
-      <div className="relative flex h-full w-full items-center justify-center">
-        <svg viewBox="0 0 92 114" className="pointer-events-none absolute h-[112px] w-[90px]" aria-hidden="true">
-          <circle cx="46" cy="57" r="37" fill="rgba(182,137,61,0.1)" stroke="#9F7832" strokeWidth="1.2" strokeDasharray="3 2.5" />
-          <circle cx="46" cy="57" r="30" fill="none" stroke="#9F7832" strokeWidth="0.95" />
+      <div className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-[4px]">
+        <MinorCardWatermark variant="spanish" suit={suit} isAce />
+        <svg viewBox="0 0 104 124" className="pointer-events-none absolute h-[126px] w-[106px]" aria-hidden="true">
+          <circle cx="52" cy="62" r="44" fill="none" stroke="#9F7832" strokeWidth="0.7" strokeDasharray="1.8 2.6" opacity="0.65" />
+          <circle cx="52" cy="62" r="39" fill="rgba(182,137,61,0.09)" stroke="#9F7832" strokeWidth="1.2" strokeDasharray="3 2.2" />
+          <circle cx="52" cy="62" r="32" fill="none" stroke="#9F7832" strokeWidth="0.95" />
+          {Array.from({ length: 8 }).map((_, i) => {
+            const a = (i * 45 * Math.PI) / 180;
+            return (
+              <line
+                key={i}
+                x1={52 + Math.cos(a) * 40}
+                y1={62 + Math.sin(a) * 40}
+                x2={52 + Math.cos(a) * 48}
+                y2={62 + Math.sin(a) * 48}
+                stroke="#9F7832"
+                strokeWidth="1.15"
+                strokeLinecap="round"
+              />
+            );
+          })}
         </svg>
-        <SpanishSuitGlyph suit={suit} className="relative h-16 w-16 sm:h-[70px] sm:w-[70px] drop-shadow-[0_1.5px_2px_rgba(0,0,0,0.16)]" />
+        <SpanishSuitGlyph suit={suit} className="relative h-16 w-16 sm:h-[74px] sm:w-[74px] drop-shadow-[0_2px_2.5px_rgba(0,0,0,0.2)]" />
       </div>
     );
   }
@@ -617,17 +939,19 @@ const SpanishPipField: React.FC<{ suit: string; value: number }> = ({ suit, valu
   const layout = PIP_LAYOUTS[value] ?? [];
   const pipSize =
     value <= 3
-      ? 'h-8 w-8 sm:h-10 sm:w-10'
+      ? 'h-9 w-9 sm:h-11 sm:w-11'
       : value <= 6
       ? 'h-6 w-6 sm:h-7 sm:w-7'
-      : 'h-[21px] w-[21px] sm:h-6 sm:w-6';
+      : 'h-[22px] w-[22px] sm:h-[25px] sm:w-[25px]';
 
   return (
-    <div className="relative h-full w-full rounded-[4px] border border-[#B0873D]/34">
+    <div className="relative h-full w-full overflow-hidden rounded-[4px] border border-[#B0873D]/38">
+      <MinorCardWatermark variant="spanish" suit={suit} />
+      <div className="pointer-events-none absolute inset-[2px] rounded-[2px] border border-[#B0873D]/20" />
       {layout.map(([x, y, inv], idx) => (
         <div
           key={idx}
-          className={`absolute -translate-x-1/2 -translate-y-1/2 drop-shadow-[0_1px_1px_rgba(0,0,0,0.12)] ${inv ? 'rotate-180' : ''}`}
+          className={`absolute -translate-x-1/2 -translate-y-1/2 ${inv ? 'rotate-180' : ''}`}
           style={{ left: `${x}%`, top: `${y}%` }}
         >
           <SpanishSuitGlyph suit={suit} className={pipSize} />
@@ -904,12 +1228,13 @@ export const InteractiveCard: React.FC<InteractiveCardProps> = ({
                     ) : card.numericValue >= 11 ? (
                       <CourtMedallion card={card} />
                     ) : pipCoords ? (
-                      <div className="relative h-full w-full">
+                      <div className="relative h-full w-full overflow-hidden rounded-[4px]">
+                        <MinorCardWatermark variant="french" suit={card.suit} />
                         {pipCoords.map(([x, y, inv], idx) => (
                           <div
                             key={idx}
                             aria-hidden="true"
-                            className={`absolute -translate-x-1/2 -translate-y-1/2 drop-shadow-[0_1px_1px_rgba(0,0,0,0.14)] ${
+                            className={`absolute -translate-x-1/2 -translate-y-1/2 ${
                               inv ? 'rotate-180' : ''
                             }`}
                             style={{ left: `${x}%`, top: `${y}%` }}

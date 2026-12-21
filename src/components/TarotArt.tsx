@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
 import type { PlayingCard } from '../engine/decks';
 import tarotCourtArt from '../assets/images/tarot_court_woodcut_1797874138395.jpg';
 import tarotMajorSolarArt from '../assets/images/tarot_major_solar_woodcut_1797874141772.jpg';
@@ -158,71 +158,206 @@ const TAROT_PIP_LAYOUTS: Record<number, Array<[number, number, boolean]>> = {
   ],
 };
 
-/** Hand-engraved woodcut Minor Arcana suit emblem with crosshatch fills and gilt highlights */
+/** Hand-engraved woodcut Minor Arcana suit emblem with beveled gradients, crosshatch fills and gilt highlights */
 export const TarotSuitEmblem: React.FC<{ suit: string; className?: string }> = ({
   suit,
   className = 'h-7 w-7',
 }) => {
+  const uid = useId().replace(/:/g, '');
+
   if (suit === 'Cups') {
+    const bowlGrad = `tc-b-${uid}`;
+    const goldGrad = `tc-g-${uid}`;
     return (
       <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
+        <defs>
+          <linearGradient id={bowlGrad} x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#14274A" />
+            <stop offset="34%" stopColor="#3B68B0" />
+            <stop offset="70%" stopColor="#24457A" />
+            <stop offset="100%" stopColor="#0E1B33" />
+          </linearGradient>
+          <linearGradient id={goldGrad} x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#946A20" />
+            <stop offset="40%" stopColor="#F0CE7E" />
+            <stop offset="100%" stopColor="#7A5214" />
+          </linearGradient>
+        </defs>
         <path
           d="M15 13 H49 C49 30 40 38 32 39 C24 38 15 30 15 13 Z"
-          fill="#26477E"
-          stroke="#13233F"
-          strokeWidth="2.4"
+          fill={`url(#${bowlGrad})`}
+          stroke="#111F38"
+          strokeWidth="2.3"
           strokeLinejoin="round"
         />
-        <path d="M20 18 H44" stroke="#E7C983" strokeWidth="1.6" />
-        <path d="M22 23 H36 M24 28 H34" stroke="#DCE6F5" strokeWidth="1.1" opacity="0.65" />
-        <path d="M29 38.5 H35 V48 H29 Z" fill="#C89B54" stroke="#13233F" strokeWidth="1.8" />
-        <path d="M18 52 H46 L41 47 H23 Z" fill="#C89B54" stroke="#13233F" strokeWidth="1.9" />
-        <path d="M26 10 Q32 4 38 10" fill="none" stroke="#9E7324" strokeWidth="1.8" strokeLinecap="round" />
+        {/* Direct burin shading lines on right curve of chalice */}
+        <path
+          d="M34 18.5 H46.5 M34.5 23 H45.2 M34 27.5 H43.4 M33.2 32 H40"
+          stroke="#0C172B"
+          strokeWidth="0.72"
+          strokeLinecap="round"
+          opacity="0.4"
+        />
+        <rect x="14.2" y="11.5" width="35.6" height="4" rx="1.6" fill={`url(#${goldGrad})`} stroke="#111F38" strokeWidth="1.4" />
+        <path d="M21 20.5 C21 27.5 24 32.5 28 34.5" fill="none" stroke="#DDE8F7" strokeWidth="1.45" strokeLinecap="round" opacity="0.68" />
+        <path d="M22 22 H42 M24 27.5 H40" stroke="#E7C983" strokeWidth="0.85" opacity="0.45" />
+        <path d="M29 38.5 H35 V48 H29 Z" fill={`url(#${goldGrad})`} stroke="#111F38" strokeWidth="1.8" />
+        <ellipse cx="32" cy="42.5" rx="5.2" ry="2.1" fill={`url(#${goldGrad})`} stroke="#111F38" strokeWidth="1.3" />
+        <path d="M18 52 H46 L41 47 H23 Z" fill={`url(#${goldGrad})`} stroke="#111F38" strokeWidth="1.9" strokeLinejoin="round" />
+        <path d="M25 10 Q32 3.5 39 10" fill="none" stroke="#9E7324" strokeWidth="1.9" strokeLinecap="round" />
       </svg>
     );
   }
+
   if (suit === 'Wands') {
+    const woodGrad = `tw-w-${uid}`;
+    const leafGrad = `tw-l-${uid}`;
     return (
       <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
+        <defs>
+          <linearGradient id={woodGrad} x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#5C350B" />
+            <stop offset="38%" stopColor="#B87A2A" />
+            <stop offset="72%" stopColor="#7C4D14" />
+            <stop offset="100%" stopColor="#422507" />
+          </linearGradient>
+          <linearGradient id={leafGrad} x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#3B9368" />
+            <stop offset="100%" stopColor="#144930" />
+          </linearGradient>
+        </defs>
+        <path d="M35 20 Q43 16 46 11 M29 31 Q20 27 17 22 M35 42 Q43 39 47 34" stroke="#2C1D0D" strokeWidth="2.4" fill="none" strokeLinecap="round" />
+        <path d="M46 11 C49.5 11.5 50.5 17 44 17.5 C42 15 43 11.8 46 11 Z" fill={`url(#${leafGrad})`} stroke="#0F3020" strokeWidth="1.2" />
+        <path d="M17 22 C13.5 22.5 12.5 28 19 28.5 C21 26 20 22.8 17 22 Z" fill={`url(#${leafGrad})`} stroke="#0F3020" strokeWidth="1.2" />
+        <path d="M47 34 C50.5 34.5 51.5 40 45 40.5 C43 38 44 34.8 47 34 Z" fill={`url(#${leafGrad})`} stroke="#0F3020" strokeWidth="1.2" />
         <path
           d="M29 10 C29 7 35 7 35 10 L36 53 C36 56 28 56 28 53 Z"
-          fill="#8A571A"
+          fill={`url(#${woodGrad})`}
           stroke="#2C1D0D"
           strokeWidth="2.1"
         />
-        <line x1="31.5" y1="12" x2="31.5" y2="51" stroke="#E9CF94" strokeWidth="1.1" opacity="0.65" />
-        <path d="M35 20 Q43 16 46 11 M29 31 Q20 27 17 22 M35 42 Q43 39 47 34" stroke="#2C1D0D" strokeWidth="2.2" fill="none" strokeLinecap="round" />
-        <path d="M46 11 C49 12 50 17 44 17 C42 15 43 12 46 11 Z" fill="#1D6846" stroke="#113826" strokeWidth="1.2" />
-        <path d="M17 22 C14 23 13 28 19 28 C21 26 20 23 17 22 Z" fill="#1D6846" stroke="#113826" strokeWidth="1.2" />
-        <path d="M47 34 C50 35 51 40 45 40 C43 38 44 35 47 34 Z" fill="#1D6846" stroke="#113826" strokeWidth="1.2" />
-        <path d="M29 10 L32 4 L35 10" fill="#B1272A" stroke="#2C1D0D" strokeWidth="1.2" />
+        <path d="M30.5 13 L30.2 50 M33.8 15 L34.2 49" stroke="#2C1D0D" strokeWidth="0.7" opacity="0.45" />
+        <line x1="31.4" y1="12" x2="31.2" y2="51" stroke="#F0D89E" strokeWidth="1.1" opacity="0.62" />
+        <path d="M29 10 L32 3.2 L35 10 Z" fill="#C42E30" stroke="#2C1D0D" strokeWidth="1.2" strokeLinejoin="round" />
+        <circle cx="32" cy="7.5" r="1.1" fill="#F6D88C" opacity="0.88" />
       </svg>
     );
   }
+
   if (suit === 'Swords') {
+    const bladeL = `ts-l-${uid}`;
+    const bladeR = `ts-r-${uid}`;
+    const goldGrad = `ts-g-${uid}`;
     return (
       <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
-        <path d="M32 6 L38 40 H26 Z" fill="#324256" stroke="#141B24" strokeWidth="2.1" strokeLinejoin="round" />
-        <line x1="32" y1="10" x2="32" y2="39" stroke="#E4ECF6" strokeWidth="1.7" />
-        <path d="M17 41 Q32 36 47 41 L46 44 Q32 40 18 44 Z" fill="#C89B54" stroke="#141B24" strokeWidth="1.6" />
-        <rect x="29" y="42.5" width="6" height="10" rx="1" fill="#4A3222" stroke="#141B24" strokeWidth="1.6" />
-        <circle cx="32" cy="55.5" r="3.6" fill="#C89B54" stroke="#141B24" strokeWidth="1.6" />
+        <defs>
+          <linearGradient id={bladeL} x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#94A8BF" />
+            <stop offset="100%" stopColor="#43566E" />
+          </linearGradient>
+          <linearGradient id={bladeR} x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#2A394C" />
+            <stop offset="100%" stopColor="#141C26" />
+          </linearGradient>
+          <linearGradient id={goldGrad} x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#946A20" />
+            <stop offset="45%" stopColor="#F0CE7E" />
+            <stop offset="100%" stopColor="#7A5214" />
+          </linearGradient>
+        </defs>
+        <path d="M32 6 L32 40 H26 Z" fill={`url(#${bladeL})`} />
+        <path d="M32 6 L38 40 H32 Z" fill={`url(#${bladeR})`} />
+        <path d="M32 6 L38 40 H26 Z" fill="none" stroke="#121922" strokeWidth="2.1" strokeLinejoin="round" />
+        <line x1="32" y1="10" x2="32" y2="39" stroke="#EDF4FC" strokeWidth="1.5" />
+        <path d="M29.2 22 L31.2 21.2 M28.5 29.5 L31.2 28.5 M32.8 25 L35.2 26" stroke="#121922" strokeWidth="0.7" opacity="0.4" />
+        <path d="M16.5 41 Q32 35.5 47.5 41 L46.2 44.5 Q32 39.8 17.8 44.5 Z" fill={`url(#${goldGrad})`} stroke="#121922" strokeWidth="1.6" strokeLinejoin="round" />
+        <rect x="28.8" y="43" width="6.4" height="9.8" rx="1" fill="#4A3222" stroke="#121922" strokeWidth="1.5" />
+        <path d="M29 45.5 L35 47.5 M29 49 L35 51" stroke="#C89B54" strokeWidth="0.85" opacity="0.72" />
+        <circle cx="32" cy="55.8" r="3.8" fill={`url(#${goldGrad})`} stroke="#121922" strokeWidth="1.6" />
       </svg>
     );
   }
+
+  const coinGrad = `tp-c-${uid}`;
+  const innerGrad = `tp-i-${uid}`;
   return (
     <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
-      <circle cx="32" cy="32" r="22" fill="#D5A63E" stroke="#153B2B" strokeWidth="2.3" />
-      <circle cx="32" cy="32" r="18" fill="#17523A" stroke="#F4E2B0" strokeWidth="1.2" strokeDasharray="2.5 2" />
+      <defs>
+        <radialGradient id={coinGrad} cx="35%" cy="30%" r="72%">
+          <stop offset="0%" stopColor="#F5D783" />
+          <stop offset="52%" stopColor="#D3A239" />
+          <stop offset="100%" stopColor="#855C14" />
+        </radialGradient>
+        <radialGradient id={innerGrad} cx="35%" cy="32%" r="72%">
+          <stop offset="0%" stopColor="#267A56" />
+          <stop offset="65%" stopColor="#165038" />
+          <stop offset="100%" stopColor="#0C2E20" />
+        </radialGradient>
+      </defs>
+      <circle cx="32" cy="32" r="22.5" fill={`url(#${coinGrad})`} stroke="#123124" strokeWidth="2.3" />
+      <circle cx="32" cy="32" r="20" fill="none" stroke="#68470F" strokeWidth="1" strokeDasharray="1.8 2" opacity="0.55" />
+      <circle cx="32" cy="32" r="18" fill={`url(#${innerGrad})`} stroke="#F5E3B3" strokeWidth="1.2" strokeDasharray="2.5 2" />
       <polygon
         points="32,14 36.8,26.8 49.5,27.7 39.7,35.9 42.8,48.3 32,41.6 21.2,48.3 24.3,35.9 14.5,27.7 27.2,26.8"
-        fill="#E5C067"
-        stroke="#102C20"
-        strokeWidth="1.7"
+        fill={`url(#${coinGrad})`}
+        stroke="#0F2A1E"
+        strokeWidth="1.65"
         strokeLinejoin="round"
       />
-      <circle cx="32" cy="32" r="3.2" fill="#17523A" stroke="#F4E2B0" strokeWidth="1" />
+      <circle cx="32" cy="32" r="3.4" fill={`url(#${innerGrad})`} stroke="#F5E3B3" strokeWidth="1" />
+      <circle cx="31.2" cy="31.1" r="0.95" fill="#EAF7F0" opacity="0.68" />
     </svg>
+  );
+};
+
+/** Subtle engraved celestial astrolabe & woven rag-paper watermark behind Tarot Minor Arcana pip cards */
+const TarotMinorWatermark: React.FC<{ suit: string; isAce?: boolean }> = ({ suit, isAce = false }) => {
+  const meta = TAROT_SUIT_META[suit] ?? TAROT_SUIT_META.Pentacles;
+
+  return (
+    <>
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          backgroundImage: `repeating-linear-gradient(0deg, transparent 0px, transparent 8px, rgba(90,70,38,0.045) 8px, rgba(90,70,38,0.045) 9px), repeating-linear-gradient(45deg, transparent 0px, transparent 11px, ${meta.pipEdge} 11px, ${meta.pipEdge} 12px), repeating-linear-gradient(-45deg, transparent 0px, transparent 11px, ${meta.pipEdge} 11px, ${meta.pipEdge} 12px)`,
+          opacity: isAce ? 0.95 : 0.78,
+        }}
+      />
+      <svg
+        viewBox="0 0 120 176"
+        preserveAspectRatio="none"
+        className="pointer-events-none absolute inset-0 h-full w-full"
+        aria-hidden="true"
+      >
+        {/* Celestial astrolabe rays & orbital rings uniting Minor Arcana with Major Arcana */}
+        <g transform="translate(60, 88)" fill="none" stroke={meta.ink} opacity={isAce ? 0.19 : 0.13}>
+          <circle r="44" strokeWidth="0.75" strokeDasharray="2 3" />
+          <circle r="36" strokeWidth="0.7" />
+          <ellipse rx="24" ry="48" strokeWidth="0.6" opacity="0.78" />
+          <ellipse rx="46" ry="20" strokeWidth="0.6" opacity="0.68" />
+          {Array.from({ length: 12 }).map((_, idx) => {
+            const a = (idx * 30 * Math.PI) / 180;
+            const r1 = idx % 3 === 0 ? 12 : 24;
+            const r2 = idx % 3 === 0 ? 58 : 44;
+            return (
+              <line
+                key={idx}
+                x1={Math.cos(a) * r1}
+                y1={Math.sin(a) * r1}
+                x2={Math.cos(a) * r2}
+                y2={Math.sin(a) * r2}
+                strokeWidth={idx % 3 === 0 ? '0.9' : '0.48'}
+              />
+            );
+          })}
+        </g>
+        {/* Delicate corner crescent/diamond ticks */}
+        <g fill="none" stroke={meta.ink} strokeWidth="0.7" opacity="0.26">
+          <path d="M5 13 Q5 5 13 5 M107 5 Q115 5 115 13 M5 163 Q5 171 13 171 M107 171 Q115 171 115 163" />
+        </g>
+      </svg>
+    </>
   );
 };
 
@@ -524,30 +659,49 @@ export const TarotIllustration: React.FC<{ card: PlayingCard }> = ({ card }) => 
 
     return (
       <div
-        className={`relative h-full w-full overflow-hidden rounded-[5px] border border-[#9E7835]/44 transition-transform ${inverted}`}
+        className={`relative h-full w-full overflow-hidden rounded-[5px] border border-[#9E7835]/48 transition-transform ${inverted}`}
         style={{
           backgroundImage: `radial-gradient(ellipse at 50% 50%, rgba(255,252,244,0) 45%, ${suitMeta.pipEdge} 100%)`,
         }}
       >
-        <div className="pointer-events-none absolute inset-[3px] rounded-[3px] border border-[#B88D42]/36" />
+        <TarotMinorWatermark suit={card.suit} isAce={card.numericValue === 1} />
+        <div className="pointer-events-none absolute inset-[3px] rounded-[3px] border border-[#B88D42]/38" />
         {card.numericValue === 1 && (
           <svg
-            viewBox="0 0 100 120"
+            viewBox="0 0 104 124"
             className="pointer-events-none absolute inset-0 h-full w-full"
             aria-hidden="true"
           >
-            <circle cx="50" cy="60" r="39" fill="none" stroke="#9F7832" strokeWidth="1.05" strokeDasharray="3 2.5" opacity="0.72" />
-            <circle cx="50" cy="60" r="31" fill="none" stroke="#9F7832" strokeWidth="0.9" opacity="0.62" />
-            <path d="M50 15 V22 M50 98 V105 M5 60 H12 M88 60 H95" stroke="#9F7832" strokeWidth="1.15" strokeLinecap="round" opacity="0.7" />
+            <circle cx="52" cy="62" r="44" fill="none" stroke="#9F7832" strokeWidth="0.7" strokeDasharray="1.8 2.6" opacity="0.68" />
+            <circle cx="52" cy="62" r="39" fill="none" stroke="#9F7832" strokeWidth="1.1" strokeDasharray="3 2.5" opacity="0.78" />
+            <circle cx="52" cy="62" r="32" fill="none" stroke="#9F7832" strokeWidth="0.9" opacity="0.68" />
+            {Array.from({ length: 12 }).map((_, i) => {
+              const a = (i * 30 * Math.PI) / 180;
+              const inner = i % 3 === 0 ? 40 : 42;
+              const outer = i % 3 === 0 ? 49 : 46;
+              return (
+                <line
+                  key={i}
+                  x1={52 + Math.cos(a) * inner}
+                  y1={62 + Math.sin(a) * inner}
+                  x2={52 + Math.cos(a) * outer}
+                  y2={62 + Math.sin(a) * outer}
+                  stroke="#9F7832"
+                  strokeWidth={i % 3 === 0 ? '1.25' : '0.8'}
+                  strokeLinecap="round"
+                  opacity="0.75"
+                />
+              );
+            })}
           </svg>
         )}
         <div className="relative h-full w-full">
           {layout.map(([x, y, inv], idx) => (
             <div
               key={idx}
-              className={`absolute -translate-x-1/2 -translate-y-1/2 drop-shadow-[0_1px_1px_rgba(0,0,0,0.14)] ${
-                inv ? 'rotate-180' : ''
-              }`}
+              className={`absolute -translate-x-1/2 -translate-y-1/2 ${
+                card.numericValue === 1 ? 'drop-shadow-[0_2px_2.5px_rgba(0,0,0,0.2)]' : ''
+              } ${inv ? 'rotate-180' : ''}`}
               style={{ left: `${x}%`, top: `${y}%` }}
             >
               <TarotSuitEmblem suit={card.suit} className={pipClass} />
