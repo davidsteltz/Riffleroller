@@ -3,9 +3,48 @@ import type { PlayingCard } from '../engine/decks';
 import tarotCourtArt from '../assets/images/tarot_court_woodcut_1797874138395.jpg';
 import tarotMajorSolarArt from '../assets/images/tarot_major_solar_woodcut_1797874141772.jpg';
 import tarotMajorLunarArt from '../assets/images/tarot_major_lunar_woodcut_1797874142421.jpg';
-import spanishSotaArt from '../assets/images/spanish_sota_woodcut_1797874137836.jpg';
-import spanishCaballoArt from '../assets/images/spanish_caballo_woodcut_1797871502034.jpg';
-import courtQueenArt from '../assets/images/court_queen_woodcut_1797871496684.jpg';
+import tarotPageWandsArt from '../assets/images/tarot_page_wands_1797877353861.jpg';
+import tarotKnightWandsArt from '../assets/images/tarot_knight_wands_1797877354480.jpg';
+import tarotQueenWandsArt from '../assets/images/tarot_queen_wands_1797877355553.jpg';
+import tarotPageCupsArt from '../assets/images/tarot_page_cups_1797877354854.jpg';
+import tarotKnightCupsArt from '../assets/images/tarot_knight_cups_1797877354713.jpg';
+import tarotQueenCupsArt from '../assets/images/tarot_queen_cups_1797877356155.jpg';
+import tarotKingCupsArt from '../assets/images/tarot_king_cups_1797877357109.jpg';
+import tarotPageSwordsArt from '../assets/images/tarot_page_swords_1797877370026.jpg';
+import tarotKnightSwordsArt from '../assets/images/tarot_knight_swords_1797877370874.jpg';
+import tarotQueenSwordsArt from '../assets/images/tarot_queen_swords_1797877370356.jpg';
+import tarotKingSwordsArt from '../assets/images/tarot_king_swords_1797877371696.jpg';
+import tarotPagePentaclesArt from '../assets/images/tarot_page_pentacles_1797877372427.jpg';
+import tarotKnightPentaclesArt from '../assets/images/tarot_knight_pentacles_1797877372092.jpg';
+import tarotQueenPentaclesArt from '../assets/images/tarot_queen_pentacles_1797877373683.jpg';
+import tarotKingPentaclesArt from '../assets/images/tarot_king_pentacles_1797877375750.jpg';
+
+const TAROT_COURT_PORTRAITS: Record<string, Record<number, { src: string; fitClass: string }>> = {
+  Wands: {
+    11: { src: tarotPageWandsArt, fitClass: 'object-cover object-top scale-[1.03] brightness-[1.03] contrast-[1.05]' },
+    12: { src: tarotKnightWandsArt, fitClass: 'object-cover object-center scale-[1.02] brightness-[1.03] contrast-[1.05]' },
+    13: { src: tarotQueenWandsArt, fitClass: 'object-cover object-top scale-[1.03] brightness-[1.03] contrast-[1.05]' },
+    14: { src: tarotCourtArt, fitClass: 'object-cover object-top scale-[1.12] sepia-[0.08] contrast-[1.06]' },
+  },
+  Cups: {
+    11: { src: tarotPageCupsArt, fitClass: 'object-cover object-top scale-[1.03] brightness-[1.03] contrast-[1.05]' },
+    12: { src: tarotKnightCupsArt, fitClass: 'object-cover object-center scale-[1.02] brightness-[1.03] contrast-[1.05]' },
+    13: { src: tarotQueenCupsArt, fitClass: 'object-cover object-top scale-[1.03] brightness-[1.03] contrast-[1.05]' },
+    14: { src: tarotKingCupsArt, fitClass: 'object-cover object-top scale-[1.03] brightness-[1.03] contrast-[1.05]' },
+  },
+  Swords: {
+    11: { src: tarotPageSwordsArt, fitClass: 'object-cover object-top scale-[1.03] brightness-[1.03] contrast-[1.05]' },
+    12: { src: tarotKnightSwordsArt, fitClass: 'object-cover object-center scale-[1.02] brightness-[1.03] contrast-[1.05]' },
+    13: { src: tarotQueenSwordsArt, fitClass: 'object-cover object-top scale-[1.03] brightness-[1.03] contrast-[1.05]' },
+    14: { src: tarotKingSwordsArt, fitClass: 'object-cover object-top scale-[1.03] brightness-[1.03] contrast-[1.05]' },
+  },
+  Pentacles: {
+    11: { src: tarotPagePentaclesArt, fitClass: 'object-cover object-top scale-[1.03] brightness-[1.03] contrast-[1.05]' },
+    12: { src: tarotKnightPentaclesArt, fitClass: 'object-cover object-center scale-[1.02] brightness-[1.03] contrast-[1.05]' },
+    13: { src: tarotQueenPentaclesArt, fitClass: 'object-cover object-top scale-[1.03] brightness-[1.03] contrast-[1.05]' },
+    14: { src: tarotKingPentaclesArt, fitClass: 'object-cover object-top scale-[1.03] brightness-[1.03] contrast-[1.05]' },
+  },
+};
 
 const LUNAR_MAJOR_INDICES = new Set([2, 5, 9, 12, 13, 14, 15, 16, 17, 18, 20]);
 
@@ -430,13 +469,9 @@ export const TarotIllustration: React.FC<{ card: PlayingCard }> = ({ card }) => 
 
     if (isCourt) {
       const courtArt =
-        card.numericValue === 11
-          ? { src: spanishSotaArt, filter: 'sepia-[0.14] contrast-[1.06] brightness-[0.98]', scale: 'scale-[1.09]' }
-          : card.numericValue === 12
-          ? { src: spanishCaballoArt, filter: 'sepia-[0.16] contrast-[1.06] brightness-[0.98]', scale: 'scale-[1.09]' }
-          : card.numericValue === 13
-          ? { src: courtQueenArt, filter: 'sepia-[0.12] contrast-[1.12] brightness-[0.95]', scale: 'scale-[1.09]' }
-          : { src: tarotCourtArt, filter: 'sepia-[0.08] contrast-[1.06]', scale: 'scale-[1.12]' };
+        TAROT_COURT_PORTRAITS[card.suit]?.[card.numericValue] ??
+        TAROT_COURT_PORTRAITS.Wands[card.numericValue] ??
+        TAROT_COURT_PORTRAITS.Wands[14];
 
       return (
         <div
@@ -451,7 +486,7 @@ export const TarotIllustration: React.FC<{ card: PlayingCard }> = ({ card }) => 
               alt={card.name}
               referrerPolicy="no-referrer"
               onError={() => setImgError(true)}
-              className={`h-full w-full object-cover object-top ${courtArt.scale} ${courtArt.filter} mix-blend-multiply select-none pointer-events-none`}
+              className={`h-full w-full ${courtArt.fitClass} mix-blend-multiply select-none pointer-events-none`}
             />
           ) : (
             <div className="flex h-full w-full items-center justify-center">

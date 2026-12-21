@@ -14,7 +14,76 @@ import spanishCaballoArt from '../assets/images/spanish_caballo_woodcut_17978715
 import spanishSotaArt from '../assets/images/spanish_sota_woodcut_1797874137836.jpg';
 import spanishReyArt from '../assets/images/spanish_rey_woodcut_1797874138572.jpg';
 import aceSpadesArt from '../assets/images/ace_spades_woodcut_1797874140418.jpg';
+import jackSpadesArt from '../assets/images/jack_spades_woodcut_1797877302209.jpg';
+import queenSpadesArt from '../assets/images/queen_spades_woodcut_1797877302931.jpg';
+import kingSpadesArt from '../assets/images/king_spades_woodcut_1797877304744.jpg';
+import jackHeartsArt from '../assets/images/jack_hearts_woodcut_1797877303039.jpg';
+import queenHeartsArt from '../assets/images/queen_hearts_woodcut_1797877304086.jpg';
+import kingHeartsArt from '../assets/images/king_hearts_woodcut_1797877305107.jpg';
+import jackClubsArt from '../assets/images/jack_clubs_woodcut_1797877320847.jpg';
+import queenClubsArt from '../assets/images/queen_clubs_woodcut_1797877319199.jpg';
+import kingClubsArt from '../assets/images/king_clubs_woodcut_1797877321745.jpg';
+import sotaCopasArt from '../assets/images/sota_copas_woodcut_1797877320337.jpg';
+import caballoCopasArt from '../assets/images/caballo_copas_woodcut_1797877322021.jpg';
+import reyCopasArt from '../assets/images/rey_copas_woodcut_1797877321796.jpg';
+import sotaEspadasArt from '../assets/images/sota_espadas_woodcut_1797877336068.jpg';
+import caballoEspadasArt from '../assets/images/caballo_espadas_woodcut_1797877336123.jpg';
+import reyEspadasArt from '../assets/images/rey_espadas_woodcut_1797877337275.jpg';
+import sotaBastosArt from '../assets/images/sota_bastos_woodcut_1797877338498.jpg';
+import caballoBastosArt from '../assets/images/caballo_bastos_woodcut_1797877336750.jpg';
+import reyBastosArt from '../assets/images/rey_bastos_woodcut_1797877338138.jpg';
 import { TarotIllustration } from './TarotArt';
+
+interface CourtPortraitEntry {
+  src: string;
+  fitClass: string;
+}
+
+const FRENCH_COURT_PORTRAITS: Record<string, Record<number, CourtPortraitEntry>> = {
+  Diamonds: {
+    11: { src: courtJackArt, fitClass: 'object-cover object-top scale-[1.08] sepia-[0.16] contrast-[1.04]' },
+    12: { src: courtQueenArt, fitClass: 'object-cover object-top scale-[1.08] sepia-[0.12] contrast-[1.12] brightness-[0.95]' },
+    13: { src: courtKingArt, fitClass: 'object-cover object-top scale-[1.12] sepia-[0.06] contrast-[1.04]' },
+  },
+  Spades: {
+    11: { src: jackSpadesArt, fitClass: 'object-cover object-top scale-[1.04] brightness-[1.03] contrast-[1.05]' },
+    12: { src: queenSpadesArt, fitClass: 'object-cover object-top scale-[1.04] brightness-[1.03] contrast-[1.05]' },
+    13: { src: kingSpadesArt, fitClass: 'object-cover object-top scale-[1.04] brightness-[1.03] contrast-[1.05]' },
+  },
+  Hearts: {
+    11: { src: jackHeartsArt, fitClass: 'object-cover object-top scale-[1.03] brightness-[1.03] contrast-[1.05]' },
+    12: { src: queenHeartsArt, fitClass: 'object-cover object-top scale-[1.04] brightness-[1.03] contrast-[1.05]' },
+    13: { src: kingHeartsArt, fitClass: 'object-cover object-top scale-[1.04] brightness-[1.03] contrast-[1.05]' },
+  },
+  Clubs: {
+    11: { src: jackClubsArt, fitClass: 'object-cover object-top scale-[1.03] brightness-[1.03] contrast-[1.05]' },
+    12: { src: queenClubsArt, fitClass: 'object-cover object-top scale-[1.04] brightness-[1.03] contrast-[1.05]' },
+    13: { src: kingClubsArt, fitClass: 'object-cover object-top scale-[1.03] brightness-[1.03] contrast-[1.05]' },
+  },
+};
+
+const SPANISH_COURT_PORTRAITS: Record<string, Record<number, CourtPortraitEntry>> = {
+  Oros: {
+    10: { src: spanishSotaArt, fitClass: 'object-cover object-top scale-[1.09] sepia-[0.14] contrast-[1.06] brightness-[0.98]' },
+    11: { src: spanishCaballoArt, fitClass: 'object-cover object-top scale-[1.09] sepia-[0.14] contrast-[1.06] brightness-[0.98]' },
+    12: { src: spanishReyArt, fitClass: 'object-cover object-top scale-[1.09] sepia-[0.08] contrast-[1.04]' },
+  },
+  Copas: {
+    10: { src: sotaCopasArt, fitClass: 'object-cover object-top scale-[1.03] brightness-[1.03] contrast-[1.05]' },
+    11: { src: caballoCopasArt, fitClass: 'object-cover object-center scale-[1.02] brightness-[1.03] contrast-[1.05]' },
+    12: { src: reyCopasArt, fitClass: 'object-cover object-top scale-[1.04] brightness-[1.03] contrast-[1.05]' },
+  },
+  Espadas: {
+    10: { src: sotaEspadasArt, fitClass: 'object-cover object-top scale-[1.03] brightness-[1.03] contrast-[1.05]' },
+    11: { src: caballoEspadasArt, fitClass: 'object-cover object-center scale-[1.02] brightness-[1.03] contrast-[1.05]' },
+    12: { src: reyEspadasArt, fitClass: 'object-cover object-top scale-[1.03] brightness-[1.03] contrast-[1.05]' },
+  },
+  Bastos: {
+    10: { src: sotaBastosArt, fitClass: 'object-cover object-top scale-[1.04] brightness-[1.03] contrast-[1.05]' },
+    11: { src: caballoBastosArt, fitClass: 'object-cover object-center scale-[1.02] brightness-[1.03] contrast-[1.05]' },
+    12: { src: reyBastosArt, fitClass: 'object-cover object-top scale-[1.04] brightness-[1.03] contrast-[1.05]' },
+  },
+};
 
 export const CARD_BACK_FILIGREE = cardBackFiligree;
 export const SPANISH_CARD_BACK = spanishCardBack;
@@ -384,16 +453,14 @@ const JokerCardFace: React.FC<{ card: PlayingCard }> = ({ card }) => {
   );
 };
 
-/** Ornate woodcut French Court Cards (J/Q/K) with clean margin cartouche and zero portrait obstruction */
+/** Ornate woodcut French Court Cards (J/Q/K) with unique character portrait per suit & rank */
 const CourtMedallion: React.FC<{ card: PlayingCard }> = ({ card }) => {
   const [imgError, setImgError] = useState(false);
   const { ink, wash, border } = getSuitHex(card);
-  const portraitSrc =
-    card.numericValue === 11
-      ? courtJackArt
-      : card.numericValue === 12
-      ? courtQueenArt
-      : courtKingArt;
+  const entry =
+    FRENCH_COURT_PORTRAITS[card.suit]?.[card.numericValue] ??
+    FRENCH_COURT_PORTRAITS.Diamonds[card.numericValue] ??
+    FRENCH_COURT_PORTRAITS.Diamonds[13];
 
   return (
     <div
@@ -411,17 +478,11 @@ const CourtMedallion: React.FC<{ card: PlayingCard }> = ({ card }) => {
 
       {!imgError ? (
         <img
-          src={portraitSrc}
+          src={entry.src}
           alt={card.name}
           referrerPolicy="no-referrer"
           onError={() => setImgError(true)}
-          className={`h-full w-full object-cover object-top mix-blend-multiply select-none pointer-events-none ${
-            card.numericValue === 13
-              ? 'scale-[1.12] sepia-[0.06] contrast-[1.04]'
-              : card.numericValue === 12
-              ? 'scale-[1.08] sepia-[0.12] contrast-[1.12] brightness-[0.95]'
-              : 'scale-[1.08] sepia-[0.16] contrast-[1.04]'
-          }`}
+          className={`h-full w-full mix-blend-multiply select-none pointer-events-none ${entry.fitClass}`}
         />
       ) : (
         <div className="flex h-full w-full items-center justify-center">
@@ -488,9 +549,12 @@ const SpanishSuitGlyph: React.FC<{ suit: string; className?: string }> = ({
     return (
       <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
         <circle cx="32" cy="32" r="22" fill="#D5A33A" stroke="#4D330C" strokeWidth="2.5" />
-        <circle cx="32" cy="32" r="16.5" fill="none" stroke="#FAF2D4" strokeWidth="1.3" strokeDasharray="2.5 2" />
-        <circle cx="32" cy="32" r="11" fill="#A67418" opacity="0.35" stroke="#4D330C" strokeWidth="1" />
-        <path d="M32 16 L35.6 27.5 L47.5 32 L35.6 36.5 L32 48 L28.4 36.5 L16.5 32 L28.4 27.5 Z" fill="#FAF2D4" stroke="#4D330C" strokeWidth="0.9" />
+        <circle cx="32" cy="32" r="17" fill="none" stroke="#FAF2D4" strokeWidth="1.25" strokeDasharray="2.5 2" />
+        <circle cx="32" cy="32" r="11.5" fill="#A67418" opacity="0.28" stroke="#4D330C" strokeWidth="0.9" />
+        {/* Classic six-pointed star (hexagram) */}
+        <polygon points="32,16.5 45.4,39.75 18.6,39.75" fill="#FAF2D4" stroke="#4D330C" strokeWidth="1.15" strokeLinejoin="round" />
+        <polygon points="32,47.5 45.4,24.25 18.6,24.25" fill="#FAF2D4" stroke="#4D330C" strokeWidth="1.15" strokeLinejoin="round" />
+        <circle cx="32" cy="32" r="2.2" fill="#D5A33A" stroke="#4D330C" strokeWidth="0.9" />
       </svg>
     );
   }
@@ -573,16 +637,14 @@ const SpanishPipField: React.FC<{ suit: string; value: number }> = ({ suit, valu
   );
 };
 
-/** Complete heirloom Spanish Court Trio: ALL THREE (Sota, Caballo, Rey) use matching Iberian woodcut engravings */
+/** Heirloom Spanish Court Cards (Sota, Caballo, Rey) with unique character portrait per suit & rank */
 const SpanishCourtMedallion: React.FC<{ card: PlayingCard }> = ({ card }) => {
   const [imgError, setImgError] = useState(false);
   const { wash, border } = getSuitHex(card);
-  const portraitSrc =
-    card.numericValue === 10
-      ? spanishSotaArt
-      : card.numericValue === 11
-      ? spanishCaballoArt
-      : spanishReyArt;
+  const entry =
+    SPANISH_COURT_PORTRAITS[card.suit]?.[card.numericValue] ??
+    SPANISH_COURT_PORTRAITS.Oros[card.numericValue] ??
+    SPANISH_COURT_PORTRAITS.Oros[12];
 
   return (
     <div
@@ -595,15 +657,11 @@ const SpanishCourtMedallion: React.FC<{ card: PlayingCard }> = ({ card }) => {
     >
       {!imgError ? (
         <img
-          src={portraitSrc}
+          src={entry.src}
           alt={card.name}
           referrerPolicy="no-referrer"
           onError={() => setImgError(true)}
-          className={`h-full w-full object-cover object-top scale-[1.09] mix-blend-multiply select-none pointer-events-none ${
-            card.numericValue === 12
-              ? 'sepia-[0.08] contrast-[1.04]'
-              : 'sepia-[0.14] contrast-[1.06] brightness-[0.98]'
-          }`}
+          className={`h-full w-full mix-blend-multiply select-none pointer-events-none ${entry.fitClass}`}
         />
       ) : (
         <div className="flex h-full w-full items-center justify-center">
