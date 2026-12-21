@@ -787,7 +787,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
           <h1 className="mt-3 font-display optical-align text-4xl sm:text-6xl font-semibold text-[#FAF5E8]">
             The Woodblock Archive
           </h1>
-          <p className="mx-auto mt-4 max-w-2xl text-sm sm:text-base leading-relaxed text-[#C9C0B0]">
+          <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-[#C9C0B0]">
             Every playing card back, bespoke court portrait, engraved minor pip, and celestial watermark pressed for the parlor table. Select any plate to magnify, flip front to back, and step through the collection.
           </p>
           <p className="mt-5 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 font-mono text-[11px] tracking-[0.06em] text-[#B9B0A0] tabular-nums">
