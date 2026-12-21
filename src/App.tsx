@@ -270,7 +270,7 @@ export default function App() {
         }`}
         style={{ backgroundColor: activeTheme.headerBg }}
       >
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-6 px-4 py-3 sm:px-6 sm:py-4">
+        <div className="mx-auto flex max-w-[1380px] items-center justify-between gap-6 px-3 py-2 sm:px-6 sm:py-2.5">
           <a
             href="#tabletop"
             onClick={(e) => {
@@ -280,7 +280,7 @@ export default function App() {
               setControlsOpen(false);
               setMenuOpen(false);
             }}
-            className="font-display wordmark-display text-[2.1rem] sm:text-[3rem] font-semibold text-[#FAF7F0] whitespace-nowrap shrink-0"
+            className="font-display wordmark-display text-[1.85rem] sm:text-[2.4rem] font-semibold text-[#FAF7F0] whitespace-nowrap shrink-0"
           >
             Riffleroller
           </a>
@@ -312,7 +312,7 @@ export default function App() {
       </header>
 
       {/* Main Tabletop Workspace — both tables stay mounted so switching views preserves deck, draws, and dice */}
-      <main id="tabletop" tabIndex={-1} className="relative z-10 mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8 focus:outline-none">
+      <main id="tabletop" tabIndex={-1} className="relative z-10 mx-auto max-w-[1380px] px-3 py-3 sm:px-6 sm:py-4 focus:outline-none">
         <div className={mode === 'cards' ? '' : 'hidden'} aria-hidden={mode !== 'cards'}>
           <CardTable
             isActive={mode === 'cards'}
@@ -348,7 +348,7 @@ export default function App() {
       </main>
 
       {/* Quiet Accessible Footer with Mobile Input Guide link */}
-      <footer className="relative z-10 mx-auto max-w-6xl border-t border-[#FAF7F0]/10 px-4 py-5 sm:px-6">
+      <footer className="relative z-10 mx-auto max-w-[1380px] border-t border-[#FAF7F0]/10 px-3 py-4 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-[#DCE6E0]">
           <span>Keyboard: ← / → part deck · Q / E leaf left &amp; right · ↓ pace · Space bridge · Enter draw or roll</span>
           <button

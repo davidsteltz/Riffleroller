@@ -16,6 +16,136 @@ export interface PlayingCard {
   uprightMeaning?: string;
   reversedMeaning?: string;
   reversed?: boolean;
+  isJoker?: boolean;
+  jokerIndex?: number;
+  jokerVariant?: 'grand' | 'harlequin';
+}
+
+export const MAX_JOKERS = 12;
+export type CardReturnPosition = 'top' | 'middle' | 'bottom';
+
+const ROMAN_JOKERS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+
+export function createJokerCard(deckType: DeckType, index: number): PlayingCard {
+  const safeIdx = Math.max(1, Math.min(MAX_JOKERS, Math.trunc(index)));
+  const variant: 'grand' | 'harlequin' = safeIdx % 2 === 1 ? 'grand' : 'harlequin';
+  const numeral = ROMAN_JOKERS[safeIdx - 1] ?? String(safeIdx);
+  return {
+    id: `joker-${deckType}-${safeIdx}`,
+    deckType,
+    name: `${variant === 'grand' ? 'Grand Joker' : 'Harlequin Joker'} ${numeral}`,
+    shortRank: 'JKR',
+    suit: variant === 'grand' ? 'Grand' : 'Harlequin',
+    suitSymbol: variant === 'grand' ? '✦' : '☽',
+    colorTone: variant === 'grand' ? 'crimson' : 'indigo',
+    numericValue: 0,
+    isJoker: true,
+    jokerIndex: safeIdx,
+    jokerVariant: variant,
+  };
+}
+
+export function countJokers(cards: PlayingCard[]): number {
+  let count = 0;
+  for (const card of cards) {
+    if (card.isJoker) count++;
+  }
+  return count;
+}
+
+/**
+ * Inserts cards back into the deck at the exact requested position ('top', 'middle', or 'bottom').
+ */
+export function insertCardsIntoDeck(
+  deck: PlayingCard[],
+  cardsToReturn: PlayingCard[],
+  position: CardReturnPosition
+): PlayingCard[] {
+  if (cardsToReturn.length === 0) return [...deck];
+  if (position === 'top') {
+    return [...cardsToReturn, ...deck];
+  }
+  if (position === 'middle') {
+    const mid = Math.floor(deck.length / 2);
+    return [...deck.slice(0, mid), ...cardsToReturn, ...deck.slice(mid)];
+  }
+  return [...deck, ...cardsToReturn];
+}
+
+/**
+ * Adjusts total Jokers in the active deck + canonicalDeck (+ drawn if removing) to match targetCount (0..MAX_JOKERS).
+ * Preserves exact card conservation invariant: nextDeck.length + nextDrawn.length === nextCanonical.length.
+ */
+export function syncJokerCount<T extends { card: PlayingCard }>(
+  deck: PlayingCard[],
+  drawn: T[],
+  canonicalDeck: PlayingCard[],
+  targetCount: number,
+  deckType: DeckType,
+  rng: () => number = Math.random
+): {
+  nextDeck: PlayingCard[];
+  nextDrawn: T[];
+  nextCanonical: PlayingCard[];
+  delta: number;
+} {
+  const clamped = Math.max(0, Math.min(MAX_JOKERS, Math.trunc(targetCount)));
+  const currentCount = countJokers(canonicalDeck);
+  const delta = clamped - currentCount;
+
+  if (delta === 0) {
+    return { nextDeck: deck, nextDrawn: drawn, nextCanonical: canonicalDeck, delta: 0 };
+  }
+
+  if (delta > 0) {
+    const nextDeck = [...deck];
+    const nextCanonical = [...canonicalDeck];
+    for (let i = 1; i <= delta; i++) {
+      const joker = createJokerCard(deckType, currentCount + i);
+      const insertAt = nextDeck.length === 0 ? 0 : Math.floor(rng() * (nextDeck.length + 1));
+      nextDeck.splice(insertAt, 0, joker);
+      nextCanonical.push(joker);
+    }
+    return { nextDeck, nextDrawn: drawn, nextCanonical, delta };
+  }
+
+  // Removing highest-indexed Jokers first (prefers removing from undealt deck before drawn spread)
+  let toRemove = Math.abs(delta);
+  const nextDeck = [...deck];
+  const nextDrawn = [...drawn];
+  const removedIds = new Set<string>();
+
+  const deckJokers = nextDeck
+    .filter((c) => c.isJoker)
+    .sort((a, b) => (b.jokerIndex ?? 0) - (a.jokerIndex ?? 0));
+
+  for (const joker of deckJokers) {
+    if (toRemove === 0) break;
+    const idx = nextDeck.findIndex((c) => c.id === joker.id);
+    if (idx !== -1) {
+      nextDeck.splice(idx, 1);
+      removedIds.add(joker.id);
+      toRemove--;
+    }
+  }
+
+  if (toRemove > 0) {
+    const drawnJokers = nextDrawn
+      .filter((d) => d.card.isJoker)
+      .sort((a, b) => (b.card.jokerIndex ?? 0) - (a.card.jokerIndex ?? 0));
+    for (const item of drawnJokers) {
+      if (toRemove === 0) break;
+      const idx = nextDrawn.findIndex((d) => d.card.id === item.card.id);
+      if (idx !== -1) {
+        nextDrawn.splice(idx, 1);
+        removedIds.add(item.card.id);
+        toRemove--;
+      }
+    }
+  }
+
+  const nextCanonical = canonicalDeck.filter((c) => !removedIds.has(c.id));
+  return { nextDeck, nextDrawn, nextCanonical, delta };
 }
 
 export interface DeckDefinition {
@@ -161,7 +291,16 @@ const TAROT_MINOR_RANKS: Array<{ short: string; label: string; value: number }> 
   { short: 'K', label: 'King', value: 14 },
 ];
 
-export function createDeck(deckType: DeckType): PlayingCard[] {
+export function createDeck(deckType: DeckType, jokerCount = 0): PlayingCard[] {
+  const withJokers = (base: PlayingCard[]): PlayingCard[] => {
+    const clamped = Math.max(0, Math.min(MAX_JOKERS, Math.trunc(jokerCount)));
+    if (clamped === 0) return base;
+    const extras: PlayingCard[] = [];
+    for (let i = 1; i <= clamped; i++) {
+      extras.push(createJokerCard(deckType, i));
+    }
+    return [...base, ...extras];
+  };
   if (deckType === 'standard') {
     const cards: PlayingCard[] = [];
     for (const suit of STANDARD_SUITS) {
@@ -178,7 +317,7 @@ export function createDeck(deckType: DeckType): PlayingCard[] {
         });
       }
     }
-    return cards;
+    return withJokers(cards);
   }
 
   if (deckType === 'spanish') {
@@ -197,7 +336,7 @@ export function createDeck(deckType: DeckType): PlayingCard[] {
         });
       }
     }
-    return cards;
+    return withJokers(cards);
   }
 
   if (deckType === 'euchre') {
@@ -217,7 +356,7 @@ export function createDeck(deckType: DeckType): PlayingCard[] {
         });
       }
     }
-    return cards;
+    return withJokers(cards);
   }
 
   // Tarot 78: 22 Major Arcana + 56 Minor Arcana
@@ -257,7 +396,7 @@ export function createDeck(deckType: DeckType): PlayingCard[] {
     }
   }
 
-  return cards;
+  return withJokers(cards);
 }
 
 export function getDeckDefinition(deckType: DeckType): DeckDefinition {

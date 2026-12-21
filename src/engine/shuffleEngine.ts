@@ -168,6 +168,121 @@ export function washShuffle(
   return copy;
 }
 
+export interface OverhandSession {
+  /** Remaining cards held in the drawing hand (top = index 0) */
+  remaining: PlayingCard[];
+  /** Growing stripped pile in the receiving hand (top = index 0) */
+  built: PlayingCard[];
+  /** Size of the most recently stripped packet */
+  lastChunkSize: number;
+  /** Number of strips performed this pass */
+  stripCount: number;
+  /** Total cards in the pass */
+  totalCards: number;
+  allowReversals: boolean;
+}
+
+export function createOverhandSession(
+  deck: PlayingCard[],
+  allowReversals = false
+): OverhandSession {
+  return {
+    remaining: [...deck],
+    built: [],
+    lastChunkSize: 0,
+    stripCount: 0,
+    totalCards: deck.length,
+    allowReversals,
+  };
+}
+
+/**
+ * Peels one physical packet (3..8 cards by default) off the top of the remaining hand
+ * and lays it onto the front of the receiving pile — the real mechanic of an overhand shuffle.
+ */
+export function stripOverhandPacket(
+  session: OverhandSession,
+  chunkSizeOverride?: number,
+  rng: () => number = Math.random
+): OverhandSession {
+  if (session.remaining.length === 0) return session;
+  const rawSize = chunkSizeOverride ?? 3 + Math.floor(rng() * 6);
+  const chunkSize = Math.max(1, Math.min(session.remaining.length, Math.round(rawSize)));
+  const chunk = session.remaining.slice(0, chunkSize).map((card) => {
+    if (session.allowReversals && rng() < 0.18) {
+      return { ...card, reversed: !card.reversed };
+    }
+    return card;
+  });
+
+  return {
+    ...session,
+    remaining: session.remaining.slice(chunkSize),
+    built: [...chunk, ...session.built],
+    lastChunkSize: chunk.length,
+    stripCount: session.stripCount + 1,
+  };
+}
+
+export function finishOverhandSession(session: OverhandSession): PlayingCard[] {
+  return [...session.remaining, ...session.built];
+}
+
+export interface WashCardPose {
+  /** Normalized horizontal position inside wash arena (14..86%) */
+  xPct: number;
+  /** Normalized vertical position inside wash arena (18..78%) */
+  yPct: number;
+  /** Rotation in degrees (-48..48) */
+  rotation: number;
+  /** Stack paint order */
+  z: number;
+}
+
+export function computeWashScatterLayout(
+  count: number,
+  rng: () => number = Math.random
+): WashCardPose[] {
+  const poses: WashCardPose[] = [];
+  for (let i = 0; i < count; i++) {
+    const angle = (i / Math.max(1, count)) * Math.PI * 2 + (rng() - 0.5) * 0.5;
+    const radiusX = 14 + rng() * 28;
+    const radiusY = 12 + rng() * 22;
+    poses.push({
+      xPct: Number(Math.max(14, Math.min(86, 50 + Math.cos(angle) * radiusX)).toFixed(1)),
+      yPct: Number(Math.max(20, Math.min(78, 50 + Math.sin(angle) * radiusY)).toFixed(1)),
+      rotation: Number(((rng() - 0.5) * 86).toFixed(1)),
+      z: i + 1,
+    });
+  }
+  return poses;
+}
+
+export function swapWashIndices(
+  deck: PlayingCard[],
+  indexA: number,
+  indexB: number,
+  allowReversals = false,
+  rng: () => number = Math.random
+): PlayingCard[] {
+  if (
+    deck.length < 2 ||
+    indexA === indexB ||
+    indexA < 0 ||
+    indexB < 0 ||
+    indexA >= deck.length ||
+    indexB >= deck.length
+  ) {
+    return deck;
+  }
+  const next = [...deck];
+  const cardA = allowReversals && rng() < 0.25 ? { ...next[indexA], reversed: !next[indexA].reversed } : next[indexA];
+  const cardB = allowReversals && rng() < 0.25 ? { ...next[indexB], reversed: !next[indexB].reversed } : next[indexB];
+  next[indexA] = cardB;
+  next[indexB] = cardA;
+  return next;
+}
+
 export interface ManualRiffleSession {
   leftRemaining: PlayingCard[];
   rightRemaining: PlayingCard[];

@@ -9,53 +9,78 @@ export const TarotIllustration: React.FC<{ card: PlayingCard }> = ({ card }) => 
   const inverted = card.reversed ? 'rotate-180' : '';
 
   if (!card.isMajorArcana) {
-    if (card.suit === 'Cups') {
-      return (
-        <svg viewBox="0 0 64 64" className={`h-16 w-16 sm:h-[74px] sm:w-[74px] text-[#213B6E] transition-transform ${inverted}`} aria-hidden="true">
-          <path d="M16 14 H48 C48 29 40 37 32 38 C24 37 16 29 16 14 Z" fill="currentColor" opacity="0.16" stroke="currentColor" strokeWidth="1.9" />
-          <path d="M21 19 H43" stroke="currentColor" strokeWidth="1.2" opacity="0.6" />
-          <line x1="32" y1="38" x2="32" y2="50" stroke="currentColor" strokeWidth="2.2" />
-          <path d="M20 52 H44 L40 48 H24 Z" fill="currentColor" opacity="0.24" stroke="currentColor" strokeWidth="1.6" />
-          <path d="M26 10 Q32 5 38 10" fill="none" stroke="#9A6E1E" strokeWidth="1.4" />
+    const isCourt = card.numericValue >= 11;
+    const courtCrest =
+      card.numericValue === 11
+        ? 'PAGE'
+        : card.numericValue === 12
+        ? 'KNIGHT'
+        : card.numericValue === 13
+        ? 'QUEEN'
+        : card.numericValue === 14
+        ? 'KING'
+        : null;
+
+    const suitSvg =
+      card.suit === 'Cups' ? (
+        <svg viewBox="0 0 64 64" className="h-14 w-14 sm:h-[66px] sm:w-[66px] text-[#213B6E]" aria-hidden="true">
+          <path d="M16 14 H48 C48 29 40 37 32 38 C24 37 16 29 16 14 Z" fill="currentColor" opacity="0.2" stroke="currentColor" strokeWidth="1.9" />
+          <path d="M21 19 H43" stroke="#9A6E1E" strokeWidth="1.2" opacity="0.8" />
+          <line x1="32" y1="38" x2="32" y2="50" stroke="currentColor" strokeWidth="2.4" />
+          <path d="M20 52 H44 L40 48 H24 Z" fill="#C89B54" opacity="0.5" stroke="currentColor" strokeWidth="1.6" />
+          <path d="M26 10 Q32 4 38 10" fill="none" stroke="#9A6E1E" strokeWidth="1.5" />
         </svg>
-      );
-    }
-    if (card.suit === 'Wands') {
-      return (
-        <svg viewBox="0 0 64 64" className={`h-16 w-16 sm:h-[74px] sm:w-[74px] text-[#8C5F18] transition-transform ${inverted}`} aria-hidden="true">
-          <line x1="32" y1="10" x2="32" y2="54" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" />
+      ) : card.suit === 'Wands' ? (
+        <svg viewBox="0 0 64 64" className="h-14 w-14 sm:h-[66px] sm:w-[66px] text-[#8C5F18]" aria-hidden="true">
+          <line x1="32" y1="10" x2="32" y2="54" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" />
           <path d="M32 22 C37 19 41 16 43 13 M32 32 C26 29 22 26 20 23 M32 42 C37 40 41 37 43 34" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-          <circle cx="43" cy="13" r="2.2" fill="#186043" />
-          <circle cx="20" cy="23" r="2.2" fill="#186043" />
-          <circle cx="43" cy="34" r="2.2" fill="#186043" />
-          <path d="M28 11 L32 5 L36 11" fill="none" stroke="#B4252A" strokeWidth="1.5" />
+          <circle cx="43" cy="13" r="2.5" fill="#186043" />
+          <circle cx="20" cy="23" r="2.5" fill="#186043" />
+          <circle cx="43" cy="34" r="2.5" fill="#186043" />
+          <path d="M28 11 L32 4 L36 11" fill="none" stroke="#B4252A" strokeWidth="1.6" />
+        </svg>
+      ) : card.suit === 'Swords' ? (
+        <svg viewBox="0 0 64 64" className="h-14 w-14 sm:h-[66px] sm:w-[66px] text-[#232A33]" aria-hidden="true">
+          <path d="M32 7 L36.5 40 H27.5 Z" fill="currentColor" opacity="0.18" stroke="currentColor" strokeWidth="1.8" />
+          <line x1="32" y1="11" x2="32" y2="39" stroke="currentColor" strokeWidth="1.3" opacity="0.75" />
+          <path d="M18 41 Q32 37 46 41" fill="none" stroke="#9A6E1E" strokeWidth="2.8" strokeLinecap="round" />
+          <line x1="32" y1="41" x2="32" y2="53" stroke="currentColor" strokeWidth="2.7" strokeLinecap="round" />
+          <circle cx="32" cy="55" r="2.8" fill="#9A6E1E" />
+        </svg>
+      ) : (
+        <svg viewBox="0 0 64 64" className="h-14 w-14 sm:h-[66px] sm:w-[66px] text-[#186043]" aria-hidden="true">
+          <circle cx="32" cy="32" r="21" fill="#C89B54" opacity="0.22" stroke="currentColor" strokeWidth="2" />
+          <circle cx="32" cy="32" r="17" fill="none" stroke="#9A6E1E" strokeWidth="1.1" strokeDasharray="2 2" />
+          <polygon
+            points="32,14 36.8,26.8 49.5,27.7 39.7,35.9 42.8,48.3 32,41.6 21.2,48.3 24.3,35.9 14.5,27.7 27.2,26.8"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinejoin="round"
+          />
         </svg>
       );
-    }
-    if (card.suit === 'Swords') {
-      return (
-        <svg viewBox="0 0 64 64" className={`h-16 w-16 sm:h-[74px] sm:w-[74px] text-[#232A33] transition-transform ${inverted}`} aria-hidden="true">
-          <path d="M32 7 L36.5 40 H27.5 Z" fill="currentColor" opacity="0.14" stroke="currentColor" strokeWidth="1.8" />
-          <line x1="32" y1="11" x2="32" y2="39" stroke="currentColor" strokeWidth="1.2" opacity="0.7" />
-          <path d="M18 41 Q32 38 46 41" fill="none" stroke="#9A6E1E" strokeWidth="2.6" strokeLinecap="round" />
-          <line x1="32" y1="41" x2="32" y2="53" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
-          <circle cx="32" cy="55" r="2.5" fill="#9A6E1E" />
-        </svg>
-      );
-    }
-    // Pentacles
+
     return (
-      <svg viewBox="0 0 64 64" className={`h-16 w-16 sm:h-[74px] sm:w-[74px] text-[#186043] transition-transform ${inverted}`} aria-hidden="true">
-        <circle cx="32" cy="32" r="21" fill="#C89B54" opacity="0.16" stroke="currentColor" strokeWidth="1.9" />
-        <circle cx="32" cy="32" r="17.5" fill="none" stroke="#9A6E1E" strokeWidth="1" strokeDasharray="2 2" />
-        <polygon
-          points="32,14 36.8,26.8 49.5,27.7 39.7,35.9 42.8,48.3 32,41.6 21.2,48.3 24.3,35.9 14.5,27.7 27.2,26.8"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.7"
-          strokeLinejoin="round"
-        />
-      </svg>
+      <div className={`relative flex flex-col items-center justify-center rounded-t-[40px] border border-[#C89B54]/45 bg-[radial-gradient(circle_at_50%_42%,rgba(200,155,84,0.18),transparent_72%)] px-3 py-2 transition-transform ${inverted}`}>
+        {isCourt && (
+          <svg viewBox="0 0 48 16" className="h-3.5 w-10 text-[#9A6E1E] mb-0.5" aria-hidden="true">
+            {card.numericValue === 14 ? (
+              <path d="M8 14 L12 4 L20 9 L24 2 L28 9 L36 4 L40 14 Z" fill="#D4A33A" stroke="#5E4011" strokeWidth="1.2" />
+            ) : card.numericValue === 13 ? (
+              <path d="M10 14 L14 6 L24 10 L34 6 L38 14 Z" fill="#D4A33A" stroke="#5E4011" strokeWidth="1.1" />
+            ) : (
+              <path d="M12 13 Q24 3 36 13 Z" fill="#D4A33A" stroke="#5E4011" strokeWidth="1.1" />
+            )}
+          </svg>
+        )}
+        {suitSvg}
+        {courtCrest && (
+          <span className="mt-0.5 font-mono text-[8px] font-bold tracking-[0.2em] text-[#7D571A]">
+            {courtCrest}
+          </span>
+        )}
+      </div>
     );
   }
 
@@ -288,8 +313,10 @@ export const TarotIllustration: React.FC<{ card: PlayingCard }> = ({ card }) => 
   };
 
   return (
-    <svg viewBox="0 0 80 80" className={`h-[76px] w-[76px] sm:h-[88px] sm:w-[88px] text-[#7D571A] transition-transform ${inverted}`} aria-hidden="true">
-      {renderMajor(card.numericValue)}
-    </svg>
+    <div className={`relative flex items-center justify-center rounded-t-[44px] border border-[#C89B54]/52 bg-[radial-gradient(circle_at_50%_45%,rgba(200,155,84,0.22),transparent_72%)] p-2 transition-transform ${inverted}`}>
+      <svg viewBox="0 0 80 80" className="h-[80px] w-[80px] sm:h-[94px] sm:w-[94px] text-[#7D571A]" aria-hidden="true">
+        {renderMajor(card.numericValue)}
+      </svg>
+    </div>
   );
 };

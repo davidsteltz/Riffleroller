@@ -497,5 +497,117 @@ test('summarizeDicePool handles RPG rules, modifiers, ties, and rerollSingleDie 
   assert.equal(rerolled[1].held, false);
 });
 
+test('Jokers sync cleanly across deck + drawn and insertCardsIntoDeck handles top, middle, bottom', async () => {
+  const { createJokerCard, countJokers, insertCardsIntoDeck, syncJokerCount, MAX_JOKERS } = await import('./decks');
 
+  const base = createDeck('standard', 2);
+  assert.equal(base.length, 54);
+  assert.equal(countJokers(base), 2);
+  assert.equal(createJokerCard('standard', 1).jokerVariant, 'grand');
+  assert.equal(createJokerCard('standard', 2).jokerVariant, 'harlequin');
 
+  // Split deck + drawn, then add 3 Jokers and verify conservation invariant
+  const deck = base.slice(4);
+  const drawn = base.slice(0, 4).map((card) => ({ card }));
+  const added = syncJokerCount(deck, drawn, base, 5, 'standard', makeSeededRng(12));
+  assert.equal(added.delta, 3);
+  assert.equal(countJokers(added.nextCanonical), 5);
+  assert.equal(added.nextDeck.length + added.nextDrawn.length, added.nextCanonical.length);
+
+  // Clamp beyond MAX_JOKERS
+  const clamped = syncJokerCount(added.nextDeck, added.nextDrawn, added.nextCanonical, 99, 'standard', makeSeededRng(13));
+  assert.equal(countJokers(clamped.nextCanonical), MAX_JOKERS);
+  assert.equal(clamped.nextDeck.length + clamped.nextDrawn.length, clamped.nextCanonical.length);
+
+  // Removing back to 0 cleans up both deck and drawn jokers
+  const cleared = syncJokerCount(clamped.nextDeck, clamped.nextDrawn, clamped.nextCanonical, 0, 'standard');
+  assert.equal(countJokers(cleared.nextDeck), 0);
+  assert.equal(countJokers(cleared.nextDrawn.map((d) => d.card)), 0);
+  assert.equal(cleared.nextCanonical.length, 52);
+
+  // insertCardsIntoDeck positions
+  const small = createDeck('euchre').slice(0, 6);
+  const returning = [createDeck('euchre')[10], createDeck('euchre')[11]];
+
+  const top = insertCardsIntoDeck(small, returning, 'top');
+  assert.equal(top[0].id, returning[0].id);
+  assert.equal(top[1].id, returning[1].id);
+
+  const middle = insertCardsIntoDeck(small, returning, 'middle');
+  assert.equal(middle[3].id, returning[0].id);
+  assert.equal(middle[4].id, returning[1].id);
+
+  const bottom = insertCardsIntoDeck(small, returning, 'bottom');
+  assert.equal(bottom[6].id, returning[0].id);
+  assert.equal(bottom[7].id, returning[1].id);
+});
+
+test('manual OverhandSession strips authentic chunks and Wash helpers conserve all cards', async () => {
+  const {
+    createOverhandSession,
+    stripOverhandPacket,
+    finishOverhandSession,
+    computeWashScatterLayout,
+    swapWashIndices,
+  } = await import('./shuffleEngine');
+
+  const deck = createDeck('euchre');
+  let session = createOverhandSession(deck, false);
+  assert.equal(session.remaining.length, 24);
+  assert.equal(session.built.length, 0);
+
+  // First peel of 5 puts top 5 cards onto receiving pile front
+  session = stripOverhandPacket(session, 5, makeSeededRng(7));
+  assert.equal(session.lastChunkSize, 5);
+  assert.equal(session.remaining.length, 19);
+  assert.equal(session.built.length, 5);
+  assert.equal(session.built[0].id, deck[0].id);
+
+  // Second peel of 4 puts deck[5..8] ahead of deck[0..4]
+  session = stripOverhandPacket(session, 4, makeSeededRng(8));
+  assert.equal(session.stripCount, 2);
+  assert.equal(session.built.length, 9);
+  assert.equal(session.built[0].id, deck[5].id);
+  assert.equal(session.built[4].id, deck[0].id);
+
+  const finalDeck = finishOverhandSession(session);
+  assert.equal(finalDeck.length, 24);
+  assert.deepEqual(new Set(finalDeck.map((c) => c.id)), new Set(deck.map((c) => c.id)));
+
+  // Wash scatter bounds & exact card swap
+  const poses = computeWashScatterLayout(16, makeSeededRng(19));
+  assert.equal(poses.length, 16);
+  for (const pose of poses) {
+    assert.ok(pose.xPct >= 14 && pose.xPct <= 86);
+    assert.ok(pose.yPct >= 20 && pose.yPct <= 78);
+    assert.ok(pose.rotation >= -48 && pose.rotation <= 48);
+  }
+
+  const swapped = swapWashIndices(deck, 2, 17, false);
+  assert.equal(swapped[2].id, deck[17].id);
+  assert.equal(swapped[17].id, deck[2].id);
+  assert.equal(swapped.length, 24);
+});
+
+test('fanLayout keeps cards inside container width across desktop and mobile and balances multi-row fans', async () => {
+  const { partitionFanRows, computeFanRowLayout } = await import('./fanLayout');
+
+  assert.deepEqual(partitionFanRows(0), []);
+  assert.deepEqual(partitionFanRows(8, 11), [8]);
+  assert.deepEqual(partitionFanRows(14, 11), [7, 7]);
+  assert.deepEqual(partitionFanRows(15, 11), [8, 7]);
+
+  for (const [containerW, cardW, count] of [
+    [1260, 176, 11],
+    [960, 176, 9],
+    [680, 176, 7],
+    [360, 158, 6],
+  ]) {
+    const layout = computeFanRowLayout(count, containerW, cardW);
+    assert.equal(layout.cards.length, count);
+    assert.ok(
+      layout.rowWidthPx <= containerW,
+      `Fan width ${layout.rowWidthPx}px exceeded container ${containerW}px for ${count} cards`
+    );
+  }
+});

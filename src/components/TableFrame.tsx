@@ -171,7 +171,7 @@ export const TableFrame: React.FC<TableFrameProps> = ({
         >
           {/* 6. Recessed Felt Playing Surface */}
           <div
-            className="relative overflow-hidden rounded-[15.25px] px-5 py-6 sm:px-8 sm:py-7 shadow-[inset_0_8px_28px_rgba(0,0,0,0.62),inset_0_1px_0_rgba(255,244,218,0.08)]"
+            className="relative overflow-hidden rounded-[15.25px] px-4 py-4 sm:px-6 sm:py-5 shadow-[inset_0_8px_28px_rgba(0,0,0,0.62),inset_0_1px_0_rgba(255,244,218,0.08)]"
             style={{ background: themeConfig.arenaBg }}
           >
             <SurfaceTexture theme={theme} variant="arena" />

@@ -35,6 +35,13 @@ export interface TarotCardReading {
  * and all 56 Minor Arcana cards.
  */
 export function getTarotCardReading(card: PlayingCard): TarotCardReading | null {
+  if (card.isJoker) {
+    return {
+      orientation: 'Upright',
+      tag: card.jokerVariant === 'harlequin' ? 'Wild Card · Harlequin' : 'Wild Card · Court Jester',
+      meaning: 'Unexpected turn, humor, and unbound possibility entering the hand',
+    };
+  }
   if (card.deckType !== 'tarot') return null;
 
   const isReversed = Boolean(card.reversed);

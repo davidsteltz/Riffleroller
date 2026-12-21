@@ -2,8 +2,13 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Layers, RotateCcw, Scissors, Shuffle, Sparkles } from 'lucide-react';
 import {
   DECK_DEFINITIONS,
+  MAX_JOKERS,
+  countJokers,
   createDeck,
   getDeckDefinition,
+  insertCardsIntoDeck,
+  syncJokerCount,
+  type CardReturnPosition,
   type DeckType,
   type PlayingCard,
 } from '../engine/decks';
@@ -12,18 +17,26 @@ import {
   applyOverhandPass,
   bridgePartialManualRiffle,
   buildRifflePlan,
+  computeWashScatterLayout,
   createManualRiffleSession,
+  createOverhandSession,
   cutDeckAtIndex,
   estimateDeckDisorder,
   evaluateRiffleEvenness,
   finishManualRiffle,
+  finishOverhandSession,
   stepManualRiffleBalanced,
   stepManualRiffleSide,
+  stripOverhandPacket,
+  swapWashIndices,
   washShuffle,
   type ManualRiffleSession,
+  type OverhandSession,
   type RifflePlan,
   type ShuffleStyle,
+  type WashCardPose,
 } from '../engine/shuffleEngine';
+import { computeFanRowLayout, partitionFanRows } from '../engine/fanLayout';
 import { computeRiffleKinematics } from '../engine/riffleKinematics';
 import { soundEngine } from '../engine/soundEngine';
 import { hapticsEngine } from '../engine/hapticsEngine';
@@ -142,6 +155,12 @@ export const CardTable: React.FC<CardTableProps> = ({
   const [cascadeProgress, setCascadeProgress] = useState(0); // 0..1
   const [bridgeProgress, setBridgeProgress] = useState(0); // 0..1 during bow-up bridge waterfall
   const [manualSession, setManualSession] = useState<ManualRiffleSession | null>(null);
+  const [overhandSession, setOverhandSession] = useState<OverhandSession | null>(null);
+  const [overhandStripAnim, setOverhandStripAnim] = useState(false);
+  const [manualWashActive, setManualWashActive] = useState(false);
+  const [washPoses, setWashPoses] = useState<WashCardPose[]>([]);
+  const [markedIds, setMarkedIds] = useState<Set<string>>(() => new Set());
+  const [fanWidth, setFanWidth] = useState(960);
   const [cutIndex, setCutIndex] = useState(26);
   const [overhandShift, setOverhandShift] = useState(0); // 0..1
   const [activeLeaves, setActiveLeaves] = useState<Array<{ id: number; side: 'left' | 'right'; index: number }>>([]);
@@ -165,6 +184,18 @@ export const CardTable: React.FC<CardTableProps> = ({
   splitRatioRef.current = splitRatio;
   const manualSessionRef = useRef<ManualRiffleSession | null>(manualSession);
   manualSessionRef.current = manualSession;
+  const overhandSessionRef = useRef<OverhandSession | null>(overhandSession);
+  overhandSessionRef.current = overhandSession;
+  const manualWashActiveRef = useRef(manualWashActive);
+  manualWashActiveRef.current = manualWashActive;
+  const washPosesRef = useRef<WashCardPose[]>(washPoses);
+  washPosesRef.current = washPoses;
+  const washZCounterRef = useRef(40);
+  const washSwapCountRef = useRef(0);
+  const washSoundAtRef = useRef(0);
+  const lastWashCardRef = useRef(-1);
+  const washStageRef = useRef<HTMLDivElement | null>(null);
+  const fanContainerRef = useRef<HTMLDivElement | null>(null);
   const cutIndexRef = useRef(cutIndex);
   cutIndexRef.current = cutIndex;
 
@@ -236,7 +267,29 @@ export const CardTable: React.FC<CardTableProps> = ({
   });
 
   const deckDef = useMemo(() => getDeckDefinition(deckType), [deckType]);
+  const jokerCount = useMemo(() => countJokers(canonicalDeck), [canonicalDeck]);
+  const jokerCountRef = useRef(jokerCount);
+  jokerCountRef.current = jokerCount;
   const disorderPercent = useMemo(() => estimateDeckDisorder(deck, canonicalDeck), [deck, canonicalDeck]);
+
+  // Observe desktop/mobile Fan container width so cards never overflow horizontally
+  useEffect(() => {
+    if (spreadLayout !== 'fan') return;
+    const node = fanContainerRef.current;
+    if (!node) return;
+    const updateWidth = () => {
+      const next = Math.round(node.getBoundingClientRect().width);
+      if (next > 120) setFanWidth(next);
+    };
+    updateWidth();
+    if (typeof ResizeObserver === 'undefined') {
+      window.addEventListener('resize', updateWidth);
+      return () => window.removeEventListener('resize', updateWidth);
+    }
+    const observer = new ResizeObserver(updateWidth);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [spreadLayout, drawn.length]);
 
   const scheduleTimeout = useCallback((fn: () => void, delayMs: number) => {
     const id = window.setTimeout(() => {
@@ -618,10 +671,13 @@ export const CardTable: React.FC<CardTableProps> = ({
     animFrameRef.current = window.requestAnimationFrame(tickSplit);
   }, [runAutoCascade, stopAnimation]);
 
-  /** Overhand packet-strip shuffle pass */
+  /** Overhand automatic animated packet-strip shuffle pass */
   const runOverhandShuffle = useCallback(() => {
     if (deckRef.current.length <= 2 || phaseRef.current !== 'idle') return;
     stopAnimation();
+    setOverhandSession(null);
+    overhandSessionRef.current = null;
+    setOverhandStripAnim(false);
     setPhase('overhand');
     setOverhandShift(1);
     soundEngine.playDeckSplit();
@@ -656,6 +712,61 @@ export const CardTable: React.FC<CardTableProps> = ({
     }, 145);
   }, [onLogEvent, stopAnimation]);
 
+  /** Developed manual Overhand packet-strip shuffle: peel one real chunk per press/drag */
+  const handleOverhandStrip = useCallback(() => {
+    if (deckRef.current.length <= 2 || phaseRef.current === 'bridging' || phaseRef.current === 'washing') return;
+    stopAnimation();
+    const allowReversals = deckTypeRef.current === 'tarot' && tarotReversalsRef.current;
+    const base = overhandSessionRef.current ?? createOverhandSession(deckRef.current, allowReversals);
+    if (base.remaining.length === 0) {
+      const committed = finishOverhandSession(base);
+      setDeck(committed);
+      setOverhandSession(null);
+      overhandSessionRef.current = null;
+      setOverhandStripAnim(false);
+      setShuffleCount((c) => c + 1);
+      setPhase('idle');
+      soundEngine.playBridgeSpring();
+      hapticsEngine.pulseBridgeSnap();
+      const def = getDeckDefinition(deckTypeRef.current);
+      setAnnouncement(`Finished overhand pass on ${def.label} (${base.stripCount} packets stripped).`);
+      onLogEvent('Deck Shuffle', `Manual overhand — ${def.label}`, `${base.stripCount} packets stripped`);
+      return;
+    }
+
+    const next = stripOverhandPacket(base);
+    overhandSessionRef.current = next;
+    setOverhandSession(next);
+    setDeck(finishOverhandSession(next));
+    setPhase('overhand');
+    setOverhandStripAnim(true);
+    scheduleTimeout(() => setOverhandStripAnim(false), 180);
+    const ratio = next.built.length / Math.max(1, next.totalCards);
+    soundEngine.playRiffleTick(next.stripCount % 2 === 0 ? 'left' : 'right', ratio);
+    hapticsEngine.pulseCardLeaf(next.stripCount % 2 === 0 ? 'left' : 'right');
+    setAnnouncement(
+      `Stripped ${next.lastChunkSize} cards. Holding ${next.remaining.length}, stripped ${next.built.length}.`
+    );
+  }, [onLogEvent, scheduleTimeout, stopAnimation]);
+
+  const handleFinishOverhand = useCallback(() => {
+    const active = overhandSessionRef.current;
+    if (!active) return;
+    const committed = finishOverhandSession(active);
+    setDeck(committed);
+    setOverhandSession(null);
+    overhandSessionRef.current = null;
+    setOverhandStripAnim(false);
+    setOverhandShift(0);
+    setShuffleCount((c) => c + 1);
+    setPhase('idle');
+    soundEngine.playBridgeSpring();
+    hapticsEngine.pulseBridgeSnap();
+    const def = getDeckDefinition(deckTypeRef.current);
+    setAnnouncement(`Finished manual overhand pass on ${def.label} (${active.stripCount} strips).`);
+    onLogEvent('Deck Shuffle', `Manual overhand — ${def.label}`, `${active.stripCount} packets stripped and squared`);
+  }, [onLogEvent]);
+
   /** Exact-index deck cut */
   const runExactCut = useCallback(
     (indexOverride?: number) => {
@@ -681,10 +792,117 @@ export const CardTable: React.FC<CardTableProps> = ({
     [onLogEvent, scheduleTimeout, stopAnimation]
   );
 
-  /** Full parlor tabletop wash (casino scramble) shuffle */
-  const runWashShuffle = useCallback(() => {
-    if (deckRef.current.length <= 1 || phaseRef.current !== 'idle') return;
+  /** Manual tactile Wash spread & gather */
+  const handleStartManualWash = useCallback(() => {
+    if (deckRef.current.length <= 1) return;
     stopAnimation();
+    const scatterCount = Math.min(18, deckRef.current.length);
+    const poses = computeWashScatterLayout(scatterCount);
+    washPosesRef.current = poses;
+    washZCounterRef.current = scatterCount + 5;
+    washSwapCountRef.current = 0;
+    lastWashCardRef.current = -1;
+    setWashPoses(poses);
+    setManualWashActive(true);
+    manualWashActiveRef.current = true;
+    setPhase('idle');
+    soundEngine.playWashSwirl();
+    hapticsEngine.pulseCardTap();
+    setAnnouncement('Deck spread across the felt. Drag and swirl cards to mix them manually, then gather.');
+  }, [stopAnimation]);
+
+  const handleGatherManualWash = useCallback(() => {
+    if (!manualWashActiveRef.current) return;
+    const swaps = washSwapCountRef.current;
+    setManualWashActive(false);
+    manualWashActiveRef.current = false;
+    setWashPoses([]);
+    washPosesRef.current = [];
+    lastWashCardRef.current = -1;
+    if (swaps > 0) {
+      setShuffleCount((c) => c + 1);
+      const def = getDeckDefinition(deckTypeRef.current);
+      setAnnouncement(`Gathered and squared ${def.label} after ${swaps} wash swirls.`);
+      onLogEvent('Deck Shuffle', `Manual wash — ${def.label}`, `${swaps} card swirls gathered and squared`);
+    } else {
+      setAnnouncement('Gathered deck back into a neat stack.');
+    }
+    soundEngine.playBridgeSpring();
+    hapticsEngine.pulseBridgeSnap();
+  }, [onLogEvent]);
+
+  const applyManualWashDrag = useCallback((clientX: number, clientY: number, moveDist: number) => {
+    const stage = washStageRef.current;
+    if (!stage || washPosesRef.current.length === 0) return;
+    const rect = stage.getBoundingClientRect();
+    if (rect.width < 10 || rect.height < 10) return;
+    const xPct = Math.max(10, Math.min(90, ((clientX - rect.left) / rect.width) * 100));
+    const yPct = Math.max(16, Math.min(82, ((clientY - rect.top) / rect.height) * 100));
+
+    const prevPoses = washPosesRef.current;
+    let nearestIdx = 0;
+    let nearestDist = Infinity;
+    for (let i = 0; i < prevPoses.length; i++) {
+      const d = Math.hypot(prevPoses[i].xPct - xPct, prevPoses[i].yPct - yPct);
+      if (d < nearestDist) {
+        nearestDist = d;
+        nearestIdx = i;
+      }
+    }
+
+    const nextPoses = prevPoses.map((pose, i) => {
+      const d = Math.hypot(pose.xPct - xPct, pose.yPct - yPct);
+      if (i === nearestIdx || d < 22) {
+        const pull = i === nearestIdx ? 0.56 : 0.24 * (1 - d / 24);
+        const angleJitter = ((xPct - pose.xPct) * 0.45 + (yPct - pose.yPct) * 0.25) * pull;
+        const nextZ = i === nearestIdx ? ++washZCounterRef.current : pose.z;
+        return {
+          xPct: Number(Math.max(12, Math.min(88, pose.xPct + (xPct - pose.xPct) * pull)).toFixed(1)),
+          yPct: Number(Math.max(18, Math.min(80, pose.yPct + (yPct - pose.yPct) * pull)).toFixed(1)),
+          rotation: Number((((pose.rotation + angleJitter + 180) % 360) - 180).toFixed(1)),
+          z: nextZ,
+        };
+      }
+      return pose;
+    });
+
+    washPosesRef.current = nextPoses;
+    setWashPoses(nextPoses);
+
+    // Swap live deck cards whenever the hand glides over cards or crosses onto a new card
+    if (moveDist > 8 && deckRef.current.length > 1) {
+      const shouldSwap = lastWashCardRef.current !== nearestIdx || moveDist > 20;
+      if (shouldSwap) {
+        const curDeck = deckRef.current;
+        const allowReversals = deckTypeRef.current === 'tarot' && tarotReversalsRef.current;
+        const idxA = Math.floor(Math.random() * curDeck.length);
+        const idxB = Math.floor(Math.random() * curDeck.length);
+        const swapped = swapWashIndices(curDeck, idxA, idxB, allowReversals);
+        if (swapped !== curDeck) {
+          deckRef.current = swapped;
+          setDeck(swapped);
+          washSwapCountRef.current += 1;
+        }
+        lastWashCardRef.current = nearestIdx;
+      }
+
+      const now = performance.now();
+      if (now - washSoundAtRef.current > 95) {
+        washSoundAtRef.current = now;
+        const pan = Math.max(-0.75, Math.min(0.75, (xPct / 100 - 0.5) * 1.4));
+        soundEngine.playCardFlip(pan);
+      }
+    }
+  }, []);
+
+  /** Full parlor tabletop auto wash (casino scramble) shuffle */
+  const runWashShuffle = useCallback(() => {
+    if (deckRef.current.length <= 1 || phaseRef.current === 'washing') return;
+    stopAnimation();
+    setManualWashActive(false);
+    manualWashActiveRef.current = false;
+    setWashPoses([]);
+    washPosesRef.current = [];
     setPhase('washing');
     soundEngine.playWashSwirl();
     hapticsEngine.pulseDeckTension(0.55);
@@ -705,17 +923,73 @@ export const CardTable: React.FC<CardTableProps> = ({
     }, 780);
   }, [onLogEvent, scheduleTimeout, stopAnimation]);
 
-  /** Switch between Standard 52, Spanish 48, Tarot 78, Euchre 24 */
+  /** Add or remove custom Jokers (0..MAX_JOKERS) while conserving deck invariants */
+  const handleChangeJokerCount = useCallback(
+    (nextTarget: number) => {
+      const clamped = Math.max(0, Math.min(MAX_JOKERS, Math.trunc(nextTarget)));
+      if (clamped === jokerCountRef.current) return;
+      stopAnimation();
+      setOverhandSession(null);
+      overhandSessionRef.current = null;
+      setOverhandStripAnim(false);
+      setManualWashActive(false);
+      manualWashActiveRef.current = false;
+      setWashPoses([]);
+      washPosesRef.current = [];
+      setManualSession(null);
+      manualSessionRef.current = null;
+      setPhase('idle');
+
+      const { nextDeck, nextDrawn, nextCanonical, delta } = syncJokerCount(
+        deckRef.current,
+        drawnRef.current,
+        canonicalDeckRef.current,
+        clamped,
+        deckTypeRef.current
+      );
+      setCanonicalDeck(nextCanonical);
+      setDeck(nextDeck);
+      setDrawn(nextDrawn);
+
+      const liveIds = new Set(nextDrawn.map((d) => d.card.id));
+      setMarkedIds((prev) => {
+        const next = new Set<string>();
+        prev.forEach((id) => {
+          if (liveIds.has(id)) next.add(id);
+        });
+        return next;
+      });
+      setSelectedCardId((prev) => (prev && liveIds.has(prev) ? prev : nextDrawn[0]?.card.id ?? null));
+      setCutIndex((prev) => Math.max(1, Math.min(Math.max(1, nextDeck.length - 1), prev)));
+      soundEngine.playCardFlip(delta > 0 ? 0.25 : -0.25);
+      hapticsEngine.pulseCardTap();
+
+      const def = getDeckDefinition(deckTypeRef.current);
+      setAnnouncement(
+        `${clamped === 0 ? 'No Jokers' : `${clamped} ${clamped === 1 ? 'Joker' : 'Jokers'}`} in ${def.label} (${nextCanonical.length} cards total).`
+      );
+      onLogEvent(
+        'Deck Shuffle',
+        delta > 0 ? `Added ${delta} ${delta === 1 ? 'Joker' : 'Jokers'}` : `Removed ${Math.abs(delta)} ${Math.abs(delta) === 1 ? 'Joker' : 'Jokers'}`,
+        `${def.label} now has ${nextCanonical.length} cards`
+      );
+    },
+    [onLogEvent, stopAnimation]
+  );
+
+  /** Switch between Standard 52, Spanish 48, Tarot 78, Euchre 24 (preserving Joker count) */
   const handleSelectDeck = useCallback(
     (nextType: DeckType) => {
       stopAnimation();
-      const fresh = createDeck(nextType);
+      const preservedJokers = jokerCountRef.current;
+      const fresh = createDeck(nextType, preservedJokers);
       setDeckType(nextType);
       onDeckTypeChange?.(nextType);
       setCanonicalDeck(fresh);
       setDeck(fresh);
       setDrawn([]);
       setSelectedCardId(null);
+      setMarkedIds(new Set());
       setShuffleCount(0);
       setSplitProgress(0);
       setSplitRatio(0.5);
@@ -723,6 +997,13 @@ export const CardTable: React.FC<CardTableProps> = ({
       setBridgeProgress(0);
       setManualSession(null);
       manualSessionRef.current = null;
+      setOverhandSession(null);
+      overhandSessionRef.current = null;
+      setOverhandStripAnim(false);
+      setManualWashActive(false);
+      manualWashActiveRef.current = false;
+      setWashPoses([]);
+      washPosesRef.current = [];
       activePlanRef.current = null;
       lastLeafIndexRef.current = -1;
       setActiveLeaves([]);
@@ -737,11 +1018,12 @@ export const CardTable: React.FC<CardTableProps> = ({
 
   const handleResetDeck = useCallback(() => {
     stopAnimation();
-    const fresh = createDeck(deckTypeRef.current);
+    const fresh = createDeck(deckTypeRef.current, jokerCountRef.current);
     setCanonicalDeck(fresh);
     setDeck(fresh);
     setDrawn([]);
     setSelectedCardId(null);
+    setMarkedIds(new Set());
     setShuffleCount(0);
     setSplitProgress(0);
     setSplitRatio(0.5);
@@ -749,6 +1031,13 @@ export const CardTable: React.FC<CardTableProps> = ({
     setBridgeProgress(0);
     setManualSession(null);
     manualSessionRef.current = null;
+    setOverhandSession(null);
+    overhandSessionRef.current = null;
+    setOverhandStripAnim(false);
+    setManualWashActive(false);
+    manualWashActiveRef.current = false;
+    setWashPoses([]);
+    washPosesRef.current = [];
     activePlanRef.current = null;
     lastLeafIndexRef.current = -1;
     setActiveLeaves([]);
@@ -874,35 +1163,69 @@ export const CardTable: React.FC<CardTableProps> = ({
     }
   }, [onLogEvent, scheduleTimeout]);
 
-  const handleReturnDrawn = useCallback(() => {
-    setDrawn((prev) => {
-      if (prev.length === 0) return prev;
-      const returnedCards = prev.map((i) => i.card);
-      setDeck((current) => [...current, ...returnedCards]);
-      soundEngine.playBridgeSpring();
-      hapticsEngine.pulseCardTap();
-      setAnnouncement(
-        `Returned ${returnedCards.length} drawn ${returnedCards.length === 1 ? 'card' : 'cards'} to the bottom of the deck.`
-      );
-      return [];
+  const handleToggleMark = useCallback((cardId: string) => {
+    setMarkedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(cardId)) next.delete(cardId);
+      else next.add(cardId);
+      return next;
     });
-    setSelectedCardId(null);
+    soundEngine.playCardFlip(0.12);
   }, []);
 
-  const handleReturnCardToBottom = useCallback(
-    (cardId: string) => {
-      const target = drawnRef.current.find((i) => i.card.id === cardId);
-      if (!target) return;
-      const remaining = drawnRef.current.filter((i) => i.card.id !== cardId);
+  const handleReturnDrawn = useCallback(() => {
+    const currentDrawn = drawnRef.current;
+    if (currentDrawn.length === 0) return;
+    const returnedCards = currentDrawn.map((i) => i.card);
+    setDrawn([]);
+    setDeck((current) => [...current, ...returnedCards]);
+    setSelectedCardId(null);
+    setMarkedIds(new Set());
+    soundEngine.playBridgeSpring();
+    hapticsEngine.pulseCardTap();
+    setAnnouncement(
+      `Returned all ${returnedCards.length} drawn ${returnedCards.length === 1 ? 'card' : 'cards'} to the deck.`
+    );
+  }, []);
+
+  const handleReturnCards = useCallback(
+    (position: CardReturnPosition) => {
+      const currentDrawn = drawnRef.current;
+      if (currentDrawn.length === 0) return;
+      const marked = markedIds;
+      const targetItems =
+        marked.size > 0
+          ? currentDrawn.filter((i) => marked.has(i.card.id))
+          : (() => {
+              const chosen =
+                currentDrawn.find((i) => i.card.id === selectedCardId) ?? currentDrawn[0];
+              return chosen ? [chosen] : [];
+            })();
+      if (targetItems.length === 0) return;
+
+      const removeIds = new Set(targetItems.map((i) => i.card.id));
+      const remaining = currentDrawn.filter((i) => !removeIds.has(i.card.id));
+      const nextDeck = insertCardsIntoDeck(
+        deckRef.current,
+        targetItems.map((i) => i.card),
+        position
+      );
+
       setDrawn(remaining);
-      setDeck((current) => [...current, target.card]);
+      setDeck(nextDeck);
+      setMarkedIds(new Set());
       setSelectedCardId(remaining[0]?.card.id ?? null);
       soundEngine.playCardFlip(0);
       hapticsEngine.pulseCardTap();
-      setAnnouncement(`Returned ${target.card.name} to the bottom of the deck.`);
-      onLogEvent('Card Draw', `Returned ${target.card.name} to bottom`, 'Single card tucked back under deck');
+
+      const label =
+        targetItems.length === 1
+          ? targetItems[0].card.name
+          : `${targetItems.length} cards`;
+      setAnnouncement(`Returned ${label} to the ${position} of the deck.`);
+      onLogEvent('Card Draw', `Returned ${label} to ${position}`, 'Placed directly into active deck');
     },
-    [onLogEvent]
+    [markedIds, onLogEvent, selectedCardId]
   );
 
   // Register gamepad face buttons & D-pad only when Card Table is the active view
@@ -1139,9 +1462,10 @@ export const CardTable: React.FC<CardTableProps> = ({
             soundEngine.playDeckSplit();
           }
         } else if (shuffleStyleRef.current === 'overhand') {
-          runOverhandShuffle();
+          handleOverhandStrip();
         } else if (shuffleStyleRef.current === 'wash') {
-          runWashShuffle();
+          if (manualWashActiveRef.current) handleGatherManualWash();
+          else runWashShuffle();
         } else if (shuffleStyleRef.current === 'cut') {
           runExactCut();
         }
@@ -1294,6 +1618,8 @@ export const CardTable: React.FC<CardTableProps> = ({
     cancelManualSplit,
     handleDrawCards,
     handleFlipAll,
+    handleGatherManualWash,
+    handleOverhandStrip,
     handleResetDeck,
     runAutoCascade,
     runExactCut,
@@ -1331,7 +1657,9 @@ export const CardTable: React.FC<CardTableProps> = ({
 
     const totalDx = e.clientX - ds.startX;
     const totalDy = e.clientY - ds.startY;
+    const stepDx = e.clientX - ds.lastX;
     const stepDy = e.clientY - ds.lastY;
+    const stepDist = Math.hypot(stepDx, stepDy);
     const prevAbsDx = Math.abs(ds.lastX - ds.startX);
     const curAbsDx = Math.abs(totalDx);
     ds.lastX = e.clientX;
@@ -1354,12 +1682,17 @@ export const CardTable: React.FC<CardTableProps> = ({
         ds.rightAcc = Math.min(1, ds.rightAcc + delta * rightFactor);
         applyDualThumbProgress(ds.leftAcc, ds.rightAcc, 'Mouse glide riffle');
       }
-    } else if (shuffleStyle === 'overhand' && Math.abs(totalDy) > 48) {
-      ds.active = false;
-      runOverhandShuffle();
-    } else if (shuffleStyle === 'wash' && Math.hypot(totalDx, totalDy) > 42) {
-      ds.active = false;
-      runWashShuffle();
+    } else if (shuffleStyle === 'overhand' && Math.abs(totalDy) > 36) {
+      ds.startY = e.clientY;
+      ds.lastY = e.clientY;
+      handleOverhandStrip();
+    } else if (shuffleStyle === 'wash') {
+      if (manualWashActiveRef.current) {
+        applyManualWashDrag(e.clientX, e.clientY, stepDist);
+      } else if (Math.hypot(totalDx, totalDy) > 32) {
+        handleStartManualWash();
+        applyManualWashDrag(e.clientX, e.clientY, 18);
+      }
     } else if (shuffleStyle === 'cut') {
       const rect = e.currentTarget.getBoundingClientRect();
       const rel = Math.max(0.05, Math.min(0.95, (e.clientX - rect.left) / rect.width));
@@ -1554,8 +1887,10 @@ export const CardTable: React.FC<CardTableProps> = ({
   const spreadCardsOrdered = useMemo(() => [...drawn].reverse(), [drawn]);
   const anyDrawnFaceDown = useMemo(() => drawn.some((item) => !item.faceUp), [drawn]);
 
+  const returnTargetCount = markedIds.size > 0 ? markedIds.size : selectedDrawn ? 1 : 0;
+
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4 sm:gap-5">
       {/* Screen-reader live region (active view only) */}
       {isActive && (
         <div className="sr-only" aria-live="polite" aria-atomic="true">
@@ -1563,36 +1898,71 @@ export const CardTable: React.FC<CardTableProps> = ({
         </div>
       )}
 
-      {/* Slim Deck Selector & Quiet Metadata Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#FAF7F0]/10 pb-4">
-        <div
-          role="tablist"
-          aria-label="Choose card deck"
-          className="inline-flex flex-wrap items-center gap-1 rounded-xl p-1 border border-[#FAF7F0]/10"
-          style={{ backgroundColor: themeConfig.controlTrayBg }}
-        >
-          {DECK_DEFINITIONS.map((def) => {
-            const active = def.id === deckType;
-            return (
-              <button
-                key={def.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={(e) => {
-                  if (e.detail > 0) e.currentTarget.blur();
-                  handleSelectDeck(def.id);
-                }}
-                className={`rounded-lg px-3.5 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54] ${
-                  active
-                    ? 'bg-[#C89B54] text-[#111915] font-semibold shadow-sm'
-                    : 'text-[#DCE6E0] hover:text-[#FAF7F0] hover:bg-[#FAF7F0]/5'
-                }`}
-              >
-                {def.label}
-              </button>
-            );
-          })}
+      {/* Slim Deck Selector, Joker Stepper & Quiet Metadata Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#FAF7F0]/10 pb-3">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div
+            role="tablist"
+            aria-label="Choose card deck"
+            className="inline-flex flex-wrap items-center gap-1 rounded-xl p-1 border border-[#FAF7F0]/10"
+            style={{ backgroundColor: themeConfig.controlTrayBg }}
+          >
+            {DECK_DEFINITIONS.map((def) => {
+              const active = def.id === deckType;
+              return (
+                <button
+                  key={def.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={(e) => {
+                    if (e.detail > 0) e.currentTarget.blur();
+                    handleSelectDeck(def.id);
+                  }}
+                  className={`rounded-lg px-3.5 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54] ${
+                    active
+                      ? 'bg-[#C89B54] text-[#111915] font-semibold shadow-sm'
+                      : 'text-[#DCE6E0] hover:text-[#FAF7F0] hover:bg-[#FAF7F0]/5'
+                  }`}
+                >
+                  {def.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Compact Joker Count Stepper */}
+          <div
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#FAF7F0]/10 px-2.5 py-1.5"
+            style={{ backgroundColor: themeConfig.controlTrayBg }}
+            aria-label="Number of Jokers in deck"
+          >
+            <span className="text-[11px] font-medium text-[#E8D5A8]">Jokers</span>
+            <button
+              type="button"
+              aria-label="Remove joker"
+              disabled={jokerCount <= 0}
+              onClick={() => handleChangeJokerCount(jokerCount - 1)}
+              className="flex h-6 w-6 items-center justify-center rounded-md border border-[#FAF7F0]/15 text-xs font-semibold text-[#FAF7F0] hover:border-[#C89B54]/60 hover:bg-[#FAF7F0]/8 disabled:opacity-35 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54]"
+            >
+              −
+            </button>
+            <span
+              data-testid="joker-count-value"
+              className="min-w-[1.25rem] text-center font-mono text-xs font-semibold tabular-nums text-[#F5DFB0]"
+            >
+              {jokerCount}
+            </span>
+            <button
+              type="button"
+              aria-label="Add joker"
+              disabled={jokerCount >= MAX_JOKERS}
+              onClick={() => handleChangeJokerCount(jokerCount + 1)}
+              className="flex h-6 w-6 items-center justify-center rounded-md border border-[#FAF7F0]/15 text-xs font-semibold text-[#FAF7F0] hover:border-[#C89B54]/60 hover:bg-[#FAF7F0]/8 disabled:opacity-35 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54]"
+            >
+              +
+            </button>
+          </div>
         </div>
 
         {/* Clean unboxed deck stats (zero pills) */}
@@ -1650,6 +2020,13 @@ export const CardTable: React.FC<CardTableProps> = ({
                       setCascadeProgress(0);
                       setManualSession(null);
                       manualSessionRef.current = null;
+                      setOverhandSession(null);
+                      overhandSessionRef.current = null;
+                      setOverhandStripAnim(false);
+                      setManualWashActive(false);
+                      manualWashActiveRef.current = false;
+                      setWashPoses([]);
+                      washPosesRef.current = [];
                       activePlanRef.current = null;
                       lastLeafIndexRef.current = -1;
                       setActiveLeaves([]);
@@ -1671,9 +2048,9 @@ export const CardTable: React.FC<CardTableProps> = ({
               {shuffleStyle === 'riffle'
                 ? 'Drag down to weave a 1:1 Faro (lean left or right to clump), pull dual controller sticks or touch thumbs, or hold Q / E.'
                 : shuffleStyle === 'overhand'
-                  ? 'Drag vertically on the stack or press Space to strip and layer packets.'
+                  ? 'Strip packets manually off the right hand onto the left pile using Strip Packet, drag vertically, or press Space.'
                   : shuffleStyle === 'wash'
-                    ? 'Swipe across the felt or press Space to swirl and scramble the full deck.'
+                    ? 'Spread the deck and swirl cards across the felt with your pointer or finger, then Gather & Square — or use Auto Wash.'
                     : 'Slide the cut marker to choose your exact split card, then press Enter or Cut Deck.'}
             </p>
             {controllerName && (
@@ -1691,10 +2068,11 @@ export const CardTable: React.FC<CardTableProps> = ({
 
           {/* Center Physical Card Stack Arena with 3D Riffle Depth */}
           <div
+            ref={washStageRef}
             role="region"
             aria-label="Interactive card deck shuffle surface"
             data-testid="card-shuffle-stage"
-            data-phase={phase}
+            data-phase={manualWashActive ? 'manual-washing' : phase}
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}
@@ -1703,7 +2081,7 @@ export const CardTable: React.FC<CardTableProps> = ({
             onTouchMove={handleTouchMove}
             onTouchEnd={handleTouchEnd}
             style={{ backgroundColor: themeConfig.arenaInnerBg }}
-            className="relative flex shrink-0 lg:shrink lg:flex-1 min-w-0 h-[312px] sm:h-[388px] w-full overflow-hidden [--riffle-spread:64px] sm:[--riffle-spread:102px] lg:[--riffle-spread:90px] xl:[--riffle-spread:122px] cursor-grab active:cursor-grabbing select-none touch-none items-center justify-center rounded-xl border border-dashed border-[#C89B54]/28 shadow-[inset_0_4px_20px_rgba(0,0,0,0.42)]"
+            className="relative flex shrink-0 lg:shrink lg:flex-1 min-w-0 h-[268px] sm:h-[316px] w-full overflow-hidden [--riffle-spread:60px] sm:[--riffle-spread:96px] lg:[--riffle-spread:86px] xl:[--riffle-spread:116px] cursor-grab active:cursor-grabbing select-none touch-none items-center justify-center rounded-xl border border-dashed border-[#C89B54]/28 shadow-[inset_0_4px_20px_rgba(0,0,0,0.42)]"
           >
             {deck.length === 0 ? (
               <div className="flex flex-col items-center gap-3 text-center px-4">
@@ -1853,10 +2231,126 @@ export const CardTable: React.FC<CardTableProps> = ({
                   </div>
                 )}
 
-                {/* Left Packet (corner-to-corner V-interlock + live thumb curl + split seam glint) */}
-                {leftLayers > 0 && phase !== 'washing' && (
+                {/* Manual Tactile Spread-and-Swirl Wash Felt Surface */}
+                {shuffleStyle === 'wash' && manualWashActive && washPoses.length > 0 && (
+                  <div className="absolute inset-0 z-40" data-testid="manual-wash-arena">
+                    {washPoses.map((pose, idx) => (
+                      <div
+                        key={idx}
+                        className="pointer-events-none absolute h-[112px] w-[80px] sm:h-[138px] sm:w-[98px] -translate-x-1/2 -translate-y-1/2 transition-transform duration-75"
+                        style={{
+                          left: `${pose.xPct}%`,
+                          top: `${pose.yPct}%`,
+                          zIndex: pose.z,
+                          transform: `translate(-50%, -50%) rotate(${pose.rotation}deg)`,
+                        }}
+                      >
+                        <CardBackArt
+                          deckType={deckType}
+                          className="h-full w-full shadow-[0_8px_18px_rgba(0,0,0,0.48)]"
+                        />
+                      </div>
+                    ))}
+                    <div className="pointer-events-none absolute bottom-2 left-1/2 z-[120] -translate-x-1/2 whitespace-nowrap rounded-md bg-black/65 px-2.5 py-0.5 font-mono text-[11px] text-[#E8D09B] backdrop-blur-xs">
+                      Drag &amp; swirl cards across felt · {disorderPercent}% mixed
+                    </div>
+                  </div>
+                )}
+
+                {/* Developed Manual Overhand Packet-Strip Session (Two Distinct Packets) */}
+                {shuffleStyle === 'overhand' && overhandSession && (
                   <div
-                    className="absolute z-20 h-[214px] w-[152px] sm:h-[268px] sm:w-[192px] will-change-transform"
+                    className="relative z-30 flex h-full w-full items-center justify-center gap-10 sm:gap-20 pb-7 pt-2"
+                    data-testid="overhand-session-stage"
+                  >
+                    {/* Left Receiving Pile (growing as chunks strip over) */}
+                    <div className="relative flex flex-col items-center">
+                      <div className="relative h-[168px] w-[120px] sm:h-[206px] sm:w-[148px]">
+                        {overhandSession.built.length === 0 ? (
+                          <div className="flex h-full w-full items-center justify-center rounded-[12px] border border-dashed border-[#C89B54]/35 bg-black/15 text-[11px] text-[#DCE6E0]/75">
+                            Stripped pile
+                          </div>
+                        ) : (
+                          <>
+                            {Array.from({ length: Math.min(6, Math.max(1, Math.ceil(overhandSession.built.length / 8))) }).map((_, i, arr) => {
+                              const depth = arr.length - i;
+                              return (
+                                <div
+                                  key={i}
+                                  className="pointer-events-none absolute inset-0 rounded-[12px] border border-[#C5B08B]"
+                                  style={{
+                                    backgroundColor: depth % 2 === 0 ? '#E4DAC3' : '#F3ECDA',
+                                    transform: `translate3d(${-(depth - 1) * 0.5}px, ${depth * 2.1}px, 0)`,
+                                  }}
+                                />
+                              );
+                            })}
+                            <div
+                              className={`relative h-full w-full overflow-hidden rounded-[12px] transition-transform duration-150 ${
+                                overhandStripAnim ? '-translate-y-1.5 scale-[1.03]' : ''
+                              }`}
+                            >
+                              <CardBackArt deckType={deckType} className="h-full w-full shadow-[0_14px_26px_rgba(0,0,0,0.48)]" />
+                            </div>
+                          </>
+                        )}
+                      </div>
+                      <span className="mt-4 font-mono text-[11px] font-medium text-[#E8D09B] tabular-nums">
+                        Stripped {overhandSession.built.length}
+                      </span>
+                    </div>
+
+                    {/* Right Drawing Hand (shrinking as chunks peel off) */}
+                    <div className="relative flex flex-col items-center">
+                      <div className="relative h-[168px] w-[120px] sm:h-[206px] sm:w-[148px]">
+                        {overhandSession.remaining.length === 0 ? (
+                          <div className="flex h-full w-full items-center justify-center rounded-[12px] border border-dashed border-[#C89B54]/35 bg-black/15 text-[11px] text-[#DCE6E0]/75">
+                            Hand empty
+                          </div>
+                        ) : (
+                          <>
+                            {Array.from({ length: Math.min(6, Math.max(1, Math.ceil(overhandSession.remaining.length / 8))) }).map((_, i, arr) => {
+                              const depth = arr.length - i;
+                              return (
+                                <div
+                                  key={i}
+                                  className="pointer-events-none absolute inset-0 rounded-[12px] border border-[#C5B08B]"
+                                  style={{
+                                    backgroundColor: depth % 2 === 0 ? '#E4DAC3' : '#F3ECDA',
+                                    transform: `translate3d(${(depth - 1) * 0.5}px, ${depth * 2.1}px, 0)`,
+                                  }}
+                                />
+                              );
+                            })}
+                            <div
+                              className={`relative h-full w-full overflow-hidden rounded-[12px] transition-transform duration-150 ${
+                                overhandStripAnim ? '-translate-x-8 -translate-y-3 -rotate-6' : ''
+                              }`}
+                            >
+                              <CardBackArt deckType={deckType} className="h-full w-full shadow-[0_14px_26px_rgba(0,0,0,0.48)]" />
+                            </div>
+                          </>
+                        )}
+                      </div>
+                      <span className="mt-4 font-mono text-[11px] font-medium text-[#DCE6E0] tabular-nums">
+                        Holding {overhandSession.remaining.length}
+                      </span>
+                    </div>
+
+                    <div
+                      data-testid="overhand-live-status"
+                      className="pointer-events-none absolute bottom-1.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md bg-black/60 px-2.5 py-0.5 font-mono text-[11px] text-[#E8D09B] tabular-nums backdrop-blur-xs"
+                    >
+                      Holding {overhandSession.remaining.length} · Stripped {overhandSession.built.length}
+                      {overhandSession.lastChunkSize > 0 ? ` · Peel ${overhandSession.lastChunkSize}` : ''}
+                    </div>
+                  </div>
+                )}
+
+                {/* Left Packet (corner-to-corner V-interlock + live thumb curl + split seam glint) */}
+                {leftLayers > 0 && phase !== 'washing' && !manualWashActive && !(shuffleStyle === 'overhand' && overhandSession) && (
+                  <div
+                    className="absolute z-20 h-[196px] w-[140px] sm:h-[228px] sm:w-[162px] will-change-transform"
                     style={{
                       transform:
                         shuffleStyle === 'overhand'
@@ -1936,9 +2430,9 @@ export const CardTable: React.FC<CardTableProps> = ({
                 )}
 
                 {/* Right Packet (corner-to-corner V-interlock + live thumb curl + split seam glint) */}
-                {rightLayers > 0 && phase !== 'washing' && (
+                {rightLayers > 0 && phase !== 'washing' && !manualWashActive && !(shuffleStyle === 'overhand' && overhandSession) && (
                   <div
-                    className="absolute z-20 h-[214px] w-[152px] sm:h-[268px] sm:w-[192px] will-change-transform"
+                    className="absolute z-20 h-[196px] w-[140px] sm:h-[228px] sm:w-[162px] will-change-transform"
                     style={{
                       transform:
                         shuffleStyle === 'overhand'
@@ -2066,10 +2560,10 @@ export const CardTable: React.FC<CardTableProps> = ({
                 {/* Cut Position Indicator when in Cut Mode */}
                 {shuffleStyle === 'cut' && (
                   <div
-                    className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md bg-black/55 px-2.5 py-0.5 text-center backdrop-blur-xs"
+                    className="pointer-events-none absolute bottom-1.5 left-1/2 z-40 -translate-x-1/2 whitespace-nowrap rounded-md bg-black/70 px-2.5 py-0.5 text-center backdrop-blur-xs"
                     aria-hidden="true"
                   >
-                    <span className="font-mono text-xs text-[#E8D09B] tabular-nums">
+                    <span className="font-mono text-[11px] text-[#E8D09B] tabular-nums">
                       Cut line · Card {cutIndex} of {deck.length}
                     </span>
                   </div>
@@ -2140,113 +2634,164 @@ export const CardTable: React.FC<CardTableProps> = ({
           </div>
 
           {/* Right Primary Action Column */}
-          <div className="flex w-full max-w-sm lg:w-[206px] xl:w-[218px] shrink-0 flex-col gap-2.5">
+          <div className="flex w-full max-w-sm lg:w-[228px] xl:w-[240px] shrink-0 flex-col gap-2">
             <button
               type="button"
               onClick={() => handleDrawCards(1)}
               disabled={deck.length === 0}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#C89B54] px-5 py-3 text-sm font-semibold text-[#111915] shadow-sm hover:bg-[#D7AC67] disabled:opacity-40 transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FAF7F0]"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#C89B54] px-5 py-2.5 text-sm font-semibold text-[#111915] shadow-sm hover:bg-[#D7AC67] disabled:opacity-40 transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FAF7F0]"
             >
               <Layers className="h-4 w-4 shrink-0" aria-hidden="true" />
               Draw Card
             </button>
 
-            <div className="grid grid-cols-2 gap-2.5">
+            {shuffleStyle === 'riffle' ? (
+              <button
+                type="button"
+                disabled={deck.length <= 1}
+                onPointerDown={() => {
+                  if (deck.length <= 1 || phase !== 'idle') return;
+                  buttonHoldStartRef.current = performance.now();
+                  keyHoldRef.current.buttonSplit = true;
+                  setPhase('splitting');
+                  soundEngine.playDeckSplit();
+                }}
+                onPointerUp={() => {
+                  const started = buttonHoldStartRef.current;
+                  buttonHoldStartRef.current = null;
+                  keyHoldRef.current.buttonSplit = false;
+                  if (!started) return;
+                  const heldMs = performance.now() - started;
+                  if (heldMs < 240 || splitRef.current < 0.25) {
+                    runFullRiffleSequence();
+                  } else {
+                    runAutoCascade((splitRatioRef.current - 0.5) * 2);
+                  }
+                }}
+                onPointerLeave={() => {
+                  if (buttonHoldStartRef.current !== null) {
+                    buttonHoldStartRef.current = null;
+                    keyHoldRef.current.buttonSplit = false;
+                    if (splitRef.current >= 0.25) runAutoCascade((splitRatioRef.current - 0.5) * 2);
+                    else {
+                      setSplitProgress(0);
+                      setPhase('idle');
+                    }
+                  }
+                }}
+                onClick={(e) => {
+                  if (e.detail === 0) {
+                    runFullRiffleSequence();
+                  }
+                }}
+                className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#C89B54]/45 bg-[#C89B54]/14 px-3 py-2 text-xs font-medium text-[#F5DFB0] hover:bg-[#C89B54]/24 disabled:opacity-40 transition-colors whitespace-nowrap"
+              >
+                <Shuffle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                Pull &amp; Riffle
+              </button>
+            ) : shuffleStyle === 'overhand' ? (
+              <button
+                type="button"
+                disabled={deck.length <= 2}
+                onClick={handleOverhandStrip}
+                className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#C89B54]/45 bg-[#C89B54]/14 px-3 py-2 text-xs font-medium text-[#F5DFB0] hover:bg-[#C89B54]/24 disabled:opacity-40 transition-colors whitespace-nowrap"
+              >
+                <Shuffle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                {overhandSession?.remaining.length === 0 ? 'Square Pass' : 'Strip Packet'}
+              </button>
+            ) : shuffleStyle === 'wash' ? (
+              <button
+                type="button"
+                disabled={deck.length <= 1 || phase === 'washing'}
+                onClick={() => (manualWashActive ? handleGatherManualWash() : handleStartManualWash())}
+                className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#C89B54]/45 bg-[#C89B54]/14 px-3 py-2 text-xs font-medium text-[#F5DFB0] hover:bg-[#C89B54]/24 disabled:opacity-40 transition-colors whitespace-nowrap"
+              >
+                <Shuffle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                {manualWashActive ? 'Gather & Square' : 'Spread to Wash'}
+              </button>
+            ) : (
+              <button
+                type="button"
+                disabled={deck.length <= 1}
+                onClick={() => runExactCut()}
+                className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#C89B54]/45 bg-[#C89B54]/14 px-3 py-2 text-xs font-medium text-[#F5DFB0] hover:bg-[#C89B54]/24 disabled:opacity-40 transition-colors whitespace-nowrap"
+              >
+                <Scissors className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                Cut Deck
+              </button>
+            )}
+
+            <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={() => handleDrawCards(3)}
                 disabled={deck.length === 0}
-                className="flex items-center justify-center gap-1.5 rounded-xl border border-[#FAF7F0]/15 bg-[#FAF7F0]/8 px-3 py-2.5 text-xs font-medium text-[#FAF7F0] hover:bg-[#FAF7F0]/14 disabled:opacity-40 transition-colors whitespace-nowrap"
+                className="flex items-center justify-center gap-1.5 rounded-lg border border-[#FAF7F0]/15 bg-[#FAF7F0]/8 px-2.5 py-2 text-xs font-medium text-[#FAF7F0] hover:bg-[#FAF7F0]/14 disabled:opacity-40 transition-colors whitespace-nowrap"
               >
                 <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 Draw 3
               </button>
-
-              {shuffleStyle === 'riffle' ? (
+              {shuffleStyle === 'wash' ? (
                 <button
                   type="button"
-                  disabled={deck.length <= 1}
-                  onPointerDown={() => {
-                    if (deck.length <= 1 || phase !== 'idle') return;
-                    buttonHoldStartRef.current = performance.now();
-                    keyHoldRef.current.buttonSplit = true;
-                    setPhase('splitting');
-                    soundEngine.playDeckSplit();
-                  }}
-                  onPointerUp={() => {
-                    const started = buttonHoldStartRef.current;
-                    buttonHoldStartRef.current = null;
-                    keyHoldRef.current.buttonSplit = false;
-                    if (!started) return;
-                    const heldMs = performance.now() - started;
-                    if (heldMs < 240 || splitRef.current < 0.25) {
-                      runFullRiffleSequence();
-                    } else {
-                      runAutoCascade((splitRatioRef.current - 0.5) * 2);
-                    }
-                  }}
-                  onPointerLeave={() => {
-                    if (buttonHoldStartRef.current !== null) {
-                      buttonHoldStartRef.current = null;
-                      keyHoldRef.current.buttonSplit = false;
-                      if (splitRef.current >= 0.25) runAutoCascade((splitRatioRef.current - 0.5) * 2);
-                      else {
-                        setSplitProgress(0);
-                        setPhase('idle');
-                      }
-                    }
-                  }}
-                  onClick={(e) => {
-                    if (e.detail === 0) {
-                      runFullRiffleSequence();
-                    }
-                  }}
-                  className="flex items-center justify-center gap-1.5 rounded-xl border border-[#C89B54]/45 bg-[#C89B54]/14 px-3 py-2.5 text-xs font-medium text-[#F5DFB0] hover:bg-[#C89B54]/24 disabled:opacity-40 transition-colors whitespace-nowrap"
+                  disabled={deck.length <= 1 || phase === 'washing'}
+                  onClick={runWashShuffle}
+                  className="rounded-lg border border-[#FAF7F0]/15 bg-[#FAF7F0]/6 px-2.5 py-2 text-xs font-medium text-[#EFE6D2] hover:bg-[#FAF7F0]/12 disabled:opacity-35 transition-colors whitespace-nowrap"
                 >
-                  <Shuffle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  Pull &amp; Riffle
+                  Auto Wash
                 </button>
               ) : shuffleStyle === 'overhand' ? (
                 <button
                   type="button"
                   disabled={deck.length <= 2}
                   onClick={runOverhandShuffle}
-                  className="flex items-center justify-center gap-1.5 rounded-xl border border-[#C89B54]/45 bg-[#C89B54]/14 px-3 py-2.5 text-xs font-medium text-[#F5DFB0] hover:bg-[#C89B54]/24 disabled:opacity-40 transition-colors whitespace-nowrap"
+                  className="rounded-lg border border-[#FAF7F0]/15 bg-[#FAF7F0]/6 px-2.5 py-2 text-xs font-medium text-[#EFE6D2] hover:bg-[#FAF7F0]/12 disabled:opacity-35 transition-colors whitespace-nowrap"
                 >
-                  <Shuffle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  Strip Pass
-                </button>
-              ) : shuffleStyle === 'wash' ? (
-                <button
-                  type="button"
-                  disabled={deck.length <= 1 || phase === 'washing'}
-                  onClick={runWashShuffle}
-                  className="flex items-center justify-center gap-1.5 rounded-xl border border-[#C89B54]/45 bg-[#C89B54]/14 px-3 py-2.5 text-xs font-medium text-[#F5DFB0] hover:bg-[#C89B54]/24 disabled:opacity-40 transition-colors whitespace-nowrap"
-                >
-                  <Shuffle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  Wash Deck
+                  Auto Pass
                 </button>
               ) : (
                 <button
                   type="button"
-                  disabled={deck.length <= 1}
-                  onClick={() => runExactCut()}
-                  className="flex items-center justify-center gap-1.5 rounded-xl border border-[#C89B54]/45 bg-[#C89B54]/14 px-3 py-2.5 text-xs font-medium text-[#F5DFB0] hover:bg-[#C89B54]/24 disabled:opacity-40 transition-colors whitespace-nowrap"
+                  onClick={handleResetDeck}
+                  className="inline-flex items-center justify-center gap-1 rounded-lg border border-[#FAF7F0]/12 bg-[#FAF7F0]/4 px-2.5 py-2 text-xs text-[#DCE6E0] hover:text-[#FAF7F0] hover:bg-[#FAF7F0]/10 transition-colors whitespace-nowrap"
                 >
-                  <Scissors className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  Cut Deck
+                  <RotateCcw className="h-3 w-3 shrink-0" aria-hidden="true" />
+                  Reset
                 </button>
               )}
             </div>
 
-            <button
-              type="button"
-              onClick={handleResetDeck}
-              className="inline-flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs text-[#DCE6E0] hover:text-[#FAF7F0] transition-colors whitespace-nowrap"
-            >
-              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-              Reset Deck Order
-            </button>
+            {shuffleStyle === 'overhand' && (
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  disabled={!overhandSession}
+                  onClick={handleFinishOverhand}
+                  className="rounded-lg border border-[#FAF7F0]/15 bg-[#FAF7F0]/6 px-2.5 py-1.5 text-[11px] font-medium text-[#EFE6D2] hover:bg-[#FAF7F0]/12 disabled:opacity-35 transition-colors whitespace-nowrap"
+                >
+                  Finish Pass
+                </button>
+                <button
+                  type="button"
+                  onClick={handleResetDeck}
+                  className="inline-flex items-center justify-center gap-1 rounded-lg py-1.5 text-[11px] text-[#DCE6E0] hover:text-[#FAF7F0] transition-colors whitespace-nowrap"
+                >
+                  <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                  Reset Deck
+                </button>
+              </div>
+            )}
+
+            {shuffleStyle === 'wash' && (
+              <button
+                type="button"
+                onClick={handleResetDeck}
+                className="inline-flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs text-[#DCE6E0] hover:text-[#FAF7F0] transition-colors whitespace-nowrap"
+              >
+                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                Reset Deck Order
+              </button>
+            )}
           </div>
         </div>
 
@@ -2439,34 +2984,53 @@ export const CardTable: React.FC<CardTableProps> = ({
             </div>
 
             {drawn.length > 0 && (
-              <div className="flex flex-wrap items-center gap-2.5">
-                {selectedDrawn && (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => handleReturnCardToBottom(selectedDrawn.card.id)}
-                      className="text-xs font-medium text-[#E8C882] hover:text-[#F4D594] underline-offset-4 hover:underline whitespace-nowrap"
-                    >
-                      Return Card to Bottom
-                    </button>
-                    <span aria-hidden="true" className="text-[#FAF7F0]/25">/</span>
-                  </>
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-xs">
+                {returnTargetCount > 0 && (
+                  <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Return selected card position">
+                    <span className="text-[#DCE6E0]/85 whitespace-nowrap">
+                      {markedIds.size > 0
+                        ? `Return ${markedIds.size}:`
+                        : 'Return card:'}
+                    </span>
+                    {(['top', 'middle', 'bottom'] as CardReturnPosition[]).map((pos) => (
+                      <button
+                        key={pos}
+                        type="button"
+                        onClick={() => handleReturnCards(pos)}
+                        className="font-medium capitalize text-[#E8C882] hover:text-[#F6DC9E] underline-offset-4 hover:underline whitespace-nowrap focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#C89B54] rounded-sm px-0.5"
+                      >
+                        {pos}
+                      </button>
+                    ))}
+                    {markedIds.size > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => setMarkedIds(new Set())}
+                        className="text-[11px] text-[#DCE6E0]/80 hover:text-[#FAF7F0] underline-offset-4 hover:underline whitespace-nowrap ml-0.5"
+                      >
+                        Clear
+                      </button>
+                    )}
+                    <span aria-hidden="true" className="text-[#FAF7F0]/25 mx-1">|</span>
+                  </div>
                 )}
-                <button
-                  type="button"
-                  onClick={handleFlipAll}
-                  className="text-xs font-medium text-[#E8DFCB] hover:text-[#FAF7F0] underline-offset-4 hover:underline whitespace-nowrap"
-                >
-                  {anyDrawnFaceDown ? 'Reveal All' : 'Turn Face Down'}
-                </button>
-                <span aria-hidden="true" className="text-[#FAF7F0]/25">/</span>
-                <button
-                  type="button"
-                  onClick={handleReturnDrawn}
-                  className="text-xs font-medium text-[#E8DFCB] hover:text-[#FAF7F0] underline-offset-4 hover:underline whitespace-nowrap"
-                >
-                  Return to Deck
-                </button>
+                <span className="inline-flex items-center gap-2 whitespace-nowrap">
+                  <button
+                    type="button"
+                    onClick={handleFlipAll}
+                    className="font-medium text-[#E8DFCB] hover:text-[#FAF7F0] underline-offset-4 hover:underline whitespace-nowrap"
+                  >
+                    {anyDrawnFaceDown ? 'Reveal All' : 'Turn Face Down'}
+                  </button>
+                  <span aria-hidden="true" className="text-[#FAF7F0]/25">/</span>
+                  <button
+                    type="button"
+                    onClick={handleReturnDrawn}
+                    className="font-medium text-[#E8DFCB] hover:text-[#FAF7F0] underline-offset-4 hover:underline whitespace-nowrap"
+                  >
+                    Return all to deck
+                  </button>
+                </span>
               </div>
             )}
           </div>
@@ -2478,13 +3042,13 @@ export const CardTable: React.FC<CardTableProps> = ({
             data-testid="drawn-cards-spread"
             data-layout="three-card"
             style={{ backgroundColor: themeConfig.spreadBg }}
-            className="rounded-2xl border border-[#C89B54]/20 p-5 sm:p-7"
+            className="rounded-2xl border border-[#C89B54]/20 p-4 sm:p-6"
           >
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-3 justify-items-center">
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-3 justify-items-center">
               {threeCardLabels.map((slotLabel, slotIdx) => {
                 const slotItem = spreadCardsOrdered[slotIdx];
                 return (
-                  <div key={slotLabel} className="flex flex-col items-center gap-2.5">
+                  <div key={slotLabel} className="flex flex-col items-center gap-2">
                     <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#D8BE87]">
                       {slotLabel}
                     </span>
@@ -2494,12 +3058,14 @@ export const CardTable: React.FC<CardTableProps> = ({
                         card={slotItem.card}
                         faceUp={slotItem.faceUp}
                         selected={selectedCardId === slotItem.card.id}
+                        marked={markedIds.has(slotItem.card.id)}
+                        onToggleMark={() => handleToggleMark(slotItem.card.id)}
                         onFlip={() => handleFlipCard(slotItem.card.id)}
                         onSelect={() => setSelectedCardId(slotItem.card.id)}
                         style={{ animationDelay: `${slotItem.dealOrder * 80}ms` }}
                       />
                     ) : (
-                      <div className="flex h-[214px] w-[152px] sm:h-[238px] sm:w-[170px] flex-col items-center justify-center rounded-[12px] border border-dashed border-[#C89B54]/30 bg-black/15 text-center px-3">
+                      <div className="flex h-[222px] w-[158px] sm:h-[248px] sm:w-[176px] flex-col items-center justify-center rounded-[12px] border border-dashed border-[#C89B54]/30 bg-black/15 text-center px-3">
                         <span className="font-display text-lg text-[#D8BE87]/75">
                           {slotIdx === 0 ? 'I' : slotIdx === 1 ? 'II' : 'III'}
                         </span>
@@ -2512,7 +3078,7 @@ export const CardTable: React.FC<CardTableProps> = ({
             </div>
 
             {drawn.length === 0 && (
-              <div className="mt-6 flex justify-center">
+              <div className="mt-5 flex justify-center">
                 <button
                   type="button"
                   disabled={deck.length === 0}
@@ -2529,7 +3095,7 @@ export const CardTable: React.FC<CardTableProps> = ({
             )}
 
             {spreadCardsOrdered.length > 3 && (
-              <div className="mt-6 border-t border-[#FAF7F0]/10 pt-5">
+              <div className="mt-5 border-t border-[#FAF7F0]/10 pt-4">
                 <p className="mb-3 text-center text-[11px] uppercase tracking-[0.14em] text-[#DCE6E0]">
                   Additional Drawn Cards
                 </p>
@@ -2540,6 +3106,8 @@ export const CardTable: React.FC<CardTableProps> = ({
                       card={item.card}
                       faceUp={item.faceUp}
                       selected={selectedCardId === item.card.id}
+                      marked={markedIds.has(item.card.id)}
+                      onToggleMark={() => handleToggleMark(item.card.id)}
                       onFlip={() => handleFlipCard(item.card.id)}
                       onSelect={() => setSelectedCardId(item.card.id)}
                       style={{ animationDelay: `${item.dealOrder * 70}ms` }}
@@ -2552,7 +3120,7 @@ export const CardTable: React.FC<CardTableProps> = ({
         ) : drawn.length === 0 ? (
           <div
             style={{ backgroundColor: themeConfig.spreadBg }}
-            className="rounded-2xl border border-[#FAF7F0]/10 px-6 py-10 text-center"
+            className="rounded-2xl border border-[#FAF7F0]/10 px-5 py-7 text-center"
           >
             <p className="font-display text-base text-[#EFE6D2]">Felt is clear.</p>
             <p className="mt-1 text-xs text-[#DCE6E0]">
@@ -2561,49 +3129,71 @@ export const CardTable: React.FC<CardTableProps> = ({
           </div>
         ) : spreadLayout === 'fan' ? (
           <div
+            ref={fanContainerRef}
             data-testid="drawn-cards-spread"
             data-layout="fan"
             style={{ backgroundColor: themeConfig.spreadBg }}
-            className="rounded-2xl border border-[#C89B54]/18 px-4 py-7 sm:px-8 sm:py-9 overflow-x-auto"
+            className="rounded-2xl border border-[#C89B54]/18 px-3 py-5 sm:px-5 sm:py-6 overflow-hidden"
           >
-            <div className="flex min-h-[256px] sm:min-h-[282px] flex-wrap sm:flex-nowrap items-center justify-center gap-3 sm:gap-0 pt-2 pb-3">
-              {spreadCardsOrdered.map((item, idx) => {
-                const count = spreadCardsOrdered.length;
-                const center = (count - 1) / 2;
-                const offset = idx - center;
-                const anglePerCard = count <= 3 ? 5.5 : count <= 6 ? 4.2 : 2.8;
-                const rotDeg = Math.max(-18, Math.min(18, offset * anglePerCard));
-                const arcY = Math.round(Math.pow(offset, 2) * (count <= 5 ? 3.2 : 1.5));
-                const overlapClass = idx > 0 ? (count > 7 ? 'sm:-ml-16' : count > 4 ? 'sm:-ml-10' : 'sm:-ml-4') : '';
-
-                return (
-                  <div
-                    key={`${item.card.id}-${item.drawnAt}`}
-                    className={`relative shrink-0 transition-transform duration-200 hover:z-30 hover:-translate-y-4 focus-within:z-30 ${overlapClass}`}
-                    style={{
-                      transform: `translateY(${arcY}px) rotate(${rotDeg}deg)`,
-                      zIndex: selectedCardId === item.card.id ? 25 : idx + 1,
-                    }}
-                  >
-                    <InteractiveCard
-                      card={item.card}
-                      faceUp={item.faceUp}
-                      selected={selectedCardId === item.card.id}
-                      onFlip={() => handleFlipCard(item.card.id)}
-                      onSelect={() => setSelectedCardId(item.card.id)}
-                      style={{ animationDelay: `${item.dealOrder * 75}ms` }}
-                    />
-                  </div>
-                );
-              })}
-            </div>
+            {(() => {
+              const isCompact = fanWidth < 640;
+              const cardW = isCompact ? 158 : 176;
+              const cardH = isCompact ? 222 : 248;
+              const rowSizes = partitionFanRows(spreadCardsOrdered.length, isCompact ? 6 : 11);
+              let cursor = 0;
+              return (
+                <div className="flex flex-col items-center gap-5">
+                  {rowSizes.map((rowSize, rowIdx) => {
+                    const rowSlice = spreadCardsOrdered.slice(cursor, cursor + rowSize);
+                    cursor += rowSize;
+                    const layout = computeFanRowLayout(rowSlice.length, fanWidth - 16, cardW);
+                    const rowHeight = cardH + layout.maxArcDropPx + 20;
+                    return (
+                      <div
+                        key={`fan-row-${rowIdx}`}
+                        className="relative w-full"
+                        style={{ height: `${rowHeight}px` }}
+                      >
+                        {rowSlice.map((item, localIdx) => {
+                          const tf = layout.cards[localIdx];
+                          const isSelected = selectedCardId === item.card.id;
+                          const isMarked = markedIds.has(item.card.id);
+                          return (
+                            <div
+                              key={`${item.card.id}-${item.drawnAt}`}
+                              className="absolute left-1/2 top-2 transition-transform duration-200 hover:!z-40 focus-within:!z-40"
+                              style={{
+                                marginLeft: `${-cardW / 2}px`,
+                                transform: `translate3d(${tf.offsetX}px, ${tf.offsetY + (isMarked ? -6 : 0)}px, 0) rotate(${tf.rotateDeg}deg)`,
+                                zIndex: isSelected || isMarked ? 32 + localIdx : tf.zIndex,
+                              }}
+                            >
+                              <InteractiveCard
+                                card={item.card}
+                                faceUp={item.faceUp}
+                                selected={isSelected}
+                                marked={isMarked}
+                                onToggleMark={() => handleToggleMark(item.card.id)}
+                                onFlip={() => handleFlipCard(item.card.id)}
+                                onSelect={() => setSelectedCardId(item.card.id)}
+                                style={{ animationDelay: `${item.dealOrder * 70}ms` }}
+                              />
+                            </div>
+                          );
+                        })}
+                      </div>
+                    );
+                  })}
+                </div>
+              );
+            })()}
           </div>
         ) : (
           <div
             data-testid="drawn-cards-spread"
             data-layout="grid"
             style={{ backgroundColor: themeConfig.spreadBg }}
-            className="flex flex-wrap items-start gap-4 rounded-2xl border border-[#FAF7F0]/10 p-5"
+            className="flex flex-wrap items-start justify-center sm:justify-start gap-4 rounded-2xl border border-[#FAF7F0]/10 p-4 sm:p-5"
           >
             {drawn.map((item) => (
               <InteractiveCard
@@ -2611,6 +3201,8 @@ export const CardTable: React.FC<CardTableProps> = ({
                 card={item.card}
                 faceUp={item.faceUp}
                 selected={selectedCardId === item.card.id}
+                marked={markedIds.has(item.card.id)}
+                onToggleMark={() => handleToggleMark(item.card.id)}
                 onFlip={() => handleFlipCard(item.card.id)}
                 onSelect={() => setSelectedCardId(item.card.id)}
                 style={{ animationDelay: `${item.dealOrder * 70}ms` }}
