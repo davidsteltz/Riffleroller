@@ -235,7 +235,7 @@ const OrnateCornerFlourishes: React.FC<{ stroke?: string; opacity?: number }> = 
 );
 
 /** Hand-engraved copperplate French suit glyphs with beveled gradients, vector burin hatching & gilt accents */
-const FrenchSuitGlyph: React.FC<{ suit: string; className?: string }> = ({
+export const FrenchSuitGlyph: React.FC<{ suit: string; className?: string }> = ({
   suit,
   className = 'h-5 w-5',
 }) => {
@@ -746,7 +746,7 @@ const AceCenterpiece: React.FC<{ card: PlayingCard }> = ({ card }) => {
 };
 
 /** Hand-engraved Spanish Deck suit glyphs with metallic/woodgrain gradients, burin hatching & gilt bevels */
-const SpanishSuitGlyph: React.FC<{ suit: string; className?: string }> = ({
+export const SpanishSuitGlyph: React.FC<{ suit: string; className?: string }> = ({
   suit,
   className = 'w-11 h-11',
 }) => {
@@ -1014,6 +1014,241 @@ interface InteractiveCardProps {
   className?: string;
 }
 
+/**
+ * Pure front-face card plate (no 3D flip wrapper or selection chrome) shared by
+ * InteractiveCard and the standalone Artwork Gallery showcase.
+ */
+export const CardFacePlate: React.FC<{
+  card: PlayingCard;
+  className?: string;
+}> = ({ card, className = '' }) => {
+  const ink = getSuitInkColor(card);
+  const { ink: suitInkHex, border: suitBorder } = getSuitHex(card);
+  const isTarot = card.deckType === 'tarot';
+  const isSpanish = card.deckType === 'spanish';
+  const isJoker = Boolean(card.isJoker);
+
+  const spanishBreaks =
+    card.suit === 'Oros' ? 0 : card.suit === 'Copas' ? 1 : card.suit === 'Espadas' ? 2 : 3;
+
+  const spanishCourtTitle =
+    card.numericValue === 10 ? 'SOTA' : card.numericValue === 11 ? 'CABALLO' : card.numericValue === 12 ? 'REY' : null;
+  const frenchCourtTitle =
+    card.numericValue === 11 ? 'JACK' : card.numericValue === 12 ? 'QUEEN' : card.numericValue === 13 ? 'KING' : null;
+
+  const pipCoords = !isTarot && !isSpanish && !isJoker ? PIP_LAYOUTS[card.numericValue] : undefined;
+
+  return (
+    <div
+      className={`overflow-hidden rounded-[12px] border border-[#C9B794] bg-[#F6EFE0] shadow-[0_12px_28px_rgba(0,0,0,0.46)] ${className}`}
+    >
+      <div className="flex h-full w-full flex-col justify-between p-[7px]">
+        {isJoker ? (
+          <JokerCardFace card={card} />
+        ) : isTarot ? (
+          <div className="relative flex h-full flex-col justify-between overflow-hidden rounded-[7px] border border-[#9E7835]/65 bg-[#F6EFE0] px-2 py-1.5 text-center">
+            <PaperStockTint />
+            <OrnateCornerFlourishes stroke="#9E7835" opacity={0.55} />
+
+            {/* Engraved Top Roman Numeral Header */}
+            <div className="relative z-10 flex items-center justify-center gap-1.5 pb-1 leading-none">
+              <span aria-hidden="true" className="h-px w-4 bg-[#B0873D]/60" />
+              <span className="font-display text-[11px] font-bold tracking-[0.2em] text-[#5C4118] tabular-nums">
+                {card.shortRank}
+              </span>
+              <span aria-hidden="true" className="h-px w-4 bg-[#B0873D]/60" />
+            </div>
+
+            {/* Full-bleed woodcut illustration plate */}
+            <div className="relative z-10 flex-1 min-h-0">
+              <TarotIllustration card={card} />
+            </div>
+
+            {/* Printed antique letterpress nameplate */}
+            <div className="relative z-10 mt-1 flex min-h-[30px] flex-col justify-center border-t border-[#B0873D]/48 pt-1 pb-[1px]">
+              <p className="font-display text-[10px] sm:text-[10.5px] font-bold uppercase tracking-[0.055em] leading-[1.15] text-[#1E1913]">
+                {card.name}
+              </p>
+              <p className="mt-[2px] font-display text-[8px] font-semibold uppercase tracking-[0.18em] text-[#7A561A]">
+                {card.reversed ? 'Reversed' : card.isMajorArcana ? 'Major Arcana' : card.suit}
+              </p>
+            </div>
+          </div>
+        ) : isSpanish ? (
+          <div className="relative flex h-full flex-col justify-between overflow-hidden rounded-[7px] border-2 border-[#3C2F23]/72 bg-[#F6EFE0] px-1.5 py-1.5">
+            <PaperStockTint />
+            {/* Authentic Spanish 'pinta' border breaks */}
+            {spanishBreaks > 0 && (
+              <div className="pointer-events-none absolute -top-[2px] left-1/2 z-20 flex -translate-x-1/2 gap-1.5">
+                {Array.from({ length: spanishBreaks }).map((_, i) => (
+                  <span key={i} className="block h-[3px] w-2.5 bg-[#F6EFE0]" />
+                ))}
+              </div>
+            )}
+            {spanishBreaks > 0 && (
+              <div className="pointer-events-none absolute -bottom-[2px] left-1/2 z-20 flex -translate-x-1/2 gap-1.5">
+                {Array.from({ length: spanishBreaks }).map((_, i) => (
+                  <span key={i} className="block h-[3px] w-2.5 bg-[#F6EFE0]" />
+                ))}
+              </div>
+            )}
+
+            {/* Clean Integrated Spanish Header (Numeral + Miniature Suit Seal) */}
+            <div className="relative z-10 flex items-center justify-between px-0.5 leading-none">
+              <div className="flex items-center gap-1">
+                <span className={`font-display text-[14px] font-bold tabular-nums ${ink}`}>
+                  {card.shortRank}
+                </span>
+                <SpanishSuitGlyph suit={card.suit} className="h-3.5 w-3.5" />
+              </div>
+              <span
+                className="font-display text-[8.5px] font-bold uppercase tracking-[0.14em]"
+                style={{ color: suitInkHex }}
+              >
+                {card.suit}
+              </span>
+            </div>
+
+            {/* Artwork or Pip Field */}
+            <div className="relative z-10 my-1 flex-1 min-h-0">
+              {card.numericValue >= 10 ? (
+                <SpanishCourtMedallion card={card} />
+              ) : (
+                <SpanishPipField suit={card.suit} value={card.numericValue} />
+              )}
+            </div>
+
+            {/* Dedicated printed cartouche footer (court name for 10–12, inverted index for 1–9) */}
+            {spanishCourtTitle ? (
+              <div className="relative z-10 flex items-center justify-between border-t border-[#B0873D]/48 px-0.5 pt-1 leading-none">
+                <span className={`font-display text-[11px] font-bold tabular-nums ${ink}`}>
+                  {card.shortRank}
+                </span>
+                <span
+                  className="font-display text-[9px] font-bold tracking-[0.2em]"
+                  style={{ color: suitInkHex }}
+                >
+                  {spanishCourtTitle}
+                </span>
+                <SpanishSuitGlyph suit={card.suit} className="h-3.5 w-3.5" />
+              </div>
+            ) : (
+              <div className="relative z-10 flex items-center justify-between px-0.5 leading-none rotate-180">
+                <div className="flex items-center gap-1">
+                  <span className={`font-display text-[14px] font-bold tabular-nums ${ink}`}>
+                    {card.shortRank}
+                  </span>
+                  <SpanishSuitGlyph suit={card.suit} className="h-3.5 w-3.5" />
+                </div>
+                <span
+                  className="font-display text-[8.5px] font-bold uppercase tracking-[0.14em]"
+                  style={{ color: suitInkHex }}
+                >
+                  {card.suit}
+                </span>
+              </div>
+            )}
+          </div>
+        ) : (
+          /* Standard 52 & Euchre — Unified engraved vector pips, heirloom Ace of Spades & framed woodcut courts */
+          <div className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-[7px] border border-[#9E7835]/52 bg-[#F6EFE0]">
+            <PaperStockTint />
+            <OrnateCornerFlourishes stroke="#9E7835" opacity={0.5} />
+
+            {/* Top-Left Engraved Index (rank + vector suit glyph) */}
+            <div className={`relative z-10 flex items-start justify-between px-1.5 pt-1 leading-none ${ink}`}>
+              <div className="flex flex-col items-center gap-[1px]">
+                <span className="font-display text-[15px] sm:text-[16px] font-bold tracking-tight tabular-nums">
+                  {card.shortRank}
+                </span>
+                <FrenchSuitGlyph suit={card.suit} className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+              </div>
+              {frenchCourtTitle && (
+                <span
+                  className="pt-0.5 font-display text-[8px] font-bold uppercase tracking-[0.18em] opacity-80"
+                  style={{ color: suitInkHex }}
+                >
+                  {card.suit}
+                </span>
+              )}
+            </div>
+
+            {/* Center Artwork Field */}
+            <div
+              className={`relative mx-[21px] sm:mx-[23px] my-[2px] flex-1 min-h-0 ${
+                card.numericValue <= 10 && card.numericValue >= 2
+                  ? 'rounded-[5px] border'
+                  : ''
+              }`}
+              style={
+                card.numericValue <= 10 && card.numericValue >= 2
+                  ? { borderColor: suitBorder }
+                  : undefined
+              }
+            >
+              {card.numericValue === 1 ? (
+                <AceCenterpiece card={card} />
+              ) : card.numericValue >= 11 ? (
+                <CourtMedallion card={card} />
+              ) : pipCoords ? (
+                <div className="relative h-full w-full overflow-hidden rounded-[4px]">
+                  <MinorCardWatermark variant="french" suit={card.suit} />
+                  {pipCoords.map(([x, y, inv], idx) => (
+                    <div
+                      key={idx}
+                      aria-hidden="true"
+                      className={`absolute -translate-x-1/2 -translate-y-1/2 ${
+                        inv ? 'rotate-180' : ''
+                      }`}
+                      style={{ left: `${x}%`, top: `${y}%` }}
+                    >
+                      <FrenchSuitGlyph
+                        suit={card.suit}
+                        className={
+                          card.numericValue >= 8
+                            ? 'h-[21px] w-[21px] sm:h-[24px] sm:w-[24px]'
+                            : 'h-[25px] w-[25px] sm:h-[30px] sm:w-[30px]'
+                        }
+                      />
+                    </div>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+
+            {/* Bottom Footer — Dedicated printed ribbon for Courts, mirrored index for Ace/Pips */}
+            {frenchCourtTitle ? (
+              <div className="relative z-10 flex items-center justify-between px-1.5 pb-1 leading-none">
+                <span className="h-px flex-1 bg-[#B0873D]/45" aria-hidden="true" />
+                <span
+                  className="mx-2 font-display text-[9px] font-bold tracking-[0.22em]"
+                  style={{ color: suitInkHex }}
+                >
+                  {frenchCourtTitle}
+                </span>
+                <div className={`flex rotate-180 items-center gap-0.5 ${ink}`}>
+                  <span className="font-display text-[13px] font-bold tracking-tight tabular-nums">
+                    {card.shortRank}
+                  </span>
+                </div>
+              </div>
+            ) : (
+              <div className={`relative z-10 flex items-end justify-end px-1.5 pb-1 leading-none ${ink}`}>
+                <div className="flex rotate-180 flex-col items-center gap-[1px]">
+                  <span className="font-display text-[15px] sm:text-[16px] font-bold tracking-tight tabular-nums">
+                    {card.shortRank}
+                  </span>
+                  <FrenchSuitGlyph suit={card.suit} className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
 export const InteractiveCard: React.FC<InteractiveCardProps> = ({
   card,
   faceUp,
@@ -1025,26 +1260,11 @@ export const InteractiveCard: React.FC<InteractiveCardProps> = ({
   style,
   className = '',
 }) => {
-  const ink = getSuitInkColor(card);
-  const { ink: suitInkHex, border: suitBorder } = getSuitHex(card);
   const isTarot = card.deckType === 'tarot';
-  const isSpanish = card.deckType === 'spanish';
-  const isJoker = Boolean(card.isJoker);
-
   const orientationText = isTarot && card.reversed ? ' (Reversed)' : '';
   const ariaLabel = faceUp
     ? `${card.name}${orientationText}. Press to turn face down.`
     : `Face-down card from ${card.deckType} deck. Press to turn face up.`;
-
-  const spanishBreaks =
-    card.suit === 'Oros' ? 0 : card.suit === 'Copas' ? 1 : card.suit === 'Espadas' ? 2 : 3;
-
-  const spanishCourtTitle =
-    card.numericValue === 10 ? 'SOTA' : card.numericValue === 11 ? 'CABALLO' : card.numericValue === 12 ? 'REY' : null;
-  const frenchCourtTitle =
-    card.numericValue === 11 ? 'JACK' : card.numericValue === 12 ? 'QUEEN' : card.numericValue === 13 ? 'KING' : null;
-
-  const pipCoords = !isTarot && !isSpanish && !isJoker ? PIP_LAYOUTS[card.numericValue] : undefined;
 
   return (
     <div
@@ -1078,211 +1298,7 @@ export const InteractiveCard: React.FC<InteractiveCardProps> = ({
           }`}
         >
           {/* Front Face — Unified Warm Rag-Paper Antique Woodblock Press Frame */}
-          <div className="backface-hidden absolute inset-0 overflow-hidden rounded-[12px] border border-[#C9B794] bg-[#F6EFE0] shadow-[0_12px_28px_rgba(0,0,0,0.46)]">
-            <div className="flex h-full w-full flex-col justify-between p-[7px]">
-              {isJoker ? (
-                <JokerCardFace card={card} />
-              ) : isTarot ? (
-                <div className="relative flex h-full flex-col justify-between overflow-hidden rounded-[7px] border border-[#9E7835]/65 bg-[#F6EFE0] px-2 py-1.5 text-center">
-                  <PaperStockTint />
-                  <OrnateCornerFlourishes stroke="#9E7835" opacity={0.55} />
-
-                  {/* Engraved Top Roman Numeral Header */}
-                  <div className="relative z-10 flex items-center justify-center gap-1.5 pb-1 leading-none">
-                    <span aria-hidden="true" className="h-px w-4 bg-[#B0873D]/60" />
-                    <span className="font-display text-[11px] font-bold tracking-[0.2em] text-[#5C4118] tabular-nums">
-                      {card.shortRank}
-                    </span>
-                    <span aria-hidden="true" className="h-px w-4 bg-[#B0873D]/60" />
-                  </div>
-
-                  {/* Full-bleed woodcut illustration plate */}
-                  <div className="relative z-10 flex-1 min-h-0">
-                    <TarotIllustration card={card} />
-                  </div>
-
-                  {/* Printed antique letterpress nameplate */}
-                  <div className="relative z-10 mt-1 flex min-h-[30px] flex-col justify-center border-t border-[#B0873D]/48 pt-1 pb-[1px]">
-                    <p className="font-display text-[10px] sm:text-[10.5px] font-bold uppercase tracking-[0.055em] leading-[1.15] text-[#1E1913]">
-                      {card.name}
-                    </p>
-                    <p className="mt-[2px] font-display text-[8px] font-semibold uppercase tracking-[0.18em] text-[#7A561A]">
-                      {card.reversed ? 'Reversed' : card.isMajorArcana ? 'Major Arcana' : card.suit}
-                    </p>
-                  </div>
-                </div>
-              ) : isSpanish ? (
-                <div className="relative flex h-full flex-col justify-between overflow-hidden rounded-[7px] border-2 border-[#3C2F23]/72 bg-[#F6EFE0] px-1.5 py-1.5">
-                  <PaperStockTint />
-                  {/* Authentic Spanish 'pinta' border breaks */}
-                  {spanishBreaks > 0 && (
-                    <div className="pointer-events-none absolute -top-[2px] left-1/2 z-20 flex -translate-x-1/2 gap-1.5">
-                      {Array.from({ length: spanishBreaks }).map((_, i) => (
-                        <span key={i} className="block h-[3px] w-2.5 bg-[#F6EFE0]" />
-                      ))}
-                    </div>
-                  )}
-                  {spanishBreaks > 0 && (
-                    <div className="pointer-events-none absolute -bottom-[2px] left-1/2 z-20 flex -translate-x-1/2 gap-1.5">
-                      {Array.from({ length: spanishBreaks }).map((_, i) => (
-                        <span key={i} className="block h-[3px] w-2.5 bg-[#F6EFE0]" />
-                      ))}
-                    </div>
-                  )}
-
-                  {/* Clean Integrated Spanish Header (Numeral + Miniature Suit Seal — zero loose floating plain text) */}
-                  <div className="relative z-10 flex items-center justify-between px-0.5 leading-none">
-                    <div className="flex items-center gap-1">
-                      <span className={`font-display text-[14px] font-bold tabular-nums ${ink}`}>
-                        {card.shortRank}
-                      </span>
-                      <SpanishSuitGlyph suit={card.suit} className="h-3.5 w-3.5" />
-                    </div>
-                    <span
-                      className="font-display text-[8.5px] font-bold uppercase tracking-[0.14em]"
-                      style={{ color: suitInkHex }}
-                    >
-                      {card.suit}
-                    </span>
-                  </div>
-
-                  {/* Artwork or Pip Field */}
-                  <div className="relative z-10 my-1 flex-1 min-h-0">
-                    {card.numericValue >= 10 ? (
-                      <SpanishCourtMedallion card={card} />
-                    ) : (
-                      <SpanishPipField suit={card.suit} value={card.numericValue} />
-                    )}
-                  </div>
-
-                  {/* Dedicated printed cartouche footer (court name for 10–12, inverted index for 1–9) */}
-                  {spanishCourtTitle ? (
-                    <div className="relative z-10 flex items-center justify-between border-t border-[#B0873D]/48 px-0.5 pt-1 leading-none">
-                      <span className={`font-display text-[11px] font-bold tabular-nums ${ink}`}>
-                        {card.shortRank}
-                      </span>
-                      <span
-                        className="font-display text-[9px] font-bold tracking-[0.2em]"
-                        style={{ color: suitInkHex }}
-                      >
-                        {spanishCourtTitle}
-                      </span>
-                      <SpanishSuitGlyph suit={card.suit} className="h-3.5 w-3.5" />
-                    </div>
-                  ) : (
-                    <div className="relative z-10 flex items-center justify-between px-0.5 leading-none rotate-180">
-                      <div className="flex items-center gap-1">
-                        <span className={`font-display text-[14px] font-bold tabular-nums ${ink}`}>
-                          {card.shortRank}
-                        </span>
-                        <SpanishSuitGlyph suit={card.suit} className="h-3.5 w-3.5" />
-                      </div>
-                      <span
-                        className="font-display text-[8.5px] font-bold uppercase tracking-[0.14em]"
-                        style={{ color: suitInkHex }}
-                      >
-                        {card.suit}
-                      </span>
-                    </div>
-                  )}
-                </div>
-              ) : (
-                /* Standard 52 & Euchre — Unified engraved vector pips, heirloom Ace of Spades & framed woodcut courts */
-                <div className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-[7px] border border-[#9E7835]/52 bg-[#F6EFE0]">
-                  <PaperStockTint />
-                  <OrnateCornerFlourishes stroke="#9E7835" opacity={0.5} />
-
-                  {/* Top-Left Engraved Index (rank + vector suit glyph) */}
-                  <div className={`relative z-10 flex items-start justify-between px-1.5 pt-1 leading-none ${ink}`}>
-                    <div className="flex flex-col items-center gap-[1px]">
-                      <span className="font-display text-[15px] sm:text-[16px] font-bold tracking-tight tabular-nums">
-                        {card.shortRank}
-                      </span>
-                      <FrenchSuitGlyph suit={card.suit} className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
-                    </div>
-                    {frenchCourtTitle && (
-                      <span
-                        className="pt-0.5 font-display text-[8px] font-bold uppercase tracking-[0.18em] opacity-80"
-                        style={{ color: suitInkHex }}
-                      >
-                        {card.suit}
-                      </span>
-                    )}
-                  </div>
-
-                  {/* Center Artwork Field (kept clear of header & footer so nothing ever clips over portraits!) */}
-                  <div
-                    className={`relative mx-[21px] sm:mx-[23px] my-[2px] flex-1 min-h-0 ${
-                      card.numericValue <= 10 && card.numericValue >= 2
-                        ? 'rounded-[5px] border'
-                        : ''
-                    }`}
-                    style={
-                      card.numericValue <= 10 && card.numericValue >= 2
-                        ? { borderColor: suitBorder }
-                        : undefined
-                    }
-                  >
-                    {card.numericValue === 1 ? (
-                      <AceCenterpiece card={card} />
-                    ) : card.numericValue >= 11 ? (
-                      <CourtMedallion card={card} />
-                    ) : pipCoords ? (
-                      <div className="relative h-full w-full overflow-hidden rounded-[4px]">
-                        <MinorCardWatermark variant="french" suit={card.suit} />
-                        {pipCoords.map(([x, y, inv], idx) => (
-                          <div
-                            key={idx}
-                            aria-hidden="true"
-                            className={`absolute -translate-x-1/2 -translate-y-1/2 ${
-                              inv ? 'rotate-180' : ''
-                            }`}
-                            style={{ left: `${x}%`, top: `${y}%` }}
-                          >
-                            <FrenchSuitGlyph
-                              suit={card.suit}
-                              className={
-                                card.numericValue >= 8
-                                  ? 'h-[21px] w-[21px] sm:h-[24px] sm:w-[24px]'
-                                  : 'h-[25px] w-[25px] sm:h-[30px] sm:w-[30px]'
-                              }
-                            />
-                          </div>
-                        ))}
-                      </div>
-                    ) : null}
-                  </div>
-
-                  {/* Bottom Footer — Dedicated printed ribbon for Courts, mirrored index for Ace/Pips */}
-                  {frenchCourtTitle ? (
-                    <div className="relative z-10 flex items-center justify-between px-1.5 pb-1 leading-none">
-                      <span className="h-px flex-1 bg-[#B0873D]/45" aria-hidden="true" />
-                      <span
-                        className="mx-2 font-display text-[9px] font-bold tracking-[0.22em]"
-                        style={{ color: suitInkHex }}
-                      >
-                        {frenchCourtTitle}
-                      </span>
-                      <div className={`flex rotate-180 items-center gap-0.5 ${ink}`}>
-                        <span className="font-display text-[13px] font-bold tracking-tight tabular-nums">
-                          {card.shortRank}
-                        </span>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className={`relative z-10 flex items-end justify-end px-1.5 pb-1 leading-none ${ink}`}>
-                      <div className="flex rotate-180 flex-col items-center gap-[1px]">
-                        <span className="font-display text-[15px] sm:text-[16px] font-bold tracking-tight tabular-nums">
-                          {card.shortRank}
-                        </span>
-                        <FrenchSuitGlyph suit={card.suit} className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-          </div>
+          <CardFacePlate card={card} className="backface-hidden absolute inset-0 h-full w-full" />
 
           {/* Back Face */}
           <div className="backface-hidden rotate-y-180 absolute inset-0">

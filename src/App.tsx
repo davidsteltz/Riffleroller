@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { CardTable } from './components/CardTable';
 import { DiceTray } from './components/DiceTray';
+import { ArtworkGallery } from './components/ArtworkGallery';
 import {
   ControlsGuideModal,
   HistoryDrawer,
@@ -77,6 +78,9 @@ function loadPreferences(): Preferences {
 }
 
 export default function App() {
+  const [route, setRoute] = useState<'table' | 'gallery'>(() =>
+    typeof window !== 'undefined' && window.location.hash === '#/gallery' ? 'gallery' : 'table'
+  );
   const [mode, setMode] = useState<TableMode>('cards');
   const [activeDeckType, setActiveDeckType] = useState<DeckType>('standard');
   const [prefs, setPrefs] = useState<Preferences>(loadPreferences);
@@ -86,6 +90,48 @@ export default function App() {
   const [navVisible, setNavVisible] = useState(true);
   const [history, setHistory] = useState<HistoryEntry[]>(() => loadHistoryEntries());
   const [feltError, setFeltError] = useState(false);
+
+  const navigateToGallery = useCallback(() => {
+    if (window.location.hash !== '#/gallery') {
+      window.location.hash = '#/gallery';
+    }
+    setMenuOpen(false);
+    setHistoryOpen(false);
+    setControlsOpen(false);
+    setRoute('gallery');
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
+  const navigateToTable = useCallback(() => {
+    if (window.location.hash === '#/gallery') {
+      window.location.hash = '';
+    }
+    setRoute('table');
+    setNavVisible(true);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
+  useEffect(() => {
+    const syncRoute = () => {
+      const nextRoute = window.location.hash === '#/gallery' ? 'gallery' : 'table';
+      setRoute(nextRoute);
+      if (nextRoute === 'gallery') {
+        setMenuOpen(false);
+        setHistoryOpen(false);
+        setControlsOpen(false);
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      }
+    };
+    window.addEventListener('hashchange', syncRoute);
+    return () => window.removeEventListener('hashchange', syncRoute);
+  }, []);
+
+  useEffect(() => {
+    document.title =
+      route === 'gallery'
+        ? 'The Woodblock Archive — Riffleroller'
+        : 'Riffleroller — Tactile Card & Dice Parlor';
+  }, [route]);
 
   const headroomRef = useRef(createNavHeadroomState(0));
   const navPinned = menuOpen || historyOpen || controlsOpen;
@@ -229,8 +275,10 @@ export default function App() {
   return (
     <div
       className="relative min-h-screen text-[#F5F1E6] transition-colors duration-300"
-      style={{ backgroundColor: activeTheme.pageBg }}
+      style={{ backgroundColor: route === 'gallery' ? '#0D0B09' : activeTheme.pageBg }}
     >
+      {route === 'gallery' && <ArtworkGallery onBackToTable={navigateToTable} />}
+      <div className={route === 'gallery' ? 'hidden' : ''}>
       {/* Luxury Switchable Parlor Tabletop Backdrop (Macro photo + Native-DPI 4K/Retina micro-texture) */}
       <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
         {!feltError && (
@@ -285,29 +333,43 @@ export default function App() {
             Riffleroller
           </a>
 
-          <button
-            type="button"
-            onClick={() => {
-              setHistoryOpen(false);
-              setControlsOpen(false);
-              setMenuOpen((open) => !open);
-            }}
-            aria-expanded={menuOpen}
-            aria-controls="parlor-menu-drawer"
-            aria-label={menuOpen ? 'Close navigation and table settings menu' : 'Open navigation and table settings menu'}
-            className={`cursor-pointer inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-xl border px-3 sm:px-4 py-2 text-sm font-medium text-[#FAF7F0] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54] ${
-              menuOpen
-                ? 'border-[#C89B54] bg-[#C89B54]/20'
-                : 'border-[#C89B54]/35 bg-[#FAF7F0]/8 hover:bg-[#FAF7F0]/14'
-            }`}
-          >
-            {menuOpen ? (
-              <X className="h-5 w-5 text-[#E6C580]" aria-hidden="true" />
-            ) : (
-              <Menu className="h-5 w-5 text-[#E6C580]" aria-hidden="true" />
-            )}
-            <span className="hidden sm:inline">Menu</span>
-          </button>
+          <div className="flex items-center gap-3 sm:gap-5 shrink-0">
+            <a
+              href="#/gallery"
+              onClick={(e) => {
+                e.preventDefault();
+                navigateToGallery();
+              }}
+              data-testid="nav-gallery-link"
+              className="text-sm font-medium text-[#E8DEC7] hover:text-[#F4D594] underline-offset-4 hover:underline transition-colors whitespace-nowrap shrink-0"
+            >
+              Gallery
+            </a>
+
+            <button
+              type="button"
+              onClick={() => {
+                setHistoryOpen(false);
+                setControlsOpen(false);
+                setMenuOpen((open) => !open);
+              }}
+              aria-expanded={menuOpen}
+              aria-controls="parlor-menu-drawer"
+              aria-label={menuOpen ? 'Close navigation and table settings menu' : 'Open navigation and table settings menu'}
+              className={`cursor-pointer inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-xl border px-3 sm:px-4 py-2 text-sm font-medium text-[#FAF7F0] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54] ${
+                menuOpen
+                  ? 'border-[#C89B54] bg-[#C89B54]/20'
+                  : 'border-[#C89B54]/35 bg-[#FAF7F0]/8 hover:bg-[#FAF7F0]/14'
+              }`}
+            >
+              {menuOpen ? (
+                <X className="h-5 w-5 text-[#E6C580]" aria-hidden="true" />
+              ) : (
+                <Menu className="h-5 w-5 text-[#E6C580]" aria-hidden="true" />
+              )}
+              <span className="hidden sm:inline">Menu</span>
+            </button>
+          </div>
         </div>
       </header>
 
@@ -379,6 +441,7 @@ export default function App() {
         hapticIntensity={prefs.hapticIntensity}
         tarotReversals={prefs.tarotReversals}
         onSelectMode={(nextMode) => setMode(nextMode)}
+        onOpenGallery={navigateToGallery}
         onOpenHistory={() => {
           setMenuOpen(false);
           setControlsOpen(false);
@@ -422,6 +485,7 @@ export default function App() {
         onSelectController={selectController}
         onClose={() => setControlsOpen(false)}
       />
+      </div>
     </div>
   );
 }

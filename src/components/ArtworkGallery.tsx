@@ -1,0 +1,1402 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  ArrowLeft,
+  ChevronLeft,
+  ChevronRight,
+  RotateCw,
+  X,
+} from 'lucide-react';
+import {
+  createDeck,
+  createJokerCard,
+  type DeckType,
+  type PlayingCard,
+} from '../engine/decks';
+import {
+  CardBackArt,
+  CardFacePlate,
+  FrenchSuitGlyph,
+  SpanishSuitGlyph,
+} from './CardVisual';
+import { TarotSuitEmblem } from './TarotArt';
+
+interface ArtworkGalleryProps {
+  onBackToTable: () => void;
+}
+
+type ExhibitionItem =
+  | {
+      kind: 'card';
+      id: string;
+      card: PlayingCard;
+      sectionLabel: string;
+      caption: string;
+      note?: string;
+    }
+  | {
+      kind: 'back';
+      id: string;
+      deckType: DeckType;
+      title: string;
+      subtitle: string;
+      sectionLabel: string;
+      note: string;
+    };
+
+const CHAPTERS = [
+  { id: 'chapter-backs', label: 'Backs' },
+  { id: 'chapter-standard', label: 'Standard' },
+  { id: 'chapter-spanish', label: 'Spanish' },
+  { id: 'chapter-tarot', label: 'Tarot' },
+  { id: 'chapter-emblems', label: 'Emblems' },
+] as const;
+
+const BACK_SPECIMENS: Array<{
+  deckType: DeckType;
+  title: string;
+  subtitle: string;
+  note: string;
+}> = [
+  {
+    deckType: 'standard',
+    title: 'Emerald Filigree',
+    subtitle: 'Standard 52 Back · Botanical goldwork on baize green',
+    note: 'Symmetrical parlor woodblock pattern designed for clean two-way reading across classic French-suited trick-taking and draw games.',
+  },
+  {
+    deckType: 'spanish',
+    title: 'Granada Crimson',
+    subtitle: 'Spanish 48 Back · Mudéjar lattice on deep carmine',
+    note: 'Pairs with the Baraja Española plates, echoing Andalusian tilework and gilded manuscript borders.',
+  },
+  {
+    deckType: 'tarot',
+    title: 'Astral Indigo',
+    subtitle: 'Tarot 78 Back · Celestial compass on midnight blue',
+    note: 'Balanced radial geometry supports upright and reversed draws without betraying card orientation before the flip.',
+  },
+  {
+    deckType: 'euchre',
+    title: 'Plum Medallion',
+    subtitle: 'Euchre 24 Back · Parlor damask on imperial violet',
+    note: 'Distinct back colorway created specifically for the 24-card short deck (9 through Ace).',
+  },
+];
+
+const EMBLEM_SPECIMENS: Array<{
+  group: string;
+  suit: string;
+  label: string;
+  detail: string;
+  render: (className: string) => React.ReactNode;
+}> = [
+  {
+    group: 'French Copperplate',
+    suit: 'Spades',
+    label: 'Spades',
+    detail: 'Engraved ink & gilt stem',
+    render: (cls) => <FrenchSuitGlyph suit="Spades" className={cls} />,
+  },
+  {
+    group: 'French Copperplate',
+    suit: 'Hearts',
+    label: 'Hearts',
+    detail: 'Beveled vermilion hatch',
+    render: (cls) => <FrenchSuitGlyph suit="Hearts" className={cls} />,
+  },
+  {
+    group: 'French Copperplate',
+    suit: 'Clubs',
+    label: 'Clubs',
+    detail: 'Three-lobe woodcut trefoil',
+    render: (cls) => <FrenchSuitGlyph suit="Clubs" className={cls} />,
+  },
+  {
+    group: 'French Copperplate',
+    suit: 'Diamonds',
+    label: 'Diamonds',
+    detail: 'Faceted carmine lozenge',
+    render: (cls) => <FrenchSuitGlyph suit="Diamonds" className={cls} />,
+  },
+  {
+    group: 'Baraja Española',
+    suit: 'Oros',
+    label: 'Oros',
+    detail: 'Six-pointed star coin',
+    render: (cls) => <SpanishSuitGlyph suit="Oros" className={cls} />,
+  },
+  {
+    group: 'Baraja Española',
+    suit: 'Copas',
+    label: 'Copas',
+    detail: 'Chased ceremonial chalice',
+    render: (cls) => <SpanishSuitGlyph suit="Copas" className={cls} />,
+  },
+  {
+    group: 'Baraja Española',
+    suit: 'Espadas',
+    label: 'Espadas',
+    detail: 'Double-edged Toledo blade',
+    render: (cls) => <SpanishSuitGlyph suit="Espadas" className={cls} />,
+  },
+  {
+    group: 'Baraja Española',
+    suit: 'Bastos',
+    label: 'Bastos',
+    detail: 'Sprouted oakwood cudgel',
+    render: (cls) => <SpanishSuitGlyph suit="Bastos" className={cls} />,
+  },
+  {
+    group: 'Tarot Minor Arcana',
+    suit: 'Wands',
+    label: 'Wands',
+    detail: 'Flame-tipped hazel staff',
+    render: (cls) => <TarotSuitEmblem suit="Wands" className={cls} />,
+  },
+  {
+    group: 'Tarot Minor Arcana',
+    suit: 'Cups',
+    label: 'Cups',
+    detail: 'Engraved lunar goblet',
+    render: (cls) => <TarotSuitEmblem suit="Cups" className={cls} />,
+  },
+  {
+    group: 'Tarot Minor Arcana',
+    suit: 'Swords',
+    label: 'Swords',
+    detail: 'Cruciform celestial steel',
+    render: (cls) => <TarotSuitEmblem suit="Swords" className={cls} />,
+  },
+  {
+    group: 'Tarot Minor Arcana',
+    suit: 'Pentacles',
+    label: 'Pentacles',
+    detail: 'Emerald & gold disc',
+    render: (cls) => <TarotSuitEmblem suit="Pentacles" className={cls} />,
+  },
+];
+
+function getFrenchCourtNote(card: PlayingCard): string {
+  return `Individual woodcut portrait created exclusively for the ${card.name} — one of twelve unique French court characters across Spades, Hearts, Clubs, and Diamonds.`;
+}
+
+function getSpanishCourtNote(card: PlayingCard): string {
+  return `Individual Baraja Española portrait for ${card.name}. Notice the interrupted inner border line indicating the ${card.suit} suit at a glance during fanned play.`;
+}
+
+function getTarotCourtNote(card: PlayingCard): string {
+  return `Unique Minor Arcana court plate for the ${card.name}, rendered on warm rag stock in matching woodcut ink alongside the celestial astrolabe minor suits.`;
+}
+
+/**
+ * Renders any CardFacePlate or CardBackArt at its exact native 176×248 design proportion
+ * and scales cleanly for compact mobile slots or magnified lightbox display.
+ */
+const ScaledCardPlate: React.FC<{
+  item: ExhibitionItem;
+  scale?: number;
+  flipped?: boolean;
+}> = ({ item, scale = 1, flipped = false }) => {
+  const width = Math.round(176 * scale);
+  const height = Math.round(248 * scale);
+
+  return (
+    <div
+      className="relative shrink-0"
+      style={{ width, height }}
+    >
+      <div
+        style={{
+          width: 176,
+          height: 248,
+          transform: `scale(${scale})`,
+          transformOrigin: 'top left',
+        }}
+        className="perspective-1200"
+      >
+        {item.kind === 'back' ? (
+          <CardBackArt deckType={item.deckType} className="h-full w-full" />
+        ) : (
+          <div
+            className={`preserve-3d relative h-full w-full transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none ${
+              flipped ? 'rotate-y-180' : ''
+            }`}
+          >
+            <CardFacePlate
+              card={item.card}
+              className="backface-hidden absolute inset-0 h-full w-full"
+            />
+            <div className="backface-hidden rotate-y-180 absolute inset-0">
+              <CardBackArt deckType={item.card.deckType} className="h-full w-full" />
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+interface GalleryCardTileProps {
+  item: ExhibitionItem;
+  onInspect: (item: ExhibitionItem) => void;
+  title: string;
+  subtitle?: string;
+  plateNumber?: string;
+  compact?: boolean;
+}
+
+const GalleryCardTile: React.FC<GalleryCardTileProps> = ({
+  item,
+  onInspect,
+  title,
+  subtitle,
+  plateNumber,
+  compact = false,
+}) => (
+  <figure className="group flex flex-col items-center text-center">
+    <button
+      type="button"
+      onClick={() => onInspect(item)}
+      aria-label={`Inspect ${title}`}
+      className="relative rounded-[14px] p-1 transition-transform duration-200 ease-out hover:-translate-y-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] focus-visible:ring-offset-4 focus-visible:ring-offset-[#0E0C09] motion-reduce:transition-none"
+    >
+      <div className="transition-shadow duration-200 rounded-[12px] shadow-[0_14px_30px_rgba(0,0,0,0.52)] group-hover:shadow-[0_22px_44px_rgba(0,0,0,0.68),0_0_0_1px_rgba(200,155,84,0.45)]">
+        <ScaledCardPlate item={item} scale={compact ? 0.88 : 1} />
+      </div>
+    </button>
+    <figcaption className={`mt-3 w-full ${compact ? 'max-w-[162px]' : 'max-w-[184px]'}`}>
+      {plateNumber && (
+        <span className="block font-mono text-[10px] tracking-[0.14em] text-[#C8A86C] tabular-nums">
+          {plateNumber}
+        </span>
+      )}
+      <span className="mt-0.5 block font-display text-[15px] font-medium leading-snug text-[#F5EFE2]">
+        {title}
+      </span>
+      {subtitle && (
+        <span className="mt-0.5 block text-[11px] leading-relaxed text-[#B9B0A0]">
+          {subtitle}
+        </span>
+      )}
+    </figcaption>
+  </figure>
+);
+
+const SectionHeader: React.FC<{
+  id: string;
+  chapterNum: string;
+  title: string;
+  meta: string;
+  description: string;
+}> = ({ id, chapterNum, title, meta, description }) => (
+  <div id={id} className="scroll-mt-24 border-t border-[#C89B54]/22 pt-14 sm:pt-18">
+    <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+      <div className="max-w-2xl">
+        <p className="font-mono text-[11px] tracking-[0.18em] text-[#CFA962] tabular-nums uppercase">
+          Plate {chapterNum} &nbsp;·&nbsp; {meta}
+        </p>
+        <h2 className="mt-2 font-display optical-align text-3xl sm:text-4xl font-semibold text-[#FAF5E8]">
+          {title}
+        </h2>
+        <p className="mt-3 text-sm sm:text-[15px] leading-relaxed text-[#C9C0B0]">
+          {description}
+        </p>
+      </div>
+    </div>
+  </div>
+);
+
+export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable }) => {
+  const [showAllStandard, setShowAllStandard] = useState(false);
+  const [showAllSpanish, setShowAllSpanish] = useState(false);
+  const [showAllTarotMinor, setShowAllTarotMinor] = useState(false);
+  const [activeItem, setActiveItem] = useState<ExhibitionItem | null>(null);
+  const [lightboxFlipped, setLightboxFlipped] = useState(false);
+  const [activeChapter, setActiveChapter] = useState<string>('chapter-backs');
+  const progressBarRef = useRef<HTMLDivElement | null>(null);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+
+  // Build deterministic deck collections once
+  const archive = useMemo(() => {
+    const standard = createDeck('standard', 0);
+    const spanish = createDeck('spanish', 0);
+    const tarot = createDeck('tarot', 0);
+    const grandJoker = createJokerCard('standard', 1);
+    const harlequinJoker = createJokerCard('standard', 2);
+
+    const findStd = (suit: string, shortRank: string) =>
+      standard.find((c) => c.suit === suit && c.shortRank === shortRank)!;
+    const findEsp = (suit: string, numericValue: number) =>
+      spanish.find((c) => c.suit === suit && c.numericValue === numericValue)!;
+    const findTarot = (suit: string, shortRank: string) =>
+      tarot.find((c) => c.suit === suit && c.shortRank === shortRank)!;
+
+    const backs: ExhibitionItem[] = BACK_SPECIMENS.map((b) => ({
+      kind: 'back',
+      id: `back-${b.deckType}`,
+      deckType: b.deckType,
+      title: b.title,
+      subtitle: b.subtitle,
+      sectionLabel: 'Card Backs & Jokers',
+      note: b.note,
+    }));
+
+    const jokers: ExhibitionItem[] = [
+      {
+        kind: 'card',
+        id: grandJoker.id,
+        card: grandJoker,
+        sectionLabel: 'Card Backs & Jokers',
+        caption: 'Solar crimson parlor jester — odd-numbered Jokers use this variant',
+        note: 'Add up to twelve Jokers to any deck at the card table; odd indices deal the Grand Joker and even indices deal the Harlequin Joker.',
+      },
+      {
+        kind: 'card',
+        id: harlequinJoker.id,
+        card: harlequinJoker,
+        sectionLabel: 'Card Backs & Jokers',
+        caption: 'Lunar indigo harlequin — even-numbered Jokers use this variant',
+        note: 'Paired woodcut counterpart to the Grand Joker, dressed in velvet diamond checks under a crescent emblem.',
+      },
+    ];
+
+    const standardSpotlight: ExhibitionItem[] = [
+      findStd('Spades', 'A'),
+      findStd('Hearts', 'A'),
+      findStd('Clubs', 'A'),
+      findStd('Diamonds', 'A'),
+      findStd('Clubs', '7'),
+      findStd('Hearts', '8'),
+      findStd('Diamonds', '10'),
+    ].map((card) => ({
+      kind: 'card',
+      id: card.id,
+      card,
+      sectionLabel: 'Standard 52 & Euchre 24',
+      caption: card.shortRank === 'A' ? 'Signature engraved Ace plate' : 'Copperplate pip layout over laurel watermark',
+      note:
+        card.id === 'std-spades-a'
+          ? 'The centerpiece woodcut Ace of Spades sets the ink weight and frame proportions across the entire French-suited deck.'
+          : 'Minor cards pair individually hatched copperplate pips with a subtle compass-rose laurel watermark impressed onto warm rag stock.',
+    }));
+
+    const frenchSuits = ['Spades', 'Hearts', 'Clubs', 'Diamonds'] as const;
+    const frenchCourtsBySuit = frenchSuits.map((suit) => ({
+      suit,
+      items: standard
+        .filter((c) => c.suit === suit && c.numericValue >= 11)
+        .map((card): ExhibitionItem => ({
+          kind: 'card',
+          id: card.id,
+          card,
+          sectionLabel: `Standard 52 · ${suit} Court`,
+          caption: `${card.suit} Court`,
+          note: getFrenchCourtNote(card),
+        })),
+    }));
+
+    const allStandardBySuit = frenchSuits.map((suit) => ({
+      suit,
+      items: standard
+        .filter((c) => c.suit === suit)
+        .map((card): ExhibitionItem => ({
+          kind: 'card',
+          id: card.id,
+          card,
+          sectionLabel: `Standard 52 · ${suit}`,
+          caption: card.numericValue >= 11 ? `${suit} Court` : `${suit} Pip Plate`,
+          note: card.numericValue >= 11 ? getFrenchCourtNote(card) : 'Beveled French suit glyph with vector burin hatching.',
+        })),
+    }));
+
+    const spanishSpotlight: ExhibitionItem[] = [
+      findEsp('Oros', 1),
+      findEsp('Copas', 1),
+      findEsp('Espadas', 1),
+      findEsp('Bastos', 1),
+      findEsp('Oros', 3),
+      findEsp('Espadas', 5),
+    ].map((card) => ({
+      kind: 'card',
+      id: card.id,
+      card,
+      sectionLabel: 'Baraja Española · Highlights',
+      caption:
+        card.suit === 'Oros' && card.numericValue === 1
+          ? 'Six-pointed star solar coin'
+          : card.numericValue === 1
+          ? 'Ornate suit Ace plate'
+          : 'Mudéjar rosette watermark',
+      note:
+        card.suit === 'Oros'
+          ? 'Features the six-pointed star (hexagram) embossed inside the golden sun coin over an eight-point Mudéjar rosette watermark.'
+          : 'Set inside the traditional interrupted inner frame (la pinta) with woodcut suit marks and burin-hatched bevels.',
+    }));
+
+    const spanishSuits = ['Oros', 'Copas', 'Espadas', 'Bastos'] as const;
+    const spanishCourtsBySuit = spanishSuits.map((suit) => ({
+      suit,
+      items: spanish
+        .filter((c) => c.suit === suit && c.numericValue >= 10)
+        .map((card): ExhibitionItem => ({
+          kind: 'card',
+          id: card.id,
+          card,
+          sectionLabel: `Spanish 48 · ${suit} Court`,
+          caption: `${suit} Court`,
+          note: getSpanishCourtNote(card),
+        })),
+    }));
+
+    const allSpanishBySuit = spanishSuits.map((suit) => ({
+      suit,
+      items: spanish
+        .filter((c) => c.suit === suit)
+        .map((card): ExhibitionItem => ({
+          kind: 'card',
+          id: card.id,
+          card,
+          sectionLabel: `Spanish 48 · ${suit}`,
+          caption: card.numericValue >= 10 ? `${suit} Court` : `${suit} Pip Plate`,
+          note: card.numericValue >= 10 ? getSpanishCourtNote(card) : 'Hand-engraved Spanish emblem over subtle rosette paper watermark.',
+        })),
+    }));
+
+    const majorArcana: ExhibitionItem[] = tarot
+      .filter((c) => c.isMajorArcana)
+      .map((card) => ({
+        kind: 'card',
+        id: card.id,
+        card,
+        sectionLabel: 'Tarot 78 · Major Arcana',
+        caption: card.uprightMeaning ?? '',
+        note: `Major Arcana ${card.arcanaNumeral}. Alternating solar and lunar woodcut engravings frame the deck's archetypal trumps.`,
+      }));
+
+    const tarotSuits = ['Wands', 'Cups', 'Swords', 'Pentacles'] as const;
+    const tarotCourtsBySuit = tarotSuits.map((suit) => ({
+      suit,
+      items: tarot
+        .filter((c) => !c.isMajorArcana && c.suit === suit && c.numericValue >= 11)
+        .map((card): ExhibitionItem => ({
+          kind: 'card',
+          id: card.id,
+          card,
+          sectionLabel: `Tarot 78 · ${suit} Court`,
+          caption: `${suit} Court`,
+          note: getTarotCourtNote(card),
+        })),
+    }));
+
+    const tarotAces: ExhibitionItem[] = tarotSuits.map((suit) => {
+      const card = findTarot(suit, 'A');
+      return {
+        kind: 'card',
+        id: card.id,
+        card,
+        sectionLabel: 'Tarot 78 · Minor Aces',
+        caption: 'Celestial astrolabe watermark',
+        note: `Single monumental ${suit.slice(0, -1)} emblem centered over a quiet engraved astrolabe watermark.`,
+      };
+    });
+
+    const tarotMinorPipsBySuit = tarotSuits.map((suit) => ({
+      suit,
+      items: tarot
+        .filter((c) => !c.isMajorArcana && c.suit === suit && c.numericValue <= 10)
+        .map((card): ExhibitionItem => ({
+          kind: 'card',
+          id: card.id,
+          card,
+          sectionLabel: `Tarot 78 · ${suit}`,
+          caption: `Minor Arcana · ${suit}`,
+          note: `Engraved ${suit} pip plate rendered on unified rag paper with beveled vector shading and astrolabe watermark.`,
+        })),
+    }));
+
+    const heroFan: ExhibitionItem[] = [
+      backs[2],
+      {
+        kind: 'card',
+        id: `hero-${findEsp('Oros', 1).id}`,
+        card: findEsp('Oros', 1),
+        sectionLabel: 'Featured Specimen',
+        caption: 'As de Oros · Six-pointed star',
+        note: 'Flagship gold coin plate from the Baraja Española featuring the six-pointed star hexagram.',
+      },
+      {
+        kind: 'card',
+        id: `hero-${findStd('Spades', 'A').id}`,
+        card: findStd('Spades', 'A'),
+        sectionLabel: 'Featured Specimen',
+        caption: 'Ace of Spades',
+        note: 'Central woodcut engraving anchoring the Standard 52 and Euchre 24 decks.',
+      },
+      {
+        kind: 'card',
+        id: `hero-${findTarot('Major Arcana', 'XIX').id}`,
+        card: findTarot('Major Arcana', 'XIX'),
+        sectionLabel: 'Featured Specimen',
+        caption: 'XIX · The Sun',
+        note: 'Solar woodcut trump from the 22-card Major Arcana.',
+      },
+      backs[1],
+    ];
+
+    return {
+      backs,
+      jokers,
+      heroFan,
+      standardSpotlight,
+      frenchCourtsBySuit,
+      allStandardBySuit,
+      spanishSpotlight,
+      spanishCourtsBySuit,
+      allSpanishBySuit,
+      majorArcana,
+      tarotCourtsBySuit,
+      tarotAces,
+      tarotMinorPipsBySuit,
+    };
+  }, []);
+
+  // Flat sequence for Lightbox Previous / Next stepping
+  const sequence = useMemo<ExhibitionItem[]>(() => {
+    const items: ExhibitionItem[] = [
+      ...archive.backs,
+      ...archive.jokers,
+      ...archive.standardSpotlight,
+      ...archive.frenchCourtsBySuit.flatMap((g) => g.items),
+      ...archive.spanishSpotlight,
+      ...archive.spanishCourtsBySuit.flatMap((g) => g.items),
+      ...archive.majorArcana,
+      ...archive.tarotCourtsBySuit.flatMap((g) => g.items),
+      ...archive.tarotAces,
+    ];
+    return items;
+  }, [archive]);
+
+  const activeIndex = useMemo(() => {
+    if (!activeItem) return -1;
+    const exact = sequence.findIndex((i) => i.id === activeItem.id);
+    if (exact !== -1) return exact;
+    return sequence.findIndex(
+      (i) =>
+        i.kind === 'card' &&
+        activeItem.kind === 'card' &&
+        i.card.id === activeItem.card.id
+    );
+  }, [activeItem, sequence]);
+
+  const openInspect = useCallback((item: ExhibitionItem) => {
+    setLightboxFlipped(false);
+    setActiveItem(item);
+  }, []);
+
+  const stepLightbox = useCallback(
+    (delta: number) => {
+      if (sequence.length === 0) return;
+      const baseIdx = activeIndex === -1 ? 0 : activeIndex;
+      const nextIdx = (baseIdx + delta + sequence.length) % sequence.length;
+      setLightboxFlipped(false);
+      setActiveItem(sequence[nextIdx]);
+    },
+    [activeIndex, sequence]
+  );
+
+  // Reading progress bar (compositor-only scaleX) + active chapter tracking
+  useEffect(() => {
+    let rafId = 0;
+
+    const update = () => {
+      rafId = 0;
+      const docHeight = Math.max(
+        1,
+        document.documentElement.scrollHeight - window.innerHeight
+      );
+      const ratio = Math.max(0, Math.min(1, window.scrollY / docHeight));
+      if (progressBarRef.current) {
+        progressBarRef.current.style.transform = `scaleX(${ratio})`;
+      }
+
+      let current: string = CHAPTERS[0].id;
+      if (window.scrollY > 120) {
+        for (const ch of CHAPTERS) {
+          const el = document.getElementById(ch.id);
+          if (el && el.getBoundingClientRect().top <= 200) {
+            current = ch.id;
+          }
+        }
+      }
+      setActiveChapter(current);
+    };
+
+    const onScroll = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, []);
+
+  // Lightbox keyboard navigation & focus management
+  useEffect(() => {
+    if (!activeItem) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    dialogRef.current?.focus();
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setActiveItem(null);
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        stepLightbox(1);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        stepLightbox(-1);
+      } else if ((e.key === ' ' || e.key === 'f' || e.key === 'F') && activeItem.kind === 'card') {
+        e.preventDefault();
+        setLightboxFlipped((f) => !f);
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [activeItem, stepLightbox]);
+
+  const jumpToChapter = (id: string) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    setActiveChapter(id);
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    el.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth', block: 'start' });
+  };
+
+  return (
+    <div
+      data-testid="artwork-gallery"
+      className="relative min-h-screen bg-[#0D0B09] text-[#F5EFE2]"
+    >
+      {/* Subtle warm gallery lamp ambiance */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-0"
+        style={{
+          background:
+            'radial-gradient(ellipse 75% 50% at 50% 0%, rgba(122,88,42,0.16) 0%, rgba(28,22,16,0.12) 45%, rgba(10,9,7,0.92) 100%)',
+        }}
+      />
+
+      {/* Sticky 3-zone Editorial Header */}
+      <header className="sticky top-0 z-40 border-b border-[#C89B54]/22 bg-[#0E0C09]/92 backdrop-blur-md">
+        <div
+          ref={progressBarRef}
+          aria-hidden="true"
+          className="pointer-events-none h-[2px] w-full origin-left bg-[#D4AB60]"
+          style={{ transform: 'scaleX(0)' }}
+        />
+        <div className="mx-auto flex max-w-[1380px] items-center justify-between gap-4 px-4 py-2.5 sm:px-6">
+          <button
+            type="button"
+            onClick={onBackToTable}
+            className="font-display wordmark-display text-[1.45rem] sm:text-[1.75rem] font-semibold text-[#FAF5E8] whitespace-nowrap shrink-0 hover:text-[#F0D18D] transition-colors"
+          >
+            Riffleroller
+          </button>
+
+          <nav
+            aria-label="Gallery chapters"
+            className="hidden md:flex items-center gap-6"
+          >
+            {CHAPTERS.map((chapter) => {
+              const isCurrent = activeChapter === chapter.id;
+              return (
+                <button
+                  key={chapter.id}
+                  type="button"
+                  onClick={() => jumpToChapter(chapter.id)}
+                  className={`relative py-1 text-xs font-medium tracking-[0.08em] uppercase transition-colors whitespace-nowrap shrink-0 ${
+                    isCurrent
+                      ? 'text-[#F0D18D]'
+                      : 'text-[#B9B0A0] hover:text-[#FAF5E8]'
+                  }`}
+                >
+                  {chapter.label}
+                  {isCurrent && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-x-0 -bottom-0.5 h-[1px] bg-[#D4AB60]"
+                    />
+                  )}
+                </button>
+              );
+            })}
+          </nav>
+
+          <button
+            type="button"
+            onClick={onBackToTable}
+            data-testid="back-to-table-btn"
+            className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-[#C89B54]/40 bg-[#FAF5E8]/[0.06] px-3.5 py-1.5 text-xs sm:text-sm font-medium text-[#FAF5E8] hover:border-[#D4AB60] hover:bg-[#C89B54]/18 transition-colors whitespace-nowrap shrink-0"
+          >
+            <ArrowLeft className="h-4 w-4 text-[#E6C580]" aria-hidden="true" />
+            <span>Back to Table</span>
+          </button>
+        </div>
+
+        {/* Compact single-row chapter strip on narrow mobile viewports */}
+        <nav
+          aria-label="Gallery chapters mobile"
+          className="flex md:hidden items-center gap-4 overflow-x-auto border-t border-[#C89B54]/14 px-4 py-2"
+        >
+          {CHAPTERS.map((chapter) => {
+            const isCurrent = activeChapter === chapter.id;
+            return (
+              <button
+                key={chapter.id}
+                type="button"
+                onClick={() => jumpToChapter(chapter.id)}
+                className={`text-[11px] font-medium tracking-[0.08em] uppercase whitespace-nowrap shrink-0 ${
+                  isCurrent ? 'text-[#F0D18D] underline underline-offset-4' : 'text-[#B9B0A0]'
+                }`}
+              >
+                {chapter.label}
+              </button>
+            );
+          })}
+        </nav>
+      </header>
+
+      <main className="relative z-10 mx-auto max-w-[1380px] px-4 pb-24 sm:px-6">
+        {/* Hero Frontispiece */}
+        <section className="pt-12 pb-14 sm:pt-16 sm:pb-20 text-center">
+          <p className="font-mono text-[11px] tracking-[0.2em] text-[#CFA962] uppercase">
+            Riffleroller Exhibition Catalogue
+          </p>
+          <h1 className="mt-3 font-display optical-align text-4xl sm:text-6xl font-semibold text-[#FAF5E8]">
+            The Woodblock Archive
+          </h1>
+          <p className="mx-auto mt-4 max-w-2xl text-sm sm:text-base leading-relaxed text-[#C9C0B0]">
+            Every playing card back, bespoke court portrait, engraved minor pip, and celestial watermark pressed for the parlor table. Select any plate to magnify, flip front to back, and step through the collection.
+          </p>
+          <p className="mt-5 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 font-mono text-[11px] tracking-[0.06em] text-[#B9B0A0] tabular-nums">
+            <span className="whitespace-nowrap">182 cards</span>
+            <span aria-hidden="true">·</span>
+            <span className="whitespace-nowrap">40 unique courts</span>
+            <span aria-hidden="true">·</span>
+            <span className="whitespace-nowrap">22 Major Arcana</span>
+            <span aria-hidden="true">·</span>
+            <span className="whitespace-nowrap">4 card backs</span>
+            <span aria-hidden="true">·</span>
+            <span className="whitespace-nowrap">2 Jokers</span>
+          </p>
+
+          {/* Fanned Hero Centerpiece */}
+          <div className="mt-6 sm:mt-11 flex items-center justify-center overflow-x-clip px-2">
+            <div className="flex items-end justify-center -space-x-10 sm:-space-x-4 py-6 scale-[0.78] sm:scale-100 origin-center">
+              {archive.heroFan.map((item, idx) => {
+                const angles = [-14, -7, 0, 7, 14];
+                const lifts = [22, 8, -10, 8, 22];
+                const zOrder = [10, 20, 30, 20, 10];
+                const title = item.kind === 'back' ? item.title : item.card.name;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => openInspect(item)}
+                    aria-label={`Inspect featured plate: ${title}`}
+                    style={{
+                      transform: `translateY(${lifts[idx]}px) rotate(${angles[idx]}deg)`,
+                      zIndex: zOrder[idx],
+                    }}
+                    className={`group relative rounded-[12px] shadow-[0_24px_50px_rgba(0,0,0,0.72)] transition-transform duration-200 hover:-translate-y-4 hover:z-40 focus-visible:z-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] ${
+                      idx === 0 || idx === 4 ? 'hidden sm:block' : ''
+                    }`}
+                  >
+                    <ScaledCardPlate item={item} scale={idx === 2 ? 1.04 : 0.92} />
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* CHAPTER 01: Backs & Jokers */}
+        <section className="pb-16">
+          <SectionHeader
+            id="chapter-backs"
+            chapterNum="01"
+            title="Card Backs & Parlor Jokers"
+            meta="4 deck editions · 2 Jokers"
+            description="Four symmetrical backings distinguish each deck on the baize—emerald filigree, crimson tilework, astral indigo, and plum damask—paired with our two bespoke woodcut Jokers."
+          />
+
+          <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 lg:grid-cols-6">
+            {archive.backs.map((item, idx) => (
+              <GalleryCardTile
+                key={item.id}
+                item={item}
+                onInspect={openInspect}
+                plateNumber={`B · 0${idx + 1}`}
+                title={item.kind === 'back' ? item.title : ''}
+                subtitle={item.kind === 'back' ? item.subtitle.split('·')[0].trim() : ''}
+                compact
+              />
+            ))}
+            {archive.jokers.map((item, idx) => (
+              <GalleryCardTile
+                key={item.id}
+                item={item}
+                onInspect={openInspect}
+                plateNumber={`J · 0${idx + 1}`}
+                title={item.kind === 'card' ? item.card.name : ''}
+                subtitle={item.kind === 'card' ? item.card.suit : ''}
+                compact
+              />
+            ))}
+          </div>
+        </section>
+
+        {/* CHAPTER 02: Standard 52 & Euchre 24 */}
+        <section className="pb-20 sm:pb-24" style={{ contentVisibility: 'auto', containIntrinsicSize: '1200px' }}>
+          <SectionHeader
+            id="chapter-standard"
+            chapterNum="02"
+            title="Standard 52 & Euchre 24"
+            meta="French suits · 12 unique courts"
+            description="Copperplate French pips rest over a subtle compass-rose laurel watermark impressed across warm rag paper. All twelve Jacks, Queens, and Kings portray individual characters, and the 24-card Euchre edition pairs the 9 through Ace ranks with its Plum Medallion back."
+          />
+
+          <div className="mt-10">
+            <h3 className="font-display text-lg font-medium text-[#EFE6D2]">
+              Aces &amp; Engraved Minor Studies
+            </h3>
+            <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-9 sm:grid-cols-4 lg:grid-cols-7">
+              {archive.standardSpotlight.map((item, idx) => (
+                <GalleryCardTile
+                  key={item.id}
+                  item={item}
+                  onInspect={openInspect}
+                  plateNumber={`S · 0${idx + 1}`}
+                  title={item.kind === 'card' ? item.card.name : ''}
+                  compact
+                />
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-14 space-y-12">
+            <h3 className="font-display text-lg font-medium text-[#EFE6D2]">
+              The French Court — Twelve Distinct Portraits
+            </h3>
+            <div className="grid grid-cols-1 gap-10 xl:grid-cols-2">
+              {archive.frenchCourtsBySuit.map((group) => (
+                <div
+                  key={group.suit}
+                  className="border-t border-[#FAF5E8]/12 pt-5"
+                >
+                  <div className="mb-5 flex items-center gap-2.5">
+                    <FrenchSuitGlyph suit={group.suit} className="h-5 w-5" />
+                    <h4 className="font-display text-base font-medium text-[#F5EFE2]">
+                      {group.suit}
+                    </h4>
+                    <span className="font-mono text-[11px] text-[#A9A091]">
+                      J · Q · K
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-3 gap-3 sm:gap-4">
+                    {group.items.map((item) => (
+                      <GalleryCardTile
+                        key={item.id}
+                        item={item}
+                        onInspect={openInspect}
+                        title={item.kind === 'card' ? item.card.name.replace(` of ${group.suit}`, '') : ''}
+                        compact
+                      />
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-12 border-t border-[#FAF5E8]/10 pt-7">
+            <button
+              type="button"
+              onClick={() => setShowAllStandard((v) => !v)}
+              aria-expanded={showAllStandard}
+              className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-[#C89B54]/45 bg-[#C89B54]/10 px-5 py-2 text-xs sm:text-sm font-medium text-[#F3D89A] hover:bg-[#C89B54]/20 transition-colors"
+            >
+              {showAllStandard ? 'Hide Full 52-Card Plate' : 'Show All 52 Cards'}
+            </button>
+            {showAllStandard && (
+              <div className="mt-10 space-y-12">
+                {archive.allStandardBySuit.map((group) => (
+                  <div key={group.suit}>
+                    <div className="mb-5 flex items-center gap-2.5 border-b border-[#FAF5E8]/10 pb-2">
+                      <FrenchSuitGlyph suit={group.suit} className="h-5 w-5" />
+                      <h4 className="font-display text-base font-medium text-[#F5EFE2]">
+                        All 13 {group.suit}
+                      </h4>
+                    </div>
+                    <div className="grid grid-cols-2 gap-x-3 gap-y-7 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-7">
+                      {group.items.map((item) => (
+                        <GalleryCardTile
+                          key={`full-${item.id}`}
+                          item={item}
+                          onInspect={openInspect}
+                          title={item.kind === 'card' ? item.card.shortRank : ''}
+                          subtitle={item.kind === 'card' ? item.card.name : ''}
+                          compact
+                        />
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* CHAPTER 03: Spanish 48 (Baraja Española) */}
+        <section className="pb-20 sm:pb-24" style={{ contentVisibility: 'auto', containIntrinsicSize: '1200px' }}>
+          <SectionHeader
+            id="chapter-spanish"
+            chapterNum="03"
+            title="Baraja Española"
+            meta="48 cards · Six-pointed Oros · 12 unique courts"
+            description="Built in the classic Iberian tradition with la pinta border breaks, burin-hatched coins, chalices, swords, and oak cudgels over Mudéjar eight-point rosette watermarks. Every Oros coin bears a six-pointed star hexagram."
+          />
+
+          <div className="mt-10">
+            <h3 className="font-display text-lg font-medium text-[#EFE6D2]">
+              Suit Aces &amp; Watermark Plates
+            </h3>
+            <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-9 sm:grid-cols-3 lg:grid-cols-6">
+              {archive.spanishSpotlight.map((item, idx) => (
+                <GalleryCardTile
+                  key={item.id}
+                  item={item}
+                  onInspect={openInspect}
+                  plateNumber={`E · 0${idx + 1}`}
+                  title={item.kind === 'card' ? item.card.name : ''}
+                  compact
+                />
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-14 space-y-12">
+            <h3 className="font-display text-lg font-medium text-[#EFE6D2]">
+              The Spanish Court — Sota, Caballo &amp; Rey
+            </h3>
+            <div className="grid grid-cols-1 gap-10 xl:grid-cols-2">
+              {archive.spanishCourtsBySuit.map((group) => (
+                <div
+                  key={group.suit}
+                  className="border-t border-[#FAF5E8]/12 pt-5"
+                >
+                  <div className="mb-5 flex items-center gap-2.5">
+                    <SpanishSuitGlyph suit={group.suit} className="h-5 w-5" />
+                    <h4 className="font-display text-base font-medium text-[#F5EFE2]">
+                      {group.suit}
+                    </h4>
+                    <span className="font-mono text-[11px] text-[#A9A091]">
+                      10 · 11 · 12
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-3 gap-3 sm:gap-4">
+                    {group.items.map((item) => (
+                      <GalleryCardTile
+                        key={item.id}
+                        item={item}
+                        onInspect={openInspect}
+                        title={item.kind === 'card' ? item.card.name.replace(` de ${group.suit}`, '') : ''}
+                        compact
+                      />
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-12 border-t border-[#FAF5E8]/10 pt-7">
+            <button
+              type="button"
+              onClick={() => setShowAllSpanish((v) => !v)}
+              aria-expanded={showAllSpanish}
+              className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-[#C89B54]/45 bg-[#C89B54]/10 px-5 py-2 text-xs sm:text-sm font-medium text-[#F3D89A] hover:bg-[#C89B54]/20 transition-colors"
+            >
+              {showAllSpanish ? 'Hide Full 48-Card Plate' : 'Show All 48 Cards'}
+            </button>
+            {showAllSpanish && (
+              <div className="mt-10 space-y-12">
+                {archive.allSpanishBySuit.map((group) => (
+                  <div key={group.suit}>
+                    <div className="mb-5 flex items-center gap-2.5 border-b border-[#FAF5E8]/10 pb-2">
+                      <SpanishSuitGlyph suit={group.suit} className="h-5 w-5" />
+                      <h4 className="font-display text-base font-medium text-[#F5EFE2]">
+                        All 12 {group.suit}
+                      </h4>
+                    </div>
+                    <div className="grid grid-cols-2 gap-x-3 gap-y-7 sm:grid-cols-4 md:grid-cols-6">
+                      {group.items.map((item) => (
+                        <GalleryCardTile
+                          key={`full-${item.id}`}
+                          item={item}
+                          onInspect={openInspect}
+                          title={item.kind === 'card' ? item.card.shortRank : ''}
+                          subtitle={item.kind === 'card' ? item.card.name : ''}
+                          compact
+                        />
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* CHAPTER 04: Tarot 78 */}
+        <section className="pb-20 sm:pb-24" style={{ contentVisibility: 'auto', containIntrinsicSize: '1800px' }}>
+          <SectionHeader
+            id="chapter-tarot"
+            chapterNum="04"
+            title="Tarot 78"
+            meta="22 Major Arcana · 16 unique courts · 40 minor pips"
+            description="Twenty-two Major Arcana alternate between solar and lunar woodcut editions. Beneath them sit sixteen individual Minor Arcana court characters and forty engraved pip cards framed over celestial astrolabe watermarks."
+          />
+
+          <div className="mt-10">
+            <h3 className="font-display text-lg font-medium text-[#EFE6D2]">
+              Major Arcana (0 – XXI)
+            </h3>
+            <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+              {archive.majorArcana.map((item) => (
+                <GalleryCardTile
+                  key={item.id}
+                  item={item}
+                  onInspect={openInspect}
+                  plateNumber={item.kind === 'card' ? item.card.arcanaNumeral : undefined}
+                  title={item.kind === 'card' ? item.card.name : ''}
+                  subtitle={item.kind === 'card' ? item.card.uprightMeaning : undefined}
+                  compact
+                />
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-16 space-y-12">
+            <h3 className="font-display text-lg font-medium text-[#EFE6D2]">
+              The Tarot Court — Sixteen Unique Figures
+            </h3>
+            <div className="space-y-10">
+              {archive.tarotCourtsBySuit.map((group) => (
+                <div
+                  key={group.suit}
+                  className="border-t border-[#FAF5E8]/12 pt-5"
+                >
+                  <div className="mb-5 flex items-center gap-2.5">
+                    <TarotSuitEmblem suit={group.suit} className="h-5 w-5" />
+                    <h4 className="font-display text-base font-medium text-[#F5EFE2]">
+                      {group.suit}
+                    </h4>
+                    <span className="font-mono text-[11px] text-[#A9A091]">
+                      Page · Knight · Queen · King
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+                    {group.items.map((item) => (
+                      <GalleryCardTile
+                        key={item.id}
+                        item={item}
+                        onInspect={openInspect}
+                        title={item.kind === 'card' ? item.card.name.replace(` of ${group.suit}`, '') : ''}
+                      />
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-16">
+            <h3 className="font-display text-lg font-medium text-[#EFE6D2]">
+              Minor Arcana Aces &amp; Astrolabe Pips
+            </h3>
+            <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-9 sm:grid-cols-4">
+              {archive.tarotAces.map((item, idx) => (
+                <GalleryCardTile
+                  key={item.id}
+                  item={item}
+                  onInspect={openInspect}
+                  plateNumber={`T · A${idx + 1}`}
+                  title={item.kind === 'card' ? item.card.name : ''}
+                  subtitle="Astrolabe watermark"
+                />
+              ))}
+            </div>
+
+            <div className="mt-10 border-t border-[#FAF5E8]/10 pt-7">
+              <button
+                type="button"
+                onClick={() => setShowAllTarotMinor((v) => !v)}
+                aria-expanded={showAllTarotMinor}
+                className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-[#C89B54]/45 bg-[#C89B54]/10 px-5 py-2 text-xs sm:text-sm font-medium text-[#F3D89A] hover:bg-[#C89B54]/20 transition-colors"
+              >
+                {showAllTarotMinor ? 'Hide Minor Pip Plates' : 'Show All 40 Minor Pips'}
+              </button>
+              {showAllTarotMinor && (
+                <div className="mt-10 space-y-12">
+                  {archive.tarotMinorPipsBySuit.map((group) => (
+                    <div key={group.suit}>
+                      <div className="mb-5 flex items-center gap-2.5 border-b border-[#FAF5E8]/10 pb-2">
+                        <TarotSuitEmblem suit={group.suit} className="h-5 w-5" />
+                        <h4 className="font-display text-base font-medium text-[#F5EFE2]">
+                          {group.suit} (Ace – 10)
+                        </h4>
+                      </div>
+                      <div className="grid grid-cols-2 gap-x-3 gap-y-7 sm:grid-cols-5">
+                        {group.items.map((item) => (
+                          <GalleryCardTile
+                            key={`full-${item.id}`}
+                            item={item}
+                            onInspect={openInspect}
+                            title={item.kind === 'card' ? item.card.name : ''}
+                            compact
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+
+        {/* CHAPTER 05: Macro Emblem Study */}
+        <section style={{ contentVisibility: 'auto', containIntrinsicSize: '700px' }}>
+          <SectionHeader
+            id="chapter-emblems"
+            chapterNum="05"
+            title="Macro Emblem Study"
+            meta="12 engraved suit glyphs"
+            description="Every minor icon scaled up on warm rag-paper specimen plates to reveal its copperplate gradients, vector burin hatching, and brass highlights."
+          />
+
+          <div className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+            {EMBLEM_SPECIMENS.map((spec) => (
+              <div
+                key={`${spec.group}-${spec.suit}`}
+                className="flex flex-col items-center rounded-xl border border-[#C89B54]/28 bg-[#F6EFE0] px-4 py-6 text-center shadow-[0_12px_28px_rgba(0,0,0,0.42)]"
+              >
+                <div className="flex h-24 w-24 items-center justify-center">
+                  {spec.render('h-20 w-20')}
+                </div>
+                <p className="mt-4 font-display text-base font-semibold text-[#1E1912]">
+                  {spec.label}
+                </p>
+                <p className="mt-0.5 text-[11px] font-medium text-[#6B5434]">
+                  {spec.detail}
+                </p>
+                <p className="mt-2 font-mono text-[10px] tracking-[0.08em] text-[#836C49] uppercase">
+                  {spec.group}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+      </main>
+
+      {/* Quiet Editorial Footer */}
+      <footer className="relative z-10 border-t border-[#C89B54]/18 px-4 py-8 sm:px-6">
+        <div className="mx-auto flex max-w-[1380px] flex-wrap items-center justify-between gap-4 text-xs text-[#B9B0A0]">
+          <span>Riffleroller Woodblock Archive · All plates rendered directly from the live deck engine.</span>
+          <button
+            type="button"
+            onClick={onBackToTable}
+            className="text-[#E6C580] hover:text-[#F4D898] underline-offset-4 hover:underline whitespace-nowrap"
+          >
+            Return to Card Table
+          </button>
+        </div>
+      </footer>
+
+      {/* Interactive Accession Lightbox */}
+      {activeItem && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="lightbox-title"
+          data-testid="gallery-lightbox"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#060504]/86 p-4 backdrop-blur-md"
+          onClick={() => setActiveItem(null)}
+        >
+          <div
+            ref={dialogRef}
+            tabIndex={-1}
+            onClick={(e) => e.stopPropagation()}
+            className="relative flex w-full max-w-4xl flex-col gap-6 rounded-2xl border border-[#C89B54]/35 bg-[#120F0C] p-5 sm:p-8 shadow-[0_32px_80px_rgba(0,0,0,0.85)] focus:outline-none md:flex-row md:items-center md:gap-10"
+          >
+            <button
+              type="button"
+              onClick={() => setActiveItem(null)}
+              aria-label="Close plate inspector"
+              className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-lg text-[#C9C0B0] hover:bg-[#FAF5E8]/10 hover:text-[#FAF5E8] transition-colors"
+            >
+              <X className="h-5 w-5" aria-hidden="true" />
+            </button>
+
+            {/* Magnified Plate Column */}
+            <div className="flex flex-col items-center justify-center shrink-0 md:min-w-[300px]">
+              <div className="hidden sm:block">
+                <ScaledCardPlate item={activeItem} scale={1.55} flipped={lightboxFlipped} />
+              </div>
+              <div className="block sm:hidden">
+                <ScaledCardPlate item={activeItem} scale={1.18} flipped={lightboxFlipped} />
+              </div>
+
+              {activeItem.kind === 'card' && (
+                <button
+                  type="button"
+                  onClick={() => setLightboxFlipped((f) => !f)}
+                  data-testid="lightbox-flip-btn"
+                  className="mt-5 inline-flex min-h-[38px] items-center gap-2 rounded-lg border border-[#C89B54]/40 bg-[#FAF5E8]/[0.05] px-4 py-1.5 text-xs font-medium text-[#F0D18D] hover:bg-[#C89B54]/18 transition-colors"
+                >
+                  <RotateCw className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{lightboxFlipped ? 'Show Front Face' : 'Flip to Card Back'}</span>
+                </button>
+              )}
+            </div>
+
+            {/* Accession Details Column */}
+            <div className="flex-1 min-w-0 pr-2">
+              <p className="font-mono text-[11px] tracking-[0.16em] text-[#CFA962] uppercase tabular-nums">
+                {activeItem.sectionLabel}
+                {activeIndex !== -1 && (
+                  <>
+                    {' '}
+                    &nbsp;·&nbsp; {activeIndex + 1} / {sequence.length}
+                  </>
+                )}
+              </p>
+
+              <h2
+                id="lightbox-title"
+                className="mt-2 font-display optical-align text-2xl sm:text-3xl font-semibold text-[#FAF5E8]"
+              >
+                {activeItem.kind === 'back' ? activeItem.title : activeItem.card.name}
+              </h2>
+
+              <p className="mt-2 text-sm text-[#D4CBB9]">
+                {activeItem.kind === 'back' ? activeItem.subtitle : activeItem.caption}
+              </p>
+
+              <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-3 border-t border-[#FAF5E8]/12 pt-5 text-xs">
+                <div>
+                  <dt className="font-mono uppercase tracking-[0.12em] text-[#9F9584]">
+                    Edition
+                  </dt>
+                  <dd className="mt-0.5 font-medium text-[#F5EFE2] capitalize">
+                    {activeItem.kind === 'back' ? activeItem.deckType : activeItem.card.deckType}
+                  </dd>
+                </div>
+                {activeItem.kind === 'card' && (
+                  <>
+                    <div>
+                      <dt className="font-mono uppercase tracking-[0.12em] text-[#9F9584]">
+                        Suit
+                      </dt>
+                      <dd className="mt-0.5 font-medium text-[#F5EFE2]">
+                        {activeItem.card.suit}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="font-mono uppercase tracking-[0.12em] text-[#9F9584]">
+                        Rank
+                      </dt>
+                      <dd className="mt-0.5 font-medium text-[#F5EFE2] tabular-nums">
+                        {activeItem.card.arcanaNumeral ?? activeItem.card.shortRank}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="font-mono uppercase tracking-[0.12em] text-[#9F9584]">
+                        Surface
+                      </dt>
+                      <dd className="mt-0.5 font-medium text-[#F5EFE2]">
+                        Warm Rag Paper
+                      </dd>
+                    </div>
+                  </>
+                )}
+              </dl>
+
+              {activeItem.kind === 'card' && activeItem.card.isMajorArcana && (
+                <div className="mt-5 space-y-2 border-t border-[#FAF5E8]/12 pt-4 text-xs leading-relaxed">
+                  <p className="text-[#E7DEC8]">
+                    <span className="font-mono uppercase tracking-[0.1em] text-[#CFA962] mr-2">
+                      Upright
+                    </span>
+                    {activeItem.card.uprightMeaning}
+                  </p>
+                  <p className="text-[#B9B0A0]">
+                    <span className="font-mono uppercase tracking-[0.1em] text-[#9F9584] mr-2">
+                      Reversed
+                    </span>
+                    {activeItem.card.reversedMeaning}
+                  </p>
+                </div>
+              )}
+
+              {activeItem.note && (
+                <p className="mt-5 border-t border-[#FAF5E8]/12 pt-4 text-xs sm:text-[13px] leading-relaxed text-[#C9C0B0]">
+                  {activeItem.note}
+                </p>
+              )}
+
+              <div className="mt-6 flex items-center justify-between gap-3 pt-2">
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => stepLightbox(-1)}
+                    aria-label="Previous plate"
+                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#FAF5E8]/16 px-3.5 py-1.5 text-xs font-medium text-[#F5EFE2] hover:border-[#C89B54]/60 hover:bg-[#FAF5E8]/[0.06] transition-colors"
+                  >
+                    <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                    Prev
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => stepLightbox(1)}
+                    aria-label="Next plate"
+                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#FAF5E8]/16 px-3.5 py-1.5 text-xs font-medium text-[#F5EFE2] hover:border-[#C89B54]/60 hover:bg-[#FAF5E8]/[0.06] transition-colors"
+                  >
+                    Next
+                    <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </div>
+                <span className="hidden sm:inline font-mono text-[10px] text-[#8E8575]">
+                  ← / → step · Space flip · Esc close
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};

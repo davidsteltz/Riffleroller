@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import {
+  BookOpen,
   Dices,
   Gamepad2,
   History,
@@ -314,6 +315,7 @@ interface ParlorMenuDrawerProps {
   hapticIntensity: number;
   tarotReversals: boolean;
   onSelectMode: (mode: 'cards' | 'dice') => void;
+  onOpenGallery: () => void;
   onOpenHistory: () => void;
   onOpenControls: () => void;
   onSelectTableTheme: (theme: TableThemeId) => void;
@@ -339,6 +341,7 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
   hapticIntensity,
   tarotReversals,
   onSelectMode,
+  onOpenGallery,
   onOpenHistory,
   onOpenControls,
   onSelectTableTheme,
@@ -426,6 +429,20 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
                 Dice Tray
               </span>
               {mode === 'dice' && <span className="text-xs text-[#E6C580]">Active</span>}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onOpenGallery();
+              }}
+              className="flex w-full items-center justify-between rounded-xl px-3.5 py-3 text-left text-sm font-medium text-[#E2DFD9] border border-transparent hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0] transition-colors"
+            >
+              <span className="inline-flex items-center gap-3">
+                <BookOpen className="h-4 w-4 text-[#C89B54] shrink-0" aria-hidden="true" />
+                Artwork Gallery
+              </span>
             </button>
           </nav>
 
