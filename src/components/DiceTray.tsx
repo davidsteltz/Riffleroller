@@ -661,7 +661,10 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#B9C8C0]/80 mr-1">
+            Presets
+          </span>
           {DICE_PRESETS.slice(0, 4).map((preset) => (
             <button
               key={preset.id}
@@ -670,7 +673,7 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
                 if (e.detail > 0) e.currentTarget.blur();
                 handleApplyPreset(preset.dice, preset.label);
               }}
-              className="rounded-lg px-2.5 py-1.5 text-xs text-[#DCE6E0] hover:bg-[#FAF7F0]/10 hover:text-[#FAF7F0] transition-colors whitespace-nowrap shrink-0"
+              className="rr-btn-ghost px-2.5 py-1.5 text-xs shrink-0"
             >
               {preset.label}
             </button>
@@ -695,7 +698,7 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
               <button
                 type="button"
                 onClick={onOpenControls}
-                className="text-xs text-[#E6C580] hover:underline underline-offset-4"
+                className="rr-link text-xs font-medium"
               >
                 Controller active: {controllerName}
               </button>
@@ -705,7 +708,7 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
               role="group"
               aria-label="Choose dice material finish"
               style={{ backgroundColor: themeConfig.controlTrayBg }}
-              className="inline-flex items-center gap-0.5 rounded-lg border border-[#FAF7F0]/12 p-0.5"
+              className="rr-seg gap-0.5"
             >
               {DICE_MATERIAL_OPTIONS.map((opt) => {
                 const active = materialPreset === opt.id;
@@ -714,15 +717,12 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
                     key={opt.id}
                     type="button"
                     aria-pressed={active}
+                    data-active={active ? 'true' : 'false'}
                     onClick={(e) => {
                       if (e.detail > 0) e.currentTarget.blur();
                       handleSelectMaterial(opt.id);
                     }}
-                    className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 ${
-                      active
-                        ? 'bg-[#C89B54] text-[#111915] font-semibold'
-                        : 'text-[#DCE6E0] hover:text-[#FAF7F0]'
-                    }`}
+                    className="rr-seg-item px-2.5 py-1 text-[11px] font-medium shrink-0"
                   >
                     <span
                       className="h-2.5 w-2.5 rounded-full border border-black/35"
@@ -931,7 +931,7 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
                 role="group"
                 aria-label="Dice scoring rule"
                 style={{ backgroundColor: themeConfig.controlTrayBg }}
-                className="inline-flex items-center gap-0.5 rounded-lg border border-[#FAF7F0]/12 p-0.5"
+                className="rr-seg gap-0.5"
               >
                 {ROLL_RULES.map((opt) => {
                   const active = rollRule === opt.id;
@@ -941,15 +941,12 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
                       type="button"
                       title={opt.title}
                       aria-pressed={active}
+                      data-active={active ? 'true' : 'false'}
                       onClick={(e) => {
                         if (e.detail > 0) e.currentTarget.blur();
                         setRollRule(opt.id);
                       }}
-                      className={`rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 ${
-                        active
-                          ? 'bg-[#C89B54] text-[#111915] font-semibold'
-                          : 'text-[#DCE6E0] hover:text-[#FAF7F0]'
-                      }`}
+                      className="rr-seg-item px-2.5 py-1 text-[11px] font-medium shrink-0"
                     >
                       {opt.label}
                     </button>
@@ -959,7 +956,7 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
 
               <div
                 style={{ backgroundColor: themeConfig.controlTrayBg }}
-                className="inline-flex items-center gap-1 rounded-lg border border-[#FAF7F0]/12 px-1 py-0.5"
+                className="inline-flex items-center gap-1 rounded-lg border border-[#FAF7F0]/14 px-1 py-0.5"
                 aria-label="Roll modifier"
               >
                 <span className="pl-1.5 pr-1 text-[11px] text-[#DCE6E0]">Mod</span>
@@ -990,7 +987,7 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
           </div>
 
           {/* Primary Shake & Cast Buttons */}
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               disabled={dice.length === 0}
@@ -1022,7 +1019,7 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
                   executeCast(0.76);
                 }
               }}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#C89B54] px-5 py-2.5 text-sm font-semibold text-[#111915] hover:bg-[#D7AC67] disabled:opacity-40 transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FAF7F0]"
+              className="rr-btn-primary px-5 py-2.5 text-sm shadow-sm"
             >
               <Dices className="h-4 w-4 shrink-0" aria-hidden="true" />
               Shake &amp; Cast
@@ -1032,9 +1029,9 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
               <button
                 type="button"
                 onClick={handleReleaseAllHolds}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#FAF7F0]/15 bg-[#FAF7F0]/8 px-3.5 py-2.5 text-xs font-medium text-[#FAF7F0] hover:bg-[#FAF7F0]/14 transition-colors whitespace-nowrap"
+                className="rr-btn-secondary px-3.5 py-2.5 text-xs"
               >
-                <Unlock className="h-3.5 w-3.5" aria-hidden="true" />
+                <Unlock className="h-3.5 w-3.5 text-[#E6C580]" aria-hidden="true" />
                 Release Holds
               </button>
             )}
@@ -1043,7 +1040,7 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
               type="button"
               onClick={handleRemoveLastDie}
               disabled={dice.length === 0}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#FAF7F0]/15 bg-[#FAF7F0]/6 px-3 py-2.5 text-xs font-medium text-[#D4E0DA] hover:bg-[#FAF7F0]/12 disabled:opacity-40 transition-colors whitespace-nowrap"
+              className="rr-btn-ghost px-3 py-2.5 text-xs"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               Remove Last
@@ -1053,7 +1050,7 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
               type="button"
               onClick={handleClearTray}
               disabled={dice.length === 0}
-              className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2.5 text-xs text-[#DCE6E0] hover:text-[#FAF7F0] disabled:opacity-40 transition-colors whitespace-nowrap"
+              className="rr-btn-ghost px-3 py-2.5 text-xs"
             >
               <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
               Clear

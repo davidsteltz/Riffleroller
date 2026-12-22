@@ -94,7 +94,7 @@ export const TablePlatePeekModal: React.FC<TablePlatePeekModalProps> = ({
         ref={dialogRef}
         tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
-        className="relative flex max-h-[88vh] w-full max-w-3xl flex-col gap-6 overflow-y-auto rounded-2xl border border-[#C89B54]/35 bg-[#12100C] p-5 sm:p-7 shadow-[0_32px_80px_rgba(0,0,0,0.85)] focus:outline-none md:flex-row md:items-start md:gap-8"
+        className="scrollbar-quiet relative flex max-h-[88vh] w-full max-w-3xl flex-col gap-6 overflow-y-auto rounded-2xl border border-[#C89B54]/35 bg-[#12100C] p-5 sm:p-7 shadow-[0_32px_80px_rgba(0,0,0,0.85)] focus:outline-none md:flex-row md:items-start md:gap-8"
       >
         <button
           type="button"
@@ -129,9 +129,9 @@ export const TablePlatePeekModal: React.FC<TablePlatePeekModalProps> = ({
           <button
             type="button"
             onClick={() => setFlipped((f) => !f)}
-            className="mt-4 inline-flex min-h-[36px] items-center gap-2 rounded-lg border border-[#C89B54]/40 bg-[#FAF5E8]/[0.05] px-3.5 py-1.5 text-xs font-medium text-[#F0D18D] hover:bg-[#C89B54]/18 transition-colors whitespace-nowrap"
+            className="rr-btn-secondary mt-4 min-h-[36px] px-3.5 py-1.5 text-xs"
           >
-            <RotateCw className="h-3.5 w-3.5" aria-hidden="true" />
+            <RotateCw className="h-3.5 w-3.5 text-[#E6C580]" aria-hidden="true" />
             <span>{flipped ? 'Show Front Face' : 'Flip to Back'}</span>
           </button>
         </div>
@@ -146,7 +146,7 @@ export const TablePlatePeekModal: React.FC<TablePlatePeekModalProps> = ({
                 setFlipped(false);
                 setExpandedTieId(null);
               }}
-              className="mb-3 inline-flex items-center gap-1.5 text-xs font-medium text-[#E6C580] hover:text-[#F4D898] underline-offset-4 hover:underline"
+              className="rr-link mb-3 text-xs font-medium"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Back to {getCardLore(card.id)?.character ?? card.name}</span>
@@ -219,7 +219,7 @@ export const TablePlatePeekModal: React.FC<TablePlatePeekModalProps> = ({
                                   setFlipped(false);
                                   setExpandedTieId(null);
                                 }}
-                                className="font-display text-[14px] font-semibold text-[#F5DFAD] hover:text-[#FFF0CC] underline-offset-4 hover:underline"
+                                className="rr-link font-display text-[14px] font-semibold !text-[#F5DFAD] hover:!text-[#FFF0CC]"
                               >
                                 {counterpartName}
                               </button>
@@ -246,7 +246,7 @@ export const TablePlatePeekModal: React.FC<TablePlatePeekModalProps> = ({
                           </p>
                         </div>
 
-                        <div className="flex items-center gap-2 shrink-0 pt-0.5">
+                        <div className="flex items-center gap-3 shrink-0 pt-0.5">
                           <button
                             type="button"
                             onClick={() =>
@@ -255,7 +255,7 @@ export const TablePlatePeekModal: React.FC<TablePlatePeekModalProps> = ({
                               )
                             }
                             aria-expanded={isExpanded}
-                            className="text-[11px] font-medium text-[#B9B0A0] hover:text-[#F5EFE2] underline-offset-4 hover:underline whitespace-nowrap"
+                            className="rr-link-subtle text-[11px] font-medium whitespace-nowrap"
                           >
                             {isExpanded ? 'Hide' : 'Scene'}
                           </button>
@@ -268,7 +268,7 @@ export const TablePlatePeekModal: React.FC<TablePlatePeekModalProps> = ({
                                 setExpandedTieId(null);
                               }}
                               aria-label={`Peek ${counterpartName}`}
-                              className="inline-flex items-center gap-0.5 text-[11px] font-medium text-[#E6C580] hover:text-[#F4D898] whitespace-nowrap"
+                              className="rr-link text-[11px] font-medium whitespace-nowrap"
                             >
                               <span>Peek</span>
                               <ArrowUpRight className="h-3 w-3" aria-hidden="true" />

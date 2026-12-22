@@ -284,7 +284,7 @@ export const LedgerConstellation: React.FC<LedgerConstellationProps> = ({
         </span>
       </div>
 
-      <div className="w-full overflow-x-auto">
+      <div className="scrollbar-none w-full overflow-x-auto">
         <svg
           viewBox={`0 0 ${viewW} ${viewH}`}
           className="mx-auto block w-full max-w-[900px] select-none"

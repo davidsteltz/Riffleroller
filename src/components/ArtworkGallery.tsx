@@ -1064,19 +1064,10 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
                   key={chapter.id}
                   type="button"
                   onClick={() => jumpToChapter(chapter.id)}
-                  className={`relative py-1 text-xs font-medium tracking-[0.08em] uppercase transition-colors whitespace-nowrap shrink-0 ${
-                    isCurrent
-                      ? 'text-[#F0D18D]'
-                      : 'text-[#B9B0A0] hover:text-[#FAF5E8]'
-                  }`}
+                  data-active={isCurrent ? 'true' : 'false'}
+                  className="rr-nav-link"
                 >
                   {chapter.label}
-                  {isCurrent && (
-                    <span
-                      aria-hidden="true"
-                      className="absolute inset-x-0 -bottom-0.5 h-[1px] bg-[#D4AB60]"
-                    />
-                  )}
                 </button>
               );
             })}
@@ -1086,7 +1077,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
             type="button"
             onClick={onBackToTable}
             data-testid="back-to-table-btn"
-            className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-[#C89B54]/40 bg-[#FAF5E8]/[0.06] px-3.5 py-1.5 text-xs sm:text-sm font-medium text-[#FAF5E8] hover:border-[#D4AB60] hover:bg-[#C89B54]/18 transition-colors whitespace-nowrap shrink-0"
+            className="rr-btn-secondary min-h-[40px] px-3.5 py-1.5 text-xs sm:text-sm shrink-0"
           >
             <ArrowLeft className="h-4 w-4 text-[#E6C580]" aria-hidden="true" />
             <span>Back to Table</span>
@@ -1096,7 +1087,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
         {/* Compact single-row chapter strip on narrow mobile viewports */}
         <nav
           aria-label="Gallery chapters mobile"
-          className="flex md:hidden items-center justify-between gap-2 overflow-x-auto border-t border-[#C89B54]/14 px-3 py-2"
+          className="scrollbar-none flex md:hidden items-center justify-between gap-3 overflow-x-auto border-t border-[#C89B54]/14 px-4 py-1.5"
         >
           {CHAPTERS.map((chapter) => {
             const isCurrent = activeChapter === chapter.id;
@@ -1105,9 +1096,8 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
                 key={chapter.id}
                 type="button"
                 onClick={() => jumpToChapter(chapter.id)}
-                className={`text-[10.5px] font-medium tracking-[0.06em] uppercase whitespace-nowrap shrink-0 ${
-                  isCurrent ? 'text-[#F0D18D] underline underline-offset-4' : 'text-[#B9B0A0]'
-                }`}
+                data-active={isCurrent ? 'true' : 'false'}
+                className="rr-nav-link !min-h-[30px] !text-[10px] !tracking-[0.12em] shrink-0"
               >
                 {chapter.label}
               </button>
@@ -1969,7 +1959,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
           <button
             type="button"
             onClick={onBackToTable}
-            className="text-[#E6C580] hover:text-[#F4D898] underline-offset-4 hover:underline whitespace-nowrap"
+            className="rr-link text-xs font-medium whitespace-nowrap"
           >
             Return to Card Table
           </button>
@@ -1990,7 +1980,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
             ref={dialogRef}
             tabIndex={-1}
             onClick={(e) => e.stopPropagation()}
-            className="relative flex max-h-[90vh] w-full max-w-4xl flex-col gap-6 overflow-y-auto rounded-2xl border border-[#C89B54]/35 bg-[#120F0C] p-5 sm:p-8 shadow-[0_32px_80px_rgba(0,0,0,0.85)] focus:outline-none md:flex-row md:items-start md:gap-10"
+            className="scrollbar-quiet relative flex max-h-[90vh] w-full max-w-4xl flex-col gap-6 overflow-y-auto rounded-2xl border border-[#C89B54]/35 bg-[#120F0C] p-5 sm:p-8 shadow-[0_32px_80px_rgba(0,0,0,0.85)] focus:outline-none md:flex-row md:items-start md:gap-10"
           >
             <button
               type="button"
@@ -2015,9 +2005,9 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
                   type="button"
                   onClick={() => setLightboxFlipped((f) => !f)}
                   data-testid="lightbox-flip-btn"
-                  className="mt-5 inline-flex min-h-[38px] items-center gap-2 rounded-lg border border-[#C89B54]/40 bg-[#FAF5E8]/[0.05] px-4 py-1.5 text-xs font-medium text-[#F0D18D] hover:bg-[#C89B54]/18 transition-colors"
+                  className="rr-btn-secondary mt-5 min-h-[38px] px-4 py-1.5 text-xs"
                 >
-                  <RotateCw className="h-3.5 w-3.5" aria-hidden="true" />
+                  <RotateCw className="h-3.5 w-3.5 text-[#E6C580]" aria-hidden="true" />
                   <span>{lightboxFlipped ? 'Show Front Face' : 'Flip to Card Back'}</span>
                 </button>
               )}
@@ -2126,7 +2116,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
                                     type="button"
                                     onClick={() => openInspectByCardId(tie.counterpartId)}
                                     data-testid={`dossier-jump-${tie.counterpartId}`}
-                                    className="font-display text-[14px] font-semibold text-[#F5DFAD] hover:text-[#FFF0CC] underline-offset-4 hover:underline"
+                                    className="rr-link font-display text-[14px] font-semibold !text-[#F5DFAD] hover:!text-[#FFF0CC]"
                                   >
                                     {counterpartName}
                                   </button>
@@ -2147,7 +2137,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
                                 </p>
                               </div>
 
-                              <div className="flex items-center gap-2 shrink-0 pt-0.5">
+                              <div className="flex items-center gap-3 shrink-0 pt-0.5">
                                 <button
                                   type="button"
                                   onClick={() =>
@@ -2156,7 +2146,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
                                     )
                                   }
                                   aria-expanded={isExpanded}
-                                  className="text-[11px] font-medium text-[#B9B0A0] hover:text-[#F5EFE2] underline-offset-4 hover:underline whitespace-nowrap"
+                                  className="rr-link-subtle text-[11px] font-medium whitespace-nowrap"
                                 >
                                   {isExpanded ? 'Hide' : 'Scene'}
                                 </button>
@@ -2164,7 +2154,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
                                   type="button"
                                   onClick={() => openInspectByCardId(tie.counterpartId)}
                                   aria-label={`Jump to ${counterpartName} plate`}
-                                  className="inline-flex items-center gap-0.5 text-[11px] font-medium text-[#E6C580] hover:text-[#F4D898] whitespace-nowrap"
+                                  className="rr-link text-[11px] font-medium whitespace-nowrap"
                                 >
                                   <span>Plate</span>
                                   <ArrowUpRight className="h-3 w-3" aria-hidden="true" />

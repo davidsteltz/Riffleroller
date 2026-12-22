@@ -1971,7 +1971,7 @@ export const CardTable: React.FC<CardTableProps> = ({
           <div
             role="tablist"
             aria-label="Choose card deck"
-            className="inline-flex flex-wrap items-center gap-1 rounded-xl p-1 border border-[#FAF7F0]/10"
+            className="rr-seg flex-wrap gap-0.5"
             style={{ backgroundColor: themeConfig.controlTrayBg }}
           >
             {DECK_DEFINITIONS.map((def) => {
@@ -1982,15 +1982,12 @@ export const CardTable: React.FC<CardTableProps> = ({
                   type="button"
                   role="tab"
                   aria-selected={active}
+                  data-active={active ? 'true' : 'false'}
                   onClick={(e) => {
                     if (e.detail > 0) e.currentTarget.blur();
                     handleSelectDeck(def.id);
                   }}
-                  className={`rounded-lg px-3.5 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54] ${
-                    active
-                      ? 'bg-[#C89B54] text-[#111915] font-semibold shadow-sm'
-                      : 'text-[#DCE6E0] hover:text-[#FAF7F0] hover:bg-[#FAF7F0]/5'
-                  }`}
+                  className="rr-seg-item px-2.5 sm:px-3.5 py-1.5 text-[11.5px] sm:text-xs font-medium shrink-0"
                 >
                   {def.label}
                 </button>
@@ -2000,7 +1997,7 @@ export const CardTable: React.FC<CardTableProps> = ({
 
           {/* Compact Joker Count Stepper */}
           <div
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#FAF7F0]/10 px-2.5 py-1.5"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#FAF7F0]/14 px-2.5 py-1.5"
             style={{ backgroundColor: themeConfig.controlTrayBg }}
             aria-label="Number of Jokers in deck"
           >
@@ -2062,7 +2059,7 @@ export const CardTable: React.FC<CardTableProps> = ({
             </div>
 
             <div
-              className="inline-flex max-w-full flex-wrap items-center justify-center lg:justify-start gap-0.5 rounded-lg p-1 border border-[#FAF7F0]/10"
+              className="rr-seg max-w-full flex-wrap justify-center lg:justify-start gap-0.5"
               style={{ backgroundColor: themeConfig.controlTrayBg }}
             >
               {(
@@ -2079,6 +2076,7 @@ export const CardTable: React.FC<CardTableProps> = ({
                     key={style.id}
                     type="button"
                     aria-pressed={active}
+                    data-active={active ? 'true' : 'false'}
                     onClick={() => {
                       stopAnimation();
                       setShuffleStyle(style.id);
@@ -2099,11 +2097,7 @@ export const CardTable: React.FC<CardTableProps> = ({
                       setActiveLeaves([]);
                       setPhase('idle');
                     }}
-                    className={`rounded-md px-2.5 py-1.5 text-[11.5px] font-medium transition-colors whitespace-nowrap shrink-0 ${
-                      active
-                        ? 'bg-[#FAF7F0] text-[#111915] font-semibold'
-                        : 'text-[#DCE6E0] hover:text-[#FAF7F0]'
-                    }`}
+                    className="rr-seg-item px-2.5 py-1.5 text-[11.5px] font-medium shrink-0"
                   >
                     {style.label}
                   </button>
@@ -2121,11 +2115,11 @@ export const CardTable: React.FC<CardTableProps> = ({
                     : 'Slide the cut marker to choose your exact split card, then press Enter or Cut Deck.'}
             </p>
             {controllerName && (
-              <p className="text-xs text-[#E8C882]">
+              <p className="text-xs">
                 <button
                   type="button"
                   onClick={onOpenControls}
-                  className="text-left hover:underline underline-offset-4"
+                  className="rr-link text-left text-xs font-medium"
                 >
                   Controller active: {controllerName}
                 </button>
@@ -2706,7 +2700,7 @@ export const CardTable: React.FC<CardTableProps> = ({
               type="button"
               onClick={() => handleDrawCards(1)}
               disabled={deck.length === 0}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#C89B54] px-5 py-2.5 text-sm font-semibold text-[#111915] shadow-sm hover:bg-[#D7AC67] disabled:opacity-40 transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FAF7F0]"
+              className="rr-btn-primary w-full px-5 py-2.5 text-sm shadow-sm"
             >
               <Layers className="h-4 w-4 shrink-0" aria-hidden="true" />
               Draw Card
@@ -2751,9 +2745,9 @@ export const CardTable: React.FC<CardTableProps> = ({
                     runFullRiffleSequence();
                   }
                 }}
-                className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#C89B54]/45 bg-[#C89B54]/14 px-3 py-2 text-xs font-medium text-[#F5DFB0] hover:bg-[#C89B54]/24 disabled:opacity-40 transition-colors whitespace-nowrap"
+                className="rr-btn-secondary w-full px-3 py-2 text-xs"
               >
-                <Shuffle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <Shuffle className="h-3.5 w-3.5 text-[#E6C580] shrink-0" aria-hidden="true" />
                 Pull &amp; Riffle
               </button>
             ) : shuffleStyle === 'overhand' ? (
@@ -2761,9 +2755,9 @@ export const CardTable: React.FC<CardTableProps> = ({
                 type="button"
                 disabled={deck.length <= 2}
                 onClick={handleOverhandStrip}
-                className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#C89B54]/45 bg-[#C89B54]/14 px-3 py-2 text-xs font-medium text-[#F5DFB0] hover:bg-[#C89B54]/24 disabled:opacity-40 transition-colors whitespace-nowrap"
+                className="rr-btn-secondary w-full px-3 py-2 text-xs"
               >
-                <Shuffle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <Shuffle className="h-3.5 w-3.5 text-[#E6C580] shrink-0" aria-hidden="true" />
                 {overhandSession?.remaining.length === 0 ? 'Square Pass' : 'Strip Packet'}
               </button>
             ) : shuffleStyle === 'wash' ? (
@@ -2771,9 +2765,9 @@ export const CardTable: React.FC<CardTableProps> = ({
                 type="button"
                 disabled={deck.length <= 1 || phase === 'washing'}
                 onClick={() => (manualWashActive ? handleGatherManualWash() : handleStartManualWash())}
-                className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#C89B54]/45 bg-[#C89B54]/14 px-3 py-2 text-xs font-medium text-[#F5DFB0] hover:bg-[#C89B54]/24 disabled:opacity-40 transition-colors whitespace-nowrap"
+                className="rr-btn-secondary w-full px-3 py-2 text-xs"
               >
-                <Shuffle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <Shuffle className="h-3.5 w-3.5 text-[#E6C580] shrink-0" aria-hidden="true" />
                 {manualWashActive ? 'Gather & Square' : 'Spread to Wash'}
               </button>
             ) : (
@@ -2781,9 +2775,9 @@ export const CardTable: React.FC<CardTableProps> = ({
                 type="button"
                 disabled={deck.length <= 1}
                 onClick={() => runExactCut()}
-                className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#C89B54]/45 bg-[#C89B54]/14 px-3 py-2 text-xs font-medium text-[#F5DFB0] hover:bg-[#C89B54]/24 disabled:opacity-40 transition-colors whitespace-nowrap"
+                className="rr-btn-secondary w-full px-3 py-2 text-xs"
               >
-                <Scissors className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <Scissors className="h-3.5 w-3.5 text-[#E6C580] shrink-0" aria-hidden="true" />
                 Cut Deck
               </button>
             )}
@@ -2793,9 +2787,9 @@ export const CardTable: React.FC<CardTableProps> = ({
                 type="button"
                 onClick={() => handleDrawCards(3)}
                 disabled={deck.length === 0}
-                className="flex items-center justify-center gap-1.5 rounded-lg border border-[#FAF7F0]/15 bg-[#FAF7F0]/8 px-2.5 py-2 text-xs font-medium text-[#FAF7F0] hover:bg-[#FAF7F0]/14 disabled:opacity-40 transition-colors whitespace-nowrap"
+                className="rr-btn-ghost px-2.5 py-2 text-xs"
               >
-                <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <Sparkles className="h-3.5 w-3.5 text-[#D4AB60] shrink-0" aria-hidden="true" />
                 Draw 3
               </button>
               {shuffleStyle === 'wash' ? (
@@ -2803,7 +2797,7 @@ export const CardTable: React.FC<CardTableProps> = ({
                   type="button"
                   disabled={deck.length <= 1 || phase === 'washing'}
                   onClick={runWashShuffle}
-                  className="rounded-lg border border-[#FAF7F0]/15 bg-[#FAF7F0]/6 px-2.5 py-2 text-xs font-medium text-[#EFE6D2] hover:bg-[#FAF7F0]/12 disabled:opacity-35 transition-colors whitespace-nowrap"
+                  className="rr-btn-ghost px-2.5 py-2 text-xs"
                 >
                   Auto Wash
                 </button>
@@ -2812,7 +2806,7 @@ export const CardTable: React.FC<CardTableProps> = ({
                   type="button"
                   disabled={deck.length <= 2}
                   onClick={runOverhandShuffle}
-                  className="rounded-lg border border-[#FAF7F0]/15 bg-[#FAF7F0]/6 px-2.5 py-2 text-xs font-medium text-[#EFE6D2] hover:bg-[#FAF7F0]/12 disabled:opacity-35 transition-colors whitespace-nowrap"
+                  className="rr-btn-ghost px-2.5 py-2 text-xs"
                 >
                   Auto Pass
                 </button>
@@ -2820,7 +2814,7 @@ export const CardTable: React.FC<CardTableProps> = ({
                 <button
                   type="button"
                   onClick={handleResetDeck}
-                  className="inline-flex items-center justify-center gap-1 rounded-lg border border-[#FAF7F0]/12 bg-[#FAF7F0]/4 px-2.5 py-2 text-xs text-[#DCE6E0] hover:text-[#FAF7F0] hover:bg-[#FAF7F0]/10 transition-colors whitespace-nowrap"
+                  className="rr-btn-ghost px-2.5 py-2 text-xs"
                 >
                   <RotateCcw className="h-3 w-3 shrink-0" aria-hidden="true" />
                   Reset
@@ -2834,14 +2828,14 @@ export const CardTable: React.FC<CardTableProps> = ({
                   type="button"
                   disabled={!overhandSession}
                   onClick={handleFinishOverhand}
-                  className="rounded-lg border border-[#FAF7F0]/15 bg-[#FAF7F0]/6 px-2.5 py-1.5 text-[11px] font-medium text-[#EFE6D2] hover:bg-[#FAF7F0]/12 disabled:opacity-35 transition-colors whitespace-nowrap"
+                  className="rr-btn-ghost px-2.5 py-1.5 text-[11px]"
                 >
                   Finish Pass
                 </button>
                 <button
                   type="button"
                   onClick={handleResetDeck}
-                  className="inline-flex items-center justify-center gap-1 rounded-lg py-1.5 text-[11px] text-[#DCE6E0] hover:text-[#FAF7F0] transition-colors whitespace-nowrap"
+                  className="rr-btn-ghost px-2.5 py-1.5 text-[11px]"
                 >
                   <RotateCcw className="h-3 w-3" aria-hidden="true" />
                   Reset Deck
@@ -2853,7 +2847,7 @@ export const CardTable: React.FC<CardTableProps> = ({
               <button
                 type="button"
                 onClick={handleResetDeck}
-                className="inline-flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs text-[#DCE6E0] hover:text-[#FAF7F0] transition-colors whitespace-nowrap"
+                className="rr-btn-ghost w-full px-2.5 py-1.5 text-xs"
               >
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                 Reset Deck Order
@@ -2923,7 +2917,7 @@ export const CardTable: React.FC<CardTableProps> = ({
                       stepManualLeaves('left', 1);
                     }}
                     style={{ backgroundColor: themeConfig.controlTrayBg }}
-                    className="rounded-md border border-[#FAF7F0]/15 px-2.5 py-1 text-[11px] font-medium text-[#EFE6D2] hover:border-[#C89B54]/60 transition-colors whitespace-nowrap"
+                    className="rr-btn-ghost px-2.5 py-1 text-[11px]"
                   >
                     Left Leaf (Q)
                   </button>
@@ -2934,7 +2928,7 @@ export const CardTable: React.FC<CardTableProps> = ({
                       stepManualLeaves('right', 1);
                     }}
                     style={{ backgroundColor: themeConfig.controlTrayBg }}
-                    className="rounded-md border border-[#FAF7F0]/15 px-2.5 py-1 text-[11px] font-medium text-[#EFE6D2] hover:border-[#C89B54]/60 transition-colors whitespace-nowrap"
+                    className="rr-btn-ghost px-2.5 py-1 text-[11px]"
                   >
                     Right Leaf (E)
                   </button>
@@ -2944,7 +2938,7 @@ export const CardTable: React.FC<CardTableProps> = ({
                       if (e.detail > 0) e.currentTarget.blur();
                       bridgeManualSession();
                     }}
-                    className="rounded-md bg-[#C89B54] px-2.5 py-1 text-[11px] font-semibold text-[#111915] hover:bg-[#D7AC67] transition-colors whitespace-nowrap"
+                    className="rr-btn-primary px-2.5 py-1 text-[11px]"
                   >
                     Bridge (Space)
                   </button>
@@ -2954,7 +2948,7 @@ export const CardTable: React.FC<CardTableProps> = ({
                       if (e.detail > 0) e.currentTarget.blur();
                       cancelManualSplit();
                     }}
-                    className="rounded-md px-2 py-1 text-[11px] text-[#DCE6E0] hover:text-[#FAF7F0] transition-colors whitespace-nowrap"
+                    className="rr-link-subtle px-1.5 py-1 text-[11px] font-medium whitespace-nowrap"
                   >
                     Cancel
                   </button>
@@ -3020,7 +3014,7 @@ export const CardTable: React.FC<CardTableProps> = ({
                     type="button"
                     onClick={() => setPeekCard(selectedDrawn.card)}
                     data-testid="table-inspect-plate-btn"
-                    className="inline-flex items-center gap-1 text-[11px] font-medium text-[#E8C882] hover:text-[#F6DC9E] underline-offset-4 hover:underline whitespace-nowrap shrink-0"
+                    className="rr-link text-[11px] font-medium whitespace-nowrap shrink-0"
                   >
                     <Eye className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Inspect Plate</span>
@@ -3030,14 +3024,14 @@ export const CardTable: React.FC<CardTableProps> = ({
             })()}
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2.5">
             {/* Personal Ledger Notes Drawer Trigger */}
             <button
               type="button"
               onClick={() => setNotesOpen(true)}
               data-testid="table-notes-btn"
               style={{ backgroundColor: themeConfig.controlTrayBg }}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#FAF7F0]/14 px-2.5 py-1.5 text-[11px] font-medium text-[#EFE6D2] hover:border-[#C89B54]/55 hover:text-[#FAF7F0] transition-colors whitespace-nowrap shrink-0"
+              className="rr-btn-secondary px-2.5 py-1.5 text-[11px] shrink-0"
             >
               <BookOpen className="h-3.5 w-3.5 text-[#D8B268]" aria-hidden="true" />
               <span>Notes</span>
@@ -3048,11 +3042,24 @@ export const CardTable: React.FC<CardTableProps> = ({
               )}
             </button>
 
+            {faceUpCards.length > 0 && (
+              <button
+                type="button"
+                data-testid="press-broadside-btn"
+                onClick={() => setBroadsideOpen(true)}
+                style={{ backgroundColor: themeConfig.controlTrayBg }}
+                className="rr-btn-secondary px-2.5 py-1.5 text-[11px] shrink-0"
+              >
+                <ScrollText className="h-3.5 w-3.5 text-[#D8B268]" aria-hidden="true" />
+                <span>Press Broadside</span>
+              </button>
+            )}
+
             {/* Spread Layout Switcher */}
             <div
               role="group"
               aria-label="Table spread layout"
-              className="inline-flex items-center gap-0.5 rounded-lg border border-[#FAF7F0]/12 p-0.5"
+              className="rr-seg gap-0.5"
               style={{ backgroundColor: themeConfig.controlTrayBg }}
             >
               {(
@@ -3068,15 +3075,12 @@ export const CardTable: React.FC<CardTableProps> = ({
                     key={opt.id}
                     type="button"
                     aria-pressed={active}
+                    data-active={active ? 'true' : 'false'}
                     onClick={(e) => {
                       if (e.detail > 0) e.currentTarget.blur();
                       setSpreadLayout(opt.id);
                     }}
-                    className={`rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 ${
-                      active
-                        ? 'bg-[#C89B54] text-[#111915] font-semibold'
-                        : 'text-[#DCE6E0] hover:text-[#FAF7F0]'
-                    }`}
+                    className="rr-seg-item px-2.5 py-1 text-[11px] font-medium shrink-0"
                   >
                     {opt.label}
                   </button>
@@ -3085,63 +3089,51 @@ export const CardTable: React.FC<CardTableProps> = ({
             </div>
 
             {drawn.length > 0 && (
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-xs">
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-xs">
                 {returnTargetCount > 0 && (
                   <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Return selected card position">
-                    <span className="text-[#DCE6E0]/85 whitespace-nowrap">
+                    <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#B9C8C0] whitespace-nowrap">
                       {markedIds.size > 0
-                        ? `Return ${markedIds.size}:`
-                        : 'Return card:'}
+                        ? `Return ${markedIds.size}`
+                        : 'Return'}
                     </span>
-                    {(['top', 'middle', 'bottom'] as CardReturnPosition[]).map((pos) => (
-                      <button
-                        key={pos}
-                        type="button"
-                        onClick={() => handleReturnCards(pos)}
-                        className="font-medium capitalize text-[#E8C882] hover:text-[#F6DC9E] underline-offset-4 hover:underline whitespace-nowrap focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#C89B54] rounded-sm px-0.5"
-                      >
-                        {pos}
-                      </button>
+                    {(['top', 'middle', 'bottom'] as CardReturnPosition[]).map((pos, idx) => (
+                      <React.Fragment key={pos}>
+                        {idx > 0 && <span aria-hidden="true" className="text-[#FAF7F0]/22">·</span>}
+                        <button
+                          type="button"
+                          onClick={() => handleReturnCards(pos)}
+                          className="rr-link text-xs font-medium capitalize whitespace-nowrap"
+                        >
+                          {pos}
+                        </button>
+                      </React.Fragment>
                     ))}
                     {markedIds.size > 0 && (
                       <button
                         type="button"
                         onClick={() => setMarkedIds(new Set())}
-                        className="text-[11px] text-[#DCE6E0]/80 hover:text-[#FAF7F0] underline-offset-4 hover:underline whitespace-nowrap ml-0.5"
+                        className="rr-link-subtle text-[11px] font-medium whitespace-nowrap ml-1"
                       >
                         Clear
                       </button>
                     )}
-                    <span aria-hidden="true" className="text-[#FAF7F0]/25 mx-1">|</span>
+                    <span aria-hidden="true" className="text-[#FAF7F0]/22 mx-0.5">|</span>
                   </div>
                 )}
-                <span className="inline-flex items-center gap-2 whitespace-nowrap">
-                  {faceUpCards.length > 0 && (
-                    <>
-                      <button
-                        type="button"
-                        data-testid="press-broadside-btn"
-                        onClick={() => setBroadsideOpen(true)}
-                        className="inline-flex items-center gap-1 font-medium text-[#EED08B] hover:text-[#FAF0CE] underline-offset-4 hover:underline whitespace-nowrap"
-                      >
-                        <ScrollText className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Press Broadside</span>
-                      </button>
-                      <span aria-hidden="true" className="text-[#FAF7F0]/25">/</span>
-                    </>
-                  )}
+                <span className="inline-flex items-center gap-2.5 whitespace-nowrap">
                   <button
                     type="button"
                     onClick={handleFlipAll}
-                    className="font-medium text-[#E8DFCB] hover:text-[#FAF7F0] underline-offset-4 hover:underline whitespace-nowrap"
+                    className="rr-link text-xs font-medium whitespace-nowrap"
                   >
                     {anyDrawnFaceDown ? 'Reveal All' : 'Turn Face Down'}
                   </button>
-                  <span aria-hidden="true" className="text-[#FAF7F0]/25">/</span>
+                  <span aria-hidden="true" className="text-[#FAF7F0]/22">·</span>
                   <button
                     type="button"
                     onClick={handleReturnDrawn}
-                    className="font-medium text-[#E8DFCB] hover:text-[#FAF7F0] underline-offset-4 hover:underline whitespace-nowrap"
+                    className="rr-link-subtle text-xs font-medium whitespace-nowrap"
                   >
                     Return all to deck
                   </button>
@@ -3185,7 +3177,7 @@ export const CardTable: React.FC<CardTableProps> = ({
                         <button
                           type="button"
                           onClick={() => setPeekCard(current.cardA)}
-                          className="font-medium text-[#F5EFE2] hover:text-[#F4D898] underline-offset-4 hover:underline"
+                          className="rr-link font-medium !text-[#F5EFE2] hover:!text-[#F4D898]"
                         >
                           {getCardLore(current.cardA.id)?.character ?? current.cardA.name}
                         </button>
@@ -3193,7 +3185,7 @@ export const CardTable: React.FC<CardTableProps> = ({
                         <button
                           type="button"
                           onClick={() => setPeekCard(current.cardB)}
-                          className="font-medium text-[#F5EFE2] hover:text-[#F4D898] underline-offset-4 hover:underline"
+                          className="rr-link font-medium !text-[#F5EFE2] hover:!text-[#F4D898]"
                         >
                           {getCardLore(current.cardB.id)?.character ?? current.cardB.name}
                         </button>
@@ -3210,7 +3202,7 @@ export const CardTable: React.FC<CardTableProps> = ({
                         <button
                           type="button"
                           onClick={() => setPeekCard(current.courtCard)}
-                          className="font-medium text-[#F5EFE2] hover:text-[#F4D898] underline-offset-4 hover:underline"
+                          className="rr-link font-medium !text-[#F5EFE2] hover:!text-[#F4D898]"
                         >
                           {getCardLore(current.courtCard.id)?.character ?? current.courtCard.name}
                         </button>
@@ -3219,7 +3211,7 @@ export const CardTable: React.FC<CardTableProps> = ({
                   )}
                 </div>
 
-                <div className="flex items-center gap-2 shrink-0">
+                <div className="flex items-center gap-3 shrink-0">
                   {allNotes.length > 1 && (
                     <div className="inline-flex items-center gap-1 font-mono text-[10.5px] text-[#C8B998] tabular-nums">
                       <button
@@ -3248,7 +3240,7 @@ export const CardTable: React.FC<CardTableProps> = ({
                   <button
                     type="button"
                     onClick={() => setBroadsideOpen(true)}
-                    className="text-[11px] font-medium text-[#EED08B] hover:text-[#FAF0CE] underline-offset-4 hover:underline whitespace-nowrap"
+                    className="rr-link text-[11px] font-medium whitespace-nowrap"
                   >
                     Broadside
                   </button>
@@ -3256,7 +3248,7 @@ export const CardTable: React.FC<CardTableProps> = ({
                     type="button"
                     onClick={() => setTableTiesCollapsed((v) => !v)}
                     aria-expanded={!tableTiesCollapsed}
-                    className="text-[11px] text-[#C9C0B0] hover:text-[#FAF7F0] underline-offset-4 hover:underline whitespace-nowrap"
+                    className="rr-link-subtle text-[11px] font-medium whitespace-nowrap"
                   >
                     {tableTiesCollapsed ? 'Read' : 'Hide'}
                   </button>

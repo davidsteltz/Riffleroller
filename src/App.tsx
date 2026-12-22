@@ -320,7 +320,7 @@ export default function App() {
         }`}
         style={{ backgroundColor: activeTheme.headerBg }}
       >
-        <div className="mx-auto flex max-w-[1380px] items-center justify-between gap-6 px-3 py-2 sm:px-6 sm:py-2.5">
+        <div className="mx-auto flex max-w-[1380px] items-center justify-between gap-4 px-4 py-2.5 sm:px-6">
           <a
             href="#tabletop"
             onClick={(e) => {
@@ -336,7 +336,38 @@ export default function App() {
             <RifflerollerWordmark variant="table" />
           </a>
 
-          <div className="flex items-center gap-3 sm:gap-5 shrink-0">
+          <nav
+            aria-label="Primary navigation"
+            className="hidden md:flex items-center gap-7"
+          >
+            <button
+              type="button"
+              onClick={() => {
+                setMode('cards');
+                setHistoryOpen(false);
+                setControlsOpen(false);
+                setMenuOpen(false);
+              }}
+              aria-current={mode === 'cards' ? 'page' : undefined}
+              data-active={mode === 'cards' ? 'true' : 'false'}
+              className="rr-nav-link"
+            >
+              Cards
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMode('dice');
+                setHistoryOpen(false);
+                setControlsOpen(false);
+                setMenuOpen(false);
+              }}
+              aria-current={mode === 'dice' ? 'page' : undefined}
+              data-active={mode === 'dice' ? 'true' : 'false'}
+              className="rr-nav-link"
+            >
+              Dice
+            </button>
             <a
               href="#/gallery"
               onClick={(e) => {
@@ -344,7 +375,20 @@ export default function App() {
                 navigateToGallery();
               }}
               data-testid="nav-gallery-link"
-              className="text-sm font-medium text-[#E8DEC7] hover:text-[#F4D594] underline-offset-4 hover:underline transition-colors whitespace-nowrap shrink-0"
+              className="rr-nav-link"
+            >
+              Gallery
+            </a>
+          </nav>
+
+          <div className="flex items-center gap-3 shrink-0">
+            <a
+              href="#/gallery"
+              onClick={(e) => {
+                e.preventDefault();
+                navigateToGallery();
+              }}
+              className="md:hidden rr-link text-xs font-medium tracking-[0.04em] whitespace-nowrap shrink-0"
             >
               Gallery
             </a>
@@ -359,16 +403,14 @@ export default function App() {
               aria-expanded={menuOpen}
               aria-controls="parlor-menu-drawer"
               aria-label={menuOpen ? 'Close navigation and table settings menu' : 'Open navigation and table settings menu'}
-              className={`cursor-pointer inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-xl border px-3 sm:px-4 py-2 text-sm font-medium text-[#FAF7F0] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54] ${
-                menuOpen
-                  ? 'border-[#C89B54] bg-[#C89B54]/20'
-                  : 'border-[#C89B54]/35 bg-[#FAF7F0]/8 hover:bg-[#FAF7F0]/14'
+              className={`rr-btn-secondary min-h-[40px] min-w-[40px] px-3 sm:px-3.5 py-1.5 text-xs sm:text-sm shrink-0 ${
+                menuOpen ? '!border-[#D4AB60] !bg-[#C89B54]/20 !text-[#FAF7F0]' : ''
               }`}
             >
               {menuOpen ? (
-                <X className="h-5 w-5 text-[#E6C580]" aria-hidden="true" />
+                <X className="h-4 w-4 text-[#E6C580]" aria-hidden="true" />
               ) : (
-                <Menu className="h-5 w-5 text-[#E6C580]" aria-hidden="true" />
+                <Menu className="h-4 w-4 text-[#E6C580]" aria-hidden="true" />
               )}
               <span className="hidden sm:inline">Menu</span>
             </button>
@@ -424,7 +466,7 @@ export default function App() {
               setMenuOpen(false);
               setControlsOpen(true);
             }}
-            className="text-[#E8C478] hover:text-[#F4D594] underline-offset-4 hover:underline whitespace-nowrap"
+            className="rr-link text-xs font-medium whitespace-nowrap"
           >
             Controller &amp; Accessibility Guide
           </button>

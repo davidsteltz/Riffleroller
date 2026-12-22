@@ -206,31 +206,23 @@ export const BroadsidePressModal: React.FC<BroadsidePressModalProps> = ({
       <div className="relative flex max-h-[92vh] w-full max-w-[780px] flex-col overflow-hidden rounded-2xl border border-[#C89B54]/45 bg-[#16120E] shadow-[0_32px_90px_rgba(0,0,0,0.8)]">
         {/* Top Dark-Parlor Toolbar */}
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#C89B54]/25 bg-[#14100C] px-4 py-3 sm:px-6 print:hidden">
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-5">
             <button
               type="button"
               onClick={() => setView('proof')}
-              className={`relative pb-1 text-xs font-medium uppercase tracking-[0.12em] transition-colors ${
-                view === 'proof' ? 'text-[#F0D18D]' : 'text-[#A89E8E] hover:text-[#F5EFE2]'
-              }`}
+              data-active={view === 'proof' ? 'true' : 'false'}
+              className="rr-nav-link"
             >
               Broadside Proof
-              {view === 'proof' && (
-                <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[1.5px] bg-[#D4AB60]" />
-              )}
             </button>
             <button
               type="button"
               onClick={() => setView('chapbook')}
               data-testid="chapbook-tab-btn"
-              className={`relative pb-1 text-xs font-medium uppercase tracking-[0.12em] transition-colors ${
-                view === 'chapbook' ? 'text-[#F0D18D]' : 'text-[#A89E8E] hover:text-[#F5EFE2]'
-              }`}
+              data-active={view === 'chapbook' ? 'true' : 'false'}
+              className="rr-nav-link"
             >
               Chapbook ({chapbook.length})
-              {view === 'chapbook' && (
-                <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[1.5px] bg-[#D4AB60]" />
-              )}
             </button>
           </div>
 
@@ -241,11 +233,11 @@ export const BroadsidePressModal: React.FC<BroadsidePressModalProps> = ({
                   type="button"
                   onClick={handleToggleSave}
                   data-testid="bind-chapbook-btn"
-                  className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                  className={
                     isSaved
-                      ? 'border-[#D4AB60]/70 bg-[#C89B54]/20 text-[#F4D99B]'
-                      : 'border-[#FAF5E8]/15 text-[#D8CEBC] hover:border-[#C89B54]/55 hover:text-[#FAF5E8]'
-                  }`}
+                      ? 'rr-btn-secondary !border-[#D4AB60]/70 !bg-[#C89B54]/20 !text-[#F4D99B] px-2.5 py-1.5 text-xs'
+                      : 'rr-btn-ghost px-2.5 py-1.5 text-xs'
+                  }
                 >
                   {isSaved ? (
                     <BookmarkCheck className="h-3.5 w-3.5" aria-hidden="true" />
@@ -258,7 +250,7 @@ export const BroadsidePressModal: React.FC<BroadsidePressModalProps> = ({
                   type="button"
                   onClick={handleCopy}
                   title="Copy broadside text"
-                  className="inline-flex items-center gap-1 rounded-lg border border-[#FAF5E8]/15 px-2.5 py-1.5 text-xs text-[#D8CEBC] hover:border-[#C89B54]/55 hover:text-[#FAF5E8] transition-colors"
+                  className="rr-btn-ghost px-2.5 py-1.5 text-xs"
                 >
                   {copied ? (
                     <Check className="h-3.5 w-3.5 text-[#7DC79E]" aria-hidden="true" />
@@ -271,7 +263,7 @@ export const BroadsidePressModal: React.FC<BroadsidePressModalProps> = ({
                   type="button"
                   onClick={() => window.print()}
                   title="Print broadside proof"
-                  className="hidden sm:inline-flex items-center justify-center rounded-lg border border-[#FAF5E8]/15 p-1.5 text-[#D8CEBC] hover:border-[#C89B54]/55 hover:text-[#FAF5E8] transition-colors"
+                  className="hidden sm:inline-flex rr-btn-ghost p-1.5"
                 >
                   <Printer className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
@@ -281,7 +273,7 @@ export const BroadsidePressModal: React.FC<BroadsidePressModalProps> = ({
               type="button"
               onClick={onClose}
               aria-label="Close Broadside Press"
-              className="ml-1 inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#FAF5E8]/12 text-[#C8BEAD] hover:border-[#C89B54]/55 hover:text-[#FAF5E8]"
+              className="ml-1 inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#FAF5E8]/14 text-[#C8BEAD] hover:border-[#C89B54]/55 hover:text-[#FAF5E8] transition-colors"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -289,7 +281,7 @@ export const BroadsidePressModal: React.FC<BroadsidePressModalProps> = ({
         </div>
 
         {/* Scrollable Content */}
-        <div className="min-h-0 flex-1 overflow-y-auto bg-[#16120E] px-3 py-4 sm:px-6 sm:py-6">
+        <div className="scrollbar-quiet min-h-0 flex-1 overflow-y-auto bg-[#16120E] px-3 py-4 sm:px-6 sm:py-6">
           {view === 'chapbook' ? (
             <div className="space-y-4">
               <div>

@@ -227,17 +227,14 @@ export const ParlorLedgerSection: React.FC<ParlorLedgerSectionProps> = ({
             <div
               role="group"
               aria-label="Ledger display mode"
-              className="inline-flex rounded-md border border-[#C89B54]/28 bg-[#120F0C] p-0.5 text-[10.5px]"
+              className="rr-seg bg-[#120F0C] text-[10.5px]"
             >
               <button
                 type="button"
                 aria-pressed={ledgerView === 'index'}
+                data-active={ledgerView === 'index' ? 'true' : 'false'}
                 onClick={() => setLedgerView('index')}
-                className={`rounded px-2 py-0.5 font-medium transition-colors ${
-                  ledgerView === 'index'
-                    ? 'bg-[#C89B54] text-[#14100C]'
-                    : 'text-[#B9B0A0] hover:text-[#F5EFE2]'
-                }`}
+                className="rr-seg-item px-2.5 py-1 font-medium"
               >
                 Index
               </button>
@@ -245,12 +242,9 @@ export const ParlorLedgerSection: React.FC<ParlorLedgerSectionProps> = ({
                 type="button"
                 data-testid="ledger-constellation-toggle"
                 aria-pressed={ledgerView === 'constellation'}
+                data-active={ledgerView === 'constellation' ? 'true' : 'false'}
                 onClick={() => setLedgerView('constellation')}
-                className={`rounded px-2 py-0.5 font-medium transition-colors ${
-                  ledgerView === 'constellation'
-                    ? 'bg-[#C89B54] text-[#14100C]'
-                    : 'text-[#B9B0A0] hover:text-[#F5EFE2]'
-                }`}
+                className="rr-seg-item px-2.5 py-1 font-medium"
               >
                 Constellation
               </button>
@@ -276,7 +270,7 @@ export const ParlorLedgerSection: React.FC<ParlorLedgerSectionProps> = ({
               </div>
             ) : (
             /* Ledger Index List */
-            <div className="lg:col-span-5 max-h-[540px] overflow-y-auto pr-1 divide-y divide-[#FAF5E8]/10 border-t border-b border-[#FAF5E8]/12">
+            <div className="scrollbar-quiet lg:col-span-5 max-h-[540px] overflow-y-auto pr-1 divide-y divide-[#FAF5E8]/10 border-t border-b border-[#FAF5E8]/12">
               {filteredRelationships.map((rel) => {
                 const isSelected = activeRelationship?.id === rel.id;
                 const aCard = cardsById.get(rel.cards[0]);
@@ -377,7 +371,7 @@ export const ParlorLedgerSection: React.FC<ParlorLedgerSectionProps> = ({
                       <button
                         type="button"
                         onClick={() => onInspectCardId(cardA.id)}
-                        className="mt-2.5 inline-flex items-center gap-1 text-[11px] font-medium text-[#E6C580] hover:text-[#F4D898] underline-offset-4 hover:underline"
+                        className="rr-link mt-2.5 text-[11px] font-medium"
                       >
                         <span>Inspect Plate</span>
                         <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
@@ -416,7 +410,7 @@ export const ParlorLedgerSection: React.FC<ParlorLedgerSectionProps> = ({
                       <button
                         type="button"
                         onClick={() => onInspectCardId(cardB.id)}
-                        className="mt-2.5 inline-flex items-center gap-1 text-[11px] font-medium text-[#E6C580] hover:text-[#F4D898] underline-offset-4 hover:underline"
+                        className="rr-link mt-2.5 text-[11px] font-medium"
                       >
                         <span>Inspect Plate</span>
                         <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
@@ -456,7 +450,7 @@ export const ParlorLedgerSection: React.FC<ParlorLedgerSectionProps> = ({
               onClick={handleRevealNext}
               disabled={revealedCount >= activeHand.beats.length}
               data-testid="marked-hand-next-btn"
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-[#C89B54] px-3.5 py-1.5 text-xs font-semibold text-[#111915] hover:bg-[#D7AC67] disabled:opacity-40 transition-colors whitespace-nowrap shrink-0"
+              className="rr-btn-primary min-h-[38px] px-3.5 py-1.5 text-xs shrink-0"
             >
               <Eye className="h-3.5 w-3.5" aria-hidden="true" />
               <span>
@@ -472,7 +466,7 @@ export const ParlorLedgerSection: React.FC<ParlorLedgerSectionProps> = ({
                 setFocusedBeatIdx(activeHand.beats.length - 1);
               }}
               disabled={revealedCount >= activeHand.beats.length}
-              className="inline-flex min-h-[38px] items-center rounded-lg border border-[#FAF5E8]/16 px-3 py-1.5 text-xs font-medium text-[#E8DFCB] hover:border-[#C89B54]/50 hover:text-[#FAF5E8] disabled:opacity-35 transition-colors whitespace-nowrap shrink-0"
+              className="rr-btn-secondary min-h-[38px] px-3 py-1.5 text-xs shrink-0"
             >
               Reveal All
             </button>
@@ -483,7 +477,7 @@ export const ParlorLedgerSection: React.FC<ParlorLedgerSectionProps> = ({
                 setFocusedBeatIdx(0);
               }}
               disabled={revealedCount === 0}
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#FAF5E8]/14 px-3 py-1.5 text-xs font-medium text-[#B9B0A0] hover:text-[#FAF5E8] disabled:opacity-35 transition-colors whitespace-nowrap shrink-0"
+              className="rr-btn-ghost min-h-[38px] px-3 py-1.5 text-xs shrink-0"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Reset</span>
@@ -596,7 +590,7 @@ export const ParlorLedgerSection: React.FC<ParlorLedgerSectionProps> = ({
                   <button
                     type="button"
                     onClick={() => onInspectCardId(focusedBeatCard.id)}
-                    className="inline-flex items-center gap-1 font-medium text-[#E6C580] hover:text-[#F4D898] underline-offset-4 hover:underline"
+                    className="rr-link text-xs font-medium"
                   >
                     <span>Inspect Plate &amp; Ties</span>
                     <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
