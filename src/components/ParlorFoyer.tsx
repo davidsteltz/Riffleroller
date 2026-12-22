@@ -177,7 +177,7 @@ export const ParlorFoyer: React.FC<ParlorFoyerProps> = ({
           </p>
 
           <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#C9C0B0]">
-            A quiet tabletop parlor for woodblock playing cards, polyhedral dice, and the archive behind them. Built for two thumbs, touch, keyboard, or controller—choose where you would like to begin.
+            A tactile parlor for cards, dice, and the archive behind them. Built for touch, keyboard, or controller—choose where to begin.
           </p>
         </header>
 
