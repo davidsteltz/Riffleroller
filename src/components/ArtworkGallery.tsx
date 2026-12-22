@@ -34,7 +34,7 @@ import {
 } from '../data/relationships';
 import { ParlorLedgerSection } from './ParlorLedgerSection';
 import { BroadsidePressModal } from './BroadsidePressModal';
-import { RRMonogramMark } from './RRMonogramMark';
+import { RRMonogramMark, RRVectorMonogram } from './RRMonogramMark';
 import { EXHIBITION_WALKS } from '../data/exhibitions';
 import { generateDailyBroadside } from '../engine/vignettePress';
 
@@ -1046,9 +1046,12 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
           <button
             type="button"
             onClick={onBackToTable}
-            className="font-display wordmark-display text-[1.45rem] sm:text-[1.75rem] font-semibold text-[#FAF5E8] whitespace-nowrap shrink-0 hover:text-[#F0D18D] transition-colors"
+            className="inline-flex items-center gap-2 font-display wordmark-display text-[1.45rem] sm:text-[1.75rem] font-semibold text-[#FAF5E8] whitespace-nowrap shrink-0 hover:text-[#F0D18D] transition-colors"
           >
-            Riffleroller<sup className="ml-[1px] align-super font-sans text-[0.38em] font-semibold tracking-normal opacity-80">™</sup>
+            <RRVectorMonogram className="h-[1.02em] w-auto shrink-0" />
+            <span>
+              Riffleroller<sup className="ml-[1px] align-super font-sans text-[0.38em] font-semibold tracking-normal opacity-80">™</sup>
+            </span>
           </button>
 
           <nav
