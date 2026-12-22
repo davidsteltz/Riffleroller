@@ -463,10 +463,16 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
       id: card.id,
       card,
       sectionLabel: 'Standard 52',
-      caption: card.shortRank === 'A' ? 'Signature engraved Ace plate' : 'Copperplate pip layout over compass-rose watermark',
+      caption: card.shortRank === 'A' ? 'Bespoke woodblock Ace plate' : 'Copperplate pip layout over compass-rose watermark',
       note:
         card.id === 'std-spades-a'
-          ? 'The centerpiece woodcut Ace of Spades sets the ink weight and frame proportions across the entire Standard 52 deck.'
+          ? 'The centerpiece woodcut Ace of Spades—bearing an engraved watching eye nestled within the bosom of the spade—sets the ink weight and frame proportions across Standard 52.'
+          : card.id === 'std-hearts-a'
+          ? 'Bespoke crimson-vermilion woodblock Ace of Hearts centered on an embossed rose wax seal inside a baroque acanthus wreath.'
+          : card.id === 'std-clubs-a'
+          ? 'Bespoke charcoal-and-gilt woodblock Ace of Clubs crowned with oak leaves, acorns, and a rising botanical shoot.'
+          : card.id === 'std-diamonds-a'
+          ? 'Bespoke carmine-vermilion woodblock Ace of Diamonds cut with radial burin gemstone facets and gilded filigree bevels.'
           : 'Minor cards pair individually hatched copperplate pips with a subtle oval compass-rose watermark impressed onto warm rag stock.',
       ...withLore(card),
     }));
@@ -518,13 +524,17 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
         sectionLabel: 'Euchre 24 · Bespoke Parlor Edition',
         caption:
           card.id === 'euc-spades-a'
-            ? 'Victorian plum-blossom Ace of Spades'
-            : card.shortRank === 'A'
-            ? 'Lozenge medallion Ace over damask'
+            ? 'Victorian plum-blossom woodblock Ace'
+            : card.id === 'euc-hearts-a'
+            ? 'Burgundy water-ring woodblock Ace'
+            : card.id === 'euc-clubs-a'
+            ? 'Slate-teal plumwood bud woodblock Ace'
+            : card.id === 'euc-diamonds-a'
+            ? 'Ring-prong crimson ember woodblock Ace'
             : 'Parlor pip plate over quatrefoil watermark',
         note:
-          card.id === 'euc-spades-a'
-            ? 'Created exclusively for the Euchre 24 edition, framed in imperial plum and antique brass beneath the Plum Medallion back.'
+          card.shortRank === 'A'
+            ? 'Bespoke Victorian woodblock Ace plate cut exclusively for the Euchre 24 edition, pairing dense plum-blossom trellis scrollwork with burnished antique brass.'
             : 'Distinct Euchre suit glyphs sit over a Victorian quatrefoil damask watermark, completely independent from the Standard 52 deck.',
         ...withLore(card),
       })),
@@ -577,15 +587,23 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
       sectionLabel: 'Baraja Española · Highlights',
       caption:
         card.suit === 'Oros' && card.numericValue === 1
-          ? 'Six-pointed star solar coin'
-          : card.numericValue === 1
-          ? 'Ornate suit Ace plate'
+          ? 'Six-pointed star solar woodblock Ace'
+          : card.suit === 'Copas' && card.numericValue === 1
+          ? 'Mudéjar arch & chalice woodblock Ace'
+          : card.suit === 'Espadas' && card.numericValue === 1
+          ? 'Crowned Toledo rapier woodblock Ace'
+          : card.suit === 'Bastos' && card.numericValue === 1
+          ? 'Live-oak ironwood club woodblock Ace'
           : 'Mudéjar rosette watermark',
       note:
-        card.suit === 'Oros'
-          ? 'Features the six-pointed star (hexagram) embossed inside the golden sun coin over an eight-point Mudéjar rosette watermark, framed by an uninterrupted border line (la pinta — zero breaks).'
-          : `Framed by the traditional interrupted border line (la pinta — ${
+        card.suit === 'Oros' && card.numericValue === 1
+          ? 'Bespoke Castilian woodblock plate featuring the six-pointed star (hexagram) and meteorite mint-mark inside a crowned sunburst coin, framed by an uninterrupted la pinta border.'
+          : card.numericValue === 1
+          ? `Bespoke hand-colored Iberian woodblock Ace plate framed by the traditional interrupted la pinta border (${
               card.suit === 'Copas' ? '1 break' : card.suit === 'Espadas' ? '2 breaks' : '3 breaks'
+            }).`
+          : `Framed by the traditional interrupted border line (la pinta — ${
+              card.suit === 'Oros' ? 'zero breaks' : card.suit === 'Copas' ? '1 break' : card.suit === 'Espadas' ? '2 breaks' : '3 breaks'
             }) with woodcut suit marks and burin-hatched bevels.`,
       ...withLore(card),
     }));
@@ -696,7 +714,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
         card: findStd('Spades', 'A'),
         sectionLabel: 'Featured Specimen',
         caption: 'Ace of Spades',
-        note: 'Central woodcut engraving anchoring the Standard 52 deck.',
+        note: 'Central woodcut engraving with an engraved eye nestled in the bosom of the spade, anchoring Standard 52.',
         ...withLore(findStd('Spades', 'A')),
       },
       {

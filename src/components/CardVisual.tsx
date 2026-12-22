@@ -13,7 +13,10 @@ import courtJackArt from '../assets/images/court_jack_woodcut_1797871499963.jpg'
 import spanishCaballoArt from '../assets/images/spanish_caballo_woodcut_1797871502034.jpg';
 import spanishSotaArt from '../assets/images/spanish_sota_woodcut_1797874137836.jpg';
 import spanishReyArt from '../assets/images/spanish_rey_woodcut_1797874138572.jpg';
-import aceSpadesArt from '../assets/images/ace_spades_woodcut_1797874140418.jpg';
+import aceSpadesArt from '../assets/images/ace_spades_eye_1797923080982.jpg';
+import aceHeartsArt from '../assets/images/ace_hearts_woodcut_1797923082636.jpg';
+import aceClubsArt from '../assets/images/ace_clubs_woodcut_1797923085751.jpg';
+import aceDiamondsArt from '../assets/images/ace_diamonds_woodcut_1797923084409.jpg';
 import jackSpadesArt from '../assets/images/jack_spades_woodcut_1797877302209.jpg';
 import queenSpadesArt from '../assets/images/queen_spades_woodcut_1797877302931.jpg';
 import kingSpadesArt from '../assets/images/king_spades_woodcut_1797877304744.jpg';
@@ -33,6 +36,13 @@ import sotaBastosArt from '../assets/images/sota_bastos_woodcut_1797877338498.jp
 import caballoBastosArt from '../assets/images/caballo_bastos_woodcut_1797877336750.jpg';
 import reyBastosArt from '../assets/images/rey_bastos_woodcut_1797877338138.jpg';
 import euchreAceSpadesArt from '../assets/images/euchre_ace_spades_1797901131791.jpg';
+import euchreAceHeartsArt from '../assets/images/euchre_ace_hearts_1797924010079.jpg';
+import euchreAceClubsArt from '../assets/images/euchre_ace_clubs_1797924010603.jpg';
+import euchreAceDiamondsArt from '../assets/images/euchre_ace_diamonds_1797924012647.jpg';
+import spanishAceOrosArt from '../assets/images/spanish_ace_oros_1797924059322.jpg';
+import spanishAceCopasArt from '../assets/images/spanish_ace_copas_1797924060128.jpg';
+import spanishAceEspadasArt from '../assets/images/spanish_ace_espadas_1797924061751.jpg';
+import spanishAceBastosArt from '../assets/images/spanish_ace_bastos_1797924070324.jpg';
 import euchreJackSpadesArt from '../assets/images/euchre_jack_spades_1797901131383.jpg';
 import euchreQueenSpadesArt from '../assets/images/euchre_queen_spades_1797901132472.jpg';
 import euchreKingSpadesArt from '../assets/images/euchre_king_spades_1797901133051.jpg';
@@ -47,6 +57,7 @@ import euchreQueenDiamondsArt from '../assets/images/euchre_queen_diamonds_17979
 import euchreKingDiamondsArt from '../assets/images/euchre_king_diamonds_1797901162228.jpg';
 import { TarotIllustration } from './TarotArt';
 import { CourtPortraitFrame } from './CourtPortraitFrame';
+import { EuchreAceEmblem, SpanishAceEmblem } from './AceWoodblockEmblems';
 
 interface CourtPortraitEntry {
   src: string;
@@ -879,72 +890,113 @@ const CourtMedallion: React.FC<{ card: PlayingCard }> = ({ card }) => {
   );
 };
 
+const STANDARD_ACE_ART: Record<string, string> = {
+  Spades: aceSpadesArt,
+  Hearts: aceHeartsArt,
+  Clubs: aceClubsArt,
+  Diamonds: aceDiamondsArt,
+};
+
+const EUCHRE_ACE_ART: Record<string, { src: string; className: string }> = {
+  Spades: {
+    src: euchreAceSpadesArt,
+    className:
+      'h-[112%] w-[112%] contrast-[1.32] brightness-[1.15] saturate-[0.72] scale-[1.12] [clip-path:inset(6%_7%_6%_7%)] [mask-image:radial-gradient(ellipse_62%_64%_at_50%_50%,black_78%,transparent_100%)]',
+  },
+  Hearts: {
+    src: euchreAceHeartsArt,
+    className:
+      'h-[108%] w-[108%] contrast-[1.16] brightness-[1.1] saturate-[1.05] [mask-image:radial-gradient(ellipse_64%_66%_at_50%_50%,black_80%,transparent_100%)]',
+  },
+  Clubs: {
+    src: euchreAceClubsArt,
+    className:
+      'h-[110%] w-[110%] contrast-[1.18] brightness-[1.1] saturate-[1.04] scale-[1.06] [clip-path:inset(5%_6%_5%_6%)] [mask-image:radial-gradient(ellipse_62%_64%_at_50%_50%,black_78%,transparent_100%)]',
+  },
+  Diamonds: {
+    src: euchreAceDiamondsArt,
+    className:
+      'h-[110%] w-[110%] contrast-[1.18] brightness-[1.1] saturate-[1.06] scale-[1.06] [clip-path:inset(5%_6%_5%_6%)] [mask-image:radial-gradient(ellipse_62%_64%_at_50%_50%,black_78%,transparent_100%)]',
+  },
+};
+
+const SPANISH_ACE_ART: Record<string, { src: string; className: string }> = {
+  Oros: {
+    src: spanishAceOrosArt,
+    className:
+      'h-[108%] w-[108%] contrast-[1.16] brightness-[1.11] saturate-[1.06] [clip-path:inset(4%_5%_4%_5%)]',
+  },
+  Copas: {
+    src: spanishAceCopasArt,
+    className:
+      'h-[104%] w-[104%] contrast-[1.1] brightness-[1.08] saturate-[1.05] scale-[1.2] [clip-path:inset(9%_12%_9%_12%)]',
+  },
+  Espadas: {
+    src: spanishAceEspadasArt,
+    className:
+      'h-[108%] w-[108%] contrast-[1.16] brightness-[1.1] saturate-[1.06] [clip-path:inset(4.5%_5.5%_4.5%_5.5%)]',
+  },
+  Bastos: {
+    src: spanishAceBastosArt,
+    className:
+      'h-[108%] w-[108%] contrast-[1.16] brightness-[1.1] saturate-[1.05] [clip-path:inset(4.5%_5.5%_4.5%_5.5%)]',
+  },
+};
+
 /** Heirloom engraved Ace centerpiece with unique woodcut artwork for Standard & Euchre Aces */
 const AceCenterpiece: React.FC<{ card: PlayingCard }> = ({ card }) => {
-  const [imgError, setImgError] = useState(false);
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const isEuchre = card.deckType === 'euchre';
   const { wash } = getSuitHex(card);
 
-  if (card.suit === 'Spades' && !imgError) {
+  const euchreSpec = isEuchre ? EUCHRE_ACE_ART[card.suit] ?? null : null;
+  const standardSrc = !isEuchre ? STANDARD_ACE_ART[card.suit] ?? null : null;
+  const woodcutSrc = euchreSpec ? euchreSpec.src : standardSrc;
+
+  if (woodcutSrc && failedSrc !== woodcutSrc) {
+    const isRedSuit = card.suit === 'Hearts' || card.suit === 'Diamonds';
+    const imgClasses = euchreSpec
+      ? euchreSpec.className
+      : `h-[112%] w-[112%] [mask-image:radial-gradient(ellipse_62%_64%_at_50%_50%,black_78%,transparent_100%)] ${
+          isRedSuit
+            ? 'contrast-[1.18] brightness-[1.09] saturate-[1.08]'
+            : 'sepia-[0.06] contrast-[1.2] brightness-[1.1]'
+        }`;
+
     return (
       <div className="relative flex h-full w-full items-center justify-center overflow-hidden">
         <img
-          src={isEuchre ? euchreAceSpadesArt : aceSpadesArt}
+          src={woodcutSrc}
           alt={card.name}
           referrerPolicy="no-referrer"
-          onError={() => setImgError(true)}
-          className={`h-[112%] w-[112%] max-w-none object-contain mix-blend-multiply select-none pointer-events-none ${
-            isEuchre
-              ? 'contrast-[1.28] brightness-[1.12] saturate-[0.72] scale-[1.12]'
-              : 'sepia-[0.16] contrast-[1.18] brightness-[1.03]'
-          }`}
+          onError={() => setFailedSrc(woodcutSrc)}
+          className={`max-w-none object-contain mix-blend-multiply select-none pointer-events-none ${imgClasses}`}
         />
+      </div>
+    );
+  }
+
+  if (isEuchre) {
+    return (
+      <div className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-[6px] px-1">
+        <MinorCardWatermark variant="euchre" suit={card.suit} isAce />
+        <div className="relative z-10 flex h-full w-full items-center justify-center">
+          <EuchreAceEmblem suit={card.suit} />
+        </div>
       </div>
     );
   }
 
   return (
     <div className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-[6px]">
-      <MinorCardWatermark variant={isEuchre ? 'euchre' : 'french'} suit={card.suit} isAce />
+      <MinorCardWatermark variant="french" suit={card.suit} isAce />
       <svg viewBox="0 0 110 130" className="pointer-events-none absolute h-[132px] w-[112px] sm:h-[146px] sm:w-[124px]" aria-hidden="true">
-        {isEuchre ? (
-          <>
-            <path d="M55 14 L96 65 L55 116 L14 65 Z" fill="rgba(59,24,69,0.08)" stroke="#3B1845" strokeWidth="1.15" />
-            <path d="M55 24 L86 65 L55 106 L24 65 Z" fill="none" stroke="#B88E38" strokeWidth="0.95" strokeDasharray="3 2" />
-            <circle cx="55" cy="65" r="34" fill="none" stroke="#B88E38" strokeWidth="0.85" />
-            <circle cx="55" cy="65" r="46" fill="none" stroke="#3B1845" strokeWidth="0.55" opacity="0.45" strokeDasharray="1.5 3" />
-          </>
-        ) : (
-          <>
-            <circle cx="55" cy="65" r="48" fill="none" stroke="#9F7832" strokeWidth="0.7" strokeDasharray="1.8 2.8" opacity="0.62" />
-            <circle cx="55" cy="65" r="43" fill={wash} stroke="#A87E32" strokeWidth="1.15" />
-            <circle cx="55" cy="65" r="36" fill="none" stroke="#A87E32" strokeWidth="0.95" strokeDasharray="3 2" />
-            <circle cx="55" cy="65" r="31.5" fill="none" stroke="#A87E32" strokeWidth="0.65" opacity="0.7" />
-            {Array.from({ length: 12 }).map((_, i) => {
-              const a = (i * 30 * Math.PI) / 180;
-              const inner = i % 3 === 0 ? 44 : 45.5;
-              const outer = i % 3 === 0 ? 53 : 49.5;
-              return (
-                <line
-                  key={i}
-                  x1={55 + Math.cos(a) * inner}
-                  y1={65 + Math.sin(a) * inner}
-                  x2={55 + Math.cos(a) * outer}
-                  y2={65 + Math.sin(a) * outer}
-                  stroke="#9F7832"
-                  strokeWidth={i % 3 === 0 ? '1.3' : '0.8'}
-                  strokeLinecap="round"
-                />
-              );
-            })}
-          </>
-        )}
+        <circle cx="55" cy="65" r="48" fill="none" stroke="#9F7832" strokeWidth="0.7" strokeDasharray="1.8 2.8" opacity="0.62" />
+        <circle cx="55" cy="65" r="43" fill={wash} stroke="#A87E32" strokeWidth="1.15" />
+        <circle cx="55" cy="65" r="36" fill="none" stroke="#A87E32" strokeWidth="0.95" strokeDasharray="3 2" />
+        <circle cx="55" cy="65" r="31.5" fill="none" stroke="#A87E32" strokeWidth="0.65" opacity="0.7" />
       </svg>
-      {isEuchre ? (
-        <EuchreSuitGlyph suit={card.suit} className="relative h-14 w-14 sm:h-[64px] sm:w-[64px] drop-shadow-[0_2px_2.5px_rgba(0,0,0,0.2)]" />
-      ) : (
-        <FrenchSuitGlyph suit={card.suit} className="relative h-14 w-14 sm:h-[64px] sm:w-[64px] drop-shadow-[0_2px_2.5px_rgba(0,0,0,0.2)]" />
-      )}
+      <FrenchSuitGlyph suit={card.suit} className="relative h-14 w-14 sm:h-[64px] sm:w-[64px] drop-shadow-[0_2px_2.5px_rgba(0,0,0,0.2)]" />
     </div>
   );
 };
@@ -1111,31 +1163,30 @@ export const SpanishSuitGlyph: React.FC<{ suit: string; className?: string }> = 
 };
 
 const SpanishPipField: React.FC<{ suit: string; value: number }> = ({ suit, value }) => {
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+
   if (value === 1) {
+    const aceSpec = SPANISH_ACE_ART[suit];
+    if (aceSpec && failedSrc !== aceSpec.src) {
+      return (
+        <div className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-[4px]">
+          <img
+            src={aceSpec.src}
+            alt={`As de ${suit}`}
+            referrerPolicy="no-referrer"
+            onError={() => setFailedSrc(aceSpec.src)}
+            className={`max-w-none object-contain mix-blend-multiply select-none pointer-events-none ${aceSpec.className}`}
+          />
+        </div>
+      );
+    }
+
     return (
-      <div className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-[4px]">
+      <div className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-[4px] px-0.5">
         <MinorCardWatermark variant="spanish" suit={suit} isAce />
-        <svg viewBox="0 0 104 124" className="pointer-events-none absolute h-[126px] w-[106px]" aria-hidden="true">
-          <circle cx="52" cy="62" r="44" fill="none" stroke="#9F7832" strokeWidth="0.7" strokeDasharray="1.8 2.6" opacity="0.65" />
-          <circle cx="52" cy="62" r="39" fill="rgba(182,137,61,0.09)" stroke="#9F7832" strokeWidth="1.2" strokeDasharray="3 2.2" />
-          <circle cx="52" cy="62" r="32" fill="none" stroke="#9F7832" strokeWidth="0.95" />
-          {Array.from({ length: 8 }).map((_, i) => {
-            const a = (i * 45 * Math.PI) / 180;
-            return (
-              <line
-                key={i}
-                x1={52 + Math.cos(a) * 40}
-                y1={62 + Math.sin(a) * 40}
-                x2={52 + Math.cos(a) * 48}
-                y2={62 + Math.sin(a) * 48}
-                stroke="#9F7832"
-                strokeWidth="1.15"
-                strokeLinecap="round"
-              />
-            );
-          })}
-        </svg>
-        <SpanishSuitGlyph suit={suit} className="relative h-16 w-16 sm:h-[74px] sm:w-[74px] drop-shadow-[0_2px_2.5px_rgba(0,0,0,0.2)]" />
+        <div className="relative z-10 flex h-full w-full items-center justify-center">
+          <SpanishAceEmblem suit={suit} />
+        </div>
       </div>
     );
   }

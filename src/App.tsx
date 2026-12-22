@@ -130,7 +130,7 @@ export default function App() {
     document.title =
       route === 'gallery'
         ? 'The Woodblock Archive — Riffleroller™'
-        : 'Riffleroller™ — Tactile Card & Dice Parlor';
+        : 'Riffleroller™ — The art of chance.';
   }, [route]);
 
   const headroomRef = useRef(createNavHeadroomState(0));
