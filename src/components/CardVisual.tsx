@@ -225,7 +225,7 @@ export const CardBackArt: React.FC<CardBackProps> = ({ deckType, className = '',
         <RRMonogramMark
           variant="seal"
           backingColor={meta.medallionBacking}
-          className="h-[15%] w-auto aspect-square drop-shadow-[0_1px_1.5px_rgba(0,0,0,0.58)]"
+          className="h-[7.5%] w-auto aspect-square drop-shadow-[0_1px_1px_rgba(0,0,0,0.62)]"
         />
       </div>
 

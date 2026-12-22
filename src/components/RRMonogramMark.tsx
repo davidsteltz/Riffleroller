@@ -212,23 +212,23 @@ export const RRMonogramMark: React.FC<RRMonogramMarkProps> = ({
       <circle cx="50" cy="50" r="45.5" fill={backingColor} />
 
       {/* Crisp dark rim + outer hot-stamped antique gold foil ring */}
-      <circle cx="50" cy="50" r="45.5" stroke="#1C1204" strokeWidth="4.2" />
-      <circle cx="50" cy="50" r="45.5" stroke={`url(#${foilId})`} strokeWidth="2.8" />
+      <circle cx="50" cy="50" r="45.5" stroke="#1C1204" strokeWidth="5.2" />
+      <circle cx="50" cy="50" r="45.5" stroke={`url(#${foilId})`} strokeWidth="3.8" />
 
-      {/* Dark recessed stamp groove & fine inner hairline ring */}
-      <circle cx="50" cy="50" r="39.5" stroke="rgba(10,7,2,0.78)" strokeWidth="2.5" />
-      <circle cx="50" cy="50" r="39.5" stroke={`url(#${foilId})`} strokeWidth="1.35" />
+      {/* Fine recessed groove & inner hairline ring */}
+      <circle cx="50" cy="50" r="39" stroke="rgba(10,7,2,0.78)" strokeWidth="2.6" />
+      <circle cx="50" cy="50" r="39" stroke={`url(#${foilId})`} strokeWidth="1.6" />
 
       {/* Diagonal press sheen inside recess */}
-      <circle cx="50" cy="50" r="39.5" fill={`url(#${foilSheenId})`} />
+      <circle cx="50" cy="50" r="39" fill={`url(#${foilSheenId})`} />
 
       {/* Exact interlocking RR cipher extracted directly from the Standard Ace of Spades */}
       <image
         href={rrCipherFoil}
-        x="21"
-        y="18.2"
-        width="58"
-        height="63.6"
+        x="18"
+        y="14.9"
+        width="64"
+        height="70.2"
         preserveAspectRatio="xMidYMid meet"
       />
     </svg>
