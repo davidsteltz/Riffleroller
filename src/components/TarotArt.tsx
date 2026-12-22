@@ -361,229 +361,534 @@ const TarotMinorWatermark: React.FC<{ suit: string; isAce?: boolean }> = ({ suit
   );
 };
 
+const polarPt = (cx: number, cy: number, r: number, deg: number): [number, number] => {
+  const rad = (deg * Math.PI) / 180;
+  return [+(cx + Math.cos(rad) * r).toFixed(2), +(cy + Math.sin(rad) * r).toFixed(2)];
+};
+
+const starPoints = (cx: number, cy: number, outerR: number, innerR: number, count: number, startDeg = -90): string => {
+  const pts: string[] = [];
+  for (let i = 0; i < count * 2; i += 1) {
+    const r = i % 2 === 0 ? outerR : innerR;
+    const [x, y] = polarPt(cx, cy, r, startDeg + (i * 180) / count);
+    pts.push(`${x},${y}`);
+  }
+  return pts.join(' ');
+};
+
+const regularPentagramPoints = (cx: number, cy: number, r: number, startDeg = 90): string =>
+  [0, 144, 288, 432, 576]
+    .map((step) => polarPt(cx, cy, r, startDeg + step).join(','))
+    .join(' ');
+
+const miniFourPointStar = (cx: number, cy: number, r: number, inner = 0.28): string => {
+  const ir = r * inner;
+  return `M${cx} ${cy - r} L${cx + ir} ${cy - ir} L${cx + r} ${cy} L${cx + ir} ${cy + ir} L${cx} ${cy + r} L${cx - ir} ${cy + ir} L${cx - r} ${cy} L${cx - ir} ${cy - ir} Z`;
+};
+
 /** Engraved woodcut esoteric emblem seated inside the open cathedral window of each Major Arcana plate */
 const renderMajorEmblem = (idx: number) => {
   switch (idx) {
-    case 0: // The Fool
+    case 0: // The Fool — traveler's staff, tied satchel, alpine ridge & radiant sun
       return (
         <>
-          <circle cx="52" cy="20" r="8" fill="#D4A33A" opacity="0.35" stroke="currentColor" strokeWidth="1.8" />
-          <path d="M12 64 L34 40 L42 64 Z" fill="currentColor" opacity="0.22" stroke="currentColor" strokeWidth="2" />
-          <path d="M36 28 Q45 21 50 30 Q43 37 36 28 Z" fill="#FAF4E6" stroke="#9A2426" strokeWidth="1.8" />
-          <line x1="36" y1="28" x2="26" y2="44" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          {/* Rising morning sun with 8 crisp short rays */}
+          <circle cx="53" cy="22" r="6.2" fill="#D4A33A" fillOpacity="0.4" stroke="currentColor" strokeWidth="1.5" />
+          {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => {
+            const [x1, y1] = polarPt(53, 22, 8.2, deg);
+            const [x2, y2] = polarPt(53, 22, deg % 90 === 0 ? 11 : 9.8, deg);
+            return <line key={deg} x1={x1} y1={y1} x2={x2} y2={y2} stroke="currentColor" strokeWidth="1.15" strokeLinecap="round" />;
+          })}
+          {/* Dual-peak cliff & sunlit/shaded ridge facet */}
+          <path d="M14 58 L32 37 L48 58 Z" fill="currentColor" fillOpacity="0.16" stroke="currentColor" strokeWidth="1.65" strokeLinejoin="round" />
+          <path d="M32 37 L36.5 58 H48 Z" fill="currentColor" fillOpacity="0.24" stroke="none" />
+          <path d="M36 58 L50 44 L64 58 Z" fill="currentColor" fillOpacity="0.12" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
+          <line x1="12" y1="58" x2="66" y2="58" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+          {/* Pilgrim's staff cleanly framed in open sky left of sun & knotted cloth bindle */}
+          <line x1="17.5" y1="36.5" x2="39" y2="21.5" stroke="currentColor" strokeWidth="2.05" strokeLinecap="round" />
+          <circle cx="39" cy="21.5" r="1.45" fill="currentColor" />
+          <path d="M23.5 32.5 C20 35.8 21.8 41.2 26.8 40.4 C30.4 39.6 30.2 33.8 23.5 32.5 Z" fill="#FAF4E6" stroke="#9A2426" strokeWidth="1.55" strokeLinejoin="round" />
+          <path d="M23.5 32.5 L26.2 36.2" stroke="#9A2426" strokeWidth="1.1" strokeLinecap="round" />
+          <circle cx="23.5" cy="32.5" r="1.55" fill="#D4A33A" stroke="currentColor" strokeWidth="1" />
         </>
       );
-    case 1: // The Magician
+    case 1: // The Magician — symmetric lemniscate, brass-tipped wand & balanced elemental altar
       return (
         <>
-          <path d="M22 22 C22 14 34 14 40 22 C46 30 58 30 58 22 C58 14 46 14 40 22 C34 30 22 30 22 22 Z" fill="none" stroke="currentColor" strokeWidth="2.1" />
-          <line x1="40" y1="30" x2="40" y2="62" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" />
-          <circle cx="23" cy="50" r="5" fill="#D4A33A" opacity="0.3" stroke="currentColor" strokeWidth="1.7" />
-          <polygon points="57,45 62,55 52,55" fill="none" stroke="currentColor" strokeWidth="1.7" />
-        </>
-      );
-    case 2: // The High Priestess
-      return (
-        <>
-          <rect x="16" y="16" width="9" height="46" fill="currentColor" opacity="0.26" stroke="currentColor" strokeWidth="1.8" />
-          <rect x="55" y="16" width="9" height="46" fill="#FAF4E6" stroke="currentColor" strokeWidth="1.8" />
-          <circle cx="40" cy="30" r="8" fill="#D4A33A" opacity="0.28" stroke="currentColor" strokeWidth="1.8" />
-          <path d="M31 54 A11 11 0 0 0 49 54 A8.5 8.5 0 0 1 31 54 Z" fill="currentColor" opacity="0.82" />
-        </>
-      );
-    case 3: // The Empress
-      return (
-        <>
-          <circle cx="40" cy="33" r="13" fill="#D4A33A" opacity="0.28" stroke="currentColor" strokeWidth="2.2" />
-          <line x1="40" y1="46" x2="40" y2="64" stroke="currentColor" strokeWidth="2.2" />
-          <line x1="31" y1="55" x2="49" y2="55" stroke="currentColor" strokeWidth="2.2" />
-          <circle cx="27" cy="16" r="2.3" fill="#9A2426" />
-          <circle cx="40" cy="12" r="2.7" fill="#9A2426" />
-          <circle cx="53" cy="16" r="2.3" fill="#9A2426" />
-        </>
-      );
-    case 4: // The Emperor
-      return (
-        <>
-          <path d="M22 61 V26 L40 14 L58 26 V61 Z" fill="currentColor" opacity="0.16" stroke="currentColor" strokeWidth="2" />
-          <circle cx="40" cy="34" r="7" fill="#D4A33A" opacity="0.32" stroke="currentColor" strokeWidth="2" />
-          <line x1="40" y1="41" x2="40" y2="57" stroke="currentColor" strokeWidth="2.2" />
-          <line x1="32" y1="48" x2="48" y2="48" stroke="currentColor" strokeWidth="2.2" />
-        </>
-      );
-    case 5: // The Hierophant
-      return (
-        <>
-          <line x1="40" y1="12" x2="40" y2="60" stroke="currentColor" strokeWidth="2.5" />
-          <line x1="32" y1="20" x2="48" y2="20" stroke="currentColor" strokeWidth="2" />
-          <line x1="28" y1="28" x2="52" y2="28" stroke="currentColor" strokeWidth="2" />
-          <line x1="24" y1="36" x2="56" y2="36" stroke="currentColor" strokeWidth="2" />
-          <circle cx="26" cy="54" r="4.8" fill="#D4A33A" opacity="0.3" stroke="currentColor" strokeWidth="1.7" />
-          <circle cx="54" cy="54" r="4.8" fill="#D4A33A" opacity="0.3" stroke="currentColor" strokeWidth="1.7" />
-        </>
-      );
-    case 6: // The Lovers
-      return (
-        <>
-          <circle cx="40" cy="23" r="10" fill="#D4A33A" opacity="0.38" stroke="currentColor" strokeWidth="1.9" />
-          <path d="M40 9 V12 M26 15 L28 17 M54 15 L52 17" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-          <path d="M23 56 Q40 36 57 56" fill="none" stroke="currentColor" strokeWidth="1.8" />
-          <circle cx="26" cy="54" r="5.5" fill="#9A2426" opacity="0.22" stroke="#9A2426" strokeWidth="1.9" />
-          <circle cx="54" cy="54" r="5.5" fill="#1C3563" opacity="0.22" stroke="#1C3563" strokeWidth="1.9" />
-        </>
-      );
-    case 7: // The Chariot
-      return (
-        <>
-          <path d="M18 22 H62 M24 15 L24 22 M56 15 L56 22" stroke="currentColor" strokeWidth="2" />
-          <circle cx="40" cy="46" r="15" fill="#D4A33A" opacity="0.18" stroke="currentColor" strokeWidth="2.2" />
-          <line x1="40" y1="31" x2="40" y2="61" stroke="currentColor" strokeWidth="1.6" />
-          <line x1="25" y1="46" x2="55" y2="46" stroke="currentColor" strokeWidth="1.6" />
-          <line x1="29" y1="35" x2="51" y2="57" stroke="currentColor" strokeWidth="1.4" />
-          <line x1="51" y1="35" x2="29" y2="57" stroke="currentColor" strokeWidth="1.4" />
-        </>
-      );
-    case 8: // Strength
-      return (
-        <>
-          <path d="M25 20 C25 13 35 13 40 20 C45 27 55 27 55 20 C55 13 45 13 40 20 C35 27 25 27 25 20 Z" fill="none" stroke="currentColor" strokeWidth="1.9" />
-          <circle cx="40" cy="45" r="13" fill="#D4A33A" opacity="0.28" stroke="currentColor" strokeWidth="2.2" />
-          <path d="M32 45 L40 35 L48 45 L40 55 Z" fill="none" stroke="#9A2426" strokeWidth="1.8" />
-        </>
-      );
-    case 9: // The Hermit
-      return (
-        <>
-          <polygon points="40,14 48,29 32,29" fill="#D4A33A" opacity="0.3" stroke="currentColor" strokeWidth="1.7" />
-          <polygon points="40,33 48,18 32,18" fill="#D4A33A" opacity="0.3" stroke="currentColor" strokeWidth="1.7" />
-          <path d="M12 62 L40 38 L68 62 Z" fill="currentColor" opacity="0.2" stroke="currentColor" strokeWidth="2" />
-        </>
-      );
-    case 10: // Wheel of Fortune
-      return (
-        <>
-          <circle cx="40" cy="40" r="22" fill="#D4A33A" opacity="0.18" stroke="currentColor" strokeWidth="2.2" />
-          <circle cx="40" cy="40" r="12" fill="none" stroke="currentColor" strokeWidth="1.6" />
-          <line x1="40" y1="18" x2="40" y2="62" stroke="currentColor" strokeWidth="1.6" />
-          <line x1="18" y1="40" x2="62" y2="40" stroke="currentColor" strokeWidth="1.6" />
-          <line x1="24" y1="24" x2="56" y2="56" stroke="currentColor" strokeWidth="1.3" />
-          <line x1="56" y1="24" x2="24" y2="56" stroke="currentColor" strokeWidth="1.3" />
-        </>
-      );
-    case 11: // Justice
-      return (
-        <>
-          <line x1="40" y1="12" x2="40" y2="62" stroke="currentColor" strokeWidth="2.5" />
-          <line x1="18" y1="28" x2="62" y2="28" stroke="currentColor" strokeWidth="2.2" />
-          <path d="M18 28 L12 46 H24 Z" fill="#D4A33A" opacity="0.28" stroke="currentColor" strokeWidth="1.7" />
-          <path d="M62 28 L56 46 H68 Z" fill="#D4A33A" opacity="0.28" stroke="currentColor" strokeWidth="1.7" />
-        </>
-      );
-    case 12: // The Hanged Man
-      return (
-        <>
-          <line x1="16" y1="18" x2="64" y2="18" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" />
-          <line x1="40" y1="18" x2="40" y2="44" stroke="currentColor" strokeWidth="2" />
-          <circle cx="40" cy="53" r="9.5" fill="#D4A33A" opacity="0.34" stroke="currentColor" strokeWidth="1.8" strokeDasharray="2.5 2" />
-          <circle cx="40" cy="53" r="3.4" fill="currentColor" />
-        </>
-      );
-    case 13: // Death
-      return (
-        <>
-          <circle cx="40" cy="30" r="12" fill="#FAF4E6" stroke="currentColor" strokeWidth="2" />
-          <circle cx="40" cy="30" r="5" fill="#9A2426" opacity="0.26" stroke="currentColor" strokeWidth="1.6" />
-          <line x1="12" y1="54" x2="68" y2="54" stroke="currentColor" strokeWidth="1.9" />
-          <path d="M27 54 A13 13 0 0 1 53 54" fill="#D4A33A" opacity="0.36" stroke="currentColor" strokeWidth="1.7" />
-        </>
-      );
-    case 14: // Temperance
-      return (
-        <>
-          <polygon points="16,21 31,21 23.5,35" fill="#D4A33A" opacity="0.28" stroke="currentColor" strokeWidth="1.8" />
-          <polygon points="49,47 64,47 56.5,61" fill="#D4A33A" opacity="0.28" stroke="currentColor" strokeWidth="1.8" />
-          <path d="M23.5 35 C25 46 55 36 56.5 47" fill="none" stroke="#1C3563" strokeWidth="2.5" strokeLinecap="round" />
-          <polygon points="40,12 46,23 34,23" fill="none" stroke="currentColor" strokeWidth="1.6" />
-        </>
-      );
-    case 15: // The Devil
-      return (
-        <>
-          <polygon
-            points="40,58 24,20 58,42 22,42 56,20"
-            fill="none"
-            stroke="#9A2426"
-            strokeWidth="1.9"
+          {/* Exact symmetric lemniscate infinity sign */}
+          <path
+            d="M40 20 C33.5 13 21.5 13 21.5 20 C21.5 27 33.5 27 40 20 C46.5 13 58.5 13 58.5 20 C58.5 27 46.5 27 40 20 Z"
+            fill="#D4A33A"
+            fillOpacity="0.16"
+            stroke="currentColor"
+            strokeWidth="1.75"
             strokeLinejoin="round"
           />
-          <circle cx="40" cy="38" r="21" fill="none" stroke="currentColor" strokeWidth="1.6" opacity="0.72" />
+          {/* Double-ended ceremonial wand with gilt collar beads */}
+          <line x1="40" y1="28.5" x2="40" y2="57" stroke="currentColor" strokeWidth="2.35" strokeLinecap="round" />
+          <circle cx="40" cy="28.5" r="2.2" fill="#FAF4E6" stroke="currentColor" strokeWidth="1.35" />
+          <ellipse cx="40" cy="41.5" rx="3" ry="1.5" fill="#D4A33A" fillOpacity="0.45" stroke="currentColor" strokeWidth="1.15" />
+          <circle cx="40" cy="57" r="1.9" fill="currentColor" />
+          {/* Balanced altar shelf & elemental symbols (Pentacle disc & Fire triangle) */}
+          <line x1="16" y1="57" x2="64" y2="57" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" />
+          <circle cx="24" cy="47.5" r="5.6" fill="#D4A33A" fillOpacity="0.34" stroke="currentColor" strokeWidth="1.5" />
+          <circle cx="24" cy="47.5" r="2.1" fill="none" stroke="currentColor" strokeWidth="1.05" />
+          <polygon points="56,42 61.5,52.2 50.5,52.2" fill="#D4A33A" fillOpacity="0.28" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+          <circle cx="56" cy="49" r="1.2" fill="currentColor" />
+          {/* Delicate top spark */}
+          <path d={miniFourPointStar(40, 20, 2.7, 0.35)} fill="currentColor" />
         </>
       );
-    case 16: // The Tower
+    case 2: // The High Priestess — twin temple pillars with capitals, horned crown & crescent
       return (
         <>
-          <rect x="29" y="28" width="22" height="34" fill="currentColor" opacity="0.22" stroke="currentColor" strokeWidth="2" />
-          <path d="M27 24 L33 17 L40 23 L47 17 L53 24" fill="none" stroke="currentColor" strokeWidth="2" />
-          <polyline points="60,11 45,26 52,27 36,44" fill="none" stroke="#A62024" strokeWidth="2.5" strokeLinejoin="round" />
+          {/* Threshold baseline */}
+          <line x1="13" y1="60" x2="67" y2="60" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+          {/* Left pillar (Boaz — shaded) */}
+          <rect x="16.5" y="21" width="7.5" height="36.5" fill="currentColor" fillOpacity="0.28" stroke="currentColor" strokeWidth="1.55" />
+          <path d="M14.5 21 H26 V18.2 H14.5 Z M14.5 57.5 H26 V60 H14.5 Z" fill="currentColor" fillOpacity="0.4" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
+          {/* Right pillar (Jachin — ivory) */}
+          <rect x="56" y="21" width="7.5" height="36.5" fill="#FAF4E6" stroke="currentColor" strokeWidth="1.55" />
+          <path d="M54 21 H65.5 V18.2 H54 Z M54 57.5 H65.5 V60 H54 Z" fill="#FAF4E6" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
+          {/* Horned lunar crown & full moon disc */}
+          <path d="M30 22 A11 11 0 0 0 50 22 A9.5 7.5 0 0 1 30 22 Z" fill="#D4A33A" fillOpacity="0.3" stroke="currentColor" strokeWidth="1.35" strokeLinejoin="round" />
+          <circle cx="40" cy="30" r="6.8" fill="#D4A33A" fillOpacity="0.42" stroke="currentColor" strokeWidth="1.6" />
+          <circle cx="40" cy="30" r="2.2" fill="#FAF4E6" stroke="currentColor" strokeWidth="0.9" />
+          {/* Symmetrical lower waxing/cradling crescent */}
+          <path d="M30 47.5 A10.8 10.8 0 0 0 50 47.5 A11.8 9.2 0 0 1 30 47.5 Z" fill="currentColor" fillOpacity="0.82" stroke="currentColor" strokeWidth="1.15" strokeLinejoin="round" />
+          <path d={miniFourPointStar(40, 44.5, 2.8, 0.3)} fill="#D4A33A" />
         </>
       );
-    case 17: // The Star
+    case 3: // The Empress — crowned Venus mirror-and-cross with arched 3-star diadem
       return (
         <>
-          <path
-            d="M40 14 L44 34 L64 38 L44 42 L40 62 L36 42 L16 38 L36 34 Z"
-            fill="#D4A33A"
-            opacity="0.38"
-            stroke="currentColor"
-            strokeWidth="1.9"
-          />
-          <circle cx="21" cy="21" r="2.3" fill="currentColor" />
-          <circle cx="59" cy="21" r="2.3" fill="currentColor" />
-          <circle cx="21" cy="55" r="2.3" fill="currentColor" />
-          <circle cx="59" cy="55" r="2.3" fill="currentColor" />
+          {/* Symmetrical 3-star arched diadem following the upper seal */}
+          <path d="M23.5 23 A19.5 19.5 0 0 1 56.5 23" fill="none" stroke="currentColor" strokeWidth="1.15" strokeDasharray="2 2.2" opacity="0.65" />
+          <path d={miniFourPointStar(40, 14.5, 4.1, 0.3)} fill="#9A2426" stroke="#9A2426" strokeWidth="0.5" />
+          <path d={miniFourPointStar(27, 19.5, 3.1, 0.3)} fill="#9A2426" />
+          <path d={miniFourPointStar(53, 19.5, 3.1, 0.3)} fill="#9A2426" />
+          {/* Double-ringed Venus mirror orb */}
+          <circle cx="40" cy="34.5" r="11.5" fill="#D4A33A" fillOpacity="0.34" stroke="currentColor" strokeWidth="1.9" />
+          <circle cx="40" cy="34.5" r="7.8" fill="#FAF4E6" fillOpacity="0.65" stroke="currentColor" strokeWidth="1.1" />
+          <path d={miniFourPointStar(40, 34.5, 3.4, 0.32)} fill="#D4A33A" stroke="currentColor" strokeWidth="0.6" />
+          {/* Flared cross stem & jeweled crossbar */}
+          <line x1="40" y1="46" x2="40" y2="61.5" stroke="currentColor" strokeWidth="2.15" strokeLinecap="round" />
+          <line x1="30.5" y1="53.2" x2="49.5" y2="53.2" stroke="currentColor" strokeWidth="2.15" strokeLinecap="round" />
+          <circle cx="30.5" cy="53.2" r="1.5" fill="#D4A33A" stroke="currentColor" strokeWidth="1" />
+          <circle cx="49.5" cy="53.2" r="1.5" fill="#D4A33A" stroke="currentColor" strokeWidth="1" />
+          <circle cx="40" cy="61.5" r="1.5" fill="currentColor" />
         </>
       );
-    case 18: // The Moon
+    case 4: // The Emperor — heraldic stone arch shield with crowned sovereign orb (globus cruciger)
       return (
         <>
-          <path d="M47 16 A15 15 0 1 0 47 44 A11.5 11.5 0 1 1 47 16 Z" fill="#D4A33A" opacity="0.36" stroke="currentColor" strokeWidth="2" />
-          <rect x="17" y="46" width="11" height="17" fill="currentColor" opacity="0.16" stroke="currentColor" strokeWidth="1.8" />
-          <rect x="52" y="46" width="11" height="17" fill="currentColor" opacity="0.16" stroke="currentColor" strokeWidth="1.8" />
-          <path d="M33 63 Q40 49 47 63" fill="none" stroke="currentColor" strokeWidth="1.7" />
+          {/* Double-framed sovereign throne/shield arch */}
+          <path d="M21 59.5 V27 L40 14.5 L59 27 V59.5 Z" fill="currentColor" fillOpacity="0.14" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round" />
+          <path d="M24.5 56 V29 L40 18.8 L55.5 29 V56 Z" fill="none" stroke="currentColor" strokeWidth="1.05" strokeLinejoin="round" opacity="0.7" />
+          <line x1="17.5" y1="59.5" x2="62.5" y2="59.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+          {/* Sovereign orb & flared cross (globus cruciger) */}
+          <line x1="40" y1="24.5" x2="40" y2="36.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          <line x1="34.5" y1="29.5" x2="45.5" y2="29.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          <circle cx="40" cy="44" r="8.8" fill="#D4A33A" fillOpacity="0.38" stroke="currentColor" strokeWidth="1.8" />
+          <ellipse cx="40" cy="44" rx="8.8" ry="2.8" fill="none" stroke="currentColor" strokeWidth="1.1" />
+          <ellipse cx="40" cy="44" rx="3.1" ry="8.8" fill="none" stroke="currentColor" strokeWidth="0.95" opacity="0.72" />
+          <circle cx="40" cy="44" r="1.4" fill="currentColor" />
         </>
       );
-    case 19: // The Sun
+    case 5: // The Hierophant — ornate triple papal cross flanked by twin sanctuary keys
       return (
         <>
-          <circle cx="40" cy="40" r="13" fill="#D4A33A" opacity="0.46" stroke="currentColor" strokeWidth="2.1" />
-          {Array.from({ length: 12 }).map((_, i) => {
-            const angle = (i * 30 * Math.PI) / 180;
-            const x1 = 40 + Math.cos(angle) * 16;
-            const y1 = 40 + Math.sin(angle) * 16;
-            const x2 = 40 + Math.cos(angle) * (i % 2 === 0 ? 27 : 22);
-            const y2 = 40 + Math.sin(angle) * (i % 2 === 0 ? 27 : 22);
-            return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />;
+          {/* Stepped altar plinth */}
+          <path d="M29 61 L32 57.5 H48 L51 61 Z" fill="currentColor" fillOpacity="0.2" stroke="currentColor" strokeWidth="1.55" strokeLinejoin="round" />
+          {/* Central shaft & top finial */}
+          <circle cx="40" cy="14" r="2.2" fill="#D4A33A" fillOpacity="0.45" stroke="currentColor" strokeWidth="1.3" />
+          <line x1="40" y1="16.2" x2="40" y2="57.5" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" />
+          {/* Graduated triple crossbars with rounded cap buds */}
+          {[
+            { y: 22.5, half: 6.5 },
+            { y: 30.5, half: 10.5 },
+            { y: 38.5, half: 14.5 },
+          ].map(({ y, half }) => (
+            <g key={y}>
+              <line x1={40 - half} y1={y} x2={40 + half} y2={y} stroke="currentColor" strokeWidth="1.95" strokeLinecap="round" />
+              <circle cx={40 - half} cy={y} r="1.45" fill="#D4A33A" stroke="currentColor" strokeWidth="0.95" />
+              <circle cx={40 + half} cy={y} r="1.45" fill="#D4A33A" stroke="currentColor" strokeWidth="0.95" />
+            </g>
+          ))}
+          {/* Symmetrical sanctuary keys at left & right of lower shaft */}
+          <g stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="25.5" cy="52" r="4.2" fill="#D4A33A" fillOpacity="0.34" />
+            <circle cx="25.5" cy="52" r="1.5" fill="#FAF4E6" />
+            <path d="M25.5 47.8 V42.5 H28.8 M25.5 44.8 H28" fill="none" />
+            <circle cx="54.5" cy="52" r="4.2" fill="#D4A33A" fillOpacity="0.34" />
+            <circle cx="54.5" cy="52" r="1.5" fill="#FAF4E6" />
+            <path d="M54.5 47.8 V42.5 H51.2 M54.5 44.8 H52" fill="none" />
+          </g>
+        </>
+      );
+    case 6: // The Lovers — radiant sun above interlocking vesica union rings & star core
+      return (
+        <>
+          {/* Symmetrical upper sun disc with tapered radiating beams */}
+          <circle cx="40" cy="23" r="8.2" fill="#D4A33A" fillOpacity="0.44" stroke="currentColor" strokeWidth="1.65" />
+          {[0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map((deg, i) => {
+            const [x1, y1] = polarPt(40, 23, 10.2, deg);
+            const [x2, y2] = polarPt(40, 23, i % 2 === 0 ? 13.8 : 12.2, deg);
+            return <line key={deg} x1={x1} y1={y1} x2={x2} y2={y2} stroke="currentColor" strokeWidth={i % 2 === 0 ? '1.3' : '0.95'} strokeLinecap="round" />;
           })}
+          {/* Gentle union arch below sun */}
+          <path d="M20 58 A21 21 0 0 1 60 58" fill="none" stroke="currentColor" strokeWidth="1.2" strokeDasharray="2.2 2.2" opacity="0.65" />
+          {/* Interlocking dual rings forming a glowing vesica piscis */}
+          <circle cx="32.5" cy="48.5" r="10.2" fill="#9A2426" fillOpacity="0.18" stroke="#9A2426" strokeWidth="1.75" />
+          <circle cx="47.5" cy="48.5" r="10.2" fill="#1C3563" fillOpacity="0.18" stroke="#1C3563" strokeWidth="1.75" />
+          <path d={miniFourPointStar(40, 48.5, 4.4, 0.34)} fill="#D4A33A" stroke="currentColor" strokeWidth="0.9" />
+          <line x1="16" y1="60.5" x2="64" y2="60.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" opacity="0.72" />
         </>
       );
-    case 20: // Judgement
+    case 7: // The Chariot — pillared royal canopy over exact 8-spoke solar wheel
       return (
         <>
-          <polygon points="40,12 49,35 31,35" fill="#D4A33A" opacity="0.32" stroke="currentColor" strokeWidth="1.9" />
-          <path d="M14 47 Q27 34 40 47 Q53 34 66 47" fill="none" stroke="currentColor" strokeWidth="2.1" />
-          <path d="M21 56 Q31 45 40 56 Q49 45 59 56" fill="none" stroke="currentColor" strokeWidth="1.6" opacity="0.75" />
+          {/* Starry canopy bar with turned side finials */}
+          <line x1="17" y1="22.5" x2="63" y2="22.5" stroke="currentColor" strokeWidth="2.15" strokeLinecap="round" />
+          <line x1="21" y1="22.5" x2="21" y2="30" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+          <line x1="59" y1="22.5" x2="59" y2="30" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+          <circle cx="21" cy="17.5" r="2" fill="#D4A33A" stroke="currentColor" strokeWidth="1.2" />
+          <circle cx="59" cy="17.5" r="2" fill="#D4A33A" stroke="currentColor" strokeWidth="1.2" />
+          <path d={miniFourPointStar(40, 16, 4.2, 0.3)} fill="#D4A33A" stroke="currentColor" strokeWidth="0.85" />
+          {/* Exact 8-spoke royal chariot wheel */}
+          <circle cx="40" cy="44.5" r="15.8" fill="#D4A33A" fillOpacity="0.2" stroke="currentColor" strokeWidth="2.05" />
+          <circle cx="40" cy="44.5" r="12.5" fill="none" stroke="currentColor" strokeWidth="1.15" />
+          {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => {
+            const [x1, y1] = polarPt(40, 44.5, 3.6, deg);
+            const [x2, y2] = polarPt(40, 44.5, 12.5, deg);
+            return <line key={deg} x1={x1} y1={y1} x2={x2} y2={y2} stroke="currentColor" strokeWidth={deg % 90 === 0 ? '1.6' : '1.15'} />;
+          })}
+          <circle cx="40" cy="44.5" r="3.6" fill="#FAF4E6" stroke="currentColor" strokeWidth="1.6" />
+          <circle cx="40" cy="44.5" r="1.4" fill="currentColor" />
+          <line x1="15" y1="61" x2="65" y2="61" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" opacity="0.72" />
         </>
       );
-    case 21: // The World
+    case 8: // Strength — exact lemniscate crown above radiant solar shield medallion
+      return (
+        <>
+          {/* Exact symmetric lemniscate infinity loop */}
+          <path
+            d="M40 19 C34 13 23.5 13 23.5 19 C23.5 25 34 25 40 19 C46 13 56.5 13 56.5 19 C56.5 25 46 25 40 19 Z"
+            fill="#D4A33A"
+            fillOpacity="0.16"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            strokeLinejoin="round"
+          />
+          {/* Radiant 12-notch solar courage medallion */}
+          {Array.from({ length: 12 }).map((_, i) => {
+            const deg = i * 30;
+            const [x1, y1] = polarPt(40, 44, 13.5, deg);
+            const [x2, y2] = polarPt(40, 44, i % 3 === 0 ? 17.8 : 16, deg);
+            return <line key={deg} x1={x1} y1={y1} x2={x2} y2={y2} stroke="currentColor" strokeWidth={i % 3 === 0 ? '1.45' : '1'} strokeLinecap="round" />;
+          })}
+          <circle cx="40" cy="44" r="13.5" fill="#D4A33A" fillOpacity="0.34" stroke="currentColor" strokeWidth="1.85" />
+          <circle cx="40" cy="44" r="10" fill="#FAF4E6" fillOpacity="0.58" stroke="currentColor" strokeWidth="1" />
+          <polygon points="40,35.5 47.2,44 40,52.5 32.8,44" fill="#9A2426" fillOpacity="0.2" stroke="#9A2426" strokeWidth="1.55" strokeLinejoin="round" />
+          <circle cx="40" cy="44" r="2.2" fill="#9A2426" />
+        </>
+      );
+    case 9: // The Hermit — exact equilateral hexagram star over alpine peak
+      return (
+        <>
+          <polygon points="40,12 49.53,28.5 30.47,28.5" fill="#D4A33A" opacity="0.3" stroke="currentColor" strokeWidth="1.65" strokeLinejoin="round" />
+          <polygon points="40,34 49.53,17.5 30.47,17.5" fill="#D4A33A" opacity="0.3" stroke="currentColor" strokeWidth="1.65" strokeLinejoin="round" />
+          <circle cx="40" cy="23" r="1.7" fill="currentColor" />
+          <path d="M16 58 L40 38 L64 58 Z" fill="currentColor" opacity="0.2" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round" />
+        </>
+      );
+    case 10: // Wheel of Fortune — exact trig-computed Rota Fortunae with cardinal finials
+      return (
+        <>
+          {/* Four exact cardinal wheel finials */}
+          {[0, 90, 180, 270].map((deg) => {
+            const [x1, y1] = polarPt(40, 40, 21.8, deg);
+            const [x2, y2] = polarPt(40, 40, 26.2, deg);
+            return (
+              <g key={deg}>
+                <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" />
+                <circle cx={x2} cy={y2} r="1.65" fill="#D4A33A" stroke="currentColor" strokeWidth="1" />
+              </g>
+            );
+          })}
+          {/* Outer rim, milled track, middle ring & exact 8 spokes */}
+          <circle cx="40" cy="40" r="21.5" fill="#D4A33A" fillOpacity="0.18" stroke="currentColor" strokeWidth="2" />
+          <circle cx="40" cy="40" r="18.2" fill="none" stroke="currentColor" strokeWidth="1.15" />
+          <circle cx="40" cy="40" r="11.5" fill="#FAF4E6" fillOpacity="0.45" stroke="currentColor" strokeWidth="1.25" />
+          {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => {
+            const [x1, y1] = polarPt(40, 40, 4.2, deg);
+            const [x2, y2] = polarPt(40, 40, 18.2, deg);
+            return <line key={deg} x1={x1} y1={y1} x2={x2} y2={y2} stroke="currentColor" strokeWidth={deg % 90 === 0 ? '1.65' : '1.15'} />;
+          })}
+          <circle cx="40" cy="40" r="4.2" fill="#D4A33A" fillOpacity="0.45" stroke="currentColor" strokeWidth="1.55" />
+          <circle cx="40" cy="40" r="1.45" fill="currentColor" />
+        </>
+      );
+    case 11: // Justice — symmetrical brass balance scales
+      return (
+        <>
+          {/* Central pillar & stepped pedestal base */}
+          <line x1="40" y1="18.3" x2="40" y2="54.2" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" />
+          <ellipse cx="40" cy="40.5" rx="3" ry="1.7" fill="#D4A33A" fillOpacity="0.42" stroke="currentColor" strokeWidth="1.25" />
+          <path d="M34.5 57.5 L36.5 54 H43.5 L45.5 57.5 Z" fill="#D4A33A" fillOpacity="0.34" stroke="currentColor" strokeWidth="1.45" strokeLinejoin="round" />
+          <path d="M27.5 61.5 L30.5 57.5 H49.5 L52.5 61.5 Z" fill="currentColor" fillOpacity="0.18" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+          {/* Top suspension ring finial */}
+          <circle cx="40" cy="15.5" r="2.8" fill="#D4A33A" fillOpacity="0.32" stroke="currentColor" strokeWidth="1.5" />
+          {/* Symmetrical curved balance beam & fulcrum pivot */}
+          <path d="M19 27.5 Q29.5 21.5 40 26.5 Q50.5 21.5 61 27.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+          <circle cx="40" cy="26.2" r="3.2" fill="#FAF4E6" stroke="currentColor" strokeWidth="1.65" />
+          <circle cx="40" cy="26.2" r="1.2" fill="currentColor" />
+          {/* Left & right suspension eyelets */}
+          <circle cx="19" cy="27.5" r="1.85" fill="#FAF4E6" stroke="currentColor" strokeWidth="1.4" />
+          <circle cx="61" cy="27.5" r="1.85" fill="#FAF4E6" stroke="currentColor" strokeWidth="1.4" />
+          {/* Left suspension cords & hammered weighing pan */}
+          <line x1="19" y1="29.35" x2="11.2" y2="44.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+          <line x1="19" y1="29.35" x2="26.8" y2="44.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+          <line x1="19" y1="29.35" x2="19" y2="44.5" stroke="currentColor" strokeWidth="0.85" opacity="0.45" />
+          <path d="M10.5 44.5 H27.5 C26.6 50.4 11.4 50.4 10.5 44.5 Z" fill="#D4A33A" fillOpacity="0.44" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+          {/* Right suspension cords & hammered weighing pan */}
+          <line x1="61" y1="29.35" x2="53.2" y2="44.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+          <line x1="61" y1="29.35" x2="68.8" y2="44.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+          <line x1="61" y1="29.35" x2="61" y2="44.5" stroke="currentColor" strokeWidth="0.85" opacity="0.45" />
+          <path d="M52.5 44.5 H69.5 C68.6 50.4 53.4 50.4 52.5 44.5 Z" fill="#D4A33A" fillOpacity="0.44" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+        </>
+      );
+    case 12: // The Hanged Man — mortised gibbet T-beam & suspended luminous halo pendulum
+      return (
+        <>
+          {/* Crossbeam with bevel caps & diagonal mortise struts */}
+          <line x1="16" y1="19" x2="64" y2="19" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+          <circle cx="16" cy="19" r="1.7" fill="#D4A33A" stroke="currentColor" strokeWidth="1.2" />
+          <circle cx="64" cy="19" r="1.7" fill="#D4A33A" stroke="currentColor" strokeWidth="1.2" />
+          <line x1="31" y1="19" x2="40" y2="28" stroke="currentColor" strokeWidth="1.25" opacity="0.72" />
+          <line x1="49" y1="19" x2="40" y2="28" stroke="currentColor" strokeWidth="1.25" opacity="0.72" />
+          {/* Vertical cord & knot collar */}
+          <line x1="40" y1="19" x2="40" y2="40.5" stroke="currentColor" strokeWidth="1.8" />
+          <ellipse cx="40" cy="39.5" rx="3" ry="1.5" fill="#D4A33A" fillOpacity="0.45" stroke="currentColor" strokeWidth="1.15" />
+          {/* Inverted radiant halo medallion */}
+          <circle cx="40" cy="51.5" r="11.2" fill="#D4A33A" fillOpacity="0.3" stroke="currentColor" strokeWidth="1.45" strokeDasharray="2.4 2" />
+          <circle cx="40" cy="51.5" r="7.8" fill="#FAF4E6" fillOpacity="0.65" stroke="currentColor" strokeWidth="1.45" />
+          <path d={miniFourPointStar(40, 51.5, 5.2, 0.3)} fill="currentColor" />
+        </>
+      );
+    case 13: // Death — pale mystic rose suspended above horizon & dawning sun
+      return (
+        <>
+          {/* Exact 6-petal engraved mystic rose */}
+          {[0, 60, 120, 180, 240, 300].map((deg) => {
+            const [cx, cy] = polarPt(40, 28, 6.2, deg);
+            return <circle key={deg} cx={cx} cy={cy} r="5.2" fill="#FAF4E6" stroke="currentColor" strokeWidth="1.35" />;
+          })}
+          <circle cx="40" cy="28" r="4.8" fill="#9A2426" fillOpacity="0.24" stroke="currentColor" strokeWidth="1.45" />
+          <circle cx="40" cy="28" r="1.9" fill="currentColor" />
+          {/* Dawning sun rising behind crisp horizon line */}
+          {[180, 210, 240, 270, 300, 330, 0].map((deg) => {
+            const [x1, y1] = polarPt(40, 55, 11.2, deg);
+            const [x2, y2] = polarPt(40, 55, deg % 90 === 0 ? 15.6 : 13.8, deg);
+            return deg === 180 || deg === 0 ? null : (
+              <line key={deg} x1={x1} y1={y1} x2={x2} y2={y2} stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+            );
+          })}
+          <path d="M29.5 55 A10.5 10.5 0 0 1 50.5 55 Z" fill="#D4A33A" fillOpacity="0.44" stroke="currentColor" strokeWidth="1.65" />
+          <line x1="13" y1="55" x2="67" y2="55" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" />
+          <line x1="21" y1="59.5" x2="59" y2="59.5" stroke="currentColor" strokeWidth="1.15" strokeLinecap="round" opacity="0.65" />
+        </>
+      );
+    case 14: // Temperance — tilted alchemical chalices pouring a luminous water ribbon
+      return (
+        <>
+          {/* Crown alchemical fire triangle & inner dot */}
+          <polygon points="41,12.5 47.5,23.5 34.5,23.5" fill="#D4A33A" fillOpacity="0.34" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+          <circle cx="41" cy="19.8" r="1.35" fill="currentColor" />
+          {/* Flowing water ribbon arcing directly from upper pouring lip into receiving chalice */}
+          <path d="M28.5 33.6 C41.5 32 54.4 34 55 46.2" fill="none" stroke="#1C3563" strokeWidth="2.6" strokeLinecap="round" opacity="0.88" />
+          <path d="M28.5 33.6 C41.5 32 54.4 34 55 46.2" fill="none" stroke="#FAF4E6" strokeWidth="0.9" strokeLinecap="round" opacity="0.72" />
+          {/* Upper-left goblet tilted clockwise to pour down-right */}
+          <g transform="translate(24.5 27) rotate(102)">
+            <path d="M-5.8 -5.5 H5.8 C5.8 1.2 2.9 3.6 0 4.1 C-2.9 3.6 -5.8 1.2 -5.8 -5.5 Z" fill="#D4A33A" fillOpacity="0.4" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+            <line x1="0" y1="4.1" x2="0" y2="9.5" stroke="currentColor" strokeWidth="1.6" />
+            <line x1="-4.2" y1="9.5" x2="4.2" y2="9.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+          </g>
+          {/* Lower-right upright receiving goblet */}
+          <g transform="translate(55 51)">
+            <path d="M-6.6 -6.2 H6.6 C6.6 1 3.2 3.3 0 3.8 C-3.2 3.3 -6.6 1 -6.6 -6.2 Z" fill="#D4A33A" fillOpacity="0.4" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+            <line x1="0" y1="3.8" x2="0" y2="9" stroke="currentColor" strokeWidth="1.6" />
+            <line x1="-4.8" y1="9" x2="4.8" y2="9" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+          </g>
+        </>
+      );
+    case 15: // The Devil — mathematically exact inverted regular pentagram inside double seal
+      return (
+        <>
+          <circle cx="40" cy="40" r="22.8" fill="currentColor" fillOpacity="0.06" stroke="currentColor" strokeWidth="1.75" />
+          <circle cx="40" cy="40" r="20.1" fill="none" stroke="currentColor" strokeWidth="0.95" opacity="0.72" />
+          {/* Exact inverted pentagram (vertices at 90°, 234°, 18°, 162°, 306°) */}
+          <polygon
+            points={regularPentagramPoints(40, 40, 20.1, 90)}
+            fill="#9A2426"
+            fillOpacity="0.14"
+            stroke="#9A2426"
+            strokeWidth="1.8"
+            strokeLinejoin="round"
+          />
+          {[90, 162, 234, 306, 18].map((deg) => {
+            const [vx, vy] = polarPt(40, 40, 20.1, deg);
+            return <circle key={deg} cx={vx} cy={vy} r="1.5" fill="#9A2426" />;
+          })}
+          <circle cx="40" cy="40" r="2.2" fill="#9A2426" fillOpacity="0.6" stroke="currentColor" strokeWidth="0.9" />
+        </>
+      );
+    case 16: // The Tower — coursed crenellated keep, tipped crown & tapered lightning bolt
+      return (
+        <>
+          {/* Rocky plinth base */}
+          <path d="M18 61 L23 56.5 H57 L62 61 Z" fill="currentColor" fillOpacity="0.2" stroke="currentColor" strokeWidth="1.65" strokeLinejoin="round" />
+          {/* Tower body & subtle masonry courses */}
+          <rect x="29.5" y="29" width="21" height="27.5" fill="currentColor" fillOpacity="0.18" stroke="currentColor" strokeWidth="1.75" />
+          <line x1="29.5" y1="36.5" x2="50.5" y2="36.5" stroke="currentColor" strokeWidth="0.85" opacity="0.45" />
+          <line x1="29.5" y1="46.5" x2="50.5" y2="46.5" stroke="currentColor" strokeWidth="0.85" opacity="0.45" />
+          {/* Narrow gothic lancet window */}
+          <path d="M37 47 V39.5 A3 3 0 0 1 43 39.5 V47 Z" fill="#FAF4E6" stroke="currentColor" strokeWidth="1.3" />
+          {/* Machicolated battlement parapet */}
+          <path d="M26.5 29 V23.5 H31.5 V26.2 H37.2 V23.5 H42.8 V26.2 H48.5 V23.5 H53.5 V29 Z" fill="currentColor" fillOpacity="0.24" stroke="currentColor" strokeWidth="1.65" strokeLinejoin="round" />
+          {/* Tipped gilt crown displaced upper-left */}
+          <g transform="translate(27 17.5) rotate(-22)">
+            <path d="M-7 3 L-8 -3 L-3 0 L0 -5 L3 0 L8 -3 L7 3 Z" fill="#D4A33A" fillOpacity="0.5" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
+          </g>
+          {/* Tapered crimson lightning bolt */}
+          <polygon
+            points="61.5,11 47.5,24.5 53.5,25.5 41.5,41 48.8,29.2 43.2,28.2"
+            fill="#A62024"
+            stroke="#591113"
+            strokeWidth="0.8"
+            strokeLinejoin="round"
+          />
+        </>
+      );
+    case 17: // The Star — faceted 8-point Great Star surrounded by 7 constellation stars
+      return (
+        <>
+          {/* Seven balanced satellite constellation stars */}
+          {[
+            [21, 22, 3.3],
+            [59, 22, 3.3],
+            [17, 40, 2.7],
+            [63, 40, 2.7],
+            [22, 57.5, 3.1],
+            [58, 57.5, 3.1],
+            [40, 14.5, 3.5],
+          ].map(([x, y, r], i) => (
+            <path key={i} d={miniFourPointStar(x, y, r, 0.3)} fill="#D4A33A" stroke="currentColor" strokeWidth="0.7" />
+          ))}
+          {/* Exact 8-pointed Great Star with faceted gilt depth */}
+          <polygon
+            points={starPoints(40, 41, 18.5, 6.6, 8, -90)}
+            fill="#D4A33A"
+            fillOpacity="0.34"
+            stroke="currentColor"
+            strokeWidth="1.45"
+            strokeLinejoin="round"
+          />
+          <polygon
+            points={starPoints(40, 41, 11.2, 4.1, 4, -45)}
+            fill="#FAF4E6"
+            fillOpacity="0.6"
+            stroke="currentColor"
+            strokeWidth="0.95"
+            strokeLinejoin="round"
+          />
+          <circle cx="40" cy="41" r="2.2" fill="currentColor" />
+        </>
+      );
+    case 18: // The Moon — twin watchtowers, arched bridge & glowing crescent over water
+      return (
+        <>
+          {/* Balanced crescent moon cradling evening star */}
+          <path d="M47 16.5 A13.2 13.2 0 1 0 47 38.5 A10.2 10.2 0 1 1 47 16.5 Z" fill="#D4A33A" fillOpacity="0.42" stroke="currentColor" strokeWidth="1.65" strokeLinejoin="round" />
+          <path d={miniFourPointStar(48.5, 27.5, 3.2, 0.3)} fill="currentColor" />
+          {/* Twin battlemented watchtowers */}
+          <g fill="currentColor" fillOpacity="0.18" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round">
+            <path d="M16.5 60 V44 H19 V46.2 H21.5 V44 H24 V46.2 H26.5 V44 H29 V60 Z" />
+            <path d="M51 60 V44 H53.5 V46.2 H56 V44 H58.5 V46.2 H61 V44 H63.5 V60 Z" />
+          </g>
+          <rect x="21.4" y="50" width="2.7" height="4.5" rx="1.2" fill="#FAF4E6" stroke="currentColor" strokeWidth="0.9" />
+          <rect x="55.9" y="50" width="2.7" height="4.5" rx="1.2" fill="#FAF4E6" stroke="currentColor" strokeWidth="0.9" />
+          {/* Symmetrical arched stone bridge & tranquil water ripples */}
+          <path d="M29 60 A11 11 0 0 1 51 60" fill="none" stroke="currentColor" strokeWidth="1.55" />
+          <line x1="13" y1="60" x2="67" y2="60" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
+          <path d="M22 63.5 H33 M47 63.5 H58" stroke="currentColor" strokeWidth="1.05" strokeLinecap="round" opacity="0.6" />
+        </>
+      );
+    case 19: // The Sun — woodcut heraldic disc with 16 alternating tapered & needle rays
+      return (
+        <>
+          {/* 8 alternating tapered triangular solar rays */}
+          {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => {
+            const [bx1, by1] = polarPt(40, 40, 13.8, deg - 7.5);
+            const [bx2, by2] = polarPt(40, 40, 13.8, deg + 7.5);
+            const [tx, ty] = polarPt(40, 40, 26.8, deg);
+            return <polygon key={`t-${deg}`} points={`${bx1},${by1} ${tx},${ty} ${bx2},${by2}`} fill="#D4A33A" fillOpacity="0.4" stroke="currentColor" strokeWidth="1.15" strokeLinejoin="round" />;
+          })}
+          {/* 8 alternating crisp needle rays */}
+          {[22.5, 67.5, 112.5, 157.5, 202.5, 247.5, 292.5, 337.5].map((deg) => {
+            const [x1, y1] = polarPt(40, 40, 14.4, deg);
+            const [x2, y2] = polarPt(40, 40, 23.2, deg);
+            return <line key={`n-${deg}`} x1={x1} y1={y1} x2={x2} y2={y2} stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" />;
+          })}
+          {/* Double-ringed heraldic sun core */}
+          <circle cx="40" cy="40" r="12.2" fill="#D4A33A" fillOpacity="0.46" stroke="currentColor" strokeWidth="1.85" />
+          <circle cx="40" cy="40" r="9.2" fill="#FAF4E6" fillOpacity="0.42" stroke="currentColor" strokeWidth="0.95" strokeDasharray="2 2" />
+          <circle cx="40" cy="40" r="3.4" fill="currentColor" fillOpacity="0.16" stroke="currentColor" strokeWidth="1.1" />
+        </>
+      );
+    case 20: // Judgement — banded heraldic trumpet, sunburst & resonant wave arcs
+      return (
+        <>
+          {/* Upper halo sunburst rays */}
+          {[200, 235, 270, 305, 340].map((deg) => {
+            const [x1, y1] = polarPt(40, 15.5, 3.8, deg);
+            const [x2, y2] = polarPt(40, 15.5, deg === 270 ? 7.8 : 6.4, deg);
+            return <line key={deg} x1={x1} y1={y1} x2={x2} y2={y2} stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" opacity="0.82" />;
+          })}
+          {/* Tapered banded heraldic trumpet */}
+          <circle cx="40" cy="14.5" r="2.2" fill="#D4A33A" fillOpacity="0.45" stroke="currentColor" strokeWidth="1.25" />
+          <path d="M38.2 16.7 L41.8 16.7 L44.2 31 C45.2 35.5 47.6 38.5 50 40.5 H30 C32.4 38.5 34.8 35.5 35.8 31 Z" fill="#D4A33A" fillOpacity="0.38" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+          <line x1="36.2" y1="26.5" x2="43.8" y2="26.5" stroke="currentColor" strokeWidth="1.35" />
+          <line x1="34.2" y1="34.5" x2="45.8" y2="34.5" stroke="currentColor" strokeWidth="1.25" />
+          {/* Symmetric resonant trumpet wave arcs */}
+          <path d="M24 46.5 Q32 41.5 40 46.5 Q48 51.5 56 46.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+          <path d="M18 54 Q29 48.5 40 54 Q51 59.5 62 54" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" opacity="0.72" />
+          <path d="M28 61 Q34 57.5 40 61 Q46 64.5 52 61" fill="none" stroke="currentColor" strokeWidth="1.05" strokeLinecap="round" opacity="0.52" />
+        </>
+      );
+    case 21: // The World — crowned laurel wreath mandorla, central star globe & 4 corner signs
     default:
       return (
         <>
-          <ellipse cx="40" cy="40" rx="16" ry="23" fill="none" stroke="currentColor" strokeWidth="2.3" strokeDasharray="4 2" />
-          <ellipse cx="40" cy="40" rx="11" ry="18" fill="#D4A33A" opacity="0.2" stroke="currentColor" strokeWidth="1.4" />
-          <circle cx="17" cy="17" r="2.4" fill="currentColor" />
-          <circle cx="63" cy="17" r="2.4" fill="currentColor" />
-          <circle cx="17" cy="63" r="2.4" fill="currentColor" />
-          <circle cx="63" cy="63" r="2.4" fill="currentColor" />
+          {/* Four exact symmetric corner diamonds (fixed zodiacal signs) */}
+          {[
+            [16.5, 16.5],
+            [63.5, 16.5],
+            [16.5, 63.5],
+            [63.5, 63.5],
+          ].map(([x, y], i) => (
+            <path key={i} d={miniFourPointStar(x, y, 3.6, 0.34)} fill="#D4A33A" stroke="currentColor" strokeWidth="0.75" />
+          ))}
+          {/* Laurel mandorla wreath rings */}
+          <ellipse cx="40" cy="40" rx="16.8" ry="23" fill="none" stroke="currentColor" strokeWidth="1.75" strokeDasharray="3.2 2" />
+          <ellipse cx="40" cy="40" rx="12.6" ry="18.6" fill="#D4A33A" fillOpacity="0.16" stroke="currentColor" strokeWidth="1.3" />
+          {/* Top heraldic clasp & bottom crossed ribbon bow */}
+          <circle cx="40" cy="17" r="2.2" fill="#D4A33A" stroke="currentColor" strokeWidth="1.2" />
+          <path d="M35 61.5 L40 64.2 L45 61.5 L40 59.2 Z" fill="#D4A33A" fillOpacity="0.45" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" />
+          {/* Balanced inner harmonic axis star */}
+          <ellipse cx="40" cy="40" rx="12.6" ry="4.5" fill="none" stroke="currentColor" strokeWidth="0.9" opacity="0.6" />
+          <line x1="40" y1="22.5" x2="40" y2="57.5" stroke="currentColor" strokeWidth="0.9" opacity="0.55" />
+          <path d={miniFourPointStar(40, 40, 6.2, 0.28)} fill="#D4A33A" stroke="currentColor" strokeWidth="0.95" />
         </>
       );
   }

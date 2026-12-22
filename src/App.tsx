@@ -129,8 +129,8 @@ export default function App() {
   useEffect(() => {
     document.title =
       route === 'gallery'
-        ? 'The Woodblock Archive — Riffleroller'
-        : 'Riffleroller — Tactile Card & Dice Parlor';
+        ? 'The Woodblock Archive — Riffleroller™'
+        : 'Riffleroller™ — Tactile Card & Dice Parlor';
   }, [route]);
 
   const headroomRef = useRef(createNavHeadroomState(0));
@@ -331,7 +331,7 @@ export default function App() {
             }}
             className="font-display wordmark-display text-[1.85rem] sm:text-[2.4rem] font-semibold text-[#FAF7F0] whitespace-nowrap shrink-0"
           >
-            Riffleroller
+            Riffleroller<sup className="ml-[1px] align-super font-sans text-[0.36em] font-semibold tracking-normal opacity-80">™</sup>
           </a>
 
           <div className="flex items-center gap-3 sm:gap-5 shrink-0">

@@ -862,7 +862,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
             onClick={onBackToTable}
             className="font-display wordmark-display text-[1.45rem] sm:text-[1.75rem] font-semibold text-[#FAF5E8] whitespace-nowrap shrink-0 hover:text-[#F0D18D] transition-colors"
           >
-            Riffleroller
+            Riffleroller<sup className="ml-[1px] align-super font-sans text-[0.38em] font-semibold tracking-normal opacity-80">™</sup>
           </button>
 
           <nav
@@ -932,7 +932,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
         {/* Hero Frontispiece */}
         <section className="pt-12 pb-14 sm:pt-16 sm:pb-20 text-center">
           <p className="font-mono text-[11px] tracking-[0.2em] text-[#CFA962] uppercase">
-            Riffleroller Exhibition Catalogue
+            Riffleroller™ Exhibition Catalogue
           </p>
           <h1 className="mt-3 font-display optical-align text-4xl sm:text-6xl font-semibold text-[#FAF5E8]">
             The Woodblock Archive
@@ -1522,7 +1522,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
       {/* Quiet Editorial Footer */}
       <footer className="relative z-10 border-t border-[#C89B54]/18 px-4 py-8 sm:px-6">
         <div className="mx-auto flex max-w-[1380px] flex-wrap items-center justify-between gap-4 text-xs text-[#B9B0A0]">
-          <span>Riffleroller Woodblock Archive · All plates rendered directly from the live deck engine.</span>
+          <span>Riffleroller™ Woodblock Archive · All plates rendered directly from the live deck engine.</span>
           <button
             type="button"
             onClick={onBackToTable}
