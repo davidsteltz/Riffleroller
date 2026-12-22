@@ -21,11 +21,13 @@ const RR_VECTOR_COUNTER_D =
  */
 export const RRVectorMonogram: React.FC<{
   tone?: 'foil' | 'current';
+  foilGlint?: boolean;
   className?: string;
-}> = ({ tone = 'foil', className = '' }) => {
+}> = ({ tone = 'foil', foilGlint = false, className = '' }) => {
   const uid = useId().replace(/:/g, '');
   const gradId = `rr-vec-gold-${uid}`;
   const maskId = `rr-vec-weave-${uid}`;
+  const glintId = `rr-vec-glint-${uid}`;
 
   return (
     <svg
@@ -41,6 +43,13 @@ export const RRVectorMonogram: React.FC<{
             <stop offset="30%" stopColor="#D6AD5E" />
             <stop offset="62%" stopColor="#A67B31" />
             <stop offset="100%" stopColor="#E9CC87" />
+          </linearGradient>
+        )}
+        {foilGlint && (
+          <linearGradient id={glintId} x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#FFF7DC" stopOpacity="0" />
+            <stop offset="50%" stopColor="#FFF7DC" stopOpacity="0.62" />
+            <stop offset="100%" stopColor="#FFF7DC" stopOpacity="0" />
           </linearGradient>
         )}
         <mask id={maskId}>
@@ -59,12 +68,24 @@ export const RRVectorMonogram: React.FC<{
           <path fill="black" d={RR_VECTOR_COUNTER_D} />
         </mask>
       </defs>
-      <rect
-        width="282"
-        height="309"
-        fill={tone === 'foil' ? `url(#${gradId})` : 'currentColor'}
-        mask={`url(#${maskId})`}
-      />
+      <g mask={`url(#${maskId})`}>
+        <rect
+          width="282"
+          height="309"
+          fill={tone === 'foil' ? `url(#${gradId})` : 'currentColor'}
+        />
+        {foilGlint && (
+          <rect
+            className="rr-foil-glint-mono"
+            x="-220"
+            y="-40"
+            width="160"
+            height="390"
+            fill={`url(#${glintId})`}
+            transform="skewX(-22)"
+          />
+        )}
+      </g>
     </svg>
   );
 };

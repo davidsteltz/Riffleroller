@@ -79,10 +79,72 @@
 }
 
 .wordmark-display {
-  font-variation-settings: "opsz" 110, "SOFT" 45;
+  font-family: var(--font-display);
+  font-variation-settings: "opsz" 144, "SOFT" 8;
   letter-spacing: -0.032em;
   line-height: 1.02;
-  text-indent: -0.035em;
+  font-kerning: normal;
+  font-optical-sizing: auto;
+  font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
+}
+
+.wordmark-tm {
+  font-family: var(--font-display);
+  font-style: normal;
+  font-weight: 400;
+  font-variation-settings: "opsz" 36, "SOFT" 10;
+  letter-spacing: 0.055em;
+}
+
+/* Subtle single-pass foil-die glint strictly on gold monogram & brass baseline rule */
+.rr-foil-glint-mono,
+.rr-foil-glint-rule {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  @keyframes rr-foil-sweep-mono {
+    0% {
+      opacity: 0;
+      transform: translateX(0) skewX(-22deg);
+    }
+    18% {
+      opacity: 0.9;
+    }
+    82% {
+      opacity: 0.85;
+    }
+    100% {
+      opacity: 0;
+      transform: translateX(520px) skewX(-22deg);
+    }
+  }
+
+  @keyframes rr-foil-sweep-rule {
+    0% {
+      opacity: 0;
+      transform: translateX(0) skewX(-22deg);
+    }
+    18% {
+      opacity: 0.85;
+    }
+    82% {
+      opacity: 0.8;
+    }
+    100% {
+      opacity: 0;
+      transform: translateX(540px) skewX(-22deg);
+    }
+  }
+
+  .group\/wm:hover .rr-foil-glint-mono {
+    animation: rr-foil-sweep-mono 1.15s cubic-bezier(0.28, 0.11, 0.32, 1) forwards;
+  }
+
+  .group\/wm:hover .rr-foil-glint-rule {
+    animation: rr-foil-sweep-rule 1.15s cubic-bezier(0.28, 0.11, 0.32, 1) 0.12s forwards;
+  }
 }
 
 .perspective-1200 {

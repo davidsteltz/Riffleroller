@@ -20,7 +20,7 @@ import {
   type TableThemeId,
 } from './engine/tableThemes';
 import { SurfaceTexture } from './components/SurfaceTexture';
-import { RRVectorMonogram } from './components/RRMonogramMark';
+import { RifflerollerWordmark } from './components/RifflerollerWordmark';
 import { createNavHeadroomState, stepNavHeadroom } from './engine/navHeadroom';
 import { useGamepadInput, type GamepadAnalogFrame } from './hooks/useGamepadInput';
 import tableFeltTexture from './assets/images/table_baize_felt_1797437003642.jpg';
@@ -330,12 +330,10 @@ export default function App() {
               setControlsOpen(false);
               setMenuOpen(false);
             }}
-            className="inline-flex items-center gap-2 sm:gap-2.5 font-display wordmark-display text-[1.85rem] sm:text-[2.4rem] font-semibold text-[#FAF7F0] whitespace-nowrap shrink-0"
+            className="inline-flex items-center shrink-0 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54]"
+            aria-label="Riffleroller"
           >
-            <RRVectorMonogram className="h-[0.98em] w-auto shrink-0" />
-            <span>
-              Riffleroller<sup className="ml-[1px] align-super font-sans text-[0.36em] font-semibold tracking-normal opacity-80">™</sup>
-            </span>
+            <RifflerollerWordmark variant="table" />
           </a>
 
           <div className="flex items-center gap-3 sm:gap-5 shrink-0">
