@@ -79,25 +79,25 @@ const BACK_SPECIMENS: Array<{
     deckType: 'standard',
     title: 'Emerald Filigree',
     subtitle: 'Standard 52 Back · Botanical goldwork on baize green',
-    note: 'Symmetrical parlor woodblock pattern centered with the interlocking antique-gold RR maker’s medallion inside a double-bevel gilt hairline frame.',
+    note: 'Symmetrical parlor woodblock pattern stamped with the compact antique gold-foil RR escutcheon shield matching the Ace of Spades, framed by a double-bevel gilt hairline.',
   },
   {
     deckType: 'spanish',
     title: 'Granada Crimson',
     subtitle: 'Spanish 48 Back · Mudéjar lattice on deep carmine',
-    note: 'Pairs with the Baraja Española plates, echoing Andalusian tilework and finished with the centered antique-gold RR house medallion.',
+    note: 'Pairs with the Baraja Española plates, echoing Andalusian tilework and stamped with the compact antique gold-foil RR shield.',
   },
   {
     deckType: 'tarot',
     title: 'Astral Indigo',
     subtitle: 'Tarot 78 Back · Celestial compass on midnight blue',
-    note: 'A directional celestial compass and paired lunar crescents stamped with the antique-gold RR seal; holds true north until flipped so upright and reversed draws stay hidden until the turn.',
+    note: 'A directional celestial compass and paired lunar crescents stamped with the antique gold-foil RR shield; holds true north until flipped so upright and reversed draws stay hidden until the turn.',
   },
   {
     deckType: 'euchre',
     title: 'Plum Medallion',
     subtitle: 'Euchre 24 Back · Parlor damask on imperial plum',
-    note: 'Distinct back colorway created exclusively for the bespoke 24-card Euchre edition (9 through Ace), pairing imperial plum with the antique-gold RR medallion.',
+    note: 'Distinct back colorway created exclusively for the bespoke 24-card Euchre edition (9 through Ace), pairing imperial plum with the antique gold-foil RR shield.',
   },
 ];
 
@@ -1167,7 +1167,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
             title="Card Backs & Parlor Jokers"
             cycleTitle={DECK_LORE_META.jokers.cycleTitle}
             meta="4 RR-stamped backs · 8 deck-specific Jokers"
-            description="Four bespoke backings stamped with the antique-gold interlocking RR house medallion distinguish each edition on the baize—emerald filigree, crimson tilework, astral indigo, and plum damask—paired with eight bespoke Jokers cut individually for each deck’s world."
+            description="Four bespoke backings stamped with the compact antique gold-foil RR shield from the Ace of Spades distinguish each edition on the baize—emerald filigree, crimson tilework, astral indigo, and plum damask—paired with eight bespoke Jokers cut individually for each deck’s world."
           />
 
           <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-4">

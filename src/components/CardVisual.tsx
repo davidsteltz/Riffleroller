@@ -161,28 +161,28 @@ const DECK_BACK_META: Record<
     bgClass: 'bg-[#0E2B21]',
     scaleClass: 'scale-[1.09]',
     fallbackClass: 'from-[#13382B] to-[#0A1F18]',
-    medallionBacking: 'rgba(10, 32, 24, 0.90)',
+    medallionBacking: 'rgba(10, 32, 24, 0.94)',
   },
   spanish: {
     src: SPANISH_CARD_BACK,
     bgClass: 'bg-[#460B12]',
     scaleClass: 'scale-[1.09]',
     fallbackClass: 'from-[#5A111A] to-[#2F070C]',
-    medallionBacking: 'rgba(58, 10, 16, 0.90)',
+    medallionBacking: 'rgba(58, 10, 16, 0.94)',
   },
   tarot: {
     src: TAROT_CARD_BACK,
     bgClass: 'bg-[#081A38]',
     scaleClass: 'scale-[1.09]',
     fallbackClass: 'from-[#0D244D] to-[#061229]',
-    medallionBacking: 'rgba(8, 22, 52, 0.90)',
+    medallionBacking: 'rgba(8, 22, 52, 0.94)',
   },
   euchre: {
     src: EUCHRE_CARD_BACK,
     bgClass: 'bg-[#260D2E]',
     scaleClass: 'scale-[1.08]',
     fallbackClass: 'from-[#361341] to-[#1B0822]',
-    medallionBacking: 'rgba(34, 12, 42, 0.90)',
+    medallionBacking: 'rgba(34, 12, 42, 0.94)',
   },
 };
 
@@ -220,12 +220,12 @@ export const CardBackArt: React.FC<CardBackProps> = ({ deckType, className = '',
         </div>
       )}
 
-      {/* Centered antique-gold interlocking RR house maker's medallion */}
+      {/* Centered hot-stamped antique gold-foil RR shield matching the Ace of Spades */}
       <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
         <RRMonogramMark
-          variant="medallion"
+          variant="shield"
           backingColor={meta.medallionBacking}
-          className="h-[31%] w-auto aspect-square drop-shadow-[0_2px_6px_rgba(0,0,0,0.68)]"
+          className="h-[15.5%] w-auto aspect-[100/124] drop-shadow-[0_1px_1.5px_rgba(0,0,0,0.58)]"
         />
       </div>
 

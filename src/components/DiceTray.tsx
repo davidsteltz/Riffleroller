@@ -775,8 +775,8 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
           >
             <RRMonogramMark
               variant="emboss"
-              className={`h-[190px] w-[190px] sm:h-[218px] sm:w-[218px] transition-opacity duration-300 ${
-                dice.length === 0 ? 'opacity-95' : isShaking ? 'opacity-50' : 'opacity-80'
+              className={`h-[118px] w-[118px] sm:h-[136px] sm:w-[136px] transition-opacity duration-300 ${
+                dice.length === 0 ? 'opacity-95' : isShaking ? 'opacity-50' : 'opacity-82'
               }`}
             />
           </div>
