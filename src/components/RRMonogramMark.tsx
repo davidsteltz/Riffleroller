@@ -17,10 +17,10 @@ export const RRCipherGlyph: React.FC<{
   opacity?: number;
 }> = ({
   fill,
-  x = 16.5,
-  y = 20.5,
-  width = 67,
-  height = 73.4,
+  x = 18.5,
+  y = 15,
+  width = 63,
+  height = 69,
   showShadow = false,
   opacity = 1,
 }) => {
@@ -67,14 +67,14 @@ export const RRCipherGlyph: React.FC<{
 
 interface RRMonogramMarkProps {
   /**
-   * 'shield'    — compact hot-stamped antique gold-foil escutcheon shield carrying
-   *               the exact interlocking RR cipher extracted from the Ace of Spades
-   * 'medallion' — alias kept for backwards compatibility (renders 'shield')
-   * 'emboss'    — subtle blind-debossed RR shield seal pressed into the dice tray felt
+   * 'seal' / 'shield' / 'medallion' — compact hot-stamped antique gold-foil
+   *                                   circular seal carrying the exact interlocking
+   *                                   RR cipher from the Standard Ace of Spades
+   * 'emboss'    — subtle blind-debossed circular RR seal pressed into the dice tray felt
    * 'die-pip'   — compact exact RR cipher tinted with inkColor
    */
-  variant?: 'shield' | 'medallion' | 'emboss' | 'die-pip';
-  /** Deep enamel tint inside the shield behind the stamped gold-foil cipher */
+  variant?: 'seal' | 'shield' | 'medallion' | 'emboss' | 'die-pip';
+  /** Deep enamel tint inside the seal behind the stamped gold-foil cipher */
   backingColor?: string;
   /** Ink override for die-pip variant */
   inkColor?: string;
@@ -82,20 +82,11 @@ interface RRMonogramMarkProps {
 }
 
 /**
- * Exact concave-top heraldic escutcheon matching the shield proportions and
- * silhouette at the base of the Standard 52 Ace of Spades (viewBox 0 0 100 124).
- */
-const SHIELD_OUTER_PATH =
-  'M50 3 C37 14, 21 20.5, 4 19.5 C10 35, 9 58, 11 76 C13 94, 30 109, 50 121 C70 109, 87 94, 89 76 C91 58, 90 35, 96 19.5 C79 20.5, 63 14, 50 3 Z';
-const SHIELD_INNER_PATH =
-  'M50 11.2 C38.8 20.8, 24.5 26.2, 12.2 25.5 C16.8 39, 16.2 59, 18 75 C19.8 90.2, 34 102.5, 50 112.8 C66 102.5, 80.2 90.2, 82 75 C83.8 59, 83.2 39, 87.8 25.5 C75.5 26.2, 61.2 20.8, 50 11.2 Z';
-
-/**
- * Shared Riffleroller™ heraldic escutcheon shield & exact Ace of Spades
+ * Shared Riffleroller™ circular house seal carrying the exact Ace of Spades
  * interlocking "RR" cipher.
  */
 export const RRMonogramMark: React.FC<RRMonogramMarkProps> = ({
-  variant = 'shield',
+  variant = 'seal',
   backingColor = '#0E241C',
   inkColor = '#D4AF6A',
   className = '',
@@ -107,7 +98,7 @@ export const RRMonogramMark: React.FC<RRMonogramMarkProps> = ({
   if (variant === 'die-pip') {
     return (
       <svg
-        viewBox="12 16 76 82"
+        viewBox="12 12 76 76"
         className={className}
         aria-hidden="true"
         fill="none"
@@ -120,53 +111,55 @@ export const RRMonogramMark: React.FC<RRMonogramMarkProps> = ({
   if (variant === 'emboss') {
     return (
       <svg
-        viewBox="0 0 120 144"
+        viewBox="0 0 120 132"
         className={className}
         aria-hidden="true"
         fill="none"
       >
-        <g transform="translate(10, 6)">
-          {/* Subtle blind-debossed shield perimeter pressed into the wool felt */}
-          <path
-            d={SHIELD_OUTER_PATH}
-            stroke="rgba(0,0,0,0.46)"
-            strokeWidth="2.4"
-            strokeLinejoin="round"
-            transform="translate(0, -0.8)"
-          />
-          <path
-            d={SHIELD_OUTER_PATH}
-            stroke="rgba(232,199,127,0.19)"
-            strokeWidth="1.2"
-            strokeLinejoin="round"
-            transform="translate(0, 0.9)"
-          />
-          <path
-            d={SHIELD_INNER_PATH}
-            stroke="rgba(0,0,0,0.34)"
-            strokeWidth="1.2"
-            strokeLinejoin="round"
-          />
-          <path
-            d={SHIELD_INNER_PATH}
-            stroke="rgba(232,199,127,0.14)"
-            strokeWidth="0.9"
-            strokeLinejoin="round"
-            transform="translate(0, 0.7)"
-          />
+        {/* Subtle blind-debossed circular double hairline pressed into the wool felt */}
+        <circle
+          cx="60"
+          cy="58"
+          r="50"
+          stroke="rgba(0,0,0,0.46)"
+          strokeWidth="2.1"
+          transform="translate(0, -0.7)"
+        />
+        <circle
+          cx="60"
+          cy="58"
+          r="50"
+          stroke="rgba(232,199,127,0.19)"
+          strokeWidth="1.0"
+          transform="translate(0, 0.85)"
+        />
+        <circle
+          cx="60"
+          cy="58"
+          r="43.5"
+          stroke="rgba(0,0,0,0.34)"
+          strokeWidth="1.0"
+        />
+        <circle
+          cx="60"
+          cy="58"
+          r="43.5"
+          stroke="rgba(232,199,127,0.14)"
+          strokeWidth="0.8"
+          transform="translate(0, 0.65)"
+        />
 
-          {/* Debossed shadow + whisper-gold ridge of the EXACT Ace of Spades RR cipher */}
-          <g transform="translate(0, -0.9)" opacity="0.46">
-            <RRCipherGlyph x={17} y={24} width={66} height={72.3} fill="rgba(0,0,0,0.9)" />
-          </g>
-          <g transform="translate(0, 0.85)" opacity="0.24">
-            <RRCipherGlyph x={17} y={24} width={66} height={72.3} fill="#ECCE8A" />
-          </g>
+        {/* Debossed shadow + whisper-gold ridge of the EXACT Ace of Spades RR cipher */}
+        <g transform="translate(0, -0.9)" opacity="0.46">
+          <RRCipherGlyph x={29.5} y={24.5} width={61} height={66.8} fill="rgba(0,0,0,0.9)" />
+        </g>
+        <g transform="translate(0, 0.85)" opacity="0.24">
+          <RRCipherGlyph x={29.5} y={24.5} width={61} height={66.8} fill="#ECCE8A" />
         </g>
 
         <text
           x="60"
-          y="138"
+          y="124"
           textAnchor="middle"
           fill="rgba(232,199,127,0.22)"
           fontFamily="Cinzel, Cormorant Garamond, Georgia, serif"
@@ -179,10 +172,10 @@ export const RRMonogramMark: React.FC<RRMonogramMarkProps> = ({
     );
   }
 
-  // 'shield' (and legacy 'medallion' alias) — hot-stamped antique gold-foil escutcheon
+  // 'seal' (default) — compact hot-stamped antique gold-foil circular mark
   return (
     <svg
-      viewBox="0 0 100 124"
+      viewBox="0 0 100 100"
       className={className}
       aria-hidden="true"
       fill="none"
@@ -206,54 +199,36 @@ export const RRMonogramMark: React.FC<RRMonogramMarkProps> = ({
         </linearGradient>
       </defs>
 
-      {/* Subtle debossed plate cavity shadow around the stamped shield */}
-      <path
-        d={SHIELD_OUTER_PATH}
+      {/* Subtle debossed cavity shadow around the stamped circular seal */}
+      <circle
+        cx="50"
+        cy="50"
+        r="45.5"
         fill="rgba(0,0,0,0.46)"
-        transform="translate(0, 1.4)"
+        transform="translate(0, 1.3)"
       />
 
-      {/* Deep deck-matched enamel cavity inside the shield */}
-      <path d={SHIELD_OUTER_PATH} fill={backingColor} />
+      {/* Deep deck-matched enamel cavity inside the seal */}
+      <circle cx="50" cy="50" r="45.5" fill={backingColor} />
 
-      {/* Crisp dark rim + outer hot-stamped antique gold foil rim */}
-      <path
-        d={SHIELD_OUTER_PATH}
-        stroke="#1C1204"
-        strokeWidth="4.6"
-        strokeLinejoin="round"
-      />
-      <path
-        d={SHIELD_OUTER_PATH}
-        stroke={`url(#${foilId})`}
-        strokeWidth="3.0"
-        strokeLinejoin="round"
-      />
+      {/* Crisp dark rim + outer hot-stamped antique gold foil ring */}
+      <circle cx="50" cy="50" r="45.5" stroke="#1C1204" strokeWidth="4.2" />
+      <circle cx="50" cy="50" r="45.5" stroke={`url(#${foilId})`} strokeWidth="2.8" />
 
-      {/* Dark recessed stamp groove & fine inner hairline border */}
-      <path
-        d={SHIELD_INNER_PATH}
-        stroke="rgba(10,7,2,0.78)"
-        strokeWidth="2.8"
-        strokeLinejoin="round"
-      />
-      <path
-        d={SHIELD_INNER_PATH}
-        stroke={`url(#${foilId})`}
-        strokeWidth="1.45"
-        strokeLinejoin="round"
-      />
+      {/* Dark recessed stamp groove & fine inner hairline ring */}
+      <circle cx="50" cy="50" r="39.5" stroke="rgba(10,7,2,0.78)" strokeWidth="2.5" />
+      <circle cx="50" cy="50" r="39.5" stroke={`url(#${foilId})`} strokeWidth="1.35" />
 
-      {/* Diagonal press sheen inside shield recess */}
-      <path d={SHIELD_INNER_PATH} fill={`url(#${foilSheenId})`} />
+      {/* Diagonal press sheen inside recess */}
+      <circle cx="50" cy="50" r="39.5" fill={`url(#${foilSheenId})`} />
 
       {/* Exact interlocking RR cipher extracted directly from the Standard Ace of Spades */}
       <image
         href={rrCipherFoil}
-        x="17"
-        y="24"
-        width="66"
-        height="72.3"
+        x="21"
+        y="18.2"
+        width="58"
+        height="63.6"
         preserveAspectRatio="xMidYMid meet"
       />
     </svg>

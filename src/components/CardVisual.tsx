@@ -220,12 +220,12 @@ export const CardBackArt: React.FC<CardBackProps> = ({ deckType, className = '',
         </div>
       )}
 
-      {/* Centered hot-stamped antique gold-foil RR shield matching the Ace of Spades */}
+      {/* Centered hot-stamped antique gold-foil circular RR seal */}
       <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
         <RRMonogramMark
-          variant="shield"
+          variant="seal"
           backingColor={meta.medallionBacking}
-          className="h-[15.5%] w-auto aspect-[100/124] drop-shadow-[0_1px_1.5px_rgba(0,0,0,0.58)]"
+          className="h-[15%] w-auto aspect-square drop-shadow-[0_1px_1.5px_rgba(0,0,0,0.58)]"
         />
       </div>
 
