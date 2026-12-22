@@ -29,6 +29,7 @@ import {
 } from '../engine/vignettePress';
 import { CardFacePlate } from './CardVisual';
 import { RRMonogramMark } from './RRMonogramMark';
+import { AlmanacWatermark } from './AlmanacWatermark';
 import { useDialogFocus } from '../hooks/useDialogFocus';
 
 const ALL_DECK_TYPES: readonly DeckType[] = ['standard', 'euchre', 'spanish', 'tarot'];
@@ -382,6 +383,7 @@ export const BroadsidePressModal: React.FC<BroadsidePressModalProps> = ({
               }}
               className="relative isolate w-full rounded-xl border border-[#C89B54]/55 px-5 py-6 sm:px-9 sm:py-8 text-[#1E1711] shadow-[0_18px_40px_rgba(0,0,0,0.45)]"
             >
+              <AlmanacWatermark variant="sheet" dateKey={vignette.dateKey} />
               {/* Inner hairline double rule */}
               <div
                 aria-hidden="true"
@@ -398,6 +400,26 @@ export const BroadsidePressModal: React.FC<BroadsidePressModalProps> = ({
                   <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#7A5B24]">
                     {vignette.source === 'daily' ? "Today’s Broadside" : 'Table Proof'} · {vignette.serial} · {vignette.tone.label} Register
                   </p>
+                  {vignette.almanacDates && (
+                    <p
+                      data-testid="broadside-almanac-dateline"
+                      className="mt-1.5 flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 font-mono text-[10.5px] tracking-[0.1em] text-[#6A5026]"
+                    >
+                      <span title="Gregorian calendar">{vignette.almanacDates.gregorian}</span>
+                      {vignette.almanacDates.hebrew && (
+                        <>
+                          <span aria-hidden="true" className="text-[#8A682D]/60">·</span>
+                          <span title="Hebrew lunisolar calendar">{vignette.almanacDates.hebrew}</span>
+                        </>
+                      )}
+                      {vignette.almanacDates.chinese && (
+                        <>
+                          <span aria-hidden="true" className="text-[#8A682D]/60">·</span>
+                          <span title="Traditional Chinese lunisolar calendar">{vignette.almanacDates.chinese}</span>
+                        </>
+                      )}
+                    </p>
+                  )}
                   <h2 className="mt-2 font-display text-2xl sm:text-4xl font-semibold tracking-[-0.01em] text-[#1A130D]">
                     {vignette.title}
                   </h2>

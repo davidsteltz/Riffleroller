@@ -2,8 +2,8 @@ import React, { useId } from 'react';
 import { RRVectorMonogram } from './RRMonogramMark';
 
 interface RifflerollerWordmarkProps {
-  /** 'table' matches the main parlor header scale; 'gallery' matches the Archive bar */
-  variant?: 'table' | 'gallery';
+  /** 'table' matches the main parlor header scale; 'gallery' matches the Archive bar; 'foyer' commands the entrance screen */
+  variant?: 'table' | 'gallery' | 'foyer';
   className?: string;
 }
 
@@ -85,9 +85,11 @@ export const RifflerollerWordmark: React.FC<RifflerollerWordmarkProps> = ({
   const ruleGlintId = `rr-wm-rule-glint-${uid}`;
 
   const sizeClass =
-    variant === 'gallery'
-      ? 'text-[1.45rem] sm:text-[1.78rem]'
-      : 'text-[1.82rem] sm:text-[2.38rem]';
+    variant === 'foyer'
+      ? 'text-[2.45rem] sm:text-[3.55rem] lg:text-[4.2rem]'
+      : variant === 'gallery'
+        ? 'text-[1.45rem] sm:text-[1.78rem]'
+        : 'text-[1.82rem] sm:text-[2.38rem]';
 
   const ruleSegments = (
     <>

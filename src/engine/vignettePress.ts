@@ -135,6 +135,13 @@ export interface BroadsideJokerNote {
   line: string;
 }
 
+export interface BroadsideAlmanacDates {
+  gregorian: string;
+  hebrew: string;
+  chinese: string;
+  line: string;
+}
+
 export interface BroadsideVignette {
   id: string;
   serial: string;
@@ -152,6 +159,7 @@ export interface BroadsideVignette {
   createdAt: string;
   source: 'table' | 'daily';
   dateKey?: string;
+  almanacDates?: BroadsideAlmanacDates;
 }
 
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
@@ -517,6 +525,7 @@ export function generateBroadsideVignette(
     dieFace?: number;
     source?: 'table' | 'daily';
     dateKey?: string;
+    almanacDates?: BroadsideAlmanacDates;
   } = {}
 ): BroadsideVignette {
   const safeCards = cards.length > 0 ? cards : [];
@@ -610,6 +619,10 @@ export function generateBroadsideVignette(
       ? `${tieHighlights[0].scene} ${tone.closingLine}`
       : tone.closingLine;
 
+  const resolvedAlmanacDates =
+    options.almanacDates ??
+    (options.dateKey ? formatAlmanacDatesFromKey(options.dateKey) : undefined);
+
   return {
     id: `${options.source ?? 'table'}-${serialNum}-${seedBase.toString(36).slice(0, 6)}`,
     serial: `NO. ${serialNum}`,
@@ -627,7 +640,150 @@ export function generateBroadsideVignette(
     createdAt: new Date().toISOString(),
     source: options.source ?? 'table',
     dateKey: options.dateKey,
+    almanacDates: resolvedAlmanacDates,
   };
+}
+
+const HEAVENLY_STEMS = [
+  'Jia',
+  'Yi',
+  'Bing',
+  'Ding',
+  'Wu',
+  'Ji',
+  'Geng',
+  'Xin',
+  'Ren',
+  'Gui',
+] as const;
+
+const EARTHLY_BRANCHES = [
+  'Zi',
+  'Chou',
+  'Yin',
+  'Mao',
+  'Chen',
+  'Si',
+  'Wu',
+  'Wei',
+  'Shen',
+  'You',
+  'Xu',
+  'Hai',
+] as const;
+
+function formatOrdinal(n: number): string {
+  const mod100 = n % 100;
+  if (mod100 >= 11 && mod100 <= 13) return `${n}th`;
+  switch (n % 10) {
+    case 1:
+      return `${n}st`;
+    case 2:
+      return `${n}nd`;
+    case 3:
+      return `${n}rd`;
+    default:
+      return `${n}th`;
+  }
+}
+
+function formatChineseStemBranch(relatedYear: number): string {
+  const idx = (((relatedYear - 4) % 60) + 60) % 60;
+  return `${HEAVENLY_STEMS[idx % 10]}-${EARTHLY_BRANCHES[idx % 12]}`;
+}
+
+function parseDateKey(dateKey: string): Date | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateKey.trim());
+  if (!match) return null;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const parsed = new Date(year, month - 1, day, 12, 0, 0);
+  if (
+    Number.isNaN(parsed.getTime()) ||
+    parsed.getFullYear() !== year ||
+    parsed.getMonth() !== month - 1 ||
+    parsed.getDate() !== day
+  ) {
+    return null;
+  }
+  return parsed;
+}
+
+function formatAlmanacDatesFromKey(dateKey: string): BroadsideAlmanacDates | undefined {
+  const parsed = parseDateKey(dateKey);
+  return parsed ? formatAlmanacDates(parsed) : undefined;
+}
+
+/**
+ * Computes parallel Gregorian, Hebrew, and traditional Chinese lunisolar dates
+ * for an almanac dateline using native Intl calendars and sexagenary stem-branch years.
+ */
+export function formatAlmanacDates(dateInput: Date): BroadsideAlmanacDates {
+  const gregorian = dateInput.toLocaleDateString('en-US', {
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric',
+  });
+
+  let hebrew = '';
+  try {
+    const parts = new Intl.DateTimeFormat('en-US-u-ca-hebrew', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    }).formatToParts(dateInput);
+    const day = parts.find((p) => p.type === 'day')?.value;
+    const month = parts.find((p) => p.type === 'month')?.value;
+    const year = parts.find((p) => p.type === 'year')?.value;
+    if (day && month && year) {
+      hebrew = `${day} ${month} ${year}`;
+    }
+  } catch {
+    hebrew = '';
+  }
+
+  let chinese = '';
+  try {
+    const parts = new Intl.DateTimeFormat('en-US-u-ca-chinese', {
+      day: 'numeric',
+      month: 'numeric',
+      year: 'numeric',
+    }).formatToParts(dateInput);
+    const monthRaw = parts.find((p) => p.type === 'month')?.value ?? '';
+    const dayRaw = parts.find((p) => p.type === 'day')?.value ?? '';
+    const relatedYearRaw =
+      parts.find((p) => (p.type as string) === 'relatedYear')?.value ??
+      parts.find((p) => p.type === 'year')?.value ??
+      '';
+
+    const isLeap = /bis/i.test(monthRaw);
+    const monthNum = Number.parseInt(monthRaw.replace(/\D+/g, ''), 10);
+    const dayNum = Number.parseInt(dayRaw.replace(/\D+/g, ''), 10);
+    const relatedYear = Number.parseInt(relatedYearRaw.replace(/\D+/g, ''), 10);
+
+    if (
+      Number.isFinite(monthNum) &&
+      monthNum >= 1 &&
+      monthNum <= 12 &&
+      Number.isFinite(dayNum) &&
+      dayNum >= 1 &&
+      dayNum <= 30
+    ) {
+      const monthLabel = `${isLeap ? 'Leap ' : ''}${formatOrdinal(monthNum)} Month`;
+      const stemBranch = Number.isFinite(relatedYear)
+        ? formatChineseStemBranch(relatedYear)
+        : '';
+      chinese = stemBranch
+        ? `${monthLabel} ${dayNum}, ${stemBranch}`
+        : `${monthLabel} ${dayNum}`;
+    }
+  } catch {
+    chinese = '';
+  }
+
+  const line = [gregorian, hebrew, chinese].filter(Boolean).join(' · ');
+  return { gregorian, hebrew, chinese, line };
 }
 
 /**
@@ -638,7 +794,12 @@ export function generateBroadsideVignette(
 export function generateDailyBroadside(
   cardsById: Map<string, PlayingCard>,
   dateInput: Date = new Date()
-): { vignette: BroadsideVignette; cards: PlayingCard[]; dateLabel: string } {
+): {
+  vignette: BroadsideVignette;
+  cards: PlayingCard[];
+  dateLabel: string;
+  almanacDates: BroadsideAlmanacDates;
+} {
   const yyyy = dateInput.getFullYear();
   const mm = String(dateInput.getMonth() + 1).padStart(2, '0');
   const dd = String(dateInput.getDate()).padStart(2, '0');
@@ -668,23 +829,22 @@ export function generateDailyBroadside(
   if (cardA) picked.push(cardA);
   if (cardB) picked.push(cardB);
 
-  const dateLabel = dateInput.toLocaleDateString('en-US', {
-    month: 'long',
-    day: 'numeric',
-    year: 'numeric',
-  });
+  const almanacDates = formatAlmanacDates(dateInput);
+  const dateLabel = almanacDates.gregorian;
 
   const vignette = generateBroadsideVignette(picked, {
     source: 'daily',
     dateKey,
+    almanacDates,
   });
 
-  return { vignette, cards: picked, dateLabel };
+  return { vignette, cards: picked, dateLabel, almanacDates };
 }
 
 export function formatBroadsidePlainText(v: BroadsideVignette): string {
   const lines: string[] = [
     `${v.title.toUpperCase()} — ${v.serial}`,
+    ...(v.almanacDates ? [v.almanacDates.line] : []),
     `${v.subtitle} · ${v.tone.label} Register`,
     '',
     v.epigraph,

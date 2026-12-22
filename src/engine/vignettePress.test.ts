@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createDeck, createJokerCard, type PlayingCard } from './decks';
 import {
   WITNESS_TONES,
+  formatAlmanacDates,
   formatBroadsidePlainText,
   generateBroadsideVignette,
   generateDailyBroadside,
@@ -69,6 +70,36 @@ describe('vignettePress narrative grammar', () => {
     assert.ok(a.vignette.tieHighlights.length >= 1, 'Daily broadside should always carry a live tie');
     assert.notEqual(a.vignette.dateKey, nextDay.vignette.dateKey);
     assert.equal(WITNESS_TONES.length, 6);
+    assert.equal(a.almanacDates.gregorian, 'December 22, 2026');
+    assert.equal(a.almanacDates.hebrew, '12 Tevet 5787');
+    assert.equal(a.almanacDates.chinese, '11th Month 14, Bing-Wu');
+    assert.equal(a.vignette.almanacDates?.line, a.almanacDates.line);
+    assert.ok(formatBroadsidePlainText(a.vignette).includes(a.almanacDates.line));
+  });
+
+  it('computes accurate Hebrew and Chinese lunisolar dates including leap months and pre-Lunar-New-Year boundaries', () => {
+    const leapDate = formatAlmanacDates(new Date(2025, 6, 30));
+    assert.equal(leapDate.gregorian, 'July 30, 2025');
+    assert.equal(leapDate.hebrew, '5 Av 5785');
+    assert.equal(leapDate.chinese, 'Leap 6th Month 6, Yi-Si');
+
+    const janFirst = formatAlmanacDates(new Date(2026, 0, 1));
+    assert.equal(janFirst.hebrew, '12 Tevet 5786');
+    assert.equal(janFirst.chinese, '11th Month 13, Yi-Si');
+
+    // Re-generating with dateKey preserves almanac dates when switching tone
+    const picked = [
+      catalog.get('std-spades-a')!,
+      catalog.get('std-spades-q')!,
+      catalog.get('std-spades-k')!,
+    ];
+    const retoned = generateBroadsideVignette(picked, {
+      source: 'daily',
+      dateKey: '2026-12-22',
+      toneId: 'wry',
+    });
+    assert.equal(retoned.almanacDates?.hebrew, '12 Tevet 5787');
+    assert.equal(retoned.almanacDates?.chinese, '11th Month 14, Bing-Wu');
   });
 
   it('stitches fragments cleanly without colon splices, abrupt perspective jumps, or repeated reversals', () => {

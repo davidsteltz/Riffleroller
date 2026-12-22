@@ -26,6 +26,7 @@ import {
 } from './engine/tableThemes';
 import { SurfaceTexture } from './components/SurfaceTexture';
 import { RifflerollerWordmark } from './components/RifflerollerWordmark';
+import { ParlorFoyer, type FoyerDestination } from './components/ParlorFoyer';
 import { createNavHeadroomState, stepNavHeadroom } from './engine/navHeadroom';
 import { useGamepadInput, type GamepadAnalogFrame } from './hooks/useGamepadInput';
 import tableFeltTexture from './assets/images/table_baize_felt_1797437003642.webp';
@@ -114,11 +115,54 @@ function loadPreferences(): Preferences {
   }
 }
 
+const SKIP_FOYER_KEY = 'riffleroller-skip-foyer';
+const LAST_ROOM_KEY = 'riffleroller-last-room';
+
+type AppRoute = 'foyer' | 'table' | 'gallery';
+
+function readSkipFoyerPref(): boolean {
+  try {
+    return window.localStorage.getItem(SKIP_FOYER_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function readLastRoom(): FoyerDestination {
+  try {
+    const saved = window.localStorage.getItem(LAST_ROOM_KEY);
+    if (saved === 'gallery' || saved === 'cards' || saved === 'dice') {
+      return saved;
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  return 'cards';
+}
+
+function resolveInitialLocation(): { route: AppRoute; mode: TableMode } {
+  if (typeof window === 'undefined') {
+    return { route: 'foyer', mode: 'cards' };
+  }
+  const hash = window.location.hash;
+  if (hash === '#/gallery') return { route: 'gallery', mode: 'cards' };
+  if (hash === '#/cards') return { route: 'table', mode: 'cards' };
+  if (hash === '#/dice') return { route: 'table', mode: 'dice' };
+  if (hash === '#/foyer') return { route: 'foyer', mode: 'cards' };
+
+  if (readSkipFoyerPref()) {
+    const last = readLastRoom();
+    if (last === 'gallery') return { route: 'gallery', mode: 'cards' };
+    return { route: 'table', mode: last };
+  }
+  return { route: 'foyer', mode: 'cards' };
+}
+
 export default function App() {
-  const [route, setRoute] = useState<'table' | 'gallery'>(() =>
-    typeof window !== 'undefined' && window.location.hash === '#/gallery' ? 'gallery' : 'table'
-  );
-  const [mode, setMode] = useState<TableMode>('cards');
+  const initialLocation = resolveInitialLocation();
+  const [route, setRoute] = useState<AppRoute>(initialLocation.route);
+  const [mode, setMode] = useState<TableMode>(initialLocation.mode);
+  const [skipFoyerOnReturn, setSkipFoyerOnReturn] = useState<boolean>(readSkipFoyerPref);
   const [activeDeckType, setActiveDeckType] = useState<DeckType>('standard');
   const [prefs, setPrefs] = useState<Preferences>(loadPreferences);
   const [historyOpen, setHistoryOpen] = useState(false);
@@ -149,35 +193,104 @@ export default function App() {
     []
   );
 
+  const rememberRoom = useCallback((room: FoyerDestination) => {
+    try {
+      window.localStorage.setItem(LAST_ROOM_KEY, room);
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
+
+  const toggleSkipFoyer = useCallback(() => {
+    setSkipFoyerOnReturn((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem(SKIP_FOYER_KEY, next ? '1' : '0');
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+  }, []);
+
+  const navigateToFoyer = useCallback(() => {
+    if (window.location.hash !== '#/foyer') {
+      window.location.hash = '#/foyer';
+    }
+    setMenuOpen(false);
+    setHistoryOpen(false);
+    setControlsOpen(false);
+    setRoute('foyer');
+    setNavVisible(true);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
   const navigateToGallery = useCallback(() => {
     if (window.location.hash !== '#/gallery') {
       window.location.hash = '#/gallery';
     }
+    rememberRoom('gallery');
     setMenuOpen(false);
     setHistoryOpen(false);
     setControlsOpen(false);
     setRoute('gallery');
     window.scrollTo({ top: 0, behavior: 'auto' });
-  }, []);
+  }, [rememberRoom]);
 
-  const navigateToTable = useCallback(() => {
-    if (window.location.hash === '#/gallery') {
-      window.location.hash = '';
-    }
-    setChapbookCount(readStoredArrayCount('riffleroller_chapbook_v1'));
-    setRoute('table');
-    setNavVisible(true);
-    window.scrollTo({ top: 0, behavior: 'auto' });
-  }, []);
+  const navigateToTable = useCallback(
+    (targetMode?: TableMode) => {
+      const resolvedMode = targetMode ?? mode;
+      const targetHash = resolvedMode === 'dice' ? '#/dice' : '#/cards';
+      if (window.location.hash !== targetHash) {
+        window.location.hash = targetHash;
+      }
+      rememberRoom(resolvedMode);
+      setMode(resolvedMode);
+      setChapbookCount(readStoredArrayCount('riffleroller_chapbook_v1'));
+      setMenuOpen(false);
+      setHistoryOpen(false);
+      setControlsOpen(false);
+      setRoute('table');
+      setNavVisible(true);
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    },
+    [mode, rememberRoom]
+  );
+
+  const handleEnterFromFoyer = useCallback(
+    (room: FoyerDestination) => {
+      if (room === 'gallery') {
+        navigateToGallery();
+      } else {
+        navigateToTable(room);
+      }
+    },
+    [navigateToGallery, navigateToTable]
+  );
 
   useEffect(() => {
     const syncRoute = () => {
-      const nextRoute = window.location.hash === '#/gallery' ? 'gallery' : 'table';
-      setRoute(nextRoute);
-      if (nextRoute === 'gallery') {
+      const hash = window.location.hash;
+      if (hash === '#/gallery') {
         setMenuOpen(false);
         setHistoryOpen(false);
         setControlsOpen(false);
+        setRoute('gallery');
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      } else if (hash === '#/dice') {
+        setMode('dice');
+        setRoute('table');
+        setNavVisible(true);
+      } else if (hash === '#/cards') {
+        setMode('cards');
+        setRoute('table');
+        setNavVisible(true);
+      } else if (hash === '#/foyer' || hash === '') {
+        setMenuOpen(false);
+        setHistoryOpen(false);
+        setControlsOpen(false);
+        setRoute('foyer');
+        setNavVisible(true);
         window.scrollTo({ top: 0, behavior: 'auto' });
       }
     };
@@ -272,6 +385,20 @@ export default function App() {
     []
   );
 
+  const routeRef = useRef<AppRoute>(route);
+  routeRef.current = route;
+
+  useEffect(() => {
+    if (route !== 'table') {
+      activeGamepadActionsRef.current = {
+        primary: () => {},
+        secondary: () => {},
+        tertiary: () => {},
+        reset: () => {},
+      };
+    }
+  }, [route]);
+
   // Sync audio & haptics engine preferences and persist in localStorage
   useEffect(() => {
     soundEngine.configure(prefs.soundEnabled, prefs.soundVolume);
@@ -292,8 +419,12 @@ export default function App() {
       onSecondaryAction: () => activeGamepadActionsRef.current.secondary(),
       onTertiaryAction: () => activeGamepadActionsRef.current.tertiary(),
       onResetAction: () => activeGamepadActionsRef.current.reset(),
-      onPrevTab: () => setMode('cards'),
-      onNextTab: () => setMode('dice'),
+      onPrevTab: () => {
+        if (routeRef.current === 'table') navigateToTable('cards');
+      },
+      onNextTab: () => {
+        if (routeRef.current === 'table') navigateToTable('dice');
+      },
       onDpadLeft: () => activeGamepadActionsRef.current.dpadLeft?.(),
       onDpadRight: () => activeGamepadActionsRef.current.dpadRight?.(),
       onDpadDown: () => activeGamepadActionsRef.current.dpadDown?.(),
@@ -327,9 +458,14 @@ export default function App() {
     soundEngine.setSurface(activeTheme.material);
   }, [activeTheme.material]);
 
-  // Sync mobile browser chrome tint to the active table surface (or Archive obsidian)
+  // Sync mobile browser chrome tint to the active room (Foyer, Archive obsidian, or table surface)
   useEffect(() => {
-    const color = route === 'gallery' ? '#0D0B09' : activeTheme.pageBg;
+    const color =
+      route === 'gallery'
+        ? '#0D0B09'
+        : route === 'foyer'
+          ? '#081510'
+          : activeTheme.pageBg;
     let meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
     if (!meta) {
       meta = document.createElement('meta');
@@ -368,14 +504,33 @@ export default function App() {
   return (
     <div
       className="relative min-h-screen text-[#F5F1E6] transition-colors duration-300"
-      style={{ backgroundColor: route === 'gallery' ? '#0D0B09' : activeTheme.pageBg }}
+      style={{
+        backgroundColor:
+          route === 'gallery'
+            ? '#0D0B09'
+            : route === 'foyer'
+              ? '#081510'
+              : activeTheme.pageBg,
+      }}
     >
+      {route === 'foyer' && (
+        <ParlorFoyer
+          skipFoyerOnReturn={skipFoyerOnReturn}
+          onToggleSkipFoyer={toggleSkipFoyer}
+          onEnterRoom={handleEnterFromFoyer}
+          onOpenControls={() => setControlsOpen(true)}
+          controlsOpen={controlsOpen}
+        />
+      )}
       {route === 'gallery' && (
         <Suspense fallback={<GalleryLoadingFallback />}>
-          <ArtworkGallery onBackToTable={navigateToTable} />
+          <ArtworkGallery
+            onBackToTable={() => navigateToTable()}
+            onReturnToFoyer={navigateToFoyer}
+          />
         </Suspense>
       )}
-      <div className={route === 'gallery' ? 'hidden' : ''}>
+      <div className={route !== 'table' ? 'hidden' : ''}>
       {/* Luxury Switchable Parlor Tabletop Backdrop (Macro photo + Native-DPI 4K/Retina micro-texture) */}
       <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
         {!feltError && (
@@ -420,16 +575,13 @@ export default function App() {
       >
         <div className="mx-auto flex max-w-[1380px] items-center justify-between gap-4 px-4 py-2.5 sm:px-6">
           <a
-            href="#tabletop"
+            href="#/foyer"
             onClick={(e) => {
               e.preventDefault();
-              setMode('cards');
-              setHistoryOpen(false);
-              setControlsOpen(false);
-              setMenuOpen(false);
+              navigateToFoyer();
             }}
             className="inline-flex items-center shrink-0 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54]"
-            aria-label="Riffleroller"
+            aria-label="Riffleroller — return to foyer"
           >
             <RifflerollerWordmark variant="table" />
           </a>
@@ -440,12 +592,7 @@ export default function App() {
           >
             <button
               type="button"
-              onClick={() => {
-                setMode('cards');
-                setHistoryOpen(false);
-                setControlsOpen(false);
-                setMenuOpen(false);
-              }}
+              onClick={() => navigateToTable('cards')}
               aria-current={mode === 'cards' ? 'page' : undefined}
               data-active={mode === 'cards' ? 'true' : 'false'}
               className="rr-nav-link"
@@ -454,12 +601,7 @@ export default function App() {
             </button>
             <button
               type="button"
-              onClick={() => {
-                setMode('dice');
-                setHistoryOpen(false);
-                setControlsOpen(false);
-                setMenuOpen(false);
-              }}
+              onClick={() => navigateToTable('dice')}
               aria-current={mode === 'dice' ? 'page' : undefined}
               data-active={mode === 'dice' ? 'true' : 'false'}
               className="rr-nav-link"
@@ -518,9 +660,9 @@ export default function App() {
 
       {/* Main Tabletop Workspace — both tables stay mounted so switching views preserves deck, draws, and dice */}
       <main id="tabletop" tabIndex={-1} className="relative z-10 mx-auto max-w-[1380px] px-3 py-3 sm:px-6 sm:py-4 focus:outline-none">
-        <div className={mode === 'cards' ? '' : 'hidden'} aria-hidden={mode !== 'cards'}>
+        <div className={mode === 'cards' ? '' : 'hidden'} aria-hidden={route !== 'table' || mode !== 'cards'}>
           <CardTable
-            isActive={mode === 'cards'}
+            isActive={route === 'table' && mode === 'cards'}
             tableTheme={effectiveTableTheme}
             tarotReversals={prefs.tarotReversals}
             gamepadFrameRef={gamepadFrameRef}
@@ -538,9 +680,9 @@ export default function App() {
             registerGamepadActions={registerGamepadActions}
           />
         </div>
-        <div className={mode === 'dice' ? '' : 'hidden'} aria-hidden={mode !== 'dice'}>
+        <div className={mode === 'dice' ? '' : 'hidden'} aria-hidden={route !== 'table' || mode !== 'dice'}>
           <DiceTray
-            isActive={mode === 'dice'}
+            isActive={route === 'table' && mode === 'dice'}
             tableTheme={effectiveTableTheme}
             activeDeckType={activeDeckType}
             gamepadFrameRef={gamepadFrameRef}
@@ -589,7 +731,8 @@ export default function App() {
         hapticsEnabled={prefs.hapticsEnabled}
         hapticIntensity={prefs.hapticIntensity}
         tarotReversals={prefs.tarotReversals}
-        onSelectMode={(nextMode) => setMode(nextMode)}
+        onSelectMode={(nextMode) => navigateToTable(nextMode)}
+        onOpenFoyer={navigateToFoyer}
         onOpenGallery={navigateToGallery}
         onOpenHistory={() => {
           setMenuOpen(false);
@@ -637,6 +780,7 @@ export default function App() {
         onClose={() => setHistoryOpen(false)}
         onClear={() => setHistory([])}
       />
+      </div>
 
       <ControlsGuideModal
         open={controlsOpen}
@@ -646,7 +790,6 @@ export default function App() {
         onSelectController={selectController}
         onClose={() => setControlsOpen(false)}
       />
-      </div>
     </div>
   );
 }

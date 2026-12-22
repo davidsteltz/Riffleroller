@@ -36,6 +36,7 @@ import { RRMonogramMark } from './RRMonogramMark';
 import { RifflerollerWordmark } from './RifflerollerWordmark';
 import { EXHIBITION_WALKS } from '../data/exhibitions';
 import { generateDailyBroadside } from '../engine/vignettePress';
+import { AlmanacWatermark } from './AlmanacWatermark';
 import { ImageLoadingContext } from './ImageLoadingContext';
 
 const ParlorLedgerSection = lazy(() =>
@@ -47,6 +48,7 @@ const BroadsidePressModal = lazy(() =>
 
 interface ArtworkGalleryProps {
   onBackToTable: () => void;
+  onReturnToFoyer?: () => void;
 }
 
 type ExhibitionItem =
@@ -393,7 +395,10 @@ const SectionHeader: React.FC<{
   </div>
 );
 
-export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable }) => {
+export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
+  onBackToTable,
+  onReturnToFoyer,
+}) => {
   const [showAllStandard, setShowAllStandard] = useState(false);
   const [showAllEuchre, setShowAllEuchre] = useState(false);
   const [showAllSpanish, setShowAllSpanish] = useState(false);
@@ -1063,9 +1068,9 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
         <div className="mx-auto flex max-w-[1380px] items-center justify-between gap-4 px-4 py-2.5 sm:px-6">
           <button
             type="button"
-            onClick={onBackToTable}
+            onClick={onReturnToFoyer ?? onBackToTable}
             className="inline-flex items-center shrink-0 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54]"
-            aria-label="Riffleroller — back to table"
+            aria-label={onReturnToFoyer ? 'Riffleroller — return to foyer' : 'Riffleroller — back to table'}
           >
             <RifflerollerWordmark variant="gallery" />
           </button>
@@ -1188,6 +1193,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
         {/* Today's Broadside — Date-seeded frontispiece drawing */}
         <section className="pb-16" data-testid="daily-broadside-section">
           <div className="relative mx-auto max-w-[1060px] rounded-2xl border border-[#C89B54]/40 bg-[#F4EEE0] px-5 py-6 sm:px-9 sm:py-8 text-[#1E1711] shadow-[0_24px_60px_rgba(0,0,0,0.55),inset_0_0_46px_rgba(120,88,36,0.12)]">
+            <AlmanacWatermark variant="banner" dateKey={dailyBroadside.vignette.dateKey} />
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-[8px] rounded-[11px] border border-[#8A682D]/30"
@@ -1222,12 +1228,30 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
               </div>
 
               <div className="lg:col-span-6 space-y-3 text-center lg:text-left">
-                <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-[#7A5B24]">
-                  <span>Today’s Broadside</span>
-                  <span aria-hidden="true">·</span>
-                  <span>{dailyBroadside.dateLabel}</span>
-                  <span aria-hidden="true">·</span>
-                  <span>{dailyBroadside.vignette.serial}</span>
+                <div className="space-y-1">
+                  <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-[#7A5B24]">
+                    <span>Today’s Broadside</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{dailyBroadside.vignette.serial}</span>
+                  </div>
+                  <p
+                    data-testid="daily-almanac-dateline"
+                    className="flex flex-wrap items-center justify-center lg:justify-start gap-x-2 gap-y-0.5 font-mono text-[10.5px] tracking-[0.09em] text-[#6A5026]"
+                  >
+                    <span title="Gregorian calendar">{dailyBroadside.almanacDates.gregorian}</span>
+                    {dailyBroadside.almanacDates.hebrew && (
+                      <>
+                        <span aria-hidden="true" className="text-[#8A682D]/60">·</span>
+                        <span title="Hebrew lunisolar calendar">{dailyBroadside.almanacDates.hebrew}</span>
+                      </>
+                    )}
+                    {dailyBroadside.almanacDates.chinese && (
+                      <>
+                        <span aria-hidden="true" className="text-[#8A682D]/60">·</span>
+                        <span title="Traditional Chinese lunisolar calendar">{dailyBroadside.almanacDates.chinese}</span>
+                      </>
+                    )}
+                  </p>
                 </div>
                 <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#1A130D]">
                   {dailyBroadside.vignette.title}
