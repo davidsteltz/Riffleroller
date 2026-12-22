@@ -5,6 +5,7 @@ import {
   formatControllerName,
   hasPadInputActivity,
   isStadiaGamepadId,
+  isSteamGamepadId,
   normalizeGamepadState,
   selectActiveGamepadIndex,
   type AxisBaseline,
@@ -46,6 +47,7 @@ export interface ConnectedControllerInfo {
   name: string;
   profile: ControllerProfile;
   isStadia: boolean;
+  isSteam: boolean;
   isStandardMapping: boolean;
   active: boolean;
 }
@@ -180,6 +182,7 @@ export function useGamepadInput(
         name: formatControllerName(pad.id),
         profile: detectControllerProfile(pad),
         isStadia: isStadiaGamepadId(pad.id),
+        isSteam: isSteamGamepadId(pad.id),
         isStandardMapping: pad.mapping === 'standard',
         active: pad.index === activeIdx,
       }));

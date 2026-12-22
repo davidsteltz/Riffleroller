@@ -14,6 +14,10 @@ interface DualRumbleActuator {
   ) => Promise<string>;
 }
 
+interface LegacyHapticActuator {
+  pulse?: (value: number, duration: number) => Promise<boolean> | boolean;
+}
+
 class TactileHapticsEngine {
   private enabled = true;
   private intensity = 0.8;
@@ -29,13 +33,17 @@ class TactileHapticsEngine {
     const scaledWeak = Math.min(1, Math.max(0, weak * this.intensity));
     const scaledStrong = Math.min(1, Math.max(0, strong * this.intensity));
 
-    // 1. Gamepad Dual-Rumble API (Xbox, PlayStation DualSense/DualShock, Switch Pro, etc.)
+    // 1. Gamepad Dual-Rumble API (Xbox, PlayStation DualSense/DualShock, Steam Controller/Deck, Switch Pro, etc.)
     if (typeof navigator.getGamepads === 'function') {
       try {
         const pads = navigator.getGamepads();
         for (const pad of pads) {
           if (!pad) continue;
-          const actuator = (pad as unknown as { vibrationActuator?: DualRumbleActuator }).vibrationActuator;
+          const extendedPad = pad as unknown as {
+            vibrationActuator?: DualRumbleActuator;
+            hapticActuators?: readonly LegacyHapticActuator[];
+          };
+          const actuator = extendedPad.vibrationActuator;
           if (actuator && typeof actuator.playEffect === 'function') {
             void actuator
               .playEffect('dual-rumble', {
@@ -45,6 +53,15 @@ class TactileHapticsEngine {
                 strongMagnitude: scaledStrong,
               })
               .catch(() => {});
+          } else {
+            const legacy = extendedPad.hapticActuators?.[0];
+            if (legacy && typeof legacy.pulse === 'function') {
+              const pulseMag = Math.max(scaledWeak, scaledStrong);
+              const res = legacy.pulse(pulseMag, durationMs);
+              if (res && typeof (res as Promise<boolean>).catch === 'function') {
+                void (res as Promise<boolean>).catch(() => {});
+              }
+            }
           }
         }
       } catch {

@@ -175,15 +175,20 @@ export const ControlsGuideModal: React.FC<ControlsModalProps> = ({
               <span>Dual-Thumb Controller + Haptics</span>
             </div>
             <p className="text-xs leading-relaxed text-[#C6D0CB]">
-              Pull <strong>Left Stick (left/down or L2)</strong> and <strong>Right Stick (right/down or R2)</strong> independently: each stick&apos;s travel drops cards 1-to-1 from its hand with left/right rumble ticks. Move both sticks evenly for a <strong>100% Faro weave</strong>, or let one hand lead to drop natural clumps. Face buttons: <strong>A</strong> draw/bridge/roll · <strong>B</strong> flip/cancel · <strong>X</strong> riffle/add d6 · <strong>Y</strong> reset · <strong>LB/RB</strong> switch table.
+              Pull <strong>Left Stick / Pad (left/down or L2)</strong> and <strong>Right Stick / Trackpad (right/down or R2)</strong> independently: each side&apos;s travel drops cards 1-to-1 from its hand with left/right haptic ticks. Move both evenly for a <strong>100% Faro weave</strong>, or let one hand lead to drop natural clumps. Face buttons: <strong>A</strong> draw/bridge/roll · <strong>B</strong> flip/cancel · <strong>X</strong> riffle/add d6 · <strong>Y</strong> reset · <strong>LB/RB</strong> switch table.
             </p>
             <p className="text-xs text-[#E6C580]">
               {controllerName
                 ? hasReceivedInput
                   ? `Connected & responding: ${controllerName}`
-                  : `Connected: ${controllerName} — press A or move a stick to test.`
-                : 'Connect any Xbox, PlayStation, Stadia, or USB/Bluetooth gamepad and press a button to wake it.'}
+                  : `Connected: ${controllerName} — press A or move a stick/pad to test.`
+                : 'Connect any Xbox, PlayStation, Steam Controller / Steam Deck, Stadia, or USB/Bluetooth gamepad and press a button to wake it.'}
             </p>
+            {!controllerName && (
+              <p className="text-[11px] leading-relaxed text-[#B9C8C0]">
+                Steam Controller note: when Steam runs in Desktop Mode, switch its layout to <strong>Gamepad</strong> (or launch your browser via Steam) so sticks, trackpads, and L2/R2 triggers report as a controller.
+              </p>
+            )}
             {controllers.length > 1 && (
               <div className="pt-1 space-y-1">
                 <p className="text-[11px] font-medium text-[#D8D3C5]">Switch active controller slot:</p>
@@ -206,7 +211,12 @@ export const ControlsGuideModal: React.FC<ControlsModalProps> = ({
                 </div>
               </div>
             )}
-            {controllerName && !hasReceivedInput && controllers.some((c) => c.active && (c.isStadia || !c.isStandardMapping)) && (
+            {controllerName && !hasReceivedInput && controllers.some((c) => c.active && c.isSteam) && (
+              <p className="text-[11px] leading-relaxed text-[#B9C8C0]">
+                Using a Steam Controller with Steam open? Steam&apos;s default Desktop Configuration sends mouse and keyboard input instead of gamepad axes—switch the Desktop Layout to <strong>Gamepad</strong> or launch your browser from Steam to enable analog trackpads, triggers, and haptics.
+              </p>
+            )}
+            {controllerName && !hasReceivedInput && controllers.some((c) => c.active && !c.isSteam && (c.isStadia || !c.isStandardMapping)) && (
               <p className="text-[11px] leading-relaxed text-[#B9C8C0]">
                 Using a Stadia controller over Windows Bluetooth? Windows can hold a Bluetooth controller connected with frozen buttons after sleep—re-pairing it in Bluetooth settings or plugging in via USB-C restores inputs immediately.
               </p>

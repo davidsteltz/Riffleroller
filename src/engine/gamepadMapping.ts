@@ -12,7 +12,12 @@ export interface GamepadLike {
   buttons: readonly GamepadButtonLike[];
 }
 
-export type ControllerProfile = 'standard' | 'stadia-raw-hid' | 'stadia-directinput' | 'generic-unmapped';
+export type ControllerProfile =
+  | 'standard'
+  | 'stadia-raw-hid'
+  | 'stadia-directinput'
+  | 'steam-hid'
+  | 'generic-unmapped';
 
 export interface NormalizedGamepadButtons {
   primary: boolean; // A / Cross
@@ -83,14 +88,40 @@ export function isStadiaGamepadId(id: string): boolean {
 }
 
 /**
- * Produces a clean, human-readable controller name, rescuing Stadia and other
- * controllers that Chromium labels as "Unknown Gamepad (Vendor: xxxx Product: yyyy)".
+ * Identifies Valve Steam Controllers (wired 28de:1102, wireless dongle 28de:1142,
+ * BLE 28de:1106), Steam Virtual Gamepad (28de:11ff), and Steam Deck (28de:1205).
+ */
+export function isSteamGamepadId(id: string): boolean {
+  const { vendor } = parseVendorProduct(id);
+  if (vendor === '28de') return true;
+  return /\bsteam\s*(controller|virtual\s*gamepad|deck)\b/i.test(id) || /\bvalve\s*software\b/i.test(id);
+}
+
+/**
+ * Produces a clean, human-readable controller name, rescuing Stadia, Valve Steam,
+ * and other controllers that Chromium labels as "Unknown Gamepad (Vendor: xxxx Product: yyyy)".
  */
 export function formatControllerName(id: string): string {
   const { vendor, product } = parseVendorProduct(id);
 
   if ((vendor === '18d1' && product === '9400') || /\bstadia\b/i.test(id)) {
     return 'Google Stadia Controller';
+  }
+  if (vendor === '28de') {
+    if (product === '1205') return 'Steam Deck Controller';
+    if (product === '11ff') return 'Steam Virtual Gamepad';
+    if (product === '1106') return 'Valve Steam Controller (BLE)';
+    if (product === '1142') return 'Valve Steam Controller (Wireless)';
+    return 'Valve Steam Controller';
+  }
+  if (/\bsteam\s*deck\b/i.test(id)) {
+    return 'Steam Deck Controller';
+  }
+  if (/\bsteam\s*virtual\s*gamepad\b/i.test(id)) {
+    return 'Steam Virtual Gamepad';
+  }
+  if (/\bsteam\s*controller\b/i.test(id) || /\bvalve\s*software\b/i.test(id)) {
+    return 'Valve Steam Controller';
   }
   if (vendor === '054c' && (product === '0ce6' || product === '0df2')) {
     return 'DualSense Controller';
@@ -135,6 +166,9 @@ export function detectControllerProfile(pad: GamepadLike): ControllerProfile {
       return 'stadia-raw-hid';
     }
     return 'stadia-directinput';
+  }
+  if (isSteamGamepadId(pad.id)) {
+    return 'steam-hid';
   }
   return 'generic-unmapped';
 }
@@ -194,6 +228,7 @@ export function scoreGamepad(pad: GamepadLike): number {
   let score = 0;
   if (pad.mapping === 'standard') score += 50;
   if (isStadiaGamepadId(pad.id)) score += 45;
+  if (isSteamGamepadId(pad.id)) score += 45;
   const { vendor } = parseVendorProduct(pad.id);
   if (vendor === '045e' || vendor === '054c' || vendor === '057e') score += 40;
   if (!/^unknown gamepad$/i.test(formatControllerName(pad.id))) score += 15;
@@ -276,11 +311,19 @@ function safeAxis(axes: readonly number[], index: number, baseline: AxisBaseline
   return v;
 }
 
-function readHatSwitchDpad(axes: readonly number[]): { left: boolean; right: boolean; down: boolean } {
+function readHatSwitchDpad(
+  axes: readonly number[],
+  baseline: AxisBaseline
+): { left: boolean; right: boolean; down: boolean } {
   // DirectInput hat switch is often exposed as the last axis (e.g., axes[9] or axes[6]/axes[7])
   // with neutral > 1.0 or ~3.2857, and cardinal values around -1 (up), -0.43 (right), +0.14 (down), +0.71 (left)
   if (axes.length < 7) return { left: false, right: false, down: false };
-  const hat = axes[axes.length - 1];
+  const lastIdx = axes.length - 1;
+  // Never misinterpret an analog trigger resting at -1 (e.g., Linux hid-steam ABS_HAT2Y on axes[7]) as a hat switch
+  if (baseline.negativeRestAxes.has(lastIdx)) {
+    return { left: false, right: false, down: false };
+  }
+  const hat = axes[lastIdx];
   if (typeof hat !== 'number' || !Number.isFinite(hat) || Math.abs(hat) > 1.05) {
     return { left: false, right: false, down: false };
   }
@@ -294,7 +337,7 @@ function readHatSwitchDpad(axes: readonly number[]): { left: boolean; right: boo
 }
 
 /**
- * Normalizes any standard, Stadia (18d1:9400), or generic DirectInput Gamepad
+ * Normalizes any standard, Stadia (18d1:9400), Valve Steam (28de:*), or generic DirectInput Gamepad
  * into uniform sticks, triggers, thumb pulls, and semantic action buttons.
  */
 export function normalizeGamepadState(
@@ -318,10 +361,44 @@ export function normalizeGamepadState(
     rawRy = safeAxis(axes, 3, baseline);
     leftTrigger = readButtonValue(btns[6]);
     rightTrigger = readButtonValue(btns[7]);
+  } else if (
+    // Linux hid-steam 8-axis layout (28de:1102/1142/1106/1205):
+    // axes[0,1]=Left Stick, axes[2,3]=Right Trackpad, axes[4,5]=Left Trackpad,
+    // axes[6]=Right Trigger (ABS_HAT2X, rests -1), axes[7]=Left Trigger (ABS_HAT2Y, rests -1)
+    profile === 'steam-hid' &&
+    axes.length >= 8 &&
+    (baseline.negativeRestAxes.has(6) || baseline.negativeRestAxes.has(7))
+  ) {
+    // Allow either the Left Stick (axes[0,1]) or Left Trackpad (axes[4,5]) to drive left thumb control
+    const padLx = safeAxis(axes, 4, baseline);
+    const padLy = safeAxis(axes, 5, baseline);
+    if (Math.hypot(padLx, padLy) > Math.hypot(rawLx, rawLy)) {
+      rawLx = padLx;
+      rawLy = padLy;
+    }
+    rawRx = safeAxis(axes, 2, baseline);
+    rawRy = safeAxis(axes, 3, baseline);
+    const axisRT = normalizeTriggerAxis(axes[6], baseline.negativeRestAxes.has(6));
+    const axisLT = normalizeTriggerAxis(axes[7], baseline.negativeRestAxes.has(7));
+    leftTrigger = Math.max(axisLT, readButtonValue(btns[6]));
+    rightTrigger = Math.max(axisRT, readButtonValue(btns[7]));
   } else {
-    // Unmapped DirectInput / Stadia BLE axis resolution:
-    // Case 1: axes[3] & axes[4] rest at -1 (triggers), so Right Stick is axes[2] & axes[5]
+    // Unmapped DirectInput / Linux evdev / Stadia BLE / Steam Virtual Gamepad axis resolution:
+    // Case 1: Linux xpad / Steam Virtual Gamepad (28de:11ff) 6-axis layout:
+    // axes[2]=Left Trigger (rests -1), axes[3,4]=Right Stick/Trackpad, axes[5]=Right Trigger (rests -1)
     if (
+      axes.length >= 6 &&
+      baseline.negativeRestAxes.has(2) &&
+      baseline.negativeRestAxes.has(5) &&
+      !baseline.negativeRestAxes.has(3) &&
+      !baseline.negativeRestAxes.has(4)
+    ) {
+      rawRx = safeAxis(axes, 3, baseline);
+      rawRy = safeAxis(axes, 4, baseline);
+      leftTrigger = Math.max(normalizeTriggerAxis(axes[2], true), readButtonValue(btns[6]));
+      rightTrigger = Math.max(normalizeTriggerAxis(axes[5], true), readButtonValue(btns[7]));
+    } else if (
+      // Case 2: axes[3] & axes[4] rest at -1 (triggers), so Right Stick is axes[2] & axes[5]
       axes.length >= 6 &&
       baseline.negativeRestAxes.has(3) &&
       baseline.negativeRestAxes.has(4) &&
@@ -332,7 +409,7 @@ export function normalizeGamepadState(
       leftTrigger = normalizeTriggerAxis(axes[3], true);
       rightTrigger = normalizeTriggerAxis(axes[4], true);
     } else if (
-      // Case 2: axes[4] & axes[5] rest at -1 (standard Linux/SDL/DirectInput Stadia triggers), Right Stick is axes[2] & axes[3]
+      // Case 3: axes[4] & axes[5] rest at -1 (standard Linux/SDL/DirectInput Stadia triggers), Right Stick is axes[2] & axes[3]
       axes.length >= 6 &&
       (baseline.negativeRestAxes.has(4) || baseline.negativeRestAxes.has(5))
     ) {
@@ -341,7 +418,7 @@ export function normalizeGamepadState(
       leftTrigger = normalizeTriggerAxis(axes[5], baseline.negativeRestAxes.has(5));
       rightTrigger = normalizeTriggerAxis(axes[4], baseline.negativeRestAxes.has(4));
     } else {
-      // Case 3: Standard 4-axis stick layout + optional trigger buttons or axes[4..5]
+      // Case 4: Standard 4-axis stick layout + optional trigger buttons or axes[4..5]
       rawRx = safeAxis(axes, 2, baseline);
       rawRy = safeAxis(axes, 3, baseline);
       const axisLT = axes.length >= 5 ? normalizeTriggerAxis(axes[4], baseline.negativeRestAxes.has(4)) : 0;
@@ -399,7 +476,7 @@ export function normalizeGamepadState(
     reset = isButtonActive(btns[4]);
     prevTab = isButtonActive(btns[6]);
     nextTab = isButtonActive(btns[7]) || isButtonActive(btns[5]);
-    const hat = readHatSwitchDpad(axes);
+    const hat = readHatSwitchDpad(axes, baseline);
     dpadDown = isButtonActive(btns[13]) || hat.down;
     dpadLeft = isButtonActive(btns[14]) || hat.left;
     dpadRight = isButtonActive(btns[15]) || hat.right;
@@ -412,19 +489,22 @@ export function normalizeGamepadState(
     reset = isButtonActive(btns[3]);
     prevTab = isButtonActive(btns[4]);
     nextTab = isButtonActive(btns[5]);
-    const hat = readHatSwitchDpad(axes);
+    const hat = readHatSwitchDpad(axes, baseline);
     dpadDown = isButtonActive(btns[13]) || hat.down;
     dpadLeft = isButtonActive(btns[14]) || hat.left;
     dpadRight = isButtonActive(btns[15]) || hat.right;
   } else {
-    // Standard W3C Gamepad API & generic unmapped fallback
+    // Standard W3C Gamepad API, Steam HID, & generic unmapped fallback
     primary = isButtonActive(btns[0]);
     secondary = isButtonActive(btns[1]);
     tertiary = isButtonActive(btns[2]);
     reset = isButtonActive(btns[3]);
     prevTab = isButtonActive(btns[4]);
     nextTab = isButtonActive(btns[5]);
-    const hat = profile === 'generic-unmapped' ? readHatSwitchDpad(axes) : { left: false, right: false, down: false };
+    const hat =
+      profile === 'generic-unmapped'
+        ? readHatSwitchDpad(axes, baseline)
+        : { left: false, right: false, down: false };
     dpadDown = isButtonActive(btns[13]) || hat.down;
     dpadLeft = isButtonActive(btns[14]) || hat.left;
     dpadRight = isButtonActive(btns[15]) || hat.right;
