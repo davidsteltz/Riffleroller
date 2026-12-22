@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Bookmark,
   BookmarkCheck,
@@ -23,6 +23,7 @@ import {
 } from '../engine/vignettePress';
 import { CardFacePlate } from './CardVisual';
 import { RRMonogramMark } from './RRMonogramMark';
+import { useDialogFocus } from '../hooks/useDialogFocus';
 
 interface BroadsidePressModalProps {
   open: boolean;
@@ -96,14 +97,8 @@ export const BroadsidePressModal: React.FC<BroadsidePressModalProps> = ({
     setChapbook(loadChapbook());
   }, [open, initialToneId]);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open, onClose]);
+  const modalRef = useRef<HTMLDivElement | null>(null);
+  useDialogFocus(open, modalRef, onClose, true);
 
   const activeCards = reopenedEntry?.cards ?? cards;
   const activeToneId = reopenedEntry?.toneId ?? toneId;
@@ -203,7 +198,11 @@ export const BroadsidePressModal: React.FC<BroadsidePressModalProps> = ({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="relative flex max-h-[92vh] w-full max-w-[780px] flex-col overflow-hidden rounded-2xl border border-[#C89B54]/45 bg-[#16120E] shadow-[0_32px_90px_rgba(0,0,0,0.8)]">
+      <div
+        ref={modalRef}
+        tabIndex={-1}
+        className="relative flex max-h-[92vh] w-full max-w-[780px] flex-col overflow-hidden rounded-2xl border border-[#C89B54]/45 bg-[#16120E] shadow-[0_32px_90px_rgba(0,0,0,0.8)] focus:outline-none"
+      >
         {/* Top Dark-Parlor Toolbar */}
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#C89B54]/25 bg-[#14100C] px-4 py-3 sm:px-6 print:hidden">
           <div className="flex items-center gap-5">
@@ -487,6 +486,7 @@ export const BroadsidePressModal: React.FC<BroadsidePressModalProps> = ({
                     <span aria-hidden="true" className="h-px w-10 bg-[#8A682D]/35" />
                     <RRMonogramMark
                       variant="seal"
+                      surface="paper"
                       backingColor="#1A130D"
                       className="h-7 w-7 shrink-0"
                     />

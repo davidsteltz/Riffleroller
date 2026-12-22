@@ -1,8 +1,13 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { CardTable } from './components/CardTable';
 import { DiceTray } from './components/DiceTray';
-import { ArtworkGallery } from './components/ArtworkGallery';
+import {
+  CARD_BACK_FILIGREE,
+  EUCHRE_CARD_BACK,
+  SPANISH_CARD_BACK,
+  TAROT_CARD_BACK,
+} from './components/CardVisual';
 import {
   ControlsGuideModal,
   HistoryDrawer,
@@ -23,9 +28,29 @@ import { SurfaceTexture } from './components/SurfaceTexture';
 import { RifflerollerWordmark } from './components/RifflerollerWordmark';
 import { createNavHeadroomState, stepNavHeadroom } from './engine/navHeadroom';
 import { useGamepadInput, type GamepadAnalogFrame } from './hooks/useGamepadInput';
-import tableFeltTexture from './assets/images/table_baize_felt_1797437003642.jpg';
+import tableFeltTexture from './assets/images/table_baize_felt_1797437003642.webp';
 
 const TABLE_FELT_TEXTURE = tableFeltTexture;
+
+const ArtworkGallery = lazy(() =>
+  import('./components/ArtworkGallery').then((m) => ({ default: m.ArtworkGallery }))
+);
+
+function GalleryLoadingFallback() {
+  return (
+    <div
+      className="flex min-h-screen flex-col items-center justify-center bg-[#0D0B09] px-6 text-center text-[#E8DFCB]"
+      role="status"
+      aria-live="polite"
+    >
+      <p className="font-display italic text-2xl text-[#F4D898]">Riffleroller</p>
+      <div className="my-3 h-px w-20 bg-[#C89B54]/40" aria-hidden="true" />
+      <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#B9B0A0]">
+        Opening The Woodblock Archive…
+      </p>
+    </div>
+  );
+}
 
 type TableMode = 'cards' | 'dice';
 
@@ -130,8 +155,8 @@ export default function App() {
   useEffect(() => {
     document.title =
       route === 'gallery'
-        ? 'The Woodblock Archive — Riffleroller™'
-        : 'Riffleroller™ — The art of chance.';
+        ? 'The Woodblock Archive — Riffleroller'
+        : 'Riffleroller — The art of chance.';
   }, [route]);
 
   const headroomRef = useRef(createNavHeadroomState(0));
@@ -269,6 +294,40 @@ export default function App() {
     soundEngine.setSurface(activeTheme.material);
   }, [activeTheme.material]);
 
+  // Sync mobile browser chrome tint to the active table surface (or Archive obsidian)
+  useEffect(() => {
+    const color = route === 'gallery' ? '#0D0B09' : activeTheme.pageBg;
+    let meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (!meta) {
+      meta = document.createElement('meta');
+      meta.name = 'theme-color';
+      document.head.appendChild(meta);
+    }
+    meta.content = color;
+  }, [route, activeTheme.pageBg]);
+
+  // Quietly warm all 4 deck backs during browser idle so deck switches feel instant
+  useEffect(() => {
+    const backs = [CARD_BACK_FILIGREE, SPANISH_CARD_BACK, TAROT_CARD_BACK, EUCHRE_CARD_BACK];
+    const warm = () => {
+      for (const src of backs) {
+        const img = new Image();
+        img.decoding = 'async';
+        img.src = src;
+      }
+    };
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof w.requestIdleCallback === 'function') {
+      const id = w.requestIdleCallback(warm, { timeout: 2000 });
+      return () => w.cancelIdleCallback?.(id);
+    }
+    const timer = window.setTimeout(warm, 900);
+    return () => window.clearTimeout(timer);
+  }, []);
+
   useEffect(() => {
     saveHistoryEntries(history);
   }, [history]);
@@ -278,7 +337,11 @@ export default function App() {
       className="relative min-h-screen text-[#F5F1E6] transition-colors duration-300"
       style={{ backgroundColor: route === 'gallery' ? '#0D0B09' : activeTheme.pageBg }}
     >
-      {route === 'gallery' && <ArtworkGallery onBackToTable={navigateToTable} />}
+      {route === 'gallery' && (
+        <Suspense fallback={<GalleryLoadingFallback />}>
+          <ArtworkGallery onBackToTable={navigateToTable} />
+        </Suspense>
+      )}
       <div className={route === 'gallery' ? 'hidden' : ''}>
       {/* Luxury Switchable Parlor Tabletop Backdrop (Macro photo + Native-DPI 4K/Retina micro-texture) */}
       <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
@@ -287,6 +350,8 @@ export default function App() {
             src={TABLE_FELT_TEXTURE}
             alt=""
             aria-hidden="true"
+            decoding="async"
+            fetchPriority="high"
             referrerPolicy="no-referrer"
             onError={() => setFeltError(true)}
             className={`h-full w-full scale-[1.02] object-cover blur-[0.8px] transition-opacity duration-300 ${activeTheme.feltOpacityClass}`}

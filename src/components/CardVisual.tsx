@@ -1,70 +1,71 @@
 import React, { useId, useState } from 'react';
 import { Check } from 'lucide-react';
 import type { DeckType, PlayingCard } from '../engine/decks';
-import cardBackFiligree from '../assets/images/card_back_filigree_1797437005036.jpg';
-import spanishCardBack from '../assets/images/spanish_card_back_1797604536531.jpg';
-import tarotCardBack from '../assets/images/tarot_card_back_1797436999247.jpg';
-import euchreCardBack from '../assets/images/euchre_card_back_1797604536496.jpg';
-import jokerGrandArt from '../assets/images/joker_grand_parlor_1797871496628.jpg';
-import jokerHarlequinArt from '../assets/images/joker_velvet_harlequin_1797871496626.jpg';
-import euchreJokerGrandArt from '../assets/images/euchre_joker_grand_1797926937310.jpg';
-import euchreJokerHarlequinArt from '../assets/images/euchre_joker_harlequin_1797926937571.jpg';
-import spanishJokerGrandArt from '../assets/images/spanish_joker_grand_1797926939468.jpg';
-import spanishJokerHarlequinArt from '../assets/images/spanish_joker_harlequin_1797926938933.jpg';
-import tarotJokerGrandArt from '../assets/images/tarot_joker_grand_1797926941461.jpg';
-import tarotJokerHarlequinArt from '../assets/images/tarot_joker_harlequin_1797926941765.jpg';
+import cardBackFiligree from '../assets/images/card_back_filigree_1797437005036.webp';
+import spanishCardBack from '../assets/images/spanish_card_back_1797604536531.webp';
+import tarotCardBack from '../assets/images/tarot_card_back_1797436999247.webp';
+import euchreCardBack from '../assets/images/euchre_card_back_1797604536496.webp';
+import jokerGrandArt from '../assets/images/joker_grand_parlor_1797871496628.webp';
+import jokerHarlequinArt from '../assets/images/joker_velvet_harlequin_1797871496626.webp';
+import euchreJokerGrandArt from '../assets/images/euchre_joker_grand_1797926937310.webp';
+import euchreJokerHarlequinArt from '../assets/images/euchre_joker_harlequin_1797926937571.webp';
+import spanishJokerGrandArt from '../assets/images/spanish_joker_grand_1797926939468.webp';
+import spanishJokerHarlequinArt from '../assets/images/spanish_joker_harlequin_1797926938933.webp';
+import tarotJokerGrandArt from '../assets/images/tarot_joker_grand_1797926941461.webp';
+import tarotJokerHarlequinArt from '../assets/images/tarot_joker_harlequin_1797926941765.webp';
 import { RRMonogramMark } from './RRMonogramMark';
-import kingDiamondsUprightArt from '../assets/images/king_diamonds_upright_1797901130660.jpg';
-import courtQueenArt from '../assets/images/court_queen_woodcut_1797871496684.jpg';
-import courtJackArt from '../assets/images/court_jack_woodcut_1797871499963.jpg';
-import spanishCaballoArt from '../assets/images/spanish_caballo_woodcut_1797871502034.jpg';
-import spanishSotaArt from '../assets/images/spanish_sota_woodcut_1797874137836.jpg';
-import spanishReyArt from '../assets/images/spanish_rey_woodcut_1797874138572.jpg';
-import aceSpadesArt from '../assets/images/ace_spades_eye_rr_1797925057235.jpg';
-import aceHeartsArt from '../assets/images/ace_hearts_woodcut_1797923082636.jpg';
-import aceClubsArt from '../assets/images/ace_clubs_woodcut_1797923085751.jpg';
-import aceDiamondsArt from '../assets/images/ace_diamonds_woodcut_1797923084409.jpg';
-import jackSpadesArt from '../assets/images/jack_spades_woodcut_1797877302209.jpg';
-import queenSpadesArt from '../assets/images/queen_spades_woodcut_1797877302931.jpg';
-import kingSpadesArt from '../assets/images/king_spades_woodcut_1797877304744.jpg';
-import jackHeartsArt from '../assets/images/jack_hearts_woodcut_1797877303039.jpg';
-import queenHeartsArt from '../assets/images/queen_hearts_woodcut_1797877304086.jpg';
-import kingHeartsArt from '../assets/images/king_hearts_woodcut_1797877305107.jpg';
-import jackClubsArt from '../assets/images/jack_clubs_woodcut_1797877320847.jpg';
-import queenClubsArt from '../assets/images/queen_clubs_woodcut_1797877319199.jpg';
-import kingClubsArt from '../assets/images/king_clubs_woodcut_1797877321745.jpg';
-import sotaCopasArt from '../assets/images/sota_copas_woodcut_1797877320337.jpg';
-import caballoCopasArt from '../assets/images/caballo_copas_woodcut_1797877322021.jpg';
-import reyCopasArt from '../assets/images/rey_copas_woodcut_1797877321796.jpg';
-import sotaEspadasArt from '../assets/images/sota_espadas_woodcut_1797877336068.jpg';
-import caballoEspadasArt from '../assets/images/caballo_espadas_woodcut_1797877336123.jpg';
-import reyEspadasArt from '../assets/images/rey_espadas_woodcut_1797877337275.jpg';
-import sotaBastosArt from '../assets/images/sota_bastos_woodcut_1797877338498.jpg';
-import caballoBastosArt from '../assets/images/caballo_bastos_woodcut_1797877336750.jpg';
-import reyBastosArt from '../assets/images/rey_bastos_woodcut_1797877338138.jpg';
-import euchreAceSpadesArt from '../assets/images/euchre_ace_spades_1797901131791.jpg';
-import euchreAceHeartsArt from '../assets/images/euchre_ace_hearts_1797924010079.jpg';
-import euchreAceClubsArt from '../assets/images/euchre_ace_clubs_1797924010603.jpg';
-import euchreAceDiamondsArt from '../assets/images/euchre_ace_diamonds_1797924012647.jpg';
-import spanishAceOrosArt from '../assets/images/spanish_ace_oros_1797924059322.jpg';
-import spanishAceCopasArt from '../assets/images/spanish_ace_copas_1797924060128.jpg';
-import spanishAceEspadasArt from '../assets/images/spanish_ace_espadas_1797924061751.jpg';
-import spanishAceBastosArt from '../assets/images/spanish_ace_bastos_1797924070324.jpg';
-import euchreJackSpadesArt from '../assets/images/euchre_jack_spades_1797901131383.jpg';
-import euchreQueenSpadesArt from '../assets/images/euchre_queen_spades_1797901132472.jpg';
-import euchreKingSpadesArt from '../assets/images/euchre_king_spades_1797901133051.jpg';
-import euchreJackHeartsArt from '../assets/images/euchre_jack_hearts_1797901145904.jpg';
-import euchreQueenHeartsArt from '../assets/images/euchre_queen_hearts_1797901147014.jpg';
-import euchreKingHeartsArt from '../assets/images/euchre_king_hearts_1797901146403.jpg';
-import euchreJackClubsArt from '../assets/images/euchre_jack_clubs_1797901146769.jpg';
-import euchreQueenClubsArt from '../assets/images/euchre_queen_clubs_1797901148453.jpg';
-import euchreKingClubsArt from '../assets/images/euchre_king_clubs_1797901148140.jpg';
-import euchreJackDiamondsArt from '../assets/images/euchre_jack_diamonds_1797901161411.jpg';
-import euchreQueenDiamondsArt from '../assets/images/euchre_queen_diamonds_1797901162218.jpg';
-import euchreKingDiamondsArt from '../assets/images/euchre_king_diamonds_1797901162228.jpg';
+import kingDiamondsUprightArt from '../assets/images/king_diamonds_upright_1797901130660.webp';
+import courtQueenArt from '../assets/images/court_queen_woodcut_1797871496684.webp';
+import courtJackArt from '../assets/images/court_jack_woodcut_1797871499963.webp';
+import spanishCaballoArt from '../assets/images/spanish_caballo_woodcut_1797871502034.webp';
+import spanishSotaArt from '../assets/images/spanish_sota_woodcut_1797874137836.webp';
+import spanishReyArt from '../assets/images/spanish_rey_woodcut_1797874138572.webp';
+import aceSpadesArt from '../assets/images/ace_spades_eye_rr_1797925057235.webp';
+import aceHeartsArt from '../assets/images/ace_hearts_woodcut_1797923082636.webp';
+import aceClubsArt from '../assets/images/ace_clubs_woodcut_1797923085751.webp';
+import aceDiamondsArt from '../assets/images/ace_diamonds_woodcut_1797923084409.webp';
+import jackSpadesArt from '../assets/images/jack_spades_woodcut_1797877302209.webp';
+import queenSpadesArt from '../assets/images/queen_spades_woodcut_1797877302931.webp';
+import kingSpadesArt from '../assets/images/king_spades_woodcut_1797877304744.webp';
+import jackHeartsArt from '../assets/images/jack_hearts_woodcut_1797877303039.webp';
+import queenHeartsArt from '../assets/images/queen_hearts_woodcut_1797877304086.webp';
+import kingHeartsArt from '../assets/images/king_hearts_woodcut_1797877305107.webp';
+import jackClubsArt from '../assets/images/jack_clubs_woodcut_1797877320847.webp';
+import queenClubsArt from '../assets/images/queen_clubs_woodcut_1797877319199.webp';
+import kingClubsArt from '../assets/images/king_clubs_woodcut_1797877321745.webp';
+import sotaCopasArt from '../assets/images/sota_copas_woodcut_1797877320337.webp';
+import caballoCopasArt from '../assets/images/caballo_copas_woodcut_1797877322021.webp';
+import reyCopasArt from '../assets/images/rey_copas_woodcut_1797877321796.webp';
+import sotaEspadasArt from '../assets/images/sota_espadas_woodcut_1797877336068.webp';
+import caballoEspadasArt from '../assets/images/caballo_espadas_woodcut_1797877336123.webp';
+import reyEspadasArt from '../assets/images/rey_espadas_woodcut_1797877337275.webp';
+import sotaBastosArt from '../assets/images/sota_bastos_woodcut_1797877338498.webp';
+import caballoBastosArt from '../assets/images/caballo_bastos_woodcut_1797877336750.webp';
+import reyBastosArt from '../assets/images/rey_bastos_woodcut_1797877338138.webp';
+import euchreAceSpadesArt from '../assets/images/euchre_ace_spades_1797901131791.webp';
+import euchreAceHeartsArt from '../assets/images/euchre_ace_hearts_1797924010079.webp';
+import euchreAceClubsArt from '../assets/images/euchre_ace_clubs_1797924010603.webp';
+import euchreAceDiamondsArt from '../assets/images/euchre_ace_diamonds_1797924012647.webp';
+import spanishAceOrosArt from '../assets/images/spanish_ace_oros_1797924059322.webp';
+import spanishAceCopasArt from '../assets/images/spanish_ace_copas_1797924060128.webp';
+import spanishAceEspadasArt from '../assets/images/spanish_ace_espadas_1797924061751.webp';
+import spanishAceBastosArt from '../assets/images/spanish_ace_bastos_1797924070324.webp';
+import euchreJackSpadesArt from '../assets/images/euchre_jack_spades_1797901131383.webp';
+import euchreQueenSpadesArt from '../assets/images/euchre_queen_spades_1797901132472.webp';
+import euchreKingSpadesArt from '../assets/images/euchre_king_spades_1797901133051.webp';
+import euchreJackHeartsArt from '../assets/images/euchre_jack_hearts_1797901145904.webp';
+import euchreQueenHeartsArt from '../assets/images/euchre_queen_hearts_1797901147014.webp';
+import euchreKingHeartsArt from '../assets/images/euchre_king_hearts_1797901146403.webp';
+import euchreJackClubsArt from '../assets/images/euchre_jack_clubs_1797901146769.webp';
+import euchreQueenClubsArt from '../assets/images/euchre_queen_clubs_1797901148453.webp';
+import euchreKingClubsArt from '../assets/images/euchre_king_clubs_1797901148140.webp';
+import euchreJackDiamondsArt from '../assets/images/euchre_jack_diamonds_1797901161411.webp';
+import euchreQueenDiamondsArt from '../assets/images/euchre_queen_diamonds_1797901162218.webp';
+import euchreKingDiamondsArt from '../assets/images/euchre_king_diamonds_1797901162228.webp';
 import { TarotIllustration } from './TarotArt';
 import { CourtPortraitFrame } from './CourtPortraitFrame';
 import { EuchreAceEmblem, SpanishAceEmblem } from './AceWoodblockEmblems';
+import { useImageLoading } from './ImageLoadingContext';
 
 interface CourtPortraitEntry {
   src: string;
@@ -161,28 +162,28 @@ const DECK_BACK_META: Record<
     bgClass: 'bg-[#0E2B21]',
     scaleClass: 'scale-[1.09]',
     fallbackClass: 'from-[#13382B] to-[#0A1F18]',
-    medallionBacking: 'rgba(10, 32, 24, 0.94)',
+    medallionBacking: '#0E3324',
   },
   spanish: {
     src: SPANISH_CARD_BACK,
     bgClass: 'bg-[#460B12]',
     scaleClass: 'scale-[1.09]',
     fallbackClass: 'from-[#5A111A] to-[#2F070C]',
-    medallionBacking: 'rgba(58, 10, 16, 0.94)',
+    medallionBacking: '#4B0C14',
   },
   tarot: {
     src: TAROT_CARD_BACK,
     bgClass: 'bg-[#081A38]',
     scaleClass: 'scale-[1.09]',
     fallbackClass: 'from-[#0D244D] to-[#061229]',
-    medallionBacking: 'rgba(8, 22, 52, 0.94)',
+    medallionBacking: '#0B214A',
   },
   euchre: {
     src: EUCHRE_CARD_BACK,
     bgClass: 'bg-[#260D2E]',
     scaleClass: 'scale-[1.08]',
     fallbackClass: 'from-[#361341] to-[#1B0822]',
-    medallionBacking: 'rgba(34, 12, 42, 0.94)',
+    medallionBacking: '#2F103A',
   },
 };
 
@@ -194,6 +195,7 @@ interface CardBackProps {
 
 export const CardBackArt: React.FC<CardBackProps> = ({ deckType, className = '', alt = '' }) => {
   const [failedDecks, setFailedDecks] = useState<Partial<Record<DeckType, boolean>>>({});
+  const imageLoading = useImageLoading();
   const meta = DECK_BACK_META[deckType];
   const imgError = Boolean(failedDecks[deckType]);
 
@@ -206,6 +208,8 @@ export const CardBackArt: React.FC<CardBackProps> = ({ deckType, className = '',
           src={meta.src}
           alt={alt}
           aria-hidden={alt ? undefined : true}
+          loading={imageLoading}
+          decoding="async"
           referrerPolicy="no-referrer"
           onError={() => setFailedDecks((prev) => ({ ...prev, [deckType]: true }))}
           className={`h-full w-full ${meta.scaleClass} object-cover select-none pointer-events-none`}
@@ -220,12 +224,12 @@ export const CardBackArt: React.FC<CardBackProps> = ({ deckType, className = '',
         </div>
       )}
 
-      {/* Centered hot-stamped antique gold-foil circular RR seal */}
+      {/* Centered recessed letterpress antique gold-foil RR impression */}
       <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
         <RRMonogramMark
-          variant="seal"
+          variant="card-deboss"
           backingColor={meta.medallionBacking}
-          className="h-[7.5%] w-auto aspect-square drop-shadow-[0_1px_1px_rgba(0,0,0,0.62)]"
+          className="h-[7.5%] w-auto aspect-square"
         />
       </div>
 
@@ -890,6 +894,7 @@ const DECK_JOKER_PLATES: Record<DeckType, Record<'grand' | 'harlequin', JokerPla
 
 const JokerCardFace: React.FC<{ card: PlayingCard }> = ({ card }) => {
   const [imgError, setImgError] = useState(false);
+  const imageLoading = useImageLoading();
   const isHarlequin = card.jokerVariant === 'harlequin';
   const variantKey = isHarlequin ? 'harlequin' : 'grand';
   const plate = DECK_JOKER_PLATES[card.deckType]?.[variantKey] ?? DECK_JOKER_PLATES.standard[variantKey];
@@ -923,6 +928,8 @@ const JokerCardFace: React.FC<{ card: PlayingCard }> = ({ card }) => {
           <img
             src={plate.src}
             alt={card.name}
+            loading={imageLoading}
+            decoding="async"
             referrerPolicy="no-referrer"
             onError={() => setImgError(true)}
             className={plate.imgClass}
@@ -962,6 +969,7 @@ const JokerCardFace: React.FC<{ card: PlayingCard }> = ({ card }) => {
 /** Ornate woodcut French & Euchre Court Cards (J/Q/K) with unique character portrait per deck, suit & rank */
 const CourtMedallion: React.FC<{ card: PlayingCard }> = ({ card }) => {
   const [imgError, setImgError] = useState(false);
+  const imageLoading = useImageLoading();
   const isEuchre = card.deckType === 'euchre';
   const { ink, wash, border } = getSuitHex(card);
   const table = isEuchre ? EUCHRE_COURT_PORTRAITS : FRENCH_COURT_PORTRAITS;
@@ -997,6 +1005,8 @@ const CourtMedallion: React.FC<{ card: PlayingCard }> = ({ card }) => {
         <img
           src={entry.src}
           alt={card.name}
+          loading={imageLoading}
+          decoding="async"
           referrerPolicy="no-referrer"
           onError={() => setImgError(true)}
           className={`h-full w-full mix-blend-multiply select-none pointer-events-none ${entry.fitClass}`}
@@ -1070,6 +1080,7 @@ const SPANISH_ACE_ART: Record<string, { src: string; className: string }> = {
 /** Heirloom engraved Ace centerpiece with unique woodcut artwork for Standard & Euchre Aces */
 const AceCenterpiece: React.FC<{ card: PlayingCard }> = ({ card }) => {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const imageLoading = useImageLoading();
   const isEuchre = card.deckType === 'euchre';
   const { wash } = getSuitHex(card);
 
@@ -1092,6 +1103,8 @@ const AceCenterpiece: React.FC<{ card: PlayingCard }> = ({ card }) => {
         <img
           src={woodcutSrc}
           alt={card.name}
+          loading={imageLoading}
+          decoding="async"
           referrerPolicy="no-referrer"
           onError={() => setFailedSrc(woodcutSrc)}
           className={`max-w-none object-contain mix-blend-multiply select-none pointer-events-none ${imgClasses}`}
@@ -1288,6 +1301,7 @@ export const SpanishSuitGlyph: React.FC<{ suit: string; className?: string }> = 
 
 const SpanishPipField: React.FC<{ suit: string; value: number }> = ({ suit, value }) => {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const imageLoading = useImageLoading();
 
   if (value === 1) {
     const aceSpec = SPANISH_ACE_ART[suit];
@@ -1297,6 +1311,8 @@ const SpanishPipField: React.FC<{ suit: string; value: number }> = ({ suit, valu
           <img
             src={aceSpec.src}
             alt={`As de ${suit}`}
+            loading={imageLoading}
+            decoding="async"
             referrerPolicy="no-referrer"
             onError={() => setFailedSrc(aceSpec.src)}
             className={`max-w-none object-contain mix-blend-multiply select-none pointer-events-none ${aceSpec.className}`}
@@ -1343,6 +1359,7 @@ const SpanishPipField: React.FC<{ suit: string; value: number }> = ({ suit, valu
 /** Heirloom Spanish Court Cards (Sota, Caballo, Rey) with unique character portrait per suit & rank */
 const SpanishCourtMedallion: React.FC<{ card: PlayingCard }> = ({ card }) => {
   const [imgError, setImgError] = useState(false);
+  const imageLoading = useImageLoading();
   const { ink, wash, border } = getSuitHex(card);
   const entry =
     SPANISH_COURT_PORTRAITS[card.suit]?.[card.numericValue] ??
@@ -1362,6 +1379,8 @@ const SpanishCourtMedallion: React.FC<{ card: PlayingCard }> = ({ card }) => {
         <img
           src={entry.src}
           alt={card.name}
+          loading={imageLoading}
+          decoding="async"
           referrerPolicy="no-referrer"
           onError={() => setImgError(true)}
           className={`h-full w-full mix-blend-multiply select-none pointer-events-none ${entry.fitClass}`}
@@ -1712,7 +1731,7 @@ export const InteractiveCard: React.FC<InteractiveCardProps> = ({
   return (
     <div
       style={style}
-      className={`card-deal-in group relative h-[222px] w-[158px] sm:h-[248px] sm:w-[176px] shrink-0 transition-transform duration-200 hover:-translate-y-2 hover:z-20 ${className}`}
+      className={`card-deal-in group relative h-[222px] w-[158px] sm:h-[248px] sm:w-[176px] shrink-0 transition-[transform,filter] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-2 hover:z-20 hover:[filter:drop-shadow(7px_14px_14px_rgba(0,0,0,0.44))] ${className}`}
     >
       <button
         type="button"

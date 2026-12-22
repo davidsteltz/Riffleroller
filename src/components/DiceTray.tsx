@@ -122,6 +122,8 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
   const [customOpen, setCustomOpen] = useState(false);
   const [customSidesInput, setCustomSidesInput] = useState('30');
   const [customError, setCustomError] = useState<string | null>(null);
+  const [undoClear, setUndoClear] = useState<DieInstance[] | null>(null);
+  const undoClearTimerRef = useRef<number | null>(null);
   const customInputRef = useRef<HTMLInputElement | null>(null);
   const customTriggerRef = useRef<HTMLButtonElement | null>(null);
 
@@ -169,7 +171,12 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
   }, []);
 
   useEffect(() => {
-    return () => clearTumbleTimers();
+    return () => {
+      clearTumbleTimers();
+      if (undoClearTimerRef.current !== null) {
+        window.clearTimeout(undoClearTimerRef.current);
+      }
+    };
   }, [clearTumbleTimers]);
 
   const handleSelectMaterial = useCallback((next: DiceMaterialPreset) => {
@@ -387,11 +394,35 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
   }, []);
 
   const handleClearTray = useCallback(() => {
+    const previous = diceRef.current;
+    if (previous.length === 0) return;
+    if (undoClearTimerRef.current !== null) {
+      window.clearTimeout(undoClearTimerRef.current);
+    }
+    setUndoClear(previous);
+    undoClearTimerRef.current = window.setTimeout(() => {
+      setUndoClear(null);
+      undoClearTimerRef.current = null;
+    }, 4500);
     setDice([]);
     setShakeEnergy(0);
     setIsShaking(false);
-    setAnnouncement('Cleared all dice from tray.');
+    setAnnouncement(`Cleared ${previous.length} ${previous.length === 1 ? 'die' : 'dice'} from tray. Undo available.`);
   }, []);
+
+  const handleUndoClear = useCallback(() => {
+    if (!undoClear) return;
+    if (undoClearTimerRef.current !== null) {
+      window.clearTimeout(undoClearTimerRef.current);
+      undoClearTimerRef.current = null;
+    }
+    setDice(undoClear);
+    const count = undoClear.length;
+    setUndoClear(null);
+    soundEngine.playCardFlip(0);
+    hapticsEngine.pulseCardTap();
+    setAnnouncement(`Restored ${count} ${count === 1 ? 'die' : 'dice'} to tray.`);
+  }, [undoClear]);
 
   // Register gamepad face buttons only when Dice Tray is the active view
   useEffect(() => {
@@ -1055,6 +1086,27 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
               <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
               Clear
             </button>
+
+            {undoClear && dice.length === 0 && (
+              <div
+                role="status"
+                aria-live="polite"
+                className="inline-flex items-center gap-2.5 rounded-lg border border-[#C89B54]/45 bg-[#0A120E]/82 px-3 py-2 text-xs text-[#EFE6D2]"
+              >
+                <span className="tabular-nums">
+                  Cleared {undoClear.length} {undoClear.length === 1 ? 'die' : 'dice'}
+                </span>
+                <span aria-hidden="true" className="h-3 w-px bg-[#C89B54]/35" />
+                <button
+                  type="button"
+                  onClick={handleUndoClear}
+                  className="rr-link text-xs font-semibold whitespace-nowrap"
+                >
+                  <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                  Undo
+                </button>
+              </div>
+            )}
           </div>
         </div>
 

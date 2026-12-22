@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useRef } from 'react';
 import {
   BookOpen,
   Dices,
@@ -15,53 +15,7 @@ import {
 } from 'lucide-react';
 import { TABLE_THEME_LIST, type TableThemeId } from '../engine/tableThemes';
 import type { ConnectedControllerInfo } from '../hooks/useGamepadInput';
-
-function useDialogFocus(open: boolean, containerRef: React.RefObject<HTMLDivElement | null>, onClose: () => void, trapFocus = true) {
-  useEffect(() => {
-    if (!open) return;
-    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const container = containerRef.current;
-
-    const getFocusable = () => {
-      if (!container) return [] as HTMLElement[];
-      return Array.from(
-        container.querySelectorAll<HTMLElement>(
-          'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])'
-        )
-      );
-    };
-
-    const focusables = getFocusable();
-    (focusables[0] ?? container)?.focus();
-
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        onClose();
-        return;
-      }
-      if (trapFocus && e.key === 'Tab') {
-        const list = getFocusable();
-        if (list.length === 0) return;
-        const first = list[0];
-        const last = list[list.length - 1];
-        if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault();
-          last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
-          e.preventDefault();
-          first.focus();
-        }
-      }
-    };
-
-    window.addEventListener('keydown', onKeyDown);
-    return () => {
-      window.removeEventListener('keydown', onKeyDown);
-      previousFocus?.focus();
-    };
-  }, [open, containerRef, onClose, trapFocus]);
-}
+import { useDialogFocus } from '../hooks/useDialogFocus';
 
 export interface HistoryEntry {
   id: string;

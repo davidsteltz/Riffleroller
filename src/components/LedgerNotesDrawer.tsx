@@ -1,9 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { BookOpen, Plus, Trash2, X } from 'lucide-react';
 import type { DeckType, PlayingCard } from '../engine/decks';
 import { getCardLore } from '../data/lore';
 import type { ActiveTableTiesResult } from '../data/relationships';
+import { useDialogFocus } from '../hooks/useDialogFocus';
 
 export interface LedgerNoteEntry {
   id: string;
@@ -95,18 +96,9 @@ export const LedgerNotesDrawer: React.FC<LedgerNotesDrawerProps> = ({
 }) => {
   const [draftBody, setDraftBody] = useState('');
   const [includeSpread, setIncludeSpread] = useState(true);
+  const drawerRef = useRef<HTMLDivElement | null>(null);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [open, onClose]);
+  useDialogFocus(open, drawerRef, onClose, true);
 
   if (!open) return null;
 
@@ -151,8 +143,10 @@ export const LedgerNotesDrawer: React.FC<LedgerNotesDrawerProps> = ({
       onClick={onClose}
     >
       <div
+        ref={drawerRef}
+        tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
-        className="flex h-full w-full max-w-md flex-col border-l border-[#C89B54]/30 bg-[#12100C] text-[#F5EFE2] shadow-[-24px_0_60px_rgba(0,0,0,0.75)]"
+        className="flex h-full w-full max-w-md flex-col border-l border-[#C89B54]/30 bg-[#12100C] text-[#F5EFE2] shadow-[-24px_0_60px_rgba(0,0,0,0.75)] focus:outline-none"
       >
         {/* Header */}
         <div className="flex items-center justify-between gap-3 border-b border-[#FAF5E8]/12 px-5 py-4">

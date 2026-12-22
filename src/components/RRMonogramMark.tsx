@@ -158,14 +158,18 @@ interface RRMonogramMarkProps {
    * 'seal' / 'shield' / 'medallion' — compact hot-stamped antique gold-foil
    *                                   circular seal carrying the exact interlocking
    *                                   RR cipher from the Standard Ace of Spades
-   * 'emboss'    — subtle blind-debossed circular RR seal pressed into the dice tray felt
-   * 'die-pip'   — compact exact RR cipher tinted with inkColor
+   * 'card-deboss' — recessed letterpress RR impression pressed flush into card backs
+   *                 (upper-left inner wall shadow, muted sunken foil, lower-right catchlight)
+   * 'emboss'      — subtle blind-debossed circular RR seal pressed into the dice tray felt
+   * 'die-pip'     — compact exact RR cipher tinted with inkColor
    */
-  variant?: 'seal' | 'shield' | 'medallion' | 'emboss' | 'die-pip';
+  variant?: 'seal' | 'shield' | 'medallion' | 'card-deboss' | 'emboss' | 'die-pip';
   /** Deep enamel tint inside the seal behind the stamped gold-foil cipher */
   backingColor?: string;
   /** Ink override for die-pip variant */
   inkColor?: string;
+  /** Surface context for seal variant — 'paper' softens shadow into a cotton-pressed impression */
+  surface?: 'dark' | 'paper';
   className?: string;
 }
 
@@ -177,6 +181,7 @@ export const RRMonogramMark: React.FC<RRMonogramMarkProps> = ({
   variant = 'seal',
   backingColor = '#0E241C',
   inkColor = '#D4AF6A',
+  surface = 'dark',
   className = '',
 }) => {
   const uid = useId().replace(/:/g, '');
@@ -260,6 +265,159 @@ export const RRMonogramMark: React.FC<RRMonogramMarkProps> = ({
     );
   }
 
+  if (variant === 'card-deboss') {
+    const clipId = `rr-press-clip-${uid}`;
+    const blurId = `rr-press-blur-${uid}`;
+    const pitShadowId = `rr-press-pit-${uid}`;
+    const rimShadeId = `rr-press-rim-${uid}`;
+    const lipCatchId = `rr-press-lip-${uid}`;
+    const glyphFoilId = `rr-press-glyph-${uid}`;
+    const glyphShadeId = `rr-press-gshade-${uid}`;
+    return (
+      <svg
+        viewBox="0 0 100 100"
+        className={className}
+        aria-hidden="true"
+        fill="none"
+      >
+        <defs>
+          <clipPath id={clipId}>
+            <circle cx="50" cy="50" r="45.5" />
+          </clipPath>
+
+          <filter id={blurId} x="-25%" y="-25%" width="150%" height="150%">
+            <feGaussianBlur stdDeviation="3.4" />
+          </filter>
+
+          {/* Soft, tonal depression falloff — keeps deck color rich rather than black */}
+          <radialGradient id={pitShadowId} cx="58%" cy="60%" r="58%">
+            <stop offset="0%" stopColor="#000000" stopOpacity="0" />
+            <stop offset="62%" stopColor="#000000" stopOpacity="0.10" />
+            <stop offset="88%" stopColor="#000000" stopOpacity="0.28" />
+            <stop offset="100%" stopColor="#000000" stopOpacity="0.46" />
+          </radialGradient>
+
+          {/* Soft inner edge shading matching 135deg upper-left card light */}
+          <linearGradient id={rimShadeId} x1="12%" y1="10%" x2="88%" y2="90%">
+            <stop offset="0%" stopColor="#000000" stopOpacity="0.48" />
+            <stop offset="50%" stopColor="#000000" stopOpacity="0.06" />
+            <stop offset="100%" stopColor="#DFC484" stopOpacity="0.20" />
+          </linearGradient>
+
+          {/* Matte outer paper lip — whisper-subtle lower-right catchlight, no bright gloss */}
+          <linearGradient id={lipCatchId} x1="10%" y1="10%" x2="90%" y2="90%">
+            <stop offset="0%" stopColor="#000000" stopOpacity="0.34" />
+            <stop offset="52%" stopColor="#000000" stopOpacity="0.04" />
+            <stop offset="84%" stopColor="#CBB070" stopOpacity="0.18" />
+            <stop offset="100%" stopColor="#E6CF96" stopOpacity="0.28" />
+          </linearGradient>
+
+          {/* Matte antique brass ink matched to the surrounding woodblock filigree */}
+          <linearGradient id={glyphFoilId} x1="15%" y1="10%" x2="88%" y2="92%">
+            <stop offset="0%" stopColor="#8E723A" />
+            <stop offset="38%" stopColor="#B89956" />
+            <stop offset="72%" stopColor="#CCB06C" />
+            <stop offset="100%" stopColor="#A98A48" />
+          </linearGradient>
+
+          {/* Very faint top-left shadow washing softly over the pressed floor */}
+          <linearGradient id={glyphShadeId} x1="12%" y1="8%" x2="88%" y2="94%">
+            <stop offset="0%" stopColor="#000000" stopOpacity="0.22" />
+            <stop offset="52%" stopColor="#000000" stopOpacity="0" />
+            <stop offset="100%" stopColor="#EBD6A0" stopOpacity="0.08" />
+          </linearGradient>
+        </defs>
+
+        {/* Subtle matte outer impression crease (no drop shadow, no bright bezel) */}
+        <circle
+          cx="50"
+          cy="50"
+          r="46.1"
+          stroke={`url(#${lipCatchId})`}
+          strokeWidth="1.4"
+        />
+
+        {/* Recessed impression clipped cleanly to the circular stamp */}
+        <g clipPath={`url(#${clipId})`}>
+          {/* Rich dyed cardstock base — soft opacity so card texture breathes through */}
+          <circle cx="50" cy="50" r="45.5" fill={backingColor} fillOpacity="0.86" />
+
+          {/* Gentle concave shading */}
+          <circle cx="50" cy="50" r="45.5" fill={`url(#${pitShadowId})`} />
+
+          {/* Feathered top-left cast shadow inside the pressed cavity (soft, zero hard bezel) */}
+          <circle
+            cx="50"
+            cy="50"
+            r="46.8"
+            stroke="rgba(0,0,0,0.58)"
+            strokeWidth="6.5"
+            transform="translate(2.6, 3.0)"
+            filter={`url(#${blurId})`}
+          />
+
+          {/* Subtle matte pressed inner lip */}
+          <circle
+            cx="50"
+            cy="50"
+            r="44.8"
+            stroke={`url(#${rimShadeId})`}
+            strokeWidth="1.2"
+          />
+
+          {/* Quiet incised inner hairline ring matching filigree ink weight */}
+          <circle
+            cx="50"
+            cy="50"
+            r="40.2"
+            stroke="rgba(0,0,0,0.34)"
+            strokeWidth="1.2"
+            transform="translate(-0.45, -0.55)"
+          />
+          <circle
+            cx="50"
+            cy="50"
+            r="40.2"
+            stroke={`url(#${glyphFoilId})`}
+            strokeWidth="1.0"
+            strokeOpacity="0.72"
+          />
+
+          {/* Exact Ace of Spades RR cipher pressed into the floor of the dyed stock */}
+          <g transform="translate(-0.7, -0.85)" opacity="0.52">
+            <RRCipherGlyph
+              x={19.5}
+              y={16.6}
+              width={61}
+              height={66.8}
+              fill="#000000"
+            />
+          </g>
+          <g transform="translate(0.45, 0.55)" opacity="0.16">
+            <RRCipherGlyph
+              x={19.5}
+              y={16.6}
+              width={61}
+              height={66.8}
+              fill="#F0DCA6"
+            />
+          </g>
+          <RRCipherGlyph
+            x={19.5}
+            y={16.6}
+            width={61}
+            height={66.8}
+            fill={`url(#${glyphFoilId})`}
+            opacity={0.92}
+          />
+
+          {/* Gentle cavity light falloff unifying the cipher with the recessed stock */}
+          <circle cx="50" cy="50" r="45.5" fill={`url(#${glyphShadeId})`} />
+        </g>
+      </svg>
+    );
+  }
+
   // 'seal' (default) — compact hot-stamped antique gold-foil circular mark
   return (
     <svg
@@ -287,25 +445,70 @@ export const RRMonogramMark: React.FC<RRMonogramMarkProps> = ({
         </linearGradient>
       </defs>
 
-      {/* Subtle debossed cavity shadow around the stamped circular seal */}
-      <circle
-        cx="50"
-        cy="50"
-        r="45.5"
-        fill="rgba(0,0,0,0.46)"
-        transform="translate(0, 1.3)"
-      />
+      {/* Subtle debossed impression ring around the stamped circular seal */}
+      {surface === 'paper' ? (
+        <>
+          <circle
+            cx="50"
+            cy="50"
+            r="46.8"
+            stroke="rgba(110,82,36,0.22)"
+            strokeWidth="1.6"
+            transform="translate(-0.4, -0.5)"
+          />
+          <circle
+            cx="50"
+            cy="50"
+            r="46.8"
+            stroke="rgba(255,250,238,0.72)"
+            strokeWidth="1.2"
+            transform="translate(0.5, 0.6)"
+          />
+        </>
+      ) : (
+        <circle
+          cx="50"
+          cy="50"
+          r="45.5"
+          fill="rgba(0,0,0,0.46)"
+          transform="translate(0, 1.3)"
+        />
+      )}
 
       {/* Deep deck-matched enamel cavity inside the seal */}
       <circle cx="50" cy="50" r="45.5" fill={backingColor} />
 
       {/* Crisp dark rim + outer hot-stamped antique gold foil ring */}
-      <circle cx="50" cy="50" r="45.5" stroke="#1C1204" strokeWidth="5.2" />
-      <circle cx="50" cy="50" r="45.5" stroke={`url(#${foilId})`} strokeWidth="3.8" />
+      <circle
+        cx="50"
+        cy="50"
+        r="45.5"
+        stroke={surface === 'paper' ? '#2A1D0D' : '#1C1204'}
+        strokeWidth={surface === 'paper' ? '4.2' : '5.2'}
+      />
+      <circle
+        cx="50"
+        cy="50"
+        r="45.5"
+        stroke={`url(#${foilId})`}
+        strokeWidth={surface === 'paper' ? '3.0' : '3.8'}
+      />
 
       {/* Fine recessed groove & inner hairline ring */}
-      <circle cx="50" cy="50" r="39" stroke="rgba(10,7,2,0.78)" strokeWidth="2.6" />
-      <circle cx="50" cy="50" r="39" stroke={`url(#${foilId})`} strokeWidth="1.6" />
+      <circle
+        cx="50"
+        cy="50"
+        r="39"
+        stroke={surface === 'paper' ? 'rgba(18,12,4,0.62)' : 'rgba(10,7,2,0.78)'}
+        strokeWidth={surface === 'paper' ? '2.1' : '2.6'}
+      />
+      <circle
+        cx="50"
+        cy="50"
+        r="39"
+        stroke={`url(#${foilId})`}
+        strokeWidth={surface === 'paper' ? '1.35' : '1.6'}
+      />
 
       {/* Diagonal press sheen inside recess */}
       <circle cx="50" cy="50" r="39" fill={`url(#${foilSheenId})`} />

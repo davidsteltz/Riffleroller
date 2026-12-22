@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BookOpen, ChevronLeft, ChevronRight, Eye, Layers, RotateCcw, Scissors, ScrollText, Shuffle, Sparkles } from 'lucide-react';
 import {
   DECK_DEFINITIONS,
@@ -47,7 +47,9 @@ import type { GamepadAnalogFrame } from '../hooks/useGamepadInput';
 import { CardBackArt, InteractiveCard } from './CardVisual';
 import { TableFrame } from './TableFrame';
 import { TablePlatePeekModal } from './TablePlatePeekModal';
-import { BroadsidePressModal } from './BroadsidePressModal';
+const BroadsidePressModal = lazy(() =>
+  import('./BroadsidePressModal').then((m) => ({ default: m.BroadsidePressModal }))
+);
 import {
   LedgerNotesDrawer,
   loadLedgerNotes,
@@ -231,6 +233,21 @@ export const CardTable: React.FC<CardTableProps> = ({
   const [cutIndex, setCutIndex] = useState(26);
   const [overhandShift, setOverhandShift] = useState(0); // 0..1
   const [activeLeaves, setActiveLeaves] = useState<Array<{ id: number; side: 'left' | 'right'; index: number }>>([]);
+  const [undoReturn, setUndoReturn] = useState<{
+    deck: PlayingCard[];
+    drawn: DrawnCardItem[];
+    selectedCardId: string | null;
+    markedIds: string[];
+  } | null>(null);
+  const undoReturnTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (undoReturnTimerRef.current !== null) {
+        window.clearTimeout(undoReturnTimerRef.current);
+      }
+    };
+  }, []);
 
   // Refs for low-latency interaction without stale closures
   const deckRef = useRef(deck);
@@ -1243,7 +1260,21 @@ export const CardTable: React.FC<CardTableProps> = ({
   const handleReturnDrawn = useCallback(() => {
     const currentDrawn = drawnRef.current;
     if (currentDrawn.length === 0) return;
+    const prevDeck = deckRef.current;
     const returnedCards = currentDrawn.map((i) => i.card);
+    if (undoReturnTimerRef.current !== null) {
+      window.clearTimeout(undoReturnTimerRef.current);
+    }
+    setUndoReturn({
+      deck: prevDeck,
+      drawn: currentDrawn,
+      selectedCardId,
+      markedIds: Array.from(markedIds),
+    });
+    undoReturnTimerRef.current = window.setTimeout(() => {
+      setUndoReturn(null);
+      undoReturnTimerRef.current = null;
+    }, 4500);
     setDrawn([]);
     setDeck((current) => [...current, ...returnedCards]);
     setSelectedCardId(null);
@@ -1251,9 +1282,26 @@ export const CardTable: React.FC<CardTableProps> = ({
     soundEngine.playBridgeSpring();
     hapticsEngine.pulseCardTap();
     setAnnouncement(
-      `Returned all ${returnedCards.length} drawn ${returnedCards.length === 1 ? 'card' : 'cards'} to the deck.`
+      `Returned all ${returnedCards.length} drawn ${returnedCards.length === 1 ? 'card' : 'cards'} to the deck. Undo available.`
     );
-  }, []);
+  }, [markedIds, selectedCardId]);
+
+  const handleUndoReturn = useCallback(() => {
+    if (!undoReturn) return;
+    if (undoReturnTimerRef.current !== null) {
+      window.clearTimeout(undoReturnTimerRef.current);
+      undoReturnTimerRef.current = null;
+    }
+    setDeck(undoReturn.deck);
+    setDrawn(undoReturn.drawn);
+    setSelectedCardId(undoReturn.selectedCardId);
+    setMarkedIds(new Set(undoReturn.markedIds));
+    const count = undoReturn.drawn.length;
+    setUndoReturn(null);
+    soundEngine.playCardFlip(0);
+    hapticsEngine.pulseCardTap();
+    setAnnouncement(`Restored ${count} ${count === 1 ? 'card' : 'cards'} to the table spread.`);
+  }, [undoReturn]);
 
   const handleReturnCards = useCallback(
     (position: CardReturnPosition) => {
@@ -3355,12 +3403,48 @@ export const CardTable: React.FC<CardTableProps> = ({
         ) : drawn.length === 0 ? (
           <div
             style={{ backgroundColor: themeConfig.spreadBg }}
-            className="rounded-2xl border border-[#FAF7F0]/10 px-5 py-7 text-center"
+            className="relative overflow-hidden rounded-2xl border border-[#C89B54]/18 px-5 py-9 sm:py-11 text-center"
           >
-            <p className="font-display text-base text-[#EFE6D2]">Felt is clear.</p>
-            <p className="mt-1 text-xs text-[#DCE6E0]">
-              Riffle the deck above, then draw a card or press Enter to deal onto the table. Click any dealt card to flip and reveal it.
-            </p>
+            {/* Subtle Da Vinci drafting-plate registration etching (kept clear of centered copy) */}
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+              {/* Four hairline corner registration brackets */}
+              <span className="absolute left-3.5 top-3.5 h-3.5 w-3.5 border-l border-t border-[#C89B54]/24" />
+              <span className="absolute right-3.5 top-3.5 h-3.5 w-3.5 border-r border-t border-[#C89B54]/24" />
+              <span className="absolute bottom-3.5 left-3.5 h-3.5 w-3.5 border-b border-l border-[#C89B54]/24" />
+              <span className="absolute bottom-3.5 right-3.5 h-3.5 w-3.5 border-b border-r border-[#C89B54]/24" />
+              {/* Whisper-thin center compass rule & outer margin ticks */}
+              <span className="hidden sm:block absolute left-10 top-1/2 h-px w-14 -translate-y-1/2 bg-gradient-to-r from-[#C89B54]/28 to-transparent" />
+              <span className="hidden sm:block absolute right-10 top-1/2 h-px w-14 -translate-y-1/2 bg-gradient-to-l from-[#C89B54]/28 to-transparent" />
+              <span className="absolute left-1/2 top-2.5 h-2.5 w-px -translate-x-1/2 bg-[#C89B54]/22" />
+              <span className="absolute bottom-2.5 left-1/2 h-2.5 w-px -translate-x-1/2 bg-[#C89B54]/22" />
+              <span className="absolute left-1/2 top-1/2 h-32 w-32 sm:h-36 sm:w-36 -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-[#C89B54]/12" />
+            </div>
+            <div className="relative z-10 flex flex-col items-center">
+              <p className="font-display italic text-[17px] text-[#EFE6D2]">Felt is clear.</p>
+              <p className="mt-1 max-w-md text-xs text-[#DCE6E0]/85">
+                Riffle the deck above, then draw a card or press Enter to deal onto the table. Click any dealt card to flip and reveal it.
+              </p>
+              {undoReturn && (
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className="mt-4 inline-flex items-center gap-3 rounded-lg border border-[#C89B54]/45 bg-[#0A120E]/82 px-3.5 py-1.5 text-xs text-[#EFE6D2] backdrop-blur-sm"
+                >
+                  <span className="tabular-nums">
+                    Returned {undoReturn.drawn.length} {undoReturn.drawn.length === 1 ? 'card' : 'cards'} to deck
+                  </span>
+                  <span aria-hidden="true" className="h-3 w-px bg-[#C89B54]/35" />
+                  <button
+                    type="button"
+                    onClick={handleUndoReturn}
+                    className="rr-link text-xs font-semibold whitespace-nowrap"
+                  >
+                    <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                    Undo
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         ) : spreadLayout === 'fan' ? (
           <div
@@ -3455,7 +3539,9 @@ export const CardTable: React.FC<CardTableProps> = ({
       <TablePlatePeekModal
         card={peekCard}
         canonicalDeck={canonicalDeck}
+        faceUpCards={faceUpCards}
         faceUpCardIds={faceUpCardIds}
+        onSelectCard={setPeekCard}
         onClose={() => setPeekCard(null)}
       />
 
@@ -3471,14 +3557,18 @@ export const CardTable: React.FC<CardTableProps> = ({
       />
 
       {/* Deterministic Broadside Vignette Press & Chapbook */}
-      <BroadsidePressModal
-        open={broadsideOpen}
-        cards={faceUpCards}
-        cardsById={archiveLookup}
-        source="table"
-        onInspectCard={(card) => setPeekCard(card)}
-        onClose={() => setBroadsideOpen(false)}
-      />
+      {broadsideOpen && (
+        <Suspense fallback={null}>
+          <BroadsidePressModal
+            open={broadsideOpen}
+            cards={faceUpCards}
+            cardsById={archiveLookup}
+            source="table"
+            onInspectCard={(card) => setPeekCard(card)}
+            onClose={() => setBroadsideOpen(false)}
+          />
+        </Suspense>
+      )}
     </div>
   );
 };

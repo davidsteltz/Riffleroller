@@ -1,28 +1,29 @@
 import React, { useId, useState } from 'react';
 import type { PlayingCard } from '../engine/decks';
-import tarotCourtArt from '../assets/images/tarot_court_woodcut_1797874138395.jpg';
-import tarotMajorSolarArt from '../assets/images/tarot_major_solar_woodcut_1797874141772.jpg';
-import tarotMajorLunarArt from '../assets/images/tarot_major_lunar_woodcut_1797874142421.jpg';
-import tarotPageWandsArt from '../assets/images/tarot_page_wands_1797877353861.jpg';
-import tarotKnightWandsArt from '../assets/images/tarot_knight_wands_1797877354480.jpg';
-import tarotQueenWandsArt from '../assets/images/tarot_queen_wands_1797877355553.jpg';
-import tarotPageCupsArt from '../assets/images/tarot_page_cups_1797877354854.jpg';
-import tarotKnightCupsArt from '../assets/images/tarot_knight_cups_1797877354713.jpg';
-import tarotQueenCupsArt from '../assets/images/tarot_queen_cups_1797877356155.jpg';
-import tarotKingCupsArt from '../assets/images/tarot_king_cups_1797877357109.jpg';
-import tarotPageSwordsArt from '../assets/images/tarot_page_swords_1797877370026.jpg';
-import tarotKnightSwordsArt from '../assets/images/tarot_knight_swords_1797877370874.jpg';
-import tarotQueenSwordsArt from '../assets/images/tarot_queen_swords_1797877370356.jpg';
-import tarotKingSwordsArt from '../assets/images/tarot_king_swords_1797877371696.jpg';
-import tarotPagePentaclesArt from '../assets/images/tarot_page_pentacles_1797877372427.jpg';
-import tarotKnightPentaclesArt from '../assets/images/tarot_knight_pentacles_1797877372092.jpg';
-import tarotQueenPentaclesArt from '../assets/images/tarot_queen_pentacles_1797877373683.jpg';
-import tarotKingPentaclesArt from '../assets/images/tarot_king_pentacles_1797877375750.jpg';
-import tarotAceWandsArt from '../assets/images/tarot_ace_wands_1797925057942.jpg';
-import tarotAceCupsArt from '../assets/images/tarot_ace_cups_1797925059353.jpg';
-import tarotAceSwordsArt from '../assets/images/tarot_ace_swords_1797925059105.jpg';
-import tarotAcePentaclesArt from '../assets/images/tarot_ace_pentacles_1797925059853.jpg';
+import tarotCourtArt from '../assets/images/tarot_court_woodcut_1797874138395.webp';
+import tarotMajorSolarArt from '../assets/images/tarot_major_solar_woodcut_1797874141772.webp';
+import tarotMajorLunarArt from '../assets/images/tarot_major_lunar_woodcut_1797874142421.webp';
+import tarotPageWandsArt from '../assets/images/tarot_page_wands_1797877353861.webp';
+import tarotKnightWandsArt from '../assets/images/tarot_knight_wands_1797877354480.webp';
+import tarotQueenWandsArt from '../assets/images/tarot_queen_wands_1797877355553.webp';
+import tarotPageCupsArt from '../assets/images/tarot_page_cups_1797877354854.webp';
+import tarotKnightCupsArt from '../assets/images/tarot_knight_cups_1797877354713.webp';
+import tarotQueenCupsArt from '../assets/images/tarot_queen_cups_1797877356155.webp';
+import tarotKingCupsArt from '../assets/images/tarot_king_cups_1797877357109.webp';
+import tarotPageSwordsArt from '../assets/images/tarot_page_swords_1797877370026.webp';
+import tarotKnightSwordsArt from '../assets/images/tarot_knight_swords_1797877370874.webp';
+import tarotQueenSwordsArt from '../assets/images/tarot_queen_swords_1797877370356.webp';
+import tarotKingSwordsArt from '../assets/images/tarot_king_swords_1797877371696.webp';
+import tarotPagePentaclesArt from '../assets/images/tarot_page_pentacles_1797877372427.webp';
+import tarotKnightPentaclesArt from '../assets/images/tarot_knight_pentacles_1797877372092.webp';
+import tarotQueenPentaclesArt from '../assets/images/tarot_queen_pentacles_1797877373683.webp';
+import tarotKingPentaclesArt from '../assets/images/tarot_king_pentacles_1797877375750.webp';
+import tarotAceWandsArt from '../assets/images/tarot_ace_wands_1797925057942.webp';
+import tarotAceCupsArt from '../assets/images/tarot_ace_cups_1797925059353.webp';
+import tarotAceSwordsArt from '../assets/images/tarot_ace_swords_1797925059105.webp';
+import tarotAcePentaclesArt from '../assets/images/tarot_ace_pentacles_1797925059853.webp';
 import { CourtPortraitFrame } from './CourtPortraitFrame';
+import { useImageLoading } from './ImageLoadingContext';
 
 const TAROT_ACE_PLATES: Record<string, { src: string; className: string }> = {
   Wands: {
@@ -932,6 +933,7 @@ const renderMajorEmblem = (idx: number) => {
  */
 export const TarotIllustration: React.FC<{ card: PlayingCard }> = ({ card }) => {
   const [imgError, setImgError] = useState(false);
+  const imageLoading = useImageLoading();
   const inverted = card.reversed ? 'rotate-180' : '';
 
   if (!card.isMajorArcana) {
@@ -966,6 +968,8 @@ export const TarotIllustration: React.FC<{ card: PlayingCard }> = ({ card }) => 
             <img
               src={courtArt.src}
               alt={card.name}
+              loading={imageLoading}
+              decoding="async"
               referrerPolicy="no-referrer"
               onError={() => setImgError(true)}
               className={`h-full w-full ${courtArt.fitClass} mix-blend-multiply select-none pointer-events-none`}
@@ -990,6 +994,8 @@ export const TarotIllustration: React.FC<{ card: PlayingCard }> = ({ card }) => 
             <img
               src={aceArt.src}
               alt={card.name}
+              loading={imageLoading}
+              decoding="async"
               referrerPolicy="no-referrer"
               onError={() => setImgError(true)}
               className={`${aceArt.className} mix-blend-multiply select-none pointer-events-none`}
@@ -1080,6 +1086,8 @@ export const TarotIllustration: React.FC<{ card: PlayingCard }> = ({ card }) => 
         <img
           src={plateSrc}
           alt={card.name}
+          loading={imageLoading}
+          decoding="async"
           referrerPolicy="no-referrer"
           onError={() => setImgError(true)}
           className="h-full w-full object-cover scale-[1.07] sepia-[0.06] contrast-[1.05] mix-blend-multiply select-none pointer-events-none"

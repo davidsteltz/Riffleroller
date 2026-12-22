@@ -1,6 +1,6 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowLeft, ArrowUpRight, RotateCw, X } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, ChevronLeft, ChevronRight, RotateCw, X } from 'lucide-react';
 import type { PlayingCard } from '../engine/decks';
 import { getCardLore, DECK_LORE_META } from '../data/lore';
 import {
@@ -9,11 +9,14 @@ import {
 } from '../data/relationships';
 import { getTarotCardReading } from '../engine/tarotMeanings';
 import { CardBackArt, CardFacePlate } from './CardVisual';
+import { useDialogFocus } from '../hooks/useDialogFocus';
 
 interface TablePlatePeekModalProps {
   card: PlayingCard | null;
   canonicalDeck: PlayingCard[];
+  faceUpCards?: PlayingCard[];
   faceUpCardIds: Set<string>;
+  onSelectCard?: (card: PlayingCard) => void;
   onClose: () => void;
 }
 
@@ -27,13 +30,18 @@ const DECK_TITLES = {
 export const TablePlatePeekModal: React.FC<TablePlatePeekModalProps> = ({
   card,
   canonicalDeck,
+  faceUpCards = [],
   faceUpCardIds,
+  onSelectCard,
   onClose,
 }) => {
   const [inspectCard, setInspectCard] = useState<PlayingCard | null>(card);
   const [flipped, setFlipped] = useState(false);
   const [expandedTieId, setExpandedTieId] = useState<string | null>(null);
   const dialogRef = useRef<HTMLDivElement | null>(null);
+  const isOpen = Boolean(card && inspectCard);
+
+  useDialogFocus(isOpen, dialogRef, onClose, true);
 
   useEffect(() => {
     setInspectCard(card);
@@ -41,19 +49,41 @@ export const TablePlatePeekModal: React.FC<TablePlatePeekModalProps> = ({
     setExpandedTieId(null);
   }, [card]);
 
+  const currentFaceUpIndex = useMemo(() => {
+    if (!inspectCard || faceUpCards.length === 0) return -1;
+    return faceUpCards.findIndex((c) => c.id === inspectCard.id);
+  }, [inspectCard, faceUpCards]);
+
+  const canStepFaceUp = faceUpCards.length > 1 && currentFaceUpIndex >= 0;
+
+  const stepFaceUpCard = useCallback(
+    (delta: -1 | 1) => {
+      if (!canStepFaceUp) return;
+      const nextIdx = (currentFaceUpIndex + delta + faceUpCards.length) % faceUpCards.length;
+      const nextCard = faceUpCards[nextIdx];
+      setInspectCard(nextCard);
+      setFlipped(false);
+      setExpandedTieId(null);
+      onSelectCard?.(nextCard);
+    },
+    [canStepFaceUp, currentFaceUpIndex, faceUpCards, onSelectCard]
+  );
+
   useEffect(() => {
-    if (!inspectCard) return;
+    if (!isOpen) return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    dialogRef.current?.focus();
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        onClose();
-      } else if (e.key === 'f' || e.key === 'F') {
+      if (e.key === 'f' || e.key === 'F') {
         e.preventDefault();
         setFlipped((v) => !v);
+      } else if (e.key === 'ArrowLeft' && canStepFaceUp) {
+        e.preventDefault();
+        stepFaceUpCard(-1);
+      } else if (e.key === 'ArrowRight' && canStepFaceUp) {
+        e.preventDefault();
+        stepFaceUpCard(1);
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -61,7 +91,7 @@ export const TablePlatePeekModal: React.FC<TablePlatePeekModalProps> = ({
       document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, [inspectCard, onClose]);
+  }, [isOpen, canStepFaceUp, stepFaceUpCard]);
 
   const deckCardMap = useMemo(() => {
     const map = new Map<string, PlayingCard>();
@@ -126,14 +156,41 @@ export const TablePlatePeekModal: React.FC<TablePlatePeekModalProps> = ({
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setFlipped((f) => !f)}
-            className="rr-btn-secondary mt-4 min-h-[36px] px-3.5 py-1.5 text-xs"
-          >
-            <RotateCw className="h-3.5 w-3.5 text-[#E6C580]" aria-hidden="true" />
-            <span>{flipped ? 'Show Front Face' : 'Flip to Back'}</span>
-          </button>
+          <div className="mt-4 flex items-center gap-2">
+            {canStepFaceUp && (
+              <button
+                type="button"
+                onClick={() => stepFaceUpCard(-1)}
+                aria-label="Previous face-up card"
+                className="rr-btn-ghost flex h-9 w-9 items-center justify-center p-0"
+              >
+                <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setFlipped((f) => !f)}
+              className="rr-btn-secondary min-h-[36px] px-3.5 py-1.5 text-xs"
+            >
+              <RotateCw className="h-3.5 w-3.5 text-[#E6C580]" aria-hidden="true" />
+              <span>{flipped ? 'Show Front Face' : 'Flip to Back'}</span>
+            </button>
+            {canStepFaceUp && (
+              <button
+                type="button"
+                onClick={() => stepFaceUpCard(1)}
+                aria-label="Next face-up card"
+                className="rr-btn-ghost flex h-9 w-9 items-center justify-center p-0"
+              >
+                <ChevronRight className="h-4 w-4" aria-hidden="true" />
+              </button>
+            )}
+          </div>
+          {canStepFaceUp && (
+            <p className="mt-2 font-mono text-[10px] text-[#9F9584] tabular-nums">
+              {currentFaceUpIndex + 1} / {faceUpCards.length} on table
+            </p>
+          )}
         </div>
 
         {/* Dossier Details Column */}
@@ -290,7 +347,7 @@ export const TablePlatePeekModal: React.FC<TablePlatePeekModalProps> = ({
           )}
 
           <p className="mt-5 font-mono text-[10px] text-[#8E8575]">
-            Your active table spread stays untouched behind this plate · F flip · Esc close
+            Your active table spread stays untouched behind this plate · {canStepFaceUp ? '← / → step · ' : ''}F flip · Esc close
           </p>
         </div>
       </div>

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -32,12 +32,18 @@ import {
   RELATIONSHIP_CATEGORY_LABELS,
   getRelationshipsForCard,
 } from '../data/relationships';
-import { ParlorLedgerSection } from './ParlorLedgerSection';
-import { BroadsidePressModal } from './BroadsidePressModal';
 import { RRMonogramMark } from './RRMonogramMark';
 import { RifflerollerWordmark } from './RifflerollerWordmark';
 import { EXHIBITION_WALKS } from '../data/exhibitions';
 import { generateDailyBroadside } from '../engine/vignettePress';
+import { ImageLoadingContext } from './ImageLoadingContext';
+
+const ParlorLedgerSection = lazy(() =>
+  import('./ParlorLedgerSection').then((m) => ({ default: m.ParlorLedgerSection }))
+);
+const BroadsidePressModal = lazy(() =>
+  import('./BroadsidePressModal').then((m) => ({ default: m.BroadsidePressModal }))
+);
 
 interface ArtworkGalleryProps {
   onBackToTable: () => void;
@@ -1233,6 +1239,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
                   </button>
                   <RRMonogramMark
                     variant="seal"
+                    surface="paper"
                     backingColor="#1A130D"
                     className="h-7 w-7 shrink-0 opacity-90"
                   />
@@ -1242,6 +1249,8 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
           </div>
         </section>
 
+        {/* Below-the-fold Archive Plates — lazy-decoded & lazy-loaded for smooth scrolling */}
+        <ImageLoadingContext.Provider value="lazy">
         {/* CHAPTER 01: Backs & Jokers */}
         <section className="pb-16">
           <SectionHeader
@@ -1912,10 +1921,18 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
             description="Every court figure across Standard 52, Euchre 24, Spanish 48, and Tarot 78 carries quiet business with others at the table. Trace their mutual ties across the watchmaker’s ledger, open the interactive Constellation thread map, or flip through curated Marked Hands beat by beat."
           />
 
-          <ParlorLedgerSection
-            cardsById={archive.cardsById}
-            onInspectCardId={openInspectByCardId}
-          />
+          <Suspense
+            fallback={
+              <div className="mt-8 rounded-xl border border-[#C89B54]/20 bg-[#14110D]/60 px-6 py-10 text-center text-xs text-[#B9B0A0]">
+                Opening the Parlor Ledger…
+              </div>
+            }
+          >
+            <ParlorLedgerSection
+              cardsById={archive.cardsById}
+              onInspectCardId={openInspectByCardId}
+            />
+          </Suspense>
         </section>
 
         {/* CHAPTER 08: Macro Emblem Study */}
@@ -1950,6 +1967,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
             ))}
           </div>
         </section>
+        </ImageLoadingContext.Provider>
       </main>
 
       {/* Quiet Editorial Footer */}
@@ -2228,19 +2246,23 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
       )}
 
       {/* Daily Broadside Full Proof & Chapbook Modal */}
-      <BroadsidePressModal
-        open={dailyModalOpen}
-        cards={dailyBroadside.cards}
-        cardsById={archive.cardsById}
-        source="daily"
-        dateKey={dailyBroadside.vignette.dateKey}
-        initialToneId={dailyBroadside.vignette.tone.id}
-        onInspectCard={(card) => {
-          setDailyModalOpen(false);
-          openInspectByCardId(card.id);
-        }}
-        onClose={() => setDailyModalOpen(false)}
-      />
+      {dailyModalOpen && (
+        <Suspense fallback={null}>
+          <BroadsidePressModal
+            open={dailyModalOpen}
+            cards={dailyBroadside.cards}
+            cardsById={archive.cardsById}
+            source="daily"
+            dateKey={dailyBroadside.vignette.dateKey}
+            initialToneId={dailyBroadside.vignette.tone.id}
+            onInspectCard={(card) => {
+              setDailyModalOpen(false);
+              openInspectByCardId(card.id);
+            }}
+            onClose={() => setDailyModalOpen(false)}
+          />
+        </Suspense>
+      )}
     </div>
   );
 };
