@@ -18,35 +18,39 @@ import tarotPagePentaclesArt from '../assets/images/tarot_page_pentacles_1797877
 import tarotKnightPentaclesArt from '../assets/images/tarot_knight_pentacles_1797877372092.jpg';
 import tarotQueenPentaclesArt from '../assets/images/tarot_queen_pentacles_1797877373683.jpg';
 import tarotKingPentaclesArt from '../assets/images/tarot_king_pentacles_1797877375750.jpg';
+import { CourtPortraitFrame } from './CourtPortraitFrame';
 
-const TAROT_COURT_PORTRAITS: Record<string, Record<number, { src: string; fitClass: string }>> = {
+const TAROT_COURT_PORTRAITS: Record<
+  string,
+  Record<number, { src: string; fitClass: string; hasBakedFrame?: boolean }>
+> = {
   Wands: {
-    11: { src: tarotPageWandsArt, fitClass: 'object-cover object-top scale-[1.03] brightness-[1.03] contrast-[1.05]' },
-    12: { src: tarotKnightWandsArt, fitClass: 'object-cover object-center scale-[1.02] brightness-[1.03] contrast-[1.05]' },
-    13: { src: tarotQueenWandsArt, fitClass: 'object-cover object-top scale-[1.03] brightness-[1.03] contrast-[1.05]' },
-    14: { src: tarotCourtArt, fitClass: 'object-cover object-top scale-[1.12] sepia-[0.08] contrast-[1.06]' },
+    11: { src: tarotPageWandsArt, fitClass: 'object-cover object-center scale-[1.06] origin-[50%_62%] brightness-[1.02] contrast-[1.05]' },
+    12: { src: tarotKnightWandsArt, fitClass: 'object-cover object-center scale-[1.06] origin-[50%_38%] brightness-[1.02] contrast-[1.06]' },
+    13: { src: tarotQueenWandsArt, fitClass: 'object-cover object-center scale-[1.05] origin-[50%_60%] brightness-[1.02] contrast-[1.05]' },
+    14: { src: tarotCourtArt, hasBakedFrame: true, fitClass: 'object-cover object-center scale-[1.15] origin-[50%_52%] sepia-[0.08] contrast-[1.06]' },
   },
   Cups: {
-    11: { src: tarotPageCupsArt, fitClass: 'object-cover object-top scale-[1.03] brightness-[1.03] contrast-[1.05]' },
-    12: { src: tarotKnightCupsArt, fitClass: 'object-cover object-center scale-[1.02] brightness-[1.03] contrast-[1.05]' },
-    13: { src: tarotQueenCupsArt, fitClass: 'object-cover object-top scale-[1.03] brightness-[1.03] contrast-[1.05]' },
-    14: { src: tarotKingCupsArt, fitClass: 'object-cover object-top scale-[1.03] brightness-[1.03] contrast-[1.05]' },
+    11: { src: tarotPageCupsArt, fitClass: 'object-cover object-center scale-[1.06] origin-[50%_55%] brightness-[1.02] contrast-[1.05]' },
+    12: { src: tarotKnightCupsArt, fitClass: 'object-cover object-center scale-[1.12] origin-center brightness-[1.02] contrast-[1.06]' },
+    13: { src: tarotQueenCupsArt, fitClass: 'object-cover object-center scale-[1.04] origin-[50%_62%] brightness-[1.02] contrast-[1.05]' },
+    14: { src: tarotKingCupsArt, fitClass: 'object-cover object-center scale-[1.03] origin-[50%_60%] brightness-[1.02] contrast-[1.05]' },
   },
   Swords: {
-    11: { src: tarotPageSwordsArt, fitClass: 'object-cover object-top scale-[1.03] brightness-[1.03] contrast-[1.05]' },
-    12: { src: tarotKnightSwordsArt, fitClass: 'object-cover object-center scale-[1.02] brightness-[1.03] contrast-[1.05]' },
-    13: { src: tarotQueenSwordsArt, fitClass: 'object-cover object-top scale-[1.03] brightness-[1.03] contrast-[1.05]' },
-    14: { src: tarotKingSwordsArt, fitClass: 'object-cover object-top scale-[1.03] brightness-[1.03] contrast-[1.05]' },
+    11: { src: tarotPageSwordsArt, fitClass: 'object-cover object-center scale-[1.09] origin-[50%_60%] brightness-[1.02] contrast-[1.05]' },
+    12: { src: tarotKnightSwordsArt, fitClass: 'object-cover object-[50%_28%] scale-[1.00] origin-center brightness-[1.02] contrast-[1.05]' },
+    13: { src: tarotQueenSwordsArt, fitClass: 'object-cover object-center scale-[1.11] origin-[50%_54%] brightness-[1.02] contrast-[1.05]' },
+    14: { src: tarotKingSwordsArt, fitClass: 'object-cover object-[50%_45%] scale-[1.02] origin-center brightness-[1.02] contrast-[1.05]' },
   },
   Pentacles: {
-    11: { src: tarotPagePentaclesArt, fitClass: 'object-cover object-top scale-[1.03] brightness-[1.03] contrast-[1.05]' },
-    12: { src: tarotKnightPentaclesArt, fitClass: 'object-cover object-center scale-[1.02] brightness-[1.03] contrast-[1.05]' },
-    13: { src: tarotQueenPentaclesArt, fitClass: 'object-cover object-top scale-[1.03] brightness-[1.03] contrast-[1.05]' },
-    14: { src: tarotKingPentaclesArt, fitClass: 'object-cover object-top scale-[1.03] brightness-[1.03] contrast-[1.05]' },
+    11: { src: tarotPagePentaclesArt, fitClass: 'object-cover object-center scale-[1.04] origin-center brightness-[1.02] contrast-[1.05]' },
+    12: { src: tarotKnightPentaclesArt, fitClass: 'object-cover object-center scale-[1.05] origin-[50%_65%] brightness-[1.02] contrast-[1.06]' },
+    13: { src: tarotQueenPentaclesArt, fitClass: 'object-cover object-[50%_46%] scale-[1.02] origin-center brightness-[1.02] contrast-[1.05]' },
+    14: { src: tarotKingPentaclesArt, fitClass: 'object-cover object-[50%_46%] scale-[1.02] origin-center brightness-[1.02] contrast-[1.05]' },
   },
 };
 
-const LUNAR_MAJOR_INDICES = new Set([2, 5, 9, 12, 13, 14, 15, 16, 17, 18, 20]);
+export const LUNAR_MAJOR_INDICES = new Set([2, 5, 9, 12, 13, 14, 15, 16, 17, 18, 20]);
 
 const TAROT_SUIT_META: Record<
   string,
@@ -914,11 +918,22 @@ export const TarotIllustration: React.FC<{ card: PlayingCard }> = ({ card }) => 
         TAROT_COURT_PORTRAITS.Wands[14];
 
       return (
-        <div
-          className={`relative h-full w-full overflow-hidden rounded-[5px] border border-[#9E7835]/58 bg-[#F6EFE0] transition-transform ${inverted}`}
-          style={{
-            backgroundImage: `linear-gradient(180deg, ${suitMeta.wash} 0%, rgba(246,239,224,0.28) 52%, ${suitMeta.wash} 100%)`,
-          }}
+        <CourtPortraitFrame
+          borderColor="rgba(158, 120, 53, 0.62)"
+          washColor={suitMeta.wash}
+          accentInk={suitMeta.ink}
+          goldRuleColor="rgba(176, 135, 61, 0.62)"
+          vignetteColor={suitMeta.wash}
+          hasBakedFrame={Boolean(courtArt.hasBakedFrame)}
+          className={`transition-transform ${inverted}`}
+          seal={
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute right-[5px] top-[5px] z-20 flex h-6 w-6 items-center justify-center rounded-full border border-[#B0873D]/72 bg-[#F6EFE0]/95 shadow-xs"
+            >
+              <TarotSuitEmblem suit={card.suit} className="h-4 w-4" />
+            </div>
+          }
         >
           {!imgError ? (
             <img
@@ -933,21 +948,7 @@ export const TarotIllustration: React.FC<{ card: PlayingCard }> = ({ card }) => 
               <TarotSuitEmblem suit={card.suit} className="h-14 w-14" />
             </div>
           )}
-          {/* Subtle suit-tinted vignette tying each court engraving to its suit */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0"
-            style={{ boxShadow: `inset 0 0 22px ${suitMeta.wash}` }}
-          />
-          <div className="pointer-events-none absolute inset-[2px] rounded-[3px] border border-[#B0873D]/44" />
-          {/* Tucked small suit seal cleanly inside upper-right inner corner */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full border border-[#B0873D]/72 bg-[#F6EFE0]/94 shadow-xs"
-          >
-            <TarotSuitEmblem suit={card.suit} className="h-4 w-4" />
-          </div>
-        </div>
+        </CourtPortraitFrame>
       );
     }
 

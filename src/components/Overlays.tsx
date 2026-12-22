@@ -263,7 +263,7 @@ export const ControlsGuideModal: React.FC<ControlsModalProps> = ({
               <span>Keyboard (Smooth Dual Thumbs)</span>
             </div>
             <p className="text-xs leading-relaxed text-[#C6D0CB]">
-              Use <strong>A / D (← / →)</strong> to adjust split balance, then hold <strong>Q</strong> (Left thumb) and <strong>E</strong> (Right thumb) independently—or hold both together for a perfect Faro weave. Hold <strong>Shift</strong> for slow single-card precision, tap <strong>Q / E</strong> to drop 1 leaf, <strong>Space</strong> to bridge, and <strong>Esc</strong> to square up.
+              Use <strong>A / D (← / →)</strong> to adjust split balance, <strong>W / ↑</strong> to ease halves back together, then hold <strong>Q / E</strong> (or <strong>J / L</strong>) for independent thumbs—or <strong>S / ↓</strong> to drop both evenly in lockstep. Hold <strong>Shift</strong> for slow single-card precision, tap to drop 1 leaf, <strong>Space</strong> to bridge, <strong>Esc</strong> to square up, <strong>Enter</strong> to draw/roll, <strong>F</strong> to flip all, and <strong>R</strong> to reset.
             </p>
           </div>
 

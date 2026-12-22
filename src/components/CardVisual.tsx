@@ -46,78 +46,80 @@ import euchreJackDiamondsArt from '../assets/images/euchre_jack_diamonds_1797901
 import euchreQueenDiamondsArt from '../assets/images/euchre_queen_diamonds_1797901162218.jpg';
 import euchreKingDiamondsArt from '../assets/images/euchre_king_diamonds_1797901162228.jpg';
 import { TarotIllustration } from './TarotArt';
+import { CourtPortraitFrame } from './CourtPortraitFrame';
 
 interface CourtPortraitEntry {
   src: string;
   fitClass: string;
+  hasBakedFrame?: boolean;
 }
 
 const FRENCH_COURT_PORTRAITS: Record<string, Record<number, CourtPortraitEntry>> = {
   Diamonds: {
-    11: { src: courtJackArt, fitClass: 'object-cover object-top scale-[1.08] sepia-[0.16] contrast-[1.04]' },
-    12: { src: courtQueenArt, fitClass: 'object-cover object-top scale-[1.08] sepia-[0.12] contrast-[1.12] brightness-[0.95]' },
-    13: { src: kingDiamondsUprightArt, fitClass: 'object-cover object-top scale-[1.42] contrast-[1.05]' },
+    11: { src: courtJackArt, hasBakedFrame: true, fitClass: 'object-cover object-center scale-[1.15] origin-[50%_52%] sepia-[0.16] contrast-[1.04]' },
+    12: { src: courtQueenArt, hasBakedFrame: true, fitClass: 'object-cover object-center scale-[1.18] origin-[50%_55%] sepia-[0.12] contrast-[1.12] brightness-[0.95]' },
+    13: { src: kingDiamondsUprightArt, hasBakedFrame: true, fitClass: 'object-cover object-center scale-[1.48] origin-[50%_45%] contrast-[1.05]' },
   },
   Spades: {
-    11: { src: jackSpadesArt, fitClass: 'object-cover object-top scale-[1.04] brightness-[1.03] contrast-[1.05]' },
-    12: { src: queenSpadesArt, fitClass: 'object-cover object-top scale-[1.04] brightness-[1.03] contrast-[1.05]' },
-    13: { src: kingSpadesArt, fitClass: 'object-cover object-top scale-[1.04] brightness-[1.03] contrast-[1.05]' },
+    11: { src: jackSpadesArt, fitClass: 'object-cover object-top scale-[1.04] origin-bottom brightness-[1.03] contrast-[1.05]' },
+    12: { src: queenSpadesArt, fitClass: 'object-cover object-top scale-[1.03] origin-center brightness-[1.03] contrast-[1.05]' },
+    13: { src: kingSpadesArt, fitClass: 'object-cover object-top scale-[1.04] origin-center brightness-[1.03] contrast-[1.05]' },
   },
   Hearts: {
-    11: { src: jackHeartsArt, fitClass: 'object-cover object-top scale-[1.03] brightness-[1.03] contrast-[1.05]' },
-    12: { src: queenHeartsArt, fitClass: 'object-cover object-top scale-[1.04] brightness-[1.03] contrast-[1.05]' },
-    13: { src: kingHeartsArt, fitClass: 'object-cover object-top scale-[1.04] brightness-[1.03] contrast-[1.05]' },
+    11: { src: jackHeartsArt, fitClass: 'object-cover object-center scale-[1.10] origin-[50%_62%] brightness-[1.03] contrast-[1.05]' },
+    12: { src: queenHeartsArt, fitClass: 'object-cover object-center scale-[1.33] origin-[50%_40%] brightness-[1.03] contrast-[1.06]' },
+    13: { src: kingHeartsArt, fitClass: 'object-cover object-center scale-[1.14] origin-[50%_62%] brightness-[1.03] contrast-[1.05]' },
   },
   Clubs: {
-    11: { src: jackClubsArt, fitClass: 'object-cover object-top scale-[1.03] brightness-[1.03] contrast-[1.05]' },
-    12: { src: queenClubsArt, fitClass: 'object-cover object-top scale-[1.04] brightness-[1.03] contrast-[1.05]' },
-    13: { src: kingClubsArt, fitClass: 'object-cover object-top scale-[1.03] brightness-[1.03] contrast-[1.05]' },
+    11: { src: jackClubsArt, fitClass: 'object-cover object-center scale-[1.11] origin-[50%_54%] brightness-[1.03] contrast-[1.05]' },
+    12: { src: queenClubsArt, fitClass: 'object-cover object-center scale-[1.12] origin-[50%_64%] brightness-[1.03] contrast-[1.05]' },
+    13: { src: kingClubsArt, fitClass: 'object-cover object-center scale-[1.07] origin-center brightness-[1.03] contrast-[1.05]' },
   },
 };
 
 const EUCHRE_COURT_PORTRAITS: Record<string, Record<number, CourtPortraitEntry>> = {
   Spades: {
-    11: { src: euchreJackSpadesArt, fitClass: 'object-cover object-top scale-[1.18] contrast-[1.05]' },
-    12: { src: euchreQueenSpadesArt, fitClass: 'object-cover object-top scale-[1.24] contrast-[1.05]' },
-    13: { src: euchreKingSpadesArt, fitClass: 'object-cover object-top scale-[1.12] contrast-[1.05]' },
+    11: { src: euchreJackSpadesArt, hasBakedFrame: true, fitClass: 'object-cover object-center scale-[1.18] origin-center contrast-[1.05]' },
+    12: { src: euchreQueenSpadesArt, hasBakedFrame: true, fitClass: 'object-cover object-center scale-[1.24] origin-[50%_54%] contrast-[1.05]' },
+    13: { src: euchreKingSpadesArt, hasBakedFrame: true, fitClass: 'object-cover object-center scale-[1.22] origin-[50%_46%] contrast-[1.05]' },
   },
   Hearts: {
-    11: { src: euchreJackHeartsArt, fitClass: 'object-cover object-top scale-[1.26] contrast-[1.05]' },
-    12: { src: euchreQueenHeartsArt, fitClass: 'object-cover object-top scale-[1.28] contrast-[1.05]' },
-    13: { src: euchreKingHeartsArt, fitClass: 'object-cover object-top scale-[1.24] contrast-[1.05]' },
+    11: { src: euchreJackHeartsArt, hasBakedFrame: true, fitClass: 'object-cover object-center scale-[1.24] origin-[50%_52%] contrast-[1.05]' },
+    12: { src: euchreQueenHeartsArt, hasBakedFrame: true, fitClass: 'object-cover object-center scale-[1.20] origin-center contrast-[1.05]' },
+    13: { src: euchreKingHeartsArt, hasBakedFrame: true, fitClass: 'object-cover object-center scale-[1.22] origin-center contrast-[1.05]' },
   },
   Clubs: {
-    11: { src: euchreJackClubsArt, fitClass: 'object-cover object-top scale-[1.22] contrast-[1.05]' },
-    12: { src: euchreQueenClubsArt, fitClass: 'object-cover object-top scale-[1.32] contrast-[1.05]' },
-    13: { src: euchreKingClubsArt, fitClass: 'object-cover object-top scale-[1.22] contrast-[1.05]' },
+    11: { src: euchreJackClubsArt, hasBakedFrame: true, fitClass: 'object-cover object-center scale-[1.20] origin-center contrast-[1.05]' },
+    12: { src: euchreQueenClubsArt, hasBakedFrame: true, fitClass: 'object-cover object-center scale-[1.24] origin-[50%_46%] contrast-[1.05]' },
+    13: { src: euchreKingClubsArt, hasBakedFrame: true, fitClass: 'object-cover object-center scale-[1.20] origin-center contrast-[1.05]' },
   },
   Diamonds: {
-    11: { src: euchreJackDiamondsArt, fitClass: 'object-cover object-top scale-[1.26] contrast-[1.05]' },
-    12: { src: euchreQueenDiamondsArt, fitClass: 'object-cover object-top scale-[1.30] contrast-[1.05]' },
-    13: { src: euchreKingDiamondsArt, fitClass: 'object-cover object-top scale-[1.26] contrast-[1.05]' },
+    11: { src: euchreJackDiamondsArt, hasBakedFrame: true, fitClass: 'object-cover object-center scale-[1.24] origin-center contrast-[1.05]' },
+    12: { src: euchreQueenDiamondsArt, hasBakedFrame: true, fitClass: 'object-cover object-center scale-[1.24] origin-[50%_53%] contrast-[1.05]' },
+    13: { src: euchreKingDiamondsArt, hasBakedFrame: true, fitClass: 'object-cover object-center scale-[1.22] origin-center contrast-[1.05]' },
   },
 };
 
 const SPANISH_COURT_PORTRAITS: Record<string, Record<number, CourtPortraitEntry>> = {
   Oros: {
-    10: { src: spanishSotaArt, fitClass: 'object-cover object-top scale-[1.09] sepia-[0.14] contrast-[1.06] brightness-[0.98]' },
-    11: { src: spanishCaballoArt, fitClass: 'object-cover object-top scale-[1.09] sepia-[0.14] contrast-[1.06] brightness-[0.98]' },
-    12: { src: spanishReyArt, fitClass: 'object-cover object-top scale-[1.09] sepia-[0.08] contrast-[1.04]' },
+    10: { src: spanishSotaArt, hasBakedFrame: true, fitClass: 'object-cover object-center scale-[1.14] origin-[50%_52%] sepia-[0.14] contrast-[1.06] brightness-[0.98]' },
+    11: { src: spanishCaballoArt, hasBakedFrame: true, fitClass: 'object-cover object-center scale-[1.06] origin-center sepia-[0.14] contrast-[1.06] brightness-[0.98]' },
+    12: { src: spanishReyArt, hasBakedFrame: true, fitClass: 'object-cover object-center scale-[1.10] origin-[50%_52%] sepia-[0.08] contrast-[1.04]' },
   },
   Copas: {
-    10: { src: sotaCopasArt, fitClass: 'object-cover object-top scale-[1.03] brightness-[1.03] contrast-[1.05]' },
-    11: { src: caballoCopasArt, fitClass: 'object-cover object-center scale-[1.02] brightness-[1.03] contrast-[1.05]' },
-    12: { src: reyCopasArt, fitClass: 'object-cover object-top scale-[1.04] brightness-[1.03] contrast-[1.05]' },
+    10: { src: sotaCopasArt, fitClass: 'object-cover object-center scale-[1.05] origin-[50%_56%] brightness-[1.02] contrast-[1.05]' },
+    11: { src: caballoCopasArt, fitClass: 'object-cover object-center scale-[1.12] origin-[50%_58%] brightness-[1.02] contrast-[1.06]' },
+    12: { src: reyCopasArt, fitClass: 'object-cover object-center scale-[1.06] origin-[50%_62%] brightness-[1.02] contrast-[1.05]' },
   },
   Espadas: {
-    10: { src: sotaEspadasArt, fitClass: 'object-cover object-top scale-[1.03] brightness-[1.03] contrast-[1.05]' },
-    11: { src: caballoEspadasArt, fitClass: 'object-cover object-center scale-[1.02] brightness-[1.03] contrast-[1.05]' },
-    12: { src: reyEspadasArt, fitClass: 'object-cover object-top scale-[1.03] brightness-[1.03] contrast-[1.05]' },
+    10: { src: sotaEspadasArt, fitClass: 'object-cover object-center scale-[1.08] origin-[50%_52%] brightness-[1.02] contrast-[1.05]' },
+    11: { src: caballoEspadasArt, fitClass: 'object-cover object-[50%_42%] scale-[1.02] origin-center brightness-[1.02] contrast-[1.05]' },
+    12: { src: reyEspadasArt, fitClass: 'object-cover object-[50%_38%] scale-[1.02] origin-center brightness-[1.02] contrast-[1.05]' },
   },
   Bastos: {
-    10: { src: sotaBastosArt, fitClass: 'object-cover object-top scale-[1.04] brightness-[1.03] contrast-[1.05]' },
-    11: { src: caballoBastosArt, fitClass: 'object-cover object-center scale-[1.02] brightness-[1.03] contrast-[1.05]' },
-    12: { src: reyBastosArt, fitClass: 'object-cover object-top scale-[1.04] brightness-[1.03] contrast-[1.05]' },
+    10: { src: sotaBastosArt, fitClass: 'object-cover object-center scale-[1.09] origin-[50%_52%] brightness-[1.02] contrast-[1.05]' },
+    11: { src: caballoBastosArt, fitClass: 'object-cover object-center scale-[1.10] origin-[50%_52%] brightness-[1.02] contrast-[1.06]' },
+    12: { src: reyBastosArt, fitClass: 'object-cover object-center scale-[1.11] origin-[50%_56%] brightness-[1.02] contrast-[1.05]' },
   },
 };
 
@@ -658,7 +660,7 @@ const MinorCardWatermark: React.FC<{
           className="pointer-events-none absolute inset-0 h-full w-full"
           aria-hidden="true"
         >
-          {/* Soft centered compass-rose laurel watermark */}
+          {/* Soft centered oval compass-rose watermark */}
           <g transform="translate(60, 90)" fill="none" stroke={stroke} opacity={isAce ? 0.17 : 0.115}>
             <ellipse rx="36" ry="50" strokeWidth="0.8" strokeDasharray="3 2.5" />
             <ellipse rx="28" ry="40" strokeWidth="0.65" />
@@ -831,21 +833,27 @@ const CourtMedallion: React.FC<{ card: PlayingCard }> = ({ card }) => {
     FRENCH_COURT_PORTRAITS.Diamonds[13];
 
   return (
-    <div
-      className="relative h-full w-full overflow-hidden rounded-[5px] border"
-      style={{
-        borderColor: isEuchre ? 'rgba(59,24,69,0.58)' : border,
-        backgroundColor: '#F6EFE0',
-        backgroundImage: isEuchre
-          ? 'linear-gradient(180deg, rgba(59,24,69,0.12) 0%, rgba(246,239,224,0.3) 52%, rgba(59,24,69,0.12) 100%)'
-          : `linear-gradient(180deg, ${wash} 0%, rgba(246,239,224,0.35) 52%, ${wash} 100%)`,
-      }}
+    <CourtPortraitFrame
+      borderColor={isEuchre ? 'rgba(59,24,69,0.62)' : border}
+      washColor={isEuchre ? 'rgba(59,24,69,0.14)' : wash}
+      accentInk={ink}
+      goldRuleColor={isEuchre ? 'rgba(194,150,60,0.68)' : 'rgba(176,132,56,0.58)'}
+      vignetteColor={isEuchre ? 'rgba(59,24,69,0.2)' : wash}
+      hasBakedFrame={Boolean(entry.hasBakedFrame)}
+      seal={
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute right-[5px] top-[5px] z-20 flex h-5 w-5 items-center justify-center rounded-full border border-[#B0873D]/70 bg-[#F6EFE0]/95 shadow-xs"
+          style={{ color: ink }}
+        >
+          {isEuchre ? (
+            <EuchreSuitGlyph suit={card.suit} className="h-3.5 w-3.5" />
+          ) : (
+            <FrenchSuitGlyph suit={card.suit} className="h-3.5 w-3.5" />
+          )}
+        </span>
+      }
     >
-      <div
-        className="pointer-events-none absolute inset-[2px] z-10 rounded-[3px] border"
-        style={{ borderColor: isEuchre ? 'rgba(194,150,60,0.62)' : 'rgba(176,132,56,0.45)' }}
-      />
-
       {!imgError ? (
         <img
           src={entry.src}
@@ -863,27 +871,7 @@ const CourtMedallion: React.FC<{ card: PlayingCard }> = ({ card }) => {
           )}
         </div>
       )}
-
-      {/* Subtle antique suit tint vignette */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
-        style={{ boxShadow: `inset 0 0 18px ${isEuchre ? 'rgba(59,24,69,0.16)' : wash}` }}
-      />
-
-      {/* Quiet woven suit seal in upper corner inside the engraving frame */}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute right-1 top-1 z-10 flex h-5 w-5 items-center justify-center rounded-full border border-[#B0873D]/65 bg-[#F6EFE0]/94"
-        style={{ color: ink }}
-      >
-        {isEuchre ? (
-          <EuchreSuitGlyph suit={card.suit} className="h-3.5 w-3.5" />
-        ) : (
-          <FrenchSuitGlyph suit={card.suit} className="h-3.5 w-3.5" />
-        )}
-      </span>
-    </div>
+    </CourtPortraitFrame>
   );
 };
 
@@ -1176,20 +1164,20 @@ const SpanishPipField: React.FC<{ suit: string; value: number }> = ({ suit, valu
 /** Heirloom Spanish Court Cards (Sota, Caballo, Rey) with unique character portrait per suit & rank */
 const SpanishCourtMedallion: React.FC<{ card: PlayingCard }> = ({ card }) => {
   const [imgError, setImgError] = useState(false);
-  const { wash, border } = getSuitHex(card);
+  const { ink, wash, border } = getSuitHex(card);
   const entry =
     SPANISH_COURT_PORTRAITS[card.suit]?.[card.numericValue] ??
     SPANISH_COURT_PORTRAITS.Oros[card.numericValue] ??
     SPANISH_COURT_PORTRAITS.Oros[12];
 
   return (
-    <div
-      className="relative h-full w-full overflow-hidden rounded-[5px] border"
-      style={{
-        borderColor: border,
-        backgroundColor: '#F6EFE0',
-        backgroundImage: `linear-gradient(180deg, ${wash} 0%, rgba(246,239,224,0.3) 50%, ${wash} 100%)`,
-      }}
+    <CourtPortraitFrame
+      borderColor={border}
+      washColor={wash}
+      accentInk={ink}
+      goldRuleColor="rgba(176,135,61,0.58)"
+      vignetteColor={wash}
+      hasBakedFrame={Boolean(entry.hasBakedFrame)}
     >
       {!imgError ? (
         <img
@@ -1204,13 +1192,7 @@ const SpanishCourtMedallion: React.FC<{ card: PlayingCard }> = ({ card }) => {
           <SpanishSuitGlyph suit={card.suit} className="h-14 w-14" />
         </div>
       )}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
-        style={{ boxShadow: `inset 0 0 18px ${wash}` }}
-      />
-      <div className="pointer-events-none absolute inset-[2px] rounded-[3px] border border-[#B0873D]/42" />
-    </div>
+    </CourtPortraitFrame>
   );
 };
 
@@ -1495,7 +1477,7 @@ export const CardFacePlate: React.FC<{
                   {frenchCourtTitle}
                 </span>
                 <div className={`flex rotate-180 flex-col items-center gap-[1px] ${activeInk}`}>
-                  <span className="font-display text-[13px] font-bold tracking-tight tabular-nums">
+                  <span className="font-display text-[14px] sm:text-[15px] font-bold tracking-tight tabular-nums">
                     {card.shortRank}
                   </span>
                   {isEuchre ? (

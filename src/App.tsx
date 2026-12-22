@@ -413,7 +413,7 @@ export default function App() {
       {/* Quiet Accessible Footer with Mobile Input Guide link */}
       <footer className="relative z-10 mx-auto max-w-[1380px] border-t border-[#FAF7F0]/10 px-3 py-4 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-[#DCE6E0]">
-          <span>Keyboard: ← / → part deck · Q / E leaf left &amp; right · ↓ pace · Space bridge · Enter draw or roll</span>
+          <span>Keyboard: ← / → part · Q / E (J / L) thumbs · S / ↓ both · Shift fine · Space bridge · Enter draw or roll · F flip · R reset</span>
           <button
             type="button"
             onClick={() => {

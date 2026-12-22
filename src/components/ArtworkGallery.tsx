@@ -19,7 +19,7 @@ import {
   FrenchSuitGlyph,
   SpanishSuitGlyph,
 } from './CardVisual';
-import { TarotSuitEmblem } from './TarotArt';
+import { LUNAR_MAJOR_INDICES, TarotSuitEmblem } from './TarotArt';
 import {
   ARCHIVE_EPIGRAPH,
   DECK_LORE_META,
@@ -84,12 +84,12 @@ const BACK_SPECIMENS: Array<{
     deckType: 'tarot',
     title: 'Astral Indigo',
     subtitle: 'Tarot 78 Back · Celestial compass on midnight blue',
-    note: 'Balanced radial geometry supports upright and reversed draws without betraying card orientation before the flip.',
+    note: 'A directional celestial compass and paired lunar crescents on midnight indigo; on the table, the back holds true north until flipped so upright and reversed draws stay hidden until the turn.',
   },
   {
     deckType: 'euchre',
     title: 'Plum Medallion',
-    subtitle: 'Euchre 24 Back · Parlor damask on imperial violet',
+    subtitle: 'Euchre 24 Back · Parlor damask on imperial plum',
     note: 'Distinct back colorway created exclusively for the bespoke 24-card Euchre edition (9 through Ace), pairing imperial plum with antique brass.',
   },
 ];
@@ -224,7 +224,19 @@ function getEuchreCourtNote(card: PlayingCard): string {
 }
 
 function getSpanishCourtNote(card: PlayingCard): string {
-  return `Individual Baraja Española portrait for ${card.name}. Notice the interrupted inner border line (la pinta) marking the ${card.suit} suit at a glance during fanned play.`;
+  const breaks =
+    card.suit === 'Oros'
+      ? 0
+      : card.suit === 'Copas'
+      ? 1
+      : card.suit === 'Espadas'
+      ? 2
+      : 3;
+  const pintaLabel =
+    breaks === 0
+      ? 'uninterrupted border line (la pinta — zero breaks)'
+      : `interrupted border line (la pinta — ${breaks} ${breaks === 1 ? 'break' : 'breaks'})`;
+  return `Individual Baraja Española portrait for ${card.name}. Notice the ${pintaLabel} marking the ${card.suit} suit at a glance during fanned play.`;
 }
 
 function getTarotCourtNote(card: PlayingCard): string {
@@ -444,11 +456,11 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
       id: card.id,
       card,
       sectionLabel: 'Standard 52',
-      caption: card.shortRank === 'A' ? 'Signature engraved Ace plate' : 'Copperplate pip layout over laurel watermark',
+      caption: card.shortRank === 'A' ? 'Signature engraved Ace plate' : 'Copperplate pip layout over compass-rose watermark',
       note:
         card.id === 'std-spades-a'
           ? 'The centerpiece woodcut Ace of Spades sets the ink weight and frame proportions across the entire Standard 52 deck.'
-          : 'Minor cards pair individually hatched copperplate pips with a subtle compass-rose laurel watermark impressed onto warm rag stock.',
+          : 'Minor cards pair individually hatched copperplate pips with a subtle oval compass-rose watermark impressed onto warm rag stock.',
       ...withLore(card),
     }));
 
@@ -501,7 +513,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
           card.id === 'euc-spades-a'
             ? 'Victorian plum-blossom Ace of Spades'
             : card.shortRank === 'A'
-            ? 'Diamond medallion Ace over damask'
+            ? 'Lozenge medallion Ace over damask'
             : 'Parlor pip plate over quatrefoil watermark',
         note:
           card.id === 'euc-spades-a'
@@ -564,8 +576,10 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
           : 'Mudéjar rosette watermark',
       note:
         card.suit === 'Oros'
-          ? 'Features the six-pointed star (hexagram) embossed inside the golden sun coin over an eight-point Mudéjar rosette watermark.'
-          : 'Set inside the traditional interrupted inner frame (la pinta) with woodcut suit marks and burin-hatched bevels.',
+          ? 'Features the six-pointed star (hexagram) embossed inside the golden sun coin over an eight-point Mudéjar rosette watermark, framed by an uninterrupted border line (la pinta — zero breaks).'
+          : `Framed by the traditional interrupted border line (la pinta — ${
+              card.suit === 'Copas' ? '1 break' : card.suit === 'Espadas' ? '2 breaks' : '3 breaks'
+            }) with woodcut suit marks and burin-hatched bevels.`,
       ...withLore(card),
     }));
 
@@ -608,7 +622,9 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
         card,
         sectionLabel: 'Tarot 78 · Major Arcana',
         caption: card.uprightMeaning ?? '',
-        note: `Major Arcana ${card.arcanaNumeral}. Drawn from the 11 solar and 11 lunar woodcut editions that frame the deck's archetypal trumps.`,
+        note: `Major Arcana ${card.arcanaNumeral} — ${
+          LUNAR_MAJOR_INDICES.has(card.numericValue) ? 'Lunar' : 'Solar'
+        } woodcut edition (one of 11 solar and 11 lunar plates framing the archetypal trumps).`,
         ...withLore(card),
       }));
 
@@ -1041,7 +1057,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
             title="Card Backs & Parlor Jokers"
             cycleTitle={DECK_LORE_META.jokers.cycleTitle}
             meta="4 deck editions · 2 Jokers"
-            description="Four symmetrical backings distinguish each deck on the baize—emerald filigree, crimson tilework, astral indigo, and plum damask—paired with our two bespoke woodcut Jokers."
+            description="Four bespoke backings distinguish each deck on the baize—emerald filigree, crimson tilework, astral indigo, and plum damask—paired with our two woodcut Jokers."
           />
 
           <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 lg:grid-cols-6">
@@ -1078,7 +1094,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
             title="Standard 52"
             cycleTitle={DECK_LORE_META.standard.cycleTitle}
             meta="French suits · 12 unique upright courts"
-            description="Copperplate French pips rest over a subtle compass-rose laurel watermark impressed across warm rag paper. All twelve Jacks, Queens, and Kings portray individual upright characters with matching inverted suit indices."
+            description="Copperplate French pips rest over a subtle oval compass-rose watermark impressed across warm rag paper. All twelve Jacks, Queens, and Kings portray individual upright characters with matching inverted suit indices."
           />
 
           <div className="mt-10">
@@ -1179,7 +1195,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
                           }
                           title={item.kind === 'card' ? item.card.shortRank : ''}
                           subtitle={item.kind === 'card' ? item.card.name : ''}
-                          inspectLabel={item.kind === 'card' ? `Inspect ${item.card.name}` : undefined}
+                          inspectLabel={item.kind === 'card' ? `Inspect ${item.card.name} (full deck)` : undefined}
                           compact
                         />
                       ))}
@@ -1217,7 +1233,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
                   subtitle={item.kind === 'back' ? 'Euchre 24 Back' : 'Euchre Edition'}
                   inspectLabel={
                     item.kind === 'back'
-                      ? `Inspect ${item.title} card back`
+                      ? `Inspect ${item.title} card back (Euchre chapter)`
                       : `Inspect ${item.card.name} (Euchre)`
                   }
                   compact
@@ -1308,7 +1324,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
                           subtitle={item.kind === 'card' ? item.card.name : ''}
                           inspectLabel={
                             item.kind === 'card'
-                              ? `Inspect ${item.card.name} (Euchre)`
+                              ? `Inspect ${item.card.name} (Euchre, full deck)`
                               : undefined
                           }
                           compact
@@ -1327,10 +1343,10 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
           <SectionHeader
             id="chapter-spanish"
             chapterNum="04"
-            title="Baraja Española"
+            title="Spanish 48 — Baraja Española"
             cycleTitle={DECK_LORE_META.spanish.cycleTitle}
             meta="48 cards · Six-pointed Oros · 12 unique courts"
-            description="Built in the classic Iberian tradition with visible la pinta border breaks (0 Oros, 1 Copas, 2 Espadas, 3 Bastos), burin-hatched coins, chalices, swords, and oak cudgels over Mudéjar eight-point rosette watermarks. Every Oros coin bears a six-pointed star hexagram."
+            description="Built in the classic Iberian tradition with visible la pinta border markings (uninterrupted Oros, 1 break Copas, 2 Espadas, 3 Bastos), burin-hatched coins, chalices, swords, and oak cudgels over Mudéjar eight-point rosette watermarks. Every Oros coin bears a six-pointed star hexagram."
           />
 
           <div className="mt-10">
@@ -1431,7 +1447,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
                           }
                           title={item.kind === 'card' ? item.card.shortRank : ''}
                           subtitle={item.kind === 'card' ? item.card.name : ''}
-                          inspectLabel={item.kind === 'card' ? `Inspect ${item.card.name}` : undefined}
+                          inspectLabel={item.kind === 'card' ? `Inspect ${item.card.name} (full deck)` : undefined}
                           compact
                         />
                       ))}
@@ -1571,6 +1587,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
                               )
                             }
                             title={item.kind === 'card' ? item.card.name : ''}
+                            inspectLabel={item.kind === 'card' ? `Inspect ${item.card.name} (minor grid)` : undefined}
                             compact
                           />
                         ))}
