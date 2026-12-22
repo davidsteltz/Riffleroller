@@ -74,6 +74,17 @@ const DEFAULT_PREFS: Preferences = {
   matchDeckTheme: true,
 };
 
+function readStoredArrayCount(key: string): number {
+  try {
+    const raw = window.localStorage.getItem(key);
+    if (!raw) return 0;
+    const parsed: unknown = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.length : 0;
+  } catch {
+    return 0;
+  }
+}
+
 function clampUnit(value: unknown, fallback: number, min = 0, max = 1): number {
   if (typeof value !== 'number' || !Number.isFinite(value)) return fallback;
   return Math.max(min, Math.min(max, value));
@@ -115,7 +126,28 @@ export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [navVisible, setNavVisible] = useState(true);
   const [history, setHistory] = useState<HistoryEntry[]>(() => loadHistoryEntries());
+  const [notesCount, setNotesCount] = useState<number>(() =>
+    readStoredArrayCount('riffleroller-ledger-notes-v1')
+  );
+  const [chapbookCount, setChapbookCount] = useState<number>(() =>
+    readStoredArrayCount('riffleroller_chapbook_v1')
+  );
   const [feltError, setFeltError] = useState(false);
+
+  const parlorDrawersRef = useRef<{
+    openNotes: () => void;
+    openChapbook: () => void;
+  }>({
+    openNotes: () => {},
+    openChapbook: () => {},
+  });
+
+  const registerParlorDrawers = useCallback(
+    (handlers: { openNotes: () => void; openChapbook: () => void }) => {
+      parlorDrawersRef.current = handlers;
+    },
+    []
+  );
 
   const navigateToGallery = useCallback(() => {
     if (window.location.hash !== '#/gallery') {
@@ -132,6 +164,7 @@ export default function App() {
     if (window.location.hash === '#/gallery') {
       window.location.hash = '';
     }
+    setChapbookCount(readStoredArrayCount('riffleroller_chapbook_v1'));
     setRoute('table');
     setNavVisible(true);
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -499,6 +532,9 @@ export default function App() {
               setControlsOpen(true);
             }}
             onLogEvent={handleLogEvent}
+            registerParlorDrawers={registerParlorDrawers}
+            onNotesCountChange={setNotesCount}
+            onChapbookCountChange={setChapbookCount}
             registerGamepadActions={registerGamepadActions}
           />
         </div>
@@ -543,6 +579,8 @@ export default function App() {
         open={menuOpen}
         mode={mode}
         historyCount={history.length}
+        notesCount={notesCount}
+        chapbookCount={chapbookCount}
         controllerName={controllerName}
         tableTheme={effectiveTableTheme}
         matchDeckTheme={prefs.matchDeckTheme}
@@ -557,6 +595,18 @@ export default function App() {
           setMenuOpen(false);
           setControlsOpen(false);
           setHistoryOpen(true);
+        }}
+        onOpenNotes={() => {
+          setMenuOpen(false);
+          setHistoryOpen(false);
+          setControlsOpen(false);
+          parlorDrawersRef.current.openNotes();
+        }}
+        onOpenChapbook={() => {
+          setMenuOpen(false);
+          setHistoryOpen(false);
+          setControlsOpen(false);
+          parlorDrawersRef.current.openChapbook();
         }}
         onOpenControls={() => {
           setMenuOpen(false);

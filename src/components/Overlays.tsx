@@ -7,6 +7,8 @@ import {
   Keyboard,
   Layers,
   MousePointerClick,
+  PenLine,
+  ScrollText,
   Smartphone,
   Trash2,
   Volume2,
@@ -260,6 +262,8 @@ interface ParlorMenuDrawerProps {
   open: boolean;
   mode: 'cards' | 'dice';
   historyCount: number;
+  notesCount: number;
+  chapbookCount: number;
   controllerName: string | null;
   tableTheme: TableThemeId;
   matchDeckTheme: boolean;
@@ -271,6 +275,8 @@ interface ParlorMenuDrawerProps {
   onSelectMode: (mode: 'cards' | 'dice') => void;
   onOpenGallery: () => void;
   onOpenHistory: () => void;
+  onOpenNotes: () => void;
+  onOpenChapbook: () => void;
   onOpenControls: () => void;
   onSelectTableTheme: (theme: TableThemeId) => void;
   onToggleMatchDeckTheme: () => void;
@@ -286,6 +292,8 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
   open,
   mode,
   historyCount,
+  notesCount,
+  chapbookCount,
   controllerName,
   tableTheme,
   matchDeckTheme,
@@ -297,6 +305,8 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
   onSelectMode,
   onOpenGallery,
   onOpenHistory,
+  onOpenNotes,
+  onOpenChapbook,
   onOpenControls,
   onSelectTableTheme,
   onToggleMatchDeckTheme,
@@ -414,6 +424,36 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
               </span>
               {historyCount > 0 && (
                 <span className="font-mono text-xs text-[#B6B6BC] tabular-nums">{historyCount}</span>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={onOpenNotes}
+              data-testid="menu-notes-btn"
+              className="flex w-full items-center justify-between rounded-lg px-3.5 py-2.5 text-left text-sm font-medium text-[#E2DFD9] hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0] transition-colors"
+            >
+              <span className="inline-flex items-center gap-3">
+                <PenLine className="h-4 w-4 text-[#C89B54] shrink-0" aria-hidden="true" />
+                Ledger Notes
+              </span>
+              {notesCount > 0 && (
+                <span className="font-mono text-xs text-[#B6B6BC] tabular-nums">{notesCount}</span>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={onOpenChapbook}
+              data-testid="menu-chapbook-btn"
+              className="flex w-full items-center justify-between rounded-lg px-3.5 py-2.5 text-left text-sm font-medium text-[#E2DFD9] hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0] transition-colors"
+            >
+              <span className="inline-flex items-center gap-3">
+                <ScrollText className="h-4 w-4 text-[#C89B54] shrink-0" aria-hidden="true" />
+                Chapbook
+              </span>
+              {chapbookCount > 0 && (
+                <span className="font-mono text-xs text-[#B6B6BC] tabular-nums">{chapbookCount}</span>
               )}
             </button>
 

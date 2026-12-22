@@ -91,6 +91,9 @@ interface CardTableProps {
   onDeckTypeChange?: (deckType: DeckType) => void;
   onOpenControls?: () => void;
   onLogEvent: (category: 'Card Draw' | 'Deck Shuffle', summary: string, detail: string) => void;
+  registerParlorDrawers?: (handlers: { openNotes: () => void; openChapbook: () => void }) => void;
+  onNotesCountChange?: (count: number) => void;
+  onChapbookCountChange?: (count: number) => void;
   registerGamepadActions: (actions: {
     primary: () => void;
     secondary: () => void;
@@ -113,6 +116,9 @@ export const CardTable: React.FC<CardTableProps> = ({
   onDeckTypeChange,
   onOpenControls,
   onLogEvent,
+  registerParlorDrawers,
+  onNotesCountChange,
+  onChapbookCountChange,
   registerGamepadActions,
 }) => {
   const initialCardSessionRef = useRef<ReturnType<typeof loadCardSession> | undefined>(undefined);
@@ -144,15 +150,34 @@ export const CardTable: React.FC<CardTableProps> = ({
   const [announcement, setAnnouncement] = useState('Card table ready.');
   const [peekCard, setPeekCard] = useState<PlayingCard | null>(null);
   const [broadsideOpen, setBroadsideOpen] = useState(false);
+  const [broadsideInitialView, setBroadsideInitialView] = useState<'proof' | 'chapbook'>('proof');
   const [notesOpen, setNotesOpen] = useState(false);
   const [ledgerNotes, setLedgerNotes] = useState<LedgerNoteEntry[]>(() => loadLedgerNotes());
   const [activeTieIndex, setActiveTieIndex] = useState(0);
   const [tableTiesCollapsed, setTableTiesCollapsed] = useState(false);
 
-  const handleSaveLedgerNotes = useCallback((next: LedgerNoteEntry[]) => {
-    setLedgerNotes(next);
-    saveLedgerNotes(next);
-  }, []);
+  const handleSaveLedgerNotes = useCallback(
+    (next: LedgerNoteEntry[]) => {
+      setLedgerNotes(next);
+      saveLedgerNotes(next);
+      onNotesCountChange?.(next.length);
+    },
+    [onNotesCountChange]
+  );
+
+  useEffect(() => {
+    onNotesCountChange?.(ledgerNotes.length);
+  }, [ledgerNotes.length, onNotesCountChange]);
+
+  useEffect(() => {
+    registerParlorDrawers?.({
+      openNotes: () => setNotesOpen(true),
+      openChapbook: () => {
+        setBroadsideInitialView('chapbook');
+        setBroadsideOpen(true);
+      },
+    });
+  }, [registerParlorDrawers]);
 
   const activeTableTies = useMemo(() => findActiveTablePairings(drawn), [drawn]);
   const linkedTieCounts = useMemo(() => {
@@ -3094,7 +3119,10 @@ export const CardTable: React.FC<CardTableProps> = ({
               <button
                 type="button"
                 data-testid="press-broadside-btn"
-                onClick={() => setBroadsideOpen(true)}
+                onClick={() => {
+                  setBroadsideInitialView('proof');
+                  setBroadsideOpen(true);
+                }}
                 style={{ backgroundColor: themeConfig.controlTrayBg }}
                 className="rr-btn-secondary px-2.5 py-1.5 text-[11px] shrink-0"
               >
@@ -3564,6 +3592,8 @@ export const CardTable: React.FC<CardTableProps> = ({
             cards={faceUpCards}
             cardsById={archiveLookup}
             source="table"
+            initialView={broadsideInitialView}
+            onChapbookChange={onChapbookCountChange}
             onInspectCard={(card) => setPeekCard(card)}
             onClose={() => setBroadsideOpen(false)}
           />

@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Bookmark,
   BookmarkCheck,
@@ -9,7 +10,12 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import type { PlayingCard } from '../engine/decks';
+import {
+  createDeck,
+  createJokerCard,
+  type DeckType,
+  type PlayingCard,
+} from '../engine/decks';
 import {
   WITNESS_TONES,
   formatBroadsidePlainText,
@@ -25,6 +31,22 @@ import { CardFacePlate } from './CardVisual';
 import { RRMonogramMark } from './RRMonogramMark';
 import { useDialogFocus } from '../hooks/useDialogFocus';
 
+const ALL_DECK_TYPES: readonly DeckType[] = ['standard', 'euchre', 'spanish', 'tarot'];
+
+function buildFullEditionLookup(): Map<string, PlayingCard> {
+  const map = new Map<string, PlayingCard>();
+  for (const dt of ALL_DECK_TYPES) {
+    for (const c of createDeck(dt)) {
+      map.set(c.id, c);
+    }
+    for (let j = 0; j < 4; j += 1) {
+      const joker = createJokerCard(dt, j);
+      map.set(joker.id, joker);
+    }
+  }
+  return map;
+}
+
 interface BroadsidePressModalProps {
   open: boolean;
   /** Ordered face-up cards supplying the current vignette */
@@ -34,6 +56,8 @@ interface BroadsidePressModalProps {
   source?: 'table' | 'daily';
   dateKey?: string;
   initialToneId?: WitnessToneId;
+  initialView?: 'proof' | 'chapbook';
+  onChapbookChange?: (count: number) => void;
   onInspectCard?: (card: PlayingCard) => void;
   onClose: () => void;
 }
@@ -75,10 +99,12 @@ export const BroadsidePressModal: React.FC<BroadsidePressModalProps> = ({
   source = 'table',
   dateKey,
   initialToneId,
+  initialView = 'proof',
+  onChapbookChange,
   onInspectCard,
   onClose,
 }) => {
-  const [view, setView] = useState<'proof' | 'chapbook'>('proof');
+  const [view, setView] = useState<'proof' | 'chapbook'>(initialView);
   const [toneId, setToneId] = useState<WitnessToneId | undefined>(initialToneId);
   const [rollingDie, setRollingDie] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -88,14 +114,17 @@ export const BroadsidePressModal: React.FC<BroadsidePressModalProps> = ({
     toneId: WitnessToneId;
     source: 'table' | 'daily';
   } | null>(null);
+  const fullLookupRef = useRef<Map<string, PlayingCard> | null>(null);
 
   useEffect(() => {
     if (!open) return;
-    setView('proof');
+    setView(initialView === 'chapbook' || cards.length === 0 ? 'chapbook' : 'proof');
     setReopenedEntry(null);
     setToneId(initialToneId);
-    setChapbook(loadChapbook());
-  }, [open, initialToneId]);
+    const loaded = loadChapbook();
+    setChapbook(loaded);
+    onChapbookChange?.(loaded.length);
+  }, [open, initialToneId, initialView, cards.length, onChapbookChange]);
 
   const modalRef = useRef<HTMLDivElement | null>(null);
   useDialogFocus(open, modalRef, onClose, true);
@@ -118,7 +147,8 @@ export const BroadsidePressModal: React.FC<BroadsidePressModalProps> = ({
     return chapbook.some((e) => e.id === vignette.id);
   }, [chapbook, vignette]);
 
-  if (!open || !vignette) return null;
+  if (!open) return null;
+  if (!vignette && view !== 'chapbook') return null;
 
   const handleCastToneDie = () => {
     if (rollingDie) return;
@@ -148,14 +178,16 @@ export const BroadsidePressModal: React.FC<BroadsidePressModalProps> = ({
   };
 
   const handleToggleSave = () => {
-    if (isSaved) {
-      setChapbook(removeChapbookEntry(vignette.id));
-    } else {
-      setChapbook(saveChapbookEntry(vignette));
-    }
+    if (!vignette) return;
+    const next = isSaved
+      ? removeChapbookEntry(vignette.id)
+      : saveChapbookEntry(vignette);
+    setChapbook(next);
+    onChapbookChange?.(next.length);
   };
 
   const handleCopy = async () => {
+    if (!vignette) return;
     try {
       await navigator.clipboard.writeText(formatBroadsidePlainText(vignette));
       setCopied(true);
@@ -166,10 +198,15 @@ export const BroadsidePressModal: React.FC<BroadsidePressModalProps> = ({
   };
 
   const handleReopenSaved = (entry: SavedChapbookEntry) => {
-    if (!cardsById) return;
     const restored: PlayingCard[] = [];
     for (const cid of entry.cardIds) {
-      const found = cardsById.get(cid);
+      let found = cardsById?.get(cid);
+      if (!found) {
+        if (!fullLookupRef.current) {
+          fullLookupRef.current = buildFullEditionLookup();
+        }
+        found = fullLookupRef.current.get(cid);
+      }
       if (found) {
         restored.push({
           ...found,
@@ -187,11 +224,11 @@ export const BroadsidePressModal: React.FC<BroadsidePressModalProps> = ({
     }
   };
 
-  return (
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
-      aria-label={`Broadside Proof: ${vignette.title}`}
+      aria-label={vignette ? `Broadside Proof: ${vignette.title}` : 'Your Printed Chapbook'}
       data-testid="broadside-press-modal"
       className="fixed inset-0 z-[120] flex items-center justify-center bg-[#090705]/82 p-3 sm:p-6 backdrop-blur-sm"
       onClick={(e) => {
@@ -206,14 +243,16 @@ export const BroadsidePressModal: React.FC<BroadsidePressModalProps> = ({
         {/* Top Dark-Parlor Toolbar */}
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#C89B54]/25 bg-[#14100C] px-4 py-3 sm:px-6 print:hidden">
           <div className="flex items-center gap-5">
-            <button
-              type="button"
-              onClick={() => setView('proof')}
-              data-active={view === 'proof' ? 'true' : 'false'}
-              className="rr-nav-link"
-            >
-              Broadside Proof
-            </button>
+            {vignette && (
+              <button
+                type="button"
+                onClick={() => setView('proof')}
+                data-active={view === 'proof' ? 'true' : 'false'}
+                className="rr-nav-link"
+              >
+                Broadside Proof
+              </button>
+            )}
             <button
               type="button"
               onClick={() => setView('chapbook')}
@@ -226,7 +265,7 @@ export const BroadsidePressModal: React.FC<BroadsidePressModalProps> = ({
           </div>
 
           <div className="flex items-center gap-1.5">
-            {view === 'proof' && (
+            {view === 'proof' && vignette && (
               <>
                 <button
                   type="button"
@@ -303,7 +342,6 @@ export const BroadsidePressModal: React.FC<BroadsidePressModalProps> = ({
                       <button
                         type="button"
                         onClick={() => handleReopenSaved(entry)}
-                        disabled={!cardsById}
                         className="group min-w-0 flex-1 text-left"
                       >
                         <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
@@ -321,7 +359,11 @@ export const BroadsidePressModal: React.FC<BroadsidePressModalProps> = ({
                       </button>
                       <button
                         type="button"
-                        onClick={() => setChapbook(removeChapbookEntry(entry.id))}
+                        onClick={() => {
+                          const next = removeChapbookEntry(entry.id);
+                          setChapbook(next);
+                          onChapbookChange?.(next.length);
+                        }}
                         aria-label={`Remove ${entry.title} from Chapbook`}
                         className="shrink-0 rounded-md p-1.5 text-[#9B9182] hover:bg-[#FAF5E8]/[0.06] hover:text-[#E09B93]"
                       >
@@ -332,7 +374,7 @@ export const BroadsidePressModal: React.FC<BroadsidePressModalProps> = ({
                 </div>
               )}
             </div>
-          ) : (
+          ) : vignette ? (
             /* Cream Cotton-Rag Letterpress Broadside Proof */
             <article
               style={{
@@ -498,9 +540,10 @@ export const BroadsidePressModal: React.FC<BroadsidePressModalProps> = ({
                 </footer>
               </div>
             </article>
-          )}
+          ) : null}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };

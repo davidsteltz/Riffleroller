@@ -371,7 +371,7 @@ const SectionHeader: React.FC<{
   meta: string;
   description: string;
 }> = ({ id, chapterNum, title, cycleTitle, meta, description }) => (
-  <div id={id} className="scroll-mt-24 border-t border-[#C89B54]/22 pt-14 sm:pt-18">
+  <div id={id} className="border-t border-[#C89B54]/22 pt-14 sm:pt-18">
     <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
       <div className="max-w-2xl">
         <p className="font-mono text-[11px] tracking-[0.18em] text-[#CFA962] tabular-nums uppercase">
@@ -947,6 +947,8 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
     [activeIndex, sequence]
   );
 
+  const headerRef = useRef<HTMLElement | null>(null);
+
   // Reading progress bar (compositor-only scaleX) + active chapter tracking
   useEffect(() => {
     let rafId = 0;
@@ -962,11 +964,18 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
         progressBarRef.current.style.transform = `scaleX(${ratio})`;
       }
 
+      const headerBottom = headerRef.current?.getBoundingClientRect().bottom ?? 72;
+      const threshold = headerBottom + 96;
+      const atBottom =
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40;
+
       let current: string = CHAPTERS[0].id;
-      if (window.scrollY > 120) {
+      if (atBottom) {
+        current = CHAPTERS[CHAPTERS.length - 1].id;
+      } else if (window.scrollY > 120) {
         for (const ch of CHAPTERS) {
           const el = document.getElementById(ch.id);
-          if (el && el.getBoundingClientRect().top <= 200) {
+          if (el && el.getBoundingClientRect().top <= threshold) {
             current = ch.id;
           }
         }
@@ -1022,8 +1031,10 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
     const el = document.getElementById(id);
     if (!el) return;
     setActiveChapter(id);
+    const headerHeight = headerRef.current?.getBoundingClientRect().height ?? 64;
+    const targetY = Math.max(0, el.getBoundingClientRect().top + window.scrollY - headerHeight - 8);
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    el.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth', block: 'start' });
+    window.scrollTo({ top: targetY, behavior: prefersReduced ? 'auto' : 'smooth' });
   };
 
   return (
@@ -1042,7 +1053,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
       />
 
       {/* Sticky 3-zone Editorial Header */}
-      <header className="sticky top-0 z-40 border-b border-[#C89B54]/22 bg-[#0E0C09]/92 backdrop-blur-md">
+      <header ref={headerRef} className="sticky top-0 z-40 border-b border-[#C89B54]/22 bg-[#0E0C09]/92 backdrop-blur-md">
         <div
           ref={progressBarRef}
           aria-hidden="true"
@@ -1309,7 +1320,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
         </section>
 
         {/* CHAPTER 02: Standard 52 */}
-        <section className="pb-20 sm:pb-24" style={{ contentVisibility: 'auto', containIntrinsicSize: '1200px' }}>
+        <section className="pb-20 sm:pb-24">
           <SectionHeader
             id="chapter-standard"
             chapterNum="02"
@@ -1430,7 +1441,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
         </section>
 
         {/* CHAPTER 03: Euchre 24 (Bespoke Parlor Edition) */}
-        <section className="pb-20 sm:pb-24" style={{ contentVisibility: 'auto', containIntrinsicSize: '1200px' }}>
+        <section className="pb-20 sm:pb-24">
           <SectionHeader
             id="chapter-euchre"
             chapterNum="03"
@@ -1561,7 +1572,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
         </section>
 
         {/* CHAPTER 04: Spanish 48 (Baraja Española) */}
-        <section className="pb-20 sm:pb-24" style={{ contentVisibility: 'auto', containIntrinsicSize: '1200px' }}>
+        <section className="pb-20 sm:pb-24">
           <SectionHeader
             id="chapter-spanish"
             chapterNum="04"
@@ -1682,7 +1693,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
         </section>
 
         {/* CHAPTER 05: Tarot 78 */}
-        <section className="pb-20 sm:pb-24" style={{ contentVisibility: 'auto', containIntrinsicSize: '1800px' }}>
+        <section className="pb-20 sm:pb-24">
           <SectionHeader
             id="chapter-tarot"
             chapterNum="05"
@@ -1936,7 +1947,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
         </section>
 
         {/* CHAPTER 08: Macro Emblem Study */}
-        <section style={{ contentVisibility: 'auto', containIntrinsicSize: '700px' }}>
+        <section>
           <SectionHeader
             id="chapter-emblems"
             chapterNum="08"
