@@ -666,6 +666,67 @@ input[type="range"].tactile-slider::-moz-range-thumb {
   animation: cup-mote-drift 680ms ease-out infinite;
 }
 
+/* Slow, whisper-faint parlor smoke/fog drift on the Foyer welcome screen */
+@keyframes foyer-mist-drift-a {
+  0% {
+    opacity: 0.72;
+    transform: translate3d(-6%, 0%, 0) scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: translate3d(12%, 4%, 0) scale(1.06);
+  }
+  100% {
+    opacity: 0.72;
+    transform: translate3d(-6%, 0%, 0) scale(1);
+  }
+}
+
+@keyframes foyer-mist-drift-b {
+  0% {
+    opacity: 0.65;
+    transform: translate3d(8%, 2%, 0) scale(1.04);
+  }
+  50% {
+    opacity: 0.96;
+    transform: translate3d(-11%, -4%, 0) scale(0.97);
+  }
+  100% {
+    opacity: 0.65;
+    transform: translate3d(8%, 2%, 0) scale(1.04);
+  }
+}
+
+@keyframes foyer-mist-drift-c {
+  0% {
+    opacity: 0.58;
+    transform: translate3d(-5%, 3%, 0) scale(1.02);
+  }
+  50% {
+    opacity: 0.92;
+    transform: translate3d(9%, -3%, 0) scale(1.08);
+  }
+  100% {
+    opacity: 0.58;
+    transform: translate3d(-5%, 3%, 0) scale(1.02);
+  }
+}
+
+.foyer-mist-a {
+  will-change: transform, opacity;
+  animation: foyer-mist-drift-a 34s ease-in-out infinite;
+}
+
+.foyer-mist-b {
+  will-change: transform, opacity;
+  animation: foyer-mist-drift-b 46s ease-in-out infinite;
+}
+
+.foyer-mist-c {
+  will-change: transform, opacity;
+  animation: foyer-mist-drift-c 58s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
