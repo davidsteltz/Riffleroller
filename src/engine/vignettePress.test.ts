@@ -70,4 +70,29 @@ describe('vignettePress narrative grammar', () => {
     assert.notEqual(a.vignette.dateKey, nextDay.vignette.dateKey);
     assert.equal(WITNESS_TONES.length, 6);
   });
+
+  it('stitches fragments cleanly without colon splices, abrupt perspective jumps, or repeated reversals', () => {
+    const death = catalog.get('tarot-major-13')!;
+    const solon = catalog.get('tarot-swords-k')!;
+    const barley = catalog.get('tarot-pentacles-k')!;
+    const reversedTower = { ...catalog.get('tarot-major-16')!, reversed: true };
+
+    for (const tone of WITNESS_TONES) {
+      const v = generateBroadsideVignette([death, solon, barley], { toneId: tone.id });
+      for (const beat of v.beats) {
+        assert.doesNotMatch(beat.prose, /:\s+[A-Z]/, `Unexpected colon splice in ${beat.prose}`);
+        assert.doesNotMatch(beat.prose, /\.\.|,\.|\s{2,}/, `Malformed punctuation in ${beat.prose}`);
+      }
+      // First-person lore on Death should be framed as a quoted voice
+      assert.match(v.beats[0].prose, /“[^”]*\bmy\b[^”]*”/i);
+      // Ledger tie beat should weave smoothly with "Beside ..."
+      assert.match(v.beats[1].prose, /^.*Beside Barley, Solon [a-z]/);
+
+      const revV = generateBroadsideVignette([reversedTower, solon, barley], { toneId: tone.id });
+      const revProse = revV.beats[0].prose;
+      assert.match(revProse, /Yet turned upside down, the plate speaks of [^;(]+; [a-z]/);
+      assert.doesNotMatch(revProse, /upside down.*upside down|inverted.*inverted/i);
+      assert.doesNotMatch(revProse, /\([^)]*reversed[^)]*\)/i);
+    }
+  });
 });

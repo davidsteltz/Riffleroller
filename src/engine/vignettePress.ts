@@ -1,5 +1,5 @@
 import type { DeckType, PlayingCard } from './decks';
-import { DECK_LORE_META, getCardLore } from '../data/lore';
+import { CARD_LORE, DECK_LORE_META, getCardLore } from '../data/lore';
 import {
   CARD_RELATIONSHIPS,
   RELATIONSHIP_CATEGORY_LABELS,
@@ -299,6 +299,96 @@ function pickBroadsideTitle(
   return pool[seed % pool.length];
 }
 
+const PROPER_FIRST_WORDS: ReadonlySet<string> = (() => {
+  const set = new Set<string>(['I', 'God', 'North', 'South', 'East', 'West', 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December', 'Granada', 'Andalusia', 'Doctor', 'Professor', 'Mrs', 'Mr', 'Aunt', 'Uncle', 'Don', 'Doña', 'King', 'Queen', 'Jack', 'Page', 'Knight', 'Rey', 'Sota', 'Caballo']);
+  for (const entry of Object.values(CARD_LORE)) {
+    if (entry.character) {
+      for (const token of entry.character.split(/\s+/)) {
+        const cleaned = token.replace(/[^A-Za-zÀ-ÖØ-öø-ÿ]/g, '');
+        if (cleaned) set.add(cleaned);
+      }
+    }
+  }
+  return set;
+})();
+
+function stripTrailingPunct(text: string): string {
+  return text.trim().replace(/[.,;:]+$/, '');
+}
+
+function smartLowerFirst(text: string): string {
+  const trimmed = text.trim();
+  if (!trimmed) return trimmed;
+  // Preserve quotes, "I", acronyms, and known character/proper names
+  if (trimmed.startsWith('“') || trimmed.startsWith('"')) return trimmed;
+  const firstWord = trimmed.split(/[\s,.;:!?'"’—-]+/)[0] ?? '';
+  if (firstWord === 'I' || PROPER_FIRST_WORDS.has(firstWord)) {
+    return trimmed;
+  }
+  if (/^[A-Z]{2,}$/.test(firstWord)) {
+    return trimmed;
+  }
+  return trimmed.charAt(0).toLowerCase() + trimmed.slice(1);
+}
+
+function isFirstPersonText(text: string): boolean {
+  // Ignore words strictly inside quotation marks
+  const outsideQuotes = text.replace(/“[^”]*”|"[^"]*"/g, '');
+  return /\b(I|I’m|I’ve|I’d|I’ll|me|my|mine|myself)\b/.test(outsideQuotes);
+}
+
+function ensureSentenceEnd(text: string): string {
+  const t = text.trim();
+  if (!t) return t;
+  if (/[.!?…”"]$/.test(t)) return t;
+  return `${t}.`;
+}
+
+function normalizeProse(text: string): string {
+  return text
+    .replace(/\s+/g, ' ')
+    .replace(/\.\s*\./g, '.')
+    .replace(/,\s*\./g, '.')
+    .replace(/:\s+([a-z])/g, ': $1')
+    .replace(/\s+([,.;!?])/g, '$1')
+    .trim();
+}
+
+function stitchBridgeAndLore(bridge: string, loreText: string): string {
+  const cleanBridge = bridge.trim();
+  const cleanLore = loreText.trim();
+  const firstPerson = isFirstPersonText(cleanLore);
+
+  if (firstPerson) {
+    const quoted = `“${ensureSentenceEnd(cleanLore)}”`;
+    if (cleanBridge.endsWith(',')) {
+      return `${cleanBridge} a voice on the plate remembers, ${quoted}`;
+    }
+    return `${ensureSentenceEnd(cleanBridge)} One witness margin reads, ${quoted}`;
+  }
+
+  if (cleanBridge.endsWith(',')) {
+    return `${cleanBridge} ${smartLowerFirst(cleanLore)}`;
+  }
+
+  return `${ensureSentenceEnd(cleanBridge)} ${cleanLore}`;
+}
+
+function stitchTieSentence(
+  card: PlayingCard,
+  actorName: string | undefined,
+  otherName: string,
+  stance: string
+): string {
+  const body = smartLowerFirst(stripTrailingPunct(stance));
+  if (!body) return '';
+  if (actorName) {
+    return `Beside ${otherName}, ${actorName} ${body}.`;
+  }
+  const plateRef = card.isMajorArcana ? card.name : 'this plate';
+  return `Beside ${otherName}, ${plateRef} ${body}.`;
+}
+
 function getBeatBridge(role: BeatRole, tone: WitnessToneMeta, seed: number): string {
   const bridges: Record<BeatRole, readonly string[]> = {
     Omen: [
@@ -319,7 +409,7 @@ function getBeatBridge(role: BeatRole, tone: WitnessToneMeta, seed: number): str
     Turn: [
       'Here the evening pivoted.',
       'At the center of the spread,',
-      'Everything turned on a single mark:',
+      'Everything turned on a single mark.',
     ],
     Escalation: [
       'The weight doubled before anyone spoke.',
@@ -329,7 +419,7 @@ function getBeatBridge(role: BeatRole, tone: WitnessToneMeta, seed: number): str
     Reckoning: [
       'What remained to be answered landed plainly.',
       'In the end, the balance chose its shape.',
-      'At closing, this much stood:',
+      'By closing time,',
     ],
     Aftermath: [
       'Only the watermark lingered once the chairs cleared.',
@@ -357,8 +447,9 @@ function composeBeatProse(
       card.jokerVariant === 'harlequin'
         ? DECK_JOKER_INTRUSIONS[card.deckType].harlequin
         : DECK_JOKER_INTRUSIONS[card.deckType].grand;
-    const base = loreEntry?.lore ?? line;
-    return `${line} ${base}`;
+    const base = loreEntry?.lore;
+    if (!base || base === line) return line;
+    return normalizeProse(isFirstPersonText(base) ? `${line} “${ensureSentenceEnd(base)}”` : `${line} ${base}`);
   }
 
   const bridge = getBeatBridge(role, tone, seed);
@@ -368,9 +459,13 @@ function composeBeatProse(
 
   const parts: string[] = [];
   if (role === 'Omen' && seed % 2 === 0) {
-    parts.push(`${loreText}`);
+    parts.push(
+      isFirstPersonText(loreText)
+        ? `The opening plate speaks in its own voice, “${ensureSentenceEnd(loreText)}”`
+        : ensureSentenceEnd(loreText)
+    );
   } else {
-    parts.push(`${bridge} ${loreText}`);
+    parts.push(stitchBridgeAndLore(bridge, loreText));
   }
 
   if (tie && (role === 'Turn' || role === 'Escalation' || role === 'Reckoning')) {
@@ -378,7 +473,8 @@ function composeBeatProse(
     const stance = tie.cards[0] === card.id ? tie.fromLabel : tie.toLabel;
     const otherChar = getCardLore(otherId)?.character;
     if (otherChar) {
-      parts.push(`Toward ${otherChar}: ${stance.charAt(0).toLowerCase()}${stance.slice(1)}.`);
+      const sentence = stitchTieSentence(card, loreEntry?.character, otherChar, stance);
+      if (sentence) parts.push(sentence);
     }
   } else if (role === 'Omen' || role === 'Reckoning') {
     if (tone.id === 'dry' || tone.id === 'chronicle') {
@@ -387,13 +483,14 @@ function composeBeatProse(
   }
 
   if (card.reversed) {
+    const pivotClause = tone.reversalPivot.replace(/^[^,]+,\s*/, '');
     const revLine = card.reversedMeaning
-      ? `Turned reversed (${card.reversedMeaning.toLowerCase()}). ${tone.reversalPivot}`
+      ? `Yet turned upside down, the plate speaks of ${smartLowerFirst(stripTrailingPunct(card.reversedMeaning))}; ${smartLowerFirst(pivotClause)}`
       : tone.reversalPivot;
     parts.push(revLine);
   }
 
-  return parts.join(' ');
+  return normalizeProse(parts.join(' '));
 }
 
 function getDominantDeckType(cards: PlayingCard[]): DeckType {

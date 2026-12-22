@@ -29,10 +29,59 @@ function getNodeLabel(cardId: string, card?: PlayingCard): string {
   return card.name.replace(/^The\s+/i, '');
 }
 
+interface PositionedLabel {
+  id: string;
+  tx: number;
+  ty: number;
+  anchor: 'start' | 'middle' | 'end';
+  shifted: boolean;
+}
+
+function relaxColumnY(
+  items: Array<{ id: string; y: number }>,
+  minY: number,
+  maxY: number,
+  minGap: number
+): Map<string, number> {
+  const sorted = [...items].sort((a, b) => a.y - b.y);
+  const ys = sorted.map((item) => item.y);
+
+  // Forward pass: push overlapping labels downward
+  for (let i = 1; i < ys.length; i++) {
+    if (ys[i] - ys[i - 1] < minGap) {
+      ys[i] = ys[i - 1] + minGap;
+    }
+  }
+  // Backward pass: pull back inside lower bound without breaking gaps
+  if (ys.length > 0 && ys[ys.length - 1] > maxY) {
+    ys[ys.length - 1] = maxY;
+    for (let i = ys.length - 2; i >= 0; i--) {
+      if (ys[i + 1] - ys[i] < minGap) {
+        ys[i] = ys[i + 1] - minGap;
+      }
+    }
+  }
+  // Clamp top edge cleanly
+  if (ys.length > 0 && ys[0] < minY) {
+    ys[0] = minY;
+    for (let i = 1; i < ys.length; i++) {
+      if (ys[i] - ys[i - 1] < minGap) {
+        ys[i] = ys[i - 1] + minGap;
+      }
+    }
+  }
+
+  const out = new Map<string, number>();
+  for (let i = 0; i < sorted.length; i++) {
+    out.set(sorted[i].id, ys[i]);
+  }
+  return out;
+}
+
 /**
  * Interactive dark-parlor thread map plotting every connected figure in the
- * current Ledger filter around a compass circle. Hovering or clicking any node
- * illuminates its debts, vows, rivals, unspoken bonds, and instruments.
+ * current Ledger filter around a compass ellipse with adaptive vertical label
+ * spacing and hairline leader ticks so names never collide.
  */
 export const LedgerConstellation: React.FC<LedgerConstellationProps> = ({
   relationships,
@@ -45,53 +94,131 @@ export const LedgerConstellation: React.FC<LedgerConstellationProps> = ({
 
   const activeNodeId = hoveredNodeId ?? pinnedNodeId;
 
-  const { nodes, edges } = useMemo(() => {
+  const { viewW, viewH, cx, cy, rx, ry, fontSize, nodes, edges } = useMemo(() => {
     const idSet = new Set<string>();
     for (const r of relationships) {
       idSet.add(r.cards[0]);
       idSet.add(r.cards[1]);
     }
     const sortedIds = Array.from(idSet).sort();
-    const cx = 360;
-    const cy = 225;
-    const rx = Math.min(272, 170 + sortedIds.length * 4.5);
-    const ry = Math.min(168, 128 + sortedIds.length * 1.8);
+    const n = sortedIds.length;
 
-    const nodeList = sortedIds.map((id, idx) => {
-      const angle = (idx / Math.max(1, sortedIds.length)) * Math.PI * 2 - Math.PI / 2;
-      const x = cx + Math.cos(angle) * rx;
-      const y = cy + Math.sin(angle) * ry;
+    const w = 900;
+    const centerX = w / 2;
+    const fSize = n > 30 ? 10 : n > 18 ? 10.8 : 12;
+    const minGap = n > 30 ? 16.5 : n > 18 ? 19 : 23;
+    const sideMaxCount = Math.ceil(n / 2);
+    const radY = Math.max(152, (sideMaxCount * minGap) / 2 + (n > 30 ? 14 : 6));
+    const h = Math.max(460, Math.round(radY * 2 + 128));
+    const centerY = h / 2;
+    const radX = Math.min(252, 165 + n * 1.65);
+
+    const rawNodes = sortedIds.map((id, idx) => {
+      const angle = (idx / Math.max(1, n)) * Math.PI * 2 - Math.PI / 2;
+      const x = centerX + Math.cos(angle) * radX;
+      const y = centerY + Math.sin(angle) * radY;
       const label = getNodeLabel(id, cardsById.get(id));
       const short = label.length > 22 ? `${label.slice(0, 20)}…` : label;
-      const isRight = Math.cos(angle) >= 0;
-      const tx = cx + Math.cos(angle) * (rx + 18);
-      const ty = cy + Math.sin(angle) * (ry + 16);
       const isMajor = id.includes('major');
       return {
         id,
+        angle,
+        cos: Math.cos(angle),
+        sin: Math.sin(angle),
         label,
         short,
         x,
         y,
-        tx,
-        ty,
-        anchor: Math.abs(Math.cos(angle)) < 0.2 ? 'middle' : isRight ? 'start' : 'end',
         isMajor,
       };
     });
 
-    const nodeMap = new Map(nodeList.map((n) => [n.id, n]));
+    // Identify at most one true top apex and one true bottom apex label
+    const topApexCandidate = rawNodes
+      .filter((nd) => Math.abs(nd.cos) < 0.14 && nd.sin < 0)
+      .sort((a, b) => Math.abs(a.cos) - Math.abs(b.cos))[0];
+    const bottomApexCandidate = rawNodes
+      .filter((nd) => Math.abs(nd.cos) < 0.14 && nd.sin > 0)
+      .sort((a, b) => Math.abs(a.cos) - Math.abs(b.cos))[0];
+
+    const topId = topApexCandidate?.id ?? null;
+    const bottomId = bottomApexCandidate?.id ?? null;
+
+    const leftItems = rawNodes
+      .filter((nd) => nd.id !== topId && nd.id !== bottomId && nd.cos < 0)
+      .map((nd) => ({ id: nd.id, y: nd.y }));
+    const rightItems = rawNodes
+      .filter((nd) => nd.id !== topId && nd.id !== bottomId && nd.cos >= 0)
+      .map((nd) => ({ id: nd.id, y: nd.y }));
+
+    const minLabelY = topId ? centerY - radY + 4 : 32;
+    const maxLabelY = bottomId ? centerY + radY - 4 : h - 32;
+    const leftSolvedY = relaxColumnY(leftItems, minLabelY, maxLabelY, minGap);
+    const rightSolvedY = relaxColumnY(rightItems, minLabelY, maxLabelY, minGap);
+
+    const posMap = new Map<string, PositionedLabel>();
+    for (const nd of rawNodes) {
+      if (nd.id === topId) {
+        posMap.set(nd.id, {
+          id: nd.id,
+          tx: nd.x,
+          ty: nd.y - 20,
+          anchor: 'middle',
+          shifted: false,
+        });
+      } else if (nd.id === bottomId) {
+        posMap.set(nd.id, {
+          id: nd.id,
+          tx: nd.x,
+          ty: nd.y + 24,
+          anchor: 'middle',
+          shifted: false,
+        });
+      } else {
+        const isRight = nd.cos >= 0;
+        const solvedY = (isRight ? rightSolvedY.get(nd.id) : leftSolvedY.get(nd.id)) ?? nd.y;
+        // Place every side label strictly outside the ellipse envelope across its
+        // full cap-height band so shoulder labels never touch neighboring dots.
+        const dyMin = Math.max(0, Math.abs(solvedY - centerY) - 9);
+        const dyNorm = Math.min(1, dyMin / radY);
+        const ellipseHalfW = radX * Math.sqrt(Math.max(0, 1 - dyNorm * dyNorm));
+        const labelPad = n > 30 ? 20 : 18;
+        const tx = isRight
+          ? Math.max(nd.x + 16, centerX + ellipseHalfW + labelPad)
+          : Math.min(nd.x - 16, centerX - ellipseHalfW - labelPad);
+        const dist = Math.hypot(tx - nd.x, solvedY - nd.y);
+        posMap.set(nd.id, {
+          id: nd.id,
+          tx,
+          ty: solvedY,
+          anchor: isRight ? 'start' : 'end',
+          shifted: dist > 20,
+        });
+      }
+    }
+
+    const nodeList = rawNodes.map((nd) => {
+      const pos = posMap.get(nd.id)!;
+      return {
+        ...nd,
+        tx: pos.tx,
+        ty: pos.ty,
+        anchor: pos.anchor,
+        shifted: pos.shifted,
+      };
+    });
+
+    const nodeMap = new Map(nodeList.map((nd) => [nd.id, nd]));
 
     const edgeList = relationships
       .map((rel) => {
         const a = nodeMap.get(rel.cards[0]);
         const b = nodeMap.get(rel.cards[1]);
         if (!a || !b) return null;
-        // Gently pull quadratic control point toward center for clean parlor arc bundles
         const mx = (a.x + b.x) / 2;
         const my = (a.y + b.y) / 2;
-        const qx = mx + (cx - mx) * 0.34;
-        const qy = my + (cy - my) * 0.34;
+        const qx = mx + (centerX - mx) * 0.34;
+        const qy = my + (centerY - my) * 0.34;
         return {
           rel,
           a,
@@ -102,7 +229,17 @@ export const LedgerConstellation: React.FC<LedgerConstellationProps> = ({
       })
       .filter((e): e is NonNullable<typeof e> => e !== null);
 
-    return { nodes: nodeList, edges: edgeList };
+    return {
+      viewW: w,
+      viewH: h,
+      cx: centerX,
+      cy: centerY,
+      rx: radX,
+      ry: radY,
+      fontSize: fSize,
+      nodes: nodeList,
+      edges: edgeList,
+    };
   }, [relationships, cardsById]);
 
   const degreeMap = useMemo(() => {
@@ -149,25 +286,27 @@ export const LedgerConstellation: React.FC<LedgerConstellationProps> = ({
 
       <div className="w-full overflow-x-auto">
         <svg
-          viewBox="0 0 720 450"
-          className="mx-auto block w-full max-w-[720px] select-none"
+          viewBox={`0 0 ${viewW} ${viewH}`}
+          className="mx-auto block w-full max-w-[900px] select-none"
           role="img"
           aria-label="Interactive relationship constellation map"
         >
-          {/* Delicate engraved parlor compass ring */}
-          <circle
-            cx="360"
-            cy="225"
-            r="166"
+          {/* Delicate engraved parlor compass ellipse */}
+          <ellipse
+            cx={cx}
+            cy={cy}
+            rx={rx}
+            ry={ry}
             fill="none"
             stroke="rgba(200,155,84,0.10)"
             strokeWidth="0.9"
             strokeDasharray="3 6"
           />
-          <circle
-            cx="360"
-            cy="225"
-            r="84"
+          <ellipse
+            cx={cx}
+            cy={cy}
+            rx={rx * 0.52}
+            ry={ry * 0.52}
             fill="none"
             stroke="rgba(200,155,84,0.08)"
             strokeWidth="0.7"
@@ -204,12 +343,13 @@ export const LedgerConstellation: React.FC<LedgerConstellationProps> = ({
             );
           })}
 
-          {/* Figure nodes */}
+          {/* Figure nodes & collision-resolved labels */}
           {nodes.map((node) => {
             const isFocus = node.id === activeNodeId;
             const isHighlighted = !connectedToActive || connectedToActive.has(node.id);
             const deg = degreeMap.get(node.id) ?? 1;
-            const r = node.isMajor ? 5.8 : Math.min(6.4, 3.8 + deg * 0.45);
+            const r = node.isMajor ? 5.6 : Math.min(6.2, 3.8 + deg * 0.42);
+            const leaderEndX = node.anchor === 'start' ? node.tx - 5 : node.anchor === 'end' ? node.tx + 5 : node.tx;
             return (
               <g
                 key={node.id}
@@ -225,6 +365,16 @@ export const LedgerConstellation: React.FC<LedgerConstellationProps> = ({
                 className="cursor-pointer"
                 opacity={isHighlighted ? 1 : 0.25}
               >
+                {node.shifted && (
+                  <line
+                    x1={node.x}
+                    y1={node.y}
+                    x2={leaderEndX}
+                    y2={node.ty}
+                    stroke={isFocus ? 'rgba(232,200,130,0.58)' : 'rgba(200,155,84,0.22)'}
+                    strokeWidth="0.7"
+                  />
+                )}
                 {isFocus && (
                   <circle
                     cx={node.x}
@@ -246,10 +396,10 @@ export const LedgerConstellation: React.FC<LedgerConstellationProps> = ({
                 <text
                   x={node.tx}
                   y={node.ty + 3.5}
-                  textAnchor={node.anchor as 'start' | 'middle' | 'end'}
+                  textAnchor={node.anchor}
                   fill={isFocus ? '#F7E3AE' : '#CFC5B4'}
                   fontFamily="Cormorant Garamond, Georgia, serif"
-                  fontSize={nodes.length > 18 ? '9.5' : '11.5'}
+                  fontSize={fontSize}
                   fontWeight={isFocus ? '700' : '500'}
                 >
                   {node.short}
