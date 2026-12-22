@@ -7,7 +7,7 @@ import tarotCardBack from '../assets/images/tarot_card_back_1797436999247.jpg';
 import euchreCardBack from '../assets/images/euchre_card_back_1797604536496.jpg';
 import jokerGrandArt from '../assets/images/joker_grand_parlor_1797871496628.jpg';
 import jokerHarlequinArt from '../assets/images/joker_velvet_harlequin_1797871496626.jpg';
-import courtKingArt from '../assets/images/court_king_woodcut_1797871499037.jpg';
+import kingDiamondsUprightArt from '../assets/images/king_diamonds_upright_1797901130660.jpg';
 import courtQueenArt from '../assets/images/court_queen_woodcut_1797871496684.jpg';
 import courtJackArt from '../assets/images/court_jack_woodcut_1797871499963.jpg';
 import spanishCaballoArt from '../assets/images/spanish_caballo_woodcut_1797871502034.jpg';
@@ -32,6 +32,19 @@ import reyEspadasArt from '../assets/images/rey_espadas_woodcut_1797877337275.jp
 import sotaBastosArt from '../assets/images/sota_bastos_woodcut_1797877338498.jpg';
 import caballoBastosArt from '../assets/images/caballo_bastos_woodcut_1797877336750.jpg';
 import reyBastosArt from '../assets/images/rey_bastos_woodcut_1797877338138.jpg';
+import euchreAceSpadesArt from '../assets/images/euchre_ace_spades_1797901131791.jpg';
+import euchreJackSpadesArt from '../assets/images/euchre_jack_spades_1797901131383.jpg';
+import euchreQueenSpadesArt from '../assets/images/euchre_queen_spades_1797901132472.jpg';
+import euchreKingSpadesArt from '../assets/images/euchre_king_spades_1797901133051.jpg';
+import euchreJackHeartsArt from '../assets/images/euchre_jack_hearts_1797901145904.jpg';
+import euchreQueenHeartsArt from '../assets/images/euchre_queen_hearts_1797901147014.jpg';
+import euchreKingHeartsArt from '../assets/images/euchre_king_hearts_1797901146403.jpg';
+import euchreJackClubsArt from '../assets/images/euchre_jack_clubs_1797901146769.jpg';
+import euchreQueenClubsArt from '../assets/images/euchre_queen_clubs_1797901148453.jpg';
+import euchreKingClubsArt from '../assets/images/euchre_king_clubs_1797901148140.jpg';
+import euchreJackDiamondsArt from '../assets/images/euchre_jack_diamonds_1797901161411.jpg';
+import euchreQueenDiamondsArt from '../assets/images/euchre_queen_diamonds_1797901162218.jpg';
+import euchreKingDiamondsArt from '../assets/images/euchre_king_diamonds_1797901162228.jpg';
 import { TarotIllustration } from './TarotArt';
 
 interface CourtPortraitEntry {
@@ -43,7 +56,7 @@ const FRENCH_COURT_PORTRAITS: Record<string, Record<number, CourtPortraitEntry>>
   Diamonds: {
     11: { src: courtJackArt, fitClass: 'object-cover object-top scale-[1.08] sepia-[0.16] contrast-[1.04]' },
     12: { src: courtQueenArt, fitClass: 'object-cover object-top scale-[1.08] sepia-[0.12] contrast-[1.12] brightness-[0.95]' },
-    13: { src: courtKingArt, fitClass: 'object-cover object-top scale-[1.12] sepia-[0.06] contrast-[1.04]' },
+    13: { src: kingDiamondsUprightArt, fitClass: 'object-cover object-top scale-[1.42] contrast-[1.05]' },
   },
   Spades: {
     11: { src: jackSpadesArt, fitClass: 'object-cover object-top scale-[1.04] brightness-[1.03] contrast-[1.05]' },
@@ -59,6 +72,29 @@ const FRENCH_COURT_PORTRAITS: Record<string, Record<number, CourtPortraitEntry>>
     11: { src: jackClubsArt, fitClass: 'object-cover object-top scale-[1.03] brightness-[1.03] contrast-[1.05]' },
     12: { src: queenClubsArt, fitClass: 'object-cover object-top scale-[1.04] brightness-[1.03] contrast-[1.05]' },
     13: { src: kingClubsArt, fitClass: 'object-cover object-top scale-[1.03] brightness-[1.03] contrast-[1.05]' },
+  },
+};
+
+const EUCHRE_COURT_PORTRAITS: Record<string, Record<number, CourtPortraitEntry>> = {
+  Spades: {
+    11: { src: euchreJackSpadesArt, fitClass: 'object-cover object-top scale-[1.18] contrast-[1.05]' },
+    12: { src: euchreQueenSpadesArt, fitClass: 'object-cover object-top scale-[1.24] contrast-[1.05]' },
+    13: { src: euchreKingSpadesArt, fitClass: 'object-cover object-top scale-[1.12] contrast-[1.05]' },
+  },
+  Hearts: {
+    11: { src: euchreJackHeartsArt, fitClass: 'object-cover object-top scale-[1.26] contrast-[1.05]' },
+    12: { src: euchreQueenHeartsArt, fitClass: 'object-cover object-top scale-[1.28] contrast-[1.05]' },
+    13: { src: euchreKingHeartsArt, fitClass: 'object-cover object-top scale-[1.24] contrast-[1.05]' },
+  },
+  Clubs: {
+    11: { src: euchreJackClubsArt, fitClass: 'object-cover object-top scale-[1.22] contrast-[1.05]' },
+    12: { src: euchreQueenClubsArt, fitClass: 'object-cover object-top scale-[1.32] contrast-[1.05]' },
+    13: { src: euchreKingClubsArt, fitClass: 'object-cover object-top scale-[1.22] contrast-[1.05]' },
+  },
+  Diamonds: {
+    11: { src: euchreJackDiamondsArt, fitClass: 'object-cover object-top scale-[1.26] contrast-[1.05]' },
+    12: { src: euchreQueenDiamondsArt, fitClass: 'object-cover object-top scale-[1.30] contrast-[1.05]' },
+    13: { src: euchreKingDiamondsArt, fitClass: 'object-cover object-top scale-[1.26] contrast-[1.05]' },
   },
 };
 
@@ -128,9 +164,10 @@ const DECK_BACK_META: Record<
 interface CardBackProps {
   deckType: DeckType;
   className?: string;
+  alt?: string;
 }
 
-export const CardBackArt: React.FC<CardBackProps> = ({ deckType, className = '' }) => {
+export const CardBackArt: React.FC<CardBackProps> = ({ deckType, className = '', alt = '' }) => {
   const [failedDecks, setFailedDecks] = useState<Partial<Record<DeckType, boolean>>>({});
   const meta = DECK_BACK_META[deckType];
   const imgError = Boolean(failedDecks[deckType]);
@@ -142,8 +179,8 @@ export const CardBackArt: React.FC<CardBackProps> = ({ deckType, className = '' 
       {!imgError ? (
         <img
           src={meta.src}
-          alt=""
-          aria-hidden="true"
+          alt={alt}
+          aria-hidden={alt ? undefined : true}
           referrerPolicy="no-referrer"
           onError={() => setFailedDecks((prev) => ({ ...prev, [deckType]: true }))}
           className={`h-full w-full ${meta.scaleClass} object-cover select-none pointer-events-none`}
@@ -203,7 +240,7 @@ const PaperStockTint: React.FC = () => (
   />
 );
 
-/** Engraved antique botanical bracket corners uniting every deck to the same woodblock press */
+/** Engraved antique corner brackets kept tightly outside rank numerals for zero overlap */
 const OrnateCornerFlourishes: React.FC<{ stroke?: string; opacity?: number }> = ({
   stroke = '#9F7832',
   opacity = 0.56,
@@ -214,25 +251,136 @@ const OrnateCornerFlourishes: React.FC<{ stroke?: string; opacity?: number }> = 
     className="pointer-events-none absolute inset-0 h-full w-full"
     aria-hidden="true"
   >
-    <g fill="none" stroke={stroke} strokeWidth="0.95" opacity={opacity} strokeLinecap="round">
-      <path d="M7 20 V9 Q7 7 9 7 H20" />
-      <path d="M11 14 Q11 11 14 11" />
-      <circle cx="9.5" cy="9.5" r="1" fill={stroke} />
-
-      <path d="M113 20 V9 Q113 7 111 7 H100" />
-      <path d="M109 14 Q109 11 106 11" />
-      <circle cx="110.5" cy="9.5" r="1" fill={stroke} />
-
-      <path d="M7 160 V171 Q7 173 9 173 H20" />
-      <path d="M11 166 Q11 169 14 169" />
-      <circle cx="9.5" cy="170.5" r="1" fill={stroke} />
-
-      <path d="M113 160 V171 Q113 173 111 173 H100" />
-      <path d="M109 166 Q109 169 106 169" />
-      <circle cx="110.5" cy="170.5" r="1" fill={stroke} />
+    <g fill="none" stroke={stroke} strokeWidth="0.85" opacity={opacity} strokeLinecap="round">
+      <path d="M2.5 9 V3.5 Q2.5 2.5 3.5 2.5 H9" />
+      <path d="M117.5 9 V3.5 Q117.5 2.5 116.5 2.5 H111" />
+      <path d="M2.5 171 V176.5 Q2.5 177.5 3.5 177.5 H9" />
+      <path d="M117.5 171 V176.5 Q117.5 177.5 116.5 177.5 H111" />
     </g>
   </svg>
 );
+
+/** Bespoke Victorian parlor suit glyphs exclusively for the Euchre 24 edition */
+export const EuchreSuitGlyph: React.FC<{ suit: string; className?: string }> = ({
+  suit,
+  className = 'h-5 w-5',
+}) => {
+  const uid = useId().replace(/:/g, '');
+
+  if (suit === 'Hearts') {
+    const gradId = `eh-g-${uid}`;
+    return (
+      <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
+        <defs>
+          <radialGradient id={gradId} cx="35%" cy="30%" r="72%">
+            <stop offset="0%" stopColor="#B8335B" />
+            <stop offset="56%" stopColor="#7A1838" />
+            <stop offset="100%" stopColor="#420A1E" />
+          </radialGradient>
+        </defs>
+        <path
+          d="M20 35.5 C20 35.5 6.5 26.2 6.5 15.6 C6.5 10.6 10.2 7.2 14.8 7.2 C17.5 7.2 19.3 8.8 20 10.8 C20.7 8.8 22.5 7.2 25.2 7.2 C29.8 7.2 33.5 10.6 33.5 15.6 C33.5 26.2 20 35.5 20 35.5 Z"
+          fill={`url(#${gradId})`}
+          stroke="#2E0714"
+          strokeWidth="1.5"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M20 30.2 C20 30.2 11 23.2 11 16.2 C11 12.8 13.1 10.9 15.6 10.9 C17.5 10.9 19.1 12.2 20 14.2 C20.9 12.2 22.5 10.9 24.4 10.9 C26.9 10.9 29 12.8 29 16.2 C29 23.2 20 30.2 20 30.2 Z"
+          fill="none"
+          stroke="#E5BF6A"
+          strokeWidth="0.95"
+          opacity="0.82"
+        />
+        <path d="M20 16 L22.4 20 L20 24 L17.6 20 Z" fill="#F0CE82" opacity="0.9" />
+      </svg>
+    );
+  }
+
+  if (suit === 'Diamonds') {
+    const gradId = `ed-g-${uid}`;
+    return (
+      <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
+        <defs>
+          <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#BC4D58" />
+            <stop offset="52%" stopColor="#7C2232" />
+            <stop offset="100%" stopColor="#43101B" />
+          </linearGradient>
+        </defs>
+        <path
+          d="M20 4.5 Q24.5 15 35.5 20 Q24.5 25 20 35.5 Q15.5 25 4.5 20 Q15.5 15 20 4.5 Z"
+          fill={`url(#${gradId})`}
+          stroke="#2E0A12"
+          strokeWidth="1.5"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M20 10.2 L29.2 20 L20 29.8 L10.8 20 Z"
+          fill="none"
+          stroke="#E8C26E"
+          strokeWidth="1"
+          opacity="0.88"
+        />
+        <circle cx="20" cy="20" r="2.6" fill="#F4D58E" stroke="#43101B" strokeWidth="0.8" />
+      </svg>
+    );
+  }
+
+  if (suit === 'Clubs') {
+    const gradId = `ec-g-${uid}`;
+    return (
+      <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
+        <defs>
+          <radialGradient id={gradId} cx="35%" cy="32%" r="72%">
+            <stop offset="0%" stopColor="#3B6B62" />
+            <stop offset="55%" stopColor="#1E3C37" />
+            <stop offset="100%" stopColor="#10211E" />
+          </radialGradient>
+        </defs>
+        <path
+          d="M20 6 C15.8 6 12.6 9.1 12.6 13.1 C12.6 14.3 12.9 15.4 13.5 16.4 C12.5 15.9 11.4 15.6 10.2 15.6 C6.5 15.6 3.5 18.6 3.5 22.3 C3.5 26 6.5 29 10.2 29 C13.1 29 15.5 27.2 16.5 24.7 L17.3 24.7 C16.6 29.2 14.8 32.8 11.8 35.2 L28.2 35.2 C25.2 32.8 23.4 29.2 22.7 24.7 L23.5 24.7 C24.5 27.2 26.9 29 29.8 29 C33.5 29 36.5 26 36.5 22.3 C36.5 18.6 33.5 15.6 29.8 15.6 C28.6 15.6 27.5 15.9 26.5 16.4 C27.1 15.4 27.4 14.3 27.4 13.1 C27.4 9.1 24.2 6 20 6 Z"
+          fill={`url(#${gradId})`}
+          stroke="#0C1715"
+          strokeWidth="1.45"
+          strokeLinejoin="round"
+        />
+        <circle cx="20" cy="13.2" r="2.1" fill="#E8C26E" />
+        <circle cx="11.2" cy="22.4" r="1.9" fill="#E8C26E" />
+        <circle cx="28.8" cy="22.4" r="1.9" fill="#E8C26E" />
+        <circle cx="20" cy="21" r="1.6" fill="#F3D694" />
+      </svg>
+    );
+  }
+
+  const gradId = `es-g-${uid}`;
+  return (
+    <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
+      <defs>
+        <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#632E73" />
+          <stop offset="52%" stopColor="#3B1845" />
+          <stop offset="100%" stopColor="#1E0B24" />
+        </linearGradient>
+      </defs>
+      <path
+        d="M20 4.5 C20 4.5 33.2 15.8 33.2 23.2 C33.2 27.6 29.8 30.2 26.1 30.2 C23.8 30.2 22.1 29 21.1 27.4 C21.8 31.1 23.5 33.7 26.4 35.8 L13.6 35.8 C16.5 33.7 18.2 31.1 18.9 27.4 C17.9 29 16.2 30.2 13.9 30.2 C10.2 30.2 6.8 27.6 6.8 23.2 C6.8 15.8 20 4.5 20 4.5 Z"
+        fill={`url(#${gradId})`}
+        stroke="#16071B"
+        strokeWidth="1.45"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M20 10.6 C20 10.6 28.1 17.8 28.1 22.7 C28.1 25.1 26.4 26.6 24.4 26.6 C22.5 26.6 21.2 25.4 20 23.7 C18.8 25.4 17.5 26.6 15.6 26.6 C13.6 26.6 11.9 25.1 11.9 22.7 C11.9 17.8 20 10.6 20 10.6 Z"
+        fill="none"
+        stroke="#E6BF6A"
+        strokeWidth="0.95"
+        opacity="0.88"
+      />
+      <circle cx="20" cy="20.2" r="2.1" fill="#F2D082" />
+    </svg>
+  );
+};
 
 /** Hand-engraved copperplate French suit glyphs with beveled gradients, vector burin hatching & gilt accents */
 export const FrenchSuitGlyph: React.FC<{ suit: string; className?: string }> = ({
@@ -412,12 +560,20 @@ export const FrenchSuitGlyph: React.FC<{ suit: string; className?: string }> = (
  * Mudéjar 8-point rosette for Spanish naipes).
  */
 const MinorCardWatermark: React.FC<{
-  variant: 'french' | 'spanish';
+  variant: 'french' | 'spanish' | 'euchre';
   suit: string;
   isAce?: boolean;
 }> = ({ variant, suit, isAce = false }) => {
   const stroke =
-    suit === 'Hearts' || suit === 'Copas'
+    variant === 'euchre'
+      ? suit === 'Hearts'
+        ? '#781D38'
+        : suit === 'Diamonds'
+        ? '#7C2232'
+        : suit === 'Clubs'
+        ? '#1E3C37'
+        : '#3B1845'
+      : suit === 'Hearts' || suit === 'Copas'
       ? '#8F2127'
       : suit === 'Diamonds'
       ? '#9D2F1E'
@@ -430,7 +586,9 @@ const MinorCardWatermark: React.FC<{
       : '#262C36';
 
   const weaveTint =
-    suit === 'Hearts' || suit === 'Copas'
+    variant === 'euchre'
+      ? 'rgba(59,24,69,0.06)'
+      : suit === 'Hearts' || suit === 'Copas'
       ? 'rgba(143,33,39,0.055)'
       : suit === 'Diamonds'
       ? 'rgba(157,47,30,0.055)'
@@ -469,6 +627,27 @@ const MinorCardWatermark: React.FC<{
             <circle r="11" strokeWidth="0.65" />
           </g>
           <g fill="none" stroke={stroke} strokeWidth="0.65" opacity="0.24">
+            <path d="M4 11 V4 H11 M109 4 H116 V11 M4 169 V176 H11 M109 176 H116 V169" />
+          </g>
+        </svg>
+      ) : variant === 'euchre' ? (
+        <svg
+          viewBox="0 0 120 180"
+          preserveAspectRatio="none"
+          className="pointer-events-none absolute inset-0 h-full w-full"
+          aria-hidden="true"
+        >
+          {/* Imperial plum Victorian quatrefoil damask watermark */}
+          <g transform="translate(60, 90)" fill="none" stroke={stroke} opacity={isAce ? 0.2 : 0.14}>
+            <circle r="42" strokeWidth="0.85" strokeDasharray="2.5 2.5" />
+            <circle r="32" strokeWidth="0.7" />
+            <circle cx="0" cy="-22" r="14" strokeWidth="0.7" />
+            <circle cx="0" cy="22" r="14" strokeWidth="0.7" />
+            <circle cx="-22" cy="0" r="14" strokeWidth="0.7" />
+            <circle cx="22" cy="0" r="14" strokeWidth="0.7" />
+            <path d="M0 -48 L48 0 L0 48 L-48 0 Z" strokeWidth="0.75" opacity="0.8" />
+          </g>
+          <g fill="none" stroke={stroke} strokeWidth="0.7" opacity="0.28">
             <path d="M4 11 V4 H11 M109 4 H116 V11 M4 169 V176 H11 M109 176 H116 V169" />
           </g>
         </svg>
@@ -639,27 +818,32 @@ const JokerCardFace: React.FC<{ card: PlayingCard }> = ({ card }) => {
   );
 };
 
-/** Ornate woodcut French Court Cards (J/Q/K) with unique character portrait per suit & rank */
+/** Ornate woodcut French & Euchre Court Cards (J/Q/K) with unique character portrait per deck, suit & rank */
 const CourtMedallion: React.FC<{ card: PlayingCard }> = ({ card }) => {
   const [imgError, setImgError] = useState(false);
+  const isEuchre = card.deckType === 'euchre';
   const { ink, wash, border } = getSuitHex(card);
+  const table = isEuchre ? EUCHRE_COURT_PORTRAITS : FRENCH_COURT_PORTRAITS;
   const entry =
-    FRENCH_COURT_PORTRAITS[card.suit]?.[card.numericValue] ??
-    FRENCH_COURT_PORTRAITS.Diamonds[card.numericValue] ??
+    table[card.suit]?.[card.numericValue] ??
+    table.Spades?.[card.numericValue] ??
+    table.Diamonds?.[13] ??
     FRENCH_COURT_PORTRAITS.Diamonds[13];
 
   return (
     <div
       className="relative h-full w-full overflow-hidden rounded-[5px] border"
       style={{
-        borderColor: border,
+        borderColor: isEuchre ? 'rgba(59,24,69,0.58)' : border,
         backgroundColor: '#F6EFE0',
-        backgroundImage: `linear-gradient(180deg, ${wash} 0%, rgba(246,239,224,0.35) 52%, ${wash} 100%)`,
+        backgroundImage: isEuchre
+          ? 'linear-gradient(180deg, rgba(59,24,69,0.12) 0%, rgba(246,239,224,0.3) 52%, rgba(59,24,69,0.12) 100%)'
+          : `linear-gradient(180deg, ${wash} 0%, rgba(246,239,224,0.35) 52%, ${wash} 100%)`,
       }}
     >
       <div
         className="pointer-events-none absolute inset-[2px] z-10 rounded-[3px] border"
-        style={{ borderColor: 'rgba(176,132,56,0.45)' }}
+        style={{ borderColor: isEuchre ? 'rgba(194,150,60,0.62)' : 'rgba(176,132,56,0.45)' }}
       />
 
       {!imgError ? (
@@ -672,7 +856,11 @@ const CourtMedallion: React.FC<{ card: PlayingCard }> = ({ card }) => {
         />
       ) : (
         <div className="flex h-full w-full items-center justify-center">
-          <FrenchSuitGlyph suit={card.suit} className="h-12 w-12" />
+          {isEuchre ? (
+            <EuchreSuitGlyph suit={card.suit} className="h-12 w-12" />
+          ) : (
+            <FrenchSuitGlyph suit={card.suit} className="h-12 w-12" />
+          )}
         </div>
       )}
 
@@ -680,35 +868,44 @@ const CourtMedallion: React.FC<{ card: PlayingCard }> = ({ card }) => {
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
-        style={{ boxShadow: `inset 0 0 18px ${wash}` }}
+        style={{ boxShadow: `inset 0 0 18px ${isEuchre ? 'rgba(59,24,69,0.16)' : wash}` }}
       />
 
       {/* Quiet woven suit seal in upper corner inside the engraving frame */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute right-1 top-1 z-10 flex h-5 w-5 items-center justify-center rounded-full border border-[#B0873D]/55 bg-[#F6EFE0]/92"
+        className="pointer-events-none absolute right-1 top-1 z-10 flex h-5 w-5 items-center justify-center rounded-full border border-[#B0873D]/65 bg-[#F6EFE0]/94"
         style={{ color: ink }}
       >
-        <FrenchSuitGlyph suit={card.suit} className="h-3.5 w-3.5" />
+        {isEuchre ? (
+          <EuchreSuitGlyph suit={card.suit} className="h-3.5 w-3.5" />
+        ) : (
+          <FrenchSuitGlyph suit={card.suit} className="h-3.5 w-3.5" />
+        )}
       </span>
     </div>
   );
 };
 
-/** Heirloom engraved Ace centerpiece using bespoke woodcut engraving for Ace of Spades */
+/** Heirloom engraved Ace centerpiece with unique woodcut artwork for Standard & Euchre Aces */
 const AceCenterpiece: React.FC<{ card: PlayingCard }> = ({ card }) => {
   const [imgError, setImgError] = useState(false);
+  const isEuchre = card.deckType === 'euchre';
   const { wash } = getSuitHex(card);
 
   if (card.suit === 'Spades' && !imgError) {
     return (
       <div className="relative flex h-full w-full items-center justify-center overflow-hidden">
         <img
-          src={aceSpadesArt}
+          src={isEuchre ? euchreAceSpadesArt : aceSpadesArt}
           alt={card.name}
           referrerPolicy="no-referrer"
           onError={() => setImgError(true)}
-          className="h-[112%] w-[112%] max-w-none object-contain sepia-[0.16] contrast-[1.18] brightness-[1.03] mix-blend-multiply select-none pointer-events-none"
+          className={`h-[112%] w-[112%] max-w-none object-contain mix-blend-multiply select-none pointer-events-none ${
+            isEuchre
+              ? 'contrast-[1.28] brightness-[1.12] saturate-[0.72] scale-[1.12]'
+              : 'sepia-[0.16] contrast-[1.18] brightness-[1.03]'
+          }`}
         />
       </div>
     );
@@ -716,31 +913,46 @@ const AceCenterpiece: React.FC<{ card: PlayingCard }> = ({ card }) => {
 
   return (
     <div className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-[6px]">
-      <MinorCardWatermark variant="french" suit={card.suit} isAce />
+      <MinorCardWatermark variant={isEuchre ? 'euchre' : 'french'} suit={card.suit} isAce />
       <svg viewBox="0 0 110 130" className="pointer-events-none absolute h-[132px] w-[112px] sm:h-[146px] sm:w-[124px]" aria-hidden="true">
-        <circle cx="55" cy="65" r="48" fill="none" stroke="#9F7832" strokeWidth="0.7" strokeDasharray="1.8 2.8" opacity="0.62" />
-        <circle cx="55" cy="65" r="43" fill={wash} stroke="#A87E32" strokeWidth="1.15" />
-        <circle cx="55" cy="65" r="36" fill="none" stroke="#A87E32" strokeWidth="0.95" strokeDasharray="3 2" />
-        <circle cx="55" cy="65" r="31.5" fill="none" stroke="#A87E32" strokeWidth="0.65" opacity="0.7" />
-        {Array.from({ length: 12 }).map((_, i) => {
-          const a = (i * 30 * Math.PI) / 180;
-          const inner = i % 3 === 0 ? 44 : 45.5;
-          const outer = i % 3 === 0 ? 53 : 49.5;
-          return (
-            <line
-              key={i}
-              x1={55 + Math.cos(a) * inner}
-              y1={65 + Math.sin(a) * inner}
-              x2={55 + Math.cos(a) * outer}
-              y2={65 + Math.sin(a) * outer}
-              stroke="#9F7832"
-              strokeWidth={i % 3 === 0 ? '1.3' : '0.8'}
-              strokeLinecap="round"
-            />
-          );
-        })}
+        {isEuchre ? (
+          <>
+            <path d="M55 14 L96 65 L55 116 L14 65 Z" fill="rgba(59,24,69,0.08)" stroke="#3B1845" strokeWidth="1.15" />
+            <path d="M55 24 L86 65 L55 106 L24 65 Z" fill="none" stroke="#B88E38" strokeWidth="0.95" strokeDasharray="3 2" />
+            <circle cx="55" cy="65" r="34" fill="none" stroke="#B88E38" strokeWidth="0.85" />
+            <circle cx="55" cy="65" r="46" fill="none" stroke="#3B1845" strokeWidth="0.55" opacity="0.45" strokeDasharray="1.5 3" />
+          </>
+        ) : (
+          <>
+            <circle cx="55" cy="65" r="48" fill="none" stroke="#9F7832" strokeWidth="0.7" strokeDasharray="1.8 2.8" opacity="0.62" />
+            <circle cx="55" cy="65" r="43" fill={wash} stroke="#A87E32" strokeWidth="1.15" />
+            <circle cx="55" cy="65" r="36" fill="none" stroke="#A87E32" strokeWidth="0.95" strokeDasharray="3 2" />
+            <circle cx="55" cy="65" r="31.5" fill="none" stroke="#A87E32" strokeWidth="0.65" opacity="0.7" />
+            {Array.from({ length: 12 }).map((_, i) => {
+              const a = (i * 30 * Math.PI) / 180;
+              const inner = i % 3 === 0 ? 44 : 45.5;
+              const outer = i % 3 === 0 ? 53 : 49.5;
+              return (
+                <line
+                  key={i}
+                  x1={55 + Math.cos(a) * inner}
+                  y1={65 + Math.sin(a) * inner}
+                  x2={55 + Math.cos(a) * outer}
+                  y2={65 + Math.sin(a) * outer}
+                  stroke="#9F7832"
+                  strokeWidth={i % 3 === 0 ? '1.3' : '0.8'}
+                  strokeLinecap="round"
+                />
+              );
+            })}
+          </>
+        )}
       </svg>
-      <FrenchSuitGlyph suit={card.suit} className="relative h-14 w-14 sm:h-[64px] sm:w-[64px] drop-shadow-[0_2px_2.5px_rgba(0,0,0,0.2)]" />
+      {isEuchre ? (
+        <EuchreSuitGlyph suit={card.suit} className="relative h-14 w-14 sm:h-[64px] sm:w-[64px] drop-shadow-[0_2px_2.5px_rgba(0,0,0,0.2)]" />
+      ) : (
+        <FrenchSuitGlyph suit={card.suit} className="relative h-14 w-14 sm:h-[64px] sm:w-[64px] drop-shadow-[0_2px_2.5px_rgba(0,0,0,0.2)]" />
+      )}
     </div>
   );
 };
@@ -1026,6 +1238,7 @@ export const CardFacePlate: React.FC<{
   const { ink: suitInkHex, border: suitBorder } = getSuitHex(card);
   const isTarot = card.deckType === 'tarot';
   const isSpanish = card.deckType === 'spanish';
+  const isEuchre = card.deckType === 'euchre';
   const isJoker = Boolean(card.isJoker);
 
   const spanishBreaks =
@@ -1038,9 +1251,30 @@ export const CardFacePlate: React.FC<{
 
   const pipCoords = !isTarot && !isSpanish && !isJoker ? PIP_LAYOUTS[card.numericValue] : undefined;
 
+  const euchreInkClass =
+    card.suit === 'Hearts'
+      ? 'text-[#7A1838]'
+      : card.suit === 'Diamonds'
+      ? 'text-[#7C2232]'
+      : card.suit === 'Clubs'
+      ? 'text-[#1E3C37]'
+      : 'text-[#3B1845]';
+  const activeInk = isEuchre ? euchreInkClass : ink;
+  const activeInkHex = isEuchre
+    ? card.suit === 'Hearts'
+      ? '#7A1838'
+      : card.suit === 'Diamonds'
+      ? '#7C2232'
+      : card.suit === 'Clubs'
+      ? '#1E3C37'
+      : '#3B1845'
+    : suitInkHex;
+
   return (
     <div
-      className={`overflow-hidden rounded-[12px] border border-[#C9B794] bg-[#F6EFE0] shadow-[0_12px_28px_rgba(0,0,0,0.46)] ${className}`}
+      className={`overflow-hidden rounded-[12px] border bg-[#F6EFE0] shadow-[0_12px_28px_rgba(0,0,0,0.46)] ${
+        isEuchre ? 'border-[#6D4775]/65' : 'border-[#C9B794]'
+      } ${className}`}
     >
       <div className="flex h-full w-full flex-col justify-between p-[7px]">
         {isJoker ? (
@@ -1075,65 +1309,13 @@ export const CardFacePlate: React.FC<{
             </div>
           </div>
         ) : isSpanish ? (
-          <div className="relative flex h-full flex-col justify-between overflow-hidden rounded-[7px] border-2 border-[#3C2F23]/72 bg-[#F6EFE0] px-1.5 py-1.5">
-            <PaperStockTint />
-            {/* Authentic Spanish 'pinta' border breaks */}
-            {spanishBreaks > 0 && (
-              <div className="pointer-events-none absolute -top-[2px] left-1/2 z-20 flex -translate-x-1/2 gap-1.5">
-                {Array.from({ length: spanishBreaks }).map((_, i) => (
-                  <span key={i} className="block h-[3px] w-2.5 bg-[#F6EFE0]" />
-                ))}
-              </div>
-            )}
-            {spanishBreaks > 0 && (
-              <div className="pointer-events-none absolute -bottom-[2px] left-1/2 z-20 flex -translate-x-1/2 gap-1.5">
-                {Array.from({ length: spanishBreaks }).map((_, i) => (
-                  <span key={i} className="block h-[3px] w-2.5 bg-[#F6EFE0]" />
-                ))}
-              </div>
-            )}
+          <div className="relative h-full w-full">
+            {/* Inner card face with overflow-hidden so la pinta breaks on the outer border are NEVER clipped */}
+            <div className="relative flex h-full flex-col justify-between overflow-hidden rounded-[7px] border-[2px] border-[#3C2F23]/78 bg-[#F6EFE0] px-1.5 py-1.5">
+              <PaperStockTint />
 
-            {/* Clean Integrated Spanish Header (Numeral + Miniature Suit Seal) */}
-            <div className="relative z-10 flex items-center justify-between px-0.5 leading-none">
-              <div className="flex items-center gap-1">
-                <span className={`font-display text-[14px] font-bold tabular-nums ${ink}`}>
-                  {card.shortRank}
-                </span>
-                <SpanishSuitGlyph suit={card.suit} className="h-3.5 w-3.5" />
-              </div>
-              <span
-                className="font-display text-[8.5px] font-bold uppercase tracking-[0.14em]"
-                style={{ color: suitInkHex }}
-              >
-                {card.suit}
-              </span>
-            </div>
-
-            {/* Artwork or Pip Field */}
-            <div className="relative z-10 my-1 flex-1 min-h-0">
-              {card.numericValue >= 10 ? (
-                <SpanishCourtMedallion card={card} />
-              ) : (
-                <SpanishPipField suit={card.suit} value={card.numericValue} />
-              )}
-            </div>
-
-            {/* Dedicated printed cartouche footer (court name for 10–12, inverted index for 1–9) */}
-            {spanishCourtTitle ? (
-              <div className="relative z-10 flex items-center justify-between border-t border-[#B0873D]/48 px-0.5 pt-1 leading-none">
-                <span className={`font-display text-[11px] font-bold tabular-nums ${ink}`}>
-                  {card.shortRank}
-                </span>
-                <span
-                  className="font-display text-[9px] font-bold tracking-[0.2em]"
-                  style={{ color: suitInkHex }}
-                >
-                  {spanishCourtTitle}
-                </span>
-                <SpanishSuitGlyph suit={card.suit} className="h-3.5 w-3.5" />
-              </div>
-            ) : (
-              <div className="relative z-10 flex items-center justify-between px-0.5 leading-none rotate-180">
+              {/* Clean Integrated Spanish Header (Numeral + Miniature Suit Seal) */}
+              <div className="relative z-10 flex items-center justify-between px-0.5 leading-none">
                 <div className="flex items-center gap-1">
                   <span className={`font-display text-[14px] font-bold tabular-nums ${ink}`}>
                     {card.shortRank}
@@ -1147,28 +1329,99 @@ export const CardFacePlate: React.FC<{
                   {card.suit}
                 </span>
               </div>
+
+              {/* Artwork or Pip Field */}
+              <div className="relative z-10 my-1 flex-1 min-h-0">
+                {card.numericValue >= 10 ? (
+                  <SpanishCourtMedallion card={card} />
+                ) : (
+                  <SpanishPipField suit={card.suit} value={card.numericValue} />
+                )}
+              </div>
+
+              {/* Dedicated printed cartouche footer (court name for 10–12, inverted index for 1–9) */}
+              {spanishCourtTitle ? (
+                <div className="relative z-10 flex items-center justify-between border-t border-[#B0873D]/48 px-0.5 pt-1 leading-none">
+                  <span className={`font-display text-[11px] font-bold tabular-nums ${ink}`}>
+                    {card.shortRank}
+                  </span>
+                  <span
+                    className="font-display text-[9px] font-bold tracking-[0.2em]"
+                    style={{ color: suitInkHex }}
+                  >
+                    {spanishCourtTitle}
+                  </span>
+                  <SpanishSuitGlyph suit={card.suit} className="h-3.5 w-3.5" />
+                </div>
+              ) : (
+                <div className="relative z-10 flex items-center justify-between px-0.5 leading-none rotate-180">
+                  <div className="flex items-center gap-1">
+                    <span className={`font-display text-[14px] font-bold tabular-nums ${ink}`}>
+                      {card.shortRank}
+                    </span>
+                    <SpanishSuitGlyph suit={card.suit} className="h-3.5 w-3.5" />
+                  </div>
+                  <span
+                    className="font-display text-[8.5px] font-bold uppercase tracking-[0.14em]"
+                    style={{ color: suitInkHex }}
+                  >
+                    {card.suit}
+                  </span>
+                </div>
+              )}
+            </div>
+
+            {/* Authentic Iberian 'la pinta' border breaks rendered ABOVE overflow-hidden (0 Oros, 1 Copas, 2 Espadas, 3 Bastos) */}
+            {spanishBreaks > 0 && (
+              <>
+                <div
+                  aria-hidden="true"
+                  data-pinta-breaks={spanishBreaks}
+                  className="pointer-events-none absolute top-0 left-1/2 z-30 flex -translate-x-1/2 items-center gap-3"
+                >
+                  {Array.from({ length: spanishBreaks }).map((_, i) => (
+                    <span key={i} className="block h-[3px] w-4 bg-[#F6EFE0]" />
+                  ))}
+                </div>
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute bottom-0 left-1/2 z-30 flex -translate-x-1/2 items-center gap-3"
+                >
+                  {Array.from({ length: spanishBreaks }).map((_, i) => (
+                    <span key={i} className="block h-[3px] w-4 bg-[#F6EFE0]" />
+                  ))}
+                </div>
+              </>
             )}
           </div>
         ) : (
-          /* Standard 52 & Euchre — Unified engraved vector pips, heirloom Ace of Spades & framed woodcut courts */
-          <div className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-[7px] border border-[#9E7835]/52 bg-[#F6EFE0]">
+          /* Standard 52 & Bespoke Euchre 24 — Distinct palettes, suit glyphs, corner brackets & woodcut courts */
+          <div
+            className={`relative flex h-full w-full flex-col justify-between overflow-hidden rounded-[7px] border bg-[#F6EFE0] ${
+              isEuchre ? 'border-[#3B1845]/62' : 'border-[#9E7835]/52'
+            }`}
+          >
             <PaperStockTint />
-            <OrnateCornerFlourishes stroke="#9E7835" opacity={0.5} />
+            <OrnateCornerFlourishes stroke={isEuchre ? '#5B2B6A' : '#9E7835'} opacity={isEuchre ? 0.56 : 0.45} />
 
-            {/* Top-Left Engraved Index (rank + vector suit glyph) */}
-            <div className={`relative z-10 flex items-start justify-between px-1.5 pt-1 leading-none ${ink}`}>
+            {/* Top-Left Engraved Index (rank + deck-specific suit glyph) */}
+            <div className={`relative z-10 flex items-start justify-between px-1.5 pt-1 leading-none ${activeInk}`}>
               <div className="flex flex-col items-center gap-[1px]">
                 <span className="font-display text-[15px] sm:text-[16px] font-bold tracking-tight tabular-nums">
                   {card.shortRank}
                 </span>
-                <FrenchSuitGlyph suit={card.suit} className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+                {isEuchre ? (
+                  <EuchreSuitGlyph suit={card.suit} className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+                ) : (
+                  <FrenchSuitGlyph suit={card.suit} className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+                )}
               </div>
-              {frenchCourtTitle && (
+              {(frenchCourtTitle || (isEuchre && card.numericValue === 1)) && (
                 <span
-                  className="pt-0.5 font-display text-[8px] font-bold uppercase tracking-[0.18em] opacity-80"
-                  style={{ color: suitInkHex }}
+                  className="pt-0.5 font-display text-[8px] font-bold uppercase tracking-[0.16em] opacity-85"
+                  style={{ color: activeInkHex }}
                 >
-                  {card.suit}
+                  {isEuchre ? `${card.suit} · Euchre` : card.suit}
                 </span>
               )}
             </div>
@@ -1182,7 +1435,7 @@ export const CardFacePlate: React.FC<{
               }`}
               style={
                 card.numericValue <= 10 && card.numericValue >= 2
-                  ? { borderColor: suitBorder }
+                  ? { borderColor: isEuchre ? 'rgba(59,24,69,0.44)' : suitBorder }
                   : undefined
               }
             >
@@ -1192,7 +1445,7 @@ export const CardFacePlate: React.FC<{
                 <CourtMedallion card={card} />
               ) : pipCoords ? (
                 <div className="relative h-full w-full overflow-hidden rounded-[4px]">
-                  <MinorCardWatermark variant="french" suit={card.suit} />
+                  <MinorCardWatermark variant={isEuchre ? 'euchre' : 'french'} suit={card.suit} />
                   {pipCoords.map(([x, y, inv], idx) => (
                     <div
                       key={idx}
@@ -1202,43 +1455,67 @@ export const CardFacePlate: React.FC<{
                       }`}
                       style={{ left: `${x}%`, top: `${y}%` }}
                     >
-                      <FrenchSuitGlyph
-                        suit={card.suit}
-                        className={
-                          card.numericValue >= 8
-                            ? 'h-[21px] w-[21px] sm:h-[24px] sm:w-[24px]'
-                            : 'h-[25px] w-[25px] sm:h-[30px] sm:w-[30px]'
-                        }
-                      />
+                      {isEuchre ? (
+                        <EuchreSuitGlyph
+                          suit={card.suit}
+                          className={
+                            card.numericValue >= 8
+                              ? 'h-[21px] w-[21px] sm:h-[24px] sm:w-[24px]'
+                              : 'h-[25px] w-[25px] sm:h-[30px] sm:w-[30px]'
+                          }
+                        />
+                      ) : (
+                        <FrenchSuitGlyph
+                          suit={card.suit}
+                          className={
+                            card.numericValue >= 8
+                              ? 'h-[21px] w-[21px] sm:h-[24px] sm:w-[24px]'
+                              : 'h-[25px] w-[25px] sm:h-[30px] sm:w-[30px]'
+                          }
+                        />
+                      )}
                     </div>
                   ))}
                 </div>
               ) : null}
             </div>
 
-            {/* Bottom Footer — Dedicated printed ribbon for Courts, mirrored index for Ace/Pips */}
+            {/* Bottom Footer — Dedicated printed ribbon for Courts with matched lower index, mirrored index for Ace/Pips */}
             {frenchCourtTitle ? (
-              <div className="relative z-10 flex items-center justify-between px-1.5 pb-1 leading-none">
-                <span className="h-px flex-1 bg-[#B0873D]/45" aria-hidden="true" />
+              <div className="relative z-10 flex items-end justify-between px-1.5 pb-1 leading-none">
                 <span
-                  className="mx-2 font-display text-[9px] font-bold tracking-[0.22em]"
-                  style={{ color: suitInkHex }}
+                  className="h-px flex-1 mb-1.5"
+                  style={{ backgroundColor: isEuchre ? 'rgba(59,24,69,0.38)' : 'rgba(176,135,61,0.45)' }}
+                  aria-hidden="true"
+                />
+                <span
+                  className="mx-2 mb-0.5 font-display text-[9px] font-bold tracking-[0.22em]"
+                  style={{ color: activeInkHex }}
                 >
                   {frenchCourtTitle}
                 </span>
-                <div className={`flex rotate-180 items-center gap-0.5 ${ink}`}>
+                <div className={`flex rotate-180 flex-col items-center gap-[1px] ${activeInk}`}>
                   <span className="font-display text-[13px] font-bold tracking-tight tabular-nums">
                     {card.shortRank}
                   </span>
+                  {isEuchre ? (
+                    <EuchreSuitGlyph suit={card.suit} className="h-2.5 w-2.5 sm:h-3 sm:w-3" />
+                  ) : (
+                    <FrenchSuitGlyph suit={card.suit} className="h-2.5 w-2.5 sm:h-3 sm:w-3" />
+                  )}
                 </div>
               </div>
             ) : (
-              <div className={`relative z-10 flex items-end justify-end px-1.5 pb-1 leading-none ${ink}`}>
+              <div className={`relative z-10 flex items-end justify-end px-1.5 pb-1 leading-none ${activeInk}`}>
                 <div className="flex rotate-180 flex-col items-center gap-[1px]">
                   <span className="font-display text-[15px] sm:text-[16px] font-bold tracking-tight tabular-nums">
                     {card.shortRank}
                   </span>
-                  <FrenchSuitGlyph suit={card.suit} className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+                  {isEuchre ? (
+                    <EuchreSuitGlyph suit={card.suit} className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+                  ) : (
+                    <FrenchSuitGlyph suit={card.suit} className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+                  )}
                 </div>
               </div>
             )}

@@ -285,6 +285,7 @@ export default function App() {
           <img
             src={TABLE_FELT_TEXTURE}
             alt=""
+            aria-hidden="true"
             referrerPolicy="no-referrer"
             onError={() => setFeltError(true)}
             className={`h-full w-full scale-[1.02] object-cover blur-[0.8px] transition-opacity duration-300 ${activeTheme.feltOpacityClass}`}
