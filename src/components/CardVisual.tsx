@@ -13,7 +13,7 @@ import courtJackArt from '../assets/images/court_jack_woodcut_1797871499963.jpg'
 import spanishCaballoArt from '../assets/images/spanish_caballo_woodcut_1797871502034.jpg';
 import spanishSotaArt from '../assets/images/spanish_sota_woodcut_1797874137836.jpg';
 import spanishReyArt from '../assets/images/spanish_rey_woodcut_1797874138572.jpg';
-import aceSpadesArt from '../assets/images/ace_spades_eye_1797923080982.jpg';
+import aceSpadesArt from '../assets/images/ace_spades_eye_rr_1797925057235.jpg';
 import aceHeartsArt from '../assets/images/ace_hearts_woodcut_1797923082636.jpg';
 import aceClubsArt from '../assets/images/ace_clubs_woodcut_1797923085751.jpg';
 import aceDiamondsArt from '../assets/images/ace_diamonds_woodcut_1797923084409.jpg';

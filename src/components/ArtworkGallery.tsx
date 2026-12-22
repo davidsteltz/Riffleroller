@@ -466,7 +466,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
       caption: card.shortRank === 'A' ? 'Bespoke woodblock Ace plate' : 'Copperplate pip layout over compass-rose watermark',
       note:
         card.id === 'std-spades-a'
-          ? 'The centerpiece woodcut Ace of Spades—bearing an engraved watching eye nestled within the bosom of the spade—sets the ink weight and frame proportions across Standard 52.'
+          ? 'The centerpiece woodcut Ace of Spades—bearing an engraved watching eye within the bosom of the spade and an interlocking antique-gold RR monogram in the lower shield—sets the ink weight and frame proportions across Standard 52.'
           : card.id === 'std-hearts-a'
           ? 'Bespoke crimson-vermilion woodblock Ace of Hearts centered on an embossed rose wax seal inside a baroque acanthus wreath.'
           : card.id === 'std-clubs-a'
@@ -676,8 +676,8 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
         id: card.id,
         card,
         sectionLabel: 'Tarot 78 · Minor Aces',
-        caption: 'Celestial astrolabe watermark',
-        note: `Single monumental ${suit.slice(0, -1)} emblem centered over a quiet engraved astrolabe watermark.`,
+        caption: 'Esoteric woodblock Ace plate',
+        note: `Bespoke hand-colored woodblock Ace of ${suit} rendered in the 17th-century esoteric engraving tradition of the Tarot 78 edition.`,
         ...withLore(card),
       };
     });
@@ -714,7 +714,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
         card: findStd('Spades', 'A'),
         sectionLabel: 'Featured Specimen',
         caption: 'Ace of Spades',
-        note: 'Central woodcut engraving with an engraved eye nestled in the bosom of the spade, anchoring Standard 52.',
+        note: 'Central woodcut engraving with an engraved eye in the bosom of the spade and an interlocking antique-gold RR cipher in the lower shield.',
         ...withLore(findStd('Spades', 'A')),
       },
       {
@@ -1615,7 +1615,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
                   onInspect={(it) => openInspect(it)}
                   plateNumber={`T · A${idx + 1}`}
                   title={item.kind === 'card' ? item.card.name : ''}
-                  subtitle="Astrolabe watermark"
+                  subtitle="Woodblock Ace"
                 />
               ))}
             </div>

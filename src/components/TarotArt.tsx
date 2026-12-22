@@ -18,7 +18,34 @@ import tarotPagePentaclesArt from '../assets/images/tarot_page_pentacles_1797877
 import tarotKnightPentaclesArt from '../assets/images/tarot_knight_pentacles_1797877372092.jpg';
 import tarotQueenPentaclesArt from '../assets/images/tarot_queen_pentacles_1797877373683.jpg';
 import tarotKingPentaclesArt from '../assets/images/tarot_king_pentacles_1797877375750.jpg';
+import tarotAceWandsArt from '../assets/images/tarot_ace_wands_1797925057942.jpg';
+import tarotAceCupsArt from '../assets/images/tarot_ace_cups_1797925059353.jpg';
+import tarotAceSwordsArt from '../assets/images/tarot_ace_swords_1797925059105.jpg';
+import tarotAcePentaclesArt from '../assets/images/tarot_ace_pentacles_1797925059853.jpg';
 import { CourtPortraitFrame } from './CourtPortraitFrame';
+
+const TAROT_ACE_PLATES: Record<string, { src: string; className: string }> = {
+  Wands: {
+    src: tarotAceWandsArt,
+    className:
+      'h-[106%] w-[106%] max-w-none object-contain contrast-[1.12] brightness-[1.07] saturate-[1.04]',
+  },
+  Cups: {
+    src: tarotAceCupsArt,
+    className:
+      'h-[112%] w-[112%] max-w-none object-contain contrast-[1.14] brightness-[1.09] saturate-[1.05] [clip-path:inset(4%_4.5%_4%_4.5%)]',
+  },
+  Swords: {
+    src: tarotAceSwordsArt,
+    className:
+      'h-[106%] w-[106%] max-w-none object-contain contrast-[1.12] brightness-[1.08] saturate-[1.04]',
+  },
+  Pentacles: {
+    src: tarotAcePentaclesArt,
+    className:
+      'h-full w-full object-cover scale-[1.11] contrast-[1.1] brightness-[1.06] saturate-[1.04]',
+  },
+};
 
 const TAROT_COURT_PORTRAITS: Record<
   string,
@@ -952,7 +979,28 @@ export const TarotIllustration: React.FC<{ card: PlayingCard }> = ({ card }) => 
       );
     }
 
-    // Minor Arcana Pip cards (Ace–10): balanced multi-pip woodcut layouts on continuous warm rag paper
+    // Minor Arcana Aces (Wands, Cups, Swords, Pentacles): bespoke esoteric woodblock plates
+    if (card.numericValue === 1 && !imgError) {
+      const aceArt = TAROT_ACE_PLATES[card.suit];
+      if (aceArt) {
+        return (
+          <div
+            className={`relative flex h-full w-full items-center justify-center overflow-hidden rounded-[5px] border border-[#9E7835]/55 bg-[#F6EFE0] transition-transform ${inverted}`}
+          >
+            <img
+              src={aceArt.src}
+              alt={card.name}
+              referrerPolicy="no-referrer"
+              onError={() => setImgError(true)}
+              className={`${aceArt.className} mix-blend-multiply select-none pointer-events-none`}
+            />
+            <div className="pointer-events-none absolute inset-[3px] rounded-[3px] border border-[#B88D42]/45" />
+          </div>
+        );
+      }
+    }
+
+    // Minor Arcana Pip cards (2–10, plus Ace fallback): balanced multi-pip woodcut layouts on continuous warm rag paper
     const layout = TAROT_PIP_LAYOUTS[card.numericValue] ?? TAROT_PIP_LAYOUTS[1];
     const pipClass =
       card.numericValue === 1
