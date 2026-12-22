@@ -5,6 +5,7 @@ import {
   ChevronLeft,
   ChevronRight,
   RotateCw,
+  ScrollText,
   X,
 } from 'lucide-react';
 import {
@@ -32,6 +33,10 @@ import {
   getRelationshipsForCard,
 } from '../data/relationships';
 import { ParlorLedgerSection } from './ParlorLedgerSection';
+import { BroadsidePressModal } from './BroadsidePressModal';
+import { RRMonogramMark } from './RRMonogramMark';
+import { EXHIBITION_WALKS } from '../data/exhibitions';
+import { generateDailyBroadside } from '../engine/vignettePress';
 
 interface ArtworkGalleryProps {
   onBackToTable: () => void;
@@ -65,6 +70,7 @@ const CHAPTERS = [
   { id: 'chapter-euchre', label: 'Euchre' },
   { id: 'chapter-spanish', label: 'Spanish' },
   { id: 'chapter-tarot', label: 'Tarot' },
+  { id: 'chapter-walks', label: 'Walks' },
   { id: 'chapter-ledger', label: 'Ledger' },
   { id: 'chapter-emblems', label: 'Emblems' },
 ] as const;
@@ -891,6 +897,17 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
   }, [activeItem, sequence]);
 
   const [expandedTieId, setExpandedTieId] = useState<string | null>(null);
+  const [dailyModalOpen, setDailyModalOpen] = useState(false);
+  const [activeWalkId, setActiveWalkId] = useState<string>(EXHIBITION_WALKS[0].id);
+
+  const dailyBroadside = useMemo(
+    () => generateDailyBroadside(archive.cardsById),
+    [archive.cardsById]
+  );
+  const activeWalk = useMemo(
+    () => EXHIBITION_WALKS.find((w) => w.id === activeWalkId) ?? EXHIBITION_WALKS[0],
+    [activeWalkId]
+  );
 
   const openInspect = useCallback((item: ExhibitionItem, list?: ExhibitionItem[]) => {
     setLightboxFlipped(false);
@@ -1155,6 +1172,80 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
                   </button>
                 );
               })}
+            </div>
+          </div>
+        </section>
+
+        {/* Today's Broadside — Date-seeded frontispiece drawing */}
+        <section className="pb-16" data-testid="daily-broadside-section">
+          <div className="relative mx-auto max-w-[1060px] rounded-2xl border border-[#C89B54]/40 bg-[#F4EEE0] px-5 py-6 sm:px-9 sm:py-8 text-[#1E1711] shadow-[0_24px_60px_rgba(0,0,0,0.55),inset_0_0_46px_rgba(120,88,36,0.12)]">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-[8px] rounded-[11px] border border-[#8A682D]/30"
+            />
+            <div className="relative grid grid-cols-1 items-center gap-6 lg:grid-cols-12">
+              <div className="lg:col-span-6 flex items-center justify-center -space-x-6 sm:-space-x-3 py-2">
+                {dailyBroadside.cards.map((card, idx) => {
+                  const rot = idx === 0 ? -7 : idx === 1 ? 0 : 7;
+                  const lift = idx === 1 ? -6 : 6;
+                  return (
+                    <button
+                      key={card.id}
+                      type="button"
+                      onClick={() => openInspectByCardId(card.id)}
+                      aria-label={`Inspect ${card.name}`}
+                      style={{ transform: `translateY(${lift}px) rotate(${rot}deg)` }}
+                      className="group relative rounded-[10px] shadow-[0_14px_30px_rgba(24,16,8,0.34)] transition-transform duration-200 hover:-translate-y-2 hover:z-20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8A682D]"
+                    >
+                      <ScaledCardPlate
+                        item={{
+                          kind: 'card',
+                          id: `daily-${card.id}`,
+                          card,
+                          sectionLabel: "Today's Broadside",
+                          caption: card.name,
+                        }}
+                        scale={idx === 1 ? 0.68 : 0.62}
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="lg:col-span-6 space-y-3 text-center lg:text-left">
+                <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-[#7A5B24]">
+                  <span>Today’s Broadside</span>
+                  <span aria-hidden="true">·</span>
+                  <span>{dailyBroadside.dateLabel}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>{dailyBroadside.vignette.serial}</span>
+                </div>
+                <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#1A130D]">
+                  {dailyBroadside.vignette.title}
+                </h2>
+                <p className="text-xs text-[#5B4936]">
+                  {dailyBroadside.vignette.subtitle} · {dailyBroadside.vignette.tone.label} Register
+                </p>
+                <p className="font-display italic text-[15px] leading-relaxed text-[#2B2219]">
+                  “{dailyBroadside.vignette.coda}”
+                </p>
+                <div className="pt-2 flex flex-wrap items-center justify-center lg:justify-start gap-3">
+                  <button
+                    type="button"
+                    data-testid="open-daily-broadside-btn"
+                    onClick={() => setDailyModalOpen(true)}
+                    className="inline-flex items-center gap-2 rounded-lg bg-[#1A130D] px-4 py-2 text-xs font-medium text-[#F4D99B] hover:bg-[#2A1F15] transition-colors"
+                  >
+                    <ScrollText className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Open Full Proof</span>
+                  </button>
+                  <RRMonogramMark
+                    variant="seal"
+                    backingColor="#1A130D"
+                    className="h-7 w-7 shrink-0 opacity-90"
+                  />
+                </div>
+              </div>
             </div>
           </div>
         </section>
@@ -1730,15 +1821,103 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
           </div>
         </section>
 
-        {/* CHAPTER 06: Parlor Ledger & Marked Hands */}
+        {/* CHAPTER 06: Curator's Walks (Cross-Edition Exhibitions) */}
+        <section className="pb-20 sm:pb-24" data-testid="curators-walks-section">
+          <SectionHeader
+            id="chapter-walks"
+            chapterNum="06"
+            title="Curator’s Walks"
+            cycleTitle="Four Thematic Rooms Across All Editions"
+            meta="4 cross-edition walks · 24 featured plates"
+            description="Step outside any single deck to follow recurring obsessions across Standard, Euchre, Spanish, and Tarot—eyes that return your gaze, unmapped doors, uncollected debts, and the wild keepers after closing."
+          />
+
+          <div className="mt-8 space-y-6">
+            <div
+              role="tablist"
+              aria-label="Curator's Walks"
+              className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-[#FAF5E8]/12 pb-3"
+            >
+              {EXHIBITION_WALKS.map((walk) => {
+                const active = walk.id === activeWalk.id;
+                return (
+                  <button
+                    key={walk.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setActiveWalkId(walk.id)}
+                    className={`relative pb-1.5 text-xs font-medium tracking-[0.06em] uppercase transition-colors whitespace-nowrap shrink-0 ${
+                      active ? 'text-[#F0D18D]' : 'text-[#A9A091] hover:text-[#F5EFE2]'
+                    }`}
+                  >
+                    <span className="mr-1.5 font-mono text-[10px] opacity-75">{walk.roman}.</span>
+                    {walk.title}
+                    {active && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute inset-x-0 -bottom-[13px] h-[1.5px] bg-[#D4AB60]"
+                      />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="max-w-2xl space-y-1">
+              <p className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#CFA962]">
+                {activeWalk.subtitle}
+              </p>
+              <p className="text-sm leading-relaxed text-[#C9C0B0]">
+                {activeWalk.curatorialNote}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-6">
+              {activeWalk.cardIds.map((cid) => {
+                const card = archive.cardsById.get(cid);
+                if (!card) return null;
+                const lore = getCardLore(cid);
+                return (
+                  <div key={`${activeWalk.id}-${cid}`} className="flex flex-col items-center text-center">
+                    <button
+                      type="button"
+                      onClick={() => openInspectByCardId(cid)}
+                      className="group rounded-[12px] transition-transform duration-200 hover:-translate-y-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72]"
+                    >
+                      <ScaledCardPlate
+                        item={{
+                          kind: 'card',
+                          id: `walk-${cid}`,
+                          card,
+                          sectionLabel: activeWalk.title,
+                          caption: lore?.character ?? card.name,
+                        }}
+                        scale={0.82}
+                      />
+                    </button>
+                    <p className="mt-3 font-display text-[13.5px] font-medium text-[#EFE6D2]">
+                      {lore?.character ?? card.name}
+                    </p>
+                    <p className="mt-0.5 text-[11px] leading-snug text-[#A89E8E]">
+                      {activeWalk.captions[cid] ?? lore?.lore ?? ''}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* CHAPTER 07: Parlor Ledger & Marked Hands */}
         <section className="pb-20 sm:pb-24">
           <SectionHeader
             id="chapter-ledger"
-            chapterNum="06"
+            chapterNum="07"
             title="Parlor Ledger & Marked Hands"
             cycleTitle="Shared Debts, Vows & Curated Sequences"
             meta="78 ties across all 4 editions · 5 Marked Hands"
-            description="Every court figure across Standard 52, Euchre 24, Spanish 48, and Tarot 78 carries quiet business with others at the table. Trace their mutual ties across the watchmaker’s ledger—or flip through curated four- and five-card Marked Hands beat by beat."
+            description="Every court figure across Standard 52, Euchre 24, Spanish 48, and Tarot 78 carries quiet business with others at the table. Trace their mutual ties across the watchmaker’s ledger, open the interactive Constellation thread map, or flip through curated Marked Hands beat by beat."
           />
 
           <ParlorLedgerSection
@@ -1747,11 +1926,11 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
           />
         </section>
 
-        {/* CHAPTER 07: Macro Emblem Study */}
+        {/* CHAPTER 08: Macro Emblem Study */}
         <section style={{ contentVisibility: 'auto', containIntrinsicSize: '700px' }}>
           <SectionHeader
             id="chapter-emblems"
-            chapterNum="07"
+            chapterNum="08"
             title="Macro Emblem Study"
             meta={`${EMBLEM_SPECIMENS.length} engraved suit glyphs`}
             description="Every minor icon across all four deck editions scaled up on warm rag-paper specimen plates to reveal its copperplate gradients, vector burin hatching, and brass highlights."
@@ -2055,6 +2234,21 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
           </div>
         </div>
       )}
+
+      {/* Daily Broadside Full Proof & Chapbook Modal */}
+      <BroadsidePressModal
+        open={dailyModalOpen}
+        cards={dailyBroadside.cards}
+        cardsById={archive.cardsById}
+        source="daily"
+        dateKey={dailyBroadside.vignette.dateKey}
+        initialToneId={dailyBroadside.vignette.tone.id}
+        onInspectCard={(card) => {
+          setDailyModalOpen(false);
+          openInspectByCardId(card.id);
+        }}
+        onClose={() => setDailyModalOpen(false)}
+      />
     </div>
   );
 };

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { BookOpen, ChevronLeft, ChevronRight, Eye, Layers, RotateCcw, Scissors, Shuffle, Sparkles } from 'lucide-react';
+import { BookOpen, ChevronLeft, ChevronRight, Eye, Layers, RotateCcw, Scissors, ScrollText, Shuffle, Sparkles } from 'lucide-react';
 import {
   DECK_DEFINITIONS,
   MAX_JOKERS,
@@ -47,6 +47,7 @@ import type { GamepadAnalogFrame } from '../hooks/useGamepadInput';
 import { CardBackArt, InteractiveCard } from './CardVisual';
 import { TableFrame } from './TableFrame';
 import { TablePlatePeekModal } from './TablePlatePeekModal';
+import { BroadsidePressModal } from './BroadsidePressModal';
 import {
   LedgerNotesDrawer,
   loadLedgerNotes,
@@ -140,6 +141,7 @@ export const CardTable: React.FC<CardTableProps> = ({
   const [shuffleCount, setShuffleCount] = useState(() => initialCardSession?.shuffleCount ?? 0);
   const [announcement, setAnnouncement] = useState('Card table ready.');
   const [peekCard, setPeekCard] = useState<PlayingCard | null>(null);
+  const [broadsideOpen, setBroadsideOpen] = useState(false);
   const [notesOpen, setNotesOpen] = useState(false);
   const [ledgerNotes, setLedgerNotes] = useState<LedgerNoteEntry[]>(() => loadLedgerNotes());
   const [activeTieIndex, setActiveTieIndex] = useState(0);
@@ -172,6 +174,13 @@ export const CardTable: React.FC<CardTableProps> = ({
     () => new Set(faceUpCards.map((c) => c.id)),
     [faceUpCards]
   );
+  const archiveLookup = useMemo(() => {
+    const map = new Map<string, PlayingCard>();
+    for (const c of canonicalDeck) map.set(c.id, c);
+    for (const c of deck) map.set(c.id, c);
+    for (const item of drawn) map.set(item.card.id, item.card);
+    return map;
+  }, [canonicalDeck, deck, drawn]);
 
   useEffect(() => {
     if (activeTableTies.totalCount === 0) {
@@ -3107,6 +3116,20 @@ export const CardTable: React.FC<CardTableProps> = ({
                   </div>
                 )}
                 <span className="inline-flex items-center gap-2 whitespace-nowrap">
+                  {faceUpCards.length > 0 && (
+                    <>
+                      <button
+                        type="button"
+                        data-testid="press-broadside-btn"
+                        onClick={() => setBroadsideOpen(true)}
+                        className="inline-flex items-center gap-1 font-medium text-[#EED08B] hover:text-[#FAF0CE] underline-offset-4 hover:underline whitespace-nowrap"
+                      >
+                        <ScrollText className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Press Broadside</span>
+                      </button>
+                      <span aria-hidden="true" className="text-[#FAF7F0]/25">/</span>
+                    </>
+                  )}
                   <button
                     type="button"
                     onClick={handleFlipAll}
@@ -3222,6 +3245,13 @@ export const CardTable: React.FC<CardTableProps> = ({
                       </button>
                     </div>
                   )}
+                  <button
+                    type="button"
+                    onClick={() => setBroadsideOpen(true)}
+                    className="text-[11px] font-medium text-[#EED08B] hover:text-[#FAF0CE] underline-offset-4 hover:underline whitespace-nowrap"
+                  >
+                    Broadside
+                  </button>
                   <button
                     type="button"
                     onClick={() => setTableTiesCollapsed((v) => !v)}
@@ -3446,6 +3476,16 @@ export const CardTable: React.FC<CardTableProps> = ({
         notes={ledgerNotes}
         onSaveNotes={handleSaveLedgerNotes}
         onClose={() => setNotesOpen(false)}
+      />
+
+      {/* Deterministic Broadside Vignette Press & Chapbook */}
+      <BroadsidePressModal
+        open={broadsideOpen}
+        cards={faceUpCards}
+        cardsById={archiveLookup}
+        source="table"
+        onInspectCard={(card) => setPeekCard(card)}
+        onClose={() => setBroadsideOpen(false)}
       />
     </div>
   );

@@ -1,0 +1,673 @@
+import type { DeckType, PlayingCard } from './decks';
+import { DECK_LORE_META, getCardLore } from '../data/lore';
+import {
+  CARD_RELATIONSHIPS,
+  RELATIONSHIP_CATEGORY_LABELS,
+  findActiveTablePairings,
+  type CardRelationship,
+  type RelationshipCategory,
+} from '../data/relationships';
+
+export type WitnessToneId = 'hushed' | 'dry' | 'ominous' | 'tender' | 'wry' | 'chronicle';
+
+export interface WitnessToneMeta {
+  id: WitnessToneId;
+  dieFace: 1 | 2 | 3 | 4 | 5 | 6;
+  label: string;
+  descriptor: string;
+  openingPrefix: string;
+  closingLine: string;
+  reversalPivot: string;
+}
+
+export const WITNESS_TONES: readonly WitnessToneMeta[] = [
+  {
+    id: 'hushed',
+    dieFace: 1,
+    label: 'Hushed',
+    descriptor: 'Held breath & quiet parlor ink',
+    openingPrefix: 'Keep your voice low beneath the lamps.',
+    closingLine: 'When the cards settled, nobody reached for the decanter.',
+    reversalPivot: 'Turned upside down, the promise stayed inside its envelope.',
+  },
+  {
+    id: 'dry',
+    dieFace: 2,
+    label: 'Dry',
+    descriptor: 'Ledger-keeper restraint',
+    openingPrefix: 'Entered in the margin after midnight, without commentary.',
+    closingLine: 'The balance did not close; the clerk blotted the line anyway.',
+    reversalPivot: 'Inverted in the record, the sum reads in the other party’s favor.',
+  },
+  {
+    id: 'ominous',
+    dieFace: 3,
+    label: 'Ominous',
+    descriptor: 'Rising tide & shadowed brass',
+    openingPrefix: 'The candle bent eastward before the first plate touched baize.',
+    closingLine: 'Something beneath the floorboard shifted a quiet quarter-inch.',
+    reversalPivot: 'Set inverted, what offered shelter begins to keep count.',
+  },
+  {
+    id: 'tender',
+    dieFace: 4,
+    label: 'Tender',
+    descriptor: 'Unmailed letters & warm linen',
+    openingPrefix: 'Someone left the spare saucer out, just in case.',
+    closingLine: 'Still, the hand stayed warm long after the ink dried.',
+    reversalPivot: 'Inverted on the cloth, affection waits on the wrong side of pride.',
+  },
+  {
+    id: 'wry',
+    dieFace: 5,
+    label: 'Wry',
+    descriptor: 'Crooked smile & borrowed hour',
+    openingPrefix: 'Strictly speaking, no one admitted to knowing this table.',
+    closingLine: 'As arrangements go, it was polite right up to the door.',
+    reversalPivot: 'Upside down, the alibi turns out to be signed in the wrong hand.',
+  },
+  {
+    id: 'chronicle',
+    dieFace: 6,
+    label: 'Chronicle',
+    descriptor: 'Broadside historian in stately brass',
+    openingPrefix: 'From the archive folio, attested by the green felt and three witnesses.',
+    closingLine: 'Thus the plate was returned to the stack, neither cleared nor forgotten.',
+    reversalPivot: 'By inverted omen, the chronicle records what the house declined to print.',
+  },
+] as const;
+
+export function getToneById(id: WitnessToneId): WitnessToneMeta {
+  return WITNESS_TONES.find((t) => t.id === id) ?? WITNESS_TONES[0];
+}
+
+export function getToneByDieFace(face: number): WitnessToneMeta {
+  const clamped = Math.max(1, Math.min(6, Math.round(face)));
+  return WITNESS_TONES[clamped - 1] ?? WITNESS_TONES[0];
+}
+
+export type BeatRole =
+  | 'Omen'
+  | 'Approach'
+  | 'Complication'
+  | 'Turn'
+  | 'Escalation'
+  | 'Reckoning'
+  | 'Aftermath';
+
+export interface VignetteBeat {
+  index: number;
+  roman: string;
+  role: BeatRole;
+  cardId: string;
+  card: PlayingCard;
+  domain: string;
+  actorName?: string;
+  rankLabel: string;
+  heading: string;
+  prose: string;
+  isReversed: boolean;
+  isJoker: boolean;
+  linkedTieTitle?: string;
+  linkedCategory?: RelationshipCategory;
+}
+
+export interface BroadsideTieHighlight {
+  id: string;
+  title: string;
+  category: RelationshipCategory;
+  categoryLabel: string;
+  cardAId: string;
+  cardBId: string;
+  nameA: string;
+  nameB: string;
+  fromLabel: string;
+  toLabel: string;
+  scene: string;
+}
+
+export interface BroadsideJokerNote {
+  id: string;
+  jokerId: string;
+  jokerName: string;
+  courtName: string;
+  title: string;
+  line: string;
+}
+
+export interface BroadsideVignette {
+  id: string;
+  serial: string;
+  title: string;
+  subtitle: string;
+  deckType: DeckType;
+  cycleTitle: string;
+  tone: WitnessToneMeta;
+  epigraph: string;
+  beats: VignetteBeat[];
+  tieHighlights: BroadsideTieHighlight[];
+  jokerNotes: BroadsideJokerNote[];
+  coda: string;
+  cardIds: string[];
+  createdAt: string;
+  source: 'table' | 'daily';
+  dateKey?: string;
+}
+
+const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+
+function hashString(input: string): number {
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < input.length; i++) {
+    h ^= input.charCodeAt(i);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  return h >>> 0;
+}
+
+export function getBeatRoles(count: number): BeatRole[] {
+  if (count <= 1) return ['Omen'];
+  if (count === 2) return ['Omen', 'Reckoning'];
+  if (count === 3) return ['Omen', 'Turn', 'Reckoning'];
+  if (count === 4) return ['Omen', 'Approach', 'Turn', 'Reckoning'];
+  if (count === 5) return ['Omen', 'Approach', 'Turn', 'Escalation', 'Reckoning'];
+  const roles: BeatRole[] = ['Omen', 'Approach', 'Complication', 'Turn', 'Escalation'];
+  while (roles.length < count - 1) roles.push('Escalation');
+  roles.push('Aftermath');
+  return roles;
+}
+
+const DECK_JOKER_NAMES: Record<DeckType, { grand: string; harlequin: string }> = {
+  standard: { grand: 'Grand Joker', harlequin: 'Harlequin Joker' },
+  euchre: { grand: 'The Borrowed Bell', harlequin: 'Beneath the Plumwood' },
+  spanish: { grand: 'Seventh Gate', harlequin: 'Lantern in the Alley' },
+  tarot: { grand: 'Unlisted Trump', harlequin: 'Fallen Stars' },
+};
+
+const DECK_JOKER_INTRUSIONS: Record<DeckType, { grand: string; harlequin: string }> = {
+  standard: {
+    grand: 'A bell stolen from an earlier hand strikes once across the slate.',
+    harlequin: 'A brass lantern slips below the cloth, counting fallen stars out of order.',
+  },
+  euchre: {
+    grand: 'The borrowed bell answers a stroke the mantel clock never struck.',
+    harlequin: 'Beneath the plumwood table, a fifth chair scrapes politely into place.',
+  },
+  spanish: {
+    grand: 'A seventh hinge creaks open between two chalked arches that share no wall.',
+    harlequin: 'A narrow lantern halts in the alley long enough to trade one seal for another.',
+  },
+  tarot: {
+    grand: 'An unlisted trump drops face-up where no major numeral was meant to fall.',
+    harlequin: 'Fallen brass stars scatter across the felt, refusing every charted latitude.',
+  },
+};
+
+function getRankRegister(card: PlayingCard): { label: string; clause: string } {
+  if (card.isJoker) {
+    return {
+      label: 'Intrusion',
+      clause: 'The sequence breaks without apology.',
+    };
+  }
+  if (card.isMajorArcana) {
+    return {
+      label: `Trump ${card.arcanaNumeral ?? card.shortRank}`,
+      clause: 'The whole room shifts beneath an older law.',
+    };
+  }
+  const sr = card.shortRank.toUpperCase();
+  if (sr === 'A' || card.numericValue === 1) {
+    return {
+      label: 'Sign',
+      clause: 'First seal broken; nothing after it reads plainly.',
+    };
+  }
+  if (['J', 'Q', 'K', 'S', 'C', 'R', 'P', 'KN'].includes(sr)) {
+    return {
+      label: 'Witness',
+      clause: 'A named figure steps directly into the candlelight.',
+    };
+  }
+  if (card.numericValue >= 2 && card.numericValue <= 5) {
+    return {
+      label: 'Stirring',
+      clause: 'Small enough to miss unless you know where to listen.',
+    };
+  }
+  if (card.numericValue >= 6 && card.numericValue <= 7) {
+    return {
+      label: 'Hinge',
+      clause: 'The ledger tilts toward whichever hand moves next.',
+    };
+  }
+  return {
+    label: 'Pressure',
+    clause: 'What waited in the quiet room asks to be settled.',
+  };
+}
+
+function getSuitDomain(card: PlayingCard): string {
+  if (card.isJoker) {
+    return 'After Closing';
+  }
+  const meta = DECK_LORE_META[card.deckType];
+  return meta?.suitSubtitles[card.suit] ?? card.suit;
+}
+
+function getCardDisplayName(card: PlayingCard): string {
+  if (card.isJoker) {
+    const names = DECK_JOKER_NAMES[card.deckType];
+    return card.jokerVariant === 'harlequin' ? names.harlequin : names.grand;
+  }
+  const lore = getCardLore(card.id);
+  return lore?.character ?? card.name;
+}
+
+function pickBroadsideTitle(
+  deckType: DeckType,
+  cards: PlayingCard[],
+  ties: CardRelationship[],
+  seed: number
+): string {
+  if (ties.length > 0) {
+    const lead = ties[0];
+    return lead.title;
+  }
+  const actors = cards
+    .map((c) => getCardLore(c.id)?.character)
+    .filter((n): n is string => Boolean(n));
+  if (actors.length >= 2) {
+    return `${actors[0]} & ${actors[1]}`;
+  }
+  const domains = Array.from(new Set(cards.map((c) => getSuitDomain(c)))).filter(
+    (d) => d && d !== 'After Closing'
+  );
+  if (domains.length >= 2) {
+    return `${domains[0]} & ${domains[1]}`;
+  }
+  if (actors.length === 1 && domains.length >= 1) {
+    return `${actors[0]} at ${domains[0]}`;
+  }
+  const fallbackTitles: Record<DeckType, readonly string[]> = {
+    standard: ['The River Margin', 'Notes from the Tollhouse', 'After the Timber Settled'],
+    euchre: ['The Uncounted Trick', 'Plumwood After Twelve', 'A Second Glass'],
+    spanish: ['Chalk on the Arch', 'Between Two Gates', 'Lantern Before Bell'],
+    tarot: ['An Uncharted Latitude', 'Below the Astral Line', 'The Plate Turned Late'],
+  };
+  const pool = fallbackTitles[deckType];
+  return pool[seed % pool.length];
+}
+
+function getBeatBridge(role: BeatRole, tone: WitnessToneMeta, seed: number): string {
+  const bridges: Record<BeatRole, readonly string[]> = {
+    Omen: [
+      'It opened with quiet ink.',
+      'First to touch the green cloth was this sign.',
+      'Before any wager stood,',
+    ],
+    Approach: [
+      'Soon after, the margin narrowed.',
+      'A step closer to the lamp,',
+      'Across the second turn,',
+    ],
+    Complication: [
+      'Then the record tangled.',
+      'A second hand laid claim beside the first.',
+      'What looked settled began to drift.',
+    ],
+    Turn: [
+      'Here the evening pivoted.',
+      'At the center of the spread,',
+      'Everything turned on a single mark:',
+    ],
+    Escalation: [
+      'The weight doubled before anyone spoke.',
+      'Still the plate refused to yield.',
+      'Past the safe hour,',
+    ],
+    Reckoning: [
+      'What remained to be answered landed plainly.',
+      'In the end, the balance chose its shape.',
+      'At closing, this much stood:',
+    ],
+    Aftermath: [
+      'Only the watermark lingered once the chairs cleared.',
+      'By morning, only this margin remained.',
+      'Long after the lamps cooled,',
+    ],
+  };
+  const pool = bridges[role];
+  return pool[(seed + tone.dieFace) % pool.length];
+}
+
+function composeBeatProse(
+  card: PlayingCard,
+  role: BeatRole,
+  tone: WitnessToneMeta,
+  domain: string,
+  seed: number,
+  tie?: CardRelationship
+): string {
+  const loreEntry = getCardLore(card.id);
+  const rankReg = getRankRegister(card);
+
+  if (card.isJoker) {
+    const line =
+      card.jokerVariant === 'harlequin'
+        ? DECK_JOKER_INTRUSIONS[card.deckType].harlequin
+        : DECK_JOKER_INTRUSIONS[card.deckType].grand;
+    const base = loreEntry?.lore ?? line;
+    return `${line} ${base}`;
+  }
+
+  const bridge = getBeatBridge(role, tone, seed);
+  const loreText =
+    loreEntry?.lore ??
+    `A plate from ${domain} arrives with the quiet gravity of ${card.name}.`;
+
+  const parts: string[] = [];
+  if (role === 'Omen' && seed % 2 === 0) {
+    parts.push(`${loreText}`);
+  } else {
+    parts.push(`${bridge} ${loreText}`);
+  }
+
+  if (tie && (role === 'Turn' || role === 'Escalation' || role === 'Reckoning')) {
+    const otherId = tie.cards[0] === card.id ? tie.cards[1] : tie.cards[0];
+    const stance = tie.cards[0] === card.id ? tie.fromLabel : tie.toLabel;
+    const otherChar = getCardLore(otherId)?.character;
+    if (otherChar) {
+      parts.push(`Toward ${otherChar}: ${stance.charAt(0).toLowerCase()}${stance.slice(1)}.`);
+    }
+  } else if (role === 'Omen' || role === 'Reckoning') {
+    if (tone.id === 'dry' || tone.id === 'chronicle') {
+      parts.push(rankReg.clause);
+    }
+  }
+
+  if (card.reversed) {
+    const revLine = card.reversedMeaning
+      ? `Turned reversed (${card.reversedMeaning.toLowerCase()}). ${tone.reversalPivot}`
+      : tone.reversalPivot;
+    parts.push(revLine);
+  }
+
+  return parts.join(' ');
+}
+
+function getDominantDeckType(cards: PlayingCard[]): DeckType {
+  if (cards.length === 0) return 'standard';
+  const counts = new Map<DeckType, number>();
+  for (const c of cards) {
+    counts.set(c.deckType, (counts.get(c.deckType) ?? 0) + 1);
+  }
+  let best: DeckType = cards[0].deckType;
+  let max = 0;
+  for (const [dt, count] of counts) {
+    if (count > max) {
+      max = count;
+      best = dt;
+    }
+  }
+  return best;
+}
+
+export function generateBroadsideVignette(
+  cards: PlayingCard[],
+  options: {
+    toneId?: WitnessToneId;
+    dieFace?: number;
+    source?: 'table' | 'daily';
+    dateKey?: string;
+  } = {}
+): BroadsideVignette {
+  const safeCards = cards.length > 0 ? cards : [];
+  const deckType = getDominantDeckType(safeCards);
+  const cycleTitle = DECK_LORE_META[deckType].cycleTitle;
+  const seedBase = hashString(
+    `${options.dateKey ?? 'live'}|${safeCards.map((c) => `${c.id}:${c.reversed ? 'r' : 'u'}`).join(',')}`
+  );
+  const tone = options.toneId
+    ? getToneById(options.toneId)
+    : options.dieFace !== undefined
+    ? getToneByDieFace(options.dieFace)
+    : getToneByDieFace((seedBase % 6) + 1);
+
+  const activeTiesResult = findActiveTablePairings(
+    safeCards.map((card) => ({ card, faceUp: true }))
+  );
+  const matchedRels = activeTiesResult.pairings.map((p) => p.relationship);
+
+  // Map card id -> first matched tie touching it so beats can nod to the tie
+  const tieByCardId = new Map<string, CardRelationship>();
+  for (const rel of matchedRels) {
+    if (!tieByCardId.has(rel.cards[0])) tieByCardId.set(rel.cards[0], rel);
+    if (!tieByCardId.has(rel.cards[1])) tieByCardId.set(rel.cards[1], rel);
+  }
+
+  const roles = getBeatRoles(safeCards.length);
+  const beats: VignetteBeat[] = safeCards.map((card, idx) => {
+    const role = roles[idx] ?? 'Escalation';
+    const domain = getSuitDomain(card);
+    const rankReg = getRankRegister(card);
+    const lore = getCardLore(card.id);
+    const actorName = card.isJoker ? getCardDisplayName(card) : lore?.character;
+    const rel = tieByCardId.get(card.id);
+    const heading = actorName
+      ? `${actorName} · ${domain}`
+      : card.isMajorArcana
+      ? `${card.name}`
+      : `${card.name} · ${domain}`;
+
+    return {
+      index: idx,
+      roman: ROMAN[idx] ?? String(idx + 1),
+      role,
+      cardId: card.id,
+      card,
+      domain,
+      actorName,
+      rankLabel: rankReg.label,
+      heading,
+      prose: composeBeatProse(card, role, tone, domain, seedBase + idx * 17, rel),
+      isReversed: Boolean(card.reversed),
+      isJoker: Boolean(card.isJoker),
+      linkedTieTitle: rel?.title,
+      linkedCategory: rel?.category,
+    };
+  });
+
+  const tieHighlights: BroadsideTieHighlight[] = activeTiesResult.pairings.map((p) => {
+    const rel = p.relationship;
+    return {
+      id: rel.id,
+      title: rel.title,
+      category: rel.category,
+      categoryLabel: RELATIONSHIP_CATEGORY_LABELS[rel.category],
+      cardAId: p.cardA.id,
+      cardBId: p.cardB.id,
+      nameA: getCardDisplayName(p.cardA),
+      nameB: getCardDisplayName(p.cardB),
+      fromLabel: rel.fromLabel,
+      toLabel: rel.toLabel,
+      scene: rel.scene,
+    };
+  });
+
+  const jokerNotes: BroadsideJokerNote[] = activeTiesResult.jokerNotes.map((jn) => ({
+    id: jn.id,
+    jokerId: jn.joker.id,
+    jokerName: getCardDisplayName(jn.joker),
+    courtName: getCardDisplayName(jn.courtCard),
+    title: jn.title,
+    line: jn.line,
+  }));
+
+  const serialNum = String((seedBase % 889) + 111);
+  const title = pickBroadsideTitle(deckType, safeCards, matchedRels, seedBase);
+  const domains = Array.from(new Set(safeCards.map((c) => getSuitDomain(c)))).slice(0, 3);
+  const subtitle = `${cycleTitle} · ${domains.join(' / ')}`;
+  const coda =
+    tieHighlights.length > 0
+      ? `${tieHighlights[0].scene} ${tone.closingLine}`
+      : tone.closingLine;
+
+  return {
+    id: `${options.source ?? 'table'}-${serialNum}-${seedBase.toString(36).slice(0, 6)}`,
+    serial: `NO. ${serialNum}`,
+    title,
+    subtitle,
+    deckType,
+    cycleTitle,
+    tone,
+    epigraph: tone.openingPrefix,
+    beats,
+    tieHighlights,
+    jokerNotes,
+    coda,
+    cardIds: safeCards.map((c) => c.id),
+    createdAt: new Date().toISOString(),
+    source: options.source ?? 'table',
+    dateKey: options.dateKey,
+  };
+}
+
+/**
+ * Generates Today's Broadside deterministically from the calendar date (YYYY-MM-DD).
+ * Picks a linked pair from the Parlor Ledger + one resonant plate from the same
+ * edition so every morning's Archive drawing guarantees a real story.
+ */
+export function generateDailyBroadside(
+  cardsById: Map<string, PlayingCard>,
+  dateInput: Date = new Date()
+): { vignette: BroadsideVignette; cards: PlayingCard[]; dateLabel: string } {
+  const yyyy = dateInput.getFullYear();
+  const mm = String(dateInput.getMonth() + 1).padStart(2, '0');
+  const dd = String(dateInput.getDate()).padStart(2, '0');
+  const dateKey = `${yyyy}-${mm}-${dd}`;
+  const seed = hashString(`riffleroller-daily-${dateKey}`);
+
+  const rel = CARD_RELATIONSHIPS[seed % CARD_RELATIONSHIPS.length];
+  const cardA = cardsById.get(rel.cards[0]);
+  const cardB = cardsById.get(rel.cards[1]);
+
+  // Pick a third resonant plate from the same deck (preferably an Ace, Major Arcana, or numbered omen)
+  const sameDeck = Array.from(cardsById.values()).filter(
+    (c) =>
+      c.deckType === rel.deckType &&
+      c.id !== rel.cards[0] &&
+      c.id !== rel.cards[1] &&
+      !c.isJoker
+  );
+  const omens = sameDeck.filter(
+    (c) => c.shortRank === 'A' || c.isMajorArcana || c.numericValue === 7 || c.numericValue === 9
+  );
+  const pool = omens.length > 0 ? omens : sameDeck;
+  const thirdCard = pool.length > 0 ? pool[(seed >>> 5) % pool.length] : undefined;
+
+  const picked: PlayingCard[] = [];
+  if (thirdCard) picked.push(thirdCard);
+  if (cardA) picked.push(cardA);
+  if (cardB) picked.push(cardB);
+
+  const dateLabel = dateInput.toLocaleDateString('en-US', {
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric',
+  });
+
+  const vignette = generateBroadsideVignette(picked, {
+    source: 'daily',
+    dateKey,
+  });
+
+  return { vignette, cards: picked, dateLabel };
+}
+
+export function formatBroadsidePlainText(v: BroadsideVignette): string {
+  const lines: string[] = [
+    `${v.title.toUpperCase()} — ${v.serial}`,
+    `${v.subtitle} · ${v.tone.label} Register`,
+    '',
+    v.epigraph,
+    '',
+  ];
+  for (const b of v.beats) {
+    lines.push(`${b.roman}. ${b.role.toUpperCase()} — ${b.heading}`);
+    lines.push(b.prose);
+    lines.push('');
+  }
+  if (v.tieHighlights.length > 0) {
+    for (const t of v.tieHighlights) {
+      lines.push(`[${t.categoryLabel.toUpperCase()}] ${t.title}: ${t.nameA} & ${t.nameB}`);
+      lines.push(t.scene);
+      lines.push('');
+    }
+  }
+  lines.push(v.coda);
+  lines.push('— Pressed by Riffleroller™ · The Woodblock Archive');
+  return lines.join('\n');
+}
+
+// ── Personal Chapbook (localStorage persistence) ───────────────────────────
+const CHAPBOOK_KEY = 'riffleroller_chapbook_v1';
+const MAX_CHAPBOOK_ENTRIES = 36;
+
+export interface SavedChapbookEntry {
+  id: string;
+  serial: string;
+  title: string;
+  subtitle: string;
+  deckType: DeckType;
+  toneId: WitnessToneId;
+  cardIds: string[];
+  reversedIds: string[];
+  savedAt: string;
+  excerpt: string;
+}
+
+export function loadChapbook(): SavedChapbookEntry[] {
+  try {
+    const raw = localStorage.getItem(CHAPBOOK_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveChapbookEntry(vignette: BroadsideVignette): SavedChapbookEntry[] {
+  const current = loadChapbook();
+  if (current.some((e) => e.id === vignette.id)) return current;
+  const entry: SavedChapbookEntry = {
+    id: vignette.id,
+    serial: vignette.serial,
+    title: vignette.title,
+    subtitle: vignette.subtitle,
+    deckType: vignette.deckType,
+    toneId: vignette.tone.id,
+    cardIds: vignette.cardIds,
+    reversedIds: vignette.beats.filter((b) => b.isReversed).map((b) => b.cardId),
+    savedAt: new Date().toISOString(),
+    excerpt: vignette.beats[0]?.prose ?? vignette.coda,
+  };
+  const next = [entry, ...current].slice(0, MAX_CHAPBOOK_ENTRIES);
+  try {
+    localStorage.setItem(CHAPBOOK_KEY, JSON.stringify(next));
+  } catch {
+    // ignore storage quota errors gracefully
+  }
+  return next;
+}
+
+export function removeChapbookEntry(id: string): SavedChapbookEntry[] {
+  const next = loadChapbook().filter((e) => e.id !== id);
+  try {
+    localStorage.setItem(CHAPBOOK_KEY, JSON.stringify(next));
+  } catch {
+    // ignore storage quota errors gracefully
+  }
+  return next;
+}

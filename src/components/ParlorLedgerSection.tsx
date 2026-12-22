@@ -11,6 +11,7 @@ import {
   type RelationshipCategory,
 } from '../data/relationships';
 import { CardBackArt, CardFacePlate } from './CardVisual';
+import { LedgerConstellation } from './LedgerConstellation';
 
 interface ParlorLedgerSectionProps {
   cardsById: Map<string, PlayingCard>;
@@ -76,6 +77,7 @@ export const ParlorLedgerSection: React.FC<ParlorLedgerSectionProps> = ({
   const [deckFilter, setDeckFilter] = useState<DeckType | 'all'>('euchre');
   const [categoryFilter, setCategoryFilter] = useState<RelationshipCategory | 'all'>('all');
   const [selectedTieId, setSelectedTieId] = useState<string>('euc-black-bowers');
+  const [ledgerView, setLedgerView] = useState<'index' | 'constellation'>('index');
 
   // Marked Hands state
   const [activeHandId, setActiveHandId] = useState<string>(MARKED_HANDS[0].id);
@@ -218,19 +220,62 @@ export const ParlorLedgerSection: React.FC<ParlorLedgerSectionProps> = ({
               );
             })}
           </div>
-          <span className="font-mono text-[11px] text-[#9F9584] tabular-nums">
-            {filteredRelationships.length} {filteredRelationships.length === 1 ? 'entry' : 'entries'}
-          </span>
+          <div className="flex items-center gap-3">
+            <span className="font-mono text-[11px] text-[#9F9584] tabular-nums">
+              {filteredRelationships.length} {filteredRelationships.length === 1 ? 'entry' : 'entries'}
+            </span>
+            <div
+              role="group"
+              aria-label="Ledger display mode"
+              className="inline-flex rounded-md border border-[#C89B54]/28 bg-[#120F0C] p-0.5 text-[10.5px]"
+            >
+              <button
+                type="button"
+                aria-pressed={ledgerView === 'index'}
+                onClick={() => setLedgerView('index')}
+                className={`rounded px-2 py-0.5 font-medium transition-colors ${
+                  ledgerView === 'index'
+                    ? 'bg-[#C89B54] text-[#14100C]'
+                    : 'text-[#B9B0A0] hover:text-[#F5EFE2]'
+                }`}
+              >
+                Index
+              </button>
+              <button
+                type="button"
+                data-testid="ledger-constellation-toggle"
+                aria-pressed={ledgerView === 'constellation'}
+                onClick={() => setLedgerView('constellation')}
+                className={`rounded px-2 py-0.5 font-medium transition-colors ${
+                  ledgerView === 'constellation'
+                    ? 'bg-[#C89B54] text-[#14100C]'
+                    : 'text-[#B9B0A0] hover:text-[#F5EFE2]'
+                }`}
+              >
+                Constellation
+              </button>
+            </div>
+          </div>
         </div>
 
-        {/* Two-Column Watchmaker Ledger */}
+        {/* Two-Column Watchmaker Ledger (or Interactive Constellation Map + Stage) */}
         {filteredRelationships.length === 0 ? (
           <div className="rounded-xl border border-[#FAF5E8]/10 bg-[#14110E] p-8 text-center text-sm text-[#B9B0A0]">
             No recorded ties match this filter combination.
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-            {/* Ledger Index List */}
+            {ledgerView === 'constellation' ? (
+              <div className="lg:col-span-12">
+                <LedgerConstellation
+                  relationships={filteredRelationships}
+                  cardsById={cardsById}
+                  selectedTieId={activeRelationship?.id}
+                  onSelectTie={(id) => setSelectedTieId(id)}
+                />
+              </div>
+            ) : (
+            /* Ledger Index List */
             <div className="lg:col-span-5 max-h-[540px] overflow-y-auto pr-1 divide-y divide-[#FAF5E8]/10 border-t border-b border-[#FAF5E8]/12">
               {filteredRelationships.map((rel) => {
                 const isSelected = activeRelationship?.id === rel.id;
@@ -284,12 +329,13 @@ export const ParlorLedgerSection: React.FC<ParlorLedgerSectionProps> = ({
                 );
               })}
             </div>
+            )}
 
             {/* Paired Plate Stage */}
             {activeRelationship && cardA && cardB && (
               <div
                 data-testid="ledger-active-pairing"
-                className="lg:col-span-7 flex flex-col justify-between rounded-2xl border border-[#C89B54]/24 bg-[#13100C] p-5 sm:p-7"
+                className={`${ledgerView === 'constellation' ? 'lg:col-span-12' : 'lg:col-span-7'} flex flex-col justify-between rounded-2xl border border-[#C89B54]/24 bg-[#13100C] p-5 sm:p-7`}
               >
                 <div>
                   <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#FAF5E8]/10 pb-3.5">
