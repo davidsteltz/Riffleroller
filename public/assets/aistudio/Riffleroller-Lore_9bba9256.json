@@ -1,0 +1,896 @@
+{
+  "Standard 52": {
+    "Emerald Filigree": {
+      "kind": "back",
+      "lore": "Trace either vine far enough and your finger comes back wet."
+    },
+    "Ace of Spades": {
+      "kind": "pip",
+      "lore": "Beneath the crown, a black spade marks the spot where the river went underground."
+    },
+    "Two of Spades": {
+      "kind": "pip",
+      "lore": "Two diggers put their ears to the clay. Each heard the other’s childhood."
+    },
+    "Three of Spades": {
+      "kind": "pip",
+      "lore": "On the third day the picks rang out in perfect tune."
+    },
+    "Four of Spades": {
+      "kind": "pip",
+      "lore": "Four wells, four ropes, one bucket swinging in the dark below."
+    },
+    "Five of Spades": {
+      "kind": "pip",
+      "lore": "The fifth shovelful came up full of little silver bones."
+    },
+    "Six of Spades": {
+      "kind": "pip",
+      "lore": "Six fathoms down, the gravediggers struck a ceiling."
+    },
+    "Seven of Spades": {
+      "kind": "pip",
+      "lore": "Seven steps led up from the underside of town."
+    },
+    "Eight of Spades": {
+      "kind": "pip",
+      "lore": "Eight bells hung there, green with the breath of fish."
+    },
+    "Nine of Spades": {
+      "kind": "pip",
+      "lore": "At the ninth stroke every widow felt a tug upon her sleeve."
+    },
+    "Ten of Spades": {
+      "kind": "pip",
+      "lore": "Ten men hauled up the rope. Something below was politely letting go."
+    },
+    "Jack of Spades": {
+      "kind": "court",
+      "lore": "He set his axe against the earth and felt a pulse climb the haft.",
+      "character": "Ketu"
+    },
+    "Queen of Spades": {
+      "kind": "court",
+      "lore": "She drove her black staff through the map. A spring rose in the council chamber.",
+      "character": "Amané"
+    },
+    "King of Spades": {
+      "kind": "court",
+      "lore": "He holds the world against his ribs. At night he turns the dry side up.",
+      "character": "Oren"
+    },
+    "Ace of Hearts": {
+      "kind": "pip",
+      "lore": "A single red heart came through the sluice, folded from a love letter."
+    },
+    "Two of Hearts": {
+      "kind": "pip",
+      "lore": "The miller wrote to his drowned wife. Two hands had signed the reply."
+    },
+    "Three of Hearts": {
+      "kind": "pip",
+      "lore": "Three little kisses in a row. Their daughter knew the middle one."
+    },
+    "Four of Hearts": {
+      "kind": "pip",
+      "lore": "Four corners folded inward make a boat fit for a secret."
+    },
+    "Five of Hearts": {
+      "kind": "pip",
+      "lore": "Five years of rain had left the ink quite legible."
+    },
+    "Six of Hearts": {
+      "kind": "pip",
+      "lore": "Six paper boats lay moored among the reeds by morning."
+    },
+    "Seven of Hearts": {
+      "kind": "pip",
+      "lore": "The seventh carried a recipe for wedding cakes."
+    },
+    "Eight of Hearts": {
+      "kind": "pip",
+      "lore": "Eight guests arrived with river silt still clinging to their hems."
+    },
+    "Nine of Hearts": {
+      "kind": "pip",
+      "lore": "Nine times the bride looked back. Her mother waved each time."
+    },
+    "Ten of Hearts": {
+      "kind": "pip",
+      "lore": "At ten the music stopped. Under the floor the dancing went on."
+    },
+    "Jack of Hearts": {
+      "kind": "court",
+      "lore": "One flick of the fan sends a whole fleet of letters downstream.",
+      "character": "Ren"
+    },
+    "Queen of Hearts": {
+      "kind": "court",
+      "lore": "She presses every answer in a book. In spring the binding blooms.",
+      "character": "Lady Peony"
+    },
+    "King of Hearts": {
+      "kind": "court",
+      "lore": "Once a year he reads the names aloud, allowing ample time for answers.",
+      "character": "Jun"
+    },
+    "Ace of Clubs": {
+      "kind": "pip",
+      "lore": "A green shoot nosed through the millstone on the first dry dawn."
+    },
+    "Two of Clubs": {
+      "kind": "pip",
+      "lore": "Two roots took hold of opposite banks and began to pull."
+    },
+    "Three of Clubs": {
+      "kind": "pip",
+      "lore": "Three leaves make a little roof. The first to shelter there was a bee."
+    },
+    "Four of Clubs": {
+      "kind": "pip",
+      "lore": "Four boys climbed the sapling. Four old men came down for supper."
+    },
+    "Five of Clubs": {
+      "kind": "pip",
+      "lore": "Five rings in the wood record a summer no one else remembers."
+    },
+    "Six of Clubs": {
+      "kind": "pip",
+      "lore": "Six nests rocked gently in the windless noon."
+    },
+    "Seven of Clubs": {
+      "kind": "pip",
+      "lore": "Seven black birds flew out, each singing a different reach of water."
+    },
+    "Eight of Clubs": {
+      "kind": "pip",
+      "lore": "Eight villages sent bowls to catch the song."
+    },
+    "Nine of Clubs": {
+      "kind": "pip",
+      "lore": "By the ninth verse the willows had their feet in water."
+    },
+    "Ten of Clubs": {
+      "kind": "pip",
+      "lore": "Ten thousand leaves applauded the return of a single frog."
+    },
+    "Jack of Clubs": {
+      "kind": "court",
+      "lore": "He tied his pennant to a branch. It points upstream in any wind.",
+      "character": "Rafi"
+    },
+    "Queen of Clubs": {
+      "kind": "court",
+      "lore": "The lotus in her lap opens wherever an old well lies buried.",
+      "character": "Nilou"
+    },
+    "King of Clubs": {
+      "kind": "court",
+      "lore": "He gave the forest leave to march. It advanced one orchard that winter.",
+      "character": "Farid"
+    },
+    "Ace of Diamonds": {
+      "kind": "pip",
+      "lore": "The ferryman found a red stone in the lining of his empty purse."
+    },
+    "Two of Diamonds": {
+      "kind": "pip",
+      "lore": "Split in two, the stone showed both shores in miniature."
+    },
+    "Three of Diamonds": {
+      "kind": "pip",
+      "lore": "Three merchants bid for the bank with the better view."
+    },
+    "Four of Diamonds": {
+      "kind": "pip",
+      "lore": "By sundown four fences ran across the riverbed."
+    },
+    "Five of Diamonds": {
+      "kind": "pip",
+      "lore": "Five pennies bought the right to stand where water used to be."
+    },
+    "Six of Diamonds": {
+      "kind": "pip",
+      "lore": "Six more secured a lovely view of someone else’s fence."
+    },
+    "Seven of Diamonds": {
+      "kind": "pip",
+      "lore": "The seventh deed conveyed the rain, should any fall."
+    },
+    "Eight of Diamonds": {
+      "kind": "pip",
+      "lore": "Eight red seals held fast until the first fat drop."
+    },
+    "Nine of Diamonds": {
+      "kind": "pip",
+      "lore": "Nine little waxen suns went spinning out to sea."
+    },
+    "Ten of Diamonds": {
+      "kind": "pip",
+      "lore": "Ten miles downstream, a child bought the river back for a song."
+    },
+    "Jack of Diamonds": {
+      "kind": "court",
+      "lore": "The plume in his cap is the very quill that signed away the rain.",
+      "character": "Perrin"
+    },
+    "Queen of Diamonds": {
+      "kind": "court",
+      "lore": "She wore the last red seal against her heart until it softened.",
+      "character": "Sabine"
+    },
+    "King of Diamonds": {
+      "kind": "court",
+      "lore": "He still collects a toll. To cross, you must teach him one verse.",
+      "character": "Azar"
+    }
+  },
+  "Euchre 24": {
+    "Plum Medallion": {
+      "kind": "back",
+      "lore": "Four chairs around a plumwood table. Turn it over. Five shadows."
+    },
+    "Nine of Spades": {
+      "kind": "pip",
+      "lore": "At nine the clock cleared its throat like a man about to confess."
+    },
+    "Ten of Spades": {
+      "kind": "pip",
+      "lore": "At ten a thin brass key fell into the sugar bowl."
+    },
+    "Jack of Spades": {
+      "kind": "court",
+      "lore": "When Clubs calls, Silas slips next door with the key to midnight.",
+      "character": "Silas Pike"
+    },
+    "Queen of Spades": {
+      "kind": "court",
+      "lore": "Behind her fan she counts the chimes. She has been expecting thirteen.",
+      "character": "Mrs. Vale"
+    },
+    "King of Spades": {
+      "kind": "court",
+      "lore": "He certified the hour dead at eleven. His watch has been in mourning ever since.",
+      "character": "Doctor Bell"
+    },
+    "Ace of Spades": {
+      "kind": "pip",
+      "lore": "The minute hand stood upright in the keyhole, trembling."
+    },
+    "Nine of Hearts": {
+      "kind": "pip",
+      "lore": "Nine bars into the waltz, a familiar heel caught on the rug."
+    },
+    "Ten of Hearts": {
+      "kind": "pip",
+      "lore": "Ten years gone, and still he stepped upon her toes."
+    },
+    "Jack of Hearts": {
+      "kind": "court",
+      "lore": "Call Diamonds and Kit changes keys. His father gets another dance.",
+      "character": "Kit Lark"
+    },
+    "Queen of Hearts": {
+      "kind": "court",
+      "lore": "She keeps her tea quite still while the dead ask her to dance.",
+      "character": "Mrs. Lark"
+    },
+    "King of Hearts": {
+      "kind": "court",
+      "lore": "He raises a glass to his widow. This time she can see him.",
+      "character": "August Lark"
+    },
+    "Ace of Hearts": {
+      "kind": "pip",
+      "lore": "One small wet ring on the piano outlasted the entire affair."
+    },
+    "Nine of Clubs": {
+      "kind": "pip",
+      "lore": "Nine leaves of clover, gathered where the church clock casts its hands."
+    },
+    "Ten of Clubs": {
+      "kind": "pip",
+      "lore": "Ten drops in the pot will steep a minute into June."
+    },
+    "Jack of Clubs": {
+      "kind": "court",
+      "lore": "When Spades calls, Robin grafts a second spring onto the minute hand.",
+      "character": "Robin Moss"
+    },
+    "Queen of Clubs": {
+      "kind": "court",
+      "lore": "She pours the missing hour into four cups and leaves the pot for August.",
+      "character": "Aunt Rue"
+    },
+    "King of Clubs": {
+      "kind": "court",
+      "lore": "He felled the plum tree. Every chair he made from it remembers wind.",
+      "character": "Gideon Moss"
+    },
+    "Ace of Clubs": {
+      "kind": "pip",
+      "lore": "A twig put out one tentative blossom in the arm of the empty chair."
+    },
+    "Nine of Diamonds": {
+      "kind": "pip",
+      "lore": "Nine rubies in a velvet case. Each holds a little moving flame."
+    },
+    "Ten of Diamonds": {
+      "kind": "pip",
+      "lore": "The tenth is warm enough to hatch."
+    },
+    "Jack of Diamonds": {
+      "kind": "court",
+      "lore": "When Hearts calls, Jules cuts a fiddle string free of the ruby.",
+      "character": "Jules Flint"
+    },
+    "Queen of Diamonds": {
+      "kind": "court",
+      "lore": "She paid for one more hour with the diamond meant for her wedding.",
+      "character": "Clara Flint"
+    },
+    "King of Diamonds": {
+      "kind": "court",
+      "lore": "Through his brass glass he saw a star go out above the Larks’ front room.",
+      "character": "Professor Vesper"
+    },
+    "Ace of Diamonds": {
+      "kind": "pip",
+      "lore": "At midnight a red spark settled in the hollow of her ring."
+    }
+  },
+  "Baraja Española": {
+    "Granada Crimson": {
+      "kind": "back",
+      "lore": "A mason hid a road in the red tiles. Follow it barefoot at dusk."
+    },
+    "As de Oros": {
+      "kind": "pip",
+      "lore": "A star fell into the mint. Every coin since bears the bruise."
+    },
+    "Dos de Oros": {
+      "kind": "pip",
+      "lore": "Two triangles met in the gold, one mountain, one well."
+    },
+    "Tres de Oros": {
+      "kind": "pip",
+      "lore": "Three masons drew the city round the coin with a length of string."
+    },
+    "Cuatro de Oros": {
+      "kind": "pip",
+      "lore": "Four streets ran straight as rulers until they met the fig tree."
+    },
+    "Cinco de Oros": {
+      "kind": "pip",
+      "lore": "The fifth street curled around it like a sleeping dog."
+    },
+    "Seis de Oros": {
+      "kind": "pip",
+      "lore": "Six gates they built, one for each bright point."
+    },
+    "Siete de Oros": {
+      "kind": "pip",
+      "lore": "On the seventh morning the city woke with every gate bricked shut."
+    },
+    "Ocho de Oros": {
+      "kind": "pip",
+      "lore": "Eight petals in the pavement marked the place the mason knelt."
+    },
+    "Nueve de Oros": {
+      "kind": "pip",
+      "lore": "His daughter found nine gold coins beneath his tongue."
+    },
+    "Sota de Oros": {
+      "kind": "court",
+      "lore": "He walks beneath the arch each day, wearing a path through solid stone.",
+      "character": "Tomás"
+    },
+    "Caballo de Oros": {
+      "kind": "court",
+      "lore": "Her horse rears where the road continues up the wall.",
+      "character": "Estrella"
+    },
+    "Rey de Oros": {
+      "kind": "court",
+      "lore": "He paid to keep the world outside. Now he offers twice as much for news.",
+      "character": "Don Baltasar"
+    },
+    "As de Copas": {
+      "kind": "pip",
+      "lore": "One gap in the wall. Just wide enough to pass a cup."
+    },
+    "Dos de Copas": {
+      "kind": "pip",
+      "lore": "Two strangers drank by turns and learned each other’s thirst."
+    },
+    "Tres de Copas": {
+      "kind": "pip",
+      "lore": "On the third night the cup came back with a sprig of mint."
+    },
+    "Cuatro de Copas": {
+      "kind": "pip",
+      "lore": "Four words scratched beneath the rim. “My garden misses you.”"
+    },
+    "Cinco de Copas": {
+      "kind": "pip",
+      "lore": "Five summers earlier, the wall had split a courtyard down the middle."
+    },
+    "Seis de Copas": {
+      "kind": "pip",
+      "lore": "Six pomegranate trees on one side, all their shade on the other."
+    },
+    "Siete de Copas": {
+      "kind": "pip",
+      "lore": "Seven seeds rolled through the gap in a little boat of rind."
+    },
+    "Ocho de Copas": {
+      "kind": "pip",
+      "lore": "Eight hands took turns cupping water round the roots."
+    },
+    "Nueve de Copas": {
+      "kind": "pip",
+      "lore": "Nine red flowers leaned toward the unseen garden."
+    },
+    "Sota de Copas": {
+      "kind": "court",
+      "lore": "She holds the cup to her ear. Somewhere her sister is washing the dishes.",
+      "character": "Inés"
+    },
+    "Caballo de Copas": {
+      "kind": "court",
+      "lore": "He rides the length of the wall, lifting a toast at every kitchen window.",
+      "character": "Beltrán"
+    },
+    "Rey de Copas": {
+      "kind": "court",
+      "lore": "Her first decree made thirst sufficient proof of citizenship.",
+      "character": "Doña Alba"
+    },
+    "As de Espadas": {
+      "kind": "pip",
+      "lore": "A blade slid through the mortar and came back smelling of oranges."
+    },
+    "Dos de Espadas": {
+      "kind": "pip",
+      "lore": "A second slit let in a ribbon of afternoon."
+    },
+    "Tres de Espadas": {
+      "kind": "pip",
+      "lore": "Three children took turns wearing it across their eyes."
+    },
+    "Cuatro de Espadas": {
+      "kind": "pip",
+      "lore": "Four guards drew steel to measure the offending light."
+    },
+    "Cinco de Espadas": {
+      "kind": "pip",
+      "lore": "Five inches wide, the captain wrote. Of unknown depth."
+    },
+    "Seis de Espadas": {
+      "kind": "pip",
+      "lore": "Six blades laid flat made a shelf for the bread."
+    },
+    "Siete de Espadas": {
+      "kind": "pip",
+      "lore": "Seven loaves passed out. A warm stack of letters came in."
+    },
+    "Ocho de Espadas": {
+      "kind": "pip",
+      "lore": "Eight soldiers recognized the hand of the same old schoolmaster."
+    },
+    "Nueve de Espadas": {
+      "kind": "pip",
+      "lore": "At nine the garrison sat down to practice its penmanship."
+    },
+    "Sota de Espadas": {
+      "kind": "court",
+      "lore": "He polished his sword until his mother could see him round the corner.",
+      "character": "Tavi"
+    },
+    "Caballo de Espadas": {
+      "kind": "court",
+      "lore": "One sweep of her blade sends a flash of sunlight clear across the valley.",
+      "character": "Cora"
+    },
+    "Rey de Espadas": {
+      "kind": "court",
+      "lore": "He read the schoolmaster’s letter twice. Even kings forget where to put the accent.",
+      "character": "Amaru"
+    },
+    "As de Bastos": {
+      "kind": "pip",
+      "lore": "An oak took root in the handle of a discarded club."
+    },
+    "Dos de Bastos": {
+      "kind": "pip",
+      "lore": "Two new leaves appeared on the wrong side of the wall."
+    },
+    "Tres de Bastos": {
+      "kind": "pip",
+      "lore": "Three cracks ran down through the mortar, green at the edges."
+    },
+    "Cuatro de Bastos": {
+      "kind": "pip",
+      "lore": "Four stonemasons came with ladders and stayed to pick figs."
+    },
+    "Cinco de Bastos": {
+      "kind": "pip",
+      "lore": "Five fingers fit the first crack. A shoulder fit the next."
+    },
+    "Seis de Bastos": {
+      "kind": "pip",
+      "lore": "Six gates swung wide on hinges made of living wood."
+    },
+    "Siete de Bastos": {
+      "kind": "pip",
+      "lore": "Seven families claimed the tree. Each had a childhood carving to prove it."
+    },
+    "Ocho de Bastos": {
+      "kind": "pip",
+      "lore": "Eight streets now lead to a single table."
+    },
+    "Nueve de Bastos": {
+      "kind": "pip",
+      "lore": "Nine coins hang there in the branches, chiming when the plates are cleared."
+    },
+    "Sota de Bastos": {
+      "kind": "court",
+      "lore": "She knew her father’s work by the little road he always left through the tiles.",
+      "character": "Aldonza"
+    },
+    "Caballo de Bastos": {
+      "kind": "court",
+      "lore": "He rode out laughing with a branch in hand. Behind him an avenue sprang up.",
+      "character": "Sancho"
+    },
+    "Rey de Bastos": {
+      "kind": "court",
+      "lore": "Each spring he prunes his scepter and gives the cuttings away.",
+      "character": "Melchor"
+    }
+  },
+  "Tarot 78": {
+    "Astral Indigo": {
+      "kind": "back",
+      "lore": "The heavens as seen from the other side of a well."
+    },
+    "The Fool": {
+      "kind": "Major Arcana",
+      "lore": "I left a stone to hold my place and stepped into the blue."
+    },
+    "The Magician": {
+      "kind": "Major Arcana",
+      "lore": "From the contents of my pockets he made a workable dawn."
+    },
+    "The High Priestess": {
+      "kind": "Major Arcana",
+      "lore": "She read the page I thought I’d left blank."
+    },
+    "The Empress": {
+      "kind": "Major Arcana",
+      "lore": "She tucked the sun beneath her apron till the last green tomato blushed."
+    },
+    "The Emperor": {
+      "kind": "Major Arcana",
+      "lore": "He laid the cornerstone himself. You can still see the thumbprint in the law."
+    },
+    "The Hierophant": {
+      "kind": "Major Arcana",
+      "lore": "My teacher taught me how to sing the spaces where his teacher had to breathe."
+    },
+    "The Lovers": {
+      "kind": "Major Arcana",
+      "lore": "At the fork we chose each other. The road took some convincing."
+    },
+    "The Chariot": {
+      "kind": "Major Arcana",
+      "lore": "I gave each horse a different fear and held the reins between them."
+    },
+    "Strength": {
+      "kind": "Major Arcana",
+      "lore": "She waited with the lion till the thunder passed."
+    },
+    "The Hermit": {
+      "kind": "Major Arcana",
+      "lore": "All winter he trimmed the wick of a single question."
+    },
+    "Wheel of Fortune": {
+      "kind": "Major Arcana",
+      "lore": "For one bright instant the beggar at the rim could see beyond the king."
+    },
+    "Justice": {
+      "kind": "Major Arcana",
+      "lore": "She weighed the loaf against the hunger and sent for a larger scale."
+    },
+    "The Hanged Man": {
+      "kind": "Major Arcana",
+      "lore": "Below my dangling head, the roots made constellations."
+    },
+    "Death": {
+      "kind": "Major Arcana",
+      "lore": "The tailor took my measure once more, then let the whole seam out."
+    },
+    "Temperance": {
+      "kind": "Major Arcana",
+      "lore": "Between her cups the river learned to flow both ways."
+    },
+    "The Devil": {
+      "kind": "Major Arcana",
+      "lore": "He let me name my price. How proud I was of the bargain."
+    },
+    "The Tower": {
+      "kind": "Major Arcana",
+      "lore": "Lightning split the steeple. We could see for miles from the kitchen."
+    },
+    "The Star": {
+      "kind": "Major Arcana",
+      "lore": "One small light survived the fall. I walked by it for years."
+    },
+    "The Moon": {
+      "kind": "Major Arcana",
+      "lore": "Something wearing my reflection reached the far bank first."
+    },
+    "The Sun": {
+      "kind": "Major Arcana",
+      "lore": "We hung our wet clothes on the line and laughed to see how small we were."
+    },
+    "Judgement": {
+      "kind": "Major Arcana",
+      "lore": "Someone called my childhood name. Every age of me stood up."
+    },
+    "The World": {
+      "kind": "Major Arcana",
+      "lore": "I found my stone. Beneath it, a whole green world of little feet."
+    },
+    "Ace of Wands": {
+      "kind": "pip",
+      "lore": "The first spark landed in the palm of a stagehand."
+    },
+    "Two of Wands": {
+      "kind": "pip",
+      "lore": "From the roof he could see two towns and only one sunset to spend."
+    },
+    "Three of Wands": {
+      "kind": "pip",
+      "lore": "Three painted ships set sail across a bedsheet sea."
+    },
+    "Four of Wands": {
+      "kind": "pip",
+      "lore": "Four poles, a wedding canopy, a theater by nightfall."
+    },
+    "Five of Wands": {
+      "kind": "pip",
+      "lore": "Five boys auditioned for the storm. The roof went to the youngest."
+    },
+    "Six of Wands": {
+      "kind": "pip",
+      "lore": "They carried him home in triumph on a door."
+    },
+    "Seven of Wands": {
+      "kind": "pip",
+      "lore": "Alone upon the boards, he held seven winds at bay."
+    },
+    "Eight of Wands": {
+      "kind": "pip",
+      "lore": "Eight swallows shot through the curtain on cue."
+    },
+    "Nine of Wands": {
+      "kind": "pip",
+      "lore": "The old prompter stood bandaged in the wings, ready with the next gust."
+    },
+    "Ten of Wands": {
+      "kind": "pip",
+      "lore": "He carried the whole forest home on his back after the show."
+    },
+    "Page of Wands": {
+      "kind": "court",
+      "lore": "A flower behind her ear, she asks the audience for a match.",
+      "character": "Luma"
+    },
+    "Knight of Wands": {
+      "kind": "court",
+      "lore": "He rides ahead of the players, promising fire to towns still damp with grief.",
+      "character": "Sirocco"
+    },
+    "Queen of Wands": {
+      "kind": "court",
+      "lore": "The sunflower at her waist turns toward the shyest child in the room.",
+      "character": "Marisol"
+    },
+    "King of Wands": {
+      "kind": "court",
+      "lore": "He can fill a hall with a whisper. Once he filled it with wolves.",
+      "character": "Bram"
+    },
+    "Ace of Cups": {
+      "kind": "pip",
+      "lore": "A cup left out in the rain overflowed with salt water."
+    },
+    "Two of Cups": {
+      "kind": "pip",
+      "lore": "We drank to our meeting from the two halves of a shell."
+    },
+    "Three of Cups": {
+      "kind": "pip",
+      "lore": "Three sisters sang so well together the tide stayed for supper."
+    },
+    "Four of Cups": {
+      "kind": "pip",
+      "lore": "A fourth place set for someone still watching the horizon."
+    },
+    "Five of Cups": {
+      "kind": "pip",
+      "lore": "Three cups overturned. Two stood full of stars behind him."
+    },
+    "Six of Cups": {
+      "kind": "pip",
+      "lore": "We were six again, selling the sea by the spoonful."
+    },
+    "Seven of Cups": {
+      "kind": "pip",
+      "lore": "Seven sails in the mist. I married a different stranger aboard each one."
+    },
+    "Eight of Cups": {
+      "kind": "pip",
+      "lore": "At low tide he left the good china and walked out to sea."
+    },
+    "Nine of Cups": {
+      "kind": "pip",
+      "lore": "Nine cups on the mantel, and at last enough chairs."
+    },
+    "Ten of Cups": {
+      "kind": "pip",
+      "lore": "Under the rainbow the children argued over who got to be the rain."
+    },
+    "Page of Cups": {
+      "kind": "court",
+      "lore": "A fish brings Minnow the shipping news in exchange for gossip about birds.",
+      "character": "Minnow"
+    },
+    "Knight of Cups": {
+      "kind": "court",
+      "lore": "He travels with a cup of open sea for anyone who misses home.",
+      "character": "Elian"
+    },
+    "Queen of Cups": {
+      "kind": "court",
+      "lore": "She listens till the smallest sorrow grows a shell of its own.",
+      "character": "Nacre"
+    },
+    "King of Cups": {
+      "kind": "court",
+      "lore": "In heavy weather he sits at the head of the table and passes the soup.",
+      "character": "Pelago"
+    },
+    "Ace of Swords": {
+      "kind": "pip",
+      "lore": "One clean stroke divided what was said from what was meant."
+    },
+    "Two of Swords": {
+      "kind": "pip",
+      "lore": "Two witnesses faced the sea and swore it was a wall."
+    },
+    "Three of Swords": {
+      "kind": "pip",
+      "lore": "Three words went through me. “You were right.”"
+    },
+    "Four of Swords": {
+      "kind": "pip",
+      "lore": "For four days the court adjourned to let a wounded sentence rest."
+    },
+    "Five of Swords": {
+      "kind": "pip",
+      "lore": "The victor gathered up the fallen blades. Nobody stayed for his speech."
+    },
+    "Six of Swords": {
+      "kind": "pip",
+      "lore": "We ferried six sharp questions across the strait in silence."
+    },
+    "Seven of Swords": {
+      "kind": "pip",
+      "lore": "The thief made off with five fine arguments and left the two that mattered."
+    },
+    "Eight of Swords": {
+      "kind": "pip",
+      "lore": "Eight blades fenced her in. She heard an open gate creak in the wind."
+    },
+    "Nine of Swords": {
+      "kind": "pip",
+      "lore": "At night each word I swallowed took a seat beside my bed."
+    },
+    "Ten of Swords": {
+      "kind": "pip",
+      "lore": "By dawn they’d killed the rumor ten times over. Its children thrived."
+    },
+    "Page of Swords": {
+      "kind": "court",
+      "lore": "Pip heard the wind change its testimony before the weathervane did.",
+      "character": "Pip"
+    },
+    "Knight of Swords": {
+      "kind": "court",
+      "lore": "Halfway through the charge he overtook the sound of his own command.",
+      "character": "Gale"
+    },
+    "Queen of Swords": {
+      "kind": "court",
+      "lore": "She struck a single word from the verdict. A hundred prisoners went home.",
+      "character": "Vera"
+    },
+    "King of Swords": {
+      "kind": "court",
+      "lore": "He sentenced the wind to turn the mill and paid it in flour.",
+      "character": "Solon"
+    },
+    "Ace of Pentacles": {
+      "kind": "pip",
+      "lore": "A gold piece lay in the furrow where the first loaf would grow."
+    },
+    "Two of Pentacles": {
+      "kind": "pip",
+      "lore": "Two pennies danced from hand to hand all through the lean season."
+    },
+    "Three of Pentacles": {
+      "kind": "pip",
+      "lore": "A mason, a potter and a baker built a sun you could open."
+    },
+    "Four of Pentacles": {
+      "kind": "pip",
+      "lore": "Four coins under his pillow kept him awake guarding his dreams."
+    },
+    "Five of Pentacles": {
+      "kind": "pip",
+      "lore": "Five cold fingers drew a loaf upon the frosted glass."
+    },
+    "Six of Pentacles": {
+      "kind": "pip",
+      "lore": "The baker weighed the bread. His daughter tipped the scales."
+    },
+    "Seven of Pentacles": {
+      "kind": "pip",
+      "lore": "Seven weeks he watched the wheat rehearse its bow."
+    },
+    "Eight of Pentacles": {
+      "kind": "pip",
+      "lore": "By the eighth loaf her hands knew what the recipe forgot."
+    },
+    "Nine of Pentacles": {
+      "kind": "pip",
+      "lore": "She ate a pear against the orchard wall, right down to the little wooden stars."
+    },
+    "Ten of Pentacles": {
+      "kind": "pip",
+      "lore": "Ten at table, and the youngest already knows where the spare key hangs."
+    },
+    "Page of Pentacles": {
+      "kind": "court",
+      "lore": "He studies the ridges of a coin for signs of good plowing.",
+      "character": "Ansel"
+    },
+    "Knight of Pentacles": {
+      "kind": "court",
+      "lore": "The slowest rider in the realm arrives each year exactly with the harvest.",
+      "character": "Rowan"
+    },
+    "Queen of Pentacles": {
+      "kind": "court",
+      "lore": "She wears the hedgerow in her hair. Small birds come to court with petitions.",
+      "character": "Pomona"
+    },
+    "King of Pentacles": {
+      "kind": "court",
+      "lore": "He put his face on every loaf. By noon the sparrows know him well.",
+      "character": "Barley"
+    }
+  },
+  "Parlor Jokers": {
+    "Grand Joker I": {
+      "kind": "Jokers",
+      "lore": "He stole a bell from every ending. Listen when he walks."
+    },
+    "Harlequin Joker II": {
+      "kind": "Jokers",
+      "lore": "When the last player goes home, he takes his lantern under the table to look for fallen stars."
+    }
+  }
+}

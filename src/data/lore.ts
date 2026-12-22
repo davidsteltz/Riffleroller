@@ -1,0 +1,331 @@
+import type { DeckType } from '../engine/decks';
+
+export interface CardLoreEntry {
+  lore: string;
+  character?: string;
+}
+
+export const ARCHIVE_EPIGRAPH =
+  'The printer swore he cut only what he saw. Asked where he’d seen such things, he turned the deck face down.';
+
+export const DECK_LORE_META: Record<
+  DeckType | 'jokers',
+  {
+    cycleTitle: string;
+    suitSubtitles: Record<string, string>;
+  }
+> = {
+  standard: {
+    cycleTitle: 'The River That Left Its Bed',
+    suitSubtitles: {
+      Spades: 'The Bed',
+      Hearts: 'The Letters',
+      Clubs: 'The Timber',
+      Diamonds: 'The Toll',
+    },
+  },
+  euchre: {
+    cycleTitle: 'The Stolen Hour',
+    suitSubtitles: {
+      Spades: 'The Clock',
+      Hearts: 'The Last Waltz',
+      Clubs: 'The Remedy',
+      Diamonds: 'The Price',
+    },
+  },
+  spanish: {
+    cycleTitle: 'The City of Six Gates',
+    suitSubtitles: {
+      Oros: 'The Walls',
+      Copas: 'One Opening',
+      Espadas: 'Two Openings',
+      Bastos: 'Three Openings',
+    },
+  },
+  tarot: {
+    cycleTitle: 'The Sky Beneath the Table',
+    suitSubtitles: {
+      'Major Arcana': 'The Long Way Home',
+      Wands: 'The House of Footlights',
+      Cups: 'The House by the Sea',
+      Swords: 'The Trial of the Wind',
+      Pentacles: 'The Ledger’s Almanac',
+    },
+  },
+  jokers: {
+    cycleTitle: 'Keepers of the Archive',
+    suitSubtitles: {
+      Grand: 'After Closing',
+      Harlequin: 'After Closing',
+    },
+  },
+};
+
+export const BACK_LORE: Record<DeckType, string> = {
+  standard: 'Trace either vine far enough and your thumb comes back damp with river ink.',
+  spanish: 'A mason hid a narrow road in the crimson tiles. Walk it barefoot at dusk.',
+  tarot: 'The heavens as charted from the bottom of an unmapped well.',
+  euchre: 'Four chairs around a plumwood table. Turn it over. Five shadows.',
+};
+
+/**
+ * Complete Riffleroller™ lore catalogue calibrated to the parlor-noir & quiet-impossibility brief:
+ * smoked walnut, ledger ink, brass instruments, restrained tension, and tactile verbs.
+ */
+export const CARD_LORE: Record<string, CardLoreEntry> = {
+  // ── Parlor Jokers · Keepers of the Archive ───────────────────────────────
+  'joker-standard-1': {
+    lore: 'He lifted a bell from every finished hand. Listen when he crosses the slate.',
+  },
+  'joker-standard-2': {
+    lore: 'When the last glass dries, he takes a brass lantern beneath the table to sort fallen stars.',
+  },
+
+  // ── Standard 52 · The River That Left Its Bed ────────────────────────────
+  // Spades — The Bed
+  'std-spades-a': { lore: 'Beneath the crown, a black spade marks where the river dropped below the timberline.' },
+  'std-spades-2': { lore: 'Two surveyors pressed their ears to the clay. Each heard the other’s unfinished debt.' },
+  'std-spades-3': { lore: 'On the third night the steel picks struck pitch-true across three shafts.' },
+  'std-spades-4': { lore: 'Four plumb lines, four brass winches, one iron bucket swinging in the dark below.' },
+  'std-spades-5': { lore: 'The fifth shovel brought up hairline fractures mended cleanly with lead and gold.' },
+  'std-spades-6': { lore: 'Six fathoms down, the excavation struck a riveted ceiling.' },
+  'std-spades-7': { lore: 'Seven slate steps led up from the blueprint nobody signed.' },
+  'std-spades-8': { lore: 'Eight bronze bells hung there, oxidized green from a tide that never made the charts.' },
+  'std-spades-9': { lore: 'At the ninth stroke, every sleeve on the terrace felt a cold quarter-inch tug.' },
+  'std-spades-10': { lore: 'Ten men hauled the cable taut. Something beneath the slate politely let go.' },
+  'std-spades-j': { character: 'Ketu', lore: 'He set his hatchet against the bedrock and counted the pulse climbing the ash haft.' },
+  'std-spades-q': { character: 'Amané', lore: 'She drove a dark ferrule straight through the survey map. Water rose inside the boardroom.' },
+  'std-spades-k': { character: 'Oren', lore: 'He folds the district against his ribs. After midnight he turns the dry side up.' },
+
+  // Hearts — The Letters
+  'std-hearts-a': { lore: 'One crimson seal came through the sluice gate, pressed onto a folded confession.' },
+  'std-hearts-2': { lore: 'The miller mailed a ledger page to his drowned wife. Two hands countersigned the reply.' },
+  'std-hearts-3': { lore: 'Three wax dots in a margin. Their daughter knew which one meant stay.' },
+  'std-hearts-4': { lore: 'Four crisp creases turn a broadsheet into a hull fit for contraband.' },
+  'std-hearts-5': { lore: 'Five winters beneath the grate left the iron-gall ink sharp as the day it dried.' },
+  'std-hearts-6': { lore: 'Six folded dispatches lay moored beside the brick weir by first light.' },
+  'std-hearts-7': { lore: 'The seventh bore a cipher tucked neatly beneath a smudged coffee ring.' },
+  'std-hearts-8': { lore: 'Eight guests signed the parlor book with river silt drying on their wool cuffs.' },
+  'std-hearts-9': { lore: 'Nine glances back down the hall. The watchman dipped his lamp each time.' },
+  'std-hearts-10': { lore: 'At ten the phonograph wound down. Beneath the floorboards, the waltz kept time.' },
+  'std-hearts-j': { character: 'Ren', lore: 'One flick of a gloved wrist sends a quiet fleet of coded slips downstream.' },
+  'std-hearts-q': { character: 'Lady Peony', lore: 'She presses every unmailed answer inside heavy cotton stock. In spring the spine softens.' },
+  'std-hearts-k': { character: 'Jun', lore: 'Once a year he reads the ledger names aloud, granting el peso del silencio to whoever answers.' },
+
+  // Clubs — The Timber
+  'std-clubs-a': { lore: 'A single green shoot cracked the millstone on the first dry dawn.' },
+  'std-clubs-2': { lore: 'Two oak roots bolted opposite stone banks and began to pull.' },
+  'std-clubs-3': { lore: 'Three notches cut in smoked walnut mark a draft no surveyor would enter twice.' },
+  'std-clubs-4': { lore: 'Four apprentices climbed the scaffolding. Four gray-haired foremen came down for rye.' },
+  'std-clubs-5': { lore: 'Five tight rings in the beam record a summer missing from the almanac.' },
+  'std-clubs-6': { lore: 'Six plumb bobs hung dead still beneath the windless rafters.' },
+  'std-clubs-7': { lore: 'Seven iron relays ticked out a cadence borrowed from seven reaches of the channel.' },
+  'std-clubs-8': { lore: 'Eight parishes set copper funnels in the eaves to catch the signal.' },
+  'std-clubs-9': { lore: 'By the ninth hour the pier pilings stood ankle-deep again.' },
+  'std-clubs-10': { lore: 'Ten thousand rings of grain held the line when the floodwall gave an inch.' },
+  'std-clubs-j': { character: 'Rafi', lore: 'He lashed his pennant to a blackened timber. It points upstream regardless of the gale.' },
+  'std-clubs-q': { character: 'Nilou', lore: 'The carved blossom on her knee opens wherever an unmapped cistern waits below the floor.' },
+  'std-clubs-k': { character: 'Farid', lore: 'He gave the timberline leave to cross the fence. By thaw it owned the lower orchard.' },
+
+  // Diamonds — The Toll
+  'std-diamonds-a': { lore: 'The ferryman pulled a faceted carmine stone from the lining of a dry purse.' },
+  'std-diamonds-2': { lore: 'Split along the grain, the stone held both riverbanks in exact scale.' },
+  'std-diamonds-3': { lore: 'Three syndicates bid for the east bank solely to control the lamp line.' },
+  'std-diamonds-4': { lore: 'By sundown four iron gates spanned the dry gravel bed.' },
+  'std-diamonds-5': { lore: 'Five silver cents bought standing room where the current used to turn.' },
+  'std-diamonds-6': { lore: 'Six more bought a clear view through the rival office’s frosted glass.' },
+  'std-diamonds-7': { lore: 'The seventh deed assigned the rain rights, stamped in oxblood wax.' },
+  'std-diamonds-8': { lore: 'Eight crimson seals held tight until the first heavy drop struck the glass.' },
+  'std-diamonds-9': { lore: 'Nine weighted tokens slid down the brass chute and never struck bottom.' },
+  'std-diamonds-10': { lore: 'Ten miles downstream, an unnamed clerk bought the channel back at par.' },
+  'std-diamonds-j': { character: 'Perrin', lore: 'The stiff quill tucked behind his band is the exact nib that signed away the rain.' },
+  'std-diamonds-q': { character: 'Sabine', lore: 'She kept the last red seal pressed inside her lapel until the wax took her pulse.' },
+  'std-diamonds-k': { character: 'Azar', lore: 'He still takes toll at the landing. Coin buys passage; a true verse buys silence.' },
+
+  // ── Euchre 24 · The Stolen Hour ──────────────────────────────────────────
+  // Spades — The Clock
+  'euc-spades-9': { lore: 'At nine the mantel clock cleared its throat like a witness ready to deal.' },
+  'euc-spades-10': { lore: 'At ten a narrow brass key slipped quietly into the sugar bowl.' },
+  'euc-spades-j': { character: 'Silas Pike', lore: 'When Clubs is trump, Silas slips next door holding the spare key to midnight.' },
+  'euc-spades-q': { character: 'Mrs. Vale', lore: 'Behind her black silk fan she counts the chimes. She has always been waiting on thirteen.' },
+  'euc-spades-k': { character: 'Doctor Bell', lore: 'He certified the hour dead at eleven. His pocket watch has kept mourning since.' },
+  'euc-spades-a': { lore: 'The minute hand stood upright in the keyhole, ticking half a beat slow.' },
+
+  // Hearts — The Last Waltz
+  'euc-hearts-9': { lore: 'Nine bars into the waltz, a familiar boot heel caught the edge of the rug.' },
+  'euc-hearts-10': { lore: 'Ten years buried, and his left shoulder still carried the same tilt.' },
+  'euc-hearts-j': { character: 'Kit Lark', lore: 'Call Diamonds and Kit shifts keys. His father gets one unhurried turn across the floor.' },
+  'euc-hearts-q': { character: 'Mrs. Lark', lore: 'She keeps her teacup level while the absent ask to cut in.' },
+  'euc-hearts-k': { character: 'August Lark', lore: 'He raises rye to his widow. For the length of one trick, she can see the glass.' },
+  'euc-hearts-a': { lore: 'One pale water ring on the mahogany lid outlasted the entire affair.' },
+
+  // Clubs — The Remedy
+  'euc-clubs-9': { lore: 'Nine dry trefoils clipped where the belfry shadow cuts the stone.' },
+  'euc-clubs-10': { lore: 'Ten measured drops in dark glass turn a winter minute back to June.' },
+  'euc-clubs-j': { character: 'Robin Moss', lore: 'When Spades calls, Robin pins a second hairspring onto the minute hand.' },
+  'euc-clubs-q': { character: 'Aunt Rue', lore: 'She divides the missing hour into four cups and leaves the pot on the burner for August.' },
+  'euc-clubs-k': { character: 'Gideon Moss', lore: 'He milled the plumwood down himself. Every chair remembers the wind that took it.' },
+  'euc-clubs-a': { lore: 'One pale bud pushed through the mortise seam of the empty chair.' },
+
+  // Diamonds — The Price
+  'euc-diamonds-9': { lore: 'Nine cut garnets in oiled velvet. Each holds a small unmoving pilot light.' },
+  'euc-diamonds-10': { lore: 'The tenth sits warm enough in the palm to bend a brass caliper.' },
+  'euc-diamonds-j': { character: 'Jules Flint', lore: 'When Hearts calls, Jules draws a fine wire clean free of the setting.' },
+  'euc-diamonds-q': { character: 'Clara Flint', lore: 'She settled the bill for one more hour with the stone bought for her ring.' },
+  'euc-diamonds-k': { character: 'Professor Vesper', lore: 'Through his tarnished refractor he logged one star dropping behind the Larks’ roofline.' },
+  'euc-diamonds-a': { lore: 'At midnight a dark red ember cooled cleanly inside the empty prong.' },
+
+  // ── Baraja Española · The City of Six Gates ──────────────────────────────
+  // Oros — The Walls
+  'esp-oros-1': { lore: 'Meteorite iron hit the mint once. Every gold piece since carries the bruise.' },
+  'esp-oros-2': { lore: 'Two triangles locked in relief—one mountain crest, one dry well.' },
+  'esp-oros-3': { lore: 'Three masons laid out the avenue around the coin with chalk line and plumb.' },
+  'esp-oros-4': { lore: 'Four avenues ran dead straight until the masonry met the fig root.' },
+  'esp-oros-5': { lore: 'The fifth turned quiet and narrow, hugging the mortar out of sight.' },
+  'esp-oros-6': { lore: 'Six iron gates they hung—one aligned to each point of the stamped star.' },
+  'esp-oros-7': { lore: 'On the seventh dawn, every bolt slid home from the inside.' },
+  'esp-oros-8': { lore: 'Eight brass rivets in the flagstone mark where the surveyor stopped to weigh the wall.' },
+  'esp-oros-9': { lore: 'His daughter counted nine stamped coins resting flat inside his watchcase.' },
+  'esp-oros-10': { character: 'Tomás', lore: 'He crosses under the arch at dusk, wearing a groove straight into the dressed limestone.' },
+  'esp-oros-11': { character: 'Estrella', lore: 'Her mare rears where the surveyor’s chalk line climbs straight up the brick.' },
+  'esp-oros-12': { character: 'Don Baltasar', lore: 'He financed the mortar to shut the harbor out. Now he pays double for dispatches.' },
+
+  // Copas — One Opening
+  'esp-copas-1': { lore: 'One gap left in the limestone—exactly the width of a poured glass.' },
+  'esp-copas-2': { lore: 'Two strangers drank in turn and learned the cut of each other’s voice.' },
+  'esp-copas-3': { lore: 'On the third night the cup slid back with a bruised sprig of mint.' },
+  'esp-copas-4': { lore: 'Four words scratched under the silver rim: “My table misses you.”' },
+  'esp-copas-5': { lore: 'Five summers back, the wall bisected the courtyard cleanly down its grout line.' },
+  'esp-copas-6': { lore: 'Six trees planted on the east brick; all their late shade fell west.' },
+  'esp-copas-7': { lore: 'Seven red seeds passed under the iron grate folded inside ledger paper.' },
+  'esp-copas-8': { lore: 'Eight steady hands took turns rationing water through the mortar seam.' },
+  'esp-copas-9': { lore: 'Nine blossoms pressed toward the shutters nobody opened.' },
+  'esp-copas-10': { character: 'Inés', lore: 'She presses the silver cup against the brick. Somewhere across town her sister sets the kettle.' },
+  'esp-copas-11': { character: 'Beltrán', lore: 'He paces the wall’s outer lane, saluting every lamp that stays lit past two.' },
+  'esp-copas-12': { character: 'Doña Alba', lore: 'Her first signature made honest thirst sufficient pass for the midnight ferry.' },
+
+  // Espadas — Two Openings
+  'esp-espadas-1': { lore: 'A steel blade slipped through the mortar and returned smelling of bitter orange.' },
+  'esp-espadas-2': { lore: 'A second slit let a single razor ribbon of afternoon hit the slate.' },
+  'esp-espadas-3': { lore: 'Three couriers measured the shaft of light before drawing their caps down.' },
+  'esp-espadas-4': { lore: 'Four sentries laid flat steel along the seam to log the angle.' },
+  'esp-espadas-5': { lore: 'Five inches across, the captain inked. Depth unrecorded.' },
+  'esp-espadas-6': { lore: 'Six sabers stacked crosswise formed a dry shelf for the evening dispatch.' },
+  'esp-espadas-7': { lore: 'Seven loaves passed south. A bound packet of letters came back north.' },
+  'esp-espadas-8': { lore: 'Eight guards recognized the slant of the same retired clerk’s hand.' },
+  'esp-espadas-9': { lore: 'At nine the watchhouse dimmed the stove and compared margins in silence.' },
+  'esp-espadas-10': { character: 'Tavi', lore: 'He honed his steel to mirror grade so he could watch the stairwell without turning his head.' },
+  'esp-espadas-11': { character: 'Cora', lore: 'One deliberate angle of her blade sends a clean heliograph flash across the basin.' },
+  'esp-espadas-12': { character: 'Amaru', lore: 'He read the clerk’s letter twice over amber glass. Even men in wool drop an accent.' },
+
+  // Bastos — Three Openings
+  'esp-bastos-1': { lore: 'A live oak split the grip of an iron-shod club left leaning in the alley.' },
+  'esp-bastos-2': { lore: 'Two green shoots broke out on the shadowed face of the bulkhead.' },
+  'esp-bastos-3': { lore: 'Three vertical fissures worked the lime apart, edged faintly in brass.' },
+  'esp-bastos-4': { lore: 'Four riggers arrived with pry bars and stayed until the lanterns went low.' },
+  'esp-bastos-5': { lore: 'Five knuckles fit the first seam. A tailored shoulder slipped through the next.' },
+  'esp-bastos-6': { lore: 'Six rusted hinges yielded smoothly once the sap warmed the pins.' },
+  'esp-bastos-7': { lore: 'Seven households claimed the timberline. Each brought a notched brass tag.' },
+  'esp-bastos-8': { lore: 'Eight dead-end alleys now open cleanly onto one slate courtyard.' },
+  'esp-bastos-9': { lore: 'Nine weighted coins hang in the upper bough, chiming only when glasses are cleared.' },
+  'esp-bastos-10': { character: 'Aldonza', lore: 'She traced her father’s hand by the subtle double joint left inside every doorway tile.' },
+  'esp-bastos-11': { character: 'Sancho', lore: 'He rides out under smoke with a pruned oak stick and leaves an unlocked gate behind him.' },
+  'esp-bastos-12': { character: 'Melchor', lore: 'Each spring he dresses the walnut stock and passes the cuttings across the table.' },
+
+  // ── Tarot 78 · The Sky Beneath the Table ─────────────────────────────────
+  // Major Arcana — The Long Way Home
+  'tarot-major-0': { lore: 'I left a weighted chip to hold my chair and stepped off the ledger.' },
+  'tarot-major-1': { lore: 'From two cufflinks, a watch glass, and a strike of flint he built a workable dawn.' },
+  'tarot-major-2': { lore: 'She read the sheet I had sworn I filed blank.' },
+  'tarot-major-3': { lore: 'She sheltered the lamp flame inside her coat until the glass cleared.' },
+  'tarot-major-4': { lore: 'He set the cornerstone himself. His thumbprint still anchors the seal.' },
+  'tarot-major-5': { lore: 'My mentor taught me to listen for the breath left between two recorded rulings.' },
+  'tarot-major-6': { lore: 'At the landing we chose each other. The manifest took longer to convince.' },
+  'tarot-major-7': { lore: 'I gave each shaft a different tension and held the brass bar dead level.' },
+  'tarot-major-8': { lore: 'She waited out the gale with her gloved hand resting steady on the collar.' },
+  'tarot-major-9': { lore: 'All winter he trimmed the wick of one unfiled question.' },
+  'tarot-major-10': { lore: 'For one click of the ratchet, the lowest seat looked straight past the head of the table.' },
+  'tarot-major-11': { lore: 'She weighed the promise against the ledger and sent downstairs for brass weights.' },
+  'tarot-major-12': { lore: 'Inverted in the cellar light, the copper conduit read like a star chart.' },
+  'tarot-major-13': { lore: 'The tailor took my measurements in chalk, nodded once, and let the whole seam out.' },
+  'tarot-major-14': { lore: 'Between her two measures, the rye poured slow enough to quiet the room.' },
+  'tarot-major-15': { lore: 'He slid the pen across and let me name my terms. I was proud of that signature.' },
+  'tarot-major-16': { lore: 'The strike split the observatory dome. From the back bar you could finally see the bay.' },
+  'tarot-major-17': { lore: 'One vacuum filament survived the blackout. We set our watches to it for years.' },
+  'tarot-major-18': { lore: 'Something wearing my coat reached the far pier half a minute ahead of me.' },
+  'tarot-major-19': { lore: 'At noon we laid the wet wool across the railing and stopped checking the clock.' },
+  'tarot-major-20': { lore: 'Someone tapped my old callsign twice against the steam pipe. Every year of me stood up.' },
+  'tarot-major-21': { lore: 'I recovered my chip. Underneath it lay the blueprint of every room we had missed.' },
+
+  // Wands — The House of Footlights
+  'tarot-wands-a': { lore: 'The first copper arc spat clean into the palm of a stagehand.' },
+  'tarot-wands-2': { lore: 'From the catwalk he commanded two rail lines and one fading lamp.' },
+  'tarot-wands-3': { lore: 'Three scale hulls moved across dark velvet on oiled brass rails.' },
+  'tarot-wands-4': { lore: 'Four walnut posts, a crimson drape, a parlor open by dusk.' },
+  'tarot-wands-5': { lore: 'Five wires auditioned for the circuit. The cleanest hum took the main switch.' },
+  'tarot-wands-6': { lore: 'They carried the closed shutter past the velvet rope before the ink had set.' },
+  'tarot-wands-7': { lore: 'Alone at the fuse panel, he held seven surges steady with dry hands.' },
+  'tarot-wands-8': { lore: 'Eight pneumatic capsules dropped into the brass basket together.' },
+  'tarot-wands-9': { lore: 'The old stage manager leaned in the wings, linen wrapped around two bruised knuckles.' },
+  'tarot-wands-10': { lore: 'He packed the lamps, the ledgers, and the whole false facade after final curtain.' },
+  'tarot-wands-p': { character: 'Luma', lore: 'Tucking one matchbook behind her cuff, she waits until the room asks for light.' },
+  'tarot-wands-kn': { character: 'Sirocco', lore: 'He arrives an hour ahead of the troupe, carrying warm fuse wire to flooded rooms.' },
+  'tarot-wands-q': { character: 'Marisol', lore: 'Her brass reading lamp tilts calmly toward whichever quiet seat holds the cards.' },
+  'tarot-wands-k': { character: 'Bram', lore: 'He can hush a crowded gallery with one syllable. Once he locked it down with two.' },
+
+  // Cups — The House by the Sea
+  'tarot-cups-a': { lore: 'One tumbler left on the breakwater filled cleanly to the rim with salt and lamp oil.' },
+  'tarot-cups-2': { lore: 'We drank to the truce from twin chipped coupe glasses and kept the stems parallel.' },
+  'tarot-cups-3': { lore: 'Three regular voices held harmony long enough for the harbor fog to stall.' },
+  'tarot-cups-4': { lore: 'A fourth saucer set beside the window for the steamer running three hours dark.' },
+  'tarot-cups-5': { lore: 'Three glasses overturned across the slate. Two still reflected the beacon behind him.' },
+  'tarot-cups-6': { lore: 'We knew the harbor by tide bell and tin mug before the charts drew ink.' },
+  'tarot-cups-7': { lore: 'Seven masts cleared the mist. Each carried a different version of the manifest.' },
+  'tarot-cups-8': { lore: 'At slack water he left the good silver lined straight and walked out along the seawall.' },
+  'tarot-cups-9': { lore: 'Nine etched tumblers along the backbar, and finally one chair for every name.' },
+  'tarot-cups-10': { lore: 'When the squall broke open above the glasshouse, nobody bothered latching the shutters.' },
+  'tarot-cups-p': { character: 'Minnow', lore: 'Sharp harbor runner who trades sealed tide tables for what the dock pilots drop.' },
+  'tarot-cups-kn': { character: 'Elian', lore: 'He travels light—a waxed satchel and one dark bottle poured slow for homesick clerks.' },
+  'tarot-cups-q': { character: 'Nacre', lore: 'She listens without blinking until an old grievance settles smooth inside its shell.' },
+  'tarot-cups-k': { character: 'Pelago', lore: 'In foul weather he takes the head of the baize and passes warm broth before the deal.' },
+
+  // Swords — The Trial of the Wind
+  'tarot-swords-a': { lore: 'One clean stroke parted what was filed from what was meant.' },
+  'tarot-swords-2': { lore: 'Two witnesses faced the breakwater and signed the same dry statement.' },
+  'tarot-swords-3': { lore: 'Three clipped words cleared the smoke: “You were right.”' },
+  'tarot-swords-4': { lore: 'For four days the docket stayed shut so a wounded sentence could heal.' },
+  'tarot-swords-5': { lore: 'The winner gathered up every fallen pen. Nobody stayed to hear the closing line.' },
+  'tarot-swords-6': { lore: 'We ferried six hard questions across the channel without lighting a match.' },
+  'tarot-swords-7': { lore: 'The courier lifted five polished alibis and left the two true pages behind.' },
+  'tarot-swords-8': { lore: 'Eight steel rulings boxed her in—until she heard the brass latch slip behind her.' },
+  'tarot-swords-9': { lore: 'At three every sentence I swallowed pulled a chair beside the bed.' },
+  'tarot-swords-10': { lore: 'By dawn they had struck the rumor ten times in ink. The silence still spread.' },
+  'tarot-swords-p': { character: 'Pip', lore: 'Pip clocked the draft shifting beneath the transom before the barometer moved.' },
+  'tarot-swords-kn': { character: 'Gale', lore: 'Halfway down the stairwell he outran the echo of his own instruction.' },
+  'tarot-swords-q': { character: 'Vera', lore: 'She struck a single adjective from the margin. Twelve sealed doors opened by noon.' },
+  'tarot-swords-k': { character: 'Solon', lore: 'He bound the crosswind to the turbine shaft and settled its fee in ledger ink.' },
+
+  // Pentacles — The Ledger’s Almanac
+  'tarot-pentacles-a': { lore: 'One stamped brass coin lay waiting in the seam where the floorboard met the vault.' },
+  'tarot-pentacles-2': { lore: 'Two tarnished shillings traded palms all winter without losing weight.' },
+  'tarot-pentacles-3': { lore: 'A watchmaker, a glazier, and a joiner framed a skylight calibrated to midnight.' },
+  'tarot-pentacles-4': { lore: 'Four gold slugs bolted under the floorboards kept him awake counting footsteps.' },
+  'tarot-pentacles-5': { lore: 'Five cold knuckles sketched a balance scale directly into the frosted pane.' },
+  'tarot-pentacles-6': { lore: 'The assayer leveled the brass beam. His clerk adjusted the counterweight by a hair.' },
+  'tarot-pentacles-7': { lore: 'Seven quiet seasons he watched the compound interest hold its breath.' },
+  'tarot-pentacles-8': { lore: 'By the eighth casting, her thumb read the grain before the caliper closed.' },
+  'tarot-pentacles-9': { lore: 'She locked the conservatory gate behind her and poured two fingers neat.' },
+  'tarot-pentacles-10': { lore: 'Ten seats around smoked walnut, and the youngest already knows which brick moves.' },
+  'tarot-pentacles-p': { character: 'Ansel', lore: 'He reads the milled edge of a coin the way old pilots read cloud ceilings.' },
+  'tarot-pentacles-kn': { character: 'Rowan', lore: 'The slowest courier in the syndicate clears customs on the exact minute of the solstice.' },
+  'tarot-pentacles-q': { character: 'Pomona', lore: 'She keeps brass pruning shears inside her cuff; stray petitions find her desk before noon.' },
+  'tarot-pentacles-k': { character: 'Barley', lore: 'His initials stamp every crate leaving the bonded house—even the ones unlisted.' },
+};
+
+export function getCardLore(cardId: string): CardLoreEntry | undefined {
+  return CARD_LORE[cardId];
+}
+
+export function getBackLore(deckType: DeckType): string {
+  return BACK_LORE[deckType];
+}

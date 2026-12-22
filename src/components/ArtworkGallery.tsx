@@ -20,6 +20,12 @@ import {
   SpanishSuitGlyph,
 } from './CardVisual';
 import { TarotSuitEmblem } from './TarotArt';
+import {
+  ARCHIVE_EPIGRAPH,
+  DECK_LORE_META,
+  getBackLore,
+  getCardLore,
+} from '../data/lore';
 
 interface ArtworkGalleryProps {
   onBackToTable: () => void;
@@ -33,6 +39,8 @@ type ExhibitionItem =
       sectionLabel: string;
       caption: string;
       note?: string;
+      lore?: string;
+      character?: string;
     }
   | {
       kind: 'back';
@@ -42,6 +50,7 @@ type ExhibitionItem =
       subtitle: string;
       sectionLabel: string;
       note: string;
+      lore?: string;
     };
 
 const CHAPTERS = [
@@ -326,9 +335,10 @@ const SectionHeader: React.FC<{
   id: string;
   chapterNum: string;
   title: string;
+  cycleTitle?: string;
   meta: string;
   description: string;
-}> = ({ id, chapterNum, title, meta, description }) => (
+}> = ({ id, chapterNum, title, cycleTitle, meta, description }) => (
   <div id={id} className="scroll-mt-24 border-t border-[#C89B54]/22 pt-14 sm:pt-18">
     <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
       <div className="max-w-2xl">
@@ -338,6 +348,11 @@ const SectionHeader: React.FC<{
         <h2 className="mt-2 font-display optical-align text-3xl sm:text-4xl font-semibold text-[#FAF5E8]">
           {title}
         </h2>
+        {cycleTitle && (
+          <p className="mt-1 font-display italic text-[16px] sm:text-[17px] text-[#D8BC84]">
+            {cycleTitle}
+          </p>
+        )}
         <p className="mt-3 text-sm sm:text-[15px] leading-relaxed text-[#C9C0B0]">
           {description}
         </p>
@@ -376,6 +391,14 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
     const findTarot = (suit: string, shortRank: string) =>
       tarot.find((c) => c.suit === suit && c.shortRank === shortRank)!;
 
+    const withLore = (card: PlayingCard) => {
+      const entry = getCardLore(card.id);
+      return {
+        lore: entry?.lore,
+        character: entry?.character,
+      };
+    };
+
     const backs: ExhibitionItem[] = BACK_SPECIMENS.map((b) => ({
       kind: 'back',
       id: `back-${b.deckType}`,
@@ -384,6 +407,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
       subtitle: b.subtitle,
       sectionLabel: 'Card Backs & Jokers',
       note: b.note,
+      lore: getBackLore(b.deckType),
     }));
 
     const jokers: ExhibitionItem[] = [
@@ -394,6 +418,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
         sectionLabel: 'Card Backs & Jokers',
         caption: 'Solar crimson parlor jester — odd-numbered Jokers use this variant',
         note: 'Add up to twelve Jokers to any deck at the card table; odd indices deal the Grand Joker and even indices deal the Harlequin Joker.',
+        ...withLore(grandJoker),
       },
       {
         kind: 'card',
@@ -402,6 +427,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
         sectionLabel: 'Card Backs & Jokers',
         caption: 'Lunar indigo harlequin — even-numbered Jokers use this variant',
         note: 'Paired woodcut counterpart to the Grand Joker, dressed in velvet diamond checks under a crescent emblem.',
+        ...withLore(harlequinJoker),
       },
     ];
 
@@ -423,6 +449,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
         card.id === 'std-spades-a'
           ? 'The centerpiece woodcut Ace of Spades sets the ink weight and frame proportions across the entire Standard 52 deck.'
           : 'Minor cards pair individually hatched copperplate pips with a subtle compass-rose laurel watermark impressed onto warm rag stock.',
+      ...withLore(card),
     }));
 
     const frenchSuits = ['Spades', 'Hearts', 'Clubs', 'Diamonds'] as const;
@@ -437,6 +464,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
           sectionLabel: `Standard 52 · ${suit} Court`,
           caption: `${card.suit} Court`,
           note: getFrenchCourtNote(card),
+          ...withLore(card),
         })),
     }));
 
@@ -451,6 +479,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
           sectionLabel: `Standard 52 · ${suit}`,
           caption: card.numericValue >= 11 ? `${suit} Court` : `${suit} Pip Plate`,
           note: card.numericValue >= 11 ? getFrenchCourtNote(card) : 'Beveled French suit glyph with vector burin hatching.',
+          ...withLore(card),
         })),
     }));
 
@@ -478,6 +507,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
           card.id === 'euc-spades-a'
             ? 'Created exclusively for the Euchre 24 edition, framed in imperial plum and antique brass beneath the Plum Medallion back.'
             : 'Distinct Euchre suit glyphs sit over a Victorian quatrefoil damask watermark, completely independent from the Standard 52 deck.',
+        ...withLore(card),
       })),
     ];
 
@@ -492,6 +522,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
           sectionLabel: `Euchre 24 · ${suit} Court`,
           caption: `Euchre ${card.suit} Court`,
           note: getEuchreCourtNote(card),
+          ...withLore(card),
         })),
     }));
 
@@ -509,6 +540,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
             card.numericValue >= 11
               ? getEuchreCourtNote(card)
               : 'Bespoke Victorian plum, burgundy, slate-teal, or antique-brass Euchre pip over damask watermark.',
+          ...withLore(card),
         })),
     }));
 
@@ -534,6 +566,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
         card.suit === 'Oros'
           ? 'Features the six-pointed star (hexagram) embossed inside the golden sun coin over an eight-point Mudéjar rosette watermark.'
           : 'Set inside the traditional interrupted inner frame (la pinta) with woodcut suit marks and burin-hatched bevels.',
+      ...withLore(card),
     }));
 
     const spanishSuits = ['Oros', 'Copas', 'Espadas', 'Bastos'] as const;
@@ -548,6 +581,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
           sectionLabel: `Spanish 48 · ${suit} Court`,
           caption: `${suit} Court`,
           note: getSpanishCourtNote(card),
+          ...withLore(card),
         })),
     }));
 
@@ -562,6 +596,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
           sectionLabel: `Spanish 48 · ${suit}`,
           caption: card.numericValue >= 10 ? `${suit} Court` : `${suit} Pip Plate`,
           note: card.numericValue >= 10 ? getSpanishCourtNote(card) : 'Hand-engraved Spanish emblem over subtle rosette paper watermark.',
+          ...withLore(card),
         })),
     }));
 
@@ -574,6 +609,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
         sectionLabel: 'Tarot 78 · Major Arcana',
         caption: card.uprightMeaning ?? '',
         note: `Major Arcana ${card.arcanaNumeral}. Drawn from the 11 solar and 11 lunar woodcut editions that frame the deck's archetypal trumps.`,
+        ...withLore(card),
       }));
 
     const tarotSuits = ['Wands', 'Cups', 'Swords', 'Pentacles'] as const;
@@ -588,6 +624,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
           sectionLabel: `Tarot 78 · ${suit} Court`,
           caption: `${suit} Court`,
           note: getTarotCourtNote(card),
+          ...withLore(card),
         })),
     }));
 
@@ -600,6 +637,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
         sectionLabel: 'Tarot 78 · Minor Aces',
         caption: 'Celestial astrolabe watermark',
         note: `Single monumental ${suit.slice(0, -1)} emblem centered over a quiet engraved astrolabe watermark.`,
+        ...withLore(card),
       };
     });
 
@@ -614,6 +652,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
           sectionLabel: `Tarot 78 · ${suit}`,
           caption: `Minor Arcana · ${suit}`,
           note: `Engraved ${suit} pip plate rendered on unified rag paper with beveled vector shading and astrolabe watermark.`,
+          ...withLore(card),
         })),
     }));
 
@@ -626,6 +665,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
         sectionLabel: 'Featured Specimen',
         caption: 'As de Oros · Six-pointed star',
         note: 'Flagship gold coin plate from the Baraja Española featuring the six-pointed star hexagram.',
+        ...withLore(findEsp('Oros', 1)),
       },
       {
         kind: 'card',
@@ -634,6 +674,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
         sectionLabel: 'Featured Specimen',
         caption: 'Ace of Spades',
         note: 'Central woodcut engraving anchoring the Standard 52 deck.',
+        ...withLore(findStd('Spades', 'A')),
       },
       {
         kind: 'card',
@@ -642,6 +683,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
         sectionLabel: 'Featured Specimen',
         caption: 'Euchre Ace of Spades',
         note: 'Victorian plum-blossom Ace crafted exclusively for the bespoke Euchre 24 edition.',
+        ...withLore(findEuc('Spades', 'A')),
       },
       {
         kind: 'card',
@@ -650,6 +692,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
         sectionLabel: 'Featured Specimen',
         caption: 'XIX · The Sun',
         note: 'Solar woodcut trump from the 22-card Major Arcana.',
+        ...withLore(findTarot('Major Arcana', 'XIX')),
       },
     ];
 
@@ -940,6 +983,9 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
           <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-[#C9C0B0]">
             Every playing card back, bespoke court portrait, engraved minor pip, and celestial watermark pressed for the parlor table. Select any plate to magnify, flip front to back, and step through the collection.
           </p>
+          <blockquote className="mx-auto mt-4 max-w-xl font-display italic text-[13.5px] leading-relaxed text-[#D8BC84]/90">
+            “{ARCHIVE_EPIGRAPH}”
+          </blockquote>
           <p className="mt-5 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 font-mono text-[11px] tracking-[0.06em] text-[#B9B0A0] tabular-nums">
             <span className="whitespace-nowrap">{archive.counts.uniqueFaces} unique faces</span>
             <span aria-hidden="true">·</span>
@@ -993,6 +1039,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
             id="chapter-backs"
             chapterNum="01"
             title="Card Backs & Parlor Jokers"
+            cycleTitle={DECK_LORE_META.jokers.cycleTitle}
             meta="4 deck editions · 2 Jokers"
             description="Four symmetrical backings distinguish each deck on the baize—emerald filigree, crimson tilework, astral indigo, and plum damask—paired with our two bespoke woodcut Jokers."
           />
@@ -1029,6 +1076,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
             id="chapter-standard"
             chapterNum="02"
             title="Standard 52"
+            cycleTitle={DECK_LORE_META.standard.cycleTitle}
             meta="French suits · 12 unique upright courts"
             description="Copperplate French pips rest over a subtle compass-rose laurel watermark impressed across warm rag paper. All twelve Jacks, Queens, and Kings portray individual upright characters with matching inverted suit indices."
           />
@@ -1061,25 +1109,37 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
                   key={group.suit}
                   className="border-t border-[#FAF5E8]/12 pt-5"
                 >
-                  <div className="mb-5 flex items-center gap-2.5">
-                    <FrenchSuitGlyph suit={group.suit} className="h-5 w-5" />
-                    <h4 className="font-display text-base font-medium text-[#F5EFE2]">
-                      {group.suit}
-                    </h4>
-                    <span className="font-mono text-[11px] text-[#A9A091]">
+                  <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2.5">
+                      <FrenchSuitGlyph suit={group.suit} className="h-5 w-5 shrink-0" />
+                      <h4 className="font-display text-base font-medium text-[#F5EFE2]">
+                        {group.suit}
+                        <span className="font-display italic text-[13px] font-normal text-[#C8A86C]">
+                          {' — '}
+                          {DECK_LORE_META.standard.suitSubtitles[group.suit]}
+                        </span>
+                      </h4>
+                    </div>
+                    <span className="font-mono text-[11px] text-[#A9A091] shrink-0">
                       J · Q · K
                     </span>
                   </div>
-                  <div className="grid grid-cols-3 gap-3 sm:gap-4">
-                    {group.items.map((item) => (
-                      <GalleryCardTile
-                        key={item.id}
-                        item={item}
-                        onInspect={(it) => openInspect(it)}
-                        title={item.kind === 'card' ? item.card.name.replace(` of ${group.suit}`, '') : ''}
-                        inspectLabel={item.kind === 'card' ? `Inspect ${item.card.name}` : undefined}
-                        compact
-                      />
+                  <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 sm:gap-4">
+                    {group.items.map((item, idx) => (
+                      <div key={item.id} className={idx === 2 ? 'col-span-2 flex justify-center sm:col-span-1 sm:block' : ''}>
+                        <GalleryCardTile
+                          item={item}
+                          onInspect={(it) => openInspect(it)}
+                          title={item.kind === 'card' ? item.card.name.replace(` of ${group.suit}`, '') : ''}
+                          subtitle={item.kind === 'card' ? item.character : undefined}
+                          inspectLabel={
+                            item.kind === 'card'
+                              ? `Inspect ${item.card.name}${item.character ? ` — ${item.character}` : ''}`
+                              : undefined
+                          }
+                          compact
+                        />
+                      </div>
                     ))}
                   </div>
                 </div>
@@ -1137,6 +1197,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
             id="chapter-euchre"
             chapterNum="03"
             title="Euchre 24"
+            cycleTitle={DECK_LORE_META.euchre.cycleTitle}
             meta="Bespoke parlor edition · 12 unique courts · Plum Medallion"
             description="Every face in the 24-card Euchre short deck (9 through Ace) is drawn exclusively for this edition — zero plates are shared with Standard 52. Victorian plum, burgundy, slate-teal, and antique-brass glyphs sit over a quatrefoil damask watermark, paired with the Plum Medallion back."
           />
@@ -1175,29 +1236,37 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
                   key={group.suit}
                   className="border-t border-[#FAF5E8]/12 pt-5"
                 >
-                  <div className="mb-5 flex items-center gap-2.5">
-                    <EuchreSuitGlyph suit={group.suit} className="h-5 w-5" />
-                    <h4 className="font-display text-base font-medium text-[#F5EFE2]">
-                      {group.suit}
-                    </h4>
-                    <span className="font-mono text-[11px] text-[#A9A091]">
+                  <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2.5">
+                      <EuchreSuitGlyph suit={group.suit} className="h-5 w-5 shrink-0" />
+                      <h4 className="font-display text-base font-medium text-[#F5EFE2]">
+                        {group.suit}
+                        <span className="font-display italic text-[13px] font-normal text-[#C8A86C]">
+                          {' — '}
+                          {DECK_LORE_META.euchre.suitSubtitles[group.suit]}
+                        </span>
+                      </h4>
+                    </div>
+                    <span className="font-mono text-[11px] text-[#A9A091] shrink-0">
                       J · Q · K
                     </span>
                   </div>
-                  <div className="grid grid-cols-3 gap-3 sm:gap-4">
-                    {group.items.map((item) => (
-                      <GalleryCardTile
-                        key={item.id}
-                        item={item}
-                        onInspect={(it) => openInspect(it)}
-                        title={item.kind === 'card' ? item.card.name.replace(` of ${group.suit}`, '') : ''}
-                        inspectLabel={
-                          item.kind === 'card'
-                            ? `Inspect ${item.card.name} (Euchre)`
-                            : undefined
-                        }
-                        compact
-                      />
+                  <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 sm:gap-4">
+                    {group.items.map((item, idx) => (
+                      <div key={item.id} className={idx === 2 ? 'col-span-2 flex justify-center sm:col-span-1 sm:block' : ''}>
+                        <GalleryCardTile
+                          item={item}
+                          onInspect={(it) => openInspect(it)}
+                          title={item.kind === 'card' ? item.card.name.replace(` of ${group.suit}`, '') : ''}
+                          subtitle={item.kind === 'card' ? item.character : undefined}
+                          inspectLabel={
+                            item.kind === 'card'
+                              ? `Inspect ${item.card.name} (Euchre)${item.character ? ` — ${item.character}` : ''}`
+                              : undefined
+                          }
+                          compact
+                        />
+                      </div>
                     ))}
                   </div>
                 </div>
@@ -1259,6 +1328,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
             id="chapter-spanish"
             chapterNum="04"
             title="Baraja Española"
+            cycleTitle={DECK_LORE_META.spanish.cycleTitle}
             meta="48 cards · Six-pointed Oros · 12 unique courts"
             description="Built in the classic Iberian tradition with visible la pinta border breaks (0 Oros, 1 Copas, 2 Espadas, 3 Bastos), burin-hatched coins, chalices, swords, and oak cudgels over Mudéjar eight-point rosette watermarks. Every Oros coin bears a six-pointed star hexagram."
           />
@@ -1291,25 +1361,37 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
                   key={group.suit}
                   className="border-t border-[#FAF5E8]/12 pt-5"
                 >
-                  <div className="mb-5 flex items-center gap-2.5">
-                    <SpanishSuitGlyph suit={group.suit} className="h-5 w-5" />
-                    <h4 className="font-display text-base font-medium text-[#F5EFE2]">
-                      {group.suit}
-                    </h4>
-                    <span className="font-mono text-[11px] text-[#A9A091]">
+                  <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2.5">
+                      <SpanishSuitGlyph suit={group.suit} className="h-5 w-5 shrink-0" />
+                      <h4 className="font-display text-base font-medium text-[#F5EFE2]">
+                        {group.suit}
+                        <span className="font-display italic text-[13px] font-normal text-[#C8A86C]">
+                          {' — '}
+                          {DECK_LORE_META.spanish.suitSubtitles[group.suit]}
+                        </span>
+                      </h4>
+                    </div>
+                    <span className="font-mono text-[11px] text-[#A9A091] shrink-0">
                       10 · 11 · 12
                     </span>
                   </div>
-                  <div className="grid grid-cols-3 gap-3 sm:gap-4">
-                    {group.items.map((item) => (
-                      <GalleryCardTile
-                        key={item.id}
-                        item={item}
-                        onInspect={(it) => openInspect(it)}
-                        title={item.kind === 'card' ? item.card.name.replace(` de ${group.suit}`, '') : ''}
-                        inspectLabel={item.kind === 'card' ? `Inspect ${item.card.name}` : undefined}
-                        compact
-                      />
+                  <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 sm:gap-4">
+                    {group.items.map((item, idx) => (
+                      <div key={item.id} className={idx === 2 ? 'col-span-2 flex justify-center sm:col-span-1 sm:block' : ''}>
+                        <GalleryCardTile
+                          item={item}
+                          onInspect={(it) => openInspect(it)}
+                          title={item.kind === 'card' ? item.card.name.replace(` de ${group.suit}`, '') : ''}
+                          subtitle={item.kind === 'card' ? item.character : undefined}
+                          inspectLabel={
+                            item.kind === 'card'
+                              ? `Inspect ${item.card.name}${item.character ? ` — ${item.character}` : ''}`
+                              : undefined
+                          }
+                          compact
+                        />
+                      </div>
                     ))}
                   </div>
                 </div>
@@ -1367,6 +1449,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
             id="chapter-tarot"
             chapterNum="05"
             title="Tarot 78"
+            cycleTitle={DECK_LORE_META.tarot.cycleTitle}
             meta="22 Major Arcana · 16 unique courts · 40 minor pips"
             description="Eleven solar and eleven lunar woodcut editions compose the twenty-two Major Arcana. Beneath them sit sixteen individual Minor Arcana court characters and forty upright engraved pip cards framed over celestial astrolabe watermarks."
           />
@@ -1374,6 +1457,9 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
           <div className="mt-10">
             <h3 className="font-display text-lg font-medium text-[#EFE6D2]">
               Major Arcana (0 – XXI)
+              <span className="ml-2 font-display italic text-[14px] font-normal text-[#C8A86C]">
+                — {DECK_LORE_META.tarot.suitSubtitles['Major Arcana']}
+              </span>
             </h3>
             <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
               {archive.majorArcana.map((item) => (
@@ -1400,23 +1486,35 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
                   key={group.suit}
                   className="border-t border-[#FAF5E8]/12 pt-5"
                 >
-                  <div className="mb-5 flex items-center gap-2.5">
-                    <TarotSuitEmblem suit={group.suit} className="h-5 w-5" />
-                    <h4 className="font-display text-base font-medium text-[#F5EFE2]">
-                      {group.suit}
-                    </h4>
-                    <span className="font-mono text-[11px] text-[#A9A091]">
+                  <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2.5">
+                      <TarotSuitEmblem suit={group.suit} className="h-5 w-5 shrink-0" />
+                      <h4 className="font-display text-base font-medium text-[#F5EFE2]">
+                        {group.suit}
+                        <span className="font-display italic text-[13px] font-normal text-[#C8A86C]">
+                          {' — '}
+                          {DECK_LORE_META.tarot.suitSubtitles[group.suit]}
+                        </span>
+                      </h4>
+                    </div>
+                    <span className="font-mono text-[11px] text-[#A9A091] shrink-0">
                       Page · Knight · Queen · King
                     </span>
                   </div>
-                  <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+                  <div className="grid grid-cols-2 gap-x-2 gap-y-8 sm:grid-cols-4 sm:gap-4">
                     {group.items.map((item) => (
                       <GalleryCardTile
                         key={item.id}
                         item={item}
                         onInspect={(it) => openInspect(it)}
                         title={item.kind === 'card' ? item.card.name.replace(` of ${group.suit}`, '') : ''}
-                        inspectLabel={item.kind === 'card' ? `Inspect ${item.card.name}` : undefined}
+                        subtitle={item.kind === 'card' ? item.character : undefined}
+                        inspectLabel={
+                          item.kind === 'card'
+                            ? `Inspect ${item.card.name}${item.character ? ` — ${item.character}` : ''}`
+                            : undefined
+                        }
+                        compact
                       />
                     ))}
                   </div>
@@ -1603,6 +1701,12 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
                 {activeItem.kind === 'back' ? activeItem.subtitle : activeItem.caption}
               </p>
 
+              {activeItem.lore && (
+                <blockquote className="mt-5 border-l-2 border-[#C89B54]/60 pl-4 font-display italic text-[16px] sm:text-[17px] leading-relaxed text-[#F2E5C6]">
+                  “{activeItem.lore}”
+                </blockquote>
+              )}
+
               <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-3 border-t border-[#FAF5E8]/12 pt-5 text-xs">
                 <div>
                   <dt className="font-mono uppercase tracking-[0.12em] text-[#9F9584]">
@@ -1632,10 +1736,10 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
                     </div>
                     <div>
                       <dt className="font-mono uppercase tracking-[0.12em] text-[#9F9584]">
-                        Surface
+                        {activeItem.character ? 'Character' : 'Surface'}
                       </dt>
-                      <dd className="mt-0.5 font-medium text-[#F5EFE2]">
-                        Warm Rag Paper
+                      <dd className={`mt-0.5 font-medium ${activeItem.character ? 'text-[#F0D18D]' : 'text-[#F5EFE2]'}`}>
+                        {activeItem.character ?? 'Warm Rag Paper'}
                       </dd>
                     </div>
                   </>
