@@ -784,7 +784,7 @@ const JokerCardFace: React.FC<{ card: PlayingCard }> = ({ card }) => {
         className="relative my-1 flex-1 min-h-0 overflow-hidden rounded-[5px] border"
         style={{
           borderColor: isHarlequin ? 'rgba(28,46,84,0.62)' : 'rgba(138,34,36,0.48)',
-          backgroundColor: isHarlequin ? '#0C152B' : '#F4EBDA',
+          backgroundColor: isHarlequin ? '#0C152B' : '#F6EFE0',
         }}
       >
         {!imgError ? (
@@ -793,7 +793,11 @@ const JokerCardFace: React.FC<{ card: PlayingCard }> = ({ card }) => {
             alt={card.name}
             referrerPolicy="no-referrer"
             onError={() => setImgError(true)}
-            className="h-full w-full object-cover scale-[1.05] select-none pointer-events-none"
+            className={
+              isHarlequin
+                ? 'h-full w-full object-cover scale-[1.05] select-none pointer-events-none'
+                : 'h-full w-full object-contain scale-[1.02] mix-blend-multiply select-none pointer-events-none'
+            }
           />
         ) : (
           <div className="flex h-full w-full items-center justify-center">
