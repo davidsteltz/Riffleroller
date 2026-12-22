@@ -151,6 +151,19 @@ export const CardTable: React.FC<CardTableProps> = ({
   }, []);
 
   const activeTableTies = useMemo(() => findActiveTablePairings(drawn), [drawn]);
+  const linkedTieCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    const bump = (id: string) => counts.set(id, (counts.get(id) ?? 0) + 1);
+    for (const pair of activeTableTies.pairings) {
+      bump(pair.cardA.id);
+      bump(pair.cardB.id);
+    }
+    for (const note of activeTableTies.jokerNotes) {
+      bump(note.joker.id);
+      bump(note.courtCard.id);
+    }
+    return counts;
+  }, [activeTableTies]);
   const faceUpCards = useMemo(
     () => drawn.filter((item) => item.faceUp).map((item) => item.card),
     [drawn]
@@ -3255,6 +3268,8 @@ export const CardTable: React.FC<CardTableProps> = ({
                         faceUp={slotItem.faceUp}
                         selected={selectedCardId === slotItem.card.id}
                         marked={markedIds.has(slotItem.card.id)}
+                        linkedCount={linkedTieCounts.get(slotItem.card.id) ?? 0}
+                        onInspectTie={() => setPeekCard(slotItem.card)}
                         onToggleMark={() => handleToggleMark(slotItem.card.id)}
                         onFlip={() => handleFlipCard(slotItem.card.id)}
                         onSelect={() => setSelectedCardId(slotItem.card.id)}
@@ -3303,6 +3318,8 @@ export const CardTable: React.FC<CardTableProps> = ({
                       faceUp={item.faceUp}
                       selected={selectedCardId === item.card.id}
                       marked={markedIds.has(item.card.id)}
+                      linkedCount={linkedTieCounts.get(item.card.id) ?? 0}
+                      onInspectTie={() => setPeekCard(item.card)}
                       onToggleMark={() => handleToggleMark(item.card.id)}
                       onFlip={() => handleFlipCard(item.card.id)}
                       onSelect={() => setSelectedCardId(item.card.id)}
@@ -3369,6 +3386,8 @@ export const CardTable: React.FC<CardTableProps> = ({
                                 faceUp={item.faceUp}
                                 selected={isSelected}
                                 marked={isMarked}
+                                linkedCount={linkedTieCounts.get(item.card.id) ?? 0}
+                                onInspectTie={() => setPeekCard(item.card)}
                                 onToggleMark={() => handleToggleMark(item.card.id)}
                                 onFlip={() => handleFlipCard(item.card.id)}
                                 onSelect={() => setSelectedCardId(item.card.id)}
@@ -3398,6 +3417,8 @@ export const CardTable: React.FC<CardTableProps> = ({
                 faceUp={item.faceUp}
                 selected={selectedCardId === item.card.id}
                 marked={markedIds.has(item.card.id)}
+                linkedCount={linkedTieCounts.get(item.card.id) ?? 0}
+                onInspectTie={() => setPeekCard(item.card)}
                 onToggleMark={() => handleToggleMark(item.card.id)}
                 onFlip={() => handleFlipCard(item.card.id)}
                 onSelect={() => setSelectedCardId(item.card.id)}

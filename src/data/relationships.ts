@@ -294,7 +294,7 @@ export const CARD_RELATIONSHIPS: readonly CardRelationship[] = [
       'Mrs. Lark offered a signed deed twice; twice Clara returned it without breaking the wax. Some parlor debts are settled only by keeping the teacup level.',
   },
 
-  // ── Standard 52 · The River That Left Its Bed (Starter Ties) ─────────────
+  // ── Standard 52 · The River That Left Its Bed (Complete 12-Court Web) ────
   {
     id: 'std-boardroom-survey',
     deckType: 'standard',
@@ -305,6 +305,39 @@ export const CARD_RELATIONSHIPS: readonly CardRelationship[] = [
     toLabel: 'Folds the district against his ribs and turns the dry side up',
     scene:
       'Amané left a quarter-inch puncture dead over the old weir. Oren never patched the parchment; he simply keeps the wet crease folded inward until the board adjourns.',
+  },
+  {
+    id: 'std-bedrock-pulse',
+    deckType: 'standard',
+    cards: ['std-spades-j', 'std-spades-q'],
+    category: 'instrument',
+    title: 'The Bedrock Pulse',
+    fromLabel: 'Counted the tide climbing his ash hatchet shaft below the slate',
+    toLabel: 'Plotted the exact boardroom floorboard where the water answered',
+    scene:
+      'Ketu works six fathoms under the lamp line; Amané works above in wool and pressed linen. One knocked signal against the riveted ceiling keeps both watches synchronized.',
+  },
+  {
+    id: 'std-hatchet-and-deed',
+    deckType: 'standard',
+    cards: ['std-spades-j', 'std-diamonds-j'],
+    category: 'debt',
+    title: 'Hatchet & Rain Nib',
+    fromLabel: 'Refused to haul the tenth cable until the clay held true',
+    toLabel: 'Left the iron-gall deed unsigned on the dry side of the desk',
+    scene:
+      'Perrin signed away the surface rain, but Ketu owns the pitch beneath the shale. When river silt creeps onto Perrin’s cuffs, he pays Ketu in brass wire rather than silver.',
+  },
+  {
+    id: 'std-dry-side-toll',
+    deckType: 'standard',
+    cards: ['std-spades-k', 'std-diamonds-k'],
+    category: 'rival',
+    title: 'The Dry Side Toll',
+    fromLabel: 'Claims ownership of every dry acre folded beneath his lapel',
+    toLabel: 'Charges passage to any map that refuses to name the current',
+    scene:
+      'Oren carries the district dry; Azar keeps the ferry landing open anyway. When they meet across smoked walnut, neither speaks until a true verse buys the silence.',
   },
   {
     id: 'std-unmailed-stock',
@@ -318,15 +351,37 @@ export const CARD_RELATIONSHIPS: readonly CardRelationship[] = [
       'Ren never signs the dispatches he launches from the weir. Lady Peony recognizes the fold anyway and binds each damp slip between cotton sheets until spring softens the spine.',
   },
   {
-    id: 'std-rain-rights',
+    id: 'std-weight-of-silence',
     deckType: 'standard',
-    cards: ['std-diamonds-j', 'std-diamonds-q'],
-    category: 'debt',
-    title: 'The Rain Rights',
-    fromLabel: 'Wears the stiff nib that signed away the channel',
-    toLabel: 'Kept the last oxblood seal pressed inside her lapel',
+    cards: ['std-hearts-q', 'std-hearts-k'],
+    category: 'vow',
+    title: 'El Peso del Silencio',
+    fromLabel: 'Brings the bound cotton ledger once a year before thaw',
+    toLabel: 'Reads every absent name aloud until the room grows level',
     scene:
-      'Perrin’s quill still carries dried iron-gall from the seventh deed. Sabine never demanded the document back; she only rests two fingers over the warm wax whenever he enters the room.',
+      'Jun never hurries through the drowned margins. Lady Peony holds the spine open with both thumbs while the phonograph stays quiet beneath the parlor floor.',
+  },
+  {
+    id: 'std-contraband-hulls',
+    deckType: 'standard',
+    cards: ['std-hearts-j', 'std-clubs-j'],
+    category: 'instrument',
+    title: 'Contraband Hulls',
+    fromLabel: 'Launches folded slips along the slack seam beneath the pier',
+    toLabel: 'Catches them against a blackened timber pennant facing upstream',
+    scene:
+      'When the gale turns wrong for lanterns, Ren folds broadsheets four ways into hulls and trusts Rafi’s timber line to snag them dry before the toll gate opens.',
+  },
+  {
+    id: 'std-annual-roll',
+    deckType: 'standard',
+    cards: ['std-hearts-k', 'std-diamonds-k'],
+    category: 'unspoken',
+    title: 'The Landing Roll Call',
+    fromLabel: 'Speaks the ledger names the toll house left blank',
+    toLabel: 'Drops a single copper coin into the chute for each name answered',
+    scene:
+      'Azar collects passage on everything that crosses the gravel bed. Once a winter, when Jun reads the missing names, Azar lowers the lantern and leaves the iron gate unlatched.',
   },
   {
     id: 'std-upstream-bearings',
@@ -339,8 +394,107 @@ export const CARD_RELATIONSHIPS: readonly CardRelationship[] = [
     scene:
       'Rafi’s pennant swings toward the dry timberline; Nilou sets the carved blossom on the floorboards and taps once where hollow stone answers back.',
   },
+  {
+    id: 'std-orchard-fence',
+    deckType: 'standard',
+    cards: ['std-clubs-q', 'std-clubs-k'],
+    category: 'vow',
+    title: 'The Lower Orchard',
+    fromLabel: 'Marks the wet plank where the cistern breathes up through clay',
+    toLabel: 'Lets the timberline walk straight past his surveyor’s fence',
+    scene:
+      'Nilou warned Farid the roots would split the lower orchard by thaw. He laid his brass square aside, unlocked the gate, and told her to keep the blossom warm.',
+  },
+  {
+    id: 'std-timber-and-slate',
+    deckType: 'standard',
+    cards: ['std-clubs-k', 'std-spades-k'],
+    category: 'rival',
+    title: 'Timberline vs. Blueprint',
+    fromLabel: 'Gave the oak leave to pull the stone banks apart',
+    toLabel: 'Entered the orchard as drained dry land in the winter book',
+    scene:
+      'Oren insists the river left permanently; Farid points to the nine-hour pier mark where young grain already stands ankle-deep in cold channel water.',
+  },
+  {
+    id: 'std-blackened-timber',
+    deckType: 'standard',
+    cards: ['std-clubs-j', 'std-spades-j'],
+    category: 'vow',
+    title: 'Above & Below the Pilings',
+    fromLabel: 'Stakes the wind line above the pier pilings at dusk',
+    toLabel: 'Braces the ash timber shafts deep inside the dry bed',
+    scene:
+      'Rafi watches which way the gale refuses to blow; Ketu listens for the moment the silt sighs back. Between them the whole channel stays mapped in inkless habit.',
+  },
+  {
+    id: 'std-rain-rights',
+    deckType: 'standard',
+    cards: ['std-diamonds-j', 'std-diamonds-q'],
+    category: 'debt',
+    title: 'The Rain Rights',
+    fromLabel: 'Wears the stiff nib that signed away the channel',
+    toLabel: 'Kept the last oxblood seal pressed inside her lapel',
+    scene:
+      'Perrin’s quill still carries dried iron-gall from the seventh deed. Sabine never demanded the document back; she only rests two fingers over the warm wax whenever he enters the room.',
+  },
+  {
+    id: 'std-oxblood-wax',
+    deckType: 'standard',
+    cards: ['std-diamonds-q', 'std-hearts-q'],
+    category: 'unspoken',
+    title: 'Wax Against Cotton',
+    fromLabel: 'Carries the seal warm from her own pulse behind wool',
+    toLabel: 'Binds the unanswered sheets that never received that stamp',
+    scene:
+      'Sabine holds the legal wax; Lady Peony holds the private correspondence. Twice a season they trade seats by the frosted glass and drink rye without opening either folio.',
+  },
+  {
+    id: 'std-unclaimed-chute',
+    deckType: 'standard',
+    cards: ['std-diamonds-j', 'std-diamonds-k'],
+    category: 'debt',
+    title: 'Nine Weighted Tokens',
+    fromLabel: 'Sketches toll balances against the east-bank syndicate',
+    toLabel: 'Remembers the exact weight of every coin dropped in the chute',
+    scene:
+      'Perrin calculates the channel at par; Azar weighs what never struck bottom. On fog-heavy nights the clerk stops tallying and lets the ferryman keep the lamp.',
+  },
+  {
+    id: 'std-ferrule-and-wax',
+    deckType: 'standard',
+    cards: ['std-spades-q', 'std-diamonds-q'],
+    category: 'rival',
+    title: 'Ferrule & Seal',
+    fromLabel: 'Opened the boardroom floor with one clean downward stroke',
+    toLabel: 'Pressed eight red seals shut before the water touched her cuff',
+    scene:
+      'Amané punctures tidy maps; Sabine keeps the wax intact until rain itself breaks the pane. When both sit at the green baize, every glass stays centered off the seams.',
+  },
+  {
+    id: 'std-silent-sluice',
+    deckType: 'standard',
+    cards: ['std-hearts-j', 'std-hearts-k'],
+    category: 'debt',
+    title: 'Through the Sluice',
+    fromLabel: 'Delivers the damp slips no courier would claim by daylight',
+    toLabel: 'Signs the river’s receipts after everyone else goes home',
+    scene:
+      'Ren never waits for a tip at the door. He slips the wet corner beneath Jun’s candlestick and vanishes back down the brick weir before the phonograph runs down.',
+  },
+  {
+    id: 'std-cedar-and-orchard',
+    deckType: 'standard',
+    cards: ['std-clubs-k', 'std-hearts-k'],
+    category: 'vow',
+    title: 'Rings in the Beam',
+    fromLabel: 'Saved one walnut notch for the summer missing from the almanac',
+    toLabel: 'Keeps the drowned names readable until the floodwall dries',
+    scene:
+      'Farid reads history in grain rings; Jun reads it in dry ledger ink. Over smoked walnut, the two keep watch on the one year every official book tried to drop.',
+  },
 
-  // ── Spanish 48 · The City of Six Gates (Starter Ties) ────────────────────
+  // ── Spanish 48 · The City of Six Gates (Complete 12-Court Web) ───────────
   {
     id: 'esp-harbor-wall',
     deckType: 'spanish',
@@ -351,6 +505,28 @@ export const CARD_RELATIONSHIPS: readonly CardRelationship[] = [
     toLabel: 'Made honest thirst sufficient pass for the midnight ferry',
     scene:
       'Don Baltasar pays double now for every dispatch that clears his own limestone wall. Doña Alba simply signs the ferry manifests in dry ink and leaves one gate key on the sill.',
+  },
+  {
+    id: 'esp-groove-in-stone',
+    deckType: 'spanish',
+    cards: ['esp-oros-10', 'esp-oros-12'],
+    category: 'debt',
+    title: 'Groove Under the Arch',
+    fromLabel: 'Carries every doubled tariff coin beneath his wool cloak',
+    toLabel: 'Stamps the gate ledger without meeting the boy’s eyes',
+    scene:
+      'Tomás has worn a shallow rut straight through the dressed limestone under Baltasar’s western arch. The coins weigh heavier each month; the arch stays narrower.',
+  },
+  {
+    id: 'esp-chalk-on-brick',
+    deckType: 'spanish',
+    cards: ['esp-oros-10', 'esp-oros-11'],
+    category: 'instrument',
+    title: 'Chalk Line & Watchcase',
+    fromLabel: 'Counts nine stamped pieces resting flat inside his watchcase',
+    toLabel: 'Follows the surveyor’s white line climbing straight up the brick',
+    scene:
+      'Tomás reads the stone at boot height; Estrella reads it from the saddle. When her mare balks at fresh lime, Tomás steps out of the shadow and taps the loose mortar twice.',
   },
   {
     id: 'esp-two-lanes-dusk',
@@ -364,6 +540,39 @@ export const CARD_RELATIONSHIPS: readonly CardRelationship[] = [
       'Estrella’s mare balks wherever fresh mortar hides an old seam; Sancho passes along the outer lane an hour later and slips the iron bolt back with a pruned oak stick.',
   },
   {
+    id: 'esp-lamps-past-two',
+    deckType: 'spanish',
+    cards: ['esp-copas-10', 'esp-copas-11'],
+    category: 'unspoken',
+    title: 'Lamps Past Two',
+    fromLabel: 'Presses her silver cup against the warm brick seam',
+    toLabel: 'Salutes every shuttered lamp that stays lit past two',
+    scene:
+      'Inés listens for her sister’s kettle through the limestone gap. Outside the wall, Beltrán paces the cobbled lane and tips his brim whenever her sill holds light past two.',
+  },
+  {
+    id: 'esp-ferry-watch',
+    deckType: 'spanish',
+    cards: ['esp-copas-11', 'esp-copas-12'],
+    category: 'vow',
+    title: 'The Outer Lane Watch',
+    fromLabel: 'Walks the mortar blind spot until the midnight ferry docks',
+    toLabel: 'Keeps the harbor pass warm in dry ink for late crossings',
+    scene:
+      'Beltrán never asks who stepped off the plank; Doña Alba never asks why his cuffs smell of bitter orange and smoke. One level cup traded over the parapet settles the night.',
+  },
+  {
+    id: 'esp-cup-and-tile',
+    deckType: 'spanish',
+    cards: ['esp-copas-10', 'esp-bastos-10'],
+    category: 'unspoken',
+    title: 'Double Joint & Kettle',
+    fromLabel: 'Presses silver to the gap where brick remembers the courtyard',
+    toLabel: 'Reads her father’s double joint hidden inside every doorway tile',
+    scene:
+      'Inés listens for sound through the wall; Aldonza reads the seam by fingertip alone. Between them, the city’s six bolted gates still behave like one open room.',
+  },
+  {
     id: 'esp-mirror-basin',
     deckType: 'spanish',
     cards: ['esp-espadas-10', 'esp-espadas-11'],
@@ -375,18 +584,117 @@ export const CARD_RELATIONSHIPS: readonly CardRelationship[] = [
       'Tavi never turns his head on watch; Cora never raises her voice across the courtyard. One deliberate tilt of honed steel passes the evening dispatch cleanly between them.',
   },
   {
-    id: 'esp-lamps-past-two',
+    id: 'esp-dropped-accent',
     deckType: 'spanish',
-    cards: ['esp-copas-10', 'esp-copas-11'],
-    category: 'unspoken',
-    title: 'Lamps Past Two',
-    fromLabel: 'Presses her silver cup against the warm brick seam',
-    toLabel: 'Salutes every shuttered lamp that stays lit past two',
+    cards: ['esp-espadas-11', 'esp-espadas-12'],
+    category: 'rival',
+    title: 'The Clerk’s Slant',
+    fromLabel: 'Flashes the shuttered window count across the rooftops',
+    toLabel: 'Compares every margin against the retired clerk’s slant over amber',
     scene:
-      'Inés listens for her sister’s kettle through the limestone gap. Outside the wall, Beltrán paces the cobbled lane and tips his brim whenever her sill holds light past two.',
+      'Cora measures speed in daylight; Amaru measures loyalty in pen pressure. When both recognize the same hand in the north packet, the watchhouse stove goes quiet.',
+  },
+  {
+    id: 'esp-stairwell-steel',
+    deckType: 'spanish',
+    cards: ['esp-espadas-10', 'esp-espadas-12'],
+    category: 'debt',
+    title: 'Five Inches Recorded',
+    fromLabel: 'Holds his blade flat along the gap without glancing back',
+    toLabel: 'Inked the slit at five inches and left depth deliberately blank',
+    scene:
+      'Tavi keeps the stairwell silent; Amaru leaves the depth line empty. Neither officer writes down what bitter-orange wind slips through after curfew.',
+  },
+  {
+    id: 'esp-sap-and-hinge',
+    deckType: 'spanish',
+    cards: ['esp-bastos-10', 'esp-bastos-12'],
+    category: 'vow',
+    title: 'The Double Joint',
+    fromLabel: 'Traces her father’s hidden joint behind each loose tile',
+    toLabel: 'Passes fresh walnut cuttings across the baize each spring',
+    scene:
+      'Melchor dressed the timber beams before the walls went up; Aldonza found the subtle seam he left on purpose. Each thaw he lays one green shoot beside her cup.',
+  },
+  {
+    id: 'esp-oak-and-bolt',
+    deckType: 'spanish',
+    cards: ['esp-bastos-11', 'esp-bastos-12'],
+    category: 'instrument',
+    title: 'Pruned Oak & Hinge',
+    fromLabel: 'Slips the rusted bolt with one steady twist of pruned oak',
+    toLabel: 'Oils the walnut stock and marks which alley opens cleanly',
+    scene:
+      'Sancho clears the smoke-hung lane before sunrise; Melchor keeps the inner hinge dressed with warm sap so the iron never cries out in the cold.',
+  },
+  {
+    id: 'esp-seven-loaves',
+    deckType: 'spanish',
+    cards: ['esp-copas-12', 'esp-espadas-12'],
+    category: 'unspoken',
+    title: 'Loaves South, Letters North',
+    fromLabel: 'Signs honest thirst onto the harbor’s midnight register',
+    toLabel: 'Lets the bound packet clear the watchhouse stove unread',
+    scene:
+      'Doña Alba and Amaru sit on opposite sides of the lime wall yet share the same dry habit: count the loaves honestly, leave the letters sealed.',
+  },
+  {
+    id: 'esp-survey-and-wall',
+    deckType: 'spanish',
+    cards: ['esp-oros-12', 'esp-bastos-12'],
+    category: 'rival',
+    title: 'Mortar Against Root',
+    fromLabel: 'Paid for dressed limestone thick enough to silence the quay',
+    toLabel: 'Watched one live oak crack the bulkhead where mortar dried thin',
+    scene:
+      'Baltasar weighs the city in brass rivets and gold coin; Melchor watches green shoots pry apart his neatest straight lines without hurrying.',
+  },
+  {
+    id: 'esp-courtyard-flash',
+    deckType: 'spanish',
+    cards: ['esp-oros-11', 'esp-espadas-11'],
+    category: 'instrument',
+    title: 'Chalk & Heliograph',
+    fromLabel: 'Draws her mare up wherever fresh lime covers a hidden seam',
+    toLabel: 'Angles steel sunlight cleanly onto the exact brick Estrella marked',
+    scene:
+      'One rides the dusty rim of the wall; the other holds the rooftops. Between hoofbeat and steel flash, no sealed courier rides uncounted.',
+  },
+  {
+    id: 'esp-doorway-pass',
+    deckType: 'spanish',
+    cards: ['esp-oros-10', 'esp-bastos-10'],
+    category: 'debt',
+    title: 'The Notched Brass Tag',
+    fromLabel: 'Brings word from beneath the limestone arch before curfew',
+    toLabel: 'Shows the notched brass tag that opens her father’s seam',
+    scene:
+      'Tomás learned the safe hours from watching the shadow beneath the gate; Aldonza taught him which doorway tile yields without scraping the lime.',
+  },
+  {
+    id: 'esp-kettle-and-flash',
+    deckType: 'spanish',
+    cards: ['esp-copas-10', 'esp-espadas-10'],
+    category: 'vow',
+    title: 'Kettle & Stairwell',
+    fromLabel: 'Sets her silver cup upright so the warm steam clears the sill',
+    toLabel: 'Checks the reflection in his honed blade before knocking twice',
+    scene:
+      'Tavi guards the stairwell in silence while Inés keeps the grate quiet. A single metallic tap on the banister tells her when the corridor runs clear.',
+  },
+  {
+    id: 'esp-outer-smoke',
+    deckType: 'spanish',
+    cards: ['esp-copas-11', 'esp-bastos-11'],
+    category: 'unspoken',
+    title: 'Past Two Under Smoke',
+    fromLabel: 'Tips his hat to every shuttered sill still glowing in the dark',
+    toLabel: 'Leaves the outer bolt pulled back half an inch behind his horse',
+    scene:
+      'Beltrán walks the cobbles; Sancho slips through the alleys. Neither ever confirms the favor aloud, yet the lantern always finds an unlocked hinge.',
   },
 
-  // ── Tarot 78 · The Sky Beneath the Table (Starter Ties) ──────────────────
+  // ── Tarot 78 · The Sky Beneath the Table (Complete 16-Court + Major Web) ─
   {
     id: 'tarot-footlights-silence',
     deckType: 'tarot',
@@ -397,6 +705,39 @@ export const CARD_RELATIONSHIPS: readonly CardRelationship[] = [
     toLabel: 'Can hush the entire gallery with a single syllable',
     scene:
       'Bram commands the room with restraint; Marisol decides who sits inside the warm circle of brass light. Neither raises a voice when the velvet rope closes.',
+  },
+  {
+    id: 'tarot-matchbook-wire',
+    deckType: 'tarot',
+    cards: ['tarot-wands-p', 'tarot-wands-kn'],
+    category: 'instrument',
+    title: 'Matchbook & Fuse Wire',
+    fromLabel: 'Keeps one dry matchbook tucked cleanly inside her cuff',
+    toLabel: 'Arrives an hour early carrying warm fuse wire to flooded rooms',
+    scene:
+      'Sirocco runs ahead of the storm to dry the main switch; Luma holds the spare strike until the room quietly asks for light.',
+  },
+  {
+    id: 'tarot-reading-lamp-strike',
+    deckType: 'tarot',
+    cards: ['tarot-wands-p', 'tarot-wands-q'],
+    category: 'vow',
+    title: 'First Light, Quiet Seat',
+    fromLabel: 'Waits beside the wings until Marisol tilts the brass hood',
+    toLabel: 'Checks the stagehand’s cuff before unlocking the velvet rope',
+    scene:
+      'Luma never forces a copper arc early. She reads the slight tilt of Marisol’s lamp and strikes clean only when the quietest chair leans forward.',
+  },
+  {
+    id: 'tarot-curtain-locked',
+    deckType: 'tarot',
+    cards: ['tarot-wands-kn', 'tarot-wands-k'],
+    category: 'debt',
+    title: 'After Final Curtain',
+    fromLabel: 'Carries the spare wire when the parlor surges past seven',
+    toLabel: 'Once locked the gallery down with two quiet words',
+    scene:
+      'Sirocco keeps the bulbs warm for late arrivals; Bram remembers the night two syllables shut the house early. Between them the fuse panel never hums out of tune.',
   },
   {
     id: 'tarot-house-by-sea',
@@ -410,6 +751,39 @@ export const CARD_RELATIONSHIPS: readonly CardRelationship[] = [
       'When harbor fog stalls over the seawall, Pelago takes the head of the table and Nacre takes the quiet chair at his left. No storm deal begins until both cups are warm.',
   },
   {
+    id: 'tarot-sealed-tides',
+    deckType: 'tarot',
+    cards: ['tarot-cups-p', 'tarot-cups-kn'],
+    category: 'debt',
+    title: 'Tide Tables & Dark Glass',
+    fromLabel: 'Trades sealed harbor charts for what the dock pilots drop',
+    toLabel: 'Pours slow dark glass from a waxed satchel for homesick clerks',
+    scene:
+      'Minnow brings the wet timing; Elian brings the quiet drink. On foggy nights they swap news behind the breakwater until the steamer whistle answers.',
+  },
+  {
+    id: 'tarot-shell-and-satchel',
+    deckType: 'tarot',
+    cards: ['tarot-cups-kn', 'tarot-cups-q'],
+    category: 'unspoken',
+    title: 'The Unhurried Pour',
+    fromLabel: 'Arrives light with one waxed satchel and salt on his collar',
+    toLabel: 'Keeps the spare etched tumbler turned upright behind the bar',
+    scene:
+      'Elian never announces when he is docking. Nacre simply sets a clean glass beside her chair and waits for the grievance to settle smooth.',
+  },
+  {
+    id: 'tarot-harbor-runner',
+    deckType: 'tarot',
+    cards: ['tarot-cups-p', 'tarot-cups-k'],
+    category: 'instrument',
+    title: 'Slack Water Watch',
+    fromLabel: 'Flags whichever mast cleared the mist with the real manifest',
+    toLabel: 'Holds the seawall table until the true runner knocks twice',
+    scene:
+      'Seven versions of the manifest circulate every squall. Minnow brings the dry copy straight to Pelago before the shutters latch.',
+  },
+  {
     id: 'tarot-margin-turbine',
     deckType: 'tarot',
     cards: ['tarot-swords-q', 'tarot-swords-k'],
@@ -421,6 +795,39 @@ export const CARD_RELATIONSHIPS: readonly CardRelationship[] = [
       'Solon builds rulings meant to hold against gales; Vera reads the margin until one loose word gives way. Both admire the clean cut of the other’s steel.',
   },
   {
+    id: 'tarot-draft-and-echo',
+    deckType: 'tarot',
+    cards: ['tarot-swords-p', 'tarot-swords-kn'],
+    category: 'instrument',
+    title: 'Beneath the Transom',
+    fromLabel: 'Clocked the draft shifting before the brass barometer moved',
+    toLabel: 'Outran the echo of his own instruction down the stairwell',
+    scene:
+      'Pip spots the wind turning early; Gale moves before the ink dries. When both arrive at the bottom landing together, the room knows to keep its voice low.',
+  },
+  {
+    id: 'tarot-transom-margin',
+    deckType: 'tarot',
+    cards: ['tarot-swords-p', 'tarot-swords-q'],
+    category: 'vow',
+    title: 'Two Pages Left Behind',
+    fromLabel: 'Brings word of what moved behind the transom after midnight',
+    toLabel: 'Leaves the five polished alibis and keeps the two true pages',
+    scene:
+      'Vera trusts Pip’s ear over every sealed statement on the docket. One quick nod under the lamp decides which adjective gets struck before noon.',
+  },
+  {
+    id: 'tarot-crosswind-order',
+    deckType: 'tarot',
+    cards: ['tarot-swords-kn', 'tarot-swords-k'],
+    category: 'rival',
+    title: 'Faster Than the Ruling',
+    fromLabel: 'Already reached the breakwater before the final signature cooled',
+    toLabel: 'Files the fee in ledger ink whether the wind approves or not',
+    scene:
+      'Solon hates unrecorded speed; Gale hates slow rulings. Each respects the exact moment the other holds still.',
+  },
+  {
     id: 'tarot-bonded-house',
     deckType: 'tarot',
     cards: ['tarot-pentacles-q', 'tarot-pentacles-k'],
@@ -430,6 +837,128 @@ export const CARD_RELATIONSHIPS: readonly CardRelationship[] = [
     toLabel: 'Stamps every crate leaving the vault—even the unlisted ones',
     scene:
       'Barley’s initials clear customs without a raised brow; Pomona trims the ledger margins so nothing unlisted ever lingers past noon.',
+  },
+  {
+    id: 'tarot-milled-solstice',
+    deckType: 'tarot',
+    cards: ['tarot-pentacles-p', 'tarot-pentacles-kn'],
+    category: 'instrument',
+    title: 'Milled Edge & Solstice',
+    fromLabel: 'Reads the milled edge of a coin like a cloud ceiling',
+    toLabel: 'Clears customs on the exact minute of the solstice',
+    scene:
+      'Ansel assays weight by thumb; Rowan measures timing by horizon. Together they move every crate without chipping a single brass seal.',
+  },
+  {
+    id: 'tarot-shears-and-coin',
+    deckType: 'tarot',
+    cards: ['tarot-pentacles-p', 'tarot-pentacles-q'],
+    category: 'vow',
+    title: 'The Eighth Casting',
+    fromLabel: 'Brings every light-weight shilling straight past the conservatory gate',
+    toLabel: 'Locks the gate behind him and trims the ledger clean',
+    scene:
+      'Pomona watches the margin lines; Ansel watches the silver rim. Nothing thin or clipped clears the vault when both chairs are occupied.',
+  },
+  {
+    id: 'tarot-customs-stamp',
+    deckType: 'tarot',
+    cards: ['tarot-pentacles-kn', 'tarot-pentacles-k'],
+    category: 'unspoken',
+    title: 'Unlisted Crates',
+    fromLabel: 'Rides slow enough that every dock pilot stops asking questions',
+    toLabel: 'Stamps the lid once in brass and slides the ledger shut',
+    scene:
+      'Rowan never rushes a crossing; Barley never asks what lies beneath the packing straw. Their silence has kept the bonded house standing through seven winters.',
+  },
+  {
+    id: 'tarot-stage-and-tide',
+    deckType: 'tarot',
+    cards: ['tarot-wands-k', 'tarot-cups-k'],
+    category: 'unspoken',
+    title: 'Gallery & Seawall',
+    fromLabel: 'Closes the velvet curtain when the harbor beacon fades',
+    toLabel: 'Leaves warm broth steaming at the head of the backbar',
+    scene:
+      'Bram rules by lamp and hush; Pelago rules by fog and salt. When the squall hits both houses together, they share one unhurried round before dawn.',
+  },
+  {
+    id: 'tarot-lamp-and-shell',
+    deckType: 'tarot',
+    cards: ['tarot-wands-q', 'tarot-cups-q'],
+    category: 'vow',
+    title: 'Lamp & Smooth Shell',
+    fromLabel: 'Turns the warm brass hood toward the quietest corner chair',
+    toLabel: 'Listens without blinking until the room forgets the storm',
+    scene:
+      'Marisol sets the light; Nacre keeps the silence level. Anyone carrying an unfinished grievance leaves lighter after sitting between them.',
+  },
+  {
+    id: 'tarot-struck-vault',
+    deckType: 'tarot',
+    cards: ['tarot-swords-q', 'tarot-pentacles-q'],
+    category: 'rival',
+    title: 'Adjective & Shears',
+    fromLabel: 'Opened twelve sealed doors with one stroke of ink',
+    toLabel: 'Waited at the desk with brass shears before the wax cooled',
+    scene:
+      'Vera frees what rulings lock away; Pomona prunes what leaks out too early. Their quiet duels over smoked walnut never raise a glass above a whisper.',
+  },
+  {
+    id: 'tarot-wind-and-crate',
+    deckType: 'tarot',
+    cards: ['tarot-swords-k', 'tarot-pentacles-k'],
+    category: 'debt',
+    title: 'Fee in Ink, Stamp in Brass',
+    fromLabel: 'Prices the crosswind turning the harbor turbine shaft',
+    toLabel: 'Settles the bonded house’s bill before customs opens',
+    scene:
+      'Solon bills in dry precision; Barley pays in crisp initialed crates. Neither ever owes a line past the solstice.',
+  },
+  // Key Tarot Major Arcana Bridge Ties
+  {
+    id: 'tarot-split-dome-marisol',
+    deckType: 'tarot',
+    cards: ['tarot-major-16', 'tarot-wands-q'],
+    category: 'instrument',
+    title: 'After the Dome Split',
+    fromLabel: 'Opened the roof along its rivet line toward the bay',
+    toLabel: 'Tilted her brass reading lamp toward the newly visible beacon',
+    scene:
+      'When lightning parted the copper observatory dome, Marisol did not move her chair. She simply angled her hood to match the harbor light reaching the bar.',
+  },
+  {
+    id: 'tarot-star-luma',
+    deckType: 'tarot',
+    cards: ['tarot-major-17', 'tarot-wands-p'],
+    category: 'vow',
+    title: 'The Surviving Filament',
+    fromLabel: 'Kept one vacuum filament burning straight through the blackout',
+    toLabel: 'Tucked a spare matchbook behind her cuff just in case',
+    scene:
+      'The whole harbor set its watches to that single bulb for years. Luma watches its warm amber edge whenever the gallery dips low.',
+  },
+  {
+    id: 'tarot-moon-elian',
+    deckType: 'tarot',
+    cards: ['tarot-major-18', 'tarot-cups-kn'],
+    category: 'unspoken',
+    title: 'Half a Minute Ahead',
+    fromLabel: 'Reached the far pier wearing the same wool coat before dawn',
+    toLabel: 'Left a waxed satchel sitting dry beneath the mooring ring',
+    scene:
+      'Elian never hurries along the pier anymore; he knows the shadow in his coat always arrives thirty seconds early to test the plank.',
+  },
+  {
+    id: 'tarot-world-barley',
+    deckType: 'tarot',
+    cards: ['tarot-major-21', 'tarot-pentacles-k'],
+    category: 'debt',
+    title: 'Blueprint Under the Chip',
+    fromLabel: 'Hid the plan of every parlor room left unvisited',
+    toLabel: 'Stamped the vault copy before handing back the weighted chip',
+    scene:
+      'You lift your seat marker and find the entire bonded house sketched cleanly in pale ink beneath the felt.',
   },
 ] as const;
 

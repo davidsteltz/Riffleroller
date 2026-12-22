@@ -384,6 +384,35 @@ export const DieVisual: React.FC<DieVisualProps> = ({
               fill={`url(#${gradSheenId})`}
               opacity={palette.specularOpacity * 0.9}
             />
+            {/* Subtle minted RR house crest on obverse (1) */}
+            {activeValue === 1 && (
+              <g opacity="0.24" transform="translate(22, 22)">
+                <svg viewBox="0 0 64 64" width="36" height="36" aria-hidden="true">
+                  <text
+                    x="25.5"
+                    y="43"
+                    textAnchor="middle"
+                    fill={palette.ink}
+                    fontFamily="Cormorant Garamond, Playfair Display, Georgia, serif"
+                    fontWeight="700"
+                    fontSize="36"
+                  >
+                    R
+                  </text>
+                  <text
+                    x="38.5"
+                    y="47"
+                    textAnchor="middle"
+                    fill={palette.ink}
+                    fontFamily="Cormorant Garamond, Playfair Display, Georgia, serif"
+                    fontWeight="700"
+                    fontSize="36"
+                  >
+                    R
+                  </text>
+                </svg>
+              </g>
+            )}
           </>
         );
 
@@ -457,24 +486,73 @@ export const DieVisual: React.FC<DieVisualProps> = ({
               strokeLinecap="round"
               opacity="0.65"
             />
-            {/* Carved concave pips with recessed shadow rim + lower catchlight */}
-            {(D6_PIP_COORDS[activeValue] ?? D6_PIP_COORDS[1]).map(([cx, cy], idx) => (
-              <g key={idx}>
-                {/* Lower-right catchlight on carved divot lip */}
-                <circle cx={cx + 0.55} cy={cy + 0.85} r="5.25" fill={palette.rim} opacity="0.34" />
-                {/* Upper-left recessed shadow rim */}
-                <circle cx={cx - 0.35} cy={cy - 0.45} r="5.15" fill={palette.deep} opacity="0.45" />
-                {/* Concave lacquer-filled pip */}
+            {/* Carved concave pips (with interlocking RR house seal on the 1-pip parlor ace face) */}
+            {activeValue === 1 ? (
+              <g>
+                {/* Recessed medallion groove + lower-right catchlight */}
+                <circle cx="40.5" cy="40.9" r="14.2" fill={palette.rim} opacity="0.34" />
+                <circle cx="39.6" cy="39.6" r="14.2" fill={palette.deep} opacity="0.46" />
                 <circle
-                  cx={cx}
-                  cy={cy}
-                  r="4.85"
-                  fill={activeValue === 1 ? `url(#${gradPipAccentId})` : `url(#${gradPipId})`}
+                  cx="40"
+                  cy="40"
+                  r="13.4"
+                  fill={`url(#${gradPipAccentId})`}
+                  stroke={palette.textureKind === 'brass' ? '#FCE7A8' : palette.accent}
+                  strokeWidth="0.9"
                 />
-                {/* Tiny specular bead inside deep pip */}
-                <circle cx={cx + 1.3} cy={cy + 1.3} r="1.15" fill="#FFFFFF" opacity="0.22" />
+                <circle
+                  cx="40"
+                  cy="40"
+                  r="11.2"
+                  fill="none"
+                  stroke="#F6DDA0"
+                  strokeWidth="0.65"
+                  strokeDasharray="1.8 1.6"
+                  opacity="0.72"
+                />
+                {/* Stamped interlocking RR maker's mark inside the ace seal */}
+                <text
+                  x="36.2"
+                  y="44.2"
+                  textAnchor="middle"
+                  fill="#F6DDA0"
+                  fontFamily="Cormorant Garamond, Playfair Display, Georgia, serif"
+                  fontWeight="700"
+                  fontSize="14.5"
+                >
+                  R
+                </text>
+                <text
+                  x="43.8"
+                  y="46.4"
+                  textAnchor="middle"
+                  fill="#F6DDA0"
+                  fontFamily="Cormorant Garamond, Playfair Display, Georgia, serif"
+                  fontWeight="700"
+                  fontSize="14.5"
+                >
+                  R
+                </text>
               </g>
-            ))}
+            ) : (
+              (D6_PIP_COORDS[activeValue] ?? D6_PIP_COORDS[1]).map(([cx, cy], idx) => (
+                <g key={idx}>
+                  {/* Lower-right catchlight on carved divot lip */}
+                  <circle cx={cx + 0.55} cy={cy + 0.85} r="5.25" fill={palette.rim} opacity="0.34" />
+                  {/* Upper-left recessed shadow rim */}
+                  <circle cx={cx - 0.35} cy={cy - 0.45} r="5.15" fill={palette.deep} opacity="0.45" />
+                  {/* Concave lacquer-filled pip */}
+                  <circle
+                    cx={cx}
+                    cy={cy}
+                    r="4.85"
+                    fill={`url(#${gradPipId})`}
+                  />
+                  {/* Tiny specular bead inside deep pip */}
+                  <circle cx={cx + 1.3} cy={cy + 1.3} r="1.15" fill="#FFFFFF" opacity="0.22" />
+                </g>
+              ))
+            )}
           </>
         );
 
@@ -855,20 +933,28 @@ export const DieVisual: React.FC<DieVisualProps> = ({
 
             {renderShape()}
 
-            {/* Subtle one-shot warm gilded glint sweep on max-face rolls */}
+            {/* Subtle one-shot warm gilded glint sweep + small antique-gold crest star on max-face rolls */}
             {isMaxCrit && (
-              <g clipPath={`url(#${clipBodyId})`} pointerEvents="none">
-                <rect
-                  key={`${die.id}-${die.rotation}`}
-                  x="20"
-                  y="-12"
-                  width="16"
-                  height="104"
-                  fill="#FFF2C4"
-                  fillOpacity="0.52"
-                  className="die-crit-glint"
+              <>
+                <g clipPath={`url(#${clipBodyId})`} pointerEvents="none">
+                  <rect
+                    key={`${die.id}-${die.rotation}`}
+                    x="20"
+                    y="-12"
+                    width="16"
+                    height="104"
+                    fill="#FFF2C4"
+                    fillOpacity="0.52"
+                    className="die-crit-glint"
+                  />
+                </g>
+                <path
+                  d="M40 17.5 L41.5 21 L45 22.5 L41.5 24 L40 27.5 L38.5 24 L35 22.5 L38.5 21 Z"
+                  fill="#F6D585"
+                  opacity="0.88"
+                  pointerEvents="none"
                 />
-              </g>
+              </>
             )}
 
             {/* Engraved, ink-filled stamped numeral with recessed bevel + 6/9 orientation bar */}

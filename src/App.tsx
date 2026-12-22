@@ -397,6 +397,7 @@ export default function App() {
           <DiceTray
             isActive={mode === 'dice'}
             tableTheme={effectiveTableTheme}
+            activeDeckType={activeDeckType}
             gamepadFrameRef={gamepadFrameRef}
             controllerName={controllerName}
             onOpenControls={() => {

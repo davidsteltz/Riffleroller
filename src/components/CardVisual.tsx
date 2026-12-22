@@ -7,6 +7,13 @@ import tarotCardBack from '../assets/images/tarot_card_back_1797436999247.jpg';
 import euchreCardBack from '../assets/images/euchre_card_back_1797604536496.jpg';
 import jokerGrandArt from '../assets/images/joker_grand_parlor_1797871496628.jpg';
 import jokerHarlequinArt from '../assets/images/joker_velvet_harlequin_1797871496626.jpg';
+import euchreJokerGrandArt from '../assets/images/euchre_joker_grand_1797926937310.jpg';
+import euchreJokerHarlequinArt from '../assets/images/euchre_joker_harlequin_1797926937571.jpg';
+import spanishJokerGrandArt from '../assets/images/spanish_joker_grand_1797926939468.jpg';
+import spanishJokerHarlequinArt from '../assets/images/spanish_joker_harlequin_1797926938933.jpg';
+import tarotJokerGrandArt from '../assets/images/tarot_joker_grand_1797926941461.jpg';
+import tarotJokerHarlequinArt from '../assets/images/tarot_joker_harlequin_1797926941765.jpg';
+import { RRMonogramMark } from './RRMonogramMark';
 import kingDiamondsUprightArt from '../assets/images/king_diamonds_upright_1797901130660.jpg';
 import courtQueenArt from '../assets/images/court_queen_woodcut_1797871496684.jpg';
 import courtJackArt from '../assets/images/court_jack_woodcut_1797871499963.jpg';
@@ -146,6 +153,7 @@ const DECK_BACK_META: Record<
     bgClass: string;
     scaleClass: string;
     fallbackClass: string;
+    medallionBacking: string;
   }
 > = {
   standard: {
@@ -153,24 +161,28 @@ const DECK_BACK_META: Record<
     bgClass: 'bg-[#0E2B21]',
     scaleClass: 'scale-[1.09]',
     fallbackClass: 'from-[#13382B] to-[#0A1F18]',
+    medallionBacking: 'rgba(10, 32, 24, 0.90)',
   },
   spanish: {
     src: SPANISH_CARD_BACK,
     bgClass: 'bg-[#460B12]',
     scaleClass: 'scale-[1.09]',
     fallbackClass: 'from-[#5A111A] to-[#2F070C]',
+    medallionBacking: 'rgba(58, 10, 16, 0.90)',
   },
   tarot: {
     src: TAROT_CARD_BACK,
     bgClass: 'bg-[#081A38]',
     scaleClass: 'scale-[1.09]',
     fallbackClass: 'from-[#0D244D] to-[#061229]',
+    medallionBacking: 'rgba(8, 22, 52, 0.90)',
   },
   euchre: {
     src: EUCHRE_CARD_BACK,
     bgClass: 'bg-[#260D2E]',
     scaleClass: 'scale-[1.08]',
     fallbackClass: 'from-[#361341] to-[#1B0822]',
+    medallionBacking: 'rgba(34, 12, 42, 0.90)',
   },
 };
 
@@ -187,7 +199,7 @@ export const CardBackArt: React.FC<CardBackProps> = ({ deckType, className = '',
 
   return (
     <div
-      className={`relative overflow-hidden rounded-[12px] border border-[#EDE4CF]/85 ${meta.bgClass} shadow-[0_1.5px_0_rgba(18,13,8,0.52),0_8px_22px_rgba(0,0,0,0.48)] ${className}`}
+      className={`relative overflow-hidden rounded-[12px] border border-[#EDE4CF]/88 ${meta.bgClass} shadow-[0_1.5px_0_rgba(18,13,8,0.52),0_8px_22px_rgba(0,0,0,0.48)] ${className}`}
     >
       {!imgError ? (
         <img
@@ -207,8 +219,20 @@ export const CardBackArt: React.FC<CardBackProps> = ({ deckType, className = '',
           </div>
         </div>
       )}
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/[0.08] via-transparent to-black/[0.15]" />
-      <div className="pointer-events-none absolute inset-[5px] rounded-[8px] border border-[#FAF7F0]/26" />
+
+      {/* Centered antique-gold interlocking RR house maker's medallion */}
+      <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+        <RRMonogramMark
+          variant="medallion"
+          backingColor={meta.medallionBacking}
+          className="h-[31%] w-auto aspect-square drop-shadow-[0_2px_6px_rgba(0,0,0,0.68)]"
+        />
+      </div>
+
+      {/* Subtle linen-stock specular bevel sheen & warm double-bevel gilt hairline */}
+      <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(135deg,rgba(255,248,228,0.12)_0%,transparent_42%,rgba(0,0,0,0.18)_100%)]" />
+      <div className="pointer-events-none absolute inset-[5px] rounded-[8px] border border-[#E4C47C]/48 shadow-[inset_0_0_0_1px_rgba(0,0,0,0.28)]" />
+      <div className="pointer-events-none absolute inset-[8px] rounded-[6px] border border-[#FAF7F0]/22" />
     </div>
   );
 };
@@ -767,22 +791,119 @@ const PIP_LAYOUTS: Record<number, Array<[number, number, boolean]>> = {
  * Heirloom woodcut Joker card face framed inside the SAME warm ivory paper stock margin
  * as the rest of the deck, with engraved printed indices and a dedicated bottom nameplate ribbon.
  */
+interface JokerPlateStyle {
+  src: string;
+  ink: string;
+  borderColor: string;
+  flourishStroke: string;
+  bgColor: string;
+  imgClass: string;
+  deckSubtitle?: string;
+}
+
+const DECK_JOKER_PLATES: Record<DeckType, Record<'grand' | 'harlequin', JokerPlateStyle>> = {
+  standard: {
+    grand: {
+      src: jokerGrandArt,
+      ink: '#7C1A20',
+      borderColor: 'rgba(138,34,36,0.48)',
+      flourishStroke: '#9E7835',
+      bgColor: '#F6EFE0',
+      imgClass: 'h-full w-full object-contain scale-[1.02] mix-blend-multiply select-none pointer-events-none',
+    },
+    harlequin: {
+      src: jokerHarlequinArt,
+      ink: '#1A2B4D',
+      borderColor: 'rgba(28,46,84,0.62)',
+      flourishStroke: '#384D76',
+      bgColor: '#0C152B',
+      imgClass: 'h-full w-full object-cover scale-[1.05] select-none pointer-events-none',
+    },
+  },
+  euchre: {
+    grand: {
+      src: euchreJokerGrandArt,
+      ink: '#4D1F45',
+      borderColor: 'rgba(77,31,69,0.52)',
+      flourishStroke: '#8F6A3B',
+      bgColor: '#F6EFE0',
+      imgClass:
+        'h-full w-full object-cover scale-[1.14] brightness-[1.05] contrast-[1.05] mix-blend-multiply select-none pointer-events-none',
+      deckSubtitle: 'THE BORROWED BELL',
+    },
+    harlequin: {
+      src: euchreJokerHarlequinArt,
+      ink: '#1E464C',
+      borderColor: 'rgba(30,70,76,0.52)',
+      flourishStroke: '#6D5470',
+      bgColor: '#F6EFE0',
+      imgClass:
+        'h-full w-full object-cover scale-[1.16] brightness-[1.05] contrast-[1.05] mix-blend-multiply select-none pointer-events-none',
+      deckSubtitle: 'BENEATH THE PLUMWOOD',
+    },
+  },
+  spanish: {
+    grand: {
+      src: spanishJokerGrandArt,
+      ink: '#7D1920',
+      borderColor: 'rgba(125,25,32,0.5)',
+      flourishStroke: '#A57B32',
+      bgColor: '#F6EFE0',
+      imgClass:
+        'h-full w-full object-cover scale-[1.1] brightness-[1.04] contrast-[1.05] mix-blend-multiply select-none pointer-events-none',
+      deckSubtitle: 'SEVENTH GATE',
+    },
+    harlequin: {
+      src: spanishJokerHarlequinArt,
+      ink: '#5A3B12',
+      borderColor: 'rgba(90,59,18,0.5)',
+      flourishStroke: '#9A2E2A',
+      bgColor: '#F6EFE0',
+      imgClass:
+        'h-full w-full object-cover scale-[1.34] brightness-[1.04] contrast-[1.06] mix-blend-multiply select-none pointer-events-none',
+      deckSubtitle: 'LANTERN IN THE ALLEY',
+    },
+  },
+  tarot: {
+    grand: {
+      src: tarotJokerGrandArt,
+      ink: '#17284B',
+      borderColor: 'rgba(23,40,75,0.58)',
+      flourishStroke: '#A3803A',
+      bgColor: '#EDE2C8',
+      imgClass:
+        'h-full w-full object-cover scale-[1.32] [clip-path:inset(10.8%_9.5%_10.8%_9.5%)] select-none pointer-events-none',
+      deckSubtitle: 'UNLISTED TRUMP',
+    },
+    harlequin: {
+      src: tarotJokerHarlequinArt,
+      ink: '#18324C',
+      borderColor: 'rgba(24,50,76,0.55)',
+      flourishStroke: '#8F733B',
+      bgColor: '#F6EFE0',
+      imgClass:
+        'h-full w-full object-cover scale-[1.22] brightness-[1.05] contrast-[1.06] mix-blend-multiply select-none pointer-events-none',
+      deckSubtitle: 'FALLEN STARS',
+    },
+  },
+};
+
 const JokerCardFace: React.FC<{ card: PlayingCard }> = ({ card }) => {
   const [imgError, setImgError] = useState(false);
   const isHarlequin = card.jokerVariant === 'harlequin';
-  const imgSrc = isHarlequin ? jokerHarlequinArt : jokerGrandArt;
+  const variantKey = isHarlequin ? 'harlequin' : 'grand';
+  const plate = DECK_JOKER_PLATES[card.deckType]?.[variantKey] ?? DECK_JOKER_PLATES.standard[variantKey];
   const titleLabel = isHarlequin ? 'HARLEQUIN' : 'GRAND JOKER';
   const roman = card.name.split(' ').pop() ?? 'I';
-  const ink = isHarlequin ? '#1A2B4D' : '#7C1A20';
 
   return (
     <div className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-[7px] border border-[#9E7835]/62 bg-[#F6EFE0] px-2 py-1.5">
       <PaperStockTint />
-      <OrnateCornerFlourishes stroke={isHarlequin ? '#384D76' : '#9E7835'} opacity={0.55} />
+      <OrnateCornerFlourishes stroke={plate.flourishStroke} opacity={0.55} />
 
       {/* Top printed margin header (zero opaque pill stickers over art) */}
       <div className="relative z-10 flex items-center justify-between border-b border-[#B88D42]/38 px-0.5 pb-1 leading-none">
-        <span className="font-display text-[11px] font-bold tracking-[0.12em]" style={{ color: ink }}>
+        <span className="font-display text-[11px] font-bold tracking-[0.12em]" style={{ color: plate.ink }}>
           {isHarlequin ? '☽' : '✦'} JKR
         </span>
         <span className="font-display text-[10px] font-semibold tracking-[0.16em] text-[#6D5324]">
@@ -794,25 +915,21 @@ const JokerCardFace: React.FC<{ card: PlayingCard }> = ({ card }) => {
       <div
         className="relative my-1 flex-1 min-h-0 overflow-hidden rounded-[5px] border"
         style={{
-          borderColor: isHarlequin ? 'rgba(28,46,84,0.62)' : 'rgba(138,34,36,0.48)',
-          backgroundColor: isHarlequin ? '#0C152B' : '#F6EFE0',
+          borderColor: plate.borderColor,
+          backgroundColor: plate.bgColor,
         }}
       >
         {!imgError ? (
           <img
-            src={imgSrc}
+            src={plate.src}
             alt={card.name}
             referrerPolicy="no-referrer"
             onError={() => setImgError(true)}
-            className={
-              isHarlequin
-                ? 'h-full w-full object-cover scale-[1.05] select-none pointer-events-none'
-                : 'h-full w-full object-contain scale-[1.02] mix-blend-multiply select-none pointer-events-none'
-            }
+            className={plate.imgClass}
           />
         ) : (
           <div className="flex h-full w-full items-center justify-center">
-            <span className="font-display text-4xl" style={{ color: ink }}>
+            <span className="font-display text-4xl" style={{ color: plate.ink }}>
               {isHarlequin ? '☽' : '✦'}
             </span>
           </div>
@@ -821,15 +938,22 @@ const JokerCardFace: React.FC<{ card: PlayingCard }> = ({ card }) => {
       </div>
 
       {/* Dedicated engraved bottom nameplate cartouche (never overlapping artwork) */}
-      <div className="relative z-10 flex items-center justify-center gap-1.5 border-t border-[#B88D42]/45 pt-1">
-        <span aria-hidden="true" className="h-px w-3 bg-[#B88D42]/60" />
-        <span
-          className="font-display text-[9px] sm:text-[9.5px] font-bold tracking-[0.2em] leading-none"
-          style={{ color: ink }}
-        >
-          {titleLabel}
-        </span>
-        <span aria-hidden="true" className="h-px w-3 bg-[#B88D42]/60" />
+      <div className="relative z-10 flex flex-col items-center justify-center gap-0.5 border-t border-[#B88D42]/45 pt-1">
+        <div className="flex items-center justify-center gap-1.5">
+          <span aria-hidden="true" className="h-px w-3 bg-[#B88D42]/60" />
+          <span
+            className="font-display text-[9px] sm:text-[9.5px] font-bold tracking-[0.2em] leading-none"
+            style={{ color: plate.ink }}
+          >
+            {titleLabel}
+          </span>
+          <span aria-hidden="true" className="h-px w-3 bg-[#B88D42]/60" />
+        </div>
+        {plate.deckSubtitle && (
+          <span className="font-mono text-[6px] tracking-[0.14em] text-[#6D5324]/85 leading-none">
+            {plate.deckSubtitle}
+          </span>
+        )}
       </div>
     </div>
   );
@@ -1256,6 +1380,8 @@ interface InteractiveCardProps {
   faceUp: boolean;
   selected?: boolean;
   marked?: boolean;
+  linkedCount?: number;
+  onInspectTie?: () => void;
   onFlip: () => void;
   onSelect?: () => void;
   onToggleMark?: () => void;
@@ -1568,6 +1694,8 @@ export const InteractiveCard: React.FC<InteractiveCardProps> = ({
   faceUp,
   selected = false,
   marked = false,
+  linkedCount = 0,
+  onInspectTie,
   onFlip,
   onSelect,
   onToggleMark,
@@ -1575,9 +1703,10 @@ export const InteractiveCard: React.FC<InteractiveCardProps> = ({
   className = '',
 }) => {
   const isTarot = card.deckType === 'tarot';
+  const isLinked = faceUp && linkedCount > 0;
   const orientationText = isTarot && card.reversed ? ' (Reversed)' : '';
   const ariaLabel = faceUp
-    ? `${card.name}${orientationText}. Press to turn face down.`
+    ? `${card.name}${orientationText}${isLinked ? `, ${linkedCount} active parlor ${linkedCount === 1 ? 'tie' : 'ties'} on table` : ''}. Press to turn face down.`
     : `Face-down card from ${card.deckType} deck. Press to turn face up.`;
 
   return (
@@ -1603,6 +1732,8 @@ export const InteractiveCard: React.FC<InteractiveCardProps> = ({
             ? 'ring-2 ring-[#F2C974] ring-offset-2 ring-offset-[#0D2E22]'
             : selected
             ? 'ring-2 ring-[#C89B54]/85 ring-offset-2 ring-offset-[#0D2E22]'
+            : isLinked
+            ? 'shadow-[0_0_0_1.5px_rgba(224,185,104,0.68),0_0_18px_rgba(200,155,84,0.34)]'
             : ''
         }`}
       >
@@ -1620,6 +1751,22 @@ export const InteractiveCard: React.FC<InteractiveCardProps> = ({
           </div>
         </div>
       </button>
+
+      {/* Subtle brass diamond marker when this card shares an active tie on the baize */}
+      {isLinked && onInspectTie && (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onInspectTie();
+          }}
+          title={`View ${linkedCount} active parlor ${linkedCount === 1 ? 'tie' : 'ties'}`}
+          aria-label={`Inspect ${card.name} parlor ${linkedCount === 1 ? 'tie' : 'ties'}`}
+          className="absolute -left-1.5 -top-1.5 z-30 flex h-6 w-6 items-center justify-center rounded-full border border-[#E8C882] bg-[#1A130C]/92 text-[10px] leading-none text-[#F2D59B] shadow-[0_2px_6px_rgba(0,0,0,0.65)] transition-transform hover:scale-110 hover:bg-[#C89B54] hover:text-[#111915] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FAF7F0]"
+        >
+          ◆
+        </button>
+      )}
 
       {/* Quiet corner multi-select badge tucked cleanly in outer margin */}
       {onToggleMark && (

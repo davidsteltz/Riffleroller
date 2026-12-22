@@ -55,12 +55,38 @@ describe('relationships data integrity', () => {
     }
   });
 
-  it('gives every Euchre 24 court character at least 2 connected ties', () => {
-    for (const courtId of EUCHRE_COURT_IDS) {
+const STANDARD_COURT_IDS = [
+  'std-spades-j', 'std-spades-q', 'std-spades-k',
+  'std-hearts-j', 'std-hearts-q', 'std-hearts-k',
+  'std-clubs-j', 'std-clubs-q', 'std-clubs-k',
+  'std-diamonds-j', 'std-diamonds-q', 'std-diamonds-k',
+];
+
+const SPANISH_COURT_IDS = [
+  'esp-oros-10', 'esp-oros-11', 'esp-oros-12',
+  'esp-copas-10', 'esp-copas-11', 'esp-copas-12',
+  'esp-espadas-10', 'esp-espadas-11', 'esp-espadas-12',
+  'esp-bastos-10', 'esp-bastos-11', 'esp-bastos-12',
+];
+
+const TAROT_COURT_IDS = [
+  'tarot-wands-p', 'tarot-wands-kn', 'tarot-wands-q', 'tarot-wands-k',
+  'tarot-cups-p', 'tarot-cups-kn', 'tarot-cups-q', 'tarot-cups-k',
+  'tarot-swords-p', 'tarot-swords-kn', 'tarot-swords-q', 'tarot-swords-k',
+  'tarot-pentacles-p', 'tarot-pentacles-kn', 'tarot-pentacles-q', 'tarot-pentacles-k',
+];
+
+  it('gives every court character across all four decks at least 2 connected ties', () => {
+    for (const courtId of [
+      ...EUCHRE_COURT_IDS,
+      ...STANDARD_COURT_IDS,
+      ...SPANISH_COURT_IDS,
+      ...TAROT_COURT_IDS,
+    ]) {
       const ties = getRelationshipsForCard(courtId);
       assert.ok(
         ties.length >= 2,
-        `Expected Euchre court ${courtId} to have >= 2 ties, found ${ties.length}`
+        `Expected court ${courtId} to have >= 2 ties, found ${ties.length}`
       );
     }
   });

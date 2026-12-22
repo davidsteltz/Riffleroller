@@ -79,25 +79,25 @@ const BACK_SPECIMENS: Array<{
     deckType: 'standard',
     title: 'Emerald Filigree',
     subtitle: 'Standard 52 Back · Botanical goldwork on baize green',
-    note: 'Symmetrical parlor woodblock pattern designed for clean two-way reading across classic French-suited trick-taking and draw games.',
+    note: 'Symmetrical parlor woodblock pattern centered with the interlocking antique-gold RR maker’s medallion inside a double-bevel gilt hairline frame.',
   },
   {
     deckType: 'spanish',
     title: 'Granada Crimson',
     subtitle: 'Spanish 48 Back · Mudéjar lattice on deep carmine',
-    note: 'Pairs with the Baraja Española plates, echoing Andalusian tilework and gilded manuscript borders.',
+    note: 'Pairs with the Baraja Española plates, echoing Andalusian tilework and finished with the centered antique-gold RR house medallion.',
   },
   {
     deckType: 'tarot',
     title: 'Astral Indigo',
     subtitle: 'Tarot 78 Back · Celestial compass on midnight blue',
-    note: 'A directional celestial compass and paired lunar crescents on midnight indigo; on the table, the back holds true north until flipped so upright and reversed draws stay hidden until the turn.',
+    note: 'A directional celestial compass and paired lunar crescents stamped with the antique-gold RR seal; holds true north until flipped so upright and reversed draws stay hidden until the turn.',
   },
   {
     deckType: 'euchre',
     title: 'Plum Medallion',
     subtitle: 'Euchre 24 Back · Parlor damask on imperial plum',
-    note: 'Distinct back colorway created exclusively for the bespoke 24-card Euchre edition (9 through Ace), pairing imperial plum with antique brass.',
+    note: 'Distinct back colorway created exclusively for the bespoke 24-card Euchre edition (9 through Ace), pairing imperial plum with the antique-gold RR medallion.',
   },
 ];
 
@@ -398,8 +398,6 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
     const euchre = createDeck('euchre', 0);
     const spanish = createDeck('spanish', 0);
     const tarot = createDeck('tarot', 0);
-    const grandJoker = createJokerCard('standard', 1);
-    const harlequinJoker = createJokerCard('standard', 2);
 
     const findStd = (suit: string, shortRank: string) =>
       standard.find((c) => c.suit === suit && c.shortRank === shortRank)!;
@@ -429,26 +427,74 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
       lore: getBackLore(b.deckType),
     }));
 
-    const jokers: ExhibitionItem[] = [
+    const jokerSpecs: Array<{
+      deckType: DeckType;
+      index: 1 | 2;
+      caption: string;
+      note: string;
+    }> = [
       {
-        kind: 'card',
-        id: grandJoker.id,
-        card: grandJoker,
-        sectionLabel: 'Card Backs & Jokers',
-        caption: 'Solar crimson parlor jester — odd-numbered Jokers use this variant',
-        note: 'Add up to twelve Jokers to any deck at the card table; odd indices deal the Grand Joker and even indices deal the Harlequin Joker.',
-        ...withLore(grandJoker),
+        deckType: 'standard',
+        index: 1,
+        caption: 'Standard 52 · Solar crimson parlor jester',
+        note: 'River Toll — taps one lifted bell against the survey glass whenever a deck-specific Standard hand turns.',
       },
       {
-        kind: 'card',
-        id: harlequinJoker.id,
-        card: harlequinJoker,
-        sectionLabel: 'Card Backs & Jokers',
-        caption: 'Lunar indigo harlequin — even-numbered Jokers use this variant',
-        note: 'Paired woodcut counterpart to the Grand Joker, dressed in velvet diamond checks under a crescent emblem.',
-        ...withLore(harlequinJoker),
+        deckType: 'standard',
+        index: 2,
+        caption: 'Standard 52 · Lunar indigo velvet harlequin',
+        note: 'After Closing — gathers the damp river slips under the rail and deals them back in the order nobody signed.',
+      },
+      {
+        deckType: 'euchre',
+        index: 1,
+        caption: 'Euchre 24 · The Borrowed Bell',
+        note: 'Victorian plumwood parlor jester cut exclusively for the Euchre 24 short deck.',
+      },
+      {
+        deckType: 'euchre',
+        index: 2,
+        caption: 'Euchre 24 · Beneath the Plumwood',
+        note: 'Slate-teal and burgundy harlequin peering past the draped plum velvet tablecloth with a brass lantern.',
+      },
+      {
+        deckType: 'spanish',
+        index: 1,
+        caption: 'Spanish 48 · Seventh Gate',
+        note: 'Granada crimson baraja jester carrying a muffled brass bell and gate key before a limestone arch.',
+      },
+      {
+        deckType: 'spanish',
+        index: 2,
+        caption: 'Spanish 48 · Lantern in the Alley',
+        note: 'Nocturnal crimson-and-ivory lozenge harlequin holding a low wick lamp against the masonry seam.',
+      },
+      {
+        deckType: 'tarot',
+        index: 1,
+        caption: 'Tarot 78 · Unlisted Trump',
+        note: 'Esoteric astral-indigo jester inside brass astrolabe rings with pocket bell and sun-moon staff.',
+      },
+      {
+        deckType: 'tarot',
+        index: 2,
+        caption: 'Tarot 78 · Fallen Stars',
+        note: 'Lunar harlequin kneeling beside a folded linen cloth to gather fallen five-pointed stars by lamplight.',
       },
     ];
+
+    const jokers: ExhibitionItem[] = jokerSpecs.map((spec) => {
+      const card = createJokerCard(spec.deckType, spec.index);
+      return {
+        kind: 'card',
+        id: card.id,
+        card,
+        sectionLabel: 'Card Backs & Jokers',
+        caption: spec.caption,
+        note: spec.note,
+        ...withLore(card),
+      };
+    });
 
     const standardSpotlight: ExhibitionItem[] = [
       findStd('Spades', 'A'),
@@ -1120,11 +1166,11 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
             chapterNum="01"
             title="Card Backs & Parlor Jokers"
             cycleTitle={DECK_LORE_META.jokers.cycleTitle}
-            meta="4 deck editions · 2 Jokers"
-            description="Four bespoke backings distinguish each deck on the baize—emerald filigree, crimson tilework, astral indigo, and plum damask—paired with our two woodcut Jokers."
+            meta="4 RR-stamped backs · 8 deck-specific Jokers"
+            description="Four bespoke backings stamped with the antique-gold interlocking RR house medallion distinguish each edition on the baize—emerald filigree, crimson tilework, astral indigo, and plum damask—paired with eight bespoke Jokers cut individually for each deck’s world."
           />
 
-          <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 lg:grid-cols-6">
+          <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-4">
             {archive.backs.map((item, idx) => (
               <GalleryCardTile
                 key={item.id}
@@ -1136,17 +1182,37 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
                 compact
               />
             ))}
-            {archive.jokers.map((item, idx) => (
-              <GalleryCardTile
-                key={item.id}
-                item={item}
-                onInspect={openInspect}
-                plateNumber={`J · 0${idx + 1}`}
-                title={item.kind === 'card' ? item.card.name : ''}
-                subtitle={item.kind === 'card' ? item.card.suit : ''}
-                compact
-              />
-            ))}
+          </div>
+
+          <div className="mt-12 border-t border-[#FAF7F0]/10 pt-8">
+            <h3 className="font-display text-lg text-[#F4D9A2] mb-6">
+              Deck-Specific Parlor Jokers — Two Per Edition
+            </h3>
+            <div className="grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-4 lg:grid-cols-4">
+              {archive.jokers.map((item, idx) => {
+                const deckName =
+                  item.kind === 'card'
+                    ? item.card.deckType === 'standard'
+                      ? 'Standard 52'
+                      : item.card.deckType === 'euchre'
+                        ? 'Euchre 24'
+                        : item.card.deckType === 'spanish'
+                          ? 'Spanish 48'
+                          : 'Tarot 78'
+                    : '';
+                return (
+                  <GalleryCardTile
+                    key={item.id}
+                    item={item}
+                    onInspect={openInspect}
+                    plateNumber={`J · 0${idx + 1}`}
+                    title={item.kind === 'card' ? item.card.name : ''}
+                    subtitle={deckName}
+                    compact
+                  />
+                );
+              })}
+            </div>
           </div>
         </section>
 
@@ -1671,8 +1737,8 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
             chapterNum="06"
             title="Parlor Ledger & Marked Hands"
             cycleTitle="Shared Debts, Vows & Curated Sequences"
-            meta="Euchre 24 complete web · Cross-deck entries · 5 Marked Hands"
-            description="Every court figure carries quiet business with others at the table. Trace their mutual ties across the watchmaker’s ledger—beginning with the twelve guests of Euchre’s Stolen Hour—or flip through curated four- and five-card Marked Hands beat by beat."
+            meta="78 ties across all 4 editions · 5 Marked Hands"
+            description="Every court figure across Standard 52, Euchre 24, Spanish 48, and Tarot 78 carries quiet business with others at the table. Trace their mutual ties across the watchmaker’s ledger—or flip through curated four- and five-card Marked Hands beat by beat."
           />
 
           <ParlorLedgerSection

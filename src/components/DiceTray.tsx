@@ -22,7 +22,16 @@ import { loadDiceSession, saveDiceSession } from '../engine/sessionStorage';
 import { TABLE_THEMES, type TableThemeId } from '../engine/tableThemes';
 import type { GamepadAnalogFrame } from '../hooks/useGamepadInput';
 import { DICE_MATERIAL_OPTIONS, DieVisual, type DiceMaterialPreset } from './DieVisual';
+import { RRMonogramMark } from './RRMonogramMark';
 import { TableFrame } from './TableFrame';
+import type { DeckType } from '../engine/decks';
+
+const DECK_FELT_ECHO: Record<DeckType, { label: string; glow: string }> = {
+  standard: { label: 'Standard 52 · Emerald', glow: 'radial-gradient(ellipse at 50% 48%, rgba(28, 102, 74, 0.22) 0%, transparent 72%)' },
+  euchre: { label: 'Euchre 24 · Plum', glow: 'radial-gradient(ellipse at 50% 48%, rgba(92, 34, 80, 0.26) 0%, transparent 72%)' },
+  spanish: { label: 'Spanish 48 · Crimson', glow: 'radial-gradient(ellipse at 50% 48%, rgba(126, 28, 38, 0.24) 0%, transparent 72%)' },
+  tarot: { label: 'Tarot 78 · Astral Indigo', glow: 'radial-gradient(ellipse at 50% 48%, rgba(26, 52, 114, 0.28) 0%, transparent 72%)' },
+};
 
 const CUP_MOTES: Array<{ angleDeg: number; dx: number; dy: number; delayMs: number; size: number }> = [
   { angleDeg: -35, dx: 22, dy: -16, delayMs: 0, size: 3.5 },
@@ -66,6 +75,7 @@ function randomFaceForSides(sides: DieSides): number {
 interface DiceTrayProps {
   isActive: boolean;
   tableTheme: TableThemeId;
+  activeDeckType?: DeckType;
   gamepadFrameRef: React.MutableRefObject<GamepadAnalogFrame>;
   controllerName: string | null;
   onOpenControls?: () => void;
@@ -84,6 +94,7 @@ interface DiceTrayProps {
 export const DiceTray: React.FC<DiceTrayProps> = ({
   isActive,
   tableTheme,
+  activeDeckType = 'standard',
   gamepadFrameRef,
   controllerName,
   onOpenControls,
@@ -738,8 +749,46 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
           onPointerUp={handleArenaPointerUp}
           onPointerCancel={handleArenaPointerUp}
           style={{ backgroundColor: themeConfig.arenaInnerBg }}
-          className="relative h-[300px] sm:h-[330px] w-full cursor-grab active:cursor-grabbing select-none touch-none overflow-hidden rounded-xl border border-[#C89B54]/30 shadow-[inset_0_8px_28px_rgba(0,0,0,0.48)]"
+          className="relative h-[300px] sm:h-[330px] w-full cursor-grab active:cursor-grabbing select-none touch-none overflow-hidden rounded-xl border border-[#C89B54]/42 shadow-[inset_0_10px_34px_rgba(0,0,0,0.58),inset_0_0_0_1px_rgba(0,0,0,0.45)]"
         >
+          {/* Subtle Deck-Edition Felt Echo Wash */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 transition-[background] duration-500"
+            style={{ background: DECK_FELT_ECHO[activeDeckType].glow }}
+          />
+
+          {/* Hand-stitched Saddle Seam & Brass Corner Clasps inside the Rolling Box */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-[8px] rounded-[9px] border border-dashed border-[#D8B46C]/22"
+          />
+          <span aria-hidden="true" className="pointer-events-none absolute left-3 top-3 h-2 w-2 rounded-full border border-[#5B3D12] bg-[radial-gradient(circle_at_35%_30%,#F6E2A8,#B9893C_62%,#5C3D12)] shadow-[0_1px_2px_rgba(0,0,0,0.75)]" />
+          <span aria-hidden="true" className="pointer-events-none absolute right-3 top-3 h-2 w-2 rounded-full border border-[#5B3D12] bg-[radial-gradient(circle_at_35%_30%,#F6E2A8,#B9893C_62%,#5C3D12)] shadow-[0_1px_2px_rgba(0,0,0,0.75)]" />
+          <span aria-hidden="true" className="pointer-events-none absolute bottom-3 left-3 h-2 w-2 rounded-full border border-[#5B3D12] bg-[radial-gradient(circle_at_35%_30%,#F6E2A8,#B9893C_62%,#5C3D12)] shadow-[0_1px_2px_rgba(0,0,0,0.75)]" />
+          <span aria-hidden="true" className="pointer-events-none absolute bottom-3 right-3 h-2 w-2 rounded-full border border-[#5B3D12] bg-[radial-gradient(circle_at_35%_30%,#F6E2A8,#B9893C_62%,#5C3D12)] shadow-[0_1px_2px_rgba(0,0,0,0.75)]" />
+
+          {/* Blind-Debossed Interlocking RR Maker's Seal in the Felt Center */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 flex items-center justify-center"
+          >
+            <RRMonogramMark
+              variant="emboss"
+              className={`h-[190px] w-[190px] sm:h-[218px] sm:w-[218px] transition-opacity duration-300 ${
+                dice.length === 0 ? 'opacity-95' : isShaking ? 'opacity-50' : 'opacity-80'
+              }`}
+            />
+          </div>
+
+          {/* Quiet edition tray mark */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute right-6 bottom-3.5 hidden sm:block font-mono text-[10px] tracking-[0.14em] text-[#E6C580]/45"
+          >
+            {DECK_FELT_ECHO[activeDeckType].label}
+          </div>
+
           {/* Subtle Brass Leather Cup Ring when Shaking + Glint Dust Motes on Energetic Shakes */}
           <div
             aria-hidden="true"
