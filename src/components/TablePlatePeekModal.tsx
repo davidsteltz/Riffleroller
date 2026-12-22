@@ -1,0 +1,300 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { ArrowLeft, ArrowUpRight, RotateCw, X } from 'lucide-react';
+import type { PlayingCard } from '../engine/decks';
+import { getCardLore, DECK_LORE_META } from '../data/lore';
+import {
+  RELATIONSHIP_CATEGORY_LABELS,
+  getRelationshipsForCard,
+} from '../data/relationships';
+import { getTarotCardReading } from '../engine/tarotMeanings';
+import { CardBackArt, CardFacePlate } from './CardVisual';
+
+interface TablePlatePeekModalProps {
+  card: PlayingCard | null;
+  canonicalDeck: PlayingCard[];
+  faceUpCardIds: Set<string>;
+  onClose: () => void;
+}
+
+const DECK_TITLES = {
+  standard: 'Standard 52',
+  euchre: 'Euchre 24',
+  spanish: 'Spanish 48',
+  tarot: 'Tarot 78',
+} as const;
+
+export const TablePlatePeekModal: React.FC<TablePlatePeekModalProps> = ({
+  card,
+  canonicalDeck,
+  faceUpCardIds,
+  onClose,
+}) => {
+  const [inspectCard, setInspectCard] = useState<PlayingCard | null>(card);
+  const [flipped, setFlipped] = useState(false);
+  const [expandedTieId, setExpandedTieId] = useState<string | null>(null);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    setInspectCard(card);
+    setFlipped(false);
+    setExpandedTieId(null);
+  }, [card]);
+
+  useEffect(() => {
+    if (!inspectCard) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    dialogRef.current?.focus();
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onClose();
+      } else if (e.key === 'f' || e.key === 'F') {
+        e.preventDefault();
+        setFlipped((v) => !v);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [inspectCard, onClose]);
+
+  const deckCardMap = useMemo(() => {
+    const map = new Map<string, PlayingCard>();
+    for (const c of canonicalDeck) {
+      map.set(c.id, c);
+    }
+    return map;
+  }, [canonicalDeck]);
+
+  if (!card || !inspectCard) return null;
+
+  const lore = getCardLore(inspectCard.id);
+  const ties = getRelationshipsForCard(inspectCard.id);
+  const tarotReading = getTarotCardReading(inspectCard);
+  const cycleMeta = inspectCard.isJoker
+    ? DECK_LORE_META.jokers
+    : DECK_LORE_META[inspectCard.deckType];
+  const isJumped = inspectCard.id !== card.id;
+
+  return createPortal(
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="table-peek-title"
+      data-testid="table-plate-peek-modal"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#060504]/82 p-4 backdrop-blur-md"
+      onClick={onClose}
+    >
+      <div
+        ref={dialogRef}
+        tabIndex={-1}
+        onClick={(e) => e.stopPropagation()}
+        className="relative flex max-h-[88vh] w-full max-w-3xl flex-col gap-6 overflow-y-auto rounded-2xl border border-[#C89B54]/35 bg-[#12100C] p-5 sm:p-7 shadow-[0_32px_80px_rgba(0,0,0,0.85)] focus:outline-none md:flex-row md:items-start md:gap-8"
+      >
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close plate peek"
+          data-testid="table-peek-close-btn"
+          className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-lg text-[#C9C0B0] hover:bg-[#FAF5E8]/10 hover:text-[#FAF5E8] transition-colors"
+        >
+          <X className="h-5 w-5" aria-hidden="true" />
+        </button>
+
+        {/* Magnified Card Column */}
+        <div className="flex flex-col items-center shrink-0 md:sticky md:top-0">
+          <div className="relative h-[322px] w-[228px] overflow-hidden rounded-[13px] shadow-[0_20px_48px_rgba(0,0,0,0.72)]">
+            <div
+              style={{
+                width: '176px',
+                height: '248px',
+                transform: 'scale(1.3)',
+                transformOrigin: 'top left',
+              }}
+              className="relative pointer-events-none select-none"
+            >
+              {flipped ? (
+                <CardBackArt deckType={inspectCard.deckType} className="h-full w-full" />
+              ) : (
+                <CardFacePlate card={inspectCard} className="h-full w-full" />
+              )}
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setFlipped((f) => !f)}
+            className="mt-4 inline-flex min-h-[36px] items-center gap-2 rounded-lg border border-[#C89B54]/40 bg-[#FAF5E8]/[0.05] px-3.5 py-1.5 text-xs font-medium text-[#F0D18D] hover:bg-[#C89B54]/18 transition-colors whitespace-nowrap"
+          >
+            <RotateCw className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{flipped ? 'Show Front Face' : 'Flip to Back'}</span>
+          </button>
+        </div>
+
+        {/* Dossier Details Column */}
+        <div className="flex-1 min-w-0 pr-3">
+          {isJumped && (
+            <button
+              type="button"
+              onClick={() => {
+                setInspectCard(card);
+                setFlipped(false);
+                setExpandedTieId(null);
+              }}
+              className="mb-3 inline-flex items-center gap-1.5 text-xs font-medium text-[#E6C580] hover:text-[#F4D898] underline-offset-4 hover:underline"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Back to {getCardLore(card.id)?.character ?? card.name}</span>
+            </button>
+          )}
+
+          <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-[#CFA962]">
+            {DECK_TITLES[inspectCard.deckType]}
+            <span aria-hidden="true" className="mx-1.5 text-[#C89B54]/50">·</span>
+            {cycleMeta.cycleTitle}
+          </p>
+
+          <h2
+            id="table-peek-title"
+            className="mt-1.5 font-display text-2xl sm:text-[28px] font-semibold text-[#FAF5E8]"
+          >
+            {lore?.character ? lore.character : inspectCard.name}
+          </h2>
+          {lore?.character && (
+            <p className="mt-0.5 text-xs text-[#B9B0A0]">
+              {inspectCard.name}
+              {tarotReading?.orientation === 'Reversed' ? ' · Reversed' : ''}
+            </p>
+          )}
+
+          {lore?.lore && (
+            <blockquote className="mt-4 border-t border-b border-[#C89B54]/24 py-3 font-display italic text-[16px] leading-relaxed text-[#F2E5C6]">
+              “{lore.lore}”
+            </blockquote>
+          )}
+
+          {tarotReading && (
+            <p className="mt-3 text-xs leading-relaxed text-[#D4CBB9]">
+              <span className="font-mono uppercase tracking-[0.12em] text-[#CFA962] mr-2">
+                {tarotReading.orientation} · {tarotReading.tag}
+              </span>
+              {tarotReading.meaning}
+            </p>
+          )}
+
+          {ties.length > 0 && (
+            <div className="mt-5 border-t border-[#FAF5E8]/12 pt-4" data-testid="table-peek-ties">
+              <div className="flex items-baseline justify-between gap-2">
+                <h3 className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-[#CFA962]">
+                  Ledger Ties
+                </h3>
+                <span className="font-mono text-[10.5px] text-[#9F9584] tabular-nums">
+                  {ties.length} {ties.length === 1 ? 'entry' : 'entries'}
+                </span>
+              </div>
+
+              <ul className="mt-2.5 divide-y divide-[#FAF5E8]/10 border-t border-b border-[#FAF5E8]/10">
+                {ties.map((tie) => {
+                  const counterpartCard = deckCardMap.get(tie.counterpartId);
+                  const counterpartLore = getCardLore(tie.counterpartId);
+                  const counterpartName =
+                    counterpartLore?.character ?? counterpartCard?.name ?? tie.counterpartId;
+                  const onTableNow = faceUpCardIds.has(tie.counterpartId);
+                  const isExpanded = expandedTieId === tie.relationship.id;
+                  return (
+                    <li key={tie.relationship.id} className="py-2.5">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="text-xs text-[#E7DEC8]">
+                            {counterpartCard ? (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setInspectCard(counterpartCard);
+                                  setFlipped(false);
+                                  setExpandedTieId(null);
+                                }}
+                                className="font-display text-[14px] font-semibold text-[#F5DFAD] hover:text-[#FFF0CC] underline-offset-4 hover:underline"
+                              >
+                                {counterpartName}
+                              </button>
+                            ) : (
+                              <span className="font-display text-[14px] font-semibold text-[#F5DFAD]">
+                                {counterpartName}
+                              </span>
+                            )}
+                            <span aria-hidden="true" className="mx-1.5 text-[#C89B54]/60">·</span>
+                            <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#CFA962]">
+                              {RELATIONSHIP_CATEGORY_LABELS[tie.relationship.category]}
+                            </span>
+                            {onTableNow && (
+                              <>
+                                <span aria-hidden="true" className="mx-1.5 text-[#C89B54]/60">·</span>
+                                <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#9ED4A7]">
+                                  On the baize
+                                </span>
+                              </>
+                            )}
+                          </p>
+                          <p className="mt-0.5 text-xs leading-relaxed text-[#C9C0B0]">
+                            {tie.stanceLabel}
+                          </p>
+                        </div>
+
+                        <div className="flex items-center gap-2 shrink-0 pt-0.5">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setExpandedTieId((prev) =>
+                                prev === tie.relationship.id ? null : tie.relationship.id
+                              )
+                            }
+                            aria-expanded={isExpanded}
+                            className="text-[11px] font-medium text-[#B9B0A0] hover:text-[#F5EFE2] underline-offset-4 hover:underline whitespace-nowrap"
+                          >
+                            {isExpanded ? 'Hide' : 'Scene'}
+                          </button>
+                          {counterpartCard && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setInspectCard(counterpartCard);
+                                setFlipped(false);
+                                setExpandedTieId(null);
+                              }}
+                              aria-label={`Peek ${counterpartName}`}
+                              className="inline-flex items-center gap-0.5 text-[11px] font-medium text-[#E6C580] hover:text-[#F4D898] whitespace-nowrap"
+                            >
+                              <span>Peek</span>
+                              <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                            </button>
+                          )}
+                        </div>
+                      </div>
+
+                      {isExpanded && (
+                        <p className="mt-2 border-t border-[#FAF5E8]/8 pt-2 font-display italic text-[13.5px] leading-relaxed text-[#E9DBBA]">
+                          “{tie.relationship.scene}”
+                        </p>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          )}
+
+          <p className="mt-5 font-mono text-[10px] text-[#8E8575]">
+            Your active table spread stays untouched behind this plate · F flip · Esc close
+          </p>
+        </div>
+      </div>
+    </div>,
+    document.body
+  );
+};

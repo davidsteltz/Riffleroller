@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Layers, RotateCcw, Scissors, Shuffle, Sparkles } from 'lucide-react';
+import { BookOpen, ChevronLeft, ChevronRight, Eye, Layers, RotateCcw, Scissors, Shuffle, Sparkles } from 'lucide-react';
 import {
   DECK_DEFINITIONS,
   MAX_JOKERS,
@@ -46,6 +46,18 @@ import { TABLE_THEMES, type TableThemeId } from '../engine/tableThemes';
 import type { GamepadAnalogFrame } from '../hooks/useGamepadInput';
 import { CardBackArt, InteractiveCard } from './CardVisual';
 import { TableFrame } from './TableFrame';
+import { TablePlatePeekModal } from './TablePlatePeekModal';
+import {
+  LedgerNotesDrawer,
+  loadLedgerNotes,
+  saveLedgerNotes,
+  type LedgerNoteEntry,
+} from './LedgerNotesDrawer';
+import { getCardLore } from '../data/lore';
+import {
+  RELATIONSHIP_CATEGORY_LABELS,
+  findActiveTablePairings,
+} from '../data/relationships';
 
 const WASH_SCATTER_CARDS: Array<{ x1: number; y1: number; r1: number; x2: number; y2: number; r2: number; delayMs: number }> = [
   { x1: -72, y1: -32, r1: -28, x2: 52, y2: 26, r2: 34, delayMs: 0 },
@@ -127,6 +139,39 @@ export const CardTable: React.FC<CardTableProps> = ({
   );
   const [shuffleCount, setShuffleCount] = useState(() => initialCardSession?.shuffleCount ?? 0);
   const [announcement, setAnnouncement] = useState('Card table ready.');
+  const [peekCard, setPeekCard] = useState<PlayingCard | null>(null);
+  const [notesOpen, setNotesOpen] = useState(false);
+  const [ledgerNotes, setLedgerNotes] = useState<LedgerNoteEntry[]>(() => loadLedgerNotes());
+  const [activeTieIndex, setActiveTieIndex] = useState(0);
+  const [tableTiesCollapsed, setTableTiesCollapsed] = useState(false);
+
+  const handleSaveLedgerNotes = useCallback((next: LedgerNoteEntry[]) => {
+    setLedgerNotes(next);
+    saveLedgerNotes(next);
+  }, []);
+
+  const activeTableTies = useMemo(() => findActiveTablePairings(drawn), [drawn]);
+  const faceUpCards = useMemo(
+    () => drawn.filter((item) => item.faceUp).map((item) => item.card),
+    [drawn]
+  );
+  const faceUpCardIds = useMemo(
+    () => new Set(faceUpCards.map((c) => c.id)),
+    [faceUpCards]
+  );
+
+  useEffect(() => {
+    if (activeTableTies.totalCount === 0) {
+      setActiveTieIndex(0);
+    } else if (activeTieIndex >= activeTableTies.totalCount) {
+      setActiveTieIndex(0);
+    }
+  }, [activeTableTies.totalCount, activeTieIndex]);
+
+  // Sync deck stock acoustic patina whenever deck edition changes
+  useEffect(() => {
+    soundEngine.setDeckStock(deckType);
+  }, [deckType]);
 
   // Sync restored deck type upward once on mount so paired table themes match immediately
   useEffect(() => {
@@ -2923,30 +2968,64 @@ export const CardTable: React.FC<CardTableProps> = ({
       {/* Drawn Cards Spread on the Felt with Fan / Grid / 3-Card Layout Switcher */}
       <section aria-label="Drawn cards on the table" className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1.5">
             <h2 className="font-display optical-align text-lg font-semibold text-[#FAF7F0]">Table Spread</h2>
             {selectedDrawn && selectedDrawn.faceUp && (() => {
               const reading = getTarotCardReading(selectedDrawn.card);
+              const lore = getCardLore(selectedDrawn.card.id);
               return (
-                <p className="text-xs text-[#DCE6E0] max-w-2xl leading-relaxed" data-testid="selected-card-reading">
-                  <span className="font-semibold text-[#F0DFBA]">
-                    {selectedDrawn.card.name}
-                    {reading?.orientation === 'Reversed' ? ' (Reversed)' : ''}
-                  </span>
-                  {reading && (
-                    <>
-                      <span aria-hidden="true" className="mx-1.5 text-[#C89B54]/60">·</span>
-                      <span className="text-[#E6C584]">{reading.tag}</span>
-                      <span aria-hidden="true" className="mx-1.5 text-[#C89B54]/60">·</span>
-                      <span>{reading.meaning}</span>
-                    </>
-                  )}
-                </p>
+                <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1 max-w-2xl" data-testid="selected-card-reading">
+                  <p className="text-xs text-[#DCE6E0] leading-relaxed">
+                    <span className="font-semibold text-[#F0DFBA]">
+                      {lore?.character ? `${lore.character} · ${selectedDrawn.card.name}` : selectedDrawn.card.name}
+                      {reading?.orientation === 'Reversed' ? ' (Reversed)' : ''}
+                    </span>
+                    {reading ? (
+                      <>
+                        <span aria-hidden="true" className="mx-1.5 text-[#C89B54]/60">·</span>
+                        <span className="text-[#E6C584]">{reading.tag}</span>
+                        <span aria-hidden="true" className="mx-1.5 text-[#C89B54]/60">·</span>
+                        <span>{reading.meaning}</span>
+                      </>
+                    ) : lore?.lore ? (
+                      <>
+                        <span aria-hidden="true" className="mx-1.5 text-[#C89B54]/60">·</span>
+                        <span className="italic text-[#E4DAC3]">{lore.lore}</span>
+                      </>
+                    ) : null}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setPeekCard(selectedDrawn.card)}
+                    data-testid="table-inspect-plate-btn"
+                    className="inline-flex items-center gap-1 text-[11px] font-medium text-[#E8C882] hover:text-[#F6DC9E] underline-offset-4 hover:underline whitespace-nowrap shrink-0"
+                  >
+                    <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Inspect Plate</span>
+                  </button>
+                </div>
               );
             })()}
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
+            {/* Personal Ledger Notes Drawer Trigger */}
+            <button
+              type="button"
+              onClick={() => setNotesOpen(true)}
+              data-testid="table-notes-btn"
+              style={{ backgroundColor: themeConfig.controlTrayBg }}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#FAF7F0]/14 px-2.5 py-1.5 text-[11px] font-medium text-[#EFE6D2] hover:border-[#C89B54]/55 hover:text-[#FAF7F0] transition-colors whitespace-nowrap shrink-0"
+            >
+              <BookOpen className="h-3.5 w-3.5 text-[#D8B268]" aria-hidden="true" />
+              <span>Notes</span>
+              {ledgerNotes.length > 0 && (
+                <span className="font-mono text-[10px] text-[#E8C478] tabular-nums">
+                  · {ledgerNotes.length}
+                </span>
+              )}
+            </button>
+
             {/* Spread Layout Switcher */}
             <div
               role="group"
@@ -3035,6 +3114,123 @@ export const CardTable: React.FC<CardTableProps> = ({
             )}
           </div>
         </div>
+
+        {/* Quiet Brass Ledger Strip: Live Table Pairings & Joker Interruptions */}
+        {activeTableTies.totalCount > 0 && (() => {
+          const allNotes = [
+            ...activeTableTies.pairings,
+            ...activeTableTies.jokerNotes,
+          ];
+          const current = allNotes[activeTieIndex % allNotes.length];
+          if (!current) return null;
+          return (
+            <div
+              data-testid="live-table-pairings"
+              style={{ backgroundColor: themeConfig.controlTrayBg }}
+              className="rounded-xl border border-[#C89B54]/30 px-4 py-3 text-xs"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#CFA962]">
+                    On the Baize
+                  </span>
+                  <span aria-hidden="true" className="text-[#C89B54]/50">·</span>
+                  {current.kind === 'relationship' ? (
+                    <>
+                      <span className="font-display text-sm font-semibold text-[#F5DFAD]">
+                        {current.relationship.title}
+                      </span>
+                      <span aria-hidden="true" className="text-[#C89B54]/50">·</span>
+                      <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#D8BE87]">
+                        {RELATIONSHIP_CATEGORY_LABELS[current.relationship.category]}
+                      </span>
+                      <span aria-hidden="true" className="text-[#C89B54]/50">·</span>
+                      <span className="text-[#DCE6E0]">
+                        <button
+                          type="button"
+                          onClick={() => setPeekCard(current.cardA)}
+                          className="font-medium text-[#F5EFE2] hover:text-[#F4D898] underline-offset-4 hover:underline"
+                        >
+                          {getCardLore(current.cardA.id)?.character ?? current.cardA.name}
+                        </button>
+                        {' & '}
+                        <button
+                          type="button"
+                          onClick={() => setPeekCard(current.cardB)}
+                          className="font-medium text-[#F5EFE2] hover:text-[#F4D898] underline-offset-4 hover:underline"
+                        >
+                          {getCardLore(current.cardB.id)?.character ?? current.cardB.name}
+                        </button>
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <span className="font-display text-sm font-semibold text-[#F5DFAD]">
+                        {current.title}
+                      </span>
+                      <span aria-hidden="true" className="text-[#C89B54]/50">·</span>
+                      <span className="text-[#DCE6E0]">
+                        beside{' '}
+                        <button
+                          type="button"
+                          onClick={() => setPeekCard(current.courtCard)}
+                          className="font-medium text-[#F5EFE2] hover:text-[#F4D898] underline-offset-4 hover:underline"
+                        >
+                          {getCardLore(current.courtCard.id)?.character ?? current.courtCard.name}
+                        </button>
+                      </span>
+                    </>
+                  )}
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  {allNotes.length > 1 && (
+                    <div className="inline-flex items-center gap-1 font-mono text-[10.5px] text-[#C8B998] tabular-nums">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setActiveTieIndex((i) => (i - 1 + allNotes.length) % allNotes.length)
+                        }
+                        aria-label="Previous table pairing"
+                        className="rounded p-0.5 hover:bg-[#FAF7F0]/10 hover:text-[#FAF7F0]"
+                      >
+                        <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                      <span>
+                        {(activeTieIndex % allNotes.length) + 1}/{allNotes.length}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setActiveTieIndex((i) => (i + 1) % allNotes.length)}
+                        aria-label="Next table pairing"
+                        className="rounded p-0.5 hover:bg-[#FAF7F0]/10 hover:text-[#FAF7F0]"
+                      >
+                        <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                    </div>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setTableTiesCollapsed((v) => !v)}
+                    aria-expanded={!tableTiesCollapsed}
+                    className="text-[11px] text-[#C9C0B0] hover:text-[#FAF7F0] underline-offset-4 hover:underline whitespace-nowrap"
+                  >
+                    {tableTiesCollapsed ? 'Read' : 'Hide'}
+                  </button>
+                </div>
+              </div>
+
+              {!tableTiesCollapsed && (
+                <p
+                  data-testid="live-table-pairing-scene"
+                  className="mt-2 border-t border-[#FAF7F0]/10 pt-2 font-display italic text-[14.5px] leading-relaxed text-[#F2E5C6]"
+                >
+                  “{current.kind === 'relationship' ? current.relationship.scene : current.line}”
+                </p>
+              )}
+            </div>
+          );
+        })()}
 
         {/* Spread Canvas */}
         {spreadLayout === 'three-card' ? (
@@ -3211,6 +3407,25 @@ export const CardTable: React.FC<CardTableProps> = ({
           </div>
         )}
       </section>
+
+      {/* Table-to-Archive Plate Peek Modal (non-destructive) */}
+      <TablePlatePeekModal
+        card={peekCard}
+        canonicalDeck={canonicalDeck}
+        faceUpCardIds={faceUpCardIds}
+        onClose={() => setPeekCard(null)}
+      />
+
+      {/* Personal Parlor Ledger Notes Slide-Over */}
+      <LedgerNotesDrawer
+        open={notesOpen}
+        deckType={deckType}
+        faceUpCards={faceUpCards}
+        activeTies={activeTableTies}
+        notes={ledgerNotes}
+        onSaveNotes={handleSaveLedgerNotes}
+        onClose={() => setNotesOpen(false)}
+      />
     </div>
   );
 };

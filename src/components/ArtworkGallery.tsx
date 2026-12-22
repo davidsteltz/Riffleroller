@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
+  ArrowUpRight,
   ChevronLeft,
   ChevronRight,
   RotateCw,
@@ -26,6 +27,11 @@ import {
   getBackLore,
   getCardLore,
 } from '../data/lore';
+import {
+  RELATIONSHIP_CATEGORY_LABELS,
+  getRelationshipsForCard,
+} from '../data/relationships';
+import { ParlorLedgerSection } from './ParlorLedgerSection';
 
 interface ArtworkGalleryProps {
   onBackToTable: () => void;
@@ -59,6 +65,7 @@ const CHAPTERS = [
   { id: 'chapter-euchre', label: 'Euchre' },
   { id: 'chapter-spanish', label: 'Spanish' },
   { id: 'chapter-tarot', label: 'Tarot' },
+  { id: 'chapter-ledger', label: 'Ledger' },
   { id: 'chapter-emblems', label: 'Emblems' },
 ] as const;
 
@@ -724,11 +731,34 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
       jokers: jokers.length,
     };
 
+    const itemsByCardId = new Map<string, ExhibitionItem>();
+    const cardsById = new Map<string, PlayingCard>();
+    const registerCardItems = (list: ExhibitionItem[]) => {
+      for (const item of list) {
+        if (item.kind === 'card' && !itemsByCardId.has(item.card.id)) {
+          itemsByCardId.set(item.card.id, item);
+          cardsById.set(item.card.id, item.card);
+        }
+      }
+    };
+    registerCardItems(jokers);
+    registerCardItems(frenchCourtsBySuit.flatMap((g) => g.items));
+    registerCardItems(allStandardBySuit.flatMap((g) => g.items));
+    registerCardItems(euchreCourtsBySuit.flatMap((g) => g.items));
+    registerCardItems(allEuchreBySuit.flatMap((g) => g.items));
+    registerCardItems(spanishCourtsBySuit.flatMap((g) => g.items));
+    registerCardItems(allSpanishBySuit.flatMap((g) => g.items));
+    registerCardItems(majorArcana);
+    registerCardItems(tarotCourtsBySuit.flatMap((g) => g.items));
+    registerCardItems(tarotMinorPipsBySuit.flatMap((g) => g.items));
+
     return {
       backs,
       jokers,
       heroFan,
       counts,
+      itemsByCardId,
+      cardsById,
       standardSpotlight,
       frenchCourtsBySuit,
       allStandardBySuit,
@@ -796,11 +826,26 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
     );
   }, [activeItem, sequence]);
 
+  const [expandedTieId, setExpandedTieId] = useState<string | null>(null);
+
   const openInspect = useCallback((item: ExhibitionItem, list?: ExhibitionItem[]) => {
     setLightboxFlipped(false);
+    setExpandedTieId(null);
     setCustomSequence(list ?? null);
     setActiveItem(item);
   }, []);
+
+  const openInspectByCardId = useCallback(
+    (cardId: string) => {
+      const target = archive.itemsByCardId.get(cardId);
+      if (!target) return;
+      setLightboxFlipped(false);
+      setExpandedTieId(null);
+      setCustomSequence(null);
+      setActiveItem(target);
+    },
+    [archive.itemsByCardId]
+  );
 
   const stepLightbox = useCallback(
     (delta: number) => {
@@ -808,6 +853,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
       const baseIdx = activeIndex === -1 ? 0 : activeIndex;
       const nextIdx = (baseIdx + delta + sequence.length) % sequence.length;
       setLightboxFlipped(false);
+      setExpandedTieId(null);
       setActiveItem(sequence[nextIdx]);
     },
     [activeIndex, sequence]
@@ -1600,11 +1646,28 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
           </div>
         </section>
 
-        {/* CHAPTER 06: Macro Emblem Study */}
+        {/* CHAPTER 06: Parlor Ledger & Marked Hands */}
+        <section className="pb-20 sm:pb-24">
+          <SectionHeader
+            id="chapter-ledger"
+            chapterNum="06"
+            title="Parlor Ledger & Marked Hands"
+            cycleTitle="Shared Debts, Vows & Curated Sequences"
+            meta="Euchre 24 complete web · Cross-deck entries · 5 Marked Hands"
+            description="Every court figure carries quiet business with others at the table. Trace their mutual ties across the watchmaker’s ledger—beginning with the twelve guests of Euchre’s Stolen Hour—or flip through curated four- and five-card Marked Hands beat by beat."
+          />
+
+          <ParlorLedgerSection
+            cardsById={archive.cardsById}
+            onInspectCardId={openInspectByCardId}
+          />
+        </section>
+
+        {/* CHAPTER 07: Macro Emblem Study */}
         <section style={{ contentVisibility: 'auto', containIntrinsicSize: '700px' }}>
           <SectionHeader
             id="chapter-emblems"
-            chapterNum="06"
+            chapterNum="07"
             title="Macro Emblem Study"
             meta={`${EMBLEM_SPECIMENS.length} engraved suit glyphs`}
             description="Every minor icon across all four deck editions scaled up on warm rag-paper specimen plates to reveal its copperplate gradients, vector burin hatching, and brass highlights."
@@ -1662,7 +1725,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
             ref={dialogRef}
             tabIndex={-1}
             onClick={(e) => e.stopPropagation()}
-            className="relative flex w-full max-w-4xl flex-col gap-6 rounded-2xl border border-[#C89B54]/35 bg-[#120F0C] p-5 sm:p-8 shadow-[0_32px_80px_rgba(0,0,0,0.85)] focus:outline-none md:flex-row md:items-center md:gap-10"
+            className="relative flex max-h-[90vh] w-full max-w-4xl flex-col gap-6 overflow-y-auto rounded-2xl border border-[#C89B54]/35 bg-[#120F0C] p-5 sm:p-8 shadow-[0_32px_80px_rgba(0,0,0,0.85)] focus:outline-none md:flex-row md:items-start md:gap-10"
           >
             <button
               type="button"
@@ -1674,7 +1737,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
             </button>
 
             {/* Magnified Plate Column */}
-            <div className="flex flex-col items-center justify-center shrink-0 md:min-w-[300px]">
+            <div className="flex flex-col items-center justify-center shrink-0 md:min-w-[300px] md:sticky md:top-0">
               <div className="hidden sm:block">
                 <ScaledCardPlate item={activeItem} scale={1.55} flipped={lightboxFlipped} />
               </div>
@@ -1719,12 +1782,12 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
               </p>
 
               {activeItem.lore && (
-                <blockquote className="mt-5 border-l-2 border-[#C89B54]/60 pl-4 font-display italic text-[16px] sm:text-[17px] leading-relaxed text-[#F2E5C6]">
+                <blockquote className="mt-5 border-t border-b border-[#C89B54]/24 py-3.5 font-display italic text-[16px] sm:text-[17px] leading-relaxed text-[#F2E5C6]">
                   “{activeItem.lore}”
                 </blockquote>
               )}
 
-              <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-3 border-t border-[#FAF5E8]/12 pt-5 text-xs">
+              <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-3 text-xs">
                 <div>
                   <dt className="font-mono uppercase tracking-[0.12em] text-[#9F9584]">
                     Edition
@@ -1762,6 +1825,99 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({ onBackToTable })
                   </>
                 )}
               </dl>
+
+              {activeItem.kind === 'card' && (() => {
+                const ties = getRelationshipsForCard(activeItem.card.id);
+                if (ties.length === 0) return null;
+                return (
+                  <div
+                    data-testid="lightbox-ledger-ties"
+                    className="mt-5 border-t border-[#FAF5E8]/12 pt-4"
+                  >
+                    <div className="flex items-baseline justify-between gap-2">
+                      <h3 className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-[#CFA962]">
+                        Ledger Ties
+                      </h3>
+                      <span className="font-mono text-[10.5px] text-[#9F9584] tabular-nums">
+                        {ties.length} {ties.length === 1 ? 'entry' : 'entries'}
+                      </span>
+                    </div>
+                    <ul className="mt-2.5 divide-y divide-[#FAF5E8]/10 border-t border-b border-[#FAF5E8]/10">
+                      {ties.map((tie) => {
+                        const counterpartItem = archive.itemsByCardId.get(tie.counterpartId);
+                        const counterpartLore = getCardLore(tie.counterpartId);
+                        const counterpartName =
+                          counterpartLore?.character ??
+                          (counterpartItem?.kind === 'card' ? counterpartItem.card.name : tie.counterpartId);
+                        const counterpartCardName =
+                          counterpartItem?.kind === 'card' ? counterpartItem.card.name : '';
+                        const isExpanded = expandedTieId === tie.relationship.id;
+                        return (
+                          <li key={tie.relationship.id} className="py-2.5">
+                            <div className="flex items-start justify-between gap-3">
+                              <div className="min-w-0">
+                                <p className="text-xs text-[#E7DEC8]">
+                                  <button
+                                    type="button"
+                                    onClick={() => openInspectByCardId(tie.counterpartId)}
+                                    data-testid={`dossier-jump-${tie.counterpartId}`}
+                                    className="font-display text-[14px] font-semibold text-[#F5DFAD] hover:text-[#FFF0CC] underline-offset-4 hover:underline"
+                                  >
+                                    {counterpartName}
+                                  </button>
+                                  {counterpartCardName && counterpartLore?.character && (
+                                    <span className="ml-1.5 text-[11px] text-[#9F9584]">
+                                      ({counterpartCardName})
+                                    </span>
+                                  )}
+                                  <span aria-hidden="true" className="mx-1.5 text-[#C89B54]/60">
+                                    ·
+                                  </span>
+                                  <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#CFA962]">
+                                    {RELATIONSHIP_CATEGORY_LABELS[tie.relationship.category]}
+                                  </span>
+                                </p>
+                                <p className="mt-0.5 text-xs leading-relaxed text-[#C9C0B0]">
+                                  {tie.stanceLabel}
+                                </p>
+                              </div>
+
+                              <div className="flex items-center gap-2 shrink-0 pt-0.5">
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setExpandedTieId((prev) =>
+                                      prev === tie.relationship.id ? null : tie.relationship.id
+                                    )
+                                  }
+                                  aria-expanded={isExpanded}
+                                  className="text-[11px] font-medium text-[#B9B0A0] hover:text-[#F5EFE2] underline-offset-4 hover:underline whitespace-nowrap"
+                                >
+                                  {isExpanded ? 'Hide' : 'Scene'}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => openInspectByCardId(tie.counterpartId)}
+                                  aria-label={`Jump to ${counterpartName} plate`}
+                                  className="inline-flex items-center gap-0.5 text-[11px] font-medium text-[#E6C580] hover:text-[#F4D898] whitespace-nowrap"
+                                >
+                                  <span>Plate</span>
+                                  <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                                </button>
+                              </div>
+                            </div>
+                            {isExpanded && (
+                              <p className="mt-2 border-t border-[#FAF5E8]/8 pt-2 font-display italic text-[13.5px] leading-relaxed text-[#E9DBBA]">
+                                “{tie.relationship.scene}”
+                              </p>
+                            )}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                );
+              })()}
 
               {activeItem.kind === 'card' && activeItem.card.isMajorArcana && (
                 <div className="mt-5 space-y-2 border-t border-[#FAF5E8]/12 pt-4 text-xs leading-relaxed">

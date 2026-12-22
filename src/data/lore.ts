@@ -323,7 +323,13 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
 };
 
 export function getCardLore(cardId: string): CardLoreEntry | undefined {
-  return CARD_LORE[cardId];
+  if (CARD_LORE[cardId]) return CARD_LORE[cardId];
+  if (cardId.startsWith('joker-')) {
+    return cardId.endsWith('-2')
+      ? CARD_LORE['joker-standard-2']
+      : CARD_LORE['joker-standard-1'];
+  }
+  return undefined;
 }
 
 export function getBackLore(deckType: DeckType): string {

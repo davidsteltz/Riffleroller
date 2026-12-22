@@ -7,6 +7,20 @@
 
 export type DiceAcousticMaterial = 'mixed' | 'ivory' | 'brass' | 'obsidian';
 export type TableAcousticSurface = 'baize' | 'velvet' | 'leather';
+export type DeckAcousticStock = 'standard' | 'euchre' | 'spanish' | 'tarot';
+
+export interface DeckAcousticProfile {
+  /** Multiplier for cardstock edge-snap and linen friction frequency */
+  snapFreqMult: number;
+  /** Multiplier for parchment flex / landing thud pitch */
+  bodyFreqMult: number;
+  /** Multiplier for settle thump weight */
+  thumpGainMult: number;
+  /** Multiplier for crisp tail decay duration */
+  decayMult: number;
+  /** Multiplier for high-frequency linen air sheen */
+  airMult: number;
+}
 
 export interface SurfaceAcousticProfile {
   /** Low-end tabletop body thump center frequency (Hz) */
@@ -172,6 +186,52 @@ export function getSurfaceAcousticProfile(
   }
 }
 
+/**
+ * Pure acoustic stock profiles for each Riffleroller deck edition:
+ * - Standard 52: balanced classic casino linen
+ * - Euchre 24: brisk, crisp parlor linen snap
+ * - Spanish 48: slightly warmer, dry Iberian card stock
+ * - Tarot 78: heavier rag-paper folio weight and deeper settle thud
+ */
+export function getDeckAcousticProfile(
+  stock: DeckAcousticStock = 'standard'
+): DeckAcousticProfile {
+  switch (stock) {
+    case 'tarot':
+      return {
+        snapFreqMult: 0.82,
+        bodyFreqMult: 0.84,
+        thumpGainMult: 1.24,
+        decayMult: 1.18,
+        airMult: 0.86,
+      };
+    case 'euchre':
+      return {
+        snapFreqMult: 1.12,
+        bodyFreqMult: 1.09,
+        thumpGainMult: 0.92,
+        decayMult: 0.88,
+        airMult: 1.08,
+      };
+    case 'spanish':
+      return {
+        snapFreqMult: 0.94,
+        bodyFreqMult: 1.04,
+        thumpGainMult: 1.06,
+        decayMult: 0.96,
+        airMult: 0.92,
+      };
+    default:
+      return {
+        snapFreqMult: 1.0,
+        bodyFreqMult: 1.0,
+        thumpGainMult: 1.0,
+        decayMult: 1.0,
+        airMult: 1.0,
+      };
+  }
+}
+
 class TactileSoundEngine {
   private ctx: AudioContext | null = null;
   private dryBus: GainNode | null = null;
@@ -187,6 +247,7 @@ class TactileSoundEngine {
   private enabled = true;
   private volume = 0.75;
   private surface: TableAcousticSurface = 'baize';
+  private deckStock: DeckAcousticStock = 'standard';
   private lastRiffleTickMs = 0;
 
   /** Updates the active tabletop acoustic surface (baize wool, velvet plush, or leather hide). */
@@ -196,6 +257,11 @@ class TactileSoundEngine {
       const profile = getSurfaceAcousticProfile(surface);
       this.wetSend.gain.setTargetAtTime(0.22 * profile.wetMixMult, this.ctx.currentTime, 0.04);
     }
+  }
+
+  /** Updates the active card stock patina (Standard, Euchre, Spanish, or Tarot). */
+  public setDeckStock(stock: DeckAcousticStock) {
+    this.deckStock = stock;
   }
 
   private ensureContext(): AudioContext | null {
@@ -479,6 +545,7 @@ class TactileSoundEngine {
     if (!ctx || !this.linenNoiseBuffer || !this.crispNoiseBuffer) return;
 
     const now = ctx.currentTime;
+    const dp = getDeckAcousticProfile(this.deckStock);
     const basePan = side === 'left' ? -0.54 : 0.54;
     // Slight inward drift as cards interleave toward center + organic per-leaf micro-jitter
     const pan = basePan * (1 - progress * 0.24) + (Math.random() - 0.5) * 0.09;
@@ -492,14 +559,14 @@ class TactileSoundEngine {
     snapSrc.buffer = this.crispNoiseBuffer;
     const snapBp = ctx.createBiquadFilter();
     snapBp.type = 'bandpass';
-    const baseFreq = side === 'left' ? 2150 : 2420;
-    snapBp.frequency.setValueAtTime(baseFreq + progress * 920 + (Math.random() - 0.5) * 340, now);
+    const baseFreq = (side === 'left' ? 2150 : 2420) * dp.snapFreqMult;
+    snapBp.frequency.setValueAtTime(baseFreq + progress * 920 * dp.snapFreqMult + (Math.random() - 0.5) * 340, now);
     snapBp.Q.setValueAtTime(2.4, now);
 
     const snapGain = ctx.createGain();
     snapGain.gain.setValueAtTime(0.0001, now);
     snapGain.gain.linearRampToValueAtTime(0.28, now + 0.0018);
-    snapGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.017);
+    snapGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.017 * dp.decayMult);
 
     snapSrc.connect(snapBp);
     snapBp.connect(snapGain);
@@ -510,13 +577,13 @@ class TactileSoundEngine {
     airSrc.buffer = this.linenNoiseBuffer;
     const airHp = ctx.createBiquadFilter();
     airHp.type = 'bandpass';
-    airHp.frequency.setValueAtTime(5800 + Math.random() * 1900, now);
+    airHp.frequency.setValueAtTime((5800 + Math.random() * 1900) * dp.snapFreqMult, now);
     airHp.Q.setValueAtTime(1.1, now);
 
     const airGain = ctx.createGain();
     airGain.gain.setValueAtTime(0.0001, now);
-    airGain.gain.linearRampToValueAtTime(0.11, now + 0.003);
-    airGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.028);
+    airGain.gain.linearRampToValueAtTime(0.11 * dp.airMult, now + 0.003);
+    airGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.028 * dp.decayMult);
 
     airSrc.connect(airHp);
     airHp.connect(airGain);
@@ -525,14 +592,14 @@ class TactileSoundEngine {
     // Layer 3: Subtle card-flex body pop (gives parchment tactile thickness)
     const bodyOsc = ctx.createOscillator();
     bodyOsc.type = 'sine';
-    const bodyStart = 285 + progress * 75 + (Math.random() - 0.5) * 35;
+    const bodyStart = (285 + progress * 75 + (Math.random() - 0.5) * 35) * dp.bodyFreqMult;
     bodyOsc.frequency.setValueAtTime(bodyStart, now);
-    bodyOsc.frequency.exponentialRampToValueAtTime(bodyStart * 0.48, now + 0.011);
+    bodyOsc.frequency.exponentialRampToValueAtTime(bodyStart * 0.48, now + 0.011 * dp.decayMult);
 
     const bodyGain = ctx.createGain();
     bodyGain.gain.setValueAtTime(0.0001, now);
-    bodyGain.gain.linearRampToValueAtTime(0.065, now + 0.0015);
-    bodyGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.013);
+    bodyGain.gain.linearRampToValueAtTime(0.065 * dp.thumpGainMult, now + 0.0015);
+    bodyGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.013 * dp.decayMult);
 
     bodyOsc.connect(bodyGain);
     bodyGain.connect(voiceMix);
@@ -739,6 +806,7 @@ class TactileSoundEngine {
     if (!ctx || !this.linenNoiseBuffer || !this.crispNoiseBuffer) return;
 
     const now = ctx.currentTime;
+    const dp = getDeckAcousticProfile(this.deckStock);
     const targetPan = Math.max(-0.75, Math.min(0.75, pan + (Math.random() - 0.5) * 0.08));
     const voiceMix = ctx.createGain();
     voiceMix.gain.setValueAtTime(1, now);
@@ -749,38 +817,38 @@ class TactileSoundEngine {
     feltSrc.buffer = this.linenNoiseBuffer;
     const feltBp = ctx.createBiquadFilter();
     feltBp.type = 'bandpass';
-    feltBp.frequency.setValueAtTime(980, now);
-    feltBp.frequency.exponentialRampToValueAtTime(2200, now + 0.095);
+    feltBp.frequency.setValueAtTime(980 * dp.snapFreqMult, now);
+    feltBp.frequency.exponentialRampToValueAtTime(2200 * dp.snapFreqMult, now + 0.095);
     feltBp.Q.setValueAtTime(1.3, now);
 
     const feltGain = ctx.createGain();
     feltGain.gain.setValueAtTime(0.0001, now);
     feltGain.gain.linearRampToValueAtTime(0.19, now + 0.016);
-    feltGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.115);
+    feltGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.115 * dp.decayMult);
 
     // Layer 2: Crisp linen air kiss (high-frequency ASMR sheen)
     const silkSrc = ctx.createBufferSource();
     silkSrc.buffer = this.crispNoiseBuffer;
     const silkBp = ctx.createBiquadFilter();
     silkBp.type = 'bandpass';
-    silkBp.frequency.setValueAtTime(4800, now);
-    silkBp.frequency.exponentialRampToValueAtTime(7400, now + 0.085);
+    silkBp.frequency.setValueAtTime(4800 * dp.snapFreqMult, now);
+    silkBp.frequency.exponentialRampToValueAtTime(7400 * dp.snapFreqMult, now + 0.085);
     silkBp.Q.setValueAtTime(1.4, now);
 
     const silkGain = ctx.createGain();
     silkGain.gain.setValueAtTime(0.0001, now);
-    silkGain.gain.linearRampToValueAtTime(0.075, now + 0.012);
-    silkGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.095);
+    silkGain.gain.linearRampToValueAtTime(0.075 * dp.airMult, now + 0.012);
+    silkGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.095 * dp.decayMult);
 
     // Layer 3: Soft fingertip landing kiss on the felt
     const landOsc = ctx.createOscillator();
     landOsc.type = 'sine';
-    landOsc.frequency.setValueAtTime(155, now + 0.078);
-    landOsc.frequency.exponentialRampToValueAtTime(68, now + 0.118);
+    landOsc.frequency.setValueAtTime(155 * dp.bodyFreqMult, now + 0.078);
+    landOsc.frequency.exponentialRampToValueAtTime(68 * dp.bodyFreqMult, now + 0.118);
     const landGain = ctx.createGain();
     landGain.gain.setValueAtTime(0.0001, now + 0.078);
-    landGain.gain.linearRampToValueAtTime(0.07, now + 0.083);
-    landGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.125);
+    landGain.gain.linearRampToValueAtTime(0.07 * dp.thumpGainMult, now + 0.083);
+    landGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.125 * dp.decayMult);
 
     feltSrc.connect(feltBp);
     feltBp.connect(feltGain);
@@ -823,6 +891,7 @@ class TactileSoundEngine {
     if (!ctx || !this.crispNoiseBuffer || !this.linenNoiseBuffer) return;
 
     const now = ctx.currentTime;
+    const dp = getDeckAcousticProfile(this.deckStock);
     const voiceMix = ctx.createGain();
     voiceMix.gain.setValueAtTime(1, now);
     const cleanup = this.routeBinaural(ctx, voiceMix, pan, 0.8);
@@ -832,14 +901,14 @@ class TactileSoundEngine {
     liftSrc.buffer = this.crispNoiseBuffer;
     const liftHp = ctx.createBiquadFilter();
     liftHp.type = 'bandpass';
-    liftHp.frequency.setValueAtTime(3400, now);
-    liftHp.frequency.exponentialRampToValueAtTime(6400, now + 0.026);
+    liftHp.frequency.setValueAtTime(3400 * dp.snapFreqMult, now);
+    liftHp.frequency.exponentialRampToValueAtTime(6400 * dp.snapFreqMult, now + 0.026);
     liftHp.Q.setValueAtTime(1.5, now);
 
     const liftGain = ctx.createGain();
     liftGain.gain.setValueAtTime(0.0001, now);
-    liftGain.gain.linearRampToValueAtTime(0.17, now + 0.003);
-    liftGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.032);
+    liftGain.gain.linearRampToValueAtTime(0.17 * dp.airMult, now + 0.003);
+    liftGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.032 * dp.decayMult);
 
     // Stage 2: Air-pocket settle slap on felt (24ms later)
     const slapTime = now + 0.024;
@@ -847,22 +916,22 @@ class TactileSoundEngine {
     slapSrc.buffer = this.linenNoiseBuffer;
     const slapBp = ctx.createBiquadFilter();
     slapBp.type = 'bandpass';
-    slapBp.frequency.setValueAtTime(1500, slapTime);
+    slapBp.frequency.setValueAtTime(1500 * dp.snapFreqMult, slapTime);
     slapBp.Q.setValueAtTime(1.1, slapTime);
 
     const slapGain = ctx.createGain();
     slapGain.gain.setValueAtTime(0.0001, slapTime);
-    slapGain.gain.linearRampToValueAtTime(0.14, slapTime + 0.004);
-    slapGain.gain.exponentialRampToValueAtTime(0.0001, slapTime + 0.045);
+    slapGain.gain.linearRampToValueAtTime(0.14 * dp.thumpGainMult, slapTime + 0.004);
+    slapGain.gain.exponentialRampToValueAtTime(0.0001, slapTime + 0.045 * dp.decayMult);
 
     const bodyOsc = ctx.createOscillator();
     bodyOsc.type = 'sine';
-    bodyOsc.frequency.setValueAtTime(210, slapTime);
-    bodyOsc.frequency.exponentialRampToValueAtTime(84, slapTime + 0.03);
+    bodyOsc.frequency.setValueAtTime(210 * dp.bodyFreqMult, slapTime);
+    bodyOsc.frequency.exponentialRampToValueAtTime(84 * dp.bodyFreqMult, slapTime + 0.03 * dp.decayMult);
     const bodyGain = ctx.createGain();
     bodyGain.gain.setValueAtTime(0.0001, slapTime);
-    bodyGain.gain.linearRampToValueAtTime(0.08, slapTime + 0.003);
-    bodyGain.gain.exponentialRampToValueAtTime(0.0001, slapTime + 0.036);
+    bodyGain.gain.linearRampToValueAtTime(0.08 * dp.thumpGainMult, slapTime + 0.003);
+    bodyGain.gain.exponentialRampToValueAtTime(0.0001, slapTime + 0.036 * dp.decayMult);
 
     liftSrc.connect(liftHp);
     liftHp.connect(liftGain);

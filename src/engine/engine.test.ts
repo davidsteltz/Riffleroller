@@ -611,3 +611,18 @@ test('fanLayout keeps cards inside container width across desktop and mobile and
     );
   }
 });
+
+test('deck acoustic stock profiles differentiate Tarot heavy rag, Euchre brisk linen, Spanish, and Standard', async () => {
+  const { getDeckAcousticProfile } = await import('./soundEngine');
+  const standard = getDeckAcousticProfile('standard');
+  const euchre = getDeckAcousticProfile('euchre');
+  const spanish = getDeckAcousticProfile('spanish');
+  const tarot = getDeckAcousticProfile('tarot');
+
+  assert.ok(tarot.thumpGainMult > standard.thumpGainMult, 'Tarot should settle with deeper rag-stock weight');
+  assert.ok(tarot.snapFreqMult < standard.snapFreqMult, 'Tarot should sit warmer/lower in snap frequency');
+  assert.ok(euchre.snapFreqMult > standard.snapFreqMult, 'Euchre should snap brisker than standard');
+  assert.ok(euchre.decayMult < tarot.decayMult, 'Euchre tail should decay crisper than Tarot');
+  assert.ok(spanish.thumpGainMult > euchre.thumpGainMult, 'Spanish card stock should have slightly heavier body than Euchre');
+});
+

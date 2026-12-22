@@ -1,0 +1,806 @@
+import type { DeckType, PlayingCard } from '../engine/decks';
+
+export type RelationshipCategory = 'debt' | 'vow' | 'rival' | 'unspoken' | 'instrument';
+
+export interface RelationshipCategoryMeta {
+  id: RelationshipCategory;
+  label: string;
+  pluralLabel: string;
+}
+
+export const RELATIONSHIP_CATEGORIES: readonly RelationshipCategoryMeta[] = [
+  { id: 'debt', label: 'Debt', pluralLabel: 'Debts' },
+  { id: 'vow', label: 'Vow', pluralLabel: 'Vows' },
+  { id: 'rival', label: 'Rival', pluralLabel: 'Rivals' },
+  { id: 'unspoken', label: 'Unspoken', pluralLabel: 'Unspoken' },
+  { id: 'instrument', label: 'Instrument', pluralLabel: 'Instruments' },
+] as const;
+
+export const RELATIONSHIP_CATEGORY_LABELS: Record<RelationshipCategory, string> = {
+  debt: 'Debt',
+  vow: 'Vow',
+  rival: 'Rival',
+  unspoken: 'Unspoken',
+  instrument: 'Instrument',
+};
+
+export interface CardRelationship {
+  id: string;
+  deckType: DeckType;
+  cards: readonly [string, string];
+  category: RelationshipCategory;
+  title: string;
+  /** How cards[0] stands in relation to cards[1] */
+  fromLabel: string;
+  /** How cards[1] stands in relation to cards[0] */
+  toLabel: string;
+  /** Shared micro-scene revealed in the Ledger or when both cards lie face-up on the table */
+  scene: string;
+}
+
+export interface CardTieView {
+  relationship: CardRelationship;
+  counterpartId: string;
+  /** Label describing this card's stance toward its counterpart */
+  stanceLabel: string;
+  /** Label describing the counterpart's stance back */
+  counterpartLabel: string;
+}
+
+export interface JokerInterruptionRule {
+  id: string;
+  jokerId: 'joker-standard-1' | 'joker-standard-2';
+  deckType: DeckType | 'any';
+  title: string;
+  line: string;
+}
+
+export interface ActiveTablePairing {
+  id: string;
+  kind: 'relationship';
+  relationship: CardRelationship;
+  cardA: PlayingCard;
+  cardB: PlayingCard;
+}
+
+export interface ActiveJokerNote {
+  id: string;
+  kind: 'joker';
+  joker: PlayingCard;
+  courtCard: PlayingCard;
+  title: string;
+  line: string;
+}
+
+export interface ActiveTableTiesResult {
+  pairings: ActiveTablePairing[];
+  jokerNotes: ActiveJokerNote[];
+  totalCount: number;
+}
+
+export interface MarkedHandBeat {
+  cardId: string;
+  heading: string;
+  beat: string;
+}
+
+export interface MarkedHand {
+  id: string;
+  deckType: DeckType;
+  title: string;
+  subtitle: string;
+  epigraph: string;
+  beats: readonly MarkedHandBeat[];
+}
+
+export const CARD_RELATIONSHIPS: readonly CardRelationship[] = [
+  // ── Euchre 24 · The Stolen Hour (Complete 12-Court Web) ──────────────────
+  {
+    id: 'euc-waltz-hour',
+    deckType: 'euchre',
+    cards: ['euc-hearts-q', 'euc-hearts-k'],
+    category: 'vow',
+    title: 'One Trick Before Closing',
+    fromLabel: 'Sets two saucers without glancing at the mantel',
+    toLabel: 'Raises rye to her before the glass clears',
+    scene:
+      'They never spend the borrowed hour on grief. Mrs. Lark straightens his wool lapel, August holds the waltz to a slow three-count, and neither checks the brass minute hand.',
+  },
+  {
+    id: 'euc-key-shift',
+    deckType: 'euchre',
+    cards: ['euc-hearts-j', 'euc-hearts-k'],
+    category: 'vow',
+    title: 'The Key Shift',
+    fromLabel: 'Holds the waltz tempo steady for his father',
+    toLabel: 'Taught him to palm a trick without hurrying',
+    scene:
+      'Kit never interrupts his parents’ turn on the rug; he simply drops the upright piano into a warmer key until August sets the empty tumbler down.',
+  },
+  {
+    id: 'euc-red-bowers',
+    deckType: 'euchre',
+    cards: ['euc-hearts-j', 'euc-diamonds-j'],
+    category: 'instrument',
+    title: 'The Red Bowers',
+    fromLabel: 'Marks the key change with a knuckle on the mahogany',
+    toLabel: 'Draws the fine garnet wire on the downbeat',
+    scene:
+      'In Euchre the red jacks trade allegiances when trump turns. Across the plumwood table, Kit keeps the time while Jules keeps the stone warm enough to pay for it.',
+  },
+  {
+    id: 'euc-black-bowers',
+    deckType: 'euchre',
+    cards: ['euc-spades-j', 'euc-clubs-j'],
+    category: 'instrument',
+    title: 'The Black Bowers',
+    fromLabel: 'Carries the spare key to midnight next door',
+    toLabel: 'Pins the second hairspring onto the minute hand',
+    scene:
+      'Silas unlocks the brass bezel; Robin seats the twin hairspring beneath the escapement. Together the black jacks lift sixty clean minutes out from under the parish clock.',
+  },
+  {
+    id: 'euc-thirteenth-chime',
+    deckType: 'euchre',
+    cards: ['euc-spades-q', 'euc-spades-k'],
+    category: 'rival',
+    title: 'The Thirteenth Chime',
+    fromLabel: 'Waits behind black silk for the stroke he struck from the record',
+    toLabel: 'Certified the hour dead at eleven and buttoned his fob',
+    scene:
+      'Doctor Bell keeps his watch chain tucked tight whenever Mrs. Vale folds her fan. He signed the night closed; she counts the extra stroke aloud just to watch his thumb stiffen.',
+  },
+  {
+    id: 'euc-pot-on-burner',
+    deckType: 'euchre',
+    cards: ['euc-clubs-q', 'euc-hearts-k'],
+    category: 'vow',
+    title: 'The Pot on the Burner',
+    fromLabel: 'Divides the missing hour into four cups and saves him the warmest',
+    toLabel: 'Leaves his coat draped across her fourth plumwood chair',
+    scene:
+      'Aunt Rue does not ask how long the remedy holds. She measures ten drops into dark glass and leaves the kettle humming until August’s boot heel clears the rug.',
+  },
+  {
+    id: 'euc-plumwood-trefoil',
+    deckType: 'euchre',
+    cards: ['euc-clubs-q', 'euc-clubs-k'],
+    category: 'unspoken',
+    title: 'Plumwood & Trefoil',
+    fromLabel: 'Steeps cuttings clipped where his workshop meets the belfry',
+    toLabel: 'Milled the four chairs so one mortise seam stays loose',
+    scene:
+      'Gideon claims he cut the plumwood for balance; Rue knows he left one joint unglued so spring could push a pale bud right through the empty chair.',
+  },
+  {
+    id: 'euc-unbought-ring',
+    deckType: 'euchre',
+    cards: ['euc-diamonds-q', 'euc-hearts-j'],
+    category: 'unspoken',
+    title: 'The Unbought Ring',
+    fromLabel: 'Settled his father’s hour with the garnet meant for her hand',
+    toLabel: 'Keeps her velvet case wedged behind the piano ledger',
+    scene:
+      'Neither names what the stone was meant to seal. When Kit finishes the last bar, Clara checks the empty prong at her collar and pours him rye without a word.',
+  },
+  {
+    id: 'euc-falling-star-ledger',
+    deckType: 'euchre',
+    cards: ['euc-diamonds-q', 'euc-diamonds-k'],
+    category: 'debt',
+    title: 'Ledger of the Falling Star',
+    fromLabel: 'Set her uncut garnet squarely on his brass caliper',
+    toLabel: 'Struck one midnight entry from the observatory almanac',
+    scene:
+      'Professor Vesper weighs everything twice—first in brass, then in ink. Clara laid the warm stone on his desk, and he closed the shutter over the Larks’ roofline without asking why.',
+  },
+  {
+    id: 'euc-two-watches',
+    deckType: 'euchre',
+    cards: ['euc-diamonds-k', 'euc-spades-k'],
+    category: 'rival',
+    title: 'Two Stopped Watches',
+    fromLabel: 'Sets a glass star plate beside Bell’s stamped certificate',
+    toLabel: 'Refuses to amend the time of death by a single second',
+    scene:
+      'Two tailored wool coats, two silent pocket watches, one quiet standoff over smoked walnut. Bell insists eleven closed the books; Vesper lets the glass plate argue.',
+  },
+  {
+    id: 'euc-two-level-cups',
+    deckType: 'euchre',
+    cards: ['euc-spades-q', 'euc-hearts-q'],
+    category: 'unspoken',
+    title: 'Two Level Cups',
+    fromLabel: 'Counts the chimes so the widow never glances at the mantel',
+    toLabel: 'Keeps the drapes drawn until Vale folds her black silk fan',
+    scene:
+      'They sit opposite each other with immaculate posture. Mrs. Vale keeps watch on the hallway latch while Mrs. Lark finishes her waltz with an absent shoulder.',
+  },
+  {
+    id: 'euc-joiner-horologist',
+    deckType: 'euchre',
+    cards: ['euc-clubs-k', 'euc-clubs-j'],
+    category: 'instrument',
+    title: 'Joiner & Horologist',
+    fromLabel: 'Built the walnut case thick enough to muffle the second escapement',
+    toLabel: 'Calibrated the twin hairspring inside his father’s woodwork',
+    scene:
+      'Gideon works in wood shavings and linseed oil; Robin works in steel pins and brass loupes. Between them, the mantel clock keeps two separate hours without dropping a tick.',
+  },
+  {
+    id: 'euc-setting-and-wire',
+    deckType: 'euchre',
+    cards: ['euc-diamonds-j', 'euc-diamonds-q'],
+    category: 'debt',
+    title: 'Setting & Wire',
+    fromLabel: 'Drew the fine wire clean free so his sister’s stone could pay the toll',
+    toLabel: 'Trusted only his steady pliers with the velvet clasp',
+    scene:
+      'Jules asked once whether the Larks’ hour was worth the garnet. Clara laid her palm flat across the box, and he opened all four prongs without scratching the brass.',
+  },
+  {
+    id: 'euc-sugar-bowl-key',
+    deckType: 'euchre',
+    cards: ['euc-spades-j', 'euc-spades-q'],
+    category: 'debt',
+    title: 'The Sugar Bowl Key',
+    fromLabel: 'Drops the narrow brass key in her porcelain bowl at ten',
+    toLabel: 'Pours cream around the key without clinking the spoon',
+    scene:
+      'Nobody else hears the slight weight settle under the sugar. Silas tips his collar at the door, and Mrs. Vale slides the lid back until the mantel clock clears its throat.',
+  },
+  {
+    id: 'euc-borrowed-transit',
+    deckType: 'euchre',
+    cards: ['euc-spades-j', 'euc-diamonds-k'],
+    category: 'instrument',
+    title: 'Borrowed Transit',
+    fromLabel: 'Reads the chalk mark on the sill before slipping next door',
+    toLabel: 'Logs the exact minute the streetlamp dips below the eaves',
+    scene:
+      'Vesper never leaves his brass refractor; Silas never carries a lantern. A single chalk line on the slate ledge tells Silas when the Larks’ roof clears the watchman’s eye.',
+  },
+  {
+    id: 'euc-ten-drops-midnight',
+    deckType: 'euchre',
+    cards: ['euc-clubs-j', 'euc-clubs-q'],
+    category: 'vow',
+    title: 'Ten Drops at Midnight',
+    fromLabel: 'Clips nine dry trefoils where the belfry shadow cuts the stone',
+    toLabel: 'Pays him in hot rye and dry woolen gloves',
+    scene:
+      'Robin climbs the slate eaves with brass calipers in his breast pocket and brings the clippings down before dew sets. Aunt Rue counts them onto the stove before he can warm his hands.',
+  },
+  {
+    id: 'euc-fifth-shadow',
+    deckType: 'euchre',
+    cards: ['euc-clubs-k', 'euc-spades-k'],
+    category: 'rival',
+    title: 'The Fifth Shadow',
+    fromLabel: 'Refuses to plane the fifth chair’s mark from the floorboards',
+    toLabel: 'Counts only four guests in the parlor register',
+    scene:
+      'Doctor Bell taps the register with an ivory pen and insists four chairs seat four people. Gideon lays a brass square along the plumwood grain and points to the fifth shadow under the lamp.',
+  },
+  {
+    id: 'euc-unspoken-invoice',
+    deckType: 'euchre',
+    cards: ['euc-hearts-q', 'euc-diamonds-q'],
+    category: 'debt',
+    title: 'The Unspoken Invoice',
+    fromLabel: 'Knows whose empty ring prong paid for the waltz',
+    toLabel: 'Slides every black-wax envelope back across the baize untouched',
+    scene:
+      'Mrs. Lark offered a signed deed twice; twice Clara returned it without breaking the wax. Some parlor debts are settled only by keeping the teacup level.',
+  },
+
+  // ── Standard 52 · The River That Left Its Bed (Starter Ties) ─────────────
+  {
+    id: 'std-boardroom-survey',
+    deckType: 'standard',
+    cards: ['std-spades-q', 'std-spades-k'],
+    category: 'rival',
+    title: 'The Boardroom Survey',
+    fromLabel: 'Drove a dark ferrule straight through his district map',
+    toLabel: 'Folds the district against his ribs and turns the dry side up',
+    scene:
+      'Amané left a quarter-inch puncture dead over the old weir. Oren never patched the parchment; he simply keeps the wet crease folded inward until the board adjourns.',
+  },
+  {
+    id: 'std-unmailed-stock',
+    deckType: 'standard',
+    cards: ['std-hearts-j', 'std-hearts-q'],
+    category: 'unspoken',
+    title: 'Unmailed Stock',
+    fromLabel: 'Flicks coded paper hulls downstream with a gloved wrist',
+    toLabel: 'Presses every unanswered line inside heavy cotton stock',
+    scene:
+      'Ren never signs the dispatches he launches from the weir. Lady Peony recognizes the fold anyway and binds each damp slip between cotton sheets until spring softens the spine.',
+  },
+  {
+    id: 'std-rain-rights',
+    deckType: 'standard',
+    cards: ['std-diamonds-j', 'std-diamonds-q'],
+    category: 'debt',
+    title: 'The Rain Rights',
+    fromLabel: 'Wears the stiff nib that signed away the channel',
+    toLabel: 'Kept the last oxblood seal pressed inside her lapel',
+    scene:
+      'Perrin’s quill still carries dried iron-gall from the seventh deed. Sabine never demanded the document back; she only rests two fingers over the warm wax whenever he enters the room.',
+  },
+  {
+    id: 'std-upstream-bearings',
+    deckType: 'standard',
+    cards: ['std-clubs-j', 'std-clubs-q'],
+    category: 'instrument',
+    title: 'Upstream Bearings',
+    fromLabel: 'Reads his blackened pennant against the gale',
+    toLabel: 'Maps every unrecorded cistern beneath the floor',
+    scene:
+      'Rafi’s pennant swings toward the dry timberline; Nilou sets the carved blossom on the floorboards and taps once where hollow stone answers back.',
+  },
+
+  // ── Spanish 48 · The City of Six Gates (Starter Ties) ────────────────────
+  {
+    id: 'esp-harbor-wall',
+    deckType: 'spanish',
+    cards: ['esp-oros-12', 'esp-copas-12'],
+    category: 'rival',
+    title: 'The Harbor Wall',
+    fromLabel: 'Financed the mortar to shut the harbor out',
+    toLabel: 'Made honest thirst sufficient pass for the midnight ferry',
+    scene:
+      'Don Baltasar pays double now for every dispatch that clears his own limestone wall. Doña Alba simply signs the ferry manifests in dry ink and leaves one gate key on the sill.',
+  },
+  {
+    id: 'esp-two-lanes-dusk',
+    deckType: 'spanish',
+    cards: ['esp-oros-11', 'esp-bastos-11'],
+    category: 'vow',
+    title: 'Two Lanes at Dusk',
+    fromLabel: 'Follows the surveyor’s chalk line climbing the brick',
+    toLabel: 'Rides out under smoke and leaves an unlocked gate behind him',
+    scene:
+      'Estrella’s mare balks wherever fresh mortar hides an old seam; Sancho passes along the outer lane an hour later and slips the iron bolt back with a pruned oak stick.',
+  },
+  {
+    id: 'esp-mirror-basin',
+    deckType: 'spanish',
+    cards: ['esp-espadas-10', 'esp-espadas-11'],
+    category: 'instrument',
+    title: 'Mirror & Basin',
+    fromLabel: 'Watches the stairwell off mirror-honed steel',
+    toLabel: 'Answers with one clean heliograph flash across the basin',
+    scene:
+      'Tavi never turns his head on watch; Cora never raises her voice across the courtyard. One deliberate tilt of honed steel passes the evening dispatch cleanly between them.',
+  },
+  {
+    id: 'esp-lamps-past-two',
+    deckType: 'spanish',
+    cards: ['esp-copas-10', 'esp-copas-11'],
+    category: 'unspoken',
+    title: 'Lamps Past Two',
+    fromLabel: 'Presses her silver cup against the warm brick seam',
+    toLabel: 'Salutes every shuttered lamp that stays lit past two',
+    scene:
+      'Inés listens for her sister’s kettle through the limestone gap. Outside the wall, Beltrán paces the cobbled lane and tips his brim whenever her sill holds light past two.',
+  },
+
+  // ── Tarot 78 · The Sky Beneath the Table (Starter Ties) ──────────────────
+  {
+    id: 'tarot-footlights-silence',
+    deckType: 'tarot',
+    cards: ['tarot-wands-q', 'tarot-wands-k'],
+    category: 'unspoken',
+    title: 'Footlights & Silence',
+    fromLabel: 'Tilts her brass reading lamp toward whichever chair holds the cards',
+    toLabel: 'Can hush the entire gallery with a single syllable',
+    scene:
+      'Bram commands the room with restraint; Marisol decides who sits inside the warm circle of brass light. Neither raises a voice when the velvet rope closes.',
+  },
+  {
+    id: 'tarot-house-by-sea',
+    deckType: 'tarot',
+    cards: ['tarot-cups-q', 'tarot-cups-k'],
+    category: 'vow',
+    title: 'The House by the Sea',
+    fromLabel: 'Listens without blinking until old grievances settle smooth',
+    toLabel: 'Passes warm broth across the baize before foul-weather deals',
+    scene:
+      'When harbor fog stalls over the seawall, Pelago takes the head of the table and Nacre takes the quiet chair at his left. No storm deal begins until both cups are warm.',
+  },
+  {
+    id: 'tarot-margin-turbine',
+    deckType: 'tarot',
+    cards: ['tarot-swords-q', 'tarot-swords-k'],
+    category: 'rival',
+    title: 'Margin & Turbine',
+    fromLabel: 'Struck a single adjective and opened twelve sealed doors',
+    toLabel: 'Bound the crosswind to the shaft and settled its fee in ink',
+    scene:
+      'Solon builds rulings meant to hold against gales; Vera reads the margin until one loose word gives way. Both admire the clean cut of the other’s steel.',
+  },
+  {
+    id: 'tarot-bonded-house',
+    deckType: 'tarot',
+    cards: ['tarot-pentacles-q', 'tarot-pentacles-k'],
+    category: 'debt',
+    title: 'The Bonded House',
+    fromLabel: 'Keeps brass pruning shears tucked inside her cuff for stray petitions',
+    toLabel: 'Stamps every crate leaving the vault—even the unlisted ones',
+    scene:
+      'Barley’s initials clear customs without a raised brow; Pomona trims the ledger margins so nothing unlisted ever lingers past noon.',
+  },
+] as const;
+
+export const JOKER_INTERRUPTIONS: readonly JokerInterruptionRule[] = [
+  {
+    id: 'joker1-euchre',
+    jokerId: 'joker-standard-1',
+    deckType: 'euchre',
+    title: 'Grand Joker I · The Borrowed Bell',
+    line: 'He sets a tarnished brass bell beside the plumwood trick and waits to see whose watch skips a beat.',
+  },
+  {
+    id: 'joker2-euchre',
+    jokerId: 'joker-standard-2',
+    deckType: 'euchre',
+    title: 'Harlequin Joker II · Beneath the Plumwood',
+    line: 'He ducks beneath the tablecloth with his brass lantern, counting five shadows under four steady chairs.',
+  },
+  {
+    id: 'joker1-standard',
+    jokerId: 'joker-standard-1',
+    deckType: 'standard',
+    title: 'Grand Joker I · River Toll',
+    line: 'He taps one lifted bell against the survey glass; every folded district on the baize shifts a quarter-inch.',
+  },
+  {
+    id: 'joker2-standard',
+    jokerId: 'joker-standard-2',
+    deckType: 'standard',
+    title: 'Harlequin Joker II · After Closing',
+    line: 'He gathers the damp river slips under the rail and deals them back in the order nobody signed.',
+  },
+  {
+    id: 'joker1-spanish',
+    jokerId: 'joker-standard-1',
+    deckType: 'spanish',
+    title: 'Grand Joker I · Seventh Gate',
+    line: 'He rings a muffled parlor bell along the limestone seam, reminding the court which bolt never locked.',
+  },
+  {
+    id: 'joker2-spanish',
+    jokerId: 'joker-standard-2',
+    deckType: 'spanish',
+    title: 'Harlequin Joker II · Lantern in the Alley',
+    line: 'He holds a low brass wick beneath the masonry until the narrow road in the crimson tiles shows through.',
+  },
+  {
+    id: 'joker1-tarot',
+    jokerId: 'joker-standard-1',
+    deckType: 'tarot',
+    title: 'Grand Joker I · Unlisted Trump',
+    line: 'He weighs the spread with a pocket bell; even the Major Arcana leave a chair open when he crosses the slate.',
+  },
+  {
+    id: 'joker2-tarot',
+    jokerId: 'joker-standard-2',
+    deckType: 'tarot',
+    title: 'Harlequin Joker II · Fallen Stars',
+    line: 'He sets his lantern beneath the baize and sorts every reversed star back into the margin.',
+  },
+  {
+    id: 'joker1-any',
+    jokerId: 'joker-standard-1',
+    deckType: 'any',
+    title: 'Grand Joker I · Keeper’s Margin',
+    line: 'He lifts a brass bell from the finished hand and lets the court decide who owes the next round.',
+  },
+  {
+    id: 'joker2-any',
+    jokerId: 'joker-standard-2',
+    deckType: 'any',
+    title: 'Harlequin Joker II · Keeper’s Lantern',
+    line: 'When the last glass dries, he steps out from under the rail to straighten the court’s unfiled business.',
+  },
+] as const;
+
+export const MARKED_HANDS: readonly MarkedHand[] = [
+  {
+    id: 'hand-euchre-midnight',
+    deckType: 'euchre',
+    title: 'Midnight at the Plumwood Table',
+    subtitle: 'Euchre 24 · Five-Card Parlor Sequence',
+    epigraph: 'Four chairs set for supper. One spare key dropped in porcelain. Sixty minutes bought outright.',
+    beats: [
+      {
+        cardId: 'euc-spades-10',
+        heading: 'I · Ten O’Clock in Porcelain',
+        beat: 'The narrow brass key slips beneath the sugar before anyone reaches for the cream. No spoon clinks.',
+      },
+      {
+        cardId: 'euc-spades-j',
+        heading: 'II · Silas Pike Crosses the Landing',
+        beat: 'Clubs turns trump, and Silas steps next door with the spare key tucked inside his wool cuff.',
+      },
+      {
+        cardId: 'euc-diamonds-q',
+        heading: 'III · Clara Flint Settles the Bill',
+        beat: 'Clara opens her velvet box and lays the uncut garnet from her unbought ring onto the brass caliper.',
+      },
+      {
+        cardId: 'euc-hearts-k',
+        heading: 'IV · August Lark Cuts In',
+        beat: 'Kit drops the piano into a warmer key. August raises rye to his widow, and for one trick the glass holds light.',
+      },
+      {
+        cardId: 'euc-hearts-a',
+        heading: 'V · After the Waltz',
+        beat: 'By dawn the mantel clock runs straight again. Only one pale water ring on the mahogany lid keeps the record.',
+      },
+    ],
+  },
+  {
+    id: 'hand-euchre-thirteenth',
+    deckType: 'euchre',
+    title: 'The Thirteenth Chime',
+    subtitle: 'Euchre 24 · Four-Card Clockwork Study',
+    epigraph: 'Doctor Bell closed the register at eleven sharp. The clock had other instructions.',
+    beats: [
+      {
+        cardId: 'euc-spades-k',
+        heading: 'I · Eleven Certified',
+        beat: 'Doctor Bell inks the hour dead, snaps his watch case shut, and expects the parlor to settle.',
+      },
+      {
+        cardId: 'euc-clubs-j',
+        heading: 'II · Robin Moss Pins the Hairspring',
+        beat: 'Inside his father’s plumwood case, Robin seats a second hairspring onto the brass minute shaft.',
+      },
+      {
+        cardId: 'euc-spades-q',
+        heading: 'III · Mrs. Vale Keeps Count',
+        beat: 'Behind her black silk fan, Mrs. Vale counts twelve strokes without blinking—and holds her breath for thirteen.',
+      },
+      {
+        cardId: 'euc-spades-a',
+        heading: 'IV · Half a Beat Slow',
+        beat: 'The minute hand stands upright in the keyhole, buying the Larks one unhurried turn across the rug.',
+      },
+    ],
+  },
+  {
+    id: 'hand-standard-channel',
+    deckType: 'standard',
+    title: 'The Dry Channel',
+    subtitle: 'Standard 52 · Four-Card Survey',
+    epigraph: 'Before the river dropped below the timberline, four hands signed four different maps.',
+    beats: [
+      {
+        cardId: 'std-spades-q',
+        heading: 'I · The Ferrule Mark',
+        beat: 'Amané drives a dark ferrule straight through the survey parchment; cold river water rises across the boardroom slate.',
+      },
+      {
+        cardId: 'std-diamonds-j',
+        heading: 'II · The Rain Nib',
+        beat: 'Perrin tucks the stiff iron-gall quill behind his band—the exact nib that deeded away the rain.',
+      },
+      {
+        cardId: 'std-hearts-q',
+        heading: 'III · Cotton Stock',
+        beat: 'Lady Peony folds the unmailed answer into heavy stock, letting the ink dry sharp through five winters.',
+      },
+      {
+        cardId: 'std-spades-k',
+        heading: 'IV · The Dry Side Up',
+        beat: 'After midnight Oren unfolds the district from his ribs and lays the dry bank flat across the baize.',
+      },
+    ],
+  },
+  {
+    id: 'hand-spanish-six-bolts',
+    deckType: 'spanish',
+    title: 'Six Bolts at Dusk',
+    subtitle: 'Spanish 48 · Four-Card Gate Ledger',
+    epigraph: 'They built a limestone ring to keep the harbor out. Three seams opened before the mortar cooled.',
+    beats: [
+      {
+        cardId: 'esp-oros-12',
+        heading: 'I · The Financed Wall',
+        beat: 'Don Baltasar signs for lime and dressed stone, then finds himself paying double for every dispatch from the quay.',
+      },
+      {
+        cardId: 'esp-copas-1',
+        heading: 'II · One Poured Glass Wide',
+        beat: 'A quiet mason leaves a single gap in the masonry—exactly wide enough for a cup to pass from palm to palm.',
+      },
+      {
+        cardId: 'esp-espadas-11',
+        heading: 'III · Heliograph Across the Basin',
+        beat: 'Cora angles honed steel toward the western shutters, sending one clean flash over the rooftops.',
+      },
+      {
+        cardId: 'esp-bastos-11',
+        heading: 'IV · Unlatched at Dusk',
+        beat: 'Sancho rides out under woodsmoke with a pruned oak stick and leaves an unlocked iron gate behind him.',
+      },
+    ],
+  },
+  {
+    id: 'hand-tarot-observatory',
+    deckType: 'tarot',
+    title: 'After the Observatory Dome',
+    subtitle: 'Tarot 78 · Four-Card Night Spread',
+    epigraph: 'Once the copper dome split, the back bar had the clearest view of the bay.',
+    beats: [
+      {
+        cardId: 'tarot-major-16',
+        heading: 'I · The Split Dome',
+        beat: 'The strike parts the observatory roof cleanly along its rivet line; for the first time, the harbor beacon reaches the bar.',
+      },
+      {
+        cardId: 'tarot-wands-q',
+        heading: 'II · The Reading Lamp',
+        beat: 'Marisol tilts her brass hood toward the quietest chair in the gallery and lets the cards speak first.',
+      },
+      {
+        cardId: 'tarot-swords-q',
+        heading: 'III · One Struck Adjective',
+        beat: 'Vera draws a neat line through a single word in the margin; by noon twelve sealed doors stand ajar.',
+      },
+      {
+        cardId: 'tarot-major-21',
+        heading: 'IV · Beneath the Chip',
+        beat: 'You lift the weighted chip that held your seat and find the blueprint of every parlor room you missed.',
+      },
+    ],
+  },
+] as const;
+
+/**
+ * Returns every ledger tie involving `cardId`, oriented from that card's perspective.
+ */
+export function getRelationshipsForCard(cardId: string): CardTieView[] {
+  const result: CardTieView[] = [];
+  for (const rel of CARD_RELATIONSHIPS) {
+    if (rel.cards[0] === cardId) {
+      result.push({
+        relationship: rel,
+        counterpartId: rel.cards[1],
+        stanceLabel: rel.fromLabel,
+        counterpartLabel: rel.toLabel,
+      });
+    } else if (rel.cards[1] === cardId) {
+      result.push({
+        relationship: rel,
+        counterpartId: rel.cards[0],
+        stanceLabel: rel.toLabel,
+        counterpartLabel: rel.fromLabel,
+      });
+    }
+  }
+  return result;
+}
+
+/**
+ * Filters relationships by deck edition and optional tie category for the Parlor Ledger.
+ */
+export function getRelationshipsByFilter(
+  deckFilter: DeckType | 'all',
+  categoryFilter: RelationshipCategory | 'all' = 'all'
+): CardRelationship[] {
+  return CARD_RELATIONSHIPS.filter((rel) => {
+    if (deckFilter !== 'all' && rel.deckType !== deckFilter) return false;
+    if (categoryFilter !== 'all' && rel.category !== categoryFilter) return false;
+    return true;
+  });
+}
+
+/**
+ * Returns curated Marked Hands filtered by deck (or all decks).
+ */
+export function getMarkedHands(deckFilter: DeckType | 'all' = 'all'): MarkedHand[] {
+  if (deckFilter === 'all') return [...MARKED_HANDS];
+  return MARKED_HANDS.filter((hand) => hand.deckType === deckFilter);
+}
+
+/**
+ * Identifies whether a card is a court portrait figure across any deck edition.
+ */
+export function isCourtCard(card: PlayingCard): boolean {
+  if (card.isJoker || card.isMajorArcana) return false;
+  if (card.deckType === 'standard' || card.deckType === 'euchre') {
+    return card.numericValue >= 11 && card.numericValue <= 13;
+  }
+  if (card.deckType === 'spanish') {
+    return card.numericValue >= 10 && card.numericValue <= 12;
+  }
+  if (card.deckType === 'tarot') {
+    return card.numericValue >= 11 && card.numericValue <= 14;
+  }
+  return false;
+}
+
+function resolveJokerRule(
+  joker: PlayingCard,
+  courtDeckType: DeckType
+): JokerInterruptionRule | undefined {
+  const isHarlequin =
+    joker.jokerVariant === 'harlequin' || joker.id.endsWith('-2');
+  const normalizedId: 'joker-standard-1' | 'joker-standard-2' = isHarlequin
+    ? 'joker-standard-2'
+    : 'joker-standard-1';
+  return (
+    JOKER_INTERRUPTIONS.find(
+      (rule) => rule.jokerId === normalizedId && rule.deckType === courtDeckType
+    ) ??
+    JOKER_INTERRUPTIONS.find(
+      (rule) => rule.jokerId === normalizedId && rule.deckType === 'any'
+    )
+  );
+}
+
+/**
+ * Pure table matcher: inspects currently face-up cards on the baize and returns
+ * every active character pairing plus any Joker "wild" interruptions beside court cards.
+ */
+export function findActiveTablePairings(
+  drawnItems: ReadonlyArray<{ card: PlayingCard; faceUp: boolean }>
+): ActiveTableTiesResult {
+  const faceUpById = new Map<string, PlayingCard>();
+  const faceUpJokers: PlayingCard[] = [];
+  const faceUpCourts: PlayingCard[] = [];
+
+  for (const item of drawnItems) {
+    if (!item.faceUp) continue;
+    if (!faceUpById.has(item.card.id)) {
+      faceUpById.set(item.card.id, item.card);
+      if (item.card.isJoker) {
+        faceUpJokers.push(item.card);
+      } else if (isCourtCard(item.card)) {
+        faceUpCourts.push(item.card);
+      }
+    }
+  }
+
+  const pairings: ActiveTablePairing[] = [];
+  for (const rel of CARD_RELATIONSHIPS) {
+    const cardA = faceUpById.get(rel.cards[0]);
+    const cardB = faceUpById.get(rel.cards[1]);
+    if (cardA && cardB) {
+      pairings.push({
+        id: rel.id,
+        kind: 'relationship',
+        relationship: rel,
+        cardA,
+        cardB,
+      });
+    }
+  }
+
+  const jokerNotes: ActiveJokerNote[] = [];
+  if (faceUpJokers.length > 0 && faceUpCourts.length > 0) {
+    const leadCourt = faceUpCourts[0];
+    for (const joker of faceUpJokers) {
+      const rule = resolveJokerRule(joker, leadCourt.deckType);
+      if (rule) {
+        jokerNotes.push({
+          id: `${rule.id}-${leadCourt.id}`,
+          kind: 'joker',
+          joker,
+          courtCard: leadCourt,
+          title: rule.title,
+          line: rule.line,
+        });
+      }
+    }
+  }
+
+  return {
+    pairings,
+    jokerNotes,
+    totalCount: pairings.length + jokerNotes.length,
+  };
+}
