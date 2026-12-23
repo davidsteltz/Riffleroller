@@ -209,7 +209,7 @@ function resolveInitialLocation(): {
   if (inviteRoomCode) {
     return { route: 'table', mode: 'euchre', focusBroadside: false, inviteRoomCode };
   }
-  if (hash === '#/privacy' || (typeof window !== 'undefined' && window.location.pathname.endsWith('/privacy'))) {
+  if (hash === '#/privacy' || (hash === '' && window.location.pathname.endsWith('/privacy'))) {
     return { route: 'privacy', mode: 'cards', focusBroadside: false, inviteRoomCode: null };
   }
   if (hash === '#/broadside') {
@@ -319,22 +319,30 @@ export default function App() {
     });
   }, []);
 
-  const navigateToFoyer = useCallback(() => {
-    if (window.location.hash !== '#/foyer') {
-      window.location.hash = '#/foyer';
+  const replaceRouteHash = useCallback((targetHash: string) => {
+    const pathname = window.location.pathname;
+    if (pathname.endsWith('/privacy')) {
+      const cleanedPath = pathname.slice(0, -'/privacy'.length) || '/';
+      window.history.replaceState(null, '', `${cleanedPath}${window.location.search}${targetHash}`);
+      return;
     }
+    if (window.location.hash !== targetHash) {
+      window.location.hash = targetHash;
+    }
+  }, []);
+
+  const navigateToFoyer = useCallback(() => {
+    replaceRouteHash('#/foyer');
     setMenuOpen(false);
     setHistoryOpen(false);
     setControlsOpen(false);
     setRoute('foyer');
     setNavVisible(true);
     window.scrollTo({ top: 0, behavior: 'auto' });
-  }, []);
+  }, [replaceRouteHash]);
 
   const navigateToGallery = useCallback(() => {
-    if (window.location.hash !== '#/gallery') {
-      window.location.hash = '#/gallery';
-    }
+    replaceRouteHash('#/gallery');
     rememberRoom('gallery');
     setMenuOpen(false);
     setHistoryOpen(false);
@@ -342,7 +350,7 @@ export default function App() {
     setBroadsideRequestId(0);
     setRoute('gallery');
     window.scrollTo({ top: 0, behavior: 'auto' });
-  }, [rememberRoom]);
+  }, [rememberRoom, replaceRouteHash]);
 
   const navigateToPrivacy = useCallback(() => {
     if (window.location.hash !== '#/privacy') {
@@ -376,9 +384,7 @@ export default function App() {
             : resolvedMode === 'euchre'
               ? '#/euchre'
               : '#/cards';
-      if (window.location.hash !== targetHash) {
-        window.location.hash = targetHash;
-      }
+      replaceRouteHash(targetHash);
       rememberRoom(resolvedMode);
       setMode(resolvedMode);
       setChapbookCount(readStoredArrayCount('riffleroller_chapbook_v1'));
@@ -389,7 +395,7 @@ export default function App() {
       setNavVisible(true);
       window.scrollTo({ top: 0, behavior: 'auto' });
     },
-    [mode, rememberRoom]
+    [mode, rememberRoom, replaceRouteHash]
   );
 
   const handleEnterFromFoyer = useCallback(
@@ -440,7 +446,7 @@ export default function App() {
     let cancelled = false;
     void hydrateUserParlorState(uid, latestSyncedPrefsRef.current)
       .then((hydrated) => {
-        if (cancelled) return;
+        if (cancelled || !hydrated) return;
         hydratedUidRef.current = uid;
         setPrefs({
           soundEnabled: hydrated.preferences.soundEnabled,
@@ -848,12 +854,12 @@ export default function App() {
     soundEngine.setSurface(activeTheme.material);
   }, [activeTheme.material]);
 
-  // Sync mobile browser chrome tint to the active room (Foyer, Archive obsidian, or table surface)
+  // Sync mobile browser chrome tint & document title to the active room
   useEffect(() => {
     const color =
       route === 'gallery'
         ? '#0D0B09'
-        : route === 'foyer'
+        : route === 'foyer' || route === 'privacy'
           ? '#081510'
           : activeTheme.pageBg;
     let meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
@@ -863,6 +869,12 @@ export default function App() {
       document.head.appendChild(meta);
     }
     meta.content = color;
+    document.title =
+      route === 'privacy'
+        ? 'Privacy Policy — Riffleroller'
+        : route === 'gallery'
+          ? 'The Woodblock Archive — Riffleroller'
+          : 'Riffleroller';
   }, [route, activeTheme.pageBg]);
 
   // Quietly warm all 4 deck backs during browser idle so deck switches feel instant
@@ -898,7 +910,7 @@ export default function App() {
         backgroundColor:
           route === 'gallery'
             ? '#0D0B09'
-            : route === 'foyer'
+            : route === 'foyer' || route === 'privacy'
               ? '#081510'
               : activeTheme.pageBg,
       }}
@@ -933,6 +945,7 @@ export default function App() {
               setLiveModalTab('account');
               setLiveModalOpen(true);
             }}
+            onOpenPrivacy={navigateToPrivacy}
             onChapbookChange={setChapbookCount}
             onBackToTable={() => navigateToTable()}
             onReturnToFoyer={navigateToFoyer}

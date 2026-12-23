@@ -146,7 +146,34 @@ export const BroadsidePressModal: React.FC<BroadsidePressModalProps> = ({
   }, [onChapbookChange]);
 
   const modalRef = useRef<HTMLDivElement | null>(null);
+  const dieRollTimerRef = useRef<number | null>(null);
+  const copyTimerRef = useRef<number | null>(null);
   useDialogFocus(open, modalRef, onClose, true);
+
+  useEffect(() => {
+    if (!open) {
+      if (dieRollTimerRef.current !== null) {
+        window.clearInterval(dieRollTimerRef.current);
+        dieRollTimerRef.current = null;
+      }
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+        copyTimerRef.current = null;
+      }
+      setRollingDie(false);
+      setCopied(false);
+    }
+    return () => {
+      if (dieRollTimerRef.current !== null) {
+        window.clearInterval(dieRollTimerRef.current);
+        dieRollTimerRef.current = null;
+      }
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+        copyTimerRef.current = null;
+      }
+    };
+  }, [open]);
 
   const activeCards = reopenedEntry?.cards ?? cards;
   const activeToneId = reopenedEntry?.toneId ?? toneId;
@@ -171,9 +198,13 @@ export const BroadsidePressModal: React.FC<BroadsidePressModalProps> = ({
 
   const handleCastToneDie = () => {
     if (rollingDie) return;
+    if (dieRollTimerRef.current !== null) {
+      window.clearInterval(dieRollTimerRef.current);
+      dieRollTimerRef.current = null;
+    }
     setRollingDie(true);
     let ticks = 0;
-    const timer = window.setInterval(() => {
+    dieRollTimerRef.current = window.setInterval(() => {
       ticks += 1;
       const pick = WITNESS_TONES[Math.floor(Math.random() * WITNESS_TONES.length)];
       if (reopenedEntry) {
@@ -182,7 +213,10 @@ export const BroadsidePressModal: React.FC<BroadsidePressModalProps> = ({
         setToneId(pick.id);
       }
       if (ticks >= 7) {
-        window.clearInterval(timer);
+        if (dieRollTimerRef.current !== null) {
+          window.clearInterval(dieRollTimerRef.current);
+          dieRollTimerRef.current = null;
+        }
         setRollingDie(false);
       }
     }, 65);
@@ -215,7 +249,13 @@ export const BroadsidePressModal: React.FC<BroadsidePressModalProps> = ({
     try {
       await navigator.clipboard.writeText(formatBroadsidePlainText(vignette));
       setCopied(true);
-      window.setTimeout(() => setCopied(false), 1800);
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+      copyTimerRef.current = window.setTimeout(() => {
+        copyTimerRef.current = null;
+        setCopied(false);
+      }, 1800);
     } catch {
       // clipboard unavailable in restricted frames
     }
@@ -598,7 +638,7 @@ export const BroadsidePressModal: React.FC<BroadsidePressModalProps> = ({
                     />
                     <span aria-hidden="true" className="h-px w-10 bg-[#8A682D]/35" />
                   </div>
-                  <p className="font-mono text-[9.5px] uppercase tracking-[0.2em] text-[#7A5B24]/85">
+                  <p className="font-mono text-[9.5px] uppercase tracking-[0.2em] text-[#684C1C]">
                     Riffleroller™ · The Woodblock Archive
                   </p>
                 </footer>

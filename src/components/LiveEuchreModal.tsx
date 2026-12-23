@@ -107,15 +107,30 @@ export const LiveEuchreModal: React.FC<LiveEuchreModalProps> = ({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [copiedInvite, setCopiedInvite] = useState(false);
+  const inviteCopyTimerRef = useRef<number | null>(null);
+  const tableTabRef = useRef<HTMLButtonElement | null>(null);
+  const accountTabRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      if (inviteCopyTimerRef.current !== null) {
+        window.clearTimeout(inviteCopyTimerRef.current);
+        inviteCopyTimerRef.current = null;
+      }
+      return;
+    }
     setTab(initialTab);
     setErrorMsg(null);
     setStatusMsg(null);
     setCopiedInvite(false);
     setHandleInput(identity?.displayName ?? loadSavedHandle());
     setStickTheDealer(defaultStickTheDealer);
+    return () => {
+      if (inviteCopyTimerRef.current !== null) {
+        window.clearTimeout(inviteCopyTimerRef.current);
+        inviteCopyTimerRef.current = null;
+      }
+    };
   }, [defaultStickTheDealer, identity?.displayName, initialTab, open]);
 
   const loadOpenTables = useCallback(async () => {
@@ -350,7 +365,13 @@ export const LiveEuchreModal: React.FC<LiveEuchreModalProps> = ({
     try {
       await navigator.clipboard.writeText(url);
       setCopiedInvite(true);
-      window.setTimeout(() => setCopiedInvite(false), 2000);
+      if (inviteCopyTimerRef.current !== null) {
+        window.clearTimeout(inviteCopyTimerRef.current);
+      }
+      inviteCopyTimerRef.current = window.setTimeout(() => {
+        inviteCopyTimerRef.current = null;
+        setCopiedInvite(false);
+      }, 2000);
     } catch {
       setStatusMsg(`Share invite code: ${code}`);
     }
@@ -460,11 +481,31 @@ export const LiveEuchreModal: React.FC<LiveEuchreModalProps> = ({
             className="inline-flex items-center rounded-lg border border-[#FAF7F0]/15 bg-[#161310]/90 p-1 gap-1"
             role="tablist"
             aria-label="Live Parlor sections"
+            onKeyDown={(e) => {
+              if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+                e.preventDefault();
+                const next = tab === 'table' ? 'account' : 'table';
+                setTab(next);
+                (next === 'table' ? tableTabRef : accountTabRef).current?.focus();
+              } else if (e.key === 'Home') {
+                e.preventDefault();
+                setTab('table');
+                tableTabRef.current?.focus();
+              } else if (e.key === 'End') {
+                e.preventDefault();
+                setTab('account');
+                accountTabRef.current?.focus();
+              }
+            }}
           >
             <button
+              ref={tableTabRef}
+              id="live-parlor-tab-table"
               type="button"
               role="tab"
               aria-selected={tab === 'table'}
+              aria-controls="live-parlor-panel-table"
+              tabIndex={tab === 'table' ? 0 : -1}
               onClick={() => setTab('table')}
               className={`inline-flex items-center justify-center gap-2 rounded-md min-h-[38px] px-3.5 py-1.5 text-xs sm:text-sm font-medium transition-all ${
                 tab === 'table'
@@ -476,9 +517,13 @@ export const LiveEuchreModal: React.FC<LiveEuchreModalProps> = ({
               <span>{activeRoom ? 'Room & Seats' : 'Live Tables'}</span>
             </button>
             <button
+              ref={accountTabRef}
+              id="live-parlor-tab-account"
               type="button"
               role="tab"
               aria-selected={tab === 'account'}
+              aria-controls="live-parlor-panel-account"
+              tabIndex={tab === 'account' ? 0 : -1}
               onClick={() => setTab('account')}
               className={`inline-flex items-center justify-center gap-2 rounded-md min-h-[38px] px-3.5 py-1.5 text-xs sm:text-sm font-medium transition-all ${
                 tab === 'account'
@@ -491,7 +536,7 @@ export const LiveEuchreModal: React.FC<LiveEuchreModalProps> = ({
             </button>
           </div>
 
-          {identity && (
+          {identity && tab !== 'account' && (
             <button
               type="button"
               onClick={() => setTab('account')}
@@ -523,7 +568,12 @@ export const LiveEuchreModal: React.FC<LiveEuchreModalProps> = ({
           )}
 
           {tab === 'table' && activeRoom && (
-            <div className="space-y-5">
+            <div
+              id="live-parlor-panel-table"
+              role="tabpanel"
+              aria-labelledby="live-parlor-tab-table"
+              className="space-y-5"
+            >
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#C89B54]/30 bg-[#C89B54]/8 px-4 py-3">
                 <div>
                   <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#C89B54]">
@@ -630,7 +680,12 @@ export const LiveEuchreModal: React.FC<LiveEuchreModalProps> = ({
           )}
 
           {tab === 'table' && !activeRoom && (
-            <div className="space-y-6">
+            <div
+              id="live-parlor-panel-table"
+              role="tabpanel"
+              aria-labelledby="live-parlor-tab-table"
+              className="space-y-6"
+            >
               {/* Seat Picker for an Inspected / Invited Room */}
               {inspectedRoom && (
                 <div className="space-y-3 rounded-xl border border-[#E6C580]/45 bg-[#C89B54]/10 p-4">
@@ -842,7 +897,12 @@ export const LiveEuchreModal: React.FC<LiveEuchreModalProps> = ({
           )}
 
           {tab === 'account' && (
-            <div className="space-y-5">
+            <div
+              id="live-parlor-panel-account"
+              role="tabpanel"
+              aria-labelledby="live-parlor-tab-account"
+              className="space-y-5"
+            >
               {identity && !identity.isAnonymous ? (
                 /* Signed-In View: Sign-in fields are completely hidden */
                 <div className="space-y-5">
@@ -918,21 +978,6 @@ export const LiveEuchreModal: React.FC<LiveEuchreModalProps> = ({
                     <p className="text-[11px] text-[#B9C8C0]">
                       Only your public parlor handle is displayed at live tables and imprinted on bound broadsides.
                     </p>
-                  </div>
-
-                  {/* Sign Out Callout Row */}
-                  <div className="flex items-center justify-between border-t border-[#FAF7F0]/10 pt-4">
-                    <span className="text-xs text-[#B9C8C0]">
-                      Want to return to offline solo play only?
-                    </span>
-                    <button
-                      type="button"
-                      disabled={Boolean(busyMessage)}
-                      onClick={() => void handleSignOut()}
-                      className="rr-btn-ghost min-h-[38px] px-3.5 py-1.5 text-xs text-[#F4A894] hover:text-[#FFB4A2]"
-                    >
-                      Sign Out
-                    </button>
                   </div>
                 </div>
               ) : (
@@ -1025,10 +1070,18 @@ export const LiveEuchreModal: React.FC<LiveEuchreModalProps> = ({
                       <p className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#A89E8B]">
                         Riffleroller Account
                       </p>
-                      <div className="inline-flex items-center rounded-lg border border-[#FAF7F0]/15 bg-[#161310]/90 p-1 gap-1">
+                      <div
+                        role="group"
+                        aria-label="Riffleroller account action"
+                        className="inline-flex items-center rounded-lg border border-[#FAF7F0]/15 bg-[#161310]/90 p-1 gap-1"
+                      >
                         <button
                           type="button"
-                          onClick={() => setAuthSubMode('signin')}
+                          aria-pressed={authSubMode === 'signin'}
+                          onClick={() => {
+                            setAuthSubMode('signin');
+                            setErrorMsg(null);
+                          }}
                           className={`inline-flex items-center justify-center rounded-md min-h-[34px] px-3 py-1 text-xs font-medium transition-all ${
                             authSubMode === 'signin'
                               ? 'bg-[#C89B54]/25 text-[#F4D898] border border-[#C89B54]/50 shadow-[inset_0_1px_0_rgba(255,235,190,0.14)]'
@@ -1039,7 +1092,11 @@ export const LiveEuchreModal: React.FC<LiveEuchreModalProps> = ({
                         </button>
                         <button
                           type="button"
-                          onClick={() => setAuthSubMode('register')}
+                          aria-pressed={authSubMode === 'register'}
+                          onClick={() => {
+                            setAuthSubMode('register');
+                            setErrorMsg(null);
+                          }}
                           className={`inline-flex items-center justify-center rounded-md min-h-[34px] px-3 py-1 text-xs font-medium transition-all ${
                             authSubMode === 'register'
                               ? 'bg-[#C89B54]/25 text-[#F4D898] border border-[#C89B54]/50 shadow-[inset_0_1px_0_rgba(255,235,190,0.14)]'
@@ -1053,26 +1110,38 @@ export const LiveEuchreModal: React.FC<LiveEuchreModalProps> = ({
 
                     <form onSubmit={(e) => void handleRifflerollerSubmit(e)} className="space-y-2.5">
                       <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                        <input
-                          type="email"
-                          value={emailInput}
-                          onChange={(e) => setEmailInput(e.target.value)}
-                          placeholder="Email address"
-                          autoComplete="email"
-                          className="min-h-[42px] rounded-lg border border-[#FAF7F0]/18 bg-black/40 px-3.5 py-2 text-xs sm:text-sm text-[#FAF7F0] placeholder:text-[#8E9691] focus:border-[#C89B54] focus:outline-none"
-                        />
-                        <input
-                          type="password"
-                          value={passwordInput}
-                          onChange={(e) => setPasswordInput(e.target.value)}
-                          placeholder={
-                            authSubMode === 'register' ? 'Password (6+ chars)' : 'Password'
-                          }
-                          autoComplete={
-                            authSubMode === 'register' ? 'new-password' : 'current-password'
-                          }
-                          className="min-h-[42px] rounded-lg border border-[#FAF7F0]/18 bg-black/40 px-3.5 py-2 text-xs sm:text-sm text-[#FAF7F0] placeholder:text-[#8E9691] focus:border-[#C89B54] focus:outline-none"
-                        />
+                        <div>
+                          <label htmlFor="parlor-email-input" className="sr-only">
+                            Email address
+                          </label>
+                          <input
+                            id="parlor-email-input"
+                            type="email"
+                            value={emailInput}
+                            onChange={(e) => setEmailInput(e.target.value)}
+                            placeholder="Email address"
+                            autoComplete="email"
+                            className="w-full min-h-[42px] rounded-lg border border-[#FAF7F0]/18 bg-black/40 px-3.5 py-2 text-xs sm:text-sm text-[#FAF7F0] placeholder:text-[#8E9691] focus:border-[#C89B54] focus:outline-none"
+                          />
+                        </div>
+                        <div>
+                          <label htmlFor="parlor-password-input" className="sr-only">
+                            {authSubMode === 'register' ? 'Password (6 or more characters)' : 'Password'}
+                          </label>
+                          <input
+                            id="parlor-password-input"
+                            type="password"
+                            value={passwordInput}
+                            onChange={(e) => setPasswordInput(e.target.value)}
+                            placeholder={
+                              authSubMode === 'register' ? 'Password (6+ chars)' : 'Password'
+                            }
+                            autoComplete={
+                              authSubMode === 'register' ? 'new-password' : 'current-password'
+                            }
+                            className="w-full min-h-[42px] rounded-lg border border-[#FAF7F0]/18 bg-black/40 px-3.5 py-2 text-xs sm:text-sm text-[#FAF7F0] placeholder:text-[#8E9691] focus:border-[#C89B54] focus:outline-none"
+                          />
+                        </div>
                       </div>
                       <div className="flex flex-wrap items-center gap-2.5">
                         <button
@@ -1121,7 +1190,11 @@ export const LiveEuchreModal: React.FC<LiveEuchreModalProps> = ({
           )}
 
           {busyMessage && (
-            <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#E6C580]">
+            <p
+              role="status"
+              aria-live="polite"
+              className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#E6C580]"
+            >
               {busyMessage}
             </p>
           )}

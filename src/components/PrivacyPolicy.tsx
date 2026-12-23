@@ -1,5 +1,5 @@
-import React from 'react';
-import { ArrowLeft, CheckCircle2, Lock, Shield, Sparkles, UserCheck } from 'lucide-react';
+import React, { useEffect, useRef } from 'react';
+import { ArrowLeft, CheckCircle2, Lock, Shield, Sparkles } from 'lucide-react';
 import { RifflerollerWordmark } from './RifflerollerWordmark';
 import { FooterImprint } from './FooterAlmanacDateline';
 
@@ -9,11 +9,23 @@ interface PrivacyPolicyProps {
 }
 
 export const PrivacyPolicy: React.FC<PrivacyPolicyProps> = ({ onBack, onReturnToFoyer }) => {
+  const mainRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    mainRef.current?.focus({ preventScroll: true });
+  }, []);
+
   return (
     <div
       data-testid="privacy-policy-page"
       className="relative min-h-screen bg-[#081510] text-[#F5F1E6] selection:bg-[#C89B54]/30 selection:text-[#FAF7F0]"
     >
+      <a
+        href="#privacy-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-[#C89B54] focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-[#111915] focus:shadow-lg"
+      >
+        Skip to privacy policy
+      </a>
       {/* Background vignette & atmospheric ambient gradient */}
       <div
         aria-hidden="true"
@@ -54,7 +66,12 @@ export const PrivacyPolicy: React.FC<PrivacyPolicyProps> = ({ onBack, onReturnTo
       </header>
 
       {/* Main Editorial Content */}
-      <main className="relative z-10 mx-auto max-w-[820px] px-4 py-8 sm:px-6 sm:py-12">
+      <main
+        id="privacy-content"
+        ref={mainRef}
+        tabIndex={-1}
+        className="relative z-10 mx-auto max-w-[820px] px-4 py-8 sm:px-6 sm:py-12 focus:outline-none"
+      >
         {/* Title & Epigraph */}
         <div className="border-b border-[#C89B54]/25 pb-8 text-center sm:text-left">
           <div className="flex items-center justify-center sm:justify-start gap-2 text-xs font-mono uppercase tracking-[0.18em] text-[#CFA962]">
@@ -215,7 +232,7 @@ export const PrivacyPolicy: React.FC<PrivacyPolicyProps> = ({ onBack, onReturnTo
                 <strong>Individual Note &amp; Chapbook Deletion:</strong> You can delete any individual Ledger Note or bound Chapbook entry directly inside the drawer or modal at any time.
               </li>
               <li>
-                <strong>Signing Out:</strong> You can sign out at any time from the account menu to return immediately to local-only play.
+                <strong>Signing Out:</strong> You can sign out at any time from the account menu to return immediately to local-only play. Signing out clears the signed-in account’s locally cached Ledger Notes and Chapbook entries from this browser so another player on the same device never inherits them.
               </li>
               <li>
                 <strong>Full Account &amp; Data Deletion:</strong> To request permanent deletion of your account and all associated Firestore records, email us at <a href="mailto:projects@steltzdesign.com" className="rr-link text-xs sm:text-sm">projects@steltzdesign.com</a> with your account email or handle. All data associated with your user ID in Firebase Authentication and Cloud Firestore will be permanently expunged.
@@ -252,7 +269,7 @@ export const PrivacyPolicy: React.FC<PrivacyPolicyProps> = ({ onBack, onReturnTo
             <span>Return to Parlor</span>
           </button>
 
-          <FooterImprint />
+          <FooterImprint privacyActive />
         </div>
       </main>
     </div>

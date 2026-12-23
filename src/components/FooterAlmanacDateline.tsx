@@ -108,11 +108,12 @@ export const FooterAlmanacDateline: React.FC<FooterAlmanacDatelineProps> = ({
 export const FooterImprint: React.FC<{
   className?: string;
   onOpenPrivacy?: () => void;
-}> = ({ className = '', onOpenPrivacy }) => (
+  privacyActive?: boolean;
+}> = ({ className = '', onOpenPrivacy, privacyActive = false }) => (
   <span
-    className={`inline-flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[10.5px] tracking-[0.06em] text-[#9E9789] whitespace-nowrap ${className}`}
+    className={`inline-flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[10.5px] tracking-[0.06em] text-[#9E9789] ${className}`}
   >
-    <span>
+    <span className="whitespace-nowrap">
       riffleroller.art by{' '}
       <a
         href="https://steltzdesign.com"
@@ -127,13 +128,22 @@ export const FooterImprint: React.FC<{
     <a
       href="#/privacy"
       data-testid="footer-privacy-link"
+      aria-current={privacyActive ? 'page' : undefined}
       onClick={(e) => {
+        if (privacyActive) {
+          e.preventDefault();
+          return;
+        }
         if (onOpenPrivacy) {
           e.preventDefault();
           onOpenPrivacy();
         }
       }}
-      className="rounded-sm text-[#B8B0A0] decoration-[#C89B54]/50 underline-offset-4 transition-colors duration-200 hover:text-[#E6C580] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54]/70"
+      className={`rounded-sm whitespace-nowrap decoration-[#C89B54]/50 underline-offset-4 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54]/70 ${
+        privacyActive
+          ? 'text-[#E6C580] underline'
+          : 'text-[#B8B0A0] hover:text-[#E6C580] hover:underline'
+      }`}
     >
       Privacy
     </a>

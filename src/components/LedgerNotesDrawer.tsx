@@ -246,8 +246,8 @@ export const LedgerNotesDrawer: React.FC<LedgerNotesDrawerProps> = ({
                     <button
                       type="button"
                       onClick={() => handleDeleteNote(entry.id)}
-                      aria-label="Delete ledger note"
-                      className="text-[#8E8575] hover:text-[#E59898] transition-colors p-1"
+                      aria-label={`Delete ledger note from ${entry.createdAt}`}
+                      className="inline-flex min-h-[36px] min-w-[36px] shrink-0 items-center justify-center rounded-md text-[#9F9584] hover:bg-[#FAF5E8]/[0.06] hover:text-[#E59898] transition-colors"
                     >
                       <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>

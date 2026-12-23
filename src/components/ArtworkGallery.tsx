@@ -51,6 +51,7 @@ const BroadsidePressModal = lazy(() =>
 interface ArtworkGalleryProps {
   parlorIdentity?: ParlorUserIdentity | null;
   onOpenAccount?: () => void;
+  onOpenPrivacy?: () => void;
   onChapbookChange?: (count: number) => void;
   onBackToTable: () => void;
   onReturnToFoyer?: () => void;
@@ -404,6 +405,7 @@ const SectionHeader: React.FC<{
 export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
   parlorIdentity = null,
   onOpenAccount,
+  onOpenPrivacy,
   onChapbookChange,
   onBackToTable,
   onReturnToFoyer,
@@ -2025,7 +2027,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                 <p className="mt-0.5 text-[11px] font-medium text-[#6B5434]">
                   {spec.detail}
                 </p>
-                <p className="mt-2 font-mono text-[10px] tracking-[0.08em] text-[#836C49] uppercase">
+                <p className="mt-2 font-mono text-[10px] tracking-[0.08em] text-[#6B5434] uppercase">
                   {spec.group}
                 </p>
               </div>
@@ -2068,7 +2070,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
               onOpenTodayBroadside={() => scrollToDailyBroadside(false)}
               className="justify-start"
             />
-            <FooterImprint className="text-[#8F8778]" />
+            <FooterImprint className="text-[#8F8778]" onOpenPrivacy={onOpenPrivacy} />
           </div>
         </div>
       </footer>

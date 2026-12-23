@@ -791,7 +791,7 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
                 </nav>
 
                 {/* Compartment II: Ledger & Controls */}
-                <div className="space-y-1.5 border-t border-[#FAF7F0]/10 pt-5 sm:border-l sm:border-t-0 sm:border-[#FAF7F0]/10 sm:pl-6 sm:pt-0">
+                <div className="space-y-1.5 border-t border-[#FAF7F0]/10 pt-5 sm:border-l sm:border-t-0 sm:pl-6 sm:pt-0">
                   <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#A89E8B] pb-1">
                     Ledger &amp; Controls
                   </p>

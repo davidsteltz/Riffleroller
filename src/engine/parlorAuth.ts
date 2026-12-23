@@ -13,6 +13,7 @@ import {
 } from 'firebase/auth';
 import { doc, getDoc, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
 import { OperationType, auth, db, googleProvider, handleFirestoreError } from '../firebase';
+import { clearUserParlorLocalData } from './parlorSync';
 
 export type AccountKind = 'guest' | 'google' | 'riffleroller';
 
@@ -127,17 +128,36 @@ export function formatAuthErrorMessage(error: unknown): string {
       return 'Use at least 6 characters for your Riffleroller account password.';
     case 'auth/invalid-email':
       return 'Enter a valid email address.';
-    default:
-      return error instanceof Error ? error.message : 'Unable to complete sign-in.';
+    case 'permission-denied':
+      return 'Your account does not have permission to perform that parlor action.';
+    case 'unavailable':
+      return 'The parlor service is temporarily unavailable. Check your connection and try again.';
+    default: {
+      if (error instanceof Error) {
+        const msg = error.message.trim();
+        // Never surface structured Firestore diagnostic payloads (which include auth metadata/email) in the UI.
+        if (msg.startsWith('{') && msg.includes('"authInfo"')) {
+          return 'Unable to sync your parlor profile right now. Please try again.';
+        }
+        return msg || 'Unable to complete sign-in.';
+      }
+      return 'Unable to complete sign-in.';
+    }
   }
 }
 
 export function subscribeParlorAuth(
   onUpdate: (identity: ParlorUserIdentity | null, ready: boolean) => void
 ): () => void {
-  return onAuthStateChanged(auth, async (user) => {
+  let disposed = false;
+  let callSeq = 0;
+
+  const unsubscribe = onAuthStateChanged(auth, async (user) => {
+    const seq = ++callSeq;
     if (!user) {
-      onUpdate(null, true);
+      if (!disposed) {
+        onUpdate(null, true);
+      }
       return;
     }
     let resolvedName = user.displayName ?? undefined;
@@ -152,9 +172,18 @@ export function subscribeParlorAuth(
     } catch {
       // Fallback to Firebase Auth displayName or saved local handle
     }
+    if (disposed || seq !== callSeq || auth.currentUser?.uid !== user.uid) {
+      return;
+    }
     const identity = userToIdentity(user, resolvedName);
     onUpdate(identity, true);
   });
+
+  return () => {
+    disposed = true;
+    callSeq += 1;
+    unsubscribe();
+  };
 }
 
 export async function ensureGuestSession(preferredHandle?: string): Promise<ParlorUserIdentity> {
@@ -216,22 +245,9 @@ export async function registerRifflerollerAccount(
   let user: User;
 
   if (current && current.isAnonymous) {
-    try {
-      const cred = EmailAuthProvider.credential(email.trim(), password);
-      const linked = await linkWithCredential(current, cred);
-      user = linked.user;
-    } catch (err) {
-      const code =
-        typeof err === 'object' && err !== null && 'code' in err
-          ? String((err as { code?: string }).code ?? '')
-          : '';
-      if (code === 'auth/credential-already-in-use' || code === 'auth/email-already-in-use') {
-        const created = await createUserWithEmailAndPassword(auth, email.trim(), password);
-        user = created.user;
-      } else {
-        throw err;
-      }
-    }
+    const cred = EmailAuthProvider.credential(email.trim(), password);
+    const linked = await linkWithCredential(current, cred);
+    user = linked.user;
   } else {
     const created = await createUserWithEmailAndPassword(auth, email.trim(), password);
     user = created.user;
@@ -272,4 +288,5 @@ export async function updateParlorHandle(nextHandle: string): Promise<ParlorUser
 
 export async function signOutParlor(): Promise<void> {
   await signOut(auth);
+  clearUserParlorLocalData();
 }
