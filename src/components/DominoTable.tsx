@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowDownToLine,
   ArrowUpFromLine,
@@ -16,6 +16,7 @@ import {
   Shuffle,
   Sparkles,
   Trash2,
+  X,
 } from 'lucide-react';
 import { TableFrame } from './TableFrame';
 import { DominoTileVisual } from './DominoVisual';
@@ -104,9 +105,39 @@ export const DominoTable: React.FC<DominoTableProps> = ({
   const [isToppling, setIsToppling] = useState<boolean>(false);
   const [snapPreview, setSnapPreview] = useState<DominoSnapCandidate | null>(null);
   const [draggingTileId, setDraggingTileId] = useState<string | null>(null);
+  const [draggingRackTileId, setDraggingRackTileId] = useState<string | null>(null);
+  const [rackInvertedIds, setRackInvertedIds] = useState<Record<string, boolean>>({});
   const [drawMenuOpen, setDrawMenuOpen] = useState<boolean>(false);
 
   const arenaRef = useRef<HTMLDivElement | null>(null);
+  const rackGridRef = useRef<HTMLDivElement | null>(null);
+  const rackSlotRefs = useRef<Map<string, HTMLDivElement>>(new Map());
+  const rackButtonRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
+  const rackFlipRectsRef = useRef<Map<string, DOMRect>>(new Map());
+  const rackFlipTimerRef = useRef<number | null>(null);
+  const rackSettleTimerRef = useRef<number | null>(null);
+  const rackDropSettleRef = useRef<{
+    tileId: string;
+    tx: number;
+    ty: number;
+    tiltDeg: number;
+  } | null>(null);
+  const rackDragCleanupRef = useRef<(() => void) | null>(null);
+  const suppressRackClickRef = useRef<boolean>(false);
+  const rackDragRef = useRef<{
+    tileId: string;
+    pointerId: number;
+    startX: number;
+    startY: number;
+    clientX: number;
+    clientY: number;
+    prevClientX: number;
+    grabOffsetX: number;
+    grabOffsetY: number;
+    moved: boolean;
+    lastSwapAt: number;
+    tiltDeg: number;
+  } | null>(null);
   const [arenaSize, setArenaSize] = useState<{ width: number; height: number }>({
     width: DOMINO_BOARD_WIDTH,
     height: DOMINO_BOARD_HEIGHT,
@@ -158,6 +189,13 @@ export const DominoTable: React.FC<DominoTableProps> = ({
       if (washTimeoutRef.current !== null) {
         window.clearTimeout(washTimeoutRef.current);
       }
+      if (rackFlipTimerRef.current !== null) {
+        window.clearTimeout(rackFlipTimerRef.current);
+      }
+      if (rackSettleTimerRef.current !== null) {
+        window.clearTimeout(rackSettleTimerRef.current);
+      }
+      rackDragCleanupRef.current?.();
     };
   }, [clearToppleTimers]);
 
@@ -366,11 +404,12 @@ export const DominoTable: React.FC<DominoTableProps> = ({
         const nextRack = rack.filter((t) => t.id !== tile.id);
         const offsetCount = prev.board.length % 7;
         const guess = clampBoardPosition(350 + offsetCount * 54, 280 + (offsetCount % 2 === 0 ? -12 : 12));
+        const isInvertedOnRack = Boolean(rackInvertedIds[tile.id]);
         const placed: BoardDominoTile = {
           tile,
           x: guess.x,
           y: guess.y,
-          rotation: isDoubleTile(tile) ? 0 : 90,
+          rotation: isDoubleTile(tile) ? 0 : isInvertedOnRack ? 270 : 90,
           faceUp: true,
           posture: 'flat',
           z: prev.nextZ,
@@ -403,7 +442,7 @@ export const DominoTable: React.FC<DominoTableProps> = ({
       soundEngine.playDominoClack(0, 0.85, stateRef.current.finishId);
       hapticsEngine.pulseDominoSnap();
     },
-    []
+    [rackInvertedIds]
   );
 
   // Selected tile manipulation helpers
@@ -920,7 +959,41 @@ export const DominoTable: React.FC<DominoTableProps> = ({
     [activeRack]
   );
 
+  const captureRackFlipSnapshot = useCallback(() => {
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    ) {
+      rackFlipRectsRef.current.clear();
+      return;
+    }
+    const next = new Map<string, DOMRect>();
+    rackSlotRefs.current.forEach((el, id) => {
+      next.set(id, el.getBoundingClientRect());
+    });
+    rackFlipRectsRef.current = next;
+  }, []);
+
+  const syncDraggedTileVisual = useCallback((): { tx: number; ty: number } | null => {
+    const rd = rackDragRef.current;
+    if (!rd || !rd.moved) return null;
+    const slotEl = rackSlotRefs.current.get(rd.tileId);
+    const btnEl = rackButtonRefs.current.get(rd.tileId);
+    if (!slotEl || !btnEl) return null;
+
+    const slotRect = slotEl.getBoundingClientRect();
+    const slotCX = slotRect.left + slotRect.width / 2;
+    const slotCY = slotRect.top + slotRect.height / 2;
+    const tx = rd.clientX - slotCX - rd.grabOffsetX;
+    const ty = rd.clientY - slotCY - rd.grabOffsetY;
+
+    btnEl.style.transition = 'none';
+    btnEl.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(1.09) rotate(${rd.tiltDeg.toFixed(1)}deg)`;
+    return { tx, ty };
+  }, []);
+
   const handleSortActiveRack = useCallback(() => {
+    captureRackFlipSnapshot();
     setTableState((prev) => {
       const seat = prev.activeSeat;
       const sorted = [...prev.racks[seat]].sort((x, y) => {
@@ -938,7 +1011,290 @@ export const DominoTable: React.FC<DominoTableProps> = ({
       };
     });
     soundEngine.playDominoClack(-0.15, 0.45, stateRef.current.finishId);
+  }, [captureRackFlipSnapshot]);
+
+  const moveRackTile = useCallback(
+    (tileId: string, targetIndex: number) => {
+      const seat = stateRef.current.activeSeat;
+      const list = stateRef.current.racks[seat];
+      const fromIndex = list.findIndex((t) => t.id === tileId);
+      if (fromIndex < 0) return;
+      const toIndex = Math.max(0, Math.min(list.length - 1, targetIndex));
+      if (fromIndex === toIndex) return;
+
+      captureRackFlipSnapshot();
+
+      const clampedRatio = list.length > 1 ? toIndex / (list.length - 1) : 0.5;
+      setTableState((prev) => {
+        const activeSeat = prev.activeSeat;
+        const prevList = prev.racks[activeSeat];
+        const curFrom = prevList.findIndex((t) => t.id === tileId);
+        if (curFrom < 0) return prev;
+        const curTo = Math.max(0, Math.min(prevList.length - 1, targetIndex));
+        if (curFrom === curTo) return prev;
+
+        const nextList = [...prevList];
+        const [item] = nextList.splice(curFrom, 1);
+        nextList.splice(curTo, 0, item);
+        return {
+          ...prev,
+          racks: {
+            ...prev.racks,
+            [activeSeat]: nextList,
+          },
+        };
+      });
+
+      soundEngine.playDominoClack(-0.22 + clampedRatio * 0.44, 0.34, stateRef.current.finishId);
+      hapticsEngine.pulseDominoClack(0.18);
+    },
+    [captureRackFlipSnapshot]
+  );
+
+  // Synchronously keep dragged domino glued to pointer + smoothly glide reordered siblings via FLIP
+  useLayoutEffect(() => {
+    if (rackDragRef.current?.moved) {
+      syncDraggedTileVisual();
+    }
+
+    const dropSettle = rackDropSettleRef.current;
+    if (dropSettle) {
+      rackDropSettleRef.current = null;
+      const btnEl = rackButtonRefs.current.get(dropSettle.tileId);
+      if (btnEl) {
+        if (rackSettleTimerRef.current !== null) {
+          window.clearTimeout(rackSettleTimerRef.current);
+          rackSettleTimerRef.current = null;
+        }
+        const reducedMotion =
+          typeof window !== 'undefined' &&
+          window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+        if (reducedMotion) {
+          btnEl.style.transition = '';
+          btnEl.style.transform = '';
+        } else {
+          btnEl.style.transition = 'none';
+          btnEl.style.transform = `translate3d(${dropSettle.tx.toFixed(1)}px, ${dropSettle.ty.toFixed(1)}px, 0) scale(1.09) rotate(${dropSettle.tiltDeg.toFixed(1)}deg)`;
+          void btnEl.getBoundingClientRect();
+          btnEl.style.transition = 'transform 200ms cubic-bezier(0.22, 1, 0.36, 1)';
+          btnEl.style.transform = 'translate3d(0px, 0px, 0) scale(1) rotate(0deg)';
+          rackSettleTimerRef.current = window.setTimeout(() => {
+            rackSettleTimerRef.current = null;
+            const currentBtn = rackButtonRefs.current.get(dropSettle.tileId);
+            if (currentBtn && rackDragRef.current?.tileId !== dropSettle.tileId) {
+              currentBtn.style.transition = '';
+              currentBtn.style.transform = '';
+            }
+          }, 215);
+        }
+      }
+    }
+
+    const prevRects = rackFlipRectsRef.current;
+    if (prevRects.size === 0) return;
+    rackFlipRectsRef.current = new Map();
+
+    const activeDragId = rackDragRef.current?.moved ? rackDragRef.current.tileId : null;
+
+    // Pass A: clear prior FLIP transforms before measuring final destinations
+    rackSlotRefs.current.forEach((el) => {
+      el.style.transition = 'none';
+      el.style.transform = '';
+    });
+
+    // Pass B: batch read final layout rects & invert moved sibling slots
+    const animatedEls: HTMLDivElement[] = [];
+    rackSlotRefs.current.forEach((el, id) => {
+      if (id === activeDragId) return;
+      const prev = prevRects.get(id);
+      if (!prev) return;
+      const next = el.getBoundingClientRect();
+      const dx = prev.left - next.left;
+      const dy = prev.top - next.top;
+      if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) {
+        el.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+        animatedEls.push(el);
+      }
+    });
+
+    if (animatedEls.length === 0) return;
+
+    // Force single layout flush before activating smooth compositor transition
+    void rackGridRef.current?.offsetHeight;
+
+    animatedEls.forEach((el) => {
+      el.style.transition = 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)';
+      el.style.transform = 'translate3d(0px, 0px, 0)';
+    });
+
+    if (rackFlipTimerRef.current !== null) {
+      window.clearTimeout(rackFlipTimerRef.current);
+    }
+    rackFlipTimerRef.current = window.setTimeout(() => {
+      rackFlipTimerRef.current = null;
+      animatedEls.forEach((el) => {
+        el.style.transition = '';
+        el.style.transform = '';
+      });
+    }, 235);
+  }, [activeRack, draggingRackTileId, syncDraggedTileVisual]);
+
+  const toggleRackTileInvert = useCallback((tileId: string) => {
+    setRackInvertedIds((prev) => ({ ...prev, [tileId]: !prev[tileId] }));
+    soundEngine.playDominoClack(0, 0.32, stateRef.current.finishId);
+    hapticsEngine.pulseDominoClack(0.16);
   }, []);
+
+  const handleRackPointerDown = (e: React.PointerEvent<HTMLButtonElement>, tileId: string) => {
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    rackDragCleanupRef.current?.();
+    suppressRackClickRef.current = false;
+
+    const slotEl = rackSlotRefs.current.get(tileId);
+    const slotRect = slotEl?.getBoundingClientRect();
+    const grabOffsetX = slotRect ? e.clientX - (slotRect.left + slotRect.width / 2) : 0;
+    const grabOffsetY = slotRect ? e.clientY - (slotRect.top + slotRect.height / 2) : 0;
+
+    rackDragRef.current = {
+      tileId,
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      clientX: e.clientX,
+      clientY: e.clientY,
+      prevClientX: e.clientX,
+      grabOffsetX,
+      grabOffsetY,
+      moved: false,
+      lastSwapAt: 0,
+      tiltDeg: 0,
+    };
+
+    const handleWindowMove = (ev: PointerEvent) => {
+      const rd = rackDragRef.current;
+      if (!rd || rd.pointerId !== ev.pointerId) return;
+
+      const stepX = ev.clientX - rd.prevClientX;
+      rd.clientX = ev.clientX;
+      rd.clientY = ev.clientY;
+      rd.prevClientX = ev.clientX;
+
+      if (!rd.moved) {
+        if (Math.hypot(ev.clientX - rd.startX, ev.clientY - rd.startY) < 5) return;
+        rd.moved = true;
+        suppressRackClickRef.current = true;
+        setDraggingRackTileId(rd.tileId);
+        hapticsEngine.pulseDominoClack(0.12);
+      }
+
+      rd.tiltDeg = Math.max(-6.5, Math.min(6.5, rd.tiltDeg * 0.68 + stepX * 0.42));
+      syncDraggedTileVisual();
+
+      const now = performance.now();
+      if (now - rd.lastSwapAt < 55) return;
+
+      const rack = stateRef.current.racks[stateRef.current.activeSeat] ?? [];
+      const currentIdx = rack.findIndex((t) => t.id === rd.tileId);
+      if (currentIdx < 0) return;
+
+      const gridRect = rackGridRef.current?.getBoundingClientRect();
+      const getSlotBox = (id: string) => {
+        const el = rackSlotRefs.current.get(id);
+        if (!el) return null;
+        if (gridRect) {
+          const left = gridRect.left + el.offsetLeft;
+          const top = gridRect.top + el.offsetTop;
+          const width = el.offsetWidth;
+          const height = el.offsetHeight;
+          return {
+            left,
+            right: left + width,
+            top,
+            bottom: top + height,
+            cx: left + width / 2,
+            cy: top + height / 2,
+          };
+        }
+        const r = el.getBoundingClientRect();
+        return {
+          left: r.left,
+          right: r.right,
+          top: r.top,
+          bottom: r.bottom,
+          cx: r.left + r.width / 2,
+          cy: r.top + r.height / 2,
+        };
+      };
+
+      const curBox = getSlotBox(rd.tileId);
+      const curDist = curBox
+        ? Math.hypot(ev.clientX - curBox.cx, ev.clientY - curBox.cy)
+        : Infinity;
+
+      let bestIdx = currentIdx;
+      let bestDist = curDist;
+
+      rack.forEach((candidate, idx) => {
+        if (candidate.id === rd.tileId) return;
+        const box = getSlotBox(candidate.id);
+        if (!box) return;
+        const inside =
+          ev.clientX >= box.left + 3 &&
+          ev.clientX <= box.right - 3 &&
+          ev.clientY >= box.top - 6 &&
+          ev.clientY <= box.bottom + 6;
+        const dist = Math.hypot(ev.clientX - box.cx, ev.clientY - box.cy);
+        if (inside || dist + 8 < bestDist) {
+          if (inside || dist < bestDist) {
+            bestDist = dist;
+            bestIdx = idx;
+          }
+        }
+      });
+
+      if (bestIdx !== currentIdx) {
+        rd.lastSwapAt = now;
+        moveRackTile(rd.tileId, bestIdx);
+      }
+    };
+
+    const finishRackDrag = (ev: PointerEvent) => {
+      const rd = rackDragRef.current;
+      if (!rd || rd.pointerId !== ev.pointerId) return;
+
+      rackDragCleanupRef.current?.();
+
+      if (rd.moved) {
+        const finalOffset = syncDraggedTileVisual();
+        if (finalOffset) {
+          rackDropSettleRef.current = {
+            tileId: rd.tileId,
+            tx: finalOffset.tx,
+            ty: finalOffset.ty,
+            tiltDeg: rd.tiltDeg,
+          };
+        }
+        soundEngine.playDominoClack(0, 0.45, stateRef.current.finishId);
+        window.setTimeout(() => {
+          suppressRackClickRef.current = false;
+        }, 60);
+      }
+
+      rackDragRef.current = null;
+      setDraggingRackTileId(null);
+    };
+
+    window.addEventListener('pointermove', handleWindowMove);
+    window.addEventListener('pointerup', finishRackDrag);
+    window.addEventListener('pointercancel', finishRackDrag);
+    rackDragCleanupRef.current = () => {
+      window.removeEventListener('pointermove', handleWindowMove);
+      window.removeEventListener('pointerup', finishRackDrag);
+      window.removeEventListener('pointercancel', finishRackDrag);
+      rackDragCleanupRef.current = null;
+    };
+  };
 
   const handleScoreOpponentPips = useCallback(() => {
     setTableState((prev) => {
@@ -1496,22 +1852,36 @@ export const DominoTable: React.FC<DominoTableProps> = ({
             </div>
           )}
 
-          {/* Selected Tile Precision Action Dock */}
-          {selectedTile && !boneyardOpen && (
-            <div
-              onPointerDown={(e) => e.stopPropagation()}
-              className="absolute bottom-2.5 left-1/2 z-40 flex max-w-[96%] -translate-x-1/2 flex-wrap items-center justify-center gap-1.5 rounded-xl border border-[#C89B54]/45 bg-[#081712]/94 px-2.5 py-1.5 text-xs shadow-[0_14px_34px_rgba(0,0,0,0.72)] backdrop-blur-md"
-            >
-              <span className="px-1.5 font-mono text-[11px] font-medium text-[#F4D898] tabular-nums">
-                {selectedTile.tile.a}·{selectedTile.tile.b}
-              </span>
-              <span aria-hidden="true" className="text-[#C89B54]/40">|</span>
+        </div>
+      </TableFrame>
 
+      {/* External Selected Tile Bench (zero overlap on the baize felt & zero layout jump) */}
+      <section
+        aria-label="Selected domino controls"
+        className={`flex min-h-[50px] flex-wrap items-center justify-between gap-2 rounded-xl border px-3.5 py-2 text-xs transition-colors ${
+          selectedTile
+            ? 'border-[#C89B54]/50 bg-[#0A1C15]/94 shadow-[0_10px_24px_rgba(0,0,0,0.42)]'
+            : 'border-[#C89B54]/18 bg-[#081510]/72'
+        }`}
+      >
+        {selectedTile ? (
+          <>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="font-mono text-[11px] font-semibold text-[#F4D898] tabular-nums pr-1">
+                Tile {selectedTile.tile.a}·{selectedTile.tile.b}
+              </span>
+              <span aria-hidden="true" className="text-[#C89B54]/35">·</span>
+              <span className="text-[11px] text-[#B9B0A0] capitalize">
+                {selectedTile.posture}{selectedTile.faceUp ? '' : ' · Face-down'}
+              </span>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5">
               <button
                 type="button"
                 onClick={(e) => rotateSelected(e.shiftKey ? -15 : -45)}
                 title="Rotate left 45° (Shift for 15°, Q for -15°)"
-                className="rr-btn-ghost min-h-[32px] px-2 text-[11px]"
+                className="rr-btn-ghost min-h-[34px] px-2.5 text-[11px]"
               >
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>−45°</span>
@@ -1520,7 +1890,7 @@ export const DominoTable: React.FC<DominoTableProps> = ({
                 type="button"
                 onClick={(e) => rotateSelected(e.shiftKey ? 15 : 45)}
                 title="Rotate right 45° (Shift for 15°, R or E)"
-                className="rr-btn-ghost min-h-[32px] px-2 text-[11px]"
+                className="rr-btn-ghost min-h-[34px] px-2.5 text-[11px]"
               >
                 <RotateCw className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>+45°</span>
@@ -1528,7 +1898,7 @@ export const DominoTable: React.FC<DominoTableProps> = ({
               <button
                 type="button"
                 onClick={() => rotateSelected(90)}
-                className="rr-btn-ghost min-h-[32px] px-2 text-[11px]"
+                className="rr-btn-ghost min-h-[34px] px-2.5 text-[11px]"
               >
                 +90°
               </button>
@@ -1536,7 +1906,7 @@ export const DominoTable: React.FC<DominoTableProps> = ({
                 type="button"
                 onClick={flipSelected}
                 title="Flip face-up / face-down (F)"
-                className="rr-btn-ghost min-h-[32px] px-2 text-[11px]"
+                className="rr-btn-ghost min-h-[34px] px-2.5 text-[11px]"
               >
                 <FlipVertical2 className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Flip</span>
@@ -1545,7 +1915,7 @@ export const DominoTable: React.FC<DominoTableProps> = ({
                 type="button"
                 onClick={togglePostureSelected}
                 title="Stand domino upright or lay flat (U)"
-                className="rr-btn-ghost min-h-[32px] px-2 text-[11px]"
+                className="rr-btn-ghost min-h-[34px] px-2.5 text-[11px]"
               >
                 <ArrowUpFromLine className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{selectedTile.posture === 'standing' ? 'Lay Flat' : 'Stand Up'}</span>
@@ -1556,7 +1926,7 @@ export const DominoTable: React.FC<DominoTableProps> = ({
                   type="button"
                   disabled={isToppling}
                   onClick={() => triggerTopple(selectedTile.tile.id)}
-                  className="rr-btn-primary min-h-[32px] px-2.5 text-[11px]"
+                  className="rr-btn-primary min-h-[34px] px-3 text-[11px]"
                 >
                   <Play className="h-3 w-3" aria-hidden="true" />
                   <span>Topple</span>
@@ -1575,7 +1945,7 @@ export const DominoTable: React.FC<DominoTableProps> = ({
                       })),
                     }))
                   }
-                  className={`rr-btn-ghost min-h-[32px] px-2 text-[11px] ${
+                  className={`rr-btn-ghost min-h-[34px] px-2.5 text-[11px] ${
                     selectedTile.isEngine ? '!border-[#D4AB60] !text-[#F4D898]' : ''
                   }`}
                 >
@@ -1587,7 +1957,7 @@ export const DominoTable: React.FC<DominoTableProps> = ({
               <button
                 type="button"
                 onClick={() => returnTileToRack(selectedTile.tile.id)}
-                className="rr-btn-ghost min-h-[32px] px-2 text-[11px]"
+                className="rr-btn-ghost min-h-[34px] px-2.5 text-[11px]"
               >
                 <ArrowDownToLine className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>To Rack</span>
@@ -1595,14 +1965,32 @@ export const DominoTable: React.FC<DominoTableProps> = ({
               <button
                 type="button"
                 onClick={() => returnTileToBoneyard(selectedTile.tile.id)}
-                className="rr-btn-ghost min-h-[32px] px-2 text-[11px]"
+                className="rr-btn-ghost min-h-[34px] px-2.5 text-[11px]"
               >
                 Box
               </button>
+              <button
+                type="button"
+                onClick={() => setSelectedTileId(null)}
+                aria-label="Clear tile selection"
+                title="Clear selection (Esc)"
+                className="inline-flex h-[34px] w-[34px] items-center justify-center rounded-md text-[#B8B0A0] hover:bg-[#FAF7F0]/10 hover:text-[#FAF7F0] transition-colors"
+              >
+                <X className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
             </div>
-          )}
-        </div>
-      </TableFrame>
+          </>
+        ) : (
+          <div className="flex w-full flex-wrap items-center justify-between gap-2 text-[11px] text-[#BEB5A4]">
+            <span>
+              Tap any tile on the felt for rotate, flip, stand, or box controls · Double-tap a tile to flip or topple
+            </span>
+            <span className="hidden sm:inline text-[#9E9585]">
+              Hold Alt while dragging to bypass snap · Q / E rotate · F flip · U stand
+            </span>
+          </div>
+        )}
+      </section>
 
       {/* Private Carved-Walnut Player Racks */}
       <section
@@ -1715,24 +2103,97 @@ export const DominoTable: React.FC<DominoTableProps> = ({
               </p>
             </div>
           ) : (
-            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
-              {activeRack.map((t) => (
-                <button
-                  key={t.id}
-                  type="button"
-                  onClick={() => handlePlayFromRack(t)}
-                  title={`Play ${t.a}·${t.b} onto tabletop felt`}
-                  className="group rounded-[7px] transition-transform duration-150 hover:-translate-y-1.5 focus-visible:-translate-y-1.5"
-                >
-                  <DominoTileVisual
-                    tile={t}
-                    finishId={tableState.finishId}
-                    faceUp
-                    widthPx={38}
-                    heightPx={76}
-                  />
-                </button>
-              ))}
+            <div className="space-y-2">
+              <div
+                ref={rackGridRef}
+                className="relative flex flex-wrap items-center justify-center sm:justify-start gap-2.5"
+              >
+                {activeRack.map((t, idx) => {
+                  const isBeingDragged = draggingRackTileId === t.id;
+                  const isInverted = Boolean(rackInvertedIds[t.id]);
+                  return (
+                    <div
+                      key={t.id}
+                      ref={(el) => {
+                        if (el) {
+                          rackSlotRefs.current.set(t.id, el);
+                        } else {
+                          rackSlotRefs.current.delete(t.id);
+                        }
+                      }}
+                      className={`relative ${isBeingDragged ? 'z-30' : 'z-10'}`}
+                    >
+                      {isBeingDragged && (
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-0 rounded-[7px] border border-dashed border-[#D4AB60]/65 bg-[#090503]/70 shadow-[inset_0_3px_10px_rgba(0,0,0,0.85)]"
+                        />
+                      )}
+                      <button
+                        ref={(el) => {
+                          if (el) {
+                            rackButtonRefs.current.set(t.id, el);
+                          } else {
+                            rackButtonRefs.current.delete(t.id);
+                          }
+                        }}
+                        type="button"
+                        onPointerDown={(e) => handleRackPointerDown(e, t.id)}
+                        onContextMenu={(e) => {
+                          e.preventDefault();
+                          toggleRackTileInvert(t.id);
+                        }}
+                        onKeyDown={(e) => {
+                          if ((e.shiftKey || e.altKey) && e.key === 'ArrowLeft') {
+                            e.preventDefault();
+                            moveRackTile(t.id, idx - 1);
+                          } else if ((e.shiftKey || e.altKey) && e.key === 'ArrowRight') {
+                            e.preventDefault();
+                            moveRackTile(t.id, idx + 1);
+                          } else if (e.key === 'r' || e.key === 'R' || e.key === 'f' || e.key === 'F') {
+                            e.preventDefault();
+                            toggleRackTileInvert(t.id);
+                          }
+                        }}
+                        onClick={() => {
+                          if (suppressRackClickRef.current) {
+                            suppressRackClickRef.current = false;
+                            return;
+                          }
+                          handlePlayFromRack(t);
+                        }}
+                        aria-label={`Rack tile ${t.a} and ${t.b}. Click to play, drag or press Shift+Arrow keys to reorder, right-click to invert ends.`}
+                        title={`Click to play ${isInverted ? `${t.b}·${t.a}` : `${t.a}·${t.b}`} · Drag to reorder · Right-click to turn 180°`}
+                        className={`group relative block touch-none select-none rounded-[7px] ${
+                          isBeingDragged
+                            ? 'cursor-grabbing ring-2 ring-[#F2C974] shadow-[0_18px_34px_rgba(0,0,0,0.82)]'
+                            : 'cursor-grab transition-transform duration-150 hover:-translate-y-1.5 focus-visible:-translate-y-1.5'
+                        }`}
+                      >
+                        <div
+                          className={`transition-transform duration-150 ${
+                            isInverted ? 'rotate-180' : ''
+                          }`}
+                        >
+                          <DominoTileVisual
+                            tile={t}
+                            finishId={tableState.finishId}
+                            faceUp
+                            lifted={isBeingDragged}
+                            widthPx={38}
+                            heightPx={76}
+                          />
+                        </div>
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+              {activeRack.length >= 2 && (
+                <p className="text-[11px] text-[#A89E8B]">
+                  Drag tiles to arrange your hand (Shift+←/→ with keyboard) · Right-click or R to turn a tile 180° · Tap to play
+                </p>
+              )}
             </div>
           )}
         </div>
