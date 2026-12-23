@@ -515,6 +515,56 @@ export async function claimSeatInRoom(
   }
 }
 
+export async function syncSeatIdentityInLiveEuchreRoom(
+  rawCode: string,
+  identity: ParlorUserIdentity
+): Promise<boolean> {
+  const roomCode = normalizeRoomCode(rawCode);
+  if (!isValidRoomCodeFormat(roomCode)) return false;
+  const roomRef = doc(db, 'rooms', roomCode);
+  const cleanName = sanitizeDisplayName(identity.displayName);
+
+  try {
+    return await runTransaction(db, async (tx) => {
+      const snap = await tx.get(roomRef);
+      if (!snap.exists()) return false;
+      const room = snap.data() as LiveEuchreRoomDoc;
+      if (room.status === 'finished') return false;
+
+      const mySeat = findUserSeat(room.seats, identity.uid);
+      if (!mySeat) return false;
+      const currentSlot = room.seats[mySeat];
+      if (
+        currentSlot.displayName === cleanName &&
+        currentSlot.accountKind === identity.accountKind
+      ) {
+        return false;
+      }
+
+      const nextSeats: Record<EuchreSeat, LiveSeatSlot> = {
+        ...room.seats,
+        [mySeat]: {
+          ...currentSlot,
+          displayName: cleanName,
+          accountKind: identity.accountKind,
+        },
+      };
+
+      tx.update(roomRef, {
+        seats: nextSeats,
+        version: room.version + 1,
+        updatedAt: serverTimestamp(),
+      });
+      return true;
+    });
+  } catch (err) {
+    if (isPermissionDenied(err)) {
+      handleFirestoreError(err, OperationType.UPDATE, `rooms/${roomCode}`);
+    }
+    throw err;
+  }
+}
+
 export async function leaveLiveEuchreRoom(rawCode: string, myUid: string): Promise<void> {
   const roomCode = normalizeRoomCode(rawCode);
   if (!isValidRoomCodeFormat(roomCode)) return;

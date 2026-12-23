@@ -146,7 +146,7 @@ export const PrivacyPolicy: React.FC<PrivacyPolicyProps> = ({ onBack, onReturnTo
             </p>
             <ul className="list-disc space-y-2 pl-5 text-xs sm:text-sm text-[#C9C2B2]">
               <li>
-                <strong>Guest / Anonymous Session:</strong> When you play as a Guest, Firebase Authentication assigns a pseudonymous unique identifier (<code className="font-mono text-xs text-[#E6C580]">uid</code>) and your chosen parlor handle (e.g., “Parlor Guest”). No email address, password, or external identity is collected.
+                <strong>Guest / Anonymous Session:</strong> When you play as a Guest, Firebase Authentication assigns a pseudonymous unique identifier (<code className="font-mono text-xs text-[#E6C580]">uid</code>) and your chosen parlor handle (e.g., “Brass Lantern”). No email address, password, or external identity is collected.
               </li>
               <li>
                 <strong>Google Sign-In:</strong> If you choose to sign in with Google, Google OAuth provides your standard profile details (display name and email address) via Firebase Authentication. We use this strictly to authenticate your account and link your saved parlor data.

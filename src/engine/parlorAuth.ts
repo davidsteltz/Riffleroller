@@ -27,16 +27,86 @@ export interface ParlorUserIdentity {
 
 const LOCAL_HANDLE_KEY = 'riffleroller-parlor-handle-v1';
 
+const PARLOR_ADJECTIVES = [
+  'Velvet',
+  'Brass',
+  'Copper',
+  'Ivory',
+  'Gilded',
+  'Walnut',
+  'Amber',
+  'Crimson',
+  'Saffron',
+  'Pewter',
+  'Cedar',
+  'Claret',
+  'Cobalt',
+  'Oakwood',
+  'Marble',
+  'Thistle',
+  'Linen',
+  'Mahogany',
+  'Sable',
+  'Bramblestone',
+];
+
+const PARLOR_NOUNS = [
+  'Knave',
+  'Lantern',
+  'Pip',
+  'Rook',
+  'Bower',
+  'Baize',
+  'Dealer',
+  'Spade',
+  'Folio',
+  'Inkwell',
+  'Scribe',
+  'Cup',
+  'Ledger',
+  'Cut',
+  'Shuffle',
+  'Almanac',
+  'Broadside',
+  'Tally',
+  'Quill',
+  'Finch',
+];
+
+export function generateParlorHandle(): string {
+  const adj = PARLOR_ADJECTIVES[Math.floor(Math.random() * PARLOR_ADJECTIVES.length)] ?? 'Velvet';
+  const noun = PARLOR_NOUNS[Math.floor(Math.random() * PARLOR_NOUNS.length)] ?? 'Knave';
+  return `${adj} ${noun}`.slice(0, 32);
+}
+
+const identityListeners = new Set<(identity: ParlorUserIdentity) => void>();
+
+function emitParlorIdentity(identity: ParlorUserIdentity): void {
+  identityListeners.forEach((listener) => {
+    try {
+      listener(identity);
+    } catch {
+      // Ignore individual listener errors
+    }
+  });
+}
+
 export function loadSavedHandle(): string {
   try {
     const raw = window.localStorage.getItem(LOCAL_HANDLE_KEY);
-    if (raw && raw.trim().length > 0) {
+    if (raw && raw.trim().length > 0 && raw.trim() !== 'Parlor Guest') {
       return raw.trim().slice(0, 32);
     }
   } catch {
     // Ignore storage issues
   }
-  return 'Parlor Guest';
+  const generated = generateParlorHandle();
+  try {
+    window.localStorage.setItem(LOCAL_HANDLE_KEY, generated);
+  } catch {
+    // Ignore storage issues
+  }
+  return generated;
 }
 
 export function savePreferredHandle(handle: string): string {
@@ -51,7 +121,7 @@ export function savePreferredHandle(handle: string): string {
 
 export function sanitizeDisplayName(raw: string): string {
   const trimmed = raw.replace(/\s+/g, ' ').trim().slice(0, 32);
-  return trimmed.length > 0 ? trimmed : 'Parlor Guest';
+  return trimmed.length > 0 ? trimmed : loadSavedHandle();
 }
 
 export function inferAccountKind(user: User): AccountKind {
@@ -179,9 +249,17 @@ export function subscribeParlorAuth(
     onUpdate(identity, true);
   });
 
+  const localIdentityListener = (identity: ParlorUserIdentity) => {
+    if (!disposed) {
+      onUpdate(identity, true);
+    }
+  };
+  identityListeners.add(localIdentityListener);
+
   return () => {
     disposed = true;
     callSeq += 1;
+    identityListeners.delete(localIdentityListener);
     unsubscribe();
   };
 }
@@ -195,6 +273,7 @@ export async function ensureGuestSession(preferredHandle?: string): Promise<Parl
     }
     const identity = userToIdentity(current, handle);
     await syncParlorProfileDoc(identity);
+    emitParlorIdentity(identity);
     return identity;
   }
 
@@ -202,6 +281,7 @@ export async function ensureGuestSession(preferredHandle?: string): Promise<Parl
   await updateProfile(cred.user, { displayName: handle }).catch(() => {});
   const identity = userToIdentity(cred.user, handle);
   await syncParlorProfileDoc(identity);
+  emitParlorIdentity(identity);
   return identity;
 }
 
@@ -232,6 +312,7 @@ export async function signInWithGoogleParlor(): Promise<ParlorUserIdentity> {
   const identity = userToIdentity(user, user.displayName ?? loadSavedHandle());
   savePreferredHandle(identity.displayName);
   await syncParlorProfileDoc(identity);
+  emitParlorIdentity(identity);
   return identity;
 }
 
@@ -262,6 +343,7 @@ export async function registerRifflerollerAccount(
     email: user.email ?? email.trim(),
   };
   await syncParlorProfileDoc(identity);
+  emitParlorIdentity(identity);
   return identity;
 }
 
@@ -273,6 +355,7 @@ export async function signInRifflerollerAccount(
   const identity = userToIdentity(signed.user);
   savePreferredHandle(identity.displayName);
   await syncParlorProfileDoc(identity);
+  emitParlorIdentity(identity);
   return identity;
 }
 
@@ -283,6 +366,7 @@ export async function updateParlorHandle(nextHandle: string): Promise<ParlorUser
   await updateProfile(user, { displayName: cleaned }).catch(() => {});
   const identity = userToIdentity(user, cleaned);
   await syncParlorProfileDoc(identity);
+  emitParlorIdentity(identity);
   return identity;
 }
 

@@ -44,7 +44,7 @@ import {
   type LiveDominoRoomDoc,
   type LiveDominoSeatDoc,
 } from './liveMexicanTrainModel';
-import type { ParlorUserIdentity } from './parlorAuth';
+import { sanitizeDisplayName, type ParlorUserIdentity } from './parlorAuth';
 
 const DOMINO_ROOMS = 'dominoRooms';
 
@@ -436,6 +436,52 @@ export async function claimDominoSeat(
     });
   } catch (err) {
     handleFirestoreError(err, OperationType.WRITE, `${DOMINO_ROOMS}/${roomCode}`);
+  }
+}
+
+export async function syncSeatIdentityInLiveDominoRoom(
+  rawCode: string,
+  identity: ParlorUserIdentity
+): Promise<boolean> {
+  const roomCode = assertRoomCode(rawCode);
+  const cleanName = sanitizeDisplayName(identity.displayName);
+
+  try {
+    return await runTransaction(db, async (tx) => {
+      const rSnap = await tx.get(roomRef(roomCode));
+      if (!rSnap.exists()) return false;
+      const room = rSnap.data() as LiveDominoRoomDoc;
+      if (room.status === 'finished') return false;
+
+      const mySeat = findDominoUserSeat(room.seats, identity.uid);
+      if (!mySeat) return false;
+      const currentSlot = room.seats[mySeat];
+      if (
+        currentSlot.displayName === cleanName &&
+        currentSlot.accountKind === identity.accountKind
+      ) {
+        return false;
+      }
+
+      const nextSeats = {
+        ...room.seats,
+        [mySeat]: {
+          ...currentSlot,
+          displayName: cleanName,
+          accountKind: identity.accountKind,
+        },
+      };
+
+      tx.update(roomRef(roomCode), {
+        seats: nextSeats,
+        version: room.version + 1,
+        updatedAt: serverTimestamp(),
+      });
+      return true;
+    });
+  } catch (err) {
+    handleFirestoreError(err, OperationType.WRITE, `${DOMINO_ROOMS}/${roomCode}`);
+    return false;
   }
 }
 

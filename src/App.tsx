@@ -29,17 +29,21 @@ import {
   getLiveEuchreRoom,
   leaveLiveEuchreRoom,
   subscribeLiveEuchreRoom,
+  syncSeatIdentityInLiveEuchreRoom,
 } from './engine/liveEuchre';
 import {
   getLiveDominoRoom,
   leaveLiveDominoRoom,
   subscribeLiveDominoRoom,
+  syncSeatIdentityInLiveDominoRoom,
 } from './engine/liveMexicanTrain';
-import type {
-  LiveDominoRoomDoc,
-  LiveDominoSeatDoc,
+import {
+  findDominoUserSeat,
+  type LiveDominoRoomDoc,
+  type LiveDominoSeatDoc,
 } from './engine/liveMexicanTrainModel';
 import {
+  findUserSeat,
   isValidRoomCodeFormat,
   normalizeRoomCode,
   type LiveEuchreRoomDoc,
@@ -427,6 +431,8 @@ export default function App() {
   const prevSignedInUidRef = useRef<string | null>(null);
   const euchreResumeAttemptedRef = useRef<string | null>(null);
   const dominoResumeAttemptedRef = useRef<string | null>(null);
+  const lastEuchreIdentitySyncRef = useRef<string | null>(null);
+  const lastDominoIdentitySyncRef = useRef<string | null>(null);
   const [navVisible, setNavVisible] = useState(true);
   const [history, setHistory] = useState<HistoryEntry[]>(() => loadHistoryEntries());
   const [notesCount, setNotesCount] = useState<number>(() =>
@@ -692,6 +698,45 @@ export default function App() {
       },
     });
   }, [liveRoomCode, parlorIdentity?.uid, liveRoomReconnectNonce]);
+
+  // Keep the player's own display name & account badge synced inside active live Euchre/Dominoes rooms
+  useEffect(() => {
+    if (!parlorIdentity || !liveRoom || liveRoom.status === 'finished') return;
+    const mySeat = findUserSeat(liveRoom.seats, parlorIdentity.uid);
+    if (!mySeat) return;
+    const slot = liveRoom.seats[mySeat];
+    if (
+      slot.displayName === parlorIdentity.displayName &&
+      slot.accountKind === parlorIdentity.accountKind
+    ) {
+      return;
+    }
+    const syncKey = `${liveRoom.roomCode}:${parlorIdentity.uid}:${parlorIdentity.displayName}:${parlorIdentity.accountKind}`;
+    if (lastEuchreIdentitySyncRef.current === syncKey) return;
+    lastEuchreIdentitySyncRef.current = syncKey;
+    void syncSeatIdentityInLiveEuchreRoom(liveRoom.roomCode, parlorIdentity).catch((err) => {
+      console.warn('Unable to sync display name to live Euchre room:', err);
+    });
+  }, [liveRoom, parlorIdentity]);
+
+  useEffect(() => {
+    if (!parlorIdentity || !liveDominoRoom || liveDominoRoom.status === 'finished') return;
+    const mySeat = findDominoUserSeat(liveDominoRoom.seats, parlorIdentity.uid);
+    if (!mySeat) return;
+    const slot = liveDominoRoom.seats[mySeat];
+    if (
+      slot.displayName === parlorIdentity.displayName &&
+      slot.accountKind === parlorIdentity.accountKind
+    ) {
+      return;
+    }
+    const syncKey = `${liveDominoRoom.roomCode}:${parlorIdentity.uid}:${parlorIdentity.displayName}:${parlorIdentity.accountKind}`;
+    if (lastDominoIdentitySyncRef.current === syncKey) return;
+    lastDominoIdentitySyncRef.current = syncKey;
+    void syncSeatIdentityInLiveDominoRoom(liveDominoRoom.roomCode, parlorIdentity).catch((err) => {
+      console.warn('Unable to sync display name to live Domino room:', err);
+    });
+  }, [liveDominoRoom, parlorIdentity]);
 
   // Auto-rejoin live Euchre room on reload / return without flashing the lobby modal when already seated
   useEffect(() => {

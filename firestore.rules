@@ -239,6 +239,13 @@ service cloud.firestore {
       return newSlot == oldSlot
         || (oldSlot.uid == null && newSlot.uid == request.auth.uid && !newSlot.isBot)
         || (oldSlot.uid == request.auth.uid && newSlot.uid == null && newSlot.isBot)
+        || (
+          oldSlot.uid == request.auth.uid
+          && newSlot.uid == request.auth.uid
+          && !oldSlot.isBot
+          && !newSlot.isBot
+          && newSlot.accountKind in ['guest', 'google', 'riffleroller']
+        )
         || (isHostCaller && newSlot.uid == null && newSlot.isBot);
     }
 

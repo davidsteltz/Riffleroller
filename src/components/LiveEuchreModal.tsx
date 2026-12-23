@@ -3,6 +3,7 @@ import {
   Check,
   CheckCircle2,
   Copy,
+  Dices,
   DoorOpen,
   Globe,
   Lock,
@@ -31,6 +32,7 @@ import {
 import {
   ensureGuestSession,
   formatAuthErrorMessage,
+  generateParlorHandle,
   loadSavedHandle,
   registerRifflerollerAccount,
   signInRifflerollerAccount,
@@ -220,7 +222,7 @@ export const LiveEuchreModal: React.FC<LiveEuchreModalProps> = ({
   const handleGuestStart = async () => {
     setErrorMsg(null);
     setStatusMsg(null);
-    setBusyMessage('Signing in as Parlor Guest…');
+    setBusyMessage('Signing in to the parlor…');
     try {
       const next = await ensureGuestSession(handleInput);
       setHandleInput(next.displayName);
@@ -963,9 +965,19 @@ export const LiveEuchreModal: React.FC<LiveEuchreModalProps> = ({
                         value={handleInput}
                         maxLength={32}
                         onChange={(e) => setHandleInput(e.target.value)}
-                        placeholder="Parlor Guest"
-                        className="min-h-[42px] flex-1 min-w-[200px] rounded-lg border border-[#FAF7F0]/18 bg-black/40 px-3.5 py-2 text-sm text-[#FAF7F0] focus:border-[#C89B54] focus:outline-none"
+                        placeholder="Enter parlor handle"
+                        className="min-h-[42px] flex-1 min-w-[180px] rounded-lg border border-[#FAF7F0]/18 bg-black/40 px-3.5 py-2 text-sm text-[#FAF7F0] focus:border-[#C89B54] focus:outline-none"
                       />
+                      <button
+                        type="button"
+                        disabled={Boolean(busyMessage)}
+                        onClick={() => setHandleInput(generateParlorHandle())}
+                        title="Roll a random parlor name"
+                        aria-label="Roll a random parlor name"
+                        className="rr-btn-ghost flex min-h-[42px] min-w-[42px] items-center justify-center px-2.5 text-[#E6C580] hover:text-[#F4D898]"
+                      >
+                        <Dices className="h-4 w-4" aria-hidden="true" />
+                      </button>
                       <button
                         type="button"
                         disabled={Boolean(busyMessage)}
@@ -1025,9 +1037,19 @@ export const LiveEuchreModal: React.FC<LiveEuchreModalProps> = ({
                         value={handleInput}
                         maxLength={32}
                         onChange={(e) => setHandleInput(e.target.value)}
-                        placeholder="Parlor Guest"
-                        className="min-h-[42px] flex-1 min-w-[200px] rounded-lg border border-[#FAF7F0]/18 bg-black/40 px-3.5 py-2 text-sm text-[#FAF7F0] focus:border-[#C89B54] focus:outline-none"
+                        placeholder="Enter parlor handle"
+                        className="min-h-[42px] flex-1 min-w-[180px] rounded-lg border border-[#FAF7F0]/18 bg-black/40 px-3.5 py-2 text-sm text-[#FAF7F0] focus:border-[#C89B54] focus:outline-none"
                       />
+                      <button
+                        type="button"
+                        disabled={Boolean(busyMessage)}
+                        onClick={() => setHandleInput(generateParlorHandle())}
+                        title="Roll a random parlor name"
+                        aria-label="Roll a random parlor name"
+                        className="rr-btn-ghost flex min-h-[42px] min-w-[42px] items-center justify-center px-2.5 text-[#E6C580] hover:text-[#F4D898]"
+                      >
+                        <Dices className="h-4 w-4" aria-hidden="true" />
+                      </button>
                       <button
                         type="button"
                         disabled={Boolean(busyMessage)}
