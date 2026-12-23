@@ -218,7 +218,7 @@ export const PrivacyPolicy: React.FC<PrivacyPolicyProps> = ({ onBack, onReturnTo
                 <strong>Signing Out:</strong> You can sign out at any time from the account menu to return immediately to local-only play.
               </li>
               <li>
-                <strong>Full Account &amp; Data Deletion:</strong> To request permanent deletion of your account and all associated Firestore records, email us at <a href="mailto:davidsteltz@gmail.com" className="rr-link text-xs sm:text-sm">davidsteltz@gmail.com</a> with your account email or handle. All data associated with your user ID in Firebase Authentication and Cloud Firestore will be permanently expunged.
+                <strong>Full Account &amp; Data Deletion:</strong> To request permanent deletion of your account and all associated Firestore records, email us at <a href="mailto:projects@steltzdesign.com" className="rr-link text-xs sm:text-sm">projects@steltzdesign.com</a> with your account email or handle. All data associated with your user ID in Firebase Authentication and Cloud Firestore will be permanently expunged.
               </li>
             </ul>
           </section>
@@ -234,7 +234,7 @@ export const PrivacyPolicy: React.FC<PrivacyPolicyProps> = ({ onBack, onReturnTo
             </p>
             <div className="rounded-xl border border-[#C89B54]/25 bg-[#0A1A14]/80 p-4 text-xs font-mono text-[#D8D0C0] space-y-1">
               <p className="font-semibold text-[#F4D898]">David Steltz · Steltz Design</p>
-              <p>Email: <a href="mailto:davidsteltz@gmail.com" className="rr-link">davidsteltz@gmail.com</a></p>
+              <p>Email: <a href="mailto:projects@steltzdesign.com" className="rr-link">projects@steltzdesign.com</a></p>
               <p>Studio: <a href="https://steltzdesign.com" target="_blank" rel="noopener noreferrer" className="rr-link">steltzdesign.com</a></p>
               <p>Application: <a href="https://riffleroller.art" className="rr-link">riffleroller.art</a></p>
             </div>
