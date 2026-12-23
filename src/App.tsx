@@ -2,6 +2,7 @@ import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import { Menu, X } from 'lucide-react';
 import { CardTable } from './components/CardTable';
 import { DiceTray } from './components/DiceTray';
+import { EuchreTable } from './components/EuchreTable';
 import {
   CARD_BACK_FILIGREE,
   EUCHRE_CARD_BACK,
@@ -55,7 +56,7 @@ function GalleryLoadingFallback() {
   );
 }
 
-type TableMode = 'cards' | 'dice';
+type TableMode = 'cards' | 'euchre' | 'dice';
 
 interface Preferences {
   soundEnabled: boolean;
@@ -130,10 +131,10 @@ function readSkipFoyerPref(): boolean {
   }
 }
 
-function readLastRoom(): FoyerDestination {
+function readLastRoom(): FoyerDestination | 'euchre' {
   try {
     const saved = window.localStorage.getItem(LAST_ROOM_KEY);
-    if (saved === 'gallery' || saved === 'cards' || saved === 'dice') {
+    if (saved === 'gallery' || saved === 'cards' || saved === 'euchre' || saved === 'dice') {
       return saved;
     }
   } catch {
@@ -150,6 +151,7 @@ function resolveInitialLocation(): { route: AppRoute; mode: TableMode; focusBroa
   if (hash === '#/broadside') return { route: 'gallery', mode: 'cards', focusBroadside: true };
   if (hash === '#/gallery') return { route: 'gallery', mode: 'cards', focusBroadside: false };
   if (hash === '#/cards') return { route: 'table', mode: 'cards', focusBroadside: false };
+  if (hash === '#/euchre') return { route: 'table', mode: 'euchre', focusBroadside: false };
   if (hash === '#/dice') return { route: 'table', mode: 'dice', focusBroadside: false };
   if (hash === '#/foyer') return { route: 'foyer', mode: 'cards', focusBroadside: false };
 
@@ -199,7 +201,7 @@ export default function App() {
     []
   );
 
-  const rememberRoom = useCallback((room: FoyerDestination) => {
+  const rememberRoom = useCallback((room: FoyerDestination | 'euchre') => {
     try {
       window.localStorage.setItem(LAST_ROOM_KEY, room);
     } catch {
@@ -259,7 +261,12 @@ export default function App() {
   const navigateToTable = useCallback(
     (targetMode?: TableMode) => {
       const resolvedMode = targetMode ?? mode;
-      const targetHash = resolvedMode === 'dice' ? '#/dice' : '#/cards';
+      const targetHash =
+        resolvedMode === 'dice'
+          ? '#/dice'
+          : resolvedMode === 'euchre'
+            ? '#/euchre'
+            : '#/cards';
       if (window.location.hash !== targetHash) {
         window.location.hash = targetHash;
       }
@@ -307,6 +314,10 @@ export default function App() {
         setMode('dice');
         setRoute('table');
         setNavVisible(true);
+      } else if (hash === '#/euchre') {
+        setMode('euchre');
+        setRoute('table');
+        setNavVisible(true);
       } else if (hash === '#/cards') {
         setMode('cards');
         setRoute('table');
@@ -328,8 +339,10 @@ export default function App() {
     document.title =
       route === 'gallery'
         ? 'The Woodblock Archive — Riffleroller'
-        : 'Riffleroller — The art of chance.';
-  }, [route]);
+        : route === 'table' && mode === 'euchre'
+          ? 'Euchre Parlor Table — Riffleroller'
+          : 'Riffleroller — The art of chance.';
+  }, [mode, route]);
 
   const headroomRef = useRef(createNavHeadroomState(0));
   const navPinned = menuOpen || historyOpen || controlsOpen;
@@ -460,6 +473,8 @@ export default function App() {
 
   const routeRef = useRef<AppRoute>(route);
   routeRef.current = route;
+  const modeRef = useRef<TableMode>(mode);
+  modeRef.current = mode;
 
   useEffect(() => {
     if (route === 'gallery') {
@@ -494,14 +509,18 @@ export default function App() {
       onResetAction: () => activeGamepadActionsRef.current.reset(),
       onPrevTab: () => {
         if (routeRef.current === 'table') {
-          navigateToTable('cards');
+          const order: TableMode[] = ['cards', 'euchre', 'dice'];
+          const idx = order.indexOf(modeRef.current);
+          navigateToTable(order[(idx - 1 + order.length) % order.length]);
         } else if (routeRef.current === 'foyer') {
           activeGamepadActionsRef.current.dpadLeft?.();
         }
       },
       onNextTab: () => {
         if (routeRef.current === 'table') {
-          navigateToTable('dice');
+          const order: TableMode[] = ['cards', 'euchre', 'dice'];
+          const idx = order.indexOf(modeRef.current);
+          navigateToTable(order[(idx + 1) % order.length]);
         } else if (routeRef.current === 'foyer') {
           activeGamepadActionsRef.current.dpadRight?.();
         }
@@ -529,7 +548,7 @@ export default function App() {
   );
 
   const effectiveTableTheme = resolveTableThemeForDeck(
-    activeDeckType,
+    mode === 'euchre' ? 'euchre' : activeDeckType,
     prefs.tableTheme,
     prefs.matchDeckTheme
   );
@@ -690,6 +709,15 @@ export default function App() {
             </button>
             <button
               type="button"
+              onClick={() => navigateToTable('euchre')}
+              aria-current={mode === 'euchre' ? 'page' : undefined}
+              data-active={mode === 'euchre' ? 'true' : 'false'}
+              className="rr-nav-link"
+            >
+              Euchre
+            </button>
+            <button
+              type="button"
               onClick={() => navigateToTable('dice')}
               aria-current={mode === 'dice' ? 'page' : undefined}
               data-active={mode === 'dice' ? 'true' : 'false'}
@@ -711,6 +739,13 @@ export default function App() {
           </nav>
 
           <div className="flex items-center gap-3 shrink-0">
+            <button
+              type="button"
+              onClick={() => navigateToTable(mode === 'euchre' ? 'cards' : 'euchre')}
+              className="md:hidden rr-link text-xs font-medium tracking-[0.04em] whitespace-nowrap shrink-0"
+            >
+              {mode === 'euchre' ? 'Cards' : 'Euchre'}
+            </button>
             <a
               href="#/gallery"
               onClick={(e) => {
@@ -747,7 +782,7 @@ export default function App() {
         </div>
       </header>
 
-      {/* Main Tabletop Workspace — both tables stay mounted so switching views preserves deck, draws, and dice */}
+      {/* Main Tabletop Workspace — all tables stay mounted so switching views preserves state */}
       <main id="tabletop" tabIndex={-1} className="relative z-10 mx-auto max-w-[1380px] px-3 py-3 sm:px-6 sm:py-4 focus:outline-none">
         <div className={mode === 'cards' ? '' : 'hidden'} aria-hidden={route !== 'table' || mode !== 'cards'}>
           <CardTable
@@ -757,6 +792,7 @@ export default function App() {
             gamepadFrameRef={gamepadFrameRef}
             controllerName={controllerName}
             onDeckTypeChange={setActiveDeckType}
+            onOpenEuchre={() => navigateToTable('euchre')}
             onOpenControls={() => {
               setHistoryOpen(false);
               setMenuOpen(false);
@@ -766,6 +802,14 @@ export default function App() {
             registerParlorDrawers={registerParlorDrawers}
             onNotesCountChange={setNotesCount}
             onChapbookCountChange={setChapbookCount}
+            registerGamepadActions={registerGamepadActions}
+          />
+        </div>
+        <div className={mode === 'euchre' ? '' : 'hidden'} aria-hidden={route !== 'table' || mode !== 'euchre'}>
+          <EuchreTable
+            isActive={route === 'table' && mode === 'euchre'}
+            tableTheme={effectiveTableTheme}
+            onLogEvent={handleLogEvent}
             registerGamepadActions={registerGamepadActions}
           />
         </div>

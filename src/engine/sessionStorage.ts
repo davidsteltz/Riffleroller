@@ -2,6 +2,7 @@ import type { DeckType, PlayingCard } from './decks';
 import type { DiceRollRule, DieInstance } from './diceEngine';
 import type { DiceMaterialPreset } from '../components/DieVisual';
 import type { HistoryEntry } from '../components/Overlays';
+import type { EuchreState } from './euchreEngine';
 
 const CARD_STATE_KEY = 'riffleroller-card-session-v1';
 const DICE_STATE_KEY = 'riffleroller-dice-session-v1';
@@ -165,6 +166,8 @@ export function saveDiceSession(session: SavedDiceSession): void {
   }
 }
 
+const EUCHRE_STATE_KEY = 'riffleroller-euchre-session-v1';
+
 export function loadHistoryEntries(): HistoryEntry[] {
   try {
     const raw = window.localStorage.getItem(HISTORY_STATE_KEY);
@@ -178,7 +181,10 @@ export function loadHistoryEntries(): HistoryEntry[] {
         return (
           typeof e.id === 'string' &&
           typeof e.timestamp === 'string' &&
-          (e.category === 'Card Draw' || e.category === 'Deck Shuffle' || e.category === 'Dice Roll') &&
+          (e.category === 'Card Draw' ||
+            e.category === 'Deck Shuffle' ||
+            e.category === 'Dice Roll' ||
+            e.category === 'Euchre') &&
           typeof e.summary === 'string' &&
           typeof e.detail === 'string'
         );
@@ -192,6 +198,46 @@ export function loadHistoryEntries(): HistoryEntry[] {
 export function saveHistoryEntries(entries: HistoryEntry[]): void {
   try {
     window.localStorage.setItem(HISTORY_STATE_KEY, JSON.stringify(entries.slice(0, 60)));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+export function loadEuchreSession(): EuchreState | null {
+  try {
+    const raw = window.localStorage.getItem(EUCHRE_STATE_KEY);
+    if (!raw || raw.length > 48_000) return null;
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+    const s = parsed as Record<string, unknown>;
+    if (
+      typeof s.matchId !== 'string' ||
+      typeof s.handNumber !== 'number' ||
+      typeof s.phase !== 'string' ||
+      !s.hands ||
+      typeof s.hands !== 'object' ||
+      !s.scores ||
+      typeof s.scores !== 'object'
+    ) {
+      return null;
+    }
+    const hands = s.hands as Record<string, unknown>;
+    for (const seat of ['south', 'west', 'north', 'east']) {
+      if (!Array.isArray(hands[seat]) || !hands[seat].every(isValidCard)) {
+        return null;
+      }
+    }
+    if (!Array.isArray(s.kitty) || !s.kitty.every(isValidCard)) return null;
+    if (s.upcard !== null && !isValidCard(s.upcard)) return null;
+    return parsed as EuchreState;
+  } catch {
+    return null;
+  }
+}
+
+export function saveEuchreSession(state: EuchreState): void {
+  try {
+    window.localStorage.setItem(EUCHRE_STATE_KEY, JSON.stringify(state));
   } catch {
     // Ignore storage quota errors
   }

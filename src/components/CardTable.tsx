@@ -89,6 +89,7 @@ interface CardTableProps {
   gamepadFrameRef: React.MutableRefObject<GamepadAnalogFrame>;
   controllerName: string | null;
   onDeckTypeChange?: (deckType: DeckType) => void;
+  onOpenEuchre?: () => void;
   onOpenControls?: () => void;
   onLogEvent: (category: 'Card Draw' | 'Deck Shuffle', summary: string, detail: string) => void;
   registerParlorDrawers?: (handlers: { openNotes: () => void; openChapbook: () => void }) => void;
@@ -114,6 +115,7 @@ export const CardTable: React.FC<CardTableProps> = ({
   gamepadFrameRef,
   controllerName,
   onDeckTypeChange,
+  onOpenEuchre,
   onOpenControls,
   onLogEvent,
   registerParlorDrawers,
@@ -2129,6 +2131,15 @@ export const CardTable: React.FC<CardTableProps> = ({
                 {deckDef.label}
               </h1>
               <p className="mt-1 text-xs text-[#DCE6E0]">{deckDef.subtitle}</p>
+              {deckType === 'euchre' && onOpenEuchre && (
+                <button
+                  type="button"
+                  onClick={onOpenEuchre}
+                  className="rr-link mt-1.5 text-xs font-medium"
+                >
+                  Play 4-Seat Euchre →
+                </button>
+              )}
             </div>
 
             <div

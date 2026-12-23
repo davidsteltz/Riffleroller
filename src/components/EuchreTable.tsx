@@ -1,0 +1,1287 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { BookOpen, Check, RotateCcw, Sparkles, X } from 'lucide-react';
+import type { PlayingCard } from '../engine/decks';
+import {
+  EUCHRE_SEAT_META,
+  EUCHRE_SUITS,
+  bidRound1,
+  bidRound2,
+  collectCompletedTrick,
+  createEuchreMatch,
+  decideBotBid1,
+  decideBotBid2,
+  decideBotDiscard,
+  decideBotPlay,
+  discardDealerCard,
+  getCurrentLedSuit,
+  getEffectiveSuit,
+  getLegalPlays,
+  isLeftBower,
+  isRightBower,
+  playEuchreCard,
+  startNextHand,
+  type EuchreSeat,
+  type EuchreState,
+  type EuchreSuit,
+} from '../engine/euchreEngine';
+import { loadEuchreSession, saveEuchreSession } from '../engine/sessionStorage';
+import { TABLE_THEMES, type TableThemeId } from '../engine/tableThemes';
+import { soundEngine } from '../engine/soundEngine';
+import { hapticsEngine } from '../engine/hapticsEngine';
+import { useDialogFocus } from '../hooks/useDialogFocus';
+import { CardBackArt, CardFacePlate, EuchreSuitGlyph } from './CardVisual';
+import { TableFrame } from './TableFrame';
+
+interface EuchreTableProps {
+  isActive: boolean;
+  tableTheme: TableThemeId;
+  onLogEvent: (category: 'Euchre', summary: string, detail: string) => void;
+  registerGamepadActions: (actions: {
+    primary: () => void;
+    secondary: () => void;
+    tertiary: () => void;
+    reset: () => void;
+    dpadLeft?: () => void;
+    dpadRight?: () => void;
+    dpadDown?: () => void;
+  }) => void;
+}
+
+const SEAT_PAN: Record<EuchreSeat, number> = {
+  south: 0,
+  west: -0.58,
+  north: 0,
+  east: 0.58,
+};
+
+function useIsDesktop(): boolean {
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(min-width: 640px)').matches : true
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 640px)');
+    const sync = () => setIsDesktop(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
+
+  return isDesktop;
+}
+
+const ScaledEuchreFace: React.FC<{
+  card: PlayingCard;
+  scale: number;
+  className?: string;
+}> = ({ card, scale, className = '' }) => {
+  const width = Math.round(176 * scale);
+  const height = Math.round(248 * scale);
+
+  return (
+    <div
+      className={`relative shrink-0 select-none ${className}`}
+      style={{ width, height }}
+    >
+      <div
+        className="pointer-events-none origin-top-left"
+        style={{
+          width: 176,
+          height: 248,
+          transform: `scale(${scale})`,
+        }}
+      >
+        <CardFacePlate card={card} className="h-[248px] w-[176px]" />
+      </div>
+    </div>
+  );
+};
+
+const MiniOpponentFan: React.FC<{
+  count: number;
+  orientation?: 'horizontal' | 'vertical';
+  dimmed?: boolean;
+}> = ({ count, orientation = 'horizontal', dimmed = false }) => {
+  if (count <= 0) {
+    return (
+      <div
+        className="flex h-[54px] items-center justify-center font-mono text-[10px] uppercase tracking-[0.14em] text-[#B9C8C0]/55"
+        aria-hidden="true"
+      >
+        {dimmed ? 'Sitting out' : 'Empty'}
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className={`relative flex items-center justify-center ${
+        orientation === 'vertical' ? 'h-[62px]' : 'h-[58px]'
+      } ${dimmed ? 'opacity-30' : ''}`}
+      aria-hidden="true"
+    >
+      {Array.from({ length: count }).map((_, idx) => {
+        const mid = (count - 1) / 2;
+        const offset = idx - mid;
+        return (
+          <div
+            key={idx}
+            className="h-[54px] w-[38px] shrink-0 transition-transform duration-200"
+            style={{
+              marginLeft: idx === 0 ? 0 : -16,
+              transform: `translateY(${Math.abs(offset) * 1.4}px) rotate(${offset * 4.5}deg)`,
+            }}
+          >
+            <CardBackArt deckType="euchre" className="h-full w-full shadow-[0_6px_12px_rgba(0,0,0,0.45)]" />
+          </div>
+        );
+      })}
+    </div>
+  );
+};
+
+export const EuchreTable: React.FC<EuchreTableProps> = ({
+  isActive,
+  tableTheme,
+  onLogEvent,
+  registerGamepadActions,
+}) => {
+  const isDesktop = useIsDesktop();
+  const [state, setState] = useState<EuchreState>(() => loadEuchreSession() ?? createEuchreMatch());
+  const [goAloneChecked, setGoAloneChecked] = useState(false);
+  const [seatCallouts, setSeatCallouts] = useState<Partial<Record<EuchreSeat, string>>>({});
+  const [rulesOpen, setRulesOpen] = useState(false);
+  const [selectedHandIndex, setSelectedHandIndex] = useState(0);
+  const [announcement, setAnnouncement] = useState('Euchre table ready.');
+
+  const lastLoggedHandRef = useRef<string | null>(null);
+  const rulesModalRef = useRef<HTMLDivElement | null>(null);
+  useDialogFocus(rulesOpen, rulesModalRef, () => setRulesOpen(false), true);
+
+  const themeConfig = TABLE_THEMES[tableTheme];
+
+  useEffect(() => {
+    saveEuchreSession(state);
+  }, [state]);
+
+  useEffect(() => {
+    if (isActive) {
+      soundEngine.setDeckStock('euchre');
+    }
+  }, [isActive]);
+
+  // Announce updates cleanly for assistive technology
+  useEffect(() => {
+    if (state.statusNote) {
+      setAnnouncement(state.statusNote);
+    }
+  }, [state.statusNote]);
+
+  // Log completed hands & matches into Riffleroller's Table Log once per hand
+  useEffect(() => {
+    if (
+      (state.phase === 'hand_complete' || state.phase === 'match_complete') &&
+      state.lastHandSummary
+    ) {
+      const logKey = `${state.matchId}-h${state.lastHandSummary.handNumber}`;
+      if (lastLoggedHandRef.current !== logKey) {
+        lastLoggedHandRef.current = logKey;
+        const sum = state.lastHandSummary;
+        onLogEvent(
+          'Euchre',
+          sum.headline,
+          `${sum.detail} Score: ${state.scores.us}–${state.scores.them}.`
+        );
+        soundEngine.playBridgeSpring();
+        hapticsEngine.pulseBridgeSnap();
+      }
+    }
+  }, [onLogEvent, state.lastHandSummary, state.matchId, state.phase, state.scores.them, state.scores.us]);
+
+  // Clear bidding callouts once trick play starts or a fresh hand deals
+  useEffect(() => {
+    if (state.phase === 'playing' && state.completedTricks.length === 0 && state.currentTrick.length === 0) {
+      const timer = window.setTimeout(() => setSeatCallouts({}), 900);
+      return () => window.clearTimeout(timer);
+    }
+  }, [state.completedTricks.length, state.currentTrick.length, state.phase]);
+
+  // Reset Go Alone checkbox when a new bidding round begins
+  useEffect(() => {
+    if (state.phase === 'bidding_r1' && state.biddingPassCount === 0) {
+      setGoAloneChecked(false);
+    }
+  }, [state.handNumber, state.phase, state.biddingPassCount]);
+
+  // Keep keyboard card cursor in bounds
+  useEffect(() => {
+    const len = state.hands.south.length;
+    if (selectedHandIndex >= len) {
+      setSelectedHandIndex(Math.max(0, len - 1));
+    }
+  }, [selectedHandIndex, state.hands.south.length]);
+
+  const recordSeatCallout = useCallback((seat: EuchreSeat, text: string) => {
+    setSeatCallouts((prev) => ({ ...prev, [seat]: text }));
+  }, []);
+
+  // Automated Parlor Bot turn loop (runs only while Euchre Table is active)
+  useEffect(() => {
+    if (!isActive || rulesOpen) return;
+
+    if (state.phase === 'trick_complete') {
+      const timer = window.setTimeout(() => {
+        setState((prev) => collectCompletedTrick(prev));
+      }, 1050);
+      return () => window.clearTimeout(timer);
+    }
+
+    const isBotTurn = state.turnSeat !== 'south';
+    if (!isBotTurn) return;
+
+    if (
+      state.phase !== 'bidding_r1' &&
+      state.phase !== 'dealer_discard' &&
+      state.phase !== 'bidding_r2' &&
+      state.phase !== 'playing'
+    ) {
+      return;
+    }
+
+    const delayMs = state.phase === 'dealer_discard' ? 560 : 620;
+    const timer = window.setTimeout(() => {
+      setState((prev) => {
+        if (prev.turnSeat === 'south') return prev;
+        const seat = prev.turnSeat;
+
+        if (prev.phase === 'bidding_r1') {
+          const decision = decideBotBid1(prev, seat);
+          if (decision.type === 'pass') {
+            recordSeatCallout(seat, 'Pass');
+            soundEngine.playCardDeal(SEAT_PAN[seat]);
+          } else {
+            recordSeatCallout(
+              seat,
+              `Order ${prev.upcard?.suit ?? ''}${decision.alone ? ' · Alone' : ''}`
+            );
+            soundEngine.playCardFlip(SEAT_PAN[seat]);
+            hapticsEngine.pulseCardTap();
+          }
+          return bidRound1(prev, seat, decision);
+        }
+
+        if (prev.phase === 'dealer_discard') {
+          const drop = decideBotDiscard(prev.hands[seat], prev.trump);
+          soundEngine.playCardDeal(SEAT_PAN[seat]);
+          return discardDealerCard(prev, seat, drop.id);
+        }
+
+        if (prev.phase === 'bidding_r2') {
+          const decision = decideBotBid2(prev, seat);
+          if (decision.type === 'pass') {
+            recordSeatCallout(seat, 'Pass');
+            soundEngine.playCardDeal(SEAT_PAN[seat]);
+          } else {
+            recordSeatCallout(
+              seat,
+              `${decision.suit}${decision.alone ? ' · Alone' : ''}`
+            );
+            soundEngine.playCardFlip(SEAT_PAN[seat]);
+            hapticsEngine.pulseCardTap();
+          }
+          return bidRound2(prev, seat, decision);
+        }
+
+        if (prev.phase === 'playing') {
+          const card = decideBotPlay(prev, seat);
+          soundEngine.playCardFlip(SEAT_PAN[seat]);
+          return playEuchreCard(prev, seat, card.id);
+        }
+
+        return prev;
+      });
+    }, delayMs);
+
+    return () => window.clearTimeout(timer);
+  }, [isActive, recordSeatCallout, rulesOpen, state.phase, state.turnSeat]);
+
+  const handlePlayerOrderUp = useCallback(() => {
+    setState((prev) => {
+      if (prev.phase !== 'bidding_r1' || prev.turnSeat !== 'south') return prev;
+      recordSeatCallout('south', `${prev.dealer === 'south' ? 'Pick up' : 'Order up'}${goAloneChecked ? ' · Alone' : ''}`);
+      soundEngine.playCardFlip(0);
+      hapticsEngine.pulseCardTap();
+      return bidRound1(prev, 'south', { type: 'order_up', alone: goAloneChecked });
+    });
+  }, [goAloneChecked, recordSeatCallout]);
+
+  const handlePlayerPassR1 = useCallback(() => {
+    setState((prev) => {
+      if (prev.phase !== 'bidding_r1' || prev.turnSeat !== 'south') return prev;
+      recordSeatCallout('south', 'Pass');
+      soundEngine.playCardDeal(0);
+      return bidRound1(prev, 'south', { type: 'pass' });
+    });
+  }, [recordSeatCallout]);
+
+  const handlePlayerCallR2 = useCallback(
+    (suit: EuchreSuit) => {
+      setState((prev) => {
+        if (prev.phase !== 'bidding_r2' || prev.turnSeat !== 'south') return prev;
+        recordSeatCallout('south', `${suit}${goAloneChecked ? ' · Alone' : ''}`);
+        soundEngine.playCardFlip(0);
+        hapticsEngine.pulseCardTap();
+        return bidRound2(prev, 'south', { type: 'call', suit, alone: goAloneChecked });
+      });
+    },
+    [goAloneChecked, recordSeatCallout]
+  );
+
+  const handlePlayerPassR2 = useCallback(() => {
+    setState((prev) => {
+      if (prev.phase !== 'bidding_r2' || prev.turnSeat !== 'south') return prev;
+      if (prev.dealer === 'south' && prev.options.stickTheDealer) return prev;
+      recordSeatCallout('south', 'Pass');
+      soundEngine.playCardDeal(0);
+      return bidRound2(prev, 'south', { type: 'pass' });
+    });
+  }, [recordSeatCallout]);
+
+  const handlePlayerCardAction = useCallback((card: PlayingCard) => {
+    setState((prev) => {
+      if (prev.turnSeat !== 'south') return prev;
+      if (prev.phase === 'dealer_discard' && prev.dealer === 'south') {
+        soundEngine.playCardDeal(0);
+        hapticsEngine.pulseCardTap();
+        return discardDealerCard(prev, 'south', card.id);
+      }
+      if (prev.phase === 'playing') {
+        const led = getCurrentLedSuit(prev);
+        const legal = getLegalPlays(prev.hands.south, led, prev.trump);
+        if (!legal.some((c) => c.id === card.id)) return prev;
+        soundEngine.playCardFlip(0);
+        hapticsEngine.pulseCardTap();
+        return playEuchreCard(prev, 'south', card.id);
+      }
+      return prev;
+    });
+  }, []);
+
+  const handleAdvanceTrickOrHand = useCallback(() => {
+    setState((prev) => {
+      if (prev.phase === 'trick_complete') {
+        return collectCompletedTrick(prev);
+      }
+      if (prev.phase === 'hand_complete') {
+        setSeatCallouts({});
+        soundEngine.playDeckSplit();
+        hapticsEngine.pulseDeckTension(0.45);
+        return startNextHand(prev);
+      }
+      if (prev.phase === 'match_complete') {
+        setSeatCallouts({});
+        soundEngine.playDeckSplit();
+        hapticsEngine.pulseDeckTension(0.5);
+        return createEuchreMatch({ options: prev.options });
+      }
+      return prev;
+    });
+  }, []);
+
+  const handleNewMatch = useCallback(() => {
+    setSeatCallouts({});
+    setGoAloneChecked(false);
+    soundEngine.playDeckSplit();
+    hapticsEngine.pulseDeckTension(0.45);
+    setState((prev) => createEuchreMatch({ options: prev.options }));
+  }, []);
+
+  const handleToggleStickTheDealer = useCallback(() => {
+    setState((prev) => ({
+      ...prev,
+      options: {
+        ...prev.options,
+        stickTheDealer: !prev.options.stickTheDealer,
+      },
+    }));
+    soundEngine.playCardDeal(0);
+  }, []);
+
+  const southHand = state.hands.south;
+  const ledSuit = getCurrentLedSuit(state);
+  const legalPlayIds = useMemo(() => {
+    if (state.phase === 'dealer_discard' && state.turnSeat === 'south') {
+      return new Set(southHand.map((c) => c.id));
+    }
+    if (state.phase === 'playing' && state.turnSeat === 'south') {
+      return new Set(getLegalPlays(southHand, ledSuit, state.trump).map((c) => c.id));
+    }
+    return new Set<string>();
+  }, [ledSuit, southHand, state.phase, state.trump, state.turnSeat]);
+
+  // Register Gamepad actions when Euchre table is active
+  useEffect(() => {
+    if (!isActive) return;
+    registerGamepadActions({
+      primary: () => {
+        if (state.phase === 'trick_complete' || state.phase === 'hand_complete' || state.phase === 'match_complete') {
+          handleAdvanceTrickOrHand();
+          return;
+        }
+        if (state.turnSeat !== 'south') return;
+        if (state.phase === 'bidding_r1') {
+          handlePlayerOrderUp();
+          return;
+        }
+        if (state.phase === 'playing' || state.phase === 'dealer_discard') {
+          const target = southHand[selectedHandIndex] ?? southHand[0];
+          if (target) handlePlayerCardAction(target);
+        }
+      },
+      secondary: () => {
+        if (state.turnSeat !== 'south') return;
+        if (state.phase === 'bidding_r1') handlePlayerPassR1();
+        else if (state.phase === 'bidding_r2') handlePlayerPassR2();
+      },
+      tertiary: () => {
+        if (state.phase === 'bidding_r1' || state.phase === 'bidding_r2') {
+          setGoAloneChecked((v) => !v);
+        }
+      },
+      reset: () => handleNewMatch(),
+      dpadLeft: () => {
+        if (southHand.length > 0) {
+          setSelectedHandIndex((i) => (i - 1 + southHand.length) % southHand.length);
+        }
+      },
+      dpadRight: () => {
+        if (southHand.length > 0) {
+          setSelectedHandIndex((i) => (i + 1) % southHand.length);
+        }
+      },
+    });
+  }, [
+    handleAdvanceTrickOrHand,
+    handleNewMatch,
+    handlePlayerCardAction,
+    handlePlayerOrderUp,
+    handlePlayerPassR1,
+    handlePlayerPassR2,
+    isActive,
+    registerGamepadActions,
+    selectedHandIndex,
+    southHand,
+    state.phase,
+    state.turnSeat,
+  ]);
+
+  // Keyboard shortcuts while Euchre Table is active (1–6 plays card, ArrowLeft/Right selects, P passes, Enter confirms)
+  useEffect(() => {
+    if (!isActive || rulesOpen) return;
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (document.querySelector('[role="dialog"]')) return;
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
+
+      const key = e.key.toLowerCase();
+      if (key >= '1' && key <= '6') {
+        const idx = Number(key) - 1;
+        const card = southHand[idx];
+        if (card) {
+          e.preventDefault();
+          setSelectedHandIndex(idx);
+          handlePlayerCardAction(card);
+        }
+        return;
+      }
+
+      if (e.key === 'ArrowLeft' && southHand.length > 0) {
+        e.preventDefault();
+        setSelectedHandIndex((i) => (i - 1 + southHand.length) % southHand.length);
+        return;
+      }
+      if (e.key === 'ArrowRight' && southHand.length > 0) {
+        e.preventDefault();
+        setSelectedHandIndex((i) => (i + 1) % southHand.length);
+        return;
+      }
+
+      if (key === 'p' && state.turnSeat === 'south') {
+        if (state.phase === 'bidding_r1') {
+          e.preventDefault();
+          handlePlayerPassR1();
+        } else if (state.phase === 'bidding_r2') {
+          e.preventDefault();
+          handlePlayerPassR2();
+        }
+        return;
+      }
+
+      if (e.key === 'Enter' && !(target instanceof HTMLButtonElement)) {
+        if (
+          state.phase === 'trick_complete' ||
+          state.phase === 'hand_complete' ||
+          state.phase === 'match_complete'
+        ) {
+          e.preventDefault();
+          handleAdvanceTrickOrHand();
+        } else if (
+          state.turnSeat === 'south' &&
+          (state.phase === 'playing' || state.phase === 'dealer_discard')
+        ) {
+          const card = southHand[selectedHandIndex];
+          if (card) {
+            e.preventDefault();
+            handlePlayerCardAction(card);
+          }
+        }
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [
+    handleAdvanceTrickOrHand,
+    handlePlayerCardAction,
+    handlePlayerPassR1,
+    handlePlayerPassR2,
+    isActive,
+    rulesOpen,
+    selectedHandIndex,
+    southHand,
+    state.phase,
+    state.turnSeat,
+  ]);
+
+  const southPrompt = useMemo(() => {
+    if (state.phase === 'bidding_r1') {
+      return state.turnSeat === 'south'
+        ? state.dealer === 'south'
+          ? `Your call — pick up ${state.upcard?.name ?? ''} or pass`
+          : `Your bid — order ${state.upcard?.name ?? ''} up to ${EUCHRE_SEAT_META[state.dealer].shortLabel} or pass`
+        : `${EUCHRE_SEAT_META[state.turnSeat].name} is considering ${state.upcard?.name ?? 'the turn-up'}…`;
+    }
+    if (state.phase === 'dealer_discard') {
+      return state.turnSeat === 'south'
+        ? 'Choose 1 card from your hand below to discard into the kitty'
+        : `${EUCHRE_SEAT_META[state.dealer].name} is choosing a discard…`;
+    }
+    if (state.phase === 'bidding_r2') {
+      if (state.turnSeat === 'south') {
+        return state.dealer === 'south' && state.options.stickTheDealer
+          ? `Stick the Dealer — choose a trump suit other than ${state.turnedDownSuit}`
+          : `Name any trump suit other than ${state.turnedDownSuit}, or pass`;
+      }
+      return `${EUCHRE_SEAT_META[state.turnSeat].name} is considering trump…`;
+    }
+    if (state.phase === 'playing') {
+      if (state.sittingOutSeat === 'south') {
+        return `${EUCHRE_SEAT_META[state.aloneSeat!].name} is going alone — sitting this hand out`;
+      }
+      if (state.turnSeat === 'south') {
+        if (!ledSuit) return 'Your lead — play any card from your hand';
+        const hasLed = southHand.some((c) => getEffectiveSuit(c, state.trump) === ledSuit);
+        return hasLed
+          ? `Follow suit — play a ${ledSuit} card`
+          : `Void in ${ledSuit} — trump or discard any card`;
+      }
+      return `Waiting for ${EUCHRE_SEAT_META[state.turnSeat].name}…`;
+    }
+    if (state.phase === 'trick_complete' && state.lastTrickWinner) {
+      return `${EUCHRE_SEAT_META[state.lastTrickWinner].name} takes the trick`;
+    }
+    if (state.phase === 'hand_complete' && state.lastHandSummary) {
+      return state.lastHandSummary.headline;
+    }
+    if (state.phase === 'match_complete') {
+      return state.matchWinner === 'us'
+        ? 'Victory — Your partnership reached 10 points'
+        : 'Match Complete — Silas Pike & Mrs. Vale reached 10 points';
+    }
+    return '';
+  }, [
+    ledSuit,
+    southHand,
+    state.aloneSeat,
+    state.dealer,
+    state.lastHandSummary,
+    state.lastTrickWinner,
+    state.matchWinner,
+    state.options.stickTheDealer,
+    state.phase,
+    state.sittingOutSeat,
+    state.trump,
+    state.turnedDownSuit,
+    state.turnSeat,
+    state.upcard,
+  ]);
+
+  const trickBySeat = useMemo(() => {
+    const map: Partial<Record<EuchreSeat, PlayingCard>> = {};
+    for (const p of state.currentTrick) {
+      map[p.seat] = p.card;
+    }
+    return map;
+  }, [state.currentTrick]);
+
+  const handScale = isDesktop ? 0.66 : 0.48;
+  const handOverlapPx = isDesktop
+    ? southHand.length > 5
+      ? -28
+      : -18
+    : southHand.length > 5
+      ? -40
+      : -32;
+  const trickScale = isDesktop ? 0.56 : 0.44;
+  const upcardScale = isDesktop ? 0.6 : 0.5;
+
+  const isSouthPlayingTurn =
+    state.turnSeat === 'south' &&
+    (state.phase === 'playing' || (state.phase === 'dealer_discard' && state.dealer === 'south'));
+
+  const renderSeatPlate = (seat: Exclude<EuchreSeat, 'south'>, compact = false) => {
+    const meta = EUCHRE_SEAT_META[seat];
+    const isTurn =
+      state.turnSeat === seat &&
+      state.phase !== 'trick_complete' &&
+      state.phase !== 'hand_complete' &&
+      state.phase !== 'match_complete';
+    const isDealer = state.dealer === seat;
+    const isMaker = state.makerSeat === seat;
+    const isSittingOut = state.sittingOutSeat === seat;
+    const callout = seatCallouts[seat];
+
+    return (
+      <div
+        className={`flex flex-col items-center text-center transition-opacity duration-200 ${
+          isSittingOut ? 'opacity-45' : ''
+        }`}
+      >
+        <MiniOpponentFan
+          count={state.hands[seat].length}
+          orientation={compact ? 'vertical' : 'horizontal'}
+          dimmed={isSittingOut}
+        />
+        <div
+          className={`mt-1.5 border-b pb-0.5 transition-colors ${
+            isTurn
+              ? 'border-[#E6C580]'
+              : 'border-transparent'
+          }`}
+        >
+          <p className="font-display text-xs sm:text-sm font-semibold text-[#FAF7F0]">
+            {meta.name}
+          </p>
+        </div>
+        <p className="mt-0.5 font-mono text-[10px] tracking-[0.08em] text-[#B9C8C0]">
+          {meta.role}
+          {isDealer ? ' · Dealer' : ''}
+          {isMaker ? ` · ${state.aloneSeat === seat ? 'Alone' : 'Maker'}` : ''}
+        </p>
+        {callout && (
+          <p
+            aria-live="off"
+            className="mt-0.5 font-mono text-[10.5px] font-medium text-[#F4D898]"
+          >
+            “{callout}”
+          </p>
+        )}
+      </div>
+    );
+  };
+
+  const renderTrickSlot = (seat: EuchreSeat, positionClass: string) => {
+    const played = trickBySeat[seat];
+    const isWinner = state.phase === 'trick_complete' && state.lastTrickWinner === seat;
+    const isSittingOut = state.sittingOutSeat === seat;
+    const width = Math.round(176 * trickScale);
+    const height = Math.round(248 * trickScale);
+
+    if (isSittingOut && !played) {
+      return null;
+    }
+
+    return (
+      <div
+        className={`absolute flex flex-col items-center ${positionClass}`}
+        style={{ width }}
+      >
+        {played ? (
+          <div
+            className={`card-deal-in rounded-[9px] transition-all duration-200 ${
+              isWinner
+                ? 'ring-2 ring-[#F2C974] shadow-[0_0_24px_rgba(242,201,116,0.42)] scale-[1.04]'
+                : 'shadow-[0_10px_20px_rgba(0,0,0,0.48)]'
+            }`}
+          >
+            <ScaledEuchreFace card={played} scale={trickScale} />
+          </div>
+        ) : (
+          <div
+            className="rounded-[9px] border border-dashed border-[#C89B54]/22 bg-black/10"
+            style={{ width, height }}
+            aria-hidden="true"
+          />
+        )}
+      </div>
+    );
+  };
+
+  return (
+    <div className="flex flex-col gap-3.5 sm:gap-4" data-testid="euchre-table">
+      {isActive && (
+        <div className="sr-only" aria-live="polite" aria-atomic="true">
+          {announcement}
+        </div>
+      )}
+
+      {/* Slim Unboxed Parlor Scoreboard & House Options Bar (zero pills) */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#FAF7F0]/10 pb-3">
+        <div
+          className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm text-[#DCE6E0]"
+          data-testid="euchre-scoreboard"
+        >
+          <span className="font-medium text-[#FAF7F0]">
+            You &amp; Aunt Rue{' '}
+            <strong className="ml-1 font-mono text-sm sm:text-base text-[#F4D898] tabular-nums">
+              {state.scores.us}
+            </strong>
+            <span className="font-mono text-xs text-[#B9C8C0]">/{state.options.targetScore}</span>
+          </span>
+          <span aria-hidden="true" className="text-[#C89B54]/55">·</span>
+          <span className="font-medium text-[#E4DFD4]">
+            Silas &amp; Mrs. Vale{' '}
+            <strong className="ml-1 font-mono text-sm sm:text-base text-[#FAF7F0] tabular-nums">
+              {state.scores.them}
+            </strong>
+            <span className="font-mono text-xs text-[#B9C8C0]">/{state.options.targetScore}</span>
+          </span>
+          <span aria-hidden="true" className="text-[#C89B54]/55">·</span>
+          <span className="font-mono text-xs text-[#C6D2CC] tabular-nums">
+            Hand {state.handNumber}
+          </span>
+          {state.trump && (
+            <>
+              <span aria-hidden="true" className="text-[#C89B54]/55">·</span>
+              <span className="inline-flex items-center gap-1.5 font-medium text-[#F4D898]">
+                <EuchreSuitGlyph suit={state.trump} className="h-3.5 w-3.5" />
+                <span>
+                  {state.trump} trump
+                  {state.aloneSeat ? ` (${EUCHRE_SEAT_META[state.aloneSeat].shortLabel} alone)` : ''}
+                </span>
+              </span>
+              <span aria-hidden="true" className="text-[#C89B54]/55">·</span>
+              <span className="font-mono text-xs text-[#DCE6E0] tabular-nums">
+                Tricks {state.tricksWon.us}–{state.tricksWon.them}
+              </span>
+            </>
+          )}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={handleToggleStickTheDealer}
+            aria-pressed={state.options.stickTheDealer}
+            title="When enabled, the dealer cannot pass a second round and must name trump"
+            className={`rr-btn-secondary min-h-[40px] px-3 py-1.5 text-xs ${
+              state.options.stickTheDealer
+                ? '!border-[#C89B54]/65 !text-[#F4D898]'
+                : ''
+            }`}
+          >
+            {state.options.stickTheDealer ? (
+              <Check className="h-3.5 w-3.5 text-[#E6C580]" aria-hidden="true" />
+            ) : null}
+            <span>Stick Dealer: {state.options.stickTheDealer ? 'On' : 'Off'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setRulesOpen(true)}
+            className="rr-btn-secondary min-h-[40px] px-3 py-1.5 text-xs"
+          >
+            <BookOpen className="h-3.5 w-3.5 text-[#E6C580]" aria-hidden="true" />
+            <span>Rules</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleNewMatch}
+            className="rr-btn-ghost min-h-[40px] px-3 py-1.5 text-xs"
+          >
+            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>New Match</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Main Felt Parlor Table */}
+      <TableFrame theme={tableTheme} ariaLabel="Four-seat Euchre table">
+        <div className="flex flex-col justify-between gap-4 sm:gap-5">
+          {/* North Partner Seat */}
+          <div className="flex justify-center">
+            {renderSeatPlate('north')}
+          </div>
+
+          {/* Middle Tier: West Opponent — Center Felt Arena — East Opponent */}
+          <div className="grid grid-cols-2 items-center gap-3 md:grid-cols-[136px_1fr_136px] md:gap-4">
+            <div className="order-1 flex justify-center md:order-1">
+              {renderSeatPlate('west', true)}
+            </div>
+
+            <div className="order-2 flex justify-center md:order-3">
+              {renderSeatPlate('east', true)}
+            </div>
+
+            {/* Center Trick & Bidding Arena */}
+            <div
+              className="order-3 col-span-2 flex min-h-[250px] sm:min-h-[300px] flex-col items-center justify-center rounded-2xl border px-3 py-4 sm:px-5 sm:py-5 md:order-2 md:col-span-1"
+              style={{
+                backgroundColor: themeConfig.arenaInnerBg,
+                borderColor: themeConfig.accentBorder,
+              }}
+            >
+              {/* 1. Round 1 Bidding: Kitty + Turn-Up Card */}
+              {state.phase === 'bidding_r1' && state.upcard && (
+                <div className="flex flex-col items-center gap-4 text-center">
+                  <div className="flex items-center justify-center gap-4 sm:gap-6">
+                    <div className="hidden sm:flex flex-col items-center gap-1.5" aria-hidden="true">
+                      <div
+                        className="relative"
+                        style={{
+                          width: Math.round(176 * upcardScale),
+                          height: Math.round(248 * upcardScale),
+                        }}
+                      >
+                        <div className="absolute inset-0 translate-x-1 translate-y-1 rounded-[10px] border border-[#C5B08B]/60 bg-[#E6DCC6]" />
+                        <CardBackArt deckType="euchre" className="relative h-full w-full shadow-[0_10px_20px_rgba(0,0,0,0.45)]" />
+                      </div>
+                      <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#B9C8C0]">
+                        Kitty ({state.kitty.length})
+                      </span>
+                    </div>
+
+                    <div className="flex flex-col items-center gap-1.5">
+                      <div className="card-deal-in rounded-[10px] ring-1 ring-[#D4AB60]/55 shadow-[0_14px_26px_rgba(0,0,0,0.52)]">
+                        <ScaledEuchreFace card={state.upcard} scale={upcardScale} />
+                      </div>
+                      <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#F4D898]">
+                        Turn-Up · {state.upcard.suit}
+                      </span>
+                    </div>
+                  </div>
+
+                  {state.turnSeat === 'south' ? (
+                    <div className="flex flex-col items-center gap-2.5">
+                      <div className="flex flex-wrap items-center justify-center gap-2.5">
+                        <button
+                          type="button"
+                          onClick={handlePlayerOrderUp}
+                          data-testid="euchre-order-up-btn"
+                          className="rr-btn-primary min-h-[40px] px-4 py-2 text-xs sm:text-sm"
+                        >
+                          <EuchreSuitGlyph suit={state.upcard.suit} className="h-4 w-4" />
+                          <span>
+                            {state.dealer === 'south'
+                              ? `Pick Up ${state.upcard.suit}`
+                              : `Order Up ${state.upcard.suit}`}
+                          </span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handlePlayerPassR1}
+                          data-testid="euchre-pass-r1-btn"
+                          className="rr-btn-secondary min-h-[40px] px-4 py-2 text-xs sm:text-sm"
+                        >
+                          Pass
+                        </button>
+                      </div>
+                      <label className="inline-flex min-h-[36px] cursor-pointer items-center gap-2 text-xs text-[#DCE6E0] select-none">
+                        <input
+                          type="checkbox"
+                          checked={goAloneChecked}
+                          onChange={(e) => setGoAloneChecked(e.target.checked)}
+                          className="h-4 w-4 rounded border-[#C89B54]/60 bg-black/30 accent-[#C89B54]"
+                        />
+                        <span>Go Alone (partner sits out for 4 pts on a sweep)</span>
+                      </label>
+                    </div>
+                  ) : (
+                    <p className="font-display text-sm text-[#E8DFCB]">{southPrompt}</p>
+                  )}
+                </div>
+              )}
+
+              {/* 2. Dealer Discard Prompt */}
+              {state.phase === 'dealer_discard' && (
+                <div className="flex max-w-md flex-col items-center gap-2.5 text-center">
+                  {state.trump && <EuchreSuitGlyph suit={state.trump} className="h-8 w-8" />}
+                  <h2 className="font-display text-lg font-semibold text-[#FAF7F0]">
+                    {state.trump} is Trump
+                  </h2>
+                  <p className="text-xs sm:text-sm text-[#DCE6E0]">{southPrompt}</p>
+                </div>
+              )}
+
+              {/* 3. Round 2 Bidding: Pick a Remaining Suit */}
+              {state.phase === 'bidding_r2' && (
+                <div className="flex flex-col items-center gap-3.5 text-center">
+                  <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#B9C8C0]">
+                    Round 2 · {state.turnedDownSuit} Turned Down
+                  </p>
+                  {state.turnSeat === 'south' ? (
+                    <div className="flex flex-col items-center gap-3">
+                      <div className="flex flex-wrap items-center justify-center gap-2">
+                        {EUCHRE_SUITS.filter((s) => s !== state.turnedDownSuit).map((suit) => (
+                          <button
+                            key={suit}
+                            type="button"
+                            onClick={() => handlePlayerCallR2(suit)}
+                            data-testid={`euchre-call-${suit.toLowerCase()}`}
+                            className="rr-btn-secondary min-h-[40px] px-3.5 py-2 text-xs sm:text-sm !border-[#C89B54]/45 hover:!border-[#D4AB60]"
+                          >
+                            <EuchreSuitGlyph suit={suit} className="h-4 w-4" />
+                            <span>{suit}</span>
+                          </button>
+                        ))}
+                        {!(state.dealer === 'south' && state.options.stickTheDealer) && (
+                          <button
+                            type="button"
+                            onClick={handlePlayerPassR2}
+                            data-testid="euchre-pass-r2-btn"
+                            className="rr-btn-ghost min-h-[40px] px-3.5 py-2 text-xs sm:text-sm"
+                          >
+                            Pass
+                          </button>
+                        )}
+                      </div>
+                      <label className="inline-flex min-h-[36px] cursor-pointer items-center gap-2 text-xs text-[#DCE6E0] select-none">
+                        <input
+                          type="checkbox"
+                          checked={goAloneChecked}
+                          onChange={(e) => setGoAloneChecked(e.target.checked)}
+                          className="h-4 w-4 rounded border-[#C89B54]/60 bg-black/30 accent-[#C89B54]"
+                        />
+                        <span>Go Alone (partner sits out)</span>
+                      </label>
+                      {state.dealer === 'south' && state.options.stickTheDealer && (
+                        <p className="text-[11px] text-[#F4D898]">
+                          Stick the Dealer is active — choose one of the three remaining suits.
+                        </p>
+                      )}
+                    </div>
+                  ) : (
+                    <p className="font-display text-sm text-[#E8DFCB]">{southPrompt}</p>
+                  )}
+                </div>
+              )}
+
+              {/* 4. Trick Play & Trick Completion Diamond */}
+              {(state.phase === 'playing' || state.phase === 'trick_complete') && (
+                <div className="flex w-full flex-col items-center gap-2">
+                  <div
+                    className="relative mx-auto h-[238px] w-[264px] sm:h-[292px] sm:w-[330px]"
+                    onClick={state.phase === 'trick_complete' ? handleAdvanceTrickOrHand : undefined}
+                  >
+                    {/* Subtle engraved brass trick ring */}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute left-1/2 top-1/2 h-[142px] w-[142px] sm:h-[178px] sm:w-[178px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#C89B54]/20"
+                    />
+                    {state.trump && (
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 opacity-20"
+                      >
+                        <EuchreSuitGlyph suit={state.trump} className="h-9 w-9" />
+                      </div>
+                    )}
+
+                    {renderTrickSlot('north', 'left-1/2 top-0 -translate-x-1/2')}
+                    {renderTrickSlot('west', 'left-0 top-1/2 -translate-y-1/2')}
+                    {renderTrickSlot('east', 'right-0 top-1/2 -translate-y-1/2')}
+                    {renderTrickSlot('south', 'left-1/2 bottom-0 -translate-x-1/2')}
+                  </div>
+
+                  {state.phase === 'trick_complete' && state.lastTrickWinner ? (
+                    <button
+                      type="button"
+                      onClick={handleAdvanceTrickOrHand}
+                      className="mt-1 inline-flex min-h-[36px] items-center gap-2 font-mono text-[11px] uppercase tracking-[0.12em] text-[#F4D898] hover:text-[#FAF7F0] transition-colors"
+                    >
+                      <span>{EUCHRE_SEAT_META[state.lastTrickWinner].name} won the trick</span>
+                      <span aria-hidden="true" className="text-[#C89B54]">·</span>
+                      <span className="underline underline-offset-4">Continue</span>
+                    </button>
+                  ) : (
+                    <p className="font-mono text-[11px] text-[#B9C8C0] tabular-nums">
+                      Trick {state.completedTricks.length + 1} of 5
+                      {ledSuit ? ` · Led ${ledSuit}` : ''}
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {/* 5. Hand Complete / Match Complete Plaque */}
+              {(state.phase === 'hand_complete' || state.phase === 'match_complete') &&
+                state.lastHandSummary && (
+                  <div
+                    className="flex max-w-md flex-col items-center gap-3 text-center"
+                    data-testid="euchre-hand-summary"
+                  >
+                    {state.phase === 'match_complete' && (
+                      <Sparkles className="h-6 w-6 text-[#E6C580]" aria-hidden="true" />
+                    )}
+                    <div>
+                      <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#C89B54]">
+                        {state.phase === 'match_complete'
+                          ? 'Match Complete'
+                          : `Hand ${state.lastHandSummary.handNumber} Complete`}
+                      </p>
+                      <h2 className="mt-1 font-display text-xl sm:text-2xl font-semibold text-[#FAF7F0]">
+                        {state.phase === 'match_complete'
+                          ? state.matchWinner === 'us'
+                            ? 'Your Partnership Wins!'
+                            : 'Silas Pike & Mrs. Vale Win'
+                          : state.lastHandSummary.headline}
+                      </h2>
+                    </div>
+
+                    <p className="text-xs sm:text-sm text-[#DCE6E0]">
+                      {state.lastHandSummary.detail}
+                    </p>
+
+                    <div className="flex flex-wrap items-center justify-center gap-2 font-mono text-xs text-[#F4D898] tabular-nums">
+                      <span>
+                        Score: {state.scores.us} – {state.scores.them}
+                      </span>
+                      <span aria-hidden="true" className="text-[#C89B54]/55">·</span>
+                      <span>
+                        Tricks: {state.lastHandSummary.tricksWon.us} –{' '}
+                        {state.lastHandSummary.tricksWon.them}
+                      </span>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={handleAdvanceTrickOrHand}
+                      data-testid="euchre-next-hand-btn"
+                      className="rr-btn-primary mt-1 min-h-[42px] px-5 py-2.5 text-sm"
+                    >
+                      {state.phase === 'match_complete' ? 'Play New Match' : 'Deal Next Hand'}
+                    </button>
+                  </div>
+                )}
+            </div>
+          </div>
+
+          {/* South (You) Hand & Turn Prompt */}
+          <div className="flex flex-col items-center gap-2.5 pt-1">
+            <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-0.5 text-center">
+              <span
+                className={`font-display text-sm font-semibold text-[#FAF7F0] border-b pb-0.5 ${
+                  state.turnSeat === 'south' &&
+                  state.phase !== 'trick_complete' &&
+                  state.phase !== 'hand_complete' &&
+                  state.phase !== 'match_complete'
+                    ? 'border-[#E6C580]'
+                    : 'border-transparent'
+                }`}
+              >
+                You (South)
+              </span>
+              {state.dealer === 'south' && (
+                <>
+                  <span aria-hidden="true" className="text-[#C89B54]/60">·</span>
+                  <span className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#E6C580]">
+                    Dealer
+                  </span>
+                </>
+              )}
+              {state.makerSeat === 'south' && (
+                <>
+                  <span aria-hidden="true" className="text-[#C89B54]/60">·</span>
+                  <span className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#F4D898]">
+                    {state.aloneSeat === 'south' ? 'Going Alone' : 'Trump Maker'}
+                  </span>
+                </>
+              )}
+              <span aria-hidden="true" className="text-[#C89B54]/60">·</span>
+              <span className="text-xs text-[#DCE6E0]">{southPrompt}</span>
+            </div>
+
+            {/* Interactive Fanned Hand */}
+            <div
+              className="flex items-end justify-center pt-3 pb-2"
+              role="group"
+              aria-label="Your Euchre hand"
+            >
+              {southHand.length === 0 ? (
+                <p className="py-10 font-mono text-xs uppercase tracking-[0.14em] text-[#B9C8C0]/70">
+                  No cards remaining in hand
+                </p>
+              ) : (
+                southHand.map((card, idx) => {
+                  const isLegal = legalPlayIds.has(card.id);
+                  const isTrumpCard =
+                    state.trump !== null && getEffectiveSuit(card, state.trump) === state.trump;
+                  const rightBower = isRightBower(card, state.trump);
+                  const leftBower = isLeftBower(card, state.trump);
+                  const isDisabled = !isSouthPlayingTurn || !isLegal;
+                  const mid = (southHand.length - 1) / 2;
+                  const offset = idx - mid;
+                  const isKeyboardFocused = isSouthPlayingTurn && isLegal && idx === selectedHandIndex;
+
+                  const bowerNote = rightBower
+                    ? 'Right Bower (highest trump)'
+                    : leftBower
+                      ? `Left Bower (counts as ${state.trump})`
+                      : isTrumpCard
+                        ? `Trump (${state.trump})`
+                        : '';
+
+                  const actionTitle = !isSouthPlayingTurn
+                    ? `${card.name}${bowerNote ? ` · ${bowerNote}` : ''}`
+                    : isLegal
+                      ? state.phase === 'dealer_discard'
+                        ? `Discard ${card.name}`
+                        : `Play ${card.name}${bowerNote ? ` · ${bowerNote}` : ''}`
+                      : `Cannot play ${card.name} — must follow ${ledSuit}`;
+
+                  return (
+                    <div
+                      key={card.id}
+                      className="flex flex-col items-center transition-[transform,opacity] duration-200"
+                      style={{
+                        marginLeft: idx === 0 ? 0 : handOverlapPx,
+                        zIndex: isKeyboardFocused ? 30 : idx + 1,
+                        transform: `translateY(${Math.abs(offset) * 3}px) rotate(${offset * 2.2}deg)`,
+                      }}
+                    >
+                      <button
+                        type="button"
+                        disabled={isDisabled}
+                        onClick={() => handlePlayerCardAction(card)}
+                        onMouseEnter={() => setSelectedHandIndex(idx)}
+                        title={actionTitle}
+                        aria-label={actionTitle}
+                        data-testid={`euchre-hand-card-${idx}`}
+                        className={`group relative rounded-[10px] transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6C580] ${
+                          isSouthPlayingTurn
+                            ? isLegal
+                              ? `cursor-pointer hover:-translate-y-3.5 hover:z-30 ${
+                                  isKeyboardFocused
+                                    ? '-translate-y-2.5 ring-2 ring-[#E6C580]'
+                                    : isTrumpCard
+                                      ? 'ring-1 ring-[#D4AB60]/70'
+                                      : ''
+                                }`
+                              : 'cursor-not-allowed opacity-45 saturate-75'
+                            : isTrumpCard
+                              ? 'ring-1 ring-[#D4AB60]/45'
+                              : ''
+                        }`}
+                      >
+                        <ScaledEuchreFace card={card} scale={handScale} />
+                      </button>
+                      {(rightBower || leftBower) && (
+                        <span className="mt-1 font-mono text-[9.5px] uppercase tracking-[0.1em] text-[#F4D898]">
+                          {rightBower ? 'Right' : 'Left'}
+                        </span>
+                      )}
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          </div>
+        </div>
+      </TableFrame>
+
+      {/* Quiet Keyboard & Rules Strip */}
+      <p className="text-center text-[11px] text-[#B9C8C0]">
+        Keys: 1–6 play card · ← / → select card · P pass · Enter confirm · Left Bower (same-color Jack) counts as trump
+      </p>
+
+      {/* Euchre Parlor Rules Modal */}
+      {rulesOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/48 p-4 backdrop-blur-[5px]"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="euchre-rules-heading"
+          onClick={() => setRulesOpen(false)}
+        >
+          <div
+            ref={rulesModalRef}
+            tabIndex={-1}
+            className="w-full max-w-xl rounded-2xl border border-[#C89B54]/30 bg-[#0B0B0D]/80 p-6 text-[#F5F1E6] shadow-[0_24px_64px_rgba(0,0,0,0.75)] backdrop-blur-2xl focus:outline-none"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-4 border-b border-[#FAF7F0]/10 pb-3.5">
+              <div>
+                <h2
+                  id="euchre-rules-heading"
+                  className="font-display text-xl font-semibold text-[#FAF7F0]"
+                >
+                  Parlor Euchre Rules
+                </h2>
+                <p className="mt-0.5 text-xs text-[#B9C8C0]">
+                  24-card partnership trick-taking · First team to 10 points wins
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setRulesOpen(false)}
+                aria-label="Close Euchre rules"
+                className="flex h-9 w-9 items-center justify-center rounded-lg text-[#C9C3B4] hover:bg-[#FAF7F0]/10 hover:text-[#FAF7F0] transition-colors"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="mt-4 space-y-3 text-xs sm:text-sm leading-relaxed text-[#D8E2DD]">
+              <div>
+                <h3 className="font-display text-sm font-semibold text-[#F4D898]">
+                  Bowers &amp; Trump Hierarchy
+                </h3>
+                <p className="mt-0.5">
+                  The <strong>Right Bower</strong> (Jack of the trump suit) is the highest card, followed by the{' '}
+                  <strong>Left Bower</strong> (the Jack of the same color, which counts strictly as a member of the trump suit). Remaining trump cards rank A, K, Q, 10, 9.
+                </p>
+              </div>
+              <div>
+                <h3 className="font-display text-sm font-semibold text-[#F4D898]">
+                  Two Bidding Rounds
+                </h3>
+                <p className="mt-0.5">
+                  In Round 1, players either <strong>Order Up</strong> the turned-up card (the dealer picks it up and discards one card) or pass. If all four pass, Round 2 lets each seat name any of the three remaining suits. When <strong>Stick the Dealer</strong> is on, the dealer cannot pass a second round.
+                </p>
+              </div>
+              <div>
+                <h3 className="font-display text-sm font-semibold text-[#F4D898]">
+                  Going Alone &amp; Scoring
+                </h3>
+                <p className="mt-0.5">
+                  Check <strong>Go Alone</strong> while naming trump to play 1-vs-2 without your partner. Makers score <strong>+1</strong> for 3–4 tricks, <strong>+2</strong> for a 5-trick sweep (March), or <strong>+4</strong> for a lone sweep. If defenders take 3+ tricks, they score a <strong>Euchre (+2)</strong>.
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-5 flex justify-end border-t border-[#FAF7F0]/10 pt-4">
+              <button
+                type="button"
+                onClick={() => setRulesOpen(false)}
+                className="rr-btn-primary min-h-[40px] px-4 py-2 text-xs"
+              >
+                Back to Table
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
