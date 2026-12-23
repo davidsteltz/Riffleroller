@@ -126,6 +126,7 @@ export const RifflerollerWordmark: React.FC<RifflerollerWordmarkProps> = ({
 
   return (
     <span
+      data-arrival-glint={variant === 'foyer' ? 'true' : undefined}
       className={`wordmark-display group/wm inline-flex items-center whitespace-nowrap shrink-0 ${sizeClass} ${className}`}
     >
       <RRVectorMonogram

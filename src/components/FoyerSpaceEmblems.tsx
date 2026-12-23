@@ -26,14 +26,23 @@ const PlateCornerMarks: React.FC = () => (
  * Classical arched print niche, flanking framed plate bays, lantern finial,
  * and an open archival folio ledger over subtle geometric compass lines.
  */
-export const GalleryHallEmblem: React.FC = () => (
+export const GalleryHallEmblem: React.FC = () => {
+  const glowId = React.useId().replace(/:/g, '');
+  return (
   <svg
     viewBox="0 0 320 180"
     fill="none"
     role="img"
     aria-label="Minimal engraved emblem of the arched Gallery Hall and open archive folio"
-    className="h-full w-full text-[#DFC07D] transition-transform duration-300 ease-out group-hover:scale-[1.025]"
+    className="foyer-emblem-svg h-full w-full"
   >
+    <defs>
+      <radialGradient id={`gallery-lantern-glow-${glowId}`} cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stopColor="#FFE5A3" stopOpacity="0.46" />
+        <stop offset="38%" stopColor="#E6B966" stopOpacity="0.18" />
+        <stop offset="100%" stopColor="#C89B54" stopOpacity="0" />
+      </radialGradient>
+    </defs>
     <PlateCornerMarks />
 
     {/* Subtle astrolabe-echo construction geometry behind the arch */}
@@ -101,29 +110,41 @@ export const GalleryHallEmblem: React.FC = () => (
       {/* Fine recessed coffered hatching inside upper arch */}
       <path d="M 122 52 A 40 40 0 0 1 198 52" strokeOpacity="0.2" strokeWidth="0.65" strokeDasharray="3 3" />
 
-      {/* Suspended parlor gallery lantern */}
-      <line x1="160" y1="28" x2="160" y2="54" strokeOpacity="0.65" strokeWidth="0.85" />
-      <polygon
-        points="160,54 166,62 160,70 154,62"
-        fill="currentColor"
-        fillOpacity="0.14"
-        stroke="currentColor"
-        strokeOpacity="0.82"
-        strokeWidth="1"
+      {/* Warm lamplight halo blooming on hover / focus / selection */}
+      <circle
+        cx="160"
+        cy="62"
+        r="36"
+        fill={`url(#gallery-lantern-glow-${glowId})`}
+        stroke="none"
+        className="foyer-emblem-part foyer-gallery-glow"
       />
-      <circle cx="160" cy="62" r="1.8" fill="currentColor" fillOpacity="0.85" />
-      {/* Faint lamplight rays */}
-      <g strokeOpacity="0.28" strokeWidth="0.65">
-        <line x1="160" y1="74" x2="160" y2="82" />
-        <line x1="150" y1="70" x2="144" y2="76" />
-        <line x1="170" y1="70" x2="176" y2="76" />
-        <line x1="148" y1="62" x2="140" y2="62" />
-        <line x1="172" y1="62" x2="180" y2="62" />
+
+      {/* Suspended parlor gallery lantern */}
+      <g className="foyer-emblem-part foyer-gallery-lantern">
+        <line x1="160" y1="28" x2="160" y2="54" strokeOpacity="0.65" strokeWidth="0.85" />
+        <polygon
+          points="160,54 166,62 160,70 154,62"
+          fill="currentColor"
+          fillOpacity="0.18"
+          stroke="currentColor"
+          strokeOpacity="0.88"
+          strokeWidth="1"
+        />
+        <circle cx="160" cy="62" r="2" fill="currentColor" fillOpacity="0.92" />
+        {/* Lamplight rays */}
+        <g strokeOpacity="0.6" strokeWidth="0.75" className="foyer-emblem-part foyer-gallery-rays">
+          <line x1="160" y1="74" x2="160" y2="84" />
+          <line x1="150" y1="70" x2="143" y2="77" />
+          <line x1="170" y1="70" x2="177" y2="77" />
+          <line x1="148" y1="62" x2="138" y2="62" />
+          <line x1="172" y1="62" x2="182" y2="62" />
+        </g>
       </g>
     </g>
 
     {/* Open Archival Ledger Folio on Reading Lectern */}
-    <g stroke="currentColor" fill="none">
+    <g stroke="currentColor" fill="none" className="foyer-emblem-part foyer-gallery-folio">
       {/* Subtle shaded base under open book */}
       <path
         d="M 118 134 Q 139 128 160 135 Q 181 128 202 134 L 204 139 Q 181 134 160 140 Q 139 134 116 139 Z"
@@ -164,7 +185,8 @@ export const GalleryHallEmblem: React.FC = () => (
       <path d="M 160 135 L 160 148 L 163 145 L 166 148 L 166 136" strokeOpacity="0.6" strokeWidth="0.8" />
     </g>
   </svg>
-);
+  );
+};
 
 /**
  * II. Card Table — Minimalist architectural & geometric engraving:
@@ -178,7 +200,7 @@ export const CardTableEmblem: React.FC = () => (
     fill="none"
     role="img"
     aria-label="Minimal engraved emblem of the octagonal Card Table and riffle arc"
-    className="h-full w-full text-[#DFC07D] transition-transform duration-300 ease-out group-hover:scale-[1.025]"
+    className="foyer-emblem-svg h-full w-full"
   >
     <PlateCornerMarks />
 
@@ -231,64 +253,66 @@ export const CardTableEmblem: React.FC = () => (
 
     {/* Minimal Iconographic Opposing Riffle Packets (pure engraved contours, zero monograms) */}
     {/* Left stacked packet */}
-    <g
-      transform="translate(114, 92) rotate(-12)"
-      stroke="currentColor"
-      fill="none"
-      className="transition-transform duration-300 ease-out"
-    >
-      {/* Underlying leaf-edge offsets */}
-      <rect x="-25" y="-33" width="46" height="66" rx="4" strokeOpacity="0.28" strokeWidth="0.75" />
-      <rect x="-23" y="-35" width="46" height="66" rx="4" strokeOpacity="0.42" strokeWidth="0.8" />
-      {/* Top contour card */}
-      <rect
-        x="-21"
-        y="-37"
-        width="46"
-        height="66"
-        rx="4"
-        fill="#091712"
-        strokeOpacity="0.9"
-        strokeWidth="1.25"
-      />
-      {/* Quiet hairline inner plate border + fine center diamond (no monogram) */}
-      <rect x="-16" y="-32" width="36" height="56" rx="2" strokeOpacity="0.35" strokeWidth="0.7" />
-      <path d="M 2 -14 L 10 -4 L 2 6 L -6 -4 Z" strokeOpacity="0.55" strokeWidth="0.85" />
-      {/* Delicate corner pips */}
-      <circle cx="-11.5" cy="-26.5" r="1.2" fill="currentColor" fillOpacity="0.55" />
-      <circle cx="15.5" cy="18.5" r="1.2" fill="currentColor" fillOpacity="0.55" />
+    <g className="foyer-emblem-part foyer-card-left">
+      <g
+        transform="translate(114, 92) rotate(-12)"
+        stroke="currentColor"
+        fill="none"
+      >
+        {/* Underlying leaf-edge offsets */}
+        <rect x="-25" y="-33" width="46" height="66" rx="4" strokeOpacity="0.28" strokeWidth="0.75" />
+        <rect x="-23" y="-35" width="46" height="66" rx="4" strokeOpacity="0.42" strokeWidth="0.8" />
+        {/* Top contour card */}
+        <rect
+          x="-21"
+          y="-37"
+          width="46"
+          height="66"
+          rx="4"
+          fill="#091712"
+          strokeOpacity="0.9"
+          strokeWidth="1.25"
+        />
+        {/* Quiet hairline inner plate border + fine center diamond (no monogram) */}
+        <rect x="-16" y="-32" width="36" height="56" rx="2" strokeOpacity="0.35" strokeWidth="0.7" />
+        <path d="M 2 -14 L 10 -4 L 2 6 L -6 -4 Z" strokeOpacity="0.55" strokeWidth="0.85" />
+        {/* Delicate corner pips */}
+        <circle cx="-11.5" cy="-26.5" r="1.2" fill="currentColor" fillOpacity="0.55" />
+        <circle cx="15.5" cy="18.5" r="1.2" fill="currentColor" fillOpacity="0.55" />
+      </g>
     </g>
 
     {/* Right stacked packet */}
-    <g
-      transform="translate(206, 92) rotate(12)"
-      stroke="currentColor"
-      fill="none"
-      className="transition-transform duration-300 ease-out"
-    >
-      {/* Underlying leaf-edge offsets */}
-      <rect x="-21" y="-33" width="46" height="66" rx="4" strokeOpacity="0.28" strokeWidth="0.75" />
-      <rect x="-23" y="-35" width="46" height="66" rx="4" strokeOpacity="0.42" strokeWidth="0.8" />
-      {/* Top contour card */}
-      <rect
-        x="-25"
-        y="-37"
-        width="46"
-        height="66"
-        rx="4"
-        fill="#091712"
-        strokeOpacity="0.9"
-        strokeWidth="1.25"
-      />
-      {/* Quiet hairline inner plate border + fine center diamond (no monogram) */}
-      <rect x="-20" y="-32" width="36" height="56" rx="2" strokeOpacity="0.35" strokeWidth="0.7" />
-      <path d="M -2 -14 L 6 -4 L -2 6 L -10 -4 Z" strokeOpacity="0.55" strokeWidth="0.85" />
-      <circle cx="-15.5" cy="-26.5" r="1.2" fill="currentColor" fillOpacity="0.55" />
-      <circle cx="11.5" cy="18.5" r="1.2" fill="currentColor" fillOpacity="0.55" />
+    <g className="foyer-emblem-part foyer-card-right">
+      <g
+        transform="translate(206, 92) rotate(12)"
+        stroke="currentColor"
+        fill="none"
+      >
+        {/* Underlying leaf-edge offsets */}
+        <rect x="-21" y="-33" width="46" height="66" rx="4" strokeOpacity="0.28" strokeWidth="0.75" />
+        <rect x="-23" y="-35" width="46" height="66" rx="4" strokeOpacity="0.42" strokeWidth="0.8" />
+        {/* Top contour card */}
+        <rect
+          x="-25"
+          y="-37"
+          width="46"
+          height="66"
+          rx="4"
+          fill="#091712"
+          strokeOpacity="0.9"
+          strokeWidth="1.25"
+        />
+        {/* Quiet hairline inner plate border + fine center diamond (no monogram) */}
+        <rect x="-20" y="-32" width="36" height="56" rx="2" strokeOpacity="0.35" strokeWidth="0.7" />
+        <path d="M -2 -14 L 6 -4 L -2 6 L -10 -4 Z" strokeOpacity="0.55" strokeWidth="0.85" />
+        <circle cx="-15.5" cy="-26.5" r="1.2" fill="currentColor" fillOpacity="0.55" />
+        <circle cx="11.5" cy="18.5" r="1.2" fill="currentColor" fillOpacity="0.55" />
+      </g>
     </g>
 
     {/* Engraved Riffle Cascade Arc bridging the two packets */}
-    <g stroke="currentColor" fill="none">
+    <g stroke="currentColor" fill="none" className="foyer-emblem-part foyer-card-bridge">
       <path
         d="M 139 58 Q 160 40 181 58"
         strokeOpacity="0.72"
@@ -334,17 +358,17 @@ export const DiceTableEmblem: React.FC = () => {
   });
 
   return (
-    <svg
+      <svg
       viewBox="0 0 320 180"
       fill="none"
       role="img"
       aria-label="Minimal engraved emblem of the octagonal Dice Table tray and geometric polyhedra"
-      className="h-full w-full text-[#DFC07D] transition-transform duration-300 ease-out group-hover:scale-[1.025]"
+      className="foyer-emblem-svg h-full w-full"
     >
       <PlateCornerMarks />
 
       {/* Graduated cast-ring bezel echoing the broadside horological dial */}
-      <g stroke="currentColor" fill="none">
+      <g stroke="currentColor" fill="none" className="foyer-emblem-part foyer-dice-ring">
         <circle cx="160" cy="90" r="71" strokeOpacity="0.16" strokeWidth="0.75" />
         <circle cx="160" cy="90" r="61" strokeOpacity="0.18" strokeWidth="0.65" strokeDasharray="2 4" />
         {ringTicks.map((t, idx) => (
@@ -392,6 +416,7 @@ export const DiceTableEmblem: React.FC = () => {
       </g>
 
       {/* Left Polyhedron: Engraved Wireframe Octahedron (d8) */}
+      <g className="foyer-emblem-part foyer-dice-left">
       <g transform="translate(88, 92)" stroke="currentColor" fill="none">
         {/* Shaded right facet wash */}
         <polygon points="0,-24 20,2 0,10" fill="currentColor" fillOpacity="0.09" />
@@ -414,8 +439,10 @@ export const DiceTableEmblem: React.FC = () => {
         <line x1="4" y1="12" x2="14" y2="6" strokeOpacity="0.32" strokeWidth="0.6" />
         <line x1="3" y1="17" x2="11" y2="12" strokeOpacity="0.32" strokeWidth="0.6" />
       </g>
+      </g>
 
       {/* Right Polyhedron: Engraved Isometric Hexahedron / Cube (d6, pure geometry) */}
+      <g className="foyer-emblem-part foyer-dice-right">
       <g transform="translate(232, 92)" stroke="currentColor" fill="none">
         {/* Outer hexagon */}
         <polygon
@@ -440,8 +467,10 @@ export const DiceTableEmblem: React.FC = () => {
         <line x1="0" y1="-23" x2="0" y2="0" strokeOpacity="0.2" strokeWidth="0.65" strokeDasharray="2 2.5" />
         <line x1="0" y1="0" x2="-20" y2="11.5" strokeOpacity="0.18" strokeWidth="0.65" strokeDasharray="2 2.5" />
       </g>
+      </g>
 
       {/* Center Hero Polyhedron: Leonardo-Style Wireframe Icosahedron (d20) */}
+      <g className="foyer-emblem-part foyer-dice-hero">
       <g transform="translate(160, 90)" stroke="currentColor" fill="none">
         {/* Subtle orbit halo behind hero polyhedron */}
         <circle cx="0" cy="0" r="45" strokeOpacity="0.16" strokeWidth="0.65" strokeDasharray="1.5 3.5" />
@@ -498,6 +527,7 @@ export const DiceTableEmblem: React.FC = () => {
         />
         {/* Tiny center geometric pivot point */}
         <circle cx="0" cy="1" r="1.6" fill="currentColor" fillOpacity="0.62" />
+      </g>
       </g>
     </svg>
   );

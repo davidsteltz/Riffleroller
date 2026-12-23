@@ -437,7 +437,7 @@ export default function App() {
   routeRef.current = route;
 
   useEffect(() => {
-    if (route !== 'table') {
+    if (route === 'gallery') {
       activeGamepadActionsRef.current = {
         primary: () => {},
         secondary: () => {},
@@ -468,10 +468,18 @@ export default function App() {
       onTertiaryAction: () => activeGamepadActionsRef.current.tertiary(),
       onResetAction: () => activeGamepadActionsRef.current.reset(),
       onPrevTab: () => {
-        if (routeRef.current === 'table') navigateToTable('cards');
+        if (routeRef.current === 'table') {
+          navigateToTable('cards');
+        } else if (routeRef.current === 'foyer') {
+          activeGamepadActionsRef.current.dpadLeft?.();
+        }
       },
       onNextTab: () => {
-        if (routeRef.current === 'table') navigateToTable('dice');
+        if (routeRef.current === 'table') {
+          navigateToTable('dice');
+        } else if (routeRef.current === 'foyer') {
+          activeGamepadActionsRef.current.dpadRight?.();
+        }
       },
       onDpadLeft: () => activeGamepadActionsRef.current.dpadLeft?.(),
       onDpadRight: () => activeGamepadActionsRef.current.dpadRight?.(),
@@ -571,6 +579,9 @@ export default function App() {
           onEnterRoom={handleEnterFromFoyer}
           onOpenControls={() => setControlsOpen(true)}
           controlsOpen={controlsOpen}
+          controllerName={controllerName}
+          gamepadFrameRef={gamepadFrameRef}
+          registerGamepadActions={registerGamepadActions}
         />
       )}
       {route === 'gallery' && (
