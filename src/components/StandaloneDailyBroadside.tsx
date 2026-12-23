@@ -6,6 +6,7 @@ import { TablePlatePeekModal } from './TablePlatePeekModal';
 
 interface StandaloneDailyBroadsideProps {
   open: boolean;
+  parlorUid?: string | null;
   onChapbookChange?: (count: number) => void;
   onOpenArchive?: () => void;
   onClose: () => void;
@@ -17,6 +18,7 @@ interface StandaloneDailyBroadsideProps {
  */
 export const StandaloneDailyBroadside: React.FC<StandaloneDailyBroadsideProps> = ({
   open,
+  parlorUid,
   onChapbookChange,
   onOpenArchive,
   onClose,
@@ -39,6 +41,7 @@ export const StandaloneDailyBroadside: React.FC<StandaloneDailyBroadsideProps> =
     <>
       <BroadsidePressModal
         open={open}
+        parlorUid={parlorUid}
         cards={daily.cards}
         source="daily"
         dateKey={daily.vignette.dateKey}

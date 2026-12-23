@@ -27,6 +27,10 @@ import {
   type SavedChapbookEntry,
   type WitnessToneId,
 } from '../engine/vignettePress';
+import {
+  PARLOR_CHAPBOOK_SYNC_EVENT,
+  syncChapbookToCloud,
+} from '../engine/parlorSync';
 import { CardFacePlate } from './CardVisual';
 import { RRMonogramMark } from './RRMonogramMark';
 import { AlmanacWatermark } from './AlmanacWatermark';
@@ -50,6 +54,7 @@ function buildFullEditionLookup(): Map<string, PlayingCard> {
 
 interface BroadsidePressModalProps {
   open: boolean;
+  parlorUid?: string | null;
   /** Ordered face-up cards supplying the current vignette */
   cards: PlayingCard[];
   /** Lookup for reopening saved Chapbook entries across editions */
@@ -96,6 +101,7 @@ const TinyPlate: React.FC<{ card: PlayingCard; reversed?: boolean; scale?: numbe
 
 export const BroadsidePressModal: React.FC<BroadsidePressModalProps> = ({
   open,
+  parlorUid,
   cards,
   cardsById,
   source = 'table',
@@ -128,6 +134,16 @@ export const BroadsidePressModal: React.FC<BroadsidePressModalProps> = ({
     setChapbook(loaded);
     onChapbookChange?.(loaded.length);
   }, [open, initialToneId, initialView, cards.length, onChapbookChange]);
+
+  useEffect(() => {
+    const handleSync = () => {
+      const loaded = loadChapbook();
+      setChapbook(loaded);
+      onChapbookChange?.(loaded.length);
+    };
+    window.addEventListener(PARLOR_CHAPBOOK_SYNC_EVENT, handleSync);
+    return () => window.removeEventListener(PARLOR_CHAPBOOK_SYNC_EVENT, handleSync);
+  }, [onChapbookChange]);
 
   const modalRef = useRef<HTMLDivElement | null>(null);
   useDialogFocus(open, modalRef, onClose, true);
@@ -187,6 +203,11 @@ export const BroadsidePressModal: React.FC<BroadsidePressModalProps> = ({
       : saveChapbookEntry(vignette);
     setChapbook(next);
     onChapbookChange?.(next.length);
+    if (parlorUid) {
+      void syncChapbookToCloud(parlorUid, next).catch((err) =>
+        console.warn('Unable to sync chapbook:', err)
+      );
+    }
   };
 
   const handleCopy = async () => {
@@ -340,7 +361,9 @@ export const BroadsidePressModal: React.FC<BroadsidePressModalProps> = ({
               <div>
                 <h2 className="font-display text-xl text-[#F5EFE2]">Your Printed Chapbook</h2>
                 <p className="mt-1 text-xs text-[#B3AA9B]">
-                  Broadsides bound from this parlor table, stored privately on this device.
+                  {parlorUid
+                    ? 'Broadsides bound from this parlor table, synced with your Parlor Account.'
+                    : 'Broadsides bound from this parlor table, stored privately on this device.'}
                 </p>
               </div>
               {chapbook.length === 0 ? (
@@ -378,6 +401,11 @@ export const BroadsidePressModal: React.FC<BroadsidePressModalProps> = ({
                           const next = removeChapbookEntry(entry.id);
                           setChapbook(next);
                           onChapbookChange?.(next.length);
+                          if (parlorUid) {
+                            void syncChapbookToCloud(parlorUid, next).catch((err) =>
+                              console.warn('Unable to sync chapbook:', err)
+                            );
+                          }
                         }}
                         aria-label={`Remove ${entry.title} from Chapbook`}
                         className="shrink-0 rounded-md p-1.5 text-[#9B9182] hover:bg-[#FAF5E8]/[0.06] hover:text-[#E09B93]"

@@ -31,11 +31,21 @@ import {
 } from './engine/liveEuchreModel';
 import { subscribeParlorAuth, type ParlorUserIdentity } from './engine/parlorAuth';
 import {
+  cancelPendingPreferencesSync,
+  hydrateUserParlorState,
+  scheduleSyncPreferencesToCloud,
+} from './engine/parlorSync';
+import {
+  isValidDiceMaterial,
+  type SyncedParlorPreferences,
+} from './engine/parlorSyncModel';
+import {
   TABLE_THEMES,
   isValidTableThemeId,
   resolveTableThemeForDeck,
   type TableThemeId,
 } from './engine/tableThemes';
+import type { DiceMaterialPreset } from './components/DieVisual';
 import { SurfaceTexture } from './components/SurfaceTexture';
 import { RifflerollerWordmark } from './components/RifflerollerWordmark';
 import { ParlorFoyer, type FoyerDestination } from './components/ParlorFoyer';
@@ -136,6 +146,7 @@ function loadPreferences(): Preferences {
 
 const SKIP_FOYER_KEY = 'riffleroller-skip-foyer';
 const LAST_ROOM_KEY = 'riffleroller-last-room';
+const DICE_MATERIAL_KEY = 'riffleroller-dice-material';
 
 type AppRoute = 'foyer' | 'table' | 'gallery';
 
@@ -144,6 +155,15 @@ function readSkipFoyerPref(): boolean {
     return window.localStorage.getItem(SKIP_FOYER_KEY) === '1';
   } catch {
     return false;
+  }
+}
+
+function readDiceMaterialPref(): DiceMaterialPreset {
+  try {
+    const raw = window.localStorage.getItem(DICE_MATERIAL_KEY);
+    return isValidDiceMaterial(raw) ? raw : 'mixed';
+  } catch {
+    return 'mixed';
   }
 }
 
@@ -226,6 +246,7 @@ export default function App() {
     initialLocation.focusBroadside ? 1 : 0
   );
   const [skipFoyerOnReturn, setSkipFoyerOnReturn] = useState<boolean>(readSkipFoyerPref);
+  const [diceMaterial, setDiceMaterial] = useState<DiceMaterialPreset>(readDiceMaterialPref);
   const [activeDeckType, setActiveDeckType] = useState<DeckType>('standard');
   const [prefs, setPrefs] = useState<Preferences>(loadPreferences);
   const [historyOpen, setHistoryOpen] = useState(false);
@@ -373,6 +394,70 @@ export default function App() {
       }
     });
   }, []);
+
+  const latestSyncedPrefsRef = useRef<SyncedParlorPreferences>({
+    ...prefs,
+    diceMaterial,
+    skipFoyerOnReturn,
+  });
+  latestSyncedPrefsRef.current = {
+    ...prefs,
+    diceMaterial,
+    skipFoyerOnReturn,
+  };
+  const hydratedUidRef = useRef<string | null>(null);
+
+  // Hydrate signed-in user's parlor preferences, ledger notes, and chapbook with zero-loss merge
+  useEffect(() => {
+    const uid = parlorIdentity?.uid;
+    if (!uid) {
+      hydratedUidRef.current = null;
+      cancelPendingPreferencesSync();
+      return;
+    }
+    if (hydratedUidRef.current === uid) return;
+
+    let cancelled = false;
+    void hydrateUserParlorState(uid, latestSyncedPrefsRef.current)
+      .then((hydrated) => {
+        if (cancelled) return;
+        hydratedUidRef.current = uid;
+        setPrefs({
+          soundEnabled: hydrated.preferences.soundEnabled,
+          soundVolume: hydrated.preferences.soundVolume,
+          hapticsEnabled: hydrated.preferences.hapticsEnabled,
+          hapticIntensity: hydrated.preferences.hapticIntensity,
+          tarotReversals: hydrated.preferences.tarotReversals,
+          tableTheme: hydrated.preferences.tableTheme,
+          matchDeckTheme: hydrated.preferences.matchDeckTheme,
+        });
+        setDiceMaterial(hydrated.preferences.diceMaterial);
+        setSkipFoyerOnReturn(hydrated.preferences.skipFoyerOnReturn);
+        setNotesCount(hydrated.notesCount);
+        setChapbookCount(hydrated.chapbookCount);
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          hydratedUidRef.current = uid;
+          console.warn('Unable to hydrate parlor preferences:', err);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [parlorIdentity?.uid]);
+
+  // Debounce-sync preference, material, audio/haptics, and skip-foyer changes to Firebase
+  useEffect(() => {
+    const uid = parlorIdentity?.uid;
+    if (!uid || hydratedUidRef.current !== uid) return;
+    scheduleSyncPreferencesToCloud(uid, {
+      ...prefs,
+      diceMaterial,
+      skipFoyerOnReturn,
+    });
+  }, [parlorIdentity?.uid, prefs, diceMaterial, skipFoyerOnReturn]);
 
   // Subscribe to active live Euchre room & private seat hand documents
   useEffect(() => {
@@ -797,7 +882,12 @@ export default function App() {
           onEnterRoom={handleEnterFromFoyer}
           onOpenTodayBroadside={openTodayBroadside}
           onOpenControls={() => setControlsOpen(true)}
-          controlsOpen={controlsOpen}
+          parlorIdentity={parlorIdentity}
+          onOpenAccount={() => {
+            setLiveModalTab('account');
+            setLiveModalOpen(true);
+          }}
+          controlsOpen={controlsOpen || liveModalOpen || dailyBroadsideOpen}
           controllerName={controllerName}
           gamepadFrameRef={gamepadFrameRef}
           registerGamepadActions={registerGamepadActions}
@@ -806,6 +896,12 @@ export default function App() {
       {route === 'gallery' && (
         <Suspense fallback={<GalleryLoadingFallback />}>
           <ArtworkGallery
+            parlorIdentity={parlorIdentity}
+            onOpenAccount={() => {
+              setLiveModalTab('account');
+              setLiveModalOpen(true);
+            }}
+            onChapbookChange={setChapbookCount}
             onBackToTable={() => navigateToTable()}
             onReturnToFoyer={navigateToFoyer}
             focusBroadsideSignal={broadsideRequestId}
@@ -915,6 +1011,7 @@ export default function App() {
         <div className={mode === 'cards' ? '' : 'hidden'} aria-hidden={route !== 'table' || mode !== 'cards'}>
           <CardTable
             isActive={route === 'table' && mode === 'cards'}
+            parlorUid={parlorIdentity?.uid ?? null}
             tableTheme={effectiveTableTheme}
             tarotReversals={prefs.tarotReversals}
             gamepadFrameRef={gamepadFrameRef}
@@ -964,6 +1061,8 @@ export default function App() {
             isActive={route === 'table' && mode === 'dice'}
             tableTheme={effectiveTableTheme}
             activeDeckType={activeDeckType}
+            syncedMaterialPreset={diceMaterial}
+            onMaterialPresetChange={setDiceMaterial}
             gamepadFrameRef={gamepadFrameRef}
             controllerName={controllerName}
             onOpenControls={() => {
@@ -1109,6 +1208,7 @@ export default function App() {
         <Suspense fallback={null}>
           <StandaloneDailyBroadside
             open={dailyBroadsideOpen}
+            parlorUid={parlorIdentity?.uid ?? null}
             onChapbookChange={setChapbookCount}
             onOpenArchive={() => {
               setDailyBroadsideOpen(false);

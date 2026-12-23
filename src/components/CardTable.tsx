@@ -56,6 +56,7 @@ import {
   saveLedgerNotes,
   type LedgerNoteEntry,
 } from './LedgerNotesDrawer';
+import { PARLOR_NOTES_SYNC_EVENT, syncNotesToCloud } from '../engine/parlorSync';
 import { getCardLore } from '../data/lore';
 import {
   RELATIONSHIP_CATEGORY_LABELS,
@@ -84,6 +85,7 @@ interface DrawnCardItem {
 
 interface CardTableProps {
   isActive: boolean;
+  parlorUid?: string | null;
   tableTheme: TableThemeId;
   tarotReversals: boolean;
   gamepadFrameRef: React.MutableRefObject<GamepadAnalogFrame>;
@@ -110,6 +112,7 @@ type RifflePhase = 'idle' | 'splitting' | 'cascading' | 'bridging' | 'overhand' 
 
 export const CardTable: React.FC<CardTableProps> = ({
   isActive,
+  parlorUid,
   tableTheme,
   tarotReversals,
   gamepadFrameRef,
@@ -163,9 +166,24 @@ export const CardTable: React.FC<CardTableProps> = ({
       setLedgerNotes(next);
       saveLedgerNotes(next);
       onNotesCountChange?.(next.length);
+      if (parlorUid) {
+        void syncNotesToCloud(parlorUid, next).catch((err) =>
+          console.warn('Unable to sync ledger notes:', err)
+        );
+      }
     },
-    [onNotesCountChange]
+    [onNotesCountChange, parlorUid]
   );
+
+  useEffect(() => {
+    const handleSync = () => {
+      const reloaded = loadLedgerNotes();
+      setLedgerNotes(reloaded);
+      onNotesCountChange?.(reloaded.length);
+    };
+    window.addEventListener(PARLOR_NOTES_SYNC_EVENT, handleSync);
+    return () => window.removeEventListener(PARLOR_NOTES_SYNC_EVENT, handleSync);
+  }, [onNotesCountChange]);
 
   useEffect(() => {
     onNotesCountChange?.(ledgerNotes.length);
@@ -3587,6 +3605,7 @@ export const CardTable: React.FC<CardTableProps> = ({
       {/* Personal Parlor Ledger Notes Slide-Over */}
       <LedgerNotesDrawer
         open={notesOpen}
+        isCloudSynced={Boolean(parlorUid)}
         deckType={deckType}
         faceUpCards={faceUpCards}
         activeTies={activeTableTies}
@@ -3600,6 +3619,7 @@ export const CardTable: React.FC<CardTableProps> = ({
         <Suspense fallback={null}>
           <BroadsidePressModal
             open={broadsideOpen}
+            parlorUid={parlorUid}
             cards={faceUpCards}
             cardsById={archiveLookup}
             source="table"

@@ -46,6 +46,69 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function isValidParlorPreferences(pref) {
+      return pref is map
+        && pref.keys().hasAll([
+          'tableTheme',
+          'matchDeckTheme',
+          'soundEnabled',
+          'soundVolume',
+          'hapticsEnabled',
+          'hapticIntensity',
+          'tarotReversals',
+          'diceMaterial',
+          'skipFoyerOnReturn'
+        ])
+        && pref.keys().hasOnly([
+          'tableTheme',
+          'matchDeckTheme',
+          'soundEnabled',
+          'soundVolume',
+          'hapticsEnabled',
+          'hapticIntensity',
+          'tarotReversals',
+          'diceMaterial',
+          'skipFoyerOnReturn'
+        ])
+        && pref.tableTheme in ['emerald', 'midnight', 'leather', 'claret', 'smoked', 'cognac']
+        && pref.matchDeckTheme is bool
+        && pref.soundEnabled is bool
+        && pref.soundVolume is number && pref.soundVolume >= 0 && pref.soundVolume <= 1
+        && pref.hapticsEnabled is bool
+        && pref.hapticIntensity is number && pref.hapticIntensity >= 0.1 && pref.hapticIntensity <= 1
+        && pref.tarotReversals is bool
+        && pref.diceMaterial in ['ivory', 'brass', 'obsidian', 'mixed']
+        && pref.skipFoyerOnReturn is bool;
+    }
+
+    function isValidParlorStateDoc(data, docId) {
+      return data.keys().hasAll(['kind', 'data', 'updatedAt'])
+        && data.keys().hasOnly(['kind', 'data', 'updatedAt'])
+        && data.kind in ['preferences', 'notes', 'chapbook']
+        && data.kind == docId
+        && data.data is map
+        && data.updatedAt is timestamp
+        && (
+          (docId == 'preferences' && isValidParlorPreferences(data.data))
+          || (
+            docId == 'notes'
+            && data.data.keys().hasAll(['entries'])
+            && data.data.keys().hasOnly(['entries'])
+            && data.data.entries is list
+            && data.data.entries.size() <= 50
+            && (data.data.entries.size() == 0 || data.data.entries[0] is map)
+          )
+          || (
+            docId == 'chapbook'
+            && data.data.keys().hasAll(['entries'])
+            && data.data.keys().hasOnly(['entries'])
+            && data.data.entries is list
+            && data.data.entries.size() <= 36
+            && (data.data.entries.size() == 0 || data.data.entries[0] is map)
+          )
+        );
+    }
+
     function isValidSeatSlot(slot) {
       return slot is map
         && slot.keys().hasAll(['uid', 'displayName', 'isBot', 'accountKind'])
@@ -154,6 +217,22 @@ service cloud.firestore {
         && incoming().updatedAt == request.time
         && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'accountKind', 'updatedAt']);
       allow delete: if false;
+
+      // Subcollection: /users/{userId}/parlorState/{docId} (Private synced preferences, notes, chapbook)
+      match /parlorState/{docId} {
+        allow get: if isSignedIn()
+          && isValidId(userId)
+          && request.auth.uid == userId
+          && docId in ['preferences', 'notes', 'chapbook'];
+        allow list: if false;
+        allow create, update: if isSignedIn()
+          && isValidId(userId)
+          && request.auth.uid == userId
+          && docId in ['preferences', 'notes', 'chapbook']
+          && isValidParlorStateDoc(incoming(), docId)
+          && incoming().updatedAt == request.time;
+        allow delete: if false;
+      }
     }
 
     function seatTransitionAllowed(oldSlot, newSlot, isHostCaller) {

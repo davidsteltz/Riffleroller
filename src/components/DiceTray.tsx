@@ -76,6 +76,8 @@ interface DiceTrayProps {
   isActive: boolean;
   tableTheme: TableThemeId;
   activeDeckType?: DeckType;
+  syncedMaterialPreset?: DiceMaterialPreset;
+  onMaterialPresetChange?: (next: DiceMaterialPreset) => void;
   gamepadFrameRef: React.MutableRefObject<GamepadAnalogFrame>;
   controllerName: string | null;
   onOpenControls?: () => void;
@@ -95,6 +97,8 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
   isActive,
   tableTheme,
   activeDeckType = 'standard',
+  syncedMaterialPreset,
+  onMaterialPresetChange,
   gamepadFrameRef,
   controllerName,
   onOpenControls,
@@ -110,7 +114,9 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
   const [dice, setDice] = useState<DieInstance[]>(() =>
     initialSession ? initialSession.dice : createDiceFromSides([6, 6, 20])
   );
-  const [materialPreset, setMaterialPreset] = useState<DiceMaterialPreset>(loadDiceMaterial);
+  const [materialPreset, setMaterialPreset] = useState<DiceMaterialPreset>(
+    () => syncedMaterialPreset ?? loadDiceMaterial()
+  );
   const [tumbleValues, setTumbleValues] = useState<Record<string, number>>({});
   const [isShaking, setIsShaking] = useState(false);
   const [isRolling, setIsRolling] = useState(false);
@@ -179,17 +185,28 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
     };
   }, [clearTumbleTimers]);
 
-  const handleSelectMaterial = useCallback((next: DiceMaterialPreset) => {
-    setMaterialPreset(next);
-    materialRef.current = next;
-    try {
-      window.localStorage.setItem('riffleroller-dice-material', next);
-    } catch {
-      // ignore storage errors
+  useEffect(() => {
+    if (syncedMaterialPreset && syncedMaterialPreset !== materialRef.current) {
+      setMaterialPreset(syncedMaterialPreset);
+      materialRef.current = syncedMaterialPreset;
     }
-    soundEngine.playDiceRattle(0.42, next);
-    hapticsEngine.pulseCardTap();
-  }, []);
+  }, [syncedMaterialPreset]);
+
+  const handleSelectMaterial = useCallback(
+    (next: DiceMaterialPreset) => {
+      setMaterialPreset(next);
+      materialRef.current = next;
+      try {
+        window.localStorage.setItem('riffleroller-dice-material', next);
+      } catch {
+        // ignore storage errors
+      }
+      onMaterialPresetChange?.(next);
+      soundEngine.playDiceRattle(0.42, next);
+      hapticsEngine.pulseCardTap();
+    },
+    [onMaterialPresetChange]
+  );
 
   const executeCast = useCallback(
     (energyOverride?: number) => {

@@ -859,6 +859,7 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
                 {onOpenAccount && (
                   <button
                     type="button"
+                    data-testid="drawer-account-btn"
                     onClick={() => {
                       onClose();
                       onOpenAccount();
@@ -867,12 +868,14 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
                   >
                     <span className="inline-flex items-center gap-3">
                       <UserCheck className="h-4 w-4 text-[#C89B54] shrink-0" aria-hidden="true" />
-                      <span>{parlorIdentity ? 'Parlor Account' : 'Live Account (Optional)'}</span>
+                      <span>{parlorIdentity ? 'Parlor Account' : 'Sign In & Sync'}</span>
                     </span>
-                    {parlorIdentity && (
+                    {parlorIdentity ? (
                       <span className="max-w-[110px] truncate text-xs text-[#E6C580]">
                         {parlorIdentity.displayName}
                       </span>
+                    ) : (
+                      <span className="text-[11px] text-[#A89E8B]">Optional</span>
                     )}
                   </button>
                 )}

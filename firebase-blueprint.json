@@ -148,12 +148,38 @@
         }
       },
       "required": ["roomId", "seat", "ownerUid", "hand", "kitty", "updatedAt"]
+    },
+    "ParlorStateDoc": {
+      "title": "ParlorStateDoc",
+      "description": "Private per-user synced parlor preferences, ledger notes, or chapbook archive stored under /users/{userId}/parlorState/{docId}.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["preferences", "notes", "chapbook"],
+          "description": "Document slot identifier matching docId."
+        },
+        "data": {
+          "type": "object",
+          "description": "Bounded payload for preferences, notes entries (max 50), or chapbook entries (max 36)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when state was synced."
+        }
+      },
+      "required": ["kind", "data", "updatedAt"]
     }
   },
   "firestore": {
     "/users/{userId}": {
       "schema": { "$ref": "#/entities/ParlorProfile" },
       "description": "Public non-PII user display profiles keyed by Firebase Auth UID."
+    },
+    "/users/{userId}/parlorState/{docId}": {
+      "schema": { "$ref": "#/entities/ParlorStateDoc" },
+      "description": "Private user parlor preferences, ledger notes, and saved chapbook entries readable and writable only by the owner UID."
     },
     "/rooms/{roomId}": {
       "schema": { "$ref": "#/entities/EuchreRoom" },

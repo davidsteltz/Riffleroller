@@ -39,6 +39,7 @@ import { generateDailyBroadside } from '../engine/vignettePress';
 import { AlmanacWatermark } from './AlmanacWatermark';
 import { FooterAlmanacDateline, FooterImprint } from './FooterAlmanacDateline';
 import { ImageLoadingContext } from './ImageLoadingContext';
+import type { ParlorUserIdentity } from '../engine/parlorAuth';
 
 const ParlorLedgerSection = lazy(() =>
   import('./ParlorLedgerSection').then((m) => ({ default: m.ParlorLedgerSection }))
@@ -48,6 +49,9 @@ const BroadsidePressModal = lazy(() =>
 );
 
 interface ArtworkGalleryProps {
+  parlorIdentity?: ParlorUserIdentity | null;
+  onOpenAccount?: () => void;
+  onChapbookChange?: (count: number) => void;
   onBackToTable: () => void;
   onReturnToFoyer?: () => void;
   focusBroadsideSignal?: number;
@@ -398,6 +402,9 @@ const SectionHeader: React.FC<{
 );
 
 export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
+  parlorIdentity = null,
+  onOpenAccount,
+  onChapbookChange,
   onBackToTable,
   onReturnToFoyer,
   focusBroadsideSignal = 0,
@@ -2033,13 +2040,28 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         <div className="mx-auto flex max-w-[1380px] flex-col gap-3 text-xs text-[#B9B0A0]">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <span>Riffleroller™ Woodblock Archive · All plates rendered directly from the live deck engine.</span>
-            <button
-              type="button"
-              onClick={onBackToTable}
-              className="rr-link text-xs font-medium whitespace-nowrap"
-            >
-              Return to Card Table
-            </button>
+            <div className="flex flex-wrap items-center gap-3">
+              {onOpenAccount && (
+                <>
+                  <button
+                    type="button"
+                    onClick={onOpenAccount}
+                    data-testid="gallery-account-btn"
+                    className="rr-link-subtle text-xs font-medium whitespace-nowrap"
+                  >
+                    {parlorIdentity ? `Account · ${parlorIdentity.displayName}` : 'Sign In'}
+                  </button>
+                  <span aria-hidden="true" className="text-[#C89B54]/40">·</span>
+                </>
+              )}
+              <button
+                type="button"
+                onClick={onBackToTable}
+                className="rr-link text-xs font-medium whitespace-nowrap"
+              >
+                Return to Card Table
+              </button>
+            </div>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#C89B54]/10 pt-3">
             <FooterAlmanacDateline
@@ -2317,11 +2339,13 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         <Suspense fallback={null}>
           <BroadsidePressModal
             open={dailyModalOpen}
+            parlorUid={parlorIdentity?.uid ?? null}
             cards={dailyBroadside.cards}
             cardsById={archive.cardsById}
             source="daily"
             dateKey={dailyBroadside.vignette.dateKey}
             initialToneId={dailyBroadside.vignette.tone.id}
+            onChapbookChange={onChapbookChange}
             onInspectCard={(card) => {
               setDailyModalOpen(false);
               openInspectByCardId(card.id);

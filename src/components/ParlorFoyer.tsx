@@ -10,6 +10,7 @@ import {
 import tableFeltTexture from '../assets/images/table_baize_felt_1797437003642.webp';
 import { soundEngine } from '../engine/soundEngine';
 import { FooterAlmanacDateline, FooterImprint } from './FooterAlmanacDateline';
+import type { ParlorUserIdentity } from '../engine/parlorAuth';
 import type { GamepadAnalogFrame } from '../hooks/useGamepadInput';
 
 export type FoyerDestination = 'gallery' | 'cards' | 'dominoes' | 'dice';
@@ -20,6 +21,8 @@ interface ParlorFoyerProps {
   onEnterRoom: (room: FoyerDestination) => void;
   onOpenTodayBroadside: () => void;
   onOpenControls: () => void;
+  parlorIdentity?: ParlorUserIdentity | null;
+  onOpenAccount?: () => void;
   controlsOpen: boolean;
   controllerName?: string | null;
   gamepadFrameRef?: React.MutableRefObject<GamepadAnalogFrame>;
@@ -113,6 +116,8 @@ export const ParlorFoyer: React.FC<ParlorFoyerProps> = ({
   onEnterRoom,
   onOpenTodayBroadside,
   onOpenControls,
+  parlorIdentity = null,
+  onOpenAccount,
   controlsOpen,
   controllerName = null,
   gamepadFrameRef,
@@ -394,6 +399,19 @@ export const ParlorFoyer: React.FC<ParlorFoyerProps> = ({
                   Stick / D-pad · A to enter
                 </span>
                 <span aria-hidden="true" className="hidden sm:inline text-[#C89B54]/40">·</span>
+              </>
+            )}
+            {onOpenAccount && (
+              <>
+                <button
+                  type="button"
+                  onClick={onOpenAccount}
+                  data-testid="foyer-account-btn"
+                  className="rr-link-subtle text-xs whitespace-nowrap"
+                >
+                  {parlorIdentity ? `Account · ${parlorIdentity.displayName}` : 'Sign In'}
+                </button>
+                <span aria-hidden="true" className="text-[#C89B54]/40">·</span>
               </>
             )}
             <button

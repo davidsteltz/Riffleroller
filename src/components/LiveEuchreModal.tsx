@@ -226,8 +226,10 @@ export const LiveEuchreModal: React.FC<LiveEuchreModalProps> = ({
     try {
       const next = await signInWithGoogleParlor();
       setHandleInput(next.displayName);
-      setStatusMsg(`Signed in with Google as ${next.displayName}.`);
-      setTab('table');
+      setStatusMsg(`Signed in with Google as ${next.displayName}. Preferences, notes, and chapbook synced.`);
+      if (initialTab === 'table') {
+        setTab('table');
+      }
     } catch (err) {
       setErrorMsg(formatAuthErrorMessage(err));
     } finally {
@@ -253,8 +255,10 @@ export const LiveEuchreModal: React.FC<LiveEuchreModalProps> = ({
           : await signInRifflerollerAccount(emailInput, passwordInput);
       setHandleInput(next.displayName);
       setPasswordInput('');
-      setStatusMsg(`Signed in as ${next.displayName}.`);
-      setTab('table');
+      setStatusMsg(`Signed in as ${next.displayName}. Preferences, notes, and chapbook synced.`);
+      if (initialTab === 'table') {
+        setTab('table');
+      }
     } catch (err) {
       setErrorMsg(formatAuthErrorMessage(err));
     } finally {
@@ -420,12 +424,16 @@ export const LiveEuchreModal: React.FC<LiveEuchreModalProps> = ({
               id="live-euchre-heading"
               className="font-display optical-align text-xl font-semibold text-[#FAF7F0]"
             >
-              {activeRoom ? `Live Table · ${activeRoom.roomCode}` : 'Live Euchre Parlor'}
+              {activeRoom
+                ? `Live Table · ${activeRoom.roomCode}`
+                : tab === 'account'
+                  ? 'Parlor Account & Sync'
+                  : 'Live Euchre Parlor'}
             </h2>
             <p className="mt-0.5 text-xs text-[#B9C8C0]">
               {identity
                 ? `Signed in as ${identity.displayName} · ${formatAccountBadge(identity.accountKind)}`
-                : 'Sign-in is optional for solo tables; play live as a Guest, with Google, or a Riffleroller account.'}
+                : 'Sign-in is optional—sync your table finishes, notes, and chapbook across devices, or play live Euchre.'}
             </p>
           </div>
           <button
@@ -440,16 +448,20 @@ export const LiveEuchreModal: React.FC<LiveEuchreModalProps> = ({
 
         {/* Segmented Navigation */}
         <div className="flex items-center justify-between gap-3 border-b border-[#FAF7F0]/10 px-5 py-2.5 sm:px-6">
-          <div className="rr-seg" role="tablist" aria-label="Live Parlor sections">
+          <div
+            className="rr-seg gap-0.5 bg-[#161310]/90"
+            role="tablist"
+            aria-label="Live Parlor sections"
+          >
             <button
               type="button"
               role="tab"
               aria-selected={tab === 'table'}
               data-active={tab === 'table' ? 'true' : 'false'}
               onClick={() => setTab('table')}
-              className="rr-seg-btn min-h-[38px]"
+              className="rr-seg-item min-h-[38px] px-3.5 py-1.5 text-xs sm:text-sm font-medium"
             >
-              <Users className="h-3.5 w-3.5" aria-hidden="true" />
+              <Users className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>{activeRoom ? 'Room & Seats' : 'Live Tables'}</span>
             </button>
             <button
@@ -458,9 +470,9 @@ export const LiveEuchreModal: React.FC<LiveEuchreModalProps> = ({
               aria-selected={tab === 'account'}
               data-active={tab === 'account' ? 'true' : 'false'}
               onClick={() => setTab('account')}
-              className="rr-seg-btn min-h-[38px]"
+              className="rr-seg-item min-h-[38px] px-3.5 py-1.5 text-xs sm:text-sm font-medium"
             >
-              <UserCheck className="h-3.5 w-3.5" aria-hidden="true" />
+              <UserCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>Account &amp; Handle</span>
             </button>
           </div>
@@ -666,16 +678,20 @@ export const LiveEuchreModal: React.FC<LiveEuchreModalProps> = ({
                 </p>
 
                 <div className="flex flex-wrap items-center gap-3">
-                  <div className="rr-seg" role="radiogroup" aria-label="Table visibility">
+                  <div
+                    className="rr-seg gap-0.5 bg-[#161310]/90"
+                    role="radiogroup"
+                    aria-label="Table visibility"
+                  >
                     <button
                       type="button"
                       role="radio"
                       aria-checked={visibility === 'private'}
                       data-active={visibility === 'private' ? 'true' : 'false'}
                       onClick={() => setVisibility('private')}
-                      className="rr-seg-btn min-h-[38px]"
+                      className="rr-seg-item min-h-[38px] px-3 py-1.5 text-xs font-medium"
                     >
-                      <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+                      <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                       <span>Invite-Only</span>
                     </button>
                     <button
@@ -684,9 +700,9 @@ export const LiveEuchreModal: React.FC<LiveEuchreModalProps> = ({
                       aria-checked={visibility === 'open'}
                       data-active={visibility === 'open' ? 'true' : 'false'}
                       onClick={() => setVisibility('open')}
-                      className="rr-seg-btn min-h-[38px]"
+                      className="rr-seg-item min-h-[38px] px-3 py-1.5 text-xs font-medium"
                     >
-                      <Globe className="h-3.5 w-3.5" aria-hidden="true" />
+                      <Globe className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                       <span>Open Lobby</span>
                     </button>
                   </div>
@@ -852,8 +868,8 @@ export const LiveEuchreModal: React.FC<LiveEuchreModalProps> = ({
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <p className="text-xs text-[#C6D2CC]">
                       {identity?.isAnonymous
-                        ? 'Upgrade your current Guest session to Google without losing your seat.'
-                        : 'Sign in quickly with Google to save your handle across devices.'}
+                        ? 'Upgrade your current Guest session to Google without losing your seat or saved notes.'
+                        : 'Sign in quickly with Google to sync your preferences, notes, chapbook, and parlor handle across devices.'}
                     </p>
                     <button
                       type="button"
@@ -873,12 +889,12 @@ export const LiveEuchreModal: React.FC<LiveEuchreModalProps> = ({
                   <p className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#A89E8B]">
                     Riffleroller Account
                   </p>
-                  <div className="rr-seg">
+                  <div className="rr-seg gap-0.5 bg-[#161310]/90">
                     <button
                       type="button"
                       data-active={authSubMode === 'signin' ? 'true' : 'false'}
                       onClick={() => setAuthSubMode('signin')}
-                      className="rr-seg-btn min-h-[34px] text-xs"
+                      className="rr-seg-item min-h-[34px] px-3 py-1 text-xs font-medium"
                     >
                       Sign In
                     </button>
@@ -886,7 +902,7 @@ export const LiveEuchreModal: React.FC<LiveEuchreModalProps> = ({
                       type="button"
                       data-active={authSubMode === 'register' ? 'true' : 'false'}
                       onClick={() => setAuthSubMode('register')}
-                      className="rr-seg-btn min-h-[34px] text-xs"
+                      className="rr-seg-item min-h-[34px] px-3 py-1 text-xs font-medium"
                     >
                       Create Account
                     </button>

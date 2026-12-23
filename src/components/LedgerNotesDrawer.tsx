@@ -60,6 +60,7 @@ const DECK_LABELS: Record<DeckType, string> = {
 
 interface LedgerNotesDrawerProps {
   open: boolean;
+  isCloudSynced?: boolean;
   deckType: DeckType;
   faceUpCards: PlayingCard[];
   activeTies: ActiveTableTiesResult;
@@ -87,6 +88,7 @@ function buildSpreadSummary(
 
 export const LedgerNotesDrawer: React.FC<LedgerNotesDrawerProps> = ({
   open,
+  isCloudSynced = false,
   deckType,
   faceUpCards,
   activeTies,
@@ -157,7 +159,7 @@ export const LedgerNotesDrawer: React.FC<LedgerNotesDrawerProps> = ({
                 Parlor Ledger Notes
               </h2>
               <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#9F9584]">
-                Saved locally in this browser
+                {isCloudSynced ? 'Synced with your Parlor Account' : 'Saved locally in this browser'}
               </p>
             </div>
           </div>
