@@ -654,258 +654,262 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
               {/* Fitted Three-Compartment Desk Drawer Interior */}
               <div className="scrollbar-quiet overscroll-contain relative z-10 flex-1 overflow-y-auto px-5 py-5 sm:px-7 sm:py-6">
           <div className="grid grid-cols-1 gap-6 md:grid-cols-12 md:gap-7">
-            {/* Compartment I: Rooms & Tables */}
-            <nav aria-label="Rooms and tables" className="space-y-1.5 md:col-span-4">
-              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#A89E8B] pb-1">
-                Rooms &amp; Tables
-              </p>
+            {/* Left Wing: Compartments I & II with full-width Today's Almanac banner */}
+            <div className="flex flex-col justify-between space-y-6 md:col-span-8">
+              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-7">
+                {/* Compartment I: Rooms & Tables */}
+                <nav aria-label="Rooms and tables" className="space-y-1.5">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#A89E8B] pb-1">
+                    Rooms &amp; Tables
+                  </p>
 
-              <button
-                type="button"
-                aria-current={mode === 'cards' ? 'page' : undefined}
-                onClick={() => {
-                  onSelectMode('cards');
-                  onClose();
-                }}
-                className={`flex w-full items-center justify-between rounded-lg px-3.5 py-2.5 text-left text-sm font-medium transition-colors ${
-                  mode === 'cards'
-                    ? 'bg-[#C89B54]/18 text-[#FAF7F0] border border-[#C89B54]/45'
-                    : 'text-[#E2DFD9] border border-transparent hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0]'
-                }`}
-              >
-                <span className="inline-flex items-center gap-3">
-                  <Layers className="h-4 w-4 text-[#C89B54] shrink-0" aria-hidden="true" />
-                  Card Table
-                </span>
-                {mode === 'cards' && (
-                  <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#E6C580]">
-                    Active
-                  </span>
-                )}
-              </button>
-
-              <button
-                type="button"
-                aria-current={mode === 'euchre' ? 'page' : undefined}
-                onClick={() => {
-                  onSelectMode('euchre');
-                  onClose();
-                }}
-                className={`flex w-full items-center justify-between rounded-lg px-3.5 py-2.5 text-left text-sm font-medium transition-colors ${
-                  mode === 'euchre'
-                    ? 'bg-[#C89B54]/18 text-[#FAF7F0] border border-[#C89B54]/45'
-                    : 'text-[#E2DFD9] border border-transparent hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0]'
-                }`}
-              >
-                <span className="inline-flex items-center gap-3">
-                  <Spade className="h-4 w-4 text-[#C89B54] shrink-0" aria-hidden="true" />
-                  Euchre Table
-                </span>
-                {mode === 'euchre' && (
-                  <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#E6C580]">
-                    Active
-                  </span>
-                )}
-              </button>
-
-              <button
-                type="button"
-                aria-current={mode === 'dominoes' ? 'page' : undefined}
-                onClick={() => {
-                  onSelectMode('dominoes');
-                  onClose();
-                }}
-                className={`flex w-full items-center justify-between rounded-lg px-3.5 py-2.5 text-left text-sm font-medium transition-colors ${
-                  mode === 'dominoes'
-                    ? 'bg-[#C89B54]/18 text-[#FAF7F0] border border-[#C89B54]/45'
-                    : 'text-[#E2DFD9] border border-transparent hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0]'
-                }`}
-              >
-                <span className="inline-flex items-center gap-3">
-                  <LayoutGrid className="h-4 w-4 text-[#C89B54] shrink-0" aria-hidden="true" />
-                  Domino Table
-                </span>
-                {mode === 'dominoes' && (
-                  <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#E6C580]">
-                    Active
-                  </span>
-                )}
-              </button>
-
-              <button
-                type="button"
-                aria-current={mode === 'dice' ? 'page' : undefined}
-                onClick={() => {
-                  onSelectMode('dice');
-                  onClose();
-                }}
-                className={`flex w-full items-center justify-between rounded-lg px-3.5 py-2.5 text-left text-sm font-medium transition-colors ${
-                  mode === 'dice'
-                    ? 'bg-[#C89B54]/18 text-[#FAF7F0] border border-[#C89B54]/45'
-                    : 'text-[#E2DFD9] border border-transparent hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0]'
-                }`}
-              >
-                <span className="inline-flex items-center gap-3">
-                  <Dices className="h-4 w-4 text-[#C89B54] shrink-0" aria-hidden="true" />
-                  Dice Tray
-                </span>
-                {mode === 'dice' && (
-                  <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#E6C580]">
-                    Active
-                  </span>
-                )}
-              </button>
-
-              <div className="my-2 border-t border-[#FAF7F0]/10 pt-2 space-y-1.5">
-                <button
-                  type="button"
-                  onClick={() => {
-                    onClose();
-                    onOpenGallery();
-                  }}
-                  className="flex w-full items-center justify-between rounded-lg px-3.5 py-2.5 text-left text-sm font-medium text-[#E2DFD9] border border-transparent hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0] transition-colors"
-                >
-                  <span className="inline-flex items-center gap-3">
-                    <BookOpen className="h-4 w-4 text-[#C89B54] shrink-0" aria-hidden="true" />
-                    Gallery Hall
-                  </span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    onClose();
-                    onOpenFoyer();
-                  }}
-                  className="flex w-full items-center justify-between rounded-lg px-3.5 py-2.5 text-left text-sm font-medium text-[#E2DFD9] border border-transparent hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0] transition-colors"
-                >
-                  <span className="inline-flex items-center gap-3">
-                    <Compass className="h-4 w-4 text-[#C89B54] shrink-0" aria-hidden="true" />
-                    Parlor Foyer
-                  </span>
-                </button>
-              </div>
-            </nav>
-
-            {/* Compartment II: Ledger, Archive & Almanac */}
-            <div className="space-y-4 border-t border-[#FAF7F0]/10 pt-5 md:col-span-4 md:border-l md:border-t-0 md:pl-6 md:pt-0">
-              <div className="space-y-1.5">
-                <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#A89E8B] pb-1">
-                  Ledger &amp; Controls
-                </p>
-                <button
-                  type="button"
-                  onClick={onOpenHistory}
-                  className="flex w-full items-center justify-between rounded-lg px-3.5 py-2.5 text-left text-sm font-medium text-[#E2DFD9] hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0] transition-colors"
-                >
-                  <span className="inline-flex items-center gap-3">
-                    <History className="h-4 w-4 text-[#C89B54] shrink-0" aria-hidden="true" />
-                    Table Log
-                  </span>
-                  {historyCount > 0 && (
-                    <span className="font-mono text-xs text-[#B6B6BC] tabular-nums">
-                      {historyCount}
-                    </span>
-                  )}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={onOpenNotes}
-                  data-testid="menu-notes-btn"
-                  className="flex w-full items-center justify-between rounded-lg px-3.5 py-2.5 text-left text-sm font-medium text-[#E2DFD9] hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0] transition-colors"
-                >
-                  <span className="inline-flex items-center gap-3">
-                    <PenLine className="h-4 w-4 text-[#C89B54] shrink-0" aria-hidden="true" />
-                    Ledger Notes
-                  </span>
-                  {notesCount > 0 && (
-                    <span className="font-mono text-xs text-[#B6B6BC] tabular-nums">
-                      {notesCount}
-                    </span>
-                  )}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={onOpenChapbook}
-                  data-testid="menu-chapbook-btn"
-                  className="flex w-full items-center justify-between rounded-lg px-3.5 py-2.5 text-left text-sm font-medium text-[#E2DFD9] hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0] transition-colors"
-                >
-                  <span className="inline-flex items-center gap-3">
-                    <ScrollText className="h-4 w-4 text-[#C89B54] shrink-0" aria-hidden="true" />
-                    Chapbook
-                  </span>
-                  {chapbookCount > 0 && (
-                    <span className="font-mono text-xs text-[#B6B6BC] tabular-nums">
-                      {chapbookCount}
-                    </span>
-                  )}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={onOpenControls}
-                  className="flex w-full items-center justify-between rounded-lg px-3.5 py-2.5 text-left text-sm font-medium text-[#E2DFD9] hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0] transition-colors"
-                >
-                  <span className="inline-flex items-center gap-3">
-                    <Gamepad2 className="h-4 w-4 text-[#C89B54] shrink-0" aria-hidden="true" />
-                    Input &amp; Controller Guide
-                  </span>
-                  {controllerName && (
-                    <span className="max-w-[110px] truncate text-xs text-[#E6C580]">
-                      {controllerName}
-                    </span>
-                  )}
-                </button>
-
-                {onOpenAccount && (
                   <button
                     type="button"
-                    data-testid="drawer-account-btn"
+                    aria-current={mode === 'cards' ? 'page' : undefined}
+                    onClick={() => {
+                      onSelectMode('cards');
+                      onClose();
+                    }}
+                    className={`flex w-full items-center justify-between rounded-lg px-3.5 py-2.5 text-left text-sm font-medium transition-colors ${
+                      mode === 'cards'
+                        ? 'bg-[#C89B54]/18 text-[#FAF7F0] border border-[#C89B54]/45'
+                        : 'text-[#E2DFD9] border border-transparent hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0]'
+                    }`}
+                  >
+                    <span className="inline-flex items-center gap-3">
+                      <Layers className="h-4 w-4 text-[#C89B54] shrink-0" aria-hidden="true" />
+                      Card Table
+                    </span>
+                    {mode === 'cards' && (
+                      <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#E6C580]">
+                        Active
+                      </span>
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    aria-current={mode === 'euchre' ? 'page' : undefined}
+                    onClick={() => {
+                      onSelectMode('euchre');
+                      onClose();
+                    }}
+                    className={`flex w-full items-center justify-between rounded-lg px-3.5 py-2.5 text-left text-sm font-medium transition-colors ${
+                      mode === 'euchre'
+                        ? 'bg-[#C89B54]/18 text-[#FAF7F0] border border-[#C89B54]/45'
+                        : 'text-[#E2DFD9] border border-transparent hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0]'
+                    }`}
+                  >
+                    <span className="inline-flex items-center gap-3">
+                      <Spade className="h-4 w-4 text-[#C89B54] shrink-0" aria-hidden="true" />
+                      Euchre Table
+                    </span>
+                    {mode === 'euchre' && (
+                      <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#E6C580]">
+                        Active
+                      </span>
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    aria-current={mode === 'dominoes' ? 'page' : undefined}
+                    onClick={() => {
+                      onSelectMode('dominoes');
+                      onClose();
+                    }}
+                    className={`flex w-full items-center justify-between rounded-lg px-3.5 py-2.5 text-left text-sm font-medium transition-colors ${
+                      mode === 'dominoes'
+                        ? 'bg-[#C89B54]/18 text-[#FAF7F0] border border-[#C89B54]/45'
+                        : 'text-[#E2DFD9] border border-transparent hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0]'
+                    }`}
+                  >
+                    <span className="inline-flex items-center gap-3">
+                      <LayoutGrid className="h-4 w-4 text-[#C89B54] shrink-0" aria-hidden="true" />
+                      Domino Table
+                    </span>
+                    {mode === 'dominoes' && (
+                      <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#E6C580]">
+                        Active
+                      </span>
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    aria-current={mode === 'dice' ? 'page' : undefined}
+                    onClick={() => {
+                      onSelectMode('dice');
+                      onClose();
+                    }}
+                    className={`flex w-full items-center justify-between rounded-lg px-3.5 py-2.5 text-left text-sm font-medium transition-colors ${
+                      mode === 'dice'
+                        ? 'bg-[#C89B54]/18 text-[#FAF7F0] border border-[#C89B54]/45'
+                        : 'text-[#E2DFD9] border border-transparent hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0]'
+                    }`}
+                  >
+                    <span className="inline-flex items-center gap-3">
+                      <Dices className="h-4 w-4 text-[#C89B54] shrink-0" aria-hidden="true" />
+                      Dice Tray
+                    </span>
+                    {mode === 'dice' && (
+                      <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#E6C580]">
+                        Active
+                      </span>
+                    )}
+                  </button>
+
+                  <div className="my-2 border-t border-[#FAF7F0]/10 pt-2 space-y-1.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onClose();
+                        onOpenGallery();
+                      }}
+                      className="flex w-full items-center justify-between rounded-lg px-3.5 py-2.5 text-left text-sm font-medium text-[#E2DFD9] border border-transparent hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0] transition-colors"
+                    >
+                      <span className="inline-flex items-center gap-3">
+                        <BookOpen className="h-4 w-4 text-[#C89B54] shrink-0" aria-hidden="true" />
+                        Gallery Hall
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onClose();
+                        onOpenFoyer();
+                      }}
+                      className="flex w-full items-center justify-between rounded-lg px-3.5 py-2.5 text-left text-sm font-medium text-[#E2DFD9] border border-transparent hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0] transition-colors"
+                    >
+                      <span className="inline-flex items-center gap-3">
+                        <Compass className="h-4 w-4 text-[#C89B54] shrink-0" aria-hidden="true" />
+                        Parlor Foyer
+                      </span>
+                    </button>
+                  </div>
+                </nav>
+
+                {/* Compartment II: Ledger & Controls */}
+                <div className="space-y-1.5 border-t border-[#FAF7F0]/10 pt-5 sm:border-l sm:border-t-0 sm:border-[#FAF7F0]/10 sm:pl-6 sm:pt-0">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#A89E8B] pb-1">
+                    Ledger &amp; Controls
+                  </p>
+                  <button
+                    type="button"
+                    onClick={onOpenHistory}
+                    className="flex w-full items-center justify-between rounded-lg px-3.5 py-2.5 text-left text-sm font-medium text-[#E2DFD9] hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0] transition-colors"
+                  >
+                    <span className="inline-flex items-center gap-3">
+                      <History className="h-4 w-4 text-[#C89B54] shrink-0" aria-hidden="true" />
+                      Table Log
+                    </span>
+                    {historyCount > 0 && (
+                      <span className="font-mono text-xs text-[#B6B6BC] tabular-nums">
+                        {historyCount}
+                      </span>
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={onOpenNotes}
+                    data-testid="menu-notes-btn"
+                    className="flex w-full items-center justify-between rounded-lg px-3.5 py-2.5 text-left text-sm font-medium text-[#E2DFD9] hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0] transition-colors"
+                  >
+                    <span className="inline-flex items-center gap-3">
+                      <PenLine className="h-4 w-4 text-[#C89B54] shrink-0" aria-hidden="true" />
+                      Ledger Notes
+                    </span>
+                    {notesCount > 0 && (
+                      <span className="font-mono text-xs text-[#B6B6BC] tabular-nums">
+                        {notesCount}
+                      </span>
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={onOpenChapbook}
+                    data-testid="menu-chapbook-btn"
+                    className="flex w-full items-center justify-between rounded-lg px-3.5 py-2.5 text-left text-sm font-medium text-[#E2DFD9] hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0] transition-colors"
+                  >
+                    <span className="inline-flex items-center gap-3">
+                      <ScrollText className="h-4 w-4 text-[#C89B54] shrink-0" aria-hidden="true" />
+                      Chapbook
+                    </span>
+                    {chapbookCount > 0 && (
+                      <span className="font-mono text-xs text-[#B6B6BC] tabular-nums">
+                        {chapbookCount}
+                      </span>
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={onOpenControls}
+                    className="flex w-full items-center justify-between rounded-lg px-3.5 py-2.5 text-left text-sm font-medium text-[#E2DFD9] hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0] transition-colors"
+                  >
+                    <span className="inline-flex items-center gap-3">
+                      <Gamepad2 className="h-4 w-4 text-[#C89B54] shrink-0" aria-hidden="true" />
+                      Input &amp; Controller Guide
+                    </span>
+                    {controllerName && (
+                      <span className="max-w-[110px] truncate text-xs text-[#E6C580]">
+                        {controllerName}
+                      </span>
+                    )}
+                  </button>
+
+                  {onOpenAccount && (
+                    <button
+                      type="button"
+                      data-testid="drawer-account-btn"
+                      onClick={() => {
+                        onClose();
+                        onOpenAccount();
+                      }}
+                      className="flex w-full items-center justify-between rounded-lg px-3.5 py-2.5 text-left text-sm font-medium text-[#E2DFD9] hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0] transition-colors"
+                    >
+                      <span className="inline-flex items-center gap-3">
+                        <UserCheck className="h-4 w-4 text-[#C89B54] shrink-0" aria-hidden="true" />
+                        <span>{parlorIdentity ? 'Parlor Account' : 'Sign In & Sync'}</span>
+                      </span>
+                      {parlorIdentity ? (
+                        <span className="max-w-[110px] truncate text-xs text-[#E6C580]">
+                          {parlorIdentity.displayName}
+                        </span>
+                      ) : (
+                        <span className="text-[11px] text-[#A89E8B]">Optional</span>
+                      )}
+                    </button>
+                  )}
+
+                  <button
+                    type="button"
+                    data-testid="drawer-privacy-btn"
                     onClick={() => {
                       onClose();
-                      onOpenAccount();
+                      if (onOpenPrivacy) {
+                        onOpenPrivacy();
+                      } else {
+                        window.location.hash = '#/privacy';
+                      }
                     }}
                     className="flex w-full items-center justify-between rounded-lg px-3.5 py-2.5 text-left text-sm font-medium text-[#E2DFD9] hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0] transition-colors"
                   >
                     <span className="inline-flex items-center gap-3">
-                      <UserCheck className="h-4 w-4 text-[#C89B54] shrink-0" aria-hidden="true" />
-                      <span>{parlorIdentity ? 'Parlor Account' : 'Sign In & Sync'}</span>
+                      <Shield className="h-4 w-4 text-[#C89B54] shrink-0" aria-hidden="true" />
+                      <span>Privacy Policy</span>
                     </span>
-                    {parlorIdentity ? (
-                      <span className="max-w-[110px] truncate text-xs text-[#E6C580]">
-                        {parlorIdentity.displayName}
-                      </span>
-                    ) : (
-                      <span className="text-[11px] text-[#A89E8B]">Optional</span>
-                    )}
+                    <span className="text-[11px] text-[#A89E8B]">Safeguards</span>
                   </button>
-                )}
-
-                <button
-                  type="button"
-                  data-testid="drawer-privacy-btn"
-                  onClick={() => {
-                    onClose();
-                    if (onOpenPrivacy) {
-                      onOpenPrivacy();
-                    } else {
-                      window.location.hash = '#/privacy';
-                    }
-                  }}
-                  className="flex w-full items-center justify-between rounded-lg px-3.5 py-2.5 text-left text-sm font-medium text-[#E2DFD9] hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0] transition-colors"
-                >
-                  <span className="inline-flex items-center gap-3">
-                    <Shield className="h-4 w-4 text-[#C89B54] shrink-0" aria-hidden="true" />
-                    <span>Privacy Policy</span>
-                  </span>
-                  <span className="text-[11px] text-[#A89E8B]">Safeguards</span>
-                </button>
+                </div>
               </div>
 
+              {/* Today's Almanac Banner: Spanning the width of both left columns */}
               {onOpenTodayBroadside && (
-                <div className="border-t border-[#C89B54]/18 pt-4">
+                <div className="border-t border-[#C89B54]/22 pt-4">
                   <button
                     type="button"
                     data-testid="drawer-almanac-btn"
@@ -914,31 +918,40 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
                       onClose();
                       onOpenTodayBroadside();
                     }}
-                    className="group/pocket w-full rounded-lg border border-[#C89B54]/28 bg-[#0C0A08]/45 px-3.5 py-3 text-left shadow-[inset_0_1px_0_rgba(255,235,190,0.08)] transition-colors hover:border-[#E2B96D]/60 hover:bg-[#14100B]/65"
+                    className="group/pocket w-full rounded-xl border border-[#C89B54]/30 bg-[#0C0A08]/55 p-3.5 sm:p-4 text-left shadow-[inset_0_1px_0_rgba(255,235,190,0.08)] transition-all hover:border-[#E2B96D]/65 hover:bg-[#15110B]/75"
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#CFA962]">
-                        Today&apos;s Almanac
-                      </span>
-                      <span className="text-[11px] font-medium text-[#E6C580] transition-transform duration-150 group-hover/pocket:translate-x-0.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <span
+                          className="flex h-2 w-2 rounded-full bg-[#E6C580] shadow-[0_0_8px_#E6C580]"
+                          aria-hidden="true"
+                        />
+                        <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#CFA962]">
+                          Today&apos;s Almanac &amp; Broadside
+                        </span>
+                      </div>
+                      <span className="font-mono text-xs font-medium text-[#E6C580] transition-transform duration-150 group-hover/pocket:translate-x-1">
                         Read Broadside →
                       </span>
                     </div>
-                    <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-[10.5px] tracking-[0.06em] text-[#E2D8C4]">
-                      <span className="whitespace-nowrap">{almanac.gregorian}</span>
+                    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs sm:text-sm tracking-[0.05em] text-[#FAF2DF]">
+                      <span className="font-semibold text-[#FAF5E8]">{almanac.gregorian}</span>
                       {almanac.hebrew && (
                         <>
-                          <span aria-hidden="true" className="text-[#C89B54]/45">·</span>
-                          <span className="whitespace-nowrap">{almanac.hebrew}</span>
+                          <span aria-hidden="true" className="text-[#C89B54]/60">·</span>
+                          <span>{almanac.hebrew}</span>
                         </>
                       )}
                       {almanac.chinese && (
                         <>
-                          <span aria-hidden="true" className="text-[#C89B54]/45">·</span>
-                          <span className="whitespace-nowrap">{almanac.chinese}</span>
+                          <span aria-hidden="true" className="text-[#C89B54]/60">·</span>
+                          <span>{almanac.chinese}</span>
                         </>
                       )}
                     </div>
+                    <p className="mt-1 text-[11px] text-[#A89E8B]">
+                      Examine today&apos;s commemorative daily proof, woodblock vignette, and tri-calendar concordance.
+                    </p>
                   </button>
                 </div>
               )}
