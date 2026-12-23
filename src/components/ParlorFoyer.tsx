@@ -69,7 +69,7 @@ const DOORWAYS: Array<{
     id: 'gallery',
     numeral: 'I',
     title: 'Gallery Hall',
-    subtitle: 'The Woodblock Archive',
+    subtitle: 'Woodblock Plates & Lore',
     description:
       'Examine 210 woodblock plates, four bespoke decks, court lore, and the parlor ledger.',
     actionLabel: 'Enter Hall',
@@ -375,7 +375,7 @@ export const ParlorFoyer: React.FC<ParlorFoyerProps> = ({
         </nav>
 
         <p className="mt-7 sm:mt-8 text-center text-sm leading-relaxed text-[#C9C0B0]">
-          A tactile parlor for cards, dominoes, dice, and the archive behind them. Built for touch, keyboard, or controller—choose where to begin.
+          A tactile parlor for cards, dominoes, dice, and the gallery behind them. Built for touch, keyboard, or controller—choose where to begin.
         </p>
       </main>
 

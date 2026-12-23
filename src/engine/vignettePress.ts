@@ -888,7 +888,7 @@ export function formatBroadsidePlainText(v: BroadsideVignette): string {
     }
   }
   lines.push(v.coda);
-  lines.push('— Pressed by Riffleroller™ · The Woodblock Archive');
+  lines.push('— Pressed by Riffleroller™ · The Woodblock Gallery');
   return lines.join('\n');
 }
 

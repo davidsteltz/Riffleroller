@@ -33,7 +33,7 @@ export const GalleryHallEmblem: React.FC = () => {
     viewBox="0 0 320 180"
     fill="none"
     role="img"
-    aria-label="Minimal engraved emblem of the arched Gallery Hall and open archive folio"
+    aria-label="Minimal engraved emblem of the arched Gallery Hall and open folio"
     className="foyer-emblem-svg h-full w-full"
   >
     <defs>

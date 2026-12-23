@@ -99,7 +99,7 @@ function GalleryLoadingFallback() {
       <p className="font-display italic text-2xl text-[#F4D898]">Riffleroller</p>
       <div className="my-3 h-px w-20 bg-[#C89B54]/40" aria-hidden="true" />
       <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#B9B0A0]">
-        Opening The Woodblock Archive…
+        Opening The Woodblock Gallery…
       </p>
     </div>
   );
@@ -1041,7 +1041,7 @@ export default function App() {
       route === 'privacy'
         ? 'Privacy Policy — Riffleroller'
         : route === 'gallery'
-          ? 'The Woodblock Archive — Riffleroller'
+          ? 'The Woodblock Gallery — Riffleroller'
           : route === 'table' && mode === 'euchre'
             ? 'Euchre Parlor Table — Riffleroller'
             : route === 'table' && mode === 'dominoes'
@@ -1305,7 +1305,7 @@ export default function App() {
       route === 'privacy'
         ? 'Privacy Policy — Riffleroller'
         : route === 'gallery'
-          ? 'The Woodblock Archive — Riffleroller'
+          ? 'The Woodblock Gallery — Riffleroller'
           : 'Riffleroller';
   }, [route, activeTheme.pageBg]);
 

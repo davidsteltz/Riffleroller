@@ -85,7 +85,7 @@ export const PrivacyPolicy: React.FC<PrivacyPolicyProps> = ({ onBack, onReturnTo
             Effective Date: December 2026 · Riffleroller.art
           </p>
           <p className="mt-4 font-display italic text-base sm:text-lg leading-relaxed text-[#DFD4BF]">
-            “A quiet tabletop parlor built for physical intuition, leaf-by-leaf card shuffles, polyhedral dice, and the Woodblock Archive—designed to be played immediately without tracking or advertising.”
+            “A quiet tabletop parlor built for physical intuition, leaf-by-leaf card shuffles, polyhedral dice, and the Woodblock Gallery—designed to be played immediately without tracking or advertising.”
           </p>
         </div>
 
@@ -131,7 +131,7 @@ export const PrivacyPolicy: React.FC<PrivacyPolicyProps> = ({ onBack, onReturnTo
               <span>Our Guiding Principle</span>
             </h2>
             <p>
-              Riffleroller (<code className="font-mono text-xs text-[#E6C580]">riffleroller.art</code>) is an interactive, tactile digital parlor created by <strong>Steltz Design</strong>. We respect your attention and your privacy. You can riffle-shuffle cards, roll dice, arrange dominoes, and explore all 210 plates in The Woodblock Archive completely anonymously without ever creating an account or providing an email address.
+              Riffleroller (<code className="font-mono text-xs text-[#E6C580]">riffleroller.art</code>) is an interactive, tactile digital parlor created by <strong>Steltz Design</strong>. We respect your attention and your privacy. You can riffle-shuffle cards, roll dice, arrange dominoes, and explore all 210 plates in The Woodblock Gallery completely anonymously without ever creating an account or providing an email address.
             </p>
           </section>
 

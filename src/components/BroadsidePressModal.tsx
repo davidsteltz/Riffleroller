@@ -335,7 +335,7 @@ export const BroadsidePressModal: React.FC<BroadsidePressModalProps> = ({
                 }}
                 className="hidden sm:inline-flex rr-nav-link text-[#C8B894] hover:text-[#FAF7F0]"
               >
-                Archive Hall →
+                Gallery Hall →
               </button>
             )}
           </div>
@@ -639,7 +639,7 @@ export const BroadsidePressModal: React.FC<BroadsidePressModalProps> = ({
                     <span aria-hidden="true" className="h-px w-10 bg-[#8A682D]/35" />
                   </div>
                   <p className="font-mono text-[9.5px] uppercase tracking-[0.2em] text-[#684C1C]">
-                    Riffleroller™ · The Woodblock Archive
+                    Riffleroller™ · The Woodblock Gallery
                   </p>
                 </footer>
               </div>

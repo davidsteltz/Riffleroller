@@ -1167,7 +1167,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
             Riffleroller™ Exhibition Catalogue
           </p>
           <h1 className="mt-3 font-display optical-align text-4xl sm:text-6xl font-semibold text-[#FAF5E8]">
-            The Woodblock Archive
+            The Woodblock Gallery
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-[#C9C0B0]">
             Every playing card back, bespoke court portrait, engraved minor pip, and celestial watermark pressed for the parlor table. Select any plate to magnify, flip front to back, and step through the collection.
@@ -2041,7 +2041,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
       <footer className="relative z-10 border-t border-[#C89B54]/18 px-4 py-8 sm:px-6">
         <div className="mx-auto flex max-w-[1380px] flex-col gap-3 text-xs text-[#B9B0A0]">
           <div className="flex flex-wrap items-center justify-between gap-4">
-            <span>Riffleroller™ Woodblock Archive · All plates rendered directly from the live deck engine.</span>
+            <span>Riffleroller™ Woodblock Gallery · All plates rendered directly from the live deck engine.</span>
             <div className="flex flex-wrap items-center gap-3">
               {onOpenAccount && (
                 <>
