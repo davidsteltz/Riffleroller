@@ -184,7 +184,12 @@ export function subscribeLiveDominoRoom(
   const roomCode = assertRoomCode(rawCode);
   let activeSeatUnsubs: Partial<Record<MtSeat, Unsubscribe>> = {};
   let activeSeatKeys: Partial<Record<MtSeat, string>> = {};
+  let seatRetryTimers: Partial<Record<MtSeat, ReturnType<typeof setTimeout>>> = {};
+  let seatRetryCounts: Partial<Record<MtSeat, number>> = {};
   let boneyardUnsub: Unsubscribe | null = null;
+  let boneyardRetryTimer: ReturnType<typeof setTimeout> | null = null;
+  let boneyardRetryCount = 0;
+  let lastRoom: LiveDominoRoomDoc | null = null;
   let seatDocsCache: Partial<Record<MtSeat, LiveDominoSeatDoc | null>> = {};
   let disposed = false;
 
@@ -194,8 +199,25 @@ export function subscribeLiveDominoRoom(
     }
   };
 
+  const clearSeatRetry = (seat: MtSeat) => {
+    const timer = seatRetryTimers[seat];
+    if (timer !== undefined) {
+      clearTimeout(timer);
+      delete seatRetryTimers[seat];
+    }
+  };
+
+  const clearBoneyardRetry = () => {
+    if (boneyardRetryTimer !== null) {
+      clearTimeout(boneyardRetryTimer);
+      boneyardRetryTimer = null;
+    }
+  };
+
   const cleanupSeats = () => {
     for (const seat of MT_SEAT_ORDER) {
+      clearSeatRetry(seat);
+      delete seatRetryCounts[seat];
       activeSeatUnsubs[seat]?.();
     }
     activeSeatUnsubs = {};
@@ -204,15 +226,116 @@ export function subscribeLiveDominoRoom(
   };
 
   const cleanupBoneyard = () => {
+    clearBoneyardRetry();
+    boneyardRetryCount = 0;
     boneyardUnsub?.();
     boneyardUnsub = null;
+  };
+
+  const reconcileSubListeners = (room: LiveDominoRoomDoc) => {
+    lastRoom = room;
+    const isHost = room.hostUid === uid;
+    const isScoring = room.publicState.phase === 'awaiting_scoring';
+
+    // Reconcile private seat subscriptions
+    for (const seat of MT_SEAT_ORDER) {
+      const ownerUid = room.seats[seat].uid;
+      const canRead = ownerUid === uid || (isHost && (ownerUid === null || isScoring));
+      const subKey = canRead ? `${ownerUid ?? 'bot'}:${isScoring ? 'score' : 'play'}` : '';
+
+      if (!canRead) {
+        clearSeatRetry(seat);
+        delete seatRetryCounts[seat];
+        if (activeSeatUnsubs[seat]) {
+          activeSeatUnsubs[seat]?.();
+          delete activeSeatUnsubs[seat];
+          delete activeSeatKeys[seat];
+          delete seatDocsCache[seat];
+          emitSeats();
+        }
+        continue;
+      }
+
+      if (activeSeatKeys[seat] === subKey) continue;
+      clearSeatRetry(seat);
+      activeSeatUnsubs[seat]?.();
+      activeSeatKeys[seat] = subKey;
+      activeSeatUnsubs[seat] = onSnapshot(
+        seatRef(roomCode, seat),
+        (seatSnap) => {
+          if (disposed) return;
+          delete seatRetryCounts[seat];
+          seatDocsCache[seat] = seatSnap.exists()
+            ? (seatSnap.data() as LiveDominoSeatDoc)
+            : null;
+          emitSeats();
+        },
+        (err) => {
+          if (disposed) return;
+          activeSeatUnsubs[seat]?.();
+          delete activeSeatUnsubs[seat];
+          delete activeSeatKeys[seat];
+
+          const attempts = (seatRetryCounts[seat] ?? 0) + 1;
+          seatRetryCounts[seat] = attempts;
+          if (attempts <= 3) {
+            clearSeatRetry(seat);
+            seatRetryTimers[seat] = setTimeout(() => {
+              delete seatRetryTimers[seat];
+              if (!disposed && lastRoom) {
+                reconcileSubListeners(lastRoom);
+              }
+            }, 900 * attempts);
+          } else {
+            callbacks.onError?.(err);
+          }
+        }
+      );
+    }
+
+    // Reconcile host-only boneyard subscription
+    if (isHost && !boneyardUnsub) {
+      clearBoneyardRetry();
+      boneyardUnsub = onSnapshot(
+        boneyardRef(roomCode),
+        (bSnap) => {
+          if (disposed) return;
+          boneyardRetryCount = 0;
+          const data = bSnap.exists() ? (bSnap.data() as LiveDominoBoneyardDoc) : null;
+          callbacks.onBoneyard(data?.tiles ?? []);
+        },
+        (err) => {
+          if (disposed) return;
+          boneyardUnsub?.();
+          boneyardUnsub = null;
+          boneyardRetryCount += 1;
+          if (boneyardRetryCount <= 3) {
+            clearBoneyardRetry();
+            boneyardRetryTimer = setTimeout(() => {
+              boneyardRetryTimer = null;
+              if (!disposed && lastRoom) {
+                reconcileSubListeners(lastRoom);
+              }
+            }, 900 * boneyardRetryCount);
+          } else {
+            callbacks.onError?.(err);
+          }
+        }
+      );
+    } else if (!isHost && (boneyardUnsub || boneyardRetryTimer !== null)) {
+      cleanupBoneyard();
+      callbacks.onBoneyard([]);
+    }
   };
 
   const roomUnsub = onSnapshot(
     roomRef(roomCode),
     (snap) => {
       if (disposed) return;
+      // Ignore transient empty cache snapshot before the server confirms deletion
+      if (!snap.exists() && snap.metadata.fromCache) return;
       if (!snap.exists()) {
+        lastRoom = null;
         cleanupSeats();
         cleanupBoneyard();
         callbacks.onRoom(null);
@@ -223,62 +346,7 @@ export function subscribeLiveDominoRoom(
 
       const room = snap.data() as LiveDominoRoomDoc;
       callbacks.onRoom(room);
-
-      const isHost = room.hostUid === uid;
-      const isScoring = room.publicState.phase === 'awaiting_scoring';
-
-      // Reconcile private seat subscriptions
-      for (const seat of MT_SEAT_ORDER) {
-        const ownerUid = room.seats[seat].uid;
-        const canRead = ownerUid === uid || (isHost && (ownerUid === null || isScoring));
-        const subKey = canRead ? `${ownerUid ?? 'bot'}:${isScoring ? 'score' : 'play'}` : '';
-
-        if (!canRead) {
-          if (activeSeatUnsubs[seat]) {
-            activeSeatUnsubs[seat]?.();
-            delete activeSeatUnsubs[seat];
-            delete activeSeatKeys[seat];
-            delete seatDocsCache[seat];
-            emitSeats();
-          }
-          continue;
-        }
-
-        if (activeSeatKeys[seat] === subKey) continue;
-        activeSeatUnsubs[seat]?.();
-        activeSeatKeys[seat] = subKey;
-        activeSeatUnsubs[seat] = onSnapshot(
-          seatRef(roomCode, seat),
-          (seatSnap) => {
-            if (disposed) return;
-            seatDocsCache[seat] = seatSnap.exists()
-              ? (seatSnap.data() as LiveDominoSeatDoc)
-              : null;
-            emitSeats();
-          },
-          () => {
-            // Silently ignore transient permission errors during seat/host handoffs
-          }
-        );
-      }
-
-      // Reconcile host-only boneyard subscription
-      if (isHost && !boneyardUnsub) {
-        boneyardUnsub = onSnapshot(
-          boneyardRef(roomCode),
-          (bSnap) => {
-            if (disposed) return;
-            const data = bSnap.exists() ? (bSnap.data() as LiveDominoBoneyardDoc) : null;
-            callbacks.onBoneyard(data?.tiles ?? []);
-          },
-          () => {
-            // Transient permission transition during host handoff
-          }
-        );
-      } else if (!isHost && boneyardUnsub) {
-        cleanupBoneyard();
-        callbacks.onBoneyard([]);
-      }
+      reconcileSubListeners(room);
     },
     (err) => {
       if (!disposed) callbacks.onError?.(err);
@@ -475,18 +543,18 @@ export async function submitMtPlayTile(
   seat: MtSeat,
   tileId: string,
   trainId: MtTrainId
-): Promise<void> {
+): Promise<boolean> {
   const roomCode = assertRoomCode(rawCode);
   try {
-    await runTransaction(db, async (tx) => {
+    return await runTransaction(db, async (tx) => {
       const rSnap = await tx.get(roomRef(roomCode));
-      if (!rSnap.exists()) return;
+      if (!rSnap.exists()) return false;
       const room = rSnap.data() as LiveDominoRoomDoc;
-      if (room.status === 'finished' || room.publicState.phase !== 'playing') return;
-      if (room.publicState.turnSeat !== seat) return;
+      if (room.status === 'finished' || room.publicState.phase !== 'playing') return false;
+      if (room.publicState.turnSeat !== seat) return false;
 
       const sSnap = await tx.get(seatRef(roomCode, seat));
-      if (!sSnap.exists()) return;
+      if (!sSnap.exists()) return false;
       const seatDoc = sSnap.data() as LiveDominoSeatDoc;
 
       const state = hydrateMtStateFromRoom(room, { [seat]: seatDoc });
@@ -510,22 +578,23 @@ export async function submitMtPlayTile(
         version: room.version + 1,
         updatedAt: serverTimestamp(),
       });
+      return true;
     });
   } catch (err) {
     handleFirestoreError(err, OperationType.WRITE, `${DOMINO_ROOMS}/${roomCode}`);
   }
 }
 
-export async function requestMtDraw(rawCode: string, seat: MtSeat): Promise<void> {
+export async function requestMtDraw(rawCode: string, seat: MtSeat): Promise<boolean> {
   const roomCode = assertRoomCode(rawCode);
   try {
-    await runTransaction(db, async (tx) => {
+    return await runTransaction(db, async (tx) => {
       const rSnap = await tx.get(roomRef(roomCode));
-      if (!rSnap.exists()) return;
+      if (!rSnap.exists()) return false;
       const room = rSnap.data() as LiveDominoRoomDoc;
-      if (room.status === 'finished' || room.publicState.phase !== 'playing') return;
-      if (room.publicState.turnSeat !== seat) return;
-      if (room.publicState.hasDrawnThisTurn || room.publicState.boneyardCount <= 0) return;
+      if (room.status === 'finished' || room.publicState.phase !== 'playing') return false;
+      if (room.publicState.turnSeat !== seat) return false;
+      if (room.publicState.hasDrawnThisTurn || room.publicState.boneyardCount <= 0) return false;
 
       const nextPub = {
         ...room.publicState,
@@ -538,6 +607,7 @@ export async function requestMtDraw(rawCode: string, seat: MtSeat): Promise<void
         version: room.version + 1,
         updatedAt: serverTimestamp(),
       });
+      return true;
     });
   } catch (err) {
     handleFirestoreError(err, OperationType.WRITE, `${DOMINO_ROOMS}/${roomCode}`);
@@ -605,15 +675,15 @@ export async function fulfillMtDrawByHost(rawCode: string, hostUid: string): Pro
   }
 }
 
-export async function submitMtPass(rawCode: string, seat: MtSeat): Promise<void> {
+export async function submitMtPass(rawCode: string, seat: MtSeat): Promise<boolean> {
   const roomCode = assertRoomCode(rawCode);
   try {
-    await runTransaction(db, async (tx) => {
+    return await runTransaction(db, async (tx) => {
       const rSnap = await tx.get(roomRef(roomCode));
-      if (!rSnap.exists()) return;
+      if (!rSnap.exists()) return false;
       const room = rSnap.data() as LiveDominoRoomDoc;
-      if (room.status === 'finished' || room.publicState.phase !== 'playing') return;
-      if (room.publicState.turnSeat !== seat) return;
+      if (room.status === 'finished' || room.publicState.phase !== 'playing') return false;
+      if (room.publicState.turnSeat !== seat) return false;
 
       const state = hydrateMtStateFromRoom(room, {});
       const next = applyMtPassTurn(state, seat, { deferRoundEnd: true });
@@ -632,6 +702,7 @@ export async function submitMtPass(rawCode: string, seat: MtSeat): Promise<void>
         version: room.version + 1,
         updatedAt: serverTimestamp(),
       });
+      return true;
     });
   } catch (err) {
     handleFirestoreError(err, OperationType.WRITE, `${DOMINO_ROOMS}/${roomCode}`);

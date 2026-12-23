@@ -57,8 +57,11 @@ interface EuchreTableProps {
   isActive: boolean;
   tableTheme: TableThemeId;
   parlorIdentity?: ParlorUserIdentity | null;
+  liveRoomCode?: string | null;
   liveRoom?: LiveEuchreRoomDoc | null;
   liveSeatDocs?: Partial<Record<EuchreSeat, LiveEuchreSeatDoc | null>>;
+  liveSyncError?: string | null;
+  onRetryLiveSync?: () => void;
   onOpenLiveLobby?: () => void;
   onLeaveLiveRoom?: () => void;
   onLogEvent: (category: 'Euchre', summary: string, detail: string) => void;
@@ -170,8 +173,11 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
   isActive,
   tableTheme,
   parlorIdentity = null,
+  liveRoomCode = null,
   liveRoom = null,
   liveSeatDocs = {},
+  liveSyncError = null,
+  onRetryLiveSync,
   onOpenLiveLobby,
   onLeaveLiveRoom,
   onLogEvent,
@@ -185,6 +191,7 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
   const [selectedHandIndex, setSelectedHandIndex] = useState(0);
   const [announcement, setAnnouncement] = useState('Euchre table ready.');
   const [copiedLiveCode, setCopiedLiveCode] = useState(false);
+  const [liveActionError, setLiveActionError] = useState<string | null>(null);
 
   const lastLoggedHandRef = useRef<string | null>(null);
   const lastHostStepKeyRef = useRef<string | null>(null);
@@ -195,12 +202,17 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
   const themeConfig = TABLE_THEMES[tableTheme];
 
   const isLiveMode = Boolean(liveRoom && liveRoom.status !== 'finished');
+  const isConnectingLiveRoom = Boolean(liveRoomCode && !isLiveMode);
   const myUid = parlorIdentity?.uid ?? null;
   const liveSeatedCanonical =
     isLiveMode && liveRoom ? findUserSeat(liveRoom.seats, myUid) : null;
   const myCanonicalSeat: EuchreSeat = liveSeatedCanonical ?? 'south';
   const isSpectator = isLiveMode && liveSeatedCanonical === null;
   const isRoomHost = Boolean(isLiveMode && liveRoom && myUid && liveRoom.hostUid === myUid);
+
+  useEffect(() => {
+    setLiveActionError(null);
+  }, [liveRoom?.roomCode, liveRoom?.version, isLiveMode]);
 
   const state = useMemo<EuchreState>(() => {
     if (isLiveMode && liveRoom) {
@@ -449,10 +461,19 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
     const delayMs = isTrickComplete ? 1050 : pub.phase === 'dealer_discard' ? 580 : 650;
     const timer = window.setTimeout(() => {
       lastHostStepKeyRef.current = stepKey;
-      void runHostBotStep(liveRoom, liveSeatDocs, myUid).catch((err) => {
-        console.warn('Live host bot step failed:', err);
-        lastHostStepKeyRef.current = null;
-      });
+      void runHostBotStep(liveRoom, liveSeatDocs, myUid)
+        .then((outcome) => {
+          if (outcome === 'skipped' && lastHostStepKeyRef.current === stepKey) {
+            lastHostStepKeyRef.current = null;
+          }
+        })
+        .catch((err) => {
+          console.warn('Live host bot step failed:', err);
+          if (lastHostStepKeyRef.current === stepKey) {
+            lastHostStepKeyRef.current = null;
+          }
+          setLiveActionError('Could not advance the live table. Check your connection and try again.');
+        });
     }, delayMs);
 
     return () => window.clearTimeout(timer);
@@ -467,12 +488,23 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
       ) {
         return;
       }
-      soundEngine.playCardFlip(0);
-      hapticsEngine.pulseCardTap();
+      setLiveActionError(null);
       void submitLiveBid1(liveRoom.roomCode, myUid, liveRoom.version, myCanonicalSeat, {
         type: 'order_up',
         alone: goAloneChecked,
-      });
+      })
+        .then((acted) => {
+          if (acted) {
+            soundEngine.playCardFlip(0);
+            hapticsEngine.pulseCardTap();
+          } else {
+            setLiveActionError('Table state updated just before your bid. Check the current turn and try again.');
+          }
+        })
+        .catch((err) => {
+          console.warn('Live order up failed:', err);
+          setLiveActionError(err instanceof Error ? err.message : 'Unable to send your bid.');
+        });
       return;
     }
 
@@ -505,10 +537,21 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
       ) {
         return;
       }
-      soundEngine.playCardDeal(0);
+      setLiveActionError(null);
       void submitLiveBid1(liveRoom.roomCode, myUid, liveRoom.version, myCanonicalSeat, {
         type: 'pass',
-      });
+      })
+        .then((acted) => {
+          if (acted) {
+            soundEngine.playCardDeal(0);
+          } else {
+            setLiveActionError('Table state updated just before your pass. Check the current turn and try again.');
+          }
+        })
+        .catch((err) => {
+          console.warn('Live pass R1 failed:', err);
+          setLiveActionError(err instanceof Error ? err.message : 'Unable to send your pass.');
+        });
       return;
     }
 
@@ -530,13 +573,24 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
         ) {
           return;
         }
-        soundEngine.playCardFlip(0);
-        hapticsEngine.pulseCardTap();
+        setLiveActionError(null);
         void submitLiveBid2(liveRoom.roomCode, myUid, liveRoom.version, myCanonicalSeat, {
           type: 'call',
           suit,
           alone: goAloneChecked,
-        });
+        })
+          .then((acted) => {
+            if (acted) {
+              soundEngine.playCardFlip(0);
+              hapticsEngine.pulseCardTap();
+            } else {
+              setLiveActionError('Table state updated just before your call. Check the current turn and try again.');
+            }
+          })
+          .catch((err) => {
+            console.warn('Live call R2 failed:', err);
+            setLiveActionError(err instanceof Error ? err.message : 'Unable to call trump.');
+          });
         return;
       }
 
@@ -564,10 +618,21 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
       const pub = liveRoom.publicState;
       if (isSpectator || pub.phase !== 'bidding_r2' || pub.turnSeat !== myCanonicalSeat) return;
       if (pub.dealer === myCanonicalSeat && pub.options.stickTheDealer) return;
-      soundEngine.playCardDeal(0);
+      setLiveActionError(null);
       void submitLiveBid2(liveRoom.roomCode, myUid, liveRoom.version, myCanonicalSeat, {
         type: 'pass',
-      });
+      })
+        .then((acted) => {
+          if (acted) {
+            soundEngine.playCardDeal(0);
+          } else {
+            setLiveActionError('Table state updated just before your pass. Check the current turn and try again.');
+          }
+        })
+        .catch((err) => {
+          console.warn('Live pass R2 failed:', err);
+          setLiveActionError(err instanceof Error ? err.message : 'Unable to send your pass.');
+        });
       return;
     }
 
@@ -586,30 +651,52 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
         const pub = liveRoom.publicState;
         if (isSpectator || pub.turnSeat !== myCanonicalSeat) return;
         if (pub.phase === 'dealer_discard' && pub.dealer === myCanonicalSeat) {
-          soundEngine.playCardDeal(0);
-          hapticsEngine.pulseCardTap();
+          setLiveActionError(null);
           void submitLiveDealerDiscard(
             liveRoom.roomCode,
             myUid,
             liveRoom.version,
             myCanonicalSeat,
             card.id
-          );
+          )
+            .then((acted) => {
+              if (acted) {
+                soundEngine.playCardDeal(0);
+                hapticsEngine.pulseCardTap();
+              } else {
+                setLiveActionError('That discard could not be applied. Refresh or check the table state.');
+              }
+            })
+            .catch((err) => {
+              console.warn('Live dealer discard failed:', err);
+              setLiveActionError(err instanceof Error ? err.message : 'Unable to discard that card.');
+            });
           return;
         }
         if (pub.phase === 'playing') {
           const led = getCurrentLedSuit(state);
           const legal = getLegalPlays(bottomHand, led, state.trump);
           if (!legal.some((c) => c.id === card.id)) return;
-          soundEngine.playCardFlip(0);
-          hapticsEngine.pulseCardTap();
+          setLiveActionError(null);
           void submitLiveCardPlay(
             liveRoom.roomCode,
             myUid,
             liveRoom.version,
             myCanonicalSeat,
             card.id
-          );
+          )
+            .then((acted) => {
+              if (acted) {
+                soundEngine.playCardFlip(0);
+                hapticsEngine.pulseCardTap();
+              } else {
+                setLiveActionError('That card play did not match the current table state.');
+              }
+            })
+            .catch((err) => {
+              console.warn('Live card play failed:', err);
+              setLiveActionError(err instanceof Error ? err.message : 'Unable to play that card.');
+            });
         }
         return;
       }
@@ -640,19 +727,34 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
       const pub = liveRoom.publicState;
       if (pub.phase === 'trick_complete') {
         if (isRoomHost || pub.lastTrickWinner === myCanonicalSeat) {
-          void advanceLiveTrickOrHand(liveRoom.roomCode, myUid, liveRoom.version, false);
+          setLiveActionError(null);
+          void advanceLiveTrickOrHand(liveRoom.roomCode, myUid, liveRoom.version, false).catch(
+            (err) => {
+              console.warn('Live trick advance failed:', err);
+              setLiveActionError(err instanceof Error ? err.message : 'Unable to collect trick.');
+            }
+          );
         }
         return;
       }
       if ((pub.phase === 'hand_complete' || pub.phase === 'match_complete') && isRoomHost) {
-        soundEngine.playDeckSplit();
-        hapticsEngine.pulseDeckTension(0.45);
+        setLiveActionError(null);
         void advanceLiveTrickOrHand(
           liveRoom.roomCode,
           myUid,
           liveRoom.version,
           pub.phase === 'match_complete'
-        );
+        )
+          .then((acted) => {
+            if (acted) {
+              soundEngine.playDeckSplit();
+              hapticsEngine.pulseDeckTension(0.45);
+            }
+          })
+          .catch((err) => {
+            console.warn('Live deal next hand failed:', err);
+            setLiveActionError(err instanceof Error ? err.message : 'Unable to deal the next hand.');
+          });
       }
       return;
     }
@@ -681,9 +783,18 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
     if (isLiveMode && liveRoom && myUid) {
       if (!isRoomHost) return;
       setGoAloneChecked(false);
-      soundEngine.playDeckSplit();
-      hapticsEngine.pulseDeckTension(0.45);
-      void advanceLiveTrickOrHand(liveRoom.roomCode, myUid, liveRoom.version, true);
+      setLiveActionError(null);
+      void advanceLiveTrickOrHand(liveRoom.roomCode, myUid, liveRoom.version, true)
+        .then((acted) => {
+          if (acted) {
+            soundEngine.playDeckSplit();
+            hapticsEngine.pulseDeckTension(0.45);
+          }
+        })
+        .catch((err) => {
+          console.warn('Live new match failed:', err);
+          setLiveActionError(err instanceof Error ? err.message : 'Unable to start a new match.');
+        });
       return;
     }
 
@@ -697,12 +808,21 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
   const handleToggleStickTheDealer = useCallback(() => {
     if (isLiveMode && liveRoom) {
       if (!isRoomHost) return;
-      soundEngine.playCardDeal(0);
+      setLiveActionError(null);
       void updateLiveStickTheDealer(
         liveRoom.roomCode,
         liveRoom.version,
         !liveRoom.publicState.options.stickTheDealer
-      );
+      )
+        .then((acted) => {
+          if (acted) {
+            soundEngine.playCardDeal(0);
+          }
+        })
+        .catch((err) => {
+          console.warn('Live stick the dealer toggle failed:', err);
+          setLiveActionError(err instanceof Error ? err.message : 'Unable to update table rule.');
+        });
       return;
     }
 
@@ -1236,8 +1356,73 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
         </div>
       </div>
 
+      {/* Live Sync or Action Error Banner */}
+      {(liveSyncError || liveActionError) && (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#D96B5A]/55 bg-[#461E19]/80 px-3.5 py-2.5 text-xs text-[#F8D0C8]"
+        >
+          <span>{liveSyncError ?? liveActionError}</span>
+          <div className="flex items-center gap-2">
+            {liveSyncError && onRetryLiveSync && (
+              <button
+                type="button"
+                onClick={onRetryLiveSync}
+                className="rr-btn-secondary min-h-[32px] px-3 py-1 text-xs"
+              >
+                Reconnect
+              </button>
+            )}
+            {liveActionError && !liveSyncError && (
+              <button
+                type="button"
+                onClick={() => setLiveActionError(null)}
+                className="rr-btn-ghost min-h-[32px] px-2 text-xs text-[#F8D0C8]"
+              >
+                Dismiss
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* Main Felt Parlor Table */}
       <TableFrame theme={tableTheme} ariaLabel="Four-seat Euchre table">
+        {isConnectingLiveRoom ? (
+          <div className="flex min-h-[380px] flex-col items-center justify-center gap-4 px-4 py-12 text-center">
+            <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#E6C580]">
+              Live Room {liveRoomCode}
+            </p>
+            <h2 className="font-display text-2xl font-semibold text-[#FAF7F0]">
+              {liveSyncError ? 'Unable to sync table' : 'Connecting to your live table…'}
+            </h2>
+            <p className="max-w-md text-xs sm:text-sm text-[#DCE6E0]">
+              {liveSyncError
+                ? 'We could not reach the shared parlor state yet. Try reconnecting before playing so everyone sees the same hand.'
+                : 'Holding your seat while the shared table state loads so you never drift into a separate solo game.'}
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-2.5">
+              {onRetryLiveSync && (
+                <button
+                  type="button"
+                  onClick={onRetryLiveSync}
+                  className="rr-btn-primary min-h-[40px] px-4 py-2 text-xs"
+                >
+                  Reconnect
+                </button>
+              )}
+              {onLeaveLiveRoom && (
+                <button
+                  type="button"
+                  onClick={onLeaveLiveRoom}
+                  className="rr-btn-secondary min-h-[40px] px-4 py-2 text-xs"
+                >
+                  Switch to Solo
+                </button>
+              )}
+            </div>
+          </div>
+        ) : (
         <div className="flex flex-col justify-between gap-4 sm:gap-5">
           {/* Top Partner Seat */}
           <div className="flex justify-center">
@@ -1644,6 +1829,7 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
             </div>
           </div>
         </div>
+        )}
       </TableFrame>
 
       {/* Quiet Keyboard & Rules Strip */}

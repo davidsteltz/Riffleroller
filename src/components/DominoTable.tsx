@@ -63,9 +63,12 @@ interface DominoTableProps {
   isActive: boolean;
   tableTheme: TableThemeId;
   parlorIdentity?: ParlorUserIdentity | null;
+  liveDominoRoomCode?: string | null;
   liveDominoRoom?: LiveDominoRoomDoc | null;
   liveDominoSeatDocs?: Partial<Record<MtSeat, LiveDominoSeatDoc | null>>;
   liveDominoBoneyard?: DominoTileSpec[];
+  liveDominoSyncError?: string | null;
+  onRetryLiveDominoSync?: () => void;
   onOpenLiveDominoLobby?: () => void;
   onLeaveLiveDominoRoom?: () => void;
   onLogEvent: (category: 'Dominoes', summary: string, detail: string) => void;
@@ -100,9 +103,12 @@ export const DominoTable: React.FC<DominoTableProps> = ({
   isActive,
   tableTheme,
   parlorIdentity = null,
+  liveDominoRoomCode = null,
   liveDominoRoom = null,
   liveDominoSeatDocs,
   liveDominoBoneyard = [],
+  liveDominoSyncError = null,
+  onRetryLiveDominoSync,
   onOpenLiveDominoLobby,
   onLeaveLiveDominoRoom,
   onLogEvent,
@@ -115,17 +121,18 @@ export const DominoTable: React.FC<DominoTableProps> = ({
   const [mtRulesView, setMtRulesView] = useState<boolean>(true);
 
   useEffect(() => {
-    if (!liveDominoRoom) return;
+    if (!liveDominoRoom && !liveDominoRoomCode) return;
     setMtRulesView(true);
     setTableState((prev) =>
       prev.scoringMode === 'mexican-train'
         ? prev
         : { ...prev, scoringMode: 'mexican-train' }
     );
-  }, [liveDominoRoom]);
+  }, [liveDominoRoom, liveDominoRoomCode]);
 
   const showMtRulesBoard =
-    Boolean(liveDominoRoom) || (tableState.scoringMode === 'mexican-train' && mtRulesView);
+    Boolean(liveDominoRoom || liveDominoRoomCode) ||
+    (tableState.scoringMode === 'mexican-train' && mtRulesView);
 
   const [toolMode, setToolMode] = useState<ToolMode>('arrange');
   const [selectedTileId, setSelectedTileId] = useState<string | null>(null);
@@ -1544,12 +1551,17 @@ export const DominoTable: React.FC<DominoTableProps> = ({
             setId={tableState.setId}
             finishId={tableState.finishId}
             parlorIdentity={parlorIdentity}
+            liveRoomCode={liveDominoRoomCode}
             liveRoom={liveDominoRoom}
             liveSeatDocs={liveDominoSeatDocs}
             liveBoneyard={liveDominoBoneyard}
+            liveSyncError={liveDominoSyncError}
+            onRetryLiveSync={onRetryLiveDominoSync}
             onOpenLiveLobby={onOpenLiveDominoLobby}
             onLeaveLiveRoom={onLeaveLiveDominoRoom}
-            onSwitchToSandbox={liveDominoRoom ? undefined : () => setMtRulesView(false)}
+            onSwitchToSandbox={
+              liveDominoRoom || liveDominoRoomCode ? undefined : () => setMtRulesView(false)
+            }
             onLogEvent={onLogEvent}
           />
         </TableFrame>

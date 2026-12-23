@@ -25,8 +25,16 @@ import { getDeckDefinition, type DeckType } from './engine/decks';
 import type { EuchreSeat } from './engine/euchreEngine';
 import type { DominoTileSpec } from './engine/dominoEngine';
 import type { MtSeat } from './engine/mexicanTrainEngine';
-import { leaveLiveEuchreRoom, subscribeLiveEuchreRoom } from './engine/liveEuchre';
-import { leaveLiveDominoRoom, subscribeLiveDominoRoom } from './engine/liveMexicanTrain';
+import {
+  getLiveEuchreRoom,
+  leaveLiveEuchreRoom,
+  subscribeLiveEuchreRoom,
+} from './engine/liveEuchre';
+import {
+  getLiveDominoRoom,
+  leaveLiveDominoRoom,
+  subscribeLiveDominoRoom,
+} from './engine/liveMexicanTrain';
 import type {
   LiveDominoRoomDoc,
   LiveDominoSeatDoc,
@@ -158,6 +166,31 @@ function loadPreferences(): Preferences {
 const SKIP_FOYER_KEY = 'riffleroller-skip-foyer';
 const LAST_ROOM_KEY = 'riffleroller-last-room';
 const DICE_MATERIAL_KEY = 'riffleroller-dice-material';
+const ACTIVE_EUCHRE_ROOM_KEY = 'riffleroller-active-euchre-room-v1';
+const ACTIVE_DOMINO_ROOM_KEY = 'riffleroller-active-domino-room-v1';
+
+function readActiveRoomCode(key: string): string | null {
+  try {
+    const raw = window.localStorage.getItem(key);
+    if (!raw) return null;
+    const normalized = normalizeRoomCode(raw);
+    return isValidRoomCodeFormat(normalized) ? normalized : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveActiveRoomCode(key: string, code: string | null): void {
+  try {
+    if (code) {
+      window.localStorage.setItem(key, normalizeRoomCode(code));
+    } else {
+      window.localStorage.removeItem(key);
+    }
+  } catch {
+    // Ignore storage errors
+  }
+}
 
 type AppRoute = 'foyer' | 'table' | 'gallery' | 'privacy';
 
@@ -366,20 +399,23 @@ export default function App() {
     initialLocation.focusBroadside
   );
   const [parlorIdentity, setParlorIdentity] = useState<ParlorUserIdentity | null>(null);
+  const [parlorAuthReady, setParlorAuthReady] = useState(false);
   const [liveRoomCode, setLiveRoomCode] = useState<string | null>(null);
   const [liveRoom, setLiveRoom] = useState<LiveEuchreRoomDoc | null>(null);
+  const [liveRoomError, setLiveRoomError] = useState<string | null>(null);
+  const [liveRoomReconnectNonce, setLiveRoomReconnectNonce] = useState(0);
   const [liveSeatDocs, setLiveSeatDocs] = useState<
     Partial<Record<EuchreSeat, LiveEuchreSeatDoc | null>>
   >({});
   const [pendingInviteCode, setPendingInviteCode] = useState<string | null>(
     initialLocation.inviteRoomCode
   );
-  const [liveModalOpen, setLiveModalOpen] = useState<boolean>(
-    Boolean(initialLocation.inviteRoomCode)
-  );
+  const [liveModalOpen, setLiveModalOpen] = useState<boolean>(false);
   const [liveModalTab, setLiveModalTab] = useState<'table' | 'account'>('table');
   const [liveDominoRoomCode, setLiveDominoRoomCode] = useState<string | null>(null);
   const [liveDominoRoom, setLiveDominoRoom] = useState<LiveDominoRoomDoc | null>(null);
+  const [liveDominoRoomError, setLiveDominoRoomError] = useState<string | null>(null);
+  const [liveDominoReconnectNonce, setLiveDominoReconnectNonce] = useState(0);
   const [liveDominoSeatDocs, setLiveDominoSeatDocs] = useState<
     Partial<Record<MtSeat, LiveDominoSeatDoc | null>>
   >({});
@@ -387,9 +423,10 @@ export default function App() {
   const [pendingDominoInviteCode, setPendingDominoInviteCode] = useState<string | null>(
     initialLocation.dominoInviteRoomCode
   );
-  const [liveDominoModalOpen, setLiveDominoModalOpen] = useState<boolean>(
-    Boolean(initialLocation.dominoInviteRoomCode)
-  );
+  const [liveDominoModalOpen, setLiveDominoModalOpen] = useState<boolean>(false);
+  const prevSignedInUidRef = useRef<string | null>(null);
+  const euchreResumeAttemptedRef = useRef<string | null>(null);
+  const dominoResumeAttemptedRef = useRef<string | null>(null);
   const [navVisible, setNavVisible] = useState(true);
   const [history, setHistory] = useState<HistoryEntry[]>(() => loadHistoryEntries());
   const [notesCount, setNotesCount] = useState<number>(() =>
@@ -496,9 +533,13 @@ export default function App() {
         resolvedMode === 'dice'
           ? '#/dice'
           : resolvedMode === 'dominoes'
-            ? '#/dominoes'
+            ? liveDominoRoomCode
+              ? `#/dominoes/${liveDominoRoomCode}`
+              : '#/dominoes'
             : resolvedMode === 'euchre'
-              ? '#/euchre'
+              ? liveRoomCode
+                ? `#/euchre/${liveRoomCode}`
+                : '#/euchre'
               : '#/cards';
       replaceRouteHash(targetHash);
       rememberRoom(resolvedMode);
@@ -511,7 +552,7 @@ export default function App() {
       setNavVisible(true);
       window.scrollTo({ top: 0, behavior: 'auto' });
     },
-    [mode, rememberRoom, replaceRouteHash]
+    [liveDominoRoomCode, liveRoomCode, mode, rememberRoom, replaceRouteHash]
   );
 
   const handleEnterFromFoyer = useCallback(
@@ -529,10 +570,27 @@ export default function App() {
   useEffect(() => {
     return subscribeParlorAuth((identity) => {
       setParlorIdentity(identity);
-      if (!identity) {
+      setParlorAuthReady(true);
+      if (identity?.uid) {
+        prevSignedInUidRef.current = identity.uid;
+      } else {
+        // Only wipe persisted active rooms on an actual sign-out transition, not cold boot
+        if (prevSignedInUidRef.current) {
+          saveActiveRoomCode(ACTIVE_EUCHRE_ROOM_KEY, null);
+          saveActiveRoomCode(ACTIVE_DOMINO_ROOM_KEY, null);
+        }
+        prevSignedInUidRef.current = null;
+        euchreResumeAttemptedRef.current = null;
+        dominoResumeAttemptedRef.current = null;
         setLiveRoomCode(null);
         setLiveRoom(null);
+        setLiveRoomError(null);
         setLiveSeatDocs({});
+        setLiveDominoRoomCode(null);
+        setLiveDominoRoom(null);
+        setLiveDominoRoomError(null);
+        setLiveDominoSeatDocs({});
+        setLiveDominoBoneyard([]);
       }
     });
   }, []);
@@ -606,12 +664,16 @@ export default function App() {
     if (!liveRoomCode || !parlorIdentity?.uid) {
       setLiveRoom(null);
       setLiveSeatDocs({});
+      if (!liveRoomCode) setLiveRoomError(null);
       return;
     }
 
+    setLiveRoomError(null);
     return subscribeLiveEuchreRoom(liveRoomCode, parlorIdentity.uid, {
       onRoom: (room) => {
+        setLiveRoomError(null);
         if (!room || room.status === 'finished') {
+          saveActiveRoomCode(ACTIVE_EUCHRE_ROOM_KEY, null);
           setLiveRoom(null);
           setLiveSeatDocs({});
           setLiveRoomCode(null);
@@ -624,13 +686,73 @@ export default function App() {
       },
       onError: (err) => {
         console.warn('Live room subscription error:', err);
+        setLiveRoomError(
+          'Live table sync interrupted. Reconnect to stay aligned with the other players.'
+        );
       },
     });
-  }, [liveRoomCode, parlorIdentity?.uid]);
+  }, [liveRoomCode, parlorIdentity?.uid, liveRoomReconnectNonce]);
+
+  // Auto-rejoin live Euchre room on reload / return without flashing the lobby modal when already seated
+  useEffect(() => {
+    if (!parlorAuthReady || liveRoomCode) return;
+    const uid = parlorIdentity?.uid ?? null;
+    const candidate = pendingInviteCode ?? (uid ? readActiveRoomCode(ACTIVE_EUCHRE_ROOM_KEY) : null);
+    if (!candidate) return;
+
+    const attemptKey = `${uid ?? 'anon'}:${candidate}`;
+    if (euchreResumeAttemptedRef.current === attemptKey) return;
+    euchreResumeAttemptedRef.current = attemptKey;
+
+    if (!uid) {
+      if (pendingInviteCode) {
+        setLiveModalTab('table');
+        setLiveModalOpen(true);
+      }
+      return;
+    }
+
+    let cancelled = false;
+    void getLiveEuchreRoom(candidate)
+      .then((room) => {
+        if (cancelled) return;
+        if (room && room.status !== 'finished' && room.memberUids.includes(uid)) {
+          saveActiveRoomCode(ACTIVE_EUCHRE_ROOM_KEY, room.roomCode);
+          setLiveRoomCode(room.roomCode);
+          setPendingInviteCode(null);
+          setLiveModalOpen(false);
+          if (route === 'table' && mode === 'euchre') {
+            const nextHash = `#/euchre/${room.roomCode}`;
+            if (window.location.hash !== nextHash) {
+              window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}${nextHash}`);
+            }
+          }
+          return;
+        }
+        if (pendingInviteCode) {
+          setLiveModalTab('table');
+          setLiveModalOpen(true);
+        } else {
+          saveActiveRoomCode(ACTIVE_EUCHRE_ROOM_KEY, null);
+        }
+      })
+      .catch(() => {
+        if (!cancelled && pendingInviteCode) {
+          setLiveModalTab('table');
+          setLiveModalOpen(true);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [parlorAuthReady, parlorIdentity?.uid, liveRoomCode, pendingInviteCode, route, mode]);
 
   const handleEnterLiveRoom = useCallback((code: string) => {
     const normalized = normalizeRoomCode(code);
     if (!normalized) return;
+    saveActiveRoomCode(ACTIVE_EUCHRE_ROOM_KEY, normalized);
+    euchreResumeAttemptedRef.current = null;
     setLiveRoomCode(normalized);
     setPendingInviteCode(null);
     setMode('euchre');
@@ -643,6 +765,7 @@ export default function App() {
   }, []);
 
   const handleLeaveLiveRoom = useCallback(async () => {
+    saveActiveRoomCode(ACTIVE_EUCHRE_ROOM_KEY, null);
     if (liveRoomCode && parlorIdentity?.uid) {
       try {
         await leaveLiveEuchreRoom(liveRoomCode, parlorIdentity.uid);
@@ -652,6 +775,7 @@ export default function App() {
     }
     setLiveRoomCode(null);
     setLiveRoom(null);
+    setLiveRoomError(null);
     setLiveSeatDocs({});
     if (window.location.hash.startsWith('#/euchre/')) {
       window.location.hash = '#/euchre';
@@ -664,12 +788,16 @@ export default function App() {
       setLiveDominoRoom(null);
       setLiveDominoSeatDocs({});
       setLiveDominoBoneyard([]);
+      if (!liveDominoRoomCode) setLiveDominoRoomError(null);
       return;
     }
 
+    setLiveDominoRoomError(null);
     return subscribeLiveDominoRoom(liveDominoRoomCode, parlorIdentity.uid, {
       onRoom: (room) => {
+        setLiveDominoRoomError(null);
         if (!room || room.status === 'finished') {
+          saveActiveRoomCode(ACTIVE_DOMINO_ROOM_KEY, null);
           setLiveDominoRoom(null);
           setLiveDominoSeatDocs({});
           setLiveDominoBoneyard([]);
@@ -686,13 +814,71 @@ export default function App() {
       },
       onError: (err) => {
         console.warn('Live domino room subscription error:', err);
+        setLiveDominoRoomError(
+          'Live domino sync interrupted. Reconnect to stay aligned with the other players.'
+        );
       },
     });
-  }, [liveDominoRoomCode, parlorIdentity?.uid]);
+  }, [liveDominoRoomCode, parlorIdentity?.uid, liveDominoReconnectNonce]);
+
+  // Auto-rejoin live Mexican Train room on reload / return without flashing the lobby modal when already seated
+  useEffect(() => {
+    if (!parlorAuthReady || liveDominoRoomCode) return;
+    const uid = parlorIdentity?.uid ?? null;
+    const candidate =
+      pendingDominoInviteCode ?? (uid ? readActiveRoomCode(ACTIVE_DOMINO_ROOM_KEY) : null);
+    if (!candidate) return;
+
+    const attemptKey = `${uid ?? 'anon'}:${candidate}`;
+    if (dominoResumeAttemptedRef.current === attemptKey) return;
+    dominoResumeAttemptedRef.current = attemptKey;
+
+    if (!uid) {
+      if (pendingDominoInviteCode) {
+        setLiveDominoModalOpen(true);
+      }
+      return;
+    }
+
+    let cancelled = false;
+    void getLiveDominoRoom(candidate)
+      .then((room) => {
+        if (cancelled) return;
+        if (room && room.status !== 'finished' && room.memberUids.includes(uid)) {
+          saveActiveRoomCode(ACTIVE_DOMINO_ROOM_KEY, room.roomCode);
+          setLiveDominoRoomCode(room.roomCode);
+          setPendingDominoInviteCode(null);
+          setLiveDominoModalOpen(false);
+          if (route === 'table' && mode === 'dominoes') {
+            const nextHash = `#/dominoes/${room.roomCode}`;
+            if (window.location.hash !== nextHash) {
+              window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}${nextHash}`);
+            }
+          }
+          return;
+        }
+        if (pendingDominoInviteCode) {
+          setLiveDominoModalOpen(true);
+        } else {
+          saveActiveRoomCode(ACTIVE_DOMINO_ROOM_KEY, null);
+        }
+      })
+      .catch(() => {
+        if (!cancelled && pendingDominoInviteCode) {
+          setLiveDominoModalOpen(true);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [parlorAuthReady, parlorIdentity?.uid, liveDominoRoomCode, pendingDominoInviteCode, route, mode]);
 
   const handleEnterLiveDominoRoom = useCallback((code: string) => {
     const normalized = normalizeRoomCode(code);
     if (!normalized) return;
+    saveActiveRoomCode(ACTIVE_DOMINO_ROOM_KEY, normalized);
+    dominoResumeAttemptedRef.current = null;
     setLiveDominoRoomCode(normalized);
     setPendingDominoInviteCode(null);
     setMode('dominoes');
@@ -705,6 +891,7 @@ export default function App() {
   }, []);
 
   const handleLeaveLiveDominoRoom = useCallback(async () => {
+    saveActiveRoomCode(ACTIVE_DOMINO_ROOM_KEY, null);
     if (liveDominoRoomCode && parlorIdentity?.uid) {
       try {
         await leaveLiveDominoRoom(liveDominoRoomCode, parlorIdentity.uid);
@@ -714,6 +901,7 @@ export default function App() {
     }
     setLiveDominoRoomCode(null);
     setLiveDominoRoom(null);
+    setLiveDominoRoomError(null);
     setLiveDominoSeatDocs({});
     setLiveDominoBoneyard([]);
     if (window.location.hash.startsWith('#/dominoes/')) {
@@ -1287,8 +1475,11 @@ export default function App() {
             isActive={route === 'table' && mode === 'euchre'}
             tableTheme={effectiveTableTheme}
             parlorIdentity={parlorIdentity}
+            liveRoomCode={liveRoomCode}
             liveRoom={liveRoom}
             liveSeatDocs={liveSeatDocs}
+            liveSyncError={liveRoomError}
+            onRetryLiveSync={() => setLiveRoomReconnectNonce((n) => n + 1)}
             onOpenLiveLobby={() => {
               setLiveModalTab('table');
               setLiveModalOpen(true);
@@ -1305,9 +1496,12 @@ export default function App() {
             isActive={route === 'table' && mode === 'dominoes'}
             tableTheme={effectiveTableTheme}
             parlorIdentity={parlorIdentity}
+            liveDominoRoomCode={liveDominoRoomCode}
             liveDominoRoom={liveDominoRoom}
             liveDominoSeatDocs={liveDominoSeatDocs}
             liveDominoBoneyard={liveDominoBoneyard}
+            liveDominoSyncError={liveDominoRoomError}
+            onRetryLiveDominoSync={() => setLiveDominoReconnectNonce((n) => n + 1)}
             onOpenLiveDominoLobby={() => setLiveDominoModalOpen(true)}
             onLeaveLiveDominoRoom={() => {
               void handleLeaveLiveDominoRoom();
@@ -1445,6 +1639,7 @@ export default function App() {
         defaultStickTheDealer={true}
         onEnterRoom={handleEnterLiveRoom}
         onLeaveRoom={() => {
+          saveActiveRoomCode(ACTIVE_EUCHRE_ROOM_KEY, null);
           setLiveRoomCode(null);
           setLiveRoom(null);
           setLiveSeatDocs({});
@@ -1458,12 +1653,14 @@ export default function App() {
 
       <LiveDominoModal
         open={liveDominoModalOpen}
+        authReady={parlorAuthReady}
         identity={parlorIdentity}
         activeRoom={liveDominoRoom}
         initialInviteCode={pendingDominoInviteCode}
         defaultSetId="double-12"
         onEnterRoom={handleEnterLiveDominoRoom}
         onLeaveRoom={() => {
+          saveActiveRoomCode(ACTIVE_DOMINO_ROOM_KEY, null);
           setLiveDominoRoomCode(null);
           setLiveDominoRoom(null);
           setLiveDominoSeatDocs({});

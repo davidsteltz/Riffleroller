@@ -309,10 +309,22 @@ export function subscribeLiveEuchreRoom(
   }
 
   let closed = false;
+  let lastRoom: LiveEuchreRoomDoc | null = null;
   const seatUnsubs = new Map<EuchreSeat, () => void>();
+  const seatRetryTimers = new Map<EuchreSeat, ReturnType<typeof setTimeout>>();
+  const seatRetryCounts = new Map<EuchreSeat, number>();
   let seatDocsMap: Partial<Record<EuchreSeat, LiveEuchreSeatDoc | null>> = {};
 
+  const clearSeatRetry = (seat: EuchreSeat) => {
+    const timer = seatRetryTimers.get(seat);
+    if (timer !== undefined) {
+      clearTimeout(timer);
+      seatRetryTimers.delete(seat);
+    }
+  };
+
   const syncSeatListeners = (room: LiveEuchreRoomDoc | null) => {
+    lastRoom = room;
     const needed = new Set<EuchreSeat>();
     if (room && myUid) {
       const mySeat = findUserSeat(room.seats, myUid);
@@ -329,6 +341,8 @@ export function subscribeLiveEuchreRoom(
     let mapChanged = false;
     for (const [seat, unsub] of Array.from(seatUnsubs.entries())) {
       if (!needed.has(seat)) {
+        clearSeatRetry(seat);
+        seatRetryCounts.delete(seat);
         unsub();
         seatUnsubs.delete(seat);
         if (seat in seatDocsMap) {
@@ -340,17 +354,26 @@ export function subscribeLiveEuchreRoom(
       }
     }
 
+    for (const seat of Array.from(seatRetryTimers.keys())) {
+      if (!needed.has(seat)) {
+        clearSeatRetry(seat);
+        seatRetryCounts.delete(seat);
+      }
+    }
+
     if (mapChanged && !closed) {
       callbacks.onSeats(seatDocsMap);
     }
 
     for (const seat of needed) {
       if (seatUnsubs.has(seat)) continue;
+      clearSeatRetry(seat);
       const seatPath = `rooms/${roomCode}/seats/${seat}`;
       const unsub = onSnapshot(
         doc(db, 'rooms', roomCode, 'seats', seat),
         (snap) => {
           if (closed) return;
+          seatRetryCounts.delete(seat);
           seatDocsMap = {
             ...seatDocsMap,
             [seat]: snap.exists() ? (snap.data() as LiveEuchreSeatDoc) : null,
@@ -359,9 +382,25 @@ export function subscribeLiveEuchreRoom(
         },
         (err) => {
           if (closed) return;
+          // Firestore permanently cancels errored listeners; remove so we can re-attach cleanly
+          seatUnsubs.get(seat)?.();
+          seatUnsubs.delete(seat);
+
+          const attempts = (seatRetryCounts.get(seat) ?? 0) + 1;
+          seatRetryCounts.set(seat, attempts);
           if (isPermissionDenied(err)) {
-            console.warn(`Seat listener rejected for ${seatPath}:`, err);
-            callbacks.onError?.(err);
+            console.warn(`Seat listener rejected for ${seatPath} (attempt ${attempts}):`, err);
+          }
+
+          if (attempts <= 3) {
+            clearSeatRetry(seat);
+            const timer = setTimeout(() => {
+              seatRetryTimers.delete(seat);
+              if (!closed && lastRoom) {
+                syncSeatListeners(lastRoom);
+              }
+            }, 900 * attempts);
+            seatRetryTimers.set(seat, timer);
           } else {
             callbacks.onError?.(err);
           }
@@ -375,6 +414,8 @@ export function subscribeLiveEuchreRoom(
     doc(db, 'rooms', roomCode),
     (snap) => {
       if (closed) return;
+      // Do not kick players out on a transient empty cache snapshot before server responds
+      if (!snap.exists() && snap.metadata.fromCache) return;
       const room = snap.exists() ? (snap.data() as LiveEuchreRoomDoc) : null;
       syncSeatListeners(room);
       callbacks.onRoom(room);
@@ -388,6 +429,11 @@ export function subscribeLiveEuchreRoom(
   return () => {
     closed = true;
     unsubRoom();
+    for (const timer of seatRetryTimers.values()) {
+      clearTimeout(timer);
+    }
+    seatRetryTimers.clear();
+    seatRetryCounts.clear();
     for (const unsub of seatUnsubs.values()) {
       unsub();
     }
@@ -565,17 +611,18 @@ export async function toggleLiveRoomVisibility(
 
 export async function updateLiveStickTheDealer(
   rawCode: string,
-  expectedVersion: number,
+  _expectedVersion: number,
   stickTheDealer: boolean
-): Promise<void> {
+): Promise<boolean> {
   const roomCode = normalizeRoomCode(rawCode);
   const roomRef = doc(db, 'rooms', roomCode);
   try {
-    await runTransaction(db, async (tx) => {
+    return await runTransaction(db, async (tx) => {
       const snap = await tx.get(roomRef);
-      if (!snap.exists()) return;
+      if (!snap.exists()) return false;
       const room = snap.data() as LiveEuchreRoomDoc;
-      if (room.status === 'finished' || room.version !== expectedVersion) return;
+      if (room.status === 'finished') return false;
+      if (room.publicState.options.stickTheDealer === stickTheDealer) return false;
       const nextPub: LiveEuchrePublicState = {
         ...room.publicState,
         options: {
@@ -589,6 +636,7 @@ export async function updateLiveStickTheDealer(
         version: room.version + 1,
         updatedAt: serverTimestamp(),
       });
+      return true;
     });
   } catch (err) {
     if (isPermissionDenied(err)) {
@@ -601,25 +649,25 @@ export async function updateLiveStickTheDealer(
 export async function submitLiveBid1(
   rawCode: string,
   myUid: string,
-  expectedVersion: number,
+  _expectedVersion: number,
   seat: EuchreSeat,
   action: { type: 'pass' } | { type: 'order_up'; alone?: boolean }
-): Promise<void> {
+): Promise<boolean> {
   const roomCode = normalizeRoomCode(rawCode);
   const roomRef = doc(db, 'rooms', roomCode);
 
   try {
-    await runTransaction(db, async (tx) => {
+    return await runTransaction(db, async (tx) => {
       const snap = await tx.get(roomRef);
-      if (!snap.exists()) return;
+      if (!snap.exists()) return false;
       const room = snap.data() as LiveEuchreRoomDoc;
-      if (room.status === 'finished' || room.version !== expectedVersion) return;
+      if (room.status === 'finished') return false;
       const pub = room.publicState;
-      if (pub.phase !== 'bidding_r1' || pub.turnSeat !== seat || !pub.upcard) return;
+      if (pub.phase !== 'bidding_r1' || pub.turnSeat !== seat || !pub.upcard) return false;
 
       const slot = room.seats[seat];
       const canAct = slot.uid === myUid || (slot.uid === null && room.hostUid === myUid);
-      if (!canAct) return;
+      if (!canAct) return false;
 
       if (action.type === 'order_up') {
         const upcard = pub.upcard;
@@ -667,7 +715,7 @@ export async function submitLiveBid1(
           version: room.version + 1,
           updatedAt: serverTimestamp(),
         });
-        return;
+        return true;
       }
 
       const nextCallouts = sanitizePublicCallouts({
@@ -702,7 +750,7 @@ export async function submitLiveBid1(
           version: room.version + 1,
           updatedAt: serverTimestamp(),
         });
-        return;
+        return true;
       }
 
       const upcoming = nextSeat(seat);
@@ -721,6 +769,7 @@ export async function submitLiveBid1(
         version: room.version + 1,
         updatedAt: serverTimestamp(),
       });
+      return true;
     });
   } catch (err) {
     if (isPermissionDenied(err)) {
@@ -733,28 +782,28 @@ export async function submitLiveBid1(
 export async function submitLiveDealerDiscard(
   rawCode: string,
   myUid: string,
-  expectedVersion: number,
+  _expectedVersion: number,
   seat: EuchreSeat,
   cardId: string
-): Promise<void> {
+): Promise<boolean> {
   const roomCode = normalizeRoomCode(rawCode);
   const roomRef = doc(db, 'rooms', roomCode);
   const seatRef = doc(db, 'rooms', roomCode, 'seats', seat);
 
   try {
-    await runTransaction(db, async (tx) => {
+    return await runTransaction(db, async (tx) => {
       const [roomSnap, seatSnap] = await Promise.all([tx.get(roomRef), tx.get(seatRef)]);
-      if (!roomSnap.exists() || !seatSnap.exists()) return;
+      if (!roomSnap.exists() || !seatSnap.exists()) return false;
       const room = roomSnap.data() as LiveEuchreRoomDoc;
       const seatDoc = seatSnap.data() as LiveEuchreSeatDoc;
-      if (room.status === 'finished' || room.version !== expectedVersion) return;
+      if (room.status === 'finished') return false;
 
       const pub = room.publicState;
-      if (pub.phase !== 'dealer_discard' || pub.turnSeat !== seat || pub.dealer !== seat) return;
+      if (pub.phase !== 'dealer_discard' || pub.turnSeat !== seat || pub.dealer !== seat) return false;
 
       const slot = room.seats[seat];
       const canAct = slot.uid === myUid || (slot.uid === null && room.hostUid === myUid);
-      if (!canAct) return;
+      if (!canAct) return false;
 
       const fullHand = [...seatDoc.hand];
       if (pub.orderedUpcard && !fullHand.some((c) => c.id === pub.orderedUpcard!.id)) {
@@ -762,7 +811,7 @@ export async function submitLiveDealerDiscard(
       }
 
       const discarded = fullHand.find((c) => c.id === cardId);
-      if (!discarded) return;
+      if (!discarded) return false;
 
       const trimmed = sortEuchreHand(
         fullHand.filter((c) => c.id !== cardId),
@@ -799,6 +848,7 @@ export async function submitLiveDealerDiscard(
         kitty: nextKitty,
         updatedAt: serverTimestamp(),
       });
+      return true;
     });
   } catch (err) {
     if (isPermissionDenied(err)) {
@@ -811,28 +861,28 @@ export async function submitLiveDealerDiscard(
 export async function submitLiveBid2(
   rawCode: string,
   myUid: string,
-  expectedVersion: number,
+  _expectedVersion: number,
   seat: EuchreSeat,
   action: { type: 'pass' } | { type: 'call'; suit: EuchreSuit; alone?: boolean }
-): Promise<void> {
+): Promise<boolean> {
   const roomCode = normalizeRoomCode(rawCode);
   const roomRef = doc(db, 'rooms', roomCode);
 
   try {
-    await runTransaction(db, async (tx) => {
+    return await runTransaction(db, async (tx) => {
       const snap = await tx.get(roomRef);
-      if (!snap.exists()) return;
+      if (!snap.exists()) return false;
       const room = snap.data() as LiveEuchreRoomDoc;
-      if (room.status === 'finished' || room.version !== expectedVersion) return;
+      if (room.status === 'finished') return false;
       const pub = room.publicState;
-      if (pub.phase !== 'bidding_r2' || pub.turnSeat !== seat) return;
+      if (pub.phase !== 'bidding_r2' || pub.turnSeat !== seat) return false;
 
       const slot = room.seats[seat];
       const canAct = slot.uid === myUid || (slot.uid === null && room.hostUid === myUid);
-      if (!canAct) return;
+      if (!canAct) return false;
 
       if (action.type === 'call') {
-        if (action.suit === pub.turnedDownSuit) return;
+        if (action.suit === pub.turnedDownSuit) return false;
         const trump = action.suit;
         const alone = Boolean(action.alone);
         const makerTeam = getSeatTeam(seat);
@@ -867,11 +917,11 @@ export async function submitLiveBid2(
           version: room.version + 1,
           updatedAt: serverTimestamp(),
         });
-        return;
+        return true;
       }
 
       if (seat === pub.dealer && pub.options.stickTheDealer) {
-        return;
+        return false;
       }
 
       const nextCallouts = sanitizePublicCallouts({
@@ -912,7 +962,7 @@ export async function submitLiveBid2(
           version: room.version + 1,
           updatedAt: serverTimestamp(),
         });
-        return;
+        return true;
       }
 
       const upcoming = nextSeat(seat);
@@ -933,6 +983,7 @@ export async function submitLiveBid2(
         version: room.version + 1,
         updatedAt: serverTimestamp(),
       });
+      return true;
     });
   } catch (err) {
     if (isPermissionDenied(err)) {
@@ -945,28 +996,28 @@ export async function submitLiveBid2(
 export async function submitLiveCardPlay(
   rawCode: string,
   myUid: string,
-  expectedVersion: number,
+  _expectedVersion: number,
   seat: EuchreSeat,
   cardId: string
-): Promise<void> {
+): Promise<boolean> {
   const roomCode = normalizeRoomCode(rawCode);
   const roomRef = doc(db, 'rooms', roomCode);
   const seatRef = doc(db, 'rooms', roomCode, 'seats', seat);
 
   try {
-    await runTransaction(db, async (tx) => {
+    return await runTransaction(db, async (tx) => {
       const [roomSnap, seatSnap] = await Promise.all([tx.get(roomRef), tx.get(seatRef)]);
-      if (!roomSnap.exists() || !seatSnap.exists()) return;
+      if (!roomSnap.exists() || !seatSnap.exists()) return false;
       const room = roomSnap.data() as LiveEuchreRoomDoc;
       const seatDoc = seatSnap.data() as LiveEuchreSeatDoc;
-      if (room.status === 'finished' || room.version !== expectedVersion) return;
+      if (room.status === 'finished') return false;
 
       const pub = room.publicState;
-      if (pub.phase !== 'playing' || pub.turnSeat !== seat || pub.sittingOutSeat === seat) return;
+      if (pub.phase !== 'playing' || pub.turnSeat !== seat || pub.sittingOutSeat === seat) return false;
 
       const slot = room.seats[seat];
       const canAct = slot.uid === myUid || (slot.uid === null && room.hostUid === myUid);
-      if (!canAct) return;
+      if (!canAct) return false;
 
       const ledSuit =
         pub.currentTrick.length === 0
@@ -974,7 +1025,7 @@ export async function submitLiveCardPlay(
           : getEffectiveSuit(pub.currentTrick[0].card, pub.trump);
       const legal = getLegalPlays(seatDoc.hand, ledSuit, pub.trump);
       const chosen = legal.find((c) => c.id === cardId);
-      if (!chosen) return;
+      if (!chosen) return false;
 
       const remainingHand = sortEuchreHand(
         seatDoc.hand.filter((c) => c.id !== cardId),
@@ -1014,7 +1065,7 @@ export async function submitLiveCardPlay(
           hand: remainingHand,
           updatedAt: serverTimestamp(),
         });
-        return;
+        return true;
       }
 
       const winningPlay = getTrickWinningPlay(nextTrick, pub.trump)!;
@@ -1050,6 +1101,7 @@ export async function submitLiveCardPlay(
         hand: remainingHand,
         updatedAt: serverTimestamp(),
       });
+      return true;
     });
   } catch (err) {
     if (isPermissionDenied(err)) {
@@ -1062,18 +1114,18 @@ export async function submitLiveCardPlay(
 export async function advanceLiveTrickOrHand(
   rawCode: string,
   myUid: string,
-  expectedVersion: number,
+  _expectedVersion: number,
   forceNewMatch = false
-): Promise<void> {
+): Promise<boolean> {
   const roomCode = normalizeRoomCode(rawCode);
   const roomRef = doc(db, 'rooms', roomCode);
 
   try {
-    await runTransaction(db, async (tx) => {
+    return await runTransaction(db, async (tx) => {
       const snap = await tx.get(roomRef);
-      if (!snap.exists()) return;
+      if (!snap.exists()) return false;
       const room = snap.data() as LiveEuchreRoomDoc;
-      if (room.status === 'finished' || room.version !== expectedVersion) return;
+      if (room.status === 'finished') return false;
       const pub = room.publicState;
 
       // 1. Collect trick (allowed by host OR trick winner since turnSeat === lastTrickWinner)
@@ -1081,7 +1133,7 @@ export async function advanceLiveTrickOrHand(
         const canCollect =
           room.hostUid === myUid ||
           (room.memberUids.includes(myUid) && room.seats[pub.turnSeat]?.uid === myUid);
-        if (!canCollect) return;
+        if (!canCollect) return false;
 
         const nextCompletedCount = pub.completedTricksCount + 1;
         if (nextCompletedCount < 5) {
@@ -1101,7 +1153,7 @@ export async function advanceLiveTrickOrHand(
             version: room.version + 1,
             updatedAt: serverTimestamp(),
           });
-          return;
+          return true;
         }
 
         const { scores, summary, matchWinner } = ensureTrickWinnerSummary(pub, room.seats);
@@ -1121,12 +1173,12 @@ export async function advanceLiveTrickOrHand(
           version: room.version + 1,
           updatedAt: serverTimestamp(),
         });
-        return;
+        return true;
       }
 
       // 2. Deal next hand or fresh match (Host only because all 4 seat docs receive fresh cards)
-      if (room.hostUid !== myUid) return;
-      if (!forceNewMatch && pub.phase !== 'hand_complete' && pub.phase !== 'match_complete') return;
+      if (room.hostUid !== myUid) return false;
+      if (!forceNewMatch && pub.phase !== 'hand_complete' && pub.phase !== 'match_complete') return false;
 
       const isMatchReset = forceNewMatch || pub.phase === 'match_complete';
       const dealt = isMatchReset
@@ -1165,6 +1217,7 @@ export async function advanceLiveTrickOrHand(
           updatedAt: serverTimestamp(),
         });
       }
+      return true;
     });
   } catch (err) {
     if (isPermissionDenied(err)) {
@@ -1183,8 +1236,8 @@ export async function runHostBotStep(
   const pub = room.publicState;
 
   if (pub.phase === 'trick_complete') {
-    await advanceLiveTrickOrHand(room.roomCode, myUid, room.version, false);
-    return 'acted';
+    const acted = await advanceLiveTrickOrHand(room.roomCode, myUid, room.version, false);
+    return acted ? 'acted' : 'skipped';
   }
 
   const turnSeat = pub.turnSeat;
@@ -1198,26 +1251,26 @@ export async function runHostBotStep(
 
   if (pub.phase === 'bidding_r1') {
     const decision = decideBotBid1(localState, turnSeat);
-    await submitLiveBid1(room.roomCode, myUid, room.version, turnSeat, decision);
-    return 'acted';
+    const acted = await submitLiveBid1(room.roomCode, myUid, room.version, turnSeat, decision);
+    return acted ? 'acted' : 'skipped';
   }
 
   if (pub.phase === 'dealer_discard') {
     const drop = decideBotDiscard(localState.hands[turnSeat], pub.trump);
-    await submitLiveDealerDiscard(room.roomCode, myUid, room.version, turnSeat, drop.id);
-    return 'acted';
+    const acted = await submitLiveDealerDiscard(room.roomCode, myUid, room.version, turnSeat, drop.id);
+    return acted ? 'acted' : 'skipped';
   }
 
   if (pub.phase === 'bidding_r2') {
     const decision = decideBotBid2(localState, turnSeat);
-    await submitLiveBid2(room.roomCode, myUid, room.version, turnSeat, decision);
-    return 'acted';
+    const acted = await submitLiveBid2(room.roomCode, myUid, room.version, turnSeat, decision);
+    return acted ? 'acted' : 'skipped';
   }
 
   if (pub.phase === 'playing') {
     const card = decideBotPlay(localState, turnSeat);
-    await submitLiveCardPlay(room.roomCode, myUid, room.version, turnSeat, card.id);
-    return 'acted';
+    const acted = await submitLiveCardPlay(room.roomCode, myUid, room.version, turnSeat, card.id);
+    return acted ? 'acted' : 'skipped';
   }
 
   return 'skipped';

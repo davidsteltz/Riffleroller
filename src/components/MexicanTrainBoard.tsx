@@ -64,9 +64,12 @@ interface MexicanTrainBoardProps {
   setId: DominoSetId;
   finishId: DominoFinishId;
   parlorIdentity?: ParlorUserIdentity | null;
+  liveRoomCode?: string | null;
   liveRoom?: LiveDominoRoomDoc | null;
   liveSeatDocs?: Partial<Record<MtSeat, LiveDominoSeatDoc | null>>;
   liveBoneyard?: DominoTileSpec[];
+  liveSyncError?: string | null;
+  onRetryLiveSync?: () => void;
   onOpenLiveLobby?: () => void;
   onLeaveLiveRoom?: () => void;
   onSwitchToSandbox?: () => void;
@@ -98,15 +101,19 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
   setId,
   finishId,
   parlorIdentity,
+  liveRoomCode = null,
   liveRoom,
   liveSeatDocs,
   liveBoneyard = [],
+  liveSyncError = null,
+  onRetryLiveSync,
   onOpenLiveLobby,
   onLeaveLiveRoom,
   onSwitchToSandbox,
   onLogEvent,
 }) => {
   const isLive = Boolean(liveRoom);
+  const isConnectingLive = Boolean(liveRoomCode && !liveRoom);
   const myLiveSeat = useMemo(
     () => (liveRoom && parlorIdentity ? findDominoUserSeat(liveRoom.seats, parlorIdentity.uid) : null),
     [liveRoom, parlorIdentity]
@@ -295,15 +302,19 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
       if (isLive && liveRoom) {
         setActionBusy(true);
         try {
-          await submitMtPlayTile(liveRoom.roomCode, perspectiveSeat, selectedTileId, trainId);
-          soundEngine.playDominoClack(0.75);
-          hapticsEngine.pulseDominoClack();
-          setSelectedTileId(null);
-          onLogEvent?.(
-            'Dominoes',
-            'Mexican Train play',
-            `Played tile on ${getMtTrainLabel(trainId, perspectiveSeat)} (${liveRoom.roomCode}).`
-          );
+          const acted = await submitMtPlayTile(liveRoom.roomCode, perspectiveSeat, selectedTileId, trainId);
+          if (acted) {
+            soundEngine.playDominoClack(0.75);
+            hapticsEngine.pulseDominoClack();
+            setSelectedTileId(null);
+            onLogEvent?.(
+              'Dominoes',
+              'Mexican Train play',
+              `Played tile on ${getMtTrainLabel(trainId, perspectiveSeat)} (${liveRoom.roomCode}).`
+            );
+          } else {
+            setActionError('Table state updated before your play. Check the current turn and try again.');
+          }
         } catch (err) {
           setActionError(err instanceof Error ? err.message : 'Unable to play tile.');
         } finally {
@@ -336,8 +347,12 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
     if (isLive && liveRoom) {
       setActionBusy(true);
       try {
-        await requestMtDraw(liveRoom.roomCode, perspectiveSeat);
-        soundEngine.playDominoClack(0.4);
+        const acted = await requestMtDraw(liveRoom.roomCode, perspectiveSeat);
+        if (acted) {
+          soundEngine.playDominoClack(0.4);
+        } else {
+          setActionError('Table state updated before your draw request.');
+        }
       } catch (err) {
         setActionError(err instanceof Error ? err.message : 'Could not draw tile.');
       } finally {
@@ -362,8 +377,12 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
     if (isLive && liveRoom) {
       setActionBusy(true);
       try {
-        await submitMtPass(liveRoom.roomCode, perspectiveSeat);
-        setSelectedTileId(null);
+        const acted = await submitMtPass(liveRoom.roomCode, perspectiveSeat);
+        if (acted) {
+          setSelectedTileId(null);
+        } else {
+          setActionError('Table state updated before your pass.');
+        }
       } catch (err) {
         setActionError(err instanceof Error ? err.message : 'Could not pass turn.');
       } finally {
@@ -438,6 +457,44 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
   const canPassNow = isMyTurn && (state.hasDrawnThisTurn || state.boneyardCount === 0);
   const canDrawNow = isMyTurn && !state.hasDrawnThisTurn && state.boneyardCount > 0;
   const leaders = getMtMatchLeaders(state.scores);
+
+  if (isConnectingLive) {
+    return (
+      <div className="flex min-h-[340px] flex-col items-center justify-center gap-4 px-4 py-12 text-center">
+        <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#E6C580]">
+          Live Domino Room {liveRoomCode}
+        </p>
+        <h2 className="font-display text-2xl font-semibold text-[#FAF7F0]">
+          {liveSyncError ? 'Unable to sync domino table' : 'Connecting to your live table…'}
+        </h2>
+        <p className="max-w-md text-xs sm:text-sm text-[#DCE6E0]">
+          {liveSyncError
+            ? 'We could not reach the shared domino table yet. Try reconnecting before playing so everyone sees the same trains.'
+            : 'Holding your seat while the shared Mexican Train state loads so you never drift into a separate solo game.'}
+        </p>
+        <div className="flex flex-wrap items-center justify-center gap-2.5">
+          {onRetryLiveSync && (
+            <button
+              type="button"
+              onClick={onRetryLiveSync}
+              className="rr-btn-primary min-h-[40px] px-4 py-2 text-xs"
+            >
+              Reconnect
+            </button>
+          )}
+          {onLeaveLiveRoom && (
+            <button
+              type="button"
+              onClick={onLeaveLiveRoom}
+              className="rr-btn-secondary min-h-[40px] px-4 py-2 text-xs"
+            >
+              Switch to Solo
+            </button>
+          )}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-4">
@@ -576,12 +633,21 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
         )}
       </div>
 
-      {actionError && (
+      {(liveSyncError || actionError) && (
         <div
           role="alert"
-          className="rounded-md border border-[#D96B5A]/55 bg-[#461E19]/75 px-3 py-2 text-xs text-[#F8D0C8]"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[#D96B5A]/55 bg-[#461E19]/75 px-3 py-2 text-xs text-[#F8D0C8]"
         >
-          {actionError}
+          <span>{liveSyncError ?? actionError}</span>
+          {liveSyncError && onRetryLiveSync && (
+            <button
+              type="button"
+              onClick={onRetryLiveSync}
+              className="rr-btn-secondary min-h-[30px] px-2.5 py-1 text-xs"
+            >
+              Reconnect
+            </button>
+          )}
         </div>
       )}
 

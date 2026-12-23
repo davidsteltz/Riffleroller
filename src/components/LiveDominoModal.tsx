@@ -39,6 +39,7 @@ import { useDialogFocus } from '../hooks/useDialogFocus';
 
 interface LiveDominoModalProps {
   open: boolean;
+  authReady?: boolean;
   identity: ParlorUserIdentity | null;
   activeRoom: LiveDominoRoomDoc | null;
   initialInviteCode?: string | null;
@@ -65,6 +66,7 @@ function formatBadge(kind: AccountKind | 'bot'): string {
 
 export const LiveDominoModal: React.FC<LiveDominoModalProps> = ({
   open,
+  authReady = true,
   identity,
   activeRoom,
   initialInviteCode = null,
@@ -111,11 +113,13 @@ export const LiveDominoModal: React.FC<LiveDominoModalProps> = ({
   }, [open]);
 
   useEffect(() => {
-    if (!open || !initialInviteCode) return;
+    if (!open || !authReady || !initialInviteCode) return;
     setJoinCodeInput(initialInviteCode);
     void (async () => {
       try {
-        await ensureGuestSession(identity?.displayName ?? loadSavedHandle());
+        if (!identity) {
+          await ensureGuestSession(loadSavedHandle());
+        }
         const found = await getLiveDominoRoom(initialInviteCode);
         if (found && found.status !== 'finished') {
           setInspectedRoom(found);
@@ -129,7 +133,7 @@ export const LiveDominoModal: React.FC<LiveDominoModalProps> = ({
         onClearInviteCode?.();
       }
     })();
-  }, [open, initialInviteCode, identity?.displayName, onClearInviteCode]);
+  }, [open, authReady, initialInviteCode, identity, onClearInviteCode]);
 
   const ensureSession = useCallback(async (): Promise<ParlorUserIdentity> => {
     if (identity) return identity;
