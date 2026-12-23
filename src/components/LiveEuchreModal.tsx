@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Check,
+  CheckCircle2,
   Copy,
   DoorOpen,
   Globe,
@@ -226,6 +227,8 @@ export const LiveEuchreModal: React.FC<LiveEuchreModalProps> = ({
     try {
       const next = await signInWithGoogleParlor();
       setHandleInput(next.displayName);
+      setEmailInput('');
+      setPasswordInput('');
       setStatusMsg(`Signed in with Google as ${next.displayName}. Preferences, notes, and chapbook synced.`);
       if (initialTab === 'table') {
         setTab('table');
@@ -254,6 +257,7 @@ export const LiveEuchreModal: React.FC<LiveEuchreModalProps> = ({
           ? await registerRifflerollerAccount(emailInput, passwordInput, handleInput)
           : await signInRifflerollerAccount(emailInput, passwordInput);
       setHandleInput(next.displayName);
+      setEmailInput('');
       setPasswordInput('');
       setStatusMsg(`Signed in as ${next.displayName}. Preferences, notes, and chapbook synced.`);
       if (initialTab === 'table') {
@@ -276,6 +280,8 @@ export const LiveEuchreModal: React.FC<LiveEuchreModalProps> = ({
         onLeaveRoom();
       }
       await signOutParlor();
+      setEmailInput('');
+      setPasswordInput('');
       setInspectedRoom(null);
       setOpenRooms([]);
       setStatusMsg('Signed out. Solo parlor play remains available anytime.');
@@ -431,9 +437,11 @@ export const LiveEuchreModal: React.FC<LiveEuchreModalProps> = ({
                   : 'Live Euchre Parlor'}
             </h2>
             <p className="mt-0.5 text-xs text-[#B9C8C0]">
-              {identity
-                ? `Signed in as ${identity.displayName} · ${formatAccountBadge(identity.accountKind)}`
-                : 'Sign-in is optional—sync your table finishes, notes, and chapbook across devices, or play live Euchre.'}
+              {identity && !identity.isAnonymous
+                ? `Signed in as ${identity.displayName} · ${formatAccountBadge(identity.accountKind)} Account`
+                : identity?.isAnonymous
+                  ? `Playing as ${identity.displayName} · Guest Session`
+                  : 'Sign-in is optional—sync your table finishes, notes, and chapbook across devices, or play live Euchre.'}
             </p>
           </div>
           <button
@@ -835,167 +843,263 @@ export const LiveEuchreModal: React.FC<LiveEuchreModalProps> = ({
 
           {tab === 'account' && (
             <div className="space-y-5">
-              {/* Public Parlor Handle */}
-              <div className="space-y-2">
-                <label
-                  htmlFor="parlor-handle-input"
-                  className="block font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#A89E8B]"
-                >
-                  Parlor Display Handle
-                </label>
-                <div className="flex flex-wrap items-center gap-2.5">
-                  <input
-                    id="parlor-handle-input"
-                    type="text"
-                    value={handleInput}
-                    maxLength={32}
-                    onChange={(e) => setHandleInput(e.target.value)}
-                    placeholder="Parlor Guest"
-                    className="min-h-[42px] flex-1 min-w-[200px] rounded-lg border border-[#FAF7F0]/18 bg-black/40 px-3.5 py-2 text-sm text-[#FAF7F0] focus:border-[#C89B54] focus:outline-none"
-                  />
-                  <button
-                    type="button"
-                    disabled={Boolean(busyMessage)}
-                    onClick={() => void handleSaveHandle()}
-                    className="rr-btn-secondary min-h-[42px] px-4 py-2 text-xs sm:text-sm"
-                  >
-                    {identity ? 'Update Handle' : 'Continue as Guest'}
-                  </button>
-                </div>
-                <p className="text-[11px] text-[#B9C8C0]">
-                  Only your public parlor handle is shared at tables—no email addresses are written to public rooms.
-                </p>
-              </div>
+              {identity && !identity.isAnonymous ? (
+                /* Signed-In View: Sign-in fields are completely hidden */
+                <div className="space-y-5">
+                  {/* Active Account Summary Card */}
+                  <div className="rounded-xl border border-[#C89B54]/30 bg-[#0E1F18]/85 p-4 sm:p-5 shadow-[inset_0_1px_0_rgba(255,235,190,0.1)]">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div className="space-y-1">
+                        <div className="flex items-center gap-2">
+                          <span
+                            className="flex h-2 w-2 rounded-full bg-[#52D186] shadow-[0_0_8px_#52D186]"
+                            aria-hidden="true"
+                          />
+                          <span className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-[#CFA962]">
+                            Signed In · {formatAccountBadge(identity.accountKind)} Account
+                          </span>
+                        </div>
+                        <h3 className="font-display text-lg font-semibold text-[#FAF7F0]">
+                          {identity.displayName}
+                        </h3>
+                        {identity.email && (
+                          <p className="font-mono text-xs text-[#C6D2CC]">
+                            {identity.email}
+                          </p>
+                        )}
+                      </div>
 
-              {/* Google Sign-In / Upgrade */}
-              <div className="space-y-2.5 border-t border-[#FAF7F0]/10 pt-4">
-                <p className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#A89E8B]">
-                  Google Account
-                </p>
-                {identity?.accountKind === 'google' ? (
-                  <p className="text-xs text-[#DCE6E0]">
-                    Connected via Google ({identity.email ?? identity.displayName}).
-                  </p>
-                ) : (
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <p className="text-xs text-[#C6D2CC]">
-                      {identity?.isAnonymous
-                        ? 'Upgrade your current Guest session to Google without losing your seat or saved notes.'
-                        : 'Sign in quickly with Google to sync your preferences, notes, chapbook, and parlor handle across devices.'}
+                      <button
+                        type="button"
+                        data-testid="account-signout-btn"
+                        disabled={Boolean(busyMessage)}
+                        onClick={() => void handleSignOut()}
+                        className="rr-btn-ghost min-h-[38px] px-3.5 py-1.5 text-xs text-[#F4A894] hover:text-[#FFB4A2] hover:border-[#F4A894]/40"
+                      >
+                        Sign Out
+                      </button>
+                    </div>
+
+                    <div className="mt-4 flex items-center gap-2.5 rounded-lg border border-[#C89B54]/20 bg-[#07130F]/65 px-3.5 py-2.5 text-xs text-[#D8E6DD]">
+                      <CheckCircle2 className="h-4 w-4 shrink-0 text-[#7DC79E]" aria-hidden="true" />
+                      <span>
+                        Preferences, table finishes, Ledger Notes, and bound Chapbooks are actively preserved in your cloud parlor.
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Public Parlor Display Handle Editor */}
+                  <div className="space-y-2">
+                    <label
+                      htmlFor="parlor-handle-input"
+                      className="block font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#A89E8B]"
+                    >
+                      Parlor Display Handle
+                    </label>
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <input
+                        id="parlor-handle-input"
+                        type="text"
+                        value={handleInput}
+                        maxLength={32}
+                        onChange={(e) => setHandleInput(e.target.value)}
+                        placeholder="Parlor Guest"
+                        className="min-h-[42px] flex-1 min-w-[200px] rounded-lg border border-[#FAF7F0]/18 bg-black/40 px-3.5 py-2 text-sm text-[#FAF7F0] focus:border-[#C89B54] focus:outline-none"
+                      />
+                      <button
+                        type="button"
+                        disabled={Boolean(busyMessage)}
+                        onClick={() => void handleSaveHandle()}
+                        className="rr-btn-secondary min-h-[42px] px-4 py-2 text-xs sm:text-sm"
+                      >
+                        Update Handle
+                      </button>
+                    </div>
+                    <p className="text-[11px] text-[#B9C8C0]">
+                      Only your public parlor handle is displayed at live tables and imprinted on bound broadsides.
                     </p>
+                  </div>
+
+                  {/* Sign Out Callout Row */}
+                  <div className="flex items-center justify-between border-t border-[#FAF7F0]/10 pt-4">
+                    <span className="text-xs text-[#B9C8C0]">
+                      Want to return to offline solo play only?
+                    </span>
                     <button
                       type="button"
                       disabled={Boolean(busyMessage)}
-                      onClick={() => void handleGoogleSignIn()}
-                      className="rr-btn-secondary min-h-[40px] px-4 py-2 text-xs sm:text-sm"
+                      onClick={() => void handleSignOut()}
+                      className="rr-btn-ghost min-h-[38px] px-3.5 py-1.5 text-xs text-[#F4A894] hover:text-[#FFB4A2]"
                     >
-                      Continue with Google
-                    </button>
-                  </div>
-                )}
-              </div>
-
-              {/* Riffleroller Email/Password Account */}
-              <div className="space-y-3 border-t border-[#FAF7F0]/10 pt-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#A89E8B]">
-                    Riffleroller Account
-                  </p>
-                  <div className="inline-flex items-center rounded-lg border border-[#FAF7F0]/15 bg-[#161310]/90 p-1 gap-1">
-                    <button
-                      type="button"
-                      onClick={() => setAuthSubMode('signin')}
-                      className={`inline-flex items-center justify-center rounded-md min-h-[34px] px-3 py-1 text-xs font-medium transition-all ${
-                        authSubMode === 'signin'
-                          ? 'bg-[#C89B54]/25 text-[#F4D898] border border-[#C89B54]/50 shadow-[inset_0_1px_0_rgba(255,235,190,0.14)]'
-                          : 'text-[#FAF7F0]/70 border border-transparent hover:text-[#FAF7F0] hover:bg-[#FAF7F0]/5'
-                      }`}
-                    >
-                      Sign In
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setAuthSubMode('register')}
-                      className={`inline-flex items-center justify-center rounded-md min-h-[34px] px-3 py-1 text-xs font-medium transition-all ${
-                        authSubMode === 'register'
-                          ? 'bg-[#C89B54]/25 text-[#F4D898] border border-[#C89B54]/50 shadow-[inset_0_1px_0_rgba(255,235,190,0.14)]'
-                          : 'text-[#FAF7F0]/70 border border-transparent hover:text-[#FAF7F0] hover:bg-[#FAF7F0]/5'
-                      }`}
-                    >
-                      Create Account
+                      Sign Out
                     </button>
                   </div>
                 </div>
-
-                {identity?.accountKind === 'riffleroller' ? (
-                  <p className="text-xs text-[#DCE6E0]">
-                    Signed in with your Riffleroller account ({identity.email ?? identity.displayName}).
-                  </p>
-                ) : (
-                  <form onSubmit={(e) => void handleRifflerollerSubmit(e)} className="space-y-2.5">
-                    <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                      <input
-                        type="email"
-                        value={emailInput}
-                        onChange={(e) => setEmailInput(e.target.value)}
-                        placeholder="Email address"
-                        autoComplete="email"
-                        className="min-h-[42px] rounded-lg border border-[#FAF7F0]/18 bg-black/40 px-3.5 py-2 text-xs sm:text-sm text-[#FAF7F0] placeholder:text-[#8E9691] focus:border-[#C89B54] focus:outline-none"
-                      />
-                      <input
-                        type="password"
-                        value={passwordInput}
-                        onChange={(e) => setPasswordInput(e.target.value)}
-                        placeholder={
-                          authSubMode === 'register' ? 'Password (6+ chars)' : 'Password'
-                        }
-                        autoComplete={
-                          authSubMode === 'register' ? 'new-password' : 'current-password'
-                        }
-                        className="min-h-[42px] rounded-lg border border-[#FAF7F0]/18 bg-black/40 px-3.5 py-2 text-xs sm:text-sm text-[#FAF7F0] placeholder:text-[#8E9691] focus:border-[#C89B54] focus:outline-none"
-                      />
-                    </div>
-                    <div className="flex flex-wrap items-center gap-2.5">
+              ) : (
+                /* Signed-Out or Guest View: Sign-in fields visible */
+                <div className="space-y-5">
+                  {identity?.isAnonymous && (
+                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#C89B54]/25 bg-[#14120E]/85 p-3.5">
+                      <div className="space-y-0.5">
+                        <div className="flex items-center gap-2">
+                          <span
+                            className="flex h-2 w-2 rounded-full bg-[#E6C580]"
+                            aria-hidden="true"
+                          />
+                          <p className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#E6C580]">
+                            Guest Session · {identity.displayName}
+                          </p>
+                        </div>
+                        <p className="text-xs text-[#B9C8C0]">
+                          Temporary session. Sign in below to sync your notes and finishes across devices.
+                        </p>
+                      </div>
                       <button
-                        type="submit"
+                        type="button"
                         disabled={Boolean(busyMessage)}
-                        className="rr-btn-primary min-h-[40px] px-4 py-2 text-xs sm:text-sm"
+                        onClick={() => void handleSignOut()}
+                        className="rr-btn-ghost min-h-[34px] px-3 py-1 text-xs text-[#F4A894] hover:text-[#FFB4A2]"
                       >
-                        {authSubMode === 'register'
-                          ? identity?.isAnonymous
-                            ? 'Upgrade Guest to Riffleroller Account'
-                            : 'Create Riffleroller Account'
-                          : 'Sign In to Riffleroller'}
+                        Leave Guest
                       </button>
+                    </div>
+                  )}
 
-                      {!identity && (
+                  {/* Public Parlor Handle */}
+                  <div className="space-y-2">
+                    <label
+                      htmlFor="parlor-handle-input"
+                      className="block font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#A89E8B]"
+                    >
+                      Parlor Display Handle
+                    </label>
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <input
+                        id="parlor-handle-input"
+                        type="text"
+                        value={handleInput}
+                        maxLength={32}
+                        onChange={(e) => setHandleInput(e.target.value)}
+                        placeholder="Parlor Guest"
+                        className="min-h-[42px] flex-1 min-w-[200px] rounded-lg border border-[#FAF7F0]/18 bg-black/40 px-3.5 py-2 text-sm text-[#FAF7F0] focus:border-[#C89B54] focus:outline-none"
+                      />
+                      <button
+                        type="button"
+                        disabled={Boolean(busyMessage)}
+                        onClick={() => void handleSaveHandle()}
+                        className="rr-btn-secondary min-h-[42px] px-4 py-2 text-xs sm:text-sm"
+                      >
+                        {identity ? 'Update Handle' : 'Continue as Guest'}
+                      </button>
+                    </div>
+                    <p className="text-[11px] text-[#B9C8C0]">
+                      Only your public parlor handle is shared at tables—no email addresses are written to public rooms.
+                    </p>
+                  </div>
+
+                  {/* Google Sign-In */}
+                  <div className="space-y-2.5 border-t border-[#FAF7F0]/10 pt-4">
+                    <p className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#A89E8B]">
+                      Google Account
+                    </p>
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <p className="text-xs text-[#C6D2CC]">
+                        {identity?.isAnonymous
+                          ? 'Upgrade your current Guest session to Google without losing your seat or saved notes.'
+                          : 'Sign in quickly with Google to sync your preferences, notes, chapbook, and parlor handle across devices.'}
+                      </p>
+                      <button
+                        type="button"
+                        disabled={Boolean(busyMessage)}
+                        onClick={() => void handleGoogleSignIn()}
+                        className="rr-btn-secondary min-h-[40px] px-4 py-2 text-xs sm:text-sm"
+                      >
+                        Continue with Google
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Riffleroller Email/Password Account */}
+                  <div className="space-y-3 border-t border-[#FAF7F0]/10 pt-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#A89E8B]">
+                        Riffleroller Account
+                      </p>
+                      <div className="inline-flex items-center rounded-lg border border-[#FAF7F0]/15 bg-[#161310]/90 p-1 gap-1">
                         <button
                           type="button"
-                          disabled={Boolean(busyMessage)}
-                          onClick={() => void handleGuestStart()}
-                          className="rr-btn-ghost min-h-[40px] px-3.5 py-2 text-xs"
+                          onClick={() => setAuthSubMode('signin')}
+                          className={`inline-flex items-center justify-center rounded-md min-h-[34px] px-3 py-1 text-xs font-medium transition-all ${
+                            authSubMode === 'signin'
+                              ? 'bg-[#C89B54]/25 text-[#F4D898] border border-[#C89B54]/50 shadow-[inset_0_1px_0_rgba(255,235,190,0.14)]'
+                              : 'text-[#FAF7F0]/70 border border-transparent hover:text-[#FAF7F0] hover:bg-[#FAF7F0]/5'
+                          }`}
                         >
-                          Quick Guest Session
+                          Sign In
                         </button>
-                      )}
+                        <button
+                          type="button"
+                          onClick={() => setAuthSubMode('register')}
+                          className={`inline-flex items-center justify-center rounded-md min-h-[34px] px-3 py-1 text-xs font-medium transition-all ${
+                            authSubMode === 'register'
+                              ? 'bg-[#C89B54]/25 text-[#F4D898] border border-[#C89B54]/50 shadow-[inset_0_1px_0_rgba(255,235,190,0.14)]'
+                              : 'text-[#FAF7F0]/70 border border-transparent hover:text-[#FAF7F0] hover:bg-[#FAF7F0]/5'
+                          }`}
+                        >
+                          Create Account
+                        </button>
+                      </div>
                     </div>
-                  </form>
-                )}
-              </div>
 
-              {identity && (
-                <div className="flex items-center justify-between border-t border-[#FAF7F0]/10 pt-4">
-                  <span className="text-xs text-[#B9C8C0]">
-                    Want to return to offline solo play only?
-                  </span>
-                  <button
-                    type="button"
-                    disabled={Boolean(busyMessage)}
-                    onClick={() => void handleSignOut()}
-                    className="rr-btn-ghost min-h-[40px] px-3.5 py-2 text-xs text-[#F4A894]"
-                  >
-                    Sign Out
-                  </button>
+                    <form onSubmit={(e) => void handleRifflerollerSubmit(e)} className="space-y-2.5">
+                      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                        <input
+                          type="email"
+                          value={emailInput}
+                          onChange={(e) => setEmailInput(e.target.value)}
+                          placeholder="Email address"
+                          autoComplete="email"
+                          className="min-h-[42px] rounded-lg border border-[#FAF7F0]/18 bg-black/40 px-3.5 py-2 text-xs sm:text-sm text-[#FAF7F0] placeholder:text-[#8E9691] focus:border-[#C89B54] focus:outline-none"
+                        />
+                        <input
+                          type="password"
+                          value={passwordInput}
+                          onChange={(e) => setPasswordInput(e.target.value)}
+                          placeholder={
+                            authSubMode === 'register' ? 'Password (6+ chars)' : 'Password'
+                          }
+                          autoComplete={
+                            authSubMode === 'register' ? 'new-password' : 'current-password'
+                          }
+                          className="min-h-[42px] rounded-lg border border-[#FAF7F0]/18 bg-black/40 px-3.5 py-2 text-xs sm:text-sm text-[#FAF7F0] placeholder:text-[#8E9691] focus:border-[#C89B54] focus:outline-none"
+                        />
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <button
+                          type="submit"
+                          disabled={Boolean(busyMessage)}
+                          className="rr-btn-primary min-h-[40px] px-4 py-2 text-xs sm:text-sm"
+                        >
+                          {authSubMode === 'register'
+                            ? identity?.isAnonymous
+                              ? 'Upgrade Guest to Riffleroller Account'
+                              : 'Create Riffleroller Account'
+                            : 'Sign In to Riffleroller'}
+                        </button>
+
+                        {!identity && (
+                          <button
+                            type="button"
+                            disabled={Boolean(busyMessage)}
+                            onClick={() => void handleGuestStart()}
+                            className="rr-btn-ghost min-h-[40px] px-3.5 py-2 text-xs"
+                          >
+                            Quick Guest Session
+                          </button>
+                        )}
+                      </div>
+                    </form>
+                  </div>
                 </div>
               )}
 
