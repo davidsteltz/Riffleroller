@@ -60,6 +60,7 @@ interface BroadsidePressModalProps {
   initialView?: 'proof' | 'chapbook';
   onChapbookChange?: (count: number) => void;
   onInspectCard?: (card: PlayingCard) => void;
+  onOpenArchive?: () => void;
   onClose: () => void;
 }
 
@@ -103,6 +104,7 @@ export const BroadsidePressModal: React.FC<BroadsidePressModalProps> = ({
   initialView = 'proof',
   onChapbookChange,
   onInspectCard,
+  onOpenArchive,
   onClose,
 }) => {
   const [view, setView] = useState<'proof' | 'chapbook'>(initialView);
@@ -263,6 +265,18 @@ export const BroadsidePressModal: React.FC<BroadsidePressModalProps> = ({
             >
               Chapbook ({chapbook.length})
             </button>
+            {onOpenArchive && (
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onOpenArchive();
+                }}
+                className="hidden sm:inline-flex rr-nav-link text-[#C8B894] hover:text-[#FAF7F0]"
+              >
+                Archive Hall →
+              </button>
+            )}
           </div>
 
           <div className="flex items-center gap-1.5">

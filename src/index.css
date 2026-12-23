@@ -867,12 +867,8 @@ input[type="range"].tactile-slider::-moz-range-thumb {
 
 @keyframes desk-drawer-slide-down {
   0% {
-    opacity: 0;
-    transform: translate3d(0, -100%, 0);
-  }
-  75% {
-    opacity: 1;
-    transform: translate3d(0, 3px, 0);
+    opacity: 0.92;
+    transform: translate3d(0, -104%, 0);
   }
   100% {
     opacity: 1;
@@ -880,9 +876,51 @@ input[type="range"].tactile-slider::-moz-range-thumb {
   }
 }
 
-.parlor-desk-drawer {
+@keyframes desk-drawer-slide-up {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    opacity: 0.85;
+    transform: translate3d(0, -105%, 0);
+  }
+}
+
+@keyframes desk-drawer-scrim-in {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes desk-drawer-scrim-out {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.parlor-desk-drawer-enter {
   will-change: transform, opacity;
-  animation: desk-drawer-slide-down 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: desk-drawer-slide-down 285ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.parlor-desk-drawer-exit {
+  will-change: transform, opacity;
+  animation: desk-drawer-slide-up 210ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.parlor-drawer-scrim-enter {
+  animation: desk-drawer-scrim-in 210ms ease-out both;
+}
+
+.parlor-drawer-scrim-exit {
+  animation: desk-drawer-scrim-out 200ms ease-in both;
 }
 
 /* Clear OS/browser top-edge hover/menu dead zones when viewing in desktop fullscreen */

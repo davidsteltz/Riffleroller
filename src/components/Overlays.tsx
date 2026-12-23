@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   BookOpen,
   ChevronUp,
@@ -19,10 +19,15 @@ import {
   VolumeX,
   X,
 } from 'lucide-react';
-import { TABLE_THEME_LIST, type TableThemeId } from '../engine/tableThemes';
+import { TABLE_THEMES, TABLE_THEME_LIST, type TableThemeId } from '../engine/tableThemes';
 import type { ConnectedControllerInfo } from '../hooks/useGamepadInput';
 import { useDialogFocus } from '../hooks/useDialogFocus';
-import { FooterAlmanacDateline } from './FooterAlmanacDateline';
+import { soundEngine } from '../engine/soundEngine';
+import { SurfaceTexture } from './SurfaceTexture';
+import { getCompactAlmanacParts } from './FooterAlmanacDateline';
+import tableFeltTexture from '../assets/images/table_baize_felt_1797437003642.webp';
+
+const DRAWER_WALNUT_GRAIN = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='512' height='128' viewBox='0 0 512 128'%3E%3Cfilter id='wd' x='0' y='0' width='1' height='1'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012 0.15' numOctaves='4' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0.58 0 0 0 0.18  0.34 0 0 0 0.09  0.16 0 0 0 0.04  0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='512' height='128' filter='url(%23wd)'/%3E%3C/svg%3E")`;
 
 export interface HistoryEntry {
   id: string;
@@ -341,65 +346,304 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
   onClose,
 }) => {
   const drawerRef = useRef<HTMLDivElement | null>(null);
-  useDialogFocus(open, drawerRef, onClose, true);
+  const [rendered, setRendered] = useState(open);
+  const [isClosing, setIsClosing] = useState(false);
+  const [hasEntered, setHasEntered] = useState(false);
+  const [dragOffsetY, setDragOffsetY] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+  const [commitDragExit, setCommitDragExit] = useState(false);
+  const wasOpenRef = useRef(open);
+  const suppressNextClickRef = useRef(false);
+  const dragSessionRef = useRef<{
+    pointerId: number;
+    startY: number;
+    lastY: number;
+    lastTime: number;
+    velocityY: number;
+    moved: boolean;
+  } | null>(null);
 
-  if (!open) return null;
+  useEffect(() => {
+    if (open) {
+      setRendered(true);
+      setIsClosing(false);
+      setHasEntered(false);
+      setDragOffsetY(0);
+      setIsDragging(false);
+      setCommitDragExit(false);
+      if (!wasOpenRef.current) {
+        soundEngine.playDrawerSlide(true);
+      }
+      wasOpenRef.current = true;
+      return;
+    }
+
+    if (wasOpenRef.current) {
+      soundEngine.playDrawerSlide(false);
+      wasOpenRef.current = false;
+    }
+
+    if (!rendered) return;
+    const reducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reducedMotion) {
+      setRendered(false);
+      setIsClosing(false);
+      setCommitDragExit(false);
+      setDragOffsetY(0);
+      return;
+    }
+
+    setIsClosing(true);
+    const timer = window.setTimeout(() => {
+      setRendered(false);
+      setIsClosing(false);
+      setCommitDragExit(false);
+      setDragOffsetY(0);
+    }, 215);
+    return () => window.clearTimeout(timer);
+  }, [open, rendered]);
+
+  useDialogFocus(open && rendered && !isClosing, drawerRef, onClose, true);
+
+  if (!rendered) return null;
+
+  const drawerTheme = TABLE_THEMES[tableTheme];
+  const almanac = getCompactAlmanacParts(new Date());
+
+  const handlePullPointerDown = (e: React.PointerEvent<HTMLElement>) => {
+    if (isClosing || commitDragExit) return;
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    const targetEl = e.target as HTMLElement | null;
+    if (
+      targetEl &&
+      e.currentTarget !== targetEl &&
+      targetEl.closest('button, a, input, select, label')
+    ) {
+      return;
+    }
+    const now = performance.now();
+    dragSessionRef.current = {
+      pointerId: e.pointerId,
+      startY: e.clientY,
+      lastY: e.clientY,
+      lastTime: now,
+      velocityY: 0,
+      moved: false,
+    };
+    suppressNextClickRef.current = false;
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+
+  const handlePullPointerMove = (e: React.PointerEvent<HTMLElement>) => {
+    const session = dragSessionRef.current;
+    if (!session || session.pointerId !== e.pointerId) return;
+
+    const dyTotal = e.clientY - session.startY;
+    if (!session.moved && Math.abs(dyTotal) > 6) {
+      session.moved = true;
+      suppressNextClickRef.current = true;
+      setHasEntered(true);
+      setIsDragging(true);
+    }
+    if (!session.moved) return;
+
+    const now = performance.now();
+    const dt = Math.max(1, now - session.lastTime);
+    const instantV = (e.clientY - session.lastY) / dt;
+    session.velocityY = session.velocityY * 0.45 + instantV * 0.55;
+    session.lastY = e.clientY;
+    session.lastTime = now;
+
+    // 1:1 upward travel to slide shut; subtle oak-stop resistance if pulled further down
+    const nextOffset = dyTotal <= 0 ? dyTotal : Math.min(14, dyTotal * 0.16);
+    setDragOffsetY(nextOffset);
+  };
+
+  const finishPullDrag = (e: React.PointerEvent<HTMLElement>, canceled = false) => {
+    const session = dragSessionRef.current;
+    if (!session || session.pointerId !== e.pointerId) return;
+    dragSessionRef.current = null;
+    try {
+      if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+        e.currentTarget.releasePointerCapture(e.pointerId);
+      }
+    } catch {
+      // Ignore release errors
+    }
+
+    if (!session.moved) {
+      setIsDragging(false);
+      return;
+    }
+
+    const drawerHeight = drawerRef.current?.getBoundingClientRect().height ?? 480;
+    const distanceRatio = -dragOffsetY / Math.max(1, drawerHeight);
+    const shouldShut =
+      !canceled &&
+      (dragOffsetY <= -84 ||
+        distanceRatio >= 0.2 ||
+        (session.velocityY < -0.36 && dragOffsetY < -16));
+
+    setIsDragging(false);
+
+    if (shouldShut) {
+      setCommitDragExit(true);
+      setDragOffsetY(-Math.max(drawerHeight + 28, 320));
+      onClose();
+    } else {
+      setDragOffsetY(0);
+    }
+  };
+
+  const drawerHeightForScrim = drawerRef.current?.getBoundingClientRect().height ?? 480;
+  const dragProgress = Math.max(0, Math.min(1, -dragOffsetY / Math.max(220, drawerHeightForScrim * 0.8)));
+
+  const drawerTransformStyle: React.CSSProperties | undefined = commitDragExit
+    ? {
+        transform: `translate3d(0, ${dragOffsetY}px, 0)`,
+        transition: 'transform 185ms cubic-bezier(0.32, 0, 0.2, 1)',
+      }
+    : isDragging
+      ? {
+          transform: `translate3d(0, ${dragOffsetY}px, 0)`,
+          transition: 'none',
+        }
+      : hasEntered && !isClosing
+        ? {
+            transform: `translate3d(0, ${dragOffsetY}px, 0)`,
+            transition: 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)',
+          }
+        : undefined;
+
+  const drawerAnimClass = commitDragExit
+    ? ''
+    : isClosing
+      ? 'parlor-desk-drawer-exit'
+      : !hasEntered
+        ? 'parlor-desk-drawer-enter'
+        : '';
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-black/48 px-2.5 sm:px-6 backdrop-blur-[5px]"
+      className={`fixed inset-0 z-50 flex items-start justify-center bg-black/52 px-2.5 sm:px-6 backdrop-blur-[5px] ${
+        isClosing ? 'parlor-drawer-scrim-exit pointer-events-none' : 'parlor-drawer-scrim-enter'
+      }`}
+      style={
+        isDragging || commitDragExit
+          ? { opacity: Math.max(0, 1 - dragProgress * 0.85) }
+          : undefined
+      }
       role="dialog"
       aria-modal="true"
       aria-labelledby="parlor-menu-heading"
       onClick={onClose}
     >
+      {/* Walnut & Brass Outer Cabinet Drawer Shell */}
       <div
         id="parlor-menu-drawer"
         ref={drawerRef}
         tabIndex={-1}
-        className="parlor-desk-drawer relative flex max-h-[90dvh] w-full max-w-[960px] flex-col overflow-hidden rounded-b-2xl border-x border-b border-[#C89B54]/42 bg-[#081510]/94 text-[#F5F1E6] shadow-[0_28px_76px_rgba(0,0,0,0.84),inset_0_1px_0_rgba(255,232,188,0.18)] backdrop-blur-2xl focus:outline-none"
+        style={drawerTransformStyle}
+        onAnimationEnd={(e) => {
+          if (e.target === e.currentTarget && open && !isClosing) {
+            setHasEntered(true);
+          }
+        }}
+        className={`walnut-rail relative flex max-h-[90dvh] w-full max-w-[980px] flex-col overflow-hidden rounded-t-none rounded-b-[22px] px-[10px] pb-[10px] sm:px-[14px] sm:pb-[12px] text-[#F5F1E6] focus:outline-none ${drawerAnimClass}`}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Top Beveled Walnut & Brass Drawer Lip */}
+        {/* Walnut Horizontal Cathedral Grain Overlay */}
         <div
           aria-hidden="true"
-          className="h-[5px] w-full shrink-0"
+          className="pointer-events-none absolute inset-0 mix-blend-soft-light opacity-85"
+          style={{
+            backgroundImage: DRAWER_WALNUT_GRAIN,
+            backgroundRepeat: 'repeat',
+            backgroundSize: '512px 128px',
+          }}
+        />
+        {/* Sculpted Brass Apron Upper Rim */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[3px]"
           style={{
             background:
-              'linear-gradient(90deg, #2D170B 0%, #5A351C 18%, #C89B54 50%, #5A351C 82%, #2D170B 100%)',
+              'linear-gradient(90deg, #4B2B14 0%, #C89B54 22%, #F1D392 50%, #C89B54 78%, #4B2B14 100%)',
           }}
         />
 
-        {/* Drawer Header Bar */}
-        <div className="flex items-center justify-between gap-4 border-b border-[#FAF7F0]/10 px-5 py-3.5 sm:px-7">
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-              <h2
-                id="parlor-menu-heading"
-                className="font-display optical-align text-lg sm:text-xl font-semibold text-[#FAF7F0]"
-              >
-                Parlor Drawer
-              </h2>
-              {(activeModeMeta || activeSurfaceLabel) && (
-                <span className="text-xs text-[#C8B998] truncate">
-                  {[activeModeMeta, activeSurfaceLabel].filter(Boolean).join(' · ')}
-                </span>
-              )}
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close parlor drawer"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-[#C9C3B4] hover:bg-[#FAF7F0]/10 hover:text-[#FAF7F0] transition-colors"
+        {/* Inlaid Routered Shadow Groove + Metallic Brass Inner Bezel */}
+        <div className="relative z-10 mt-[3px] flex min-h-0 flex-1 flex-col rounded-b-[15px] bg-[#120804] p-[1.5px] shadow-[0_1px_0_rgba(255,222,170,0.16),inset_0_2px_4px_rgba(0,0,0,0.85)]">
+          <div
+            className="flex min-h-0 flex-1 flex-col rounded-b-[14px] p-[1.25px]"
+            style={{
+              background:
+                'linear-gradient(150deg, #E8C77F 0%, #8E6425 32%, #D4AC5F 54%, #6D4B1A 78%, #DFBA6E 100%)',
+            }}
           >
-            <X className="h-4 w-4" aria-hidden="true" />
-          </button>
-        </div>
+            {/* Recessed Felt / Velvet / Leather Lined Drawer Interior */}
+            <div
+              className="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-b-[13px] shadow-[inset_0_10px_28px_rgba(0,0,0,0.68),inset_0_1px_0_rgba(255,244,218,0.08)]"
+              style={{ backgroundColor: drawerTheme.pageBg }}
+            >
+              {/* Table-Matched Wool Baize / Surface Weave Layer */}
+              <img
+                src={tableFeltTexture}
+                alt=""
+                aria-hidden="true"
+                decoding="async"
+                referrerPolicy="no-referrer"
+                className={`pointer-events-none absolute inset-0 h-full w-full object-cover scale-[1.03] transition-opacity duration-300 ${drawerTheme.feltOpacityClass}`}
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 opacity-88"
+                style={{ background: drawerTheme.arenaBg }}
+              />
+              <SurfaceTexture theme={tableTheme} variant="arena" />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_75%_55%_at_50%_0%,rgba(255,240,204,0.1),rgba(0,0,0,0.34)_100%)]"
+              />
 
-        {/* Fitted Three-Compartment Desk Drawer Interior */}
-        <div className="scrollbar-quiet overscroll-contain flex-1 overflow-y-auto px-5 py-5 sm:px-7 sm:py-6">
+              {/* Drawer Header Bar (also draggable upward to slide shut) */}
+              <div
+                onPointerDown={handlePullPointerDown}
+                onPointerMove={handlePullPointerMove}
+                onPointerUp={(e) => finishPullDrag(e, false)}
+                onPointerCancel={(e) => finishPullDrag(e, true)}
+                className="relative z-10 flex touch-none select-none items-center justify-between gap-4 border-b border-[#C89B54]/22 bg-[#080B09]/35 px-5 py-3 sm:px-7"
+              >
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+                    <h2
+                      id="parlor-menu-heading"
+                      className="font-display optical-align text-lg sm:text-xl font-semibold text-[#FAF7F0]"
+                    >
+                      Parlor Drawer
+                    </h2>
+                    {(activeModeMeta || activeSurfaceLabel) && (
+                      <span className="text-xs text-[#D6C39A] truncate">
+                        {[activeModeMeta, activeSurfaceLabel].filter(Boolean).join(' · ')}
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={onClose}
+                  aria-label="Close parlor drawer"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-[#C9C3B4] hover:bg-[#FAF7F0]/10 hover:text-[#FAF7F0] transition-colors"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+
+              {/* Fitted Three-Compartment Desk Drawer Interior */}
+              <div className="scrollbar-quiet overscroll-contain relative z-10 flex-1 overflow-y-auto px-5 py-5 sm:px-7 sm:py-6">
           <div className="grid grid-cols-1 gap-6 md:grid-cols-12 md:gap-7">
             {/* Compartment I: Rooms & Tables */}
             <nav aria-label="Rooms and tables" className="space-y-1.5 md:col-span-4">
@@ -608,17 +852,41 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
               </div>
 
               {onOpenTodayBroadside && (
-                <div className="border-t border-[#FAF7F0]/10 pt-3.5 space-y-1.5">
-                  <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#A89E8B]">
-                    Today&apos;s Almanac
-                  </p>
-                  <FooterAlmanacDateline
-                    onOpenTodayBroadside={() => {
+                <div className="border-t border-[#C89B54]/18 pt-4">
+                  <button
+                    type="button"
+                    data-testid="drawer-almanac-btn"
+                    title={`Open Today’s Broadside (${almanac.fullLine})`}
+                    onClick={() => {
                       onClose();
                       onOpenTodayBroadside();
                     }}
-                    className="!justify-start text-left"
-                  />
+                    className="group/pocket w-full rounded-lg border border-[#C89B54]/28 bg-[#0C0A08]/45 px-3.5 py-3 text-left shadow-[inset_0_1px_0_rgba(255,235,190,0.08)] transition-colors hover:border-[#E2B96D]/60 hover:bg-[#14100B]/65"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#CFA962]">
+                        Today&apos;s Almanac
+                      </span>
+                      <span className="text-[11px] font-medium text-[#E6C580] transition-transform duration-150 group-hover/pocket:translate-x-0.5">
+                        Read Broadside →
+                      </span>
+                    </div>
+                    <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-[10.5px] tracking-[0.06em] text-[#E2D8C4]">
+                      <span className="whitespace-nowrap">{almanac.gregorian}</span>
+                      {almanac.hebrew && (
+                        <>
+                          <span aria-hidden="true" className="text-[#C89B54]/45">·</span>
+                          <span className="whitespace-nowrap">{almanac.hebrew}</span>
+                        </>
+                      )}
+                      {almanac.chinese && (
+                        <>
+                          <span aria-hidden="true" className="text-[#C89B54]/45">·</span>
+                          <span className="whitespace-nowrap">{almanac.chinese}</span>
+                        </>
+                      )}
+                    </div>
+                  </button>
                 </div>
               )}
             </div>
@@ -775,25 +1043,51 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
               </div>
             </div>
           </div>
+            </div>
+          </div>
         </div>
-
-        {/* Carved Bottom Brass Drawer Pull Lip */}
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Slide parlor drawer shut"
-          className="group flex w-full shrink-0 flex-col items-center justify-center gap-1 border-t border-[#C89B54]/24 bg-[#140B06]/85 py-2.5 text-[11px] tracking-[0.12em] uppercase text-[#C9B996] hover:bg-[#1E1008]/90 hover:text-[#F4D898] transition-colors"
-        >
-          <span
-            aria-hidden="true"
-            className="h-1 w-14 rounded-full bg-gradient-to-r from-[#8E6321] via-[#E8C57B] to-[#8E6321] shadow-[0_1px_2px_rgba(0,0,0,0.65)] transition-all group-hover:w-20"
-          />
-          <span className="inline-flex items-center gap-1 font-mono text-[10px]">
-            <ChevronUp className="h-3 w-3" aria-hidden="true" />
-            Slide Shut
-          </span>
-        </button>
       </div>
+
+      {/* Carved Bottom Walnut Apron & Machined Brass Drawer Pull Handle (tap or swipe up to slide shut) */}
+      <button
+        type="button"
+        onPointerDown={handlePullPointerDown}
+        onPointerMove={handlePullPointerMove}
+        onPointerUp={(e) => finishPullDrag(e, false)}
+        onPointerCancel={(e) => finishPullDrag(e, true)}
+        onClick={() => {
+          if (suppressNextClickRef.current) {
+            suppressNextClickRef.current = false;
+            return;
+          }
+          onClose();
+        }}
+        aria-label="Slide parlor drawer shut"
+        className="group relative z-10 mt-1 flex w-full shrink-0 touch-none select-none flex-col items-center justify-center gap-1.5 rounded-b-[14px] py-2 text-[#D9C79E] cursor-grab active:cursor-grabbing active:translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72]"
+      >
+        {/* Escutcheon Mounts + Machined Brushed Brass Pull Bar */}
+        <span
+          aria-hidden="true"
+          className="relative flex h-2.5 w-32 sm:w-40 items-center justify-between px-1.5"
+        >
+          <span className="h-2 w-2 rounded-full border border-[#4B310C] bg-[radial-gradient(circle_at_35%_30%,#FFF4CD,#C89B54_60%,#634011)] shadow-sm" />
+          <span
+            className="h-[6px] flex-1 mx-1 rounded-full border border-[#4B310C]/80 transition-all duration-200 group-hover:brightness-110"
+            style={{
+              background:
+                'linear-gradient(180deg, #F6E2A8 0%, #CFA04E 48%, #855B1B 100%)',
+              boxShadow:
+                '0 2px 5px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,248,224,0.6)',
+            }}
+          />
+          <span className="h-2 w-2 rounded-full border border-[#4B310C] bg-[radial-gradient(circle_at_35%_30%,#FFF4CD,#C89B54_60%,#634011)] shadow-sm" />
+        </span>
+        <span className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.14em] text-[#C9B791] transition-colors group-hover:text-[#F6DFA2]">
+          <ChevronUp className="h-3 w-3 transition-transform duration-150 group-hover:-translate-y-0.5" aria-hidden="true" />
+          Slide Shut
+        </span>
+      </button>
     </div>
+  </div>
   );
 };

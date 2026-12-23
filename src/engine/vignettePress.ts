@@ -1,4 +1,4 @@
-import type { DeckType, PlayingCard } from './decks';
+import { createDeck, type DeckType, type PlayingCard } from './decks';
 import { CARD_LORE, DECK_LORE_META, getCardLore } from '../data/lore';
 import {
   CARD_RELATIONSHIPS,
@@ -839,6 +839,31 @@ export function generateDailyBroadside(
   });
 
   return { vignette, cards: picked, dateLabel, almanacDates };
+}
+
+/**
+ * Lightweight standalone generator for Today's Broadside — constructs only the single
+ * relevant deck edition instead of indexing the entire Woodblock Archive exhibition.
+ */
+export function generateStandaloneDailyBroadside(dateInput: Date = new Date()): {
+  vignette: BroadsideVignette;
+  cards: PlayingCard[];
+  deckCards: PlayingCard[];
+  dateLabel: string;
+  almanacDates: BroadsideAlmanacDates;
+} {
+  const yyyy = dateInput.getFullYear();
+  const mm = String(dateInput.getMonth() + 1).padStart(2, '0');
+  const dd = String(dateInput.getDate()).padStart(2, '0');
+  const dateKey = `${yyyy}-${mm}-${dd}`;
+  const seed = hashString(`riffleroller-daily-${dateKey}`);
+  const rel = CARD_RELATIONSHIPS[seed % CARD_RELATIONSHIPS.length];
+
+  const deckCards = createDeck(rel.deckType);
+  const deckById = new Map<string, PlayingCard>(deckCards.map((c) => [c.id, c]));
+  const result = generateDailyBroadside(deckById, dateInput);
+
+  return { ...result, deckCards };
 }
 
 export function formatBroadsidePlainText(v: BroadsideVignette): string {

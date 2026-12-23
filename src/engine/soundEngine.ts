@@ -1547,6 +1547,109 @@ class TactileSoundEngine {
       }, ms);
     });
   }
+
+  /**
+   * Binaural walnut-and-brass parlor desk drawer slide (opening unlatch + dry wood runner glide,
+   * closing runner glide + solid walnut seat & brass ball-catch click).
+   */
+  public playDrawerSlide(opening: boolean) {
+    const ctx = this.ensureContext();
+    if (!ctx || !this.linenNoiseBuffer || !this.crispNoiseBuffer) return;
+
+    const now = ctx.currentTime;
+    const voiceMix = ctx.createGain();
+    voiceMix.gain.setValueAtTime(1, now);
+    const cleanup = this.routeBinaural(ctx, voiceMix, 0, 0.85);
+
+    const dur = opening ? 0.195 : 0.17;
+
+    // Layer 1: Dry-wood dovetail runner glide (warm bandpassed noise)
+    const slideSrc = ctx.createBufferSource();
+    slideSrc.buffer = this.linenNoiseBuffer;
+    const slideBp = ctx.createBiquadFilter();
+    slideBp.type = 'bandpass';
+    slideBp.frequency.setValueAtTime(opening ? 320 : 660, now);
+    slideBp.frequency.exponentialRampToValueAtTime(opening ? 740 : 280, now + dur);
+    slideBp.Q.setValueAtTime(1.5, now);
+
+    const slideGain = ctx.createGain();
+    slideGain.gain.setValueAtTime(0.0001, now);
+    slideGain.gain.linearRampToValueAtTime(0.11, now + 0.025);
+    slideGain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+    slideSrc.connect(slideBp);
+    slideBp.connect(slideGain);
+    slideGain.connect(voiceMix);
+
+    // Layer 2: Warm walnut cabinet resonance
+    const woodOsc = ctx.createOscillator();
+    woodOsc.type = 'triangle';
+    const settleTime = now + (opening ? 0.172 : 0.148);
+    woodOsc.frequency.setValueAtTime(opening ? 116 : 148, settleTime);
+    woodOsc.frequency.exponentialRampToValueAtTime(opening ? 54 : 64, settleTime + 0.055);
+
+    const woodGain = ctx.createGain();
+    woodGain.gain.setValueAtTime(0.0001, settleTime);
+    woodGain.gain.linearRampToValueAtTime(opening ? 0.095 : 0.15, settleTime + 0.004);
+    woodGain.gain.exponentialRampToValueAtTime(0.0001, settleTime + 0.068);
+
+    woodOsc.connect(woodGain);
+    woodGain.connect(voiceMix);
+
+    // Layer 3: Antique-brass ball-catch detent click (unlatch on open, latch on close)
+    const latchTime = opening ? now + 0.004 : now + 0.152;
+    const latchOsc = ctx.createOscillator();
+    latchOsc.type = 'sine';
+    latchOsc.frequency.setValueAtTime(opening ? 2280 : 1860, latchTime);
+    latchOsc.frequency.exponentialRampToValueAtTime(opening ? 1640 : 1380, latchTime + 0.024);
+
+    const latchGain = ctx.createGain();
+    latchGain.gain.setValueAtTime(0.0001, latchTime);
+    latchGain.gain.linearRampToValueAtTime(opening ? 0.055 : 0.068, latchTime + 0.0015);
+    latchGain.gain.exponentialRampToValueAtTime(0.0001, latchTime + 0.028);
+
+    const tickSrc = ctx.createBufferSource();
+    tickSrc.buffer = this.crispNoiseBuffer;
+    const tickBp = ctx.createBiquadFilter();
+    tickBp.type = 'bandpass';
+    tickBp.frequency.setValueAtTime(opening ? 3600 : 2800, latchTime);
+    tickBp.Q.setValueAtTime(2.6, latchTime);
+    const tickGain = ctx.createGain();
+    tickGain.gain.setValueAtTime(0.0001, latchTime);
+    tickGain.gain.linearRampToValueAtTime(0.075, latchTime + 0.0012);
+    tickGain.gain.exponentialRampToValueAtTime(0.0001, latchTime + 0.012);
+
+    latchOsc.connect(latchGain);
+    latchGain.connect(voiceMix);
+    tickSrc.connect(tickBp);
+    tickBp.connect(tickGain);
+    tickGain.connect(voiceMix);
+
+    woodOsc.onended = () => {
+      try {
+        slideSrc.disconnect();
+        slideBp.disconnect();
+        slideGain.disconnect();
+        woodOsc.disconnect();
+        woodGain.disconnect();
+        latchOsc.disconnect();
+        latchGain.disconnect();
+        tickSrc.disconnect();
+        tickBp.disconnect();
+        tickGain.disconnect();
+      } catch {
+        // Ignore
+      }
+      cleanup();
+    };
+
+    slideSrc.start(now, Math.random() * 1.4, dur + 0.015);
+    woodOsc.start(settleTime);
+    woodOsc.stop(settleTime + 0.074);
+    latchOsc.start(latchTime);
+    latchOsc.stop(latchTime + 0.032);
+    tickSrc.start(latchTime, Math.random() * 0.65, 0.016);
+  }
 }
 
 export const soundEngine = new TactileSoundEngine();

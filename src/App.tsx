@@ -30,7 +30,7 @@ import { SurfaceTexture } from './components/SurfaceTexture';
 import { RifflerollerWordmark } from './components/RifflerollerWordmark';
 import { ParlorFoyer, type FoyerDestination } from './components/ParlorFoyer';
 import { FoyerAtmosphere } from './components/FoyerAtmosphere';
-import { FooterAlmanacDateline, FooterImprint } from './components/FooterAlmanacDateline';
+import { FooterImprint } from './components/FooterAlmanacDateline';
 import { createNavHeadroomState, stepNavHeadroom } from './engine/navHeadroom';
 import { useGamepadInput, type GamepadAnalogFrame } from './hooks/useGamepadInput';
 import tableFeltTexture from './assets/images/table_baize_felt_1797437003642.webp';
@@ -39,6 +39,11 @@ const TABLE_FELT_TEXTURE = tableFeltTexture;
 
 const ArtworkGallery = lazy(() =>
   import('./components/ArtworkGallery').then((m) => ({ default: m.ArtworkGallery }))
+);
+const StandaloneDailyBroadside = lazy(() =>
+  import('./components/StandaloneDailyBroadside').then((m) => ({
+    default: m.StandaloneDailyBroadside,
+  }))
 );
 
 function GalleryLoadingFallback() {
@@ -155,7 +160,7 @@ function resolveInitialLocation(): { route: AppRoute; mode: TableMode; focusBroa
     return { route: 'foyer', mode: 'cards', focusBroadside: false };
   }
   const hash = window.location.hash;
-  if (hash === '#/broadside') return { route: 'gallery', mode: 'cards', focusBroadside: true };
+  if (hash === '#/broadside') return { route: 'foyer', mode: 'cards', focusBroadside: true };
   if (hash === '#/gallery') return { route: 'gallery', mode: 'cards', focusBroadside: false };
   if (hash === '#/cards') return { route: 'table', mode: 'cards', focusBroadside: false };
   if (hash === '#/euchre') return { route: 'table', mode: 'euchre', focusBroadside: false };
@@ -184,6 +189,9 @@ export default function App() {
   const [historyOpen, setHistoryOpen] = useState(false);
   const [controlsOpen, setControlsOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [dailyBroadsideOpen, setDailyBroadsideOpen] = useState<boolean>(
+    initialLocation.focusBroadside
+  );
   const [navVisible, setNavVisible] = useState(true);
   const [history, setHistory] = useState<HistoryEntry[]>(() => loadHistoryEntries());
   const [notesCount, setNotesCount] = useState<number>(() =>
@@ -254,17 +262,12 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, [rememberRoom]);
 
-  const navigateToDailyBroadside = useCallback(() => {
-    if (window.location.hash !== '#/broadside') {
-      window.location.hash = '#/broadside';
-    }
-    rememberRoom('gallery');
+  const openTodayBroadside = useCallback(() => {
     setMenuOpen(false);
     setHistoryOpen(false);
     setControlsOpen(false);
-    setRoute('gallery');
-    setBroadsideRequestId((n) => n + 1);
-  }, [rememberRoom]);
+    setDailyBroadsideOpen(true);
+  }, []);
 
   const navigateToTable = useCallback(
     (targetMode?: TableMode) => {
@@ -311,8 +314,7 @@ export default function App() {
         setMenuOpen(false);
         setHistoryOpen(false);
         setControlsOpen(false);
-        setRoute('gallery');
-        setBroadsideRequestId((n) => n + 1);
+        setDailyBroadsideOpen(true);
       } else if (hash === '#/gallery') {
         setMenuOpen(false);
         setHistoryOpen(false);
@@ -361,7 +363,7 @@ export default function App() {
   }, [mode, route]);
 
   const headroomRef = useRef(createNavHeadroomState(0));
-  const navPinned = menuOpen || historyOpen || controlsOpen;
+  const navPinned = menuOpen || historyOpen || controlsOpen || dailyBroadsideOpen;
   const navPinnedRef = useRef(navPinned);
   navPinnedRef.current = navPinned;
 
@@ -654,7 +656,7 @@ export default function App() {
           skipFoyerOnReturn={skipFoyerOnReturn}
           onToggleSkipFoyer={toggleSkipFoyer}
           onEnterRoom={handleEnterFromFoyer}
-          onOpenTodayBroadside={navigateToDailyBroadside}
+          onOpenTodayBroadside={openTodayBroadside}
           onOpenControls={() => setControlsOpen(true)}
           controlsOpen={controlsOpen}
           controllerName={controllerName}
@@ -757,20 +759,14 @@ export default function App() {
             />
           </button>
 
-          {/* Subtle Top-Right Table / Mode & Tri-Calendar Almanac Meta */}
-          <div className="justify-self-end flex flex-col items-end text-right min-w-0">
+          {/* Quiet Top-Right Active Table & Surface Readout */}
+          <div className="justify-self-end flex items-center justify-end min-w-0">
             <span className="md:hidden text-xs font-medium tracking-[0.03em] text-[#DED6C6] truncate">
               {activeModeShort}
             </span>
             <span className="hidden md:inline text-[11px] font-medium tracking-[0.03em] text-[#DFD7C6] truncate">
               {activeModeSummary} · {activeTheme.label}
             </span>
-            <div className="hidden lg:block">
-              <FooterAlmanacDateline
-                onOpenTodayBroadside={navigateToDailyBroadside}
-                className="justify-end text-right"
-              />
-            </div>
           </div>
         </div>
       </header>
@@ -832,11 +828,11 @@ export default function App() {
         </div>
       </main>
 
-      {/* Quiet Accessible Footer with Mobile Input Guide link & Almanac Dateline */}
+      {/* Quiet Accessible Footer with Keyboard Guide & Pressmark */}
       <footer className="relative z-10 mx-auto max-w-[1380px] border-t border-[#FAF7F0]/10 px-3 py-4 sm:px-6">
-        <div className="flex flex-col gap-2.5">
-          <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-[#DCE6E0]">
-            <span>Keyboard: ← / → part · Q / E (J / L) thumbs · S / ↓ both · Shift fine · Space bridge · Enter draw or roll · F flip · R reset</span>
+        <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-[#DCE6E0]">
+          <span>Keyboard: ← / → part · Q / E (J / L) thumbs · S / ↓ both · Shift fine · Space bridge · Enter draw or roll · F flip · R reset</span>
+          <div className="flex flex-wrap items-center gap-3">
             <button
               type="button"
               onClick={() => {
@@ -848,12 +844,7 @@ export default function App() {
             >
               Controller &amp; Accessibility Guide
             </button>
-          </div>
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#FAF7F0]/[0.07] pt-2.5">
-            <FooterAlmanacDateline
-              onOpenTodayBroadside={navigateToDailyBroadside}
-              className="justify-start"
-            />
+            <span aria-hidden="true" className="text-[#C89B54]/40">·</span>
             <FooterImprint />
           </div>
         </div>
@@ -879,7 +870,7 @@ export default function App() {
         onSelectMode={(nextMode) => navigateToTable(nextMode)}
         onOpenFoyer={navigateToFoyer}
         onOpenGallery={navigateToGallery}
-        onOpenTodayBroadside={navigateToDailyBroadside}
+        onOpenTodayBroadside={openTodayBroadside}
         onOpenHistory={() => {
           setMenuOpen(false);
           setControlsOpen(false);
@@ -936,6 +927,25 @@ export default function App() {
         onSelectController={selectController}
         onClose={() => setControlsOpen(false)}
       />
+
+      {dailyBroadsideOpen && (
+        <Suspense fallback={null}>
+          <StandaloneDailyBroadside
+            open={dailyBroadsideOpen}
+            onChapbookChange={setChapbookCount}
+            onOpenArchive={() => {
+              setDailyBroadsideOpen(false);
+              navigateToGallery();
+            }}
+            onClose={() => {
+              setDailyBroadsideOpen(false);
+              if (window.location.hash === '#/broadside') {
+                window.location.hash = route === 'table' ? `#/${mode}` : '#/foyer';
+              }
+            }}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }
