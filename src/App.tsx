@@ -1,5 +1,5 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { ChevronDown, Menu, X } from 'lucide-react';
 import { CardTable } from './components/CardTable';
 import { DiceTray } from './components/DiceTray';
 import { DominoTable } from './components/DominoTable';
@@ -19,7 +19,7 @@ import {
 import { soundEngine } from './engine/soundEngine';
 import { hapticsEngine } from './engine/hapticsEngine';
 import { loadHistoryEntries, saveHistoryEntries } from './engine/sessionStorage';
-import type { DeckType } from './engine/decks';
+import { getDeckDefinition, type DeckType } from './engine/decks';
 import {
   TABLE_THEMES,
   isValidTableThemeId,
@@ -569,6 +569,23 @@ export default function App() {
     prefs.matchDeckTheme
   );
   const activeTheme = TABLE_THEMES[effectiveTableTheme];
+  const activeDeckDef = getDeckDefinition(activeDeckType);
+  const activeModeSummary =
+    mode === 'cards'
+      ? `Card Table · ${activeDeckDef.label}`
+      : mode === 'euchre'
+        ? 'Euchre Table · 4-Seat'
+        : mode === 'dominoes'
+          ? 'Domino Table'
+          : 'Dice Tray';
+  const activeModeShort =
+    mode === 'cards'
+      ? 'Cards'
+      : mode === 'euchre'
+        ? 'Euchre'
+        : mode === 'dominoes'
+          ? 'Dominoes'
+          : 'Dice';
 
   useEffect(() => {
     soundEngine.setSurface(activeTheme.material);
@@ -697,103 +714,63 @@ export default function App() {
         }`}
         style={{ backgroundColor: activeTheme.headerBg }}
       >
-        <div className="mx-auto flex max-w-[1380px] items-center justify-between gap-4 px-4 py-2.5 sm:px-6">
+        <div className="mx-auto grid max-w-[1380px] grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 py-2.5 sm:px-6">
           <a
             href="#/foyer"
             onClick={(e) => {
               e.preventDefault();
               navigateToFoyer();
             }}
-            className="inline-flex items-center shrink-0 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54]"
+            className="justify-self-start inline-flex items-center shrink-0 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54]"
             aria-label="Riffleroller — return to foyer"
           >
             <RifflerollerWordmark variant="table" />
           </a>
 
-          <nav
-            aria-label="Primary navigation"
-            className="hidden md:flex items-center gap-7"
+          {/* Center-Top Hidden Desk Drawer Pull */}
+          <button
+            type="button"
+            data-testid="menu-drawer-trigger"
+            onClick={() => {
+              setHistoryOpen(false);
+              setControlsOpen(false);
+              setMenuOpen((open) => !open);
+            }}
+            aria-expanded={menuOpen}
+            aria-controls="parlor-menu-drawer"
+            aria-label={menuOpen ? 'Close parlor drawer' : 'Open parlor drawer'}
+            className={`justify-self-center rr-btn-secondary min-h-[40px] px-3.5 sm:px-4 py-1.5 text-xs sm:text-sm shrink-0 ${
+              menuOpen ? '!border-[#D4AB60] !bg-[#C89B54]/22 !text-[#FAF7F0]' : ''
+            }`}
           >
-            <button
-              type="button"
-              onClick={() => navigateToTable('cards')}
-              aria-current={mode === 'cards' ? 'page' : undefined}
-              data-active={mode === 'cards' ? 'true' : 'false'}
-              className="rr-nav-link"
-            >
-              Cards
-            </button>
-            <button
-              type="button"
-              onClick={() => navigateToTable('euchre')}
-              aria-current={mode === 'euchre' ? 'page' : undefined}
-              data-active={mode === 'euchre' ? 'true' : 'false'}
-              className="rr-nav-link"
-            >
-              Euchre
-            </button>
-            <button
-              type="button"
-              onClick={() => navigateToTable('dice')}
-              aria-current={mode === 'dice' ? 'page' : undefined}
-              data-active={mode === 'dice' ? 'true' : 'false'}
-              className="rr-nav-link"
-            >
-              Dice
-            </button>
-            <a
-              href="#/gallery"
-              onClick={(e) => {
-                e.preventDefault();
-                navigateToGallery();
-              }}
-              data-testid="nav-gallery-link"
-              className="rr-nav-link"
-            >
-              Gallery
-            </a>
-          </nav>
-
-          <div className="flex items-center gap-3 shrink-0">
-            <button
-              type="button"
-              onClick={() => navigateToTable(mode === 'euchre' ? 'cards' : 'euchre')}
-              className="md:hidden rr-link text-xs font-medium tracking-[0.04em] whitespace-nowrap shrink-0"
-            >
-              {mode === 'euchre' ? 'Cards' : 'Euchre'}
-            </button>
-            <a
-              href="#/gallery"
-              onClick={(e) => {
-                e.preventDefault();
-                navigateToGallery();
-              }}
-              className="md:hidden rr-link text-xs font-medium tracking-[0.04em] whitespace-nowrap shrink-0"
-            >
-              Gallery
-            </a>
-
-            <button
-              type="button"
-              onClick={() => {
-                setHistoryOpen(false);
-                setControlsOpen(false);
-                setMenuOpen((open) => !open);
-              }}
-              aria-expanded={menuOpen}
-              aria-controls="parlor-menu-drawer"
-              aria-label={menuOpen ? 'Close navigation and table settings menu' : 'Open navigation and table settings menu'}
-              className={`rr-btn-secondary min-h-[40px] min-w-[40px] px-3 sm:px-3.5 py-1.5 text-xs sm:text-sm shrink-0 ${
-                menuOpen ? '!border-[#D4AB60] !bg-[#C89B54]/20 !text-[#FAF7F0]' : ''
+            {menuOpen ? (
+              <X className="h-4 w-4 text-[#E6C580]" aria-hidden="true" />
+            ) : (
+              <Menu className="h-4 w-4 text-[#E6C580]" aria-hidden="true" />
+            )}
+            <span>Menu</span>
+            <ChevronDown
+              className={`hidden sm:inline h-3.5 w-3.5 text-[#C89B54] transition-transform duration-200 ${
+                menuOpen ? 'rotate-180' : ''
               }`}
-            >
-              {menuOpen ? (
-                <X className="h-4 w-4 text-[#E6C580]" aria-hidden="true" />
-              ) : (
-                <Menu className="h-4 w-4 text-[#E6C580]" aria-hidden="true" />
-              )}
-              <span className="hidden sm:inline">Menu</span>
-            </button>
+              aria-hidden="true"
+            />
+          </button>
+
+          {/* Subtle Top-Right Table / Mode & Tri-Calendar Almanac Meta */}
+          <div className="justify-self-end flex flex-col items-end text-right min-w-0">
+            <span className="md:hidden text-xs font-medium tracking-[0.03em] text-[#DED6C6] truncate">
+              {activeModeShort}
+            </span>
+            <span className="hidden md:inline text-[11px] font-medium tracking-[0.03em] text-[#DFD7C6] truncate">
+              {activeModeSummary} · {activeTheme.label}
+            </span>
+            <div className="hidden lg:block">
+              <FooterAlmanacDateline
+                onOpenTodayBroadside={navigateToDailyBroadside}
+                className="justify-end text-right"
+              />
+            </div>
           </div>
         </div>
       </header>
@@ -886,6 +863,8 @@ export default function App() {
       <ParlorMenuDrawer
         open={menuOpen}
         mode={mode}
+        activeModeMeta={activeModeSummary}
+        activeSurfaceLabel={activeTheme.label}
         historyCount={history.length}
         notesCount={notesCount}
         chapbookCount={chapbookCount}
@@ -900,6 +879,7 @@ export default function App() {
         onSelectMode={(nextMode) => navigateToTable(nextMode)}
         onOpenFoyer={navigateToFoyer}
         onOpenGallery={navigateToGallery}
+        onOpenTodayBroadside={navigateToDailyBroadside}
         onOpenHistory={() => {
           setMenuOpen(false);
           setControlsOpen(false);
