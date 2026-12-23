@@ -60,6 +60,7 @@ interface BroadsidePressModalProps {
   /** Lookup for reopening saved Chapbook entries across editions */
   cardsById?: Map<string, PlayingCard>;
   source?: 'table' | 'daily';
+  spreadContext?: { name: string; labels: string[] };
   dateKey?: string;
   initialToneId?: WitnessToneId;
   initialView?: 'proof' | 'chapbook';
@@ -105,6 +106,7 @@ export const BroadsidePressModal: React.FC<BroadsidePressModalProps> = ({
   cards,
   cardsById,
   source = 'table',
+  spreadContext,
   dateKey,
   initialToneId,
   initialView = 'proof',
@@ -178,6 +180,7 @@ export const BroadsidePressModal: React.FC<BroadsidePressModalProps> = ({
   const activeCards = reopenedEntry?.cards ?? cards;
   const activeToneId = reopenedEntry?.toneId ?? toneId;
   const activeSource = reopenedEntry?.source ?? source;
+  const activeSpreadContext = reopenedEntry || activeSource !== 'table' ? undefined : spreadContext;
 
   const vignette: BroadsideVignette | null = useMemo(() => {
     if (!open || activeCards.length === 0) return null;
@@ -480,7 +483,8 @@ export const BroadsidePressModal: React.FC<BroadsidePressModalProps> = ({
                 {/* Broadside Masthead */}
                 <header className="text-center border-b border-[#8A682D]/30 pb-5">
                   <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#7A5B24]">
-                    {vignette.source === 'daily' ? "Today’s Broadside" : 'Table Proof'} · {vignette.serial} · {vignette.tone.label} Register
+                    {vignette.source === 'daily' ? "Today’s Broadside" : 'Table Proof'}
+                    {activeSpreadContext ? ` · ${activeSpreadContext.name}` : ''} · {vignette.serial} · {vignette.tone.label} Register
                   </p>
                   {vignette.almanacDates && (
                     <p
@@ -542,29 +546,34 @@ export const BroadsidePressModal: React.FC<BroadsidePressModalProps> = ({
 
                 {/* Dealt Plate Strip */}
                 <div className="flex flex-wrap items-center justify-center gap-3 py-1">
-                  {vignette.beats.map((b) => (
-                    <button
-                      key={`${b.cardId}-${b.index}`}
-                      type="button"
-                      onClick={() => onInspectCard?.(b.card)}
-                      title={`Inspect ${b.heading}`}
-                      className="group flex flex-col items-center gap-1.5 text-center transition-transform hover:-translate-y-0.5"
-                    >
-                      <TinyPlate card={b.card} reversed={b.isReversed} scale={0.44} />
-                      <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#6B5228]">
-                        {b.roman} · {b.role}
-                      </span>
-                    </button>
-                  ))}
+                  {vignette.beats.map((b) => {
+                    const slotRole = activeSpreadContext?.labels[b.index] || b.role;
+                    return (
+                      <button
+                        key={`${b.cardId}-${b.index}`}
+                        type="button"
+                        onClick={() => onInspectCard?.(b.card)}
+                        title={`Inspect ${b.heading}`}
+                        className="group flex flex-col items-center gap-1.5 text-center transition-transform hover:-translate-y-0.5"
+                      >
+                        <TinyPlate card={b.card} reversed={b.isReversed} scale={0.44} />
+                        <span className="max-w-[92px] truncate font-mono text-[9px] uppercase tracking-[0.14em] text-[#6B5228]">
+                          {b.roman} · {slotRole}
+                        </span>
+                      </button>
+                    );
+                  })}
                 </div>
 
                 {/* Narrative Beats */}
                 <div className="space-y-4 border-t border-[#8A682D]/25 pt-5">
-                  {vignette.beats.map((b) => (
-                    <div key={`${b.cardId}-beat-${b.index}`} className="grid grid-cols-1 gap-1 sm:grid-cols-[92px_1fr] sm:gap-4">
+                  {vignette.beats.map((b) => {
+                    const slotRole = activeSpreadContext?.labels[b.index] || b.role;
+                    return (
+                    <div key={`${b.cardId}-beat-${b.index}`} className="grid grid-cols-1 gap-1 sm:grid-cols-[118px_1fr] sm:gap-4">
                       <div className="pt-0.5">
                         <span className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-[#7A5B24]">
-                          {b.roman}. {b.role}
+                          {b.roman}. {slotRole}
                         </span>
                         <span className="block text-[10px] text-[#6E5C48]">{b.rankLabel}</span>
                       </div>
@@ -582,7 +591,8 @@ export const BroadsidePressModal: React.FC<BroadsidePressModalProps> = ({
                         </p>
                       </div>
                     </div>
-                  ))}
+                    );
+                  })}
                 </div>
 
                 {/* Woven Ledger Ties */}

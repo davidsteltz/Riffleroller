@@ -1,5 +1,5 @@
 import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { BookOpen, ChevronLeft, ChevronRight, Eye, Layers, RotateCcw, Scissors, ScrollText, Shuffle, Sparkles } from 'lucide-react';
+import { BookOpen, ChevronDown, ChevronLeft, ChevronRight, Eye, Layers, RotateCcw, Scissors, ScrollText, Shuffle, Sparkles } from 'lucide-react';
 import {
   DECK_DEFINITIONS,
   MAX_JOKERS,
@@ -56,7 +56,28 @@ import {
   saveLedgerNotes,
   type LedgerNoteEntry,
 } from './LedgerNotesDrawer';
-import { PARLOR_NOTES_SYNC_EVENT, syncNotesToCloud } from '../engine/parlorSync';
+import {
+  PARLOR_NOTES_SYNC_EVENT,
+  PARLOR_SPREADS_SYNC_EVENT,
+  readLocalSpreadTemplates,
+  syncNotesToCloud,
+  syncSpreadsToCloud,
+  writeLocalSpreadTemplates,
+} from '../engine/parlorSync';
+import {
+  MAX_SAVED_SPREADS,
+  MAX_SPREAD_LABEL_LENGTH,
+  MAX_SPREAD_NAME_LENGTH,
+  PATTERN_SPREAD_LIST,
+  TAROT_SPREADS,
+  getDefaultLabelsForSpread,
+  isPatternSpreadId,
+  resolveSpreadLabels,
+  type PatternSpreadId,
+  type SavedSpreadTemplate,
+  type SpreadLayout,
+} from '../engine/tarotSpreads';
+import { TarotSpreadCanvas } from './TarotSpreadCanvas';
 import { getCardLore } from '../data/lore';
 import {
   RELATIONSHIP_CATEGORY_LABELS,
@@ -74,7 +95,7 @@ const WASH_SCATTER_CARDS: Array<{ x1: number; y1: number; r1: number; x2: number
   { x1: -12, y1: 42, r1: -16, x2: 18, y2: -36, r2: 22, delayMs: 10 },
 ];
 
-type SpreadLayout = 'fan' | 'grid' | 'three-card';
+
 
 interface DrawnCardItem {
   card: PlayingCard;
@@ -92,6 +113,7 @@ interface CardTableProps {
   controllerName: string | null;
   onDeckTypeChange?: (deckType: DeckType) => void;
   onOpenEuchre?: () => void;
+  onOpenTruco?: () => void;
   onOpenControls?: () => void;
   onLogEvent: (category: 'Card Draw' | 'Deck Shuffle', summary: string, detail: string) => void;
   registerParlorDrawers?: (handlers: { openNotes: () => void; openChapbook: () => void }) => void;
@@ -119,6 +141,7 @@ export const CardTable: React.FC<CardTableProps> = ({
   controllerName,
   onDeckTypeChange,
   onOpenEuchre,
+  onOpenTruco,
   onOpenControls,
   onLogEvent,
   registerParlorDrawers,
@@ -160,6 +183,124 @@ export const CardTable: React.FC<CardTableProps> = ({
   const [ledgerNotes, setLedgerNotes] = useState<LedgerNoteEntry[]>(() => loadLedgerNotes());
   const [activeTieIndex, setActiveTieIndex] = useState(0);
   const [tableTiesCollapsed, setTableTiesCollapsed] = useState(false);
+  const [spreadMenuOpen, setSpreadMenuOpen] = useState(false);
+  const spreadMenuRef = useRef<HTMLDivElement | null>(null);
+  const [customLabelsBySpread, setCustomLabelsBySpread] = useState<
+    Partial<Record<PatternSpreadId, string[]>>
+  >({});
+  const [savedSpreads, setSavedSpreads] = useState<SavedSpreadTemplate[]>(() =>
+    readLocalSpreadTemplates()
+  );
+  const [activeSpreadTemplateId, setActiveSpreadTemplateId] = useState<string | null>(null);
+
+  useEffect(() => {
+    const handleSpreadsSync = () => {
+      setSavedSpreads(readLocalSpreadTemplates());
+    };
+    window.addEventListener(PARLOR_SPREADS_SYNC_EVENT, handleSpreadsSync);
+    return () => window.removeEventListener(PARLOR_SPREADS_SYNC_EVENT, handleSpreadsSync);
+  }, []);
+
+  useEffect(() => {
+    if (!spreadMenuOpen) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (spreadMenuRef.current && !spreadMenuRef.current.contains(e.target as Node)) {
+        setSpreadMenuOpen(false);
+      }
+    };
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSpreadMenuOpen(false);
+    };
+    document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('keydown', handleEsc);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('keydown', handleEsc);
+    };
+  }, [spreadMenuOpen]);
+
+  const persistSavedSpreads = useCallback(
+    (next: SavedSpreadTemplate[]) => {
+      setSavedSpreads(next);
+      writeLocalSpreadTemplates(next);
+      if (parlorUid) {
+        void syncSpreadsToCloud(parlorUid, next).catch((err) =>
+          console.warn('Unable to sync spread presets:', err)
+        );
+      }
+    },
+    [parlorUid]
+  );
+
+  const handleChangeSpreadLabel = useCallback(
+    (index: number, value: string) => {
+      if (!isPatternSpreadId(spreadLayout)) return;
+      const clipped = value.slice(0, MAX_SPREAD_LABEL_LENGTH);
+      setActiveSpreadTemplateId(null);
+      setCustomLabelsBySpread((prev) => {
+        const base = prev[spreadLayout]
+          ? [...prev[spreadLayout]!]
+          : getDefaultLabelsForSpread(spreadLayout, deckType);
+        base[index] = clipped;
+        return { ...prev, [spreadLayout]: base };
+      });
+    },
+    [deckType, spreadLayout]
+  );
+
+  const handleResetSpreadLabels = useCallback(() => {
+    if (!isPatternSpreadId(spreadLayout)) return;
+    setActiveSpreadTemplateId(null);
+    setCustomLabelsBySpread((prev) => {
+      const next = { ...prev };
+      delete next[spreadLayout];
+      return next;
+    });
+  }, [spreadLayout]);
+
+  const handleSaveSpreadTemplate = useCallback(
+    (rawName: string) => {
+      if (!isPatternSpreadId(spreadLayout)) return;
+      const cleanedName = rawName.replace(/\s+/g, ' ').trim().slice(0, MAX_SPREAD_NAME_LENGTH);
+      if (!cleanedName) return;
+      const labels = resolveSpreadLabels(spreadLayout, customLabelsBySpread[spreadLayout], deckType);
+      const id = `tpl-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+      const entry: SavedSpreadTemplate = {
+        id,
+        name: cleanedName,
+        baseSpreadId: spreadLayout,
+        labels,
+        updatedAt: new Date().toISOString(),
+      };
+      const next = [entry, ...savedSpreads].slice(0, MAX_SAVED_SPREADS);
+      persistSavedSpreads(next);
+      setActiveSpreadTemplateId(id);
+      setAnnouncement(`Saved spread preset "${cleanedName}".`);
+    },
+    [customLabelsBySpread, deckType, persistSavedSpreads, savedSpreads, spreadLayout]
+  );
+
+  const handleApplySpreadTemplate = useCallback((template: SavedSpreadTemplate) => {
+    setSpreadLayout(template.baseSpreadId);
+    setCustomLabelsBySpread((prev) => ({
+      ...prev,
+      [template.baseSpreadId]: [...template.labels],
+    }));
+    setActiveSpreadTemplateId(template.id);
+    setSpreadMenuOpen(false);
+    setAnnouncement(`Applied spread preset "${template.name}".`);
+  }, []);
+
+  const handleDeleteSpreadTemplate = useCallback(
+    (templateId: string) => {
+      const next = savedSpreads.filter((t) => t.id !== templateId);
+      persistSavedSpreads(next);
+      if (activeSpreadTemplateId === templateId) {
+        setActiveSpreadTemplateId(null);
+      }
+    },
+    [activeSpreadTemplateId, persistSavedSpreads, savedSpreads]
+  );
 
   const handleSaveLedgerNotes = useCallback(
     (next: LedgerNoteEntry[]) => {
@@ -2042,9 +2183,44 @@ export const CardTable: React.FC<CardTableProps> = ({
     bridgeProgress,
   });
 
-  const threeCardLabels = deckType === 'tarot' ? ['Past', 'Present', 'Future'] : ['Card I', 'Card II', 'Card III'];
-  // Order drawn cards chronologically left-to-right for Fan and 3-Card spreads
+  const activePatternSpreadId = isPatternSpreadId(spreadLayout) ? spreadLayout : null;
+  const editableSpreadLabels = useMemo(() => {
+    if (!activePatternSpreadId) return [];
+    const defaults = getDefaultLabelsForSpread(activePatternSpreadId, deckType);
+    const raw = customLabelsBySpread[activePatternSpreadId];
+    if (!raw) return defaults;
+    return defaults.map((fallback, idx) => (typeof raw[idx] === 'string' ? raw[idx] : fallback));
+  }, [activePatternSpreadId, customLabelsBySpread, deckType]);
+  const activeSpreadLabels = useMemo(
+    () =>
+      activePatternSpreadId
+        ? resolveSpreadLabels(activePatternSpreadId, customLabelsBySpread[activePatternSpreadId], deckType)
+        : [],
+    [activePatternSpreadId, customLabelsBySpread, deckType]
+  );
+  // Order drawn cards chronologically left-to-right for Fan and patterned spreads
   const spreadCardsOrdered = useMemo(() => [...drawn].reverse(), [drawn]);
+  const broadsideCards = useMemo(
+    () =>
+      activePatternSpreadId
+        ? spreadCardsOrdered.filter((item) => item.faceUp).map((item) => item.card)
+        : faceUpCards,
+    [activePatternSpreadId, faceUpCards, spreadCardsOrdered]
+  );
+  const activeSpreadContext = useMemo(() => {
+    if (!activePatternSpreadId) return undefined;
+    const def = TAROT_SPREADS[activePatternSpreadId];
+    const tpl = activeSpreadTemplateId
+      ? savedSpreads.find((t) => t.id === activeSpreadTemplateId && t.baseSpreadId === activePatternSpreadId)
+      : undefined;
+    const labels = spreadCardsOrdered
+      .map((item, idx) => (item.faceUp ? activeSpreadLabels[idx] || `Card ${idx + 1}` : null))
+      .filter((v): v is string => v !== null);
+    return {
+      name: tpl ? `${def.name} · ${tpl.name}` : def.name,
+      labels,
+    };
+  }, [activePatternSpreadId, activeSpreadLabels, activeSpreadTemplateId, savedSpreads, spreadCardsOrdered]);
   const anyDrawnFaceDown = useMemo(() => drawn.some((item) => !item.faceUp), [drawn]);
 
   const returnTargetCount = markedIds.size > 0 ? markedIds.size : selectedDrawn ? 1 : 0;
@@ -2156,6 +2332,15 @@ export const CardTable: React.FC<CardTableProps> = ({
                   className="rr-link mt-1.5 text-xs font-medium"
                 >
                   Play 4-Seat Euchre →
+                </button>
+              )}
+              {deckType === 'spanish' && onOpenTruco && (
+                <button
+                  type="button"
+                  onClick={onOpenTruco}
+                  className="rr-link mt-1.5 text-xs font-medium"
+                >
+                  Play Truco (1v1 / 2v2) →
                 </button>
               )}
             </div>
@@ -3161,36 +3346,120 @@ export const CardTable: React.FC<CardTableProps> = ({
             )}
 
             {/* Spread Layout Switcher */}
-            <div
-              role="group"
-              aria-label="Table spread layout"
-              className="rr-seg gap-0.5"
-              style={{ backgroundColor: themeConfig.controlTrayBg }}
-            >
-              {(
-                [
-                  { id: 'fan', label: 'Fan' },
-                  { id: 'grid', label: 'Grid' },
-                  { id: 'three-card', label: '3-Card' },
-                ] as Array<{ id: SpreadLayout; label: string }>
-              ).map((opt) => {
-                const active = spreadLayout === opt.id;
-                return (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    aria-pressed={active}
-                    data-active={active ? 'true' : 'false'}
-                    onClick={(e) => {
-                      if (e.detail > 0) e.currentTarget.blur();
-                      setSpreadLayout(opt.id);
-                    }}
-                    className="rr-seg-item px-2.5 py-1 text-[11px] font-medium shrink-0"
-                  >
-                    {opt.label}
-                  </button>
-                );
-              })}
+            <div ref={spreadMenuRef} className="relative">
+              <div
+                role="group"
+                aria-label="Table spread layout"
+                className="rr-seg gap-0.5"
+                style={{ backgroundColor: themeConfig.controlTrayBg }}
+              >
+                {(
+                  [
+                    { id: 'fan', label: 'Fan' },
+                    { id: 'grid', label: 'Grid' },
+                  ] as Array<{ id: SpreadLayout; label: string }>
+                ).map((opt) => {
+                  const active = spreadLayout === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      aria-pressed={active}
+                      data-active={active ? 'true' : 'false'}
+                      onClick={(e) => {
+                        if (e.detail > 0) e.currentTarget.blur();
+                        setSpreadLayout(opt.id);
+                        setSpreadMenuOpen(false);
+                      }}
+                      className="rr-seg-item px-2.5 py-1 text-[11px] font-medium shrink-0"
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
+                <button
+                  type="button"
+                  aria-haspopup="menu"
+                  aria-expanded={spreadMenuOpen}
+                  data-testid="spread-menu-btn"
+                  data-active={activePatternSpreadId ? 'true' : 'false'}
+                  onClick={() => setSpreadMenuOpen((v) => !v)}
+                  className="rr-seg-item inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium shrink-0"
+                >
+                  <span>
+                    {activePatternSpreadId ? TAROT_SPREADS[activePatternSpreadId].shortLabel : 'Spreads'}
+                  </span>
+                  <ChevronDown className="h-3 w-3 opacity-80" aria-hidden="true" />
+                </button>
+              </div>
+
+              {spreadMenuOpen && (
+                <div
+                  role="menu"
+                  aria-label="Divination and table spread patterns"
+                  className="absolute right-0 top-[calc(100%+6px)] z-50 w-[264px] max-h-[70vh] overflow-y-auto scrollbar-quiet rounded-xl border border-[#C89B54]/40 bg-[#0B0B0D]/95 p-1.5 shadow-[0_20px_50px_rgba(0,0,0,0.68)] backdrop-blur-md"
+                >
+                  <p className="px-2.5 pt-1.5 pb-1 font-mono text-[9.5px] uppercase tracking-[0.16em] text-[#D8BE87]">
+                    Classic Patterns
+                  </p>
+                  {PATTERN_SPREAD_LIST.map((sp) => {
+                    const active = spreadLayout === sp.id;
+                    return (
+                      <button
+                        key={sp.id}
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          setSpreadLayout(sp.id);
+                          setActiveSpreadTemplateId(null);
+                          setSpreadMenuOpen(false);
+                        }}
+                        className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-xs transition-colors ${
+                          active
+                            ? 'bg-[#C89B54]/20 text-[#F6E2AE]'
+                            : 'text-[#EFE6D2] hover:bg-white/[0.06]'
+                        }`}
+                      >
+                        <span className="font-medium truncate">{sp.name}</span>
+                        <span className="font-mono text-[10px] text-[#C8B894] tabular-nums shrink-0">
+                          {sp.cardCount}
+                        </span>
+                      </button>
+                    );
+                  })}
+
+                  {savedSpreads.length > 0 && (
+                    <>
+                      <div className="my-1.5 border-t border-[#FAF7F0]/10" />
+                      <p className="px-2.5 pt-1 pb-1 font-mono text-[9.5px] uppercase tracking-[0.16em] text-[#D8BE87]">
+                        Saved Custom Labels
+                      </p>
+                      {savedSpreads.map((tpl) => {
+                        const base = TAROT_SPREADS[tpl.baseSpreadId];
+                        const active = activeSpreadTemplateId === tpl.id && spreadLayout === tpl.baseSpreadId;
+                        return (
+                          <button
+                            key={tpl.id}
+                            type="button"
+                            role="menuitem"
+                            onClick={() => handleApplySpreadTemplate(tpl)}
+                            className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-xs transition-colors ${
+                              active
+                                ? 'bg-[#C89B54]/20 text-[#F6E2AE]'
+                                : 'text-[#EFE6D2] hover:bg-white/[0.06]'
+                            }`}
+                          >
+                            <span className="truncate font-medium">{tpl.name}</span>
+                            <span className="font-mono text-[9.5px] text-[#B9B0A0] shrink-0">
+                              {base.shortLabel}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </>
+                  )}
+                </div>
+              )}
             </div>
 
             {drawn.length > 0 && (
@@ -3373,90 +3642,48 @@ export const CardTable: React.FC<CardTableProps> = ({
         })()}
 
         {/* Spread Canvas */}
-        {spreadLayout === 'three-card' ? (
-          <div
-            data-testid="drawn-cards-spread"
-            data-layout="three-card"
-            style={{ backgroundColor: themeConfig.spreadBg }}
-            className="rounded-2xl border border-[#C89B54]/20 p-4 sm:p-6"
-          >
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-3 justify-items-center">
-              {threeCardLabels.map((slotLabel, slotIdx) => {
-                const slotItem = spreadCardsOrdered[slotIdx];
-                return (
-                  <div key={slotLabel} className="flex flex-col items-center gap-2">
-                    <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#D8BE87]">
-                      {slotLabel}
-                    </span>
-                    {slotItem ? (
-                      <InteractiveCard
-                        key={`${slotItem.card.id}-${slotItem.drawnAt}`}
-                        card={slotItem.card}
-                        faceUp={slotItem.faceUp}
-                        selected={selectedCardId === slotItem.card.id}
-                        marked={markedIds.has(slotItem.card.id)}
-                        linkedCount={linkedTieCounts.get(slotItem.card.id) ?? 0}
-                        onInspectTie={() => setPeekCard(slotItem.card)}
-                        onToggleMark={() => handleToggleMark(slotItem.card.id)}
-                        onFlip={() => handleFlipCard(slotItem.card.id)}
-                        onSelect={() => setSelectedCardId(slotItem.card.id)}
-                        style={{ animationDelay: `${slotItem.dealOrder * 80}ms` }}
-                      />
-                    ) : (
-                      <div className="flex h-[222px] w-[158px] sm:h-[248px] sm:w-[176px] flex-col items-center justify-center rounded-[12px] border border-dashed border-[#C89B54]/30 bg-black/15 text-center px-3">
-                        <span className="font-display text-lg text-[#D8BE87]/75">
-                          {slotIdx === 0 ? 'I' : slotIdx === 1 ? 'II' : 'III'}
-                        </span>
-                        <span className="mt-1 text-[11px] text-[#DCE6E0]">{slotLabel}</span>
-                      </div>
-                    )}
+        {activePatternSpreadId ? (
+          <TarotSpreadCanvas
+            spreadId={activePatternSpreadId}
+            deckType={deckType}
+            cards={spreadCardsOrdered}
+            labels={editableSpreadLabels}
+            savedTemplates={savedSpreads}
+            activeTemplateId={activeSpreadTemplateId}
+            deckRemaining={deck.length}
+            spreadBg={themeConfig.spreadBg}
+            onChangeLabel={handleChangeSpreadLabel}
+            onResetLabels={handleResetSpreadLabels}
+            onSaveTemplate={handleSaveSpreadTemplate}
+            onApplyTemplate={handleApplySpreadTemplate}
+            onDeleteTemplate={handleDeleteSpreadTemplate}
+            onDealMissing={(count) => handleDrawCards(count)}
+            renderCard={(slotItem, _slotIdx, compact) => {
+              const cardEl = (
+                <InteractiveCard
+                  key={`${slotItem.card.id}-${slotItem.drawnAt}`}
+                  card={slotItem.card}
+                  faceUp={slotItem.faceUp}
+                  selected={selectedCardId === slotItem.card.id}
+                  marked={markedIds.has(slotItem.card.id)}
+                  linkedCount={linkedTieCounts.get(slotItem.card.id) ?? 0}
+                  onInspectTie={() => setPeekCard(slotItem.card)}
+                  onToggleMark={() => handleToggleMark(slotItem.card.id)}
+                  onFlip={() => handleFlipCard(slotItem.card.id)}
+                  onSelect={() => setSelectedCardId(slotItem.card.id)}
+                  style={{ animationDelay: `${Math.min(slotItem.dealOrder, 12) * 55}ms` }}
+                />
+              );
+              if (!compact) return cardEl;
+              return (
+                <div className="relative h-[146px] w-[104px] shrink-0 overflow-visible">
+                  <div className="origin-top-left scale-[0.658] sm:scale-[0.591] h-[222px] w-[158px] sm:h-[248px] sm:w-[176px]">
+                    {cardEl}
                   </div>
-                );
-              })}
-            </div>
-
-            {drawn.length === 0 && (
-              <div className="mt-5 flex justify-center">
-                <button
-                  type="button"
-                  disabled={deck.length === 0}
-                  onClick={(e) => {
-                    if (e.detail > 0) e.currentTarget.blur();
-                    handleDrawCards(3);
-                  }}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#C89B54] px-4 py-2 text-xs font-semibold text-[#111915] hover:bg-[#D7AC67] disabled:opacity-40 transition-colors whitespace-nowrap"
-                >
-                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                  Deal 3-Card Spread
-                </button>
-              </div>
-            )}
-
-            {spreadCardsOrdered.length > 3 && (
-              <div className="mt-5 border-t border-[#FAF7F0]/10 pt-4">
-                <p className="mb-3 text-center text-[11px] uppercase tracking-[0.14em] text-[#DCE6E0]">
-                  Additional Drawn Cards
-                </p>
-                <div className="flex flex-wrap items-start justify-center gap-4">
-                  {spreadCardsOrdered.slice(3).map((item) => (
-                    <InteractiveCard
-                      key={`${item.card.id}-${item.drawnAt}`}
-                      card={item.card}
-                      faceUp={item.faceUp}
-                      selected={selectedCardId === item.card.id}
-                      marked={markedIds.has(item.card.id)}
-                      linkedCount={linkedTieCounts.get(item.card.id) ?? 0}
-                      onInspectTie={() => setPeekCard(item.card)}
-                      onToggleMark={() => handleToggleMark(item.card.id)}
-                      onFlip={() => handleFlipCard(item.card.id)}
-                      onSelect={() => setSelectedCardId(item.card.id)}
-                      style={{ animationDelay: `${item.dealOrder * 70}ms` }}
-                    />
-                  ))}
                 </div>
-              </div>
-            )}
-          </div>
+              );
+            }}
+          />
         ) : drawn.length === 0 ? (
           <div
             style={{ backgroundColor: themeConfig.spreadBg }}
@@ -3620,9 +3847,10 @@ export const CardTable: React.FC<CardTableProps> = ({
           <BroadsidePressModal
             open={broadsideOpen}
             parlorUid={parlorUid}
-            cards={faceUpCards}
+            cards={broadsideCards}
             cardsById={archiveLookup}
             source="table"
+            spreadContext={activeSpreadContext}
             initialView={broadsideInitialView}
             onChapbookChange={onChapbookCountChange}
             onInspectCard={(card) => setPeekCard(card)}

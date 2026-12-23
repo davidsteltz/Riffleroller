@@ -4,6 +4,7 @@ import { CardTable } from './components/CardTable';
 import { DiceTray } from './components/DiceTray';
 import { DominoTable } from './components/DominoTable';
 import { EuchreTable } from './components/EuchreTable';
+import { TrucoTable } from './components/TrucoTable';
 import {
   CARD_BACK_FILIGREE,
   EUCHRE_CARD_BACK,
@@ -17,14 +18,27 @@ import {
   type HistoryEntry,
 } from './components/Overlays';
 import { LiveEuchreModal } from './components/LiveEuchreModal';
+import { LiveTrucoModal } from './components/LiveTrucoModal';
 import { LiveDominoModal } from './components/LiveDominoModal';
 import { soundEngine } from './engine/soundEngine';
 import { hapticsEngine } from './engine/hapticsEngine';
 import { loadHistoryEntries, saveHistoryEntries } from './engine/sessionStorage';
 import { getDeckDefinition, type DeckType } from './engine/decks';
 import type { EuchreSeat } from './engine/euchreEngine';
+import type { TrucoSeat } from './engine/trucoEngine';
 import type { DominoTileSpec } from './engine/dominoEngine';
 import type { MtSeat } from './engine/mexicanTrainEngine';
+import {
+  getLiveTrucoRoom,
+  leaveLiveTrucoRoom,
+  subscribeLiveTrucoRoom,
+  syncSeatIdentityInLiveTrucoRoom,
+} from './engine/liveTruco';
+import {
+  findTrucoUserSeat,
+  type LiveTrucoRoomDoc,
+  type LiveTrucoSeatDoc,
+} from './engine/liveTrucoModel';
 import {
   getLiveEuchreRoom,
   leaveLiveEuchreRoom,
@@ -105,7 +119,7 @@ function GalleryLoadingFallback() {
   );
 }
 
-type TableMode = 'cards' | 'euchre' | 'dominoes' | 'dice';
+type TableMode = 'cards' | 'euchre' | 'truco' | 'dominoes' | 'dice';
 
 interface Preferences {
   soundEnabled: boolean;
@@ -171,6 +185,7 @@ const SKIP_FOYER_KEY = 'riffleroller-skip-foyer';
 const LAST_ROOM_KEY = 'riffleroller-last-room';
 const DICE_MATERIAL_KEY = 'riffleroller-dice-material';
 const ACTIVE_EUCHRE_ROOM_KEY = 'riffleroller-active-euchre-room-v1';
+const ACTIVE_TRUCO_ROOM_KEY = 'riffleroller-active-truco-room-v1';
 const ACTIVE_DOMINO_ROOM_KEY = 'riffleroller-active-domino-room-v1';
 
 function readActiveRoomCode(key: string): string | null {
@@ -215,13 +230,14 @@ function readDiceMaterialPref(): DiceMaterialPreset {
   }
 }
 
-function readLastRoom(): FoyerDestination | 'euchre' {
+function readLastRoom(): FoyerDestination | 'euchre' | 'truco' {
   try {
     const saved = window.localStorage.getItem(LAST_ROOM_KEY);
     if (
       saved === 'gallery' ||
       saved === 'cards' ||
       saved === 'euchre' ||
+      saved === 'truco' ||
       saved === 'dominoes' ||
       saved === 'dice'
     ) {
@@ -247,11 +263,19 @@ function parseDominoRoomHash(hash: string): string | null {
   return isValidRoomCodeFormat(normalized) ? normalized : null;
 }
 
+function parseTrucoRoomHash(hash: string): string | null {
+  const match = /^#\/truco\/([A-Za-z0-9]{4,8})$/.exec(hash.trim());
+  if (!match) return null;
+  const normalized = normalizeRoomCode(match[1]);
+  return isValidRoomCodeFormat(normalized) ? normalized : null;
+}
+
 function resolveInitialLocation(): {
   route: AppRoute;
   mode: TableMode;
   focusBroadside: boolean;
   inviteRoomCode: string | null;
+  trucoInviteRoomCode: string | null;
   dominoInviteRoomCode: string | null;
 } {
   if (typeof window === 'undefined') {
@@ -260,6 +284,7 @@ function resolveInitialLocation(): {
       mode: 'cards',
       focusBroadside: false,
       inviteRoomCode: null,
+      trucoInviteRoomCode: null,
       dominoInviteRoomCode: null,
     };
   }
@@ -271,6 +296,18 @@ function resolveInitialLocation(): {
       mode: 'euchre',
       focusBroadside: false,
       inviteRoomCode,
+      trucoInviteRoomCode: null,
+      dominoInviteRoomCode: null,
+    };
+  }
+  const trucoInviteRoomCode = parseTrucoRoomHash(hash);
+  if (trucoInviteRoomCode) {
+    return {
+      route: 'table',
+      mode: 'truco',
+      focusBroadside: false,
+      inviteRoomCode: null,
+      trucoInviteRoomCode,
       dominoInviteRoomCode: null,
     };
   }
@@ -281,6 +318,7 @@ function resolveInitialLocation(): {
       mode: 'dominoes',
       focusBroadside: false,
       inviteRoomCode: null,
+      trucoInviteRoomCode: null,
       dominoInviteRoomCode,
     };
   }
@@ -290,6 +328,7 @@ function resolveInitialLocation(): {
       mode: 'cards',
       focusBroadside: false,
       inviteRoomCode: null,
+      trucoInviteRoomCode: null,
       dominoInviteRoomCode: null,
     };
   }
@@ -299,6 +338,7 @@ function resolveInitialLocation(): {
       mode: 'cards',
       focusBroadside: true,
       inviteRoomCode: null,
+      trucoInviteRoomCode: null,
       dominoInviteRoomCode: null,
     };
   }
@@ -308,6 +348,7 @@ function resolveInitialLocation(): {
       mode: 'cards',
       focusBroadside: false,
       inviteRoomCode: null,
+      trucoInviteRoomCode: null,
       dominoInviteRoomCode: null,
     };
   }
@@ -317,6 +358,7 @@ function resolveInitialLocation(): {
       mode: 'cards',
       focusBroadside: false,
       inviteRoomCode: null,
+      trucoInviteRoomCode: null,
       dominoInviteRoomCode: null,
     };
   }
@@ -326,6 +368,17 @@ function resolveInitialLocation(): {
       mode: 'euchre',
       focusBroadside: false,
       inviteRoomCode: null,
+      trucoInviteRoomCode: null,
+      dominoInviteRoomCode: null,
+    };
+  }
+  if (hash === '#/truco') {
+    return {
+      route: 'table',
+      mode: 'truco',
+      focusBroadside: false,
+      inviteRoomCode: null,
+      trucoInviteRoomCode: null,
       dominoInviteRoomCode: null,
     };
   }
@@ -335,6 +388,7 @@ function resolveInitialLocation(): {
       mode: 'dominoes',
       focusBroadside: false,
       inviteRoomCode: null,
+      trucoInviteRoomCode: null,
       dominoInviteRoomCode: null,
     };
   }
@@ -344,6 +398,7 @@ function resolveInitialLocation(): {
       mode: 'dice',
       focusBroadside: false,
       inviteRoomCode: null,
+      trucoInviteRoomCode: null,
       dominoInviteRoomCode: null,
     };
   }
@@ -353,6 +408,7 @@ function resolveInitialLocation(): {
       mode: 'cards',
       focusBroadside: false,
       inviteRoomCode: null,
+      trucoInviteRoomCode: null,
       dominoInviteRoomCode: null,
     };
   }
@@ -365,6 +421,7 @@ function resolveInitialLocation(): {
         mode: 'cards',
         focusBroadside: false,
         inviteRoomCode: null,
+        trucoInviteRoomCode: null,
         dominoInviteRoomCode: null,
       };
     }
@@ -373,6 +430,7 @@ function resolveInitialLocation(): {
       mode: last,
       focusBroadside: false,
       inviteRoomCode: null,
+      trucoInviteRoomCode: null,
       dominoInviteRoomCode: null,
     };
   }
@@ -381,6 +439,7 @@ function resolveInitialLocation(): {
     mode: 'cards',
     focusBroadside: false,
     inviteRoomCode: null,
+    trucoInviteRoomCode: null,
     dominoInviteRoomCode: null,
   };
 }
@@ -428,10 +487,22 @@ export default function App() {
     initialLocation.dominoInviteRoomCode
   );
   const [liveDominoModalOpen, setLiveDominoModalOpen] = useState<boolean>(false);
+  const [liveTrucoRoomCode, setLiveTrucoRoomCode] = useState<string | null>(null);
+  const [liveTrucoRoom, setLiveTrucoRoom] = useState<LiveTrucoRoomDoc | null>(null);
+  const [liveTrucoRoomError, setLiveTrucoRoomError] = useState<string | null>(null);
+  const [liveTrucoSeatDocs, setLiveTrucoSeatDocs] = useState<
+    Partial<Record<TrucoSeat, LiveTrucoSeatDoc | null>>
+  >({});
+  const [pendingTrucoInviteCode, setPendingTrucoInviteCode] = useState<string | null>(
+    initialLocation.trucoInviteRoomCode
+  );
+  const [liveTrucoModalOpen, setLiveTrucoModalOpen] = useState<boolean>(false);
   const prevSignedInUidRef = useRef<string | null>(null);
   const euchreResumeAttemptedRef = useRef<string | null>(null);
+  const trucoResumeAttemptedRef = useRef<string | null>(null);
   const dominoResumeAttemptedRef = useRef<string | null>(null);
   const lastEuchreIdentitySyncRef = useRef<string | null>(null);
+  const lastTrucoIdentitySyncRef = useRef<string | null>(null);
   const lastDominoIdentitySyncRef = useRef<string | null>(null);
   const [navVisible, setNavVisible] = useState(true);
   const [history, setHistory] = useState<HistoryEntry[]>(() => loadHistoryEntries());
@@ -458,7 +529,7 @@ export default function App() {
     []
   );
 
-  const rememberRoom = useCallback((room: FoyerDestination | 'euchre') => {
+  const rememberRoom = useCallback((room: FoyerDestination | 'euchre' | 'truco') => {
     try {
       window.localStorage.setItem(LAST_ROOM_KEY, room);
     } catch {
@@ -542,11 +613,15 @@ export default function App() {
             ? liveDominoRoomCode
               ? `#/dominoes/${liveDominoRoomCode}`
               : '#/dominoes'
-            : resolvedMode === 'euchre'
-              ? liveRoomCode
-                ? `#/euchre/${liveRoomCode}`
-                : '#/euchre'
-              : '#/cards';
+            : resolvedMode === 'truco'
+              ? liveTrucoRoomCode
+                ? `#/truco/${liveTrucoRoomCode}`
+                : '#/truco'
+              : resolvedMode === 'euchre'
+                ? liveRoomCode
+                  ? `#/euchre/${liveRoomCode}`
+                  : '#/euchre'
+                : '#/cards';
       replaceRouteHash(targetHash);
       rememberRoom(resolvedMode);
       setMode(resolvedMode);
@@ -558,7 +633,7 @@ export default function App() {
       setNavVisible(true);
       window.scrollTo({ top: 0, behavior: 'auto' });
     },
-    [liveDominoRoomCode, liveRoomCode, mode, rememberRoom, replaceRouteHash]
+    [liveDominoRoomCode, liveRoomCode, liveTrucoRoomCode, mode, rememberRoom, replaceRouteHash]
   );
 
   const handleEnterFromFoyer = useCallback(
@@ -827,6 +902,123 @@ export default function App() {
     }
   }, [liveRoomCode, parlorIdentity?.uid]);
 
+  // Subscribe to active live Truco room & private seat hands
+  useEffect(() => {
+    if (!liveTrucoRoomCode || !parlorIdentity?.uid) {
+      setLiveTrucoRoom(null);
+      setLiveTrucoSeatDocs({});
+      setLiveTrucoRoomError(null);
+      return;
+    }
+    setLiveTrucoRoomError(null);
+    return subscribeLiveTrucoRoom(liveTrucoRoomCode, parlorIdentity.uid, {
+      onRoom: (room) => {
+        if (!room) {
+          saveActiveRoomCode(ACTIVE_TRUCO_ROOM_KEY, null);
+          setLiveTrucoRoom(null);
+          setLiveTrucoSeatDocs({});
+          setLiveTrucoRoomCode(null);
+          return;
+        }
+        setLiveTrucoRoom(room);
+        setLiveTrucoRoomError(null);
+      },
+      onSeats: (seatsMap) => setLiveTrucoSeatDocs(seatsMap),
+      onError: (err) => {
+        console.warn('Live Truco sync error:', err);
+        setLiveTrucoRoomError('Live sync paused briefly — check connection.');
+      },
+    });
+  }, [liveTrucoRoomCode, parlorIdentity?.uid]);
+
+  useEffect(() => {
+    if (!parlorIdentity || !liveTrucoRoom || liveTrucoRoom.status === 'finished') return;
+    const format = liveTrucoRoom.publicState.options.format;
+    const mySeat = findTrucoUserSeat(liveTrucoRoom.seats, parlorIdentity.uid, format);
+    if (!mySeat) return;
+    const slot = liveTrucoRoom.seats[mySeat];
+    if (
+      slot.displayName === parlorIdentity.displayName &&
+      slot.accountKind === parlorIdentity.accountKind
+    ) {
+      return;
+    }
+    const syncKey = `${liveTrucoRoom.roomCode}:${parlorIdentity.uid}:${parlorIdentity.displayName}:${parlorIdentity.accountKind}`;
+    if (lastTrucoIdentitySyncRef.current === syncKey) return;
+    lastTrucoIdentitySyncRef.current = syncKey;
+    void syncSeatIdentityInLiveTrucoRoom(liveTrucoRoom.roomCode, parlorIdentity).catch((err) => {
+      console.warn('Unable to sync display name to live Truco room:', err);
+    });
+  }, [liveTrucoRoom, parlorIdentity]);
+
+  useEffect(() => {
+    if (!parlorAuthReady || liveTrucoRoomCode) return;
+    const uid = parlorIdentity?.uid ?? null;
+    const candidate = pendingTrucoInviteCode ?? (uid ? readActiveRoomCode(ACTIVE_TRUCO_ROOM_KEY) : null);
+    if (!candidate) return;
+    const attemptKey = `${uid ?? 'anon'}:${candidate}`;
+    if (trucoResumeAttemptedRef.current === attemptKey) return;
+    trucoResumeAttemptedRef.current = attemptKey;
+
+    if (!uid) {
+      if (pendingTrucoInviteCode) setLiveTrucoModalOpen(true);
+      return;
+    }
+
+    let cancelled = false;
+    void getLiveTrucoRoom(candidate)
+      .then((room) => {
+        if (cancelled) return;
+        if (room && room.status !== 'finished' && room.memberUids.includes(uid)) {
+          saveActiveRoomCode(ACTIVE_TRUCO_ROOM_KEY, room.roomCode);
+          setLiveTrucoRoomCode(room.roomCode);
+          setPendingTrucoInviteCode(null);
+          setLiveTrucoModalOpen(false);
+          return;
+        }
+        if (pendingTrucoInviteCode) setLiveTrucoModalOpen(true);
+        else saveActiveRoomCode(ACTIVE_TRUCO_ROOM_KEY, null);
+      })
+      .catch(() => {
+        if (!cancelled && pendingTrucoInviteCode) setLiveTrucoModalOpen(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [parlorAuthReady, parlorIdentity?.uid, liveTrucoRoomCode, pendingTrucoInviteCode]);
+
+  const handleEnterLiveTrucoRoom = useCallback((code: string) => {
+    const normalized = normalizeRoomCode(code);
+    if (!normalized) return;
+    saveActiveRoomCode(ACTIVE_TRUCO_ROOM_KEY, normalized);
+    trucoResumeAttemptedRef.current = null;
+    setLiveTrucoRoomCode(normalized);
+    setPendingTrucoInviteCode(null);
+    setMode('truco');
+    setRoute('table');
+    setNavVisible(true);
+    const nextHash = `#/truco/${normalized}`;
+    if (window.location.hash !== nextHash) window.location.hash = nextHash;
+  }, []);
+
+  const handleLeaveLiveTrucoRoom = useCallback(async () => {
+    saveActiveRoomCode(ACTIVE_TRUCO_ROOM_KEY, null);
+    if (liveTrucoRoomCode && parlorIdentity?.uid) {
+      try {
+        await leaveLiveTrucoRoom(liveTrucoRoomCode, parlorIdentity.uid);
+      } catch (err) {
+        console.warn('Error leaving live Truco room:', err);
+      }
+    }
+    setLiveTrucoRoomCode(null);
+    setLiveTrucoRoom(null);
+    setLiveTrucoRoomError(null);
+    setLiveTrucoSeatDocs({});
+    if (window.location.hash.startsWith('#/truco/')) {
+      window.location.hash = '#/truco';
+    }
+  }, [liveTrucoRoomCode, parlorIdentity?.uid]);
+
   // Subscribe to active live Domino (Mexican Train) room, private racks, and host-only boneyard
   useEffect(() => {
     if (!liveDominoRoomCode || !parlorIdentity?.uid) {
@@ -986,6 +1178,20 @@ export default function App() {
         });
         return;
       }
+      const trucoInviteCode = parseTrucoRoomHash(hash);
+      if (trucoInviteCode) {
+        setMode('truco');
+        setRoute('table');
+        setNavVisible(true);
+        setLiveTrucoRoomCode((current) => {
+          if (current !== trucoInviteCode) {
+            setPendingTrucoInviteCode(trucoInviteCode);
+            setLiveTrucoModalOpen(true);
+          }
+          return current;
+        });
+        return;
+      }
       if (hash === '#/broadside') {
         setMenuOpen(false);
         setHistoryOpen(false);
@@ -1004,6 +1210,10 @@ export default function App() {
         setNavVisible(true);
       } else if (hash === '#/dominoes') {
         setMode('dominoes');
+        setRoute('table');
+        setNavVisible(true);
+      } else if (hash === '#/truco') {
+        setMode('truco');
         setRoute('table');
         setNavVisible(true);
       } else if (hash === '#/euchre') {
@@ -1044,9 +1254,11 @@ export default function App() {
           ? 'The Woodblock Gallery — Riffleroller'
           : route === 'table' && mode === 'euchre'
             ? 'Euchre Parlor Table — Riffleroller'
-            : route === 'table' && mode === 'dominoes'
-              ? 'Domino Table — Riffleroller'
-              : 'Riffleroller — The art of chance.';
+            : route === 'table' && mode === 'truco'
+              ? 'Truco Parlor Table — Riffleroller'
+              : route === 'table' && mode === 'dominoes'
+                ? 'Domino Table — Riffleroller'
+                : 'Riffleroller — The art of chance.';
   }, [mode, route]);
 
   const headroomRef = useRef(createNavHeadroomState(0));
@@ -1056,6 +1268,7 @@ export default function App() {
     controlsOpen ||
     dailyBroadsideOpen ||
     liveModalOpen ||
+    liveTrucoModalOpen ||
     liveDominoModalOpen;
   const navPinnedRef = useRef(navPinned);
   navPinnedRef.current = navPinned;
@@ -1220,7 +1433,7 @@ export default function App() {
       onResetAction: () => activeGamepadActionsRef.current.reset(),
       onPrevTab: () => {
         if (routeRef.current === 'table') {
-          const order: TableMode[] = ['cards', 'euchre', 'dominoes', 'dice'];
+          const order: TableMode[] = ['cards', 'euchre', 'truco', 'dominoes', 'dice'];
           const idx = order.indexOf(modeRef.current);
           navigateToTable(order[(idx - 1 + order.length) % order.length]);
         } else if (routeRef.current === 'foyer') {
@@ -1229,7 +1442,7 @@ export default function App() {
       },
       onNextTab: () => {
         if (routeRef.current === 'table') {
-          const order: TableMode[] = ['cards', 'euchre', 'dominoes', 'dice'];
+          const order: TableMode[] = ['cards', 'euchre', 'truco', 'dominoes', 'dice'];
           const idx = order.indexOf(modeRef.current);
           navigateToTable(order[(idx + 1) % order.length]);
         } else if (routeRef.current === 'foyer') {
@@ -1259,7 +1472,7 @@ export default function App() {
   );
 
   const effectiveTableTheme = resolveTableThemeForDeck(
-    mode === 'euchre' ? 'euchre' : activeDeckType,
+    mode === 'euchre' ? 'euchre' : mode === 'truco' ? 'spanish' : activeDeckType,
     prefs.tableTheme,
     prefs.matchDeckTheme
   );
@@ -1270,17 +1483,21 @@ export default function App() {
       ? `Card Table · ${activeDeckDef.label}`
       : mode === 'euchre'
         ? 'Euchre Table · 4-Seat'
-        : mode === 'dominoes'
-          ? 'Domino Table'
-          : 'Dice Tray';
+        : mode === 'truco'
+          ? 'Truco Table · Spanish 40'
+          : mode === 'dominoes'
+            ? 'Domino Table'
+            : 'Dice Tray';
   const activeModeShort =
     mode === 'cards'
       ? 'Cards'
       : mode === 'euchre'
         ? 'Euchre'
-        : mode === 'dominoes'
-          ? 'Dominoes'
-          : 'Dice';
+        : mode === 'truco'
+          ? 'Truco'
+          : mode === 'dominoes'
+            ? 'Dominoes'
+            : 'Dice';
 
   useEffect(() => {
     soundEngine.setSurface(activeTheme.material);
@@ -1503,6 +1720,7 @@ export default function App() {
             controllerName={controllerName}
             onDeckTypeChange={setActiveDeckType}
             onOpenEuchre={() => navigateToTable('euchre')}
+            onOpenTruco={() => navigateToTable('truco')}
             onOpenControls={() => {
               setHistoryOpen(false);
               setMenuOpen(false);
@@ -1534,6 +1752,23 @@ export default function App() {
             }}
             onLogEvent={handleLogEvent}
             registerGamepadActions={registerGamepadActions}
+          />
+        </div>
+        <div className={mode === 'truco' ? '' : 'hidden'} aria-hidden={route !== 'table' || mode !== 'truco'}>
+          <TrucoTable
+            isActive={route === 'table' && mode === 'truco'}
+            tableTheme={effectiveTableTheme}
+            parlorIdentity={parlorIdentity}
+            liveRoomCode={liveTrucoRoomCode}
+            liveRoom={liveTrucoRoom}
+            liveSeatDocs={liveTrucoSeatDocs}
+            liveSyncError={liveTrucoRoomError}
+            onOpenLiveLobby={() => setLiveTrucoModalOpen(true)}
+            onLeaveLiveRoom={() => {
+              void handleLeaveLiveTrucoRoom();
+            }}
+            onOpenSpanishDeck={() => navigateToTable('cards')}
+            onLogEvent={handleLogEvent}
           />
         </div>
         <div className={mode === 'dominoes' ? '' : 'hidden'} aria-hidden={route !== 'table' || mode !== 'dominoes'}>
@@ -1694,6 +1929,25 @@ export default function App() {
         }}
         onClearInviteCode={() => setPendingInviteCode(null)}
         onClose={() => setLiveModalOpen(false)}
+      />
+
+      <LiveTrucoModal
+        open={liveTrucoModalOpen}
+        identity={parlorIdentity}
+        activeRoom={liveTrucoRoom}
+        initialInviteCode={pendingTrucoInviteCode}
+        onEnterRoom={handleEnterLiveTrucoRoom}
+        onLeaveRoom={() => {
+          saveActiveRoomCode(ACTIVE_TRUCO_ROOM_KEY, null);
+          setLiveTrucoRoomCode(null);
+          setLiveTrucoRoom(null);
+          setLiveTrucoSeatDocs({});
+          if (window.location.hash.startsWith('#/truco/')) {
+            window.location.hash = '#/truco';
+          }
+        }}
+        onClearInviteCode={() => setPendingTrucoInviteCode(null)}
+        onClose={() => setLiveTrucoModalOpen(false)}
       />
 
       <LiveDominoModal

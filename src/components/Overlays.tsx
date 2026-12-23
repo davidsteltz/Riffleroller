@@ -283,7 +283,7 @@ export const ControlsGuideModal: React.FC<ControlsModalProps> = ({
 
 interface ParlorMenuDrawerProps {
   open: boolean;
-  mode: 'cards' | 'euchre' | 'dominoes' | 'dice';
+  mode: 'cards' | 'euchre' | 'truco' | 'dominoes' | 'dice';
   activeModeMeta?: string;
   activeSurfaceLabel?: string;
   historyCount: number;
@@ -297,7 +297,7 @@ interface ParlorMenuDrawerProps {
   hapticsEnabled: boolean;
   hapticIntensity: number;
   tarotReversals: boolean;
-  onSelectMode: (mode: 'cards' | 'euchre' | 'dominoes' | 'dice') => void;
+  onSelectMode: (mode: 'cards' | 'euchre' | 'truco' | 'dominoes' | 'dice') => void;
   onOpenFoyer: () => void;
   onOpenGallery: () => void;
   onOpenTodayBroadside?: () => void;
@@ -705,6 +705,30 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
                       Euchre Table
                     </span>
                     {mode === 'euchre' && (
+                      <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#E6C580]">
+                        Active
+                      </span>
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    aria-current={mode === 'truco' ? 'page' : undefined}
+                    onClick={() => {
+                      onSelectMode('truco');
+                      onClose();
+                    }}
+                    className={`flex w-full items-center justify-between rounded-lg px-3.5 py-2.5 text-left text-sm font-medium transition-colors ${
+                      mode === 'truco'
+                        ? 'bg-[#C89B54]/18 text-[#FAF7F0] border border-[#C89B54]/45'
+                        : 'text-[#E2DFD9] border border-transparent hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0]'
+                    }`}
+                  >
+                    <span className="inline-flex items-center gap-3">
+                      <Layers className="h-4 w-4 text-[#C89B54] shrink-0" aria-hidden="true" />
+                      Truco Table
+                    </span>
+                    {mode === 'truco' && (
                       <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#E6C580]">
                         Active
                       </span>

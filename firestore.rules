@@ -84,7 +84,7 @@ service cloud.firestore {
     function isValidParlorStateDoc(data, docId) {
       return data.keys().hasAll(['kind', 'data', 'updatedAt'])
         && data.keys().hasOnly(['kind', 'data', 'updatedAt'])
-        && data.kind in ['preferences', 'notes', 'chapbook']
+        && data.kind in ['preferences', 'notes', 'chapbook', 'spreads']
         && data.kind == docId
         && data.data is map
         && data.updatedAt is timestamp
@@ -104,6 +104,14 @@ service cloud.firestore {
             && data.data.keys().hasOnly(['entries'])
             && data.data.entries is list
             && data.data.entries.size() <= 36
+            && (data.data.entries.size() == 0 || data.data.entries[0] is map)
+          )
+          || (
+            docId == 'spreads'
+            && data.data.keys().hasAll(['entries'])
+            && data.data.keys().hasOnly(['entries'])
+            && data.data.entries is list
+            && data.data.entries.size() <= 24
             && (data.data.entries.size() == 0 || data.data.entries[0] is map)
           )
         );
@@ -223,12 +231,12 @@ service cloud.firestore {
         allow get: if isSignedIn()
           && isValidId(userId)
           && request.auth.uid == userId
-          && docId in ['preferences', 'notes', 'chapbook'];
+          && docId in ['preferences', 'notes', 'chapbook', 'spreads'];
         allow list: if false;
         allow create, update: if isSignedIn()
           && isValidId(userId)
           && request.auth.uid == userId
-          && docId in ['preferences', 'notes', 'chapbook']
+          && docId in ['preferences', 'notes', 'chapbook', 'spreads']
           && isValidParlorStateDoc(incoming(), docId)
           && incoming().updatedAt == request.time;
         allow delete: if false;
@@ -650,6 +658,228 @@ service cloud.firestore {
           && incoming().diff(existing()).affectedKeys().hasOnly(['tiles', 'updatedAt'])
           && get(/databases/$(database)/documents/dominoRooms/$(roomId)).data.status != 'finished'
           && get(/databases/$(database)/documents/dominoRooms/$(roomId)).data.hostUid == request.auth.uid;
+        allow delete: if false;
+      }
+    }
+
+    function isValidTrucoRoom(data, roomId) {
+      return data.keys().hasAll([
+          'roomCode',
+          'gameType',
+          'hostUid',
+          'status',
+          'visibility',
+          'memberUids',
+          'seats',
+          'version',
+          'publicState',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'roomCode',
+          'gameType',
+          'hostUid',
+          'status',
+          'visibility',
+          'memberUids',
+          'seats',
+          'version',
+          'publicState',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidRoomCode(data.roomCode)
+        && data.roomCode == roomId
+        && data.gameType == 'truco'
+        && isValidId(data.hostUid)
+        && data.status in ['lobby', 'active', 'finished']
+        && data.visibility in ['private', 'open']
+        && data.memberUids is list
+        && data.memberUids.size() <= 4
+        && (data.memberUids.size() == 0 || isValidId(data.memberUids[0]))
+        && data.seats is map
+        && data.seats.keys().hasAll(['south', 'west', 'north', 'east'])
+        && data.seats.keys().hasOnly(['south', 'west', 'north', 'east'])
+        && isValidSeatSlot(data.seats.south)
+        && isValidSeatSlot(data.seats.west)
+        && isValidSeatSlot(data.seats.north)
+        && isValidSeatSlot(data.seats.east)
+        && data.version is int
+        && data.version >= 1
+        && data.publicState is map
+        && data.publicState.keys().hasAll([
+          'phase',
+          'turnSeat',
+          'dealer',
+          'mano',
+          'handCounts',
+          'currentTrick',
+          'scores',
+          'statusNote'
+        ])
+        && data.publicState.phase in ['playing', 'awaiting_envido', 'envido_reveal', 'awaiting_truco', 'trick_complete', 'hand_complete', 'match_complete']
+        && isValidSeatId(data.publicState.turnSeat)
+        && isValidSeatId(data.publicState.dealer)
+        && isValidSeatId(data.publicState.mano)
+        && data.publicState.handCounts is map
+        && data.publicState.currentTrick is list
+        && data.publicState.currentTrick.size() <= 4
+        && data.publicState.scores is map
+        && data.publicState.statusNote is string
+        && data.publicState.statusNote.size() <= 180
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTrucoPrivateSeat(data, roomId, seatId) {
+      return data.keys().hasAll(['roomId', 'seat', 'ownerUid', 'hand', 'dealtHand', 'updatedAt'])
+        && data.keys().hasOnly(['roomId', 'seat', 'ownerUid', 'hand', 'dealtHand', 'updatedAt'])
+        && isValidRoomCode(data.roomId)
+        && data.roomId == roomId
+        && isValidSeatId(data.seat)
+        && data.seat == seatId
+        && (data.ownerUid == null || isValidId(data.ownerUid))
+        && data.hand is list
+        && data.hand.size() <= 3
+        && (data.hand.size() == 0 || data.hand[0] is map)
+        && data.dealtHand is list
+        && data.dealtHand.size() <= 3
+        && (data.dealtHand.size() == 0 || data.dealtHand[0] is map)
+        && data.updatedAt is timestamp;
+    }
+
+    // Collection: /trucoRooms/{roomId} (Shared public Argentine Truco room state)
+    match /trucoRooms/{roomId} {
+      allow get: if isSignedIn() && isValidRoomCode(roomId);
+      allow list: if isSignedIn() && (
+        resource.data.visibility == 'open' ||
+        request.auth.uid in resource.data.memberUids
+      );
+      allow create: if isSignedIn()
+        && isValidRoomCode(roomId)
+        && isValidTrucoRoom(incoming(), roomId)
+        && incoming().hostUid == request.auth.uid
+        && request.auth.uid in incoming().memberUids
+        && incoming().version == 1
+        && incoming().status != 'finished'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && existsAfter(/databases/$(database)/documents/trucoRooms/$(roomId)/seats/south)
+        && existsAfter(/databases/$(database)/documents/trucoRooms/$(roomId)/seats/west)
+        && existsAfter(/databases/$(database)/documents/trucoRooms/$(roomId)/seats/north)
+        && existsAfter(/databases/$(database)/documents/trucoRooms/$(roomId)/seats/east);
+      allow update: if isSignedIn()
+        && isValidRoomCode(roomId)
+        && isValidTrucoRoom(incoming(), roomId)
+        && existing().status != 'finished'
+        && incoming().roomCode == existing().roomCode
+        && incoming().gameType == existing().gameType
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().version == existing().version + 1
+        && (
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly(['seats', 'memberUids', 'hostUid', 'status', 'version', 'updatedAt'])
+            && seatTransitionAllowed(existing().seats.south, incoming().seats.south, existing().hostUid == request.auth.uid)
+            && seatTransitionAllowed(existing().seats.west, incoming().seats.west, existing().hostUid == request.auth.uid)
+            && seatTransitionAllowed(existing().seats.north, incoming().seats.north, existing().hostUid == request.auth.uid)
+            && seatTransitionAllowed(existing().seats.east, incoming().seats.east, existing().hostUid == request.auth.uid)
+            && (
+              (
+                request.auth.uid in incoming().memberUids
+                && (
+                  existing().hostUid == request.auth.uid
+                  || incoming().hostUid == existing().hostUid
+                )
+              )
+              || (
+                request.auth.uid in existing().memberUids
+                && !(request.auth.uid in incoming().memberUids)
+                && (
+                  (incoming().memberUids.size() == 0 && incoming().status == 'finished')
+                  || (incoming().memberUids.size() > 0 && incoming().hostUid in incoming().memberUids)
+                )
+              )
+            )
+          )
+          || (
+            incoming().diff(existing()).affectedKeys().hasOnly(['publicState', 'status', 'version', 'updatedAt'])
+            && (
+              existing().hostUid == request.auth.uid
+              || (
+                request.auth.uid in existing().memberUids
+                && (
+                  existing().seats[existing().publicState.turnSeat].uid == request.auth.uid
+                  || existing().publicState.phase in ['awaiting_envido', 'awaiting_truco', 'envido_reveal', 'hand_complete']
+                )
+              )
+            )
+          )
+          || (
+            incoming().diff(existing()).affectedKeys().hasOnly(['hostUid', 'version', 'updatedAt'])
+            && request.auth.uid in existing().memberUids
+            && incoming().hostUid == request.auth.uid
+          )
+          || (
+            incoming().diff(existing()).affectedKeys().hasOnly(['visibility', 'version', 'updatedAt'])
+            && existing().hostUid == request.auth.uid
+          )
+        );
+      allow delete: if false;
+
+      match /seats/{seatId} {
+        allow get: if isSignedIn()
+          && isValidRoomCode(roomId)
+          && isValidSeatId(seatId)
+          && (
+            existing().ownerUid == request.auth.uid
+            || (
+              existing().ownerUid == null
+              && get(/databases/$(database)/documents/trucoRooms/$(roomId)).data.hostUid == request.auth.uid
+            )
+          );
+        allow list: if false;
+        allow create: if isSignedIn()
+          && isValidRoomCode(roomId)
+          && isValidSeatId(seatId)
+          && isValidTrucoPrivateSeat(incoming(), roomId, seatId)
+          && incoming().updatedAt == request.time
+          && existsAfter(/databases/$(database)/documents/trucoRooms/$(roomId))
+          && getAfter(/databases/$(database)/documents/trucoRooms/$(roomId)).data.hostUid == request.auth.uid
+          && getAfter(/databases/$(database)/documents/trucoRooms/$(roomId)).data.seats[seatId].uid == incoming().ownerUid;
+        allow update: if isSignedIn()
+          && isValidRoomCode(roomId)
+          && isValidSeatId(seatId)
+          && isValidTrucoPrivateSeat(incoming(), roomId, seatId)
+          && incoming().roomId == existing().roomId
+          && incoming().seat == existing().seat
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['ownerUid', 'hand', 'dealtHand', 'updatedAt'])
+          && get(/databases/$(database)/documents/trucoRooms/$(roomId)).data.status != 'finished'
+          && getAfter(/databases/$(database)/documents/trucoRooms/$(roomId)).data.seats[seatId].uid == incoming().ownerUid
+          && (
+            (
+              get(/databases/$(database)/documents/trucoRooms/$(roomId)).data.hostUid == request.auth.uid
+              && (
+                existing().ownerUid == null
+                || incoming().ownerUid == existing().ownerUid
+              )
+            )
+            || (
+              existing().ownerUid == request.auth.uid
+              && incoming().ownerUid == request.auth.uid
+              && request.auth.uid in get(/databases/$(database)/documents/trucoRooms/$(roomId)).data.memberUids
+            )
+            || (
+              incoming().hand == existing().hand
+              && incoming().dealtHand == existing().dealtHand
+              && (
+                (existing().ownerUid == null && incoming().ownerUid == request.auth.uid)
+                || (existing().ownerUid == request.auth.uid && incoming().ownerUid == null)
+              )
+            )
+          );
         allow delete: if false;
       }
     }

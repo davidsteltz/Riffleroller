@@ -11,16 +11,23 @@ import {
   type SyncedParlorPreferences,
 } from './parlorSyncModel';
 import type { SavedChapbookEntry } from './vignettePress';
+import {
+  mergeSpreadTemplatesById,
+  sanitizeSpreadTemplates,
+  type SavedSpreadTemplate,
+} from './tarotSpreads';
 
 const PREFS_STORAGE_KEY = 'riffle-and-roll-prefs';
 const DICE_MATERIAL_STORAGE_KEY = 'riffleroller-dice-material';
 const SKIP_FOYER_STORAGE_KEY = 'riffleroller-skip-foyer';
 const LEDGER_NOTES_STORAGE_KEY = 'riffleroller-ledger-notes-v1';
 const CHAPBOOK_STORAGE_KEY = 'riffleroller_chapbook_v1';
+const SPREAD_TEMPLATES_STORAGE_KEY = 'riffleroller-spread-templates-v1';
 const SYNC_OWNER_UID_STORAGE_KEY = 'riffleroller-sync-owner-uid-v1';
 
 export const PARLOR_NOTES_SYNC_EVENT = 'riffleroller:notes-synced';
 export const PARLOR_CHAPBOOK_SYNC_EVENT = 'riffleroller:chapbook-synced';
+export const PARLOR_SPREADS_SYNC_EVENT = 'riffleroller:spreads-synced';
 
 const lastSyncedPrefsByUid = new Map<string, SyncedParlorPreferences>();
 let pendingPrefsTimer: number | null = null;
@@ -82,6 +89,24 @@ function writeLocalChapbook(entries: SavedChapbookEntry[]): void {
   }
 }
 
+export function readLocalSpreadTemplates(): SavedSpreadTemplate[] {
+  try {
+    const raw = window.localStorage.getItem(SPREAD_TEMPLATES_STORAGE_KEY);
+    if (!raw || raw.length > 64_000) return [];
+    return sanitizeSpreadTemplates(JSON.parse(raw));
+  } catch {
+    return [];
+  }
+}
+
+export function writeLocalSpreadTemplates(entries: SavedSpreadTemplate[]): void {
+  try {
+    window.localStorage.setItem(SPREAD_TEMPLATES_STORAGE_KEY, JSON.stringify(entries));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
 export function writeLocalSyncedPreferences(prefs: SyncedParlorPreferences): void {
   try {
     window.localStorage.setItem(
@@ -114,7 +139,7 @@ export function shouldMergeLocalDataIntoUid(previousOwnerUid: string | null, uid
 
 async function readParlorStateDoc(
   uid: string,
-  docId: 'preferences' | 'notes' | 'chapbook'
+  docId: 'preferences' | 'notes' | 'chapbook' | 'spreads'
 ): Promise<Record<string, unknown> | null> {
   const path = `users/${uid}/parlorState/${docId}`;
   try {
@@ -127,7 +152,7 @@ async function readParlorStateDoc(
 
 async function writeParlorStateDoc(
   uid: string,
-  docId: 'preferences' | 'notes' | 'chapbook',
+  docId: 'preferences' | 'notes' | 'chapbook' | 'spreads',
   data: Record<string, unknown>
 ): Promise<void> {
   const path = `users/${uid}/parlorState/${docId}`;
@@ -162,10 +187,11 @@ export async function hydrateUserParlorState(
   const previousOwnerUid = readSyncOwnerUid();
   const canMergeLocal = shouldMergeLocalDataIntoUid(previousOwnerUid, uid);
 
-  const [prefDoc, notesDoc, chapbookDoc] = await Promise.all([
+  const [prefDoc, notesDoc, chapbookDoc, spreadsDoc] = await Promise.all([
     readParlorStateDoc(uid, 'preferences'),
     readParlorStateDoc(uid, 'notes'),
     readParlorStateDoc(uid, 'chapbook'),
+    readParlorStateDoc(uid, 'spreads'),
   ]);
 
   if (auth.currentUser?.uid !== uid) {
@@ -233,6 +259,29 @@ export async function hydrateUserParlorState(
     await writeParlorStateDoc(uid, 'chapbook', { entries: chapbookMerge.merged });
   }
 
+  const localSpreads = canMergeLocal ? readLocalSpreadTemplates() : [];
+  const cloudSpreadsRaw =
+    spreadsDoc?.data && typeof spreadsDoc.data === 'object'
+      ? (spreadsDoc.data as { entries?: unknown }).entries
+      : [];
+  const cloudSpreads = sanitizeSpreadTemplates(cloudSpreadsRaw);
+  const spreadsMerge = mergeSpreadTemplatesById(cloudSpreads, localSpreads);
+
+  if (spreadsMerge.changedLocal || !canMergeLocal) {
+    writeLocalSpreadTemplates(spreadsMerge.merged);
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(
+        new CustomEvent(PARLOR_SPREADS_SYNC_EVENT, { detail: spreadsMerge.merged })
+      );
+    }
+  }
+  if (spreadsMerge.changedCloud || (!spreadsDoc && spreadsMerge.merged.length > 0)) {
+    if (auth.currentUser?.uid !== uid) {
+      return null;
+    }
+    await writeParlorStateDoc(uid, 'spreads', { entries: spreadsMerge.merged });
+  }
+
   if (auth.currentUser?.uid !== uid) {
     return null;
   }
@@ -264,12 +313,14 @@ export function clearUserParlorLocalData(): void {
   try {
     window.localStorage.removeItem(LEDGER_NOTES_STORAGE_KEY);
     window.localStorage.removeItem(CHAPBOOK_STORAGE_KEY);
+    window.localStorage.removeItem(SPREAD_TEMPLATES_STORAGE_KEY);
   } catch {
     // Ignore storage errors
   }
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new CustomEvent(PARLOR_NOTES_SYNC_EVENT, { detail: [] }));
     window.dispatchEvent(new CustomEvent(PARLOR_CHAPBOOK_SYNC_EVENT, { detail: [] }));
+    window.dispatchEvent(new CustomEvent(PARLOR_SPREADS_SYNC_EVENT, { detail: [] }));
   }
 }
 
@@ -317,4 +368,13 @@ export async function syncChapbookToCloud(
   if (!uid || auth.currentUser?.uid !== uid) return;
   const clean = sanitizeChapbookEntries(entries);
   await writeParlorStateDoc(uid, 'chapbook', { entries: clean });
+}
+
+export async function syncSpreadsToCloud(
+  uid: string,
+  entries: readonly SavedSpreadTemplate[]
+): Promise<void> {
+  if (!uid || auth.currentUser?.uid !== uid) return;
+  const clean = sanitizeSpreadTemplates(entries);
+  await writeParlorStateDoc(uid, 'spreads', { entries: clean });
 }

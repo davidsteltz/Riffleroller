@@ -4,6 +4,7 @@ import type { DiceMaterialPreset } from '../components/DieVisual';
 import type { HistoryEntry } from '../components/Overlays';
 import type { EuchreState } from './euchreEngine';
 import type { DominoTableState } from './dominoEngine';
+import { ALL_SPREAD_LAYOUTS, type SpreadLayout } from './tarotSpreads';
 
 const CARD_STATE_KEY = 'riffleroller-card-session-v1';
 const DICE_STATE_KEY = 'riffleroller-dice-session-v1';
@@ -21,7 +22,7 @@ export interface SavedCardSession {
     drawnAt: number;
     dealOrder: number;
   }>;
-  spreadLayout: 'fan' | 'grid' | 'three-card';
+  spreadLayout: SpreadLayout;
   shuffleStyle: 'riffle' | 'overhand' | 'cut' | 'wash';
   shuffleCount: number;
 }
@@ -35,7 +36,7 @@ export interface SavedDiceSession {
 }
 
 const VALID_DECK_TYPES = new Set<string>(['standard', 'spanish', 'tarot', 'euchre']);
-const VALID_SPREADS = new Set<string>(['fan', 'grid', 'three-card']);
+const VALID_SPREADS = new Set<string>(ALL_SPREAD_LAYOUTS);
 const VALID_STYLES = new Set<string>(['riffle', 'overhand', 'cut', 'wash']);
 const VALID_RULES = new Set<string>(['sum', 'advantage', 'disadvantage', 'drop-lowest']);
 
