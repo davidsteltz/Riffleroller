@@ -1,6 +1,6 @@
 {
   "name": "Riffleroller",
-  "description": "The art of chance. Card deck and polyhedral dice tabletop simulator with user-controlled riffle shuffling, cup shaking, procedural sound, and accessible keyboard, touch, mouse, and game controller haptic feedback.",
+  "description": "The art of chance. A tactile parlor for cards, dominoes, dice, and the archive behind them. Built for touch, keyboard, or controller.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

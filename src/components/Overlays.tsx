@@ -15,10 +15,12 @@ import {
   Smartphone,
   Spade,
   Trash2,
+  UserCheck,
   Volume2,
   VolumeX,
   X,
 } from 'lucide-react';
+import type { ParlorUserIdentity } from '../engine/parlorAuth';
 import { TABLE_THEMES, TABLE_THEME_LIST, type TableThemeId } from '../engine/tableThemes';
 import type { ConnectedControllerInfo } from '../hooks/useGamepadInput';
 import { useDialogFocus } from '../hooks/useDialogFocus';
@@ -302,6 +304,8 @@ interface ParlorMenuDrawerProps {
   onOpenNotes: () => void;
   onOpenChapbook: () => void;
   onOpenControls: () => void;
+  parlorIdentity?: ParlorUserIdentity | null;
+  onOpenAccount?: () => void;
   onSelectTableTheme: (theme: TableThemeId) => void;
   onToggleMatchDeckTheme: () => void;
   onToggleSound: () => void;
@@ -336,6 +340,8 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
   onOpenNotes,
   onOpenChapbook,
   onOpenControls,
+  parlorIdentity,
+  onOpenAccount,
   onSelectTableTheme,
   onToggleMatchDeckTheme,
   onToggleSound,
@@ -849,6 +855,27 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
                     </span>
                   )}
                 </button>
+
+                {onOpenAccount && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onClose();
+                      onOpenAccount();
+                    }}
+                    className="flex w-full items-center justify-between rounded-lg px-3.5 py-2.5 text-left text-sm font-medium text-[#E2DFD9] hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0] transition-colors"
+                  >
+                    <span className="inline-flex items-center gap-3">
+                      <UserCheck className="h-4 w-4 text-[#C89B54] shrink-0" aria-hidden="true" />
+                      <span>{parlorIdentity ? 'Parlor Account' : 'Live Account (Optional)'}</span>
+                    </span>
+                    {parlorIdentity && (
+                      <span className="max-w-[110px] truncate text-xs text-[#E6C580]">
+                        {parlorIdentity.displayName}
+                      </span>
+                    )}
+                  </button>
+                )}
               </div>
 
               {onOpenTodayBroadside && (

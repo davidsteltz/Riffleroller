@@ -1,0 +1,275 @@
+import {
+  EmailAuthProvider,
+  createUserWithEmailAndPassword,
+  linkWithCredential,
+  linkWithPopup,
+  onAuthStateChanged,
+  signInAnonymously,
+  signInWithEmailAndPassword,
+  signInWithPopup,
+  signOut,
+  updateProfile,
+  type User,
+} from 'firebase/auth';
+import { doc, getDoc, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
+import { OperationType, auth, db, googleProvider, handleFirestoreError } from '../firebase';
+
+export type AccountKind = 'guest' | 'google' | 'riffleroller';
+
+export interface ParlorUserIdentity {
+  uid: string;
+  displayName: string;
+  accountKind: AccountKind;
+  isAnonymous: boolean;
+  email: string | null;
+}
+
+const LOCAL_HANDLE_KEY = 'riffleroller-parlor-handle-v1';
+
+export function loadSavedHandle(): string {
+  try {
+    const raw = window.localStorage.getItem(LOCAL_HANDLE_KEY);
+    if (raw && raw.trim().length > 0) {
+      return raw.trim().slice(0, 32);
+    }
+  } catch {
+    // Ignore storage issues
+  }
+  return 'Parlor Guest';
+}
+
+export function savePreferredHandle(handle: string): string {
+  const cleaned = sanitizeDisplayName(handle);
+  try {
+    window.localStorage.setItem(LOCAL_HANDLE_KEY, cleaned);
+  } catch {
+    // Ignore storage issues
+  }
+  return cleaned;
+}
+
+export function sanitizeDisplayName(raw: string): string {
+  const trimmed = raw.replace(/\s+/g, ' ').trim().slice(0, 32);
+  return trimmed.length > 0 ? trimmed : 'Parlor Guest';
+}
+
+export function inferAccountKind(user: User): AccountKind {
+  if (user.isAnonymous) return 'guest';
+  const hasGoogle = user.providerData.some((p) => p.providerId === 'google.com');
+  if (hasGoogle) return 'google';
+  return 'riffleroller';
+}
+
+function userToIdentity(user: User, overrideName?: string): ParlorUserIdentity {
+  const fallbackName = loadSavedHandle();
+  return {
+    uid: user.uid,
+    displayName: sanitizeDisplayName(overrideName ?? user.displayName ?? fallbackName),
+    accountKind: inferAccountKind(user),
+    isAnonymous: user.isAnonymous,
+    email: user.email ?? null,
+  };
+}
+
+async function syncParlorProfileDoc(identity: ParlorUserIdentity): Promise<void> {
+  const profilePath = `users/${identity.uid}`;
+  const ref = doc(db, 'users', identity.uid);
+  try {
+    const snap = await getDoc(ref);
+    if (!snap.exists()) {
+      await setDoc(ref, {
+        uid: identity.uid,
+        displayName: identity.displayName,
+        accountKind: identity.accountKind,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    } else {
+      const existing = snap.data() as { displayName?: string; accountKind?: string };
+      if (
+        existing.displayName !== identity.displayName ||
+        existing.accountKind !== identity.accountKind
+      ) {
+        await updateDoc(ref, {
+          displayName: identity.displayName,
+          accountKind: identity.accountKind,
+          updatedAt: serverTimestamp(),
+        });
+      }
+    }
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, profilePath);
+  }
+}
+
+export function formatAuthErrorMessage(error: unknown): string {
+  const code =
+    typeof error === 'object' && error !== null && 'code' in error
+      ? String((error as { code?: string }).code ?? '')
+      : '';
+  switch (code) {
+    case 'auth/operation-not-allowed':
+    case 'auth/admin-restricted-operation':
+      return 'That sign-in method is not enabled yet in Firebase Console → Authentication → Sign-in method.';
+    case 'auth/popup-closed-by-user':
+      return 'Sign-in window closed before completing.';
+    case 'auth/popup-blocked':
+      return 'Sign-in popup was blocked by your browser—allow popups for this site and try again.';
+    case 'auth/unauthorized-domain':
+      return 'Add this site hostname under Firebase Console → Authentication → Settings → Authorized domains.';
+    case 'auth/email-already-in-use':
+      return 'A Riffleroller account with that email already exists—switch to Sign In.';
+    case 'auth/invalid-credential':
+    case 'auth/wrong-password':
+    case 'auth/user-not-found':
+      return 'Email or password did not match an existing Riffleroller account.';
+    case 'auth/weak-password':
+      return 'Use at least 6 characters for your Riffleroller account password.';
+    case 'auth/invalid-email':
+      return 'Enter a valid email address.';
+    default:
+      return error instanceof Error ? error.message : 'Unable to complete sign-in.';
+  }
+}
+
+export function subscribeParlorAuth(
+  onUpdate: (identity: ParlorUserIdentity | null, ready: boolean) => void
+): () => void {
+  return onAuthStateChanged(auth, async (user) => {
+    if (!user) {
+      onUpdate(null, true);
+      return;
+    }
+    let resolvedName = user.displayName ?? undefined;
+    try {
+      const snap = await getDoc(doc(db, 'users', user.uid));
+      if (snap.exists()) {
+        const data = snap.data() as { displayName?: string };
+        if (data.displayName) {
+          resolvedName = data.displayName;
+        }
+      }
+    } catch {
+      // Fallback to Firebase Auth displayName or saved local handle
+    }
+    const identity = userToIdentity(user, resolvedName);
+    onUpdate(identity, true);
+  });
+}
+
+export async function ensureGuestSession(preferredHandle?: string): Promise<ParlorUserIdentity> {
+  const handle = savePreferredHandle(preferredHandle ?? loadSavedHandle());
+  const current = auth.currentUser;
+  if (current) {
+    if (current.displayName !== handle) {
+      await updateProfile(current, { displayName: handle }).catch(() => {});
+    }
+    const identity = userToIdentity(current, handle);
+    await syncParlorProfileDoc(identity);
+    return identity;
+  }
+
+  const cred = await signInAnonymously(auth);
+  await updateProfile(cred.user, { displayName: handle }).catch(() => {});
+  const identity = userToIdentity(cred.user, handle);
+  await syncParlorProfileDoc(identity);
+  return identity;
+}
+
+export async function signInWithGoogleParlor(): Promise<ParlorUserIdentity> {
+  const current = auth.currentUser;
+  let user: User;
+  if (current && current.isAnonymous) {
+    try {
+      const linked = await linkWithPopup(current, googleProvider);
+      user = linked.user;
+    } catch (err) {
+      const code =
+        typeof err === 'object' && err !== null && 'code' in err
+          ? String((err as { code?: string }).code ?? '')
+          : '';
+      if (code === 'auth/credential-already-in-use' || code === 'auth/email-already-in-use') {
+        const signed = await signInWithPopup(auth, googleProvider);
+        user = signed.user;
+      } else {
+        throw err;
+      }
+    }
+  } else {
+    const signed = await signInWithPopup(auth, googleProvider);
+    user = signed.user;
+  }
+
+  const identity = userToIdentity(user, user.displayName ?? loadSavedHandle());
+  savePreferredHandle(identity.displayName);
+  await syncParlorProfileDoc(identity);
+  return identity;
+}
+
+export async function registerRifflerollerAccount(
+  email: string,
+  password: string,
+  handle: string
+): Promise<ParlorUserIdentity> {
+  const cleanHandle = savePreferredHandle(handle);
+  const current = auth.currentUser;
+  let user: User;
+
+  if (current && current.isAnonymous) {
+    try {
+      const cred = EmailAuthProvider.credential(email.trim(), password);
+      const linked = await linkWithCredential(current, cred);
+      user = linked.user;
+    } catch (err) {
+      const code =
+        typeof err === 'object' && err !== null && 'code' in err
+          ? String((err as { code?: string }).code ?? '')
+          : '';
+      if (code === 'auth/credential-already-in-use' || code === 'auth/email-already-in-use') {
+        const created = await createUserWithEmailAndPassword(auth, email.trim(), password);
+        user = created.user;
+      } else {
+        throw err;
+      }
+    }
+  } else {
+    const created = await createUserWithEmailAndPassword(auth, email.trim(), password);
+    user = created.user;
+  }
+
+  await updateProfile(user, { displayName: cleanHandle }).catch(() => {});
+  const identity = {
+    uid: user.uid,
+    displayName: cleanHandle,
+    accountKind: 'riffleroller' as const,
+    isAnonymous: false,
+    email: user.email ?? email.trim(),
+  };
+  await syncParlorProfileDoc(identity);
+  return identity;
+}
+
+export async function signInRifflerollerAccount(
+  email: string,
+  password: string
+): Promise<ParlorUserIdentity> {
+  const signed = await signInWithEmailAndPassword(auth, email.trim(), password);
+  const identity = userToIdentity(signed.user);
+  savePreferredHandle(identity.displayName);
+  await syncParlorProfileDoc(identity);
+  return identity;
+}
+
+export async function updateParlorHandle(nextHandle: string): Promise<ParlorUserIdentity | null> {
+  const cleaned = savePreferredHandle(nextHandle);
+  const user = auth.currentUser;
+  if (!user) return null;
+  await updateProfile(user, { displayName: cleaned }).catch(() => {});
+  const identity = userToIdentity(user, cleaned);
+  await syncParlorProfileDoc(identity);
+  return identity;
+}
+
+export async function signOutParlor(): Promise<void> {
+  await signOut(auth);
+}

@@ -1,0 +1,306 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 4.1: Default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Pillar 3: Reusable hardened primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidRoomCode(roomId) {
+      return roomId is string && roomId.size() >= 4 && roomId.size() <= 8 && roomId.matches('^[A-Z0-9]+$');
+    }
+
+    function isValidSeatId(seatId) {
+      return seatId in ['south', 'west', 'north', 'east'];
+    }
+
+    // Pillar 2: Validation Blueprints
+    function isValidParlorProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'accountKind', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'accountKind', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 32
+        && data.accountKind in ['guest', 'google', 'riffleroller']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSeatSlot(slot) {
+      return slot is map
+        && slot.keys().hasAll(['uid', 'displayName', 'isBot', 'accountKind'])
+        && slot.keys().hasOnly(['uid', 'displayName', 'isBot', 'accountKind'])
+        && (slot.uid == null || isValidId(slot.uid))
+        && slot.displayName is string
+        && slot.displayName.size() >= 1
+        && slot.displayName.size() <= 32
+        && slot.isBot is bool
+        && slot.accountKind in ['guest', 'google', 'riffleroller', 'bot'];
+    }
+
+    function isValidEuchreRoom(data, roomId) {
+      return data.keys().hasAll([
+          'roomCode',
+          'gameType',
+          'hostUid',
+          'status',
+          'visibility',
+          'memberUids',
+          'seats',
+          'version',
+          'publicState',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'roomCode',
+          'gameType',
+          'hostUid',
+          'status',
+          'visibility',
+          'memberUids',
+          'seats',
+          'version',
+          'publicState',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidRoomCode(data.roomCode)
+        && data.roomCode == roomId
+        && data.gameType == 'euchre'
+        && isValidId(data.hostUid)
+        && data.status in ['lobby', 'active', 'finished']
+        && data.visibility in ['private', 'open']
+        && data.memberUids is list
+        && data.memberUids.size() <= 4
+        && (data.memberUids.size() == 0 || isValidId(data.memberUids[0]))
+        && data.seats is map
+        && data.seats.keys().hasAll(['south', 'west', 'north', 'east'])
+        && data.seats.keys().hasOnly(['south', 'west', 'north', 'east'])
+        && isValidSeatSlot(data.seats.south)
+        && isValidSeatSlot(data.seats.west)
+        && isValidSeatSlot(data.seats.north)
+        && isValidSeatSlot(data.seats.east)
+        && data.version is int
+        && data.version >= 1
+        && data.publicState is map
+        && data.publicState.keys().hasAll(['phase', 'turnSeat', 'dealer', 'handCounts', 'currentTrick', 'scores', 'statusNote'])
+        && data.publicState.phase in ['bidding_r1', 'dealer_discard', 'bidding_r2', 'playing', 'trick_complete', 'hand_complete', 'match_complete']
+        && isValidSeatId(data.publicState.turnSeat)
+        && isValidSeatId(data.publicState.dealer)
+        && data.publicState.handCounts is map
+        && data.publicState.currentTrick is list
+        && data.publicState.currentTrick.size() <= 4
+        && data.publicState.scores is map
+        && data.publicState.statusNote is string
+        && data.publicState.statusNote.size() <= 180
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPrivateSeat(data, roomId, seatId) {
+      return data.keys().hasAll(['roomId', 'seat', 'ownerUid', 'hand', 'kitty', 'updatedAt'])
+        && data.keys().hasOnly(['roomId', 'seat', 'ownerUid', 'hand', 'kitty', 'updatedAt'])
+        && isValidRoomCode(data.roomId)
+        && data.roomId == roomId
+        && isValidSeatId(data.seat)
+        && data.seat == seatId
+        && (data.ownerUid == null || isValidId(data.ownerUid))
+        && data.hand is list
+        && data.hand.size() <= 6
+        && (data.hand.size() == 0 || data.hand[0] is map)
+        && data.kitty is list
+        && data.kitty.size() <= 4
+        && (data.kitty.size() == 0 || data.kitty[0] is map)
+        && data.updatedAt is timestamp;
+    }
+
+    // Collection: /users/{userId} (Non-PII public parlor handles)
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+      allow list: if false;
+      allow create: if isSignedIn()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && isValidParlorProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isSignedIn()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && isValidParlorProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'accountKind', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    function seatTransitionAllowed(oldSlot, newSlot, isHostCaller) {
+      return newSlot == oldSlot
+        || (oldSlot.uid == null && newSlot.uid == request.auth.uid && !newSlot.isBot)
+        || (oldSlot.uid == request.auth.uid && newSlot.uid == null && newSlot.isBot)
+        || (isHostCaller && newSlot.uid == null && newSlot.isBot);
+    }
+
+    // Collection: /rooms/{roomId} (Shared public Euchre room state)
+    match /rooms/{roomId} {
+      allow get: if isSignedIn() && isValidRoomCode(roomId);
+      allow list: if isSignedIn() && (
+        resource.data.visibility == 'open' ||
+        request.auth.uid in resource.data.memberUids
+      );
+      allow create: if isSignedIn()
+        && isValidRoomCode(roomId)
+        && isValidEuchreRoom(incoming(), roomId)
+        && incoming().hostUid == request.auth.uid
+        && request.auth.uid in incoming().memberUids
+        && incoming().version == 1
+        && incoming().status != 'finished'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && existsAfter(/databases/$(database)/documents/rooms/$(roomId)/seats/south)
+        && existsAfter(/databases/$(database)/documents/rooms/$(roomId)/seats/west)
+        && existsAfter(/databases/$(database)/documents/rooms/$(roomId)/seats/north)
+        && existsAfter(/databases/$(database)/documents/rooms/$(roomId)/seats/east);
+      allow update: if isSignedIn()
+        && isValidRoomCode(roomId)
+        && isValidEuchreRoom(incoming(), roomId)
+        && existing().status != 'finished'
+        && incoming().roomCode == existing().roomCode
+        && incoming().gameType == existing().gameType
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().version == existing().version + 1
+        && (
+          // Action 1: Join, claim/switch open or bot seat, or leave room
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly(['seats', 'memberUids', 'hostUid', 'status', 'version', 'updatedAt'])
+            && seatTransitionAllowed(existing().seats.south, incoming().seats.south, existing().hostUid == request.auth.uid)
+            && seatTransitionAllowed(existing().seats.west, incoming().seats.west, existing().hostUid == request.auth.uid)
+            && seatTransitionAllowed(existing().seats.north, incoming().seats.north, existing().hostUid == request.auth.uid)
+            && seatTransitionAllowed(existing().seats.east, incoming().seats.east, existing().hostUid == request.auth.uid)
+            && (
+              (
+                request.auth.uid in incoming().memberUids
+                && (
+                  existing().hostUid == request.auth.uid
+                  || incoming().hostUid == existing().hostUid
+                )
+              )
+              || (
+                request.auth.uid in existing().memberUids
+                && !(request.auth.uid in incoming().memberUids)
+                && (
+                  (incoming().memberUids.size() == 0 && incoming().status == 'finished')
+                  || (incoming().memberUids.size() > 0 && incoming().hostUid in incoming().memberUids)
+                )
+              )
+            )
+          )
+          // Action 2: Active turn move (by host for bots/deals/advances OR by the seated turn owner)
+          || (
+            incoming().diff(existing()).affectedKeys().hasOnly(['publicState', 'status', 'version', 'updatedAt'])
+            && (
+              existing().hostUid == request.auth.uid
+              || (
+                request.auth.uid in existing().memberUids
+                && existing().seats[existing().publicState.turnSeat].uid == request.auth.uid
+              )
+            )
+          )
+          // Action 3: Seated human host takeover (when previous host dropped)
+          || (
+            incoming().diff(existing()).affectedKeys().hasOnly(['hostUid', 'version', 'updatedAt'])
+            && request.auth.uid in existing().memberUids
+            && incoming().hostUid == request.auth.uid
+          )
+          // Action 4: Host visibility toggle (private invite-only vs open table)
+          || (
+            incoming().diff(existing()).affectedKeys().hasOnly(['visibility', 'version', 'updatedAt'])
+            && existing().hostUid == request.auth.uid
+          )
+        );
+      allow delete: if false;
+
+      // Subcollection: /rooms/{roomId}/seats/{seatId} (Isolated confidential hands & kitty)
+      match /seats/{seatId} {
+        allow get: if isSignedIn()
+          && isValidRoomCode(roomId)
+          && isValidSeatId(seatId)
+          && (
+            existing().ownerUid == request.auth.uid
+            || (
+              existing().ownerUid == null
+              && get(/databases/$(database)/documents/rooms/$(roomId)).data.hostUid == request.auth.uid
+            )
+          );
+        allow list: if false;
+        allow create: if isSignedIn()
+          && isValidRoomCode(roomId)
+          && isValidSeatId(seatId)
+          && isValidPrivateSeat(incoming(), roomId, seatId)
+          && incoming().updatedAt == request.time
+          && existsAfter(/databases/$(database)/documents/rooms/$(roomId))
+          && getAfter(/databases/$(database)/documents/rooms/$(roomId)).data.hostUid == request.auth.uid
+          && getAfter(/databases/$(database)/documents/rooms/$(roomId)).data.seats[seatId].uid == incoming().ownerUid;
+        allow update: if isSignedIn()
+          && isValidRoomCode(roomId)
+          && isValidSeatId(seatId)
+          && isValidPrivateSeat(incoming(), roomId, seatId)
+          && incoming().roomId == existing().roomId
+          && incoming().seat == existing().seat
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['ownerUid', 'hand', 'kitty', 'updatedAt'])
+          && get(/databases/$(database)/documents/rooms/$(roomId)).data.status != 'finished'
+          && getAfter(/databases/$(database)/documents/rooms/$(roomId)).data.seats[seatId].uid == incoming().ownerUid
+          && (
+            // Host deals hands or plays bot seat turns
+            (
+              get(/databases/$(database)/documents/rooms/$(roomId)).data.hostUid == request.auth.uid
+              && (
+                existing().ownerUid == null
+                || incoming().ownerUid == existing().ownerUid
+              )
+            )
+            // Seated human plays/discards from their own hand
+            || (
+              existing().ownerUid == request.auth.uid
+              && incoming().ownerUid == request.auth.uid
+              && request.auth.uid in get(/databases/$(database)/documents/rooms/$(roomId)).data.memberUids
+            )
+            // Human claims an unoccupied/bot seat or vacates their own seat without altering cards
+            || (
+              incoming().hand == existing().hand
+              && incoming().kitty == existing().kitty
+              && (
+                (existing().ownerUid == null && incoming().ownerUid == request.auth.uid)
+                || (existing().ownerUid == request.auth.uid && incoming().ownerUid == null)
+              )
+            )
+          );
+        allow delete: if false;
+      }
+    }
+  }
+}

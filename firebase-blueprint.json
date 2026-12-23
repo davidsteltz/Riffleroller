@@ -1,0 +1,167 @@
+{
+  "entities": {
+    "ParlorProfile": {
+      "title": "ParlorProfile",
+      "description": "Non-PII public parlor identity for seating and table display.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID matching document ID."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "description": "Public handle shown at parlor tables."
+        },
+        "accountKind": {
+          "type": "string",
+          "enum": ["guest", "google", "riffleroller"],
+          "description": "Origin authentication mode."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was last updated."
+        }
+      },
+      "required": ["uid", "displayName", "accountKind", "createdAt", "updatedAt"]
+    },
+    "EuchreRoom": {
+      "title": "EuchreRoom",
+      "description": "Shared public tabletop state for a live 4-seat Euchre room. Private card hands are isolated in the seats subcollection.",
+      "type": "object",
+      "properties": {
+        "roomCode": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 8,
+          "pattern": "^[A-Z0-9]+$",
+          "description": "Uppercase alphanumeric invite code matching roomId."
+        },
+        "gameType": {
+          "type": "string",
+          "enum": ["euchre"],
+          "description": "Table game identifier."
+        },
+        "hostUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the current host client managing bot turns and deals."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["lobby", "active", "finished"],
+          "description": "Overall lifecycle status of the room."
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["private", "open"],
+          "description": "Invite-only private table or open parlor lobby listing."
+        },
+        "memberUids": {
+          "type": "array",
+          "description": "Bounded list (max 4) of currently seated human UIDs."
+        },
+        "seats": {
+          "type": "object",
+          "description": "Map of south/west/north/east seat occupancy descriptors."
+        },
+        "version": {
+          "type": "integer",
+          "description": "Monotonic transaction version preventing conflicting simultaneous moves."
+        },
+        "publicState": {
+          "type": "object",
+          "description": "All public Euchre state (phase, turnSeat, dealer, upcard, trump, tricks, scores, handCounts)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "roomCode",
+        "gameType",
+        "hostUid",
+        "status",
+        "visibility",
+        "memberUids",
+        "seats",
+        "version",
+        "publicState",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "EuchrePrivateSeat": {
+      "title": "EuchrePrivateSeat",
+      "description": "Confidential per-seat hand and kitty cards stored in rooms/{roomId}/seats/{seatId}.",
+      "type": "object",
+      "properties": {
+        "roomId": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 8,
+          "pattern": "^[A-Z0-9]+$",
+          "description": "Parent room code."
+        },
+        "seat": {
+          "type": "string",
+          "enum": ["south", "west", "north", "east"],
+          "description": "Canonical Euchre seat key matching document ID."
+        },
+        "ownerUid": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "UID of human seated here, or null when occupied by a bot."
+        },
+        "hand": {
+          "type": "array",
+          "description": "Up to 6 PlayingCard objects held by this seat."
+        },
+        "kitty": {
+          "type": "array",
+          "description": "Up to 4 PlayingCard objects in the kitty."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": ["roomId", "seat", "ownerUid", "hand", "kitty", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/ParlorProfile" },
+      "description": "Public non-PII user display profiles keyed by Firebase Auth UID."
+    },
+    "/rooms/{roomId}": {
+      "schema": { "$ref": "#/entities/EuchreRoom" },
+      "description": "Live multiplayer Euchre tabletop documents keyed by uppercase room code."
+    },
+    "/rooms/{roomId}/seats/{seatId}": {
+      "schema": { "$ref": "#/entities/EuchrePrivateSeat" },
+      "description": "Confidential card hands and kitty per seat, readable only by the seat owner or room host (for bot seats)."
+    }
+  }
+}

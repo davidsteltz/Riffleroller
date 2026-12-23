@@ -16,10 +16,20 @@ import {
   ParlorMenuDrawer,
   type HistoryEntry,
 } from './components/Overlays';
+import { LiveEuchreModal } from './components/LiveEuchreModal';
 import { soundEngine } from './engine/soundEngine';
 import { hapticsEngine } from './engine/hapticsEngine';
 import { loadHistoryEntries, saveHistoryEntries } from './engine/sessionStorage';
 import { getDeckDefinition, type DeckType } from './engine/decks';
+import type { EuchreSeat } from './engine/euchreEngine';
+import { leaveLiveEuchreRoom, subscribeLiveEuchreRoom } from './engine/liveEuchre';
+import {
+  isValidRoomCodeFormat,
+  normalizeRoomCode,
+  type LiveEuchreRoomDoc,
+  type LiveEuchreSeatDoc,
+} from './engine/liveEuchreModel';
+import { subscribeParlorAuth, type ParlorUserIdentity } from './engine/parlorAuth';
 import {
   TABLE_THEMES,
   isValidTableThemeId,
@@ -155,25 +165,57 @@ function readLastRoom(): FoyerDestination | 'euchre' {
   return 'cards';
 }
 
-function resolveInitialLocation(): { route: AppRoute; mode: TableMode; focusBroadside: boolean } {
+function parseEuchreRoomHash(hash: string): string | null {
+  const match = /^#\/euchre\/([A-Za-z0-9]{4,8})$/.exec(hash.trim());
+  if (!match) return null;
+  const normalized = normalizeRoomCode(match[1]);
+  return isValidRoomCodeFormat(normalized) ? normalized : null;
+}
+
+function resolveInitialLocation(): {
+  route: AppRoute;
+  mode: TableMode;
+  focusBroadside: boolean;
+  inviteRoomCode: string | null;
+} {
   if (typeof window === 'undefined') {
-    return { route: 'foyer', mode: 'cards', focusBroadside: false };
+    return { route: 'foyer', mode: 'cards', focusBroadside: false, inviteRoomCode: null };
   }
   const hash = window.location.hash;
-  if (hash === '#/broadside') return { route: 'foyer', mode: 'cards', focusBroadside: true };
-  if (hash === '#/gallery') return { route: 'gallery', mode: 'cards', focusBroadside: false };
-  if (hash === '#/cards') return { route: 'table', mode: 'cards', focusBroadside: false };
-  if (hash === '#/euchre') return { route: 'table', mode: 'euchre', focusBroadside: false };
-  if (hash === '#/dominoes') return { route: 'table', mode: 'dominoes', focusBroadside: false };
-  if (hash === '#/dice') return { route: 'table', mode: 'dice', focusBroadside: false };
-  if (hash === '#/foyer') return { route: 'foyer', mode: 'cards', focusBroadside: false };
+  const inviteRoomCode = parseEuchreRoomHash(hash);
+  if (inviteRoomCode) {
+    return { route: 'table', mode: 'euchre', focusBroadside: false, inviteRoomCode };
+  }
+  if (hash === '#/broadside') {
+    return { route: 'foyer', mode: 'cards', focusBroadside: true, inviteRoomCode: null };
+  }
+  if (hash === '#/gallery') {
+    return { route: 'gallery', mode: 'cards', focusBroadside: false, inviteRoomCode: null };
+  }
+  if (hash === '#/cards') {
+    return { route: 'table', mode: 'cards', focusBroadside: false, inviteRoomCode: null };
+  }
+  if (hash === '#/euchre') {
+    return { route: 'table', mode: 'euchre', focusBroadside: false, inviteRoomCode: null };
+  }
+  if (hash === '#/dominoes') {
+    return { route: 'table', mode: 'dominoes', focusBroadside: false, inviteRoomCode: null };
+  }
+  if (hash === '#/dice') {
+    return { route: 'table', mode: 'dice', focusBroadside: false, inviteRoomCode: null };
+  }
+  if (hash === '#/foyer') {
+    return { route: 'foyer', mode: 'cards', focusBroadside: false, inviteRoomCode: null };
+  }
 
   if (readSkipFoyerPref()) {
     const last = readLastRoom();
-    if (last === 'gallery') return { route: 'gallery', mode: 'cards', focusBroadside: false };
-    return { route: 'table', mode: last, focusBroadside: false };
+    if (last === 'gallery') {
+      return { route: 'gallery', mode: 'cards', focusBroadside: false, inviteRoomCode: null };
+    }
+    return { route: 'table', mode: last, focusBroadside: false, inviteRoomCode: null };
   }
-  return { route: 'foyer', mode: 'cards', focusBroadside: false };
+  return { route: 'foyer', mode: 'cards', focusBroadside: false, inviteRoomCode: null };
 }
 
 export default function App() {
@@ -192,6 +234,19 @@ export default function App() {
   const [dailyBroadsideOpen, setDailyBroadsideOpen] = useState<boolean>(
     initialLocation.focusBroadside
   );
+  const [parlorIdentity, setParlorIdentity] = useState<ParlorUserIdentity | null>(null);
+  const [liveRoomCode, setLiveRoomCode] = useState<string | null>(null);
+  const [liveRoom, setLiveRoom] = useState<LiveEuchreRoomDoc | null>(null);
+  const [liveSeatDocs, setLiveSeatDocs] = useState<
+    Partial<Record<EuchreSeat, LiveEuchreSeatDoc | null>>
+  >({});
+  const [pendingInviteCode, setPendingInviteCode] = useState<string | null>(
+    initialLocation.inviteRoomCode
+  );
+  const [liveModalOpen, setLiveModalOpen] = useState<boolean>(
+    Boolean(initialLocation.inviteRoomCode)
+  );
+  const [liveModalTab, setLiveModalTab] = useState<'table' | 'account'>('table');
   const [navVisible, setNavVisible] = useState(true);
   const [history, setHistory] = useState<HistoryEntry[]>(() => loadHistoryEntries());
   const [notesCount, setNotesCount] = useState<number>(() =>
@@ -307,9 +362,93 @@ export default function App() {
     [navigateToGallery, navigateToTable]
   );
 
+  // Optional Firebase Auth listener (solo parlor tables always work without sign-in)
+  useEffect(() => {
+    return subscribeParlorAuth((identity) => {
+      setParlorIdentity(identity);
+      if (!identity) {
+        setLiveRoomCode(null);
+        setLiveRoom(null);
+        setLiveSeatDocs({});
+      }
+    });
+  }, []);
+
+  // Subscribe to active live Euchre room & private seat hand documents
+  useEffect(() => {
+    if (!liveRoomCode || !parlorIdentity?.uid) {
+      setLiveRoom(null);
+      setLiveSeatDocs({});
+      return;
+    }
+
+    return subscribeLiveEuchreRoom(liveRoomCode, parlorIdentity.uid, {
+      onRoom: (room) => {
+        if (!room || room.status === 'finished') {
+          setLiveRoom(null);
+          setLiveSeatDocs({});
+          setLiveRoomCode(null);
+          return;
+        }
+        setLiveRoom(room);
+      },
+      onSeats: (seatDocs) => {
+        setLiveSeatDocs(seatDocs);
+      },
+      onError: (err) => {
+        console.warn('Live room subscription error:', err);
+      },
+    });
+  }, [liveRoomCode, parlorIdentity?.uid]);
+
+  const handleEnterLiveRoom = useCallback((code: string) => {
+    const normalized = normalizeRoomCode(code);
+    if (!normalized) return;
+    setLiveRoomCode(normalized);
+    setPendingInviteCode(null);
+    setMode('euchre');
+    setRoute('table');
+    setNavVisible(true);
+    const nextHash = `#/euchre/${normalized}`;
+    if (window.location.hash !== nextHash) {
+      window.location.hash = nextHash;
+    }
+  }, []);
+
+  const handleLeaveLiveRoom = useCallback(async () => {
+    if (liveRoomCode && parlorIdentity?.uid) {
+      try {
+        await leaveLiveEuchreRoom(liveRoomCode, parlorIdentity.uid);
+      } catch (err) {
+        console.warn('Error leaving live room:', err);
+      }
+    }
+    setLiveRoomCode(null);
+    setLiveRoom(null);
+    setLiveSeatDocs({});
+    if (window.location.hash.startsWith('#/euchre/')) {
+      window.location.hash = '#/euchre';
+    }
+  }, [liveRoomCode, parlorIdentity?.uid]);
+
   useEffect(() => {
     const syncRoute = () => {
       const hash = window.location.hash;
+      const inviteCode = parseEuchreRoomHash(hash);
+      if (inviteCode) {
+        setMode('euchre');
+        setRoute('table');
+        setNavVisible(true);
+        setLiveRoomCode((current) => {
+          if (current !== inviteCode) {
+            setPendingInviteCode(inviteCode);
+            setLiveModalTab('table');
+            setLiveModalOpen(true);
+          }
+          return current;
+        });
+        return;
+      }
       if (hash === '#/broadside') {
         setMenuOpen(false);
         setHistoryOpen(false);
@@ -363,7 +502,7 @@ export default function App() {
   }, [mode, route]);
 
   const headroomRef = useRef(createNavHeadroomState(0));
-  const navPinned = menuOpen || historyOpen || controlsOpen || dailyBroadsideOpen;
+  const navPinned = menuOpen || historyOpen || controlsOpen || dailyBroadsideOpen || liveModalOpen;
   const navPinnedRef = useRef(navPinned);
   navPinnedRef.current = navPinned;
 
@@ -798,6 +937,16 @@ export default function App() {
           <EuchreTable
             isActive={route === 'table' && mode === 'euchre'}
             tableTheme={effectiveTableTheme}
+            parlorIdentity={parlorIdentity}
+            liveRoom={liveRoom}
+            liveSeatDocs={liveSeatDocs}
+            onOpenLiveLobby={() => {
+              setLiveModalTab('table');
+              setLiveModalOpen(true);
+            }}
+            onLeaveLiveRoom={() => {
+              void handleLeaveLiveRoom();
+            }}
             onLogEvent={handleLogEvent}
             registerGamepadActions={registerGamepadActions}
           />
@@ -893,6 +1042,14 @@ export default function App() {
           setHistoryOpen(false);
           setControlsOpen(true);
         }}
+        parlorIdentity={parlorIdentity}
+        onOpenAccount={() => {
+          setMenuOpen(false);
+          setHistoryOpen(false);
+          setControlsOpen(false);
+          setLiveModalTab('account');
+          setLiveModalOpen(true);
+        }}
         onSelectTableTheme={(theme) =>
           setPrefs((p) => ({ ...p, tableTheme: theme, matchDeckTheme: false }))
         }
@@ -918,6 +1075,26 @@ export default function App() {
         onClear={() => setHistory([])}
       />
       </div>
+
+      <LiveEuchreModal
+        open={liveModalOpen}
+        initialTab={liveModalTab}
+        identity={parlorIdentity}
+        activeRoom={liveRoom}
+        initialInviteCode={pendingInviteCode}
+        defaultStickTheDealer={true}
+        onEnterRoom={handleEnterLiveRoom}
+        onLeaveRoom={() => {
+          setLiveRoomCode(null);
+          setLiveRoom(null);
+          setLiveSeatDocs({});
+          if (window.location.hash.startsWith('#/euchre/')) {
+            window.location.hash = '#/euchre';
+          }
+        }}
+        onClearInviteCode={() => setPendingInviteCode(null)}
+        onClose={() => setLiveModalOpen(false)}
+      />
 
       <ControlsGuideModal
         open={controlsOpen}

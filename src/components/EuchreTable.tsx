@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { BookOpen, Check, RotateCcw, Sparkles, X } from 'lucide-react';
+import { BookOpen, Check, Copy, DoorOpen, RotateCcw, Sparkles, Users, X } from 'lucide-react';
 import type { PlayingCard } from '../engine/decks';
 import {
   EUCHRE_SEAT_META,
@@ -16,6 +16,8 @@ import {
   getCurrentLedSuit,
   getEffectiveSuit,
   getLegalPlays,
+  getOppositeTeam,
+  getSeatTeam,
   isLeftBower,
   isRightBower,
   playEuchreCard,
@@ -24,6 +26,25 @@ import {
   type EuchreState,
   type EuchreSuit,
 } from '../engine/euchreEngine';
+import {
+  advanceLiveTrickOrHand,
+  runHostBotStep,
+  submitLiveBid1,
+  submitLiveBid2,
+  submitLiveCardPlay,
+  submitLiveDealerDiscard,
+  updateLiveStickTheDealer,
+} from '../engine/liveEuchre';
+import {
+  findUserSeat,
+  getCanonicalSeatAtView,
+  getLiveTeamLabel,
+  getPerspectivePan,
+  hydrateEuchreStateForSeat,
+  type LiveEuchreRoomDoc,
+  type LiveEuchreSeatDoc,
+} from '../engine/liveEuchreModel';
+import type { ParlorUserIdentity } from '../engine/parlorAuth';
 import { loadEuchreSession, saveEuchreSession } from '../engine/sessionStorage';
 import { TABLE_THEMES, type TableThemeId } from '../engine/tableThemes';
 import { soundEngine } from '../engine/soundEngine';
@@ -35,6 +56,11 @@ import { TableFrame } from './TableFrame';
 interface EuchreTableProps {
   isActive: boolean;
   tableTheme: TableThemeId;
+  parlorIdentity?: ParlorUserIdentity | null;
+  liveRoom?: LiveEuchreRoomDoc | null;
+  liveSeatDocs?: Partial<Record<EuchreSeat, LiveEuchreSeatDoc | null>>;
+  onOpenLiveLobby?: () => void;
+  onLeaveLiveRoom?: () => void;
   onLogEvent: (category: 'Euchre', summary: string, detail: string) => void;
   registerGamepadActions: (actions: {
     primary: () => void;
@@ -143,32 +169,108 @@ const MiniOpponentFan: React.FC<{
 export const EuchreTable: React.FC<EuchreTableProps> = ({
   isActive,
   tableTheme,
+  parlorIdentity = null,
+  liveRoom = null,
+  liveSeatDocs = {},
+  onOpenLiveLobby,
+  onLeaveLiveRoom,
   onLogEvent,
   registerGamepadActions,
 }) => {
   const isDesktop = useIsDesktop();
-  const [state, setState] = useState<EuchreState>(() => loadEuchreSession() ?? createEuchreMatch());
+  const [soloState, setSoloState] = useState<EuchreState>(() => loadEuchreSession() ?? createEuchreMatch());
   const [goAloneChecked, setGoAloneChecked] = useState(false);
-  const [seatCallouts, setSeatCallouts] = useState<Partial<Record<EuchreSeat, string>>>({});
+  const [soloSeatCallouts, setSoloSeatCallouts] = useState<Partial<Record<EuchreSeat, string>>>({});
   const [rulesOpen, setRulesOpen] = useState(false);
   const [selectedHandIndex, setSelectedHandIndex] = useState(0);
   const [announcement, setAnnouncement] = useState('Euchre table ready.');
+  const [copiedLiveCode, setCopiedLiveCode] = useState(false);
 
   const lastLoggedHandRef = useRef<string | null>(null);
+  const lastHostStepKeyRef = useRef<string | null>(null);
+  const lastLiveSoundVersionRef = useRef<number>(0);
   const rulesModalRef = useRef<HTMLDivElement | null>(null);
   useDialogFocus(rulesOpen, rulesModalRef, () => setRulesOpen(false), true);
 
   const themeConfig = TABLE_THEMES[tableTheme];
 
+  const isLiveMode = Boolean(liveRoom && liveRoom.status !== 'finished');
+  const myUid = parlorIdentity?.uid ?? null;
+  const liveSeatedCanonical =
+    isLiveMode && liveRoom ? findUserSeat(liveRoom.seats, myUid) : null;
+  const myCanonicalSeat: EuchreSeat = liveSeatedCanonical ?? 'south';
+  const isSpectator = isLiveMode && liveSeatedCanonical === null;
+  const isRoomHost = Boolean(isLiveMode && liveRoom && myUid && liveRoom.hostUid === myUid);
+
+  const state = useMemo<EuchreState>(() => {
+    if (isLiveMode && liveRoom) {
+      return hydrateEuchreStateForSeat(liveRoom.publicState, liveSeatDocs);
+    }
+    return soloState;
+  }, [isLiveMode, liveRoom, liveSeatDocs, soloState]);
+
+  const seatCallouts = useMemo(() => {
+    if (isLiveMode && liveRoom) {
+      return liveRoom.publicState.callouts ?? {};
+    }
+    return soloSeatCallouts;
+  }, [isLiveMode, liveRoom, soloSeatCallouts]);
+
+  const myTeam = getSeatTeam(myCanonicalSeat);
+  const oppTeam = getOppositeTeam(myTeam);
+
+  const getSeatLabel = useCallback(
+    (canonicalSeat: EuchreSeat, short = false): string => {
+      if (isLiveMode && liveRoom) {
+        if (!isSpectator && canonicalSeat === myCanonicalSeat) return 'You';
+        return liveRoom.seats[canonicalSeat]?.displayName ?? EUCHRE_SEAT_META[canonicalSeat].name;
+      }
+      return short
+        ? EUCHRE_SEAT_META[canonicalSeat].shortLabel
+        : EUCHRE_SEAT_META[canonicalSeat].name;
+    },
+    [isLiveMode, isSpectator, liveRoom, myCanonicalSeat]
+  );
+
+  const getSeatCardCount = useCallback(
+    (canonicalSeat: EuchreSeat): number => {
+      if (isLiveMode && liveRoom) {
+        return liveRoom.publicState.handCounts[canonicalSeat] ?? state.hands[canonicalSeat].length;
+      }
+      return state.hands[canonicalSeat].length;
+    },
+    [isLiveMode, liveRoom, state.hands]
+  );
+
   useEffect(() => {
-    saveEuchreSession(state);
-  }, [state]);
+    saveEuchreSession(soloState);
+  }, [soloState]);
 
   useEffect(() => {
     if (isActive) {
       soundEngine.setDeckStock('euchre');
     }
   }, [isActive]);
+
+  // Subtle tactile cue when remote players act in a live room
+  useEffect(() => {
+    if (!isLiveMode || !liveRoom) {
+      lastLiveSoundVersionRef.current = 0;
+      return;
+    }
+    if (lastLiveSoundVersionRef.current !== 0 && liveRoom.version > lastLiveSoundVersionRef.current) {
+      const pub = liveRoom.publicState;
+      const actorSeat = pub.currentTrick[pub.currentTrick.length - 1]?.seat ?? pub.turnSeat;
+      const pan = getPerspectivePan(actorSeat, myCanonicalSeat);
+      if (pub.currentTrick.length > 0 && pub.phase === 'playing') {
+        soundEngine.playCardFlip(pan);
+      } else if (pub.phase === 'trick_complete') {
+        soundEngine.playCardFlip(pan);
+        hapticsEngine.pulseCardTap();
+      }
+    }
+    lastLiveSoundVersionRef.current = liveRoom.version;
+  }, [isLiveMode, liveRoom, myCanonicalSeat]);
 
   // Announce updates cleanly for assistive technology
   useEffect(() => {
@@ -190,21 +292,31 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
         onLogEvent(
           'Euchre',
           sum.headline,
-          `${sum.detail} Score: ${state.scores.us}–${state.scores.them}.`
+          `${sum.detail} Score: ${state.scores[myTeam]}–${state.scores[oppTeam]}.`
         );
         soundEngine.playBridgeSpring();
         hapticsEngine.pulseBridgeSnap();
       }
     }
-  }, [onLogEvent, state.lastHandSummary, state.matchId, state.phase, state.scores.them, state.scores.us]);
+  }, [myTeam, onLogEvent, oppTeam, state.lastHandSummary, state.matchId, state.phase, state.scores]);
 
-  // Clear bidding callouts once trick play starts or a fresh hand deals
+  // Clear solo bidding callouts once trick play starts or a fresh hand deals
   useEffect(() => {
-    if (state.phase === 'playing' && state.completedTricks.length === 0 && state.currentTrick.length === 0) {
-      const timer = window.setTimeout(() => setSeatCallouts({}), 900);
+    if (
+      !isLiveMode &&
+      soloState.phase === 'playing' &&
+      soloState.completedTricks.length === 0 &&
+      soloState.currentTrick.length === 0
+    ) {
+      const timer = window.setTimeout(() => setSoloSeatCallouts({}), 900);
       return () => window.clearTimeout(timer);
     }
-  }, [state.completedTricks.length, state.currentTrick.length, state.phase]);
+  }, [
+    isLiveMode,
+    soloState.completedTricks.length,
+    soloState.currentTrick.length,
+    soloState.phase,
+  ]);
 
   // Reset Go Alone checkbox when a new bidding round begins
   useEffect(() => {
@@ -213,54 +325,56 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
     }
   }, [state.handNumber, state.phase, state.biddingPassCount]);
 
+  const bottomHand = isSpectator ? [] : state.hands[myCanonicalSeat];
+
   // Keep keyboard card cursor in bounds
   useEffect(() => {
-    const len = state.hands.south.length;
+    const len = bottomHand.length;
     if (selectedHandIndex >= len) {
       setSelectedHandIndex(Math.max(0, len - 1));
     }
-  }, [selectedHandIndex, state.hands.south.length]);
+  }, [bottomHand.length, selectedHandIndex]);
 
-  const recordSeatCallout = useCallback((seat: EuchreSeat, text: string) => {
-    setSeatCallouts((prev) => ({ ...prev, [seat]: text }));
+  const recordSoloSeatCallout = useCallback((seat: EuchreSeat, text: string) => {
+    setSoloSeatCallouts((prev) => ({ ...prev, [seat]: text }));
   }, []);
 
-  // Automated Parlor Bot turn loop (runs only while Euchre Table is active)
+  // Solo Automated Parlor Bot loop
   useEffect(() => {
-    if (!isActive || rulesOpen) return;
+    if (isLiveMode || !isActive || rulesOpen) return;
 
-    if (state.phase === 'trick_complete') {
+    if (soloState.phase === 'trick_complete') {
       const timer = window.setTimeout(() => {
-        setState((prev) => collectCompletedTrick(prev));
+        setSoloState((prev) => collectCompletedTrick(prev));
       }, 1050);
       return () => window.clearTimeout(timer);
     }
 
-    const isBotTurn = state.turnSeat !== 'south';
+    const isBotTurn = soloState.turnSeat !== 'south';
     if (!isBotTurn) return;
 
     if (
-      state.phase !== 'bidding_r1' &&
-      state.phase !== 'dealer_discard' &&
-      state.phase !== 'bidding_r2' &&
-      state.phase !== 'playing'
+      soloState.phase !== 'bidding_r1' &&
+      soloState.phase !== 'dealer_discard' &&
+      soloState.phase !== 'bidding_r2' &&
+      soloState.phase !== 'playing'
     ) {
       return;
     }
 
-    const delayMs = state.phase === 'dealer_discard' ? 560 : 620;
+    const delayMs = soloState.phase === 'dealer_discard' ? 560 : 620;
     const timer = window.setTimeout(() => {
-      setState((prev) => {
+      setSoloState((prev) => {
         if (prev.turnSeat === 'south') return prev;
         const seat = prev.turnSeat;
 
         if (prev.phase === 'bidding_r1') {
           const decision = decideBotBid1(prev, seat);
           if (decision.type === 'pass') {
-            recordSeatCallout(seat, 'Pass');
+            recordSoloSeatCallout(seat, 'Pass');
             soundEngine.playCardDeal(SEAT_PAN[seat]);
           } else {
-            recordSeatCallout(
+            recordSoloSeatCallout(
               seat,
               `Order ${prev.upcard?.suit ?? ''}${decision.alone ? ' · Alone' : ''}`
             );
@@ -279,10 +393,10 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
         if (prev.phase === 'bidding_r2') {
           const decision = decideBotBid2(prev, seat);
           if (decision.type === 'pass') {
-            recordSeatCallout(seat, 'Pass');
+            recordSoloSeatCallout(seat, 'Pass');
             soundEngine.playCardDeal(SEAT_PAN[seat]);
           } else {
-            recordSeatCallout(
+            recordSoloSeatCallout(
               seat,
               `${decision.suit}${decision.alone ? ' · Alone' : ''}`
             );
@@ -303,101 +417,296 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
     }, delayMs);
 
     return () => window.clearTimeout(timer);
-  }, [isActive, recordSeatCallout, rulesOpen, state.phase, state.turnSeat]);
+  }, [
+    isActive,
+    isLiveMode,
+    recordSoloSeatCallout,
+    rulesOpen,
+    soloState.phase,
+    soloState.turnSeat,
+  ]);
+
+  // Live Host Automated Bot & Trick-Collection Loop
+  useEffect(() => {
+    if (!isLiveMode || !liveRoom || !isRoomHost || !myUid || !isActive || rulesOpen) return;
+
+    const pub = liveRoom.publicState;
+    const isTrickComplete = pub.phase === 'trick_complete';
+    const turnSlot = liveRoom.seats[pub.turnSeat];
+    const isBotTurn =
+      turnSlot?.uid === null &&
+      (pub.phase === 'bidding_r1' ||
+        pub.phase === 'dealer_discard' ||
+        pub.phase === 'bidding_r2' ||
+        pub.phase === 'playing');
+
+    if (!isTrickComplete && !isBotTurn) return;
+    if (isBotTurn && !liveSeatDocs[pub.turnSeat]) return;
+
+    const stepKey = `${liveRoom.roomCode}-v${liveRoom.version}-${pub.phase}-${pub.turnSeat}`;
+    if (lastHostStepKeyRef.current === stepKey) return;
+
+    const delayMs = isTrickComplete ? 1050 : pub.phase === 'dealer_discard' ? 580 : 650;
+    const timer = window.setTimeout(() => {
+      lastHostStepKeyRef.current = stepKey;
+      void runHostBotStep(liveRoom, liveSeatDocs, myUid).catch((err) => {
+        console.warn('Live host bot step failed:', err);
+        lastHostStepKeyRef.current = null;
+      });
+    }, delayMs);
+
+    return () => window.clearTimeout(timer);
+  }, [isActive, isLiveMode, isRoomHost, liveRoom, liveSeatDocs, myUid, rulesOpen]);
 
   const handlePlayerOrderUp = useCallback(() => {
-    setState((prev) => {
+    if (isLiveMode && liveRoom && myUid) {
+      if (
+        isSpectator ||
+        liveRoom.publicState.phase !== 'bidding_r1' ||
+        liveRoom.publicState.turnSeat !== myCanonicalSeat
+      ) {
+        return;
+      }
+      soundEngine.playCardFlip(0);
+      hapticsEngine.pulseCardTap();
+      void submitLiveBid1(liveRoom.roomCode, myUid, liveRoom.version, myCanonicalSeat, {
+        type: 'order_up',
+        alone: goAloneChecked,
+      });
+      return;
+    }
+
+    setSoloState((prev) => {
       if (prev.phase !== 'bidding_r1' || prev.turnSeat !== 'south') return prev;
-      recordSeatCallout('south', `${prev.dealer === 'south' ? 'Pick up' : 'Order up'}${goAloneChecked ? ' · Alone' : ''}`);
+      recordSoloSeatCallout(
+        'south',
+        `${prev.dealer === 'south' ? 'Pick up' : 'Order up'}${goAloneChecked ? ' · Alone' : ''}`
+      );
       soundEngine.playCardFlip(0);
       hapticsEngine.pulseCardTap();
       return bidRound1(prev, 'south', { type: 'order_up', alone: goAloneChecked });
     });
-  }, [goAloneChecked, recordSeatCallout]);
+  }, [
+    goAloneChecked,
+    isLiveMode,
+    isSpectator,
+    liveRoom,
+    myCanonicalSeat,
+    myUid,
+    recordSoloSeatCallout,
+  ]);
 
   const handlePlayerPassR1 = useCallback(() => {
-    setState((prev) => {
+    if (isLiveMode && liveRoom && myUid) {
+      if (
+        isSpectator ||
+        liveRoom.publicState.phase !== 'bidding_r1' ||
+        liveRoom.publicState.turnSeat !== myCanonicalSeat
+      ) {
+        return;
+      }
+      soundEngine.playCardDeal(0);
+      void submitLiveBid1(liveRoom.roomCode, myUid, liveRoom.version, myCanonicalSeat, {
+        type: 'pass',
+      });
+      return;
+    }
+
+    setSoloState((prev) => {
       if (prev.phase !== 'bidding_r1' || prev.turnSeat !== 'south') return prev;
-      recordSeatCallout('south', 'Pass');
+      recordSoloSeatCallout('south', 'Pass');
       soundEngine.playCardDeal(0);
       return bidRound1(prev, 'south', { type: 'pass' });
     });
-  }, [recordSeatCallout]);
+  }, [isLiveMode, isSpectator, liveRoom, myCanonicalSeat, myUid, recordSoloSeatCallout]);
 
   const handlePlayerCallR2 = useCallback(
     (suit: EuchreSuit) => {
-      setState((prev) => {
+      if (isLiveMode && liveRoom && myUid) {
+        if (
+          isSpectator ||
+          liveRoom.publicState.phase !== 'bidding_r2' ||
+          liveRoom.publicState.turnSeat !== myCanonicalSeat
+        ) {
+          return;
+        }
+        soundEngine.playCardFlip(0);
+        hapticsEngine.pulseCardTap();
+        void submitLiveBid2(liveRoom.roomCode, myUid, liveRoom.version, myCanonicalSeat, {
+          type: 'call',
+          suit,
+          alone: goAloneChecked,
+        });
+        return;
+      }
+
+      setSoloState((prev) => {
         if (prev.phase !== 'bidding_r2' || prev.turnSeat !== 'south') return prev;
-        recordSeatCallout('south', `${suit}${goAloneChecked ? ' · Alone' : ''}`);
+        recordSoloSeatCallout('south', `${suit}${goAloneChecked ? ' · Alone' : ''}`);
         soundEngine.playCardFlip(0);
         hapticsEngine.pulseCardTap();
         return bidRound2(prev, 'south', { type: 'call', suit, alone: goAloneChecked });
       });
     },
-    [goAloneChecked, recordSeatCallout]
+    [
+      goAloneChecked,
+      isLiveMode,
+      isSpectator,
+      liveRoom,
+      myCanonicalSeat,
+      myUid,
+      recordSoloSeatCallout,
+    ]
   );
 
   const handlePlayerPassR2 = useCallback(() => {
-    setState((prev) => {
+    if (isLiveMode && liveRoom && myUid) {
+      const pub = liveRoom.publicState;
+      if (isSpectator || pub.phase !== 'bidding_r2' || pub.turnSeat !== myCanonicalSeat) return;
+      if (pub.dealer === myCanonicalSeat && pub.options.stickTheDealer) return;
+      soundEngine.playCardDeal(0);
+      void submitLiveBid2(liveRoom.roomCode, myUid, liveRoom.version, myCanonicalSeat, {
+        type: 'pass',
+      });
+      return;
+    }
+
+    setSoloState((prev) => {
       if (prev.phase !== 'bidding_r2' || prev.turnSeat !== 'south') return prev;
       if (prev.dealer === 'south' && prev.options.stickTheDealer) return prev;
-      recordSeatCallout('south', 'Pass');
+      recordSoloSeatCallout('south', 'Pass');
       soundEngine.playCardDeal(0);
       return bidRound2(prev, 'south', { type: 'pass' });
     });
-  }, [recordSeatCallout]);
+  }, [isLiveMode, isSpectator, liveRoom, myCanonicalSeat, myUid, recordSoloSeatCallout]);
 
-  const handlePlayerCardAction = useCallback((card: PlayingCard) => {
-    setState((prev) => {
-      if (prev.turnSeat !== 'south') return prev;
-      if (prev.phase === 'dealer_discard' && prev.dealer === 'south') {
-        soundEngine.playCardDeal(0);
-        hapticsEngine.pulseCardTap();
-        return discardDealerCard(prev, 'south', card.id);
+  const handlePlayerCardAction = useCallback(
+    (card: PlayingCard) => {
+      if (isLiveMode && liveRoom && myUid) {
+        const pub = liveRoom.publicState;
+        if (isSpectator || pub.turnSeat !== myCanonicalSeat) return;
+        if (pub.phase === 'dealer_discard' && pub.dealer === myCanonicalSeat) {
+          soundEngine.playCardDeal(0);
+          hapticsEngine.pulseCardTap();
+          void submitLiveDealerDiscard(
+            liveRoom.roomCode,
+            myUid,
+            liveRoom.version,
+            myCanonicalSeat,
+            card.id
+          );
+          return;
+        }
+        if (pub.phase === 'playing') {
+          const led = getCurrentLedSuit(state);
+          const legal = getLegalPlays(bottomHand, led, state.trump);
+          if (!legal.some((c) => c.id === card.id)) return;
+          soundEngine.playCardFlip(0);
+          hapticsEngine.pulseCardTap();
+          void submitLiveCardPlay(
+            liveRoom.roomCode,
+            myUid,
+            liveRoom.version,
+            myCanonicalSeat,
+            card.id
+          );
+        }
+        return;
       }
-      if (prev.phase === 'playing') {
-        const led = getCurrentLedSuit(prev);
-        const legal = getLegalPlays(prev.hands.south, led, prev.trump);
-        if (!legal.some((c) => c.id === card.id)) return prev;
-        soundEngine.playCardFlip(0);
-        hapticsEngine.pulseCardTap();
-        return playEuchreCard(prev, 'south', card.id);
-      }
-      return prev;
-    });
-  }, []);
+
+      setSoloState((prev) => {
+        if (prev.turnSeat !== 'south') return prev;
+        if (prev.phase === 'dealer_discard' && prev.dealer === 'south') {
+          soundEngine.playCardDeal(0);
+          hapticsEngine.pulseCardTap();
+          return discardDealerCard(prev, 'south', card.id);
+        }
+        if (prev.phase === 'playing') {
+          const led = getCurrentLedSuit(prev);
+          const legal = getLegalPlays(prev.hands.south, led, prev.trump);
+          if (!legal.some((c) => c.id === card.id)) return prev;
+          soundEngine.playCardFlip(0);
+          hapticsEngine.pulseCardTap();
+          return playEuchreCard(prev, 'south', card.id);
+        }
+        return prev;
+      });
+    },
+    [bottomHand, isLiveMode, isSpectator, liveRoom, myCanonicalSeat, myUid, state]
+  );
 
   const handleAdvanceTrickOrHand = useCallback(() => {
-    setState((prev) => {
+    if (isLiveMode && liveRoom && myUid) {
+      const pub = liveRoom.publicState;
+      if (pub.phase === 'trick_complete') {
+        if (isRoomHost || pub.lastTrickWinner === myCanonicalSeat) {
+          void advanceLiveTrickOrHand(liveRoom.roomCode, myUid, liveRoom.version, false);
+        }
+        return;
+      }
+      if ((pub.phase === 'hand_complete' || pub.phase === 'match_complete') && isRoomHost) {
+        soundEngine.playDeckSplit();
+        hapticsEngine.pulseDeckTension(0.45);
+        void advanceLiveTrickOrHand(
+          liveRoom.roomCode,
+          myUid,
+          liveRoom.version,
+          pub.phase === 'match_complete'
+        );
+      }
+      return;
+    }
+
+    setSoloState((prev) => {
       if (prev.phase === 'trick_complete') {
         return collectCompletedTrick(prev);
       }
       if (prev.phase === 'hand_complete') {
-        setSeatCallouts({});
+        setSoloSeatCallouts({});
         soundEngine.playDeckSplit();
         hapticsEngine.pulseDeckTension(0.45);
         return startNextHand(prev);
       }
       if (prev.phase === 'match_complete') {
-        setSeatCallouts({});
+        setSoloSeatCallouts({});
         soundEngine.playDeckSplit();
         hapticsEngine.pulseDeckTension(0.5);
         return createEuchreMatch({ options: prev.options });
       }
       return prev;
     });
-  }, []);
+  }, [isLiveMode, isRoomHost, liveRoom, myCanonicalSeat, myUid]);
 
   const handleNewMatch = useCallback(() => {
-    setSeatCallouts({});
+    if (isLiveMode && liveRoom && myUid) {
+      if (!isRoomHost) return;
+      setGoAloneChecked(false);
+      soundEngine.playDeckSplit();
+      hapticsEngine.pulseDeckTension(0.45);
+      void advanceLiveTrickOrHand(liveRoom.roomCode, myUid, liveRoom.version, true);
+      return;
+    }
+
+    setSoloSeatCallouts({});
     setGoAloneChecked(false);
     soundEngine.playDeckSplit();
     hapticsEngine.pulseDeckTension(0.45);
-    setState((prev) => createEuchreMatch({ options: prev.options }));
-  }, []);
+    setSoloState((prev) => createEuchreMatch({ options: prev.options }));
+  }, [isLiveMode, isRoomHost, liveRoom, myUid]);
 
   const handleToggleStickTheDealer = useCallback(() => {
-    setState((prev) => ({
+    if (isLiveMode && liveRoom) {
+      if (!isRoomHost) return;
+      soundEngine.playCardDeal(0);
+      void updateLiveStickTheDealer(
+        liveRoom.roomCode,
+        liveRoom.version,
+        !liveRoom.publicState.options.stickTheDealer
+      );
+      return;
+    }
+
+    setSoloState((prev) => ({
       ...prev,
       options: {
         ...prev.options,
@@ -405,19 +714,19 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
       },
     }));
     soundEngine.playCardDeal(0);
-  }, []);
+  }, [isLiveMode, isRoomHost, liveRoom]);
 
-  const southHand = state.hands.south;
+  const isMyTurn = !isSpectator && state.turnSeat === myCanonicalSeat;
   const ledSuit = getCurrentLedSuit(state);
   const legalPlayIds = useMemo(() => {
-    if (state.phase === 'dealer_discard' && state.turnSeat === 'south') {
-      return new Set(southHand.map((c) => c.id));
+    if (state.phase === 'dealer_discard' && isMyTurn && state.dealer === myCanonicalSeat) {
+      return new Set(bottomHand.map((c) => c.id));
     }
-    if (state.phase === 'playing' && state.turnSeat === 'south') {
-      return new Set(getLegalPlays(southHand, ledSuit, state.trump).map((c) => c.id));
+    if (state.phase === 'playing' && isMyTurn) {
+      return new Set(getLegalPlays(bottomHand, ledSuit, state.trump).map((c) => c.id));
     }
     return new Set<string>();
-  }, [ledSuit, southHand, state.phase, state.trump, state.turnSeat]);
+  }, [bottomHand, isMyTurn, ledSuit, myCanonicalSeat, state.dealer, state.phase, state.trump]);
 
   // Register Gamepad actions when Euchre table is active
   useEffect(() => {
@@ -428,18 +737,18 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
           handleAdvanceTrickOrHand();
           return;
         }
-        if (state.turnSeat !== 'south') return;
+        if (!isMyTurn) return;
         if (state.phase === 'bidding_r1') {
           handlePlayerOrderUp();
           return;
         }
         if (state.phase === 'playing' || state.phase === 'dealer_discard') {
-          const target = southHand[selectedHandIndex] ?? southHand[0];
+          const target = bottomHand[selectedHandIndex] ?? bottomHand[0];
           if (target) handlePlayerCardAction(target);
         }
       },
       secondary: () => {
-        if (state.turnSeat !== 'south') return;
+        if (!isMyTurn) return;
         if (state.phase === 'bidding_r1') handlePlayerPassR1();
         else if (state.phase === 'bidding_r2') handlePlayerPassR2();
       },
@@ -450,17 +759,18 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
       },
       reset: () => handleNewMatch(),
       dpadLeft: () => {
-        if (southHand.length > 0) {
-          setSelectedHandIndex((i) => (i - 1 + southHand.length) % southHand.length);
+        if (bottomHand.length > 0) {
+          setSelectedHandIndex((i) => (i - 1 + bottomHand.length) % bottomHand.length);
         }
       },
       dpadRight: () => {
-        if (southHand.length > 0) {
-          setSelectedHandIndex((i) => (i + 1) % southHand.length);
+        if (bottomHand.length > 0) {
+          setSelectedHandIndex((i) => (i + 1) % bottomHand.length);
         }
       },
     });
   }, [
+    bottomHand,
     handleAdvanceTrickOrHand,
     handleNewMatch,
     handlePlayerCardAction,
@@ -468,11 +778,10 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
     handlePlayerPassR1,
     handlePlayerPassR2,
     isActive,
+    isMyTurn,
     registerGamepadActions,
     selectedHandIndex,
-    southHand,
     state.phase,
-    state.turnSeat,
   ]);
 
   // Keyboard shortcuts while Euchre Table is active (1–6 plays card, ArrowLeft/Right selects, P passes, Enter confirms)
@@ -487,7 +796,7 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
       const key = e.key.toLowerCase();
       if (key >= '1' && key <= '6') {
         const idx = Number(key) - 1;
-        const card = southHand[idx];
+        const card = bottomHand[idx];
         if (card) {
           e.preventDefault();
           setSelectedHandIndex(idx);
@@ -496,18 +805,18 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
         return;
       }
 
-      if (e.key === 'ArrowLeft' && southHand.length > 0) {
+      if (e.key === 'ArrowLeft' && bottomHand.length > 0) {
         e.preventDefault();
-        setSelectedHandIndex((i) => (i - 1 + southHand.length) % southHand.length);
+        setSelectedHandIndex((i) => (i - 1 + bottomHand.length) % bottomHand.length);
         return;
       }
-      if (e.key === 'ArrowRight' && southHand.length > 0) {
+      if (e.key === 'ArrowRight' && bottomHand.length > 0) {
         e.preventDefault();
-        setSelectedHandIndex((i) => (i + 1) % southHand.length);
+        setSelectedHandIndex((i) => (i + 1) % bottomHand.length);
         return;
       }
 
-      if (key === 'p' && state.turnSeat === 'south') {
+      if (key === 'p' && isMyTurn) {
         if (state.phase === 'bidding_r1') {
           e.preventDefault();
           handlePlayerPassR1();
@@ -527,10 +836,10 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
           e.preventDefault();
           handleAdvanceTrickOrHand();
         } else if (
-          state.turnSeat === 'south' &&
+          isMyTurn &&
           (state.phase === 'playing' || state.phase === 'dealer_discard')
         ) {
-          const card = southHand[selectedHandIndex];
+          const card = bottomHand[selectedHandIndex];
           if (card) {
             e.preventDefault();
             handlePlayerCardAction(card);
@@ -542,73 +851,98 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [
+    bottomHand,
     handleAdvanceTrickOrHand,
     handlePlayerCardAction,
     handlePlayerPassR1,
     handlePlayerPassR2,
     isActive,
+    isMyTurn,
     rulesOpen,
     selectedHandIndex,
-    southHand,
     state.phase,
-    state.turnSeat,
   ]);
 
-  const southPrompt = useMemo(() => {
+  const myTeamLabel = useMemo(() => {
+    if (isLiveMode && liveRoom) {
+      return getLiveTeamLabel(myTeam, liveRoom.seats, isSpectator ? null : myCanonicalSeat);
+    }
+    return 'You & Aunt Rue';
+  }, [isLiveMode, isSpectator, liveRoom, myCanonicalSeat, myTeam]);
+
+  const oppTeamLabel = useMemo(() => {
+    if (isLiveMode && liveRoom) {
+      return getLiveTeamLabel(oppTeam, liveRoom.seats, isSpectator ? null : myCanonicalSeat);
+    }
+    return 'Silas & Mrs. Vale';
+  }, [isLiveMode, isSpectator, liveRoom, myCanonicalSeat, oppTeam]);
+
+  const bottomPrompt = useMemo(() => {
+    const turnName = getSeatLabel(state.turnSeat);
+    const dealerName = getSeatLabel(state.dealer, true);
+
     if (state.phase === 'bidding_r1') {
-      return state.turnSeat === 'south'
-        ? state.dealer === 'south'
+      return isMyTurn
+        ? state.dealer === myCanonicalSeat
           ? `Your call — pick up ${state.upcard?.name ?? ''} or pass`
-          : `Your bid — order ${state.upcard?.name ?? ''} up to ${EUCHRE_SEAT_META[state.dealer].shortLabel} or pass`
-        : `${EUCHRE_SEAT_META[state.turnSeat].name} is considering ${state.upcard?.name ?? 'the turn-up'}…`;
+          : `Your bid — order ${state.upcard?.name ?? ''} up to ${dealerName} or pass`
+        : `${turnName} is considering ${state.upcard?.name ?? 'the turn-up'}…`;
     }
     if (state.phase === 'dealer_discard') {
-      return state.turnSeat === 'south'
+      return isMyTurn
         ? 'Choose 1 card from your hand below to discard into the kitty'
-        : `${EUCHRE_SEAT_META[state.dealer].name} is choosing a discard…`;
+        : `${getSeatLabel(state.dealer)} is choosing a discard…`;
     }
     if (state.phase === 'bidding_r2') {
-      if (state.turnSeat === 'south') {
-        return state.dealer === 'south' && state.options.stickTheDealer
+      if (isMyTurn) {
+        return state.dealer === myCanonicalSeat && state.options.stickTheDealer
           ? `Stick the Dealer — choose a trump suit other than ${state.turnedDownSuit}`
           : `Name any trump suit other than ${state.turnedDownSuit}, or pass`;
       }
-      return `${EUCHRE_SEAT_META[state.turnSeat].name} is considering trump…`;
+      return `${turnName} is considering trump…`;
     }
     if (state.phase === 'playing') {
-      if (state.sittingOutSeat === 'south') {
-        return `${EUCHRE_SEAT_META[state.aloneSeat!].name} is going alone — sitting this hand out`;
+      if (!isSpectator && state.sittingOutSeat === myCanonicalSeat && state.aloneSeat) {
+        return `${getSeatLabel(state.aloneSeat)} is going alone — sitting this hand out`;
       }
-      if (state.turnSeat === 'south') {
+      if (isMyTurn) {
         if (!ledSuit) return 'Your lead — play any card from your hand';
-        const hasLed = southHand.some((c) => getEffectiveSuit(c, state.trump) === ledSuit);
+        const hasLed = bottomHand.some((c) => getEffectiveSuit(c, state.trump) === ledSuit);
         return hasLed
           ? `Follow suit — play a ${ledSuit} card`
           : `Void in ${ledSuit} — trump or discard any card`;
       }
-      return `Waiting for ${EUCHRE_SEAT_META[state.turnSeat].name}…`;
+      return `Waiting for ${turnName}…`;
     }
     if (state.phase === 'trick_complete' && state.lastTrickWinner) {
-      return `${EUCHRE_SEAT_META[state.lastTrickWinner].name} takes the trick`;
+      return `${getSeatLabel(state.lastTrickWinner)} takes the trick`;
     }
     if (state.phase === 'hand_complete' && state.lastHandSummary) {
       return state.lastHandSummary.headline;
     }
     if (state.phase === 'match_complete') {
-      return state.matchWinner === 'us'
-        ? 'Victory — Your partnership reached 10 points'
-        : 'Match Complete — Silas Pike & Mrs. Vale reached 10 points';
+      return state.matchWinner === myTeam
+        ? `Victory — ${myTeamLabel} reached ${state.options.targetScore} points`
+        : `Match Complete — ${oppTeamLabel} reached ${state.options.targetScore} points`;
     }
     return '';
   }, [
+    bottomHand,
+    getSeatLabel,
+    isMyTurn,
+    isSpectator,
     ledSuit,
-    southHand,
+    myCanonicalSeat,
+    myTeam,
+    myTeamLabel,
+    oppTeamLabel,
     state.aloneSeat,
     state.dealer,
     state.lastHandSummary,
     state.lastTrickWinner,
     state.matchWinner,
     state.options.stickTheDealer,
+    state.options.targetScore,
     state.phase,
     state.sittingOutSeat,
     state.trump,
@@ -627,21 +961,29 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
 
   const handScale = isDesktop ? 0.66 : 0.48;
   const handOverlapPx = isDesktop
-    ? southHand.length > 5
+    ? bottomHand.length > 5
       ? -28
       : -18
-    : southHand.length > 5
+    : bottomHand.length > 5
       ? -40
       : -32;
   const trickScale = isDesktop ? 0.56 : 0.44;
   const upcardScale = isDesktop ? 0.6 : 0.5;
 
-  const isSouthPlayingTurn =
-    state.turnSeat === 'south' &&
-    (state.phase === 'playing' || (state.phase === 'dealer_discard' && state.dealer === 'south'));
+  const isBottomPlayingTurn =
+    isMyTurn &&
+    (state.phase === 'playing' || (state.phase === 'dealer_discard' && state.dealer === myCanonicalSeat));
 
-  const renderSeatPlate = (seat: Exclude<EuchreSeat, 'south'>, compact = false) => {
-    const meta = EUCHRE_SEAT_META[seat];
+  const topSeat = getCanonicalSeatAtView('top', myCanonicalSeat);
+  const leftSeat = getCanonicalSeatAtView('left', myCanonicalSeat);
+  const rightSeat = getCanonicalSeatAtView('right', myCanonicalSeat);
+  const bottomSeat = myCanonicalSeat;
+
+  const renderSeatPlate = (
+    seat: EuchreSeat,
+    viewPosition: 'top' | 'left' | 'right',
+    compact = false
+  ) => {
     const isTurn =
       state.turnSeat === seat &&
       state.phase !== 'trick_complete' &&
@@ -651,6 +993,11 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
     const isMaker = state.makerSeat === seat;
     const isSittingOut = state.sittingOutSeat === seat;
     const callout = seatCallouts[seat];
+    const displayName = getSeatLabel(seat);
+    const dirLabel = seat.charAt(0).toUpperCase() + seat.slice(1);
+    const roleLabel =
+      viewPosition === 'top' ? `Partner · ${dirLabel}` : dirLabel;
+    const isBotSlot = isLiveMode && liveRoom ? liveRoom.seats[seat]?.isBot : true;
 
     return (
       <div
@@ -659,7 +1006,7 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
         }`}
       >
         <MiniOpponentFan
-          count={state.hands[seat].length}
+          count={getSeatCardCount(seat)}
           orientation={compact ? 'vertical' : 'horizontal'}
           dimmed={isSittingOut}
         />
@@ -671,11 +1018,12 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
           }`}
         >
           <p className="font-display text-xs sm:text-sm font-semibold text-[#FAF7F0]">
-            {meta.name}
+            {displayName}
           </p>
         </div>
         <p className="mt-0.5 font-mono text-[10px] tracking-[0.08em] text-[#B9C8C0]">
-          {meta.role}
+          {roleLabel}
+          {isLiveMode && isBotSlot ? ' · Bot' : ''}
           {isDealer ? ' · Dealer' : ''}
           {isMaker ? ` · ${state.aloneSeat === seat ? 'Alone' : 'Maker'}` : ''}
         </p>
@@ -728,6 +1076,12 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
     );
   };
 
+  const hostName =
+    isLiveMode && liveRoom
+      ? liveRoom.seats[findUserSeat(liveRoom.seats, liveRoom.hostUid) ?? 'south']?.displayName ??
+        'Host'
+      : '';
+
   return (
     <div className="flex flex-col gap-3.5 sm:gap-4" data-testid="euchre-table">
       {isActive && (
@@ -743,17 +1097,17 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
           data-testid="euchre-scoreboard"
         >
           <span className="font-medium text-[#FAF7F0]">
-            You &amp; Aunt Rue{' '}
+            {myTeamLabel}{' '}
             <strong className="ml-1 font-mono text-sm sm:text-base text-[#F4D898] tabular-nums">
-              {state.scores.us}
+              {state.scores[myTeam]}
             </strong>
             <span className="font-mono text-xs text-[#B9C8C0]">/{state.options.targetScore}</span>
           </span>
           <span aria-hidden="true" className="text-[#C89B54]/55">·</span>
           <span className="font-medium text-[#E4DFD4]">
-            Silas &amp; Mrs. Vale{' '}
+            {oppTeamLabel}{' '}
             <strong className="ml-1 font-mono text-sm sm:text-base text-[#FAF7F0] tabular-nums">
-              {state.scores.them}
+              {state.scores[oppTeam]}
             </strong>
             <span className="font-mono text-xs text-[#B9C8C0]">/{state.options.targetScore}</span>
           </span>
@@ -768,24 +1122,87 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
                 <EuchreSuitGlyph suit={state.trump} className="h-3.5 w-3.5" />
                 <span>
                   {state.trump} trump
-                  {state.aloneSeat ? ` (${EUCHRE_SEAT_META[state.aloneSeat].shortLabel} alone)` : ''}
+                  {state.aloneSeat
+                    ? ` (${getSeatLabel(state.aloneSeat, true)} alone)`
+                    : ''}
                 </span>
               </span>
               <span aria-hidden="true" className="text-[#C89B54]/55">·</span>
               <span className="font-mono text-xs text-[#DCE6E0] tabular-nums">
-                Tricks {state.tricksWon.us}–{state.tricksWon.them}
+                Tricks {state.tricksWon[myTeam]}–{state.tricksWon[oppTeam]}
               </span>
             </>
           )}
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {onOpenLiveLobby && (
+            <button
+              type="button"
+              onClick={onOpenLiveLobby}
+              data-testid="euchre-live-lobby-btn"
+              className={`rr-btn-secondary min-h-[40px] px-3 py-1.5 text-xs ${
+                isLiveMode ? '!border-[#C89B54]/70 !text-[#F4D898]' : ''
+              }`}
+            >
+              <Users className="h-3.5 w-3.5 text-[#E6C580]" aria-hidden="true" />
+              <span>
+                {isLiveMode && liveRoom
+                  ? `Live ${liveRoom.roomCode} (${liveRoom.memberUids.length}/4)`
+                  : 'Live Table'}
+              </span>
+            </button>
+          )}
+
+          {isLiveMode && liveRoom && (
+            <>
+              <button
+                type="button"
+                onClick={async () => {
+                  const url = `${window.location.origin}${window.location.pathname}#/euchre/${liveRoom.roomCode}`;
+                  try {
+                    await navigator.clipboard.writeText(url);
+                    setCopiedLiveCode(true);
+                    window.setTimeout(() => setCopiedLiveCode(false), 1800);
+                  } catch {
+                    // Ignore clipboard fallback
+                  }
+                }}
+                className="rr-btn-ghost min-h-[40px] px-2.5 py-1.5 text-xs"
+                title={`Copy invite link for room ${liveRoom.roomCode}`}
+              >
+                {copiedLiveCode ? (
+                  <Check className="h-3.5 w-3.5 text-[#E6C580]" aria-hidden="true" />
+                ) : (
+                  <Copy className="h-3.5 w-3.5 text-[#E6C580]" aria-hidden="true" />
+                )}
+                <span>{copiedLiveCode ? 'Copied' : 'Invite'}</span>
+              </button>
+
+              {onLeaveLiveRoom && (
+                <button
+                  type="button"
+                  onClick={onLeaveLiveRoom}
+                  className="rr-btn-ghost min-h-[40px] px-2.5 py-1.5 text-xs text-[#F4A894]"
+                >
+                  <DoorOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Leave</span>
+                </button>
+              )}
+            </>
+          )}
+
           <button
             type="button"
             onClick={handleToggleStickTheDealer}
+            disabled={isLiveMode && !isRoomHost}
             aria-pressed={state.options.stickTheDealer}
-            title="When enabled, the dealer cannot pass a second round and must name trump"
-            className={`rr-btn-secondary min-h-[40px] px-3 py-1.5 text-xs ${
+            title={
+              isLiveMode && !isRoomHost
+                ? 'Only the table host can toggle Stick the Dealer'
+                : 'When enabled, the dealer cannot pass a second round and must name trump'
+            }
+            className={`rr-btn-secondary min-h-[40px] px-3 py-1.5 text-xs disabled:opacity-50 ${
               state.options.stickTheDealer
                 ? '!border-[#C89B54]/65 !text-[#F4D898]'
                 : ''
@@ -806,33 +1223,35 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
             <span>Rules</span>
           </button>
 
-          <button
-            type="button"
-            onClick={handleNewMatch}
-            className="rr-btn-ghost min-h-[40px] px-3 py-1.5 text-xs"
-          >
-            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>New Match</span>
-          </button>
+          {(!isLiveMode || isRoomHost) && (
+            <button
+              type="button"
+              onClick={handleNewMatch}
+              className="rr-btn-ghost min-h-[40px] px-3 py-1.5 text-xs"
+            >
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>New Match</span>
+            </button>
+          )}
         </div>
       </div>
 
       {/* Main Felt Parlor Table */}
       <TableFrame theme={tableTheme} ariaLabel="Four-seat Euchre table">
         <div className="flex flex-col justify-between gap-4 sm:gap-5">
-          {/* North Partner Seat */}
+          {/* Top Partner Seat */}
           <div className="flex justify-center">
-            {renderSeatPlate('north')}
+            {renderSeatPlate(topSeat, 'top')}
           </div>
 
-          {/* Middle Tier: West Opponent — Center Felt Arena — East Opponent */}
+          {/* Middle Tier: Left Opponent — Center Felt Arena — Right Opponent */}
           <div className="grid grid-cols-2 items-center gap-3 md:grid-cols-[136px_1fr_136px] md:gap-4">
             <div className="order-1 flex justify-center md:order-1">
-              {renderSeatPlate('west', true)}
+              {renderSeatPlate(leftSeat, 'left', true)}
             </div>
 
             <div className="order-2 flex justify-center md:order-3">
-              {renderSeatPlate('east', true)}
+              {renderSeatPlate(rightSeat, 'right', true)}
             </div>
 
             {/* Center Trick & Bidding Arena */}
@@ -859,7 +1278,7 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
                         <CardBackArt deckType="euchre" className="relative h-full w-full shadow-[0_10px_20px_rgba(0,0,0,0.45)]" />
                       </div>
                       <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#B9C8C0]">
-                        Kitty ({state.kitty.length})
+                        Kitty ({isLiveMode && liveRoom ? liveRoom.publicState.kittyCount : state.kitty.length})
                       </span>
                     </div>
 
@@ -873,7 +1292,7 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
                     </div>
                   </div>
 
-                  {state.turnSeat === 'south' ? (
+                  {isMyTurn ? (
                     <div className="flex flex-col items-center gap-2.5">
                       <div className="flex flex-wrap items-center justify-center gap-2.5">
                         <button
@@ -884,7 +1303,7 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
                         >
                           <EuchreSuitGlyph suit={state.upcard.suit} className="h-4 w-4" />
                           <span>
-                            {state.dealer === 'south'
+                            {state.dealer === myCanonicalSeat
                               ? `Pick Up ${state.upcard.suit}`
                               : `Order Up ${state.upcard.suit}`}
                           </span>
@@ -909,7 +1328,7 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
                       </label>
                     </div>
                   ) : (
-                    <p className="font-display text-sm text-[#E8DFCB]">{southPrompt}</p>
+                    <p className="font-display text-sm text-[#E8DFCB]">{bottomPrompt}</p>
                   )}
                 </div>
               )}
@@ -921,7 +1340,7 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
                   <h2 className="font-display text-lg font-semibold text-[#FAF7F0]">
                     {state.trump} is Trump
                   </h2>
-                  <p className="text-xs sm:text-sm text-[#DCE6E0]">{southPrompt}</p>
+                  <p className="text-xs sm:text-sm text-[#DCE6E0]">{bottomPrompt}</p>
                 </div>
               )}
 
@@ -931,7 +1350,7 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
                   <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#B9C8C0]">
                     Round 2 · {state.turnedDownSuit} Turned Down
                   </p>
-                  {state.turnSeat === 'south' ? (
+                  {isMyTurn ? (
                     <div className="flex flex-col items-center gap-3">
                       <div className="flex flex-wrap items-center justify-center gap-2">
                         {EUCHRE_SUITS.filter((s) => s !== state.turnedDownSuit).map((suit) => (
@@ -946,7 +1365,7 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
                             <span>{suit}</span>
                           </button>
                         ))}
-                        {!(state.dealer === 'south' && state.options.stickTheDealer) && (
+                        {!(state.dealer === myCanonicalSeat && state.options.stickTheDealer) && (
                           <button
                             type="button"
                             onClick={handlePlayerPassR2}
@@ -966,14 +1385,14 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
                         />
                         <span>Go Alone (partner sits out)</span>
                       </label>
-                      {state.dealer === 'south' && state.options.stickTheDealer && (
+                      {state.dealer === myCanonicalSeat && state.options.stickTheDealer && (
                         <p className="text-[11px] text-[#F4D898]">
                           Stick the Dealer is active — choose one of the three remaining suits.
                         </p>
                       )}
                     </div>
                   ) : (
-                    <p className="font-display text-sm text-[#E8DFCB]">{southPrompt}</p>
+                    <p className="font-display text-sm text-[#E8DFCB]">{bottomPrompt}</p>
                   )}
                 </div>
               )}
@@ -999,10 +1418,10 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
                       </div>
                     )}
 
-                    {renderTrickSlot('north', 'left-1/2 top-0 -translate-x-1/2')}
-                    {renderTrickSlot('west', 'left-0 top-1/2 -translate-y-1/2')}
-                    {renderTrickSlot('east', 'right-0 top-1/2 -translate-y-1/2')}
-                    {renderTrickSlot('south', 'left-1/2 bottom-0 -translate-x-1/2')}
+                    {renderTrickSlot(topSeat, 'left-1/2 top-0 -translate-x-1/2')}
+                    {renderTrickSlot(leftSeat, 'left-0 top-1/2 -translate-y-1/2')}
+                    {renderTrickSlot(rightSeat, 'right-0 top-1/2 -translate-y-1/2')}
+                    {renderTrickSlot(bottomSeat, 'left-1/2 bottom-0 -translate-x-1/2')}
                   </div>
 
                   {state.phase === 'trick_complete' && state.lastTrickWinner ? (
@@ -1011,9 +1430,13 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
                       onClick={handleAdvanceTrickOrHand}
                       className="mt-1 inline-flex min-h-[36px] items-center gap-2 font-mono text-[11px] uppercase tracking-[0.12em] text-[#F4D898] hover:text-[#FAF7F0] transition-colors"
                     >
-                      <span>{EUCHRE_SEAT_META[state.lastTrickWinner].name} won the trick</span>
-                      <span aria-hidden="true" className="text-[#C89B54]">·</span>
-                      <span className="underline underline-offset-4">Continue</span>
+                      <span>{getSeatLabel(state.lastTrickWinner)} won the trick</span>
+                      {(!isLiveMode || isRoomHost || state.lastTrickWinner === myCanonicalSeat) && (
+                        <>
+                          <span aria-hidden="true" className="text-[#C89B54]">·</span>
+                          <span className="underline underline-offset-4">Continue</span>
+                        </>
+                      )}
                     </button>
                   ) : (
                     <p className="font-mono text-[11px] text-[#B9C8C0] tabular-nums">
@@ -1042,9 +1465,9 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
                       </p>
                       <h2 className="mt-1 font-display text-xl sm:text-2xl font-semibold text-[#FAF7F0]">
                         {state.phase === 'match_complete'
-                          ? state.matchWinner === 'us'
-                            ? 'Your Partnership Wins!'
-                            : 'Silas Pike & Mrs. Vale Win'
+                          ? state.matchWinner === myTeam
+                            ? `${myTeamLabel} Win!`
+                            : `${oppTeamLabel} Win`
                           : state.lastHandSummary.headline}
                       </h2>
                     </div>
@@ -1055,34 +1478,40 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
 
                     <div className="flex flex-wrap items-center justify-center gap-2 font-mono text-xs text-[#F4D898] tabular-nums">
                       <span>
-                        Score: {state.scores.us} – {state.scores.them}
+                        Score: {state.scores[myTeam]} – {state.scores[oppTeam]}
                       </span>
                       <span aria-hidden="true" className="text-[#C89B54]/55">·</span>
                       <span>
-                        Tricks: {state.lastHandSummary.tricksWon.us} –{' '}
-                        {state.lastHandSummary.tricksWon.them}
+                        Tricks: {state.lastHandSummary.tricksWon[myTeam]} –{' '}
+                        {state.lastHandSummary.tricksWon[oppTeam]}
                       </span>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={handleAdvanceTrickOrHand}
-                      data-testid="euchre-next-hand-btn"
-                      className="rr-btn-primary mt-1 min-h-[42px] px-5 py-2.5 text-sm"
-                    >
-                      {state.phase === 'match_complete' ? 'Play New Match' : 'Deal Next Hand'}
-                    </button>
+                    {!isLiveMode || isRoomHost ? (
+                      <button
+                        type="button"
+                        onClick={handleAdvanceTrickOrHand}
+                        data-testid="euchre-next-hand-btn"
+                        className="rr-btn-primary mt-1 min-h-[42px] px-5 py-2.5 text-sm"
+                      >
+                        {state.phase === 'match_complete' ? 'Play New Match' : 'Deal Next Hand'}
+                      </button>
+                    ) : (
+                      <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.12em] text-[#E6C580]">
+                        Waiting for {hostName} to deal…
+                      </p>
+                    )}
                   </div>
                 )}
             </div>
           </div>
 
-          {/* South (You) Hand & Turn Prompt */}
+          {/* Bottom (You) Hand & Turn Prompt */}
           <div className="flex flex-col items-center gap-2.5 pt-1">
             <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-0.5 text-center">
               <span
                 className={`font-display text-sm font-semibold text-[#FAF7F0] border-b pb-0.5 ${
-                  state.turnSeat === 'south' &&
+                  isMyTurn &&
                   state.phase !== 'trick_complete' &&
                   state.phase !== 'hand_complete' &&
                   state.phase !== 'match_complete'
@@ -1090,9 +1519,11 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
                     : 'border-transparent'
                 }`}
               >
-                You (South)
+                {isSpectator
+                  ? `Observing (${myCanonicalSeat.charAt(0).toUpperCase() + myCanonicalSeat.slice(1)})`
+                  : `You (${myCanonicalSeat.charAt(0).toUpperCase() + myCanonicalSeat.slice(1)})`}
               </span>
-              {state.dealer === 'south' && (
+              {state.dealer === myCanonicalSeat && (
                 <>
                   <span aria-hidden="true" className="text-[#C89B54]/60">·</span>
                   <span className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#E6C580]">
@@ -1100,16 +1531,16 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
                   </span>
                 </>
               )}
-              {state.makerSeat === 'south' && (
+              {state.makerSeat === myCanonicalSeat && (
                 <>
                   <span aria-hidden="true" className="text-[#C89B54]/60">·</span>
                   <span className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#F4D898]">
-                    {state.aloneSeat === 'south' ? 'Going Alone' : 'Trump Maker'}
+                    {state.aloneSeat === myCanonicalSeat ? 'Going Alone' : 'Trump Maker'}
                   </span>
                 </>
               )}
               <span aria-hidden="true" className="text-[#C89B54]/60">·</span>
-              <span className="text-xs text-[#DCE6E0]">{southPrompt}</span>
+              <span className="text-xs text-[#DCE6E0]">{bottomPrompt}</span>
             </div>
 
             {/* Interactive Fanned Hand */}
@@ -1118,21 +1549,36 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
               role="group"
               aria-label="Your Euchre hand"
             >
-              {southHand.length === 0 ? (
+              {isSpectator ? (
+                <div className="py-8 flex flex-col items-center gap-2 text-center">
+                  <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#E6C580]">
+                    Pick an open seat in Live Table to play
+                  </p>
+                  {onOpenLiveLobby && (
+                    <button
+                      type="button"
+                      onClick={onOpenLiveLobby}
+                      className="rr-btn-secondary min-h-[40px] px-4 py-2 text-xs"
+                    >
+                      Choose Seat
+                    </button>
+                  )}
+                </div>
+              ) : bottomHand.length === 0 ? (
                 <p className="py-10 font-mono text-xs uppercase tracking-[0.14em] text-[#B9C8C0]/70">
                   No cards remaining in hand
                 </p>
               ) : (
-                southHand.map((card, idx) => {
+                bottomHand.map((card, idx) => {
                   const isLegal = legalPlayIds.has(card.id);
                   const isTrumpCard =
                     state.trump !== null && getEffectiveSuit(card, state.trump) === state.trump;
                   const rightBower = isRightBower(card, state.trump);
                   const leftBower = isLeftBower(card, state.trump);
-                  const isDisabled = !isSouthPlayingTurn || !isLegal;
-                  const mid = (southHand.length - 1) / 2;
+                  const isDisabled = !isBottomPlayingTurn || !isLegal;
+                  const mid = (bottomHand.length - 1) / 2;
                   const offset = idx - mid;
-                  const isKeyboardFocused = isSouthPlayingTurn && isLegal && idx === selectedHandIndex;
+                  const isKeyboardFocused = isBottomPlayingTurn && isLegal && idx === selectedHandIndex;
 
                   const bowerNote = rightBower
                     ? 'Right Bower (highest trump)'
@@ -1142,7 +1588,7 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
                         ? `Trump (${state.trump})`
                         : '';
 
-                  const actionTitle = !isSouthPlayingTurn
+                  const actionTitle = !isBottomPlayingTurn
                     ? `${card.name}${bowerNote ? ` · ${bowerNote}` : ''}`
                     : isLegal
                       ? state.phase === 'dealer_discard'
@@ -1169,7 +1615,7 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
                         aria-label={actionTitle}
                         data-testid={`euchre-hand-card-${idx}`}
                         className={`group relative rounded-[10px] transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6C580] ${
-                          isSouthPlayingTurn
+                          isBottomPlayingTurn
                             ? isLegal
                               ? `cursor-pointer hover:-translate-y-3.5 hover:z-30 ${
                                   isKeyboardFocused
