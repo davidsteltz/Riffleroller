@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { BookOpen, Check, Copy, DoorOpen, RotateCcw, Sparkles, Users, X } from 'lucide-react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { BookOpen, Check, Copy, DoorOpen, RotateCcw, Users, X } from 'lucide-react';
 import type { PlayingCard } from '../engine/decks';
 import {
   EUCHRE_SEAT_META,
@@ -22,6 +22,7 @@ import {
   isRightBower,
   playEuchreCard,
   startNextHand,
+  type EuchreHandSummary,
   type EuchreSeat,
   type EuchreState,
   type EuchreSuit,
@@ -51,6 +52,7 @@ import { soundEngine } from '../engine/soundEngine';
 import { hapticsEngine } from '../engine/hapticsEngine';
 import { useDialogFocus } from '../hooks/useDialogFocus';
 import { CardBackArt, CardFacePlate, EuchreSuitGlyph } from './CardVisual';
+import { EuchreSummaryPlaque } from './EuchreSummaryPlaque';
 import { TableFrame } from './TableFrame';
 
 interface EuchreTableProps {
@@ -189,14 +191,51 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
   const [soloSeatCallouts, setSoloSeatCallouts] = useState<Partial<Record<EuchreSeat, string>>>({});
   const [rulesOpen, setRulesOpen] = useState(false);
   const [selectedHandIndex, setSelectedHandIndex] = useState(0);
+  const [keyboardFocusActive, setKeyboardFocusActive] = useState(false);
   const [announcement, setAnnouncement] = useState('Euchre table ready.');
   const [copiedLiveCode, setCopiedLiveCode] = useState(false);
   const [liveActionError, setLiveActionError] = useState<string | null>(null);
+  const [handHistory, setHandHistory] = useState<EuchreHandSummary[]>([]);
+  const [customHandOrder, setCustomHandOrder] = useState<string[]>([]);
+  const [draggingCardId, setDraggingCardId] = useState<string | null>(null);
+  const [peekCardId, setPeekCardId] = useState<string | null>(null);
 
   const lastLoggedHandRef = useRef<string | null>(null);
   const lastHostStepKeyRef = useRef<string | null>(null);
   const lastLiveSoundVersionRef = useRef<number>(0);
+  const lastHistoryMatchIdRef = useRef<string | null>(null);
+  const lastHandOrderKeyRef = useRef<string | null>(null);
   const rulesModalRef = useRef<HTMLDivElement | null>(null);
+  const handContainerRef = useRef<HTMLDivElement | null>(null);
+  const handSlotRefs = useRef<Map<string, HTMLDivElement>>(new Map());
+  const handButtonRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
+  const handFlipRectsRef = useRef<Map<string, DOMRect>>(new Map());
+  const handFlipTimerRef = useRef<number | null>(null);
+  const handSettleTimerRef = useRef<number | null>(null);
+  const peekTimerRef = useRef<number | null>(null);
+  const handDropSettleRef = useRef<{
+    cardId: string;
+    tx: number;
+    ty: number;
+    tiltDeg: number;
+  } | null>(null);
+  const handDragCleanupRef = useRef<(() => void) | null>(null);
+  const suppressCardClickRef = useRef<boolean>(false);
+  const handDragRef = useRef<{
+    cardId: string;
+    pointerId: number;
+    startX: number;
+    startY: number;
+    clientX: number;
+    clientY: number;
+    prevClientX: number;
+    grabOffsetX: number;
+    grabOffsetY: number;
+    moved: boolean;
+    lastSwapAt: number;
+    tiltDeg: number;
+  } | null>(null);
+  const bottomHandRef = useRef<PlayingCard[]>([]);
   useDialogFocus(rulesOpen, rulesModalRef, () => setRulesOpen(false), true);
 
   const themeConfig = TABLE_THEMES[tableTheme];
@@ -291,16 +330,29 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
     }
   }, [state.statusNote]);
 
-  // Log completed hands & matches into Riffleroller's Table Log once per hand
+  // Reset hand history whenever a fresh match starts
+  useEffect(() => {
+    if (lastHistoryMatchIdRef.current !== state.matchId) {
+      lastHistoryMatchIdRef.current = state.matchId;
+      setHandHistory([]);
+    }
+  }, [state.matchId]);
+
+  // Log completed hands & matches into Riffleroller's Table Log and match recap ledger once per hand
   useEffect(() => {
     if (
       (state.phase === 'hand_complete' || state.phase === 'match_complete') &&
       state.lastHandSummary
     ) {
-      const logKey = `${state.matchId}-h${state.lastHandSummary.handNumber}`;
+      const sum = state.lastHandSummary;
+      setHandHistory((prev) => {
+        if (prev.some((h) => h.handNumber === sum.handNumber)) return prev;
+        return [...prev, sum].sort((a, b) => a.handNumber - b.handNumber);
+      });
+
+      const logKey = `${state.matchId}-h${sum.handNumber}`;
       if (lastLoggedHandRef.current !== logKey) {
         lastLoggedHandRef.current = logKey;
-        const sum = state.lastHandSummary;
         onLogEvent(
           'Euchre',
           sum.headline,
@@ -337,7 +389,341 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
     }
   }, [state.handNumber, state.phase, state.biddingPassCount]);
 
-  const bottomHand = isSpectator ? [] : state.hands[myCanonicalSeat];
+  const rawBottomHand = useMemo(
+    () => (isSpectator ? [] : state.hands[myCanonicalSeat]),
+    [isSpectator, myCanonicalSeat, state.hands]
+  );
+
+  // Reset custom manual arrangement cleanly on each newly dealt hand
+  useEffect(() => {
+    const handKey = `${state.matchId}-h${state.handNumber}`;
+    if (lastHandOrderKeyRef.current !== handKey) {
+      lastHandOrderKeyRef.current = handKey;
+      setCustomHandOrder([]);
+    }
+  }, [state.handNumber, state.matchId]);
+
+  const bottomHand = useMemo(() => {
+    if (rawBottomHand.length <= 1 || customHandOrder.length === 0) return rawBottomHand;
+    const byId = new Map(rawBottomHand.map((c) => [c.id, c]));
+    const ordered: PlayingCard[] = [];
+    for (const id of customHandOrder) {
+      const card = byId.get(id);
+      if (card) {
+        ordered.push(card);
+        byId.delete(id);
+      }
+    }
+    // Append any newly picked-up or dealt cards not yet in customHandOrder
+    for (const card of rawBottomHand) {
+      if (byId.has(card.id)) ordered.push(card);
+    }
+    return ordered;
+  }, [customHandOrder, rawBottomHand]);
+
+  bottomHandRef.current = bottomHand;
+
+  // Cleanup hand drag/peek timers & listeners on unmount
+  useEffect(() => {
+    return () => {
+      if (handFlipTimerRef.current !== null) window.clearTimeout(handFlipTimerRef.current);
+      if (handSettleTimerRef.current !== null) window.clearTimeout(handSettleTimerRef.current);
+      if (peekTimerRef.current !== null) window.clearTimeout(peekTimerRef.current);
+      handDragCleanupRef.current?.();
+    };
+  }, []);
+
+  const captureHandFlipSnapshot = useCallback(() => {
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    ) {
+      handFlipRectsRef.current.clear();
+      return;
+    }
+    const next = new Map<string, DOMRect>();
+    handSlotRefs.current.forEach((el, id) => {
+      next.set(id, el.getBoundingClientRect());
+    });
+    handFlipRectsRef.current = next;
+  }, []);
+
+  const syncDraggedCardVisual = useCallback((): { tx: number; ty: number } | null => {
+    const hd = handDragRef.current;
+    if (!hd || !hd.moved) return null;
+    const slotEl = handSlotRefs.current.get(hd.cardId);
+    const btnEl = handButtonRefs.current.get(hd.cardId);
+    if (!slotEl || !btnEl) return null;
+
+    const slotRect = slotEl.getBoundingClientRect();
+    const slotCX = slotRect.left + slotRect.width / 2;
+    const slotCY = slotRect.top + slotRect.height / 2;
+    const tx = hd.clientX - slotCX - hd.grabOffsetX;
+    const ty = hd.clientY - slotCY - hd.grabOffsetY;
+
+    btnEl.style.transition = 'none';
+    btnEl.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(1.08) rotate(${hd.tiltDeg.toFixed(1)}deg)`;
+    return { tx, ty };
+  }, []);
+
+  const moveHandCard = useCallback(
+    (cardId: string, targetIndex: number) => {
+      const list = bottomHandRef.current;
+      const fromIndex = list.findIndex((c) => c.id === cardId);
+      if (fromIndex < 0) return;
+      const toIndex = Math.max(0, Math.min(list.length - 1, targetIndex));
+      if (fromIndex === toIndex) return;
+
+      captureHandFlipSnapshot();
+
+      const nextList = [...list];
+      const [moved] = nextList.splice(fromIndex, 1);
+      nextList.splice(toIndex, 0, moved);
+      setCustomHandOrder(nextList.map((c) => c.id));
+      setSelectedHandIndex(toIndex);
+
+      const ratio = list.length > 1 ? toIndex / (list.length - 1) : 0.5;
+      soundEngine.playCardDeal(-0.24 + ratio * 0.48);
+      hapticsEngine.pulseCardTap();
+    },
+    [captureHandFlipSnapshot]
+  );
+
+  // Keep dragged card glued to pointer while sibling cards glide smoothly via FLIP
+  useLayoutEffect(() => {
+    if (handDragRef.current?.moved) {
+      syncDraggedCardVisual();
+    }
+
+    const dropSettle = handDropSettleRef.current;
+    if (dropSettle) {
+      handDropSettleRef.current = null;
+      const btnEl = handButtonRefs.current.get(dropSettle.cardId);
+      if (btnEl) {
+        if (handSettleTimerRef.current !== null) {
+          window.clearTimeout(handSettleTimerRef.current);
+          handSettleTimerRef.current = null;
+        }
+        const reducedMotion =
+          typeof window !== 'undefined' &&
+          window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+        if (reducedMotion) {
+          btnEl.style.transition = '';
+          btnEl.style.transform = '';
+        } else {
+          btnEl.style.transition = 'none';
+          btnEl.style.transform = `translate3d(${dropSettle.tx.toFixed(1)}px, ${dropSettle.ty.toFixed(1)}px, 0) scale(1.08) rotate(${dropSettle.tiltDeg.toFixed(1)}deg)`;
+          void btnEl.getBoundingClientRect();
+          btnEl.style.transition = 'transform 200ms cubic-bezier(0.22, 1, 0.36, 1)';
+          btnEl.style.transform = 'translate3d(0px, 0px, 0) scale(1) rotate(0deg)';
+          handSettleTimerRef.current = window.setTimeout(() => {
+            handSettleTimerRef.current = null;
+            const currentBtn = handButtonRefs.current.get(dropSettle.cardId);
+            if (currentBtn && handDragRef.current?.cardId !== dropSettle.cardId) {
+              currentBtn.style.transition = '';
+              currentBtn.style.transform = '';
+            }
+          }, 215);
+        }
+      }
+    }
+
+    const prevRects = handFlipRectsRef.current;
+    if (prevRects.size === 0) return;
+    handFlipRectsRef.current = new Map();
+
+    const activeDragId = handDragRef.current?.moved ? handDragRef.current.cardId : null;
+
+    handSlotRefs.current.forEach((el) => {
+      el.style.transition = 'none';
+      el.style.transform = '';
+    });
+
+    const animatedEls: HTMLDivElement[] = [];
+    handSlotRefs.current.forEach((el, id) => {
+      if (id === activeDragId) return;
+      const prev = prevRects.get(id);
+      if (!prev) return;
+      const next = el.getBoundingClientRect();
+      const dx = prev.left - next.left;
+      const dy = prev.top - next.top;
+      if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) {
+        el.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+        animatedEls.push(el);
+      }
+    });
+
+    if (animatedEls.length === 0) return;
+
+    void handContainerRef.current?.offsetHeight;
+
+    animatedEls.forEach((el) => {
+      el.style.transition = 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)';
+      el.style.transform = 'translate3d(0px, 0px, 0)';
+    });
+
+    if (handFlipTimerRef.current !== null) {
+      window.clearTimeout(handFlipTimerRef.current);
+    }
+    handFlipTimerRef.current = window.setTimeout(() => {
+      handFlipTimerRef.current = null;
+      animatedEls.forEach((el) => {
+        el.style.transition = '';
+        el.style.transform = '';
+      });
+    }, 235);
+  }, [bottomHand, draggingCardId, syncDraggedCardVisual]);
+
+  const handleCardPointerDown = useCallback(
+    (e: React.PointerEvent<HTMLButtonElement>, cardId: string) => {
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      handDragCleanupRef.current?.();
+      if (peekTimerRef.current !== null) {
+        window.clearTimeout(peekTimerRef.current);
+        peekTimerRef.current = null;
+      }
+      suppressCardClickRef.current = false;
+      setKeyboardFocusActive(false);
+
+      const slotEl = handSlotRefs.current.get(cardId);
+      const slotRect = slotEl?.getBoundingClientRect();
+      const grabOffsetX = slotRect ? e.clientX - (slotRect.left + slotRect.width / 2) : 0;
+      const grabOffsetY = slotRect ? e.clientY - (slotRect.top + slotRect.height / 2) : 0;
+
+      handDragRef.current = {
+        cardId,
+        pointerId: e.pointerId,
+        startX: e.clientX,
+        startY: e.clientY,
+        clientX: e.clientX,
+        clientY: e.clientY,
+        prevClientX: e.clientX,
+        grabOffsetX,
+        grabOffsetY,
+        moved: false,
+        lastSwapAt: 0,
+        tiltDeg: 0,
+      };
+
+      // Press-and-hold brings any overlapped card cleanly to the top to inspect
+      let didPeek = false;
+      peekTimerRef.current = window.setTimeout(() => {
+        peekTimerRef.current = null;
+        const hd = handDragRef.current;
+        if (!hd || hd.cardId !== cardId || hd.moved) return;
+        didPeek = true;
+        suppressCardClickRef.current = true;
+        setPeekCardId(cardId);
+        hapticsEngine.pulseCardTap();
+      }, 160);
+
+      const handleWindowMove = (ev: PointerEvent) => {
+        const hd = handDragRef.current;
+        if (!hd || hd.pointerId !== ev.pointerId) return;
+
+        const stepX = ev.clientX - hd.prevClientX;
+        hd.clientX = ev.clientX;
+        hd.clientY = ev.clientY;
+        hd.prevClientX = ev.clientX;
+
+        if (!hd.moved) {
+          if (Math.hypot(ev.clientX - hd.startX, ev.clientY - hd.startY) < 6) return;
+          if (peekTimerRef.current !== null) {
+            window.clearTimeout(peekTimerRef.current);
+            peekTimerRef.current = null;
+          }
+          setPeekCardId(null);
+          hd.moved = true;
+          suppressCardClickRef.current = true;
+          setDraggingCardId(hd.cardId);
+          hapticsEngine.pulseCardTap();
+        }
+
+        hd.tiltDeg = Math.max(-6.5, Math.min(6.5, hd.tiltDeg * 0.68 + stepX * 0.42));
+        syncDraggedCardVisual();
+
+        const now = performance.now();
+        if (now - hd.lastSwapAt < 65) return;
+
+        const list = bottomHandRef.current;
+        const currentIdx = list.findIndex((c) => c.id === hd.cardId);
+        if (currentIdx < 0) return;
+
+        // Compare pointer X directly against each card's horizontal center in the fan
+        let bestIdx = currentIdx;
+        let bestDist = Infinity;
+        list.forEach((candidate, idx) => {
+          const el = handSlotRefs.current.get(candidate.id);
+          if (!el) return;
+          const r = el.getBoundingClientRect();
+          const cx = r.left + r.width / 2;
+          const dist = Math.abs(ev.clientX - cx);
+          if (dist < bestDist) {
+            bestDist = dist;
+            bestIdx = idx;
+          }
+        });
+
+        if (bestIdx !== currentIdx) {
+          hd.lastSwapAt = now;
+          moveHandCard(hd.cardId, bestIdx);
+        }
+      };
+
+      const finishCardDrag = (ev: PointerEvent) => {
+        const hd = handDragRef.current;
+        if (!hd || hd.pointerId !== ev.pointerId) return;
+
+        handDragCleanupRef.current?.();
+        if (peekTimerRef.current !== null) {
+          window.clearTimeout(peekTimerRef.current);
+          peekTimerRef.current = null;
+        }
+        setPeekCardId(null);
+
+        if (hd.moved) {
+          const finalOffset = syncDraggedCardVisual();
+          if (finalOffset) {
+            handDropSettleRef.current = {
+              cardId: hd.cardId,
+              tx: finalOffset.tx,
+              ty: finalOffset.ty,
+              tiltDeg: hd.tiltDeg,
+            };
+          }
+          soundEngine.playCardDeal(0);
+          window.setTimeout(() => {
+            suppressCardClickRef.current = false;
+          }, 80);
+        } else if (didPeek) {
+          window.setTimeout(() => {
+            suppressCardClickRef.current = false;
+          }, 80);
+        }
+
+        handDragRef.current = null;
+        setDraggingCardId(null);
+      };
+
+      window.addEventListener('pointermove', handleWindowMove);
+      window.addEventListener('pointerup', finishCardDrag);
+      window.addEventListener('pointercancel', finishCardDrag);
+      handDragCleanupRef.current = () => {
+        window.removeEventListener('pointermove', handleWindowMove);
+        window.removeEventListener('pointerup', finishCardDrag);
+        window.removeEventListener('pointercancel', finishCardDrag);
+        handDragCleanupRef.current = null;
+      };
+    },
+    [moveHandCard, syncDraggedCardVisual]
+  );
+
+  // Clear peek/keyboard focus cleanly when the phase or hand changes
+  useEffect(() => {
+    setPeekCardId(null);
+    setKeyboardFocusActive(false);
+  }, [state.handNumber, state.phase]);
 
   // Keep keyboard card cursor in bounds
   useEffect(() => {
@@ -351,14 +737,14 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
     setSoloSeatCallouts((prev) => ({ ...prev, [seat]: text }));
   }, []);
 
-  // Solo Automated Parlor Bot loop
+  // Solo Automated Parlor Bot loop (gentle, readable pacing)
   useEffect(() => {
     if (isLiveMode || !isActive || rulesOpen) return;
 
     if (soloState.phase === 'trick_complete') {
       const timer = window.setTimeout(() => {
         setSoloState((prev) => collectCompletedTrick(prev));
-      }, 1050);
+      }, 1600);
       return () => window.clearTimeout(timer);
     }
 
@@ -374,7 +760,16 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
       return;
     }
 
-    const delayMs = soloState.phase === 'dealer_discard' ? 560 : 620;
+    const delayMs =
+      soloState.phase === 'dealer_discard'
+        ? 1100
+        : soloState.phase === 'bidding_r1'
+          ? 1200
+          : soloState.phase === 'bidding_r2'
+            ? 1250
+            : soloState.currentTrick.length === 0
+              ? 1120
+              : 1020;
     const timer = window.setTimeout(() => {
       setSoloState((prev) => {
         if (prev.turnSeat === 'south') return prev;
@@ -458,7 +853,15 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
     const stepKey = `${liveRoom.roomCode}-v${liveRoom.version}-${pub.phase}-${pub.turnSeat}`;
     if (lastHostStepKeyRef.current === stepKey) return;
 
-    const delayMs = isTrickComplete ? 1050 : pub.phase === 'dealer_discard' ? 580 : 650;
+    const delayMs = isTrickComplete
+      ? 1650
+      : pub.phase === 'dealer_discard'
+        ? 1120
+        : pub.phase === 'bidding_r1'
+          ? 1220
+          : pub.phase === 'bidding_r2'
+            ? 1280
+            : 1100;
     const timer = window.setTimeout(() => {
       lastHostStepKeyRef.current = stepKey;
       void runHostBotStep(liveRoom, liveSeatDocs, myUid)
@@ -880,11 +1283,13 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
       reset: () => handleNewMatch(),
       dpadLeft: () => {
         if (bottomHand.length > 0) {
+          setKeyboardFocusActive(true);
           setSelectedHandIndex((i) => (i - 1 + bottomHand.length) % bottomHand.length);
         }
       },
       dpadRight: () => {
         if (bottomHand.length > 0) {
+          setKeyboardFocusActive(true);
           setSelectedHandIndex((i) => (i + 1) % bottomHand.length);
         }
       },
@@ -927,12 +1332,28 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
 
       if (e.key === 'ArrowLeft' && bottomHand.length > 0) {
         e.preventDefault();
-        setSelectedHandIndex((i) => (i - 1 + bottomHand.length) % bottomHand.length);
+        setKeyboardFocusActive(true);
+        if (e.shiftKey) {
+          const card = bottomHand[selectedHandIndex];
+          if (card && selectedHandIndex > 0) {
+            moveHandCard(card.id, selectedHandIndex - 1);
+          }
+        } else {
+          setSelectedHandIndex((i) => (i - 1 + bottomHand.length) % bottomHand.length);
+        }
         return;
       }
       if (e.key === 'ArrowRight' && bottomHand.length > 0) {
         e.preventDefault();
-        setSelectedHandIndex((i) => (i + 1) % bottomHand.length);
+        setKeyboardFocusActive(true);
+        if (e.shiftKey) {
+          const card = bottomHand[selectedHandIndex];
+          if (card && selectedHandIndex < bottomHand.length - 1) {
+            moveHandCard(card.id, selectedHandIndex + 1);
+          }
+        } else {
+          setSelectedHandIndex((i) => (i + 1) % bottomHand.length);
+        }
         return;
       }
 
@@ -978,6 +1399,7 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
     handlePlayerPassR2,
     isActive,
     isMyTurn,
+    moveHandCard,
     rulesOpen,
     selectedHandIndex,
     state.phase,
@@ -1084,9 +1506,13 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
     ? bottomHand.length > 5
       ? -28
       : -18
-    : bottomHand.length > 5
-      ? -44
-      : -34;
+    : bottomHand.length >= 6
+      ? -40
+      : bottomHand.length === 5
+        ? -32
+        : bottomHand.length === 4
+          ? -24
+          : -18;
   const trickScale = isDesktop ? 0.58 : 0.48;
   const upcardScale = isDesktop ? 0.62 : 0.54;
 
@@ -1632,61 +2058,27 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
                 </div>
               )}
 
-              {/* 5. Hand Complete / Match Complete Plaque */}
+              {/* 5. Animated Hand Complete / Match Complete Plaque */}
               {(state.phase === 'hand_complete' || state.phase === 'match_complete') &&
                 state.lastHandSummary && (
-                  <div
-                    className="flex max-w-md flex-col items-center gap-3 text-center"
-                    data-testid="euchre-hand-summary"
-                  >
-                    {state.phase === 'match_complete' && (
-                      <Sparkles className="h-6 w-6 text-[#E6C580]" aria-hidden="true" />
-                    )}
-                    <div>
-                      <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#C89B54]">
-                        {state.phase === 'match_complete'
-                          ? 'Match Complete'
-                          : `Hand ${state.lastHandSummary.handNumber} Complete`}
-                      </p>
-                      <h2 className="mt-1 font-display text-xl sm:text-2xl font-semibold text-[#FAF7F0]">
-                        {state.phase === 'match_complete'
-                          ? state.matchWinner === myTeam
-                            ? `${myTeamLabel} Win!`
-                            : `${oppTeamLabel} Win`
-                          : state.lastHandSummary.headline}
-                      </h2>
-                    </div>
-
-                    <p className="text-xs sm:text-sm text-[#DCE6E0]">
-                      {state.lastHandSummary.detail}
-                    </p>
-
-                    <div className="flex flex-wrap items-center justify-center gap-2 font-mono text-xs text-[#F4D898] tabular-nums">
-                      <span>
-                        Score: {state.scores[myTeam]} – {state.scores[oppTeam]}
-                      </span>
-                      <span aria-hidden="true" className="text-[#C89B54]/55">·</span>
-                      <span>
-                        Tricks: {state.lastHandSummary.tricksWon[myTeam]} –{' '}
-                        {state.lastHandSummary.tricksWon[oppTeam]}
-                      </span>
-                    </div>
-
-                    {!isLiveMode || isRoomHost ? (
-                      <button
-                        type="button"
-                        onClick={handleAdvanceTrickOrHand}
-                        data-testid="euchre-next-hand-btn"
-                        className="rr-btn-primary mt-1 min-h-[42px] px-5 py-2.5 text-sm"
-                      >
-                        {state.phase === 'match_complete' ? 'Play New Match' : 'Deal Next Hand'}
-                      </button>
-                    ) : (
-                      <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.12em] text-[#E6C580]">
-                        Waiting for {hostName} to deal…
-                      </p>
-                    )}
-                  </div>
+                  <EuchreSummaryPlaque
+                    matchId={state.matchId}
+                    phase={state.phase}
+                    summary={state.lastHandSummary}
+                    myTeam={myTeam}
+                    oppTeam={oppTeam}
+                    myTeamLabel={myTeamLabel}
+                    oppTeamLabel={oppTeamLabel}
+                    scores={state.scores}
+                    targetScore={state.options.targetScore}
+                    matchWinner={state.matchWinner}
+                    completedTricks={state.completedTricks}
+                    handHistory={handHistory}
+                    getSeatLabel={getSeatLabel}
+                    canAdvance={!isLiveMode || isRoomHost}
+                    hostName={hostName}
+                    onAdvance={handleAdvanceTrickOrHand}
+                  />
                 )}
             </div>
           </div>
@@ -1728,9 +2120,10 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
               <span className="text-xs text-[#DCE6E0]">{bottomPrompt}</span>
             </div>
 
-            {/* Interactive Fanned Hand */}
+            {/* Interactive Fanned Hand (drag any card to reorder, tap/click to play) */}
             <div
-              className="flex items-end justify-center pt-3 pb-2"
+              ref={handContainerRef}
+              className="flex items-end justify-center pt-3 pb-2 select-none"
               role="group"
               aria-label="Your Euchre hand"
             >
@@ -1761,9 +2154,13 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
                   const rightBower = isRightBower(card, state.trump);
                   const leftBower = isLeftBower(card, state.trump);
                   const isDisabled = !isBottomPlayingTurn || !isLegal;
+                  const isDragging = draggingCardId === card.id;
+                  const isPeeking = peekCardId === card.id && !isDragging;
+                  const isElevated = isDragging || isPeeking;
                   const mid = (bottomHand.length - 1) / 2;
                   const offset = idx - mid;
-                  const isKeyboardFocused = isBottomPlayingTurn && isLegal && idx === selectedHandIndex;
+                  const isKeyboardFocused =
+                    keyboardFocusActive && isBottomPlayingTurn && isLegal && idx === selectedHandIndex;
 
                   const bowerNote = rightBower
                     ? 'Right Bower (highest trump)'
@@ -1774,54 +2171,86 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
                         : '';
 
                   const actionTitle = !isBottomPlayingTurn
-                    ? `${card.name}${bowerNote ? ` · ${bowerNote}` : ''}`
+                    ? `${card.name}${bowerNote ? ` · ${bowerNote}` : ''} · Hold to peek · Drag to reorder`
                     : isLegal
                       ? state.phase === 'dealer_discard'
-                        ? `Discard ${card.name}`
-                        : `Play ${card.name}${bowerNote ? ` · ${bowerNote}` : ''}`
-                      : `Cannot play ${card.name} — must follow ${ledSuit}`;
+                        ? `Discard ${card.name} · Hold to peek · Drag to reorder`
+                        : `Play ${card.name}${bowerNote ? ` · ${bowerNote}` : ''} · Hold to peek · Drag to reorder`
+                      : `Cannot play ${card.name} — must follow ${ledSuit} · Hold to peek · Drag to reorder`;
 
                   return (
                     <div
                       key={card.id}
-                      className="flex flex-col items-center transition-[transform,opacity] duration-200"
+                      ref={(el) => {
+                        if (el) handSlotRefs.current.set(card.id, el);
+                        else handSlotRefs.current.delete(card.id);
+                      }}
+                      className="flex flex-col items-center"
                       style={{
                         marginLeft: idx === 0 ? 0 : handOverlapPx,
-                        zIndex: isKeyboardFocused ? 30 : idx + 1,
-                        transform: `translateY(${Math.abs(offset) * 3}px) rotate(${offset * 2.2}deg)`,
+                        zIndex: isDragging ? 50 : isPeeking ? 45 : isKeyboardFocused ? 30 : idx + 1,
                       }}
                     >
-                      <button
-                        type="button"
-                        disabled={isDisabled}
-                        onClick={() => handlePlayerCardAction(card)}
-                        onMouseEnter={() => setSelectedHandIndex(idx)}
-                        title={actionTitle}
-                        aria-label={actionTitle}
-                        data-testid={`euchre-hand-card-${idx}`}
-                        className={`group relative rounded-[10px] transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6C580] ${
-                          isBottomPlayingTurn
-                            ? isLegal
-                              ? `cursor-pointer hover:-translate-y-3.5 hover:z-30 ${
-                                  isKeyboardFocused
-                                    ? '-translate-y-2.5 ring-2 ring-[#E6C580]'
-                                    : isTrumpCard
-                                      ? 'ring-1 ring-[#D4AB60]/70'
-                                      : ''
-                                }`
-                              : 'cursor-not-allowed opacity-60 saturate-90'
-                            : isTrumpCard
-                              ? 'ring-1 ring-[#D4AB60]/45'
-                              : ''
-                        }`}
+                      <div
+                        className="flex flex-col items-center transition-transform duration-200"
+                        style={{
+                          transform: isElevated
+                            ? 'translateY(0px) rotate(0deg)'
+                            : `translateY(${Math.abs(offset) * (isDesktop ? 3 : 2.5)}px) rotate(${offset * (isDesktop ? 2.2 : 1.7)}deg)`,
+                        }}
                       >
-                        <ScaledEuchreFace card={card} scale={handScale} />
-                      </button>
-                      {(rightBower || leftBower) && (
-                        <span className="mt-1 font-mono text-[9.5px] uppercase tracking-[0.1em] text-[#F4D898]">
-                          {rightBower ? 'Right' : 'Left'}
-                        </span>
-                      )}
+                        <button
+                          ref={(el) => {
+                            if (el) handButtonRefs.current.set(card.id, el);
+                            else handButtonRefs.current.delete(card.id);
+                          }}
+                          type="button"
+                          aria-disabled={isDisabled}
+                          onPointerDown={(e) => handleCardPointerDown(e, card.id)}
+                          onContextMenu={(e) => e.preventDefault()}
+                          onClick={() => {
+                            if (suppressCardClickRef.current || isDisabled) return;
+                            handlePlayerCardAction(card);
+                          }}
+                          onMouseEnter={() => {
+                            if (isDesktop) setSelectedHandIndex(idx);
+                          }}
+                          style={{ WebkitTouchCallout: 'none' }}
+                          title={actionTitle}
+                          aria-label={actionTitle}
+                          data-testid={`euchre-hand-card-${idx}`}
+                          className={`group relative touch-none select-none rounded-[10px] transition-[opacity,filter,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6C580] ${
+                            isDragging
+                              ? 'cursor-grabbing z-50 shadow-[0_22px_36px_rgba(0,0,0,0.62)] ring-2 ring-[#F2C974]'
+                              : isPeeking
+                                ? 'cursor-grab -translate-y-6 scale-[1.06] z-40 shadow-[0_22px_36px_rgba(0,0,0,0.62)] ring-2 ring-[#F2C974] opacity-100 saturate-100'
+                                : isBottomPlayingTurn
+                                  ? isLegal
+                                    ? `cursor-pointer [@media(hover:hover)]:hover:-translate-y-3.5 [@media(hover:hover)]:hover:z-30 ${
+                                        isKeyboardFocused
+                                          ? '-translate-y-2.5 ring-2 ring-[#E6C580]'
+                                          : isTrumpCard
+                                            ? 'ring-1 ring-[#D4AB60]/70'
+                                            : ''
+                                      }`
+                                    : 'cursor-grab opacity-60 saturate-90'
+                                  : isTrumpCard
+                                    ? 'cursor-grab ring-1 ring-[#D4AB60]/45'
+                                    : 'cursor-grab'
+                          }`}
+                        >
+                          <ScaledEuchreFace card={card} scale={handScale} />
+                        </button>
+                        {(rightBower || leftBower) && (
+                          <span
+                            className={`mt-1 font-mono text-[9.5px] uppercase tracking-[0.1em] text-[#F4D898] transition-opacity ${
+                              isDragging ? 'opacity-0' : 'opacity-100'
+                            }`}
+                          >
+                            {rightBower ? 'Right' : 'Left'}
+                          </span>
+                        )}
+                      </div>
                     </div>
                   );
                 })
@@ -1834,7 +2263,7 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
 
       {/* Quiet Keyboard & Rules Strip */}
       <p className="text-center text-[11px] text-[#B9C8C0]">
-        Keys: 1–6 play card · ← / → select card · P pass · Enter confirm · Left Bower (same-color Jack) counts as trump
+        Hold any card to peek · Drag to reorder (Shift+←/→) · Keys: 1–6 play · ← / → select · P pass · Enter confirm
       </p>
 
       {/* Euchre Parlor Rules Modal */}
