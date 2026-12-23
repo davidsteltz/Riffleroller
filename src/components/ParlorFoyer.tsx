@@ -8,6 +8,7 @@ import {
 } from './FoyerSpaceEmblems';
 import tableFeltTexture from '../assets/images/table_baize_felt_1797437003642.webp';
 import { soundEngine } from '../engine/soundEngine';
+import { FooterAlmanacDateline, FooterImprint } from './FooterAlmanacDateline';
 import type { GamepadAnalogFrame } from '../hooks/useGamepadInput';
 
 export type FoyerDestination = 'gallery' | 'cards' | 'dice';
@@ -16,6 +17,7 @@ interface ParlorFoyerProps {
   skipFoyerOnReturn: boolean;
   onToggleSkipFoyer: () => void;
   onEnterRoom: (room: FoyerDestination) => void;
+  onOpenTodayBroadside: () => void;
   onOpenControls: () => void;
   controlsOpen: boolean;
   controllerName?: string | null;
@@ -97,6 +99,7 @@ export const ParlorFoyer: React.FC<ParlorFoyerProps> = ({
   skipFoyerOnReturn,
   onToggleSkipFoyer,
   onEnterRoom,
+  onOpenTodayBroadside,
   onOpenControls,
   controlsOpen,
   controllerName = null,
@@ -354,7 +357,7 @@ export const ParlorFoyer: React.FC<ParlorFoyerProps> = ({
 
       {/* Whisper-Quiet Bottom Colophon Strip */}
       <footer className="relative z-10 mx-auto w-full max-w-[1160px] px-5 pb-5 pt-2 sm:px-8 sm:pb-6">
-        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-[#FAF7F0]/10 pt-4 text-xs text-[#AEA89B]">
+        <div className="flex flex-col items-center gap-y-2.5 border-t border-[#FAF7F0]/10 pt-4 text-xs text-[#AEA89B] xl:flex-row xl:justify-between xl:gap-x-5">
           <label className="inline-flex min-h-[36px] cursor-pointer items-center gap-2.5 select-none hover:text-[#E8DFCB] transition-colors">
             <input
               type="checkbox"
@@ -365,7 +368,9 @@ export const ParlorFoyer: React.FC<ParlorFoyerProps> = ({
             <span>Open directly to my last room next time</span>
           </label>
 
-          <div className="flex items-center gap-3">
+          <FooterAlmanacDateline onOpenTodayBroadside={onOpenTodayBroadside} />
+
+          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
             {controllerName && (
               <>
                 <span className="hidden sm:inline font-mono text-[11px] tracking-[0.04em] text-[#D8BC84]">
@@ -382,9 +387,7 @@ export const ParlorFoyer: React.FC<ParlorFoyerProps> = ({
               Controls &amp; Haptics
             </button>
             <span aria-hidden="true" className="text-[#C89B54]/40">·</span>
-            <span className="font-mono text-[11px] tracking-[0.06em] text-[#9E9789]">
-              riffleroller.art
-            </span>
+            <FooterImprint />
           </div>
         </div>
       </footer>

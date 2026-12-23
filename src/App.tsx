@@ -28,6 +28,7 @@ import { SurfaceTexture } from './components/SurfaceTexture';
 import { RifflerollerWordmark } from './components/RifflerollerWordmark';
 import { ParlorFoyer, type FoyerDestination } from './components/ParlorFoyer';
 import { FoyerAtmosphere } from './components/FoyerAtmosphere';
+import { FooterAlmanacDateline, FooterImprint } from './components/FooterAlmanacDateline';
 import { createNavHeadroomState, stepNavHeadroom } from './engine/navHeadroom';
 import { useGamepadInput, type GamepadAnalogFrame } from './hooks/useGamepadInput';
 import tableFeltTexture from './assets/images/table_baize_felt_1797437003642.webp';
@@ -141,28 +142,32 @@ function readLastRoom(): FoyerDestination {
   return 'cards';
 }
 
-function resolveInitialLocation(): { route: AppRoute; mode: TableMode } {
+function resolveInitialLocation(): { route: AppRoute; mode: TableMode; focusBroadside: boolean } {
   if (typeof window === 'undefined') {
-    return { route: 'foyer', mode: 'cards' };
+    return { route: 'foyer', mode: 'cards', focusBroadside: false };
   }
   const hash = window.location.hash;
-  if (hash === '#/gallery') return { route: 'gallery', mode: 'cards' };
-  if (hash === '#/cards') return { route: 'table', mode: 'cards' };
-  if (hash === '#/dice') return { route: 'table', mode: 'dice' };
-  if (hash === '#/foyer') return { route: 'foyer', mode: 'cards' };
+  if (hash === '#/broadside') return { route: 'gallery', mode: 'cards', focusBroadside: true };
+  if (hash === '#/gallery') return { route: 'gallery', mode: 'cards', focusBroadside: false };
+  if (hash === '#/cards') return { route: 'table', mode: 'cards', focusBroadside: false };
+  if (hash === '#/dice') return { route: 'table', mode: 'dice', focusBroadside: false };
+  if (hash === '#/foyer') return { route: 'foyer', mode: 'cards', focusBroadside: false };
 
   if (readSkipFoyerPref()) {
     const last = readLastRoom();
-    if (last === 'gallery') return { route: 'gallery', mode: 'cards' };
-    return { route: 'table', mode: last };
+    if (last === 'gallery') return { route: 'gallery', mode: 'cards', focusBroadside: false };
+    return { route: 'table', mode: last, focusBroadside: false };
   }
-  return { route: 'foyer', mode: 'cards' };
+  return { route: 'foyer', mode: 'cards', focusBroadside: false };
 }
 
 export default function App() {
   const initialLocation = resolveInitialLocation();
   const [route, setRoute] = useState<AppRoute>(initialLocation.route);
   const [mode, setMode] = useState<TableMode>(initialLocation.mode);
+  const [broadsideRequestId, setBroadsideRequestId] = useState<number>(
+    initialLocation.focusBroadside ? 1 : 0
+  );
   const [skipFoyerOnReturn, setSkipFoyerOnReturn] = useState<boolean>(readSkipFoyerPref);
   const [activeDeckType, setActiveDeckType] = useState<DeckType>('standard');
   const [prefs, setPrefs] = useState<Preferences>(loadPreferences);
@@ -234,8 +239,21 @@ export default function App() {
     setMenuOpen(false);
     setHistoryOpen(false);
     setControlsOpen(false);
+    setBroadsideRequestId(0);
     setRoute('gallery');
     window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [rememberRoom]);
+
+  const navigateToDailyBroadside = useCallback(() => {
+    if (window.location.hash !== '#/broadside') {
+      window.location.hash = '#/broadside';
+    }
+    rememberRoom('gallery');
+    setMenuOpen(false);
+    setHistoryOpen(false);
+    setControlsOpen(false);
+    setRoute('gallery');
+    setBroadsideRequestId((n) => n + 1);
   }, [rememberRoom]);
 
   const navigateToTable = useCallback(
@@ -272,10 +290,17 @@ export default function App() {
   useEffect(() => {
     const syncRoute = () => {
       const hash = window.location.hash;
-      if (hash === '#/gallery') {
+      if (hash === '#/broadside') {
         setMenuOpen(false);
         setHistoryOpen(false);
         setControlsOpen(false);
+        setRoute('gallery');
+        setBroadsideRequestId((n) => n + 1);
+      } else if (hash === '#/gallery') {
+        setMenuOpen(false);
+        setHistoryOpen(false);
+        setControlsOpen(false);
+        setBroadsideRequestId(0);
         setRoute('gallery');
         window.scrollTo({ top: 0, behavior: 'auto' });
       } else if (hash === '#/dice') {
@@ -577,6 +602,7 @@ export default function App() {
           skipFoyerOnReturn={skipFoyerOnReturn}
           onToggleSkipFoyer={toggleSkipFoyer}
           onEnterRoom={handleEnterFromFoyer}
+          onOpenTodayBroadside={navigateToDailyBroadside}
           onOpenControls={() => setControlsOpen(true)}
           controlsOpen={controlsOpen}
           controllerName={controllerName}
@@ -589,6 +615,7 @@ export default function App() {
           <ArtworkGallery
             onBackToTable={() => navigateToTable()}
             onReturnToFoyer={navigateToFoyer}
+            focusBroadsideSignal={broadsideRequestId}
           />
         </Suspense>
       )}
@@ -760,21 +787,30 @@ export default function App() {
         </div>
       </main>
 
-      {/* Quiet Accessible Footer with Mobile Input Guide link */}
+      {/* Quiet Accessible Footer with Mobile Input Guide link & Almanac Dateline */}
       <footer className="relative z-10 mx-auto max-w-[1380px] border-t border-[#FAF7F0]/10 px-3 py-4 sm:px-6">
-        <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-[#DCE6E0]">
-          <span>Keyboard: ← / → part · Q / E (J / L) thumbs · S / ↓ both · Shift fine · Space bridge · Enter draw or roll · F flip · R reset</span>
-          <button
-            type="button"
-            onClick={() => {
-              setHistoryOpen(false);
-              setMenuOpen(false);
-              setControlsOpen(true);
-            }}
-            className="rr-link text-xs font-medium whitespace-nowrap"
-          >
-            Controller &amp; Accessibility Guide
-          </button>
+        <div className="flex flex-col gap-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-[#DCE6E0]">
+            <span>Keyboard: ← / → part · Q / E (J / L) thumbs · S / ↓ both · Shift fine · Space bridge · Enter draw or roll · F flip · R reset</span>
+            <button
+              type="button"
+              onClick={() => {
+                setHistoryOpen(false);
+                setMenuOpen(false);
+                setControlsOpen(true);
+              }}
+              className="rr-link text-xs font-medium whitespace-nowrap"
+            >
+              Controller &amp; Accessibility Guide
+            </button>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#FAF7F0]/[0.07] pt-2.5">
+            <FooterAlmanacDateline
+              onOpenTodayBroadside={navigateToDailyBroadside}
+              className="justify-start"
+            />
+            <FooterImprint />
+          </div>
         </div>
       </footer>
 

@@ -37,6 +37,7 @@ import { RifflerollerWordmark } from './RifflerollerWordmark';
 import { EXHIBITION_WALKS } from '../data/exhibitions';
 import { generateDailyBroadside } from '../engine/vignettePress';
 import { AlmanacWatermark } from './AlmanacWatermark';
+import { FooterAlmanacDateline, FooterImprint } from './FooterAlmanacDateline';
 import { ImageLoadingContext } from './ImageLoadingContext';
 
 const ParlorLedgerSection = lazy(() =>
@@ -49,6 +50,7 @@ const BroadsidePressModal = lazy(() =>
 interface ArtworkGalleryProps {
   onBackToTable: () => void;
   onReturnToFoyer?: () => void;
+  focusBroadsideSignal?: number;
 }
 
 type ExhibitionItem =
@@ -398,6 +400,7 @@ const SectionHeader: React.FC<{
 export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
   onBackToTable,
   onReturnToFoyer,
+  focusBroadsideSignal = 0,
 }) => {
   const [showAllStandard, setShowAllStandard] = useState(false);
   const [showAllEuchre, setShowAllEuchre] = useState(false);
@@ -1032,6 +1035,26 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
     };
   }, [activeItem, stepLightbox]);
 
+  const scrollToDailyBroadside = useCallback((instant = false) => {
+    const el = document.getElementById('daily-broadside');
+    if (!el) return;
+    const headerHeight = headerRef.current?.getBoundingClientRect().height ?? 64;
+    const targetY = Math.max(0, el.getBoundingClientRect().top + window.scrollY - headerHeight - 20);
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({
+      top: targetY,
+      behavior: instant || prefersReduced ? 'auto' : 'smooth',
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!focusBroadsideSignal) return;
+    const rafId = window.requestAnimationFrame(() => {
+      scrollToDailyBroadside(false);
+    });
+    return () => window.cancelAnimationFrame(rafId);
+  }, [focusBroadsideSignal, scrollToDailyBroadside]);
+
   const jumpToChapter = (id: string) => {
     const el = document.getElementById(id);
     if (!el) return;
@@ -1191,7 +1214,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         </section>
 
         {/* Today's Broadside — Date-seeded frontispiece drawing */}
-        <section className="pb-16" data-testid="daily-broadside-section">
+        <section id="daily-broadside" className="pb-16" data-testid="daily-broadside-section">
           <div className="relative mx-auto max-w-[1060px] rounded-2xl border border-[#C89B54]/40 bg-[#F4EEE0] px-5 py-6 sm:px-9 sm:py-8 text-[#1E1711] shadow-[0_24px_60px_rgba(0,0,0,0.55),inset_0_0_46px_rgba(120,88,36,0.12)]">
             <AlmanacWatermark variant="banner" dateKey={dailyBroadside.vignette.dateKey} />
             <div
@@ -2007,15 +2030,24 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
 
       {/* Quiet Editorial Footer */}
       <footer className="relative z-10 border-t border-[#C89B54]/18 px-4 py-8 sm:px-6">
-        <div className="mx-auto flex max-w-[1380px] flex-wrap items-center justify-between gap-4 text-xs text-[#B9B0A0]">
-          <span>Riffleroller™ Woodblock Archive · All plates rendered directly from the live deck engine.</span>
-          <button
-            type="button"
-            onClick={onBackToTable}
-            className="rr-link text-xs font-medium whitespace-nowrap"
-          >
-            Return to Card Table
-          </button>
+        <div className="mx-auto flex max-w-[1380px] flex-col gap-3 text-xs text-[#B9B0A0]">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <span>Riffleroller™ Woodblock Archive · All plates rendered directly from the live deck engine.</span>
+            <button
+              type="button"
+              onClick={onBackToTable}
+              className="rr-link text-xs font-medium whitespace-nowrap"
+            >
+              Return to Card Table
+            </button>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#C89B54]/10 pt-3">
+            <FooterAlmanacDateline
+              onOpenTodayBroadside={() => scrollToDailyBroadside(false)}
+              className="justify-start"
+            />
+            <FooterImprint className="text-[#8F8778]" />
+          </div>
         </div>
       </footer>
 
