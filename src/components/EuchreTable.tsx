@@ -117,7 +117,7 @@ const ScaledEuchreFace: React.FC<{
           transform: `scale(${scale})`,
         }}
       >
-        <CardFacePlate card={card} className="h-[248px] w-[176px]" />
+        <CardFacePlate card={card} jumboIndex className="h-[248px] w-[176px]" />
       </div>
     </div>
   );
@@ -959,16 +959,16 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
     return map;
   }, [state.currentTrick]);
 
-  const handScale = isDesktop ? 0.66 : 0.48;
+  const handScale = isDesktop ? 0.68 : 0.52;
   const handOverlapPx = isDesktop
     ? bottomHand.length > 5
       ? -28
       : -18
     : bottomHand.length > 5
-      ? -40
-      : -32;
-  const trickScale = isDesktop ? 0.56 : 0.44;
-  const upcardScale = isDesktop ? 0.6 : 0.5;
+      ? -44
+      : -34;
+  const trickScale = isDesktop ? 0.58 : 0.48;
+  const upcardScale = isDesktop ? 0.62 : 0.54;
 
   const isBottomPlayingTurn =
     isMyTurn &&
@@ -1119,7 +1119,7 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
             <>
               <span aria-hidden="true" className="text-[#C89B54]/55">·</span>
               <span className="inline-flex items-center gap-1.5 font-medium text-[#F4D898]">
-                <EuchreSuitGlyph suit={state.trump} className="h-3.5 w-3.5" />
+                <EuchreSuitGlyph suit={state.trump} onDarkFelt className="h-4 w-4" />
                 <span>
                   {state.trump} trump
                   {state.aloneSeat
@@ -1336,7 +1336,7 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
               {/* 2. Dealer Discard Prompt */}
               {state.phase === 'dealer_discard' && (
                 <div className="flex max-w-md flex-col items-center gap-2.5 text-center">
-                  {state.trump && <EuchreSuitGlyph suit={state.trump} className="h-8 w-8" />}
+                  {state.trump && <EuchreSuitGlyph suit={state.trump} onDarkFelt className="h-9 w-9" />}
                   <h2 className="font-display text-lg font-semibold text-[#FAF7F0]">
                     {state.trump} is Trump
                   </h2>
@@ -1361,7 +1361,7 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
                             data-testid={`euchre-call-${suit.toLowerCase()}`}
                             className="rr-btn-secondary min-h-[40px] px-3.5 py-2 text-xs sm:text-sm !border-[#C89B54]/45 hover:!border-[#D4AB60]"
                           >
-                            <EuchreSuitGlyph suit={suit} className="h-4 w-4" />
+                            <EuchreSuitGlyph suit={suit} onDarkFelt className="h-4.5 w-4.5" />
                             <span>{suit}</span>
                           </button>
                         ))}
@@ -1414,7 +1414,7 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
                         aria-hidden="true"
                         className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 opacity-20"
                       >
-                        <EuchreSuitGlyph suit={state.trump} className="h-9 w-9" />
+                        <EuchreSuitGlyph suit={state.trump} onDarkFelt className="h-10 w-10" />
                       </div>
                     )}
 
@@ -1624,7 +1624,7 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
                                       ? 'ring-1 ring-[#D4AB60]/70'
                                       : ''
                                 }`
-                              : 'cursor-not-allowed opacity-45 saturate-75'
+                              : 'cursor-not-allowed opacity-60 saturate-90'
                             : isTrumpCard
                               ? 'ring-1 ring-[#D4AB60]/45'
                               : ''

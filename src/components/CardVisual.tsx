@@ -301,11 +301,14 @@ const OrnateCornerFlourishes: React.FC<{ stroke?: string; opacity?: number }> = 
   </svg>
 );
 
-/** Bespoke Victorian parlor suit glyphs exclusively for the Euchre 24 edition */
-export const EuchreSuitGlyph: React.FC<{ suit: string; className?: string }> = ({
-  suit,
-  className = 'h-5 w-5',
-}) => {
+/** Bespoke Victorian parlor suit glyphs exclusively for the Euchre 24 edition.
+ *  Uses a refined 4-color engraving palette (Carmine Hearts, Terracotta Diamonds,
+ *  Verdigris Clubs, Royal Plum Spades) so suits stay instantly distinct at small sizes. */
+export const EuchreSuitGlyph: React.FC<{
+  suit: string;
+  className?: string;
+  onDarkFelt?: boolean;
+}> = ({ suit, className = 'h-5 w-5', onDarkFelt = false }) => {
   const uid = useId().replace(/:/g, '');
 
   if (suit === 'Hearts') {
@@ -313,27 +316,27 @@ export const EuchreSuitGlyph: React.FC<{ suit: string; className?: string }> = (
     return (
       <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
         <defs>
-          <radialGradient id={gradId} cx="35%" cy="30%" r="72%">
-            <stop offset="0%" stopColor="#B8335B" />
-            <stop offset="56%" stopColor="#7A1838" />
-            <stop offset="100%" stopColor="#420A1E" />
+          <radialGradient id={gradId} cx="35%" cy="28%" r="72%">
+            <stop offset="0%" stopColor={onDarkFelt ? '#F25C77' : '#D93452'} />
+            <stop offset="56%" stopColor={onDarkFelt ? '#CE2747' : '#A61732'} />
+            <stop offset="100%" stopColor={onDarkFelt ? '#8A1229' : '#630B1D'} />
           </radialGradient>
         </defs>
         <path
           d="M20 35.5 C20 35.5 6.5 26.2 6.5 15.6 C6.5 10.6 10.2 7.2 14.8 7.2 C17.5 7.2 19.3 8.8 20 10.8 C20.7 8.8 22.5 7.2 25.2 7.2 C29.8 7.2 33.5 10.6 33.5 15.6 C33.5 26.2 20 35.5 20 35.5 Z"
           fill={`url(#${gradId})`}
-          stroke="#2E0714"
-          strokeWidth="1.5"
+          stroke={onDarkFelt ? '#FCE0A2' : '#400713'}
+          strokeWidth={onDarkFelt ? '1.65' : '1.45'}
           strokeLinejoin="round"
         />
         <path
           d="M20 30.2 C20 30.2 11 23.2 11 16.2 C11 12.8 13.1 10.9 15.6 10.9 C17.5 10.9 19.1 12.2 20 14.2 C20.9 12.2 22.5 10.9 24.4 10.9 C26.9 10.9 29 12.8 29 16.2 C29 23.2 20 30.2 20 30.2 Z"
           fill="none"
-          stroke="#E5BF6A"
+          stroke="#F0CE82"
           strokeWidth="0.95"
-          opacity="0.82"
+          opacity={onDarkFelt ? '0.62' : '0.8'}
         />
-        <path d="M20 16 L22.4 20 L20 24 L17.6 20 Z" fill="#F0CE82" opacity="0.9" />
+        <path d="M20 16 L22.4 20 L20 24 L17.6 20 Z" fill="#F8DC98" opacity="0.9" />
       </svg>
     );
   }
@@ -344,26 +347,26 @@ export const EuchreSuitGlyph: React.FC<{ suit: string; className?: string }> = (
       <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
         <defs>
           <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#BC4D58" />
-            <stop offset="52%" stopColor="#7C2232" />
-            <stop offset="100%" stopColor="#43101B" />
+            <stop offset="0%" stopColor={onDarkFelt ? '#F5A04C' : '#E07428'} />
+            <stop offset="54%" stopColor={onDarkFelt ? '#D66D1E' : '#B54B12'} />
+            <stop offset="100%" stopColor={onDarkFelt ? '#96420A' : '#702A06'} />
           </linearGradient>
         </defs>
         <path
-          d="M20 4.5 Q24.5 15 35.5 20 Q24.5 25 20 35.5 Q15.5 25 4.5 20 Q15.5 15 20 4.5 Z"
+          d="M20 4.2 Q25 14.8 35.8 20 Q25 25.2 20 35.8 Q15 25.2 4.2 20 Q15 14.8 20 4.2 Z"
           fill={`url(#${gradId})`}
-          stroke="#2E0A12"
-          strokeWidth="1.5"
+          stroke={onDarkFelt ? '#FCE0A2' : '#4A1B05'}
+          strokeWidth={onDarkFelt ? '1.65' : '1.45'}
           strokeLinejoin="round"
         />
         <path
           d="M20 10.2 L29.2 20 L20 29.8 L10.8 20 Z"
           fill="none"
-          stroke="#E8C26E"
+          stroke="#FCE2A0"
           strokeWidth="1"
           opacity="0.88"
         />
-        <circle cx="20" cy="20" r="2.6" fill="#F4D58E" stroke="#43101B" strokeWidth="0.8" />
+        <circle cx="20" cy="20" r="2.6" fill="#FFF0C4" stroke="#6E2A06" strokeWidth="0.8" />
       </svg>
     );
   }
@@ -373,23 +376,23 @@ export const EuchreSuitGlyph: React.FC<{ suit: string; className?: string }> = (
     return (
       <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
         <defs>
-          <radialGradient id={gradId} cx="35%" cy="32%" r="72%">
-            <stop offset="0%" stopColor="#3B6B62" />
-            <stop offset="55%" stopColor="#1E3C37" />
-            <stop offset="100%" stopColor="#10211E" />
+          <radialGradient id={gradId} cx="35%" cy="30%" r="72%">
+            <stop offset="0%" stopColor={onDarkFelt ? '#5BC4A8' : '#2C8C74'} />
+            <stop offset="55%" stopColor={onDarkFelt ? '#2B8F75' : '#185C4B'} />
+            <stop offset="100%" stopColor={onDarkFelt ? '#165545' : '#0E382D'} />
           </radialGradient>
         </defs>
         <path
           d="M20 6 C15.8 6 12.6 9.1 12.6 13.1 C12.6 14.3 12.9 15.4 13.5 16.4 C12.5 15.9 11.4 15.6 10.2 15.6 C6.5 15.6 3.5 18.6 3.5 22.3 C3.5 26 6.5 29 10.2 29 C13.1 29 15.5 27.2 16.5 24.7 L17.3 24.7 C16.6 29.2 14.8 32.8 11.8 35.2 L28.2 35.2 C25.2 32.8 23.4 29.2 22.7 24.7 L23.5 24.7 C24.5 27.2 26.9 29 29.8 29 C33.5 29 36.5 26 36.5 22.3 C36.5 18.6 33.5 15.6 29.8 15.6 C28.6 15.6 27.5 15.9 26.5 16.4 C27.1 15.4 27.4 14.3 27.4 13.1 C27.4 9.1 24.2 6 20 6 Z"
           fill={`url(#${gradId})`}
-          stroke="#0C1715"
-          strokeWidth="1.45"
+          stroke={onDarkFelt ? '#FCE0A2' : '#0A261E'}
+          strokeWidth={onDarkFelt ? '1.65' : '1.45'}
           strokeLinejoin="round"
         />
-        <circle cx="20" cy="13.2" r="2.1" fill="#E8C26E" />
-        <circle cx="11.2" cy="22.4" r="1.9" fill="#E8C26E" />
-        <circle cx="28.8" cy="22.4" r="1.9" fill="#E8C26E" />
-        <circle cx="20" cy="21" r="1.6" fill="#F3D694" />
+        <circle cx="20" cy="13.2" r="2.1" fill="#F2D282" />
+        <circle cx="11.2" cy="22.4" r="1.9" fill="#F2D282" />
+        <circle cx="28.8" cy="22.4" r="1.9" fill="#F2D282" />
+        <circle cx="20" cy="21" r="1.6" fill="#FAF0C8" />
       </svg>
     );
   }
@@ -399,26 +402,26 @@ export const EuchreSuitGlyph: React.FC<{ suit: string; className?: string }> = (
     <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
       <defs>
         <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#632E73" />
-          <stop offset="52%" stopColor="#3B1845" />
-          <stop offset="100%" stopColor="#1E0B24" />
+          <stop offset="0%" stopColor={onDarkFelt ? '#B87AE0' : '#7E3DA6'} />
+          <stop offset="52%" stopColor={onDarkFelt ? '#8343AB' : '#4E1E6B'} />
+          <stop offset="100%" stopColor={onDarkFelt ? '#4D2168' : '#2A0E3B'} />
         </linearGradient>
       </defs>
       <path
         d="M20 4.5 C20 4.5 33.2 15.8 33.2 23.2 C33.2 27.6 29.8 30.2 26.1 30.2 C23.8 30.2 22.1 29 21.1 27.4 C21.8 31.1 23.5 33.7 26.4 35.8 L13.6 35.8 C16.5 33.7 18.2 31.1 18.9 27.4 C17.9 29 16.2 30.2 13.9 30.2 C10.2 30.2 6.8 27.6 6.8 23.2 C6.8 15.8 20 4.5 20 4.5 Z"
         fill={`url(#${gradId})`}
-        stroke="#16071B"
-        strokeWidth="1.45"
+        stroke={onDarkFelt ? '#FCE0A2' : '#1E092B'}
+        strokeWidth={onDarkFelt ? '1.65' : '1.45'}
         strokeLinejoin="round"
       />
       <path
         d="M20 10.6 C20 10.6 28.1 17.8 28.1 22.7 C28.1 25.1 26.4 26.6 24.4 26.6 C22.5 26.6 21.2 25.4 20 23.7 C18.8 25.4 17.5 26.6 15.6 26.6 C13.6 26.6 11.9 25.1 11.9 22.7 C11.9 17.8 20 10.6 20 10.6 Z"
         fill="none"
-        stroke="#E6BF6A"
+        stroke="#F0CE82"
         strokeWidth="0.95"
-        opacity="0.88"
+        opacity={onDarkFelt ? '0.68' : '0.88'}
       />
-      <circle cx="20" cy="20.2" r="2.1" fill="#F2D082" />
+      <circle cx="20" cy="20.2" r="2.1" fill="#F8DC98" />
     </svg>
   );
 };
@@ -1415,7 +1418,8 @@ interface InteractiveCardProps {
 export const CardFacePlate: React.FC<{
   card: PlayingCard;
   className?: string;
-}> = ({ card, className = '' }) => {
+  jumboIndex?: boolean;
+}> = ({ card, className = '', jumboIndex = false }) => {
   const ink = getSuitInkColor(card);
   const { ink: suitInkHex, border: suitBorder } = getSuitHex(card);
   const isTarot = card.deckType === 'tarot';
@@ -1435,21 +1439,21 @@ export const CardFacePlate: React.FC<{
 
   const euchreInkClass =
     card.suit === 'Hearts'
-      ? 'text-[#7A1838]'
+      ? 'text-[#A61732]'
       : card.suit === 'Diamonds'
-      ? 'text-[#7C2232]'
+      ? 'text-[#B54B12]'
       : card.suit === 'Clubs'
-      ? 'text-[#1E3C37]'
-      : 'text-[#3B1845]';
+      ? 'text-[#185C4B]'
+      : 'text-[#4E1E6B]';
   const activeInk = isEuchre ? euchreInkClass : ink;
   const activeInkHex = isEuchre
     ? card.suit === 'Hearts'
-      ? '#7A1838'
+      ? '#A61732'
       : card.suit === 'Diamonds'
-      ? '#7C2232'
+      ? '#B54B12'
       : card.suit === 'Clubs'
-      ? '#1E3C37'
-      : '#3B1845'
+      ? '#185C4B'
+      : '#4E1E6B'
     : suitInkHex;
 
   return (
@@ -1586,19 +1590,32 @@ export const CardFacePlate: React.FC<{
             <PaperStockTint />
             <OrnateCornerFlourishes stroke={isEuchre ? '#5B2B6A' : '#9E7835'} opacity={isEuchre ? 0.56 : 0.45} />
 
-            {/* Top-Left Engraved Index (rank + deck-specific suit glyph) */}
-            <div className={`relative z-10 flex items-start justify-between px-1.5 pt-1 leading-none ${activeInk}`}>
-              <div className="flex flex-col items-center gap-[1px]">
-                <span className="font-display text-[15px] sm:text-[16px] font-bold tracking-tight tabular-nums">
-                  {card.shortRank}
-                </span>
-                {isEuchre ? (
-                  <EuchreSuitGlyph suit={card.suit} className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
-                ) : (
-                  <FrenchSuitGlyph suit={card.suit} className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
-                )}
-              </div>
-              {(frenchCourtTitle || (isEuchre && card.numericValue === 1)) && (
+            {/* Top-Left Engraved Index (compact classic or side-by-side jumbo index for mobile Euchre play) */}
+            <div className={`relative z-10 flex items-center justify-between px-1.5 pt-1 leading-none ${activeInk}`}>
+              {jumboIndex ? (
+                <div className="flex items-center gap-[3px] pb-0.5">
+                  <span className="font-display text-[26px] font-bold tracking-[-0.04em] leading-none tabular-nums">
+                    {card.shortRank}
+                  </span>
+                  {isEuchre ? (
+                    <EuchreSuitGlyph suit={card.suit} className="h-[22px] w-[22px] shrink-0" />
+                  ) : (
+                    <FrenchSuitGlyph suit={card.suit} className="h-[22px] w-[22px] shrink-0" />
+                  )}
+                </div>
+              ) : (
+                <div className="flex flex-col items-center gap-[1px]">
+                  <span className="font-display text-[15px] sm:text-[16px] font-bold tracking-tight tabular-nums">
+                    {card.shortRank}
+                  </span>
+                  {isEuchre ? (
+                    <EuchreSuitGlyph suit={card.suit} className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+                  ) : (
+                    <FrenchSuitGlyph suit={card.suit} className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+                  )}
+                </div>
+              )}
+              {(frenchCourtTitle || (isEuchre && card.numericValue === 1)) && !jumboIndex && (
                 <span
                   className="pt-0.5 font-display text-[8px] font-bold uppercase tracking-[0.16em] opacity-85"
                   style={{ color: activeInkHex }}
@@ -1610,7 +1627,7 @@ export const CardFacePlate: React.FC<{
 
             {/* Center Artwork Field */}
             <div
-              className={`relative mx-[21px] sm:mx-[23px] my-[2px] flex-1 min-h-0 ${
+              className={`relative ${jumboIndex ? 'mx-[12px]' : 'mx-[21px] sm:mx-[23px]'} my-[2px] flex-1 min-h-0 ${
                 card.numericValue <= 10 && card.numericValue >= 2
                   ? 'rounded-[5px] border'
                   : ''
@@ -1676,27 +1693,47 @@ export const CardFacePlate: React.FC<{
                 >
                   {frenchCourtTitle}
                 </span>
-                <div className={`flex rotate-180 flex-col items-center gap-[1px] ${activeInk}`}>
-                  <span className="font-display text-[14px] sm:text-[15px] font-bold tracking-tight tabular-nums">
+                <div className={`flex rotate-180 items-center ${jumboIndex ? 'gap-[3px]' : 'flex-col gap-[1px]'} ${activeInk}`}>
+                  <span
+                    className={`font-display font-bold tracking-tight tabular-nums leading-none ${
+                      jumboIndex ? 'text-[22px]' : 'text-[14px] sm:text-[15px]'
+                    }`}
+                  >
                     {card.shortRank}
                   </span>
                   {isEuchre ? (
-                    <EuchreSuitGlyph suit={card.suit} className="h-2.5 w-2.5 sm:h-3 sm:w-3" />
+                    <EuchreSuitGlyph
+                      suit={card.suit}
+                      className={jumboIndex ? 'h-[18px] w-[18px] shrink-0' : 'h-2.5 w-2.5 sm:h-3 sm:w-3'}
+                    />
                   ) : (
-                    <FrenchSuitGlyph suit={card.suit} className="h-2.5 w-2.5 sm:h-3 sm:w-3" />
+                    <FrenchSuitGlyph
+                      suit={card.suit}
+                      className={jumboIndex ? 'h-[18px] w-[18px] shrink-0' : 'h-2.5 w-2.5 sm:h-3 sm:w-3'}
+                    />
                   )}
                 </div>
               </div>
             ) : (
               <div className={`relative z-10 flex items-end justify-end px-1.5 pb-1 leading-none ${activeInk}`}>
-                <div className="flex rotate-180 flex-col items-center gap-[1px]">
-                  <span className="font-display text-[15px] sm:text-[16px] font-bold tracking-tight tabular-nums">
+                <div className={`flex rotate-180 items-center ${jumboIndex ? 'gap-[3px]' : 'flex-col gap-[1px]'}`}>
+                  <span
+                    className={`font-display font-bold tracking-tight tabular-nums leading-none ${
+                      jumboIndex ? 'text-[22px]' : 'text-[15px] sm:text-[16px]'
+                    }`}
+                  >
                     {card.shortRank}
                   </span>
                   {isEuchre ? (
-                    <EuchreSuitGlyph suit={card.suit} className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+                    <EuchreSuitGlyph
+                      suit={card.suit}
+                      className={jumboIndex ? 'h-[18px] w-[18px] shrink-0' : 'h-3 w-3 sm:h-3.5 sm:w-3.5'}
+                    />
                   ) : (
-                    <FrenchSuitGlyph suit={card.suit} className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+                    <FrenchSuitGlyph
+                      suit={card.suit}
+                      className={jumboIndex ? 'h-[18px] w-[18px] shrink-0' : 'h-3 w-3 sm:h-3.5 sm:w-3.5'}
+                    />
                   )}
                 </div>
               </div>
