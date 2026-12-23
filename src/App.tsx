@@ -734,15 +734,6 @@ export default function App() {
             </button>
             <button
               type="button"
-              onClick={() => navigateToTable('dominoes')}
-              aria-current={mode === 'dominoes' ? 'page' : undefined}
-              data-active={mode === 'dominoes' ? 'true' : 'false'}
-              className="rr-nav-link"
-            >
-              Dominoes
-            </button>
-            <button
-              type="button"
               onClick={() => navigateToTable('dice')}
               aria-current={mode === 'dice' ? 'page' : undefined}
               data-active={mode === 'dice' ? 'true' : 'false'}
@@ -766,10 +757,10 @@ export default function App() {
           <div className="flex items-center gap-3 shrink-0">
             <button
               type="button"
-              onClick={() => navigateToTable(mode === 'dominoes' ? 'cards' : 'dominoes')}
+              onClick={() => navigateToTable(mode === 'euchre' ? 'cards' : 'euchre')}
               className="md:hidden rr-link text-xs font-medium tracking-[0.04em] whitespace-nowrap shrink-0"
             >
-              {mode === 'dominoes' ? 'Cards' : 'Dominoes'}
+              {mode === 'euchre' ? 'Cards' : 'Euchre'}
             </button>
             <a
               href="#/gallery"
