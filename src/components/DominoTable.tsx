@@ -16,10 +16,15 @@ import {
   Shuffle,
   Sparkles,
   Trash2,
+  Users,
   X,
 } from 'lucide-react';
 import { TableFrame } from './TableFrame';
 import { DominoTileVisual } from './DominoVisual';
+import { MexicanTrainBoard } from './MexicanTrainBoard';
+import type { LiveDominoRoomDoc, LiveDominoSeatDoc } from '../engine/liveMexicanTrainModel';
+import type { MtSeat } from '../engine/mexicanTrainEngine';
+import type { ParlorUserIdentity } from '../engine/parlorAuth';
 import type { TableThemeId } from '../engine/tableThemes';
 import {
   DOMINO_BOARD_HEIGHT,
@@ -57,6 +62,12 @@ import { hapticsEngine } from '../engine/hapticsEngine';
 interface DominoTableProps {
   isActive: boolean;
   tableTheme: TableThemeId;
+  parlorIdentity?: ParlorUserIdentity | null;
+  liveDominoRoom?: LiveDominoRoomDoc | null;
+  liveDominoSeatDocs?: Partial<Record<MtSeat, LiveDominoSeatDoc | null>>;
+  liveDominoBoneyard?: DominoTileSpec[];
+  onOpenLiveDominoLobby?: () => void;
+  onLeaveLiveDominoRoom?: () => void;
   onLogEvent: (category: 'Dominoes', summary: string, detail: string) => void;
   registerGamepadActions?: (actions: {
     primary: () => void;
@@ -88,6 +99,12 @@ const PATTERN_OPTIONS: readonly { id: DominoPatternId; label: string }[] = [
 export const DominoTable: React.FC<DominoTableProps> = ({
   isActive,
   tableTheme,
+  parlorIdentity = null,
+  liveDominoRoom = null,
+  liveDominoSeatDocs,
+  liveDominoBoneyard = [],
+  onOpenLiveDominoLobby,
+  onLeaveLiveDominoRoom,
   onLogEvent,
   registerGamepadActions,
 }) => {
@@ -95,6 +112,20 @@ export const DominoTable: React.FC<DominoTableProps> = ({
     const saved = loadDominoSession();
     return saved ?? createDominoTableState('double-6', 'bone');
   });
+  const [mtRulesView, setMtRulesView] = useState<boolean>(true);
+
+  useEffect(() => {
+    if (!liveDominoRoom) return;
+    setMtRulesView(true);
+    setTableState((prev) =>
+      prev.scoringMode === 'mexican-train'
+        ? prev
+        : { ...prev, scoringMode: 'mexican-train' }
+    );
+  }, [liveDominoRoom]);
+
+  const showMtRulesBoard =
+    Boolean(liveDominoRoom) || (tableState.scoringMode === 'mexican-train' && mtRulesView);
 
   const [toolMode, setToolMode] = useState<ToolMode>('arrange');
   const [selectedTileId, setSelectedTileId] = useState<string | null>(null);
@@ -1412,12 +1443,15 @@ export const DominoTable: React.FC<DominoTableProps> = ({
                   title={m.hint}
                   aria-selected={tableState.scoringMode === m.id}
                   data-active={tableState.scoringMode === m.id ? 'true' : 'false'}
-                  onClick={() =>
+                  onClick={() => {
+                    if (m.id === 'mexican-train') {
+                      setMtRulesView(true);
+                    }
                     setTableState((prev) => ({
                       ...prev,
                       scoringMode: m.id,
-                    }))
-                  }
+                    }));
+                  }}
                   className="rr-seg-item min-h-[34px] px-2.5 text-xs font-medium"
                 >
                   {m.label}
@@ -1452,6 +1486,25 @@ export const DominoTable: React.FC<DominoTableProps> = ({
               +Score {chainAnalysis.allFivesScore}
             </button>
           )}
+          {tableState.scoringMode === 'mexican-train' && !mtRulesView && !liveDominoRoom && (
+            <button
+              type="button"
+              onClick={() => setMtRulesView(true)}
+              className="rr-btn-secondary min-h-[32px] whitespace-nowrap px-2.5 py-1 text-xs"
+            >
+              Mexican Train Rules
+            </button>
+          )}
+          {onOpenLiveDominoLobby && !showMtRulesBoard && (
+            <button
+              type="button"
+              onClick={onOpenLiveDominoLobby}
+              className="rr-btn-primary inline-flex min-h-[32px] items-center gap-1.5 whitespace-nowrap px-3 py-1 text-xs font-medium"
+            >
+              <Users className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Live Table</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -1484,6 +1537,24 @@ export const DominoTable: React.FC<DominoTableProps> = ({
       )}
 
       {/* Main Felt Tabletop Frame */}
+      {showMtRulesBoard ? (
+        <TableFrame theme={tableTheme} ariaLabel="Mexican Train domino parlor table">
+          <MexicanTrainBoard
+            isActive={isActive}
+            setId={tableState.setId}
+            finishId={tableState.finishId}
+            parlorIdentity={parlorIdentity}
+            liveRoom={liveDominoRoom}
+            liveSeatDocs={liveDominoSeatDocs}
+            liveBoneyard={liveDominoBoneyard}
+            onOpenLiveLobby={onOpenLiveDominoLobby}
+            onLeaveLiveRoom={onLeaveLiveDominoRoom}
+            onSwitchToSandbox={liveDominoRoom ? undefined : () => setMtRulesView(false)}
+            onLogEvent={onLogEvent}
+          />
+        </TableFrame>
+      ) : (
+      <>
       <TableFrame theme={tableTheme} ariaLabel="Interactive domino parlor table">
         {/* Felt Action Bar */}
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2.5 border-b border-[#FAF7F0]/10 pb-3">
@@ -2330,6 +2401,8 @@ export const DominoTable: React.FC<DominoTableProps> = ({
             })}
           </div>
         </section>
+      )}
+      </>
       )}
     </div>
   );

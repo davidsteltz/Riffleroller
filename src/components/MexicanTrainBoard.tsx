@@ -1,0 +1,915 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  AlertTriangle,
+  ArrowDownUp,
+  Check,
+  Copy,
+  DoorOpen,
+  Layers,
+  Play,
+  RotateCcw,
+  TrainFront,
+  Users,
+} from 'lucide-react';
+import { DominoTileVisual } from './DominoVisual';
+import {
+  getTilePipSum,
+  isDoubleTile,
+  type DominoFinishId,
+  type DominoSetId,
+  type DominoTileSpec,
+} from '../engine/dominoEngine';
+import {
+  MT_SEAT_META,
+  MT_SEAT_ORDER,
+  applyMtDrawTile,
+  applyMtPassTurn,
+  applyMtPlayTile,
+  createMexicanTrainMatch,
+  decideMtBotMove,
+  getLegalMtMoves,
+  getMtHandPipTotal,
+  getMtMatchLeaders,
+  getMtPlacementDisplayPips,
+  getMtTrainLabel,
+  getTrainOpenPip,
+  startNextMexicanTrainRound,
+  type MtSeat,
+  type MtState,
+  type MtTrainId,
+} from '../engine/mexicanTrainEngine';
+import {
+  advanceMtRoundOrMatch,
+  finalizeScoringByHost,
+  fulfillMtDrawByHost,
+  requestMtDraw,
+  runMtHostBotStep,
+  submitMtPass,
+  submitMtPlayTile,
+} from '../engine/liveMexicanTrain';
+import {
+  findDominoUserSeat,
+  getDominoSetLabelShort,
+  getOrderedSeatsFromPerspective,
+  hydrateMtStateFromRoom,
+  type LiveDominoRoomDoc,
+  type LiveDominoSeatDoc,
+} from '../engine/liveMexicanTrainModel';
+import type { ParlorUserIdentity } from '../engine/parlorAuth';
+import { soundEngine } from '../engine/soundEngine';
+import { hapticsEngine } from '../engine/hapticsEngine';
+
+interface MexicanTrainBoardProps {
+  isActive: boolean;
+  setId: DominoSetId;
+  finishId: DominoFinishId;
+  parlorIdentity?: ParlorUserIdentity | null;
+  liveRoom?: LiveDominoRoomDoc | null;
+  liveSeatDocs?: Partial<Record<MtSeat, LiveDominoSeatDoc | null>>;
+  liveBoneyard?: DominoTileSpec[];
+  onOpenLiveLobby?: () => void;
+  onLeaveLiveRoom?: () => void;
+  onSwitchToSandbox?: () => void;
+  onLogEvent?: (category: 'Dominoes', summary: string, detail: string) => void;
+}
+
+const LANE_TILE_W = 28;
+const LANE_TILE_H = 56;
+const RACK_TILE_W = 40;
+const RACK_TILE_H = 80;
+
+function sortRack(
+  hand: readonly DominoTileSpec[],
+  mode: 'pips' | 'suit'
+): DominoTileSpec[] {
+  return [...hand].sort((x, y) => {
+    if (mode === 'pips') {
+      const diff = getTilePipSum(y) - getTilePipSum(x);
+      return diff !== 0 ? diff : y.a - x.a;
+    }
+    const maxDiff = Math.max(y.a, y.b) - Math.max(x.a, x.b);
+    if (maxDiff !== 0) return maxDiff;
+    return Math.min(y.a, y.b) - Math.min(x.a, x.b);
+  });
+}
+
+export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
+  isActive,
+  setId,
+  finishId,
+  parlorIdentity,
+  liveRoom,
+  liveSeatDocs,
+  liveBoneyard = [],
+  onOpenLiveLobby,
+  onLeaveLiveRoom,
+  onSwitchToSandbox,
+  onLogEvent,
+}) => {
+  const isLive = Boolean(liveRoom);
+  const myLiveSeat = useMemo(
+    () => (liveRoom && parlorIdentity ? findDominoUserSeat(liveRoom.seats, parlorIdentity.uid) : null),
+    [liveRoom, parlorIdentity]
+  );
+  const isHost = Boolean(liveRoom && parlorIdentity && liveRoom.hostUid === parlorIdentity.uid);
+  const perspectiveSeat: MtSeat = isLive ? myLiveSeat ?? 'south' : 'south';
+
+  // Local solo state (zero sign-in required!)
+  const [soloState, setSoloState] = useState<MtState>(() =>
+    createMexicanTrainMatch({ setId })
+  );
+  const [selectedTileId, setSelectedTileId] = useState<string | null>(null);
+  const [rackSortMode, setRackSortMode] = useState<'pips' | 'suit'>('pips');
+  const [doubleBlankFifty, setDoubleBlankFifty] = useState(false);
+  const [actionBusy, setActionBusy] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [copiedCode, setCopiedCode] = useState(false);
+  const copyTimerRef = useRef<number | null>(null);
+  const botStepTimerRef = useRef<number | null>(null);
+  const hostWorkInFlightRef = useRef(false);
+
+  // Sync solo set changes only when user switches set cleanly outside a live room
+  const prevSetIdRef = useRef<DominoSetId>(setId);
+  useEffect(() => {
+    if (isLive) {
+      prevSetIdRef.current = setId;
+      return;
+    }
+    if (prevSetIdRef.current !== setId) {
+      prevSetIdRef.current = setId;
+      setSoloState(createMexicanTrainMatch({ setId, doubleBlankFifty }));
+      setSelectedTileId(null);
+    }
+  }, [setId, isLive, doubleBlankFifty]);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+      if (botStepTimerRef.current !== null) window.clearTimeout(botStepTimerRef.current);
+    };
+  }, []);
+
+  const state: MtState = useMemo(() => {
+    if (liveRoom) {
+      return hydrateMtStateFromRoom(liveRoom, liveSeatDocs ?? {}, liveBoneyard);
+    }
+    return soloState;
+  }, [liveRoom, liveSeatDocs, liveBoneyard, soloState]);
+
+  const myHand = useMemo(
+    () => sortRack(state.hands[perspectiveSeat] ?? [], rackSortMode),
+    [state.hands, perspectiveSeat, rackSortMode]
+  );
+
+  const isMyTurn =
+    state.phase === 'playing' &&
+    state.turnSeat === perspectiveSeat &&
+    (!isLive || myLiveSeat === perspectiveSeat);
+
+  const legalMoves = useMemo(
+    () => (isMyTurn ? getLegalMtMoves(state, perspectiveSeat, state.hands[perspectiveSeat]) : []),
+    [isMyTurn, state, perspectiveSeat]
+  );
+
+  const legalTileIds = useMemo(
+    () => new Set(legalMoves.map((m) => m.tileId)),
+    [legalMoves]
+  );
+
+  const validTrainsForSelected = useMemo(() => {
+    if (!selectedTileId) return new Set<MtTrainId>();
+    const set = new Set<MtTrainId>();
+    for (const move of legalMoves) {
+      if (move.tileId === selectedTileId) set.add(move.trainId);
+    }
+    return set;
+  }, [legalMoves, selectedTileId]);
+
+  // Keep selected tile valid when hand or turn changes
+  useEffect(() => {
+    if (!selectedTileId) return;
+    if (!myHand.some((t) => t.id === selectedTileId) || !isMyTurn) {
+      setSelectedTileId(null);
+    }
+  }, [myHand, selectedTileId, isMyTurn]);
+
+  // Auto-step SOLO bots smoothly
+  useEffect(() => {
+    if (isLive || !isActive) return;
+    if (soloState.phase !== 'playing' || soloState.turnSeat === 'south') return;
+
+    botStepTimerRef.current = window.setTimeout(() => {
+      setSoloState((prev) => {
+        if (prev.phase !== 'playing' || prev.turnSeat === 'south') return prev;
+        try {
+          const action = decideMtBotMove(prev, prev.turnSeat);
+          if (action.kind === 'play') {
+            soundEngine.playDominoClack(0.55);
+            return applyMtPlayTile(prev, prev.turnSeat, action.tileId, action.trainId);
+          }
+          if (action.kind === 'draw') {
+            soundEngine.playDominoClack(0.3);
+            return applyMtDrawTile(prev, prev.turnSeat);
+          }
+          return applyMtPassTurn(prev, prev.turnSeat);
+        } catch {
+          return prev;
+        }
+      });
+    }, 680);
+
+    return () => {
+      if (botStepTimerRef.current !== null) {
+        window.clearTimeout(botStepTimerRef.current);
+        botStepTimerRef.current = null;
+      }
+    };
+  }, [isLive, isActive, soloState]);
+
+  // Host automation in LIVE mode: fulfill remote draws, finalize scoring, and step bots
+  useEffect(() => {
+    if (!isLive || !liveRoom || !isHost || !parlorIdentity || !isActive) return;
+    if (hostWorkInFlightRef.current) return;
+
+    const phase = liveRoom.publicState.phase;
+    const turnSeat = liveRoom.publicState.turnSeat;
+
+    if (phase === 'awaiting_draw') {
+      hostWorkInFlightRef.current = true;
+      void fulfillMtDrawByHost(liveRoom.roomCode, parlorIdentity.uid)
+        .catch((err) => console.warn('Draw fulfillment error:', err))
+        .finally(() => {
+          hostWorkInFlightRef.current = false;
+        });
+      return;
+    }
+
+    if (phase === 'awaiting_scoring') {
+      hostWorkInFlightRef.current = true;
+      void finalizeScoringByHost(liveRoom.roomCode, parlorIdentity.uid)
+        .catch((err) => console.warn('Round scoring error:', err))
+        .finally(() => {
+          hostWorkInFlightRef.current = false;
+        });
+      return;
+    }
+
+    if (phase === 'playing' && liveRoom.seats[turnSeat].isBot) {
+      botStepTimerRef.current = window.setTimeout(() => {
+        if (hostWorkInFlightRef.current) return;
+        hostWorkInFlightRef.current = true;
+        void runMtHostBotStep(liveRoom.roomCode, parlorIdentity.uid)
+          .then(() => {
+            soundEngine.playDominoClack(0.45);
+          })
+          .catch((err) => console.warn('Bot step error:', err))
+          .finally(() => {
+            hostWorkInFlightRef.current = false;
+          });
+      }, 780);
+
+      return () => {
+        if (botStepTimerRef.current !== null) {
+          window.clearTimeout(botStepTimerRef.current);
+          botStepTimerRef.current = null;
+        }
+      };
+    }
+  }, [isLive, liveRoom, isHost, parlorIdentity, isActive]);
+
+  const handleSelectTile = useCallback(
+    (tileId: string) => {
+      if (!isMyTurn || !legalTileIds.has(tileId)) return;
+      setActionError(null);
+      setSelectedTileId((prev) => (prev === tileId ? null : tileId));
+      hapticsEngine.pulseDominoSnap();
+    },
+    [isMyTurn, legalTileIds]
+  );
+
+  const handlePlayOnTrain = useCallback(
+    async (trainId: MtTrainId) => {
+      if (!isMyTurn || !selectedTileId || !validTrainsForSelected.has(trainId)) return;
+      setActionError(null);
+
+      if (isLive && liveRoom) {
+        setActionBusy(true);
+        try {
+          await submitMtPlayTile(liveRoom.roomCode, perspectiveSeat, selectedTileId, trainId);
+          soundEngine.playDominoClack(0.75);
+          hapticsEngine.pulseDominoClack();
+          setSelectedTileId(null);
+          onLogEvent?.(
+            'Dominoes',
+            'Mexican Train play',
+            `Played tile on ${getMtTrainLabel(trainId, perspectiveSeat)} (${liveRoom.roomCode}).`
+          );
+        } catch (err) {
+          setActionError(err instanceof Error ? err.message : 'Unable to play tile.');
+        } finally {
+          setActionBusy(false);
+        }
+        return;
+      }
+
+      try {
+        setSoloState((prev) => applyMtPlayTile(prev, perspectiveSeat, selectedTileId, trainId));
+        soundEngine.playDominoClack(0.75);
+        hapticsEngine.pulseDominoClack();
+        setSelectedTileId(null);
+        onLogEvent?.(
+          'Dominoes',
+          'Mexican Train play',
+          `Played tile on ${getMtTrainLabel(trainId, perspectiveSeat)}.`
+        );
+      } catch (err) {
+        setActionError(err instanceof Error ? err.message : 'Unable to play tile.');
+      }
+    },
+    [isMyTurn, selectedTileId, validTrainsForSelected, isLive, liveRoom, perspectiveSeat, onLogEvent]
+  );
+
+  const handleDraw = useCallback(async () => {
+    if (!isMyTurn || state.hasDrawnThisTurn || state.boneyardCount <= 0) return;
+    setActionError(null);
+
+    if (isLive && liveRoom) {
+      setActionBusy(true);
+      try {
+        await requestMtDraw(liveRoom.roomCode, perspectiveSeat);
+        soundEngine.playDominoClack(0.4);
+      } catch (err) {
+        setActionError(err instanceof Error ? err.message : 'Could not draw tile.');
+      } finally {
+        setActionBusy(false);
+      }
+      return;
+    }
+
+    try {
+      setSoloState((prev) => applyMtDrawTile(prev, perspectiveSeat));
+      soundEngine.playDominoClack(0.4);
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Could not draw tile.');
+    }
+  }, [isMyTurn, state.hasDrawnThisTurn, state.boneyardCount, isLive, liveRoom, perspectiveSeat]);
+
+  const handlePass = useCallback(async () => {
+    if (!isMyTurn) return;
+    if (!state.hasDrawnThisTurn && state.boneyardCount > 0) return;
+    setActionError(null);
+
+    if (isLive && liveRoom) {
+      setActionBusy(true);
+      try {
+        await submitMtPass(liveRoom.roomCode, perspectiveSeat);
+        setSelectedTileId(null);
+      } catch (err) {
+        setActionError(err instanceof Error ? err.message : 'Could not pass turn.');
+      } finally {
+        setActionBusy(false);
+      }
+      return;
+    }
+
+    try {
+      setSoloState((prev) => applyMtPassTurn(prev, perspectiveSeat));
+      setSelectedTileId(null);
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Could not pass turn.');
+    }
+  }, [isMyTurn, state.hasDrawnThisTurn, state.boneyardCount, isLive, liveRoom, perspectiveSeat]);
+
+  const handleAdvanceRoundOrNewMatch = useCallback(async () => {
+    setActionError(null);
+    if (isLive && liveRoom && parlorIdentity) {
+      setActionBusy(true);
+      try {
+        await advanceMtRoundOrMatch(liveRoom.roomCode, parlorIdentity.uid);
+        soundEngine.playDominoWash();
+      } catch (err) {
+        setActionError(err instanceof Error ? err.message : 'Could not advance round.');
+      } finally {
+        setActionBusy(false);
+      }
+      return;
+    }
+
+    soundEngine.playDominoWash();
+    setSoloState((prev) =>
+      prev.phase === 'match_complete'
+        ? createMexicanTrainMatch({ setId, doubleBlankFifty })
+        : startNextMexicanTrainRound(prev)
+    );
+    setSelectedTileId(null);
+  }, [isLive, liveRoom, parlorIdentity, setId, doubleBlankFifty]);
+
+  const handleResetSolo = () => {
+    soundEngine.playDominoWash();
+    setSoloState(createMexicanTrainMatch({ setId, doubleBlankFifty }));
+    setSelectedTileId(null);
+    setActionError(null);
+  };
+
+  const handleCopyInvite = async () => {
+    if (!liveRoom) return;
+    const url = `${window.location.origin}${window.location.pathname}#/dominoes/${liveRoom.roomCode}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopiedCode(true);
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = window.setTimeout(() => setCopiedCode(false), 2000);
+    } catch {
+      // Ignore clipboard failure
+    }
+  };
+
+  const orderedLanes: MtTrainId[] = useMemo(() => {
+    const seats = getOrderedSeatsFromPerspective(perspectiveSeat);
+    return [seats[0], 'mexican', seats[1], seats[2], seats[3]];
+  }, [perspectiveSeat]);
+
+  const seatDisplayName = (seat: MtSeat): string => {
+    if (liveRoom) return liveRoom.seats[seat].displayName;
+    return seat === 'south' ? 'You' : MT_SEAT_META[seat].botName;
+  };
+
+  const handPipSum = getMtHandPipTotal(myHand, state.options.doubleBlankFifty);
+  const canPassNow = isMyTurn && (state.hasDrawnThisTurn || state.boneyardCount === 0);
+  const canDrawNow = isMyTurn && !state.hasDrawnThisTurn && state.boneyardCount > 0;
+  const leaders = getMtMatchLeaders(state.scores);
+
+  return (
+    <div className="space-y-4">
+      {/* Top Bar: Round Info, Engine Hub Badge & Live Controls */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#FAF7F0]/12 pb-3">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <div className="inline-flex items-center gap-2">
+            <TrainFront className="h-4 w-4 text-[#E6C580]" aria-hidden="true" />
+            <span className="font-display text-lg font-semibold text-[#FAF7F0]">
+              Mexican Train
+            </span>
+          </div>
+          <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#C89B54]">
+            {getDominoSetLabelShort(state.options.setId)} · Round {state.roundNumber} · Engine{' '}
+            {state.enginePip}·{state.enginePip}
+          </span>
+          <span className="text-xs text-[#C9C0B0] tabular-nums">
+            Boneyard: {state.boneyardCount}
+          </span>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          {isLive && liveRoom ? (
+            <>
+              <button
+                type="button"
+                onClick={() => void handleCopyInvite()}
+                className="rr-btn-secondary inline-flex min-h-[36px] items-center gap-1.5 whitespace-nowrap px-3 text-xs"
+              >
+                {copiedCode ? (
+                  <Check className="h-3.5 w-3.5 text-[#8BE0B0]" aria-hidden="true" />
+                ) : (
+                  <Copy className="h-3.5 w-3.5 text-[#E6C580]" aria-hidden="true" />
+                )}
+                <span>{copiedCode ? 'Copied' : `Room ${liveRoom.roomCode}`}</span>
+              </button>
+              {onOpenLiveLobby && (
+                <button
+                  type="button"
+                  onClick={onOpenLiveLobby}
+                  className="rr-btn-secondary inline-flex min-h-[36px] items-center gap-1.5 whitespace-nowrap px-3 text-xs"
+                >
+                  <Users className="h-3.5 w-3.5 text-[#E6C580]" aria-hidden="true" />
+                  <span>Seats</span>
+                </button>
+              )}
+              {onLeaveLiveRoom && (
+                <button
+                  type="button"
+                  onClick={onLeaveLiveRoom}
+                  className="rr-btn-ghost inline-flex min-h-[36px] items-center gap-1.5 whitespace-nowrap px-3 text-xs text-[#F2B7AE] hover:text-[#FFD6CE]"
+                >
+                  <DoorOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Leave</span>
+                </button>
+              )}
+            </>
+          ) : (
+            <>
+              <label className="inline-flex cursor-pointer items-center gap-1.5 text-[11px] text-[#DED6C6]">
+                <input
+                  type="checkbox"
+                  checked={doubleBlankFifty}
+                  onChange={(e) => {
+                    const next = e.target.checked;
+                    setDoubleBlankFifty(next);
+                    setSoloState((prev) => ({
+                      ...prev,
+                      options: { ...prev.options, doubleBlankFifty: next },
+                    }));
+                  }}
+                  className="h-3.5 w-3.5 accent-[#D4AB60]"
+                />
+                <span>0·0 = 50 pts</span>
+              </label>
+              <button
+                type="button"
+                onClick={handleResetSolo}
+                className="rr-btn-secondary inline-flex min-h-[36px] items-center gap-1.5 whitespace-nowrap px-3 text-xs"
+              >
+                <RotateCcw className="h-3.5 w-3.5 text-[#E6C580]" aria-hidden="true" />
+                <span>New Match</span>
+              </button>
+              {onOpenLiveLobby && (
+                <button
+                  type="button"
+                  onClick={onOpenLiveLobby}
+                  className="rr-btn-primary inline-flex min-h-[36px] items-center gap-1.5 whitespace-nowrap px-3.5 text-xs font-medium"
+                >
+                  <Users className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Live Table</span>
+                </button>
+              )}
+              {onSwitchToSandbox && (
+                <button
+                  type="button"
+                  onClick={onSwitchToSandbox}
+                  className="rr-link text-xs whitespace-nowrap"
+                >
+                  Freeform Sandbox
+                </button>
+              )}
+            </>
+          )}
+        </div>
+      </div>
+
+      {/* Turn & Status Banner */}
+      <div
+        role="status"
+        aria-live="polite"
+        className={`flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3.5 py-2.5 text-xs ${
+          state.pendingDouble
+            ? 'border-[#E08A4E]/65 bg-[#3A1E10]/70 text-[#FFE1C8]'
+            : isMyTurn
+              ? 'border-[#D4AB60]/65 bg-[#C89B54]/14 text-[#FAF7F0]'
+              : 'border-[#FAF7F0]/12 bg-[#0B1612]/65 text-[#D8E2DC]'
+        }`}
+      >
+        <div className="flex flex-wrap items-center gap-2">
+          {state.pendingDouble && (
+            <AlertTriangle className="h-4 w-4 shrink-0 text-[#F2B177]" aria-hidden="true" />
+          )}
+          <span>{state.statusNote}</span>
+        </div>
+        {isMyTurn && (
+          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#F4D898]">
+            {state.mustSatisfyOwnDouble
+              ? 'Cover Your Double or Draw'
+              : legalMoves.length > 0
+                ? 'Your Turn — Pick a Highlighted Tile'
+                : canDrawNow
+                  ? 'No Match — Draw 1'
+                  : 'No Match — Pass & Open Train'}
+          </span>
+        )}
+      </div>
+
+      {actionError && (
+        <div
+          role="alert"
+          className="rounded-md border border-[#D96B5A]/55 bg-[#461E19]/75 px-3 py-2 text-xs text-[#F8D0C8]"
+        >
+          {actionError}
+        </div>
+      )}
+
+      {/* Center Engine Hub & Cumulative Scoreboard Strip */}
+      <div className="grid grid-cols-1 gap-3 rounded-lg border border-[#FAF7F0]/12 bg-[#0B1511]/75 p-3 sm:grid-cols-[auto_1fr] sm:items-center">
+        <div className="flex items-center gap-3">
+          <div className="rounded-lg border border-[#D4AB60]/65 bg-[#16271F] p-1.5 shadow-[0_0_24px_rgba(200,155,84,0.18)]">
+            <DominoTileVisual
+              tile={state.engineTile}
+              finishId={finishId}
+              widthPx={34}
+              heightPx={68}
+              snappedGlow
+            />
+          </div>
+          <div>
+            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#C89B54]">
+              Center Hub
+            </p>
+            <p className="font-display text-xl text-[#FAF7F0]">
+              {state.enginePip}·{state.enginePip}
+            </p>
+            <p className="text-[11px] text-[#A8B6AE]">
+              {state.enginePip} rounds left after this
+            </p>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {MT_SEAT_ORDER.map((seat) => {
+            const isTurn = state.phase === 'playing' && state.turnSeat === seat;
+            const isMarked = state.markers[seat];
+            return (
+              <div
+                key={seat}
+                className={`rounded-md border px-2.5 py-1.5 text-xs ${
+                  isTurn
+                    ? 'border-[#D4AB60] bg-[#C89B54]/14'
+                    : 'border-[#FAF7F0]/10 bg-[#0E1B16]/70'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-1">
+                  <span className="truncate font-medium text-[#FAF7F0]">
+                    {seatDisplayName(seat)}
+                  </span>
+                  {isMarked && (
+                    <span
+                      title="Open train marker"
+                      className="inline-block h-2.5 w-2.5 shrink-0 rounded-full bg-[#D96B5A] shadow-[0_0_8px_rgba(217,107,90,0.8)]"
+                      aria-label="Open train"
+                    />
+                  )}
+                </div>
+                <p className="mt-0.5 text-[11px] text-[#B9C8C0] tabular-nums">
+                  {state.handCounts[seat]} left · {state.scores[seat]} pts
+                </p>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Round / Match Complete Summary Panel */}
+      {(state.phase === 'round_complete' || state.phase === 'match_complete') &&
+        state.lastRoundSummary && (
+          <div className="rounded-lg border border-[#D4AB60]/60 bg-[#14251D] p-4 shadow-[0_14px_38px_rgba(0,0,0,0.45)]">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#E6C580]">
+                  {state.phase === 'match_complete' ? 'Final Match Ledger' : `Round ${state.roundNumber} Complete`}
+                </p>
+                <h3 className="mt-0.5 font-display text-2xl text-[#FAF7F0]">
+                  {state.phase === 'match_complete'
+                    ? leaders.length === 1
+                      ? `${seatDisplayName(leaders[0])} Wins!`
+                      : 'Match Tie!'
+                    : state.lastRoundSummary.blocked
+                      ? 'Blocked Round — Lowest Pips Tally'
+                      : `${state.lastRoundSummary.winnerSeat ? seatDisplayName(state.lastRoundSummary.winnerSeat) : ''} Went Out!`}
+                </h3>
+              </div>
+
+              {(!isLive || isHost) && (
+                <button
+                  type="button"
+                  disabled={actionBusy}
+                  onClick={() => void handleAdvanceRoundOrNewMatch()}
+                  className="rr-btn-primary inline-flex min-h-[40px] items-center gap-2 whitespace-nowrap px-4 text-xs font-medium"
+                >
+                  <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>
+                    {state.phase === 'match_complete'
+                      ? 'Start New Match'
+                      : `Deal Round ${state.roundNumber + 1} (${state.enginePip - 1}·${state.enginePip - 1})`}
+                  </span>
+                </button>
+              )}
+            </div>
+
+            <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {MT_SEAT_ORDER.map((seat) => (
+                <div
+                  key={seat}
+                  className="rounded-md border border-[#FAF7F0]/12 bg-[#0B1511] px-3 py-2 text-xs tabular-nums"
+                >
+                  <p className="truncate font-medium text-[#FAF7F0]">{seatDisplayName(seat)}</p>
+                  <p className="text-[#C89B54]">+{state.lastRoundSummary!.deltas[seat]} this round</p>
+                  <p className="text-[11px] text-[#B9C8C0]">
+                    Total: {state.lastRoundSummary!.endScores[seat]} pts
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+      {/* 5 Train Lanes */}
+      <div className="space-y-2.5" aria-label="Mexican Train lanes">
+        {orderedLanes.map((trainId) => {
+          const placements = state.trains[trainId];
+          const openPip = getTrainOpenPip(placements, state.enginePip);
+          const isMexican = trainId === 'mexican';
+          const isOpenMarker = !isMexican && state.markers[trainId];
+          const isDoubleTarget = state.pendingDouble?.trainId === trainId;
+          const isPlayableTarget = validTrainsForSelected.has(trainId);
+
+          let prevPip = state.enginePip;
+
+          return (
+            <div
+              key={trainId}
+              className={`rounded-lg border px-3 py-2.5 transition-colors ${
+                isPlayableTarget
+                  ? 'border-[#F2C974] bg-[#C89B54]/14 shadow-[0_0_20px_rgba(242,201,116,0.18)]'
+                  : isDoubleTarget
+                    ? 'border-[#E08A4E]/75 bg-[#3A1E10]/55'
+                    : isMexican
+                      ? 'border-[#C89B54]/35 bg-[#12221B]/80'
+                      : 'border-[#FAF7F0]/12 bg-[#0C1814]/72'
+              }`}
+            >
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-2 text-xs">
+                  <span
+                    className={`font-medium ${
+                      isMexican ? 'text-[#F4D898]' : 'text-[#FAF7F0]'
+                    }`}
+                  >
+                    {isMexican
+                      ? 'Mexican Train (Communal)'
+                      : trainId === perspectiveSeat
+                        ? `Your Train (${seatDisplayName(trainId)})`
+                        : `${seatDisplayName(trainId)}'s Train`}
+                  </span>
+                  {isOpenMarker && (
+                    <span className="inline-flex items-center gap-1 rounded border border-[#D96B5A]/60 bg-[#4A1D18]/80 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-[#FFD0C8]">
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#F08A78]" aria-hidden="true" />
+                      Open
+                    </span>
+                  )}
+                  {isDoubleTarget && (
+                    <span className="rounded border border-[#E08A4E]/70 bg-[#5C2B10]/80 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-[#FFE0C2]">
+                      Must Cover {state.pendingDouble!.pip}·{state.pendingDouble!.pip}
+                    </span>
+                  )}
+                  <span className="font-mono text-[11px] text-[#B9C8C0] tabular-nums">
+                    Open end: {openPip}
+                  </span>
+                </div>
+
+                {isPlayableTarget && (
+                  <button
+                    type="button"
+                    disabled={actionBusy}
+                    onClick={() => void handlePlayOnTrain(trainId)}
+                    className="rr-btn-primary min-h-[32px] whitespace-nowrap px-3 text-xs font-medium"
+                  >
+                    Play Here
+                  </button>
+                )}
+              </div>
+
+              <div className="flex items-center gap-1 overflow-x-auto pb-1 scrollbar-none">
+                {/* Tiny anchor badge showing hub connection */}
+                <span
+                  aria-hidden="true"
+                  className="mr-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded border border-[#C89B54]/40 bg-[#14251E] font-mono text-[11px] text-[#F4D898]"
+                >
+                  {state.enginePip}
+                </span>
+
+                {placements.length === 0 ? (
+                  <span className="px-2 text-[11px] italic text-[#8FA096]">
+                    No tiles played yet — matches {state.enginePip}
+                  </span>
+                ) : (
+                  placements.map((placement, idx) => {
+                    const display = getMtPlacementDisplayPips(placement, prevPip);
+                    prevPip = placement.openPip;
+                    const dbl = isDoubleTile(placement.tile);
+                    return (
+                      <div
+                        key={`${placement.tile.id}-${idx}`}
+                        className="relative flex shrink-0 items-center justify-center"
+                        style={{
+                          width: dbl ? LANE_TILE_W : LANE_TILE_H,
+                          height: dbl ? LANE_TILE_H : LANE_TILE_W,
+                        }}
+                        title={`${placement.tile.a}·${placement.tile.b} (${MT_SEAT_META[placement.playedBy].label})`}
+                      >
+                        <div className={dbl ? '' : '-rotate-90'}>
+                          <DominoTileVisual
+                            tile={{
+                              id: placement.tile.id,
+                              a: display.leftPip,
+                              b: display.rightPip,
+                            }}
+                            finishId={finishId}
+                            widthPx={LANE_TILE_W}
+                            heightPx={LANE_TILE_H}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Private Player Rack & Action Controls */}
+      <section
+        aria-label="Your domino rack"
+        className="rounded-lg border border-[#C89B54]/30 bg-[#0A1410]/90 p-3.5"
+      >
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2.5 text-xs">
+            <span className="font-mono uppercase tracking-[0.14em] text-[#E6C580]">
+              Your Rack ({myHand.length})
+            </span>
+            <span className="text-[#C9C0B0] tabular-nums">
+              {handPipSum} pips remaining
+            </span>
+            <button
+              type="button"
+              onClick={() => setRackSortMode((m) => (m === 'pips' ? 'suit' : 'pips'))}
+              className="rr-btn-ghost inline-flex min-h-[30px] items-center gap-1 whitespace-nowrap px-2 text-[11px] text-[#DCE6E0]"
+            >
+              <ArrowDownUp className="h-3 w-3 text-[#E6C580]" aria-hidden="true" />
+              <span>Sort: {rackSortMode === 'pips' ? 'Pips' : 'Suit'}</span>
+            </button>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              disabled={!canDrawNow || actionBusy}
+              onClick={() => void handleDraw()}
+              className="rr-btn-secondary inline-flex min-h-[36px] items-center gap-1.5 whitespace-nowrap px-3 text-xs disabled:opacity-45"
+            >
+              <Layers className="h-3.5 w-3.5 text-[#E6C580]" aria-hidden="true" />
+              <span>Draw 1 ({state.boneyardCount})</span>
+            </button>
+            <button
+              type="button"
+              disabled={!canPassNow || actionBusy}
+              onClick={() => void handlePass()}
+              className="rr-btn-secondary inline-flex min-h-[36px] items-center gap-1.5 whitespace-nowrap px-3 text-xs disabled:opacity-45"
+            >
+              <span>Pass &amp; Mark Open</span>
+            </button>
+          </div>
+        </div>
+
+        {isLive && !myLiveSeat ? (
+          <p className="py-4 text-center text-xs text-[#B9C8C0]">
+            Spectating table {liveRoom?.roomCode}. Open Seats to take a seat if one is available.
+          </p>
+        ) : myHand.length === 0 ? (
+          <p className="py-4 text-center text-xs text-[#F4D898]">
+            Your rack is empty!
+          </p>
+        ) : (
+          <div className="flex flex-wrap items-end gap-2">
+            {myHand.map((tile) => {
+              const playable = legalTileIds.has(tile.id);
+              const selected = selectedTileId === tile.id;
+              const justDrawn = state.drawnTileId === tile.id;
+              return (
+                <button
+                  key={tile.id}
+                  type="button"
+                  disabled={!playable || actionBusy}
+                  aria-pressed={selected}
+                  aria-label={`Domino ${tile.a} and ${tile.b}${playable ? ', playable' : ''}`}
+                  onClick={() => handleSelectTile(tile.id)}
+                  className={`relative rounded-[7px] transition-transform duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F4D898] ${
+                    selected
+                      ? '-translate-y-2'
+                      : playable
+                        ? 'hover:-translate-y-1 cursor-pointer'
+                        : 'opacity-45 cursor-not-allowed'
+                  }`}
+                >
+                  <DominoTileVisual
+                    tile={tile}
+                    finishId={finishId}
+                    widthPx={RACK_TILE_W}
+                    heightPx={RACK_TILE_H}
+                    selected={selected}
+                    snappedGlow={playable && !selected && justDrawn}
+                  />
+                  {justDrawn && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute -top-2 left-1/2 -translate-x-1/2 rounded bg-[#C89B54] px-1 text-[9px] font-bold uppercase text-[#0D1612]"
+                    >
+                      New
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </section>
+    </div>
+  );
+};

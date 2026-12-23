@@ -170,6 +170,139 @@
         }
       },
       "required": ["kind", "data", "updatedAt"]
+    },
+    "DominoRoom": {
+      "title": "DominoRoom",
+      "description": "Shared public tabletop state for a live 4-seat Mexican Train domino room. Private racks live in seats subcollection; concealed boneyard lives in private/boneyard.",
+      "type": "object",
+      "properties": {
+        "roomCode": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 8,
+          "pattern": "^[A-Z0-9]+$",
+          "description": "Uppercase alphanumeric invite code matching roomId."
+        },
+        "gameType": {
+          "type": "string",
+          "enum": ["mexican-train"],
+          "description": "Domino game identifier."
+        },
+        "hostUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the current host client managing bot turns, boneyard draws, and round scoring."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["lobby", "active", "finished"],
+          "description": "Overall lifecycle status of the room."
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["private", "open"],
+          "description": "Invite-only private table or open parlor lobby listing."
+        },
+        "memberUids": {
+          "type": "array",
+          "description": "Bounded list (max 4) of currently seated human UIDs."
+        },
+        "seats": {
+          "type": "object",
+          "description": "Map of south/west/north/east seat occupancy descriptors."
+        },
+        "version": {
+          "type": "integer",
+          "description": "Monotonic transaction version preventing conflicting simultaneous moves."
+        },
+        "publicState": {
+          "type": "object",
+          "description": "All public Mexican Train state (phase, turnSeat, enginePip, trains, markers, handCounts, boneyardCount, scores)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "roomCode",
+        "gameType",
+        "hostUid",
+        "status",
+        "visibility",
+        "memberUids",
+        "seats",
+        "version",
+        "publicState",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DominoPrivateSeat": {
+      "title": "DominoPrivateSeat",
+      "description": "Confidential per-seat domino rack stored in dominoRooms/{roomId}/seats/{seatId}.",
+      "type": "object",
+      "properties": {
+        "roomId": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 8,
+          "pattern": "^[A-Z0-9]+$",
+          "description": "Parent domino room code."
+        },
+        "seat": {
+          "type": "string",
+          "enum": ["south", "west", "north", "east"],
+          "description": "Canonical seat key matching document ID."
+        },
+        "ownerUid": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "UID of human seated here, or null when occupied by a bot."
+        },
+        "hand": {
+          "type": "array",
+          "description": "Up to 60 DominoTileSpec objects held by this seat."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": ["roomId", "seat", "ownerUid", "hand", "updatedAt"]
+    },
+    "DominoPrivateBoneyard": {
+      "title": "DominoPrivateBoneyard",
+      "description": "Host-only concealed boneyard draw pool stored in dominoRooms/{roomId}/private/boneyard.",
+      "type": "object",
+      "properties": {
+        "roomId": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 8,
+          "pattern": "^[A-Z0-9]+$",
+          "description": "Parent domino room code."
+        },
+        "tiles": {
+          "type": "array",
+          "description": "Up to 91 remaining concealed DominoTileSpec objects."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": ["roomId", "tiles", "updatedAt"]
     }
   },
   "firestore": {
@@ -188,6 +321,18 @@
     "/rooms/{roomId}/seats/{seatId}": {
       "schema": { "$ref": "#/entities/EuchrePrivateSeat" },
       "description": "Confidential card hands and kitty per seat, readable only by the seat owner or room host (for bot seats)."
+    },
+    "/dominoRooms/{roomId}": {
+      "schema": { "$ref": "#/entities/DominoRoom" },
+      "description": "Live multiplayer Mexican Train domino room documents keyed by uppercase room code."
+    },
+    "/dominoRooms/{roomId}/seats/{seatId}": {
+      "schema": { "$ref": "#/entities/DominoPrivateSeat" },
+      "description": "Confidential domino racks per seat, readable by the seat owner or host (for bots and round-end scoring)."
+    },
+    "/dominoRooms/{roomId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/DominoPrivateBoneyard" },
+      "description": "Host-only concealed boneyard draw pool for Mexican Train rooms."
     }
   }
 }

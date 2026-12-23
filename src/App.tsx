@@ -17,12 +17,20 @@ import {
   type HistoryEntry,
 } from './components/Overlays';
 import { LiveEuchreModal } from './components/LiveEuchreModal';
+import { LiveDominoModal } from './components/LiveDominoModal';
 import { soundEngine } from './engine/soundEngine';
 import { hapticsEngine } from './engine/hapticsEngine';
 import { loadHistoryEntries, saveHistoryEntries } from './engine/sessionStorage';
 import { getDeckDefinition, type DeckType } from './engine/decks';
 import type { EuchreSeat } from './engine/euchreEngine';
+import type { DominoTileSpec } from './engine/dominoEngine';
+import type { MtSeat } from './engine/mexicanTrainEngine';
 import { leaveLiveEuchreRoom, subscribeLiveEuchreRoom } from './engine/liveEuchre';
+import { leaveLiveDominoRoom, subscribeLiveDominoRoom } from './engine/liveMexicanTrain';
+import type {
+  LiveDominoRoomDoc,
+  LiveDominoSeatDoc,
+} from './engine/liveMexicanTrainModel';
 import {
   isValidRoomCodeFormat,
   normalizeRoomCode,
@@ -195,53 +203,149 @@ function parseEuchreRoomHash(hash: string): string | null {
   return isValidRoomCodeFormat(normalized) ? normalized : null;
 }
 
+function parseDominoRoomHash(hash: string): string | null {
+  const match = /^#\/dominoes\/([A-Za-z0-9]{4,8})$/.exec(hash.trim());
+  if (!match) return null;
+  const normalized = normalizeRoomCode(match[1]);
+  return isValidRoomCodeFormat(normalized) ? normalized : null;
+}
+
 function resolveInitialLocation(): {
   route: AppRoute;
   mode: TableMode;
   focusBroadside: boolean;
   inviteRoomCode: string | null;
+  dominoInviteRoomCode: string | null;
 } {
   if (typeof window === 'undefined') {
-    return { route: 'foyer', mode: 'cards', focusBroadside: false, inviteRoomCode: null };
+    return {
+      route: 'foyer',
+      mode: 'cards',
+      focusBroadside: false,
+      inviteRoomCode: null,
+      dominoInviteRoomCode: null,
+    };
   }
   const hash = window.location.hash;
   const inviteRoomCode = parseEuchreRoomHash(hash);
   if (inviteRoomCode) {
-    return { route: 'table', mode: 'euchre', focusBroadside: false, inviteRoomCode };
+    return {
+      route: 'table',
+      mode: 'euchre',
+      focusBroadside: false,
+      inviteRoomCode,
+      dominoInviteRoomCode: null,
+    };
+  }
+  const dominoInviteRoomCode = parseDominoRoomHash(hash);
+  if (dominoInviteRoomCode) {
+    return {
+      route: 'table',
+      mode: 'dominoes',
+      focusBroadside: false,
+      inviteRoomCode: null,
+      dominoInviteRoomCode,
+    };
   }
   if (hash === '#/privacy' || (hash === '' && window.location.pathname.endsWith('/privacy'))) {
-    return { route: 'privacy', mode: 'cards', focusBroadside: false, inviteRoomCode: null };
+    return {
+      route: 'privacy',
+      mode: 'cards',
+      focusBroadside: false,
+      inviteRoomCode: null,
+      dominoInviteRoomCode: null,
+    };
   }
   if (hash === '#/broadside') {
-    return { route: 'foyer', mode: 'cards', focusBroadside: true, inviteRoomCode: null };
+    return {
+      route: 'foyer',
+      mode: 'cards',
+      focusBroadside: true,
+      inviteRoomCode: null,
+      dominoInviteRoomCode: null,
+    };
   }
   if (hash === '#/gallery') {
-    return { route: 'gallery', mode: 'cards', focusBroadside: false, inviteRoomCode: null };
+    return {
+      route: 'gallery',
+      mode: 'cards',
+      focusBroadside: false,
+      inviteRoomCode: null,
+      dominoInviteRoomCode: null,
+    };
   }
   if (hash === '#/cards') {
-    return { route: 'table', mode: 'cards', focusBroadside: false, inviteRoomCode: null };
+    return {
+      route: 'table',
+      mode: 'cards',
+      focusBroadside: false,
+      inviteRoomCode: null,
+      dominoInviteRoomCode: null,
+    };
   }
   if (hash === '#/euchre') {
-    return { route: 'table', mode: 'euchre', focusBroadside: false, inviteRoomCode: null };
+    return {
+      route: 'table',
+      mode: 'euchre',
+      focusBroadside: false,
+      inviteRoomCode: null,
+      dominoInviteRoomCode: null,
+    };
   }
   if (hash === '#/dominoes') {
-    return { route: 'table', mode: 'dominoes', focusBroadside: false, inviteRoomCode: null };
+    return {
+      route: 'table',
+      mode: 'dominoes',
+      focusBroadside: false,
+      inviteRoomCode: null,
+      dominoInviteRoomCode: null,
+    };
   }
   if (hash === '#/dice') {
-    return { route: 'table', mode: 'dice', focusBroadside: false, inviteRoomCode: null };
+    return {
+      route: 'table',
+      mode: 'dice',
+      focusBroadside: false,
+      inviteRoomCode: null,
+      dominoInviteRoomCode: null,
+    };
   }
   if (hash === '#/foyer') {
-    return { route: 'foyer', mode: 'cards', focusBroadside: false, inviteRoomCode: null };
+    return {
+      route: 'foyer',
+      mode: 'cards',
+      focusBroadside: false,
+      inviteRoomCode: null,
+      dominoInviteRoomCode: null,
+    };
   }
 
   if (readSkipFoyerPref()) {
     const last = readLastRoom();
     if (last === 'gallery') {
-      return { route: 'gallery', mode: 'cards', focusBroadside: false, inviteRoomCode: null };
+      return {
+        route: 'gallery',
+        mode: 'cards',
+        focusBroadside: false,
+        inviteRoomCode: null,
+        dominoInviteRoomCode: null,
+      };
     }
-    return { route: 'table', mode: last, focusBroadside: false, inviteRoomCode: null };
+    return {
+      route: 'table',
+      mode: last,
+      focusBroadside: false,
+      inviteRoomCode: null,
+      dominoInviteRoomCode: null,
+    };
   }
-  return { route: 'foyer', mode: 'cards', focusBroadside: false, inviteRoomCode: null };
+  return {
+    route: 'foyer',
+    mode: 'cards',
+    focusBroadside: false,
+    inviteRoomCode: null,
+    dominoInviteRoomCode: null,
+  };
 }
 
 export default function App() {
@@ -274,6 +378,18 @@ export default function App() {
     Boolean(initialLocation.inviteRoomCode)
   );
   const [liveModalTab, setLiveModalTab] = useState<'table' | 'account'>('table');
+  const [liveDominoRoomCode, setLiveDominoRoomCode] = useState<string | null>(null);
+  const [liveDominoRoom, setLiveDominoRoom] = useState<LiveDominoRoomDoc | null>(null);
+  const [liveDominoSeatDocs, setLiveDominoSeatDocs] = useState<
+    Partial<Record<MtSeat, LiveDominoSeatDoc | null>>
+  >({});
+  const [liveDominoBoneyard, setLiveDominoBoneyard] = useState<DominoTileSpec[]>([]);
+  const [pendingDominoInviteCode, setPendingDominoInviteCode] = useState<string | null>(
+    initialLocation.dominoInviteRoomCode
+  );
+  const [liveDominoModalOpen, setLiveDominoModalOpen] = useState<boolean>(
+    Boolean(initialLocation.dominoInviteRoomCode)
+  );
   const [navVisible, setNavVisible] = useState(true);
   const [history, setHistory] = useState<HistoryEntry[]>(() => loadHistoryEntries());
   const [notesCount, setNotesCount] = useState<number>(() =>
@@ -542,6 +658,69 @@ export default function App() {
     }
   }, [liveRoomCode, parlorIdentity?.uid]);
 
+  // Subscribe to active live Domino (Mexican Train) room, private racks, and host-only boneyard
+  useEffect(() => {
+    if (!liveDominoRoomCode || !parlorIdentity?.uid) {
+      setLiveDominoRoom(null);
+      setLiveDominoSeatDocs({});
+      setLiveDominoBoneyard([]);
+      return;
+    }
+
+    return subscribeLiveDominoRoom(liveDominoRoomCode, parlorIdentity.uid, {
+      onRoom: (room) => {
+        if (!room || room.status === 'finished') {
+          setLiveDominoRoom(null);
+          setLiveDominoSeatDocs({});
+          setLiveDominoBoneyard([]);
+          setLiveDominoRoomCode(null);
+          return;
+        }
+        setLiveDominoRoom(room);
+      },
+      onSeats: (seatDocs) => {
+        setLiveDominoSeatDocs(seatDocs);
+      },
+      onBoneyard: (tiles) => {
+        setLiveDominoBoneyard(tiles);
+      },
+      onError: (err) => {
+        console.warn('Live domino room subscription error:', err);
+      },
+    });
+  }, [liveDominoRoomCode, parlorIdentity?.uid]);
+
+  const handleEnterLiveDominoRoom = useCallback((code: string) => {
+    const normalized = normalizeRoomCode(code);
+    if (!normalized) return;
+    setLiveDominoRoomCode(normalized);
+    setPendingDominoInviteCode(null);
+    setMode('dominoes');
+    setRoute('table');
+    setNavVisible(true);
+    const nextHash = `#/dominoes/${normalized}`;
+    if (window.location.hash !== nextHash) {
+      window.location.hash = nextHash;
+    }
+  }, []);
+
+  const handleLeaveLiveDominoRoom = useCallback(async () => {
+    if (liveDominoRoomCode && parlorIdentity?.uid) {
+      try {
+        await leaveLiveDominoRoom(liveDominoRoomCode, parlorIdentity.uid);
+      } catch (err) {
+        console.warn('Error leaving live domino room:', err);
+      }
+    }
+    setLiveDominoRoomCode(null);
+    setLiveDominoRoom(null);
+    setLiveDominoSeatDocs({});
+    setLiveDominoBoneyard([]);
+    if (window.location.hash.startsWith('#/dominoes/')) {
+      window.location.hash = '#/dominoes';
+    }
+  }, [liveDominoRoomCode, parlorIdentity?.uid]);
+
   useEffect(() => {
     const syncRoute = () => {
       const hash = window.location.hash;
@@ -555,6 +734,20 @@ export default function App() {
             setPendingInviteCode(inviteCode);
             setLiveModalTab('table');
             setLiveModalOpen(true);
+          }
+          return current;
+        });
+        return;
+      }
+      const dominoInviteCode = parseDominoRoomHash(hash);
+      if (dominoInviteCode) {
+        setMode('dominoes');
+        setRoute('table');
+        setNavVisible(true);
+        setLiveDominoRoomCode((current) => {
+          if (current !== dominoInviteCode) {
+            setPendingDominoInviteCode(dominoInviteCode);
+            setLiveDominoModalOpen(true);
           }
           return current;
         });
@@ -624,7 +817,13 @@ export default function App() {
   }, [mode, route]);
 
   const headroomRef = useRef(createNavHeadroomState(0));
-  const navPinned = menuOpen || historyOpen || controlsOpen || dailyBroadsideOpen || liveModalOpen;
+  const navPinned =
+    menuOpen ||
+    historyOpen ||
+    controlsOpen ||
+    dailyBroadsideOpen ||
+    liveModalOpen ||
+    liveDominoModalOpen;
   const navPinnedRef = useRef(navPinned);
   navPinnedRef.current = navPinned;
 
@@ -1105,6 +1304,14 @@ export default function App() {
           <DominoTable
             isActive={route === 'table' && mode === 'dominoes'}
             tableTheme={effectiveTableTheme}
+            parlorIdentity={parlorIdentity}
+            liveDominoRoom={liveDominoRoom}
+            liveDominoSeatDocs={liveDominoSeatDocs}
+            liveDominoBoneyard={liveDominoBoneyard}
+            onOpenLiveDominoLobby={() => setLiveDominoModalOpen(true)}
+            onLeaveLiveDominoRoom={() => {
+              void handleLeaveLiveDominoRoom();
+            }}
             onLogEvent={handleLogEvent}
             registerGamepadActions={registerGamepadActions}
           />
@@ -1247,6 +1454,30 @@ export default function App() {
         }}
         onClearInviteCode={() => setPendingInviteCode(null)}
         onClose={() => setLiveModalOpen(false)}
+      />
+
+      <LiveDominoModal
+        open={liveDominoModalOpen}
+        identity={parlorIdentity}
+        activeRoom={liveDominoRoom}
+        initialInviteCode={pendingDominoInviteCode}
+        defaultSetId="double-12"
+        onEnterRoom={handleEnterLiveDominoRoom}
+        onLeaveRoom={() => {
+          setLiveDominoRoomCode(null);
+          setLiveDominoRoom(null);
+          setLiveDominoSeatDocs({});
+          setLiveDominoBoneyard([]);
+          if (window.location.hash.startsWith('#/dominoes/')) {
+            window.location.hash = '#/dominoes';
+          }
+        }}
+        onOpenAccount={() => {
+          setLiveModalTab('account');
+          setLiveModalOpen(true);
+        }}
+        onClearInviteCode={() => setPendingDominoInviteCode(null)}
+        onClose={() => setLiveDominoModalOpen(false)}
       />
 
       <ControlsGuideModal

@@ -381,5 +381,270 @@ service cloud.firestore {
         allow delete: if false;
       }
     }
+
+    function isValidDominoRoom(data, roomId) {
+      return data.keys().hasAll([
+          'roomCode',
+          'gameType',
+          'hostUid',
+          'status',
+          'visibility',
+          'memberUids',
+          'seats',
+          'version',
+          'publicState',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'roomCode',
+          'gameType',
+          'hostUid',
+          'status',
+          'visibility',
+          'memberUids',
+          'seats',
+          'version',
+          'publicState',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidRoomCode(data.roomCode)
+        && data.roomCode == roomId
+        && data.gameType == 'mexican-train'
+        && isValidId(data.hostUid)
+        && data.status in ['lobby', 'active', 'finished']
+        && data.visibility in ['private', 'open']
+        && data.memberUids is list
+        && data.memberUids.size() <= 4
+        && (data.memberUids.size() == 0 || isValidId(data.memberUids[0]))
+        && data.seats is map
+        && data.seats.keys().hasAll(['south', 'west', 'north', 'east'])
+        && data.seats.keys().hasOnly(['south', 'west', 'north', 'east'])
+        && isValidSeatSlot(data.seats.south)
+        && isValidSeatSlot(data.seats.west)
+        && isValidSeatSlot(data.seats.north)
+        && isValidSeatSlot(data.seats.east)
+        && data.version is int
+        && data.version >= 1
+        && data.publicState is map
+        && data.publicState.keys().hasAll([
+          'phase',
+          'turnSeat',
+          'enginePip',
+          'handCounts',
+          'boneyardCount',
+          'trains',
+          'markers',
+          'scores',
+          'statusNote'
+        ])
+        && data.publicState.phase in ['playing', 'awaiting_draw', 'awaiting_scoring', 'round_complete', 'match_complete']
+        && isValidSeatId(data.publicState.turnSeat)
+        && data.publicState.enginePip is int && data.publicState.enginePip >= 0 && data.publicState.enginePip <= 12
+        && data.publicState.boneyardCount is int && data.publicState.boneyardCount >= 0 && data.publicState.boneyardCount <= 91
+        && data.publicState.handCounts is map
+        && data.publicState.trains is map
+        && data.publicState.markers is map
+        && data.publicState.scores is map
+        && data.publicState.statusNote is string
+        && data.publicState.statusNote.size() <= 180
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDominoPrivateSeat(data, roomId, seatId) {
+      return data.keys().hasAll(['roomId', 'seat', 'ownerUid', 'hand', 'updatedAt'])
+        && data.keys().hasOnly(['roomId', 'seat', 'ownerUid', 'hand', 'updatedAt'])
+        && isValidRoomCode(data.roomId)
+        && data.roomId == roomId
+        && isValidSeatId(data.seat)
+        && data.seat == seatId
+        && (data.ownerUid == null || isValidId(data.ownerUid))
+        && data.hand is list
+        && data.hand.size() <= 60
+        && (data.hand.size() == 0 || data.hand[0] is map)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDominoPrivateBoneyard(data, roomId) {
+      return data.keys().hasAll(['roomId', 'tiles', 'updatedAt'])
+        && data.keys().hasOnly(['roomId', 'tiles', 'updatedAt'])
+        && isValidRoomCode(data.roomId)
+        && data.roomId == roomId
+        && data.tiles is list
+        && data.tiles.size() <= 91
+        && (data.tiles.size() == 0 || data.tiles[0] is map)
+        && data.updatedAt is timestamp;
+    }
+
+    // Collection: /dominoRooms/{roomId} (Shared public Mexican Train room state)
+    match /dominoRooms/{roomId} {
+      allow get: if isSignedIn() && isValidRoomCode(roomId);
+      allow list: if isSignedIn() && (
+        resource.data.visibility == 'open' ||
+        request.auth.uid in resource.data.memberUids
+      );
+      allow create: if isSignedIn()
+        && isValidRoomCode(roomId)
+        && isValidDominoRoom(incoming(), roomId)
+        && incoming().hostUid == request.auth.uid
+        && request.auth.uid in incoming().memberUids
+        && incoming().version == 1
+        && incoming().status != 'finished'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && existsAfter(/databases/$(database)/documents/dominoRooms/$(roomId)/seats/south)
+        && existsAfter(/databases/$(database)/documents/dominoRooms/$(roomId)/seats/west)
+        && existsAfter(/databases/$(database)/documents/dominoRooms/$(roomId)/seats/north)
+        && existsAfter(/databases/$(database)/documents/dominoRooms/$(roomId)/seats/east)
+        && existsAfter(/databases/$(database)/documents/dominoRooms/$(roomId)/private/boneyard);
+      allow update: if isSignedIn()
+        && isValidRoomCode(roomId)
+        && isValidDominoRoom(incoming(), roomId)
+        && existing().status != 'finished'
+        && incoming().roomCode == existing().roomCode
+        && incoming().gameType == existing().gameType
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().version == existing().version + 1
+        && (
+          // Action 1: Join, claim/switch open or bot seat, or leave room
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly(['seats', 'memberUids', 'hostUid', 'status', 'version', 'updatedAt'])
+            && seatTransitionAllowed(existing().seats.south, incoming().seats.south, existing().hostUid == request.auth.uid)
+            && seatTransitionAllowed(existing().seats.west, incoming().seats.west, existing().hostUid == request.auth.uid)
+            && seatTransitionAllowed(existing().seats.north, incoming().seats.north, existing().hostUid == request.auth.uid)
+            && seatTransitionAllowed(existing().seats.east, incoming().seats.east, existing().hostUid == request.auth.uid)
+            && (
+              (
+                request.auth.uid in incoming().memberUids
+                && (
+                  existing().hostUid == request.auth.uid
+                  || incoming().hostUid == existing().hostUid
+                )
+              )
+              || (
+                request.auth.uid in existing().memberUids
+                && !(request.auth.uid in incoming().memberUids)
+                && (
+                  (incoming().memberUids.size() == 0 && incoming().status == 'finished')
+                  || (incoming().memberUids.size() > 0 && incoming().hostUid in incoming().memberUids)
+                )
+              )
+            )
+          )
+          // Action 2: Active turn move, draw request, host bot/draw/scoring/round advance
+          || (
+            incoming().diff(existing()).affectedKeys().hasOnly(['publicState', 'status', 'version', 'updatedAt'])
+            && (
+              existing().hostUid == request.auth.uid
+              || (
+                request.auth.uid in existing().memberUids
+                && existing().seats[existing().publicState.turnSeat].uid == request.auth.uid
+              )
+            )
+          )
+          // Action 3: Seated human host takeover
+          || (
+            incoming().diff(existing()).affectedKeys().hasOnly(['hostUid', 'version', 'updatedAt'])
+            && request.auth.uid in existing().memberUids
+            && incoming().hostUid == request.auth.uid
+          )
+          // Action 4: Host visibility toggle
+          || (
+            incoming().diff(existing()).affectedKeys().hasOnly(['visibility', 'version', 'updatedAt'])
+            && existing().hostUid == request.auth.uid
+          )
+        );
+      allow delete: if false;
+
+      // Subcollection: /dominoRooms/{roomId}/seats/{seatId} (Confidential per-seat racks)
+      match /seats/{seatId} {
+        allow get: if isSignedIn()
+          && isValidRoomCode(roomId)
+          && isValidSeatId(seatId)
+          && (
+            existing().ownerUid == request.auth.uid
+            || (
+              get(/databases/$(database)/documents/dominoRooms/$(roomId)).data.hostUid == request.auth.uid
+              && (
+                existing().ownerUid == null
+                || get(/databases/$(database)/documents/dominoRooms/$(roomId)).data.publicState.phase == 'awaiting_scoring'
+              )
+            )
+          );
+        allow list: if false;
+        allow create: if isSignedIn()
+          && isValidRoomCode(roomId)
+          && isValidSeatId(seatId)
+          && isValidDominoPrivateSeat(incoming(), roomId, seatId)
+          && incoming().updatedAt == request.time
+          && existsAfter(/databases/$(database)/documents/dominoRooms/$(roomId))
+          && getAfter(/databases/$(database)/documents/dominoRooms/$(roomId)).data.hostUid == request.auth.uid
+          && getAfter(/databases/$(database)/documents/dominoRooms/$(roomId)).data.seats[seatId].uid == incoming().ownerUid;
+        allow update: if isSignedIn()
+          && isValidRoomCode(roomId)
+          && isValidSeatId(seatId)
+          && isValidDominoPrivateSeat(incoming(), roomId, seatId)
+          && incoming().roomId == existing().roomId
+          && incoming().seat == existing().seat
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['ownerUid', 'hand', 'updatedAt'])
+          && get(/databases/$(database)/documents/dominoRooms/$(roomId)).data.status != 'finished'
+          && getAfter(/databases/$(database)/documents/dominoRooms/$(roomId)).data.seats[seatId].uid == incoming().ownerUid
+          && (
+            // Host deals rounds, fulfills draws, or plays bot turns
+            (
+              get(/databases/$(database)/documents/dominoRooms/$(roomId)).data.hostUid == request.auth.uid
+              && (
+                existing().ownerUid == null
+                || incoming().ownerUid == existing().ownerUid
+              )
+            )
+            // Seated human plays from their own rack
+            || (
+              existing().ownerUid == request.auth.uid
+              && incoming().ownerUid == request.auth.uid
+              && request.auth.uid in get(/databases/$(database)/documents/dominoRooms/$(roomId)).data.memberUids
+            )
+            // Human claims an unoccupied/bot seat or vacates their own seat without altering tiles
+            || (
+              incoming().hand == existing().hand
+              && (
+                (existing().ownerUid == null && incoming().ownerUid == request.auth.uid)
+                || (existing().ownerUid == request.auth.uid && incoming().ownerUid == null)
+              )
+            )
+          );
+        allow delete: if false;
+      }
+
+      // Subcollection: /dominoRooms/{roomId}/private/{docId} (Host-only concealed boneyard)
+      match /private/{docId} {
+        allow get: if isSignedIn()
+          && isValidRoomCode(roomId)
+          && docId == 'boneyard'
+          && get(/databases/$(database)/documents/dominoRooms/$(roomId)).data.hostUid == request.auth.uid;
+        allow list: if false;
+        allow create: if isSignedIn()
+          && isValidRoomCode(roomId)
+          && docId == 'boneyard'
+          && isValidDominoPrivateBoneyard(incoming(), roomId)
+          && incoming().updatedAt == request.time
+          && existsAfter(/databases/$(database)/documents/dominoRooms/$(roomId))
+          && getAfter(/databases/$(database)/documents/dominoRooms/$(roomId)).data.hostUid == request.auth.uid;
+        allow update: if isSignedIn()
+          && isValidRoomCode(roomId)
+          && docId == 'boneyard'
+          && isValidDominoPrivateBoneyard(incoming(), roomId)
+          && incoming().roomId == existing().roomId
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['tiles', 'updatedAt'])
+          && get(/databases/$(database)/documents/dominoRooms/$(roomId)).data.status != 'finished'
+          && get(/databases/$(database)/documents/dominoRooms/$(roomId)).data.hostUid == request.auth.uid;
+        allow delete: if false;
+      }
+    }
   }
 }
