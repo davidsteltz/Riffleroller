@@ -611,7 +611,7 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
             ? 'border-[#E08A4E]/65 bg-[#3A1E10]/70 text-[#FFE1C8]'
             : isMyTurn
               ? 'border-[#D4AB60]/65 bg-[#C89B54]/14 text-[#FAF7F0]'
-              : 'border-[#FAF7F0]/12 bg-[#0B1612]/65 text-[#D8E2DC]'
+              : 'border-[#FAF7F0]/12 bg-black/32 text-[#EAE3D5]'
         }`}
       >
         <div className="flex flex-wrap items-center gap-2">
@@ -652,9 +652,9 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
       )}
 
       {/* Center Engine Hub & Cumulative Scoreboard Strip */}
-      <div className="grid grid-cols-1 gap-3 rounded-lg border border-[#FAF7F0]/12 bg-[#0B1511]/75 p-3 sm:grid-cols-[auto_1fr] sm:items-center">
+      <div className="grid grid-cols-1 gap-3 rounded-lg border border-[#FAF7F0]/12 bg-black/36 p-3 sm:grid-cols-[auto_1fr] sm:items-center">
         <div className="flex items-center gap-3">
-          <div className="rounded-lg border border-[#D4AB60]/65 bg-[#16271F] p-1.5 shadow-[0_0_24px_rgba(200,155,84,0.18)]">
+          <div className="rounded-lg border border-[#D4AB60]/65 bg-black/48 p-1.5 shadow-[0_0_24px_rgba(200,155,84,0.18)]">
             <DominoTileVisual
               tile={state.engineTile}
               finishId={finishId}
@@ -686,7 +686,7 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
                 className={`rounded-md border px-2.5 py-1.5 text-xs ${
                   isTurn
                     ? 'border-[#D4AB60] bg-[#C89B54]/14'
-                    : 'border-[#FAF7F0]/10 bg-[#0E1B16]/70'
+                    : 'border-[#FAF7F0]/10 bg-black/30'
                 }`}
               >
                 <div className="flex items-center justify-between gap-1">
@@ -713,7 +713,7 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
       {/* Round / Match Complete Summary Panel */}
       {(state.phase === 'round_complete' || state.phase === 'match_complete') &&
         state.lastRoundSummary && (
-          <div className="rounded-lg border border-[#D4AB60]/60 bg-[#14251D] p-4 shadow-[0_14px_38px_rgba(0,0,0,0.45)]">
+          <div className="rounded-lg border border-[#D4AB60]/60 bg-[#0B0B0D]/82 p-4 shadow-[0_14px_38px_rgba(0,0,0,0.45)] backdrop-blur-sm">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#E6C580]">
@@ -751,7 +751,7 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
               {MT_SEAT_ORDER.map((seat) => (
                 <div
                   key={seat}
-                  className="rounded-md border border-[#FAF7F0]/12 bg-[#0B1511] px-3 py-2 text-xs tabular-nums"
+                  className="rounded-md border border-[#FAF7F0]/12 bg-black/40 px-3 py-2 text-xs tabular-nums"
                 >
                   <p className="truncate font-medium text-[#FAF7F0]">{seatDisplayName(seat)}</p>
                   <p className="text-[#C89B54]">+{state.lastRoundSummary!.deltas[seat]} this round</p>
@@ -785,8 +785,8 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
                   : isDoubleTarget
                     ? 'border-[#E08A4E]/75 bg-[#3A1E10]/55'
                     : isMexican
-                      ? 'border-[#C89B54]/35 bg-[#12221B]/80'
-                      : 'border-[#FAF7F0]/12 bg-[#0C1814]/72'
+                      ? 'border-[#C89B54]/35 bg-[#C89B54]/10'
+                      : 'border-[#FAF7F0]/12 bg-black/34'
               }`}
             >
               <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
@@ -834,7 +834,7 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
                 {/* Tiny anchor badge showing hub connection */}
                 <span
                   aria-hidden="true"
-                  className="mr-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded border border-[#C89B54]/40 bg-[#14251E] font-mono text-[11px] text-[#F4D898]"
+                  className="mr-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded border border-[#C89B54]/45 bg-black/45 font-mono text-[11px] text-[#F4D898]"
                 >
                   {state.enginePip}
                 </span>
@@ -883,7 +883,7 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
       {/* Private Player Rack & Action Controls */}
       <section
         aria-label="Your domino rack"
-        className="rounded-lg border border-[#C89B54]/30 bg-[#0A1410]/90 p-3.5"
+        className="rounded-lg border border-[#C89B54]/30 bg-black/42 p-3.5"
       >
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2.5 text-xs">
@@ -965,7 +965,7 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
                   {justDrawn && (
                     <span
                       aria-hidden="true"
-                      className="absolute -top-2 left-1/2 -translate-x-1/2 rounded bg-[#C89B54] px-1 text-[9px] font-bold uppercase text-[#0D1612]"
+                      className="absolute -top-2 left-1/2 -translate-x-1/2 rounded bg-[#C89B54] px-1 text-[9px] font-bold uppercase text-[#14100C]"
                     >
                       New
                     </span>

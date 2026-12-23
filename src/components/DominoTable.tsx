@@ -1519,7 +1519,7 @@ export const DominoTable: React.FC<DominoTableProps> = ({
       {pendingSetConfirm && (
         <div
           role="alert"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#C89B54]/45 bg-[#12261D] px-4 py-2.5 text-xs text-[#FAF7F0]"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#C89B54]/45 bg-black/55 px-4 py-2.5 text-xs text-[#FAF7F0] backdrop-blur-sm"
         >
           <span>
             Switch to <strong>{getDominoSetDefinition(pendingSetConfirm).label}</strong>? Current mosaic &amp; racks will return to the box.
@@ -1665,7 +1665,7 @@ export const DominoTable: React.FC<DominoTableProps> = ({
                 <div
                   role="menu"
                   aria-label="Geometric domino pattern presets"
-                  className="absolute right-0 top-full z-40 mt-1.5 w-48 rounded-lg border border-[#C89B54]/45 bg-[#091813]/95 p-1.5 shadow-[0_18px_36px_rgba(0,0,0,0.68)] backdrop-blur-md"
+                  className="absolute right-0 top-full z-40 mt-1.5 w-48 rounded-lg border border-[#C89B54]/45 bg-[#0B0B0D]/92 p-1.5 shadow-[0_18px_36px_rgba(0,0,0,0.68)] backdrop-blur-md"
                 >
                   {PATTERN_OPTIONS.map((p) => (
                     <button
@@ -1845,7 +1845,7 @@ export const DominoTable: React.FC<DominoTableProps> = ({
               role="dialog"
               aria-label="The Boneyard concealed tile scatter"
               onPointerDown={(e) => e.stopPropagation()}
-              className="absolute inset-2 sm:inset-4 z-50 flex flex-col overflow-hidden rounded-xl border border-[#C89B54]/45 bg-[#071611]/95 shadow-[0_24px_56px_rgba(0,0,0,0.8)] backdrop-blur-md"
+              className="absolute inset-2 sm:inset-4 z-50 flex flex-col overflow-hidden rounded-xl border border-[#C89B54]/45 bg-[#0B0B0D]/92 shadow-[0_24px_56px_rgba(0,0,0,0.8)] backdrop-blur-md"
             >
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#FAF7F0]/12 px-3.5 py-2.5">
                 <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs">
@@ -1943,8 +1943,8 @@ export const DominoTable: React.FC<DominoTableProps> = ({
         aria-label="Selected domino controls"
         className={`flex min-h-[50px] flex-wrap items-center justify-between gap-2 rounded-xl border px-3.5 py-2 text-xs transition-colors ${
           selectedTile
-            ? 'border-[#C89B54]/50 bg-[#0A1C15]/94 shadow-[0_10px_24px_rgba(0,0,0,0.42)]'
-            : 'border-[#C89B54]/18 bg-[#081510]/72'
+            ? 'border-[#C89B54]/50 bg-black/48 shadow-[0_10px_24px_rgba(0,0,0,0.42)] backdrop-blur-sm'
+            : 'border-[#C89B54]/20 bg-black/32 backdrop-blur-sm'
         }`}
       >
         {selectedTile ? (
@@ -2078,7 +2078,7 @@ export const DominoTable: React.FC<DominoTableProps> = ({
       {/* Private Carved-Walnut Player Racks */}
       <section
         aria-label="Private domino racks"
-        className="rounded-xl border border-[#C89B54]/28 bg-[#0A1A14]/88 p-3.5 sm:p-4 shadow-[0_14px_30px_rgba(0,0,0,0.42)]"
+        className="rounded-xl border border-[#C89B54]/28 bg-black/40 p-3.5 sm:p-4 shadow-[0_14px_30px_rgba(0,0,0,0.42)] backdrop-blur-sm"
       >
         <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[#FAF7F0]/10 pb-3">
           <div className="flex flex-wrap items-center gap-2">
@@ -2286,7 +2286,7 @@ export const DominoTable: React.FC<DominoTableProps> = ({
       {tableState.scoringMode !== 'freeform' && (
         <section
           aria-label="Domino ledger and optional scoring"
-          className="rounded-xl border border-[#C89B54]/24 bg-[#081510]/85 p-3.5 sm:p-4"
+          className="rounded-xl border border-[#C89B54]/24 bg-black/36 p-3.5 sm:p-4 backdrop-blur-sm"
         >
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#FAF7F0]/10 pb-2.5">
             <div>
@@ -2353,8 +2353,8 @@ export const DominoTable: React.FC<DominoTableProps> = ({
                   key={seat.id}
                   className={`flex flex-col justify-between rounded-lg border px-3 py-2.5 ${
                     tableState.activeSeat === seat.id
-                      ? 'border-[#C89B54]/55 bg-[#0F241C]/80'
-                      : 'border-[#FAF7F0]/10 bg-[#0A1813]/60'
+                      ? 'border-[#C89B54]/55 bg-[#C89B54]/12'
+                      : 'border-[#FAF7F0]/10 bg-black/28'
                   }`}
                 >
                   <div className="flex items-baseline justify-between gap-2">

@@ -286,14 +286,14 @@ export const LiveDominoModal: React.FC<LiveDominoModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#060B09]/80 p-3 backdrop-blur-xs sm:p-6"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-3 backdrop-blur-[5px] sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-labelledby="live-domino-modal-title"
     >
       <div
         ref={modalRef}
-        className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-[#C89B54]/45 bg-[#0F1814] p-5 text-[#F4EFE4] shadow-[0_28px_72px_rgba(0,0,0,0.72)] sm:p-6"
+        className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[#C89B54]/30 bg-[#0B0B0D]/88 p-5 text-[#F4EFE4] shadow-[0_28px_72px_rgba(0,0,0,0.78)] backdrop-blur-2xl sm:p-6"
       >
         <div className="flex items-start justify-between gap-4 border-b border-[#FAF7F0]/12 pb-4">
           <div>
@@ -372,7 +372,7 @@ export const LiveDominoModal: React.FC<LiveDominoModalProps> = ({
 
         {/* Active Room Panel */}
         {activeRoom && (
-          <section className="mt-5 rounded-lg border border-[#C89B54]/40 bg-[#14231C] p-4">
+          <section className="mt-5 rounded-lg border border-[#C89B54]/35 bg-black/38 p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#C89B54]">
@@ -424,7 +424,7 @@ export const LiveDominoModal: React.FC<LiveDominoModalProps> = ({
                     className={`flex items-center justify-between gap-2 rounded-md border px-3 py-2 text-xs ${
                       isMine
                         ? 'border-[#D4AB60]/65 bg-[#C89B54]/14'
-                        : 'border-[#FAF7F0]/12 bg-[#0D1612]/70'
+                        : 'border-[#FAF7F0]/12 bg-black/35'
                     }`}
                   >
                     <div className="min-w-0">
@@ -505,7 +505,7 @@ export const LiveDominoModal: React.FC<LiveDominoModalProps> = ({
                 }
               }}
               placeholder="E.G. MT77K"
-              className="min-h-[40px] w-44 rounded-md border border-[#FAF7F0]/20 bg-[#0A110E] px-3 font-mono text-sm uppercase tracking-[0.16em] text-[#FAF7F0] placeholder:text-[#7E8C84] focus:border-[#D4AB60] focus:outline-none"
+              className="min-h-[40px] w-44 rounded-md border border-[#FAF7F0]/20 bg-black/40 px-3 font-mono text-sm uppercase tracking-[0.16em] text-[#FAF7F0] placeholder:text-[#8E9691] focus:border-[#D4AB60] focus:outline-none"
             />
             <button
               type="button"
@@ -518,7 +518,7 @@ export const LiveDominoModal: React.FC<LiveDominoModalProps> = ({
           </div>
 
           {inspectedRoom && (
-            <div className="mt-3 rounded-lg border border-[#C89B54]/40 bg-[#12201A] p-3.5">
+            <div className="mt-3 rounded-lg border border-[#C89B54]/35 bg-black/38 p-3.5">
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                 <span className="font-mono uppercase tracking-[0.14em] text-[#F4D898]">
                   Table {inspectedRoom.roomCode} · {getDominoSetLabelShort(inspectedRoom.publicState.options.setId)}
@@ -535,7 +535,7 @@ export const LiveDominoModal: React.FC<LiveDominoModalProps> = ({
                   return (
                     <div
                       key={seat}
-                      className="flex items-center justify-between gap-2 rounded border border-[#FAF7F0]/12 bg-[#0B1410] px-2.5 py-2 text-xs"
+                      className="flex items-center justify-between gap-2 rounded border border-[#FAF7F0]/12 bg-black/35 px-2.5 py-2 text-xs"
                     >
                       <div className="min-w-0">
                         <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#B9B0A0]">
@@ -571,7 +571,7 @@ export const LiveDominoModal: React.FC<LiveDominoModalProps> = ({
 
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <div
-              className="inline-flex rounded-md border border-[#FAF7F0]/18 bg-[#0A110E] p-0.5"
+              className="inline-flex rounded-md border border-[#FAF7F0]/18 bg-[#161310]/90 p-0.5"
               role="group"
               aria-label="Table visibility"
             >
@@ -604,7 +604,7 @@ export const LiveDominoModal: React.FC<LiveDominoModalProps> = ({
             </div>
 
             <div
-              className="inline-flex rounded-md border border-[#FAF7F0]/18 bg-[#0A110E] p-0.5"
+              className="inline-flex rounded-md border border-[#FAF7F0]/18 bg-[#161310]/90 p-0.5"
               role="group"
               aria-label="Domino set size"
             >
@@ -691,7 +691,7 @@ export const LiveDominoModal: React.FC<LiveDominoModalProps> = ({
                 return (
                   <div
                     key={room.roomCode}
-                    className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-[#FAF7F0]/12 bg-[#0B1410] px-3.5 py-2.5 text-xs"
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-[#FAF7F0]/12 bg-black/35 px-3.5 py-2.5 text-xs"
                   >
                     <div>
                       <p className="font-mono text-sm tracking-[0.12em] text-[#FAF7F0]">
