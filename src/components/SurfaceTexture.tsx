@@ -29,20 +29,20 @@ export const SurfaceTexture: React.FC<SurfaceTextureProps> = ({ theme, variant =
   const grainOpacity =
     material === 'leather'
       ? isArena
-        ? 0.13
+        ? 0.16
         : 0.15
       : material === 'velvet'
         ? isArena
-          ? 0.08
+          ? 0.12
           : 0.1
         : isArena
-          ? 0.11
+          ? 0.15
           : 0.13;
 
   const weaveImage =
     material === 'velvet' ? VELVET_NAP_SVG : material === 'baize' ? BAIZE_TWILL_SVG : null;
   const weaveSize = material === 'velvet' ? '6px 6px' : '8px 8px';
-  const weaveOpacity = isArena ? 0.14 : 0.11;
+  const weaveOpacity = isArena ? 0.2 : 0.11;
 
   return (
     <>

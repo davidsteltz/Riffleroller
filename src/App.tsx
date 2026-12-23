@@ -2,6 +2,7 @@ import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import { Menu, X } from 'lucide-react';
 import { CardTable } from './components/CardTable';
 import { DiceTray } from './components/DiceTray';
+import { DominoTable } from './components/DominoTable';
 import { EuchreTable } from './components/EuchreTable';
 import {
   CARD_BACK_FILIGREE,
@@ -56,7 +57,7 @@ function GalleryLoadingFallback() {
   );
 }
 
-type TableMode = 'cards' | 'euchre' | 'dice';
+type TableMode = 'cards' | 'euchre' | 'dominoes' | 'dice';
 
 interface Preferences {
   soundEnabled: boolean;
@@ -134,7 +135,13 @@ function readSkipFoyerPref(): boolean {
 function readLastRoom(): FoyerDestination | 'euchre' {
   try {
     const saved = window.localStorage.getItem(LAST_ROOM_KEY);
-    if (saved === 'gallery' || saved === 'cards' || saved === 'euchre' || saved === 'dice') {
+    if (
+      saved === 'gallery' ||
+      saved === 'cards' ||
+      saved === 'euchre' ||
+      saved === 'dominoes' ||
+      saved === 'dice'
+    ) {
       return saved;
     }
   } catch {
@@ -152,6 +159,7 @@ function resolveInitialLocation(): { route: AppRoute; mode: TableMode; focusBroa
   if (hash === '#/gallery') return { route: 'gallery', mode: 'cards', focusBroadside: false };
   if (hash === '#/cards') return { route: 'table', mode: 'cards', focusBroadside: false };
   if (hash === '#/euchre') return { route: 'table', mode: 'euchre', focusBroadside: false };
+  if (hash === '#/dominoes') return { route: 'table', mode: 'dominoes', focusBroadside: false };
   if (hash === '#/dice') return { route: 'table', mode: 'dice', focusBroadside: false };
   if (hash === '#/foyer') return { route: 'foyer', mode: 'cards', focusBroadside: false };
 
@@ -264,9 +272,11 @@ export default function App() {
       const targetHash =
         resolvedMode === 'dice'
           ? '#/dice'
-          : resolvedMode === 'euchre'
-            ? '#/euchre'
-            : '#/cards';
+          : resolvedMode === 'dominoes'
+            ? '#/dominoes'
+            : resolvedMode === 'euchre'
+              ? '#/euchre'
+              : '#/cards';
       if (window.location.hash !== targetHash) {
         window.location.hash = targetHash;
       }
@@ -314,6 +324,10 @@ export default function App() {
         setMode('dice');
         setRoute('table');
         setNavVisible(true);
+      } else if (hash === '#/dominoes') {
+        setMode('dominoes');
+        setRoute('table');
+        setNavVisible(true);
       } else if (hash === '#/euchre') {
         setMode('euchre');
         setRoute('table');
@@ -341,7 +355,9 @@ export default function App() {
         ? 'The Woodblock Archive — Riffleroller'
         : route === 'table' && mode === 'euchre'
           ? 'Euchre Parlor Table — Riffleroller'
-          : 'Riffleroller — The art of chance.';
+          : route === 'table' && mode === 'dominoes'
+            ? 'Domino Table — Riffleroller'
+            : 'Riffleroller — The art of chance.';
   }, [mode, route]);
 
   const headroomRef = useRef(createNavHeadroomState(0));
@@ -509,7 +525,7 @@ export default function App() {
       onResetAction: () => activeGamepadActionsRef.current.reset(),
       onPrevTab: () => {
         if (routeRef.current === 'table') {
-          const order: TableMode[] = ['cards', 'euchre', 'dice'];
+          const order: TableMode[] = ['cards', 'euchre', 'dominoes', 'dice'];
           const idx = order.indexOf(modeRef.current);
           navigateToTable(order[(idx - 1 + order.length) % order.length]);
         } else if (routeRef.current === 'foyer') {
@@ -518,7 +534,7 @@ export default function App() {
       },
       onNextTab: () => {
         if (routeRef.current === 'table') {
-          const order: TableMode[] = ['cards', 'euchre', 'dice'];
+          const order: TableMode[] = ['cards', 'euchre', 'dominoes', 'dice'];
           const idx = order.indexOf(modeRef.current);
           navigateToTable(order[(idx + 1) % order.length]);
         } else if (routeRef.current === 'foyer') {
@@ -718,6 +734,15 @@ export default function App() {
             </button>
             <button
               type="button"
+              onClick={() => navigateToTable('dominoes')}
+              aria-current={mode === 'dominoes' ? 'page' : undefined}
+              data-active={mode === 'dominoes' ? 'true' : 'false'}
+              className="rr-nav-link"
+            >
+              Dominoes
+            </button>
+            <button
+              type="button"
               onClick={() => navigateToTable('dice')}
               aria-current={mode === 'dice' ? 'page' : undefined}
               data-active={mode === 'dice' ? 'true' : 'false'}
@@ -741,10 +766,10 @@ export default function App() {
           <div className="flex items-center gap-3 shrink-0">
             <button
               type="button"
-              onClick={() => navigateToTable(mode === 'euchre' ? 'cards' : 'euchre')}
+              onClick={() => navigateToTable(mode === 'dominoes' ? 'cards' : 'dominoes')}
               className="md:hidden rr-link text-xs font-medium tracking-[0.04em] whitespace-nowrap shrink-0"
             >
-              {mode === 'euchre' ? 'Cards' : 'Euchre'}
+              {mode === 'dominoes' ? 'Cards' : 'Dominoes'}
             </button>
             <a
               href="#/gallery"
@@ -808,6 +833,14 @@ export default function App() {
         <div className={mode === 'euchre' ? '' : 'hidden'} aria-hidden={route !== 'table' || mode !== 'euchre'}>
           <EuchreTable
             isActive={route === 'table' && mode === 'euchre'}
+            tableTheme={effectiveTableTheme}
+            onLogEvent={handleLogEvent}
+            registerGamepadActions={registerGamepadActions}
+          />
+        </div>
+        <div className={mode === 'dominoes' ? '' : 'hidden'} aria-hidden={route !== 'table' || mode !== 'dominoes'}>
+          <DominoTable
+            isActive={route === 'table' && mode === 'dominoes'}
             tableTheme={effectiveTableTheme}
             onLogEvent={handleLogEvent}
             registerGamepadActions={registerGamepadActions}

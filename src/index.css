@@ -517,6 +517,28 @@
   transform: translate(4.5px, -3.5px) rotate(14deg) scale(1.06);
 }
 
+/* IV. Domino Table — hero bone lifts while the toppling cascade leans smoothly */
+.foyer-domino-hero {
+  transform-origin: 154px 88px;
+}
+.foyer-doorway:is(:hover, :focus-visible, [data-selected="true"]) .foyer-domino-hero {
+  transform: translateY(-4px) rotate(-2deg) scale(1.05);
+}
+
+.foyer-domino-left {
+  transform-origin: 76px 108px;
+}
+.foyer-doorway:is(:hover, :focus-visible, [data-selected="true"]) .foyer-domino-left {
+  transform: translate(-3px, -2px) rotate(-4deg);
+}
+
+.foyer-domino-arc {
+  transform-origin: 214px 104px;
+}
+.foyer-doorway:is(:hover, :focus-visible, [data-selected="true"]) .foyer-domino-arc {
+  transform: translate(4px, 1px) rotate(5deg);
+}
+
 .perspective-1200 {
   perspective: 1200px;
 }

@@ -115,6 +115,22 @@ class TactileHapticsEngine {
     const e = Math.min(1, Math.max(0.25, energy));
     this.trigger(85, 0.68 * e, 0.52 * e);
   }
+
+  /** Crisp bone-on-bone domino clack */
+  public pulseDominoClack(intensity = 0.7) {
+    const e = Math.min(1, Math.max(0.2, intensity));
+    this.trigger(22, 0.42 * e, 0.18 * e);
+  }
+
+  /** Gentle magnetic alignment detents when two tiles snap cleanly */
+  public pulseDominoSnap() {
+    this.trigger(18, 0.32, 0.12);
+  }
+
+  /** Sequential domino chain topple knock */
+  public pulseDominoTopple() {
+    this.trigger(15, 0.28, 0.1);
+  }
 }
 
 export const hapticsEngine = new TactileHapticsEngine();

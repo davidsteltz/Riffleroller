@@ -532,3 +532,146 @@ export const DiceTableEmblem: React.FC = () => {
     </svg>
   );
 };
+
+/**
+ * IV. Domino Table — Minimalist woodblock architectural engraving:
+ * Upright double-six bone centerpiece flanked by a graceful toppling cascade
+ * arc across inlaid table compass lines and brass spinner pins.
+ */
+export const DominoTableEmblem: React.FC = () => (
+  <svg
+    viewBox="0 0 320 180"
+    fill="none"
+    role="img"
+    aria-label="Minimal engraved emblem of the Domino Table and toppling bone arc"
+    className="foyer-emblem-svg h-full w-full"
+  >
+    <PlateCornerMarks />
+
+    {/* Geometric table construction ellipse & axis crosshairs */}
+    <g stroke="currentColor" fill="none">
+      <ellipse cx="160" cy="94" rx="112" ry="52" strokeOpacity="0.14" strokeWidth="0.7" />
+      <ellipse
+        cx="160"
+        cy="94"
+        rx="92"
+        ry="40"
+        strokeOpacity="0.2"
+        strokeWidth="0.65"
+        strokeDasharray="2 4"
+      />
+      <line x1="36" y1="138" x2="284" y2="138" strokeOpacity="0.24" strokeWidth="0.8" />
+      <line x1="60" y1="145" x2="260" y2="145" strokeOpacity="0.12" strokeWidth="0.65" />
+    </g>
+
+    {/* Left flat laid-down tiles forming a geometric corner joint */}
+    <g className="foyer-emblem-part foyer-domino-left" stroke="currentColor" fill="none">
+      <g transform="translate(76, 108) rotate(-14)">
+        <rect
+          x="-16"
+          y="-32"
+          width="32"
+          height="64"
+          rx="4"
+          fill="#091712"
+          strokeOpacity="0.82"
+          strokeWidth="1.15"
+        />
+        <rect x="-12" y="-28" width="24" height="56" rx="2.5" strokeOpacity="0.28" strokeWidth="0.65" />
+        <line x1="-12" y1="0" x2="12" y2="0" strokeOpacity="0.65" strokeWidth="0.9" />
+        <circle cx="0" cy="0" r="1.6" fill="currentColor" fillOpacity="0.72" />
+        {/* Engraved pips: 3 over 2 */}
+        <circle cx="-6" cy="-20" r="1.4" fill="currentColor" fillOpacity="0.75" />
+        <circle cx="0" cy="-14" r="1.4" fill="currentColor" fillOpacity="0.75" />
+        <circle cx="6" cy="-8" r="1.4" fill="currentColor" fillOpacity="0.75" />
+        <circle cx="-5.5" cy="10" r="1.4" fill="currentColor" fillOpacity="0.75" />
+        <circle cx="5.5" cy="20" r="1.4" fill="currentColor" fillOpacity="0.75" />
+      </g>
+    </g>
+
+    {/* Toppling perspective standing arc on the right */}
+    <g className="foyer-emblem-part foyer-domino-arc" stroke="currentColor" fill="none">
+      {[
+        { x: 214, y: 102, rot: 14, op: 0.72 },
+        { x: 235, y: 105, rot: 26, op: 0.62 },
+        { x: 256, y: 111, rot: 42, op: 0.52 },
+        { x: 274, y: 121, rot: 64, op: 0.44 },
+      ].map((step, i) => (
+        <g key={i} transform={`translate(${step.x}, ${step.y}) rotate(${step.rot})`}>
+          <rect
+            x="-9"
+            y="-25"
+            width="18"
+            height="50"
+            rx="2.5"
+            fill="#091712"
+            strokeOpacity={step.op}
+            strokeWidth="1"
+          />
+          <line x1="-6" y1="0" x2="6" y2="0" strokeOpacity={step.op * 0.7} strokeWidth="0.75" />
+          <circle cx="0" cy="0" r="1.1" fill="currentColor" fillOpacity={step.op} />
+        </g>
+      ))}
+      <path
+        d="M 192 64 Q 238 56 276 92"
+        strokeOpacity="0.45"
+        strokeWidth="0.85"
+        strokeDasharray="2.5 3"
+      />
+    </g>
+
+    {/* Center Hero Upright Double-Six Bone */}
+    <g className="foyer-emblem-part foyer-domino-hero" stroke="currentColor" fill="none">
+      <g transform="translate(154, 88)">
+        {/* Subtle depth edge */}
+        <rect
+          x="-20"
+          y="-42"
+          width="46"
+          height="88"
+          rx="5.5"
+          fill="#091712"
+          strokeOpacity="0.34"
+          strokeWidth="0.9"
+        />
+        <rect
+          x="-23"
+          y="-45"
+          width="46"
+          height="88"
+          rx="5.5"
+          fill="#091712"
+          strokeOpacity="0.92"
+          strokeWidth="1.35"
+        />
+        <rect x="-18.5" y="-40.5" width="37" height="79" rx="3.5" strokeOpacity="0.34" strokeWidth="0.75" />
+        {/* Brass spinner pin & divider */}
+        <line x1="-17" y1="-1" x2="17" y2="-1" strokeOpacity="0.78" strokeWidth="1.1" />
+        <circle cx="0" cy="-1" r="2.2" fill="currentColor" fillOpacity="0.88" />
+        {/* Top half: 6 engraved pips */}
+        {[
+          [-8, -31],
+          [8, -31],
+          [-8, -21],
+          [8, -21],
+          [-8, -11],
+          [8, -11],
+        ].map(([cx, cy], idx) => (
+          <circle key={`t-${idx}`} cx={cx} cy={cy} r="2" fill="currentColor" fillOpacity="0.86" />
+        ))}
+        {/* Bottom half: 6 engraved pips */}
+        {[
+          [-8, 9],
+          [8, 9],
+          [-8, 19],
+          [8, 19],
+          [-8, 29],
+          [8, 29],
+        ].map(([cx, cy], idx) => (
+          <circle key={`b-${idx}`} cx={cx} cy={cy} r="2" fill="currentColor" fillOpacity="0.86" />
+        ))}
+      </g>
+    </g>
+  </svg>
+);
+

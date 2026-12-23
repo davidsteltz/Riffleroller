@@ -1,6 +1,7 @@
 import React, { useId } from 'react';
 import { TABLE_THEMES, type TableThemeId } from '../engine/tableThemes';
 import { SurfaceTexture } from './SurfaceTexture';
+import tableFeltTexture from '../assets/images/table_baize_felt_1797437003642.webp';
 
 /**
  * Resolution-independent flowing American black walnut cathedral wood-grain tiles.
@@ -171,14 +172,29 @@ export const TableFrame: React.FC<TableFrameProps> = ({
         >
           {/* 6. Recessed Felt Playing Surface */}
           <div
-            className="relative overflow-hidden rounded-[15.25px] px-4 py-4 sm:px-6 sm:py-5 shadow-[inset_0_8px_28px_rgba(0,0,0,0.62),inset_0_1px_0_rgba(255,244,218,0.08)]"
-            style={{ background: themeConfig.arenaBg }}
+            className="relative overflow-hidden rounded-[15.25px] px-3 py-3.5 sm:px-6 sm:py-5 shadow-[inset_0_8px_28px_rgba(0,0,0,0.62),inset_0_1px_0_rgba(255,244,218,0.08)]"
+            style={{ backgroundColor: themeConfig.pageBg }}
           >
+            {/* Macro baize wool photograph tuned to active theme */}
+            <img
+              src={tableFeltTexture}
+              alt=""
+              aria-hidden="true"
+              decoding="async"
+              referrerPolicy="no-referrer"
+              className={`pointer-events-none absolute inset-0 h-full w-full object-cover scale-[1.03] transition-opacity duration-300 ${themeConfig.feltOpacityClass}`}
+            />
+            {/* Theme color & radial parlor vignette wash */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 opacity-82"
+              style={{ background: themeConfig.arenaBg }}
+            />
             <SurfaceTexture theme={theme} variant="arena" />
             {/* Soft Overhead Parlor Lamp Sheen */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(255,242,208,0.08),transparent_58%)]"
+              className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(255,242,208,0.11),transparent_60%)]"
             />
             <div className="relative z-10">{children}</div>
           </div>

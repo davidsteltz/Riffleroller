@@ -3,9 +3,12 @@ import type { DiceRollRule, DieInstance } from './diceEngine';
 import type { DiceMaterialPreset } from '../components/DieVisual';
 import type { HistoryEntry } from '../components/Overlays';
 import type { EuchreState } from './euchreEngine';
+import type { DominoTableState } from './dominoEngine';
 
 const CARD_STATE_KEY = 'riffleroller-card-session-v1';
 const DICE_STATE_KEY = 'riffleroller-dice-session-v1';
+const EUCHRE_STATE_KEY = 'riffleroller-euchre-session-v1';
+const DOMINO_STATE_KEY = 'riffleroller-domino-session-v1';
 const HISTORY_STATE_KEY = 'riffleroller-history-v1';
 
 export interface SavedCardSession {
@@ -166,8 +169,6 @@ export function saveDiceSession(session: SavedDiceSession): void {
   }
 }
 
-const EUCHRE_STATE_KEY = 'riffleroller-euchre-session-v1';
-
 export function loadHistoryEntries(): HistoryEntry[] {
   try {
     const raw = window.localStorage.getItem(HISTORY_STATE_KEY);
@@ -184,7 +185,8 @@ export function loadHistoryEntries(): HistoryEntry[] {
           (e.category === 'Card Draw' ||
             e.category === 'Deck Shuffle' ||
             e.category === 'Dice Roll' ||
-            e.category === 'Euchre') &&
+            e.category === 'Euchre' ||
+            e.category === 'Dominoes') &&
           typeof e.summary === 'string' &&
           typeof e.detail === 'string'
         );
@@ -238,6 +240,36 @@ export function loadEuchreSession(): EuchreState | null {
 export function saveEuchreSession(state: EuchreState): void {
   try {
     window.localStorage.setItem(EUCHRE_STATE_KEY, JSON.stringify(state));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+export function loadDominoSession(): DominoTableState | null {
+  try {
+    const raw = window.localStorage.getItem(DOMINO_STATE_KEY);
+    if (!raw || raw.length > 96_000) return null;
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+    const d = parsed as Record<string, unknown>;
+    if (
+      (d.setId !== 'double-6' && d.setId !== 'double-9' && d.setId !== 'double-12') ||
+      !Array.isArray(d.boneyard) ||
+      !Array.isArray(d.board) ||
+      !d.racks ||
+      typeof d.racks !== 'object'
+    ) {
+      return null;
+    }
+    return parsed as DominoTableState;
+  } catch {
+    return null;
+  }
+}
+
+export function saveDominoSession(state: DominoTableState): void {
+  try {
+    window.localStorage.setItem(DOMINO_STATE_KEY, JSON.stringify(state));
   } catch {
     // Ignore storage quota errors
   }

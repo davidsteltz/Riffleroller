@@ -4,6 +4,7 @@ import { RifflerollerWordmark } from './RifflerollerWordmark';
 import {
   CardTableEmblem,
   DiceTableEmblem,
+  DominoTableEmblem,
   GalleryHallEmblem,
 } from './FoyerSpaceEmblems';
 import tableFeltTexture from '../assets/images/table_baize_felt_1797437003642.webp';
@@ -11,7 +12,7 @@ import { soundEngine } from '../engine/soundEngine';
 import { FooterAlmanacDateline, FooterImprint } from './FooterAlmanacDateline';
 import type { GamepadAnalogFrame } from '../hooks/useGamepadInput';
 
-export type FoyerDestination = 'gallery' | 'cards' | 'dice';
+export type FoyerDestination = 'gallery' | 'cards' | 'dominoes' | 'dice';
 
 interface ParlorFoyerProps {
   skipFoyerOnReturn: boolean;
@@ -83,14 +84,25 @@ const DOORWAYS: Array<{
     renderEmblem: () => <CardTableEmblem />,
   },
   {
-    id: 'dice',
+    id: 'dominoes',
     numeral: 'III',
+    title: 'Domino Table',
+    subtitle: 'Bone, Ivory & Topple',
+    description:
+      'Shuffle the boneyard face-down, align tiles with subtle magnetic snap, or build toppling trails.',
+    actionLabel: 'Arrange Bones',
+    shortcut: '3',
+    renderEmblem: () => <DominoTableEmblem />,
+  },
+  {
+    id: 'dice',
+    numeral: 'IV',
     title: 'Dice Table',
     subtitle: 'Polyhedra & Baize',
     description:
       'Shake and cast ivory, brass, and obsidian dice from d2 to d100 on wool baize.',
     actionLabel: 'Cast the Dice',
-    shortcut: '3',
+    shortcut: '4',
     renderEmblem: () => <DiceTableEmblem />,
   },
 ];
@@ -109,11 +121,13 @@ export const ParlorFoyer: React.FC<ParlorFoyerProps> = ({
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const selectedIndexRef = useRef<number | null>(null);
   selectedIndexRef.current = selectedIndex;
-  const cardRefs = useRef<Array<HTMLButtonElement | null>>([null, null, null]);
+  const cardRefs = useRef<Array<HTMLButtonElement | null>>([null, null, null, null]);
 
   const playEntranceCue = useCallback((room: FoyerDestination) => {
     if (room === 'dice') {
       soundEngine.playDieHold(false, 0);
+    } else if (room === 'dominoes') {
+      soundEngine.playDominoClack(0, 0.72, 'bone');
     } else {
       soundEngine.playCardFlip(0);
     }
@@ -167,6 +181,9 @@ export const ParlorFoyer: React.FC<ParlorFoyerProps> = ({
         e.preventDefault();
         handleChoose('cards');
       } else if (e.key === '3') {
+        e.preventDefault();
+        handleChoose('dominoes');
+      } else if (e.key === '4') {
         e.preventDefault();
         handleChoose('dice');
       } else if (e.key === 'ArrowRight') {
@@ -272,7 +289,7 @@ export const ParlorFoyer: React.FC<ParlorFoyerProps> = ({
       </div>
 
       {/* Main Centered Vestibule */}
-      <main className="relative z-10 mx-auto flex w-full max-w-[1160px] flex-1 flex-col items-center justify-center px-5 py-10 sm:px-8 sm:py-12">
+      <main className="relative z-10 mx-auto flex w-full max-w-[1280px] flex-1 flex-col items-center justify-center px-5 py-10 sm:px-8 sm:py-12">
         {/* Grand Wordmark + Monogram Lockup */}
         <header className="flex flex-col items-center text-center">
           <div className="mb-1 sm:mb-2">
@@ -286,10 +303,10 @@ export const ParlorFoyer: React.FC<ParlorFoyerProps> = ({
           </p>
         </header>
 
-        {/* Three Co-Equal Doorway Plates */}
+        {/* Four Co-Equal Doorway Plates */}
         <nav
           aria-label="Choose a room in the parlor"
-          className="mt-9 sm:mt-11 grid w-full grid-cols-1 gap-4 sm:gap-5 md:grid-cols-3"
+          className="mt-9 sm:mt-11 grid w-full grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 lg:grid-cols-4"
         >
           {DOORWAYS.map((room, idx) => {
             const isSelected = selectedIndex === idx;
@@ -351,12 +368,12 @@ export const ParlorFoyer: React.FC<ParlorFoyerProps> = ({
         </nav>
 
         <p className="mt-7 sm:mt-8 text-center text-sm leading-relaxed text-[#C9C0B0]">
-          A tactile parlor for cards, dice, and the archive behind them. Built for touch, keyboard, or controller—choose where to begin.
+          A tactile parlor for cards, dominoes, dice, and the archive behind them. Built for touch, keyboard, or controller—choose where to begin.
         </p>
       </main>
 
       {/* Whisper-Quiet Bottom Colophon Strip */}
-      <footer className="relative z-10 mx-auto w-full max-w-[1160px] px-5 pb-5 pt-2 sm:px-8 sm:pb-6">
+      <footer className="relative z-10 mx-auto w-full max-w-[1280px] px-5 pb-5 pt-2 sm:px-8 sm:pb-6">
         <div className="flex flex-col items-center gap-y-2.5 border-t border-[#FAF7F0]/10 pt-4 text-xs text-[#AEA89B] xl:flex-row xl:justify-between xl:gap-x-5">
           <label className="inline-flex min-h-[36px] cursor-pointer items-center gap-2.5 select-none hover:text-[#E8DFCB] transition-colors">
             <input

@@ -1378,6 +1378,175 @@ class TactileSoundEngine {
       src.start(now + s.delay, Math.random() * 1.2, s.dur + 0.02);
     }
   }
+
+  /**
+   * Crisp bone/ebony/porcelain domino tile clack (double-transient modal knock + wood/felt body).
+   */
+  public playDominoClack(
+    pan = 0,
+    intensity = 0.72,
+    material: 'bone' | 'polychrome' | 'obsidian' | 'porcelain' = 'bone'
+  ) {
+    const ctx = this.ensureContext();
+    if (!ctx || !this.crispNoiseBuffer) return;
+
+    const now = ctx.currentTime;
+    const surfaceProfile = getSurfaceAcousticProfile(this.surface);
+    const amp = Math.max(0.12, Math.min(1.2, intensity));
+    const voiceMix = ctx.createGain();
+    voiceMix.gain.setValueAtTime(1, now);
+    const cleanup = this.routeBinaural(ctx, voiceMix, pan, surfaceProfile.wetMixMult);
+
+    // Distinct acoustic resonance per tile craft material
+    const baseHz =
+      material === 'porcelain'
+        ? 1980
+        : material === 'obsidian'
+          ? 1420
+          : 1640;
+    const partialRatio = material === 'porcelain' ? 2.12 : 1.78;
+    const pitchJitter = 0.94 + Math.random() * 0.12;
+    const f1 = baseHz * pitchJitter;
+    const f2 = f1 * partialRatio;
+
+    const osc1 = ctx.createOscillator();
+    osc1.type = 'triangle';
+    osc1.frequency.setValueAtTime(f1 * 1.06, now);
+    osc1.frequency.exponentialRampToValueAtTime(f1, now + 0.012);
+
+    const osc2 = ctx.createOscillator();
+    osc2.type = 'sine';
+    osc2.frequency.setValueAtTime(f2, now);
+
+    const g1 = ctx.createGain();
+    g1.gain.setValueAtTime(0.0001, now);
+    g1.gain.linearRampToValueAtTime(0.16 * amp, now + 0.0014);
+    g1.gain.exponentialRampToValueAtTime(0.0001, now + 0.042);
+
+    const g2 = ctx.createGain();
+    g2.gain.setValueAtTime(0.0001, now);
+    g2.gain.linearRampToValueAtTime(0.08 * amp, now + 0.001);
+    g2.gain.exponentialRampToValueAtTime(0.0001, now + 0.024);
+
+    // Table settle thud beneath the bone clack
+    const thud = ctx.createOscillator();
+    thud.type = 'sine';
+    thud.frequency.setValueAtTime(surfaceProfile.thumpFreqHz * 1.25, now);
+    thud.frequency.exponentialRampToValueAtTime(surfaceProfile.thumpFreqHz * 0.55, now + 0.045);
+
+    const thudGain = ctx.createGain();
+    thudGain.gain.setValueAtTime(0.0001, now);
+    thudGain.gain.linearRampToValueAtTime(0.11 * amp * surfaceProfile.thumpGainMult, now + 0.002);
+    thudGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.048);
+
+    // Crisp transient click
+    const clickSrc = ctx.createBufferSource();
+    clickSrc.buffer = this.crispNoiseBuffer;
+    const clickBp = ctx.createBiquadFilter();
+    clickBp.type = 'bandpass';
+    clickBp.frequency.setValueAtTime(material === 'porcelain' ? 4200 : 3200, now);
+    clickBp.Q.setValueAtTime(2.2, now);
+    const clickGain = ctx.createGain();
+    clickGain.gain.setValueAtTime(0.0001, now);
+    clickGain.gain.linearRampToValueAtTime(0.18 * amp, now + 0.001);
+    clickGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.014);
+
+    osc1.connect(g1);
+    osc2.connect(g2);
+    thud.connect(thudGain);
+    clickSrc.connect(clickBp);
+    clickBp.connect(clickGain);
+
+    g1.connect(voiceMix);
+    g2.connect(voiceMix);
+    thudGain.connect(voiceMix);
+    clickGain.connect(voiceMix);
+
+    thud.onended = () => {
+      try {
+        osc1.disconnect();
+        osc2.disconnect();
+        thud.disconnect();
+        clickSrc.disconnect();
+        clickBp.disconnect();
+        g1.disconnect();
+        g2.disconnect();
+        thudGain.disconnect();
+        clickGain.disconnect();
+      } catch {
+        // Ignore
+      }
+      cleanup();
+    };
+
+    osc1.start(now);
+    osc2.start(now);
+    thud.start(now);
+    clickSrc.start(now, Math.random() * 0.7, 0.018);
+
+    osc1.stop(now + 0.046);
+    osc2.stop(now + 0.028);
+    thud.stop(now + 0.052);
+  }
+
+  /**
+   * Gentle bandpassed tactile scrape when dragging tiles across wood, wool baize, or velvet.
+   */
+  public playDominoScrape(pan = 0, speed = 0.5) {
+    const ctx = this.ensureContext();
+    if (!ctx || !this.linenNoiseBuffer) return;
+
+    const now = ctx.currentTime;
+    const surfaceProfile = getSurfaceAcousticProfile(this.surface);
+    const normSpeed = Math.max(0.15, Math.min(1, speed));
+    const voiceMix = ctx.createGain();
+    voiceMix.gain.setValueAtTime(1, now);
+    const cleanup = this.routeBinaural(ctx, voiceMix, pan, surfaceProfile.wetMixMult * 0.7);
+
+    const src = ctx.createBufferSource();
+    src.buffer = this.linenNoiseBuffer;
+
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.setValueAtTime(surfaceProfile.slideFreqHz * (0.72 + normSpeed * 0.32), now);
+    bp.Q.setValueAtTime(1.6, now);
+
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(0.048 * normSpeed, now + 0.016);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.068);
+
+    src.connect(bp);
+    bp.connect(g);
+    g.connect(voiceMix);
+
+    src.onended = () => {
+      try {
+        src.disconnect();
+        bp.disconnect();
+        g.disconnect();
+      } catch {
+        // Ignore
+      }
+      cleanup();
+    };
+
+    src.start(now, Math.random() * 1.4, 0.075);
+  }
+
+  /**
+   * Multi-tile swirling clack burst when shuffling the boneyard face-down.
+   */
+  public playDominoWash(material: 'bone' | 'polychrome' | 'obsidian' | 'porcelain' = 'bone') {
+    const offsets = [0, 55, 115, 185, 260, 345, 430];
+    offsets.forEach((ms, i) => {
+      const pan = ((i % 2 === 0 ? -1 : 1) * (0.18 + (i % 3) * 0.16));
+      window.setTimeout(() => {
+        this.playDominoScrape(pan * 0.7, 0.65);
+        this.playDominoClack(pan, 0.35 + (i % 3) * 0.12, material);
+      }, ms);
+    });
+  }
 }
 
 export const soundEngine = new TactileSoundEngine();
