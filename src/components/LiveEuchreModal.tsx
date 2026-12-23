@@ -449,7 +449,7 @@ export const LiveEuchreModal: React.FC<LiveEuchreModalProps> = ({
         {/* Segmented Navigation */}
         <div className="flex items-center justify-between gap-3 border-b border-[#FAF7F0]/10 px-5 py-2.5 sm:px-6">
           <div
-            className="rr-seg gap-0.5 bg-[#161310]/90"
+            className="inline-flex items-center rounded-lg border border-[#FAF7F0]/15 bg-[#161310]/90 p-1 gap-1"
             role="tablist"
             aria-label="Live Parlor sections"
           >
@@ -457,9 +457,12 @@ export const LiveEuchreModal: React.FC<LiveEuchreModalProps> = ({
               type="button"
               role="tab"
               aria-selected={tab === 'table'}
-              data-active={tab === 'table' ? 'true' : 'false'}
               onClick={() => setTab('table')}
-              className="rr-seg-item min-h-[38px] px-3.5 py-1.5 text-xs sm:text-sm font-medium"
+              className={`inline-flex items-center justify-center gap-2 rounded-md min-h-[38px] px-3.5 py-1.5 text-xs sm:text-sm font-medium transition-all ${
+                tab === 'table'
+                  ? 'bg-[#C89B54]/25 text-[#F4D898] border border-[#C89B54]/50 shadow-[inset_0_1px_0_rgba(255,235,190,0.14)]'
+                  : 'text-[#FAF7F0]/70 border border-transparent hover:text-[#FAF7F0] hover:bg-[#FAF7F0]/5'
+              }`}
             >
               <Users className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>{activeRoom ? 'Room & Seats' : 'Live Tables'}</span>
@@ -468,9 +471,12 @@ export const LiveEuchreModal: React.FC<LiveEuchreModalProps> = ({
               type="button"
               role="tab"
               aria-selected={tab === 'account'}
-              data-active={tab === 'account' ? 'true' : 'false'}
               onClick={() => setTab('account')}
-              className="rr-seg-item min-h-[38px] px-3.5 py-1.5 text-xs sm:text-sm font-medium"
+              className={`inline-flex items-center justify-center gap-2 rounded-md min-h-[38px] px-3.5 py-1.5 text-xs sm:text-sm font-medium transition-all ${
+                tab === 'account'
+                  ? 'bg-[#C89B54]/25 text-[#F4D898] border border-[#C89B54]/50 shadow-[inset_0_1px_0_rgba(255,235,190,0.14)]'
+                  : 'text-[#FAF7F0]/70 border border-transparent hover:text-[#FAF7F0] hover:bg-[#FAF7F0]/5'
+              }`}
             >
               <UserCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>Account &amp; Handle</span>
@@ -679,7 +685,7 @@ export const LiveEuchreModal: React.FC<LiveEuchreModalProps> = ({
 
                 <div className="flex flex-wrap items-center gap-3">
                   <div
-                    className="rr-seg gap-0.5 bg-[#161310]/90"
+                    className="inline-flex items-center rounded-lg border border-[#FAF7F0]/15 bg-[#161310]/90 p-1 gap-1"
                     role="radiogroup"
                     aria-label="Table visibility"
                   >
@@ -687,9 +693,12 @@ export const LiveEuchreModal: React.FC<LiveEuchreModalProps> = ({
                       type="button"
                       role="radio"
                       aria-checked={visibility === 'private'}
-                      data-active={visibility === 'private' ? 'true' : 'false'}
                       onClick={() => setVisibility('private')}
-                      className="rr-seg-item min-h-[38px] px-3 py-1.5 text-xs font-medium"
+                      className={`inline-flex items-center justify-center gap-1.5 rounded-md min-h-[36px] px-3 py-1.5 text-xs font-medium transition-all ${
+                        visibility === 'private'
+                          ? 'bg-[#C89B54]/25 text-[#F4D898] border border-[#C89B54]/50 shadow-[inset_0_1px_0_rgba(255,235,190,0.14)]'
+                          : 'text-[#FAF7F0]/70 border border-transparent hover:text-[#FAF7F0] hover:bg-[#FAF7F0]/5'
+                      }`}
                     >
                       <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                       <span>Invite-Only</span>
@@ -698,9 +707,12 @@ export const LiveEuchreModal: React.FC<LiveEuchreModalProps> = ({
                       type="button"
                       role="radio"
                       aria-checked={visibility === 'open'}
-                      data-active={visibility === 'open' ? 'true' : 'false'}
                       onClick={() => setVisibility('open')}
-                      className="rr-seg-item min-h-[38px] px-3 py-1.5 text-xs font-medium"
+                      className={`inline-flex items-center justify-center gap-1.5 rounded-md min-h-[36px] px-3 py-1.5 text-xs font-medium transition-all ${
+                        visibility === 'open'
+                          ? 'bg-[#C89B54]/25 text-[#F4D898] border border-[#C89B54]/50 shadow-[inset_0_1px_0_rgba(255,235,190,0.14)]'
+                          : 'text-[#FAF7F0]/70 border border-transparent hover:text-[#FAF7F0] hover:bg-[#FAF7F0]/5'
+                      }`}
                     >
                       <Globe className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                       <span>Open Lobby</span>
@@ -889,20 +901,26 @@ export const LiveEuchreModal: React.FC<LiveEuchreModalProps> = ({
                   <p className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#A89E8B]">
                     Riffleroller Account
                   </p>
-                  <div className="rr-seg gap-0.5 bg-[#161310]/90">
+                  <div className="inline-flex items-center rounded-lg border border-[#FAF7F0]/15 bg-[#161310]/90 p-1 gap-1">
                     <button
                       type="button"
-                      data-active={authSubMode === 'signin' ? 'true' : 'false'}
                       onClick={() => setAuthSubMode('signin')}
-                      className="rr-seg-item min-h-[34px] px-3 py-1 text-xs font-medium"
+                      className={`inline-flex items-center justify-center rounded-md min-h-[34px] px-3 py-1 text-xs font-medium transition-all ${
+                        authSubMode === 'signin'
+                          ? 'bg-[#C89B54]/25 text-[#F4D898] border border-[#C89B54]/50 shadow-[inset_0_1px_0_rgba(255,235,190,0.14)]'
+                          : 'text-[#FAF7F0]/70 border border-transparent hover:text-[#FAF7F0] hover:bg-[#FAF7F0]/5'
+                      }`}
                     >
                       Sign In
                     </button>
                     <button
                       type="button"
-                      data-active={authSubMode === 'register' ? 'true' : 'false'}
                       onClick={() => setAuthSubMode('register')}
-                      className="rr-seg-item min-h-[34px] px-3 py-1 text-xs font-medium"
+                      className={`inline-flex items-center justify-center rounded-md min-h-[34px] px-3 py-1 text-xs font-medium transition-all ${
+                        authSubMode === 'register'
+                          ? 'bg-[#C89B54]/25 text-[#F4D898] border border-[#C89B54]/50 shadow-[inset_0_1px_0_rgba(255,235,190,0.14)]'
+                          : 'text-[#FAF7F0]/70 border border-transparent hover:text-[#FAF7F0] hover:bg-[#FAF7F0]/5'
+                      }`}
                     >
                       Create Account
                     </button>
@@ -980,6 +998,21 @@ export const LiveEuchreModal: React.FC<LiveEuchreModalProps> = ({
                   </button>
                 </div>
               )}
+
+              {/* Quiet Privacy Assurance with Link */}
+              <div className="border-t border-[#FAF7F0]/10 pt-3 text-[11.5px] leading-relaxed text-[#A89E8B]">
+                <span>
+                  Solo parlor tables never require an account. Read our{' '}
+                  <a
+                    href="#/privacy"
+                    onClick={() => onClose()}
+                    className="rr-link text-[#E6C580] underline decoration-[#C89B54]/50 underline-offset-2 hover:text-[#FAF7F0]"
+                  >
+                    Privacy Policy
+                  </a>{' '}
+                  to learn how your table preferences, ledger notes, and chapbook are safeguarded.
+                </span>
+              </div>
             </div>
           )}
 

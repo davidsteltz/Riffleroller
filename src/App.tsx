@@ -65,6 +65,9 @@ const StandaloneDailyBroadside = lazy(() =>
     default: m.StandaloneDailyBroadside,
   }))
 );
+const PrivacyPolicy = lazy(() =>
+  import('./components/PrivacyPolicy').then((m) => ({ default: m.PrivacyPolicy }))
+);
 
 function GalleryLoadingFallback() {
   return (
@@ -148,7 +151,7 @@ const SKIP_FOYER_KEY = 'riffleroller-skip-foyer';
 const LAST_ROOM_KEY = 'riffleroller-last-room';
 const DICE_MATERIAL_KEY = 'riffleroller-dice-material';
 
-type AppRoute = 'foyer' | 'table' | 'gallery';
+type AppRoute = 'foyer' | 'table' | 'gallery' | 'privacy';
 
 function readSkipFoyerPref(): boolean {
   try {
@@ -205,6 +208,9 @@ function resolveInitialLocation(): {
   const inviteRoomCode = parseEuchreRoomHash(hash);
   if (inviteRoomCode) {
     return { route: 'table', mode: 'euchre', focusBroadside: false, inviteRoomCode };
+  }
+  if (hash === '#/privacy' || (typeof window !== 'undefined' && window.location.pathname.endsWith('/privacy'))) {
+    return { route: 'privacy', mode: 'cards', focusBroadside: false, inviteRoomCode: null };
   }
   if (hash === '#/broadside') {
     return { route: 'foyer', mode: 'cards', focusBroadside: true, inviteRoomCode: null };
@@ -337,6 +343,20 @@ export default function App() {
     setRoute('gallery');
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, [rememberRoom]);
+
+  const navigateToPrivacy = useCallback(() => {
+    if (window.location.hash !== '#/privacy') {
+      window.location.hash = '#/privacy';
+    }
+    setMenuOpen(false);
+    setHistoryOpen(false);
+    setControlsOpen(false);
+    setDailyBroadsideOpen(false);
+    setLiveModalOpen(false);
+    setRoute('privacy');
+    setNavVisible(true);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
 
   const openTodayBroadside = useCallback(() => {
     setMenuOpen(false);
@@ -562,6 +582,15 @@ export default function App() {
         setMode('cards');
         setRoute('table');
         setNavVisible(true);
+      } else if (hash === '#/privacy') {
+        setMenuOpen(false);
+        setHistoryOpen(false);
+        setControlsOpen(false);
+        setDailyBroadsideOpen(false);
+        setLiveModalOpen(false);
+        setRoute('privacy');
+        setNavVisible(true);
+        window.scrollTo({ top: 0, behavior: 'auto' });
       } else if (hash === '#/foyer' || hash === '') {
         setMenuOpen(false);
         setHistoryOpen(false);
@@ -577,13 +606,15 @@ export default function App() {
 
   useEffect(() => {
     document.title =
-      route === 'gallery'
-        ? 'The Woodblock Archive — Riffleroller'
-        : route === 'table' && mode === 'euchre'
-          ? 'Euchre Parlor Table — Riffleroller'
-          : route === 'table' && mode === 'dominoes'
-            ? 'Domino Table — Riffleroller'
-            : 'Riffleroller — The art of chance.';
+      route === 'privacy'
+        ? 'Privacy Policy — Riffleroller'
+        : route === 'gallery'
+          ? 'The Woodblock Archive — Riffleroller'
+          : route === 'table' && mode === 'euchre'
+            ? 'Euchre Parlor Table — Riffleroller'
+            : route === 'table' && mode === 'dominoes'
+              ? 'Domino Table — Riffleroller'
+              : 'Riffleroller — The art of chance.';
   }, [mode, route]);
 
   const headroomRef = useRef(createNavHeadroomState(0));
@@ -873,7 +904,7 @@ export default function App() {
       }}
     >
       {/* Persistent lamplit parlor smoke & shimmering gilt dust motes across every room */}
-      <FoyerAtmosphere room={route} />
+      <FoyerAtmosphere room={route === 'privacy' ? 'foyer' : route} />
 
       {route === 'foyer' && (
         <ParlorFoyer
@@ -887,6 +918,7 @@ export default function App() {
             setLiveModalTab('account');
             setLiveModalOpen(true);
           }}
+          onOpenPrivacy={navigateToPrivacy}
           controlsOpen={controlsOpen || liveModalOpen || dailyBroadsideOpen}
           controllerName={controllerName}
           gamepadFrameRef={gamepadFrameRef}
@@ -905,6 +937,14 @@ export default function App() {
             onBackToTable={() => navigateToTable()}
             onReturnToFoyer={navigateToFoyer}
             focusBroadsideSignal={broadsideRequestId}
+          />
+        </Suspense>
+      )}
+      {route === 'privacy' && (
+        <Suspense fallback={<GalleryLoadingFallback />}>
+          <PrivacyPolicy
+            onBack={() => navigateToTable()}
+            onReturnToFoyer={navigateToFoyer}
           />
         </Suspense>
       )}
@@ -1093,7 +1133,7 @@ export default function App() {
               Controller &amp; Accessibility Guide
             </button>
             <span aria-hidden="true" className="text-[#C89B54]/40">·</span>
-            <FooterImprint />
+            <FooterImprint onOpenPrivacy={navigateToPrivacy} />
           </div>
         </div>
       </footer>
@@ -1149,6 +1189,7 @@ export default function App() {
           setLiveModalTab('account');
           setLiveModalOpen(true);
         }}
+        onOpenPrivacy={navigateToPrivacy}
         onSelectTableTheme={(theme) =>
           setPrefs((p) => ({ ...p, tableTheme: theme, matchDeckTheme: false }))
         }

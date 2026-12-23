@@ -23,6 +23,7 @@ interface ParlorFoyerProps {
   onOpenControls: () => void;
   parlorIdentity?: ParlorUserIdentity | null;
   onOpenAccount?: () => void;
+  onOpenPrivacy?: () => void;
   controlsOpen: boolean;
   controllerName?: string | null;
   gamepadFrameRef?: React.MutableRefObject<GamepadAnalogFrame>;
@@ -118,6 +119,7 @@ export const ParlorFoyer: React.FC<ParlorFoyerProps> = ({
   onOpenControls,
   parlorIdentity = null,
   onOpenAccount,
+  onOpenPrivacy,
   controlsOpen,
   controllerName = null,
   gamepadFrameRef,
@@ -422,7 +424,7 @@ export const ParlorFoyer: React.FC<ParlorFoyerProps> = ({
               Controls &amp; Haptics
             </button>
             <span aria-hidden="true" className="text-[#C89B54]/40">·</span>
-            <FooterImprint />
+            <FooterImprint onOpenPrivacy={onOpenPrivacy} />
           </div>
         </div>
       </footer>

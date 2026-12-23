@@ -12,6 +12,7 @@ import {
   MousePointerClick,
   PenLine,
   ScrollText,
+  Shield,
   Smartphone,
   Spade,
   Trash2,
@@ -306,6 +307,7 @@ interface ParlorMenuDrawerProps {
   onOpenControls: () => void;
   parlorIdentity?: ParlorUserIdentity | null;
   onOpenAccount?: () => void;
+  onOpenPrivacy?: () => void;
   onSelectTableTheme: (theme: TableThemeId) => void;
   onToggleMatchDeckTheme: () => void;
   onToggleSound: () => void;
@@ -342,6 +344,7 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
   onOpenControls,
   parlorIdentity,
   onOpenAccount,
+  onOpenPrivacy,
   onSelectTableTheme,
   onToggleMatchDeckTheme,
   onToggleSound,
@@ -879,6 +882,26 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
                     )}
                   </button>
                 )}
+
+                <button
+                  type="button"
+                  data-testid="drawer-privacy-btn"
+                  onClick={() => {
+                    onClose();
+                    if (onOpenPrivacy) {
+                      onOpenPrivacy();
+                    } else {
+                      window.location.hash = '#/privacy';
+                    }
+                  }}
+                  className="flex w-full items-center justify-between rounded-lg px-3.5 py-2.5 text-left text-sm font-medium text-[#E2DFD9] hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0] transition-colors"
+                >
+                  <span className="inline-flex items-center gap-3">
+                    <Shield className="h-4 w-4 text-[#C89B54] shrink-0" aria-hidden="true" />
+                    <span>Privacy Policy</span>
+                  </span>
+                  <span className="text-[11px] text-[#A89E8B]">Safeguards</span>
+                </button>
               </div>
 
               {onOpenTodayBroadside && (

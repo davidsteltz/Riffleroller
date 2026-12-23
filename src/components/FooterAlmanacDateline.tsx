@@ -103,20 +103,39 @@ export const FooterAlmanacDateline: React.FC<FooterAlmanacDatelineProps> = ({
 };
 
 /**
- * Quiet pressmark imprint linking to Steltz Design.
+ * Quiet pressmark imprint linking to Steltz Design and the Privacy Policy.
  */
-export const FooterImprint: React.FC<{ className?: string }> = ({ className = '' }) => (
+export const FooterImprint: React.FC<{
+  className?: string;
+  onOpenPrivacy?: () => void;
+}> = ({ className = '', onOpenPrivacy }) => (
   <span
-    className={`font-mono text-[10.5px] tracking-[0.06em] text-[#9E9789] whitespace-nowrap ${className}`}
+    className={`inline-flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[10.5px] tracking-[0.06em] text-[#9E9789] whitespace-nowrap ${className}`}
   >
-    riffleroller.art by{' '}
+    <span>
+      riffleroller.art by{' '}
+      <a
+        href="https://steltzdesign.com"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="rounded-sm text-[#B8B0A0] decoration-[#C89B54]/50 underline-offset-4 transition-colors duration-200 hover:text-[#E6C580] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54]/70"
+      >
+        Steltz Design
+      </a>
+    </span>
+    <span aria-hidden="true" className="text-[#C89B54]/40">·</span>
     <a
-      href="https://steltzdesign.com"
-      target="_blank"
-      rel="noopener noreferrer"
+      href="#/privacy"
+      data-testid="footer-privacy-link"
+      onClick={(e) => {
+        if (onOpenPrivacy) {
+          e.preventDefault();
+          onOpenPrivacy();
+        }
+      }}
       className="rounded-sm text-[#B8B0A0] decoration-[#C89B54]/50 underline-offset-4 transition-colors duration-200 hover:text-[#E6C580] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54]/70"
     >
-      Steltz Design
+      Privacy
     </a>
   </span>
 );
