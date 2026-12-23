@@ -171,10 +171,6 @@ export const ParlorFoyer: React.FC<ParlorFoyerProps> = ({
           <p className="mt-4 font-display italic text-lg sm:text-[1.35rem] tracking-[0.01em] text-[#E6C580]">
             The art of chance.
           </p>
-
-          <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#C9C0B0]">
-            A tactile parlor for cards, dice, and the archive behind them. Built for touch, keyboard, or controller—choose where to begin.
-          </p>
         </header>
 
         {/* Three Co-Equal Doorway Plates */}
@@ -232,6 +228,10 @@ export const ParlorFoyer: React.FC<ParlorFoyerProps> = ({
             </button>
           ))}
         </nav>
+
+        <p className="mt-7 sm:mt-8 text-center text-sm leading-relaxed text-[#C9C0B0]">
+          A tactile parlor for cards, dice, and the archive behind them. Built for touch, keyboard, or controller—choose where to begin.
+        </p>
       </main>
 
       {/* Whisper-Quiet Bottom Colophon Strip */}
