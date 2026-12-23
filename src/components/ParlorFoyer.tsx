@@ -6,7 +6,6 @@ import {
   DiceTableEmblem,
   GalleryHallEmblem,
 } from './FoyerSpaceEmblems';
-import { FoyerAtmosphere } from './FoyerAtmosphere';
 import tableFeltTexture from '../assets/images/table_baize_felt_1797437003642.webp';
 import { soundEngine } from '../engine/soundEngine';
 
@@ -158,9 +157,6 @@ export const ParlorFoyer: React.FC<ParlorFoyerProps> = ({
         <div className="hidden sm:block absolute left-6 bottom-6 h-4 w-4 border-l border-b border-[#C89B54]/30" />
         <div className="hidden sm:block absolute right-6 bottom-6 h-4 w-4 border-r border-b border-[#C89B54]/30" />
       </div>
-
-      {/* Subtle drifting parlor smoke & occasional shimmering dust motes */}
-      <FoyerAtmosphere />
 
       {/* Main Centered Vestibule */}
       <main className="relative z-10 mx-auto flex w-full max-w-[1160px] flex-1 flex-col items-center justify-center px-5 py-10 sm:px-8 sm:py-12">

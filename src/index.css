@@ -178,8 +178,8 @@
     position: relative;
     display: inline-flex;
     align-items: center;
-    min-height: 36px;
-    padding: 0 2px;
+    min-height: 40px;
+    padding: 0 4px;
     font-size: 11px;
     font-weight: 500;
     text-transform: uppercase;
@@ -725,6 +725,25 @@ input[type="range"].tactile-slider::-moz-range-thumb {
 .foyer-mist-c {
   will-change: transform, opacity;
   animation: foyer-mist-drift-c 58s ease-in-out infinite;
+}
+
+/* Clear OS/browser top-edge hover/menu dead zones when viewing in desktop fullscreen */
+@media (display-mode: fullscreen) and (hover: hover) and (pointer: fine) {
+  html {
+    scroll-padding-top: 116px;
+  }
+
+  .rr-top-header {
+    padding-top: max(env(safe-area-inset-top, 0px), 28px);
+  }
+}
+
+html[data-desktop-fullscreen="true"] {
+  scroll-padding-top: 116px;
+}
+
+html[data-desktop-fullscreen="true"] .rr-top-header {
+  padding-top: max(env(safe-area-inset-top, 0px), 28px);
 }
 
 @media (prefers-reduced-motion: reduce) {

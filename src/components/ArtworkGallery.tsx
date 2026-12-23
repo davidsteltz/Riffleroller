@@ -242,7 +242,7 @@ function getFrenchCourtNote(card: PlayingCard): string {
 }
 
 function getEuchreCourtNote(card: PlayingCard): string {
-  return `Bespoke Victorian parlor woodcut crafted exclusively for the Euchre ${card.name} — zero portraits are shared with the Standard 52 deck.`;
+  return `Bespoke Victorian parlor woodcut crafted exclusively for the Euchre ${card.name}.`;
 }
 
 function getSpanishCourtNote(card: PlayingCard): string {
@@ -599,7 +599,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         note:
           card.shortRank === 'A'
             ? 'Bespoke Victorian woodblock Ace plate cut exclusively for the Euchre 24 edition, pairing dense plum-blossom trellis scrollwork with burnished antique brass.'
-            : 'Distinct Euchre suit glyphs sit over a Victorian quatrefoil damask watermark, completely independent from the Standard 52 deck.',
+            : 'Distinct Euchre suit glyphs sit over a Victorian quatrefoil damask watermark.',
         ...withLore(card),
       })),
     ];
@@ -1058,11 +1058,11 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
       />
 
       {/* Sticky 3-zone Editorial Header */}
-      <header ref={headerRef} className="sticky top-0 z-40 border-b border-[#C89B54]/22 bg-[#0E0C09]/92 backdrop-blur-md">
+      <header ref={headerRef} className="rr-top-header sticky top-0 z-40 border-b border-[#C89B54]/22 bg-[#0E0C09]/92 backdrop-blur-md transition-[padding-top] duration-200 ease-out">
         <div
           ref={progressBarRef}
           aria-hidden="true"
-          className="pointer-events-none h-[2px] w-full origin-left bg-[#D4AB60]"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[2px] w-full origin-left bg-[#D4AB60]"
           style={{ transform: 'scaleX(0)' }}
         />
         <div className="mx-auto flex max-w-[1380px] items-center justify-between gap-4 px-4 py-2.5 sm:px-6">
@@ -1472,7 +1472,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
             title="Euchre 24"
             cycleTitle={DECK_LORE_META.euchre.cycleTitle}
             meta="Bespoke parlor edition · 12 unique courts · Plum Medallion"
-            description="Every face in the 24-card Euchre short deck (9 through Ace) is drawn exclusively for this edition — zero plates are shared with Standard 52. Victorian plum, burgundy, slate-teal, and antique-brass glyphs sit over a quatrefoil damask watermark, paired with the Plum Medallion back."
+            description="Every face in the 24-card Euchre short deck (9 through Ace) is drawn exclusively for this edition. Victorian plum, burgundy, slate-teal, and antique-brass glyphs sit over a quatrefoil damask watermark, paired with the Plum Medallion back."
           />
 
           <div className="mt-10">

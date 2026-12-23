@@ -27,6 +27,7 @@ import {
 import { SurfaceTexture } from './components/SurfaceTexture';
 import { RifflerollerWordmark } from './components/RifflerollerWordmark';
 import { ParlorFoyer, type FoyerDestination } from './components/ParlorFoyer';
+import { FoyerAtmosphere } from './components/FoyerAtmosphere';
 import { createNavHeadroomState, stepNavHeadroom } from './engine/navHeadroom';
 import { useGamepadInput, type GamepadAnalogFrame } from './hooks/useGamepadInput';
 import tableFeltTexture from './assets/images/table_baize_felt_1797437003642.webp';
@@ -345,6 +346,53 @@ export default function App() {
     };
   }, []);
 
+  // Detect desktop fullscreen (native F11 / macOS fullscreen or Fullscreen API) so sticky
+  // top menus sit cleanly below the OS/browser top-edge reveal strip.
+  useEffect(() => {
+    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const displayFullscreen = window.matchMedia('(display-mode: fullscreen)');
+
+    const syncDesktopFullscreen = () => {
+      const docWithWebkit = document as Document & { webkitFullscreenElement?: Element | null };
+      const apiFullscreen = Boolean(document.fullscreenElement || docWithWebkit.webkitFullscreenElement);
+      const outerFillsScreen =
+        window.outerWidth >= window.screen.availWidth - 4 &&
+        window.outerHeight >= window.screen.availHeight - 4;
+      const chromeHidden =
+        Math.abs(window.outerWidth - window.innerWidth) <= 16 &&
+        Math.abs(window.outerHeight - window.innerHeight) <= 16;
+      const viewportMatchesScreen =
+        (outerFillsScreen && chromeHidden) ||
+        (window.outerWidth >= window.screen.width - 4 &&
+          window.outerHeight >= window.screen.height - 4 &&
+          window.innerWidth >= window.screen.width - 4 &&
+          window.innerHeight >= window.screen.height - 4);
+      const isDesktopFs =
+        finePointer.matches &&
+        (apiFullscreen || displayFullscreen.matches || viewportMatchesScreen);
+
+      if (isDesktopFs) {
+        document.documentElement.dataset.desktopFullscreen = 'true';
+      } else {
+        delete document.documentElement.dataset.desktopFullscreen;
+      }
+    };
+
+    syncDesktopFullscreen();
+    window.addEventListener('resize', syncDesktopFullscreen, { passive: true });
+    document.addEventListener('fullscreenchange', syncDesktopFullscreen);
+    document.addEventListener('webkitfullscreenchange', syncDesktopFullscreen);
+    displayFullscreen.addEventListener?.('change', syncDesktopFullscreen);
+
+    return () => {
+      window.removeEventListener('resize', syncDesktopFullscreen);
+      document.removeEventListener('fullscreenchange', syncDesktopFullscreen);
+      document.removeEventListener('webkitfullscreenchange', syncDesktopFullscreen);
+      displayFullscreen.removeEventListener?.('change', syncDesktopFullscreen);
+      delete document.documentElement.dataset.desktopFullscreen;
+    };
+  }, []);
+
   const gamepadFrameRef = useRef<GamepadAnalogFrame>({
     connected: false,
     leftThumbPull: 0,
@@ -513,6 +561,9 @@ export default function App() {
               : activeTheme.pageBg,
       }}
     >
+      {/* Persistent lamplit parlor smoke & shimmering gilt dust motes across every room */}
+      <FoyerAtmosphere room={route} />
+
       {route === 'foyer' && (
         <ParlorFoyer
           skipFoyerOnReturn={skipFoyerOnReturn}
@@ -568,8 +619,8 @@ export default function App() {
           headroomRef.current = createNavHeadroomState(window.scrollY);
           setNavVisible(true);
         }}
-        className={`sticky top-0 z-40 border-b border-[#C89B54]/20 backdrop-blur-md transition-[transform,background-color] duration-200 ease-out motion-reduce:transition-none will-change-transform ${
-          navVisible ? 'translate-y-0' : '-translate-y-full pointer-events-none'
+        className={`rr-top-header sticky top-0 z-40 border-b border-[#C89B54]/20 backdrop-blur-md transition-[transform,background-color,padding-top] duration-200 ease-out motion-reduce:transition-none ${
+          navVisible ? '' : '-translate-y-full pointer-events-none'
         }`}
         style={{ backgroundColor: activeTheme.headerBg }}
       >
