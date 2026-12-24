@@ -1869,7 +1869,13 @@ export default function App() {
       {/* Quiet Accessible Footer with Keyboard Guide & Pressmark */}
       <footer className="relative z-10 mx-auto max-w-[1560px] border-t border-[#FAF7F0]/10 px-3 py-4 sm:px-6 xl:px-8">
         <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-[#DCE6E0]">
-          <span>Keyboard: ← / → part · Q / E (J / L) thumbs · S / ↓ both · Shift fine · Space bridge · Enter draw or roll · F flip · R reset</span>
+          <span>
+            {mode === 'dominoes'
+              ? 'Keyboard: ← / → select bone · Enter play · Q / E rotate · F flip · U stand · Space topple or draw · R reset'
+              : mode === 'dice'
+                ? 'Keyboard: Hold Space or Enter shake & cast · 1–5 hold (Yacht) · Tab + Enter hold die · R reroll · ↑ / ↓ cup energy'
+                : 'Keyboard: ← / → part · Q / E (J / L) thumbs · S / ↓ both · Shift fine · Space bridge · Enter draw · F flip · R reset'}
+          </span>
           <div className="flex flex-wrap items-center gap-3">
             <button
               type="button"

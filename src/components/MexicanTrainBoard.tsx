@@ -8,7 +8,6 @@ import {
   Layers,
   Play,
   RotateCcw,
-  TrainFront,
   Users,
 } from 'lucide-react';
 import { DominoTileVisual } from './DominoVisual';
@@ -100,8 +99,46 @@ interface MexicanTrainBoardProps {
   }) => void;
 }
 
-const RACK_TILE_W = 40;
-const RACK_TILE_H = 80;
+const RACK_TILE_W_SM = 40;
+const RACK_TILE_H_SM = 80;
+const RACK_TILE_W_LG = 48;
+const RACK_TILE_H_LG = 96;
+
+/** Miniature cast-brass locomotive token for Mexican Train communal track & open-train markers */
+const BrassLocomotiveToken: React.FC<{ variant: 'communal' | 'open'; className?: string }> = ({
+  variant,
+  className = '',
+}) => (
+  <svg
+    viewBox="0 0 28 16"
+    className={`shrink-0 ${className}`}
+    aria-hidden="true"
+  >
+    <defs>
+      <linearGradient id={`mt-loco-${variant}`} x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stopColor={variant === 'open' ? '#F8B9A8' : '#FAE3A6'} />
+        <stop offset="52%" stopColor={variant === 'open' ? '#D4644E' : '#C89B54'} />
+        <stop offset="100%" stopColor={variant === 'open' ? '#7D281A' : '#6E4C16'} />
+      </linearGradient>
+    </defs>
+    {/* Smokestack & boiler */}
+    <path
+      d="M5 10.5 V4.5 H11.5 V6.2 H18.2 V3.4 H20.8 V6.2 H22.4 L25 9.2 V10.5 Z"
+      fill={`url(#mt-loco-${variant})`}
+      stroke={variant === 'open' ? '#4C140C' : '#3C2709'}
+      strokeWidth="0.9"
+      strokeLinejoin="round"
+    />
+    {/* Cab window */}
+    <rect x="6.7" y="6" width="3" height="2.3" rx="0.4" fill="#18120B" opacity="0.72" />
+    {/* Brass cowcatcher & chassis bar */}
+    <line x1="4" y1="11" x2="25.5" y2="11" stroke={variant === 'open' ? '#F6C2B4' : '#F4D898'} strokeWidth="1" strokeLinecap="round" />
+    {/* Wheels */}
+    <circle cx="8.2" cy="12.7" r="2.1" fill="#2A1C0C" stroke={variant === 'open' ? '#F4A696' : '#E6C276'} strokeWidth="0.9" />
+    <circle cx="14.5" cy="12.7" r="2.1" fill="#2A1C0C" stroke={variant === 'open' ? '#F4A696' : '#E6C276'} strokeWidth="0.9" />
+    <circle cx="20.4" cy="13.1" r="1.65" fill="#2A1C0C" stroke={variant === 'open' ? '#F4A696' : '#E6C276'} strokeWidth="0.85" />
+  </svg>
+);
 
 function sortRack(
   hand: readonly DominoTileSpec[],
@@ -163,6 +200,21 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
     isMatchComplete: boolean;
   } | null>(null);
   const [championBannerOpen, setChampionBannerOpen] = useState(false);
+  const [isDesktopViewport, setIsDesktopViewport] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 1024 : true
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const sync = () => setIsDesktopViewport(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
+
+  const rackTileW = isDesktopViewport ? RACK_TILE_W_LG : RACK_TILE_W_SM;
+  const rackTileH = isDesktopViewport ? RACK_TILE_H_LG : RACK_TILE_H_SM;
   const pendingChampionAfterTrainRef = useRef(false);
   const lastCelebratedKeyRef = useRef<string | null>(
     (() => {
@@ -888,13 +940,13 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-2.5 sm:space-y-3">
       {/* Top Bar: Round Info, Engine Hub Badge & Live Controls */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#FAF7F0]/12 pb-3">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#FAF7F0]/12 pb-2">
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
           <div className="inline-flex items-center gap-2">
-            <TrainFront className="h-4 w-4 text-[#E6C580]" aria-hidden="true" />
-            <span className="font-display text-lg font-semibold text-[#FAF7F0]">
+            <BrassLocomotiveToken variant="communal" className="h-4 w-7" />
+            <span className="font-display text-base sm:text-lg font-semibold text-[#FAF7F0]">
               Mexican Train
             </span>
           </div>
@@ -997,7 +1049,7 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
       <div
         role="status"
         aria-live="polite"
-        className={`flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3.5 py-2.5 text-xs ${
+        className={`flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-1.5 text-xs ${
           state.pendingDouble
             ? 'border-[#E08A4E]/65 bg-[#3A1E10]/70 text-[#FFE1C8]'
             : isMyTurn
@@ -1043,14 +1095,14 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
       )}
 
       {/* Center Engine Hub & Cumulative Scoreboard Strip */}
-      <div className="grid grid-cols-1 gap-3 rounded-lg border border-[#FAF7F0]/12 bg-black/36 p-3 sm:grid-cols-[auto_1fr] sm:items-center">
-        <div className="flex items-center gap-3">
-          <div className="rounded-lg border border-[#D4AB60]/65 bg-black/48 p-1.5 shadow-[0_0_24px_rgba(200,155,84,0.18)]">
+      <div className="grid grid-cols-1 gap-2.5 rounded-lg border border-[#FAF7F0]/12 bg-black/36 px-3 py-2 sm:grid-cols-[auto_1fr] sm:items-center">
+        <div className="flex items-center gap-2.5">
+          <div className="rounded-md border border-[#D4AB60]/65 bg-black/48 p-1 shadow-[0_0_20px_rgba(200,155,84,0.18)]">
             <DominoTileVisual
               tile={state.engineTile}
               finishId={finishId}
-              widthPx={34}
-              heightPx={68}
+              widthPx={28}
+              heightPx={56}
               snappedGlow
             />
           </div>
@@ -1058,11 +1110,11 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
             <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#C89B54]">
               Center Hub
             </p>
-            <p className="font-display text-xl text-[#FAF7F0]">
+            <p className="font-display text-lg leading-tight text-[#FAF7F0]">
               {state.enginePip}·{state.enginePip}
             </p>
             <p className="text-[11px] text-[#A8B6AE]">
-              {state.enginePip} rounds left after this
+              {state.enginePip} rounds left
             </p>
           </div>
         </div>
@@ -1086,10 +1138,12 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
                   </span>
                   {isMarked && (
                     <span
-                      title="Open train marker"
-                      className="inline-block h-2.5 w-2.5 shrink-0 rounded-full bg-[#D96B5A] shadow-[0_0_8px_rgba(217,107,90,0.8)]"
+                      title="Open train marker — anyone may play on this track"
                       aria-label="Open train"
-                    />
+                      className="inline-flex items-center"
+                    >
+                      <BrassLocomotiveToken variant="open" className="h-3.5 w-6 drop-shadow-[0_0_6px_rgba(217,107,90,0.65)]" />
+                    </span>
                   )}
                 </div>
                 <p className="mt-0.5 text-[11px] text-[#B9C8C0] tabular-nums">
@@ -1192,10 +1246,11 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
         </div>
       </div>
 
-      {/* 5 Train Lanes */}
-      <div className="space-y-2.5" aria-label="Mexican Train lanes">
+      {/* 5 Train Lanes (empty rows stay sleek & single-line so Your Rack remains above the fold) */}
+      <div className="space-y-1.5" aria-label="Mexican Train lanes">
         {orderedLanes.map((trainId) => {
           const placements = state.trains[trainId];
+          const isEmptyLane = placements.length === 0;
           const openPip = getTrainOpenPip(placements, state.enginePip);
           const isMexican = trainId === 'mexican';
           const isOpenMarker = !isMexican && state.markers[trainId];
@@ -1203,38 +1258,110 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
           const isPlayableTarget = validTrainsForSelected.has(trainId);
           const isDropHovered = isPlayableTarget && dragHoverTrainId === trainId;
 
-          return (
-            <div
-              key={trainId}
-              data-mt-train-id={trainId}
-              className={`rounded-lg border px-3 py-2.5 transition-all ${
-                isDropHovered
-                  ? 'border-[#F4D898] bg-[#C89B54]/26 ring-2 ring-[#F4D898]/85 shadow-[0_0_26px_rgba(244,216,152,0.32)]'
-                  : isPlayableTarget
-                    ? 'border-[#F2C974] bg-[#C89B54]/14 shadow-[0_0_20px_rgba(242,201,116,0.18)]'
-                    : isDoubleTarget
-                      ? 'border-[#E08A4E]/75 bg-[#3A1E10]/55'
-                      : isMexican
-                        ? 'border-[#C89B54]/35 bg-[#C89B54]/10'
-                        : 'border-[#FAF7F0]/12 bg-black/34'
-              }`}
-            >
-              <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-2 text-xs">
+          const laneName = isMexican
+            ? 'Mexican Train (Communal)'
+            : trainId === perspectiveSeat
+              ? `Your Train (${seatDisplayName(trainId)})`
+              : `${seatDisplayName(trainId)}'s Train`;
+
+          const laneClasses = isDropHovered
+            ? 'border-[#F4D898] bg-[#C89B54]/26 ring-2 ring-[#F4D898]/85 shadow-[0_0_26px_rgba(244,216,152,0.32)]'
+            : isPlayableTarget
+              ? 'border-[#F2C974] bg-[#C89B54]/14 shadow-[0_0_20px_rgba(242,201,116,0.18)]'
+              : isDoubleTarget
+                ? 'border-[#E08A4E]/75 bg-[#3A1E10]/55'
+                : isMexican
+                  ? 'border-[#C89B54]/35 bg-[#C89B54]/10'
+                  : 'border-[#FAF7F0]/12 bg-black/34';
+
+          // Compact single-line unplayed track row
+          if (isEmptyLane) {
+            return (
+              <div
+                key={trainId}
+                data-mt-train-id={trainId}
+                className={`flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-1.5 transition-all ${laneClasses}`}
+              >
+                <div className="flex flex-wrap items-center gap-2 text-xs min-w-0">
+                  {isMexican && (
+                    <BrassLocomotiveToken variant="communal" className="h-3.5 w-6" />
+                  )}
                   <span
                     className={`font-medium ${
                       isMexican ? 'text-[#F4D898]' : 'text-[#FAF7F0]'
                     }`}
                   >
-                    {isMexican
-                      ? 'Mexican Train (Communal)'
-                      : trainId === perspectiveSeat
-                        ? `Your Train (${seatDisplayName(trainId)})`
-                        : `${seatDisplayName(trainId)}'s Train`}
+                    {laneName}
                   </span>
                   {isOpenMarker && (
                     <span className="inline-flex items-center gap-1 rounded border border-[#D96B5A]/60 bg-[#4A1D18]/80 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-[#FFD0C8]">
-                      <span className="h-1.5 w-1.5 rounded-full bg-[#F08A78]" aria-hidden="true" />
+                      <BrassLocomotiveToken variant="open" className="h-2.5 w-4" />
+                      Open
+                    </span>
+                  )}
+                  <span className="inline-flex items-center gap-1.5 pl-0.5">
+                    <span
+                      aria-hidden="true"
+                      className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded border border-[#C89B54]/50 bg-black/55 font-mono text-[10px] font-semibold text-[#F4D898] tabular-nums"
+                    >
+                      {state.enginePip}
+                    </span>
+                    <span className="h-[1px] w-2.5 bg-[#C89B54]/40" aria-hidden="true" />
+                    {isPlayableTarget && !actionBusy ? (
+                      <button
+                        type="button"
+                        onClick={() => void handlePlayOnTrain(trainId)}
+                        title={`Play selected tile on open end ${openPip}`}
+                        className="inline-flex h-6 min-w-[34px] items-center justify-center rounded border border-dashed border-[#F2C974] bg-[#C89B54]/22 px-1.5 font-mono text-[10px] font-semibold text-[#FFF4D6] tabular-nums transition-colors hover:bg-[#C89B54]/36"
+                      >
+                        {openPip}
+                      </button>
+                    ) : (
+                      <span className="inline-flex h-6 min-w-[28px] items-center justify-center rounded border border-dashed border-[#C89B54]/35 bg-black/40 px-1.5 font-mono text-[10px] text-[#E6C580] tabular-nums">
+                        {openPip}
+                      </span>
+                    )}
+                    <span className="hidden text-[11px] italic text-[#8FA096] sm:inline">
+                      Empty track · matches {state.enginePip}
+                    </span>
+                  </span>
+                </div>
+
+                {isPlayableTarget && (
+                  <button
+                    type="button"
+                    disabled={actionBusy}
+                    onClick={() => void handlePlayOnTrain(trainId)}
+                    className="rr-btn-primary min-h-[28px] whitespace-nowrap px-2.5 text-[11px] font-medium"
+                  >
+                    {isDropHovered ? 'Drop to Play' : draggingTileId ? 'Drop Here' : 'Play Here'}
+                  </button>
+                )}
+              </div>
+            );
+          }
+
+          return (
+            <div
+              key={trainId}
+              data-mt-train-id={trainId}
+              className={`rounded-lg border px-3 py-2 transition-all ${laneClasses}`}
+            >
+              <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-2 text-xs">
+                  {isMexican && (
+                    <BrassLocomotiveToken variant="communal" className="h-3.5 w-6" />
+                  )}
+                  <span
+                    className={`font-medium ${
+                      isMexican ? 'text-[#F4D898]' : 'text-[#FAF7F0]'
+                    }`}
+                  >
+                    {laneName}
+                  </span>
+                  {isOpenMarker && (
+                    <span className="inline-flex items-center gap-1 rounded border border-[#D96B5A]/60 bg-[#4A1D18]/80 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-[#FFD0C8]">
+                      <BrassLocomotiveToken variant="open" className="h-2.5 w-4" />
                       Open
                     </span>
                   )}
@@ -1253,7 +1380,7 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
                     type="button"
                     disabled={actionBusy}
                     onClick={() => void handlePlayOnTrain(trainId)}
-                    className="rr-btn-primary min-h-[32px] whitespace-nowrap px-3 text-xs font-medium"
+                    className="rr-btn-primary min-h-[30px] whitespace-nowrap px-3 text-xs font-medium"
                   >
                     {isDropHovered ? 'Drop to Play' : draggingTileId ? 'Drop Here' : 'Play Here'}
                   </button>
@@ -1270,6 +1397,7 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
                 isDropHovered={isDropHovered}
                 draggingTileId={draggingTileId}
                 isDoubleTarget={isDoubleTarget}
+                largeTiles={isDesktopViewport}
                 onQuickPlay={
                   isPlayableTarget && !actionBusy
                     ? () => void handlePlayOnTrain(trainId)
@@ -1284,9 +1412,9 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
       {/* Private Player Rack & Action Controls */}
       <section
         aria-label="Your domino rack"
-        className="rounded-lg border border-[#C89B54]/30 bg-black/42 p-3.5 backdrop-blur-md"
+        className="rounded-lg border border-[#C89B54]/30 bg-black/42 px-3 py-2.5 sm:px-3.5 sm:py-3 backdrop-blur-md"
       >
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2.5 text-xs">
             <span className="font-mono uppercase tracking-[0.14em] text-[#E6C580]">
               Your Rack ({myHand.length})
@@ -1322,7 +1450,7 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
               type="button"
               disabled={!canDrawNow || actionBusy}
               onClick={() => void handleDraw()}
-              className="rr-btn-secondary inline-flex min-h-[36px] items-center gap-1.5 whitespace-nowrap px-3 text-xs disabled:opacity-45"
+              className="rr-btn-secondary inline-flex min-h-[34px] items-center gap-1.5 whitespace-nowrap px-3 text-xs disabled:opacity-45"
             >
               <Layers className="h-3.5 w-3.5 text-[#E6C580]" aria-hidden="true" />
               <span>Draw 1 ({state.boneyardCount})</span>
@@ -1331,7 +1459,7 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
               type="button"
               disabled={!canPassNow || actionBusy}
               onClick={() => void handlePass()}
-              className="rr-btn-secondary inline-flex min-h-[36px] items-center gap-1.5 whitespace-nowrap px-3 text-xs disabled:opacity-45"
+              className="rr-btn-secondary inline-flex min-h-[34px] items-center gap-1.5 whitespace-nowrap px-3 text-xs disabled:opacity-45"
             >
               <span>Pass &amp; Mark Open</span>
             </button>
@@ -1347,56 +1475,63 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
             Your rack is empty!
           </p>
         ) : (
-          <div className="flex flex-wrap items-end gap-2">
-            {myHand.map((tile) => {
-              const playable = legalTileIds.has(tile.id);
-              const selected = selectedTileId === tile.id;
-              const isDraggingThis = draggingTileId === tile.id;
-              const justDrawn = state.drawnTileId === tile.id;
-              return (
-                <button
-                  key={tile.id}
-                  data-mt-rack-tile-id={tile.id}
-                  type="button"
-                  aria-disabled={!playable || actionBusy}
-                  aria-pressed={selected}
-                  aria-label={`Domino ${tile.a} and ${tile.b}${playable ? ', playable — tap or drag to a highlighted train, or drag sideways to reorder' : ', drag to reorder in your rack'}`}
-                  onPointerDown={(e) => handleRackPointerDown(e, tile, playable)}
-                  onClick={() => {
-                    if (suppressRackClickRef.current) return;
-                    if (!playable || actionBusy) return;
-                    handleSelectTile(tile.id);
-                  }}
-                  style={{ touchAction: 'none' }}
-                  className={`relative select-none rounded-[7px] transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F4D898] ${
-                    isDraggingThis
-                      ? 'opacity-35 scale-95 cursor-grabbing'
-                      : selected
-                        ? '-translate-y-2 cursor-grab active:cursor-grabbing'
-                        : playable
-                          ? 'hover:-translate-y-1 cursor-grab active:cursor-grabbing'
-                          : 'opacity-75 hover:opacity-95 cursor-grab active:cursor-grabbing'
-                  }`}
-                >
-                  <DominoTileVisual
-                    tile={tile}
-                    finishId={finishId}
-                    widthPx={RACK_TILE_W}
-                    heightPx={RACK_TILE_H}
-                    selected={selected}
-                    snappedGlow={playable && !selected && justDrawn}
-                  />
-                  {justDrawn && (
-                    <span
-                      aria-hidden="true"
-                      className="absolute -top-2 left-1/2 -translate-x-1/2 rounded bg-[#C89B54] px-1 text-[9px] font-bold uppercase text-[#14100C]"
-                    >
-                      New
-                    </span>
-                  )}
-                </button>
-              );
-            })}
+          /* Carved Walnut Slotted Rack Channel */
+          <div className="relative rounded-lg border border-[#C89B54]/22 bg-[#160D07]/75 px-3 pt-2.5 pb-3.5 shadow-[inset_0_4px_14px_rgba(0,0,0,0.68)]">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-3 bottom-2.5 h-[5px] rounded-full bg-[#070402] shadow-[inset_0_2px_3px_rgba(0,0,0,0.95),0_1px_0_rgba(214,172,102,0.24)]"
+            />
+            <div className="relative z-10 flex flex-wrap items-end gap-2">
+              {myHand.map((tile) => {
+                const playable = legalTileIds.has(tile.id);
+                const selected = selectedTileId === tile.id;
+                const isDraggingThis = draggingTileId === tile.id;
+                const justDrawn = state.drawnTileId === tile.id;
+                return (
+                  <button
+                    key={tile.id}
+                    data-mt-rack-tile-id={tile.id}
+                    type="button"
+                    aria-disabled={!playable || actionBusy}
+                    aria-pressed={selected}
+                    aria-label={`Domino ${tile.a} and ${tile.b}${playable ? ', playable — tap or drag to a highlighted train, or drag sideways to reorder' : ', drag to reorder in your rack'}`}
+                    onPointerDown={(e) => handleRackPointerDown(e, tile, playable)}
+                    onClick={() => {
+                      if (suppressRackClickRef.current) return;
+                      if (!playable || actionBusy) return;
+                      handleSelectTile(tile.id);
+                    }}
+                    style={{ touchAction: 'none' }}
+                    className={`relative select-none rounded-[7px] transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F4D898] ${
+                      isDraggingThis
+                        ? 'opacity-35 scale-95 cursor-grabbing'
+                        : selected
+                          ? '-translate-y-2.5 cursor-grab active:cursor-grabbing'
+                          : playable
+                            ? 'hover:-translate-y-1.5 cursor-grab active:cursor-grabbing'
+                            : 'opacity-75 hover:opacity-95 cursor-grab active:cursor-grabbing'
+                    }`}
+                  >
+                    <DominoTileVisual
+                      tile={tile}
+                      finishId={finishId}
+                      widthPx={rackTileW}
+                      heightPx={rackTileH}
+                      selected={selected}
+                      snappedGlow={playable && !selected && justDrawn}
+                    />
+                    {justDrawn && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute -top-2 left-1/2 -translate-x-1/2 rounded bg-[#C89B54] px-1 text-[9px] font-bold uppercase text-[#14100C]"
+                      >
+                        New
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         )}
       </section>
@@ -1410,8 +1545,8 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
           <DominoTileVisual
             tile={dragGhostPos.tile}
             finishId={finishId}
-            widthPx={RACK_TILE_W}
-            heightPx={RACK_TILE_H}
+            widthPx={rackTileW}
+            heightPx={rackTileH}
             selected={Boolean(dragHoverTrainId)}
           />
         </div>

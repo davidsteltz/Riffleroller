@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDownUp, Layers, Play, RotateCcw, Sparkles, Trophy } from 'lucide-react';
-import { DominoTileVisual } from './DominoVisual';
+import { DominoTileVisual, getTileMicroRotation } from './DominoVisual';
 import {
   getTilePipSum,
   isDoubleTile,
@@ -52,10 +52,14 @@ interface ClassicDominoBoardProps {
   }) => void;
 }
 
-const LANE_TILE_W = 28;
-const LANE_TILE_H = 56;
-const RACK_TILE_W = 40;
-const RACK_TILE_H = 80;
+const LANE_TILE_W_SM = 28;
+const LANE_TILE_H_SM = 56;
+const LANE_TILE_W_LG = 34;
+const LANE_TILE_H_LG = 68;
+const RACK_TILE_W_SM = 42;
+const RACK_TILE_H_SM = 84;
+const RACK_TILE_W_LG = 52;
+const RACK_TILE_H_LG = 104;
 
 function sortByPips(hand: readonly DominoTileSpec[]): DominoTileSpec[] {
   return [...hand].sort((x, y) => {
@@ -98,6 +102,23 @@ export const ClassicDominoBoard: React.FC<ClassicDominoBoardProps> = ({
   const [dragHoverArm, setDragHoverArm] = useState<ClassicArmId | null>(null);
   const [dragGhostPos, setDragGhostPos] = useState<{ x: number; y: number; tile: DominoTileSpec } | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [isDesktopViewport, setIsDesktopViewport] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 1024 : true
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const sync = () => setIsDesktopViewport(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
+
+  const laneTileW = isDesktopViewport ? LANE_TILE_W_LG : LANE_TILE_W_SM;
+  const laneTileH = isDesktopViewport ? LANE_TILE_H_LG : LANE_TILE_H_SM;
+  const rackTileW = isDesktopViewport ? RACK_TILE_W_LG : RACK_TILE_W_SM;
+  const rackTileH = isDesktopViewport ? RACK_TILE_H_LG : RACK_TILE_H_SM;
   const [targetArmIdx, setTargetArmIdx] = useState(0);
   const [championBannerOpen, setChampionBannerOpen] = useState(false);
 
@@ -549,21 +570,23 @@ export const ClassicDominoBoard: React.FC<ClassicDominoBoardProps> = ({
               const display = getPlacementDisplay(p, arm);
               const dbl = isDoubleTile(p.tile);
               const rotateHorizontal = vertical ? dbl : !dbl;
+              const baseDeg = rotateHorizontal ? -90 : 0;
+              const microDeg = getTileMicroRotation(p.tile.id);
               return (
                 <div
                   key={`${p.tile.id}-${idx}`}
                   className="flex shrink-0 items-center justify-center"
                   style={{
-                    width: rotateHorizontal ? LANE_TILE_H : LANE_TILE_W,
-                    height: rotateHorizontal ? LANE_TILE_W : LANE_TILE_H,
+                    width: rotateHorizontal ? laneTileH : laneTileW,
+                    height: rotateHorizontal ? laneTileW : laneTileH,
                   }}
                 >
-                  <div className={rotateHorizontal ? '-rotate-90' : ''}>
+                  <div style={{ transform: `rotate(${baseDeg + microDeg}deg)` }}>
                     <DominoTileVisual
                       tile={{ id: p.tile.id, a: display.a, b: display.b }}
                       finishId={finishId}
-                      widthPx={LANE_TILE_W}
-                      heightPx={LANE_TILE_H}
+                      widthPx={laneTileW}
+                      heightPx={laneTileH}
                     />
                   </div>
                 </div>
@@ -751,8 +774,8 @@ export const ClassicDominoBoard: React.FC<ClassicDominoBoardProps> = ({
                   <DominoTileVisual
                     tile={state.centerTile}
                     finishId={finishId}
-                    widthPx={32}
-                    heightPx={64}
+                    widthPx={isDesktopViewport ? 38 : 32}
+                    heightPx={isDesktopViewport ? 76 : 64}
                     snappedGlow={spinnerOpen}
                   />
                 </div>
@@ -812,66 +835,73 @@ export const ClassicDominoBoard: React.FC<ClassicDominoBoardProps> = ({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-end gap-2">
-          {myHand.map((tile) => {
-            const playable = legalTileIds.has(tile.id);
-            const selected = selectedTileId === tile.id;
-            const isDragging = draggingTileId === tile.id;
-            const justDrawn = state.drawnTileId === tile.id;
-            return (
-              <button
-                key={tile.id}
-                data-classic-rack-tile={tile.id}
-                type="button"
-                aria-disabled={!playable}
-                aria-pressed={selected}
-                aria-label={`Domino ${tile.a} and ${tile.b}${playable ? ', playable' : ', drag to reorder'}`}
-                onPointerDown={(e) => handleRackPointerDown(e, tile, playable)}
-                onClick={() => {
-                  if (suppressClickRef.current || !playable) return;
-                  if (!state.centerTile) {
-                    handlePlayOnArm(tile.id, 'left');
-                    return;
-                  }
-                  const tileMoves = legalMoves.filter((m) => m.tileId === tile.id);
-                  if (tileMoves.length === 1) {
-                    handlePlayOnArm(tile.id, tileMoves[0].arm);
-                    return;
-                  }
-                  setSelectedTileId((prev) => (prev === tile.id ? null : tile.id));
-                  setTargetArmIdx(0);
-                  hapticsEngine.pulseDominoSnap();
-                }}
-                style={{ touchAction: 'none' }}
-                className={`relative select-none rounded-[7px] transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F4D898] ${
-                  isDragging
-                    ? 'opacity-35 scale-95 cursor-grabbing'
-                    : selected
-                      ? '-translate-y-2 cursor-grab active:cursor-grabbing'
-                      : playable
-                        ? 'hover:-translate-y-1 cursor-grab active:cursor-grabbing'
-                        : 'opacity-75 hover:opacity-95 cursor-grab active:cursor-grabbing'
-                }`}
-              >
-                <DominoTileVisual
-                  tile={tile}
-                  finishId={finishId}
-                  widthPx={RACK_TILE_W}
-                  heightPx={RACK_TILE_H}
-                  selected={selected}
-                  snappedGlow={playable && !selected && justDrawn}
-                />
-                {justDrawn && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute -top-2 left-1/2 -translate-x-1/2 rounded bg-[#C89B54] px-1 text-[9px] font-bold uppercase text-[#14100C]"
-                  >
-                    New
-                  </span>
-                )}
-              </button>
-            );
-          })}
+        {/* Carved Walnut Slotted Rack Channel */}
+        <div className="relative rounded-lg border border-[#C89B54]/22 bg-[#160D07]/75 px-3 pt-2.5 pb-3.5 shadow-[inset_0_4px_14px_rgba(0,0,0,0.68)]">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-3 bottom-2.5 h-[5px] rounded-full bg-[#070402] shadow-[inset_0_2px_3px_rgba(0,0,0,0.95),0_1px_0_rgba(214,172,102,0.24)]"
+          />
+          <div className="relative z-10 flex flex-wrap items-end gap-2.5">
+            {myHand.map((tile) => {
+              const playable = legalTileIds.has(tile.id);
+              const selected = selectedTileId === tile.id;
+              const isDragging = draggingTileId === tile.id;
+              const justDrawn = state.drawnTileId === tile.id;
+              return (
+                <button
+                  key={tile.id}
+                  data-classic-rack-tile={tile.id}
+                  type="button"
+                  aria-disabled={!playable}
+                  aria-pressed={selected}
+                  aria-label={`Domino ${tile.a} and ${tile.b}${playable ? ', playable' : ', drag to reorder'}`}
+                  onPointerDown={(e) => handleRackPointerDown(e, tile, playable)}
+                  onClick={() => {
+                    if (suppressClickRef.current || !playable) return;
+                    if (!state.centerTile) {
+                      handlePlayOnArm(tile.id, 'left');
+                      return;
+                    }
+                    const tileMoves = legalMoves.filter((m) => m.tileId === tile.id);
+                    if (tileMoves.length === 1) {
+                      handlePlayOnArm(tile.id, tileMoves[0].arm);
+                      return;
+                    }
+                    setSelectedTileId((prev) => (prev === tile.id ? null : tile.id));
+                    setTargetArmIdx(0);
+                    hapticsEngine.pulseDominoSnap();
+                  }}
+                  style={{ touchAction: 'none' }}
+                  className={`relative select-none rounded-[7px] transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F4D898] ${
+                    isDragging
+                      ? 'opacity-35 scale-95 cursor-grabbing'
+                      : selected
+                        ? '-translate-y-2.5 cursor-grab active:cursor-grabbing'
+                        : playable
+                          ? 'hover:-translate-y-1.5 cursor-grab active:cursor-grabbing'
+                          : 'opacity-75 hover:opacity-95 cursor-grab active:cursor-grabbing'
+                  }`}
+                >
+                  <DominoTileVisual
+                    tile={tile}
+                    finishId={finishId}
+                    widthPx={rackTileW}
+                    heightPx={rackTileH}
+                    selected={selected}
+                    snappedGlow={playable && !selected && justDrawn}
+                  />
+                  {justDrawn && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute -top-2 left-1/2 -translate-x-1/2 rounded bg-[#C89B54] px-1 text-[9px] font-bold uppercase text-[#14100C]"
+                    >
+                      New
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
         </div>
       </section>
 
@@ -884,8 +914,8 @@ export const ClassicDominoBoard: React.FC<ClassicDominoBoardProps> = ({
           <DominoTileVisual
             tile={dragGhostPos.tile}
             finishId={finishId}
-            widthPx={RACK_TILE_W}
-            heightPx={RACK_TILE_H}
+            widthPx={rackTileW}
+            heightPx={rackTileH}
             selected={Boolean(dragHoverArm)}
           />
         </div>

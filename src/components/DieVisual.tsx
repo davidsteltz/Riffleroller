@@ -25,38 +25,38 @@ interface DiePalette {
   accent: string;
   marbling: string;
   specularOpacity: number;
-  textureKind: 'ivory' | 'brass' | 'resin';
+  textureKind: 'ivory' | 'brass' | 'obsidian' | 'resin';
 }
 
 const FINISH_PALETTES: Record<DieFinish | 'brass', DiePalette> = {
   ivory: {
-    hi: '#FFFDF8',
-    fill: '#F5ECDA',
-    shade: '#D6C6A4',
-    deep: '#B39F7B',
-    stroke: '#BDA983',
+    hi: '#FFFDF7',
+    fill: '#F4EAD5',
+    shade: '#D5C39D',
+    deep: '#AD976D',
+    stroke: '#B9A37B',
     rim: '#FFFFFF',
-    ink: '#1C1B18',
-    inkCut: 'rgba(255,255,255,0.68)',
-    inkHighlight: 'rgba(110,92,62,0.34)',
+    ink: '#2C2218',
+    inkCut: 'rgba(255,252,244,0.72)',
+    inkHighlight: 'rgba(104,84,54,0.34)',
     accent: '#9E1B22',
-    marbling: '#D8C5A0',
-    specularOpacity: 0.48,
+    marbling: '#D6C098',
+    specularOpacity: 0.42,
     textureKind: 'ivory',
   },
   brass: {
-    hi: '#FBE5A9',
-    fill: '#C99846',
-    shade: '#825B1E',
-    deep: '#4D320A',
+    hi: '#FCE8AE',
+    fill: '#C7943E',
+    shade: '#7B5317',
+    deep: '#3F2706',
     stroke: '#F4D58B',
-    rim: '#FFF2C8',
-    ink: '#1A1207',
+    rim: '#FFF3CC',
+    ink: '#1A1106',
     inkCut: 'rgba(255,240,196,0.52)',
-    inkHighlight: 'rgba(42,24,4,0.45)',
+    inkHighlight: 'rgba(38,22,4,0.52)',
     accent: '#4A1208',
     marbling: '#FBE4A8',
-    specularOpacity: 0.56,
+    specularOpacity: 0.58,
     textureKind: 'brass',
   },
   emerald: {
@@ -75,19 +75,19 @@ const FINISH_PALETTES: Record<DieFinish | 'brass', DiePalette> = {
     textureKind: 'resin',
   },
   obsidian: {
-    hi: '#4B515C',
-    fill: '#20242A',
-    shade: '#0E1014',
-    deep: '#050608',
-    stroke: '#D9AE62',
-    rim: '#F4DCA3',
-    ink: '#F8E6BD',
-    inkCut: 'rgba(0,0,0,0.82)',
-    inkHighlight: 'rgba(248,224,168,0.26)',
+    hi: '#343A46',
+    fill: '#13161C',
+    shade: '#090B0F',
+    deep: '#030406',
+    stroke: '#E4BA6C',
+    rim: '#FFE8B2',
+    ink: '#FAE8C0',
+    inkCut: 'rgba(0,0,0,0.88)',
+    inkHighlight: 'rgba(255,228,166,0.34)',
     accent: '#E8C073',
-    marbling: '#677080',
-    specularOpacity: 0.4,
-    textureKind: 'resin',
+    marbling: '#5A6475',
+    specularOpacity: 0.54,
+    textureKind: 'obsidian',
   },
   amber: {
     hi: '#ECAA58',
@@ -206,6 +206,8 @@ interface DieVisualProps {
   transientValue?: number;
   isShaking: boolean;
   isRolling: boolean;
+  shakeEnergy?: number;
+  rollGeneration?: number;
   dropped?: boolean;
   onToggleHold: () => void;
   onReroll?: () => void;
@@ -217,6 +219,8 @@ export const DieVisual: React.FC<DieVisualProps> = ({
   transientValue,
   isShaking,
   isRolling,
+  shakeEnergy = 0,
+  rollGeneration = 0,
   dropped = false,
   onToggleHold,
   onReroll,
@@ -291,11 +295,22 @@ export const DieVisual: React.FC<DieVisualProps> = ({
     if (palette.textureKind === 'brass') {
       return (
         <g clipPath={`url(#${clipBodyId})`} pointerEvents="none">
-          <rect x="4" y="4" width="72" height="72" fill={`url(#${patternBrassId})`} opacity="0.34" />
+          {/* Brushed metal lines + darkened antique patina vignette in crevices */}
+          <rect x="4" y="4" width="72" height="72" fill={`url(#${patternBrassId})`} opacity="0.46" />
           <path
-            d="M4,54 L54,4 L68,4 L4,68 Z"
+            d="M4,52 L52,4 L68,4 L4,68 Z"
             fill="#FFF3CA"
-            opacity="0.16"
+            opacity="0.2"
+          />
+          <rect
+            x="6"
+            y="6"
+            width="68"
+            height="68"
+            fill="none"
+            stroke="#2D1A04"
+            strokeWidth="7"
+            opacity="0.34"
           />
         </g>
       );
@@ -303,16 +318,43 @@ export const DieVisual: React.FC<DieVisualProps> = ({
 
     if (palette.textureKind === 'ivory') {
       return (
-        <g clipPath={`url(#${clipBodyId})`} pointerEvents="none" opacity="0.28">
-          <path d="M4,22 Q32,16 76,26" fill="none" stroke="#C5B089" strokeWidth="1.6" />
-          <path d="M4,38 Q42,46 76,34" fill="none" stroke="#FFFFFF" strokeWidth="1.4" opacity="0.65" />
-          <path d="M4,55 Q36,48 76,58" fill="none" stroke="#BFA980" strokeWidth="1.3" />
-          <ellipse cx="26" cy="24" rx="22" ry="14" fill="#FFFFFF" opacity="0.35" />
+        <g clipPath={`url(#${clipBodyId})`} pointerEvents="none" opacity="0.34">
+          <path d="M4,21 Q32,15 76,25" fill="none" stroke="#BFA77D" strokeWidth="1.5" />
+          <path d="M4,37 Q42,45 76,33" fill="none" stroke="#FFFFFF" strokeWidth="1.35" opacity="0.7" />
+          <path d="M4,54 Q36,47 76,58" fill="none" stroke="#B49B70" strokeWidth="1.25" />
+          <ellipse cx="26" cy="24" rx="22" ry="14" fill="#FFFFFF" opacity="0.32" />
         </g>
       );
     }
 
-    // Classic jewel resins & Obsidian: subtle pearlescent swirl marbling
+    if (palette.textureKind === 'obsidian') {
+      return (
+        <g clipPath={`url(#${clipBodyId})`} pointerEvents="none">
+          {/* Glossy volcanic glass diagonal reflection wedge + warm parlor-lamp edge catchlight */}
+          <path
+            d="M6,42 L44,4 L62,4 L6,60 Z"
+            fill="#FFECC2"
+            opacity="0.14"
+          />
+          <path
+            d="M6,22 L24,4 L34,4 L6,32 Z"
+            fill="#FFFFFF"
+            opacity="0.24"
+          />
+          <line
+            x1="10"
+            y1="66"
+            x2="66"
+            y2="10"
+            stroke="#F6D58E"
+            strokeWidth="0.9"
+            opacity="0.22"
+          />
+        </g>
+      );
+    }
+
+    // Classic jewel resins: subtle pearlescent swirl marbling
     return (
       <g clipPath={`url(#${clipBodyId})`} pointerEvents="none">
         <rect x="4" y="4" width="72" height="72" fill={`url(#${gradMarbleId})`} opacity="0.32" />
@@ -469,39 +511,62 @@ export const DieVisual: React.FC<DieVisualProps> = ({
               strokeLinecap="round"
               opacity="0.65"
             />
-            {/* Carved concave pips (with interlocking RR house seal on the 1-pip parlor ace face) */}
+            {/* Carved concave pips (with interlocking RR house seal + engraved '1' on the ace face) */}
             {activeValue === 1 ? (
               <g>
                 {/* Recessed medallion groove + lower-right catchlight */}
-                <circle cx="40.5" cy="40.9" r="14.2" fill={palette.rim} opacity="0.34" />
-                <circle cx="39.6" cy="39.6" r="14.2" fill={palette.deep} opacity="0.46" />
+                <circle cx="40.4" cy="36.8" r="12.9" fill={palette.rim} opacity="0.34" />
+                <circle cx="39.6" cy="35.6" r="12.9" fill={palette.deep} opacity="0.46" />
                 <circle
                   cx="40"
-                  cy="40"
-                  r="13.4"
+                  cy="36"
+                  r="12.2"
                   fill={`url(#${gradPipAccentId})`}
                   stroke={palette.textureKind === 'brass' ? '#FCE7A8' : palette.accent}
                   strokeWidth="0.9"
                 />
                 <circle
                   cx="40"
-                  cy="40"
-                  r="11.2"
+                  cy="36"
+                  r="10.2"
                   fill="none"
                   stroke="#F6DDA0"
-                  strokeWidth="0.65"
-                  strokeDasharray="1.8 1.6"
-                  opacity="0.72"
+                  strokeWidth="0.6"
+                  strokeDasharray="1.7 1.5"
+                  opacity="0.74"
                 />
                 {/* Stamped interlocking RR cipher matching the Ace of Spades shield */}
                 <RRCipherGlyph
                   fill="#F6DDA0"
-                  x={32.1}
-                  y={31.3}
-                  width={15.8}
-                  height={17.3}
+                  x={32.8}
+                  y={28.1}
+                  width={14.4}
+                  height={15.8}
                   showShadow
                 />
+                {/* Crisp engraved '1' beneath the seal so face value is immediately verifiable */}
+                <text
+                  x="39.65"
+                  y="60.4"
+                  textAnchor="middle"
+                  fill={palette.inkCut}
+                  fontFamily="JetBrains Mono, monospace"
+                  fontWeight="700"
+                  fontSize="11.5"
+                >
+                  1
+                </text>
+                <text
+                  x="40"
+                  y="61"
+                  textAnchor="middle"
+                  fill={palette.ink}
+                  fontFamily="JetBrains Mono, monospace"
+                  fontWeight="700"
+                  fontSize="11.5"
+                >
+                  1
+                </text>
               </g>
             ) : (
               (D6_PIP_COORDS[activeValue] ?? D6_PIP_COORDS[1]).map(([cx, cy], idx) => (
@@ -797,31 +862,46 @@ export const DieVisual: React.FC<DieVisualProps> = ({
         />
       )}
 
-      {/* Layer 1: Soft Diffused Parlor-Lamp Cast Shadow */}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute bottom-[15px] h-5 w-14 rounded-full bg-black/50 blur-[7px] transition-all duration-200"
-        style={{
-          transform: isAirborne
-            ? 'translate3d(6px, 11px, 0) scale(1.28, 0.84)'
-            : die.held
-              ? 'translate3d(1px, 2px, 0) scale(1.06, 0.94)'
-              : 'translate3d(2px, 4px, 0) scale(1.02, 0.9)',
-          opacity: isAirborne ? 0.28 : 0.56,
-        }}
-      />
+      {/* Layer 1: Soft Diffused Parlor-Lamp Cast Shadow (scales & lifts proportionally with shakeEnergy) */}
+      {(() => {
+        const lift = isShaking && !die.held
+          ? 0.36 + Math.min(1, Math.max(0, shakeEnergy)) * 0.84
+          : isRolling && !die.held
+            ? 0.85
+            : 0;
+        const castTx = isAirborne ? 2 + lift * 9 : die.held ? 1 : 2;
+        const castTy = isAirborne ? 4 + lift * 13 : die.held ? 2 : 4;
+        const castSx = isAirborne ? 1.02 + lift * 0.42 : die.held ? 1.06 : 1.02;
+        const castSy = isAirborne ? Math.max(0.76, 0.9 - lift * 0.08) : die.held ? 0.94 : 0.9;
+        const castOpacity = isAirborne ? Math.max(0.18, 0.46 - lift * 0.24) : 0.56;
+        const contactTx = isAirborne ? lift * 4 : 0;
+        const contactTy = isAirborne ? 1 + lift * 6 : 1;
+        const contactScale = isAirborne ? Math.max(0.58, 0.94 - lift * 0.3) : 1;
+        const contactOpacity = isAirborne ? Math.max(0.06, 0.28 - lift * 0.2) : 0.78;
 
-      {/* Layer 2: Tight Contact Occlusion Shadow Hugging the Felt */}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute bottom-[19px] h-3 w-11 rounded-full bg-black/80 blur-[2.5px] transition-all duration-200"
-        style={{
-          transform: isAirborne
-            ? 'translate3d(2px, 5px, 0) scale(0.75, 0.7)'
-            : 'translate3d(0, 1px, 0) scale(1, 0.92)',
-          opacity: isAirborne ? 0.12 : 0.78,
-        }}
-      />
+        return (
+          <>
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-[15px] h-5 w-14 rounded-full bg-black/55 blur-[7px] transition-all duration-150"
+              style={{
+                transform: `translate3d(${castTx.toFixed(1)}px, ${castTy.toFixed(1)}px, 0) scale(${castSx.toFixed(2)}, ${castSy.toFixed(2)})`,
+                opacity: castOpacity,
+              }}
+            />
+
+            {/* Layer 2: Tight Contact Occlusion Shadow Hugging the Felt */}
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-[19px] h-3 w-11 rounded-full bg-black/82 blur-[2.5px] transition-all duration-150"
+              style={{
+                transform: `translate3d(${contactTx.toFixed(1)}px, ${contactTy.toFixed(1)}px, 0) scale(${contactScale.toFixed(2)}, ${(contactScale * 0.92).toFixed(2)})`,
+                opacity: contactOpacity,
+              }}
+            />
+          </>
+        );
+      })()}
 
       {/* Die Body with Physical Bounce Hop on Cast */}
       <div className={isRolling && !die.held ? 'die-bounce-hop' : ''}>
@@ -926,6 +1006,22 @@ export const DieVisual: React.FC<DieVisualProps> = ({
               </>
             )}
 
+            {/* Brief subtle top-face sheen sweep when any die settles after a cast */}
+            {!isMaxCrit && !isShaking && !isRolling && !die.held && rollGeneration > 0 && (
+              <g clipPath={`url(#${clipBodyId})`} pointerEvents="none">
+                <rect
+                  key={`${die.id}-settle-${rollGeneration}`}
+                  x="22"
+                  y="-12"
+                  width="13"
+                  height="104"
+                  fill={palette.textureKind === 'obsidian' ? '#FFE6B0' : '#FFFFFF'}
+                  fillOpacity={palette.textureKind === 'obsidian' ? '0.42' : '0.32'}
+                  className="die-settle-glint"
+                />
+              </g>
+            )}
+
             {/* Engraved, ink-filled stamped numeral with recessed bevel + 6/9 orientation bar */}
             {die.sides !== 6 && (
               <g>
@@ -995,10 +1091,17 @@ export const DieVisual: React.FC<DieVisualProps> = ({
         </div>
       </div>
 
-      {/* Quiet label beneath die (never color-only state signaling) */}
-      <span className="mt-0.5 flex items-center gap-1 text-[11px] font-mono text-[#E8DFC8] tabular-nums drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)]">
+      {/* Quiet label beneath die (fades cleanly while shaking so labels never collide; clarifies d6 · 1 seal face) */}
+      <span
+        className={`mt-0.5 flex items-center gap-1 text-[11px] font-mono text-[#E8DFC8] tabular-nums drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)] transition-opacity duration-150 ${
+          isShaking && !die.held ? 'opacity-0' : 'opacity-100'
+        }`}
+      >
         {die.held && <Lock className="h-2.5 w-2.5 text-[#E6BE72]" aria-hidden="true" />}
-        <span className={dropped ? 'line-through text-[#C8CFCB]' : ''}>d{die.sides}</span>
+        <span className={dropped ? 'line-through text-[#C8CFCB]' : ''}>
+          d{die.sides}
+          {die.sides === 6 && activeValue === 1 && !isShaking && !isRolling ? ' · 1' : ''}
+        </span>
         {die.held && <span className="text-[#E6BE72]">Held</span>}
         {!die.held && dropped && <span className="text-[10px] text-[#DCE6E0]">Drop</span>}
       </span>

@@ -746,9 +746,9 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         card,
         sectionLabel: 'Tarot 78 · Major Arcana',
         caption: card.uprightMeaning ?? '',
-        note: `Major Arcana ${card.arcanaNumeral} — ${
-          LUNAR_MAJOR_INDICES.has(card.numericValue) ? 'Lunar' : 'Solar'
-        } woodcut edition (one of 11 solar and 11 lunar plates framing the archetypal trumps).`,
+        note: `Major Arcana ${card.arcanaNumeral} — Bespoke ${
+          LUNAR_MAJOR_INDICES.has(card.numericValue) ? 'lunar' : 'solar'
+        }-framed woodblock plate (one of 22 individual archetypal trumps).`,
         ...withLore(card),
       }));
 
@@ -838,6 +838,11 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
 
     const counts = {
       uniqueFaces: standard.length + euchre.length + spanish.length + tarot.length + jokers.length,
+      bespokeAces:
+        standard.filter((c) => c.shortRank === 'A').length +
+        euchre.filter((c) => c.shortRank === 'A').length +
+        spanish.filter((c) => c.numericValue === 1).length +
+        tarotAces.length,
       uniqueCourts:
         frenchCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
         euchreCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
@@ -1201,6 +1206,8 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
           <p className="mt-5 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 font-mono text-[11px] tracking-[0.06em] text-[#B9B0A0] tabular-nums">
             <span className="whitespace-nowrap">{archive.counts.uniqueFaces} unique faces</span>
             <span aria-hidden="true">·</span>
+            <span className="whitespace-nowrap">{archive.counts.bespokeAces} bespoke Aces</span>
+            <span aria-hidden="true">·</span>
             <span className="whitespace-nowrap">{archive.counts.uniqueCourts} unique courts</span>
             <span aria-hidden="true">·</span>
             <span className="whitespace-nowrap">{archive.counts.majorArcana} Major Arcana</span>
@@ -1404,7 +1411,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
             chapterNum="02"
             title="Standard 52"
             cycleTitle={DECK_LORE_META.standard.cycleTitle}
-            meta="French suits · 12 unique upright courts"
+            meta="52 cards · 4 woodblock Aces · 12 unique upright courts"
             description="Copperplate French pips rest over a subtle oval compass-rose watermark impressed across warm rag paper. All twelve Jacks, Queens, and Kings portray individual upright characters with matching inverted suit indices."
           />
 
@@ -1525,7 +1532,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
             chapterNum="03"
             title="Euchre 24"
             cycleTitle={DECK_LORE_META.euchre.cycleTitle}
-            meta="Bespoke parlor edition · 12 unique courts · Plum Medallion"
+            meta="24 cards · 4 woodblock Aces · 12 unique courts · Plum Medallion"
             description="Every face in the 24-card Euchre short deck (9 through Ace) is drawn exclusively for this edition. Victorian plum, burgundy, slate-teal, and antique-brass glyphs sit over a quatrefoil damask watermark, paired with the Plum Medallion back."
           />
 
@@ -1656,7 +1663,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
             chapterNum="04"
             title="Spanish 48 — Baraja Española"
             cycleTitle={DECK_LORE_META.spanish.cycleTitle}
-            meta="48 cards · Six-pointed Oros · 12 unique courts"
+            meta="48 cards · 4 woodblock Aces · 12 unique courts · Six-pointed Oros"
             description="Built in the classic Iberian tradition with visible la pinta border markings (uninterrupted Oros, 1 break Copas, 2 Espadas, 3 Bastos), burin-hatched coins, chalices, swords, and oak cudgels over Mudéjar eight-point rosette watermarks. Every Oros coin bears a six-pointed star hexagram."
           />
 
@@ -1777,8 +1784,8 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
             chapterNum="05"
             title="Tarot 78"
             cycleTitle={DECK_LORE_META.tarot.cycleTitle}
-            meta="22 Major Arcana · 16 unique courts · 40 minor pips"
-            description="Eleven solar and eleven lunar woodcut editions compose the twenty-two Major Arcana. Beneath them sit sixteen individual Minor Arcana court characters and forty upright engraved pip cards framed over celestial astrolabe watermarks."
+            meta="22 bespoke Major Arcana · 16 unique courts · 4 woodblock Aces · 36 minor pips"
+            description="Twenty-two individual bespoke woodblock plates compose the Major Arcana across balanced solar and lunar border editions. Beneath them sit sixteen unique Minor Arcana court characters, four bespoke woodblock Aces, and thirty-six engraved minor pip cards framed over celestial astrolabe watermarks."
           />
 
           <div className="mt-10">

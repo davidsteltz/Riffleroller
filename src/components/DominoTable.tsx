@@ -258,6 +258,19 @@ export const DominoTable: React.FC<DominoTableProps> = ({
     width: DOMINO_BOARD_WIDTH,
     height: DOMINO_BOARD_HEIGHT,
   });
+  const [topplePuffs, setTopplePuffs] = useState<Array<{ id: string; x: number; y: number }>>([]);
+  const [isDesktopViewport, setIsDesktopViewport] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 1024 : true
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const sync = () => setIsDesktopViewport(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
 
   const toppleTimeoutsRef = useRef<number[]>([]);
   const washTimeoutRef = useRef<number | null>(null);
@@ -297,6 +310,7 @@ export const DominoTable: React.FC<DominoTableProps> = ({
     toppleTimeoutsRef.current.forEach((id) => window.clearTimeout(id));
     toppleTimeoutsRef.current = [];
     setIsToppling(false);
+    setTopplePuffs([]);
   }, []);
 
   useEffect(() => {
@@ -727,7 +741,9 @@ export const DominoTable: React.FC<DominoTableProps> = ({
         `Cascade launched from ${startId.replace('dom-', '').replace('-', '·')}.`
       );
 
-      steps.forEach((step) => {
+      steps.forEach((step, idx) => {
+        const progress = steps.length <= 1 ? 0 : idx / (steps.length - 1);
+        const ascendingPitch = 0.92 + progress * 0.36;
         const timerId = window.setTimeout(() => {
           setTableState((prev) => ({
             ...prev,
@@ -743,17 +759,30 @@ export const DominoTable: React.FC<DominoTableProps> = ({
                 : t
             ),
           }));
+          const puffId = `${step.tileId}-${Date.now()}-${idx}`;
+          setTopplePuffs((prev) => [...prev.slice(-14), { id: puffId, x: step.x, y: step.y }]);
+          const puffCleanup = window.setTimeout(() => {
+            setTopplePuffs((prev) => prev.filter((p) => p.id !== puffId));
+          }, 440);
+          toppleTimeoutsRef.current.push(puffCleanup);
+
           if (isActiveRef.current) {
-            soundEngine.playDominoClack(getPanFromX(step.x), 0.74, stateRef.current.finishId);
+            soundEngine.playDominoClack(
+              getPanFromX(step.x),
+              0.72 + progress * 0.14,
+              stateRef.current.finishId,
+              ascendingPitch
+            );
             hapticsEngine.pulseDominoTopple();
           }
         }, step.delayMs);
         toppleTimeoutsRef.current.push(timerId);
       });
 
-      const finalDelay = steps[steps.length - 1].delayMs + 180;
+      const finalDelay = steps[steps.length - 1].delayMs + 460;
       const doneTimer = window.setTimeout(() => {
         setIsToppling(false);
+        setTopplePuffs([]);
         toppleTimeoutsRef.current = [];
       }, finalDelay);
       toppleTimeoutsRef.current.push(doneTimer);
@@ -1635,31 +1664,32 @@ export const DominoTable: React.FC<DominoTableProps> = ({
           </div>
         </div>
 
-        {/* Unboxed Status Readout using Typographic Interpuncts */}
-        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[#DED6C6] tabular-nums">
-          <span>Boneyard: {tableState.boneyard.length}</span>
-          <span aria-hidden="true" className="text-[#C89B54]/45">·</span>
-          <span>On Table: {tableState.board.length}</span>
-          {tableState.scoringMode !== 'freeform' && chainAnalysis.connectedCount > 0 && (
-            <>
-              <span aria-hidden="true" className="text-[#C89B54]/45">·</span>
-              <span className="text-[#F4D898]">
-                Open Ends: {chainAnalysis.openPipSum}{' '}
-                <span className="text-[#C9C0B0]">
-                  ({chainAnalysis.endValues.join(' · ')})
+        {/* Unboxed Status Readout (hidden during active scored match boards so inner match counts never conflict) */}
+        {!showMtRulesBoard && !showClassicRulesBoard && (
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[#DED6C6] tabular-nums">
+            <span>Boneyard: {tableState.boneyard.length}</span>
+            <span aria-hidden="true" className="text-[#C89B54]/45">·</span>
+            <span>On Table: {tableState.board.length}</span>
+            {tableState.scoringMode !== 'freeform' && chainAnalysis.connectedCount > 0 && (
+              <>
+                <span aria-hidden="true" className="text-[#C89B54]/45">·</span>
+                <span className="text-[#F4D898]">
+                  Open Ends: {chainAnalysis.openPipSum}{' '}
+                  <span className="text-[#C9C0B0]">
+                    ({chainAnalysis.endValues.join(' · ')})
+                  </span>
                 </span>
-              </span>
-            </>
-          )}
-          {tableState.scoringMode === 'all-fives' && chainAnalysis.allFivesScore > 0 && (
-            <button
-              type="button"
-              onClick={handleAwardAllFives}
-              className="rr-btn-primary min-h-[32px] px-2.5 py-1 text-xs"
-            >
-              +Score {chainAnalysis.allFivesScore}
-            </button>
-          )}
+              </>
+            )}
+            {tableState.scoringMode === 'all-fives' && chainAnalysis.allFivesScore > 0 && (
+              <button
+                type="button"
+                onClick={handleAwardAllFives}
+                className="rr-btn-primary min-h-[32px] px-2.5 py-1 text-xs"
+              >
+                +Score {chainAnalysis.allFivesScore}
+              </button>
+            )}
           {tableState.scoringMode === 'mexican-train' && !mtRulesView && !liveDominoRoom && (
             <button
               type="button"
@@ -1678,17 +1708,18 @@ export const DominoTable: React.FC<DominoTableProps> = ({
               Back to Game
             </button>
           )}
-          {onOpenLiveDominoLobby && !showMtRulesBoard && !showClassicRulesBoard && (
-            <button
-              type="button"
-              onClick={onOpenLiveDominoLobby}
-              className="rr-btn-primary inline-flex min-h-[32px] items-center gap-1.5 whitespace-nowrap px-3 py-1 text-xs font-medium"
-            >
-              <Users className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Live Table</span>
-            </button>
-          )}
-        </div>
+            {onOpenLiveDominoLobby && (
+              <button
+                type="button"
+                onClick={onOpenLiveDominoLobby}
+                className="rr-btn-primary inline-flex min-h-[32px] items-center gap-1.5 whitespace-nowrap px-3 py-1 text-xs font-medium"
+              >
+                <Users className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Live Table</span>
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Inline confirm banner when switching sets with tiles already in play */}
@@ -2045,6 +2076,33 @@ export const DominoTable: React.FC<DominoTableProps> = ({
             );
           })}
 
+          {/* Subtle dust & felt-compression puffs during toppling cascades */}
+          {topplePuffs.map((puff) => (
+            <div
+              key={puff.id}
+              aria-hidden="true"
+              className="pointer-events-none absolute z-30"
+              style={{
+                left: boardGeom.offsetX + puff.x * boardGeom.scale,
+                top: boardGeom.offsetY + puff.y * boardGeom.scale,
+              }}
+            >
+              <span className="domino-puff-ring absolute left-0 top-0 h-11 w-11 rounded-full border border-[#EFE2C2]/45 bg-[radial-gradient(circle,rgba(235,222,190,0.22)_0%,transparent_70%)]" />
+              <span
+                className="domino-puff-mote absolute left-0 top-0 h-1.5 w-1.5 rounded-full bg-[#EFE2C2]/65"
+                style={{ '--puff-dx': '-15px', '--puff-dy': '-11px' } as React.CSSProperties}
+              />
+              <span
+                className="domino-puff-mote absolute left-0 top-0 h-1 w-1 rounded-full bg-[#E6C580]/70"
+                style={{ '--puff-dx': '16px', '--puff-dy': '-9px' } as React.CSSProperties}
+              />
+              <span
+                className="domino-puff-mote absolute left-0 top-0 h-1 w-1 rounded-full bg-[#EFE2C2]/55"
+                style={{ '--puff-dx': '8px', '--puff-dy': '13px' } as React.CSSProperties}
+              />
+            </div>
+          ))}
+
           {/* Face-Down Boneyard Scatter Overlay Basin */}
           {boneyardOpen && (
             <div
@@ -2367,8 +2425,14 @@ export const DominoTable: React.FC<DominoTableProps> = ({
           </div>
         </div>
 
-        {/* Wooden Rack Tray */}
-        <div className="mt-3 min-h-[96px] rounded-lg border border-[#C89B54]/20 bg-[#180E08]/75 px-3 py-3 shadow-[inset_0_4px_14px_rgba(0,0,0,0.65)]">
+        {/* Wooden Rack Tray with Carved Slotted Channel */}
+        <div className="relative mt-3 min-h-[104px] rounded-lg border border-[#C89B54]/22 bg-[#160D07]/78 px-3 pt-3 pb-3.5 shadow-[inset_0_4px_14px_rgba(0,0,0,0.68)]">
+          {activeRack.length > 0 && !activeRackConcealed && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-3 bottom-8 h-[5px] rounded-full bg-[#070402] shadow-[inset_0_2px_3px_rgba(0,0,0,0.95),0_1px_0_rgba(214,172,102,0.24)]"
+            />
+          )}
           {activeRack.length === 0 ? (
             <div className="flex h-[70px] items-center justify-center text-xs text-[#BFB6A6]">
               {activeSeatMeta.label} has no tiles—draw from the boneyard or return a tile from the felt.
@@ -2382,8 +2446,8 @@ export const DominoTable: React.FC<DominoTableProps> = ({
                     tile={t}
                     finishId={tableState.finishId}
                     faceUp={false}
-                    widthPx={34}
-                    heightPx={68}
+                    widthPx={isDesktopViewport ? 42 : 34}
+                    heightPx={isDesktopViewport ? 84 : 68}
                   />
                 ))}
               </div>
@@ -2392,10 +2456,10 @@ export const DominoTable: React.FC<DominoTableProps> = ({
               </p>
             </div>
           ) : (
-            <div className="space-y-2">
+            <div className="relative z-10 space-y-2.5">
               <div
                 ref={rackGridRef}
-                className="relative flex flex-wrap items-center justify-center sm:justify-start gap-2.5"
+                className="relative flex flex-wrap items-end justify-center sm:justify-start gap-2.5"
               >
                 {activeRack.map((t, idx) => {
                   const isBeingDragged = draggingRackTileId === t.id;
@@ -2469,8 +2533,8 @@ export const DominoTable: React.FC<DominoTableProps> = ({
                             finishId={tableState.finishId}
                             faceUp
                             lifted={isBeingDragged}
-                            widthPx={38}
-                            heightPx={76}
+                            widthPx={isDesktopViewport ? 46 : 38}
+                            heightPx={isDesktopViewport ? 92 : 76}
                           />
                         </div>
                       </button>

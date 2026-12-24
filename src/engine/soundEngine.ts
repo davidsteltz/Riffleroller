@@ -104,33 +104,33 @@ export function getMaterialAcousticProfile(material: DiceAcousticMaterial = 'mix
   switch (material) {
     case 'brass':
       return {
-        baseFreqMin: 1680,
-        baseFreqMax: 2420,
-        partials: [1, 1.76, 2.83],
-        partialWeights: [0.62, 0.34, 0.2],
-        decaySec: 0.068,
-        clickFreqHz: 5200,
-        thumpWeight: 0.72,
+        baseFreqMin: 1560,
+        baseFreqMax: 2240,
+        partials: [1, 1.72, 2.78],
+        partialWeights: [0.64, 0.36, 0.24],
+        decaySec: 0.08,
+        clickFreqHz: 4750,
+        thumpWeight: 0.88,
       };
     case 'ivory':
       return {
-        baseFreqMin: 1120,
-        baseFreqMax: 1640,
-        partials: [1, 1.92, 3.14],
-        partialWeights: [0.68, 0.28, 0.12],
-        decaySec: 0.026,
-        clickFreqHz: 3600,
-        thumpWeight: 0.58,
+        baseFreqMin: 1060,
+        baseFreqMax: 1520,
+        partials: [1, 1.94, 3.06],
+        partialWeights: [0.72, 0.24, 0.09],
+        decaySec: 0.022,
+        clickFreqHz: 3250,
+        thumpWeight: 0.56,
       };
     case 'obsidian':
       return {
-        baseFreqMin: 1520,
-        baseFreqMax: 2240,
-        partials: [1, 2.18, 3.62],
-        partialWeights: [0.6, 0.32, 0.16],
-        decaySec: 0.04,
-        clickFreqHz: 4900,
-        thumpWeight: 0.62,
+        baseFreqMin: 1860,
+        baseFreqMax: 2680,
+        partials: [1, 2.26, 3.74],
+        partialWeights: [0.58, 0.34, 0.22],
+        decaySec: 0.036,
+        clickFreqHz: 5900,
+        thumpWeight: 0.54,
       };
     default:
       // Classic jewel resin & ivory mix
@@ -1385,7 +1385,8 @@ class TactileSoundEngine {
   public playDominoClack(
     pan = 0,
     intensity = 0.72,
-    material: 'bone' | 'polychrome' | 'obsidian' | 'porcelain' = 'bone'
+    material: 'bone' | 'polychrome' | 'obsidian' | 'porcelain' = 'bone',
+    pitchMult = 1
   ) {
     const ctx = this.ensureContext();
     if (!ctx || !this.crispNoiseBuffer) return;
@@ -1393,6 +1394,7 @@ class TactileSoundEngine {
     const now = ctx.currentTime;
     const surfaceProfile = getSurfaceAcousticProfile(this.surface);
     const amp = Math.max(0.12, Math.min(1.2, intensity));
+    const clampedPitch = Math.max(0.75, Math.min(1.48, pitchMult));
     const voiceMix = ctx.createGain();
     voiceMix.gain.setValueAtTime(1, now);
     const cleanup = this.routeBinaural(ctx, voiceMix, pan, surfaceProfile.wetMixMult);
@@ -1405,8 +1407,8 @@ class TactileSoundEngine {
           ? 1420
           : 1640;
     const partialRatio = material === 'porcelain' ? 2.12 : 1.78;
-    const pitchJitter = 0.94 + Math.random() * 0.12;
-    const f1 = baseHz * pitchJitter;
+    const pitchJitter = 0.96 + Math.random() * 0.08;
+    const f1 = baseHz * pitchJitter * clampedPitch;
     const f2 = f1 * partialRatio;
 
     const osc1 = ctx.createOscillator();
@@ -1431,7 +1433,7 @@ class TactileSoundEngine {
     // Table settle thud beneath the bone clack
     const thud = ctx.createOscillator();
     thud.type = 'sine';
-    thud.frequency.setValueAtTime(surfaceProfile.thumpFreqHz * 1.25, now);
+    thud.frequency.setValueAtTime(surfaceProfile.thumpFreqHz * (1.22 + (clampedPitch - 1) * 0.22), now);
     thud.frequency.exponentialRampToValueAtTime(surfaceProfile.thumpFreqHz * 0.55, now + 0.045);
 
     const thudGain = ctx.createGain();
@@ -1444,7 +1446,10 @@ class TactileSoundEngine {
     clickSrc.buffer = this.crispNoiseBuffer;
     const clickBp = ctx.createBiquadFilter();
     clickBp.type = 'bandpass';
-    clickBp.frequency.setValueAtTime(material === 'porcelain' ? 4200 : 3200, now);
+    clickBp.frequency.setValueAtTime(
+      (material === 'porcelain' ? 4200 : 3200) * (0.94 + (clampedPitch - 1) * 0.4),
+      now
+    );
     clickBp.Q.setValueAtTime(2.2, now);
     const clickGain = ctx.createGain();
     clickGain.gain.setValueAtTime(0.0001, now);

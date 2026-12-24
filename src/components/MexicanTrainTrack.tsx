@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, CornerDownLeft, CornerDownRight } from 'lucide-react';
-import { DominoTileVisual } from './DominoVisual';
+import { DominoTileVisual, getTileMicroRotation } from './DominoVisual';
 import { isDoubleTile, type DominoFinishId } from '../engine/dominoEngine';
 import {
   MT_SEAT_META,
@@ -20,11 +20,10 @@ interface MexicanTrainTrackProps {
   isDropHovered: boolean;
   draggingTileId: string | null;
   isDoubleTarget: boolean;
+  largeTiles?: boolean;
   onQuickPlay?: () => void;
 }
 
-const LANE_TILE_W = 28;
-const LANE_TILE_H = 56;
 const TILE_GAP = 4;
 const HUB_BADGE_W = 28;
 const TAIL_SLOT_W = 46;
@@ -50,8 +49,11 @@ export const MexicanTrainTrack: React.FC<MexicanTrainTrackProps> = ({
   isDropHovered,
   draggingTileId,
   isDoubleTarget,
+  largeTiles = false,
   onQuickPlay,
 }) => {
+  const laneTileW = largeTiles ? 32 : 28;
+  const laneTileH = largeTiles ? 64 : 56;
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const wrapContainerRef = useRef<HTMLDivElement | null>(null);
   const didInitialScrollRef = useRef(false);
@@ -78,10 +80,10 @@ export const MexicanTrainTrack: React.FC<MexicanTrainTrackProps> = ({
         rightPip: display.rightPip,
         isDouble: dbl,
         isLast: index === placements.length - 1,
-        widthPx: dbl ? LANE_TILE_W : LANE_TILE_H,
+        widthPx: dbl ? laneTileW : laneTileH,
       };
     });
-  }, [placements, enginePip]);
+  }, [placements, enginePip, laneTileW, laneTileH]);
 
   const updateScrollIndicators = useCallback(() => {
     const el = scrollRef.current;
@@ -191,18 +193,19 @@ export const MexicanTrainTrack: React.FC<MexicanTrainTrackProps> = ({
   }, [resolved, wrapWidth]);
 
   const renderTile = (item: ResolvedPlacement, reverseDirection: boolean) => {
-    const rotateClass = item.isDouble ? '' : reverseDirection ? 'rotate-90' : '-rotate-90';
+    const baseDeg = item.isDouble ? 0 : reverseDirection ? 90 : -90;
+    const microDeg = getTileMicroRotation(item.placement.tile.id);
     return (
       <div
         key={`${item.placement.tile.id}-${item.index}`}
         className="relative flex shrink-0 items-center justify-center"
         style={{
           width: item.widthPx,
-          height: item.isDouble ? LANE_TILE_H : LANE_TILE_W,
+          height: item.isDouble ? laneTileH : laneTileW,
         }}
         title={`${item.placement.tile.a}·${item.placement.tile.b} (${MT_SEAT_META[item.placement.playedBy].label})${item.isLast ? ' — active end' : ''}`}
       >
-        <div className={rotateClass}>
+        <div style={{ transform: `rotate(${baseDeg + microDeg}deg)` }}>
           <DominoTileVisual
             tile={{
               id: item.placement.tile.id,
@@ -210,8 +213,8 @@ export const MexicanTrainTrack: React.FC<MexicanTrainTrackProps> = ({
               b: item.rightPip,
             }}
             finishId={finishId}
-            widthPx={LANE_TILE_W}
-            heightPx={LANE_TILE_H}
+            widthPx={laneTileW}
+            heightPx={laneTileH}
             snappedGlow={item.isLast}
           />
         </div>
@@ -299,7 +302,7 @@ export const MexicanTrainTrack: React.FC<MexicanTrainTrackProps> = ({
                   isReverse ? 'flex-row-reverse' : 'flex-row'
                 }`}
                 style={{
-                  minHeight: row.some((t) => t.isDouble) ? LANE_TILE_H : 34,
+                  minHeight: row.some((t) => t.isDouble) ? laneTileH : laneTileW + 6,
                   paddingLeft: ELBOW_GUTTER,
                   paddingRight: ELBOW_GUTTER,
                 }}

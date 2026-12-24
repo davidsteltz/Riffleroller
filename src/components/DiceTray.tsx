@@ -24,7 +24,35 @@ import type { GamepadAnalogFrame } from '../hooks/useGamepadInput';
 import { DICE_MATERIAL_OPTIONS, DieVisual, type DiceMaterialPreset } from './DieVisual';
 import { RRMonogramMark } from './RRMonogramMark';
 import { TableFrame } from './TableFrame';
+import { YachtLedger } from './YachtLedger';
+import {
+  commitYachtScore,
+  computeYachtTotals,
+  createInitialYachtState,
+  createYachtDicePool,
+  getYachtCategories,
+  loadYachtHighScores,
+  loadYachtSession,
+  saveYachtHighScores,
+  saveYachtSession,
+  type YachtCategoryId,
+  type YachtHighScores,
+  type YachtRuleset,
+  type YachtState,
+} from '../engine/yachtEngine';
 import type { DeckType } from '../engine/decks';
+
+type DiceTrayMode = 'free-roll' | 'yacht';
+
+const DICE_MODE_STORAGE_KEY = 'riffleroller-dice-mode-v1';
+
+function loadDiceTrayMode(): DiceTrayMode {
+  try {
+    return window.localStorage.getItem(DICE_MODE_STORAGE_KEY) === 'yacht' ? 'yacht' : 'free-roll';
+  } catch {
+    return 'free-roll';
+  }
+}
 
 const DECK_FELT_ECHO: Record<DeckType, { label: string; glow: string }> = {
   standard: { label: 'Standard 52 · Emerald', glow: 'radial-gradient(ellipse at 50% 48%, rgba(28, 102, 74, 0.22) 0%, transparent 72%)' },
@@ -111,9 +139,27 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
   }
   const initialSession = initialSessionRef.current;
 
+  const initialYachtRef = useRef<ReturnType<typeof loadYachtSession> | undefined>(undefined);
+  if (initialYachtRef.current === undefined) {
+    initialYachtRef.current = loadYachtSession();
+  }
+  const initialYacht = initialYachtRef.current;
+
+  const [trayMode, setTrayMode] = useState<DiceTrayMode>(() => loadDiceTrayMode());
   const [dice, setDice] = useState<DieInstance[]>(() =>
     initialSession ? initialSession.dice : createDiceFromSides([6, 6, 20])
   );
+  const [yachtDice, setYachtDice] = useState<DieInstance[]>(() =>
+    initialYacht ? initialYacht.dice : createYachtDicePool()
+  );
+  const [yachtState, setYachtState] = useState<YachtState>(() =>
+    initialYacht ? initialYacht.state : createInitialYachtState('classic')
+  );
+  const [yachtHighScores, setYachtHighScores] = useState<YachtHighScores>(() =>
+    loadYachtHighScores()
+  );
+  const [isNewYachtBest, setIsNewYachtBest] = useState(false);
+
   const [materialPreset, setMaterialPreset] = useState<DiceMaterialPreset>(
     () => syncedMaterialPreset ?? loadDiceMaterial()
   );
@@ -133,8 +179,18 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
   const customInputRef = useRef<HTMLInputElement | null>(null);
   const customTriggerRef = useRef<HTMLButtonElement | null>(null);
 
+  const isYacht = trayMode === 'yacht';
+  const activeDice = isYacht ? yachtDice : dice;
+  const activeDiceRef = useRef(activeDice);
+  activeDiceRef.current = activeDice;
   const diceRef = useRef(dice);
   diceRef.current = dice;
+  const yachtDiceRef = useRef(yachtDice);
+  yachtDiceRef.current = yachtDice;
+  const yachtStateRef = useRef(yachtState);
+  yachtStateRef.current = yachtState;
+  const trayModeRef = useRef(trayMode);
+  trayModeRef.current = trayMode;
   const materialRef = useRef(materialPreset);
   materialRef.current = materialPreset;
   const shakeEnergyRef = useRef(shakeEnergy);
@@ -156,10 +212,22 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
   const buttonHoldStartRef = useRef<number | null>(null);
 
   const summary = useMemo(
-    () => summarizeDicePool(dice, { rule: rollRule, modifier }),
-    [dice, rollRule, modifier]
+    () =>
+      isYacht
+        ? summarizeDicePool(yachtDice, { rule: 'sum', modifier: 0 })
+        : summarizeDicePool(dice, { rule: rollRule, modifier }),
+    [isYacht, yachtDice, dice, rollRule, modifier]
   );
-  const droppedSet = useMemo(() => new Set(summary.droppedIds), [summary.droppedIds]);
+  const droppedSet = useMemo(
+    () => (isYacht ? new Set<string>() : new Set(summary.droppedIds)),
+    [isYacht, summary.droppedIds]
+  );
+  const yachtDiceValues = useMemo(() => yachtDice.map((d) => d.value), [yachtDice]);
+  const yachtHeldCount = useMemo(() => yachtDice.filter((d) => d.held).length, [yachtDice]);
+  const yachtCanRoll =
+    !yachtState.completed &&
+    yachtState.rollsUsed < 3 &&
+    (yachtState.rollsUsed === 0 || yachtHeldCount < 5);
   const themeConfig = TABLE_THEMES[tableTheme];
 
   useEffect(() => {
@@ -170,6 +238,18 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
       rollRule,
     });
   }, [dice, rollCount, modifier, rollRule]);
+
+  useEffect(() => {
+    saveYachtSession(yachtState, yachtDice);
+  }, [yachtState, yachtDice]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(DICE_MODE_STORAGE_KEY, trayMode);
+    } catch {
+      // ignore storage errors
+    }
+  }, [trayMode]);
 
   const clearTumbleTimers = useCallback(() => {
     tumbleTimersRef.current.forEach((id) => window.clearTimeout(id));
@@ -208,8 +288,171 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
     [onMaterialPresetChange]
   );
 
+  const handleSwitchMode = useCallback((nextMode: DiceTrayMode) => {
+    if (nextMode === trayModeRef.current) return;
+    clearTumbleTimers();
+    setIsShaking(false);
+    setIsRolling(false);
+    setShakeEnergy(0);
+    setTumbleValues({});
+    setTrayMode(nextMode);
+    soundEngine.playDiceRattle(0.4, materialRef.current);
+    hapticsEngine.pulseCardTap();
+    setAnnouncement(
+      nextMode === 'yacht'
+        ? 'Switched to Yacht mode with five six-sided dice. Cast Roll 1 of 3.'
+        : 'Switched to Free Roll polyhedral dice sandbox.'
+    );
+  }, [clearTumbleTimers]);
+
+  const handleNewYachtLedger = useCallback(
+    (rulesetOverride?: YachtRuleset) => {
+      const targetRuleset = rulesetOverride ?? yachtStateRef.current.ruleset;
+      clearTumbleTimers();
+      setIsShaking(false);
+      setIsRolling(false);
+      setShakeEnergy(0);
+      setTumbleValues({});
+      setYachtState(createInitialYachtState(targetRuleset));
+      setYachtDice(createYachtDicePool());
+      setIsNewYachtBest(false);
+      soundEngine.playDiceRattle(0.46, materialRef.current);
+      hapticsEngine.pulseCardTap();
+      setAnnouncement(
+        `Started a fresh ${targetRuleset === 'modern' ? 'Modern Ledger (13)' : 'Classic Yacht (12)'} sheet.`
+      );
+    },
+    [clearTumbleTimers]
+  );
+
+  const handleCommitYachtCategory = useCallback(
+    (category: YachtCategoryId) => {
+      const curState = yachtStateRef.current;
+      const curDice = yachtDiceRef.current;
+      if (curState.completed || curState.rollsUsed === 0) return;
+      const values = curDice.map((d) => d.value);
+      const { nextState, points, earnedYachtBonus } = commitYachtScore(curState, category, values);
+      if (nextState === curState) return;
+
+      const catMeta = getYachtCategories(curState.ruleset).find((c) => c.id === category);
+      const label = catMeta?.label ?? category;
+
+      setYachtState(nextState);
+      // Release holds between turns while keeping dice neatly resting
+      setYachtDice((prev) => prev.map((d) => ({ ...d, held: false })));
+      setShakeEnergy(0);
+      setIsShaking(false);
+      soundEngine.playDieHold(true, 0);
+      hapticsEngine.pulseCardTap();
+
+      const totals = computeYachtTotals(nextState);
+      if (nextState.completed) {
+        setYachtHighScores((prev) => {
+          const prevBest = prev[nextState.ruleset];
+          if (prevBest === null || totals.grandTotal > prevBest) {
+            const updated: YachtHighScores = {
+              ...prev,
+              [nextState.ruleset]: totals.grandTotal,
+            };
+            saveYachtHighScores(updated);
+            setIsNewYachtBest(true);
+            return updated;
+          }
+          setIsNewYachtBest(false);
+          return prev;
+        });
+      }
+
+      const bonusNote = earnedYachtBonus ? ' (+100 Yacht Bonus!)' : '';
+      setAnnouncement(
+        nextState.completed
+          ? `Scored ${points} in ${label}${bonusNote}. Ledger complete with ${totals.grandTotal} points!`
+          : `Scored ${points} in ${label}${bonusNote}. Total now ${totals.grandTotal}. Ready for Roll 1 of 3.`
+      );
+      onLogEvent(
+        'Dice Roll',
+        `Yacht · ${label}: ${points} pts${bonusNote}`,
+        `Dice [${values.join(', ')}] · Running total ${totals.grandTotal}`
+      );
+    },
+    [onLogEvent]
+  );
+
   const executeCast = useCallback(
     (energyOverride?: number) => {
+      const inYacht = trayModeRef.current === 'yacht';
+
+      if (inYacht) {
+        const yState = yachtStateRef.current;
+        if (yState.completed) {
+          setAnnouncement('Yacht ledger complete. Select Play Again to start a new sheet.');
+          setIsShaking(false);
+          setShakeEnergy(0);
+          return;
+        }
+        if (yState.rollsUsed >= 3) {
+          setAnnouncement('All 3 rolls used this turn. Choose an open box on the Yacht Ledger to score.');
+          setIsShaking(false);
+          setShakeEnergy(0);
+          return;
+        }
+
+        const basePool =
+          yState.rollsUsed === 0
+            ? yachtDiceRef.current.map((d) => ({ ...d, held: false }))
+            : yachtDiceRef.current;
+        const unheldCount = basePool.filter((d) => !d.held).length;
+        if (unheldCount === 0) {
+          setAnnouncement('All five dice are held. Release a die to roll again or ink a ledger box.');
+          setIsShaking(false);
+          setShakeEnergy(0);
+          return;
+        }
+
+        const energy = Math.min(1, Math.max(0.35, energyOverride ?? shakeEnergyRef.current));
+        clearTumbleTimers();
+        setIsShaking(false);
+        setIsRolling(true);
+        setShakeEnergy(0);
+
+        const nextPool = castDicePool(basePool, energy);
+        const nextRollsUsed = yState.rollsUsed + 1;
+        const diePans = nextPool
+          .filter((d) => !d.held)
+          .map((d) => Math.max(-0.75, Math.min(0.75, ((d.x - 50) / 50) * 0.78)));
+
+        soundEngine.playDiceCast(unheldCount, energy, materialRef.current, diePans);
+        hapticsEngine.pulseDiceCast(energy);
+
+        setYachtDice(nextPool);
+        setYachtState((prev) => ({ ...prev, rollsUsed: nextRollsUsed }));
+        setRollCount((c) => c + 1);
+
+        const tumbleDelays = [0, 75, 165, 275];
+        tumbleDelays.forEach((delayMs) => {
+          const timerId = window.setTimeout(() => {
+            const transient: Record<string, number> = {};
+            nextPool.forEach((d) => {
+              if (!d.held) transient[d.id] = randomFaceForSides(6);
+            });
+            setTumbleValues(transient);
+          }, delayMs);
+          tumbleTimersRef.current.push(timerId);
+        });
+
+        const settleTimerId = window.setTimeout(() => {
+          setTumbleValues({});
+          setIsRolling(false);
+        }, 450);
+        tumbleTimersRef.current.push(settleTimerId);
+
+        const faceList = nextPool.map((d) => d.value).join(', ');
+        setAnnouncement(
+          `Yacht Roll ${nextRollsUsed} of 3: rolled ${faceList}.${nextRollsUsed < 3 ? ' Click any die to hold or select a ledger box.' : ' Choose an open box on the ledger to score.'}`
+        );
+        return;
+      }
+
       const current = diceRef.current;
       if (current.length === 0) return;
 
@@ -390,6 +633,28 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
   }, []);
 
   const handleToggleHold = useCallback((id: string) => {
+    if (trayModeRef.current === 'yacht') {
+      const yState = yachtStateRef.current;
+      if (yState.completed) return;
+      if (yState.rollsUsed === 0) {
+        setAnnouncement('Cast Roll 1 first before holding dice.');
+        hapticsEngine.pulseCardTap();
+        return;
+      }
+      setYachtDice((prev) =>
+        prev.map((d) => {
+          if (d.id !== id) return d;
+          const nextHeld = !d.held;
+          const pan = Math.max(-0.72, Math.min(0.72, ((d.x - 50) / 50) * 0.72));
+          soundEngine.playDieHold(nextHeld, pan);
+          hapticsEngine.pulseCardTap();
+          setAnnouncement(`d6 showing ${d.value} is now ${nextHeld ? 'held' : 'released'}.`);
+          return { ...d, held: nextHeld };
+        })
+      );
+      return;
+    }
+
     setDice((prev) =>
       prev.map((d) => {
         if (d.id !== id) return d;
@@ -404,7 +669,11 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
   }, []);
 
   const handleReleaseAllHolds = useCallback(() => {
-    setDice((prev) => prev.map((d) => ({ ...d, held: false })));
+    if (trayModeRef.current === 'yacht') {
+      setYachtDice((prev) => prev.map((d) => ({ ...d, held: false })));
+    } else {
+      setDice((prev) => prev.map((d) => ({ ...d, held: false })));
+    }
     soundEngine.playDieHold(false, 0);
     hapticsEngine.pulseCardTap();
     setAnnouncement('Released all held dice.');
@@ -445,12 +714,38 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
   useEffect(() => {
     if (!isActive) return;
     registerGamepadActions({
-      primary: () => executeCast(0.75),
+      primary: () => {
+        if (trayModeRef.current === 'yacht' && yachtStateRef.current.completed) {
+          handleNewYachtLedger();
+          return;
+        }
+        executeCast(0.75);
+      },
       secondary: () => handleReleaseAllHolds(),
-      tertiary: () => handleAddDie(6),
-      reset: () => handleApplyPreset([6, 6, 20], 'Default 2d6 + d20'),
+      tertiary: () => {
+        if (trayModeRef.current === 'yacht') {
+          // Cycle hold on first unheld or release
+          return;
+        }
+        handleAddDie(6);
+      },
+      reset: () => {
+        if (trayModeRef.current === 'yacht') {
+          handleNewYachtLedger();
+        } else {
+          handleApplyPreset([6, 6, 20], 'Default 2d6 + d20');
+        }
+      },
     });
-  }, [isActive, executeCast, handleAddDie, handleApplyPreset, handleReleaseAllHolds, registerGamepadActions]);
+  }, [
+    isActive,
+    executeCast,
+    handleAddDie,
+    handleApplyPreset,
+    handleNewYachtLedger,
+    handleReleaseAllHolds,
+    registerGamepadActions,
+  ]);
 
   // Continuous Keyboard + Gamepad Shake Cup Loop (runs only when Dice Tray is active)
   useEffect(() => {
@@ -466,12 +761,22 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
     let gamepadShaking = false;
     let calmFrames = 0;
 
+    const canShakeNow = () => {
+      if (trayModeRef.current === 'yacht') {
+        const yState = yachtStateRef.current;
+        if (yState.completed || yState.rollsUsed >= 3) return false;
+        if (yState.rollsUsed > 0 && yachtDiceRef.current.every((d) => d.held)) return false;
+        return true;
+      }
+      return diceRef.current.length > 0;
+    };
+
     const tick = (now: number) => {
       if (!document.hidden) {
         const gp = gamepadFrameRef.current;
 
         // 1. Gamepad thumbstick oscillation or outward pull shakes the cup
-        if (gp.connected && diceRef.current.length > 0) {
+        if (gp.connected && canShakeNow()) {
           const stickDrive = Math.max(gp.shakeVelocity, gp.spread * 0.85);
           if (stickDrive > 0.22) {
             gamepadShaking = true;
@@ -493,7 +798,7 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
         }
 
         // 2. Keyboard hold Space to rattle cup
-        if (keyHoldRef.current && diceRef.current.length > 0) {
+        if (keyHoldRef.current && canShakeNow()) {
           setShakeEnergy((prev) => Math.min(1, prev + 0.028));
           if (now - lastRattleMs > 105) {
             soundEngine.playDiceRattle(Math.max(0.4, shakeEnergyRef.current), materialRef.current);
@@ -517,14 +822,42 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
     const isInput = (t: EventTarget | null) =>
       t instanceof HTMLElement && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT');
 
+    const canShakeNow = () => {
+      if (trayModeRef.current === 'yacht') {
+        const yState = yachtStateRef.current;
+        if (yState.completed || yState.rollsUsed >= 3) return false;
+        if (yState.rollsUsed > 0 && yachtDiceRef.current.every((d) => d.held)) return false;
+        return true;
+      }
+      return diceRef.current.length > 0;
+    };
+
     const onKeyDown = (e: KeyboardEvent) => {
       if (isInput(e.target)) return;
       if (document.querySelector('[role="dialog"]')) return;
       const targetIsButton = e.target instanceof HTMLButtonElement;
 
+      // Number keys 1-5 toggle hold on the 5 Yacht dice between rolls
+      if (
+        trayModeRef.current === 'yacht' &&
+        !e.metaKey &&
+        !e.ctrlKey &&
+        !e.altKey &&
+        e.key >= '1' &&
+        e.key <= '5'
+      ) {
+        const idx = Number(e.key) - 1;
+        const targetDie = yachtDiceRef.current[idx];
+        if (targetDie) {
+          e.preventDefault();
+          handleToggleHold(targetDie.id);
+        }
+        return;
+      }
+
       if (e.code === 'Space' && !targetIsButton) {
         e.preventDefault();
-        if (!keyHoldRef.current && diceRef.current.length > 0) {
+        if (!keyHoldRef.current && canShakeNow()) {
           keyHoldRef.current = true;
           setIsShaking(true);
           soundEngine.playDiceRattle(0.45, materialRef.current);
@@ -534,7 +867,7 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
         executeCast(0.75);
       } else if ((e.key === 'a' || e.key === 'd' || e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !targetIsButton) {
         // Oscillating A/D or Left/Right shakes the cup incrementally
-        if (diceRef.current.length > 0) {
+        if (canShakeNow()) {
           setIsShaking(true);
           setShakeEnergy((prev) => Math.min(1, prev + 0.14));
           soundEngine.playDiceRattle(0.55, materialRef.current);
@@ -571,13 +904,13 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
       window.removeEventListener('blur', clearHeld);
       document.removeEventListener('visibilitychange', onVisibility);
     };
-  }, [isActive, executeCast]);
+  }, [isActive, executeCast, handleToggleHold]);
 
   // Pointer / Touch drag-to-shake inside the Dice Arena
   const lastPointerRattleRef = useRef(0);
   const handleArenaPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if ((e.target as HTMLElement).closest('button')) return;
-    if (dice.length === 0) return;
+    if (isYacht ? !yachtCanRoll : dice.length === 0) return;
     e.currentTarget.setPointerCapture(e.pointerId);
     pointerShakeRef.current = { active: true, lastX: e.clientX, lastY: e.clientY };
     setIsShaking(true);
@@ -618,7 +951,8 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
         </div>
       )}
 
-      {/* Dice Builder & Preset Bar */}
+      {/* Polyhedral Dice Builder & Preset Bar (Free Roll mode only) */}
+      {!isYacht && (
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#FAF7F0]/10 pb-4">
         <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Add polyhedral dice">
           {DIE_TYPES.map((dt) => (
@@ -728,20 +1062,23 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
           ))}
         </div>
       </div>
+      )}
 
       {/* Felt-Lined Dice Arena & Tactile Cup Shake Zone inside Walnut Table Rail */}
       <TableFrame theme={tableTheme} ariaLabel="Interactive dice tray">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div>
             <h1 className="font-display optical-align text-2xl sm:text-[1.65rem] font-semibold text-[#FAF7F0]">
-              Polyhedral Dice Tray
+              {isYacht ? 'Yacht Dice Table' : 'Polyhedral Dice Tray'}
             </h1>
             <p className="mt-0.5 text-xs text-[#DCE6E0]">
-              Drag across the felt, hold Space, or shake controller sticks to rattle the dice cup; release to cast. Click any die to hold it.
+              {isYacht
+                ? 'Roll 5d6 up to three times per turn, hold favored dice (click or press 1–5), and ink an open box on the ledger.'
+                : 'Drag across the felt, hold Space, or shake controller sticks to rattle the dice cup; release to cast. Click any die to hold it.'}
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
             {controllerName && (
               <button
                 type="button"
@@ -751,6 +1088,42 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
                 Controller active: {controllerName}
               </button>
             )}
+
+            {/* Mode Toggle: Free Roll vs Yacht */}
+            <div
+              role="tablist"
+              aria-label="Dice tray mode"
+              style={{ backgroundColor: themeConfig.controlTrayBg }}
+              className="rr-seg gap-0.5"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={!isYacht}
+                data-active={!isYacht ? 'true' : 'false'}
+                onClick={(e) => {
+                  if (e.detail > 0) e.currentTarget.blur();
+                  handleSwitchMode('free-roll');
+                }}
+                className="rr-seg-item px-3 py-1 text-[11px] font-medium shrink-0"
+              >
+                Free Roll
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={isYacht}
+                data-active={isYacht ? 'true' : 'false'}
+                onClick={(e) => {
+                  if (e.detail > 0) e.currentTarget.blur();
+                  handleSwitchMode('yacht');
+                }}
+                className="rr-seg-item px-3 py-1 text-[11px] font-medium shrink-0"
+              >
+                Yacht
+              </button>
+            </div>
+
             {/* Selectable Dice Material Finishes */}
             <div
               role="group"
@@ -785,6 +1158,15 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
           </div>
         </div>
 
+        <div
+          className={
+            isYacht
+              ? 'grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_336px] xl:grid-cols-[minmax(0,1fr)_364px] lg:items-start'
+              : ''
+          }
+        >
+        <div className="min-w-0">
+
         {/* Physical Felt Drop Zone */}
         <div
           role="region"
@@ -797,7 +1179,7 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
           onPointerUp={handleArenaPointerUp}
           onPointerCancel={handleArenaPointerUp}
           style={{ backgroundColor: themeConfig.arenaInnerBg }}
-          className="relative h-[300px] sm:h-[330px] w-full cursor-grab active:cursor-grabbing select-none touch-none overflow-hidden rounded-xl border border-[#C89B54]/42 shadow-[inset_0_10px_34px_rgba(0,0,0,0.58),inset_0_0_0_1px_rgba(0,0,0,0.45)]"
+          className="relative h-[320px] sm:h-[372px] lg:h-[404px] w-full cursor-grab active:cursor-grabbing select-none touch-none overflow-hidden rounded-xl border border-[#C89B54]/42 shadow-[inset_0_10px_34px_rgba(0,0,0,0.58),inset_0_0_0_1px_rgba(0,0,0,0.45)]"
         >
           {/* Subtle Deck-Edition Felt Echo Wash */}
           <div
@@ -823,19 +1205,27 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
           >
             <RRMonogramMark
               variant="emboss"
-              className={`h-[118px] w-[118px] sm:h-[136px] sm:w-[136px] transition-opacity duration-300 ${
-                dice.length === 0 ? 'opacity-95' : isShaking ? 'opacity-50' : 'opacity-82'
+              className={`h-[124px] w-[124px] sm:h-[148px] sm:w-[148px] transition-opacity duration-300 ${
+                activeDice.length === 0 ? 'opacity-95' : isShaking ? 'opacity-45' : 'opacity-82'
               }`}
             />
           </div>
 
-          {/* Quiet edition tray mark */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute right-6 bottom-3.5 hidden sm:block font-mono text-[10px] tracking-[0.14em] text-[#E6C580]/45"
-          >
-            {DECK_FELT_ECHO[activeDeckType].label}
-          </div>
+          {/* Calm low-contrast settled tally mark (replaces any leftover deck label) */}
+          {activeDice.length > 0 && (
+            <div
+              aria-hidden="true"
+              className={`pointer-events-none absolute right-6 bottom-3.5 rounded border border-[#E6C580]/22 bg-black/32 px-2.5 py-0.5 font-mono text-[11px] tracking-[0.12em] text-[#E6C580]/85 tabular-nums backdrop-blur-[2px] transition-opacity duration-200 ${
+                isShaking || isRolling ? 'opacity-0' : 'opacity-100'
+              }`}
+            >
+              {isYacht
+                ? yachtState.rollsUsed === 0
+                  ? 'Roll 1 of 3'
+                  : `5d6 · ${summary.finalTotal}`
+                : `Tally ${summary.finalTotal}`}
+            </div>
+          )}
 
           {/* Subtle Brass Leather Cup Ring when Shaking + Glint Dust Motes on Energetic Shakes */}
           <div
@@ -871,7 +1261,7 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
             </div>
           )}
 
-          {dice.length === 0 ? (
+          {activeDice.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center gap-3 px-4 text-center">
               <p className="font-display text-base text-[#E8DFCB]">Tray is empty.</p>
               <p className="text-xs text-[#DCE6E0]">
@@ -886,7 +1276,7 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
               </button>
             </div>
           ) : (
-            dice.map((die, idx) => {
+            activeDice.map((die, idx) => {
               // When shaking, unlocked dice gather and rattle rapidly inside the central cup zone
               const rattleAngle = idx * 1.45 + shakeEnergy * 18;
               const rattleRadius = 10 + (idx % 3) * 6;
@@ -896,7 +1286,7 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
               return (
                 <div
                   key={die.id}
-                  className={`absolute -translate-x-1/2 -translate-y-1/2 scale-[0.86] sm:scale-100 transition-all ${
+                  className={`absolute -translate-x-1/2 -translate-y-1/2 scale-[0.9] sm:scale-[1.08] lg:scale-[1.16] transition-all ${
                     isShaking && !die.held
                       ? 'duration-75 ease-linear'
                       : 'duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]'
@@ -909,9 +1299,11 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
                     transientValue={tumbleValues[die.id]}
                     isShaking={isShaking}
                     isRolling={isRolling}
+                    shakeEnergy={shakeEnergy}
+                    rollGeneration={rollCount}
                     dropped={droppedSet.has(die.id)}
                     onToggleHold={() => handleToggleHold(die.id)}
-                    onReroll={() => handleRerollSingleDie(die.id)}
+                    onReroll={isYacht ? undefined : () => handleRerollSingleDie(die.id)}
                   />
                 </div>
               );
@@ -926,10 +1318,157 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
           )}
         </div>
 
-        {/* Bottom Control Strip: Total Readout + Tactile Shake & Cast Controls */}
-        <div className="mt-5 flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+        {/* Bottom Control Strip */}
+        {isYacht ? (
+          <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            {/* Roll Counter & Pips */}
+            <div className="flex flex-wrap items-center gap-3">
+              <div
+                data-testid="yacht-roll-counter"
+                className="flex items-center gap-2.5"
+              >
+                <div className="flex items-center gap-1.5" aria-hidden="true">
+                  {[1, 2, 3].map((step) => {
+                    const spent = yachtState.rollsUsed >= step;
+                    const nextUp = !yachtState.completed && yachtState.rollsUsed + 1 === step;
+                    return (
+                      <span
+                        key={step}
+                        className={`h-2.5 w-2.5 rounded-full border transition-all ${
+                          spent
+                            ? 'border-[#F4D898] bg-[#D8AC5E] shadow-[0_0_8px_rgba(216,172,94,0.6)]'
+                            : nextUp
+                              ? 'border-[#E6C580] bg-[#C89B54]/25'
+                              : 'border-[#FAF7F0]/25 bg-black/35'
+                        }`}
+                      />
+                    );
+                  })}
+                </div>
+                <span className="font-mono text-xs font-medium text-[#F4E6C8] tabular-nums">
+                  {yachtState.completed
+                    ? 'Ledger Complete'
+                    : yachtState.rollsUsed === 0
+                      ? 'Roll 1 of 3'
+                      : yachtState.rollsUsed === 1
+                        ? 'Roll 1 of 3 cast · 2 left'
+                        : yachtState.rollsUsed === 2
+                          ? 'Roll 2 of 3 cast · 1 left'
+                          : 'Roll 3 of 3 · Score a box'}
+                </span>
+              </div>
+
+              {yachtHeldCount > 0 && !yachtState.completed && (
+                <span className="font-mono text-xs text-[#E6C584] tabular-nums">
+                  · {yachtHeldCount} held
+                </span>
+              )}
+            </div>
+
+            {/* Yacht Shake & Cast + Inline Cup Energy + Release Holds */}
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                disabled={!yachtCanRoll}
+                onPointerDown={() => {
+                  if (!yachtCanRoll) return;
+                  buttonHoldStartRef.current = performance.now();
+                  keyHoldRef.current = true;
+                  setIsShaking(true);
+                  soundEngine.playDiceRattle(0.45, materialRef.current);
+                }}
+                onPointerUp={() => {
+                  const started = buttonHoldStartRef.current;
+                  buttonHoldStartRef.current = null;
+                  keyHoldRef.current = false;
+                  if (!started) return;
+                  const heldMs = performance.now() - started;
+                  executeCast(heldMs < 200 ? 0.72 : Math.max(0.45, shakeEnergyRef.current));
+                }}
+                onPointerLeave={() => {
+                  if (buttonHoldStartRef.current !== null) {
+                    buttonHoldStartRef.current = null;
+                    keyHoldRef.current = false;
+                    executeCast(Math.max(0.45, shakeEnergyRef.current));
+                  }
+                }}
+                onClick={(e) => {
+                  if (e.detail === 0) {
+                    executeCast(0.76);
+                  }
+                }}
+                className="rr-btn-primary px-5 py-2.5 text-sm shadow-sm"
+              >
+                <Dices className="h-4 w-4 shrink-0" aria-hidden="true" />
+                {yachtState.rollsUsed === 0
+                  ? 'Shake & Cast'
+                  : yachtState.rollsUsed < 3
+                    ? `Cast Roll ${yachtState.rollsUsed + 1}`
+                    : 'Choose Box'}
+              </button>
+
+              {yachtCanRoll && (
+                <div
+                  style={{ backgroundColor: themeConfig.controlTrayBg }}
+                  className="flex items-center gap-2 rounded-lg border border-[#C89B54]/28 px-2.5 py-1.5"
+                >
+                  <label
+                    htmlFor="dice-shake-slider"
+                    className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#D8BE87] whitespace-nowrap"
+                  >
+                    Cup
+                  </label>
+                  <input
+                    id="dice-shake-slider"
+                    type="range"
+                    min={0}
+                    max={100}
+                    value={Math.round(shakeEnergy * 100)}
+                    onChange={(e) => {
+                      const v = Number(e.target.value) / 100;
+                      setShakeEnergy(v);
+                      setIsShaking(v > 0.05);
+                      if (v > 0.1) {
+                        soundEngine.playDiceRattle(v, materialRef.current);
+                        hapticsEngine.pulseDiceRattle(v);
+                      }
+                    }}
+                    onPointerUp={() => {
+                      if (shakeEnergyRef.current > 0.1) {
+                        executeCast(shakeEnergyRef.current);
+                      }
+                    }}
+                    onKeyUp={(e) => {
+                      if ((e.key === 'Enter' || e.key === ' ') && shakeEnergyRef.current > 0.1) {
+                        executeCast(shakeEnergyRef.current);
+                      }
+                    }}
+                    aria-label="Manual Cup Shake Energy"
+                    aria-valuetext={`${Math.round(shakeEnergy * 100)} percent shake energy. Release to cast dice.`}
+                    className="tactile-slider-compact w-20 sm:w-24"
+                  />
+                  <span className="w-8 text-right font-mono text-[11px] tabular-nums text-[#E2BC72]">
+                    {Math.round(shakeEnergy * 100)}%
+                  </span>
+                </div>
+              )}
+
+              {yachtHeldCount > 0 && !yachtState.completed && (
+                <button
+                  type="button"
+                  onClick={handleReleaseAllHolds}
+                  className="rr-btn-secondary px-3 py-2 text-xs"
+                >
+                  <Unlock className="h-3.5 w-3.5 text-[#E6C580]" aria-hidden="true" />
+                  Release Holds
+                </button>
+              )}
+            </div>
+          </div>
+        ) : (
+        <div className="mt-4 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           {/* Clean Unboxed Total & RPG Rule/Modifier Controls */}
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-2.5">
             <div data-testid="dice-total-summary" className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
               <div className="flex items-baseline gap-2">
                 <span className="text-xs font-medium text-[#DCE6E0]">Total</span>
@@ -1034,7 +1573,7 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
             </div>
           </div>
 
-          {/* Primary Shake & Cast Buttons */}
+          {/* Primary Shake & Cast Buttons + Compact Inline Cup Shake Energy Meter */}
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
@@ -1072,6 +1611,53 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
               <Dices className="h-4 w-4 shrink-0" aria-hidden="true" />
               Shake &amp; Cast
             </button>
+
+            {/* Sleek Inline Cup Shake Energy Meter */}
+            {dice.length > 0 && (
+              <div
+                style={{ backgroundColor: themeConfig.controlTrayBg }}
+                className="flex items-center gap-2 rounded-lg border border-[#C89B54]/28 px-2.5 py-1.5"
+              >
+                <label
+                  htmlFor="dice-shake-slider"
+                  className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#D8BE87] whitespace-nowrap"
+                >
+                  Cup
+                </label>
+                <input
+                  id="dice-shake-slider"
+                  type="range"
+                  min={0}
+                  max={100}
+                  value={Math.round(shakeEnergy * 100)}
+                  onChange={(e) => {
+                    const v = Number(e.target.value) / 100;
+                    setShakeEnergy(v);
+                    setIsShaking(v > 0.05);
+                    if (v > 0.1) {
+                      soundEngine.playDiceRattle(v, materialRef.current);
+                      hapticsEngine.pulseDiceRattle(v);
+                    }
+                  }}
+                  onPointerUp={() => {
+                    if (shakeEnergyRef.current > 0.1) {
+                      executeCast(shakeEnergyRef.current);
+                    }
+                  }}
+                  onKeyUp={(e) => {
+                    if ((e.key === 'Enter' || e.key === ' ') && shakeEnergyRef.current > 0.1) {
+                      executeCast(shakeEnergyRef.current);
+                    }
+                  }}
+                  aria-label="Manual Cup Shake Energy"
+                  aria-valuetext={`${Math.round(shakeEnergy * 100)} percent shake energy. Release to cast dice.`}
+                  className="tactile-slider-compact w-20 sm:w-24"
+                />
+                <span className="w-8 text-right font-mono text-[11px] tabular-nums text-[#E2BC72]">
+                  {Math.round(shakeEnergy * 100)}%
+                </span>
+              </div>
+            )}
 
             {summary.heldCount > 0 && (
               <button
@@ -1126,48 +1712,22 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
             )}
           </div>
         </div>
-
-        {/* Accessible Manual Shake Energy Slider */}
-        {dice.length > 0 && (
-          <div className="mt-5 border-t border-[#FAF7F0]/10 pt-4">
-            <div className="flex items-center justify-between text-xs text-[#DCE6E0] mb-2">
-              <label htmlFor="dice-shake-slider" className="font-medium text-[#E8DFCB]">
-                Manual Cup Shake Energy
-              </label>
-              <span className="font-mono tabular-nums text-[#E2BC72]">
-                {Math.round(shakeEnergy * 100)}%
-              </span>
-            </div>
-            <input
-              id="dice-shake-slider"
-              type="range"
-              min={0}
-              max={100}
-              value={Math.round(shakeEnergy * 100)}
-              onChange={(e) => {
-                const v = Number(e.target.value) / 100;
-                setShakeEnergy(v);
-                setIsShaking(v > 0.05);
-                if (v > 0.1) {
-                  soundEngine.playDiceRattle(v, materialRef.current);
-                  hapticsEngine.pulseDiceRattle(v);
-                }
-              }}
-              onPointerUp={() => {
-                if (shakeEnergyRef.current > 0.1) {
-                  executeCast(shakeEnergyRef.current);
-                }
-              }}
-              onKeyUp={(e) => {
-                if ((e.key === 'Enter' || e.key === ' ') && shakeEnergyRef.current > 0.1) {
-                  executeCast(shakeEnergyRef.current);
-                }
-              }}
-              aria-valuetext={`${Math.round(shakeEnergy * 100)} percent shake energy. Release to cast dice.`}
-              className="tactile-slider w-full"
-            />
-          </div>
         )}
+          </div>
+
+          {isYacht && (
+            <YachtLedger
+              state={yachtState}
+              diceValues={yachtDiceValues}
+              isRollingOrShaking={isRolling || isShaking}
+              highScores={yachtHighScores}
+              isNewBest={isNewYachtBest}
+              onCommitCategory={handleCommitYachtCategory}
+              onSwitchRuleset={(nextRuleset) => handleNewYachtLedger(nextRuleset)}
+              onNewLedger={() => handleNewYachtLedger()}
+            />
+          )}
+        </div>
       </TableFrame>
     </div>
   );
