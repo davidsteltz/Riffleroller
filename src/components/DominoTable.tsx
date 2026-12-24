@@ -22,6 +22,8 @@ import {
 import { TableFrame } from './TableFrame';
 import { DominoTileVisual } from './DominoVisual';
 import { MexicanTrainBoard } from './MexicanTrainBoard';
+import { ClassicDominoBoard } from './ClassicDominoBoard';
+import type { ClassicDominoMode } from '../engine/classicDominoEngine';
 import type { LiveDominoRoomDoc, LiveDominoSeatDoc } from '../engine/liveMexicanTrainModel';
 import type { MtSeat } from '../engine/mexicanTrainEngine';
 import type { ParlorUserIdentity } from '../engine/parlorAuth';
@@ -56,8 +58,10 @@ import {
   type DominoTileSpec,
 } from '../engine/dominoEngine';
 import {
+  loadDominoClassicRulesView,
   loadDominoMtRulesView,
   loadDominoSession,
+  saveDominoClassicRulesView,
   saveDominoMtRulesView,
   saveDominoSession,
 } from '../engine/sessionStorage';
@@ -124,10 +128,15 @@ export const DominoTable: React.FC<DominoTableProps> = ({
     return saved ?? createDominoTableState('double-6', 'bone');
   });
   const [mtRulesView, setMtRulesView] = useState<boolean>(() => loadDominoMtRulesView());
+  const [classicRulesView, setClassicRulesView] = useState<boolean>(() => loadDominoClassicRulesView());
 
   useEffect(() => {
     saveDominoMtRulesView(mtRulesView);
   }, [mtRulesView]);
+
+  useEffect(() => {
+    saveDominoClassicRulesView(classicRulesView);
+  }, [classicRulesView]);
 
   useEffect(() => {
     if (!liveDominoRoom && !liveDominoRoomCode) return;
@@ -139,9 +148,14 @@ export const DominoTable: React.FC<DominoTableProps> = ({
     );
   }, [liveDominoRoom, liveDominoRoomCode]);
 
+  const isClassicMode =
+    tableState.scoringMode === 'draw' ||
+    tableState.scoringMode === 'block' ||
+    tableState.scoringMode === 'all-fives';
   const showMtRulesBoard =
     Boolean(liveDominoRoom || liveDominoRoomCode) ||
     (tableState.scoringMode === 'mexican-train' && mtRulesView);
+  const showClassicRulesBoard = !showMtRulesBoard && isClassicMode && classicRulesView;
 
   const [toolMode, setToolMode] = useState<ToolMode>('arrange');
   const [selectedTileId, setSelectedTileId] = useState<string | null>(null);
@@ -1026,9 +1040,9 @@ export const DominoTable: React.FC<DominoTableProps> = ({
     triggerTopple,
   ]);
 
-  // Register Gamepad actions cleanly
+  // Register Gamepad actions cleanly (only while the freeform sandbox felt is active)
   useEffect(() => {
-    if (!isActive || !registerGamepadActions) return;
+    if (!isActive || showMtRulesBoard || showClassicRulesBoard || !registerGamepadActions) return;
     registerGamepadActions({
       primary: () => handleDrawFromBoneyard(1, 'rack'),
       secondary: () => {
@@ -1051,6 +1065,8 @@ export const DominoTable: React.FC<DominoTableProps> = ({
     registerGamepadActions,
     rotateSelected,
     selectedTileId,
+    showClassicRulesBoard,
+    showMtRulesBoard,
     standingCount,
     triggerTopple,
   ]);
@@ -1549,6 +1565,8 @@ export const DominoTable: React.FC<DominoTableProps> = ({
                   onClick={() => {
                     if (m.id === 'mexican-train') {
                       setMtRulesView(true);
+                    } else if (m.id === 'draw' || m.id === 'block' || m.id === 'all-fives') {
+                      setClassicRulesView(true);
                     }
                     setTableState((prev) => ({
                       ...prev,
@@ -1598,7 +1616,16 @@ export const DominoTable: React.FC<DominoTableProps> = ({
               Mexican Train Rules
             </button>
           )}
-          {onOpenLiveDominoLobby && !showMtRulesBoard && (
+          {isClassicMode && !classicRulesView && !showMtRulesBoard && (
+            <button
+              type="button"
+              onClick={() => setClassicRulesView(true)}
+              className="rr-btn-secondary min-h-[32px] whitespace-nowrap px-2.5 py-1 text-xs"
+            >
+              Back to Game
+            </button>
+          )}
+          {onOpenLiveDominoLobby && !showMtRulesBoard && !showClassicRulesBoard && (
             <button
               type="button"
               onClick={onOpenLiveDominoLobby}
@@ -1659,6 +1686,19 @@ export const DominoTable: React.FC<DominoTableProps> = ({
               liveDominoRoom || liveDominoRoomCode ? undefined : () => setMtRulesView(false)
             }
             onLogEvent={onLogEvent}
+            registerGamepadActions={registerGamepadActions}
+          />
+        </TableFrame>
+      ) : showClassicRulesBoard ? (
+        <TableFrame theme={tableTheme} ariaLabel="Classic domino rules parlor table">
+          <ClassicDominoBoard
+            isActive={isActive}
+            mode={tableState.scoringMode as ClassicDominoMode}
+            setId={tableState.setId}
+            finishId={tableState.finishId}
+            onSwitchToSandbox={() => setClassicRulesView(false)}
+            onLogEvent={onLogEvent}
+            registerGamepadActions={registerGamepadActions}
           />
         </TableFrame>
       ) : (

@@ -71,7 +71,7 @@ export const WITNESS_TONES: readonly WitnessToneMeta[] = [
     dieFace: 6,
     label: 'Chronicle',
     descriptor: 'Broadside historian in stately brass',
-    openingPrefix: 'From the archive folio, attested by the green felt and three witnesses.',
+    openingPrefix: 'From the gallery folio, attested by the green felt and three witnesses.',
     closingLine: 'Thus the plate was returned to the stack, neither cleared nor forgotten.',
     reversalPivot: 'By inverted omen, the chronicle records what the house declined to print.',
   },

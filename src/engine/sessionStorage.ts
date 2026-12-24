@@ -6,6 +6,7 @@ import type { EuchreState } from './euchreEngine';
 import type { DominoTableState, DominoTileSpec } from './dominoEngine';
 import type { MtState } from './mexicanTrainEngine';
 import type { TrucoOptions, TrucoState } from './trucoEngine';
+import type { ClassicDominoMode, ClassicDominoState } from './classicDominoEngine';
 import { ALL_SPREAD_LAYOUTS, type SpreadLayout } from './tarotSpreads';
 
 const CARD_STATE_KEY = 'riffleroller-card-session-v1';
@@ -14,7 +15,9 @@ const EUCHRE_STATE_KEY = 'riffleroller-euchre-session-v1';
 const TRUCO_STATE_KEY = 'riffleroller-truco-session-v1';
 const DOMINO_STATE_KEY = 'riffleroller-domino-session-v1';
 const MEXICAN_TRAIN_STATE_KEY = 'riffleroller-mexican-train-session-v1';
+const CLASSIC_DOMINO_STATE_PREFIX = 'riffleroller-classic-domino-v1-';
 const DOMINO_MT_VIEW_KEY = 'riffleroller-domino-mt-view-v1';
+const DOMINO_CLASSIC_VIEW_KEY = 'riffleroller-domino-classic-view-v1';
 const HISTORY_STATE_KEY = 'riffleroller-history-v1';
 
 export interface SavedCardSession {
@@ -455,6 +458,78 @@ export function loadTrucoSession(): SavedTrucoSession | null {
 export function saveTrucoSession(session: SavedTrucoSession): void {
   try {
     window.localStorage.setItem(TRUCO_STATE_KEY, JSON.stringify(session));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+export interface SavedClassicDominoSession {
+  state: ClassicDominoState;
+  customHandOrder?: string[];
+}
+
+export function loadClassicDominoSession(mode: ClassicDominoMode): SavedClassicDominoSession | null {
+  try {
+    const raw = window.localStorage.getItem(`${CLASSIC_DOMINO_STATE_PREFIX}${mode}`);
+    if (!raw || raw.length > 180_000) return null;
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+    const rec = parsed as Record<string, unknown>;
+    const s = rec.state as Record<string, unknown> | undefined;
+    if (!s || typeof s !== 'object' || s.mode !== mode) return null;
+    if (!VALID_DOMINO_SETS.has(String(s.setId))) return null;
+    if (
+      (s.phase !== 'playing' && s.phase !== 'round_complete' && s.phase !== 'match_complete') ||
+      !Array.isArray(s.boneyard) ||
+      !s.boneyard.every(isValidDominoTile) ||
+      !s.hands ||
+      typeof s.hands !== 'object' ||
+      !s.arms ||
+      typeof s.arms !== 'object' ||
+      !s.scores ||
+      typeof s.scores !== 'object'
+    ) {
+      return null;
+    }
+    const hands = s.hands as Record<string, unknown>;
+    if (!Array.isArray(hands.south) || !hands.south.every(isValidDominoTile)) return null;
+    if (!Array.isArray(hands.north) || !hands.north.every(isValidDominoTile)) return null;
+    const customHandOrder = Array.isArray(rec.customHandOrder)
+      ? rec.customHandOrder.filter((id): id is string => typeof id === 'string')
+      : [];
+    return {
+      state: s as unknown as ClassicDominoState,
+      customHandOrder,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function saveClassicDominoSession(session: SavedClassicDominoSession): void {
+  try {
+    window.localStorage.setItem(
+      `${CLASSIC_DOMINO_STATE_PREFIX}${session.state.mode}`,
+      JSON.stringify(session)
+    );
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+export function loadDominoClassicRulesView(): boolean {
+  try {
+    const raw = window.localStorage.getItem(DOMINO_CLASSIC_VIEW_KEY);
+    if (raw === '0') return false;
+    return true;
+  } catch {
+    return true;
+  }
+}
+
+export function saveDominoClassicRulesView(showRulesBoard: boolean): void {
+  try {
+    window.localStorage.setItem(DOMINO_CLASSIC_VIEW_KEY, showRulesBoard ? '1' : '0');
   } catch {
     // Ignore storage quota errors
   }

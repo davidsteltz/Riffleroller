@@ -53,7 +53,7 @@ export const DECK_LORE_META: Record<
     },
   },
   jokers: {
-    cycleTitle: 'Keepers of the Archive',
+    cycleTitle: 'Keepers of the Gallery',
     suitSubtitles: {
       Grand: 'After Closing',
       Harlequin: 'After Closing',

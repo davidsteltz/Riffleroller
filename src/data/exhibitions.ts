@@ -67,7 +67,7 @@ export const EXHIBITION_WALKS: readonly ExhibitionWalk[] = [
     title: 'Uncollected Debts',
     subtitle: 'Marks kept on slate, coin, and folded linen',
     curatorialNote:
-      'Few characters in the Archive trade favors out of kindness. These six plates trace how IOUs travel silently between tollhouses, plumwood parlors, and almanacs.',
+      'Few characters in the Gallery trade favors out of kindness. These six plates trace how IOUs travel silently between tollhouses, plumwood parlors, and almanacs.',
     cardIds: [
       'std-diamonds-a',
       'std-clubs-k',

@@ -1769,6 +1769,7 @@ export default function App() {
             }}
             onOpenSpanishDeck={() => navigateToTable('cards')}
             onLogEvent={handleLogEvent}
+            registerGamepadActions={registerGamepadActions}
           />
         </div>
         <div className={mode === 'dominoes' ? '' : 'hidden'} aria-hidden={route !== 'table' || mode !== 'dominoes'}>

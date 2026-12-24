@@ -67,6 +67,14 @@ interface TrucoTableProps {
   onLeaveLiveRoom?: () => void;
   onOpenSpanishDeck?: () => void;
   onLogEvent: (category: 'Truco', summary: string, detail: string) => void;
+  registerGamepadActions?: (actions: {
+    primary: () => void;
+    secondary: () => void;
+    tertiary: () => void;
+    reset: () => void;
+    dpadLeft?: () => void;
+    dpadRight?: () => void;
+  }) => void;
 }
 
 const MATCHSTICK_SQUARE_LINES: Array<{ x1: number; y1: number; x2: number; y2: number; hx: number; hy: number }> = [
@@ -161,6 +169,7 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
   onLeaveLiveRoom,
   onOpenSpanishDeck,
   onLogEvent,
+  registerGamepadActions,
 }) => {
   const isLive = Boolean(liveRoom && liveRoomCode);
   const myLiveSeat = useMemo(
@@ -202,12 +211,23 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
     saveTrucoSession({ options: soloOptions, state: soloState, customHandOrder });
   }, [soloOptions, soloState, customHandOrder]);
   const [dragCardId, setDragCardId] = useState<string | null>(null);
+  const [dragGhostPos, setDragGhostPos] = useState<{ x: number; y: number; card: TrucoState['hands']['south'][number] } | null>(null);
   const [trickDropHover, setTrickDropHover] = useState(false);
   const [peekCardId, setPeekCardId] = useState<string | null>(null);
+  const [gamepadCardIdx, setGamepadCardIdx] = useState<number>(0);
   const [actionBusy, setActionBusy] = useState(false);
   const peekTimerRef = useRef<number | null>(null);
   const peekConsumedRef = useRef(false);
   const calloutTimerRef = useRef<number | null>(null);
+  const dragCleanupRef = useRef<(() => void) | null>(null);
+  const suppressCardClickRef = useRef(false);
+
+  useEffect(() => {
+    return () => {
+      dragCleanupRef.current?.();
+      if (peekTimerRef.current !== null) window.clearTimeout(peekTimerRef.current);
+    };
+  }, []);
 
   const state: TrucoState = useMemo(() => {
     if (isLive && liveRoom) {
@@ -556,13 +576,198 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
     }, 160);
   };
 
-  const endPeek = () => {
+  const endPeek = useCallback(() => {
     if (peekTimerRef.current !== null) {
       window.clearTimeout(peekTimerRef.current);
       peekTimerRef.current = null;
     }
-    if (peekCardId !== null) setPeekCardId(null);
-  };
+    setPeekCardId(null);
+  }, []);
+
+  const isMyTurnRef = useRef(isMyTurn);
+  isMyTurnRef.current = isMyTurn;
+  const actionBusyRef = useRef(actionBusy);
+  actionBusyRef.current = actionBusy;
+  const dispatchActionRef = useRef(dispatchAction);
+  dispatchActionRef.current = dispatchAction;
+  const orderedHandRef = useRef(orderedHand);
+  orderedHandRef.current = orderedHand;
+  const moveHandCardRef = useRef(moveHandCard);
+  moveHandCardRef.current = moveHandCard;
+
+  const handleCardPointerDown = useCallback(
+    (e: React.PointerEvent<HTMLButtonElement>, card: TrucoState['hands']['south'][number]) => {
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      dragCleanupRef.current?.();
+
+      const drag = {
+        cardId: card.id,
+        pointerId: e.pointerId,
+        startX: e.clientX,
+        startY: e.clientY,
+        moved: false,
+        lastSwapAt: 0,
+      };
+      startPeek(card.id);
+
+      const isOverBaza = (clientX: number, clientY: number): boolean => {
+        const el = document.elementFromPoint(clientX, clientY);
+        return Boolean(el?.closest('[data-truco-baza-zone]'));
+      };
+
+      const getHoveredCardId = (clientX: number, clientY: number): string | null => {
+        const el = document.elementFromPoint(clientX, clientY);
+        const cardEl = el?.closest('[data-truco-card-id]') as HTMLElement | null;
+        return cardEl?.dataset.trucoCardId ?? null;
+      };
+
+      const onMove = (ev: PointerEvent) => {
+        if (ev.pointerId !== drag.pointerId) return;
+        const dx = ev.clientX - drag.startX;
+        const dy = ev.clientY - drag.startY;
+        if (!drag.moved) {
+          if (Math.hypot(dx, dy) < 8) return;
+          drag.moved = true;
+          suppressCardClickRef.current = true;
+          endPeek();
+          setDragCardId(drag.cardId);
+          hapticsEngine.pulseCardTap();
+        }
+        setDragGhostPos({ x: ev.clientX, y: ev.clientY, card });
+
+        const overBaza = isMyTurnRef.current && !actionBusyRef.current && isOverBaza(ev.clientX, ev.clientY);
+        setTrickDropHover(overBaza);
+
+        if (!overBaza) {
+          const hoveredId = getHoveredCardId(ev.clientX, ev.clientY);
+          const now = performance.now();
+          if (hoveredId && hoveredId !== drag.cardId && now - drag.lastSwapAt > 65) {
+            drag.lastSwapAt = now;
+            moveHandCardRef.current(drag.cardId, hoveredId);
+          }
+        }
+      };
+
+      const finish = (ev: PointerEvent, cancelled: boolean) => {
+        if (ev.pointerId !== drag.pointerId) return;
+        cleanup();
+        endPeek();
+        setDragCardId(null);
+        setTrickDropHover(false);
+        setDragGhostPos(null);
+
+        if (!cancelled && drag.moved && isMyTurnRef.current && !actionBusyRef.current && isOverBaza(ev.clientX, ev.clientY)) {
+          void dispatchActionRef.current({ kind: 'play', cardId: drag.cardId });
+        }
+        if (drag.moved) {
+          window.setTimeout(() => {
+            suppressCardClickRef.current = false;
+          }, 0);
+        }
+      };
+
+      const onUp = (ev: PointerEvent) => finish(ev, false);
+      const onCancel = (ev: PointerEvent) => finish(ev, true);
+
+      const cleanup = () => {
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+        window.removeEventListener('pointercancel', onCancel);
+        dragCleanupRef.current = null;
+      };
+
+      dragCleanupRef.current = cleanup;
+      window.addEventListener('pointermove', onMove, { passive: true });
+      window.addEventListener('pointerup', onUp);
+      window.addEventListener('pointercancel', onCancel);
+    },
+    [endPeek]
+  );
+
+  // Keep gamepad cursor clamped to hand size
+  useEffect(() => {
+    if (orderedHand.length === 0) {
+      setGamepadCardIdx(0);
+    } else if (gamepadCardIdx >= orderedHand.length) {
+      setGamepadCardIdx(orderedHand.length - 1);
+    }
+  }, [orderedHand.length, gamepadCardIdx]);
+
+  // Register Gamepad controls for Truco
+  useEffect(() => {
+    if (!isActive || !registerGamepadActions) return;
+    registerGamepadActions({
+      primary: () => {
+        if (actionBusy) return;
+        if (mustRespondEnvido) {
+          void dispatchAction({ kind: 'envido_respond', accepted: true });
+        } else if (mustRespondTruco) {
+          void dispatchAction({ kind: 'truco_respond', accepted: true });
+        } else if (state.phase === 'hand_complete') {
+          void dispatchAction({ kind: 'next_hand' });
+        } else if (state.phase === 'match_complete') {
+          void dispatchAction({ kind: 'rematch' });
+        } else if (isMyTurn && orderedHand.length > 0) {
+          const idx = Math.min(gamepadCardIdx, orderedHand.length - 1);
+          void dispatchAction({ kind: 'play', cardId: orderedHand[idx].id });
+        }
+      },
+      secondary: () => {
+        if (actionBusy) return;
+        if (mustRespondEnvido) {
+          void dispatchAction({ kind: 'envido_respond', accepted: false });
+        } else if (mustRespondTruco) {
+          void dispatchAction({ kind: 'truco_respond', accepted: false });
+        } else if (isMyTurn && canEnvidoNow) {
+          void dispatchAction({ kind: 'envido', callType: 'envido' });
+        }
+      },
+      tertiary: () => {
+        if (actionBusy) return;
+        if (mustRespondTruco && nextStakeLevel) {
+          void dispatchAction({ kind: 'truco_call' });
+        } else if (mustRespondEnvido && nextEnvidoChainOptions.length > 0) {
+          void dispatchAction({ kind: 'envido', callType: nextEnvidoChainOptions[0] });
+        } else if (isMyTurn && canFlorNow) {
+          void dispatchAction({ kind: 'flor' });
+        } else if (isMyTurn && canTrucoNow && nextStakeLevel) {
+          void dispatchAction({ kind: 'truco_call' });
+        }
+      },
+      reset: () => {
+        if (actionBusy) return;
+        if (state.phase === 'match_complete') {
+          void dispatchAction({ kind: 'rematch' });
+        } else if (isMyTurn) {
+          void dispatchAction({ kind: 'fold' });
+        }
+      },
+      dpadLeft: () => {
+        if (orderedHand.length === 0) return;
+        setGamepadCardIdx((i) => (i - 1 + orderedHand.length) % orderedHand.length);
+      },
+      dpadRight: () => {
+        if (orderedHand.length === 0) return;
+        setGamepadCardIdx((i) => (i + 1) % orderedHand.length);
+      },
+    });
+  }, [
+    actionBusy,
+    canEnvidoNow,
+    canFlorNow,
+    canTrucoNow,
+    dispatchAction,
+    gamepadCardIdx,
+    isActive,
+    isMyTurn,
+    mustRespondEnvido,
+    mustRespondTruco,
+    nextEnvidoChainOptions,
+    nextStakeLevel,
+    orderedHand,
+    registerGamepadActions,
+    state.phase,
+  ]);
 
   const renderOpponentSeat = (seat: TrucoSeat, compact = false) => {
     const count = isLive && liveRoom ? liveRoom.publicState.handCounts[seat] : state.hands[seat].length;
@@ -802,28 +1007,9 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
                 {seatByPos.left && renderOpponentSeat(seatByPos.left, true)}
               </div>
 
-              {/* Center Baza / Trick Stage (accepts dragged card drops when it is your turn) */}
+              {/* Center Baza / Trick Stage (accepts mouse & touch dragged card drops when it is your turn) */}
               <div
-                onDragOver={(e) => {
-                  if (!isMyTurn || actionBusy || !dragCardId) return;
-                  e.preventDefault();
-                  e.dataTransfer.dropEffect = 'move';
-                  if (!trickDropHover) setTrickDropHover(true);
-                }}
-                onDragLeave={(e) => {
-                  if (!e.currentTarget.contains(e.relatedTarget as Node | null) && trickDropHover) {
-                    setTrickDropHover(false);
-                  }
-                }}
-                onDrop={(e) => {
-                  e.preventDefault();
-                  const droppedCardId = dragCardId || e.dataTransfer.getData('text/plain');
-                  setTrickDropHover(false);
-                  setDragCardId(null);
-                  if (droppedCardId && isMyTurn && !actionBusy) {
-                    void dispatchAction({ kind: 'play', cardId: droppedCardId });
-                  }
-                }}
+                data-truco-baza-zone="true"
                 className={`relative flex min-h-[168px] flex-col items-center justify-center gap-3 rounded-2xl border px-3 py-4 transition-all ${
                   trickDropHover
                     ? 'border-[#F4D898] bg-[#C89B54]/20 ring-2 ring-[#F4D898]/85 shadow-[inset_0_0_28px_rgba(244,216,152,0.18)]'
@@ -1051,49 +1237,38 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
             <div className="flex items-end justify-center gap-2 sm:gap-4 pt-3 pb-1">
               {orderedHand.map((card, idx) => {
                 const isPeeking = peekCardId === card.id;
+                const isDraggingThis = dragCardId === card.id;
                 const tilt = orderedHand.length === 3 ? (idx - 1) * 4 : orderedHand.length === 2 ? (idx === 0 ? -3 : 3) : 0;
                 return (
                   <button
                     key={card.id}
+                    data-truco-card-id={card.id}
                     type="button"
-                    draggable
-                    disabled={!isMyTurn || actionBusy}
-                    aria-label={`${getTrucoCardLabel(card)}${isMyTurn ? ' — click to play, drag to reorder' : ''}`}
-                    onDragStart={(e) => {
-                      e.dataTransfer.setData('text/plain', card.id);
-                      e.dataTransfer.effectAllowed = 'move';
-                      setDragCardId(card.id);
-                    }}
-                    onDragOver={(e) => {
-                      e.preventDefault();
-                      if (dragCardId && dragCardId !== card.id) moveHandCard(dragCardId, card.id);
-                    }}
-                    onDragEnd={() => {
-                      setDragCardId(null);
-                      setTrickDropHover(false);
-                    }}
-                    onPointerDown={() => startPeek(card.id)}
-                    onPointerUp={endPeek}
-                    onPointerCancel={endPeek}
-                    onPointerLeave={endPeek}
+                    aria-disabled={!isMyTurn || actionBusy}
+                    aria-label={`${getTrucoCardLabel(card)}${isMyTurn ? ' — tap or drag up to play, drag sideways to reorder' : ' — drag sideways to reorder, hold to peek'}`}
+                    onPointerDown={(e) => handleCardPointerDown(e, card)}
                     onContextMenu={(e) => e.preventDefault()}
                     onClick={() => {
+                      if (suppressCardClickRef.current) return;
                       if (peekConsumedRef.current) {
                         peekConsumedRef.current = false;
                         return;
                       }
-                      if (isMyTurn) void dispatchAction({ kind: 'play', cardId: card.id });
+                      if (isMyTurn && !actionBusy) void dispatchAction({ kind: 'play', cardId: card.id });
                     }}
                     style={{
                       transform: isPeeking
                         ? 'translateY(-18px) scale(1.06) rotate(0deg)'
                         : `rotate(${tilt}deg)`,
                       zIndex: isPeeking ? 45 : 10 + idx,
+                      touchAction: 'none',
                     }}
-                    className={`relative h-[154px] w-[110px] sm:h-[192px] sm:w-[136px] shrink-0 overflow-hidden rounded-[10px] shadow-[0_14px_30px_rgba(0,0,0,0.52)] transition-transform duration-150 ${
-                      isMyTurn
-                        ? 'cursor-pointer ring-1 ring-[#D4AB60]/50 [@media(hover:hover)]:hover:-translate-y-3 [@media(hover:hover)]:hover:ring-[#F4D898]'
-                        : 'opacity-90 ring-1 ring-[#FAF7F0]/18 cursor-default'
+                    className={`relative h-[154px] w-[110px] sm:h-[192px] sm:w-[136px] shrink-0 select-none overflow-hidden rounded-[10px] shadow-[0_14px_30px_rgba(0,0,0,0.52)] transition-transform duration-150 ${
+                      isDraggingThis
+                        ? 'opacity-35 scale-95 cursor-grabbing'
+                        : isMyTurn
+                          ? 'cursor-grab active:cursor-grabbing ring-1 ring-[#D4AB60]/50 [@media(hover:hover)]:hover:-translate-y-3 [@media(hover:hover)]:hover:ring-[#F4D898]'
+                          : 'opacity-90 ring-1 ring-[#FAF7F0]/18 cursor-grab active:cursor-grabbing'
                     }`}
                   >
                     <div className="origin-top-left scale-[0.625] sm:scale-[0.773] h-[248px] w-[176px]">
@@ -1107,6 +1282,18 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
               {isMyTurn ? 'Tap or drag a card to the felt to play · Drag sideways to arrange' : 'Drag cards to arrange · Hold to peek'}
             </p>
           </div>
+
+          {dragGhostPos && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none fixed z-50 h-[154px] w-[110px] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-[10px] shadow-[0_18px_36px_rgba(0,0,0,0.65)] ring-2 ring-[#F4D898]/85"
+              style={{ left: dragGhostPos.x, top: dragGhostPos.y }}
+            >
+              <div className="origin-top-left scale-[0.625] h-[248px] w-[176px]">
+                <CardFacePlate card={dragGhostPos.card} className="h-full w-full" />
+              </div>
+            </div>
+          )}
 
           {/* Animated Hand / Match Summary Plaque */}
           {(state.phase === 'hand_complete' || state.phase === 'match_complete') && state.lastHandSummary && (

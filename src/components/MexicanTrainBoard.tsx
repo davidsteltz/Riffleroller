@@ -14,7 +14,6 @@ import {
 import { DominoTileVisual } from './DominoVisual';
 import {
   getTilePipSum,
-  isDoubleTile,
   type DominoFinishId,
   type DominoSetId,
   type DominoTileSpec,
@@ -30,7 +29,6 @@ import {
   getLegalMtMoves,
   getMtHandPipTotal,
   getMtMatchLeaders,
-  getMtPlacementDisplayPips,
   getMtTrainLabel,
   getTrainOpenPip,
   startNextMexicanTrainRound,
@@ -63,6 +61,18 @@ import {
   saveMexicanTrainSession,
 } from '../engine/sessionStorage';
 import { SteamTrainCelebration } from './SteamTrainCelebration';
+import { MexicanTrainTrack, type MtTrackLayout } from './MexicanTrainTrack';
+
+const MT_TRACK_LAYOUT_STORAGE_KEY = 'riffleroller-mt-track-layout-v1';
+
+function loadMtTrackLayout(): MtTrackLayout {
+  try {
+    const raw = window.localStorage.getItem(MT_TRACK_LAYOUT_STORAGE_KEY);
+    return raw === 'wrap' ? 'wrap' : 'follow';
+  } catch {
+    return 'follow';
+  }
+}
 
 interface MexicanTrainBoardProps {
   isActive: boolean;
@@ -79,10 +89,16 @@ interface MexicanTrainBoardProps {
   onLeaveLiveRoom?: () => void;
   onSwitchToSandbox?: () => void;
   onLogEvent?: (category: 'Dominoes', summary: string, detail: string) => void;
+  registerGamepadActions?: (actions: {
+    primary: () => void;
+    secondary: () => void;
+    tertiary: () => void;
+    reset: () => void;
+    dpadLeft?: () => void;
+    dpadRight?: () => void;
+  }) => void;
 }
 
-const LANE_TILE_W = 28;
-const LANE_TILE_H = 56;
 const RACK_TILE_W = 40;
 const RACK_TILE_H = 80;
 
@@ -116,6 +132,7 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
   onLeaveLiveRoom,
   onSwitchToSandbox,
   onLogEvent,
+  registerGamepadActions,
 }) => {
   const isLive = Boolean(liveRoom);
   const isConnectingLive = Boolean(liveRoomCode && !liveRoom);
@@ -169,6 +186,8 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
   const [doubleBlankFifty, setDoubleBlankFifty] = useState<boolean>(
     () => initialSavedMtRef.current?.state.options.doubleBlankFifty ?? false
   );
+  const [trackLayout, setTrackLayout] = useState<MtTrackLayout>(loadMtTrackLayout);
+  const [targetTrainIdx, setTargetTrainIdx] = useState(0);
   const [actionBusy, setActionBusy] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [copiedCode, setCopiedCode] = useState(false);
@@ -191,6 +210,14 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
   useEffect(() => {
     saveMexicanTrainSession({ state: soloState, rackSortMode, customHandOrder });
   }, [soloState, rackSortMode, customHandOrder]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(MT_TRACK_LAYOUT_STORAGE_KEY, trackLayout);
+    } catch {
+      // Ignore storage quota / privacy mode errors
+    }
+  }, [trackLayout]);
 
   // Sync solo set changes only when user switches set cleanly outside a live room
   const prevSetIdRef = useRef<DominoSetId>(setId);
@@ -709,6 +736,81 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
   const canDrawNow = isMyTurn && !state.hasDrawnThisTurn && state.boneyardCount > 0;
   const leaders = getMtMatchLeaders(state.scores);
 
+  // Register Gamepad controls for Mexican Train
+  useEffect(() => {
+    if (!isActive || !registerGamepadActions) return;
+    registerGamepadActions({
+      primary: () => {
+        if (actionBusy) return;
+        if (state.phase === 'round_complete' || state.phase === 'match_complete') {
+          if (!isLive || isHost) void handleAdvanceRoundOrNewMatch();
+          return;
+        }
+        if (!isMyTurn) return;
+        if (selectedTileId && validTrainsForSelected.size > 0) {
+          const trains = Array.from(validTrainsForSelected);
+          const target = trains[targetTrainIdx % trains.length];
+          void handlePlayTileOnTrain(selectedTileId, target);
+        } else if (legalMoves.length > 0) {
+          setSelectedTileId(legalMoves[0].tileId);
+          setTargetTrainIdx(0);
+        } else if (canDrawNow) {
+          void handleDraw();
+        } else if (canPassNow) {
+          void handlePass();
+        }
+      },
+      secondary: () => {
+        if (actionBusy) return;
+        if (canDrawNow) void handleDraw();
+        else if (canPassNow) void handlePass();
+      },
+      tertiary: () => {
+        if (validTrainsForSelected.size > 1) {
+          setTargetTrainIdx((i) => i + 1);
+        }
+      },
+      reset: () => {
+        setCustomHandOrder([]);
+        setRackSortMode((m) => (m === 'pips' ? 'suit' : 'pips'));
+      },
+      dpadLeft: () => {
+        const playable = myHand.filter((t) => legalTileIds.has(t.id));
+        if (playable.length === 0) return;
+        const cur = selectedTileId ? playable.findIndex((t) => t.id === selectedTileId) : 0;
+        setSelectedTileId(playable[(cur - 1 + playable.length) % playable.length].id);
+        setTargetTrainIdx(0);
+      },
+      dpadRight: () => {
+        const playable = myHand.filter((t) => legalTileIds.has(t.id));
+        if (playable.length === 0) return;
+        const cur = selectedTileId ? playable.findIndex((t) => t.id === selectedTileId) : -1;
+        setSelectedTileId(playable[(cur + 1) % playable.length].id);
+        setTargetTrainIdx(0);
+      },
+    });
+  }, [
+    actionBusy,
+    canDrawNow,
+    canPassNow,
+    handleAdvanceRoundOrNewMatch,
+    handleDraw,
+    handlePass,
+    handlePlayTileOnTrain,
+    isActive,
+    isHost,
+    isLive,
+    isMyTurn,
+    legalMoves,
+    legalTileIds,
+    myHand,
+    registerGamepadActions,
+    selectedTileId,
+    state.phase,
+    targetTrainIdx,
+    validTrainsForSelected,
+  ]);
+
   if (isConnectingLive) {
     return (
       <div className="flex min-h-[340px] flex-col items-center justify-center gap-4 px-4 py-12 text-center">
@@ -1015,6 +1117,43 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
           </div>
         )}
 
+      {/* Track View Toggle */}
+      <div className="flex flex-wrap items-center justify-between gap-2 px-0.5">
+        <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#A8B6AE]">
+          5 Train Tracks · {trackLayout === 'follow' ? 'Auto-follows active end' : 'Bends back in alternating rows'}
+        </span>
+        <div
+          role="group"
+          aria-label="Train layout mode"
+          className="inline-flex overflow-hidden rounded-md border border-[#FAF7F0]/14 bg-black/40 p-0.5"
+        >
+          <button
+            type="button"
+            aria-pressed={trackLayout === 'follow'}
+            onClick={() => setTrackLayout('follow')}
+            className={`rounded px-2.5 py-1 text-[11px] font-medium transition-colors ${
+              trackLayout === 'follow'
+                ? 'bg-[#C89B54]/24 text-[#F4D898]'
+                : 'text-[#B9C8C0] hover:text-[#FAF7F0]'
+            }`}
+          >
+            Follow Tail
+          </button>
+          <button
+            type="button"
+            aria-pressed={trackLayout === 'wrap'}
+            onClick={() => setTrackLayout('wrap')}
+            className={`rounded px-2.5 py-1 text-[11px] font-medium transition-colors ${
+              trackLayout === 'wrap'
+                ? 'bg-[#C89B54]/24 text-[#F4D898]'
+                : 'text-[#B9C8C0] hover:text-[#FAF7F0]'
+            }`}
+          >
+            Table Wrap
+          </button>
+        </div>
+      </div>
+
       {/* 5 Train Lanes */}
       <div className="space-y-2.5" aria-label="Mexican Train lanes">
         {orderedLanes.map((trainId) => {
@@ -1025,8 +1164,6 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
           const isDoubleTarget = state.pendingDouble?.trainId === trainId;
           const isPlayableTarget = validTrainsForSelected.has(trainId);
           const isDropHovered = isPlayableTarget && dragHoverTrainId === trainId;
-
-          let prevPip = state.enginePip;
 
           return (
             <div
@@ -1085,51 +1222,22 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
                 )}
               </div>
 
-              <div className="flex items-center gap-1 overflow-x-auto pb-1 scrollbar-none">
-                {/* Tiny anchor badge showing hub connection */}
-                <span
-                  aria-hidden="true"
-                  className="mr-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded border border-[#C89B54]/45 bg-black/45 font-mono text-[11px] text-[#F4D898]"
-                >
-                  {state.enginePip}
-                </span>
-
-                {placements.length === 0 ? (
-                  <span className="px-2 text-[11px] italic text-[#8FA096]">
-                    No tiles played yet — matches {state.enginePip}
-                  </span>
-                ) : (
-                  placements.map((placement, idx) => {
-                    const display = getMtPlacementDisplayPips(placement, prevPip);
-                    prevPip = placement.openPip;
-                    const dbl = isDoubleTile(placement.tile);
-                    return (
-                      <div
-                        key={`${placement.tile.id}-${idx}`}
-                        className="relative flex shrink-0 items-center justify-center"
-                        style={{
-                          width: dbl ? LANE_TILE_W : LANE_TILE_H,
-                          height: dbl ? LANE_TILE_H : LANE_TILE_W,
-                        }}
-                        title={`${placement.tile.a}·${placement.tile.b} (${MT_SEAT_META[placement.playedBy].label})`}
-                      >
-                        <div className={dbl ? '' : '-rotate-90'}>
-                          <DominoTileVisual
-                            tile={{
-                              id: placement.tile.id,
-                              a: display.leftPip,
-                              b: display.rightPip,
-                            }}
-                            finishId={finishId}
-                            widthPx={LANE_TILE_W}
-                            heightPx={LANE_TILE_H}
-                          />
-                        </div>
-                      </div>
-                    );
-                  })
-                )}
-              </div>
+              <MexicanTrainTrack
+                placements={placements}
+                enginePip={state.enginePip}
+                openPip={openPip}
+                finishId={finishId}
+                layout={trackLayout}
+                isPlayableTarget={isPlayableTarget}
+                isDropHovered={isDropHovered}
+                draggingTileId={draggingTileId}
+                isDoubleTarget={isDoubleTarget}
+                onQuickPlay={
+                  isPlayableTarget && !actionBusy
+                    ? () => void handlePlayOnTrain(trainId)
+                    : undefined
+                }
+              />
             </div>
           );
         })}
