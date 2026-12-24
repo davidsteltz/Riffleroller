@@ -229,7 +229,7 @@ export const CardBackArt: React.FC<CardBackProps> = ({ deckType, className = '',
         <RRMonogramMark
           variant="card-deboss"
           backingColor={meta.medallionBacking}
-          className="h-[7.5%] w-auto aspect-square"
+          className="h-[9%] w-auto aspect-square"
         />
       </div>
 

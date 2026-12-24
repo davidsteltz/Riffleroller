@@ -626,35 +626,22 @@ export const RRMonogramMark: React.FC<RRMonogramMarkProps> = ({
             strokeOpacity="0.72"
           />
 
-          {/* Exact Ace of Spades RR cipher pressed into the floor of the dyed stock */}
-          <g transform="translate(-0.7, -0.85)" opacity="0.52">
-            <RRCipherGlyph
-              x={19.5}
-              y={16.6}
-              width={61}
-              height={66.8}
-              fill="#000000"
-            />
-          </g>
-          <g transform="translate(0.45, 0.55)" opacity="0.16">
-            <RRCipherGlyph
-              x={19.5}
-              y={16.6}
-              width={61}
-              height={66.8}
-              fill="#F0DCA6"
-            />
-          </g>
-          <RRCipherGlyph
-            x={19.5}
-            y={16.6}
-            width={61}
-            height={66.8}
-            fill={`url(#${glyphFoilId})`}
-            opacity={0.92}
+          {/* Hot-stamped embossed antique gold-foil RR pressed into the floor of the dyed stock */}
+          <image
+            href={rrMonogramGoldFoil}
+            x="17.5"
+            y="16.5"
+            width="65"
+            height="66.2"
+            preserveAspectRatio="xMidYMid meet"
+            opacity="0.93"
+            style={{
+              filter:
+                'drop-shadow(-0.6px -0.8px 0.5px rgba(0,0,0,0.68)) drop-shadow(0.5px 0.6px 0.4px rgba(240,220,166,0.22))',
+            }}
           />
 
-          {/* Gentle cavity light falloff unifying the cipher with the recessed stock */}
+          {/* Gentle cavity light falloff unifying the embossed foil with the recessed stock */}
           <circle cx="50" cy="50" r="45.5" fill={`url(#${glyphShadeId})`} />
         </g>
       </svg>
