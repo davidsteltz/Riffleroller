@@ -364,7 +364,7 @@ export const LiveDominoModal: React.FC<LiveDominoModalProps> = ({
           <div
             role="status"
             aria-live="polite"
-            className="mt-4 rounded-md border border-[#5AA882]/45 bg-[#163125]/80 px-3 py-2 text-xs text-[#C7F0D9]"
+            className="mt-4 rounded-md border border-[#C89B54]/45 bg-[#241A12]/85 px-3 py-2 text-xs text-[#F4D898]"
           >
             {statusMsg}
           </div>

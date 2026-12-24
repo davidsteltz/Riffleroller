@@ -142,7 +142,7 @@ export const PrivacyPolicy: React.FC<PrivacyPolicyProps> = ({ onBack, onReturnTo
               <span>Information We Process When You Sign In</span>
             </h2>
             <p>
-              Sign-in is completely optional and serves only two functional purposes: <strong>preserving your personal parlor state across devices</strong> (table finishes, sound/haptic preferences, Ledger Notes, and bound Chapbook broadsides) and <strong>multiplayer seat identification</strong> in Live Euchre.
+              Sign-in is completely optional and serves only two functional purposes: <strong>preserving your personal parlor state across devices</strong> (table finishes, sound/haptic preferences, saved Tarot spread presets, Ledger Notes, and bound Chapbook broadsides) and <strong>multiplayer seat identification</strong> in Live Euchre, Live Truco, and Live Mexican Train rooms.
             </p>
             <ul className="list-disc space-y-2 pl-5 text-xs sm:text-sm text-[#C9C2B2]">
               <li>
@@ -169,6 +169,9 @@ export const PrivacyPolicy: React.FC<PrivacyPolicyProps> = ({ onBack, onReturnTo
                 <strong>Table &amp; Audio Preferences:</strong> Table theme (Emerald, Midnight, Saddle, Claret, Smoked, Cognac), deck-matching switch, audio volume and mute settings, touch/gamepad haptics intensity, tarot reversals, polyhedral dice craft finish (Ivory, Brass, Obsidian, Mixed), and foyer return preferences.
               </li>
               <li>
+                <strong>Custom Tarot Spread Presets:</strong> Any custom divination spread position labels and presets you choose to save.
+              </li>
+              <li>
                 <strong>Parlor Ledger Notes:</strong> Up to 50 spread readings, character hunches, and story notes you manually choose to record.
               </li>
               <li>
@@ -181,17 +184,17 @@ export const PrivacyPolicy: React.FC<PrivacyPolicyProps> = ({ onBack, onReturnTo
           <section className="space-y-3">
             <h2 className="font-display text-xl font-semibold text-[#FAF5E8] flex items-center gap-2">
               <span className="font-mono text-xs uppercase tracking-[0.14em] text-[#CFA962]">04.</span>
-              <span>Multiplayer &amp; Live Euchre Privacy</span>
+              <span>Multiplayer Room Privacy</span>
             </h2>
             <p>
-              In Live Euchre multiplayer rooms:
+              In Live Euchre, Live Truco, and Live Mexican Train multiplayer rooms:
             </p>
             <ul className="list-disc space-y-2 pl-5 text-xs sm:text-sm text-[#C9C2B2]">
               <li>
-                <strong>Publicly Visible to Room Players:</strong> Only your public parlor handle (e.g., “Jane”), your seat position (South, West, North, or East), and live turn moves (card bids, cards played) are shared with other players at the table.
+                <strong>Publicly Visible to Room Players:</strong> Only your public parlor handle (e.g., “Jane”), your seat position (South, West, North, or East), and live turn moves (bids, calls, cards or dominoes played) are shared with other players at the table.
               </li>
               <li>
-                <strong>Never Disclosed:</strong> Your email address, account password, personal Ledger Notes, Chapbook entries, and table settings are <em>never</em> written to public room documents and are never visible to other players or the public lobby.
+                <strong>Never Disclosed:</strong> Your email address, account password, personal Ledger Notes, custom Tarot spreads, Chapbook entries, and table settings are <em>never</em> written to public room documents and are never visible to other players or the public lobby.
               </li>
             </ul>
           </section>
@@ -203,7 +206,7 @@ export const PrivacyPolicy: React.FC<PrivacyPolicyProps> = ({ onBack, onReturnTo
               <span>Local Storage &amp; Cookies</span>
             </h2>
             <p>
-              Riffleroller uses browser <code className="font-mono text-xs text-[#E6C580]">localStorage</code> solely for functional, essential app operations: saving your active card table arrangement, local dice tray pool, audio volume, and offline cache of your notes. We do not use marketing cookies, tracking pixels, or third-party advertising cookies.
+              Riffleroller uses browser <code className="font-mono text-xs text-[#E6C580]">localStorage</code> solely for functional, essential app operations: saving your active card table arrangement, local dice tray pool, solo Euchre/Truco/Dominoes/Mexican Train sessions, active multiplayer room codes, audio volume, custom Tarot spread presets, and an offline cache of your notes. We do not use marketing cookies, tracking pixels, or third-party advertising cookies.
             </p>
           </section>
 

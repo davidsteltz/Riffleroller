@@ -51,6 +51,7 @@ import type { ParlorUserIdentity } from '../engine/parlorAuth';
 import { type TableThemeId } from '../engine/tableThemes';
 import { soundEngine } from '../engine/soundEngine';
 import { hapticsEngine } from '../engine/hapticsEngine';
+import { loadTrucoSession, saveTrucoSession } from '../engine/sessionStorage';
 import { CardBackArt, CardFacePlate } from './CardVisual';
 import { TableFrame } from './TableFrame';
 
@@ -65,7 +66,7 @@ interface TrucoTableProps {
   onOpenLiveLobby?: () => void;
   onLeaveLiveRoom?: () => void;
   onOpenSpanishDeck?: () => void;
-  onLogEvent: (category: 'Card Draw' | 'Deck Shuffle', summary: string, detail: string) => void;
+  onLogEvent: (category: 'Truco', summary: string, detail: string) => void;
 }
 
 const MATCHSTICK_SQUARE_LINES: Array<{ x1: number; y1: number; x2: number; y2: number; hx: number; hy: number }> = [
@@ -172,18 +173,34 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
   const perspectiveSeat: TrucoSeat = myLiveSeat ?? 'south';
   const isLiveHost = Boolean(isLive && liveRoom && parlorIdentity && liveRoom.hostUid === parlorIdentity.uid);
 
-  const [soloOptions, setSoloOptions] = useState<TrucoOptions>({
-    format: '1v1',
-    targetScore: 30,
-    florEnabled: false,
-  });
-  const [soloState, setSoloState] = useState<TrucoState>(() =>
-    createTrucoMatch({ format: '1v1', targetScore: 30, florEnabled: false })
+  const initialSavedTrucoRef = useRef<ReturnType<typeof loadTrucoSession> | undefined>(undefined);
+  if (initialSavedTrucoRef.current === undefined) {
+    initialSavedTrucoRef.current = loadTrucoSession();
+  }
+  const [soloOptions, setSoloOptions] = useState<TrucoOptions>(
+    () =>
+      initialSavedTrucoRef.current?.options ?? {
+        format: '1v1',
+        targetScore: 30,
+        florEnabled: false,
+      }
+  );
+  const [soloState, setSoloState] = useState<TrucoState>(
+    () =>
+      initialSavedTrucoRef.current?.state ??
+      createTrucoMatch({ format: '1v1', targetScore: 30, florEnabled: false })
   );
   const [soloCallouts, setSoloCallouts] = useState<Partial<Record<TrucoSeat, string>>>({});
   const [rulesOpen, setRulesOpen] = useState(false);
   const [copiedCode, setCopiedCode] = useState(false);
-  const [customHandOrder, setCustomHandOrder] = useState<string[]>([]);
+  const [customHandOrder, setCustomHandOrder] = useState<string[]>(
+    () => initialSavedTrucoRef.current?.customHandOrder ?? []
+  );
+
+  // Persist solo Truco match & custom hand order across refreshes
+  useEffect(() => {
+    saveTrucoSession({ options: soloOptions, state: soloState, customHandOrder });
+  }, [soloOptions, soloState, customHandOrder]);
   const [dragCardId, setDragCardId] = useState<string | null>(null);
   const [trickDropHover, setTrickDropHover] = useState(false);
   const [peekCardId, setPeekCardId] = useState<string | null>(null);
@@ -454,10 +471,10 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
         hapticsEngine.pulseCardTap();
         setSoloState((prev) => playTrucoCard(prev, 'south', action.cardId));
       } else if (action.kind === 'next_hand') {
-        onLogEvent('Card Draw', 'Truco Next Hand', `Hand ${soloState.handNumber + 1} dealt`);
+        onLogEvent('Truco', 'Truco Next Hand', `Hand ${soloState.handNumber + 1} dealt`);
         setSoloState((prev) => dealTrucoHand(prev, Math.random, true));
       } else if (action.kind === 'rematch') {
-        onLogEvent('Deck Shuffle', 'New Truco Match', `${soloOptions.format} to ${soloOptions.targetScore}`);
+        onLogEvent('Truco', 'New Truco Match', `${soloOptions.format} to ${soloOptions.targetScore}`);
         setSoloState(createTrucoMatch(soloOptions));
       }
     },

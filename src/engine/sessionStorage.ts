@@ -5,11 +5,13 @@ import type { HistoryEntry } from '../components/Overlays';
 import type { EuchreState } from './euchreEngine';
 import type { DominoTableState, DominoTileSpec } from './dominoEngine';
 import type { MtState } from './mexicanTrainEngine';
+import type { TrucoOptions, TrucoState } from './trucoEngine';
 import { ALL_SPREAD_LAYOUTS, type SpreadLayout } from './tarotSpreads';
 
 const CARD_STATE_KEY = 'riffleroller-card-session-v1';
 const DICE_STATE_KEY = 'riffleroller-dice-session-v1';
 const EUCHRE_STATE_KEY = 'riffleroller-euchre-session-v1';
+const TRUCO_STATE_KEY = 'riffleroller-truco-session-v1';
 const DOMINO_STATE_KEY = 'riffleroller-domino-session-v1';
 const MEXICAN_TRAIN_STATE_KEY = 'riffleroller-mexican-train-session-v1';
 const DOMINO_MT_VIEW_KEY = 'riffleroller-domino-mt-view-v1';
@@ -190,6 +192,7 @@ export function loadHistoryEntries(): HistoryEntry[] {
             e.category === 'Deck Shuffle' ||
             e.category === 'Dice Roll' ||
             e.category === 'Euchre' ||
+            e.category === 'Truco' ||
             e.category === 'Dominoes') &&
           typeof e.summary === 'string' &&
           typeof e.detail === 'string'
@@ -282,6 +285,7 @@ export function saveDominoSession(state: DominoTableState): void {
 export interface SavedMexicanTrainSession {
   state: MtState;
   rackSortMode: 'pips' | 'suit';
+  customHandOrder?: string[];
 }
 
 const VALID_DOMINO_SETS = new Set<string>(['double-6', 'double-9', 'double-12']);
@@ -352,9 +356,13 @@ export function loadMexicanTrainSession(): SavedMexicanTrainSession | null {
     if (!Array.isArray(trains.mexican)) return null;
 
     const rackSortMode = rec.rackSortMode === 'suit' ? 'suit' : 'pips';
+    const customHandOrder = Array.isArray(rec.customHandOrder)
+      ? rec.customHandOrder.filter((id): id is string => typeof id === 'string')
+      : [];
     return {
       state: candidateState as unknown as MtState,
       rackSortMode,
+      customHandOrder,
     };
   } catch {
     return null;
@@ -382,6 +390,71 @@ export function loadDominoMtRulesView(): boolean {
 export function saveDominoMtRulesView(showRulesBoard: boolean): void {
   try {
     window.localStorage.setItem(DOMINO_MT_VIEW_KEY, showRulesBoard ? '1' : '0');
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+export interface SavedTrucoSession {
+  options: TrucoOptions;
+  state: TrucoState;
+  customHandOrder?: string[];
+}
+
+const VALID_TRUCO_FORMATS = new Set<string>(['1v1', '2v2']);
+
+export function loadTrucoSession(): SavedTrucoSession | null {
+  try {
+    const raw = window.localStorage.getItem(TRUCO_STATE_KEY);
+    if (!raw || raw.length > 96_000) return null;
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+    const rec = parsed as Record<string, unknown>;
+    const candidateState = rec.state as Record<string, unknown> | undefined;
+    const candidateOptions = rec.options as Record<string, unknown> | undefined;
+    if (!candidateState || typeof candidateState !== 'object' || Array.isArray(candidateState)) {
+      return null;
+    }
+    if (!candidateOptions || typeof candidateOptions !== 'object') return null;
+    if (!VALID_TRUCO_FORMATS.has(String(candidateOptions.format))) return null;
+    if (candidateOptions.targetScore !== 15 && candidateOptions.targetScore !== 30) return null;
+    if (
+      typeof candidateState.handNumber !== 'number' ||
+      !Number.isFinite(candidateState.handNumber) ||
+      typeof candidateState.phase !== 'string' ||
+      !candidateState.hands ||
+      typeof candidateState.hands !== 'object' ||
+      !candidateState.scores ||
+      typeof candidateState.scores !== 'object'
+    ) {
+      return null;
+    }
+    const hands = candidateState.hands as Record<string, unknown>;
+    for (const seat of ['south', 'west', 'north', 'east']) {
+      if (hands[seat] !== undefined && (!Array.isArray(hands[seat]) || !hands[seat].every(isValidCard))) {
+        return null;
+      }
+    }
+    const customHandOrder = Array.isArray(rec.customHandOrder)
+      ? rec.customHandOrder.filter((id): id is string => typeof id === 'string')
+      : [];
+    return {
+      options: {
+        format: candidateOptions.format as TrucoOptions['format'],
+        targetScore: candidateOptions.targetScore as TrucoOptions['targetScore'],
+        florEnabled: Boolean(candidateOptions.florEnabled),
+      },
+      state: candidateState as unknown as TrucoState,
+      customHandOrder,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function saveTrucoSession(session: SavedTrucoSession): void {
+  try {
+    window.localStorage.setItem(TRUCO_STATE_KEY, JSON.stringify(session));
   } catch {
     // Ignore storage quota errors
   }

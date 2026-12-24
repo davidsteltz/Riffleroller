@@ -80,9 +80,9 @@ const DOORWAYS: Array<{
     id: 'cards',
     numeral: 'II',
     title: 'Card Table',
-    subtitle: 'Riffle, Cut & Deal',
+    subtitle: 'Tarot, Euchre & Truco',
     description:
-      'Riffle-shuffle four historic editions leaf by leaf, cut by hand, and press broadsides.',
+      'Shuffle four bespoke decks, cast Tarot spreads, or play solo and live Euchre and Truco.',
     actionLabel: 'Take a Seat',
     shortcut: '2',
     renderEmblem: () => <CardTableEmblem />,
@@ -91,9 +91,9 @@ const DOORWAYS: Array<{
     id: 'dominoes',
     numeral: 'III',
     title: 'Domino Table',
-    subtitle: 'Bone, Ivory & Topple',
+    subtitle: 'Mexican Train & Sandbox',
     description:
-      'Shuffle the boneyard face-down, align tiles with subtle magnetic snap, or build toppling trails.',
+      'Play solo or live Mexican Train, shuffle the boneyard, or build toppling trails on baize.',
     actionLabel: 'Arrange Bones',
     shortcut: '3',
     renderEmblem: () => <DominoTableEmblem />,

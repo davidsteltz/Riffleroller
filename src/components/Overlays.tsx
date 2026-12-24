@@ -35,7 +35,7 @@ const DRAWER_WALNUT_GRAIN = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3
 export interface HistoryEntry {
   id: string;
   timestamp: string;
-  category: 'Card Draw' | 'Deck Shuffle' | 'Dice Roll' | 'Euchre' | 'Dominoes';
+  category: 'Card Draw' | 'Deck Shuffle' | 'Dice Roll' | 'Euchre' | 'Truco' | 'Dominoes';
   summary: string;
   detail: string;
 }
