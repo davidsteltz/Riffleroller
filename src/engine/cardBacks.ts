@@ -46,7 +46,7 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
     shortName: 'Guilloché',
     deckOrigin: 'standard',
     originLabel: 'Standard 52',
-    subtitle: 'Engraved Prussian-blue lathe rosettes on cream stock',
+    subtitle: 'Watermarked cream stock, blue lathework & gold foil',
     swatchHex: '#142B47',
   },
   marbled: {
@@ -55,7 +55,7 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
     shortName: 'Marbled',
     deckOrigin: 'standard',
     originLabel: 'Standard 52',
-    subtitle: 'Hand-marbled sage, slate teal & antique brass veins',
+    subtitle: 'Hand-marbled sage, peacock mineral flecks & brass',
     swatchHex: '#35534B',
   },
 
@@ -75,7 +75,7 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
     shortName: 'Azulejo',
     deckOrigin: 'spanish',
     originLabel: 'Spanish 48',
-    subtitle: 'Iberian cobalt & burnt-ochre ceramic star-rosettes',
+    subtitle: 'Kiln-glazed cobalt & ochre ceramic star-rosettes',
     swatchHex: '#164682',
   },
   courtyard: {
@@ -84,8 +84,8 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
     shortName: 'Ironwork',
     deckOrigin: 'spanish',
     originLabel: 'Spanish 48',
-    subtitle: 'Andalusian wrought-iron lattice on terracotta crimson',
-    swatchHex: '#6D2416',
+    subtitle: 'Burnished-bronze ironwork over earthy terracotta',
+    swatchHex: '#9C4B26',
   },
 
   // Deck 3: Euchre 24
@@ -104,7 +104,7 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
     shortName: 'Star Chart',
     deckOrigin: 'euchre',
     originLabel: 'Euchre 24',
-    subtitle: 'Engraved gold meridian arcs & constellations on navy',
+    subtitle: 'Gold constellations over atmospheric deep-space nebulae',
     swatchHex: '#0C1A34',
   },
   damask: {
@@ -133,7 +133,7 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
     shortName: 'Armillary',
     deckOrigin: 'tarot',
     originLabel: 'Tarot 78',
-    subtitle: 'Interlocking brass celestial rings & mirrored crescents',
+    subtitle: 'Hammered gold-foil celestial rings on midnight linen',
     swatchHex: '#0B1324',
   },
   botanical: {
@@ -142,7 +142,7 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
     shortName: 'Botanical',
     deckOrigin: 'tarot',
     originLabel: 'Tarot 78',
-    subtitle: 'Gilded olive, laurel & wildflower symmetrical knotwork',
+    subtitle: 'Gilded knotwork, dainty vines & muted wildflower blossoms',
     swatchHex: '#1D2216',
   },
 };

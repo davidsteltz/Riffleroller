@@ -111,15 +111,15 @@ const BACK_SPECIMENS: Array<{
     deckType: 'standard',
     backId: 'guilloche',
     title: 'Guilloché Banknote',
-    subtitle: 'Standard 52 Variant · Prussian-blue lathework on cream stock',
-    note: 'Intricate 19th-century banknote rose-engine guilloché rosettes and interwoven sinusoidal wave ribbons printed in deep Prussian blue over warm linen paper with antique-brass hairlines.',
+    subtitle: 'Standard 52 Variant · Watermarked rag stock & gold foil',
+    note: 'Intricate 19th-century banknote rose-engine guilloché rosettes printed in deep Prussian blue over watermarked cotton stock, finished with translucent treasury seals and hot-stamped antique gold foil.',
   },
   {
     deckType: 'standard',
     backId: 'marbled',
     title: 'Marbled Endpaper',
-    subtitle: 'Standard 52 Variant · Nonpareil sage, slate teal & brass',
-    note: 'Symmetrical hand-marbled bookbinder peacock endpaper with organic combed swirls of forest sage, slate teal, warm ivory, and fine antique-brass veining.',
+    subtitle: 'Standard 52 Variant · Peacock mineral flecks & antique brass',
+    note: 'Symmetrical hand-marbled bookbinder peacock endpaper with organic combed swirls of forest sage, deep peacock-blue and emerald mineral flecks, warm ivory, and fine antique-brass veining.',
   },
   {
     deckType: 'spanish',
@@ -132,15 +132,15 @@ const BACK_SPECIMENS: Array<{
     deckType: 'spanish',
     backId: 'azulejo',
     title: 'Azulejo Tilework',
-    subtitle: 'Spanish 48 Variant · Cobalt & burnt-ochre Iberian ceramics',
-    note: 'Repeating eight-pointed star rosettes and Moorish diamond tracery in cobalt blue, burnt ochre, and aged cream ivory with matching floral corner tile medallions.',
+    subtitle: 'Spanish 48 Variant · Kiln-glazed cobalt & ochre ceramics',
+    note: 'Repeating eight-pointed star rosettes and Moorish diamond tracery in cobalt blue, burnt ochre, and aged cream ivory, finished with symmetrical kiln-glaze sheen, ceramic bevel light, and fine craquelure.',
   },
   {
     deckType: 'spanish',
     backId: 'courtyard',
     title: 'Courtyard Iron',
-    subtitle: 'Spanish 48 Variant · Andalusian grille on terracotta',
-    note: 'Symmetrical wrought-iron scroll lattice engraved in dark bronze-black ink with antique-gold highlights over a deep terracotta-crimson woodblock ground.',
+    subtitle: 'Spanish 48 Variant · Shimmering bronze grille on terracotta',
+    note: 'Symmetrical Andalusian wrought-iron scroll lattice forged in dark iron with luminous burnished-bronze highlights set cleanly against a warm, sun-baked earthy terracotta stucco ground.',
   },
   {
     deckType: 'euchre',
@@ -153,8 +153,8 @@ const BACK_SPECIMENS: Array<{
     deckType: 'euchre',
     backId: 'observatory',
     title: 'Brass Observatory',
-    subtitle: 'Euchre 24 Variant · Meridian arcs & star-chart on navy',
-    note: 'Parlor astronomy engraving inspired by tarnished brass refractors and celestial globes, featuring graduated degree rings, twin ecliptic orbits, and mirrored constellations.',
+    subtitle: 'Euchre 24 Variant · Constellations over deep-space nebulae',
+    note: 'Parlor astronomy engraving pairing sleek tarnished-brass meridian arcs, ecliptic orbits, and mirrored constellations over atmospheric deep-space nebulae and distant spiral galaxies.',
   },
   {
     deckType: 'euchre',
@@ -174,15 +174,15 @@ const BACK_SPECIMENS: Array<{
     deckType: 'tarot',
     backId: 'armillary',
     title: 'Armillary Astrolabe',
-    subtitle: 'Tarot 78 Variant · Interlocking brass rings & twin crescents',
-    note: 'Rotationally symmetrical armillary sphere with graduated zodiacal rings, mirrored solar rays, and lunar crescents radiating from a central faceted star over velvet slate-indigo.',
+    subtitle: 'Tarot 78 Variant · Hot-stamped gold foil on midnight linen',
+    note: 'Rotationally symmetrical armillary sphere stamped in hammered antique gold foil with graduated zodiacal rings, mirrored solar rays, and lunar crescents over embossed midnight celestial linen.',
   },
   {
     deckType: 'tarot',
     backId: 'botanical',
     title: 'Botanical Knotwork',
-    subtitle: 'Tarot 78 Variant · Gilded olive, laurel & wildflower weave',
-    note: 'Mirrored woodblock garlands of olive sprigs, laurel leaves, and wildflower stems woven into an heirloom symmetrical knotwork border around the recessed center monogram.',
+    subtitle: 'Tarot 78 Variant · Wildflower blossoms & trailing vines',
+    note: 'Mirrored woodblock garlands of olive sprigs, laurel leaves, dainty trailing vines, and muted dusty-rose, periwinkle, and ochre wildflower blossoms woven into an heirloom symmetrical knotwork border.',
   },
 ];
 
@@ -862,8 +862,9 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         })),
     }));
 
+    const armillaryBack = backs.find((b) => b.kind === 'back' && b.backId === 'armillary') ?? backs[0];
     const heroFan: ExhibitionItem[] = [
-      backs[2],
+      armillaryBack,
       {
         kind: 'card',
         id: `hero-${findEsp('Oros', 1).id}`,
