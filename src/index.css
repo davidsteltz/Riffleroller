@@ -450,7 +450,7 @@
   transition: color 320ms cubic-bezier(0.22, 1, 0.36, 1), transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.foyer-doorway:is(:hover, :focus-visible, [data-selected="true"]) .foyer-emblem-svg {
+.foyer-doorway:is(:hover, :focus-visible, :has(:focus-visible), [data-selected="true"]) .foyer-emblem-svg {
   color: #f6dfa0;
   transform: scale(1.03);
 }
@@ -466,7 +466,7 @@
   transform-origin: 160px 62px;
   transform: scale(0.82);
 }
-.foyer-doorway:is(:hover, :focus-visible, [data-selected="true"]) .foyer-gallery-glow {
+.foyer-doorway:is(:hover, :focus-visible, :has(:focus-visible), [data-selected="true"]) .foyer-gallery-glow {
   opacity: 0.95;
   transform: scale(1.22);
 }
@@ -474,7 +474,7 @@
 .foyer-gallery-lantern {
   transform-origin: 160px 28px;
 }
-.foyer-doorway:is(:hover, :focus-visible, [data-selected="true"]) .foyer-gallery-lantern {
+.foyer-doorway:is(:hover, :focus-visible, :has(:focus-visible), [data-selected="true"]) .foyer-gallery-lantern {
   transform: rotate(-7deg);
 }
 
@@ -483,7 +483,7 @@
   transform-origin: 160px 62px;
   transform: scale(0.92);
 }
-.foyer-doorway:is(:hover, :focus-visible, [data-selected="true"]) .foyer-gallery-rays {
+.foyer-doorway:is(:hover, :focus-visible, :has(:focus-visible), [data-selected="true"]) .foyer-gallery-rays {
   opacity: 1;
   transform: scale(1.22);
 }
@@ -491,7 +491,7 @@
 .foyer-gallery-folio {
   transform-origin: 160px 120px;
 }
-.foyer-doorway:is(:hover, :focus-visible, [data-selected="true"]) .foyer-gallery-folio {
+.foyer-doorway:is(:hover, :focus-visible, :has(:focus-visible), [data-selected="true"]) .foyer-gallery-folio {
   transform: translateY(-4.5px) scale(1.045);
 }
 
@@ -499,14 +499,14 @@
 .foyer-card-left {
   transform-origin: 114px 92px;
 }
-.foyer-doorway:is(:hover, :focus-visible, [data-selected="true"]) .foyer-card-left {
+.foyer-doorway:is(:hover, :focus-visible, :has(:focus-visible), [data-selected="true"]) .foyer-card-left {
   transform: translate(9px, -4.5px) rotate(5.5deg);
 }
 
 .foyer-card-right {
   transform-origin: 206px 92px;
 }
-.foyer-doorway:is(:hover, :focus-visible, [data-selected="true"]) .foyer-card-right {
+.foyer-doorway:is(:hover, :focus-visible, :has(:focus-visible), [data-selected="true"]) .foyer-card-right {
   transform: translate(-9px, -4.5px) rotate(-5.5deg);
 }
 
@@ -514,7 +514,7 @@
   opacity: 0.68;
   transform-origin: 160px 90px;
 }
-.foyer-doorway:is(:hover, :focus-visible, [data-selected="true"]) .foyer-card-bridge {
+.foyer-doorway:is(:hover, :focus-visible, :has(:focus-visible), [data-selected="true"]) .foyer-card-bridge {
   opacity: 1;
   transform: translateY(-2px) scale(1.08);
 }
@@ -524,28 +524,28 @@
   transform-origin: 160px 90px;
   transition: transform 620ms cubic-bezier(0.22, 1, 0.36, 1), opacity 320ms ease;
 }
-.foyer-doorway:is(:hover, :focus-visible, [data-selected="true"]) .foyer-dice-ring {
+.foyer-doorway:is(:hover, :focus-visible, :has(:focus-visible), [data-selected="true"]) .foyer-dice-ring {
   transform: rotate(15deg);
 }
 
 .foyer-dice-hero {
   transform-origin: 160px 90px;
 }
-.foyer-doorway:is(:hover, :focus-visible, [data-selected="true"]) .foyer-dice-hero {
+.foyer-doorway:is(:hover, :focus-visible, :has(:focus-visible), [data-selected="true"]) .foyer-dice-hero {
   transform: translateY(-4.5px) rotate(12deg) scale(1.07);
 }
 
 .foyer-dice-left {
   transform-origin: 88px 92px;
 }
-.foyer-doorway:is(:hover, :focus-visible, [data-selected="true"]) .foyer-dice-left {
+.foyer-doorway:is(:hover, :focus-visible, :has(:focus-visible), [data-selected="true"]) .foyer-dice-left {
   transform: translate(-4.5px, -3.5px) rotate(-14deg) scale(1.06);
 }
 
 .foyer-dice-right {
   transform-origin: 232px 92px;
 }
-.foyer-doorway:is(:hover, :focus-visible, [data-selected="true"]) .foyer-dice-right {
+.foyer-doorway:is(:hover, :focus-visible, :has(:focus-visible), [data-selected="true"]) .foyer-dice-right {
   transform: translate(4.5px, -3.5px) rotate(14deg) scale(1.06);
 }
 
@@ -553,21 +553,21 @@
 .foyer-domino-hero {
   transform-origin: 154px 88px;
 }
-.foyer-doorway:is(:hover, :focus-visible, [data-selected="true"]) .foyer-domino-hero {
+.foyer-doorway:is(:hover, :focus-visible, :has(:focus-visible), [data-selected="true"]) .foyer-domino-hero {
   transform: translateY(-4px) rotate(-2deg) scale(1.05);
 }
 
 .foyer-domino-left {
   transform-origin: 76px 108px;
 }
-.foyer-doorway:is(:hover, :focus-visible, [data-selected="true"]) .foyer-domino-left {
+.foyer-doorway:is(:hover, :focus-visible, :has(:focus-visible), [data-selected="true"]) .foyer-domino-left {
   transform: translate(-3px, -2px) rotate(-4deg);
 }
 
 .foyer-domino-arc {
   transform-origin: 214px 104px;
 }
-.foyer-doorway:is(:hover, :focus-visible, [data-selected="true"]) .foyer-domino-arc {
+.foyer-doorway:is(:hover, :focus-visible, :has(:focus-visible), [data-selected="true"]) .foyer-domino-arc {
   transform: translate(4px, 1px) rotate(5deg);
 }
 

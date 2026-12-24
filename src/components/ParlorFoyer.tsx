@@ -60,10 +60,10 @@ interface ParlorFoyerProps {
  * Quiet dark-baize plate frame holding an iconographic copperplate/woodblock emblem.
  */
 const RoomEmblemFrame: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <div className="relative aspect-[16/9] w-full overflow-hidden rounded-lg bg-[#081510]/95 ring-1 ring-inset ring-[#C89B54]/20 transition-all duration-300 group-hover:ring-[#E6C580]/52 group-focus-visible:ring-[#E6C580]/58 group-data-[selected=true]:ring-[#E6C580]/58">
+  <div className="relative aspect-[16/9] w-full overflow-hidden rounded-lg bg-[#081510]/95 ring-1 ring-inset ring-[#C89B54]/20 transition-all duration-300 group-hover:ring-[#E6C580]/52 group-focus-visible:ring-[#E6C580]/58 group-focus-within:ring-[#E6C580]/58 group-data-[selected=true]:ring-[#E6C580]/58">
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 opacity-70 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100 group-data-[selected=true]:opacity-100"
+      className="pointer-events-none absolute inset-0 opacity-70 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100 group-focus-within:opacity-100 group-data-[selected=true]:opacity-100"
       style={{
         background:
           'radial-gradient(ellipse 76% 72% at 50% 46%, rgba(218, 174, 98, 0.19) 0%, rgba(15, 42, 31, 0.28) 54%, rgba(6, 15, 11, 0) 100%)',
@@ -391,7 +391,7 @@ export const ParlorFoyer: React.FC<ParlorFoyerProps> = ({
             return (
               <div
                 key={room.id}
-                className="group relative flex flex-col rounded-xl border border-[#C89B54]/22 bg-[#0A1813]/82 p-4 sm:p-5 text-left shadow-[0_12px_32px_rgba(0,0,0,0.42)] transition-[transform,border-color,background-color,box-shadow] duration-200 ease-out hover:-translate-y-1 hover:border-[#D9B46A]/65 hover:bg-[#0D1E18]/92 hover:shadow-[4px_18px_40px_rgba(0,0,0,0.58)] data-[selected=true]:-translate-y-1 data-[selected=true]:border-[#E6BE72]/85 data-[selected=true]:bg-[#0D1E18]/92 data-[selected=true]:shadow-[4px_18px_40px_rgba(0,0,0,0.6)]"
+                className="foyer-doorway group relative flex flex-col rounded-xl border border-[#C89B54]/22 bg-[#0A1813]/82 p-4 sm:p-5 text-left shadow-[0_12px_32px_rgba(0,0,0,0.42)] transition-[transform,translate,border-color,background-color,box-shadow] duration-200 ease-out hover:-translate-y-1 hover:border-[#D9B46A]/65 hover:bg-[#0D1E18]/92 hover:shadow-[4px_18px_40px_rgba(0,0,0,0.58)] focus-within:-translate-y-1 focus-within:border-[#E6BE72]/85 focus-within:bg-[#0D1E18]/92 focus-within:shadow-[4px_18px_40px_rgba(0,0,0,0.6)] data-[selected=true]:-translate-y-1 data-[selected=true]:border-[#E6BE72]/85 data-[selected=true]:bg-[#0D1E18]/92 data-[selected=true]:shadow-[4px_18px_40px_rgba(0,0,0,0.6)]"
                 data-selected={isSelected ? 'true' : undefined}
                 onMouseEnter={() => setSelectedIndex(null)}
               >
@@ -403,7 +403,7 @@ export const ParlorFoyer: React.FC<ParlorFoyerProps> = ({
                   type="button"
                   data-testid={`foyer-enter-${room.id}`}
                   onClick={() => handleChoose(room.id)}
-                  className="flex flex-col w-full text-left focus:outline-none focus-visible:ring-1 focus-visible:ring-[#E6BE72] rounded-lg"
+                  className="flex flex-col w-full cursor-pointer text-left focus:outline-none focus-visible:ring-1 focus-visible:ring-[#E6BE72] rounded-lg"
                 >
                   {/* Fine-line Engraved Space Emblem Plate */}
                   <RoomEmblemFrame>{room.renderEmblem()}</RoomEmblemFrame>
@@ -497,7 +497,7 @@ export const ParlorFoyer: React.FC<ParlorFoyerProps> = ({
             data-selected={selectedIndex === 3 ? 'true' : undefined}
             onMouseEnter={() => setSelectedIndex(null)}
             onClick={() => handleChoose('gallery')}
-            className="foyer-doorway group relative flex w-full flex-col sm:flex-row items-center justify-between gap-4 sm:gap-6 rounded-xl border border-[#C89B54]/20 bg-[#091510]/75 p-3.5 sm:p-4 text-left shadow-[0_8px_24px_rgba(0,0,0,0.36)] transition-[transform,border-color,background-color,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:border-[#D9B46A]/55 hover:bg-[#0C1A14]/90 hover:shadow-[2px_12px_30px_rgba(0,0,0,0.52)] focus-visible:-translate-y-0.5 focus-visible:border-[#E6BE72] focus-visible:bg-[#0C1A14]/90 data-[selected=true]:-translate-y-0.5 data-[selected=true]:border-[#E6BE72]/80 data-[selected=true]:bg-[#0C1A14]/92"
+            className="foyer-doorway group relative flex w-full flex-col sm:flex-row items-center justify-between gap-4 sm:gap-6 rounded-xl border border-[#C89B54]/20 bg-[#091510]/75 p-3.5 sm:p-4 text-left shadow-[0_8px_24px_rgba(0,0,0,0.36)] transition-[transform,translate,border-color,background-color,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:border-[#D9B46A]/55 hover:bg-[#0C1A14]/90 hover:shadow-[2px_12px_30px_rgba(0,0,0,0.52)] focus-visible:-translate-y-0.5 focus-visible:border-[#E6BE72] focus-visible:bg-[#0C1A14]/90 data-[selected=true]:-translate-y-0.5 data-[selected=true]:border-[#E6BE72]/80 data-[selected=true]:bg-[#0C1A14]/92"
           >
             {/* Left: Scaled-Down Engraved Vignette Plate */}
             <div className="flex items-center gap-3.5 sm:gap-4 w-full sm:w-auto">
