@@ -81,6 +81,8 @@ interface DominoTableProps {
   liveDominoSeatDocs?: Partial<Record<MtSeat, LiveDominoSeatDoc | null>>;
   liveDominoBoneyard?: DominoTileSpec[];
   liveDominoSyncError?: string | null;
+  requestedScoringMode?: { mode: DominoScoringMode; nonce: number } | null;
+  onScoringModeChange?: (mode: DominoScoringMode) => void;
   onRetryLiveDominoSync?: () => void;
   onOpenLiveDominoLobby?: () => void;
   onLeaveLiveDominoRoom?: () => void;
@@ -121,6 +123,8 @@ export const DominoTable: React.FC<DominoTableProps> = ({
   liveDominoSeatDocs,
   liveDominoBoneyard = [],
   liveDominoSyncError = null,
+  requestedScoringMode = null,
+  onScoringModeChange,
   onRetryLiveDominoSync,
   onOpenLiveDominoLobby,
   onLeaveLiveDominoRoom,
@@ -141,6 +145,25 @@ export const DominoTable: React.FC<DominoTableProps> = ({
   useEffect(() => {
     saveDominoClassicRulesView(classicRulesView);
   }, [classicRulesView]);
+
+  useEffect(() => {
+    onScoringModeChange?.(tableState.scoringMode);
+  }, [onScoringModeChange, tableState.scoringMode]);
+
+  useEffect(() => {
+    if (!requestedScoringMode) return;
+    if (requestedScoringMode.mode === 'mexican-train') {
+      setMtRulesView(true);
+    } else if (requestedScoringMode.mode === 'freeform') {
+      setMtRulesView(false);
+      setClassicRulesView(false);
+    }
+    setTableState((prev) =>
+      prev.scoringMode === requestedScoringMode.mode
+        ? prev
+        : { ...prev, scoringMode: requestedScoringMode.mode }
+    );
+  }, [requestedScoringMode]);
 
   useEffect(() => {
     if (!liveDominoRoom && !liveDominoRoomCode) return;

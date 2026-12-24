@@ -17,6 +17,8 @@ import {
   HistoryDrawer,
   ParlorMenuDrawer,
   type HistoryEntry,
+  type ParlorMenuGameId,
+  type ParlorMenuTableId,
 } from './components/Overlays';
 import { LiveEuchreModal } from './components/LiveEuchreModal';
 import { LiveTrucoModal } from './components/LiveTrucoModal';
@@ -28,7 +30,7 @@ import { loadHistoryEntries, saveHistoryEntries } from './engine/sessionStorage'
 import { getDeckDefinition, type DeckType } from './engine/decks';
 import type { EuchreSeat } from './engine/euchreEngine';
 import type { TrucoSeat } from './engine/trucoEngine';
-import type { DominoTileSpec } from './engine/dominoEngine';
+import type { DominoScoringMode, DominoTileSpec } from './engine/dominoEngine';
 import type { MtSeat } from './engine/mexicanTrainEngine';
 import {
   getLiveTrucoRoom,
@@ -468,6 +470,16 @@ export default function App() {
   const [chapbookCount, setChapbookCount] = useState<number>(() =>
     readStoredArrayCount('riffleroller_chapbook_v1')
   );
+  const [activeDominoMode, setActiveDominoMode] = useState<DominoScoringMode>('freeform');
+  const [activeDiceMode, setActiveDiceMode] = useState<'free-roll' | 'yacht'>('free-roll');
+  const [dominoModeRequest, setDominoModeRequest] = useState<{
+    mode: DominoScoringMode;
+    nonce: number;
+  } | null>(null);
+  const [diceModeRequest, setDiceModeRequest] = useState<{
+    mode: 'free-roll' | 'yacht';
+    nonce: number;
+  } | null>(null);
   const [feltError, setFeltError] = useState(false);
 
   const parlorDrawersRef = useRef<{
@@ -636,6 +648,7 @@ export default function App() {
           } catch {
             // Ignore session errors
           }
+          setDominoModeRequest((prev) => ({ mode: 'mexican-train', nonce: (prev?.nonce ?? 0) + 1 }));
         } else if (subMode === 'sandbox') {
           try {
             const current = loadDominoSession();
@@ -645,6 +658,7 @@ export default function App() {
           } catch {
             // Ignore session errors
           }
+          setDominoModeRequest((prev) => ({ mode: 'freeform', nonce: (prev?.nonce ?? 0) + 1 }));
         }
         navigateToTable('dominoes');
       } else {
@@ -652,6 +666,36 @@ export default function App() {
       }
     },
     [navigateToGallery, navigateToTable]
+  );
+
+  const handleSelectMenuTable = useCallback(
+    (table: ParlorMenuTableId) => {
+      if (table === 'cards') {
+        navigateToTable('cards');
+      } else if (table === 'dominoes') {
+        setDominoModeRequest((prev) => ({ mode: 'freeform', nonce: (prev?.nonce ?? 0) + 1 }));
+        navigateToTable('dominoes');
+      } else {
+        setDiceModeRequest((prev) => ({ mode: 'free-roll', nonce: (prev?.nonce ?? 0) + 1 }));
+        navigateToTable('dice');
+      }
+    },
+    [navigateToTable]
+  );
+
+  const handleSelectMenuGame = useCallback(
+    (game: ParlorMenuGameId) => {
+      if (game === 'golf' || game === 'euchre' || game === 'truco') {
+        navigateToTable(game);
+      } else if (game === 'mexican-train') {
+        setDominoModeRequest((prev) => ({ mode: 'mexican-train', nonce: (prev?.nonce ?? 0) + 1 }));
+        navigateToTable('dominoes');
+      } else {
+        setDiceModeRequest((prev) => ({ mode: 'yacht', nonce: (prev?.nonce ?? 0) + 1 }));
+        navigateToTable('dice');
+      }
+    },
+    [navigateToTable]
   );
 
   // Optional Firebase Auth listener (solo parlor tables always work without sign-in)
@@ -1734,12 +1778,16 @@ export default function App() {
       : mode === 'golf'
         ? '9-Card Golf · Standard 52'
         : mode === 'euchre'
-          ? 'Euchre Table · 4-Seat'
+          ? 'Euchre · 4-Seat'
           : mode === 'truco'
-            ? 'Truco Table · Spanish 40'
+            ? 'Truco · Spanish 40'
             : mode === 'dominoes'
-              ? 'Domino Table'
-              : 'Dice Tray';
+              ? activeDominoMode === 'mexican-train'
+                ? 'Mexican Train · Dominoes'
+                : 'Domino Table'
+              : activeDiceMode === 'yacht'
+                ? 'Yacht · Dice Table'
+                : 'Dice Table';
   const activeModeShort =
     mode === 'cards'
       ? 'Cards'
@@ -1750,8 +1798,12 @@ export default function App() {
           : mode === 'truco'
             ? 'Truco'
             : mode === 'dominoes'
-              ? 'Dominoes'
-              : 'Dice';
+              ? activeDominoMode === 'mexican-train'
+                ? 'Mexican Train'
+                : 'Dominoes'
+              : activeDiceMode === 'yacht'
+                ? 'Yacht'
+                : 'Dice';
 
   useEffect(() => {
     soundEngine.setSurface(activeTheme.material);
@@ -2060,6 +2112,8 @@ export default function App() {
             liveDominoSeatDocs={liveDominoSeatDocs}
             liveDominoBoneyard={liveDominoBoneyard}
             liveDominoSyncError={liveDominoRoomError}
+            requestedScoringMode={dominoModeRequest}
+            onScoringModeChange={setActiveDominoMode}
             onRetryLiveDominoSync={() => setLiveDominoReconnectNonce((n) => n + 1)}
             onOpenLiveDominoLobby={() => setLiveDominoModalOpen(true)}
             onLeaveLiveDominoRoom={() => {
@@ -2076,6 +2130,8 @@ export default function App() {
             activeDeckType={activeDeckType}
             syncedMaterialPreset={diceMaterial}
             onMaterialPresetChange={setDiceMaterial}
+            requestedTrayMode={diceModeRequest}
+            onTrayModeChange={setActiveDiceMode}
             gamepadFrameRef={gamepadFrameRef}
             controllerName={controllerName}
             onOpenControls={() => {
@@ -2123,6 +2179,8 @@ export default function App() {
       <ParlorMenuDrawer
         open={menuOpen}
         mode={mode}
+        activeDominoMode={activeDominoMode}
+        activeDiceMode={activeDiceMode}
         activeModeMeta={activeModeSummary}
         activeSurfaceLabel={activeTheme.label}
         historyCount={history.length}
@@ -2136,7 +2194,8 @@ export default function App() {
         hapticsEnabled={prefs.hapticsEnabled}
         hapticIntensity={prefs.hapticIntensity}
         tarotReversals={prefs.tarotReversals}
-        onSelectMode={(nextMode) => navigateToTable(nextMode)}
+        onSelectTable={handleSelectMenuTable}
+        onSelectGame={handleSelectMenuGame}
         onOpenFoyer={navigateToFoyer}
         onOpenGallery={navigateToGallery}
         onOpenTodayBroadside={openTodayBroadside}

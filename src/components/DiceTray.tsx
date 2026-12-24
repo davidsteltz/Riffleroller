@@ -106,6 +106,8 @@ interface DiceTrayProps {
   activeDeckType?: DeckType;
   syncedMaterialPreset?: DiceMaterialPreset;
   onMaterialPresetChange?: (next: DiceMaterialPreset) => void;
+  requestedTrayMode?: { mode: DiceTrayMode; nonce: number } | null;
+  onTrayModeChange?: (mode: DiceTrayMode) => void;
   gamepadFrameRef: React.MutableRefObject<GamepadAnalogFrame>;
   controllerName: string | null;
   onOpenControls?: () => void;
@@ -127,6 +129,8 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
   activeDeckType = 'standard',
   syncedMaterialPreset,
   onMaterialPresetChange,
+  requestedTrayMode = null,
+  onTrayModeChange,
   gamepadFrameRef,
   controllerName,
   onOpenControls,
@@ -249,7 +253,8 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
     } catch {
       // ignore storage errors
     }
-  }, [trayMode]);
+    onTrayModeChange?.(trayMode);
+  }, [onTrayModeChange, trayMode]);
 
   const clearTumbleTimers = useCallback(() => {
     tumbleTimersRef.current.forEach((id) => window.clearTimeout(id));
@@ -304,6 +309,11 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
         : 'Switched to Free Roll polyhedral dice sandbox.'
     );
   }, [clearTumbleTimers]);
+
+  useEffect(() => {
+    if (!requestedTrayMode) return;
+    handleSwitchMode(requestedTrayMode.mode);
+  }, [handleSwitchMode, requestedTrayMode]);
 
   const handleNewYachtLedger = useCallback(
     (rulesetOverride?: YachtRuleset) => {

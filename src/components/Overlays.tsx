@@ -287,9 +287,14 @@ export const ControlsGuideModal: React.FC<ControlsModalProps> = ({
   );
 };
 
+export type ParlorMenuTableId = 'cards' | 'dominoes' | 'dice';
+export type ParlorMenuGameId = 'golf' | 'euchre' | 'truco' | 'mexican-train' | 'yacht';
+
 interface ParlorMenuDrawerProps {
   open: boolean;
   mode: 'cards' | 'golf' | 'euchre' | 'truco' | 'dominoes' | 'dice';
+  activeDominoMode?: 'freeform' | 'draw' | 'block' | 'all-fives' | 'mexican-train';
+  activeDiceMode?: 'free-roll' | 'yacht';
   activeModeMeta?: string;
   activeSurfaceLabel?: string;
   historyCount: number;
@@ -303,7 +308,8 @@ interface ParlorMenuDrawerProps {
   hapticsEnabled: boolean;
   hapticIntensity: number;
   tarotReversals: boolean;
-  onSelectMode: (mode: 'cards' | 'golf' | 'euchre' | 'truco' | 'dominoes' | 'dice') => void;
+  onSelectTable: (table: ParlorMenuTableId) => void;
+  onSelectGame: (game: ParlorMenuGameId) => void;
   onOpenFoyer: () => void;
   onOpenGallery: () => void;
   onOpenTodayBroadside?: () => void;
@@ -327,6 +333,8 @@ interface ParlorMenuDrawerProps {
 export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
   open,
   mode,
+  activeDominoMode = 'freeform',
+  activeDiceMode = 'free-roll',
   activeModeMeta,
   activeSurfaceLabel,
   historyCount,
@@ -340,7 +348,8 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
   hapticsEnabled,
   hapticIntensity,
   tarotReversals,
-  onSelectMode,
+  onSelectTable,
+  onSelectGame,
   onOpenFoyer,
   onOpenGallery,
   onOpenTodayBroadside,
@@ -662,203 +671,239 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
                 </button>
               </div>
 
-              {/* Fitted Three-Compartment Desk Drawer Interior */}
+              {/* Fitted Desk Drawer Interior: Three Tables Across the Top, then Games, Rooms, Tools & Table Settings */}
               <div className="scrollbar-quiet overscroll-contain relative z-10 flex-1 overflow-y-auto px-5 py-5 sm:px-7 sm:py-6">
+          {/* Top Band: Three Primary Parlor Tables (mirroring the Foyer I / II / III cadence) */}
+          <nav
+            aria-label="Parlor tables"
+            data-testid="menu-tables-band"
+            className="mb-5 border-b border-[#C89B54]/20 pb-5"
+          >
+            <div className="mb-2.5 flex items-baseline justify-between gap-2">
+              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#A89E8B]">
+                Tables
+              </p>
+              <span className="hidden sm:inline text-[11px] text-[#A89E8B]">
+                Open tabletops &amp; sandboxes
+              </span>
+            </div>
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 sm:gap-3">
+              {(
+                [
+                  {
+                    id: 'cards' as const,
+                    numeral: 'I',
+                    title: 'Card Table',
+                    subtitle: 'Free shuffle & Tarot spreads',
+                    testId: 'menu-table-cards',
+                    active: mode === 'cards',
+                    icon: Layers,
+                  },
+                  {
+                    id: 'dominoes' as const,
+                    numeral: 'II',
+                    title: 'Domino Table',
+                    subtitle: 'Boneyard, chains & cascades',
+                    testId: 'menu-table-dominoes',
+                    active: mode === 'dominoes' && activeDominoMode !== 'mexican-train',
+                    icon: LayoutGrid,
+                  },
+                  {
+                    id: 'dice' as const,
+                    numeral: 'III',
+                    title: 'Dice Table',
+                    subtitle: 'Polyhedral sandbox & cup',
+                    testId: 'menu-table-dice',
+                    active: mode === 'dice' && activeDiceMode !== 'yacht',
+                    icon: Dices,
+                  },
+                ] as const
+              ).map((tableItem) => {
+                const Icon = tableItem.icon;
+                return (
+                  <button
+                    key={tableItem.id}
+                    type="button"
+                    data-testid={tableItem.testId}
+                    aria-current={tableItem.active ? 'page' : undefined}
+                    onClick={() => {
+                      onSelectTable(tableItem.id);
+                      onClose();
+                    }}
+                    className={`group flex flex-col items-start rounded-xl border px-3.5 py-3 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54] ${
+                      tableItem.active
+                        ? 'border-[#C89B54]/65 bg-[#C89B54]/16 text-[#FAF7F0] shadow-[inset_0_1px_0_rgba(240,206,136,0.18)]'
+                        : 'border-[#FAF7F0]/12 bg-[#0D0A08]/45 text-[#E8E2D4] hover:border-[#C89B54]/45 hover:bg-[#19140E]/75 hover:text-[#FAF7F0]'
+                    }`}
+                  >
+                    <div className="flex w-full items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-2">
+                        <span className="font-mono text-[10px] tracking-[0.18em] text-[#C89B54]">
+                          {tableItem.numeral}
+                        </span>
+                        <Icon
+                          className={`h-3.5 w-3.5 shrink-0 transition-colors ${
+                            tableItem.active
+                              ? 'text-[#E6C580]'
+                              : 'text-[#C89B54]/80 group-hover:text-[#E6C580]'
+                          }`}
+                          aria-hidden="true"
+                        />
+                      </span>
+                      {tableItem.active && (
+                        <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#E6C580]">
+                          Active
+                        </span>
+                      )}
+                    </div>
+                    <span className="mt-1.5 font-display text-base font-semibold leading-tight text-[#FAF7F0]">
+                      {tableItem.title}
+                    </span>
+                    <span className="mt-0.5 text-xs leading-snug text-[#BDB4A1]">
+                      {tableItem.subtitle}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </nav>
+
           <div className="grid grid-cols-1 gap-6 md:grid-cols-12 md:gap-7">
-            {/* Left Wing: Compartments I & II with full-width Today's Almanac banner */}
-            <div className="flex flex-col justify-between space-y-6 md:col-span-8">
+            {/* Left Wing: Games & Rooms (Col 1), Tools (Col 2), and Today's Almanac Banner */}
+            <div className="flex flex-col justify-between space-y-5 md:col-span-8">
               <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-7">
-                {/* Compartment I: Rooms & Tables */}
-                <nav aria-label="Rooms and tables" className="space-y-1.5">
-                  <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#A89E8B] pb-1">
-                    Rooms &amp; Tables
-                  </p>
+                {/* Column 1: Games & Rooms */}
+                <div className="space-y-4">
+                  <nav aria-label="Parlor games" className="space-y-1">
+                    <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#A89E8B] pb-1">
+                      Games
+                    </p>
 
-                  <button
-                    type="button"
-                    aria-current={mode === 'cards' ? 'page' : undefined}
-                    onClick={() => {
-                      onSelectMode('cards');
-                      onClose();
-                    }}
-                    className={`flex w-full items-center justify-between rounded-lg px-3.5 py-2.5 text-left text-sm font-medium transition-colors ${
-                      mode === 'cards'
-                        ? 'bg-[#C89B54]/18 text-[#FAF7F0] border border-[#C89B54]/45'
-                        : 'text-[#E2DFD9] border border-transparent hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0]'
-                    }`}
-                  >
-                    <span className="inline-flex items-center gap-3">
-                      <Layers className="h-4 w-4 text-[#C89B54] shrink-0" aria-hidden="true" />
-                      Card Table
-                    </span>
-                    {mode === 'cards' && (
-                      <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#E6C580]">
-                        Active
-                      </span>
-                    )}
-                  </button>
+                    {(
+                      [
+                        {
+                          id: 'golf' as const,
+                          label: '9-Card Golf',
+                          tableTag: 'Cards',
+                          testId: 'menu-golf-btn',
+                          active: mode === 'golf',
+                          icon: LayoutGrid,
+                        },
+                        {
+                          id: 'euchre' as const,
+                          label: 'Euchre',
+                          tableTag: 'Cards',
+                          testId: 'menu-game-euchre',
+                          active: mode === 'euchre',
+                          icon: Spade,
+                        },
+                        {
+                          id: 'truco' as const,
+                          label: 'Truco',
+                          tableTag: 'Cards',
+                          testId: 'menu-game-truco',
+                          active: mode === 'truco',
+                          icon: Layers,
+                        },
+                        {
+                          id: 'mexican-train' as const,
+                          label: 'Mexican Train',
+                          tableTag: 'Dominoes',
+                          testId: 'menu-game-mexican-train',
+                          active: mode === 'dominoes' && activeDominoMode === 'mexican-train',
+                          icon: LayoutGrid,
+                        },
+                        {
+                          id: 'yacht' as const,
+                          label: 'Yacht',
+                          tableTag: 'Dice',
+                          testId: 'menu-game-yacht',
+                          active: mode === 'dice' && activeDiceMode === 'yacht',
+                          icon: Dices,
+                        },
+                      ] as const
+                    ).map((gameItem) => {
+                      const Icon = gameItem.icon;
+                      return (
+                        <button
+                          key={gameItem.id}
+                          type="button"
+                          data-testid={gameItem.testId}
+                          aria-current={gameItem.active ? 'page' : undefined}
+                          onClick={() => {
+                            onSelectGame(gameItem.id);
+                            onClose();
+                          }}
+                          className={`flex w-full items-center justify-between rounded-lg px-3.5 py-2 text-left text-sm font-medium transition-colors ${
+                            gameItem.active
+                              ? 'bg-[#C89B54]/18 text-[#FAF7F0] border border-[#C89B54]/45'
+                              : 'text-[#E2DFD9] border border-transparent hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0]'
+                          }`}
+                        >
+                          <span className="inline-flex items-center gap-3">
+                            <Icon className="h-4 w-4 text-[#C89B54] shrink-0" aria-hidden="true" />
+                            {gameItem.label}
+                          </span>
+                          {gameItem.active ? (
+                            <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#E6C580]">
+                              Active
+                            </span>
+                          ) : (
+                            <span className="text-[11px] text-[#A89E8B]">
+                              {gameItem.tableTag}
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </nav>
 
-                  <button
-                    type="button"
-                    data-testid="menu-golf-btn"
-                    aria-current={mode === 'golf' ? 'page' : undefined}
-                    onClick={() => {
-                      onSelectMode('golf');
-                      onClose();
-                    }}
-                    className={`flex w-full items-center justify-between rounded-lg px-3.5 py-2.5 text-left text-sm font-medium transition-colors ${
-                      mode === 'golf'
-                        ? 'bg-[#C89B54]/18 text-[#FAF7F0] border border-[#C89B54]/45'
-                        : 'text-[#E2DFD9] border border-transparent hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0]'
-                    }`}
-                  >
-                    <span className="inline-flex items-center gap-3">
-                      <LayoutGrid className="h-4 w-4 text-[#C89B54] shrink-0" aria-hidden="true" />
-                      9-Card Golf
-                    </span>
-                    {mode === 'golf' && (
-                      <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#E6C580]">
-                        Active
-                      </span>
-                    )}
-                  </button>
-
-                  <button
-                    type="button"
-                    aria-current={mode === 'euchre' ? 'page' : undefined}
-                    onClick={() => {
-                      onSelectMode('euchre');
-                      onClose();
-                    }}
-                    className={`flex w-full items-center justify-between rounded-lg px-3.5 py-2.5 text-left text-sm font-medium transition-colors ${
-                      mode === 'euchre'
-                        ? 'bg-[#C89B54]/18 text-[#FAF7F0] border border-[#C89B54]/45'
-                        : 'text-[#E2DFD9] border border-transparent hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0]'
-                    }`}
-                  >
-                    <span className="inline-flex items-center gap-3">
-                      <Spade className="h-4 w-4 text-[#C89B54] shrink-0" aria-hidden="true" />
-                      Euchre Table
-                    </span>
-                    {mode === 'euchre' && (
-                      <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#E6C580]">
-                        Active
-                      </span>
-                    )}
-                  </button>
-
-                  <button
-                    type="button"
-                    aria-current={mode === 'truco' ? 'page' : undefined}
-                    onClick={() => {
-                      onSelectMode('truco');
-                      onClose();
-                    }}
-                    className={`flex w-full items-center justify-between rounded-lg px-3.5 py-2.5 text-left text-sm font-medium transition-colors ${
-                      mode === 'truco'
-                        ? 'bg-[#C89B54]/18 text-[#FAF7F0] border border-[#C89B54]/45'
-                        : 'text-[#E2DFD9] border border-transparent hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0]'
-                    }`}
-                  >
-                    <span className="inline-flex items-center gap-3">
-                      <Layers className="h-4 w-4 text-[#C89B54] shrink-0" aria-hidden="true" />
-                      Truco Table
-                    </span>
-                    {mode === 'truco' && (
-                      <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#E6C580]">
-                        Active
-                      </span>
-                    )}
-                  </button>
-
-                  <button
-                    type="button"
-                    aria-current={mode === 'dominoes' ? 'page' : undefined}
-                    onClick={() => {
-                      onSelectMode('dominoes');
-                      onClose();
-                    }}
-                    className={`flex w-full items-center justify-between rounded-lg px-3.5 py-2.5 text-left text-sm font-medium transition-colors ${
-                      mode === 'dominoes'
-                        ? 'bg-[#C89B54]/18 text-[#FAF7F0] border border-[#C89B54]/45'
-                        : 'text-[#E2DFD9] border border-transparent hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0]'
-                    }`}
-                  >
-                    <span className="inline-flex items-center gap-3">
-                      <LayoutGrid className="h-4 w-4 text-[#C89B54] shrink-0" aria-hidden="true" />
-                      Domino Table
-                    </span>
-                    {mode === 'dominoes' && (
-                      <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#E6C580]">
-                        Active
-                      </span>
-                    )}
-                  </button>
-
-                  <button
-                    type="button"
-                    aria-current={mode === 'dice' ? 'page' : undefined}
-                    onClick={() => {
-                      onSelectMode('dice');
-                      onClose();
-                    }}
-                    className={`flex w-full items-center justify-between rounded-lg px-3.5 py-2.5 text-left text-sm font-medium transition-colors ${
-                      mode === 'dice'
-                        ? 'bg-[#C89B54]/18 text-[#FAF7F0] border border-[#C89B54]/45'
-                        : 'text-[#E2DFD9] border border-transparent hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0]'
-                    }`}
-                  >
-                    <span className="inline-flex items-center gap-3">
-                      <Dices className="h-4 w-4 text-[#C89B54] shrink-0" aria-hidden="true" />
-                      Dice Tray
-                    </span>
-                    {mode === 'dice' && (
-                      <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#E6C580]">
-                        Active
-                      </span>
-                    )}
-                  </button>
-
-                  <div className="my-2 border-t border-[#FAF7F0]/10 pt-2 space-y-1.5">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        onClose();
-                        onOpenGallery();
-                      }}
-                      className="flex w-full items-center justify-between rounded-lg px-3.5 py-2.5 text-left text-sm font-medium text-[#E2DFD9] border border-transparent hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0] transition-colors"
-                    >
-                      <span className="inline-flex items-center gap-3">
-                        <BookOpen className="h-4 w-4 text-[#C89B54] shrink-0" aria-hidden="true" />
-                        Gallery Hall
-                      </span>
-                    </button>
+                  <nav aria-label="Parlor rooms" className="border-t border-[#FAF7F0]/10 pt-3.5 space-y-1">
+                    <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#A89E8B] pb-1">
+                      Rooms
+                    </p>
 
                     <button
                       type="button"
+                      data-testid="menu-room-foyer"
                       onClick={() => {
                         onClose();
                         onOpenFoyer();
                       }}
-                      className="flex w-full items-center justify-between rounded-lg px-3.5 py-2.5 text-left text-sm font-medium text-[#E2DFD9] border border-transparent hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0] transition-colors"
+                      className="flex w-full items-center justify-between rounded-lg px-3.5 py-2 text-left text-sm font-medium text-[#E2DFD9] border border-transparent hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0] transition-colors"
                     >
                       <span className="inline-flex items-center gap-3">
                         <Compass className="h-4 w-4 text-[#C89B54] shrink-0" aria-hidden="true" />
                         Parlor Foyer
                       </span>
                     </button>
-                  </div>
-                </nav>
 
-                {/* Compartment II: Ledger & Controls */}
-                <div className="space-y-1.5 border-t border-[#FAF7F0]/10 pt-5 sm:border-l sm:border-t-0 sm:pl-6 sm:pt-0">
+                    <button
+                      type="button"
+                      data-testid="menu-room-gallery"
+                      onClick={() => {
+                        onClose();
+                        onOpenGallery();
+                      }}
+                      className="flex w-full items-center justify-between rounded-lg px-3.5 py-2 text-left text-sm font-medium text-[#E2DFD9] border border-transparent hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0] transition-colors"
+                    >
+                      <span className="inline-flex items-center gap-3">
+                        <BookOpen className="h-4 w-4 text-[#C89B54] shrink-0" aria-hidden="true" />
+                        Gallery Hall
+                      </span>
+                    </button>
+                  </nav>
+                </div>
+
+                {/* Column 2: Tools */}
+                <div className="space-y-1 border-t border-[#FAF7F0]/10 pt-5 sm:border-l sm:border-t-0 sm:pl-6 sm:pt-0">
                   <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#A89E8B] pb-1">
-                    Ledger &amp; Controls
+                    Tools
                   </p>
                   <button
                     type="button"
                     onClick={onOpenHistory}
-                    className="flex w-full items-center justify-between rounded-lg px-3.5 py-2.5 text-left text-sm font-medium text-[#E2DFD9] hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0] transition-colors"
+                    className="flex w-full items-center justify-between rounded-lg border border-transparent px-3.5 py-2 text-left text-sm font-medium text-[#E2DFD9] hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0] transition-colors"
                   >
                     <span className="inline-flex items-center gap-3">
                       <History className="h-4 w-4 text-[#C89B54] shrink-0" aria-hidden="true" />
@@ -875,7 +920,7 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
                     type="button"
                     onClick={onOpenNotes}
                     data-testid="menu-notes-btn"
-                    className="flex w-full items-center justify-between rounded-lg px-3.5 py-2.5 text-left text-sm font-medium text-[#E2DFD9] hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0] transition-colors"
+                    className="flex w-full items-center justify-between rounded-lg border border-transparent px-3.5 py-2 text-left text-sm font-medium text-[#E2DFD9] hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0] transition-colors"
                   >
                     <span className="inline-flex items-center gap-3">
                       <PenLine className="h-4 w-4 text-[#C89B54] shrink-0" aria-hidden="true" />
@@ -892,7 +937,7 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
                     type="button"
                     onClick={onOpenChapbook}
                     data-testid="menu-chapbook-btn"
-                    className="flex w-full items-center justify-between rounded-lg px-3.5 py-2.5 text-left text-sm font-medium text-[#E2DFD9] hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0] transition-colors"
+                    className="flex w-full items-center justify-between rounded-lg border border-transparent px-3.5 py-2 text-left text-sm font-medium text-[#E2DFD9] hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0] transition-colors"
                   >
                     <span className="inline-flex items-center gap-3">
                       <ScrollText className="h-4 w-4 text-[#C89B54] shrink-0" aria-hidden="true" />
@@ -908,7 +953,7 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
                   <button
                     type="button"
                     onClick={onOpenControls}
-                    className="flex w-full items-center justify-between rounded-lg px-3.5 py-2.5 text-left text-sm font-medium text-[#E2DFD9] hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0] transition-colors"
+                    className="flex w-full items-center justify-between rounded-lg border border-transparent px-3.5 py-2 text-left text-sm font-medium text-[#E2DFD9] hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0] transition-colors"
                   >
                     <span className="inline-flex items-center gap-3">
                       <Gamepad2 className="h-4 w-4 text-[#C89B54] shrink-0" aria-hidden="true" />
@@ -929,7 +974,7 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
                         onClose();
                         onOpenAccount();
                       }}
-                      className="flex w-full items-center justify-between rounded-lg px-3.5 py-2.5 text-left text-sm font-medium text-[#E2DFD9] hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0] transition-colors"
+                      className="flex w-full items-center justify-between rounded-lg border border-transparent px-3.5 py-2 text-left text-sm font-medium text-[#E2DFD9] hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0] transition-colors"
                     >
                       <span className="inline-flex items-center gap-3">
                         <UserCheck className="h-4 w-4 text-[#C89B54] shrink-0" aria-hidden="true" />
@@ -956,7 +1001,7 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
                         window.location.hash = '#/privacy';
                       }
                     }}
-                    className="flex w-full items-center justify-between rounded-lg px-3.5 py-2.5 text-left text-sm font-medium text-[#E2DFD9] hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0] transition-colors"
+                    className="flex w-full items-center justify-between rounded-lg border border-transparent px-3.5 py-2 text-left text-sm font-medium text-[#E2DFD9] hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0] transition-colors"
                   >
                     <span className="inline-flex items-center gap-3">
                       <Shield className="h-4 w-4 text-[#C89B54] shrink-0" aria-hidden="true" />
