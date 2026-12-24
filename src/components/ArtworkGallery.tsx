@@ -1305,10 +1305,9 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                     <span>Open Full Proof</span>
                   </button>
                   <RRMonogramMark
-                    variant="seal"
+                    variant="wax-seal"
                     surface="paper"
-                    backingColor="#1A130D"
-                    className="h-7 w-7 shrink-0 opacity-90"
+                    className="h-9 w-9 shrink-0 drop-shadow-[0_3px_8px_rgba(40,24,10,0.35)]"
                   />
                 </div>
               </div>
@@ -2089,7 +2088,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
             ref={dialogRef}
             tabIndex={-1}
             onClick={(e) => e.stopPropagation()}
-            className="scrollbar-quiet relative flex max-h-[90vh] w-full max-w-4xl flex-col gap-6 overflow-y-auto rounded-2xl border border-[#C89B54]/35 bg-[#120F0C] p-5 sm:p-8 shadow-[0_32px_80px_rgba(0,0,0,0.85)] focus:outline-none md:flex-row md:items-start md:gap-10"
+            className="scrollbar-quiet relative flex max-h-[90vh] w-full max-w-4xl flex-col gap-6 overflow-y-auto rounded-2xl border border-[#C89B54]/35 bg-[#0E0C09]/82 p-5 sm:p-8 shadow-[0_32px_80px_rgba(0,0,0,0.85)] backdrop-blur-2xl focus:outline-none md:flex-row md:items-start md:gap-10"
           >
             <button
               type="button"

@@ -38,6 +38,10 @@ import {
 } from '../engine/shuffleEngine';
 import { computeFanRowLayout, partitionFanRows } from '../engine/fanLayout';
 import { computeRiffleKinematics } from '../engine/riffleKinematics';
+import {
+  resolveDropdownPlacement,
+  type DropdownPlacementResult,
+} from '../engine/dropdownPlacement';
 import { soundEngine } from '../engine/soundEngine';
 import { hapticsEngine } from '../engine/hapticsEngine';
 import { getTarotCardReading } from '../engine/tarotMeanings';
@@ -185,6 +189,10 @@ export const CardTable: React.FC<CardTableProps> = ({
   const [tableTiesCollapsed, setTableTiesCollapsed] = useState(false);
   const [spreadMenuOpen, setSpreadMenuOpen] = useState(false);
   const spreadMenuRef = useRef<HTMLDivElement | null>(null);
+  const [spreadMenuPlacement, setSpreadMenuPlacement] = useState<DropdownPlacementResult>({
+    align: 'right',
+    shiftX: 0,
+  });
   const [customLabelsBySpread, setCustomLabelsBySpread] = useState<
     Partial<Record<PatternSpreadId, string[]>>
   >({});
@@ -203,6 +211,23 @@ export const CardTable: React.FC<CardTableProps> = ({
 
   useEffect(() => {
     if (!spreadMenuOpen) return;
+    const updatePlacement = () => {
+      const anchor = spreadMenuRef.current;
+      if (!anchor) return;
+      const rect = anchor.getBoundingClientRect();
+      const menuWidth = Math.min(264, window.innerWidth - 24);
+      setSpreadMenuPlacement(
+        resolveDropdownPlacement({
+          anchorLeft: rect.left,
+          anchorRight: rect.right,
+          menuWidth,
+          boundLeft: 0,
+          boundRight: window.innerWidth,
+          padding: 12,
+        })
+      );
+    };
+    updatePlacement();
     const handleOutside = (e: MouseEvent) => {
       if (spreadMenuRef.current && !spreadMenuRef.current.contains(e.target as Node)) {
         setSpreadMenuOpen(false);
@@ -211,9 +236,11 @@ export const CardTable: React.FC<CardTableProps> = ({
     const handleEsc = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setSpreadMenuOpen(false);
     };
+    window.addEventListener('resize', updatePlacement);
     document.addEventListener('mousedown', handleOutside);
     document.addEventListener('keydown', handleEsc);
     return () => {
+      window.removeEventListener('resize', updatePlacement);
       document.removeEventListener('mousedown', handleOutside);
       document.removeEventListener('keydown', handleEsc);
     };
@@ -3346,7 +3373,7 @@ export const CardTable: React.FC<CardTableProps> = ({
             )}
 
             {/* Spread Layout Switcher */}
-            <div ref={spreadMenuRef} className="relative">
+            <div ref={spreadMenuRef} className="relative z-40">
               <div
                 role="group"
                 aria-label="Table spread layout"
@@ -3397,7 +3424,14 @@ export const CardTable: React.FC<CardTableProps> = ({
                 <div
                   role="menu"
                   aria-label="Divination and table spread patterns"
-                  className="absolute right-0 top-[calc(100%+6px)] z-50 w-[264px] max-h-[70vh] overflow-y-auto scrollbar-quiet rounded-xl border border-[#C89B54]/40 bg-[#0B0B0D]/95 p-1.5 shadow-[0_20px_50px_rgba(0,0,0,0.68)] backdrop-blur-md"
+                  style={
+                    spreadMenuPlacement.shiftX
+                      ? { transform: `translateX(${spreadMenuPlacement.shiftX}px)` }
+                      : undefined
+                  }
+                  className={`absolute ${
+                    spreadMenuPlacement.align === 'left' ? 'left-0' : 'right-0'
+                  } top-[calc(100%+6px)] z-50 w-[264px] max-w-[calc(100vw-1.5rem)] max-h-[70vh] overflow-y-auto scrollbar-quiet rounded-xl border border-[#C89B54]/40 bg-[#0B0B0D]/74 p-1.5 shadow-[0_20px_50px_rgba(0,0,0,0.68)] backdrop-blur-2xl`}
                 >
                   <p className="px-2.5 pt-1.5 pb-1 font-mono text-[9.5px] uppercase tracking-[0.16em] text-[#D8BE87]">
                     Classic Patterns
@@ -3529,7 +3563,7 @@ export const CardTable: React.FC<CardTableProps> = ({
             <div
               data-testid="live-table-pairings"
               style={{ backgroundColor: themeConfig.controlTrayBg }}
-              className="rounded-xl border border-[#C89B54]/30 px-4 py-3 text-xs"
+              className="rounded-xl border border-[#C89B54]/30 px-4 py-3 text-xs backdrop-blur-md"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
@@ -3687,7 +3721,7 @@ export const CardTable: React.FC<CardTableProps> = ({
         ) : drawn.length === 0 ? (
           <div
             style={{ backgroundColor: themeConfig.spreadBg }}
-            className="relative overflow-hidden rounded-2xl border border-[#C89B54]/18 px-5 py-9 sm:py-11 text-center"
+            className="relative overflow-hidden rounded-2xl border border-[#C89B54]/22 bg-gradient-to-b from-white/[0.025] to-black/12 px-5 py-9 sm:py-11 text-center shadow-[inset_0_1px_0_rgba(255,244,218,0.08),0_16px_40px_rgba(0,0,0,0.34)] backdrop-blur-2xl"
           >
             {/* Subtle Da Vinci drafting-plate registration etching (kept clear of centered copy) */}
             <div aria-hidden="true" className="pointer-events-none absolute inset-0">
@@ -3736,7 +3770,7 @@ export const CardTable: React.FC<CardTableProps> = ({
             data-testid="drawn-cards-spread"
             data-layout="fan"
             style={{ backgroundColor: themeConfig.spreadBg }}
-            className="rounded-2xl border border-[#C89B54]/18 px-3 py-5 sm:px-5 sm:py-6 overflow-hidden"
+            className="rounded-2xl border border-[#C89B54]/22 bg-gradient-to-b from-white/[0.025] to-black/12 px-3 py-5 sm:px-5 sm:py-6 overflow-hidden shadow-[inset_0_1px_0_rgba(255,244,218,0.08),0_16px_40px_rgba(0,0,0,0.34)] backdrop-blur-2xl"
           >
             {(() => {
               const isCompact = fanWidth < 640;
@@ -3798,7 +3832,7 @@ export const CardTable: React.FC<CardTableProps> = ({
             data-testid="drawn-cards-spread"
             data-layout="grid"
             style={{ backgroundColor: themeConfig.spreadBg }}
-            className="flex flex-wrap items-start justify-center sm:justify-start gap-4 rounded-2xl border border-[#FAF7F0]/10 p-4 sm:p-5"
+            className="flex flex-wrap items-start justify-center sm:justify-start gap-4 rounded-2xl border border-[#C89B54]/20 bg-gradient-to-b from-white/[0.025] to-black/12 p-4 sm:p-5 shadow-[inset_0_1px_0_rgba(255,244,218,0.08),0_16px_40px_rgba(0,0,0,0.34)] backdrop-blur-2xl"
           >
             {drawn.map((item) => (
               <InteractiveCard
@@ -3833,6 +3867,7 @@ export const CardTable: React.FC<CardTableProps> = ({
       <LedgerNotesDrawer
         open={notesOpen}
         isCloudSynced={Boolean(parlorUid)}
+        tableTheme={tableTheme}
         deckType={deckType}
         faceUpCards={faceUpCards}
         activeTies={activeTableTies}
@@ -3847,6 +3882,7 @@ export const CardTable: React.FC<CardTableProps> = ({
           <BroadsidePressModal
             open={broadsideOpen}
             parlorUid={parlorUid}
+            tableTheme={tableTheme}
             cards={broadsideCards}
             cardsById={archiveLookup}
             source="table"

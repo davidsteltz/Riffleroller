@@ -55,6 +55,8 @@ interface LiveEuchreModalProps {
   onLeaveRoom: () => void;
   onClearInviteCode?: () => void;
   onClose: () => void;
+  skipFoyerOnReturn?: boolean;
+  onToggleSkipFoyer?: () => void;
 }
 
 const SEAT_TITLE: Record<EuchreSeat, string> = {
@@ -88,6 +90,8 @@ export const LiveEuchreModal: React.FC<LiveEuchreModalProps> = ({
   onLeaveRoom,
   onClearInviteCode,
   onClose,
+  skipFoyerOnReturn = false,
+  onToggleSkipFoyer,
 }) => {
   const modalRef = useRef<HTMLDivElement | null>(null);
   useDialogFocus(open, modalRef, onClose, true);
@@ -1191,6 +1195,26 @@ export const LiveEuchreModal: React.FC<LiveEuchreModalProps> = ({
                       </div>
                     </form>
                   </div>
+                </div>
+              )}
+
+              {/* Parlor Launch Preferences */}
+              {onToggleSkipFoyer && (
+                <div className="rounded-xl border border-[#C89B54]/25 bg-[#0A1813]/70 p-3.5 sm:p-4 space-y-2">
+                  <div className="flex items-center justify-between gap-3">
+                    <label className="flex items-center gap-3 text-xs sm:text-[13px] text-[#FAF5E8] cursor-pointer select-none">
+                      <input
+                        type="checkbox"
+                        checked={skipFoyerOnReturn}
+                        onChange={onToggleSkipFoyer}
+                        className="h-4 w-4 rounded border border-[#C89B54]/50 bg-[#07140F] accent-[#C89B54]"
+                      />
+                      <span className="font-medium">Open directly to my last room next time</span>
+                    </label>
+                  </div>
+                  <p className="text-[11px] text-[#A6B4AD] pl-7">
+                    When enabled, Riffleroller skips the entrance foyer and launches straight into your most recent parlor table.
+                  </p>
                 </div>
               )}
 

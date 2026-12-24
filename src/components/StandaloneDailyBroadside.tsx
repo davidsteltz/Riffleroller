@@ -4,9 +4,12 @@ import { generateStandaloneDailyBroadside } from '../engine/vignettePress';
 import { BroadsidePressModal } from './BroadsidePressModal';
 import { TablePlatePeekModal } from './TablePlatePeekModal';
 
+import type { TableThemeId } from '../engine/tableThemes';
+
 interface StandaloneDailyBroadsideProps {
   open: boolean;
   parlorUid?: string | null;
+  tableTheme?: TableThemeId;
   onChapbookChange?: (count: number) => void;
   onOpenArchive?: () => void;
   onClose: () => void;
@@ -19,6 +22,7 @@ interface StandaloneDailyBroadsideProps {
 export const StandaloneDailyBroadside: React.FC<StandaloneDailyBroadsideProps> = ({
   open,
   parlorUid,
+  tableTheme = 'leather',
   onChapbookChange,
   onOpenArchive,
   onClose,
@@ -42,6 +46,7 @@ export const StandaloneDailyBroadside: React.FC<StandaloneDailyBroadsideProps> =
       <BroadsidePressModal
         open={open}
         parlorUid={parlorUid}
+        tableTheme={tableTheme}
         cards={daily.cards}
         source="daily"
         dateKey={daily.vignette.dateKey}

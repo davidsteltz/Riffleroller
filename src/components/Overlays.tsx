@@ -164,9 +164,14 @@ export const ControlsGuideModal: React.FC<ControlsModalProps> = ({
       >
         <div className="flex items-start justify-between gap-4 border-b border-[#FAF7F0]/10 pb-4">
           <div>
-            <h2 id="controls-guide-heading" className="font-display optical-align text-xl font-semibold text-[#FAF7F0]">
-              Tactile Controls &amp; Haptics
-            </h2>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h2 id="controls-guide-heading" className="font-display optical-align text-xl font-semibold text-[#FAF7F0]">
+                Tactile Controls &amp; Haptics
+              </h2>
+              <span className="rounded-full border border-[#C89B54]/40 bg-[#C89B54]/12 px-2.5 py-0.5 font-mono text-[10.5px] uppercase tracking-[0.08em] text-[#E6C580]">
+                Built for touch, keyboard, or controller
+              </span>
+            </div>
             <p className="mt-1 text-sm text-[#B9C8C0]">
               Every shuffle, cut, and dice shake responds continuously to keyboard, pointer, touch, and game controllers.
             </p>

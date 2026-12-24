@@ -29,6 +29,10 @@ import type { MtSeat } from '../engine/mexicanTrainEngine';
 import type { ParlorUserIdentity } from '../engine/parlorAuth';
 import type { TableThemeId } from '../engine/tableThemes';
 import {
+  resolveDropdownPlacement,
+  type DropdownPlacementResult,
+} from '../engine/dropdownPlacement';
+import {
   DOMINO_BOARD_HEIGHT,
   DOMINO_BOARD_WIDTH,
   DOMINO_FINISHES,
@@ -171,6 +175,55 @@ export const DominoTable: React.FC<DominoTableProps> = ({
   const rackDropOnFeltRef = useRef<boolean>(false);
   const [rackInvertedIds, setRackInvertedIds] = useState<Record<string, boolean>>({});
   const [drawMenuOpen, setDrawMenuOpen] = useState<boolean>(false);
+  const drawMenuRef = useRef<HTMLDivElement | null>(null);
+  const [drawMenuPlacement, setDrawMenuPlacement] = useState<DropdownPlacementResult>({
+    align: 'right',
+    shiftX: 0,
+  });
+
+  useEffect(() => {
+    if (!drawMenuOpen) return;
+    const updatePlacement = () => {
+      const anchor = drawMenuRef.current;
+      if (!anchor) return;
+      const rect = anchor.getBoundingClientRect();
+      // Clamp against the enclosing overflow-hidden TableFrame section AND viewport
+      const frameSection = anchor.closest('section');
+      const frameRect = frameSection?.getBoundingClientRect();
+      const boundLeft = frameRect ? Math.max(0, frameRect.left + 12) : 0;
+      const boundRight = frameRect
+        ? Math.min(window.innerWidth, frameRect.right - 12)
+        : window.innerWidth;
+      const menuWidth = Math.min(192, Math.max(120, boundRight - boundLeft - 16));
+      setDrawMenuPlacement(
+        resolveDropdownPlacement({
+          anchorLeft: rect.left,
+          anchorRight: rect.right,
+          menuWidth,
+          boundLeft,
+          boundRight,
+          padding: 8,
+        })
+      );
+    };
+    updatePlacement();
+    const handleOutside = (e: MouseEvent) => {
+      if (drawMenuRef.current && !drawMenuRef.current.contains(e.target as Node)) {
+        setDrawMenuOpen(false);
+      }
+    };
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setDrawMenuOpen(false);
+    };
+    window.addEventListener('resize', updatePlacement);
+    document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('keydown', handleEsc);
+    return () => {
+      window.removeEventListener('resize', updatePlacement);
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('keydown', handleEsc);
+    };
+  }, [drawMenuOpen]);
 
   const arenaRef = useRef<HTMLDivElement | null>(null);
   const rackGridRef = useRef<HTMLDivElement | null>(null);
@@ -1787,10 +1840,11 @@ export const DominoTable: React.FC<DominoTableProps> = ({
 
           <div className="flex flex-wrap items-center gap-2">
             {/* Geometric Patterns & Mosaics */}
-            <div className="relative">
+            <div ref={drawMenuRef} className="relative z-40">
               <button
                 type="button"
                 aria-expanded={drawMenuOpen}
+                data-testid="domino-patterns-btn"
                 onClick={() => setDrawMenuOpen((o) => !o)}
                 className="rr-btn-secondary min-h-[40px] px-3 py-1.5 text-xs"
               >
@@ -1801,7 +1855,14 @@ export const DominoTable: React.FC<DominoTableProps> = ({
                 <div
                   role="menu"
                   aria-label="Geometric domino pattern presets"
-                  className="absolute right-0 top-full z-40 mt-1.5 w-48 rounded-lg border border-[#C89B54]/45 bg-[#0B0B0D]/92 p-1.5 shadow-[0_18px_36px_rgba(0,0,0,0.68)] backdrop-blur-md"
+                  style={
+                    drawMenuPlacement.shiftX
+                      ? { transform: `translateX(${drawMenuPlacement.shiftX}px)` }
+                      : undefined
+                  }
+                  className={`absolute ${
+                    drawMenuPlacement.align === 'left' ? 'left-0' : 'right-0'
+                  } top-full z-50 mt-1.5 w-48 max-w-[calc(100vw-2.5rem)] rounded-lg border border-[#C89B54]/45 bg-[#0B0B0D]/74 p-1.5 shadow-[0_18px_36px_rgba(0,0,0,0.68)] backdrop-blur-2xl`}
                 >
                   {PATTERN_OPTIONS.map((p) => (
                     <button
@@ -1873,7 +1934,7 @@ export const DominoTable: React.FC<DominoTableProps> = ({
           }`}
         >
           {rackDropOnFelt && (
-            <span className="pointer-events-none absolute left-1/2 top-3 z-30 -translate-x-1/2 rounded border border-[#D4AB60]/80 bg-[#0B0B0D]/92 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-[#F4D898] shadow">
+            <span className="pointer-events-none absolute left-1/2 top-3 z-30 -translate-x-1/2 rounded border border-[#D4AB60]/80 bg-[#0B0B0D]/78 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-[#F4D898] shadow backdrop-blur-md">
               Release to Place Tile
             </span>
           )}
@@ -1990,7 +2051,7 @@ export const DominoTable: React.FC<DominoTableProps> = ({
               role="dialog"
               aria-label="The Boneyard concealed tile scatter"
               onPointerDown={(e) => e.stopPropagation()}
-              className="absolute inset-2 sm:inset-4 z-50 flex flex-col overflow-hidden rounded-xl border border-[#C89B54]/45 bg-[#0B0B0D]/92 shadow-[0_24px_56px_rgba(0,0,0,0.8)] backdrop-blur-md"
+              className="absolute inset-2 sm:inset-4 z-50 flex flex-col overflow-hidden rounded-xl border border-[#C89B54]/45 bg-[#0B0B0D]/78 shadow-[0_24px_56px_rgba(0,0,0,0.8)] backdrop-blur-2xl"
             >
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#FAF7F0]/12 px-3.5 py-2.5">
                 <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs">

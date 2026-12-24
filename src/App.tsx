@@ -88,6 +88,13 @@ import { ParlorAmbientLight } from './components/ParlorAmbientLight';
 import { FooterImprint } from './components/FooterAlmanacDateline';
 import { createNavHeadroomState, stepNavHeadroom } from './engine/navHeadroom';
 import { useGamepadInput, type GamepadAnalogFrame } from './hooks/useGamepadInput';
+import {
+  loadCardSession,
+  saveCardSession,
+  loadDominoSession,
+  saveDominoSession,
+} from './engine/sessionStorage';
+import { createDeck } from './engine/decks';
 import tableFeltTexture from './assets/images/table_baize_felt_1797437003642.webp';
 
 const TABLE_FELT_TEXTURE = tableFeltTexture;
@@ -638,9 +645,54 @@ export default function App() {
   );
 
   const handleEnterFromFoyer = useCallback(
-    (room: FoyerDestination) => {
+    (room: FoyerDestination, subMode?: string) => {
       if (room === 'gallery') {
         navigateToGallery();
+      } else if (room === 'cards') {
+        if (subMode === 'euchre') {
+          navigateToTable('euchre');
+        } else if (subMode === 'truco') {
+          navigateToTable('truco');
+        } else if (subMode === 'tarot') {
+          try {
+            const current = loadCardSession();
+            saveCardSession({
+              deckType: 'tarot',
+              canonicalDeck: createDeck('tarot'),
+              deck: createDeck('tarot'),
+              drawn: [],
+              spreadLayout: current?.spreadLayout ?? 'fan',
+              shuffleStyle: current?.shuffleStyle ?? 'riffle',
+              shuffleCount: current?.shuffleCount ?? 0,
+            });
+          } catch {
+            // Ignore session errors
+          }
+          navigateToTable('cards');
+        } else {
+          navigateToTable('cards');
+        }
+      } else if (room === 'dominoes') {
+        if (subMode === 'mexican-train') {
+          try {
+            const current = loadDominoSession();
+            if (current) {
+              saveDominoSession({ ...current, scoringMode: 'mexican-train' });
+            }
+          } catch {
+            // Ignore session errors
+          }
+        } else if (subMode === 'sandbox') {
+          try {
+            const current = loadDominoSession();
+            if (current) {
+              saveDominoSession({ ...current, scoringMode: 'freeform' });
+            }
+          } catch {
+            // Ignore session errors
+          }
+        }
+        navigateToTable('dominoes');
       } else {
         navigateToTable(room);
       }
@@ -1712,7 +1764,7 @@ export default function App() {
       </header>
 
       {/* Main Tabletop Workspace — all tables stay mounted so switching views preserves state */}
-      <main id="tabletop" tabIndex={-1} className="relative z-10 mx-auto max-w-[1380px] px-3 py-3 sm:px-6 sm:py-4 focus:outline-none">
+      <main id="tabletop" tabIndex={-1} className="relative z-20 mx-auto max-w-[1380px] px-3 py-3 sm:px-6 sm:py-4 focus:outline-none">
         <div className={mode === 'cards' ? '' : 'hidden'} aria-hidden={route !== 'table' || mode !== 'cards'}>
           <CardTable
             isActive={route === 'table' && mode === 'cards'}
@@ -1921,6 +1973,8 @@ export default function App() {
         activeRoom={liveRoom}
         initialInviteCode={pendingInviteCode}
         defaultStickTheDealer={true}
+        skipFoyerOnReturn={skipFoyerOnReturn}
+        onToggleSkipFoyer={toggleSkipFoyer}
         onEnterRoom={handleEnterLiveRoom}
         onLeaveRoom={() => {
           saveActiveRoomCode(ACTIVE_EUCHRE_ROOM_KEY, null);
@@ -1994,6 +2048,7 @@ export default function App() {
           <StandaloneDailyBroadside
             open={dailyBroadsideOpen}
             parlorUid={parlorIdentity?.uid ?? null}
+            tableTheme={effectiveTableTheme}
             onChapbookChange={setChapbookCount}
             onOpenArchive={() => {
               setDailyBroadsideOpen(false);

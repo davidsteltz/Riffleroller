@@ -15,10 +15,28 @@ import type { GamepadAnalogFrame } from '../hooks/useGamepadInput';
 
 export type FoyerDestination = 'gallery' | 'cards' | 'dominoes' | 'dice';
 
+interface SubLink {
+  id: string;
+  label: string;
+}
+
+interface TableDoorway {
+  id: FoyerDestination;
+  numeral: string;
+  title: string;
+  subtitle: string;
+  shortDescription: string;
+  fullDescription: string;
+  actionLabel: string;
+  shortcut: string;
+  subLinks?: SubLink[];
+  renderEmblem: () => React.ReactNode;
+}
+
 interface ParlorFoyerProps {
-  skipFoyerOnReturn: boolean;
-  onToggleSkipFoyer: () => void;
-  onEnterRoom: (room: FoyerDestination) => void;
+  skipFoyerOnReturn?: boolean;
+  onToggleSkipFoyer?: () => void;
+  onEnterRoom: (room: FoyerDestination, subMode?: string) => void;
   onOpenTodayBroadside: () => void;
   onOpenControls: () => void;
   parlorIdentity?: ParlorUserIdentity | null;
@@ -55,65 +73,77 @@ const RoomEmblemFrame: React.FC<{ children: React.ReactNode }> = ({ children }) 
   </div>
 );
 
-const DOORWAYS: Array<{
-  id: FoyerDestination;
-  numeral: string;
-  title: string;
-  subtitle: string;
-  description: string;
-  actionLabel: string;
-  shortcut: string;
-  renderEmblem: () => React.ReactNode;
-}> = [
-  {
-    id: 'gallery',
-    numeral: 'I',
-    title: 'Gallery Hall',
-    subtitle: 'Woodblock Plates & Lore',
-    description:
-      'Examine 210 woodblock plates, four bespoke decks, court lore, and the parlor ledger.',
-    actionLabel: 'Enter Hall',
-    shortcut: '1',
-    renderEmblem: () => <GalleryHallEmblem />,
-  },
+/**
+ * The three primary playable parlor tables.
+ */
+const TABLE_DOORWAYS: TableDoorway[] = [
   {
     id: 'cards',
-    numeral: 'II',
+    numeral: 'I',
     title: 'Card Table',
     subtitle: 'Tarot, Euchre & Truco',
-    description:
-      'Shuffle four bespoke decks, cast Tarot spreads, or play solo and live Euchre and Truco.',
+    shortDescription: 'Four bespoke decks for Tarot spreads, solo & live Euchre, or Truco.',
+    fullDescription: 'Shuffle four bespoke decks, cast Tarot spreads, or play solo and live Euchre and Truco on green baize.',
     actionLabel: 'Take a Seat',
-    shortcut: '2',
+    shortcut: '1',
+    subLinks: [
+      { id: 'tarot', label: 'Tarot' },
+      { id: 'euchre', label: 'Euchre' },
+      { id: 'truco', label: 'Truco' },
+      { id: 'cards', label: 'Free Shuffle' },
+    ],
     renderEmblem: () => <CardTableEmblem />,
   },
   {
     id: 'dominoes',
-    numeral: 'III',
+    numeral: 'II',
     title: 'Domino Table',
     subtitle: 'Mexican Train & Sandbox',
-    description:
-      'Play solo or live Mexican Train, shuffle the boneyard, or build toppling trails on baize.',
+    shortDescription: 'Mexican Train, solo boneyard shuffle, or toppling domino runs.',
+    fullDescription: 'Play solo or live Mexican Train, shuffle the boneyard, or build toppling trails on baize.',
     actionLabel: 'Arrange Bones',
-    shortcut: '3',
+    shortcut: '2',
+    subLinks: [
+      { id: 'mexican-train', label: 'Mexican Train' },
+      { id: 'sandbox', label: 'Sandbox' },
+    ],
     renderEmblem: () => <DominoTableEmblem />,
   },
   {
     id: 'dice',
-    numeral: 'IV',
+    numeral: 'III',
     title: 'Dice Table',
     subtitle: 'Polyhedra & Baize',
-    description:
-      'Shake and cast ivory, brass, and obsidian dice from d2 to d100 on wool baize.',
+    shortDescription: 'Ivory, brass, and obsidian polyhedra cast across wool felt.',
+    fullDescription: 'Shake and cast ivory, brass, and obsidian dice from d2 to d100 on wool baize.',
     actionLabel: 'Cast the Dice',
-    shortcut: '4',
+    shortcut: '3',
+    subLinks: [
+      { id: 'polyhedra', label: 'Polyhedra' },
+      { id: 'tray', label: 'Felt Tray' },
+    ],
     renderEmblem: () => <DiceTableEmblem />,
   },
 ];
 
+/**
+ * The archive behind the parlor, rendered as a serene companion bar directly beneath the playable tables.
+ */
+const GALLERY_DOORWAY = {
+  id: 'gallery' as FoyerDestination,
+  numeral: 'IV',
+  title: 'Gallery Hall',
+  subtitle: 'Woodblock Plates & Lore',
+  shortDescription: '210 woodblock plates, four bespoke decks, court lore, and the parlor ledger.',
+  fullDescription: 'Examine 210 woodblock plates, four bespoke decks, court lore, and the parlor ledger.',
+  actionLabel: 'Enter Hall',
+  shortcut: '4',
+  renderEmblem: () => <GalleryHallEmblem />,
+};
+
+const ALL_DESTINATIONS: FoyerDestination[] = ['cards', 'dominoes', 'dice', 'gallery'];
+
 export const ParlorFoyer: React.FC<ParlorFoyerProps> = ({
-  skipFoyerOnReturn,
-  onToggleSkipFoyer,
   onEnterRoom,
   onOpenTodayBroadside,
   onOpenControls,
@@ -130,6 +160,26 @@ export const ParlorFoyer: React.FC<ParlorFoyerProps> = ({
   selectedIndexRef.current = selectedIndex;
   const cardRefs = useRef<Array<HTMLButtonElement | null>>([null, null, null, null]);
 
+  // Read saved last room for the returning-user footer resume link
+  const [savedLastRoom, setSavedLastRoom] = useState<{ id: FoyerDestination; label: string } | null>(null);
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem('riffleroller-last-room');
+      if (saved === 'cards' || saved === 'euchre' || saved === 'truco') {
+        const label = saved === 'euchre' ? 'Euchre Table' : saved === 'truco' ? 'Truco Table' : 'Card Table';
+        setSavedLastRoom({ id: 'cards', label });
+      } else if (saved === 'dominoes') {
+        setSavedLastRoom({ id: 'dominoes', label: 'Domino Table' });
+      } else if (saved === 'dice') {
+        setSavedLastRoom({ id: 'dice', label: 'Dice Table' });
+      } else if (saved === 'gallery') {
+        setSavedLastRoom({ id: 'gallery', label: 'Gallery Hall' });
+      }
+    } catch {
+      // Ignore localStorage errors
+    }
+  }, []);
+
   const playEntranceCue = useCallback((room: FoyerDestination) => {
     if (room === 'dice') {
       soundEngine.playDieHold(false, 0);
@@ -141,21 +191,22 @@ export const ParlorFoyer: React.FC<ParlorFoyerProps> = ({
   }, []);
 
   const handleChoose = useCallback(
-    (room: FoyerDestination) => {
+    (room: FoyerDestination, subMode?: string) => {
       playEntranceCue(room);
-      onEnterRoom(room);
+      onEnterRoom(room, subMode);
     },
     [onEnterRoom, playEntranceCue]
   );
 
   const stepSelection = useCallback((delta: -1 | 1, moveFocus: boolean) => {
     setSelectedIndex((prev) => {
+      const total = 4;
       const next =
         prev === null
           ? delta > 0
             ? 0
-            : DOORWAYS.length - 1
-          : (prev + delta + DOORWAYS.length) % DOORWAYS.length;
+            : total - 1
+          : (prev + delta + total) % total;
       if (moveFocus) {
         window.requestAnimationFrame(() => {
           cardRefs.current[next]?.focus({ preventScroll: true });
@@ -172,7 +223,7 @@ export const ParlorFoyer: React.FC<ParlorFoyerProps> = ({
     }
   }, [controllerName]);
 
-  // Quick keyboard entry: 1 / 2 / 3 to enter directly, Left / Right arrows to step doorways
+  // Keyboard navigation: 1-4 shortcuts, arrows, Enter/Space
   useEffect(() => {
     if (controlsOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -183,22 +234,38 @@ export const ParlorFoyer: React.FC<ParlorFoyerProps> = ({
       }
       if (e.key === '1') {
         e.preventDefault();
-        handleChoose('gallery');
+        handleChoose('cards');
       } else if (e.key === '2') {
         e.preventDefault();
-        handleChoose('cards');
+        handleChoose('dominoes');
       } else if (e.key === '3') {
         e.preventDefault();
-        handleChoose('dominoes');
+        handleChoose('dice');
       } else if (e.key === '4') {
         e.preventDefault();
-        handleChoose('dice');
+        handleChoose('gallery');
       } else if (e.key === 'ArrowRight') {
         e.preventDefault();
         stepSelection(1, true);
       } else if (e.key === 'ArrowLeft') {
         e.preventDefault();
         stepSelection(-1, true);
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        setSelectedIndex((prev) => {
+          // If in top 3 table cards, drop down to gallery bar (index 3)
+          const next = prev === null || prev < 3 ? 3 : 0;
+          cardRefs.current[next]?.focus({ preventScroll: true });
+          return next;
+        });
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        setSelectedIndex((prev) => {
+          // If in gallery bar, move up to middle card (index 1)
+          const next = prev === 3 ? 1 : 0;
+          cardRefs.current[next]?.focus({ preventScroll: true });
+          return next;
+        });
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -221,13 +288,16 @@ export const ParlorFoyer: React.FC<ParlorFoyerProps> = ({
     registerGamepadActions({
       primary: () => {
         const idx = selectedIndexRef.current ?? 0;
-        handleChoose(DOORWAYS[idx].id);
+        handleChoose(ALL_DESTINATIONS[idx]);
       },
       secondary: () => {},
       tertiary: () => {},
       reset: () => {},
       dpadLeft: () => stepSelection(-1, false),
       dpadRight: () => stepSelection(1, false),
+      dpadDown: () => {
+        setSelectedIndex((prev) => (prev === null || prev < 3 ? 3 : 0));
+      },
     });
 
     return () => {
@@ -296,8 +366,8 @@ export const ParlorFoyer: React.FC<ParlorFoyerProps> = ({
       </div>
 
       {/* Main Centered Vestibule */}
-      <main className="relative z-10 mx-auto flex w-full max-w-[1280px] flex-1 flex-col items-center justify-center px-5 py-10 sm:px-8 sm:py-12">
-        {/* Grand Wordmark + Monogram Lockup */}
+      <main className="relative z-10 mx-auto flex w-full max-w-[1240px] flex-1 flex-col items-center justify-center px-4 py-8 sm:px-8 sm:py-10">
+        {/* Grand Wordmark + Monogram Combo */}
         <header className="flex flex-col items-center text-center">
           <div className="mb-1 sm:mb-2">
             <RifflerollerWordmark variant="foyer" />
@@ -305,62 +375,103 @@ export const ParlorFoyer: React.FC<ParlorFoyerProps> = ({
 
           <h1 className="sr-only">Riffleroller — The art of chance.</h1>
 
-          <p className="mt-4 font-display italic text-lg sm:text-[1.35rem] tracking-[0.01em] text-[#E6C580]">
+          <p className="mt-3 font-display italic text-lg sm:text-[1.35rem] tracking-[0.01em] text-[#E6C580]">
             The art of chance.
           </p>
         </header>
 
-        {/* Four Co-Equal Doorway Plates */}
+        {/* Primary Play Destination: The Three Playable Tables */}
         <nav
-          aria-label="Choose a room in the parlor"
-          className="mt-9 sm:mt-11 grid w-full grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 lg:grid-cols-4"
+          aria-label="Choose a playable table"
+          className="mt-8 sm:mt-9 grid w-full grid-cols-1 gap-4 sm:gap-5 md:grid-cols-3"
         >
-          {DOORWAYS.map((room, idx) => {
+          {TABLE_DOORWAYS.map((room, idx) => {
             const isSelected = selectedIndex === idx;
             return (
-              <button
+              <div
                 key={room.id}
-                ref={(el) => {
-                  cardRefs.current[idx] = el;
-                }}
-                type="button"
-                data-testid={`foyer-enter-${room.id}`}
+                className="group relative flex flex-col rounded-xl border border-[#C89B54]/22 bg-[#0A1813]/82 p-4 sm:p-5 text-left shadow-[0_12px_32px_rgba(0,0,0,0.42)] transition-[transform,border-color,background-color,box-shadow] duration-200 ease-out hover:-translate-y-1 hover:border-[#D9B46A]/65 hover:bg-[#0D1E18]/92 hover:shadow-[4px_18px_40px_rgba(0,0,0,0.58)] data-[selected=true]:-translate-y-1 data-[selected=true]:border-[#E6BE72]/85 data-[selected=true]:bg-[#0D1E18]/92 data-[selected=true]:shadow-[4px_18px_40px_rgba(0,0,0,0.6)]"
                 data-selected={isSelected ? 'true' : undefined}
                 onMouseEnter={() => setSelectedIndex(null)}
-                onClick={() => handleChoose(room.id)}
-                className="foyer-doorway group relative flex flex-col rounded-xl border border-[#C89B54]/24 bg-[#0A1813]/82 p-4 sm:p-5 text-left shadow-[0_14px_34px_rgba(0,0,0,0.42)] transition-[transform,border-color,background-color,box-shadow] duration-200 ease-out hover:-translate-y-1 hover:border-[#D9B46A]/65 hover:bg-[#0D1E18]/90 hover:shadow-[4px_18px_40px_rgba(0,0,0,0.58)] focus-visible:-translate-y-1 focus-visible:border-[#E6BE72] focus-visible:bg-[#0D1E18]/90 data-[selected=true]:-translate-y-1 data-[selected=true]:border-[#E6BE72]/80 data-[selected=true]:bg-[#0D1E18]/92 data-[selected=true]:shadow-[4px_18px_40px_rgba(0,0,0,0.6)]"
               >
-                {/* Minimal Engraved Space Emblem */}
-                <RoomEmblemFrame>{room.renderEmblem()}</RoomEmblemFrame>
+                {/* Main Card Tap Target */}
+                <button
+                  ref={(el) => {
+                    cardRefs.current[idx] = el;
+                  }}
+                  type="button"
+                  data-testid={`foyer-enter-${room.id}`}
+                  onClick={() => handleChoose(room.id)}
+                  className="flex flex-col w-full text-left focus:outline-none focus-visible:ring-1 focus-visible:ring-[#E6BE72] rounded-lg"
+                >
+                  {/* Fine-line Engraved Space Emblem Plate */}
+                  <RoomEmblemFrame>{room.renderEmblem()}</RoomEmblemFrame>
 
-                {/* Room Index & Title */}
-                <div className="mt-4 flex items-baseline justify-between gap-3">
-                  <div className="flex items-baseline gap-2.5 min-w-0">
-                    <span className="font-display italic text-sm text-[#CFA962]/85 shrink-0">
-                      {room.numeral}.
-                    </span>
-                    <h2 className="font-display text-xl sm:text-[1.4rem] font-medium text-[#FAF5E8] transition-colors duration-150 group-hover:text-[#FFFBF0] group-data-[selected=true]:text-[#FFFBF0]">
-                      {room.title}
-                    </h2>
+                  {/* Room Index & Title with Understated Keyboard Keycap Hint */}
+                  <div className="mt-4 flex items-baseline justify-between gap-3 w-full">
+                    <div className="flex items-baseline gap-2.5 min-w-0">
+                      <span className="font-display italic text-sm text-[#CFA962]/85 shrink-0">
+                        {room.numeral}.
+                      </span>
+                      <h2 className="font-display text-xl sm:text-[1.38rem] font-medium text-[#FAF5E8] transition-colors duration-150 group-hover:text-[#FFFBF0] group-data-[selected=true]:text-[#FFFBF0]">
+                        {room.title}
+                      </h2>
+                    </div>
+
+                    {/* Understated Keyboard Keycap Hint (Faint at rest, brightens on hover/focus) */}
+                    <kbd
+                      aria-label={`Keyboard shortcut ${room.shortcut}`}
+                      className="hidden sm:inline-flex items-center justify-center font-mono text-[9px] min-w-[19px] h-[19px] px-1 rounded-[3px] border border-[#C89B54]/25 bg-[#06110D]/75 text-[#C89B54]/60 opacity-60 shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_1px_2px_rgba(0,0,0,0.5)] transition-all duration-200 group-hover:opacity-100 group-hover:border-[#E6C580]/70 group-hover:text-[#F4D99B] group-data-[selected=true]:opacity-100 group-data-[selected=true]:border-[#E6C580]/80 group-data-[selected=true]:text-[#F4D99B]"
+                    >
+                      {room.shortcut}
+                    </kbd>
                   </div>
-                  <span
-                    aria-hidden="true"
-                    className="hidden sm:inline font-mono text-[10px] tracking-[0.12em] text-[#9A9486] tabular-nums transition-colors duration-150 group-hover:text-[#D9B46A] group-data-[selected=true]:text-[#E6C580]"
+
+                  <p className="mt-0.5 text-[11px] tracking-[0.04em] text-[#B8A988]">
+                    {room.subtitle}
+                  </p>
+
+                  {/* Trimmed Body Description at rest with smooth hover reveal (stable min-height prevents layout shift) */}
+                  <div className="relative mt-2.5 min-h-[38px] text-xs sm:text-[12.5px] leading-relaxed text-[#C8C3B8]">
+                    <p className="line-clamp-1 transition-opacity duration-200 group-hover:opacity-0 group-focus-within:opacity-0 group-data-[selected=true]:opacity-0">
+                      {room.shortDescription}
+                    </p>
+                    <p className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-200 group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-data-[selected=true]:pointer-events-auto group-data-[selected=true]:opacity-100">
+                      {room.fullDescription}
+                    </p>
+                  </div>
+                </button>
+
+                {/* Subtle Direct-Entry Mode Links (Revealed smoothly on hover/focus) */}
+                {room.subLinks && (
+                  <div
+                    aria-label={`${room.title} direct modes`}
+                    className="mt-3 flex flex-wrap items-center gap-1.5 pt-2 border-t border-[#FAF7F0]/0 transition-all duration-200 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:pointer-events-auto group-data-[selected=true]:opacity-100 group-data-[selected=true]:pointer-events-auto group-hover:border-[#FAF7F0]/10 group-data-[selected=true]:border-[#FAF7F0]/10"
                   >
-                    {room.shortcut}
-                  </span>
-                </div>
+                    <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#9A8F7A] mr-0.5 select-none">
+                      Jump:
+                    </span>
+                    {room.subLinks.map((subLink) => (
+                      <button
+                        key={subLink.id}
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleChoose(room.id, subLink.id);
+                        }}
+                        className="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] text-[#D8C7A0] hover:text-[#FFF8E6] bg-[#C89B54]/10 hover:bg-[#C89B54]/25 border border-[#C89B54]/20 hover:border-[#E6C580]/50 transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#E6C580]"
+                      >
+                        {subLink.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
 
-                <p className="mt-0.5 text-[11px] tracking-[0.04em] text-[#B8A988]">
-                  {room.subtitle}
-                </p>
-
-                <p className="mt-2.5 flex-1 text-xs sm:text-[13px] leading-relaxed text-[#C8C3B8]">
-                  {room.description}
-                </p>
-
-                {/* Quiet hairline action footer */}
-                <div className="mt-4 flex items-center justify-between border-t border-[#FAF7F0]/10 pt-3 text-xs font-medium text-[#E6C580]">
+                {/* Quiet Hairline Destination CTA */}
+                <div
+                  onClick={() => handleChoose(room.id)}
+                  className="mt-3 flex cursor-pointer items-center justify-between border-t border-[#FAF7F0]/10 pt-2.5 text-xs font-medium text-[#E6C580]"
+                >
                   <span className="transition-colors duration-150 group-hover:text-[#FAF0D7] group-data-[selected=true]:text-[#FAF0D7]">
                     {room.actionLabel}
                   </span>
@@ -369,42 +480,123 @@ export const ParlorFoyer: React.FC<ParlorFoyerProps> = ({
                     aria-hidden="true"
                   />
                 </div>
-              </button>
+              </div>
             );
           })}
         </nav>
 
-        <p className="mt-7 sm:mt-8 text-center text-sm leading-relaxed text-[#C9C0B0]">
-          A tactile parlor for cards, dominoes, dice, and the gallery behind them. Built for touch, keyboard, or controller—choose where to begin.
-        </p>
+        {/* Secondary Browse Destination: Quieter Full-Width Horizontal Gallery Companion Bar */}
+        <div className="w-full mt-4 sm:mt-5">
+          <button
+            ref={(el) => {
+              cardRefs.current[3] = el;
+            }}
+            type="button"
+            data-testid="foyer-enter-gallery"
+            data-selected={selectedIndex === 3 ? 'true' : undefined}
+            onMouseEnter={() => setSelectedIndex(null)}
+            onClick={() => handleChoose('gallery')}
+            className="foyer-doorway group relative flex w-full flex-col sm:flex-row items-center justify-between gap-4 sm:gap-6 rounded-xl border border-[#C89B54]/20 bg-[#091510]/75 p-3.5 sm:p-4 text-left shadow-[0_8px_24px_rgba(0,0,0,0.36)] transition-[transform,border-color,background-color,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:border-[#D9B46A]/55 hover:bg-[#0C1A14]/90 hover:shadow-[2px_12px_30px_rgba(0,0,0,0.52)] focus-visible:-translate-y-0.5 focus-visible:border-[#E6BE72] focus-visible:bg-[#0C1A14]/90 data-[selected=true]:-translate-y-0.5 data-[selected=true]:border-[#E6BE72]/80 data-[selected=true]:bg-[#0C1A14]/92"
+          >
+            {/* Left: Scaled-Down Engraved Vignette Plate */}
+            <div className="flex items-center gap-3.5 sm:gap-4 w-full sm:w-auto">
+              <div className="relative aspect-[16/9] w-20 sm:w-24 shrink-0 overflow-hidden rounded-lg bg-[#081510]/95 ring-1 ring-inset ring-[#C89B54]/20 transition-all duration-300 group-hover:ring-[#E6C580]/52 group-focus-visible:ring-[#E6C580]/58 group-data-[selected=true]:ring-[#E6C580]/58">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 opacity-70 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100 group-data-[selected=true]:opacity-100"
+                  style={{
+                    background:
+                      'radial-gradient(ellipse 76% 72% at 50% 46%, rgba(218, 174, 98, 0.19) 0%, rgba(15, 42, 31, 0.28) 54%, rgba(6, 15, 11, 0) 100%)',
+                  }}
+                />
+                <div className="relative h-full w-full">{GALLERY_DOORWAY.renderEmblem()}</div>
+              </div>
+
+              {/* Title & Short Description */}
+              <div className="min-w-0 flex-1">
+                <div className="flex items-baseline gap-2">
+                  <span className="font-display italic text-sm text-[#CFA962]/85 shrink-0">
+                    {GALLERY_DOORWAY.numeral}.
+                  </span>
+                  <h2 className="font-display text-base sm:text-lg font-medium text-[#FAF5E8] transition-colors duration-150 group-hover:text-[#FFFBF0] group-data-[selected=true]:text-[#FFFBF0]">
+                    {GALLERY_DOORWAY.title}
+                  </h2>
+                  <span className="font-mono text-[10px] tracking-[0.08em] text-[#A69675] hidden sm:inline">
+                    · The Parlor Archive
+                  </span>
+                </div>
+                <p className="mt-0.5 text-xs text-[#B8A988] line-clamp-1">
+                  {GALLERY_DOORWAY.shortDescription}
+                </p>
+              </div>
+            </div>
+
+            {/* Right: Keycap shortcut + CTA */}
+            <div className="flex items-center justify-between sm:justify-end gap-3.5 w-full sm:w-auto shrink-0 border-t sm:border-t-0 border-[#FAF7F0]/10 pt-2.5 sm:pt-0">
+              <kbd
+                aria-label={`Keyboard shortcut ${GALLERY_DOORWAY.shortcut}`}
+                className="hidden sm:inline-flex items-center justify-center font-mono text-[9px] min-w-[19px] h-[19px] px-1 rounded-[3px] border border-[#C89B54]/25 bg-[#06110D]/75 text-[#C89B54]/60 opacity-60 shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_1px_2px_rgba(0,0,0,0.5)] transition-all duration-200 group-hover:opacity-100 group-hover:border-[#E6C580]/70 group-hover:text-[#F4D99B] group-data-[selected=true]:opacity-100 group-data-[selected=true]:border-[#E6C580]/80 group-data-[selected=true]:text-[#F4D99B]"
+              >
+                {GALLERY_DOORWAY.shortcut}
+              </kbd>
+              <div className="inline-flex items-center gap-1.5 text-xs font-medium text-[#E6C580] group-hover:text-[#FAF0D7] transition-colors">
+                <span>{GALLERY_DOORWAY.actionLabel}</span>
+                <ArrowRight
+                  className="h-3.5 w-3.5 text-[#C89B54] transition-transform duration-200 group-hover:translate-x-1 group-hover:text-[#F4D898] group-data-[selected=true]:translate-x-1 group-data-[selected=true]:text-[#F4D898]"
+                  aria-hidden="true"
+                />
+              </div>
+            </div>
+          </button>
+        </div>
       </main>
 
-      {/* Whisper-Quiet Bottom Colophon Strip */}
-      <footer className="relative z-10 mx-auto w-full max-w-[1280px] px-5 pb-5 pt-2 sm:px-8 sm:pb-6">
-        <div className="flex flex-col items-center gap-y-2.5 border-t border-[#FAF7F0]/10 pt-4 text-xs text-[#AEA89B] xl:flex-row xl:justify-between xl:gap-x-5">
-          <label className="inline-flex min-h-[36px] cursor-pointer items-center gap-2.5 select-none hover:text-[#E8DFCB] transition-colors">
-            <input
-              type="checkbox"
-              checked={skipFoyerOnReturn}
-              onChange={onToggleSkipFoyer}
-              className="h-3.5 w-3.5 rounded border border-[#C89B54]/50 bg-[#07140F] accent-[#C89B54]"
-            />
-            <span>Open directly to my last room next time</span>
-          </label>
+      {/* Decluttered Bottom Footer Bar */}
+      <footer className="relative z-10 mx-auto w-full max-w-[1240px] px-4 pb-4 pt-2 sm:px-8 sm:pb-6">
+        <div className="flex flex-col items-center gap-y-2.5 border-t border-[#FAF7F0]/10 pt-3.5 text-xs text-[#AEA89B] md:flex-row md:justify-between md:gap-x-5">
+          {/* Left Slot: Single Quiet Resume Link (renders strictly for returning users with a saved room) */}
+          <div className="min-h-[26px] flex items-center justify-center md:justify-start">
+            {savedLastRoom ? (
+              <button
+                type="button"
+                onClick={() => handleChoose(savedLastRoom.id)}
+                className="group/resume inline-flex items-center gap-1.5 text-xs text-[#CFA962] hover:text-[#F4D99B] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#E6C580] rounded px-1 -ml-1"
+              >
+                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#8F7F68]">
+                  Resume:
+                </span>
+                <span className="font-display font-medium text-[#FAF5E8] underline underline-offset-4 decoration-[#C89B54]/40 group-hover/resume:text-[#FFFBF0] group-hover/resume:decoration-[#E6C580]">
+                  {savedLastRoom.label}
+                </span>
+                <ArrowRight
+                  className="h-3 w-3 text-[#C89B54] transition-transform group-hover/resume:translate-x-0.5 group-hover/resume:text-[#F4D898]"
+                  aria-hidden="true"
+                />
+              </button>
+            ) : (
+              <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#7A7160]">
+                Select a table to begin
+              </span>
+            )}
+          </div>
 
+          {/* Center Slot: Tri-Calendar Dateline as Quiet Atmospheric Detail */}
           <FooterAlmanacDateline onOpenTodayBroadside={onOpenTodayBroadside} />
 
+          {/* Right Slot: Grouped Account & Controls, Visually Separated from Credit Line */}
           <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
             {controllerName && (
               <>
-                <span className="hidden sm:inline font-mono text-[11px] tracking-[0.04em] text-[#D8BC84]">
+                <span className="hidden lg:inline font-mono text-[10px] tracking-[0.04em] text-[#D8BC84]">
                   Stick / D-pad · A to enter
                 </span>
-                <span aria-hidden="true" className="hidden sm:inline text-[#C89B54]/40">·</span>
+                <span aria-hidden="true" className="hidden lg:inline text-[#C89B54]/30">·</span>
               </>
             )}
-            {onOpenAccount && (
-              <>
+
+            {/* Utility Group: Account + Controls */}
+            <div className="flex items-center gap-x-2.5">
+              {onOpenAccount && (
                 <button
                   type="button"
                   onClick={onOpenAccount}
@@ -413,17 +605,21 @@ export const ParlorFoyer: React.FC<ParlorFoyerProps> = ({
                 >
                   {parlorIdentity ? `Account · ${parlorIdentity.displayName}` : 'Sign In'}
                 </button>
-                <span aria-hidden="true" className="text-[#C89B54]/40">·</span>
-              </>
-            )}
-            <button
-              type="button"
-              onClick={onOpenControls}
-              className="rr-link-subtle text-xs whitespace-nowrap"
-            >
-              Controls &amp; Haptics
-            </button>
-            <span aria-hidden="true" className="text-[#C89B54]/40">·</span>
+              )}
+              {onOpenAccount && <span aria-hidden="true" className="text-[#C89B54]/30">·</span>}
+              <button
+                type="button"
+                onClick={onOpenControls}
+                className="rr-link-subtle text-xs whitespace-nowrap"
+              >
+                Controls &amp; Haptics
+              </button>
+            </div>
+
+            {/* Visual Separator */}
+            <span aria-hidden="true" className="hidden sm:inline text-[#C89B54]/30 select-none">|</span>
+
+            {/* Attribution & Privacy */}
             <FooterImprint onOpenPrivacy={onOpenPrivacy} />
           </div>
         </div>

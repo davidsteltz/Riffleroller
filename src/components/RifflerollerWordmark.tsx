@@ -4,6 +4,8 @@ import { RRVectorMonogram } from './RRMonogramMark';
 interface RifflerollerWordmarkProps {
   /** 'table' matches the main parlor header scale; 'gallery' matches the Archive bar; 'foyer' commands the entrance screen */
   variant?: 'table' | 'gallery' | 'foyer';
+  /** 'chiseled' activates the chiseled 3D facet bevel ridges; 'foil' uses hot-stamped gold foil */
+  monogramTone?: 'foil' | 'chiseled';
   className?: string;
 }
 
@@ -65,13 +67,14 @@ const LOZENGE_RY = 4.6;
 const LOZENGE_D = `M${LOZENGE_CX - LOZENGE_RX},${RULE_Y} Q${LOZENGE_CX - LOZENGE_RX * 0.28},${RULE_Y - LOZENGE_RY * 0.28} ${LOZENGE_CX},${RULE_Y - LOZENGE_RY} Q${LOZENGE_CX + LOZENGE_RX * 0.28},${RULE_Y - LOZENGE_RY * 0.28} ${LOZENGE_CX + LOZENGE_RX},${RULE_Y} Q${LOZENGE_CX + LOZENGE_RX * 0.28},${RULE_Y + LOZENGE_RY * 0.28} ${LOZENGE_CX},${RULE_Y + LOZENGE_RY} Q${LOZENGE_CX - LOZENGE_RX * 0.28},${RULE_Y + LOZENGE_RY * 0.28} ${LOZENGE_CX - LOZENGE_RX},${RULE_Y} Z`;
 
 /**
- * Custom Riffleroller™ wordmark lockup pairing the pure-vector interlocking
- * double-R gold-foil monogram, a fine vertical brass rule, bespoke all-italic
+ * Custom Riffleroller™ wordmark lockup pairing the interlocking
+ * double-R gold monogram, a fine vertical brass rule, bespoke all-italic
  * engraved vector "Riffleroller" in uniform ivory letterpress ink, a tapered
  * brass baseline rule, and a nested serif TM.
  */
 export const RifflerollerWordmark: React.FC<RifflerollerWordmarkProps> = ({
   variant = 'table',
+  monogramTone,
   className = '',
 }) => {
   const uid = useId().replace(/:/g, '');
@@ -83,6 +86,8 @@ export const RifflerollerWordmark: React.FC<RifflerollerWordmarkProps> = ({
   const diamondGradId = `rr-wm-diamond-${uid}`;
   const ruleMaskId = `rr-wm-rule-mask-${uid}`;
   const ruleGlintId = `rr-wm-rule-glint-${uid}`;
+
+  const resolvedTone = monogramTone ?? (variant === 'foyer' ? 'chiseled' : 'chiseled');
 
   const sizeClass =
     variant === 'foyer'
@@ -130,8 +135,9 @@ export const RifflerollerWordmark: React.FC<RifflerollerWordmarkProps> = ({
       className={`wordmark-display group/wm inline-flex items-center whitespace-nowrap shrink-0 ${sizeClass} ${className}`}
     >
       <RRVectorMonogram
+        tone={resolvedTone}
         foilGlint
-        className="h-[1.04em] w-auto shrink-0 drop-shadow-[0_1px_0_rgba(0,0,0,0.55)]"
+        className="h-[1.04em] w-auto shrink-0 drop-shadow-[0_2px_4px_rgba(0,0,0,0.65)]"
       />
 
       {/* Quiet vertical brass hairline divider between monogram and capital R */}

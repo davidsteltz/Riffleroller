@@ -810,7 +810,7 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
         }`}
       >
         {bubble && (
-          <div className="absolute -bottom-3.5 left-1/2 z-30 -translate-x-1/2 whitespace-nowrap rounded-md border border-[#D4AB60]/70 bg-[#0B0B0D]/95 px-2 py-0.5 font-display text-[11px] font-semibold text-[#F6E2AE] shadow-lg">
+          <div className="absolute -bottom-3.5 left-1/2 z-30 -translate-x-1/2 whitespace-nowrap rounded-md border border-[#D4AB60]/70 bg-[#0B0B0D]/80 px-2 py-0.5 font-display text-[11px] font-semibold text-[#F6E2AE] shadow-lg backdrop-blur-md">
             {bubble}
           </div>
         )}
@@ -958,7 +958,7 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
       )}
 
       {rulesOpen && (
-        <div className="rounded-xl border border-[#C89B54]/35 bg-[#0B0B0D]/92 p-4 backdrop-blur-md">
+        <div className="rounded-xl border border-[#C89B54]/35 bg-[#0B0B0D]/76 p-4 shadow-[0_18px_44px_rgba(0,0,0,0.48)] backdrop-blur-2xl">
           <div className="mb-2.5 flex items-center justify-between">
             <h2 className="font-display text-sm font-semibold text-[#F6E2AE]">
               Argentine Truco Card Hierarchy
@@ -1124,7 +1124,7 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
 
           {/* Pending Envido / Truco Response Bar */}
           {mustRespondEnvido && state.envido && (
-            <div className="flex flex-wrap items-center justify-center gap-2 rounded-xl border border-[#D4AB60]/55 bg-[#0B0B0D]/88 p-3 shadow-lg">
+            <div className="flex flex-wrap items-center justify-center gap-2 rounded-xl border border-[#D4AB60]/55 bg-[#0B0B0D]/76 p-3 shadow-lg backdrop-blur-xl">
               <span className="mr-1 font-display text-sm font-semibold text-[#F6E2AE]">
                 {state.envido.chain.map((c) => ENVIDO_CALL_LABELS[c]).join(' → ')}!
               </span>
@@ -1159,7 +1159,7 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
           )}
 
           {mustRespondTruco && state.pendingTrucoLevel && (
-            <div className="flex flex-wrap items-center justify-center gap-2 rounded-xl border border-[#D4AB60]/55 bg-[#0B0B0D]/88 p-3 shadow-lg">
+            <div className="flex flex-wrap items-center justify-center gap-2 rounded-xl border border-[#D4AB60]/55 bg-[#0B0B0D]/76 p-3 shadow-lg backdrop-blur-xl">
               <span className="mr-1 font-display text-sm font-semibold text-[#F6E2AE]">
                 ¡{TRUCO_LEVEL_LABELS[state.pendingTrucoLevel]}!
               </span>
@@ -1257,7 +1257,7 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
           {/* Player Hand (Drag-to-reorder & mobile long-press peek) */}
           <div className="relative flex flex-col items-center gap-1.5">
             {callouts[perspectiveSeat] && (
-              <div className="rounded-md border border-[#D4AB60]/70 bg-[#0B0B0D]/95 px-2.5 py-0.5 font-display text-xs font-semibold text-[#F6E2AE]">
+              <div className="rounded-md border border-[#D4AB60]/70 bg-[#0B0B0D]/80 px-2.5 py-0.5 font-display text-xs font-semibold text-[#F6E2AE] backdrop-blur-md">
                 {callouts[perspectiveSeat]}
               </div>
             )}
@@ -1324,7 +1324,7 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
 
           {/* Animated Hand / Match Summary Plaque */}
           {(state.phase === 'hand_complete' || state.phase === 'match_complete') && state.lastHandSummary && (
-            <div className="mt-1 rounded-2xl border border-[#D4AB60]/55 bg-[#0B0B0D]/92 p-4 sm:p-5 text-center shadow-[0_24px_60px_rgba(0,0,0,0.72)] backdrop-blur-md">
+            <div className="mt-1 rounded-2xl border border-[#D4AB60]/55 bg-[#0B0B0D]/76 p-4 sm:p-5 text-center shadow-[0_24px_60px_rgba(0,0,0,0.72)] backdrop-blur-2xl">
               <div className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-[#D8BE87]">
                 {state.phase === 'match_complete' && <Trophy className="h-3.5 w-3.5 text-[#F4D898]" />}
                 <span>

@@ -45,15 +45,15 @@ export const ParlorAmbientLight: React.FC<ParlorAmbientLightProps> = ({ room = '
       // Slow continuous sinusoidal sweep so long scrolls drift gently through shifting light angles
       const phase = scrollPx * 0.00105;
 
-      const dX = Math.sin(phase) * 18 + px * 7;
-      const dY = Math.cos(phase * 0.72) * 8 + py * 3.5;
-      const dRot = -10 + Math.sin(phase * 0.85) * 14 + px * 4;
+      const dX = Math.sin(phase) * 14 + px * 5;
+      const dY = Math.cos(phase * 0.72) * 7 + py * 3;
+      const dRot = -8 + Math.sin(phase * 0.85) * 12 + px * 3.5;
 
       // Specular sheen shifts slightly ahead of the diffuse wash for gentle parallax depth
       const sPhase = phase * 1.32 + 0.55;
-      const sX = Math.sin(sPhase) * 24 + px * 11;
-      const sY = Math.cos(sPhase * 0.68) * 10 + py * 5;
-      const sRot = -4 + Math.sin(sPhase * 0.9) * 16 + px * 6;
+      const sX = Math.sin(sPhase) * 18 + px * 7;
+      const sY = Math.cos(sPhase * 0.68) * 8 + py * 4;
+      const sRot = -4 + Math.sin(sPhase * 0.9) * 13 + px * 4.5;
 
       diffuse.style.transform = `translate3d(${dX.toFixed(2)}vw, ${dY.toFixed(2)}vh, 0) rotate(${dRot.toFixed(2)}deg)`;
       specular.style.transform = `translate3d(${sX.toFixed(2)}vw, ${sY.toFixed(2)}vh, 0) rotate(${sRot.toFixed(2)}deg)`;
@@ -153,13 +153,13 @@ export const ParlorAmbientLight: React.FC<ParlorAmbientLightProps> = ({ room = '
         aria-hidden="true"
         data-testid="parlor-ambient-light"
         data-room={room}
-        className="pointer-events-none fixed -inset-x-[45vw] -inset-y-[45vh] z-[30] select-none mix-blend-soft-light will-change-transform"
+        className="pointer-events-none fixed -inset-[26%] z-[30] select-none mix-blend-soft-light will-change-transform"
         style={{ backgroundImage: DIFFUSE_STOPS[room] }}
       />
       <div
         ref={specularRef}
         aria-hidden="true"
-        className="pointer-events-none fixed -inset-x-[45vw] -inset-y-[45vh] z-[30] select-none mix-blend-screen will-change-transform"
+        className="pointer-events-none fixed -inset-[26%] z-[30] select-none mix-blend-screen will-change-transform"
         style={{ backgroundImage: SPECULAR_STOPS[room] }}
       />
     </>

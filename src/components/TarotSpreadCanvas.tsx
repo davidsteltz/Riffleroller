@@ -196,7 +196,7 @@ export const TarotSpreadCanvas: React.FC<TarotSpreadCanvasProps> = ({
     const labelText = labels[slot.index] ?? slot.defaultLabel;
     return (
       <div
-        className={`flex flex-col items-center justify-center rounded-[12px] border border-dashed border-[#C89B54]/30 bg-black/20 px-2 text-center ${
+        className={`flex flex-col items-center justify-center rounded-[12px] border border-dashed border-[#C89B54]/30 bg-[#0A0D16]/44 backdrop-blur-xs px-2 text-center ${
           compact
             ? 'h-[146px] w-[104px]'
             : 'h-[208px] w-[148px] sm:h-[222px] sm:w-[158px]'
@@ -268,7 +268,7 @@ export const TarotSpreadCanvas: React.FC<TarotSpreadCanvasProps> = ({
         </div>
 
         {isCrossCard && (
-          <div className={isSpatial ? 'translate-y-4 rounded bg-black/65 px-1.5 py-0.5' : ''}>
+          <div className={isSpatial ? 'translate-y-4 rounded bg-[#0B0B0D]/76 backdrop-blur-sm px-1.5 py-0.5' : ''}>
             {renderSlotLabel(slot, compact)}
           </div>
         )}
@@ -284,7 +284,7 @@ export const TarotSpreadCanvas: React.FC<TarotSpreadCanvasProps> = ({
       data-testid="drawn-cards-spread"
       data-layout={spreadId}
       style={{ backgroundColor: spreadBg }}
-      className="rounded-2xl border border-[#C89B54]/22 p-3.5 sm:p-5 space-y-4"
+      className="rounded-2xl border border-[#C89B54]/26 bg-gradient-to-b from-white/[0.03] to-black/15 p-3.5 sm:p-5 space-y-4 shadow-[inset_0_1px_0_rgba(255,244,218,0.09),0_18px_44px_rgba(0,0,0,0.40)] backdrop-blur-2xl"
     >
       {/* Pattern Header & Label Controls */}
       <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[#FAF7F0]/10 pb-3">
@@ -361,7 +361,7 @@ export const TarotSpreadCanvas: React.FC<TarotSpreadCanvasProps> = ({
       {saveOpen && (
         <form
           onSubmit={handleSubmitPreset}
-          className="flex flex-wrap items-center gap-2 rounded-lg border border-[#C89B54]/35 bg-black/40 p-2.5"
+          className="flex flex-wrap items-center gap-2 rounded-lg border border-[#C89B54]/35 bg-[#0B0B0D]/66 p-2.5 backdrop-blur-md"
         >
           <input
             type="text"
@@ -436,7 +436,7 @@ export const TarotSpreadCanvas: React.FC<TarotSpreadCanvasProps> = ({
       {canUseSpatial ? (
         <>
           <div
-            className="relative hidden w-full overflow-hidden rounded-xl border border-[#C89B54]/14 bg-black/18 md:block"
+            className="relative hidden w-full overflow-hidden rounded-xl border border-[#C89B54]/18 bg-[#080B14]/46 shadow-[inset_0_2px_22px_rgba(0,0,0,0.38)] backdrop-blur-md md:block"
             style={{ height: def.spatialHeightPx ?? 640 }}
           >
             <SpatialGuideSvg spreadId={spreadId} />

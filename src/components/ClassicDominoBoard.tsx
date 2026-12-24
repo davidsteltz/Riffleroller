@@ -688,7 +688,7 @@ export const ClassicDominoBoard: React.FC<ClassicDominoBoardProps> = ({
       {/* Round / Match Summary */}
       {(state.phase === 'round_complete' || state.phase === 'match_complete') &&
         state.lastRoundSummary && (
-          <div className="rounded-xl border border-[#D4AB60]/60 bg-[#0B0B0D]/86 p-4 text-center shadow-xl">
+          <div className="rounded-xl border border-[#D4AB60]/60 bg-[#0B0B0D]/76 p-4 text-center shadow-xl backdrop-blur-xl">
             <div className="inline-flex items-center gap-1.5 font-mono text-[10.5px] uppercase tracking-[0.16em] text-[#E6C580]">
               {state.phase === 'match_complete' && <Trophy className="h-3.5 w-3.5" aria-hidden="true" />}
               <span>
@@ -718,7 +718,7 @@ export const ClassicDominoBoard: React.FC<ClassicDominoBoardProps> = ({
         )}
 
       {/* Board Area */}
-      <div className="flex flex-col items-center gap-3 rounded-xl border border-[#FAF7F0]/12 bg-black/26 p-3.5">
+      <div className="flex flex-col items-center gap-3 rounded-xl border border-[#FAF7F0]/12 bg-black/26 p-3.5 backdrop-blur-sm">
         {!state.centerTile ? (
           <div
             data-classic-arm="left"
@@ -770,7 +770,7 @@ export const ClassicDominoBoard: React.FC<ClassicDominoBoardProps> = ({
       </div>
 
       {/* Player Rack */}
-      <section className="rounded-lg border border-[#C89B54]/30 bg-black/42 p-3.5" aria-label="Your domino rack">
+      <section className="rounded-lg border border-[#C89B54]/30 bg-black/42 p-3.5 backdrop-blur-md" aria-label="Your domino rack">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2.5 text-xs">
             <span className="font-mono uppercase tracking-[0.14em] text-[#E6C580]">

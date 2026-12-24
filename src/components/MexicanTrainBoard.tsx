@@ -1284,7 +1284,7 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
       {/* Private Player Rack & Action Controls */}
       <section
         aria-label="Your domino rack"
-        className="rounded-lg border border-[#C89B54]/30 bg-black/42 p-3.5"
+        className="rounded-lg border border-[#C89B54]/30 bg-black/42 p-3.5 backdrop-blur-md"
       >
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2.5 text-xs">

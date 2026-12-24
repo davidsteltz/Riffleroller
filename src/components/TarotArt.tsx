@@ -47,26 +47,61 @@ import tarotAcePentaclesArt from '../assets/images/tarot_ace_pentacles_179792505
 import { CourtPortraitFrame } from './CourtPortraitFrame';
 import { useImageLoading } from './ImageLoadingContext';
 
-const TAROT_ACE_PLATES: Record<string, { src: string; className: string }> = {
+const RECT_EDGE_FEATHER_STYLE: React.CSSProperties = {
+  maskImage:
+    'radial-gradient(ellipse 68% 66% at 50% 50%, #000 76%, rgba(0,0,0,0.88) 88%, transparent 100%)',
+  WebkitMaskImage:
+    'radial-gradient(ellipse 68% 66% at 50% 50%, #000 76%, rgba(0,0,0,0.88) 88%, transparent 100%)',
+};
+
+const ACE_CUPS_FEATHER_STYLE: React.CSSProperties = {
+  maskImage:
+    'radial-gradient(ellipse 62% 60% at 50% 50%, #000 72%, rgba(0,0,0,0.84) 85%, transparent 100%)',
+  WebkitMaskImage:
+    'radial-gradient(ellipse 62% 60% at 50% 50%, #000 72%, rgba(0,0,0,0.84) 85%, transparent 100%)',
+};
+
+const SOLAR_MEDALLION_FEATHER_STYLE: React.CSSProperties = {
+  maskImage:
+    'radial-gradient(ellipse 49% 49% at 50% 50%, #000 70%, rgba(0,0,0,0.84) 84%, transparent 100%)',
+  WebkitMaskImage:
+    'radial-gradient(ellipse 49% 49% at 50% 50%, #000 70%, rgba(0,0,0,0.84) 84%, transparent 100%)',
+};
+
+const LUNAR_ARCH_FEATHER_STYLE: React.CSSProperties = {
+  maskImage:
+    'radial-gradient(ellipse 49% 49% at 50% 51%, #000 70%, rgba(0,0,0,0.82) 85%, transparent 100%)',
+  WebkitMaskImage:
+    'radial-gradient(ellipse 49% 49% at 50% 51%, #000 70%, rgba(0,0,0,0.82) 85%, transparent 100%)',
+};
+
+const TAROT_ACE_PLATES: Record<
+  string,
+  { src: string; className: string; featherStyle: React.CSSProperties }
+> = {
   Wands: {
     src: tarotAceWandsArt,
     className:
-      'h-[106%] w-[106%] max-w-none object-contain contrast-[1.12] brightness-[1.07] saturate-[1.04]',
+      'h-[108%] w-[108%] max-w-none object-contain contrast-[1.16] brightness-[1.10] saturate-[1.05]',
+    featherStyle: RECT_EDGE_FEATHER_STYLE,
   },
   Cups: {
     src: tarotAceCupsArt,
     className:
-      'h-[112%] w-[112%] max-w-none object-contain contrast-[1.14] brightness-[1.09] saturate-[1.05] [clip-path:inset(4%_4.5%_4%_4.5%)]',
+      'h-[116%] w-[116%] max-w-none object-contain contrast-[1.16] brightness-[1.11] saturate-[1.06]',
+    featherStyle: ACE_CUPS_FEATHER_STYLE,
   },
   Swords: {
     src: tarotAceSwordsArt,
     className:
-      'h-[106%] w-[106%] max-w-none object-contain contrast-[1.12] brightness-[1.08] saturate-[1.04]',
+      'h-[108%] w-[108%] max-w-none object-contain contrast-[1.16] brightness-[1.10] saturate-[1.05]',
+    featherStyle: RECT_EDGE_FEATHER_STYLE,
   },
   Pentacles: {
     src: tarotAcePentaclesArt,
     className:
-      'h-full w-full object-cover scale-[1.11] contrast-[1.1] brightness-[1.06] saturate-[1.04]',
+      'h-full w-full object-cover scale-[1.11] contrast-[1.14] brightness-[1.09] saturate-[1.05]',
+    featherStyle: RECT_EDGE_FEATHER_STYLE,
   },
 };
 
@@ -75,28 +110,28 @@ const TAROT_COURT_PORTRAITS: Record<
   Record<number, { src: string; fitClass: string; hasBakedFrame?: boolean }>
 > = {
   Wands: {
-    11: { src: tarotPageWandsArt, fitClass: 'object-cover object-center scale-[1.06] origin-[50%_62%] brightness-[1.06] contrast-[1.10]' },
-    12: { src: tarotKnightWandsArt, fitClass: 'object-cover object-center scale-[1.06] origin-[50%_38%] brightness-[1.06] contrast-[1.10]' },
-    13: { src: tarotQueenWandsArt, fitClass: 'object-cover object-center scale-[1.05] origin-[50%_60%] brightness-[1.06] contrast-[1.10]' },
-    14: { src: tarotKingWandsArt, fitClass: 'object-cover object-center scale-[1.03] origin-[50%_55%] brightness-[1.06] contrast-[1.10]' },
+    11: { src: tarotPageWandsArt, fitClass: 'object-cover object-center scale-[1.06] origin-[50%_62%] brightness-[1.09] contrast-[1.15]' },
+    12: { src: tarotKnightWandsArt, fitClass: 'object-cover object-center scale-[1.06] origin-[50%_38%] brightness-[1.09] contrast-[1.15]' },
+    13: { src: tarotQueenWandsArt, fitClass: 'object-cover object-center scale-[1.05] origin-[50%_60%] brightness-[1.09] contrast-[1.15]' },
+    14: { src: tarotKingWandsArt, fitClass: 'object-cover object-center scale-[1.03] origin-[50%_55%] brightness-[1.09] contrast-[1.15]' },
   },
   Cups: {
-    11: { src: tarotPageCupsArt, fitClass: 'object-cover object-center scale-[1.06] origin-[50%_55%] brightness-[1.06] contrast-[1.10]' },
-    12: { src: tarotKnightCupsArt, fitClass: 'object-cover object-center scale-[1.12] origin-center brightness-[1.06] contrast-[1.10]' },
-    13: { src: tarotQueenCupsArt, fitClass: 'object-cover object-center scale-[1.04] origin-[50%_62%] brightness-[1.06] contrast-[1.10]' },
-    14: { src: tarotKingCupsArt, fitClass: 'object-cover object-center scale-[1.03] origin-[50%_60%] brightness-[1.06] contrast-[1.10]' },
+    11: { src: tarotPageCupsArt, fitClass: 'object-cover object-center scale-[1.06] origin-[50%_55%] brightness-[1.09] contrast-[1.15]' },
+    12: { src: tarotKnightCupsArt, fitClass: 'object-cover object-center scale-[1.12] origin-center brightness-[1.09] contrast-[1.15]' },
+    13: { src: tarotQueenCupsArt, fitClass: 'object-cover object-center scale-[1.04] origin-[50%_62%] brightness-[1.09] contrast-[1.15]' },
+    14: { src: tarotKingCupsArt, fitClass: 'object-cover object-center scale-[1.03] origin-[50%_60%] brightness-[1.09] contrast-[1.15]' },
   },
   Swords: {
-    11: { src: tarotPageSwordsArt, fitClass: 'object-cover object-center scale-[1.09] origin-[50%_60%] brightness-[1.06] contrast-[1.10]' },
-    12: { src: tarotKnightSwordsArt, fitClass: 'object-cover object-[50%_28%] scale-[1.00] origin-center brightness-[1.06] contrast-[1.10]' },
-    13: { src: tarotQueenSwordsArt, fitClass: 'object-cover object-center scale-[1.11] origin-[50%_54%] brightness-[1.06] contrast-[1.10]' },
-    14: { src: tarotKingSwordsArt, fitClass: 'object-cover object-[50%_45%] scale-[1.02] origin-center brightness-[1.06] contrast-[1.10]' },
+    11: { src: tarotPageSwordsArt, fitClass: 'object-cover object-center scale-[1.09] origin-[50%_60%] brightness-[1.09] contrast-[1.15]' },
+    12: { src: tarotKnightSwordsArt, fitClass: 'object-cover object-[50%_28%] scale-[1.00] origin-center brightness-[1.09] contrast-[1.15]' },
+    13: { src: tarotQueenSwordsArt, fitClass: 'object-cover object-center scale-[1.11] origin-[50%_54%] brightness-[1.09] contrast-[1.15]' },
+    14: { src: tarotKingSwordsArt, fitClass: 'object-cover object-[50%_45%] scale-[1.02] origin-center brightness-[1.09] contrast-[1.15]' },
   },
   Pentacles: {
-    11: { src: tarotPagePentaclesArt, fitClass: 'object-cover object-center scale-[1.04] origin-center brightness-[1.06] contrast-[1.10]' },
-    12: { src: tarotKnightPentaclesArt, fitClass: 'object-cover object-center scale-[1.05] origin-[50%_65%] brightness-[1.06] contrast-[1.10]' },
-    13: { src: tarotQueenPentaclesArt, fitClass: 'object-cover object-[50%_46%] scale-[1.02] origin-center brightness-[1.06] contrast-[1.10]' },
-    14: { src: tarotKingPentaclesArt, fitClass: 'object-cover object-[50%_46%] scale-[1.02] origin-center brightness-[1.06] contrast-[1.10]' },
+    11: { src: tarotPagePentaclesArt, fitClass: 'object-cover object-center scale-[1.04] origin-center brightness-[1.09] contrast-[1.15]' },
+    12: { src: tarotKnightPentaclesArt, fitClass: 'object-cover object-center scale-[1.05] origin-[50%_65%] brightness-[1.09] contrast-[1.15]' },
+    13: { src: tarotQueenPentaclesArt, fitClass: 'object-cover object-[50%_46%] scale-[1.02] origin-center brightness-[1.09] contrast-[1.15]' },
+    14: { src: tarotKingPentaclesArt, fitClass: 'object-cover object-[50%_46%] scale-[1.02] origin-center brightness-[1.09] contrast-[1.15]' },
   },
 };
 
@@ -108,112 +143,112 @@ const TAROT_MAJOR_CHARACTER_PLATES: Partial<
   0: {
     src: tarotMajorFoolArt,
     windowClassName: 'top-[59.5%] h-[42%] w-[53%] rounded-full',
-    imgClassName: 'h-full w-full object-cover object-center scale-[1.12] origin-[50%_48%] brightness-[1.06] contrast-[1.11]',
+    imgClassName: 'h-full w-full object-cover object-center scale-[1.12] origin-[50%_48%] brightness-[1.09] contrast-[1.15]',
   },
   1: {
     src: tarotMajorMagicianArt,
     windowClassName: 'top-[59.5%] h-[42%] w-[53%] rounded-full',
-    imgClassName: 'h-full w-full object-cover object-center scale-[1.08] origin-[50%_42%] brightness-[1.06] contrast-[1.11]',
+    imgClassName: 'h-full w-full object-cover object-center scale-[1.08] origin-[50%_42%] brightness-[1.09] contrast-[1.15]',
   },
   2: {
     src: tarotMajorPriestessArt,
     windowClassName: 'top-[62%] h-[50%] w-[47%] rounded-t-[999px] rounded-b-[4px]',
-    imgClassName: 'h-full w-full object-cover object-top scale-[1.18] origin-[50%_30%] brightness-[1.06] contrast-[1.11]',
+    imgClassName: 'h-full w-full object-cover object-top scale-[1.18] origin-[50%_30%] brightness-[1.09] contrast-[1.15]',
   },
   3: {
     src: tarotMajorEmpressArt,
     windowClassName: 'top-[59.5%] h-[42%] w-[53%] rounded-full',
-    imgClassName: 'h-full w-full object-cover object-center scale-[1.10] origin-[50%_40%] brightness-[1.06] contrast-[1.11]',
+    imgClassName: 'h-full w-full object-cover object-center scale-[1.10] origin-[50%_40%] brightness-[1.09] contrast-[1.15]',
   },
   4: {
     src: tarotMajorEmperorArt,
     windowClassName: 'top-[59.5%] h-[42%] w-[53%] rounded-full',
-    imgClassName: 'h-full w-full object-cover object-center scale-[1.12] origin-[50%_44%] brightness-[1.06] contrast-[1.11]',
+    imgClassName: 'h-full w-full object-cover object-center scale-[1.12] origin-[50%_44%] brightness-[1.09] contrast-[1.15]',
   },
   5: {
     src: tarotMajorHierophantArt,
     windowClassName: 'top-[62%] h-[50%] w-[47%] rounded-t-[999px] rounded-b-[4px]',
-    imgClassName: 'h-full w-full object-cover object-top scale-[1.16] origin-[50%_32%] brightness-[1.06] contrast-[1.11]',
+    imgClassName: 'h-full w-full object-cover object-top scale-[1.16] origin-[50%_32%] brightness-[1.09] contrast-[1.15]',
   },
   6: {
     src: tarotMajorLoversArt,
     windowClassName: 'top-[59.5%] h-[42%] w-[53%] rounded-full',
-    imgClassName: 'h-full w-full object-cover object-center scale-[1.14] origin-[50%_48%] brightness-[1.06] contrast-[1.11]',
+    imgClassName: 'h-full w-full object-cover object-center scale-[1.14] origin-[50%_48%] brightness-[1.09] contrast-[1.15]',
   },
   7: {
     src: tarotMajorChariotArt,
     windowClassName: 'top-[59.5%] h-[42%] w-[53%] rounded-full',
-    imgClassName: 'h-full w-full object-cover object-center scale-[1.12] origin-center brightness-[1.06] contrast-[1.11]',
+    imgClassName: 'h-full w-full object-cover object-center scale-[1.12] origin-center brightness-[1.09] contrast-[1.15]',
   },
   8: {
     src: tarotMajorStrengthArt,
     windowClassName: 'top-[59.5%] h-[42%] w-[53%] rounded-full',
-    imgClassName: 'h-full w-full object-contain object-center scale-[1.08] origin-[50%_52%] brightness-[1.06] contrast-[1.11]',
+    imgClassName: 'h-full w-full object-contain object-center scale-[1.08] origin-[50%_52%] brightness-[1.09] contrast-[1.15]',
   },
   9: {
     src: tarotMajorHermitArt,
     windowClassName: 'top-[62%] h-[50%] w-[47%] rounded-t-[999px] rounded-b-[4px]',
-    imgClassName: 'h-full w-full object-cover object-center scale-[1.14] origin-[50%_45%] brightness-[1.06] contrast-[1.11]',
+    imgClassName: 'h-full w-full object-cover object-center scale-[1.14] origin-[50%_45%] brightness-[1.09] contrast-[1.15]',
   },
   10: {
     src: tarotMajorWheelArt,
     windowClassName: 'top-[59.5%] h-[42%] w-[53%] rounded-full',
-    imgClassName: 'h-full w-full object-contain object-center scale-[1.04] origin-center brightness-[1.06] contrast-[1.11]',
+    imgClassName: 'h-full w-full object-contain object-center scale-[1.04] origin-center brightness-[1.09] contrast-[1.15]',
   },
   11: {
     src: tarotMajorJusticeArt,
     windowClassName: 'top-[59.5%] h-[42%] w-[53%] rounded-full',
-    imgClassName: 'h-full w-full object-cover object-center scale-[1.10] origin-[50%_42%] brightness-[1.06] contrast-[1.11]',
+    imgClassName: 'h-full w-full object-cover object-center scale-[1.10] origin-[50%_42%] brightness-[1.09] contrast-[1.15]',
   },
   12: {
     src: tarotMajorHangedManArt,
     windowClassName: 'top-[62%] h-[50%] w-[47%] rounded-t-[999px] rounded-b-[4px]',
-    imgClassName: 'h-full w-full object-contain object-center scale-[1.08] origin-center brightness-[1.06] contrast-[1.11]',
+    imgClassName: 'h-full w-full object-contain object-center scale-[1.08] origin-center brightness-[1.09] contrast-[1.15]',
   },
   13: {
     src: tarotMajorDeathArt,
     windowClassName: 'top-[62%] h-[50%] w-[47%] rounded-t-[999px] rounded-b-[4px]',
-    imgClassName: 'h-full w-full object-cover object-center scale-[1.30] origin-[50%_44%] brightness-[1.06] contrast-[1.12]',
+    imgClassName: 'h-full w-full object-cover object-center scale-[1.30] origin-[50%_44%] brightness-[1.09] contrast-[1.16]',
   },
   14: {
     src: tarotMajorTemperanceArt,
     windowClassName: 'top-[62%] h-[50%] w-[47%] rounded-t-[999px] rounded-b-[4px]',
-    imgClassName: 'h-full w-full object-cover object-center scale-[1.14] origin-[50%_42%] brightness-[1.06] contrast-[1.11]',
+    imgClassName: 'h-full w-full object-cover object-center scale-[1.14] origin-[50%_42%] brightness-[1.09] contrast-[1.15]',
   },
   15: {
     src: tarotMajorDevilArt,
     windowClassName: 'top-[62%] h-[50%] w-[48%] rounded-t-[999px] rounded-b-[4px]',
-    imgClassName: 'h-full w-full object-contain object-center scale-[1.06] origin-[50%_52%] brightness-[1.06] contrast-[1.11]',
+    imgClassName: 'h-full w-full object-contain object-center scale-[1.06] origin-[50%_52%] brightness-[1.09] contrast-[1.15]',
   },
   16: {
     src: tarotMajorTowerArt,
     windowClassName: 'top-[62%] h-[50%] w-[47%] rounded-t-[999px] rounded-b-[4px]',
-    imgClassName: 'h-full w-full object-contain object-center scale-[1.08] origin-[50%_52%] brightness-[1.06] contrast-[1.11]',
+    imgClassName: 'h-full w-full object-contain object-center scale-[1.08] origin-[50%_52%] brightness-[1.09] contrast-[1.15]',
   },
   17: {
     src: tarotMajorStarArt,
     windowClassName: 'top-[62%] h-[50%] w-[47%] rounded-t-[999px] rounded-b-[4px]',
-    imgClassName: 'h-full w-full object-cover object-center scale-[1.12] origin-[50%_48%] brightness-[1.06] contrast-[1.11]',
+    imgClassName: 'h-full w-full object-cover object-center scale-[1.12] origin-[50%_48%] brightness-[1.09] contrast-[1.15]',
   },
   18: {
     src: tarotMajorMoonArt,
     windowClassName: 'top-[62%] h-[50%] w-[47%] rounded-t-[999px] rounded-b-[4px]',
-    imgClassName: 'h-full w-full object-contain object-center scale-[1.08] origin-[50%_50%] brightness-[1.06] contrast-[1.11]',
+    imgClassName: 'h-full w-full object-contain object-center scale-[1.08] origin-[50%_50%] brightness-[1.09] contrast-[1.15]',
   },
   19: {
     src: tarotMajorSunArt,
     windowClassName: 'top-[59.5%] h-[42%] w-[53%] rounded-full',
-    imgClassName: 'h-full w-full object-cover object-center scale-[1.18] origin-center brightness-[1.06] contrast-[1.11]',
+    imgClassName: 'h-full w-full object-cover object-center scale-[1.18] origin-center brightness-[1.09] contrast-[1.15]',
   },
   20: {
     src: tarotMajorJudgementArt,
     windowClassName: 'top-[62%] h-[50%] w-[47%] rounded-t-[999px] rounded-b-[4px]',
-    imgClassName: 'h-full w-full object-contain object-center scale-[1.10] origin-[50%_50%] brightness-[1.06] contrast-[1.11]',
+    imgClassName: 'h-full w-full object-contain object-center scale-[1.10] origin-[50%_50%] brightness-[1.09] contrast-[1.15]',
   },
   21: {
     src: tarotMajorWorldArt,
     windowClassName: 'top-[59.5%] h-[42%] w-[53%] rounded-full',
-    imgClassName: 'h-full w-full object-contain object-center scale-[1.14] origin-center brightness-[1.06] contrast-[1.11]',
+    imgClassName: 'h-full w-full object-cover object-center scale-[1.18] origin-center brightness-[1.09] contrast-[1.15]',
   },
 };
 
@@ -1125,20 +1160,21 @@ const renderSuitWireframe = (suit: string) => {
 const TarotFoilHairlineOverlay: React.FC<{
   children: React.ReactNode;
   scale?: number;
-}> = ({ children, scale = 1.3 }) => {
+  reversed?: boolean;
+}> = ({ children, scale = 1.3, reversed = false }) => {
   const uid = useId().replace(/:/g, '');
   const goldGradId = `rr-foil-gold-${uid}`;
   const sheenGradId = `rr-foil-sheen-${uid}`;
-  const groupTransform = `translate(40 40) scale(${scale}) translate(-40 -40)`;
+  const groupTransform = `translate(40 40) ${reversed ? 'rotate(180) ' : ''}scale(${scale}) translate(-40 -40)`;
 
   return (
     <>
-      {/* Pass 1: Blind-deboss pressed-in shadow groove */}
+      {/* Pass 1: Blind-deboss pressed-in shadow groove (always cast downward from overhead parlor light) */}
       <svg
         viewBox="0 0 80 80"
         preserveAspectRatio="xMidYMid meet"
         aria-hidden="true"
-        className="rr-foil-wireframe-deboss pointer-events-none absolute inset-0 z-10 h-full w-full translate-x-[0.55px] translate-y-[0.75px] opacity-[0.22] mix-blend-multiply"
+        className="rr-foil-wireframe-deboss pointer-events-none absolute inset-0 z-[8] h-full w-full translate-x-[0.55px] translate-y-[0.75px] opacity-[0.22] mix-blend-multiply"
       >
         <g transform={groupTransform}>{children}</g>
       </svg>
@@ -1148,7 +1184,7 @@ const TarotFoilHairlineOverlay: React.FC<{
         viewBox="0 0 80 80"
         preserveAspectRatio="xMidYMid meet"
         aria-hidden="true"
-        className="rr-foil-wireframe-gold pointer-events-none absolute inset-0 z-10 h-full w-full opacity-[0.76] mix-blend-overlay"
+        className="rr-foil-wireframe-gold pointer-events-none absolute inset-0 z-[8] h-full w-full opacity-[0.76] mix-blend-overlay"
         style={{ '--foil-stroke': `url(#${goldGradId})` } as React.CSSProperties}
       >
         <defs>
@@ -1168,7 +1204,7 @@ const TarotFoilHairlineOverlay: React.FC<{
         viewBox="0 0 80 80"
         preserveAspectRatio="xMidYMid meet"
         aria-hidden="true"
-        className="rr-foil-wireframe-sheen pointer-events-none absolute inset-0 z-10 h-full w-full -translate-x-[0.25px] -translate-y-[0.25px] opacity-[0.28] mix-blend-screen"
+        className="rr-foil-wireframe-sheen pointer-events-none absolute inset-0 z-[8] h-full w-full -translate-x-[0.25px] -translate-y-[0.25px] opacity-[0.28] mix-blend-screen"
         style={{ '--foil-stroke': `url(#${sheenGradId})` } as React.CSSProperties}
       >
         <defs>
@@ -1194,7 +1230,8 @@ const TarotFoilHairlineOverlay: React.FC<{
 export const TarotIllustration: React.FC<{ card: PlayingCard }> = ({ card }) => {
   const [imgError, setImgError] = useState(false);
   const imageLoading = useImageLoading();
-  const inverted = card.reversed ? 'rotate-180' : '';
+  const isReversed = Boolean(card.reversed);
+  const inverted = isReversed ? 'rotate-180' : '';
 
   if (!card.isMajorArcana) {
     const suitMeta = TAROT_SUIT_META[card.suit] ?? TAROT_SUIT_META.Pentacles;
@@ -1214,7 +1251,14 @@ export const TarotIllustration: React.FC<{ card: PlayingCard }> = ({ card }) => 
           goldRuleColor="rgba(176, 135, 61, 0.62)"
           vignetteColor={suitMeta.wash}
           hasBakedFrame={Boolean(courtArt.hasBakedFrame)}
-          className={`transition-transform ${inverted}`}
+          reversed={isReversed}
+          overlay={
+            !imgError ? (
+              <TarotFoilHairlineOverlay scale={1.18} reversed={isReversed}>
+                {renderSuitWireframe(card.suit)}
+              </TarotFoilHairlineOverlay>
+            ) : null
+          }
           seal={
             <div
               aria-hidden="true"
@@ -1225,20 +1269,16 @@ export const TarotIllustration: React.FC<{ card: PlayingCard }> = ({ card }) => 
           }
         >
           {!imgError ? (
-            <>
-              <img
-                src={courtArt.src}
-                alt={card.name}
-                loading={imageLoading}
-                decoding="async"
-                referrerPolicy="no-referrer"
-                onError={() => setImgError(true)}
-                className={`h-full w-full ${courtArt.fitClass} mix-blend-multiply select-none pointer-events-none`}
-              />
-              <TarotFoilHairlineOverlay scale={1.18}>
-                {renderSuitWireframe(card.suit)}
-              </TarotFoilHairlineOverlay>
-            </>
+            <img
+              src={courtArt.src}
+              alt={card.name}
+              loading={imageLoading}
+              decoding="async"
+              referrerPolicy="no-referrer"
+              onError={() => setImgError(true)}
+              style={RECT_EDGE_FEATHER_STYLE}
+              className={`h-full w-full ${courtArt.fitClass} mix-blend-multiply select-none pointer-events-none`}
+            />
           ) : (
             <div className="flex h-full w-full items-center justify-center">
               <TarotSuitEmblem suit={card.suit} className="h-14 w-14" />
@@ -1253,19 +1293,22 @@ export const TarotIllustration: React.FC<{ card: PlayingCard }> = ({ card }) => 
       const aceArt = TAROT_ACE_PLATES[card.suit];
       if (aceArt) {
         return (
-          <div
-            className={`relative flex h-full w-full items-center justify-center overflow-hidden rounded-[5px] border border-[#9E7835]/55 bg-[#F6EFE0] transition-transform ${inverted}`}
-          >
-            <img
-              src={aceArt.src}
-              alt={card.name}
-              loading={imageLoading}
-              decoding="async"
-              referrerPolicy="no-referrer"
-              onError={() => setImgError(true)}
-              className={`${aceArt.className} mix-blend-multiply select-none pointer-events-none`}
-            />
-            <TarotFoilHairlineOverlay scale={1.24}>
+          <div className="relative h-full w-full overflow-hidden rounded-[5px] border border-[#9E7835]/55 bg-[#F6EFE0]">
+            <div
+              className={`relative isolate flex h-full w-full items-center justify-center bg-[#F6EFE0] transition-transform ${inverted}`}
+            >
+              <img
+                src={aceArt.src}
+                alt={card.name}
+                loading={imageLoading}
+                decoding="async"
+                referrerPolicy="no-referrer"
+                onError={() => setImgError(true)}
+                style={aceArt.featherStyle}
+                className={`${aceArt.className} mix-blend-multiply select-none pointer-events-none`}
+              />
+            </div>
+            <TarotFoilHairlineOverlay scale={1.24} reversed={isReversed}>
               {renderSuitWireframe(card.suit)}
             </TarotFoilHairlineOverlay>
             <div className="pointer-events-none absolute inset-[3px] z-20 rounded-[3px] border border-[#B88D42]/45" />
@@ -1287,55 +1330,57 @@ export const TarotIllustration: React.FC<{ card: PlayingCard }> = ({ card }) => 
 
     return (
       <div
-        className={`relative h-full w-full overflow-hidden rounded-[5px] border border-[#9E7835]/48 transition-transform ${inverted}`}
+        className="relative h-full w-full overflow-hidden rounded-[5px] border border-[#9E7835]/48"
         style={{
           backgroundImage: `radial-gradient(ellipse at 50% 50%, rgba(255,252,244,0) 45%, ${suitMeta.pipEdge} 100%)`,
         }}
       >
-        <TarotMinorWatermark suit={card.suit} isAce={card.numericValue === 1} />
-        <div className="pointer-events-none absolute inset-[3px] rounded-[3px] border border-[#B88D42]/38" />
-        {card.numericValue === 1 && (
-          <svg
-            viewBox="0 0 104 124"
-            className="pointer-events-none absolute inset-0 h-full w-full"
-            aria-hidden="true"
-          >
-            <circle cx="52" cy="62" r="44" fill="none" stroke="#9F7832" strokeWidth="0.7" strokeDasharray="1.8 2.6" opacity="0.68" />
-            <circle cx="52" cy="62" r="39" fill="none" stroke="#9F7832" strokeWidth="1.1" strokeDasharray="3 2.5" opacity="0.78" />
-            <circle cx="52" cy="62" r="32" fill="none" stroke="#9F7832" strokeWidth="0.9" opacity="0.68" />
-            {Array.from({ length: 12 }).map((_, i) => {
-              const a = (i * 30 * Math.PI) / 180;
-              const inner = i % 3 === 0 ? 40 : 42;
-              const outer = i % 3 === 0 ? 49 : 46;
-              return (
-                <line
-                  key={i}
-                  x1={52 + Math.cos(a) * inner}
-                  y1={62 + Math.sin(a) * inner}
-                  x2={52 + Math.cos(a) * outer}
-                  y2={62 + Math.sin(a) * outer}
-                  stroke="#9F7832"
-                  strokeWidth={i % 3 === 0 ? '1.25' : '0.8'}
-                  strokeLinecap="round"
-                  opacity="0.75"
-                />
-              );
-            })}
-          </svg>
-        )}
-        <div className="relative h-full w-full">
-          {layout.map(([x, y, inv], idx) => (
-            <div
-              key={idx}
-              className={`absolute -translate-x-1/2 -translate-y-1/2 ${
-                card.numericValue === 1 ? 'drop-shadow-[0_2px_2.5px_rgba(0,0,0,0.2)]' : ''
-              } ${inv ? 'rotate-180' : ''}`}
-              style={{ left: `${x}%`, top: `${y}%` }}
+        <div className={`relative h-full w-full transition-transform ${inverted}`}>
+          <TarotMinorWatermark suit={card.suit} isAce={card.numericValue === 1} />
+          {card.numericValue === 1 && (
+            <svg
+              viewBox="0 0 104 124"
+              className="pointer-events-none absolute inset-0 h-full w-full"
+              aria-hidden="true"
             >
-              <TarotSuitEmblem suit={card.suit} className={pipClass} />
-            </div>
-          ))}
+              <circle cx="52" cy="62" r="44" fill="none" stroke="#9F7832" strokeWidth="0.7" strokeDasharray="1.8 2.6" opacity="0.68" />
+              <circle cx="52" cy="62" r="39" fill="none" stroke="#9F7832" strokeWidth="1.1" strokeDasharray="3 2.5" opacity="0.78" />
+              <circle cx="52" cy="62" r="32" fill="none" stroke="#9F7832" strokeWidth="0.9" opacity="0.68" />
+              {Array.from({ length: 12 }).map((_, i) => {
+                const a = (i * 30 * Math.PI) / 180;
+                const inner = i % 3 === 0 ? 40 : 42;
+                const outer = i % 3 === 0 ? 49 : 46;
+                return (
+                  <line
+                    key={i}
+                    x1={52 + Math.cos(a) * inner}
+                    y1={62 + Math.sin(a) * inner}
+                    x2={52 + Math.cos(a) * outer}
+                    y2={62 + Math.sin(a) * outer}
+                    stroke="#9F7832"
+                    strokeWidth={i % 3 === 0 ? '1.25' : '0.8'}
+                    strokeLinecap="round"
+                    opacity="0.75"
+                  />
+                );
+              })}
+            </svg>
+          )}
+          <div className="relative h-full w-full">
+            {layout.map(([x, y, inv], idx) => (
+              <div
+                key={idx}
+                className={`absolute -translate-x-1/2 -translate-y-1/2 ${
+                  card.numericValue === 1 ? 'drop-shadow-[0_2px_2.5px_rgba(0,0,0,0.2)]' : ''
+                } ${inv ? 'rotate-180' : ''}`}
+                style={{ left: `${x}%`, top: `${y}%` }}
+              >
+                <TarotSuitEmblem suit={card.suit} className={pipClass} />
+              </div>
+            ))}
+          </div>
         </div>
+        <div className="pointer-events-none absolute inset-[3px] rounded-[3px] border border-[#B88D42]/38" />
       </div>
     );
   }
@@ -1346,25 +1391,26 @@ export const TarotIllustration: React.FC<{ card: PlayingCard }> = ({ card }) => 
   const emblemInk = isLunar ? '#14223E' : '#3B250B';
   const sealStroke = isLunar ? '#2A3F68' : '#8A6321';
   const characterPlate = TAROT_MAJOR_CHARACTER_PLATES[card.numericValue];
+  const windowFeatherStyle = isLunar ? LUNAR_ARCH_FEATHER_STYLE : SOLAR_MEDALLION_FEATHER_STYLE;
 
   return (
-    <div
-      className={`relative h-full w-full overflow-hidden rounded-[5px] border border-[#9E7835]/62 bg-[#F6EFE0] transition-transform ${inverted}`}
-    >
-      {!imgError && (
-        <img
-          src={plateSrc}
-          alt={card.name}
-          loading={imageLoading}
-          decoding="async"
-          referrerPolicy="no-referrer"
-          onError={() => setImgError(true)}
-          className="h-full w-full object-cover scale-[1.07] sepia-[0.06] contrast-[1.05] mix-blend-multiply select-none pointer-events-none"
-        />
-      )}
-      {characterPlate && !imgError ? (
-        <>
+    <div className="relative h-full w-full overflow-hidden rounded-[5px] border border-[#9E7835]/62 bg-[#F6EFE0]">
+      {/* Isolated inner woodcut plate rotates 180° when reversed while keeping the outer border & lighting crisp */}
+      <div className={`relative isolate h-full w-full bg-[#F6EFE0] transition-transform ${inverted}`}>
+        {!imgError && (
+          <img
+            src={plateSrc}
+            alt={card.name}
+            loading={imageLoading}
+            decoding="async"
+            referrerPolicy="no-referrer"
+            onError={() => setImgError(true)}
+            className="h-full w-full object-cover scale-[1.07] sepia-[0.06] brightness-[1.04] contrast-[1.08] mix-blend-multiply select-none pointer-events-none"
+          />
+        )}
+        {characterPlate && !imgError ? (
           <div
+            style={windowFeatherStyle}
             className={`pointer-events-none absolute left-1/2 -translate-x-1/2 -translate-y-1/2 overflow-hidden mix-blend-multiply ${characterPlate.windowClassName}`}
           >
             <img
@@ -1377,38 +1423,42 @@ export const TarotIllustration: React.FC<{ card: PlayingCard }> = ({ card }) => 
               className={`${characterPlate.imgClassName} select-none pointer-events-none`}
             />
           </div>
-          <TarotFoilHairlineOverlay scale={1.32}>
-            {renderMajorEmblem(card.numericValue)}
-          </TarotFoilHairlineOverlay>
-        </>
-      ) : (
-        /* Double-inked woodcut medallion seal & bold esoteric emblem seated inside the open cathedral window */
-        <div
-          className={`pointer-events-none absolute left-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center ${
-            isLunar ? 'top-[62%]' : 'top-[60%]'
-          }`}
-        >
-          <svg
-            viewBox="0 0 92 92"
-            className={isLunar ? 'h-[64px] w-[64px] sm:h-[72px] sm:w-[72px]' : 'h-[58px] w-[58px] sm:h-[66px] sm:w-[66px]'}
-            style={{ color: emblemInk }}
-            aria-hidden="true"
+        ) : (
+          /* Double-inked woodcut medallion seal & bold esoteric emblem seated inside the open cathedral window */
+          <div
+            className={`pointer-events-none absolute left-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center ${
+              isLunar ? 'top-[62%]' : 'top-[60%]'
+            }`}
           >
-            {/* Engraved woodcut compass seal uniting the central emblem with the dense border crosshatching */}
-            <circle cx="46" cy="46" r="42" fill="#F8F0DF" opacity="0.62" stroke={sealStroke} strokeWidth="1.25" />
-            <circle cx="46" cy="46" r="37.5" fill="none" stroke={sealStroke} strokeWidth="0.9" strokeDasharray="2.5 2.5" opacity="0.88" />
-            <path
-              d="M46 2 V7 M46 85 V90 M2 46 H7 M85 46 H90"
-              stroke={sealStroke}
-              strokeWidth="1.35"
-              strokeLinecap="round"
-              opacity="0.85"
-            />
-            <g transform="translate(6, 6) scale(1)">
-              {renderMajorEmblem(card.numericValue)}
-            </g>
-          </svg>
-        </div>
+            <svg
+              viewBox="0 0 92 92"
+              className={isLunar ? 'h-[64px] w-[64px] sm:h-[72px] sm:w-[72px]' : 'h-[58px] w-[58px] sm:h-[66px] sm:w-[66px]'}
+              style={{ color: emblemInk }}
+              aria-hidden="true"
+            >
+              {/* Engraved woodcut compass seal uniting the central emblem with the dense border crosshatching */}
+              <circle cx="46" cy="46" r="42" fill="#F8F0DF" opacity="0.62" stroke={sealStroke} strokeWidth="1.25" />
+              <circle cx="46" cy="46" r="37.5" fill="none" stroke={sealStroke} strokeWidth="0.9" strokeDasharray="2.5 2.5" opacity="0.88" />
+              <path
+                d="M46 2 V7 M46 85 V90 M2 46 H7 M85 46 H90"
+                stroke={sealStroke}
+                strokeWidth="1.35"
+                strokeLinecap="round"
+                opacity="0.85"
+              />
+              <g transform="translate(6, 6) scale(1)">
+                {renderMajorEmblem(card.numericValue)}
+              </g>
+            </svg>
+          </div>
+        )}
+      </div>
+
+      {/* Stamped gold foil wireframe stays outside rotation so deboss shadow & specular glint obey overhead parlor light */}
+      {characterPlate && !imgError && (
+        <TarotFoilHairlineOverlay scale={1.32} reversed={isReversed}>
+          {renderMajorEmblem(card.numericValue)}
+        </TarotFoilHairlineOverlay>
       )}
     </div>
   );

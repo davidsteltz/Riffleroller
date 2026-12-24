@@ -1108,7 +1108,7 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
               <div
                 role="status"
                 aria-live="polite"
-                className="inline-flex items-center gap-2.5 rounded-lg border border-[#C89B54]/45 bg-[#0A120E]/82 px-3 py-2 text-xs text-[#EFE6D2]"
+                className="inline-flex items-center gap-2.5 rounded-lg border border-[#C89B54]/45 bg-[#0A120E]/78 px-3 py-2 text-xs text-[#EFE6D2] backdrop-blur-md"
               >
                 <span className="tabular-nums">
                   Cleared {undoClear.length} {undoClear.length === 1 ? 'die' : 'dice'}

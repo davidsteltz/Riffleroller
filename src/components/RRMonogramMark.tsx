@@ -1,6 +1,10 @@
 import React, { useId } from 'react';
 import rrCipherFoil from '../assets/images/rr_cipher_exact_foil.png';
 import rrCipherMask from '../assets/images/rr_cipher_exact_mask.png';
+import rrMonogramWaxSeal from '../assets/images/rr_monogram_wax_seal.webp';
+import rrMonogramHeroChiseled from '../assets/images/rr_monogram_hero_chiseled.webp';
+import rrMonogramGoldFoil from '../assets/images/rr_monogram_gold_foil.webp';
+import rrMonogramGoldFoilTrans from '../assets/images/rr_monogram_gold_foil_trans.webp';
 
 const RR_VECTOR_LEFT_D =
   'M 43,84 C 41,68 30,62 18,67 C 11,69 10,60 18,54 C 31,45 48,52 56,67 C 66,47 84,37 105,35 C 129,33 152,38 171,50 L 163,63 C 146,52 127,48 107,50 C 84,52 67,65 63,86 L 63,142 C 73,144 85,144 97,142 L 97,158 C 85,156 72,156 63,159 L 63,218 C 64,233 72,243 85,244 C 93,245 94,254 86,257 C 73,261 59,254 52,238 C 44,253 29,258 15,250 C 8,246 9,237 17,236 C 30,235 40,224 43,206 L 43,164 C 40,156 35,152 31,149 C 35,146 40,142 43,134 Z';
@@ -18,16 +22,19 @@ const RR_VECTOR_COUNTER_D =
  * Clean, pure-vector SVG icon logo of the interlocking double-R monogram,
  * sculpted directly from the Ace of Spades cipher with crisp transparent
  * over/under parting gaps for pairing beside the Riffleroller™ wordmark.
+ * Supports tone="chiseled" for chiseled 3D facet ridges and filigree bevels.
  */
 export const RRVectorMonogram: React.FC<{
-  tone?: 'foil' | 'current';
+  tone?: 'foil' | 'chiseled' | 'current';
   foilGlint?: boolean;
   className?: string;
 }> = ({ tone = 'foil', foilGlint = false, className = '' }) => {
   const uid = useId().replace(/:/g, '');
   const gradId = `rr-vec-gold-${uid}`;
+  const chiseledGradId = `rr-vec-chiseled-${uid}`;
   const maskId = `rr-vec-weave-${uid}`;
   const glintId = `rr-vec-glint-${uid}`;
+  const ridgeMaskId = `rr-vec-ridge-${uid}`;
 
   return (
     <svg
@@ -43,6 +50,16 @@ export const RRVectorMonogram: React.FC<{
             <stop offset="30%" stopColor="#D6AD5E" />
             <stop offset="62%" stopColor="#A67B31" />
             <stop offset="100%" stopColor="#E9CC87" />
+          </linearGradient>
+        )}
+        {tone === 'chiseled' && (
+          <linearGradient id={chiseledGradId} x1="12%" y1="6%" x2="88%" y2="94%">
+            <stop offset="0%" stopColor="#FFF4D6" />
+            <stop offset="18%" stopColor="#E6C075" />
+            <stop offset="42%" stopColor="#8A5C1E" />
+            <stop offset="70%" stopColor="#F3D58C" />
+            <stop offset="88%" stopColor="#A6782B" />
+            <stop offset="100%" stopColor="#674413" />
           </linearGradient>
         )}
         {foilGlint && (
@@ -67,12 +84,27 @@ export const RRVectorMonogram: React.FC<{
           <path fill="white" d={RR_VECTOR_FRONT_D} />
           <path fill="black" d={RR_VECTOR_COUNTER_D} />
         </mask>
+
+        {tone === 'chiseled' && (
+          <clipPath id={ridgeMaskId}>
+            <path d={RR_VECTOR_LEFT_D} />
+            <path d={RR_VECTOR_RIGHT_D} />
+            <path d={RR_VECTOR_FRONT_D} />
+          </clipPath>
+        )}
       </defs>
+
       <g mask={`url(#${maskId})`}>
         <rect
           width="282"
           height="309"
-          fill={tone === 'foil' ? `url(#${gradId})` : 'currentColor'}
+          fill={
+            tone === 'chiseled'
+              ? `url(#${chiseledGradId})`
+              : tone === 'foil'
+                ? `url(#${gradId})`
+                : 'currentColor'
+          }
         />
         {foilGlint && (
           <rect
@@ -86,6 +118,87 @@ export const RRVectorMonogram: React.FC<{
           />
         )}
       </g>
+
+      {/* Chiseled Center-Spine Ridges & Bevel Light Lines for tone="chiseled" */}
+      {tone === 'chiseled' && (
+        <g clipPath={`url(#${ridgeMaskId})`} pointerEvents="none">
+          {/* Left R stem center facet line */}
+          <line
+            x1="53"
+            y1="75"
+            x2="53"
+            y2="228"
+            stroke="#FFF4D6"
+            strokeWidth="1.6"
+            strokeOpacity="0.82"
+          />
+          <line
+            x1="54.4"
+            y1="75"
+            x2="54.4"
+            y2="228"
+            stroke="#4A2F0B"
+            strokeWidth="1.4"
+            strokeOpacity="0.75"
+          />
+          {/* Left R diamond spur chiseled facet cross */}
+          <line x1="31" y1="149" x2="63" y2="149" stroke="#FFF7E0" strokeWidth="1.6" />
+          <line x1="31" y1="149" x2="53" y2="137" stroke="#FFF7E0" strokeWidth="1.2" />
+          <line x1="31" y1="149" x2="53" y2="161" stroke="#462C0B" strokeWidth="1.2" />
+
+          {/* Front R vertical stem center ridge */}
+          <line
+            x1="106"
+            y1="45"
+            x2="106"
+            y2="260"
+            stroke="#FFF4D6"
+            strokeWidth="1.8"
+            strokeOpacity="0.9"
+          />
+          <line
+            x1="107.5"
+            y1="45"
+            x2="107.5"
+            y2="260"
+            stroke="#3B2308"
+            strokeWidth="1.6"
+            strokeOpacity="0.82"
+          />
+
+          {/* Front R bowl arch center ridge */}
+          <path
+            d="M 106,31 C 145,18 183,44 182,76 C 180,105 162,130 128,142"
+            fill="none"
+            stroke="#FFF7E0"
+            strokeWidth="1.6"
+            strokeOpacity="0.85"
+          />
+          <path
+            d="M 107.5,32.5 C 146.5,19.5 184.5,45.5 183.5,77.5 C 181.5,106.5 163.5,131.5 129.5,143.5"
+            fill="none"
+            stroke="#4A2F0B"
+            strokeWidth="1.4"
+            strokeOpacity="0.7"
+          />
+
+          {/* Front R sweeping leg center ridge */}
+          <path
+            d="M 128,154 C 152,185 166,218 190,260 C 205,286 220,285 228,272"
+            fill="none"
+            stroke="#FFF7E0"
+            strokeWidth="1.6"
+            strokeOpacity="0.85"
+          />
+          <path
+            d="M 129.5,155.5 C 153.5,186.5 167.5,219.5 191.5,261.5 C 206.5,287.5 221.5,286.5 229.5,273.5"
+            fill="none"
+            stroke="#462C0B"
+            strokeWidth="1.4"
+            strokeOpacity="0.75"
+          />
+        </g>
+      )}
     </svg>
   );
 };
@@ -155,15 +268,27 @@ export const RRCipherGlyph: React.FC<{
 
 interface RRMonogramMarkProps {
   /**
-   * 'seal' / 'shield' / 'medallion' — compact hot-stamped antique gold-foil
-   *                                   circular seal carrying the exact interlocking
-   *                                   RR cipher from the Standard Ace of Spades
+   * 'chiseled'    — bespoke 3D metallic relief emblem with faceted bevels, burnished antique
+   *                 gold reflections, and hand-engraved filigree (for the grand Hero vestibule)
+   * 'wax-seal'    — authentic molten golden wax seal medallion with tactile irregular rim
+   *                 and soft paper cast shadow (for chapbooks, broadside colophons, certificates)
+   * 'foil'        — hot-stamped gold foil monogram with micro-embossed grain (for ledger folios,
+   *                 table headers, and cards)
+   * 'seal' / 'shield' / 'medallion' — compact hot-stamped antique gold-foil circular seal
    * 'card-deboss' — recessed letterpress RR impression pressed flush into card backs
-   *                 (upper-left inner wall shadow, muted sunken foil, lower-right catchlight)
    * 'emboss'      — subtle blind-debossed circular RR seal pressed into the dice tray felt
    * 'die-pip'     — compact exact RR cipher tinted with inkColor
    */
-  variant?: 'seal' | 'shield' | 'medallion' | 'card-deboss' | 'emboss' | 'die-pip';
+  variant?:
+    | 'chiseled'
+    | 'wax-seal'
+    | 'foil'
+    | 'seal'
+    | 'shield'
+    | 'medallion'
+    | 'card-deboss'
+    | 'emboss'
+    | 'die-pip';
   /** Deep enamel tint inside the seal behind the stamped gold-foil cipher */
   backingColor?: string;
   /** Ink override for die-pip variant */
@@ -174,8 +299,8 @@ interface RRMonogramMarkProps {
 }
 
 /**
- * Shared Riffleroller™ circular house seal carrying the exact Ace of Spades
- * interlocking "RR" cipher.
+ * Shared Riffleroller™ house monogram mark supporting authentic chiseled 3D metallic relief,
+ * molten golden wax seals, hot gold foil impressions, and card-back debossing.
  */
 export const RRMonogramMark: React.FC<RRMonogramMarkProps> = ({
   variant = 'seal',
@@ -187,6 +312,53 @@ export const RRMonogramMark: React.FC<RRMonogramMarkProps> = ({
   const uid = useId().replace(/:/g, '');
   const foilId = `rr-foil-${uid}`;
   const foilSheenId = `rr-foil-sheen-${uid}`;
+
+  if (variant === 'chiseled') {
+    return (
+      <span className={`relative inline-flex items-center justify-center shrink-0 select-none ${className}`}>
+        <img
+          src={rrMonogramHeroChiseled}
+          alt="Riffleroller chiseled 3D metallic relief monogram"
+          loading="eager"
+          decoding="async"
+          className="h-full w-full object-contain drop-shadow-[0_12px_26px_rgba(0,0,0,0.72)] transition-transform duration-300 hover:scale-[1.03]"
+        />
+      </span>
+    );
+  }
+
+  if (variant === 'wax-seal') {
+    return (
+      <span className={`relative inline-flex items-center justify-center shrink-0 select-none ${className}`}>
+        <img
+          src={rrMonogramWaxSeal}
+          alt="Riffleroller molten wax seal impression"
+          loading="lazy"
+          decoding="async"
+          className={`h-full w-full object-contain transition-transform duration-300 hover:scale-[1.04] ${
+            surface === 'paper'
+              ? 'drop-shadow-[0_4px_12px_rgba(40,24,10,0.42)]'
+              : 'drop-shadow-[0_8px_18px_rgba(0,0,0,0.65)]'
+          }`}
+        />
+      </span>
+    );
+  }
+
+  if (variant === 'foil') {
+    const foilSrc = surface === 'paper' ? rrMonogramGoldFoilTrans : rrMonogramGoldFoil;
+    return (
+      <span className={`relative inline-flex items-center justify-center shrink-0 select-none ${className}`}>
+        <img
+          src={foilSrc}
+          alt="Riffleroller hot-stamped gold foil monogram"
+          loading="lazy"
+          decoding="async"
+          className="h-full w-full object-contain drop-shadow-[0_4px_12px_rgba(0,0,0,0.52)] transition-transform duration-300 hover:scale-[1.02]"
+        />
+      </span>
+    );
+  }
 
   if (variant === 'die-pip') {
     return (
