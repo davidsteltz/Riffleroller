@@ -24,9 +24,12 @@ import {
   drawGolfFromStock,
   flipGolfSlotAfterDiscard,
   flipOpeningGolfCard,
+  getGolfOnDiscardMeta,
+  passGolfFlipAfterDiscard,
   startNextGolfHole,
   swapDrawnGolfCard,
   takeGolfFromDiscard,
+  type GolfOnDiscardRule,
   type GolfOptions,
   type GolfState,
 } from './golfEngine';
@@ -133,6 +136,7 @@ export async function createLiveGolfRoom(
       twosMinusTwo: options.twosMinusTwo,
       includeJokers: options.includeJokers,
       botCount: options.botCount,
+      onDiscard: options.onDiscard ?? 'no-flip',
     },
     players.map((p) => ({ id: p.id, name: p.displayName, isBot: p.isBot, uid: p.uid }))
   );
@@ -428,6 +432,68 @@ export async function toggleGolfRoomVisibility(
   });
 }
 
+/**
+ * Updates the host's "On Discard" rule. Locked mid-hole: if a hole is actively
+ * underway, queues the change in publicState.pendingOnDiscard for the next hole.
+ */
+export async function updateLiveGolfOnDiscardRule(
+  rawCode: string,
+  hostUid: string,
+  nextRule: GolfOnDiscardRule
+): Promise<'applied' | 'queued' | 'ignored'> {
+  const code = normalizeRoomCode(rawCode);
+  const roomRef = doc(db, 'golfRooms', code);
+  let outcome: 'applied' | 'queued' | 'ignored' = 'ignored';
+
+  await runTransaction(db, async (tx) => {
+    const snap = await tx.get(roomRef);
+    if (!snap.exists()) return;
+    const room = snap.data() as LiveGolfRoomDoc;
+    if (room.hostUid !== hostUid || room.status === 'finished') return;
+
+    const betweenHoles =
+      room.status === 'lobby' ||
+      room.publicState.phase === 'hole_complete' ||
+      room.publicState.phase === 'match_complete';
+    const ruleLabel = getGolfOnDiscardMeta(nextRule).label;
+
+    if (betweenHoles) {
+      tx.update(roomRef, {
+        version: room.version + 1,
+        publicState: {
+          ...room.publicState,
+          options: {
+            ...room.publicState.options,
+            onDiscard: nextRule,
+          },
+          pendingOnDiscard: null,
+          statusNote: clampGolfStatusNote(`House rule updated: On Discard set to ${ruleLabel}.`),
+        },
+        updatedAt: serverTimestamp(),
+      });
+      outcome = 'applied';
+    } else {
+      const sameAsCurrent = (room.publicState.options.onDiscard ?? 'no-flip') === nextRule;
+      tx.update(roomRef, {
+        version: room.version + 1,
+        publicState: {
+          ...room.publicState,
+          pendingOnDiscard: sameAsCurrent ? null : nextRule,
+          statusNote: clampGolfStatusNote(
+            sameAsCurrent
+              ? room.publicState.statusNote
+              : `On Discard locked mid-hole — switching to ${ruleLabel} on the next hole.`
+          ),
+        },
+        updatedAt: serverTimestamp(),
+      });
+      outcome = 'queued';
+    }
+  });
+
+  return outcome;
+}
+
 export async function leaveLiveGolfRoom(rawCode: string, uid: string): Promise<void> {
   const code = normalizeRoomCode(rawCode);
   const roomRef = doc(db, 'golfRooms', code);
@@ -568,7 +634,8 @@ export function applyGolfActionToState(
   state: GolfState,
   playerId: string,
   kind: LiveGolfActionKind,
-  slotIndex?: number | null
+  slotIndex?: number | null,
+  pendingOnDiscard?: GolfOnDiscardRule | null
 ): GolfState {
   switch (kind) {
     case 'opening_flip':
@@ -583,17 +650,27 @@ export function applyGolfActionToState(
       return typeof slotIndex === 'number' ? swapDrawnGolfCard(state, playerId, slotIndex) : state;
     case 'discard_drawn':
       return discardDrawnGolfCard(state, playerId);
+    case 'pass_flip':
+      return passGolfFlipAfterDiscard(state, playerId);
     case 'flip':
       return typeof slotIndex === 'number'
         ? flipGolfSlotAfterDiscard(state, playerId, slotIndex)
         : state;
-    case 'next_hole':
-      return startNextGolfHole(state);
-    case 'new_match':
+    case 'next_hole': {
+      const nextOpts = pendingOnDiscard
+        ? { ...state.options, onDiscard: pendingOnDiscard }
+        : state.options;
+      return startNextGolfHole({ ...state, options: nextOpts });
+    }
+    case 'new_match': {
+      const nextOpts = pendingOnDiscard
+        ? { ...state.options, onDiscard: pendingOnDiscard }
+        : state.options;
       return createGolfMatch(
-        state.options,
+        nextOpts,
         state.players.map((p) => ({ id: p.id, name: p.name, isBot: p.isBot, uid: p.uid }))
       );
+    }
   }
 }
 
@@ -605,7 +682,13 @@ export async function executeHostGolfAction(
   slotIndex?: number | null
 ): Promise<void> {
   const fullState = reconstructHostGolfState(room, shoe);
-  const nextState = applyGolfActionToState(fullState, playerId, kind, slotIndex);
+  const nextState = applyGolfActionToState(
+    fullState,
+    playerId,
+    kind,
+    slotIndex,
+    room.publicState.pendingOnDiscard
+  );
   if (nextState === fullState) return;
   await commitHostGolfTransition(room, nextState, 'active');
 }
@@ -641,7 +724,8 @@ export async function processLiveGolfActionAsHost(
     fullState,
     action.playerId,
     action.kind,
-    action.slotIndex
+    action.slotIndex,
+    room.publicState.pendingOnDiscard
   );
 
   const code = room.roomCode;
@@ -725,6 +809,9 @@ export async function stepLiveGolfBotAsHost(
       break;
     case 'discard_drawn':
       nextState = discardDrawnGolfCard(fullState, active.id);
+      break;
+    case 'pass_flip':
+      nextState = passGolfFlipAfterDiscard(fullState, active.id);
       break;
     case 'flip':
       nextState = flipGolfSlotAfterDiscard(fullState, active.id, decision.slotIndex);

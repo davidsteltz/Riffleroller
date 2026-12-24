@@ -12,7 +12,10 @@ import {
   X,
 } from 'lucide-react';
 import {
+  GOLF_ON_DISCARD_OPTIONS,
   computeGolfDeckCount,
+  getGolfOnDiscardMeta,
+  type GolfOnDiscardRule,
   type GolfTotalHoles,
 } from '../engine/golfEngine';
 import {
@@ -25,6 +28,7 @@ import {
   removeBotFromLiveGolfLobby,
   startLiveGolfMatch,
   toggleGolfRoomVisibility,
+  updateLiveGolfOnDiscardRule,
 } from '../engine/liveGolf';
 import {
   MAX_LIVE_GOLF_PLAYERS,
@@ -32,6 +36,7 @@ import {
 } from '../engine/liveGolfModel';
 import { normalizeRoomCode, type LiveRoomVisibility } from '../engine/liveEuchreModel';
 import { ensureGuestSession, type ParlorUserIdentity } from '../engine/parlorAuth';
+import { loadGolfOnDiscardPref, saveGolfOnDiscardPref } from '../engine/sessionStorage';
 import { useDialogFocus } from '../hooks/useDialogFocus';
 
 interface LiveGolfModalProps {
@@ -61,6 +66,7 @@ export const LiveGolfModal: React.FC<LiveGolfModalProps> = ({
   const [totalHoles, setTotalHoles] = useState<GolfTotalHoles>(9);
   const [twosMinusTwo, setTwosMinusTwo] = useState(true);
   const [includeJokers, setIncludeJokers] = useState(false);
+  const [onDiscard, setOnDiscard] = useState<GolfOnDiscardRule>(() => loadGolfOnDiscardPref());
   const [initialBots, setInitialBots] = useState<number>(1);
   const [visibility, setVisibility] = useState<LiveRoomVisibility>('private');
   const [joinCode, setJoinCode] = useState(initialInviteCode ?? '');
@@ -110,6 +116,7 @@ export const LiveGolfModal: React.FC<LiveGolfModalProps> = ({
         twosMinusTwo,
         includeJokers,
         botCount: 3,
+        onDiscard,
         visibility,
         initialBots,
       });
@@ -256,7 +263,8 @@ export const LiveGolfModal: React.FC<LiveGolfModalProps> = ({
                 </p>
                 <p className="mt-0.5 font-mono text-[10.5px] text-[#C4BFB2] tabular-nums">
                   {activeRoom.players.length} seated · {activeDeckCount}{' '}
-                  {activeDeckCount === 1 ? 'deck' : 'decks'} · {activeRoom.publicState.options.totalHoles} holes
+                  {activeDeckCount === 1 ? 'deck' : 'decks'} · {activeRoom.publicState.options.totalHoles} holes ·{' '}
+                  {getGolfOnDiscardMeta(activeRoom.publicState.options.onDiscard).shortLabel}
                 </p>
               </div>
               <div className="flex items-center gap-2">
@@ -305,6 +313,57 @@ export const LiveGolfModal: React.FC<LiveGolfModalProps> = ({
                 </button>
               </div>
             </div>
+
+            {/* Host On Discard Rule Control (locked mid-hole, applies next hole) */}
+            {isHost && (() => {
+              const currentRule = activeRoom.publicState.options.onDiscard ?? 'no-flip';
+              const pendingRule = activeRoom.publicState.pendingOnDiscard ?? null;
+              const selectedRule = pendingRule ?? currentRule;
+              const midHole =
+                activeRoom.status === 'active' &&
+                activeRoom.publicState.phase !== 'hole_complete' &&
+                activeRoom.publicState.phase !== 'match_complete';
+              return (
+                <div className="space-y-1.5 rounded-xl border border-[#C89B54]/22 bg-black/24 px-3.5 py-2.5 text-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#C4BFB2]">
+                      On Discard
+                    </span>
+                    <span className="text-[10.5px] text-[#D8BE87]">
+                      {midHole
+                        ? pendingRule
+                          ? `Next hole: ${getGolfOnDiscardMeta(pendingRule).label}`
+                          : 'Locked until next hole'
+                        : getGolfOnDiscardMeta(currentRule).shortLabel}
+                    </span>
+                  </div>
+                  <div
+                    role="group"
+                    aria-label="Live table On Discard rule"
+                    className="rr-seg w-full grid grid-cols-3 bg-black/45"
+                  >
+                    {GOLF_ON_DISCARD_OPTIONS.map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        disabled={busy}
+                        data-active={selectedRule === opt.id ? 'true' : 'false'}
+                        onClick={() => {
+                          saveGolfOnDiscardPref(opt.id);
+                          void updateLiveGolfOnDiscardRule(activeRoom.roomCode, identity!.uid, opt.id);
+                        }}
+                        className="rr-seg-item py-1 text-[11px] font-medium"
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                  <p className="text-[11px] text-[#B8C4BC]">
+                    {getGolfOnDiscardMeta(selectedRule).description}
+                  </p>
+                </div>
+              );
+            })()}
 
             {/* Seated Players Roster */}
             <div className="space-y-2">
@@ -490,6 +549,36 @@ export const LiveGolfModal: React.FC<LiveGolfModalProps> = ({
                       On
                     </button>
                   </div>
+                </div>
+
+                <div className="sm:col-span-2">
+                  <p className="mb-1 font-mono text-[10px] uppercase tracking-[0.12em] text-[#C4BFB2]">
+                    On Discard
+                  </p>
+                  <div
+                    role="group"
+                    aria-label="On Discard rule"
+                    className="rr-seg w-full grid grid-cols-3 bg-black/45"
+                  >
+                    {GOLF_ON_DISCARD_OPTIONS.map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        data-testid={`live-golf-rule-ondiscard-${opt.id}`}
+                        data-active={onDiscard === opt.id ? 'true' : 'false'}
+                        onClick={() => {
+                          setOnDiscard(opt.id);
+                          saveGolfOnDiscardPref(opt.id);
+                        }}
+                        className="rr-seg-item py-1.5 text-[11px] font-medium"
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                  <p className="mt-1 text-[11px] text-[#B8C4BC]">
+                    {getGolfOnDiscardMeta(onDiscard).description}
+                  </p>
                 </div>
               </div>
 

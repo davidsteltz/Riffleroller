@@ -16,6 +16,7 @@ import {
 import {
   DEFAULT_GOLF_OPTIONS,
   GOLF_COLUMNS,
+  GOLF_ON_DISCARD_OPTIONS,
   buildSoloGolfRoster,
   cancelGolfDiscardTake,
   chooseBotOpeningFlips,
@@ -27,7 +28,9 @@ import {
   flipGolfSlotAfterDiscard,
   flipOpeningGolfCard,
   getGolfCardPointLabel,
+  getGolfOnDiscardMeta,
   getGolfSlotColumn,
+  passGolfFlipAfterDiscard,
   startNextGolfHole,
   swapDrawnGolfCard,
   takeGolfFromDiscard,
@@ -41,6 +44,7 @@ import {
   findGolfUserPlayer,
   hydrateGolfStateForViewer,
   reconstructHostGolfState,
+  type LiveGolfActionKind,
   type LiveGolfPrivatePlayerDoc,
   type LiveGolfPrivateShoeDoc,
   type LiveGolfRoomDoc,
@@ -49,7 +53,12 @@ import type { ParlorUserIdentity } from '../engine/parlorAuth';
 import { TABLE_THEMES, type TableThemeId } from '../engine/tableThemes';
 import { soundEngine } from '../engine/soundEngine';
 import { hapticsEngine } from '../engine/hapticsEngine';
-import { loadGolfSession, saveGolfSession } from '../engine/sessionStorage';
+import {
+  loadGolfOnDiscardPref,
+  loadGolfSession,
+  saveGolfOnDiscardPref,
+  saveGolfSession,
+} from '../engine/sessionStorage';
 import { CardBackArt, CardFacePlate } from './CardVisual';
 import { TableFrame } from './TableFrame';
 import { GolfLedger } from './GolfLedger';
@@ -66,19 +75,7 @@ interface GolfTableProps {
   liveSyncError?: string | null;
   onOpenLiveLobby?: () => void;
   onLeaveLiveRoom?: () => void;
-  onSubmitLiveAction?: (
-    kind:
-      | 'opening_flip'
-      | 'draw_stock'
-      | 'take_discard'
-      | 'cancel_discard'
-      | 'swap'
-      | 'discard_drawn'
-      | 'flip'
-      | 'next_hole'
-      | 'new_match',
-    slotIndex?: number
-  ) => Promise<void>;
+  onSubmitLiveAction?: (kind: LiveGolfActionKind, slotIndex?: number) => Promise<void>;
   onStartLiveRoom?: () => Promise<void>;
   onOpenFreeShuffle?: () => void;
   onLogEvent: (category: 'Golf', summary: string, detail: string) => void;
@@ -120,7 +117,12 @@ export const GolfTable: React.FC<GolfTableProps> = ({
   const [soloState, setSoloState] = useState<GolfState>(() => {
     const saved = loadGolfSession();
     if (saved) return saved;
-    return createGolfMatch(DEFAULT_GOLF_OPTIONS, buildSoloGolfRoster(DEFAULT_GOLF_OPTIONS.botCount));
+    const preferredOnDiscard = loadGolfOnDiscardPref();
+    const initialOptions: GolfOptions = {
+      ...DEFAULT_GOLF_OPTIONS,
+      onDiscard: preferredOnDiscard,
+    };
+    return createGolfMatch(initialOptions, buildSoloGolfRoster(initialOptions.botCount));
   });
 
   const [rulesOpen, setRulesOpen] = useState(false);
@@ -358,6 +360,9 @@ export const GolfTable: React.FC<GolfTableProps> = ({
           case 'discard_drawn':
             soundEngine.playCardDeal(pan);
             return discardDrawnGolfCard(prev, actor.id);
+          case 'pass_flip':
+            soundEngine.playCardDeal(pan);
+            return passGolfFlipAfterDiscard(prev, actor.id);
           case 'flip':
             soundEngine.playCardFlip(pan);
             return flipGolfSlotAfterDiscard(prev, actor.id, decision.slotIndex);
@@ -370,19 +375,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
 
   // Dispatch unified player actions (Solo direct or Live action)
   const runAction = useCallback(
-    async (
-      kind:
-        | 'opening_flip'
-        | 'draw_stock'
-        | 'take_discard'
-        | 'cancel_discard'
-        | 'swap'
-        | 'discard_drawn'
-        | 'flip'
-        | 'next_hole'
-        | 'new_match',
-      slotIndex?: number
-    ) => {
+    async (kind: LiveGolfActionKind, slotIndex?: number) => {
       if (isLive) {
         if (!onSubmitLiveAction || busyLive) return;
         setBusyLive(true);
@@ -429,6 +422,10 @@ export const GolfTable: React.FC<GolfTableProps> = ({
             soundEngine.playCardDeal(0.16);
             hapticsEngine.pulseCardTap();
             return discardDrawnGolfCard(prev, pid);
+          case 'pass_flip':
+            soundEngine.playCardDeal(0.12);
+            hapticsEngine.pulseCardTap();
+            return passGolfFlipAfterDiscard(prev, pid);
           case 'flip': {
             if (slotIndex === undefined) return prev;
             const col = getGolfSlotColumn(slotIndex);
@@ -459,6 +456,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
       if (isLive) return;
       soundEngine.playCardDeal(0);
       hapticsEngine.pulseCardTap();
+      saveGolfOnDiscardPref(nextOpts.onDiscard);
       setChampionBannerDismissed(false);
       setSoloState(createGolfMatch(nextOpts, buildSoloGolfRoster(nextOpts.botCount, 'You')));
       setRulesOpen(false);
@@ -487,6 +485,8 @@ export const GolfTable: React.FC<GolfTableProps> = ({
     Boolean(gameState.drawnCard);
   const canFlipAfterDiscard =
     !isLobbyWaiting && isViewerTurn && gameState.phase === 'turn_flip_after_discard';
+  const onDiscardRule = gameState.options.onDiscard ?? 'no-flip';
+  const canPassFlip = canFlipAfterDiscard && onDiscardRule === 'optional-flip';
 
   const isSlotInteractive = useCallback(
     (slotIndex: number): boolean => {
@@ -571,6 +571,14 @@ export const GolfTable: React.FC<GolfTableProps> = ({
         return;
       }
 
+      if (e.key === 'p' || e.key === 'P') {
+        if (canPassFlip) {
+          e.preventDefault();
+          void runAction('pass_flip');
+        }
+        return;
+      }
+
       if (e.key === 'Escape') {
         if (rulesOpen) {
           e.preventDefault();
@@ -649,6 +657,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
     canCancelDiscard,
     canDiscardDrawn,
     canDrawStock,
+    canPassFlip,
     canTakeDiscard,
     focusCursor,
     focusDomTarget,
@@ -684,6 +693,8 @@ export const GolfTable: React.FC<GolfTableProps> = ({
       secondary: () => {
         if (canDiscardDrawn) {
           void runAction('discard_drawn');
+        } else if (canPassFlip) {
+          void runAction('pass_flip');
         } else if (canCancelDiscard) {
           void runAction('cancel_discard');
         }
@@ -725,6 +736,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
     canCancelDiscard,
     canDiscardDrawn,
     canDrawStock,
+    canPassFlip,
     canTakeDiscard,
     focusCursor,
     focusDomTarget,
@@ -760,7 +772,13 @@ export const GolfTable: React.FC<GolfTableProps> = ({
     }
     if (gameState.phase === 'turn_resolve_stock') {
       if (isViewerTurn) {
-        return `Swap with any of your 9 cards, or discard and flip a face-down card.`;
+        if (onDiscardRule === 'must-flip') {
+          return `Swap with any of your 9 cards, or discard & flip a face-down card.`;
+        }
+        if (onDiscardRule === 'optional-flip') {
+          return `Swap with any of your 9 cards, or discard (flip optional).`;
+        }
+        return `Swap with any of your 9 cards, or discard to end your turn.`;
       }
       return `${activePlayer?.name ?? 'Player'} drew from Stock…`;
     }
@@ -772,7 +790,9 @@ export const GolfTable: React.FC<GolfTableProps> = ({
     }
     if (gameState.phase === 'turn_flip_after_discard') {
       if (isViewerTurn) {
-        return `Choose one of your face-down cards to flip face up.`;
+        return onDiscardRule === 'optional-flip'
+          ? `Flip one face-down card, or press Pass to end your turn.`
+          : `Flip one face-down card.`;
       }
       return `${activePlayer?.name ?? 'Player'} is flipping a card…`;
     }
@@ -790,6 +810,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
     isLobbyWaiting,
     isViewerTurn,
     liveRoom,
+    onDiscardRule,
     viewerEval.faceUpCount,
     viewerNeedsOpeningFlip,
   ]);
@@ -1090,6 +1111,41 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                         </button>
                       </div>
                     </div>
+
+                    {/* On Discard rule segmented control */}
+                    <div>
+                      <p className="mb-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-[#C4BFB2]">
+                        On Discard
+                      </p>
+                      <div
+                        role="group"
+                        aria-label="On Discard rule"
+                        className="rr-seg w-full grid grid-cols-3"
+                        style={{ backgroundColor: themeConfig.controlTrayBg }}
+                      >
+                        {GOLF_ON_DISCARD_OPTIONS.map((opt) => (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            data-testid={`golf-rule-ondiscard-${opt.id}`}
+                            data-active={draftOptions.onDiscard === opt.id ? 'true' : 'false'}
+                            onClick={() => {
+                              saveGolfOnDiscardPref(opt.id);
+                              setDraftOptions((o) => ({ ...o, onDiscard: opt.id }));
+                            }}
+                            className="rr-seg-item py-1.5 text-[11px] font-medium whitespace-nowrap"
+                          >
+                            {opt.label}
+                          </button>
+                        ))}
+                      </div>
+                      <p
+                        data-testid="golf-rule-ondiscard-caption"
+                        className="mt-1 text-[11px] leading-snug text-[#B8C4BC]"
+                      >
+                        {getGolfOnDiscardMeta(draftOptions.onDiscard).description}
+                      </p>
+                    </div>
                   </div>
 
                   <div className="mt-4 flex items-center justify-end gap-2 border-t border-[#FAF7F0]/10 pt-3">
@@ -1220,8 +1276,12 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                 </button>
               )}
 
-              <span className="hidden md:inline font-mono text-[10.5px] uppercase tracking-[0.1em] text-[#D8CFAF] tabular-nums">
-                2s = {gameState.options.twosMinusTwo ? '−2' : '+2'}
+              <span
+                data-testid="golf-rules-summary-strip"
+                className="hidden md:inline font-mono text-[10.5px] uppercase tracking-[0.1em] text-[#D8CFAF] tabular-nums"
+              >
+                2s = {gameState.options.twosMinusTwo ? '−2' : '+2'} ·{' '}
+                {getGolfOnDiscardMeta(onDiscardRule).shortLabel}
                 {gameState.options.includeJokers ? ' · JKR −2' : ''}
               </span>
             </div>
@@ -1427,9 +1487,9 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                             type="button"
                             data-testid="golf-discard-drawn-btn"
                             onClick={() => void runAction('discard_drawn')}
-                            className="rounded-md border border-[#C89B54]/55 bg-[#1B2A22] px-2 py-1 text-[11px] font-semibold text-[#FAF7F0] hover:border-[#F0CE84] hover:bg-[#273B30] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72]"
+                            className="rounded-md border border-[#C89B54]/55 bg-[#1B2A22] px-2.5 py-1 text-[11px] font-semibold text-[#FAF7F0] hover:border-[#F0CE84] hover:bg-[#273B30] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] whitespace-nowrap"
                           >
-                            Discard &amp; Flip
+                            {onDiscardRule === 'must-flip' ? 'Discard & Flip' : 'Discard'}
                           </button>
                         )}
                         {canCancelDiscard && (
@@ -1463,17 +1523,30 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                       </span>
                     </div>
                   ) : (
-                    <div className="flex flex-col items-center gap-1 text-center">
+                    <div className="flex flex-col items-center gap-1.5 text-center">
                       <div className="flex h-[98px] w-[70px] sm:h-[112px] sm:w-[80px] items-center justify-center rounded-[9px] border border-dashed border-[#C89B54]/30 bg-black/15">
                         <Sparkles className="h-4 w-4 text-[#C89B54]/45" aria-hidden="true" />
                       </div>
-                      <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#B8C4BC]">
-                        {canFlipAfterDiscard
-                          ? 'Flip a card'
-                          : viewerNeedsOpeningFlip
-                            ? 'Opening flip'
-                            : 'In Hand'}
-                      </span>
+                      <div className="flex h-[28px] items-center justify-center">
+                        {canPassFlip ? (
+                          <button
+                            type="button"
+                            data-testid="golf-pass-flip-btn"
+                            onClick={() => void runAction('pass_flip')}
+                            className="h-[28px] rounded-md border border-[#C89B54]/70 bg-[#1B2A22] px-3 text-[11px] font-semibold text-[#FAF7F0] hover:border-[#F0CE84] hover:bg-[#273B30] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0D2E22] whitespace-nowrap"
+                          >
+                            Pass
+                          </button>
+                        ) : (
+                          <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#B8C4BC]">
+                            {canFlipAfterDiscard
+                              ? 'Flip a card'
+                              : viewerNeedsOpeningFlip
+                                ? 'Opening flip'
+                                : 'In Hand'}
+                          </span>
+                        )}
+                      </div>
                     </div>
                   )}
                 </div>

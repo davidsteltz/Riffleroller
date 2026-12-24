@@ -18,6 +18,8 @@ interface YachtLedgerProps {
   isRollingOrShaking: boolean;
   highScores: YachtHighScores;
   isNewBest: boolean;
+  lastUndo?: { label: string; points: number } | null;
+  onUndoLastScore?: () => void;
   onCommitCategory: (category: YachtCategoryId) => void;
   onSwitchRuleset: (ruleset: YachtRuleset) => void;
   onNewLedger: () => void;
@@ -29,15 +31,36 @@ export const YachtLedger: React.FC<YachtLedgerProps> = ({
   isRollingOrShaking,
   highScores,
   isNewBest,
+  lastUndo = null,
+  onUndoLastScore,
   onCommitCategory,
   onSwitchRuleset,
   onNewLedger,
 }) => {
-  const [confirmScratchId, setConfirmScratchId] = useState<YachtCategoryId | null>(null);
+  const [confirmCommitId, setConfirmCommitId] = useState<YachtCategoryId | null>(null);
   const [confirmRuleset, setConfirmRuleset] = useState<YachtRuleset | null>(null);
   const [historyNoteOpen, setHistoryNoteOpen] = useState(false);
   const [mobileExpanded, setMobileExpanded] = useState(true);
   const rowRefs = useRef<Map<YachtCategoryId, HTMLButtonElement>>(new Map());
+  const rowPointerRef = useRef<{
+    active: boolean;
+    catId: YachtCategoryId | null;
+    id: number;
+    startX: number;
+    startY: number;
+    pointerType: string;
+    moved: boolean;
+  }>({
+    active: false,
+    catId: null,
+    id: -1,
+    startX: 0,
+    startY: 0,
+    pointerType: 'mouse',
+    moved: false,
+  });
+  const suppressClickUntilRef = useRef(0);
+  const lastPointerTypeRef = useRef<string>('mouse');
 
   const categories = useMemo(() => getYachtCategories(state.ruleset), [state.ruleset]);
   const upperCats = useMemo(() => categories.filter((c) => c.section === 'upper'), [categories]);
@@ -71,26 +94,88 @@ export const YachtLedger: React.FC<YachtLedgerProps> = ({
     state.scores.yacht === 50 &&
     isFiveOfAKind(diceValues);
 
-  // Clear pending zero-scratch confirmation whenever roll state or turn changes
+  // Clear pending confirmation whenever roll state or turn changes
   useEffect(() => {
-    setConfirmScratchId(null);
+    setConfirmCommitId(null);
   }, [state.rollsUsed, state.turnNumber, state.ruleset]);
 
-  const handleRowActivate = (cat: YachtCategoryMeta) => {
+  const isTouchOrMobileViewport = () => {
+    if (lastPointerTypeRef.current === 'touch') return true;
+    if (typeof window === 'undefined') return false;
+    if (window.innerWidth < 1024) return true;
+    if (typeof window.matchMedia === 'function') {
+      return window.matchMedia('(pointer: coarse)').matches;
+    }
+    return false;
+  };
+
+  const handleRowPointerDown = (
+    e: React.PointerEvent<HTMLButtonElement>,
+    catId: YachtCategoryId
+  ) => {
+    lastPointerTypeRef.current = e.pointerType;
+    rowPointerRef.current = {
+      active: true,
+      catId,
+      id: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      pointerType: e.pointerType,
+      moved: false,
+    };
+  };
+
+  const handleRowPointerMove = (e: React.PointerEvent<HTMLButtonElement>) => {
+    const p = rowPointerRef.current;
+    if (!p.active || p.id !== e.pointerId || p.moved) return;
+    if (Math.hypot(e.clientX - p.startX, e.clientY - p.startY) >= 9) {
+      p.moved = true;
+    }
+  };
+
+  const handleRowPointerUp = (e: React.PointerEvent<HTMLButtonElement>) => {
+    const p = rowPointerRef.current;
+    if (!p.active || p.id !== e.pointerId) return;
+    const dist = Math.hypot(e.clientX - p.startX, e.clientY - p.startY);
+    if (p.moved || dist >= 9) {
+      suppressClickUntilRef.current = performance.now() + 450;
+    }
+    lastPointerTypeRef.current = p.pointerType;
+    p.active = false;
+  };
+
+  const handleRowPointerCancel = () => {
+    rowPointerRef.current.active = false;
+    rowPointerRef.current.moved = true;
+    suppressClickUntilRef.current = performance.now() + 450;
+  };
+
+  const handleRowActivate = (
+    cat: YachtCategoryMeta,
+    options?: { forceCommit?: boolean; fromKeyboard?: boolean }
+  ) => {
     if (!canPreview || state.scores[cat.id] !== undefined) return;
     const pts = previews[cat.id] ?? 0;
-    if (pts === 0 && confirmScratchId !== cat.id) {
-      setConfirmScratchId(cat.id);
+
+    if (options?.forceCommit) {
+      setConfirmCommitId(null);
+      onCommitCategory(cat.id);
       return;
     }
-    setConfirmScratchId(null);
+
+    const requiresTwoTap = !options?.fromKeyboard && isTouchOrMobileViewport();
+    if ((requiresTwoTap || pts === 0) && confirmCommitId !== cat.id) {
+      setConfirmCommitId(cat.id);
+      return;
+    }
+    setConfirmCommitId(null);
     onCommitCategory(cat.id);
   };
 
   const handleRowKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, catId: YachtCategoryId) => {
-    if (e.key === 'Escape' && confirmScratchId) {
+    if (e.key === 'Escape' && confirmCommitId) {
       e.preventDefault();
-      setConfirmScratchId(null);
+      setConfirmCommitId(null);
       return;
     }
     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
@@ -121,7 +206,8 @@ export const YachtLedger: React.FC<YachtLedgerProps> = ({
     const committed = state.scores[cat.id];
     const isScored = typeof committed === 'number';
     const preview = previews[cat.id];
-    const isConfirmingZero = confirmScratchId === cat.id;
+    const isConfirming = confirmCommitId === cat.id;
+    const isZeroPreview = preview === 0;
     const isStrongOption =
       canPreview && !isScored && typeof preview === 'number' && preview > 0 && preview === bestPreviewScore;
     const isRecentlyScored = isScored && state.lastScoredCategory === cat.id;
@@ -132,7 +218,7 @@ export const YachtLedger: React.FC<YachtLedgerProps> = ({
           key={cat.id}
           data-yacht-row={cat.id}
           data-scored="true"
-          className={`flex items-center justify-between gap-2 border-b border-[#8B6B38]/22 px-2.5 py-1.5 text-[12px] transition-colors ${
+          className={`flex min-h-[44px] lg:min-h-[34px] touch-pan-y items-center justify-between gap-2 border-b border-[#8B6B38]/22 px-3 py-1.5 text-[12px] transition-colors ${
             isRecentlyScored ? 'bg-[#C89B54]/18' : ''
           }`}
         >
@@ -149,60 +235,102 @@ export const YachtLedger: React.FC<YachtLedgerProps> = ({
     }
 
     return (
-      <button
+      <div
         key={cat.id}
-        ref={(el) => {
-          if (el) {
-            rowRefs.current.set(cat.id, el);
-          } else {
-            rowRefs.current.delete(cat.id);
-          }
-        }}
-        type="button"
-        data-yacht-row={cat.id}
-        data-scored="false"
-        disabled={!canPreview}
-        title={cat.hint}
-        onClick={() => handleRowActivate(cat)}
-        onKeyDown={(e) => handleRowKeyDown(e, cat.id)}
-        className={`group flex w-full items-center justify-between gap-2 border-b border-[#8B6B38]/22 px-2.5 py-1.5 text-left text-[12px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#A67422] ${
+        data-yacht-row-wrapper={cat.id}
+        className={`relative flex min-h-[44px] lg:min-h-[34px] touch-pan-y items-center border-b border-[#8B6B38]/22 transition-colors ${
           !canPreview
-            ? 'cursor-default opacity-75'
-            : isConfirmingZero
-              ? 'bg-[#8F2A22]/14 text-[#5C1712]'
+            ? 'opacity-75'
+            : isConfirming
+              ? isZeroPreview
+                ? 'bg-[#8F2A22]/12 ring-2 ring-inset ring-[#8F2A22]/65'
+                : 'bg-[#C89B54]/24 ring-2 ring-inset ring-[#A67422]'
               : isStrongOption
-                ? 'bg-[#C89B54]/18 hover:bg-[#C89B54]/28 cursor-pointer'
-                : 'hover:bg-[#C89B54]/14 cursor-pointer'
+                ? 'bg-[#C89B54]/16 hover:bg-[#C89B54]/26'
+                : 'hover:bg-[#C89B54]/14'
         }`}
       >
-        <span className="flex min-w-0 flex-col">
+        <button
+          ref={(el) => {
+            if (el) {
+              rowRefs.current.set(cat.id, el);
+            } else {
+              rowRefs.current.delete(cat.id);
+            }
+          }}
+          type="button"
+          data-yacht-row={cat.id}
+          data-scored="false"
+          data-confirming={isConfirming ? 'true' : 'false'}
+          disabled={!canPreview}
+          title={cat.hint}
+          onPointerDown={(e) => handleRowPointerDown(e, cat.id)}
+          onPointerMove={handleRowPointerMove}
+          onPointerUp={handleRowPointerUp}
+          onPointerCancel={handleRowPointerCancel}
+          onClick={(e) => {
+            if (e.detail > 0 && performance.now() < suppressClickUntilRef.current) {
+              e.preventDefault();
+              return;
+            }
+            handleRowActivate(cat, { fromKeyboard: e.detail === 0 });
+          }}
+          onKeyDown={(e) => handleRowKeyDown(e, cat.id)}
+          className={`group flex min-h-[44px] lg:min-h-[34px] flex-1 min-w-0 touch-pan-y items-center justify-between gap-2 px-3 py-1.5 text-left text-[12px] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#A67422] ${
+            !canPreview ? 'cursor-default' : 'cursor-pointer'
+          } ${isConfirming ? 'text-[#21170E]' : ''}`}
+        >
           <span className="truncate font-medium text-[#2A1E12] group-hover:text-[#140D07]">
             {cat.label}
           </span>
-        </span>
 
-        <span className="shrink-0 font-mono text-[12px] tabular-nums">
-          {!canPreview ? (
-            <span className="text-[#9E8B71]">—</span>
-          ) : isConfirmingZero ? (
-            <span className="inline-flex items-center gap-1 rounded border border-[#8F2A22]/55 bg-[#8F2A22] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.06em] text-[#FAF3E6]">
-              Scratch 0?
-            </span>
-          ) : preview === 0 ? (
-            <span className="italic text-[#9B876C] group-hover:text-[#7A2B22]">0</span>
-          ) : (
-            <span
-              className={
-                isStrongOption
-                  ? 'font-semibold text-[#7A4E0B]'
-                  : 'italic text-[#7B5D2E] group-hover:text-[#3E2809]'
-              }
-            >
-              +{preview}
+          {!isConfirming && (
+            <span className="shrink-0 font-mono text-[12px] tabular-nums">
+              {!canPreview ? (
+                <span className="text-[#9E8B71]">—</span>
+              ) : isZeroPreview ? (
+                <span className="italic text-[#9B876C] group-hover:text-[#7A2B22]">0</span>
+              ) : (
+                <span
+                  className={
+                    isStrongOption
+                      ? 'font-semibold text-[#7A4E0B]'
+                      : 'italic text-[#7B5D2E] group-hover:text-[#3E2809]'
+                  }
+                >
+                  +{preview}
+                </span>
+              )}
             </span>
           )}
-        </span>
-      </button>
+        </button>
+
+        {isConfirming && canPreview && (
+          <button
+            type="button"
+            data-testid={`yacht-confirm-${cat.id}`}
+            onPointerDown={(e) => handleRowPointerDown(e, cat.id)}
+            onPointerMove={handleRowPointerMove}
+            onPointerUp={handleRowPointerUp}
+            onPointerCancel={handleRowPointerCancel}
+            onClick={(e) => {
+              e.stopPropagation();
+              if (e.detail > 0 && performance.now() < suppressClickUntilRef.current) {
+                e.preventDefault();
+                return;
+              }
+              handleRowActivate(cat, { forceCommit: true });
+            }}
+            className={`mr-2 inline-flex h-[32px] lg:h-[26px] shrink-0 touch-pan-y items-center gap-1 rounded border px-2 font-mono text-[10.5px] font-semibold uppercase tracking-[0.06em] shadow-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#A67422] whitespace-nowrap ${
+              isZeroPreview
+                ? 'border-[#8F2A22]/65 bg-[#8F2A22] text-[#FAF3E6] hover:bg-[#7A221B]'
+                : 'border-[#7E5718]/70 bg-[#2B2014] text-[#F9EED8] hover:bg-[#3E2E1D]'
+            }`}
+          >
+            {isZeroPreview ? 'Scratch 0' : `Record ${preview}`}
+          </button>
+        )}
+      </div>
     );
   };
 
@@ -210,7 +338,7 @@ export const YachtLedger: React.FC<YachtLedgerProps> = ({
     <aside
       aria-label="Yacht scorecard ledger"
       data-testid="yacht-ledger"
-      className="relative flex flex-col overflow-hidden rounded-xl border border-[#C89B54]/65 bg-gradient-to-b from-[#FAF3E4] via-[#F4E9D2] to-[#EBDCBE] text-[#241A10] shadow-[0_14px_34px_rgba(0,0,0,0.52),inset_0_1px_0_rgba(255,252,244,0.85)]"
+      className="relative flex touch-pan-y flex-col overflow-hidden rounded-xl border border-[#C89B54]/65 bg-gradient-to-b from-[#FAF3E4] via-[#F4E9D2] to-[#EBDCBE] text-[#241A10] shadow-[0_14px_34px_rgba(0,0,0,0.52),inset_0_1px_0_rgba(255,252,244,0.85)]"
     >
       {/* Subtle brass double-rule hairline framing the cream parchment sheet */}
       <div
@@ -248,7 +376,7 @@ export const YachtLedger: React.FC<YachtLedgerProps> = ({
               type="button"
               onClick={() => setMobileExpanded((v) => !v)}
               aria-expanded={mobileExpanded}
-              className="inline-flex items-center gap-1 rounded border border-[#8B6B38]/35 px-2 py-0.5 text-[11px] font-medium text-[#4A3823] hover:bg-[#8B6B38]/12 lg:hidden"
+              className="inline-flex min-h-[36px] items-center gap-1 rounded border border-[#8B6B38]/35 px-2.5 py-1 text-[11px] font-medium text-[#4A3823] hover:bg-[#8B6B38]/12 focus-visible:outline-2 focus-visible:outline-[#A67422] lg:hidden"
             >
               <span>{mobileExpanded ? 'Hide' : 'Ledger'}</span>
               {mobileExpanded ? (
@@ -346,11 +474,11 @@ export const YachtLedger: React.FC<YachtLedgerProps> = ({
           </div>
         )}
 
-        {/* Ledger Rows: Compact 2-Column Upper | Lower Grid on Small/Medium, Crisp Vertical Ledger on Desktop Sidebar */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1">
+        {/* Ledger Rows: Mobile Thumb-Scroll Gutters (px-3) + pan-y scrolling */}
+        <div className="grid touch-pan-y grid-cols-1 px-3 sm:grid-cols-2 sm:px-0 lg:grid-cols-1">
           {/* Upper Section */}
-          <div className="sm:border-r sm:border-[#8B6B38]/25 lg:border-r-0">
-            <div className="flex items-center justify-between border-b border-[#8B6B38]/28 bg-[#E9DAC0]/60 px-2.5 py-1 font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#6B5436]">
+          <div className="border-x border-[#8B6B38]/18 sm:border-x-0 sm:border-r sm:border-[#8B6B38]/25 lg:border-r-0">
+            <div className="flex items-center justify-between border-b border-[#8B6B38]/28 bg-[#E9DAC0]/60 px-3 py-1 font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#6B5436]">
               <span>Upper Section</span>
               {state.ruleset === 'modern' && (
                 <span className="tabular-nums">
@@ -362,10 +490,10 @@ export const YachtLedger: React.FC<YachtLedgerProps> = ({
           </div>
 
           {/* Lower Section */}
-          <div>
-            <div className="flex items-center justify-between border-b border-[#8B6B38]/28 bg-[#E9DAC0]/60 px-2.5 py-1 font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#6B5436]">
+          <div className="border-x border-[#8B6B38]/18 sm:border-x-0">
+            <div className="flex items-center justify-between border-b border-[#8B6B38]/28 bg-[#E9DAC0]/60 px-3 py-1 font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#6B5436]">
               <span>Lower Section</span>
-              <span>{canPreview ? 'Tap to Ink' : state.completed ? 'Final' : 'Cast to Preview'}</span>
+              <span>{canPreview ? 'Tap to Record' : state.completed ? 'Final' : 'Cast to Preview'}</span>
             </div>
             {lowerCats.map(renderLedgerRow)}
           </div>
@@ -396,6 +524,29 @@ export const YachtLedger: React.FC<YachtLedgerProps> = ({
             </span>
           </div>
 
+          {/* Brief Undo option immediately after recording a score (before next roll) */}
+          {lastUndo && state.rollsUsed === 0 && onUndoLastScore && (
+            <div
+              role="status"
+              aria-live="polite"
+              data-testid="yacht-undo-banner"
+              className="mt-2 flex items-center justify-between gap-2 rounded-md border border-[#8B6B38]/40 bg-[#FAF4E7] px-2.5 py-1.5 text-[11px] text-[#3B2B1A]"
+            >
+              <span className="truncate">
+                Recorded <strong>{lastUndo.label}</strong> ({lastUndo.points})
+              </span>
+              <button
+                type="button"
+                data-testid="yacht-undo-btn"
+                onClick={onUndoLastScore}
+                className="inline-flex min-h-[32px] shrink-0 items-center gap-1 rounded border border-[#8B6B38]/45 bg-[#2B2014] px-2.5 py-1 text-[11px] font-semibold text-[#F9EED8] hover:bg-[#3F2F1D] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#A67422]"
+              >
+                <RotateCcw className="h-3 w-3 text-[#E6C580]" aria-hidden="true" />
+                <span>Undo</span>
+              </button>
+            </div>
+          )}
+
           {state.completed ? (
             <div className="mt-2.5 rounded-lg border border-[#8B6B38]/45 bg-[#FAF4E7] p-2.5 text-center shadow-xs">
               <div className="inline-flex items-center gap-1.5 font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#7A500D]">
@@ -409,7 +560,7 @@ export const YachtLedger: React.FC<YachtLedgerProps> = ({
               <button
                 type="button"
                 onClick={onNewLedger}
-                className="mt-2 inline-flex w-full items-center justify-center gap-1.5 rounded-md bg-[#2A1F13] px-3 py-1.5 text-xs font-semibold text-[#FAF2E1] hover:bg-[#3D2E1D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A67422] transition-colors"
+                className="mt-2 inline-flex min-h-[44px] lg:min-h-[34px] w-full items-center justify-center gap-1.5 rounded-md bg-[#2A1F13] px-3 py-1.5 text-xs font-semibold text-[#FAF2E1] hover:bg-[#3D2E1D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A67422] transition-colors"
               >
                 <RotateCcw className="h-3.5 w-3.5 text-[#E6C580]" aria-hidden="true" />
                 Play Again
@@ -421,14 +572,14 @@ export const YachtLedger: React.FC<YachtLedgerProps> = ({
                 {state.rollsUsed === 0
                   ? 'Cast Roll 1 to open boxes'
                   : state.rollsUsed < 3
-                    ? 'Hold dice or ink any open box'
+                    ? 'Hold dice or select an open box'
                     : 'Choose an open box to score'}
               </span>
               {totals.scoredCount > 0 && (
                 <button
                   type="button"
                   onClick={onNewLedger}
-                  className="inline-flex items-center gap-1 font-medium text-[#5D4322] underline decoration-[#8B6B38]/45 underline-offset-2 hover:text-[#1D140B] focus-visible:outline-2 focus-visible:outline-[#A67422]"
+                  className="inline-flex min-h-[32px] items-center gap-1 font-medium text-[#5D4322] underline decoration-[#8B6B38]/45 underline-offset-2 hover:text-[#1D140B] focus-visible:outline-2 focus-visible:outline-[#A67422]"
                 >
                   <RotateCcw className="h-3 w-3" aria-hidden="true" />
                   New Ledger

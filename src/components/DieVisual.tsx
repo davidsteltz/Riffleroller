@@ -226,6 +226,14 @@ export const DieVisual: React.FC<DieVisualProps> = ({
   onReroll,
 }) => {
   const clickTimerRef = useRef<number | null>(null);
+  const pointerTapRef = useRef<{
+    active: boolean;
+    id: number;
+    startX: number;
+    startY: number;
+    moved: boolean;
+  }>({ active: false, id: -1, startX: 0, startY: 0, moved: false });
+  const suppressClickUntilRef = useRef(0);
 
   useEffect(() => {
     return () => {
@@ -803,7 +811,45 @@ export const DieVisual: React.FC<DieVisualProps> = ({
     }
   };
 
+  const handlePointerDown = (e: React.PointerEvent<HTMLButtonElement>) => {
+    pointerTapRef.current = {
+      active: true,
+      id: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      moved: false,
+    };
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLButtonElement>) => {
+    const tap = pointerTapRef.current;
+    if (!tap.active || tap.id !== e.pointerId || tap.moved) return;
+    if (Math.hypot(e.clientX - tap.startX, e.clientY - tap.startY) >= 9) {
+      tap.moved = true;
+    }
+  };
+
+  const handlePointerUp = (e: React.PointerEvent<HTMLButtonElement>) => {
+    const tap = pointerTapRef.current;
+    if (!tap.active || tap.id !== e.pointerId) return;
+    const dist = Math.hypot(e.clientX - tap.startX, e.clientY - tap.startY);
+    if (tap.moved || dist >= 9) {
+      suppressClickUntilRef.current = performance.now() + 450;
+    }
+    tap.active = false;
+  };
+
+  const handlePointerCancel = () => {
+    pointerTapRef.current.active = false;
+    pointerTapRef.current.moved = true;
+    suppressClickUntilRef.current = performance.now() + 450;
+  };
+
   const handleButtonClick = (e: React.MouseEvent<HTMLButtonElement>) => {
+    if (e.detail > 0 && performance.now() < suppressClickUntilRef.current) {
+      e.preventDefault();
+      return;
+    }
     if (!onReroll || e.detail === 0) {
       onToggleHold();
       return;
@@ -825,6 +871,7 @@ export const DieVisual: React.FC<DieVisualProps> = ({
   };
 
   const handleButtonDoubleClick = () => {
+    if (performance.now() < suppressClickUntilRef.current) return;
     if (!onReroll) return;
     if (clickTimerRef.current !== null) {
       window.clearTimeout(clickTimerRef.current);
@@ -844,13 +891,17 @@ export const DieVisual: React.FC<DieVisualProps> = ({
   return (
     <button
       type="button"
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerUp}
+      onPointerCancel={handlePointerCancel}
       onClick={handleButtonClick}
       onDoubleClick={handleButtonDoubleClick}
       onKeyDown={handleButtonKeyDown}
       title={onReroll ? 'Click to hold · Double-click or press R to reroll' : 'Click to hold'}
       aria-pressed={die.held}
       aria-label={`d${die.sides} showing ${die.value}${die.held ? ', held' : ''}${dropped ? ', dropped' : ''}. Press to ${die.held ? 'release' : 'hold'} die${onReroll ? ', double-click or press R to reroll' : ''}.`}
-      className={`group relative flex h-[86px] w-[80px] flex-col items-center justify-center rounded-xl transition-[transform,opacity] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D2E22] ${
+      className={`group relative flex h-[86px] w-[80px] touch-pan-y flex-col items-center justify-center rounded-xl transition-[transform,opacity] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D2E22] ${
         die.held ? 'scale-[1.04]' : 'hover:scale-105'
       } ${dropped ? 'opacity-45' : ''}`}
     >

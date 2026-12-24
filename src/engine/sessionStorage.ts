@@ -7,7 +7,7 @@ import type { DominoTableState, DominoTileSpec } from './dominoEngine';
 import type { MtState } from './mexicanTrainEngine';
 import type { TrucoOptions, TrucoState } from './trucoEngine';
 import type { ClassicDominoMode, ClassicDominoState } from './classicDominoEngine';
-import type { GolfState } from './golfEngine';
+import { isValidGolfOnDiscardRule, type GolfOnDiscardRule, type GolfState } from './golfEngine';
 import { ALL_SPREAD_LAYOUTS, type SpreadLayout } from './tarotSpreads';
 
 const CARD_STATE_KEY = 'riffleroller-card-session-v1';
@@ -15,6 +15,7 @@ const DICE_STATE_KEY = 'riffleroller-dice-session-v1';
 const EUCHRE_STATE_KEY = 'riffleroller-euchre-session-v1';
 const TRUCO_STATE_KEY = 'riffleroller-truco-session-v1';
 const GOLF_STATE_KEY = 'riffleroller-golf-session-v1';
+const GOLF_ON_DISCARD_PREF_KEY = 'riffleroller-golf-on-discard-v1';
 const DOMINO_STATE_KEY = 'riffleroller-domino-session-v1';
 const MEXICAN_TRAIN_STATE_KEY = 'riffleroller-mexican-train-session-v1';
 const CLASSIC_DOMINO_STATE_PREFIX = 'riffleroller-classic-domino-v1-';
@@ -580,7 +581,20 @@ export function loadGolfSession(): GolfState | null {
         if (!isValidCard(sl.card) || typeof sl.faceUp !== 'boolean') return null;
       }
     }
-    return s as unknown as GolfState;
+    const loaded = s as unknown as GolfState;
+    return {
+      ...loaded,
+      options: {
+        totalHoles: loaded.options.totalHoles,
+        twosMinusTwo: Boolean(loaded.options.twosMinusTwo ?? true),
+        includeJokers: Boolean(loaded.options.includeJokers ?? false),
+        botCount:
+          loaded.options.botCount === 1 || loaded.options.botCount === 2 || loaded.options.botCount === 3
+            ? loaded.options.botCount
+            : 3,
+        onDiscard: isValidGolfOnDiscardRule(opts.onDiscard) ? opts.onDiscard : 'no-flip',
+      },
+    };
   } catch {
     return null;
   }
@@ -589,6 +603,23 @@ export function loadGolfSession(): GolfState | null {
 export function saveGolfSession(state: GolfState): void {
   try {
     window.localStorage.setItem(GOLF_STATE_KEY, JSON.stringify(state));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+export function loadGolfOnDiscardPref(): GolfOnDiscardRule {
+  try {
+    const raw = window.localStorage.getItem(GOLF_ON_DISCARD_PREF_KEY);
+    return isValidGolfOnDiscardRule(raw) ? raw : 'no-flip';
+  } catch {
+    return 'no-flip';
+  }
+}
+
+export function saveGolfOnDiscardPref(rule: GolfOnDiscardRule): void {
+  try {
+    window.localStorage.setItem(GOLF_ON_DISCARD_PREF_KEY, rule);
   } catch {
     // Ignore storage quota errors
   }

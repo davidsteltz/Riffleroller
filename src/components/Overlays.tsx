@@ -312,6 +312,7 @@ interface ParlorMenuDrawerProps {
   hapticsEnabled: boolean;
   hapticIntensity: number;
   tarotReversals: boolean;
+  isTarotActive?: boolean;
   onSelectTable: (table: ParlorMenuTableId) => void;
   onSelectGame: (game: ParlorMenuGameId) => void;
   onOpenFoyer: () => void;
@@ -356,6 +357,7 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
   hapticsEnabled,
   hapticIntensity,
   tarotReversals,
+  isTarotActive = false,
   onSelectTable,
   onSelectGame,
   onOpenFoyer,
@@ -648,7 +650,7 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
                 onPointerMove={handlePullPointerMove}
                 onPointerUp={(e) => finishPullDrag(e, false)}
                 onPointerCancel={(e) => finishPullDrag(e, true)}
-                className="relative z-10 flex touch-none select-none items-center justify-between gap-4 border-b border-[#C89B54]/22 bg-[#080B09]/35 px-5 py-3 sm:px-7"
+                className="relative z-10 flex touch-none select-none items-center justify-between gap-4 border-b border-[#C89B54]/22 bg-[#080B09]/35 px-4 py-2.5 sm:px-6"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <RRMonogramMark
@@ -681,635 +683,640 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
                 </button>
               </div>
 
-              {/* Fitted Desk Drawer Interior: Three Tables Across the Top, then Games, Rooms, Tools & Table Settings */}
-              <div className="scrollbar-quiet overscroll-contain relative z-10 flex-1 overflow-y-auto px-5 py-5 sm:px-7 sm:py-6">
-          {/* Top Band: Three Primary Parlor Tables (mirroring the Foyer I / II / III cadence) */}
-          <nav
-            aria-label="Parlor tables"
-            data-testid="menu-tables-band"
-            className="mb-5 border-b border-[#C89B54]/20 pb-5"
-          >
-            <div className="mb-2.5 flex items-baseline justify-between gap-2">
-              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#A89E8B]">
-                Tables
-              </p>
-              <span className="hidden sm:inline text-[11px] text-[#A89E8B]">
-                Open tabletops &amp; sandboxes
-              </span>
-            </div>
-            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 sm:gap-3">
-              {(
-                [
-                  {
-                    id: 'cards' as const,
-                    numeral: 'I',
-                    title: 'Card Table',
-                    subtitle: 'Free shuffle & Tarot spreads',
-                    testId: 'menu-table-cards',
-                    active: mode === 'cards',
-                    icon: Layers,
-                  },
-                  {
-                    id: 'dominoes' as const,
-                    numeral: 'II',
-                    title: 'Domino Table',
-                    subtitle: 'Boneyard, chains & cascades',
-                    testId: 'menu-table-dominoes',
-                    active: mode === 'dominoes' && activeDominoMode !== 'mexican-train',
-                    icon: LayoutGrid,
-                  },
-                  {
-                    id: 'dice' as const,
-                    numeral: 'III',
-                    title: 'Dice Table',
-                    subtitle: 'Polyhedral sandbox & cup',
-                    testId: 'menu-table-dice',
-                    active: mode === 'dice' && activeDiceMode !== 'yacht',
-                    icon: Dices,
-                  },
-                ] as const
-              ).map((tableItem) => {
-                const Icon = tableItem.icon;
-                return (
-                  <button
-                    key={tableItem.id}
-                    type="button"
-                    data-testid={tableItem.testId}
-                    aria-current={tableItem.active ? 'page' : undefined}
-                    onClick={() => {
-                      onSelectTable(tableItem.id);
-                      onClose();
-                    }}
-                    className={`group flex flex-col items-start rounded-xl border px-3.5 py-3 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54] ${
-                      tableItem.active
-                        ? 'border-[#C89B54]/65 bg-[#C89B54]/16 text-[#FAF7F0] shadow-[inset_0_1px_0_rgba(240,206,136,0.18)]'
-                        : 'border-[#FAF7F0]/12 bg-[#0D0A08]/45 text-[#E8E2D4] hover:border-[#C89B54]/45 hover:bg-[#19140E]/75 hover:text-[#FAF7F0]'
-                    }`}
-                  >
-                    <div className="flex w-full items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-2">
-                        <span className="font-mono text-[10px] tracking-[0.18em] text-[#C89B54]">
-                          {tableItem.numeral}
-                        </span>
-                        <Icon
-                          className={`h-3.5 w-3.5 shrink-0 transition-colors ${
-                            tableItem.active
-                              ? 'text-[#E6C580]'
-                              : 'text-[#C89B54]/80 group-hover:text-[#E6C580]'
-                          }`}
+              {/* Fitted Desk Drawer Interior: Almanac Strip, Tables Across Top, then Balanced Games/Tools/Settings Columns */}
+              <div className="scrollbar-quiet overscroll-contain relative z-10 min-h-0 overflow-y-auto px-4 py-3.5 sm:px-6 sm:py-4">
+                {/* Slim Full-Width Today's Almanac & Broadside Bar */}
+                {onOpenTodayBroadside && (
+                  <div className="mb-3.5">
+                    <button
+                      type="button"
+                      data-testid="drawer-almanac-btn"
+                      title={`Open Today’s Broadside (${almanac.fullLine})`}
+                      onClick={() => {
+                        onClose();
+                        onOpenTodayBroadside();
+                      }}
+                      className="group/pocket flex w-full flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-lg border border-[#C89B54]/30 bg-[#0C0A08]/55 px-3.5 py-2 text-left shadow-[inset_0_1px_0_rgba(255,235,190,0.08)] transition-all hover:border-[#E2B96D]/65 hover:bg-[#15110B]/75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54]"
+                    >
+                      <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-[11px] tracking-[0.04em] text-[#FAF2DF]">
+                        <span
+                          className="inline-flex h-2 w-2 shrink-0 rounded-full bg-[#E6C580] shadow-[0_0_8px_#E6C580]"
                           aria-hidden="true"
                         />
-                      </span>
-                      {tableItem.active && (
-                        <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#E6C580]">
-                          Active
+                        <span className="text-[10px] uppercase tracking-[0.16em] text-[#CFA962]">
+                          Today&apos;s Almanac
                         </span>
-                      )}
-                    </div>
-                    <span className="mt-1.5 font-display text-base font-semibold leading-tight text-[#FAF7F0]">
-                      {tableItem.title}
-                    </span>
-                    <span className="mt-0.5 text-xs leading-snug text-[#BDB4A1]">
-                      {tableItem.subtitle}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </nav>
+                        <span aria-hidden="true" className="text-[#C89B54]/60">·</span>
+                        <span className="font-semibold text-[#FAF5E8]">{almanac.gregorian}</span>
+                        {almanac.hebrew && (
+                          <>
+                            <span aria-hidden="true" className="text-[#C89B54]/60">·</span>
+                            <span>{almanac.hebrew}</span>
+                          </>
+                        )}
+                        {almanac.chinese && (
+                          <>
+                            <span aria-hidden="true" className="text-[#C89B54]/60">·</span>
+                            <span>{almanac.chinese}</span>
+                          </>
+                        )}
+                      </span>
+                      <span className="shrink-0 font-mono text-[11px] font-medium text-[#E6C580] transition-transform duration-150 group-hover/pocket:translate-x-0.5">
+                        Read Broadside →
+                      </span>
+                    </button>
+                  </div>
+                )}
 
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-12 md:gap-7">
-            {/* Left Wing: Games & Rooms (Col 1), Tools (Col 2), and Today's Almanac Banner */}
-            <div className="flex flex-col justify-between space-y-5 md:col-span-8">
-              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-7">
-                {/* Column 1: Games & Rooms */}
-                <div className="space-y-4">
-                  <nav aria-label="Parlor games" className="space-y-1">
-                    <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#A89E8B] pb-1">
-                      Games
+                {/* Top Band: Three Primary Parlor Tables (mirroring the Foyer I / II / III cadence) */}
+                <nav
+                  aria-label="Parlor tables"
+                  data-testid="menu-tables-band"
+                  className="mb-3.5 border-b border-[#C89B54]/20 pb-3.5"
+                >
+                  <div className="mb-2 flex items-baseline justify-between gap-2">
+                    <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#A89E8B]">
+                      Tables
                     </p>
-
+                    <span className="hidden sm:inline text-[11px] text-[#A89E8B]">
+                      Open tabletops &amp; sandboxes
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-2.5">
                     {(
                       [
                         {
-                          id: 'golf' as const,
-                          label: '9-Card Golf',
-                          tableTag: 'Cards',
-                          testId: 'menu-golf-btn',
-                          active: mode === 'golf',
-                          icon: LayoutGrid,
-                        },
-                        {
-                          id: 'euchre' as const,
-                          label: 'Euchre',
-                          tableTag: 'Cards',
-                          testId: 'menu-game-euchre',
-                          active: mode === 'euchre',
-                          icon: Spade,
-                        },
-                        {
-                          id: 'truco' as const,
-                          label: 'Truco',
-                          tableTag: 'Cards',
-                          testId: 'menu-game-truco',
-                          active: mode === 'truco',
+                          id: 'cards' as const,
+                          numeral: 'I',
+                          title: 'Card Table',
+                          subtitle: 'Free shuffle & Tarot spreads',
+                          testId: 'menu-table-cards',
+                          active: mode === 'cards',
                           icon: Layers,
                         },
                         {
-                          id: 'mexican-train' as const,
-                          label: 'Mexican Train',
-                          tableTag: 'Dominoes',
-                          testId: 'menu-game-mexican-train',
-                          active: mode === 'dominoes' && activeDominoMode === 'mexican-train',
+                          id: 'dominoes' as const,
+                          numeral: 'II',
+                          title: 'Domino Table',
+                          subtitle: 'Boneyard, chains & cascades',
+                          testId: 'menu-table-dominoes',
+                          active: mode === 'dominoes' && activeDominoMode !== 'mexican-train',
                           icon: LayoutGrid,
                         },
                         {
-                          id: 'yacht' as const,
-                          label: 'Yacht',
-                          tableTag: 'Dice',
-                          testId: 'menu-game-yacht',
-                          active: mode === 'dice' && activeDiceMode === 'yacht',
+                          id: 'dice' as const,
+                          numeral: 'III',
+                          title: 'Dice Table',
+                          subtitle: 'Polyhedral sandbox & cup',
+                          testId: 'menu-table-dice',
+                          active: mode === 'dice' && activeDiceMode !== 'yacht',
                           icon: Dices,
                         },
                       ] as const
-                    ).map((gameItem) => {
-                      const Icon = gameItem.icon;
+                    ).map((tableItem) => {
+                      const Icon = tableItem.icon;
                       return (
                         <button
-                          key={gameItem.id}
+                          key={tableItem.id}
                           type="button"
-                          data-testid={gameItem.testId}
-                          aria-current={gameItem.active ? 'page' : undefined}
+                          data-testid={tableItem.testId}
+                          aria-current={tableItem.active ? 'page' : undefined}
                           onClick={() => {
-                            onSelectGame(gameItem.id);
+                            onSelectTable(tableItem.id);
                             onClose();
                           }}
-                          className={`flex w-full items-center justify-between rounded-lg px-3.5 py-2 text-left text-sm font-medium transition-colors ${
-                            gameItem.active
-                              ? 'bg-[#C89B54]/18 text-[#FAF7F0] border border-[#C89B54]/45'
-                              : 'text-[#E2DFD9] border border-transparent hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0]'
+                          className={`group flex flex-col items-start rounded-xl border px-3 py-2 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54] ${
+                            tableItem.active
+                              ? 'border-[#C89B54]/65 bg-[#C89B54]/16 text-[#FAF7F0] shadow-[inset_0_1px_0_rgba(240,206,136,0.18)]'
+                              : 'border-[#FAF7F0]/12 bg-[#0D0A08]/45 text-[#E8E2D4] hover:border-[#C89B54]/45 hover:bg-[#19140E]/75 hover:text-[#FAF7F0]'
                           }`}
                         >
-                          <span className="inline-flex items-center gap-3">
-                            <Icon className="h-4 w-4 text-[#C89B54] shrink-0" aria-hidden="true" />
-                            {gameItem.label}
+                          <div className="flex w-full items-center justify-between gap-2">
+                            <span className="inline-flex items-center gap-2">
+                              <span className="font-mono text-[10px] tracking-[0.18em] text-[#C89B54]">
+                                {tableItem.numeral}
+                              </span>
+                              <Icon
+                                className={`h-3.5 w-3.5 shrink-0 transition-colors ${
+                                  tableItem.active
+                                    ? 'text-[#E6C580]'
+                                    : 'text-[#C89B54]/80 group-hover:text-[#E6C580]'
+                                }`}
+                                aria-hidden="true"
+                              />
+                            </span>
+                            {tableItem.active && (
+                              <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#E6C580]">
+                                Active
+                              </span>
+                            )}
+                          </div>
+                          <span className="mt-1 font-display text-[15px] font-semibold leading-tight text-[#FAF7F0]">
+                            {tableItem.title}
                           </span>
-                          {gameItem.active ? (
-                            <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#E6C580]">
-                              Active
-                            </span>
-                          ) : (
-                            <span className="text-[11px] text-[#A89E8B]">
-                              {gameItem.tableTag}
-                            </span>
-                          )}
+                          <span className="mt-0.5 text-[11px] leading-snug text-[#BDB4A1]">
+                            {tableItem.subtitle}
+                          </span>
                         </button>
                       );
                     })}
-                  </nav>
+                  </div>
+                </nav>
 
-                  <nav aria-label="Parlor rooms" className="border-t border-[#FAF7F0]/10 pt-3.5 space-y-1">
-                    <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#A89E8B] pb-1">
-                      Rooms
-                    </p>
+                {/* Balanced Three-Column Lower Band (2 cols + stacked settings on tablet, 3 top-aligned cols on wide desktop) */}
+                <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,0.98fr)_minmax(0,1.54fr)] lg:gap-5">
+                  {/* Column 1: Games & Rooms */}
+                  <div className="min-w-0 space-y-2.5 sm:border-r sm:border-[#FAF7F0]/10 sm:pr-5">
+                    <nav aria-label="Parlor games" className="space-y-0.5">
+                      <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#A89E8B] pb-1">
+                        Games
+                      </p>
 
-                    <button
-                      type="button"
-                      data-testid="menu-room-foyer"
-                      onClick={() => {
-                        onClose();
-                        onOpenFoyer();
-                      }}
-                      className="flex w-full items-center justify-between rounded-lg px-3.5 py-2 text-left text-sm font-medium text-[#E2DFD9] border border-transparent hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0] transition-colors"
-                    >
-                      <span className="inline-flex items-center gap-3">
-                        <Compass className="h-4 w-4 text-[#C89B54] shrink-0" aria-hidden="true" />
-                        Parlor Foyer
-                      </span>
-                    </button>
+                      {(
+                        [
+                          {
+                            id: 'golf' as const,
+                            label: '9-Card Golf',
+                            tableTag: 'Cards',
+                            testId: 'menu-golf-btn',
+                            active: mode === 'golf',
+                            icon: LayoutGrid,
+                          },
+                          {
+                            id: 'euchre' as const,
+                            label: 'Euchre',
+                            tableTag: 'Cards',
+                            testId: 'menu-game-euchre',
+                            active: mode === 'euchre',
+                            icon: Spade,
+                          },
+                          {
+                            id: 'truco' as const,
+                            label: 'Truco',
+                            tableTag: 'Cards',
+                            testId: 'menu-game-truco',
+                            active: mode === 'truco',
+                            icon: Layers,
+                          },
+                          {
+                            id: 'mexican-train' as const,
+                            label: 'Mexican Train',
+                            tableTag: 'Dominoes',
+                            testId: 'menu-game-mexican-train',
+                            active: mode === 'dominoes' && activeDominoMode === 'mexican-train',
+                            icon: LayoutGrid,
+                          },
+                          {
+                            id: 'yacht' as const,
+                            label: 'Yacht',
+                            tableTag: 'Dice',
+                            testId: 'menu-game-yacht',
+                            active: mode === 'dice' && activeDiceMode === 'yacht',
+                            icon: Dices,
+                          },
+                        ] as const
+                      ).map((gameItem) => {
+                        const Icon = gameItem.icon;
+                        return (
+                          <button
+                            key={gameItem.id}
+                            type="button"
+                            data-testid={gameItem.testId}
+                            aria-current={gameItem.active ? 'page' : undefined}
+                            onClick={() => {
+                              onSelectGame(gameItem.id);
+                              onClose();
+                            }}
+                            className={`flex w-full items-center justify-between gap-2 rounded-lg px-3 py-1.5 text-left text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54] ${
+                              gameItem.active
+                                ? 'bg-[#C89B54]/18 text-[#FAF7F0] border border-[#C89B54]/45'
+                                : 'text-[#E2DFD9] border border-transparent hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0]'
+                            }`}
+                          >
+                            <span className="inline-flex min-w-0 items-center gap-2.5 truncate">
+                              <Icon className="h-4 w-4 text-[#C89B54] shrink-0" aria-hidden="true" />
+                              <span className="truncate">{gameItem.label}</span>
+                            </span>
+                            {gameItem.active ? (
+                              <span className="shrink-0 font-mono text-[10px] uppercase tracking-[0.12em] text-[#E6C580]">
+                                Active
+                              </span>
+                            ) : (
+                              <span className="shrink-0 text-[11px] text-[#A89E8B]">
+                                {gameItem.tableTag}
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </nav>
 
-                    <button
-                      type="button"
-                      data-testid="menu-room-gallery"
-                      onClick={() => {
-                        onClose();
-                        onOpenGallery();
-                      }}
-                      className="flex w-full items-center justify-between rounded-lg px-3.5 py-2 text-left text-sm font-medium text-[#E2DFD9] border border-transparent hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0] transition-colors"
-                    >
-                      <span className="inline-flex items-center gap-3">
-                        <BookOpen className="h-4 w-4 text-[#C89B54] shrink-0" aria-hidden="true" />
-                        Gallery Hall
-                      </span>
-                    </button>
-                  </nav>
-                </div>
+                    <nav aria-label="Parlor rooms" className="border-t border-[#FAF7F0]/10 pt-2.5 space-y-0.5">
+                      <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#A89E8B] pb-1">
+                        Rooms
+                      </p>
 
-                {/* Column 2: Tools */}
-                <div className="space-y-1 border-t border-[#FAF7F0]/10 pt-5 sm:border-l sm:border-t-0 sm:pl-6 sm:pt-0">
-                  <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#A89E8B] pb-1">
-                    Tools
-                  </p>
-                  <button
-                    type="button"
-                    onClick={onOpenHistory}
-                    className="flex w-full items-center justify-between rounded-lg border border-transparent px-3.5 py-2 text-left text-sm font-medium text-[#E2DFD9] hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0] transition-colors"
-                  >
-                    <span className="inline-flex items-center gap-3">
-                      <History className="h-4 w-4 text-[#C89B54] shrink-0" aria-hidden="true" />
-                      Table Log
-                    </span>
-                    {historyCount > 0 && (
-                      <span className="font-mono text-xs text-[#B6B6BC] tabular-nums">
-                        {historyCount}
-                      </span>
-                    )}
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={onOpenNotes}
-                    data-testid="menu-notes-btn"
-                    className="flex w-full items-center justify-between rounded-lg border border-transparent px-3.5 py-2 text-left text-sm font-medium text-[#E2DFD9] hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0] transition-colors"
-                  >
-                    <span className="inline-flex items-center gap-3">
-                      <PenLine className="h-4 w-4 text-[#C89B54] shrink-0" aria-hidden="true" />
-                      Ledger Notes
-                    </span>
-                    {notesCount > 0 && (
-                      <span className="font-mono text-xs text-[#B6B6BC] tabular-nums">
-                        {notesCount}
-                      </span>
-                    )}
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={onOpenChapbook}
-                    data-testid="menu-chapbook-btn"
-                    className="flex w-full items-center justify-between rounded-lg border border-transparent px-3.5 py-2 text-left text-sm font-medium text-[#E2DFD9] hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0] transition-colors"
-                  >
-                    <span className="inline-flex items-center gap-3">
-                      <ScrollText className="h-4 w-4 text-[#C89B54] shrink-0" aria-hidden="true" />
-                      Chapbook
-                    </span>
-                    {chapbookCount > 0 && (
-                      <span className="font-mono text-xs text-[#B6B6BC] tabular-nums">
-                        {chapbookCount}
-                      </span>
-                    )}
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={onOpenControls}
-                    className="flex w-full items-center justify-between rounded-lg border border-transparent px-3.5 py-2 text-left text-sm font-medium text-[#E2DFD9] hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0] transition-colors"
-                  >
-                    <span className="inline-flex items-center gap-3">
-                      <Gamepad2 className="h-4 w-4 text-[#C89B54] shrink-0" aria-hidden="true" />
-                      Input &amp; Controller Guide
-                    </span>
-                    {controllerName && (
-                      <span className="max-w-[110px] truncate text-xs text-[#E6C580]">
-                        {controllerName}
-                      </span>
-                    )}
-                  </button>
-
-                  {onOpenAccount && (
-                    <button
-                      type="button"
-                      data-testid="drawer-account-btn"
-                      onClick={() => {
-                        onClose();
-                        onOpenAccount();
-                      }}
-                      className="flex w-full items-center justify-between rounded-lg border border-transparent px-3.5 py-2 text-left text-sm font-medium text-[#E2DFD9] hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0] transition-colors"
-                    >
-                      <span className="inline-flex items-center gap-3">
-                        <UserCheck className="h-4 w-4 text-[#C89B54] shrink-0" aria-hidden="true" />
-                        <span>{parlorIdentity ? 'Parlor Account' : 'Sign In & Sync'}</span>
-                      </span>
-                      {parlorIdentity ? (
-                        <span className="max-w-[110px] truncate text-xs text-[#E6C580]">
-                          {parlorIdentity.displayName}
+                      <button
+                        type="button"
+                        data-testid="menu-room-foyer"
+                        onClick={() => {
+                          onClose();
+                          onOpenFoyer();
+                        }}
+                        className="flex w-full items-center justify-between rounded-lg px-3 py-1.5 text-left text-sm font-medium text-[#E2DFD9] border border-transparent hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54]"
+                      >
+                        <span className="inline-flex items-center gap-2.5">
+                          <Compass className="h-4 w-4 text-[#C89B54] shrink-0" aria-hidden="true" />
+                          Parlor Foyer
                         </span>
-                      ) : (
-                        <span className="text-[11px] text-[#A89E8B]">Optional</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        data-testid="menu-room-gallery"
+                        onClick={() => {
+                          onClose();
+                          onOpenGallery();
+                        }}
+                        className="flex w-full items-center justify-between rounded-lg px-3 py-1.5 text-left text-sm font-medium text-[#E2DFD9] border border-transparent hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54]"
+                      >
+                        <span className="inline-flex items-center gap-2.5">
+                          <BookOpen className="h-4 w-4 text-[#C89B54] shrink-0" aria-hidden="true" />
+                          Gallery Hall
+                        </span>
+                      </button>
+                    </nav>
+                  </div>
+
+                  {/* Column 2: Tools */}
+                  <div className="min-w-0 space-y-0.5 border-t border-[#FAF7F0]/10 pt-3.5 sm:border-t-0 sm:pt-0">
+                    <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#A89E8B] pb-1">
+                      Tools
+                    </p>
+                    <button
+                      type="button"
+                      onClick={onOpenHistory}
+                      className="flex w-full items-center justify-between gap-2 rounded-lg border border-transparent px-3 py-1.5 text-left text-sm font-medium text-[#E2DFD9] hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54]"
+                    >
+                      <span className="inline-flex min-w-0 items-center gap-2.5">
+                        <History className="h-4 w-4 text-[#C89B54] shrink-0" aria-hidden="true" />
+                        <span className="truncate">Table Log</span>
+                      </span>
+                      {historyCount > 0 && (
+                        <span className="shrink-0 font-mono text-xs text-[#B6B6BC] tabular-nums">
+                          {historyCount}
+                        </span>
                       )}
                     </button>
-                  )}
 
-                  <button
-                    type="button"
-                    data-testid="drawer-privacy-btn"
-                    onClick={() => {
-                      onClose();
-                      if (onOpenPrivacy) {
-                        onOpenPrivacy();
-                      } else {
-                        window.location.hash = '#/privacy';
-                      }
-                    }}
-                    className="flex w-full items-center justify-between rounded-lg border border-transparent px-3.5 py-2 text-left text-sm font-medium text-[#E2DFD9] hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0] transition-colors"
-                  >
-                    <span className="inline-flex items-center gap-3">
-                      <Shield className="h-4 w-4 text-[#C89B54] shrink-0" aria-hidden="true" />
-                      <span>Privacy Policy</span>
-                    </span>
-                    <span className="text-[11px] text-[#A89E8B]">Safeguards</span>
-                  </button>
-                </div>
-              </div>
+                    <button
+                      type="button"
+                      onClick={onOpenNotes}
+                      data-testid="menu-notes-btn"
+                      className="flex w-full items-center justify-between gap-2 rounded-lg border border-transparent px-3 py-1.5 text-left text-sm font-medium text-[#E2DFD9] hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54]"
+                    >
+                      <span className="inline-flex min-w-0 items-center gap-2.5">
+                        <PenLine className="h-4 w-4 text-[#C89B54] shrink-0" aria-hidden="true" />
+                        <span className="truncate">Ledger Notes</span>
+                      </span>
+                      {notesCount > 0 && (
+                        <span className="shrink-0 font-mono text-xs text-[#B6B6BC] tabular-nums">
+                          {notesCount}
+                        </span>
+                      )}
+                    </button>
 
-              {/* Today's Almanac Banner: Spanning the width of both left columns */}
-              {onOpenTodayBroadside && (
-                <div className="border-t border-[#C89B54]/22 pt-4">
-                  <button
-                    type="button"
-                    data-testid="drawer-almanac-btn"
-                    title={`Open Today’s Broadside (${almanac.fullLine})`}
-                    onClick={() => {
-                      onClose();
-                      onOpenTodayBroadside();
-                    }}
-                    className="group/pocket w-full rounded-xl border border-[#C89B54]/30 bg-[#0C0A08]/55 p-3.5 sm:p-4 text-left shadow-[inset_0_1px_0_rgba(255,235,190,0.08)] transition-all hover:border-[#E2B96D]/65 hover:bg-[#15110B]/75"
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex items-center gap-2">
-                        <span
-                          className="flex h-2 w-2 rounded-full bg-[#E6C580] shadow-[0_0_8px_#E6C580]"
-                          aria-hidden="true"
-                        />
-                        <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#CFA962]">
-                          Today&apos;s Almanac &amp; Broadside
+                    <button
+                      type="button"
+                      onClick={onOpenChapbook}
+                      data-testid="menu-chapbook-btn"
+                      className="flex w-full items-center justify-between gap-2 rounded-lg border border-transparent px-3 py-1.5 text-left text-sm font-medium text-[#E2DFD9] hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54]"
+                    >
+                      <span className="inline-flex min-w-0 items-center gap-2.5">
+                        <ScrollText className="h-4 w-4 text-[#C89B54] shrink-0" aria-hidden="true" />
+                        <span className="truncate">Chapbook</span>
+                      </span>
+                      {chapbookCount > 0 && (
+                        <span className="shrink-0 font-mono text-xs text-[#B6B6BC] tabular-nums">
+                          {chapbookCount}
+                        </span>
+                      )}
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={onOpenControls}
+                      className="flex w-full items-center justify-between gap-2 rounded-lg border border-transparent px-3 py-1.5 text-left text-sm font-medium text-[#E2DFD9] hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54]"
+                    >
+                      <span className="inline-flex min-w-0 items-center gap-2.5">
+                        <Gamepad2 className="h-4 w-4 text-[#C89B54] shrink-0" aria-hidden="true" />
+                        <span className="truncate">Input &amp; Controller Guide</span>
+                      </span>
+                      {controllerName && (
+                        <span className="max-w-[92px] shrink-0 truncate text-xs text-[#E6C580]">
+                          {controllerName}
+                        </span>
+                      )}
+                    </button>
+
+                    {onOpenAccount && (
+                      <button
+                        type="button"
+                        data-testid="drawer-account-btn"
+                        onClick={() => {
+                          onClose();
+                          onOpenAccount();
+                        }}
+                        className="flex w-full items-center justify-between gap-2 rounded-lg border border-transparent px-3 py-1.5 text-left text-sm font-medium text-[#E2DFD9] hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54]"
+                      >
+                        <span className="inline-flex min-w-0 items-center gap-2.5">
+                          <UserCheck className="h-4 w-4 text-[#C89B54] shrink-0" aria-hidden="true" />
+                          <span className="truncate">{parlorIdentity ? 'Parlor Account' : 'Sign In & Sync'}</span>
+                        </span>
+                        {parlorIdentity ? (
+                          <span className="max-w-[92px] shrink-0 truncate text-xs text-[#E6C580]">
+                            {parlorIdentity.displayName}
+                          </span>
+                        ) : (
+                          <span className="shrink-0 text-[11px] text-[#A89E8B]">Optional</span>
+                        )}
+                      </button>
+                    )}
+
+                    <button
+                      type="button"
+                      data-testid="drawer-privacy-btn"
+                      onClick={() => {
+                        onClose();
+                        if (onOpenPrivacy) {
+                          onOpenPrivacy();
+                        } else {
+                          window.location.hash = '#/privacy';
+                        }
+                      }}
+                      className="flex w-full items-center justify-between gap-2 rounded-lg border border-transparent px-3 py-1.5 text-left text-sm font-medium text-[#E2DFD9] hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54]"
+                    >
+                      <span className="inline-flex min-w-0 items-center gap-2.5">
+                        <Shield className="h-4 w-4 text-[#C89B54] shrink-0" aria-hidden="true" />
+                        <span className="truncate">Privacy Policy</span>
+                      </span>
+                      <span className="shrink-0 text-[11px] text-[#A89E8B]">Safeguards</span>
+                    </button>
+                  </div>
+
+                  {/* Column 3: Table Surface, Card Back, Audio & Haptics */}
+                  <div className="min-w-0 space-y-2.5 border-t border-[#FAF7F0]/10 pt-3.5 sm:col-span-2 lg:col-span-1 lg:border-l lg:border-t-0 lg:pl-5 lg:pt-0">
+                    <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#A89E8B]">
+                      Table &amp; Audio
+                    </p>
+
+                    {/* Switchable Table Surface Finish (3×2 on narrow, 6-across on tablet/wide) */}
+                    <div className="space-y-1.5">
+                      <p className="text-xs font-medium text-[#D8D3C5]">Table Surface</p>
+                      <div
+                        className="grid grid-cols-3 gap-1 sm:grid-cols-6"
+                        role="radiogroup"
+                        aria-label="Choose table surface finish"
+                      >
+                        {TABLE_THEME_LIST.map((option) => {
+                          const active = option.id === tableTheme;
+                          return (
+                            <button
+                              key={option.id}
+                              type="button"
+                              role="radio"
+                              aria-checked={active}
+                              aria-label={option.label}
+                              title={`${option.label} (${option.materialLabel}) — ${option.subtitle}`}
+                              onClick={() => onSelectTableTheme(option.id)}
+                              className={`flex min-w-0 flex-col items-center gap-0.5 rounded-lg border px-1 py-1.5 text-center transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54] ${
+                                active
+                                  ? 'border-[#C89B54] bg-[#C89B54]/18 text-[#FAF7F0]'
+                                  : 'border-[#FAF7F0]/12 bg-[#FAF7F0]/[0.05] text-[#DDDAD4] hover:border-[#FAF7F0]/25 hover:text-[#FAF7F0]'
+                              }`}
+                            >
+                              <span
+                                className="h-3.5 w-3.5 shrink-0 rounded-full border border-[#FAF7F0]/45 shadow-inner"
+                                style={{ backgroundColor: option.swatchHex }}
+                                aria-hidden="true"
+                              />
+                              <span className="w-full truncate text-[10px] font-semibold leading-tight">
+                                {option.shortName}
+                              </span>
+                              <span className="w-full truncate text-[9px] leading-none text-[#B6B6BC]">
+                                {option.materialLabel}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      {/* Compact preference toggles tucked under Table Surface */}
+                      <div className="space-y-1.5 pt-0.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="min-w-0">
+                            <p className="text-xs font-medium text-[#D8D3C5] leading-tight">
+                              Match surface to deck
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            role="switch"
+                            aria-checked={matchDeckTheme}
+                            title="Auto-pair each deck with its default table"
+                            onClick={onToggleMatchDeckTheme}
+                            className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54] ${
+                              matchDeckTheme
+                                ? 'border-[#C89B54] bg-[#C89B54]/80'
+                                : 'border-[#FAF7F0]/20 bg-[#FAF7F0]/10'
+                            }`}
+                          >
+                            <span className="sr-only">Match surface to deck</span>
+                            <span
+                              aria-hidden="true"
+                              className={`inline-block h-3.5 w-3.5 rounded-full bg-[#FAF7F0] shadow transition-transform ${
+                                matchDeckTheme ? 'translate-x-4' : 'translate-x-0.5'
+                              }`}
+                            />
+                          </button>
+                        </div>
+
+                        {isTarotActive && (
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="min-w-0">
+                              <p className="text-xs font-medium text-[#D8D3C5] leading-tight">
+                                Tarot Reversals
+                              </p>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={onToggleTarotReversals}
+                              aria-pressed={tarotReversals}
+                              title="Allow inverted cards during Tarot shuffles"
+                              className={`shrink-0 rounded-md px-2 py-0.5 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54] ${
+                                tarotReversals
+                                  ? 'bg-[#C89B54] text-[#111113]'
+                                  : 'bg-[#FAF7F0]/10 text-[#D8D3C5] hover:bg-[#FAF7F0]/15'
+                              }`}
+                            >
+                              {tarotReversals ? 'Enabled' : 'Upright Only'}
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Personal Card Back Finish (applies across solo & live card tables) */}
+                    <div className="space-y-1.5 border-t border-[#FAF7F0]/10 pt-2.5">
+                      <div className="flex items-baseline justify-between gap-2">
+                        <p className="text-xs font-medium text-[#D8D3C5]">Card Back</p>
+                        <span className="text-[11px] text-[#B6B6BC] truncate">
+                          {CARD_BACKS[cardBack].label}
                         </span>
                       </div>
-                      <span className="font-mono text-xs font-medium text-[#E6C580] transition-transform duration-150 group-hover/pocket:translate-x-1">
-                        Read Broadside →
-                      </span>
-                    </div>
-                    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs sm:text-sm tracking-[0.05em] text-[#FAF2DF]">
-                      <span className="font-semibold text-[#FAF5E8]">{almanac.gregorian}</span>
-                      {almanac.hebrew && (
-                        <>
-                          <span aria-hidden="true" className="text-[#C89B54]/60">·</span>
-                          <span>{almanac.hebrew}</span>
-                        </>
-                      )}
-                      {almanac.chinese && (
-                        <>
-                          <span aria-hidden="true" className="text-[#C89B54]/60">·</span>
-                          <span>{almanac.chinese}</span>
-                        </>
-                      )}
-                    </div>
-                    <p className="mt-1 text-[11px] text-[#A89E8B]">
-                      Examine today&apos;s commemorative daily proof, woodblock vignette, and tri-calendar concordance.
-                    </p>
-                  </button>
-                </div>
-              )}
-            </div>
-
-            {/* Compartment III: Table Surface, Audio & Haptics */}
-            <div className="space-y-4 border-t border-[#FAF7F0]/10 pt-5 md:col-span-4 md:border-l md:border-t-0 md:pl-6 md:pt-0">
-              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#A89E8B]">
-                Table &amp; Audio
-              </p>
-
-              {/* Switchable Table Surface Finish (3×2 grid) */}
-              <div className="space-y-2.5">
-                <p className="text-xs font-medium text-[#D8D3C5]">Table Surface</p>
-                <div
-                  className="grid grid-cols-3 gap-1.5"
-                  role="radiogroup"
-                  aria-label="Choose table surface finish"
-                >
-                  {TABLE_THEME_LIST.map((option) => {
-                    const active = option.id === tableTheme;
-                    return (
-                      <button
-                        key={option.id}
-                        type="button"
-                        role="radio"
-                        aria-checked={active}
-                        aria-label={option.label}
-                        title={`${option.label} — ${option.subtitle}`}
-                        onClick={() => onSelectTableTheme(option.id)}
-                        className={`flex flex-col items-center gap-1 rounded-lg border px-2 py-2 text-center transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54] ${
-                          active
-                            ? 'border-[#C89B54] bg-[#C89B54]/18 text-[#FAF7F0]'
-                            : 'border-[#FAF7F0]/12 bg-[#FAF7F0]/[0.05] text-[#DDDAD4] hover:border-[#FAF7F0]/25 hover:text-[#FAF7F0]'
-                        }`}
+                      <div
+                        className="grid grid-cols-4 gap-1.5"
+                        role="radiogroup"
+                        aria-label="Choose card back"
                       >
-                        <span
-                          className="h-4 w-4 rounded-full border border-[#FAF7F0]/45 shadow-inner"
-                          style={{ backgroundColor: option.swatchHex }}
-                          aria-hidden="true"
-                        />
-                        <span className="text-[11px] font-semibold leading-tight">
-                          {option.shortName}
-                        </span>
-                        <span className="text-[10px] leading-none text-[#B6B6BC]">
-                          {option.materialLabel}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-                <div className="flex items-center justify-between gap-2 pt-0.5">
-                  <div className="min-w-0">
-                    <p className="text-xs font-medium text-[#D8D3C5]">Match surface to deck</p>
-                    <p className="text-[11px] text-[#B6B6BC]">
-                      Auto-pair each deck with its default table
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={matchDeckTheme}
-                    onClick={onToggleMatchDeckTheme}
-                    className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54] ${
-                      matchDeckTheme
-                        ? 'border-[#C89B54] bg-[#C89B54]/80'
-                        : 'border-[#FAF7F0]/20 bg-[#FAF7F0]/10'
-                    }`}
-                  >
-                    <span className="sr-only">Match surface to deck</span>
-                    <span
-                      aria-hidden="true"
-                      className={`inline-block h-4 w-4 rounded-full bg-[#FAF7F0] shadow transition-transform ${
-                        matchDeckTheme ? 'translate-x-5' : 'translate-x-1'
-                      }`}
-                    />
-                  </button>
-                </div>
-              </div>
-
-              {/* Personal Card Back Finish (applies across solo & live card tables) */}
-              <div className="space-y-2.5 border-t border-[#FAF7F0]/10 pt-3.5">
-                <div className="flex items-baseline justify-between gap-2">
-                  <p className="text-xs font-medium text-[#D8D3C5]">Card Back</p>
-                  <span className="text-[11px] text-[#B6B6BC] truncate">
-                    {CARD_BACKS[cardBack].label}
-                  </span>
-                </div>
-                <div
-                  className="grid grid-cols-4 gap-1.5"
-                  role="radiogroup"
-                  aria-label="Choose card back"
-                >
-                  {CARD_BACK_LIST.map((option) => {
-                    const active = option.id === cardBack;
-                    return (
-                      <button
-                        key={option.id}
-                        type="button"
-                        role="radio"
-                        aria-checked={active}
-                        aria-label={`${option.label} card back`}
-                        data-testid={`card-back-option-${option.id}`}
-                        title={`${option.label} (${option.originLabel}) — ${option.subtitle}`}
-                        onClick={() => onSelectCardBack(option.id)}
-                        className={`flex flex-col items-center gap-1 rounded-lg border px-1.5 py-1.5 text-center transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54] ${
-                          active
-                            ? 'border-[#C89B54] bg-[#C89B54]/18 text-[#FAF7F0]'
-                            : 'border-[#FAF7F0]/12 bg-[#FAF7F0]/[0.05] text-[#DDDAD4] hover:border-[#FAF7F0]/25 hover:text-[#FAF7F0]'
-                        }`}
-                      >
-                        <span
-                          className="relative block aspect-[5/7] w-7 overflow-hidden rounded-[4px] border border-[#EDE4CF]/80 shadow-sm"
-                          style={{ backgroundColor: option.swatchHex }}
-                          aria-hidden="true"
+                        {CARD_BACK_LIST.map((option) => {
+                          const active = option.id === cardBack;
+                          return (
+                            <button
+                              key={option.id}
+                              type="button"
+                              role="radio"
+                              aria-checked={active}
+                              aria-label={`${option.label} card back`}
+                              data-testid={`card-back-option-${option.id}`}
+                              title={`${option.label} (${option.originLabel}) — ${option.subtitle}`}
+                              onClick={() => onSelectCardBack(option.id)}
+                              className={`flex min-w-0 flex-col items-center gap-0.5 rounded-lg border px-1 py-1 text-center transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54] ${
+                                active
+                                  ? 'border-[#C89B54] bg-[#C89B54]/18 text-[#FAF7F0]'
+                                  : 'border-[#FAF7F0]/12 bg-[#FAF7F0]/[0.05] text-[#DDDAD4] hover:border-[#FAF7F0]/25 hover:text-[#FAF7F0]'
+                              }`}
+                            >
+                              <span
+                                className="relative block aspect-[5/7] w-6 overflow-hidden rounded-[3px] border border-[#EDE4CF]/80 shadow-sm"
+                                style={{ backgroundColor: option.swatchHex }}
+                                aria-hidden="true"
+                              >
+                                <img
+                                  src={getCardBackAssetSrc(option.id)}
+                                  alt=""
+                                  loading="lazy"
+                                  decoding="async"
+                                  referrerPolicy="no-referrer"
+                                  className="h-full w-full scale-[1.12] object-cover select-none pointer-events-none"
+                                />
+                              </span>
+                              <span className="w-full truncate text-[10px] font-semibold leading-tight">
+                                {option.shortName}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                      <div className="flex items-center justify-between gap-2 pt-0.5">
+                        <p className="text-xs font-medium text-[#D8D3C5] leading-tight">
+                          Match back to deck
+                        </p>
+                        <button
+                          type="button"
+                          role="switch"
+                          aria-checked={matchDeckCardBack}
+                          data-testid="match-card-back-switch"
+                          title="Use each deck's native back (personal view)"
+                          onClick={onToggleMatchDeckCardBack}
+                          className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54] ${
+                            matchDeckCardBack
+                              ? 'border-[#C89B54] bg-[#C89B54]/80'
+                              : 'border-[#FAF7F0]/20 bg-[#FAF7F0]/10'
+                          }`}
                         >
-                          <img
-                            src={getCardBackAssetSrc(option.id)}
-                            alt=""
-                            loading="lazy"
-                            decoding="async"
-                            referrerPolicy="no-referrer"
-                            className="h-full w-full scale-[1.12] object-cover select-none pointer-events-none"
+                          <span className="sr-only">Match back to deck</span>
+                          <span
+                            aria-hidden="true"
+                            className={`inline-block h-3.5 w-3.5 rounded-full bg-[#FAF7F0] shadow transition-transform ${
+                              matchDeckCardBack ? 'translate-x-4' : 'translate-x-0.5'
+                            }`}
                           />
-                        </span>
-                        <span className="text-[10px] font-semibold leading-tight">
-                          {option.shortName}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-                <div className="flex items-center justify-between gap-2 pt-0.5">
-                  <div className="min-w-0">
-                    <p className="text-xs font-medium text-[#D8D3C5]">Match back to deck</p>
-                    <p className="text-[11px] text-[#B6B6BC]">
-                      Use each deck&apos;s native back (personal view)
-                    </p>
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Tabletop Sound & Controller Haptics side-by-side */}
+                    <div className="grid grid-cols-1 gap-2.5 border-t border-[#FAF7F0]/10 pt-2.5 min-[420px]:grid-cols-2">
+                      <div className="min-w-0 space-y-1.5">
+                        <div className="flex items-center justify-between gap-1.5">
+                          <label
+                            htmlFor="sound-volume-slider"
+                            className="truncate text-xs font-medium text-[#D8D3C5]"
+                          >
+                            Tabletop Sound
+                          </label>
+                          <button
+                            type="button"
+                            onClick={onToggleSound}
+                            aria-pressed={soundEnabled}
+                            className="inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium bg-[#FAF7F0]/10 text-[#FAF7F0] hover:bg-[#FAF7F0]/15 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54]"
+                          >
+                            {soundEnabled ? (
+                              <Volume2 className="h-3 w-3" aria-hidden="true" />
+                            ) : (
+                              <VolumeX className="h-3 w-3" aria-hidden="true" />
+                            )}
+                            {soundEnabled ? 'On' : 'Muted'}
+                          </button>
+                        </div>
+                        <input
+                          id="sound-volume-slider"
+                          type="range"
+                          min={0}
+                          max={100}
+                          value={Math.round(soundVolume * 100)}
+                          onChange={(e) => onSoundVolumeChange(Number(e.target.value) / 100)}
+                          disabled={!soundEnabled}
+                          className="tactile-slider w-full disabled:opacity-40"
+                        />
+                      </div>
+
+                      <div className="min-w-0 space-y-1.5">
+                        <div className="flex items-center justify-between gap-1.5">
+                          <label
+                            htmlFor="haptic-intensity-slider"
+                            className="truncate text-xs font-medium text-[#D8D3C5]"
+                          >
+                            Haptics
+                          </label>
+                          <button
+                            type="button"
+                            onClick={onToggleHaptics}
+                            aria-pressed={hapticsEnabled}
+                            className="shrink-0 rounded-md px-2 py-0.5 text-[11px] font-medium bg-[#FAF7F0]/10 text-[#FAF7F0] hover:bg-[#FAF7F0]/15 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54]"
+                          >
+                            {hapticsEnabled ? 'On' : 'Off'}
+                          </button>
+                        </div>
+                        <input
+                          id="haptic-intensity-slider"
+                          type="range"
+                          min={10}
+                          max={100}
+                          value={Math.round(hapticIntensity * 100)}
+                          onChange={(e) => onHapticIntensityChange(Number(e.target.value) / 100)}
+                          disabled={!hapticsEnabled}
+                          className="tactile-slider w-full disabled:opacity-40"
+                        />
+                      </div>
+                    </div>
                   </div>
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={matchDeckCardBack}
-                    data-testid="match-card-back-switch"
-                    onClick={onToggleMatchDeckCardBack}
-                    className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54] ${
-                      matchDeckCardBack
-                        ? 'border-[#C89B54] bg-[#C89B54]/80'
-                        : 'border-[#FAF7F0]/20 bg-[#FAF7F0]/10'
-                    }`}
-                  >
-                    <span className="sr-only">Match back to deck</span>
-                    <span
-                      aria-hidden="true"
-                      className={`inline-block h-4 w-4 rounded-full bg-[#FAF7F0] shadow transition-transform ${
-                        matchDeckCardBack ? 'translate-x-5' : 'translate-x-1'
-                      }`}
-                    />
-                  </button>
                 </div>
               </div>
-
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <label htmlFor="sound-volume-slider" className="text-xs font-medium text-[#D8D3C5]">
-                    Tabletop Sound
-                  </label>
-                  <button
-                    type="button"
-                    onClick={onToggleSound}
-                    aria-pressed={soundEnabled}
-                    className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium bg-[#FAF7F0]/10 text-[#FAF7F0] hover:bg-[#FAF7F0]/15 transition-colors"
-                  >
-                    {soundEnabled ? (
-                      <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    ) : (
-                      <VolumeX className="h-3.5 w-3.5" aria-hidden="true" />
-                    )}
-                    {soundEnabled ? 'On' : 'Muted'}
-                  </button>
-                </div>
-                <input
-                  id="sound-volume-slider"
-                  type="range"
-                  min={0}
-                  max={100}
-                  value={Math.round(soundVolume * 100)}
-                  onChange={(e) => onSoundVolumeChange(Number(e.target.value) / 100)}
-                  disabled={!soundEnabled}
-                  className="tactile-slider w-full disabled:opacity-40"
-                />
-              </div>
-
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <label htmlFor="haptic-intensity-slider" className="text-xs font-medium text-[#D8D3C5]">
-                    Controller &amp; Touch Haptics
-                  </label>
-                  <button
-                    type="button"
-                    onClick={onToggleHaptics}
-                    aria-pressed={hapticsEnabled}
-                    className="rounded-md px-2.5 py-1 text-xs font-medium bg-[#FAF7F0]/10 text-[#FAF7F0] hover:bg-[#FAF7F0]/15 transition-colors"
-                  >
-                    {hapticsEnabled ? 'On' : 'Off'}
-                  </button>
-                </div>
-                <input
-                  id="haptic-intensity-slider"
-                  type="range"
-                  min={10}
-                  max={100}
-                  value={Math.round(hapticIntensity * 100)}
-                  onChange={(e) => onHapticIntensityChange(Number(e.target.value) / 100)}
-                  disabled={!hapticsEnabled}
-                  className="tactile-slider w-full disabled:opacity-40"
-                />
-              </div>
-
-              <div className="flex items-center justify-between border-t border-[#FAF7F0]/10 pt-3">
-                <div>
-                  <p className="text-xs font-medium text-[#D8D3C5]">Tarot Reversals</p>
-                  <p className="text-[11px] text-[#B6B6BC]">Allow inverted cards during shuffles</p>
-                </div>
-                <button
-                  type="button"
-                  onClick={onToggleTarotReversals}
-                  aria-pressed={tarotReversals}
-                  className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
-                    tarotReversals
-                      ? 'bg-[#C89B54] text-[#111113]'
-                      : 'bg-[#FAF7F0]/10 text-[#D8D3C5] hover:bg-[#FAF7F0]/15'
-                  }`}
-                >
-                  {tarotReversals ? 'Enabled' : 'Upright Only'}
-                </button>
-              </div>
-            </div>
-          </div>
             </div>
           </div>
         </div>
-      </div>
 
       {/* Carved Bottom Walnut Apron & Machined Brass Drawer Pull Handle (tap or swipe up to slide shut) */}
       <button

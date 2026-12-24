@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Minus, Dices, Plus, RotateCcw, Trash2, Unlock, X } from 'lucide-react';
+import { ChevronDown, ChevronUp, Dices, Minus, Plus, RotateCcw, Trash2, Unlock, X } from 'lucide-react';
 import {
   DICE_PRESETS,
   DIE_TYPES,
@@ -163,6 +163,15 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
     loadYachtHighScores()
   );
   const [isNewYachtBest, setIsNewYachtBest] = useState(false);
+  const [yachtUndo, setYachtUndo] = useState<{
+    prevState: YachtState;
+    prevDice: DieInstance[];
+    prevHighScores: YachtHighScores;
+    prevIsNewBest: boolean;
+    label: string;
+    points: number;
+  } | null>(null);
+  const [isViewingLedger, setIsViewingLedger] = useState(false);
 
   const [materialPreset, setMaterialPreset] = useState<DiceMaterialPreset>(
     () => syncedMaterialPreset ?? loadDiceMaterial()
@@ -182,6 +191,8 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
   const undoClearTimerRef = useRef<number | null>(null);
   const customInputRef = useRef<HTMLInputElement | null>(null);
   const customTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const diceArenaRef = useRef<HTMLDivElement | null>(null);
+  const yachtLedgerAnchorRef = useRef<HTMLDivElement | null>(null);
 
   const isYacht = trayMode === 'yacht';
   const activeDice = isYacht ? yachtDice : dice;
@@ -193,6 +204,10 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
   yachtDiceRef.current = yachtDice;
   const yachtStateRef = useRef(yachtState);
   yachtStateRef.current = yachtState;
+  const yachtHighScoresRef = useRef(yachtHighScores);
+  yachtHighScoresRef.current = yachtHighScores;
+  const isNewYachtBestRef = useRef(isNewYachtBest);
+  isNewYachtBestRef.current = isNewYachtBest;
   const trayModeRef = useRef(trayMode);
   trayModeRef.current = trayMode;
   const materialRef = useRef(materialPreset);
@@ -208,10 +223,24 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
 
   const keyHoldRef = useRef(false);
   const tumbleTimersRef = useRef<number[]>([]);
-  const pointerShakeRef = useRef<{ active: boolean; lastX: number; lastY: number }>({
+  const pointerShakeRef = useRef<{
+    active: boolean;
+    pendingTouch: boolean;
+    pointerId: number;
+    startX: number;
+    startY: number;
+    lastX: number;
+    lastY: number;
+    longPressTimer: number | null;
+  }>({
     active: false,
+    pendingTouch: false,
+    pointerId: -1,
+    startX: 0,
+    startY: 0,
     lastX: 0,
     lastY: 0,
+    longPressTimer: null,
   });
   const buttonHoldStartRef = useRef<number | null>(null);
 
@@ -267,8 +296,32 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
       if (undoClearTimerRef.current !== null) {
         window.clearTimeout(undoClearTimerRef.current);
       }
+      if (pointerShakeRef.current.longPressTimer !== null) {
+        window.clearTimeout(pointerShakeRef.current.longPressTimer);
+        pointerShakeRef.current.longPressTimer = null;
+      }
     };
   }, [clearTumbleTimers]);
+
+  // Track whether the mobile Yacht ledger is scrolled into view for the quick-jump pill
+  useEffect(() => {
+    if (!isActive || !isYacht) {
+      setIsViewingLedger(false);
+      return;
+    }
+    const target = yachtLedgerAnchorRef.current;
+    if (!target || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        setIsViewingLedger(entry.isIntersecting && entry.intersectionRatio >= 0.25);
+      },
+      { threshold: [0, 0.25, 0.5] }
+    );
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [isActive, isYacht]);
 
   useEffect(() => {
     if (syncedMaterialPreset && syncedMaterialPreset !== materialRef.current) {
@@ -325,6 +378,7 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
       setTumbleValues({});
       setYachtState(createInitialYachtState(targetRuleset));
       setYachtDice(createYachtDicePool());
+      setYachtUndo(null);
       setIsNewYachtBest(false);
       soundEngine.playDiceRattle(0.46, materialRef.current);
       hapticsEngine.pulseCardTap();
@@ -346,6 +400,15 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
 
       const catMeta = getYachtCategories(curState.ruleset).find((c) => c.id === category);
       const label = catMeta?.label ?? category;
+
+      setYachtUndo({
+        prevState: curState,
+        prevDice: curDice.map((d) => ({ ...d })),
+        prevHighScores: { ...yachtHighScoresRef.current },
+        prevIsNewBest: isNewYachtBestRef.current,
+        label,
+        points,
+      });
 
       setYachtState(nextState);
       // Release holds between turns while keeping dice neatly resting
@@ -387,6 +450,20 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
     },
     [onLogEvent]
   );
+
+  const handleUndoYachtCommit = useCallback(() => {
+    if (!yachtUndo) return;
+    setYachtState(yachtUndo.prevState);
+    setYachtDice(yachtUndo.prevDice);
+    setYachtHighScores(yachtUndo.prevHighScores);
+    saveYachtHighScores(yachtUndo.prevHighScores);
+    setIsNewYachtBest(yachtUndo.prevIsNewBest);
+    const { label, points } = yachtUndo;
+    setYachtUndo(null);
+    soundEngine.playDieHold(false, 0);
+    hapticsEngine.pulseCardTap();
+    setAnnouncement(`Undid ${label} (${points} pts). Choose another box or roll again.`);
+  }, [yachtUndo]);
 
   const executeCast = useCallback(
     (energyOverride?: number) => {
@@ -434,6 +511,7 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
         soundEngine.playDiceCast(unheldCount, energy, materialRef.current, diePans);
         hapticsEngine.pulseDiceCast(energy);
 
+        setYachtUndo(null);
         setYachtDice(nextPool);
         setYachtState((prev) => ({ ...prev, rollsUsed: nextRollsUsed }));
         setRollCount((c) => c + 1);
@@ -916,26 +994,103 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
     };
   }, [isActive, executeCast, handleToggleHold]);
 
-  // Pointer / Touch drag-to-shake inside the Dice Arena
+  // Pointer / Touch drag-to-shake inside the Dice Arena (scroll-safe on touch!)
   const lastPointerRattleRef = useRef(0);
+  const cancelPendingTouchShake = () => {
+    const p = pointerShakeRef.current;
+    if (p.longPressTimer !== null) {
+      window.clearTimeout(p.longPressTimer);
+      p.longPressTimer = null;
+    }
+    p.pendingTouch = false;
+  };
+
   const handleArenaPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if ((e.target as HTMLElement).closest('button')) return;
     if (isYacht ? !yachtCanRoll : dice.length === 0) return;
+
+    if (e.pointerType === 'touch') {
+      // Allow vertical scrolling on touch without triggering a shake.
+      // Only enter shake mode on deliberate horizontal swipe or brief press-and-hold.
+      cancelPendingTouchShake();
+      const targetEl = e.currentTarget;
+      const pointerId = e.pointerId;
+      pointerShakeRef.current = {
+        active: false,
+        pendingTouch: true,
+        pointerId,
+        startX: e.clientX,
+        startY: e.clientY,
+        lastX: e.clientX,
+        lastY: e.clientY,
+        longPressTimer: window.setTimeout(() => {
+          const cur = pointerShakeRef.current;
+          if (!cur.pendingTouch || cur.pointerId !== pointerId) return;
+          cur.pendingTouch = false;
+          cur.longPressTimer = null;
+          cur.active = true;
+          try {
+            targetEl.setPointerCapture(pointerId);
+          } catch {
+            // ignore if pointer already ended
+          }
+          setIsShaking(true);
+          setShakeEnergy((prev) => Math.max(0.22, prev));
+          soundEngine.playDiceRattle(0.42, materialRef.current);
+          hapticsEngine.pulseDiceRattle(0.42);
+        }, 260),
+      };
+      return;
+    }
+
     e.currentTarget.setPointerCapture(e.pointerId);
-    pointerShakeRef.current = { active: true, lastX: e.clientX, lastY: e.clientY };
+    pointerShakeRef.current = {
+      active: true,
+      pendingTouch: false,
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      lastX: e.clientX,
+      lastY: e.clientY,
+      longPressTimer: null,
+    };
     setIsShaking(true);
     setShakeEnergy((prev) => Math.max(0.18, prev));
     soundEngine.playDiceRattle(0.4, materialRef.current);
   };
 
   const handleArenaPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!pointerShakeRef.current.active) return;
-    const dist = Math.hypot(
-      e.clientX - pointerShakeRef.current.lastX,
-      e.clientY - pointerShakeRef.current.lastY
-    );
-    pointerShakeRef.current.lastX = e.clientX;
-    pointerShakeRef.current.lastY = e.clientY;
+    const p = pointerShakeRef.current;
+    if (p.pendingTouch && p.pointerId === e.pointerId) {
+      const dx = Math.abs(e.clientX - p.startX);
+      const dy = Math.abs(e.clientY - p.startY);
+      if (dy > 10 && dy >= dx) {
+        // Vertical thumb swipe — let the page scroll smoothly
+        cancelPendingTouchShake();
+        return;
+      }
+      if (dx > 20 && dx > dy * 1.6) {
+        // Deliberate horizontal swipe — engage cup shaking
+        cancelPendingTouchShake();
+        p.active = true;
+        p.lastX = e.clientX;
+        p.lastY = e.clientY;
+        try {
+          e.currentTarget.setPointerCapture(e.pointerId);
+        } catch {
+          // ignore
+        }
+        setIsShaking(true);
+        setShakeEnergy((prev) => Math.max(0.22, prev));
+        soundEngine.playDiceRattle(0.42, materialRef.current);
+      }
+      return;
+    }
+
+    if (!p.active || p.pointerId !== e.pointerId) return;
+    const dist = Math.hypot(e.clientX - p.lastX, e.clientY - p.lastY);
+    p.lastX = e.clientX;
+    p.lastY = e.clientY;
     if (dist > 4) {
       setShakeEnergy((prev) => Math.min(1, prev + dist / 320));
       const now = performance.now();
@@ -948,9 +1103,23 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
   };
 
   const handleArenaPointerUp = () => {
-    if (!pointerShakeRef.current.active) return;
-    pointerShakeRef.current.active = false;
+    const p = pointerShakeRef.current;
+    if (p.pendingTouch) {
+      cancelPendingTouchShake();
+      return;
+    }
+    if (!p.active) return;
+    p.active = false;
     executeCast(Math.max(0.42, shakeEnergyRef.current));
+  };
+
+  const handleArenaPointerCancel = () => {
+    cancelPendingTouchShake();
+    if (pointerShakeRef.current.active) {
+      pointerShakeRef.current.active = false;
+      setIsShaking(false);
+      setShakeEnergy(0);
+    }
   };
 
   return (
@@ -1179,6 +1348,7 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
 
         {/* Physical Felt Drop Zone */}
         <div
+          ref={diceArenaRef}
           role="region"
           aria-label="Interactive dice rolling surface"
           data-testid="dice-arena"
@@ -1187,9 +1357,9 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
           onPointerDown={handleArenaPointerDown}
           onPointerMove={handleArenaPointerMove}
           onPointerUp={handleArenaPointerUp}
-          onPointerCancel={handleArenaPointerUp}
+          onPointerCancel={handleArenaPointerCancel}
           style={{ backgroundColor: themeConfig.arenaInnerBg }}
-          className="relative h-[320px] sm:h-[372px] lg:h-[404px] w-full cursor-grab active:cursor-grabbing select-none touch-none overflow-hidden rounded-xl border border-[#C89B54]/42 shadow-[inset_0_10px_34px_rgba(0,0,0,0.58),inset_0_0_0_1px_rgba(0,0,0,0.45)]"
+          className="relative h-[320px] sm:h-[372px] lg:h-[404px] w-full scroll-mt-4 cursor-grab active:cursor-grabbing select-none touch-pan-y lg:touch-none overflow-hidden rounded-xl border border-[#C89B54]/42 shadow-[inset_0_10px_34px_rgba(0,0,0,0.58),inset_0_0_0_1px_rgba(0,0,0,0.45)]"
         >
           {/* Subtle Deck-Edition Felt Echo Wash */}
           <div
@@ -1726,19 +1896,50 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
           </div>
 
           {isYacht && (
-            <YachtLedger
-              state={yachtState}
-              diceValues={yachtDiceValues}
-              isRollingOrShaking={isRolling || isShaking}
-              highScores={yachtHighScores}
-              isNewBest={isNewYachtBest}
-              onCommitCategory={handleCommitYachtCategory}
-              onSwitchRuleset={(nextRuleset) => handleNewYachtLedger(nextRuleset)}
-              onNewLedger={() => handleNewYachtLedger()}
-            />
+            <div ref={yachtLedgerAnchorRef} className="scroll-mt-4">
+              <YachtLedger
+                state={yachtState}
+                diceValues={yachtDiceValues}
+                isRollingOrShaking={isRolling || isShaking}
+                highScores={yachtHighScores}
+                isNewBest={isNewYachtBest}
+                lastUndo={
+                  yachtUndo ? { label: yachtUndo.label, points: yachtUndo.points } : null
+                }
+                onUndoLastScore={handleUndoYachtCommit}
+                onCommitCategory={handleCommitYachtCategory}
+                onSwitchRuleset={(nextRuleset) => handleNewYachtLedger(nextRuleset)}
+                onNewLedger={() => handleNewYachtLedger()}
+              />
+            </div>
           )}
         </div>
       </TableFrame>
+
+      {/* Mobile-only sticky quick-jump pill between the 5 dice and the Yacht Ledger */}
+      {isActive && isYacht && (
+        <button
+          type="button"
+          data-testid="yacht-mobile-jump-btn"
+          onClick={() => {
+            const target = isViewingLedger ? diceArenaRef.current : yachtLedgerAnchorRef.current;
+            target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }}
+          className="fixed right-4 bottom-4 z-30 inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#C89B54]/75 bg-[#1B140E]/92 px-4 py-2 text-xs font-semibold text-[#F6E8CA] shadow-[0_10px_26px_rgba(0,0,0,0.62)] backdrop-blur-md transition-colors hover:border-[#F0CE84] hover:bg-[#291E15] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D2E22] lg:hidden"
+        >
+          {isViewingLedger ? (
+            <>
+              <ChevronUp className="h-3.5 w-3.5 text-[#E6C580]" aria-hidden="true" />
+              <span>Back to Dice</span>
+            </>
+          ) : (
+            <>
+              <ChevronDown className="h-3.5 w-3.5 text-[#E6C580]" aria-hidden="true" />
+              <span>Jump to Ledger</span>
+            </>
+          )}
+        </button>
+      )}
     </div>
   );
 };

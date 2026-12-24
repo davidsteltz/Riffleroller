@@ -5,6 +5,7 @@ import {
   computeGolfDeckCount,
   type GolfGridSlot,
   type GolfLastEvent,
+  type GolfOnDiscardRule,
   type GolfOptions,
   type GolfPhase,
   type GolfPlayerState,
@@ -29,6 +30,8 @@ export interface LiveGolfPlayerScore {
 
 export interface LiveGolfPublicState {
   options: GolfOptions;
+  /** Queued On Discard rule change chosen mid-hole; applies on next hole or new match. */
+  pendingOnDiscard?: GolfOnDiscardRule | null;
   phase: GolfPhase;
   holeNumber: number;
   deckCount: number;
@@ -91,6 +94,7 @@ export type LiveGolfActionKind =
   | 'cancel_discard'
   | 'swap'
   | 'discard_drawn'
+  | 'pass_flip'
   | 'flip'
   | 'next_hole'
   | 'new_match';

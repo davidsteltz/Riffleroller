@@ -2,12 +2,52 @@ import { createDeck, createJokerCard, type PlayingCard } from './decks';
 
 export type GolfTotalHoles = 3 | 9 | 18;
 export type GolfBotCount = 1 | 2 | 3;
+export type GolfOnDiscardRule = 'no-flip' | 'must-flip' | 'optional-flip';
+
+export interface GolfOnDiscardMeta {
+  id: GolfOnDiscardRule;
+  label: string;
+  shortLabel: string;
+  description: string;
+}
+
+export const GOLF_ON_DISCARD_OPTIONS: readonly GolfOnDiscardMeta[] = [
+  {
+    id: 'no-flip',
+    label: 'No Flip',
+    shortLabel: 'No Flip',
+    description: 'Discarding ends your turn immediately with no forced flip.',
+  },
+  {
+    id: 'must-flip',
+    label: 'Must Flip',
+    shortLabel: 'Must Flip',
+    description: 'Discarding requires turning one face-down card face up.',
+  },
+  {
+    id: 'optional-flip',
+    label: 'Optional Flip',
+    shortLabel: 'Opt. Flip',
+    description: 'After discarding, flip one face-down card or pass.',
+  },
+];
+
+export function isValidGolfOnDiscardRule(value: unknown): value is GolfOnDiscardRule {
+  return value === 'no-flip' || value === 'must-flip' || value === 'optional-flip';
+}
+
+export function getGolfOnDiscardMeta(rule?: GolfOnDiscardRule | null): GolfOnDiscardMeta {
+  return (
+    GOLF_ON_DISCARD_OPTIONS.find((opt) => opt.id === rule) ?? GOLF_ON_DISCARD_OPTIONS[0]
+  );
+}
 
 export interface GolfOptions {
   totalHoles: GolfTotalHoles;
   twosMinusTwo: boolean;
   includeJokers: boolean;
   botCount: GolfBotCount;
+  onDiscard: GolfOnDiscardRule;
 }
 
 export const DEFAULT_GOLF_OPTIONS: GolfOptions = {
@@ -15,6 +55,7 @@ export const DEFAULT_GOLF_OPTIONS: GolfOptions = {
   twosMinusTwo: true,
   includeJokers: false,
   botCount: 3,
+  onDiscard: 'no-flip',
 };
 
 export interface GolfGridSlot {
@@ -52,6 +93,7 @@ export interface GolfLastEvent {
     | 'take_discard'
     | 'swap'
     | 'discard_drawn'
+    | 'pass_flip'
     | 'flip'
     | 'column_cancel'
     | 'final_round'
@@ -457,6 +499,14 @@ export function drawGolfFromStock(state: GolfState, playerId: string): GolfState
   const remainingStock = stock.slice(1);
   const replenished = replenishStockIfNeeded(remainingStock, discard);
 
+  const onDiscard = state.options.onDiscard ?? 'no-flip';
+  const stockPrompt =
+    onDiscard === 'must-flip'
+      ? 'Swap with a grid card, or discard & flip.'
+      : onDiscard === 'optional-flip'
+        ? 'Swap with a grid card, or discard (optional flip).'
+        : 'Swap with a grid card, or discard.';
+
   return {
     ...state,
     phase: 'turn_resolve_stock',
@@ -464,7 +514,7 @@ export function drawGolfFromStock(state: GolfState, playerId: string): GolfState
     discard: replenished.discard,
     drawnCard,
     drawnSource: 'stock',
-    statusNote: `${active.name} drew ${drawnCard.shortRank}${drawnCard.suitSymbol} — Swap with a grid card, or discard & flip.`,
+    statusNote: `${active.name} drew ${drawnCard.shortRank}${drawnCard.suitSymbol} — ${stockPrompt}`,
     lastEvent: {
       type: 'draw_stock',
       playerId,
@@ -528,7 +578,7 @@ function finalizeTurnAndAdvance(
   nextDiscard: PlayingCard[],
   actorId: string,
   slotIndex: number,
-  actionType: 'swap' | 'flip',
+  actionType: 'swap' | 'flip' | 'discard_drawn' | 'pass_flip',
   newlyCancelledCols: number[]
 ): GolfState {
   const actor = nextPlayers[state.turnIndex];
@@ -701,8 +751,9 @@ export function discardDrawnGolfCard(state: GolfState, playerId: string): GolfSt
 
   const nextDiscard = [...state.discard, state.drawnCard];
   const hasFaceDown = active.grid.some((s) => !s.faceUp);
+  const onDiscardRule = state.options.onDiscard ?? 'no-flip';
 
-  if (!hasFaceDown) {
+  if (onDiscardRule === 'no-flip' || !hasFaceDown) {
     return finalizeTurnAndAdvance(
       state,
       state.players,
@@ -710,10 +761,15 @@ export function discardDrawnGolfCard(state: GolfState, playerId: string): GolfSt
       nextDiscard,
       playerId,
       0,
-      'flip',
+      'discard_drawn',
       []
     );
   }
+
+  const promptSuffix =
+    onDiscardRule === 'optional-flip'
+      ? 'Flip one face-down card or pass.'
+      : 'Flip one face-down card.';
 
   return {
     ...state,
@@ -721,13 +777,31 @@ export function discardDrawnGolfCard(state: GolfState, playerId: string): GolfSt
     discard: nextDiscard,
     drawnCard: null,
     drawnSource: null,
-    statusNote: `${active.name} discarded ${state.drawnCard.shortRank}${state.drawnCard.suitSymbol} — Flip one face-down card.`,
+    statusNote: `${active.name} discarded ${state.drawnCard.shortRank}${state.drawnCard.suitSymbol} — ${promptSuffix}`,
     lastEvent: {
       type: 'discard_drawn',
       playerId,
       seq: state.lastEvent.seq + 1,
     },
   };
+}
+
+export function passGolfFlipAfterDiscard(state: GolfState, playerId: string): GolfState {
+  if (state.phase !== 'turn_flip_after_discard') return state;
+  if ((state.options.onDiscard ?? 'no-flip') !== 'optional-flip') return state;
+  const active = state.players[state.turnIndex];
+  if (!active || active.id !== playerId) return state;
+
+  return finalizeTurnAndAdvance(
+    state,
+    state.players,
+    state.stock,
+    state.discard,
+    playerId,
+    0,
+    'pass_flip',
+    []
+  );
 }
 
 export function flipGolfSlotAfterDiscard(
@@ -854,6 +928,7 @@ export type GolfBotDecision =
   | { type: 'draw_stock' }
   | { type: 'swap'; slotIndex: number }
   | { type: 'discard_drawn' }
+  | { type: 'pass_flip' }
   | { type: 'flip'; slotIndex: number };
 
 export function decideGolfBotAction(state: GolfState, playerId: string): GolfBotDecision | null {
@@ -894,11 +969,14 @@ export function decideGolfBotAction(state: GolfState, playerId: string): GolfBot
   }
 
   if (state.phase === 'turn_flip_after_discard') {
+    const onDiscardRule = state.options.onDiscard ?? 'no-flip';
     const faceDownIndices = player.grid
       .map((s, idx) => (s.faceUp ? -1 : idx))
       .filter((idx) => idx >= 0);
-    if (faceDownIndices.length === 0) return null;
-    // Prefer flipping a slot in a column that already has a pair (chance to cancel!)
+    if (faceDownIndices.length === 0 || onDiscardRule === 'no-flip') {
+      return { type: 'pass_flip' };
+    }
+    // Always flip a slot in a column that already has a matching face-up pair worth > 0 pts
     for (const idx of faceDownIndices) {
       const col = getGolfSlotColumn(idx);
       const others = GOLF_COLUMNS[col]
@@ -906,7 +984,29 @@ export function decideGolfBotAction(state: GolfState, playerId: string): GolfBot
         .map((i) => player.grid[i])
         .filter((s) => s.faceUp);
       if (others.length === 2 && getGolfRankKey(others[0].card) === getGolfRankKey(others[1].card)) {
-        return { type: 'flip', slotIndex: idx };
+        const pairValue =
+          getGolfCardPoints(others[0].card, state.options) +
+          getGolfCardPoints(others[1].card, state.options);
+        if (onDiscardRule !== 'optional-flip' || pairValue > 0) {
+          return { type: 'flip', slotIndex: idx };
+        }
+      }
+    }
+    if (onDiscardRule === 'optional-flip') {
+      const evalNow = evaluateGolfGrid(player.grid, state.options);
+      // Avoid flipping blind when sitting on a solid score or risking an early hole close with high visible points
+      if (!isFinalRound && faceDownIndices.length === 1 && evalNow.visibleScore > 12) {
+        return { type: 'pass_flip' };
+      }
+      if (!isFinalRound && evalNow.visibleScore <= 6 && faceDownIndices.length <= 4) {
+        return { type: 'pass_flip' };
+      }
+      if (isFinalRound && evalNow.visibleScore <= 8 && faceDownIndices.length <= 2) {
+        return { type: 'pass_flip' };
+      }
+      // Also avoid flipping blind when few unknowns remain and average card (~5) would hurt
+      if (faceDownIndices.length <= 2 && evalNow.visibleScore <= 10) {
+        return { type: 'pass_flip' };
       }
     }
     return { type: 'flip', slotIndex: faceDownIndices[secureRandomInt(faceDownIndices.length)] };

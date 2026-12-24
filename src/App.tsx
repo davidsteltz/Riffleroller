@@ -2183,7 +2183,7 @@ export default function App() {
               : mode === 'dice'
                 ? 'Keyboard: Hold Space or Enter shake & cast · 1–5 hold (Yacht) · Tab + Enter hold die · R reroll · ↑ / ↓ cup energy'
                 : mode === 'golf'
-                  ? 'Keyboard: S draw stock · D take discard · 1–9 or Arrows + Enter grid slot · X discard & flip · L scorecard · N next hole'
+                  ? 'Keyboard: S draw stock · D take discard · 1–9 or Arrows + Enter grid slot · X discard · P pass · L scorecard · N next hole'
                   : 'Keyboard: ← / → part · Q / E (J / L) thumbs · S / ↓ both · Shift fine · Space bridge · Enter draw · F flip · R reset'}
           </span>
           <div className="flex flex-wrap items-center gap-3">
@@ -2225,6 +2225,7 @@ export default function App() {
         hapticsEnabled={prefs.hapticsEnabled}
         hapticIntensity={prefs.hapticIntensity}
         tarotReversals={prefs.tarotReversals}
+        isTarotActive={mode === 'cards' && activeDeckType === 'tarot'}
         onSelectTable={handleSelectMenuTable}
         onSelectGame={handleSelectMenuGame}
         onOpenFoyer={navigateToFoyer}
