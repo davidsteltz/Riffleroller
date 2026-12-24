@@ -10,6 +10,7 @@ export interface FanRowLayout {
   cards: FanCardTransform[];
   rowWidthPx: number;
   maxArcDropPx: number;
+  verticalOverhangPx: number;
 }
 
 /**
@@ -31,37 +32,47 @@ export function partitionFanRows(count: number, maxPerRow = 11): number[] {
 
 /**
  * Computes exact pixel positions, subtle rotations, and natural vertical arc for a single fan row,
- * mathematically clamped so the entire fan always fits inside `containerWidthPx`.
+ * mathematically clamped so even rotated outer card corners always stay inside `containerWidthPx`.
  */
 export function computeFanRowLayout(
   count: number,
   containerWidthPx: number,
-  cardWidthPx: number
+  cardWidthPx: number,
+  cardHeightPx: number = Math.round(cardWidthPx * 1.41)
 ): FanRowLayout {
   if (count <= 0) {
-    return { cards: [], rowWidthPx: 0, maxArcDropPx: 0 };
+    return { cards: [], rowWidthPx: 0, maxArcDropPx: 0, verticalOverhangPx: 0 };
   }
   if (count === 1) {
     return {
       cards: [{ index: 0, offsetX: 0, offsetY: 0, rotateDeg: 0, zIndex: 1 }],
       rowWidthPx: cardWidthPx,
       maxArcDropPx: 0,
+      verticalOverhangPx: 0,
     };
   }
-
-  // Reserve outer breathing room for tilted end cards so corners never clip
-  const horizontalMargin = Math.max(24, Math.min(64, containerWidthPx * 0.05));
-  const usableWidth = Math.max(cardWidthPx + 24, containerWidthPx - horizontalMargin * 2);
-
-  // Comfortable natural spacing shrinks smoothly as count grows so cards never overflow
-  const idealStep = count <= 3 ? cardWidthPx * 1.06 : count <= 5 ? cardWidthPx * 0.86 : cardWidthPx * 0.72;
-  const maxAllowedStep = (usableWidth - cardWidthPx) / (count - 1);
-  const stepPx = Math.max(26, Math.min(idealStep, maxAllowedStep));
 
   const center = (count - 1) / 2;
   // Taper total outer-edge tilt angle gently as hand widens so cards remain dignified & legible
   const maxEdgeAngle = count <= 3 ? 6 : count <= 6 ? 11 : count <= 9 ? 13 : 14;
   const anglePerCard = center > 0 ? Math.min(4.2, maxEdgeAngle / center) : 0;
+  const actualEdgeAngle = center * anglePerCard;
+  const rad = (actualEdgeAngle * Math.PI) / 180;
+
+  // Exact bounding-box overhang of outermost rotated cards so corners never clip
+  const rotatedHalfW = (cardWidthPx / 2) * Math.cos(rad) + (cardHeightPx / 2) * Math.sin(rad);
+  const rotatedHalfH = (cardHeightPx / 2) * Math.cos(rad) + (cardWidthPx / 2) * Math.sin(rad);
+  const horizontalOverhangPx = Math.max(0, Math.ceil(rotatedHalfW - cardWidthPx / 2));
+  const verticalOverhangPx = Math.max(0, Math.ceil(rotatedHalfH - cardHeightPx / 2));
+
+  // Reserve outer breathing room for tilted end cards + selection badge so corners never clip
+  const horizontalMargin = Math.max(16 + horizontalOverhangPx, Math.min(68, containerWidthPx * 0.05));
+  const usableWidth = Math.max(cardWidthPx, containerWidthPx - horizontalMargin * 2);
+
+  // Comfortable natural spacing shrinks smoothly as count grows so cards never overflow
+  const idealStep = count <= 3 ? cardWidthPx * 1.06 : count <= 5 ? cardWidthPx * 0.86 : cardWidthPx * 0.72;
+  const maxAllowedStep = Math.max(18, (usableWidth - cardWidthPx) / (count - 1));
+  const stepPx = Math.max(18, Math.min(idealStep, maxAllowedStep));
 
   // Gentle vertical parabola proportional to total fan span, capped strictly
   const maxArcDrop = count <= 3 ? 10 : count <= 6 ? 20 : 24;
@@ -79,6 +90,6 @@ export function computeFanRowLayout(
     });
   }
 
-  const rowWidthPx = Number(((count - 1) * stepPx + cardWidthPx).toFixed(1));
-  return { cards, rowWidthPx, maxArcDropPx: maxArcDrop };
+  const rowWidthPx = Number(((count - 1) * stepPx + cardWidthPx + horizontalOverhangPx * 2).toFixed(1));
+  return { cards, rowWidthPx, maxArcDropPx: maxArcDrop, verticalOverhangPx };
 }

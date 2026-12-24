@@ -1,10 +1,11 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { BookmarkPlus, Check, Pencil, RotateCcw, Sparkles, Trash2, X } from 'lucide-react';
 import type { PlayingCard } from '../engine/decks';
 import {
   MAX_SPREAD_LABEL_LENGTH,
   MAX_SPREAD_NAME_LENGTH,
   TAROT_SPREADS,
+  computeSpatialSpreadMetrics,
   getDefaultLabelsForSpread,
   type PatternSpreadId,
   type SavedSpreadTemplate,
@@ -33,7 +34,12 @@ interface TarotSpreadCanvasProps {
   onApplyTemplate: (template: SavedSpreadTemplate) => void;
   onDeleteTemplate: (templateId: string) => void;
   onDealMissing: (count: number) => void;
-  renderCard: (item: SpreadDrawnItem, slotIdx: number, compact?: boolean) => React.ReactNode;
+  renderCard: (
+    item: SpreadDrawnItem,
+    slotIdx: number,
+    compact?: boolean,
+    dimensions?: { width: number; height: number }
+  ) => React.ReactNode;
 }
 
 const SpatialGuideSvg: React.FC<{ spreadId: PatternSpreadId }> = ({ spreadId }) => {
@@ -47,7 +53,7 @@ const SpatialGuideSvg: React.FC<{ spreadId: PatternSpreadId }> = ({ spreadId }) 
         className="pointer-events-none absolute inset-0 h-full w-full opacity-20"
       >
         <polygon
-          points="50,19 70,80 18,43 82,43 30,80"
+          points="50,20 69,80 16,45 84,45 31,80"
           fill="none"
           stroke="#C89B54"
           strokeWidth="0.35"
@@ -65,7 +71,7 @@ const SpatialGuideSvg: React.FC<{ spreadId: PatternSpreadId }> = ({ spreadId }) 
         className="pointer-events-none absolute inset-0 h-full w-full opacity-22"
       >
         <path
-          d="M 11 26 C 14 78, 86 78, 89 26"
+          d="M 11 22 C 15 76, 85 76, 89 22"
           fill="none"
           stroke="#C89B54"
           strokeWidth="0.4"
@@ -85,15 +91,15 @@ const SpatialGuideSvg: React.FC<{ spreadId: PatternSpreadId }> = ({ spreadId }) 
         <ellipse
           cx="50"
           cy="50"
-          rx="38"
-          ry="36"
+          rx="39"
+          ry="37"
           fill="none"
           stroke="#C89B54"
           strokeWidth="0.35"
           strokeDasharray="1.4 1.4"
         />
-        <line x1="50" y1="12" x2="50" y2="88" stroke="#C89B54" strokeWidth="0.2" />
-        <line x1="10" y1="50" x2="90" y2="50" stroke="#C89B54" strokeWidth="0.2" />
+        <line x1="50" y1="11" x2="50" y2="89" stroke="#C89B54" strokeWidth="0.2" />
+        <line x1="9" y1="50" x2="91" y2="50" stroke="#C89B54" strokeWidth="0.2" />
       </svg>
     );
   }
@@ -105,9 +111,9 @@ const SpatialGuideSvg: React.FC<{ spreadId: PatternSpreadId }> = ({ spreadId }) 
         preserveAspectRatio="none"
         className="pointer-events-none absolute inset-0 h-full w-full opacity-18"
       >
-        <line x1="14" y1="50" x2="58" y2="50" stroke="#C89B54" strokeWidth="0.3" strokeDasharray="1.2 1.2" />
-        <line x1="36" y1="18" x2="36" y2="82" stroke="#C89B54" strokeWidth="0.3" strokeDasharray="1.2 1.2" />
-        <line x1="83" y1="18" x2="83" y2="84" stroke="#C89B54" strokeWidth="0.3" strokeDasharray="1.2 1.2" />
+        <line x1="13" y1="50" x2="59" y2="50" stroke="#C89B54" strokeWidth="0.3" strokeDasharray="1.2 1.2" />
+        <line x1="36" y1="17" x2="36" y2="83" stroke="#C89B54" strokeWidth="0.3" strokeDasharray="1.2 1.2" />
+        <line x1="84" y1="14" x2="84" y2="86" stroke="#C89B54" strokeWidth="0.3" strokeDasharray="1.2 1.2" />
       </svg>
     );
   }
@@ -135,6 +141,8 @@ export const TarotSpreadCanvas: React.FC<TarotSpreadCanvasProps> = ({
   const [saveOpen, setSaveOpen] = useState(false);
   const [presetName, setPresetName] = useState('');
   const [raisedCrossIdx, setRaisedCrossIdx] = useState<0 | 1 | null>(null);
+  const spatialCanvasRef = useRef<HTMLDivElement | null>(null);
+  const [spatialWidth, setSpatialWidth] = useState(1120);
 
   const def = TAROT_SPREADS[spreadId];
   const defaultLabels = useMemo(
@@ -152,6 +160,29 @@ export const TarotSpreadCanvas: React.FC<TarotSpreadCanvasProps> = ({
   const missingCount = Math.max(0, def.cardCount - cards.length);
   const canUseSpatial = def.layoutMode === 'spatial';
 
+  useEffect(() => {
+    if (!canUseSpatial) return;
+    const node = spatialCanvasRef.current;
+    if (!node) return;
+    const updateWidth = () => {
+      const next = Math.round(node.getBoundingClientRect().width);
+      if (next >= 240) setSpatialWidth(next);
+    };
+    updateWidth();
+    window.addEventListener('resize', updateWidth);
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(updateWidth) : null;
+    observer?.observe(node);
+    return () => {
+      window.removeEventListener('resize', updateWidth);
+      observer?.disconnect();
+    };
+  }, [canUseSpatial, spreadId]);
+
+  const spatialMetrics = useMemo(
+    () => computeSpatialSpreadMetrics(spreadId, spatialWidth),
+    [spreadId, spatialWidth]
+  );
+
   const handleSubmitPreset = (e: React.FormEvent) => {
     e.preventDefault();
     const cleaned = presetName.trim();
@@ -162,8 +193,9 @@ export const TarotSpreadCanvas: React.FC<TarotSpreadCanvasProps> = ({
     setEditingLabels(false);
   };
 
-  const renderSlotLabel = (slot: SpreadSlotSpec, compact = false) => {
+  const renderSlotLabel = (slot: SpreadSlotSpec, compact = false, maxWidthPx?: number) => {
     const value = labels[slot.index] ?? slot.defaultLabel;
+    const resolvedMaxW = maxWidthPx ? Math.max(112, maxWidthPx) : compact ? 132 : 176;
     if (editingLabels) {
       return (
         <input
@@ -173,15 +205,15 @@ export const TarotSpreadCanvas: React.FC<TarotSpreadCanvasProps> = ({
           onChange={(e) => onChangeLabel(slot.index, e.target.value)}
           aria-label={`Label for position ${slot.roman}`}
           placeholder={slot.defaultLabel}
-          className={`w-full rounded border border-[#C89B54]/45 bg-black/55 px-1.5 py-0.5 text-center font-mono text-[10px] text-[#F4D898] placeholder:text-[#8E9691] focus:border-[#F2C974] focus:outline-none ${
-            compact ? 'max-w-[118px]' : 'max-w-[152px]'
-          }`}
+          style={{ maxWidth: `${resolvedMaxW}px` }}
+          className="w-full rounded border border-[#C89B54]/45 bg-black/55 px-1.5 py-0.5 text-center font-mono text-[10px] text-[#F4D898] placeholder:text-[#8E9691] focus:border-[#F2C974] focus:outline-none"
         />
       );
     }
     return (
       <span
-        className={`block max-w-[148px] truncate text-center font-mono uppercase tracking-[0.14em] text-[#D8BE87] ${
+        style={{ maxWidth: `${resolvedMaxW}px` }}
+        className={`block truncate text-center font-mono uppercase tracking-[0.14em] text-[#D8BE87] ${
           compact ? 'text-[9.5px]' : 'text-[10.5px]'
         }`}
         title={`${slot.roman}. ${value}`}
@@ -192,14 +224,21 @@ export const TarotSpreadCanvas: React.FC<TarotSpreadCanvasProps> = ({
     );
   };
 
-  const renderPlaceholder = (slot: SpreadSlotSpec, compact = false) => {
+  const renderPlaceholder = (
+    slot: SpreadSlotSpec,
+    compact = false,
+    dimensions?: { width: number; height: number }
+  ) => {
     const labelText = labels[slot.index] ?? slot.defaultLabel;
     return (
       <div
+        style={dimensions ? { width: `${dimensions.width}px`, height: `${dimensions.height}px` } : undefined}
         className={`flex flex-col items-center justify-center rounded-[12px] border border-dashed border-[#C89B54]/30 bg-[#0A0D16]/44 backdrop-blur-xs px-2 text-center ${
-          compact
-            ? 'h-[146px] w-[104px]'
-            : 'h-[222px] w-[158px] sm:h-[262px] sm:w-[186px] lg:h-[302px] lg:w-[214px] xl:h-[327px] xl:w-[232px]'
+          dimensions
+            ? ''
+            : compact
+              ? 'h-[203px] w-[144px]'
+              : 'h-[203px] w-[144px] sm:h-[248px] sm:w-[176px] lg:h-[302px] lg:w-[214px] xl:h-[327px] xl:w-[232px]'
         }`}
       >
         <span className={`font-display text-[#D8BE87]/75 ${compact ? 'text-base' : 'text-lg'}`}>
@@ -216,7 +255,12 @@ export const TarotSpreadCanvas: React.FC<TarotSpreadCanvasProps> = ({
     );
   };
 
-  const renderSingleSlot = (slot: SpreadSlotSpec, compact = false, isSpatial = false) => {
+  const renderSingleSlot = (
+    slot: SpreadSlotSpec,
+    compact = false,
+    isSpatial = false,
+    dimensions?: { width: number; height: number }
+  ) => {
     const slotItem = cards[slot.index];
     const isCrossBase = spreadId === 'celtic-cross' && slot.index === 0;
     const isCrossCard = spreadId === 'celtic-cross' && slot.index === 1;
@@ -235,6 +279,7 @@ export const TarotSpreadCanvas: React.FC<TarotSpreadCanvasProps> = ({
     return (
       <div
         key={slot.index}
+        data-spread-slot={slot.index}
         onPointerEnter={
           isCrossBase ? () => setRaisedCrossIdx(0) : isCrossCard ? () => setRaisedCrossIdx(1) : undefined
         }
@@ -246,16 +291,15 @@ export const TarotSpreadCanvas: React.FC<TarotSpreadCanvasProps> = ({
                 left: `${slot.xPct}%`,
                 top: `${slot.yPct}%`,
                 transform: 'translate(-50%, -50%)',
+                gap: `${spatialMetrics.labelGapPx}px`,
                 zIndex,
               }
             : undefined
         }
-        className={`flex flex-col items-center ${compact ? 'gap-2.5' : 'gap-3.5'} ${
-          isSpatial ? 'transition-[z-index] duration-150' : ''
-        }`}
+        className={`flex flex-col items-center ${isSpatial ? 'transition-[z-index] duration-150' : compact ? 'gap-2.5' : 'gap-3'}`}
       >
         {/* Label above normal slots; for Celtic Cross Card II put label neatly below so it clears Card I */}
-        {!isCrossCard && renderSlotLabel(slot, compact)}
+        {!isCrossCard && renderSlotLabel(slot, compact, dimensions ? dimensions.width + 16 : undefined)}
 
         <div
           className={
@@ -264,20 +308,19 @@ export const TarotSpreadCanvas: React.FC<TarotSpreadCanvasProps> = ({
               : ''
           }
         >
-          {slotItem ? renderCard(slotItem, slot.index, compact) : renderPlaceholder(slot, compact)}
+          {slotItem
+            ? renderCard(slotItem, slot.index, compact, dimensions)
+            : renderPlaceholder(slot, compact, dimensions)}
         </div>
 
         {isCrossCard && (
-          <div className={isSpatial ? 'translate-y-4 rounded bg-[#0B0B0D]/76 backdrop-blur-sm px-1.5 py-0.5' : ''}>
-            {renderSlotLabel(slot, compact)}
+          <div className={isSpatial ? 'translate-y-4 rounded bg-[#0B0B0D]/82 backdrop-blur-sm px-1.5 py-0.5' : ''}>
+            {renderSlotLabel(slot, compact, dimensions ? dimensions.height + 12 : undefined)}
           </div>
         )}
       </div>
     );
   };
-
-  const spatialScaleCompact =
-    spreadId === 'year-wheel' || spreadId === 'celtic-cross' || spreadId === 'horseshoe';
 
   return (
     <div
@@ -436,27 +479,34 @@ export const TarotSpreadCanvas: React.FC<TarotSpreadCanvasProps> = ({
       {canUseSpatial ? (
         <>
           <div
+            ref={spatialCanvasRef}
+            data-testid="spatial-spread-canvas"
             className="relative hidden w-full overflow-hidden rounded-xl border border-[#C89B54]/18 bg-[#080B14]/46 shadow-[inset_0_2px_22px_rgba(0,0,0,0.38)] backdrop-blur-md md:block"
-            style={{ height: def.spatialHeightPx ?? 640 }}
+            style={{ height: spatialMetrics.canvasHeight }}
           >
             <SpatialGuideSvg spreadId={spreadId} />
-            {def.slots.map((slot) => renderSingleSlot(slot, spatialScaleCompact, true))}
+            {def.slots.map((slot) =>
+              renderSingleSlot(slot, spatialMetrics.compact, true, {
+                width: spatialMetrics.cardWidth,
+                height: spatialMetrics.cardHeight,
+              })
+            )}
           </div>
 
           {/* Mobile Responsive Reflow */}
           <div className="grid grid-cols-2 gap-x-2.5 gap-y-4 justify-items-center md:hidden">
-            {def.slots.map((slot) => renderSingleSlot(slot, true, false))}
+            {def.slots.map((slot) =>
+              renderSingleSlot(slot, true, false, { width: 144, height: 203 })
+            )}
           </div>
         </>
       ) : (
         /* Structured CSS Grid Layout (3-Card, Crossroads, Relationship Mirror, 3×3 Portrait) */
         <div
           className={`grid gap-x-3 gap-y-5 justify-items-center ${
-            def.gridCols === 3
-              ? spreadId === 'three-card'
-                ? 'grid-cols-1 sm:grid-cols-3'
-                : 'grid-cols-2 sm:grid-cols-3'
-              : 'grid-cols-2 sm:grid-cols-3'
+            spreadId === 'three-card'
+              ? 'grid-cols-1 sm:grid-cols-3'
+              : 'grid-cols-2 md:grid-cols-3'
           }`}
         >
           {[...def.slots]
@@ -465,7 +515,7 @@ export const TarotSpreadCanvas: React.FC<TarotSpreadCanvasProps> = ({
               if (rowDiff !== 0) return rowDiff;
               return (a.gridCol ?? 1) - (b.gridCol ?? 1);
             })
-            .map((slot) => renderSingleSlot(slot, def.cardCount >= 9, false))}
+            .map((slot) => renderSingleSlot(slot, false, false))}
         </div>
       )}
 

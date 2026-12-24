@@ -626,13 +626,13 @@ export const CardTable: React.FC<CardTableProps> = ({
       if (next > 120) setFanWidth(next);
     };
     updateWidth();
-    if (typeof ResizeObserver === 'undefined') {
-      window.addEventListener('resize', updateWidth);
-      return () => window.removeEventListener('resize', updateWidth);
-    }
-    const observer = new ResizeObserver(updateWidth);
-    observer.observe(node);
-    return () => observer.disconnect();
+    window.addEventListener('resize', updateWidth);
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(updateWidth) : null;
+    observer?.observe(node);
+    return () => {
+      window.removeEventListener('resize', updateWidth);
+      observer?.disconnect();
+    };
   }, [spreadLayout, drawn.length]);
 
   const scheduleTimeout = useCallback((fn: () => void, delayMs: number) => {
@@ -2603,7 +2603,7 @@ export const CardTable: React.FC<CardTableProps> = ({
             onTouchMove={handleTouchMove}
             onTouchEnd={handleTouchEnd}
             style={{ backgroundColor: themeConfig.arenaInnerBg }}
-            className="relative flex shrink-0 lg:shrink lg:flex-1 min-w-0 h-[268px] sm:h-[316px] w-full overflow-hidden [--riffle-spread:60px] sm:[--riffle-spread:96px] lg:[--riffle-spread:86px] xl:[--riffle-spread:116px] cursor-grab active:cursor-grabbing select-none touch-none items-center justify-center rounded-xl border border-dashed border-[#C89B54]/28 shadow-[inset_0_4px_20px_rgba(0,0,0,0.42)]"
+            className="relative flex shrink-0 lg:shrink lg:flex-1 min-w-0 h-[288px] sm:h-[344px] w-full overflow-hidden [--riffle-spread:60px] sm:[--riffle-spread:96px] lg:[--riffle-spread:86px] xl:[--riffle-spread:116px] cursor-grab active:cursor-grabbing select-none touch-none items-center justify-center rounded-xl border border-dashed border-[#C89B54]/28 shadow-[inset_0_4px_20px_rgba(0,0,0,0.42)]"
           >
             {deck.length === 0 ? (
               <div className="flex flex-col items-center gap-3 text-center px-4">
@@ -2618,7 +2618,7 @@ export const CardTable: React.FC<CardTableProps> = ({
                 </button>
               </div>
             ) : (
-              <div className="relative flex h-full w-full items-center justify-center pb-6">
+              <div className="relative flex h-full w-full items-center justify-center pb-4">
                 {/* Soft Dynamic Ground Shadow across Felt */}
                 <div
                   aria-hidden="true"
@@ -3981,7 +3981,14 @@ export const CardTable: React.FC<CardTableProps> = ({
             onApplyTemplate={handleApplySpreadTemplate}
             onDeleteTemplate={handleDeleteSpreadTemplate}
             onDealMissing={(count) => handleDrawCards(count)}
-            renderCard={(slotItem, _slotIdx, compact) => {
+            renderCard={(slotItem, _slotIdx, compact, dimensions) => {
+              const targetW = dimensions?.width ?? (compact ? 144 : undefined);
+              const targetH = dimensions?.height ?? (compact ? 203 : undefined);
+              const useScaledWrapper = Boolean(targetW && targetH && targetW < 156);
+              const baseW = 176;
+              const baseH = 248;
+              const scale = targetW ? targetW / baseW : 1;
+
               const cardEl = (
                 <InteractiveCard
                   key={`${slotItem.card.id}-${slotItem.drawnAt}`}
@@ -3999,15 +4006,40 @@ export const CardTable: React.FC<CardTableProps> = ({
                   }
                   onToggleMark={() => handleToggleMark(slotItem.card.id)}
                   onFlip={() => handleFlipCard(slotItem.card.id)}
-                  cardSize={compact ? 'compact' : 'default'}
+                  cardSize={useScaledWrapper || compact ? 'compact' : 'default'}
                   onSelect={() => setSelectedCardId(slotItem.card.id)}
-                  style={{ animationDelay: `${Math.min(slotItem.dealOrder, 12) * 55}ms` }}
+                  style={
+                    useScaledWrapper
+                      ? {
+                          width: `${baseW}px`,
+                          height: `${baseH}px`,
+                          animationDelay: `${Math.min(slotItem.dealOrder, 12) * 55}ms`,
+                        }
+                      : targetW && targetH
+                        ? {
+                            width: `${targetW}px`,
+                            height: `${targetH}px`,
+                            animationDelay: `${Math.min(slotItem.dealOrder, 12) * 55}ms`,
+                          }
+                        : { animationDelay: `${Math.min(slotItem.dealOrder, 12) * 55}ms` }
+                  }
                 />
               );
-              if (!compact) return cardEl;
+
+              if (!useScaledWrapper || !targetW || !targetH) return cardEl;
               return (
-                <div className="relative h-[146px] w-[104px] shrink-0 overflow-visible">
-                  <div className="origin-top-left scale-[0.658] sm:scale-[0.591] h-[222px] w-[158px] sm:h-[248px] sm:w-[176px]">
+                <div
+                  className="relative shrink-0 overflow-visible"
+                  style={{ width: `${targetW}px`, height: `${targetH}px` }}
+                >
+                  <div
+                    className="origin-top-left"
+                    style={{
+                      width: `${baseW}px`,
+                      height: `${baseH}px`,
+                      transform: `scale(${scale.toFixed(4)})`,
+                    }}
+                  >
                     {cardEl}
                   </div>
                 </div>
@@ -4075,6 +4107,7 @@ export const CardTable: React.FC<CardTableProps> = ({
           >
             {(() => {
               const isCompact = fanWidth < 640;
+              const innerFanWidth = Math.max(240, fanWidth - (isCompact ? 28 : 44));
               const cardW = fanWidth < 640 ? 158 : fanWidth < 960 ? 186 : fanWidth < 1180 ? 214 : 232;
               const cardH = fanWidth < 640 ? 222 : fanWidth < 960 ? 262 : fanWidth < 1180 ? 302 : 327;
               const rowSizes = partitionFanRows(
@@ -4087,8 +4120,9 @@ export const CardTable: React.FC<CardTableProps> = ({
                   {rowSizes.map((rowSize, rowIdx) => {
                     const rowSlice = spreadCardsOrdered.slice(cursor, cursor + rowSize);
                     cursor += rowSize;
-                    const layout = computeFanRowLayout(rowSlice.length, fanWidth - 16, cardW);
-                    const rowHeight = cardH + layout.maxArcDropPx + 30;
+                    const layout = computeFanRowLayout(rowSlice.length, innerFanWidth, cardW, cardH);
+                    const topOffsetPx = layout.verticalOverhangPx + 18;
+                    const rowHeight = cardH + layout.maxArcDropPx + layout.verticalOverhangPx * 2 + 28;
                     return (
                       <div
                         key={`fan-row-${rowIdx}`}
@@ -4102,8 +4136,9 @@ export const CardTable: React.FC<CardTableProps> = ({
                           return (
                             <div
                               key={`${item.card.id}-${item.drawnAt}`}
-                              className="absolute left-1/2 top-4 transition-transform duration-200 hover:!z-40 focus-within:!z-40"
+                              className="absolute left-1/2 transition-transform duration-200 hover:!z-40 focus-within:!z-40"
                               style={{
+                                top: `${topOffsetPx}px`,
                                 marginLeft: `${-cardW / 2}px`,
                                 transform: `translate3d(${tf.offsetX}px, ${tf.offsetY + (isMarked ? -6 : 0)}px, 0) rotate(${tf.rotateDeg}deg)`,
                                 zIndex: isSelected || isMarked ? 32 + localIdx : tf.zIndex,

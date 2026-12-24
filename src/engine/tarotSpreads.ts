@@ -90,13 +90,13 @@ export const TAROT_SPREADS: Record<PatternSpreadId, TarotSpreadDefinition> = {
     cardCount: 5,
     description: 'Five-point star balancing Spirit above with the four classical elements.',
     layoutMode: 'spatial',
-    spatialHeightPx: 660,
+    spatialHeightPx: 920,
     slots: [
-      { index: 0, roman: 'I', defaultLabel: 'Spirit', xPct: 50, yPct: 19 },
-      { index: 1, roman: 'II', defaultLabel: 'Water', xPct: 18, yPct: 43 },
-      { index: 2, roman: 'III', defaultLabel: 'Air', xPct: 82, yPct: 43 },
-      { index: 3, roman: 'IV', defaultLabel: 'Earth', xPct: 30, yPct: 80 },
-      { index: 4, roman: 'V', defaultLabel: 'Fire', xPct: 70, yPct: 80 },
+      { index: 0, roman: 'I', defaultLabel: 'Spirit', xPct: 50, yPct: 20 },
+      { index: 1, roman: 'II', defaultLabel: 'Water', xPct: 16, yPct: 45 },
+      { index: 2, roman: 'III', defaultLabel: 'Air', xPct: 84, yPct: 45 },
+      { index: 3, roman: 'IV', defaultLabel: 'Earth', xPct: 31, yPct: 80 },
+      { index: 4, roman: 'V', defaultLabel: 'Fire', xPct: 69, yPct: 80 },
     ],
   },
   crossroads: {
@@ -141,15 +141,15 @@ export const TAROT_SPREADS: Record<PatternSpreadId, TarotSpreadDefinition> = {
     cardCount: 7,
     description: 'Seven-card arch sweeping from past roots through advice to outcome.',
     layoutMode: 'spatial',
-    spatialHeightPx: 540,
+    spatialHeightPx: 820,
     slots: [
-      { index: 0, roman: 'I', defaultLabel: 'Past', xPct: 11, yPct: 26 },
-      { index: 1, roman: 'II', defaultLabel: 'Present', xPct: 21, yPct: 58 },
-      { index: 2, roman: 'III', defaultLabel: 'Hidden', xPct: 35, yPct: 78 },
-      { index: 3, roman: 'IV', defaultLabel: 'Obstacle', xPct: 50, yPct: 82 },
-      { index: 4, roman: 'V', defaultLabel: 'Environment', xPct: 65, yPct: 78 },
-      { index: 5, roman: 'VI', defaultLabel: 'Advice', xPct: 79, yPct: 58 },
-      { index: 6, roman: 'VII', defaultLabel: 'Outcome', xPct: 89, yPct: 26 },
+      { index: 0, roman: 'I', defaultLabel: 'Past', xPct: 11, yPct: 22 },
+      { index: 1, roman: 'II', defaultLabel: 'Present', xPct: 22, yPct: 56 },
+      { index: 2, roman: 'III', defaultLabel: 'Hidden', xPct: 36, yPct: 76 },
+      { index: 3, roman: 'IV', defaultLabel: 'Obstacle', xPct: 50, yPct: 81 },
+      { index: 4, roman: 'V', defaultLabel: 'Environment', xPct: 64, yPct: 76 },
+      { index: 5, roman: 'VI', defaultLabel: 'Advice', xPct: 78, yPct: 56 },
+      { index: 6, roman: 'VII', defaultLabel: 'Outcome', xPct: 89, yPct: 22 },
     ],
   },
   'portrait-3x3': {
@@ -180,18 +180,18 @@ export const TAROT_SPREADS: Record<PatternSpreadId, TarotSpreadDefinition> = {
     cardCount: 10,
     description: 'Ten-card classic: crossed situation center framed by a four-card staff.',
     layoutMode: 'spatial',
-    spatialHeightPx: 760,
+    spatialHeightPx: 1020,
     slots: [
       { index: 0, roman: 'I', defaultLabel: 'Present', xPct: 36, yPct: 50 },
       { index: 1, roman: 'II', defaultLabel: 'Crossing', xPct: 36, yPct: 50, rotated: true },
-      { index: 2, roman: 'III', defaultLabel: 'Above / Goal', xPct: 36, yPct: 18 },
-      { index: 3, roman: 'IV', defaultLabel: 'Below / Root', xPct: 36, yPct: 82 },
-      { index: 4, roman: 'V', defaultLabel: 'Behind', xPct: 14, yPct: 50 },
-      { index: 5, roman: 'VI', defaultLabel: 'Before', xPct: 58, yPct: 50 },
-      { index: 6, roman: 'VII', defaultLabel: 'Self', xPct: 83, yPct: 84 },
-      { index: 7, roman: 'VIII', defaultLabel: 'Environment', xPct: 83, yPct: 62 },
-      { index: 8, roman: 'IX', defaultLabel: 'Hopes & Fears', xPct: 83, yPct: 40 },
-      { index: 9, roman: 'X', defaultLabel: 'Outcome', xPct: 83, yPct: 18 },
+      { index: 2, roman: 'III', defaultLabel: 'Above / Goal', xPct: 36, yPct: 17 },
+      { index: 3, roman: 'IV', defaultLabel: 'Below / Root', xPct: 36, yPct: 83 },
+      { index: 4, roman: 'V', defaultLabel: 'Behind', xPct: 13, yPct: 50 },
+      { index: 5, roman: 'VI', defaultLabel: 'Before', xPct: 59, yPct: 50 },
+      { index: 6, roman: 'VII', defaultLabel: 'Self', xPct: 84, yPct: 86 },
+      { index: 7, roman: 'VIII', defaultLabel: 'Environment', xPct: 84, yPct: 62 },
+      { index: 8, roman: 'IX', defaultLabel: 'Hopes & Fears', xPct: 84, yPct: 38 },
+      { index: 9, roman: 'X', defaultLabel: 'Outcome', xPct: 84, yPct: 14 },
     ],
   },
   'year-wheel': {
@@ -201,23 +201,139 @@ export const TAROT_SPREADS: Record<PatternSpreadId, TarotSpreadDefinition> = {
     cardCount: 12,
     description: 'Twelve-card clock dial tracing a full cycle of months or houses.',
     layoutMode: 'spatial',
-    spatialHeightPx: 780,
+    spatialHeightPx: 1120,
     slots: [
-      { index: 0, roman: 'I', defaultLabel: 'Month I', xPct: 50, yPct: 14 },
-      { index: 1, roman: 'II', defaultLabel: 'Month II', xPct: 69, yPct: 19 },
-      { index: 2, roman: 'III', defaultLabel: 'Month III', xPct: 83, yPct: 32 },
-      { index: 3, roman: 'IV', defaultLabel: 'Month IV', xPct: 88, yPct: 50 },
-      { index: 4, roman: 'V', defaultLabel: 'Month V', xPct: 83, yPct: 68 },
-      { index: 5, roman: 'VI', defaultLabel: 'Month VI', xPct: 69, yPct: 81 },
-      { index: 6, roman: 'VII', defaultLabel: 'Month VII', xPct: 50, yPct: 86 },
-      { index: 7, roman: 'VIII', defaultLabel: 'Month VIII', xPct: 31, yPct: 81 },
-      { index: 8, roman: 'IX', defaultLabel: 'Month IX', xPct: 17, yPct: 68 },
-      { index: 9, roman: 'X', defaultLabel: 'Month X', xPct: 12, yPct: 50 },
-      { index: 10, roman: 'XI', defaultLabel: 'Month XI', xPct: 17, yPct: 32 },
-      { index: 11, roman: 'XII', defaultLabel: 'Month XII', xPct: 31, yPct: 19 },
+      { index: 0, roman: 'I', defaultLabel: 'Month I', xPct: 50, yPct: 13 },
+      { index: 1, roman: 'II', defaultLabel: 'Month II', xPct: 70, yPct: 18 },
+      { index: 2, roman: 'III', defaultLabel: 'Month III', xPct: 84, yPct: 32 },
+      { index: 3, roman: 'IV', defaultLabel: 'Month IV', xPct: 89, yPct: 50 },
+      { index: 4, roman: 'V', defaultLabel: 'Month V', xPct: 84, yPct: 68 },
+      { index: 5, roman: 'VI', defaultLabel: 'Month VI', xPct: 70, yPct: 82 },
+      { index: 6, roman: 'VII', defaultLabel: 'Month VII', xPct: 50, yPct: 87 },
+      { index: 7, roman: 'VIII', defaultLabel: 'Month VIII', xPct: 30, yPct: 82 },
+      { index: 8, roman: 'IX', defaultLabel: 'Month IX', xPct: 16, yPct: 68 },
+      { index: 9, roman: 'X', defaultLabel: 'Month X', xPct: 11, yPct: 50 },
+      { index: 10, roman: 'XI', defaultLabel: 'Month XI', xPct: 16, yPct: 32 },
+      { index: 11, roman: 'XII', defaultLabel: 'Month XII', xPct: 30, yPct: 18 },
     ],
   },
 };
+
+export interface SpatialSpreadMetrics {
+  cardWidth: number;
+  cardHeight: number;
+  canvasHeight: number;
+  compact: boolean;
+  labelGapPx: number;
+}
+
+const SPATIAL_CARD_ASPECT = 1.41;
+
+const SPATIAL_WIDTH_CAPS: Partial<Record<PatternSpreadId, { max: number; min: number }>> = {
+  pentagram: { max: 214, min: 118 },
+  horseshoe: { max: 166, min: 90 },
+  'celtic-cross': { max: 148, min: 92 },
+  'year-wheel': { max: 130, min: 84 },
+};
+
+/**
+ * Computes mathematically guaranteed non-clipping card dimensions and canvas height
+ * for spatial Tarot spreads at any measured container width.
+ */
+export function computeSpatialSpreadMetrics(
+  spreadId: PatternSpreadId,
+  containerWidthPx: number
+): SpatialSpreadMetrics {
+  const def = TAROT_SPREADS[spreadId];
+  const width = Math.max(600, containerWidthPx);
+  const caps = SPATIAL_WIDTH_CAPS[spreadId] ?? { max: 180, min: 96 };
+
+  const edgeMarginX = 20;
+  const edgeMarginY = 30;
+  let maxCardW = caps.max;
+
+  const isIntentionallyCrossed = (a: SpreadSlotSpec, b: SpreadSlotSpec) =>
+    spreadId === 'celtic-cross' &&
+    ((a.index === 0 && b.index === 1) || (a.index === 1 && b.index === 0));
+
+  // 1. Clamp cardWidth against left & right canvas edges for every slot
+  for (const slot of def.slots) {
+    const xFrac = (slot.xPct ?? 50) / 100;
+    const minEdgeDist = Math.min(xFrac, 1 - xFrac) * width - edgeMarginX;
+    if (minEdgeDist <= 0) continue;
+    const widthFactor = slot.rotated ? SPATIAL_CARD_ASPECT : 1;
+    maxCardW = Math.min(maxCardW, (minEdgeDist * 2) / widthFactor);
+  }
+
+  // 2. Clamp cardWidth against horizontally adjacent slots sharing similar vertical bands
+  for (let i = 0; i < def.slots.length; i++) {
+    const a = def.slots[i];
+    for (let j = i + 1; j < def.slots.length; j++) {
+      const b = def.slots[j];
+      if (isIntentionallyCrossed(a, b)) continue;
+      const dxPct = Math.abs((a.xPct ?? 50) - (b.xPct ?? 50));
+      const dyPct = Math.abs((a.yPct ?? 50) - (b.yPct ?? 50));
+      if (dxPct < 1) continue;
+      // Only constrain horizontally when slots sit on a similar row (or diagonal horseshoe/wheel shoulders)
+      if (dyPct <= 14) {
+        const dxPx = (dxPct / 100) * width - 14;
+        const factorSum = ((a.rotated ? SPATIAL_CARD_ASPECT : 1) + (b.rotated ? SPATIAL_CARD_ASPECT : 1)) / 2;
+        if (dxPx > 0) {
+          maxCardW = Math.min(maxCardW, dxPx / factorSum);
+        }
+      }
+    }
+  }
+
+  const cardWidth = Math.max(74, Math.min(caps.max, Math.floor(maxCardW)));
+  const cardHeight = Math.round(cardWidth * SPATIAL_CARD_ASPECT);
+  const compact = cardWidth < 156;
+  const labelGapPx = compact ? 8 : 10;
+  // Reserve enough label height for both display text and active "Edit Labels" input
+  const labelBlockPx = 28;
+  const slotTotalH = cardHeight + labelGapPx + labelBlockPx;
+
+  const getSlotHalfW = (s: SpreadSlotSpec) => ((s.rotated ? cardHeight : cardWidth) / 2);
+  // Note: Card II in Celtic Cross is rotated 90° and renders its label below with translate-y-4 (16px)
+  const getSlotHalfH = (s: SpreadSlotSpec) =>
+    s.rotated ? cardWidth / 2 + 24 + labelBlockPx : slotTotalH / 2;
+
+  // 3. Solve minimum canvas height guaranteeing top/bottom edge clearance & non-overlap
+  let requiredHeight = 520;
+  for (const slot of def.slots) {
+    const yFrac = (slot.yPct ?? 50) / 100;
+    const halfH = getSlotHalfH(slot);
+    if (yFrac > 0) {
+      requiredHeight = Math.max(requiredHeight, (halfH + edgeMarginY) / yFrac);
+    }
+    if (yFrac < 1) {
+      requiredHeight = Math.max(requiredHeight, (halfH + edgeMarginY) / (1 - yFrac));
+    }
+  }
+
+  for (let i = 0; i < def.slots.length; i++) {
+    const a = def.slots[i];
+    for (let j = i + 1; j < def.slots.length; j++) {
+      const b = def.slots[j];
+      if (isIntentionallyCrossed(a, b)) continue;
+      const dxPx = (Math.abs((a.xPct ?? 50) - (b.xPct ?? 50)) / 100) * width;
+      const dyFrac = Math.abs((a.yPct ?? 50) - (b.yPct ?? 50)) / 100;
+      const minHorizontalSep = getSlotHalfW(a) + getSlotHalfW(b) + 10;
+      if (dxPx < minHorizontalSep && dyFrac >= 0.12) {
+        const minVerticalSep = getSlotHalfH(a) + getSlotHalfH(b) + 14;
+        requiredHeight = Math.max(requiredHeight, minVerticalSep / dyFrac);
+      }
+    }
+  }
+
+  return {
+    cardWidth,
+    cardHeight,
+    canvasHeight: Math.ceil(requiredHeight),
+    compact,
+    labelGapPx,
+  };
+}
 
 export const PATTERN_SPREAD_LIST: readonly TarotSpreadDefinition[] = PATTERN_SPREAD_IDS.map(
   (id) => TAROT_SPREADS[id]
