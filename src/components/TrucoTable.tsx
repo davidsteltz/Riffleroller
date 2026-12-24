@@ -185,6 +185,7 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
   const [copiedCode, setCopiedCode] = useState(false);
   const [customHandOrder, setCustomHandOrder] = useState<string[]>([]);
   const [dragCardId, setDragCardId] = useState<string | null>(null);
+  const [trickDropHover, setTrickDropHover] = useState(false);
   const [peekCardId, setPeekCardId] = useState<string | null>(null);
   const [actionBusy, setActionBusy] = useState(false);
   const peekTimerRef = useRef<number | null>(null);
@@ -784,8 +785,41 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
                 {seatByPos.left && renderOpponentSeat(seatByPos.left, true)}
               </div>
 
-              {/* Center Baza / Trick Stage */}
-              <div className="relative flex min-h-[168px] flex-col items-center justify-center gap-3 rounded-2xl border border-[#C89B54]/22 bg-black/22 px-3 py-4">
+              {/* Center Baza / Trick Stage (accepts dragged card drops when it is your turn) */}
+              <div
+                onDragOver={(e) => {
+                  if (!isMyTurn || actionBusy || !dragCardId) return;
+                  e.preventDefault();
+                  e.dataTransfer.dropEffect = 'move';
+                  if (!trickDropHover) setTrickDropHover(true);
+                }}
+                onDragLeave={(e) => {
+                  if (!e.currentTarget.contains(e.relatedTarget as Node | null) && trickDropHover) {
+                    setTrickDropHover(false);
+                  }
+                }}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  const droppedCardId = dragCardId || e.dataTransfer.getData('text/plain');
+                  setTrickDropHover(false);
+                  setDragCardId(null);
+                  if (droppedCardId && isMyTurn && !actionBusy) {
+                    void dispatchAction({ kind: 'play', cardId: droppedCardId });
+                  }
+                }}
+                className={`relative flex min-h-[168px] flex-col items-center justify-center gap-3 rounded-2xl border px-3 py-4 transition-all ${
+                  trickDropHover
+                    ? 'border-[#F4D898] bg-[#C89B54]/20 ring-2 ring-[#F4D898]/85 shadow-[inset_0_0_28px_rgba(244,216,152,0.18)]'
+                    : dragCardId && isMyTurn
+                      ? 'border-dashed border-[#D4AB60]/70 bg-[#C89B54]/10'
+                      : 'border-[#C89B54]/22 bg-black/22'
+                }`}
+              >
+                {dragCardId && isMyTurn && (
+                  <span className="pointer-events-none absolute -top-2.5 left-1/2 -translate-x-1/2 rounded border border-[#D4AB60]/75 bg-[#0B0B0D]/92 px-2 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#F4D898]">
+                    {trickDropHover ? 'Release to Play' : 'Drop Here to Play'}
+                  </span>
+                )}
                 {state.completedTricks.length > 0 && (
                   <div className="flex items-center gap-2">
                     {[0, 1, 2].map((idx) => {
@@ -1008,12 +1042,19 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
                     draggable
                     disabled={!isMyTurn || actionBusy}
                     aria-label={`${getTrucoCardLabel(card)}${isMyTurn ? ' — click to play, drag to reorder' : ''}`}
-                    onDragStart={() => setDragCardId(card.id)}
+                    onDragStart={(e) => {
+                      e.dataTransfer.setData('text/plain', card.id);
+                      e.dataTransfer.effectAllowed = 'move';
+                      setDragCardId(card.id);
+                    }}
                     onDragOver={(e) => {
                       e.preventDefault();
                       if (dragCardId && dragCardId !== card.id) moveHandCard(dragCardId, card.id);
                     }}
-                    onDragEnd={() => setDragCardId(null)}
+                    onDragEnd={() => {
+                      setDragCardId(null);
+                      setTrickDropHover(false);
+                    }}
                     onPointerDown={() => startPeek(card.id)}
                     onPointerUp={endPeek}
                     onPointerCancel={endPeek}
@@ -1046,7 +1087,7 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
               })}
             </div>
             <p className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#C6C0B4]">
-              {isMyTurn ? 'Tap a card to play · Drag to arrange' : 'Drag cards to arrange · Hold to peek'}
+              {isMyTurn ? 'Tap or drag a card to the felt to play · Drag sideways to arrange' : 'Drag cards to arrange · Hold to peek'}
             </p>
           </div>
 

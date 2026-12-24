@@ -1650,6 +1650,146 @@ class TactileSoundEngine {
     latchOsc.stop(latchTime + 0.032);
     tickSrc.start(latchTime, Math.random() * 0.65, 0.016);
   }
+
+  /**
+   * Celebratory vintage steam locomotive chime for going out in Mexican Train:
+   * rhythmic chuffing puffs, two-blast brass steam whistle chord, station bell ding-ding,
+   * and a soft pressure-release hiss. Pure zero-asset Web Audio synthesis.
+   */
+  public playSteamTrainCelebration() {
+    const ctx = this.ensureContext();
+    if (!ctx || !this.linenNoiseBuffer || !this.crispNoiseBuffer) return;
+
+    const now = ctx.currentTime;
+    const master = ctx.createGain();
+    master.gain.setValueAtTime(0.88, now);
+    const cleanup = this.routeBinaural(ctx, master, 0, 0.92);
+
+    // 1. Rhythmic steam chug puffs (6 bursts accelerating gently)
+    const chugTimes = [0.0, 0.24, 0.45, 0.64, 0.81, 0.97];
+    chugTimes.forEach((offset, idx) => {
+      const t = now + offset;
+      const src = ctx.createBufferSource();
+      src.buffer = this.linenNoiseBuffer!;
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(420 + idx * 45, t);
+      bp.Q.setValueAtTime(1.15, t);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(0.11 + idx * 0.012, t + 0.025);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+      src.connect(bp);
+      bp.connect(g);
+      g.connect(master);
+      src.start(t, (idx * 0.19) % 0.8, 0.18);
+    });
+
+    // 2. Classic warm brass steam whistle chord (F#4 - A#4 - C#5 - F#5) — two joyful blasts
+    const whistleFreqs = [369.99, 466.16, 554.37, 739.99];
+    const blasts: Array<{ start: number; dur: number; peak: number }> = [
+      { start: 0.14, dur: 0.46, peak: 0.085 },
+      { start: 0.72, dur: 0.88, peak: 0.095 },
+    ];
+
+    blasts.forEach(({ start, dur, peak }) => {
+      const t0 = now + start;
+      const blastBus = ctx.createGain();
+      blastBus.gain.setValueAtTime(0.0001, t0);
+      blastBus.gain.linearRampToValueAtTime(peak, t0 + 0.065);
+      blastBus.gain.setValueAtTime(peak * 0.92, t0 + dur - 0.16);
+      blastBus.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(1950, t0);
+      lp.Q.setValueAtTime(0.7, t0);
+      blastBus.connect(lp);
+      lp.connect(master);
+
+      whistleFreqs.forEach((f, idx) => {
+        const osc = ctx.createOscillator();
+        osc.type = idx % 2 === 0 ? 'triangle' : 'sine';
+        // Gentle steam pressure scoop on attack & soft droop on release
+        osc.frequency.setValueAtTime(f * 0.975, t0);
+        osc.frequency.exponentialRampToValueAtTime(f * (1 + (idx - 1.5) * 0.0018), t0 + 0.09);
+        osc.frequency.setValueAtTime(f * (1 + (idx - 1.5) * 0.0018), t0 + dur - 0.14);
+        osc.frequency.exponentialRampToValueAtTime(f * 0.968, t0 + dur);
+        const og = ctx.createGain();
+        og.gain.setValueAtTime(idx === 0 ? 0.42 : idx === 1 ? 0.34 : idx === 2 ? 0.24 : 0.14, t0);
+        osc.connect(og);
+        og.connect(blastBus);
+        osc.start(t0);
+        osc.stop(t0 + dur + 0.02);
+      });
+
+      // Soft airy steam breath layer riding the whistle chord
+      const air = ctx.createBufferSource();
+      air.buffer = this.crispNoiseBuffer!;
+      const airBp = ctx.createBiquadFilter();
+      airBp.type = 'bandpass';
+      airBp.frequency.setValueAtTime(1650, t0);
+      airBp.Q.setValueAtTime(2.4, t0);
+      const airG = ctx.createGain();
+      airG.gain.setValueAtTime(0.0001, t0);
+      airG.gain.linearRampToValueAtTime(0.036, t0 + 0.05);
+      airG.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      air.connect(airBp);
+      airBp.connect(airG);
+      airG.connect(master);
+      air.start(t0, Math.random() * 0.3, dur + 0.02);
+    });
+
+    // 3. Brass station bell ding-ding
+    const bellHits = [1.58, 1.96];
+    bellHits.forEach((offset, idx) => {
+      const tb = now + offset;
+      const partials: Array<[number, number, number]> = [
+        [1046.5, 0.06, 0.62],
+        [2093.0, 0.03, 0.42],
+        [2793.8, 0.018, 0.28],
+      ];
+      partials.forEach(([freq, amp, decay]) => {
+        const osc = ctx.createOscillator();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, tb);
+        const bg = ctx.createGain();
+        bg.gain.setValueAtTime(0.0001, tb);
+        bg.gain.linearRampToValueAtTime(amp * (idx === 1 ? 0.85 : 1), tb + 0.004);
+        bg.gain.exponentialRampToValueAtTime(0.0001, tb + decay);
+        osc.connect(bg);
+        bg.connect(master);
+        osc.start(tb);
+        osc.stop(tb + decay + 0.03);
+      });
+    });
+
+    // 4. Final pressure-release steam hiss
+    const hissStart = now + 1.52;
+    const hissDur = 1.08;
+    const hiss = ctx.createBufferSource();
+    hiss.buffer = this.linenNoiseBuffer;
+    const hissHp = ctx.createBiquadFilter();
+    hissHp.type = 'highpass';
+    hissHp.frequency.setValueAtTime(2200, hissStart);
+    const hissG = ctx.createGain();
+    hissG.gain.setValueAtTime(0.0001, hissStart);
+    hissG.gain.linearRampToValueAtTime(0.048, hissStart + 0.08);
+    hissG.gain.exponentialRampToValueAtTime(0.0001, hissStart + hissDur);
+    hiss.connect(hissHp);
+    hissHp.connect(hissG);
+    hissG.connect(master);
+    hiss.start(hissStart, 0.1, hissDur + 0.05);
+
+    window.setTimeout(() => {
+      try {
+        master.disconnect();
+      } catch {
+        // Ignore
+      }
+      cleanup();
+    }, 2800);
+  }
 }
 
 export const soundEngine = new TactileSoundEngine();

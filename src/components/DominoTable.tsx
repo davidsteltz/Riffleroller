@@ -144,6 +144,8 @@ export const DominoTable: React.FC<DominoTableProps> = ({
   const [snapPreview, setSnapPreview] = useState<DominoSnapCandidate | null>(null);
   const [draggingTileId, setDraggingTileId] = useState<string | null>(null);
   const [draggingRackTileId, setDraggingRackTileId] = useState<string | null>(null);
+  const [rackDropOnFelt, setRackDropOnFelt] = useState<boolean>(false);
+  const rackDropOnFeltRef = useRef<boolean>(false);
   const [rackInvertedIds, setRackInvertedIds] = useState<Record<string, boolean>>({});
   const [drawMenuOpen, setDrawMenuOpen] = useState<boolean>(false);
 
@@ -481,6 +483,61 @@ export const DominoTable: React.FC<DominoTableProps> = ({
       hapticsEngine.pulseDominoSnap();
     },
     [rackInvertedIds]
+  );
+
+  // Place a rack tile at a specific dropped tabletop coordinate (supports smart snap)
+  const handleDropFromRackAt = useCallback(
+    (tileId: string, logicalX: number, logicalY: number) => {
+      let played = false;
+      setTableState((prev) => {
+        const seat = prev.activeSeat;
+        const rack = prev.racks[seat];
+        const tile = rack.find((t) => t.id === tileId);
+        if (!tile) return prev;
+        played = true;
+
+        const nextRack = rack.filter((t) => t.id !== tileId);
+        const pos = clampBoardPosition(logicalX, logicalY);
+        const isInvertedOnRack = Boolean(rackInvertedIds[tile.id]);
+        const placed: BoardDominoTile = {
+          tile,
+          x: pos.x,
+          y: pos.y,
+          rotation: isDoubleTile(tile) ? 0 : isInvertedOnRack ? 270 : 90,
+          faceUp: true,
+          posture: 'flat',
+          z: prev.nextZ,
+          ownerSeat: seat,
+          isEngine: prev.board.length === 0 && prev.scoringMode === 'mexican-train' && isDoubleTile(tile),
+        };
+
+        if (prev.smartSnap && prev.board.length > 0) {
+          const cand = findBestDominoSnap(placed, prev.board, { snapRadius: 68 });
+          if (cand && cand.pipMatch) {
+            placed.x = cand.x;
+            placed.y = cand.y;
+            placed.rotation = cand.rotation;
+          }
+        }
+
+        setSelectedTileId(tile.id);
+        return {
+          ...prev,
+          racks: {
+            ...prev.racks,
+            [seat]: nextRack,
+          },
+          board: [...prev.board, placed],
+          nextZ: prev.nextZ + 1,
+        };
+      });
+
+      if (played) {
+        soundEngine.playDominoClack(getPanFromX(logicalX), 0.85, stateRef.current.finishId);
+        hapticsEngine.pulseDominoSnap();
+      }
+    },
+    [getPanFromX, rackInvertedIds]
   );
 
   // Selected tile manipulation helpers
@@ -1229,6 +1286,21 @@ export const DominoTable: React.FC<DominoTableProps> = ({
       rd.tiltDeg = Math.max(-6.5, Math.min(6.5, rd.tiltDeg * 0.68 + stepX * 0.42));
       syncDraggedTileVisual();
 
+      const feltRect = arenaRef.current?.getBoundingClientRect();
+      const overFelt = Boolean(
+        feltRect &&
+          ev.clientX >= feltRect.left &&
+          ev.clientX <= feltRect.right &&
+          ev.clientY >= feltRect.top &&
+          ev.clientY <= feltRect.bottom
+      );
+      if (overFelt !== rackDropOnFeltRef.current) {
+        rackDropOnFeltRef.current = overFelt;
+        setRackDropOnFelt(overFelt);
+        if (overFelt) hapticsEngine.pulseDominoClack(0.2);
+      }
+      if (overFelt) return;
+
       const now = performance.now();
       if (now - rd.lastSwapAt < 55) return;
 
@@ -1303,7 +1375,22 @@ export const DominoTable: React.FC<DominoTableProps> = ({
 
       rackDragCleanupRef.current?.();
 
-      if (rd.moved) {
+      const droppedOnFelt = rackDropOnFeltRef.current;
+      rackDropOnFeltRef.current = false;
+      setRackDropOnFelt(false);
+
+      if (rd.moved && droppedOnFelt) {
+        const pt = toLogicalCoords(ev.clientX, ev.clientY);
+        const btnEl = rackButtonRefs.current.get(rd.tileId);
+        if (btnEl) {
+          btnEl.style.transition = '';
+          btnEl.style.transform = '';
+        }
+        handleDropFromRackAt(rd.tileId, pt.x, pt.y);
+        window.setTimeout(() => {
+          suppressRackClickRef.current = false;
+        }, 60);
+      } else if (rd.moved) {
         const finalOffset = syncDraggedTileVisual();
         if (finalOffset) {
           rackDropSettleRef.current = {
@@ -1728,10 +1815,19 @@ export const DominoTable: React.FC<DominoTableProps> = ({
           onContextMenu={(e) => {
             if (toolMode === 'trace') e.preventDefault();
           }}
-          className={`relative w-full aspect-[1000/560] min-h-[270px] overflow-hidden rounded-xl border border-[#C89B54]/30 shadow-[inset_0_8px_28px_rgba(0,0,0,0.44)] touch-none select-none ${
+          className={`relative w-full aspect-[1000/560] min-h-[270px] overflow-hidden rounded-xl border shadow-[inset_0_8px_28px_rgba(0,0,0,0.44)] transition-all touch-none select-none ${
+            rackDropOnFelt
+              ? 'border-[#F4D898] ring-2 ring-[#F4D898]/80 shadow-[inset_0_0_40px_rgba(244,216,152,0.18)]'
+              : 'border-[#C89B54]/30'
+          } ${
             toolMode === 'trace' ? 'cursor-crosshair' : 'cursor-default'
           }`}
         >
+          {rackDropOnFelt && (
+            <span className="pointer-events-none absolute left-1/2 top-3 z-30 -translate-x-1/2 rounded border border-[#D4AB60]/80 bg-[#0B0B0D]/92 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-[#F4D898] shadow">
+              Release to Place Tile
+            </span>
+          )}
           {/* Faint inlaid table registration reticle */}
           <svg
             aria-hidden="true"
@@ -2272,9 +2368,9 @@ export const DominoTable: React.FC<DominoTableProps> = ({
                   );
                 })}
               </div>
-              {activeRack.length >= 2 && (
+              {activeRack.length >= 1 && (
                 <p className="text-[11px] text-[#A89E8B]">
-                  Drag tiles to arrange your hand (Shift+←/→ with keyboard) · Right-click or R to turn a tile 180° · Tap to play
+                  Tap or drag a tile onto the felt to play · Drag sideways to arrange (Shift+←/→) · Right-click or R to turn 180°
                 </p>
               )}
             </div>

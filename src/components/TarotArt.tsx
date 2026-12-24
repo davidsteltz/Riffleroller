@@ -1,8 +1,13 @@
 import React, { useId, useState } from 'react';
 import type { PlayingCard } from '../engine/decks';
-import tarotCourtArt from '../assets/images/tarot_court_woodcut_1797874138395.webp';
 import tarotMajorSolarArt from '../assets/images/tarot_major_solar_woodcut_1797874141772.webp';
 import tarotMajorLunarArt from '../assets/images/tarot_major_lunar_woodcut_1797874142421.webp';
+import tarotKingWandsArt from '../assets/images/tarot_king_wands_1798070286394.webp';
+import tarotMajorFoolArt from '../assets/images/tarot_major_fool_1798070285382.webp';
+import tarotMajorMagicianArt from '../assets/images/tarot_major_magician_1798070289064.webp';
+import tarotMajorPriestessArt from '../assets/images/tarot_major_priestess_1798070286044.webp';
+import tarotMajorHermitArt from '../assets/images/tarot_major_hermit_1798070287480.webp';
+import tarotMajorDeathArt from '../assets/images/tarot_major_death_1798070286970.webp';
 import tarotPageWandsArt from '../assets/images/tarot_page_wands_1797877353861.webp';
 import tarotKnightWandsArt from '../assets/images/tarot_knight_wands_1797877354480.webp';
 import tarotQueenWandsArt from '../assets/images/tarot_queen_wands_1797877355553.webp';
@@ -56,7 +61,7 @@ const TAROT_COURT_PORTRAITS: Record<
     11: { src: tarotPageWandsArt, fitClass: 'object-cover object-center scale-[1.06] origin-[50%_62%] brightness-[1.02] contrast-[1.05]' },
     12: { src: tarotKnightWandsArt, fitClass: 'object-cover object-center scale-[1.06] origin-[50%_38%] brightness-[1.02] contrast-[1.06]' },
     13: { src: tarotQueenWandsArt, fitClass: 'object-cover object-center scale-[1.05] origin-[50%_60%] brightness-[1.02] contrast-[1.05]' },
-    14: { src: tarotCourtArt, hasBakedFrame: true, fitClass: 'object-cover object-center scale-[1.15] origin-[50%_52%] sepia-[0.08] contrast-[1.06]' },
+    14: { src: tarotKingWandsArt, fitClass: 'object-cover object-center scale-[1.03] origin-[50%_55%] brightness-[1.02] contrast-[1.05]' },
   },
   Cups: {
     11: { src: tarotPageCupsArt, fitClass: 'object-cover object-center scale-[1.06] origin-[50%_55%] brightness-[1.02] contrast-[1.05]' },
@@ -79,6 +84,36 @@ const TAROT_COURT_PORTRAITS: Record<
 };
 
 export const LUNAR_MAJOR_INDICES = new Set([2, 5, 9, 12, 13, 14, 15, 16, 17, 18, 20]);
+
+const TAROT_MAJOR_CHARACTER_PLATES: Partial<
+  Record<number, { src: string; imgClassName: string; windowClassName: string }>
+> = {
+  0: {
+    src: tarotMajorFoolArt,
+    windowClassName: 'top-[59.5%] h-[42%] w-[53%] rounded-full',
+    imgClassName: 'h-full w-full object-cover object-center scale-[1.12] origin-[50%_48%] brightness-[1.03] contrast-[1.06]',
+  },
+  1: {
+    src: tarotMajorMagicianArt,
+    windowClassName: 'top-[59.5%] h-[42%] w-[53%] rounded-full',
+    imgClassName: 'h-full w-full object-cover object-center scale-[1.08] origin-[50%_42%] brightness-[1.03] contrast-[1.06]',
+  },
+  2: {
+    src: tarotMajorPriestessArt,
+    windowClassName: 'top-[62%] h-[50%] w-[47%] rounded-t-[999px] rounded-b-[4px]',
+    imgClassName: 'h-full w-full object-cover object-top scale-[1.18] origin-[50%_30%] brightness-[1.03] contrast-[1.06]',
+  },
+  9: {
+    src: tarotMajorHermitArt,
+    windowClassName: 'top-[62%] h-[50%] w-[47%] rounded-t-[999px] rounded-b-[4px]',
+    imgClassName: 'h-full w-full object-cover object-center scale-[1.14] origin-[50%_45%] brightness-[1.03] contrast-[1.06]',
+  },
+  13: {
+    src: tarotMajorDeathArt,
+    windowClassName: 'top-[62%] h-[50%] w-[47%] rounded-t-[999px] rounded-b-[4px]',
+    imgClassName: 'h-full w-full object-cover object-center scale-[1.30] origin-[50%_44%] brightness-[1.03] contrast-[1.08]',
+  },
+};
 
 const TAROT_SUIT_META: Record<
   string,
@@ -1072,11 +1107,12 @@ export const TarotIllustration: React.FC<{ card: PlayingCard }> = ({ card }) => 
     );
   }
 
-  // Major Arcana: solar or lunar gothic woodcut plate with richly framed esoteric medallion centered in open window
+  // Major Arcana: solar or lunar gothic woodcut plate with bespoke character engraving (or esoteric medallion fallback)
   const isLunar = LUNAR_MAJOR_INDICES.has(card.numericValue);
   const plateSrc = isLunar ? tarotMajorLunarArt : tarotMajorSolarArt;
   const emblemInk = isLunar ? '#14223E' : '#3B250B';
   const sealStroke = isLunar ? '#2A3F68' : '#8A6321';
+  const characterPlate = TAROT_MAJOR_CHARACTER_PLATES[card.numericValue];
 
   return (
     <div
@@ -1093,33 +1129,49 @@ export const TarotIllustration: React.FC<{ card: PlayingCard }> = ({ card }) => 
           className="h-full w-full object-cover scale-[1.07] sepia-[0.06] contrast-[1.05] mix-blend-multiply select-none pointer-events-none"
         />
       )}
-      {/* Double-inked woodcut medallion seal & bold esoteric emblem seated inside the open cathedral window */}
-      <div
-        className={`pointer-events-none absolute left-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center ${
-          isLunar ? 'top-[62%]' : 'top-[60%]'
-        }`}
-      >
-        <svg
-          viewBox="0 0 92 92"
-          className={isLunar ? 'h-[64px] w-[64px] sm:h-[72px] sm:w-[72px]' : 'h-[58px] w-[58px] sm:h-[66px] sm:w-[66px]'}
-          style={{ color: emblemInk }}
-          aria-hidden="true"
+      {characterPlate && !imgError ? (
+        <div
+          className={`pointer-events-none absolute left-1/2 -translate-x-1/2 -translate-y-1/2 overflow-hidden ${characterPlate.windowClassName}`}
         >
-          {/* Engraved woodcut compass seal uniting the central emblem with the dense border crosshatching */}
-          <circle cx="46" cy="46" r="42" fill="#F8F0DF" opacity="0.62" stroke={sealStroke} strokeWidth="1.25" />
-          <circle cx="46" cy="46" r="37.5" fill="none" stroke={sealStroke} strokeWidth="0.9" strokeDasharray="2.5 2.5" opacity="0.88" />
-          <path
-            d="M46 2 V7 M46 85 V90 M2 46 H7 M85 46 H90"
-            stroke={sealStroke}
-            strokeWidth="1.35"
-            strokeLinecap="round"
-            opacity="0.85"
+          <img
+            src={characterPlate.src}
+            alt=""
+            aria-hidden="true"
+            loading={imageLoading}
+            decoding="async"
+            referrerPolicy="no-referrer"
+            className={`${characterPlate.imgClassName} mix-blend-multiply select-none pointer-events-none`}
           />
-          <g transform="translate(6, 6) scale(1)">
-            {renderMajorEmblem(card.numericValue)}
-          </g>
-        </svg>
-      </div>
+        </div>
+      ) : (
+        /* Double-inked woodcut medallion seal & bold esoteric emblem seated inside the open cathedral window */
+        <div
+          className={`pointer-events-none absolute left-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center ${
+            isLunar ? 'top-[62%]' : 'top-[60%]'
+          }`}
+        >
+          <svg
+            viewBox="0 0 92 92"
+            className={isLunar ? 'h-[64px] w-[64px] sm:h-[72px] sm:w-[72px]' : 'h-[58px] w-[58px] sm:h-[66px] sm:w-[66px]'}
+            style={{ color: emblemInk }}
+            aria-hidden="true"
+          >
+            {/* Engraved woodcut compass seal uniting the central emblem with the dense border crosshatching */}
+            <circle cx="46" cy="46" r="42" fill="#F8F0DF" opacity="0.62" stroke={sealStroke} strokeWidth="1.25" />
+            <circle cx="46" cy="46" r="37.5" fill="none" stroke={sealStroke} strokeWidth="0.9" strokeDasharray="2.5 2.5" opacity="0.88" />
+            <path
+              d="M46 2 V7 M46 85 V90 M2 46 H7 M85 46 H90"
+              stroke={sealStroke}
+              strokeWidth="1.35"
+              strokeLinecap="round"
+              opacity="0.85"
+            />
+            <g transform="translate(6, 6) scale(1)">
+              {renderMajorEmblem(card.numericValue)}
+            </g>
+          </svg>
+        </div>
+      )}
     </div>
   );
 };

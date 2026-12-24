@@ -198,6 +198,7 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
   const [handHistory, setHandHistory] = useState<EuchreHandSummary[]>([]);
   const [customHandOrder, setCustomHandOrder] = useState<string[]>([]);
   const [draggingCardId, setDraggingCardId] = useState<string | null>(null);
+  const [trickDropHover, setTrickDropHover] = useState(false);
   const [peekCardId, setPeekCardId] = useState<string | null>(null);
 
   const lastLoggedHandRef = useRef<string | null>(null);
@@ -207,6 +208,13 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
   const lastHandOrderKeyRef = useRef<string | null>(null);
   const rulesModalRef = useRef<HTMLDivElement | null>(null);
   const handContainerRef = useRef<HTMLDivElement | null>(null);
+  const trickArenaRef = useRef<HTMLDivElement | null>(null);
+  const trickDropHoverRef = useRef(false);
+  const playDropInfoRef = useRef<{
+    canPlay: boolean;
+    legalIds: Set<string>;
+    onPlay: (card: PlayingCard) => void;
+  }>({ canPlay: false, legalIds: new Set(), onPlay: () => {} });
   const handSlotRefs = useRef<Map<string, HTMLDivElement>>(new Map());
   const handButtonRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
   const handFlipRectsRef = useRef<Map<string, DOMRect>>(new Map());
@@ -643,6 +651,25 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
         hd.tiltDeg = Math.max(-6.5, Math.min(6.5, hd.tiltDeg * 0.68 + stepX * 0.42));
         syncDraggedCardVisual();
 
+        // Check if dragging a legal card onto the center trick / felt arena to play it
+        const arenaRect = trickArenaRef.current?.getBoundingClientRect();
+        const dropInfo = playDropInfoRef.current;
+        const canDropThisCard = dropInfo.canPlay && dropInfo.legalIds.has(hd.cardId);
+        const overArena = Boolean(
+          canDropThisCard &&
+            arenaRect &&
+            ev.clientX >= arenaRect.left - 18 &&
+            ev.clientX <= arenaRect.right + 18 &&
+            ev.clientY >= arenaRect.top - 12 &&
+            ev.clientY <= arenaRect.bottom + 18
+        );
+        if (overArena !== trickDropHoverRef.current) {
+          trickDropHoverRef.current = overArena;
+          setTrickDropHover(overArena);
+          if (overArena) hapticsEngine.pulseCardTap();
+        }
+        if (overArena) return;
+
         const now = performance.now();
         if (now - hd.lastSwapAt < 65) return;
 
@@ -682,7 +709,25 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
         }
         setPeekCardId(null);
 
-        if (hd.moved) {
+        const droppedOnArena = trickDropHoverRef.current;
+        trickDropHoverRef.current = false;
+        setTrickDropHover(false);
+
+        if (hd.moved && droppedOnArena) {
+          const dropInfo = playDropInfoRef.current;
+          const cardObj = bottomHandRef.current.find((c) => c.id === hd.cardId);
+          const btnEl = handButtonRefs.current.get(hd.cardId);
+          if (btnEl) {
+            btnEl.style.transition = '';
+            btnEl.style.transform = '';
+          }
+          if (cardObj && dropInfo.canPlay && dropInfo.legalIds.has(cardObj.id)) {
+            dropInfo.onPlay(cardObj);
+          }
+          window.setTimeout(() => {
+            suppressCardClickRef.current = false;
+          }, 80);
+        } else if (hd.moved) {
           const finalOffset = syncDraggedCardVisual();
           if (finalOffset) {
             handDropSettleRef.current = {
@@ -1519,6 +1564,11 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
   const isBottomPlayingTurn =
     isMyTurn &&
     (state.phase === 'playing' || (state.phase === 'dealer_discard' && state.dealer === myCanonicalSeat));
+  playDropInfoRef.current = {
+    canPlay: isBottomPlayingTurn,
+    legalIds: legalPlayIds,
+    onPlay: handlePlayerCardAction,
+  };
 
   const topSeat = getCanonicalSeatAtView('top', myCanonicalSeat);
   const leftSeat = getCanonicalSeatAtView('left', myCanonicalSeat);
@@ -1867,12 +1917,30 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
 
             {/* Center Trick & Bidding Arena */}
             <div
-              className="order-3 col-span-2 flex min-h-[250px] sm:min-h-[300px] flex-col items-center justify-center rounded-2xl border px-3 py-4 sm:px-5 sm:py-5 md:order-2 md:col-span-1"
+              ref={trickArenaRef}
+              className={`relative order-3 col-span-2 flex min-h-[250px] sm:min-h-[300px] flex-col items-center justify-center rounded-2xl border px-3 py-4 sm:px-5 sm:py-5 transition-all md:order-2 md:col-span-1 ${
+                trickDropHover
+                  ? 'ring-2 ring-[#F4D898] shadow-[inset_0_0_34px_rgba(244,216,152,0.2)]'
+                  : draggingCardId && isBottomPlayingTurn && legalPlayIds.has(draggingCardId)
+                    ? 'ring-1 ring-dashed ring-[#D4AB60]/70'
+                    : ''
+              }`}
               style={{
                 backgroundColor: themeConfig.arenaInnerBg,
-                borderColor: themeConfig.accentBorder,
+                borderColor: trickDropHover ? '#F4D898' : themeConfig.accentBorder,
               }}
             >
+              {draggingCardId && isBottomPlayingTurn && legalPlayIds.has(draggingCardId) && (
+                <span className="pointer-events-none absolute -top-2.5 left-1/2 z-20 -translate-x-1/2 whitespace-nowrap rounded border border-[#D4AB60]/80 bg-[#0B0B0D]/94 px-2.5 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#F4D898] shadow">
+                  {trickDropHover
+                    ? state.phase === 'dealer_discard'
+                      ? 'Release to Discard'
+                      : 'Release to Play'
+                    : state.phase === 'dealer_discard'
+                      ? 'Drop Here to Discard'
+                      : 'Drop Here to Play'}
+                </span>
+              )}
               {/* 1. Round 1 Bidding: Kitty + Turn-Up Card */}
               {state.phase === 'bidding_r1' && state.upcard && (
                 <div className="flex flex-col items-center gap-4 text-center">
@@ -2263,7 +2331,7 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
 
       {/* Quiet Keyboard & Rules Strip */}
       <p className="text-center text-[11px] text-[#B9C8C0]">
-        Hold any card to peek · Drag to reorder (Shift+←/→) · Keys: 1–6 play · ← / → select · P pass · Enter confirm
+        Tap or drag a card up to the felt to play · Drag sideways to reorder · Hold to peek · Keys: 1–6 play · P pass
       </p>
 
       {/* Euchre Parlor Rules Modal */}
