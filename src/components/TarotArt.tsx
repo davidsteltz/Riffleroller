@@ -14,6 +14,17 @@ import tarotMajorHierophantArt from '../assets/images/tarot_major_hierophant_179
 import tarotMajorLoversArt from '../assets/images/tarot_major_lovers_1798070717480.webp';
 import tarotMajorTemperanceArt from '../assets/images/tarot_major_temperance_1798070718028.webp';
 import tarotMajorStarArt from '../assets/images/tarot_major_star_1798070718418.webp';
+import tarotMajorChariotArt from '../assets/images/tarot_major_chariot_1798070814106.webp';
+import tarotMajorStrengthArt from '../assets/images/tarot_major_strength_1798070814606.webp';
+import tarotMajorWheelArt from '../assets/images/tarot_major_wheel_1798070816366.webp';
+import tarotMajorJusticeArt from '../assets/images/tarot_major_justice_1798070816726.webp';
+import tarotMajorHangedManArt from '../assets/images/tarot_major_hanged_man_1798070819854.webp';
+import tarotMajorDevilArt from '../assets/images/tarot_major_devil_1798070817808.webp';
+import tarotMajorTowerArt from '../assets/images/tarot_major_tower_1798071227339.webp';
+import tarotMajorMoonArt from '../assets/images/tarot_major_moon_1798071229497.webp';
+import tarotMajorSunArt from '../assets/images/tarot_major_sun_1798071229747.webp';
+import tarotMajorJudgementArt from '../assets/images/tarot_major_judgement_1798071230360.webp';
+import tarotMajorWorldArt from '../assets/images/tarot_major_world_1798071229836.webp';
 import tarotPageWandsArt from '../assets/images/tarot_page_wands_1797877353861.webp';
 import tarotKnightWandsArt from '../assets/images/tarot_knight_wands_1797877354480.webp';
 import tarotQueenWandsArt from '../assets/images/tarot_queen_wands_1797877355553.webp';
@@ -129,10 +140,35 @@ const TAROT_MAJOR_CHARACTER_PLATES: Partial<
     windowClassName: 'top-[59.5%] h-[42%] w-[53%] rounded-full',
     imgClassName: 'h-full w-full object-cover object-center scale-[1.14] origin-[50%_48%] brightness-[1.03] contrast-[1.06]',
   },
+  7: {
+    src: tarotMajorChariotArt,
+    windowClassName: 'top-[59.5%] h-[42%] w-[53%] rounded-full',
+    imgClassName: 'h-full w-full object-cover object-center scale-[1.12] origin-center brightness-[1.03] contrast-[1.06]',
+  },
+  8: {
+    src: tarotMajorStrengthArt,
+    windowClassName: 'top-[59.5%] h-[42%] w-[53%] rounded-full',
+    imgClassName: 'h-full w-full object-contain object-center scale-[1.08] origin-[50%_52%] brightness-[1.03] contrast-[1.06]',
+  },
   9: {
     src: tarotMajorHermitArt,
     windowClassName: 'top-[62%] h-[50%] w-[47%] rounded-t-[999px] rounded-b-[4px]',
     imgClassName: 'h-full w-full object-cover object-center scale-[1.14] origin-[50%_45%] brightness-[1.03] contrast-[1.06]',
+  },
+  10: {
+    src: tarotMajorWheelArt,
+    windowClassName: 'top-[59.5%] h-[42%] w-[53%] rounded-full',
+    imgClassName: 'h-full w-full object-contain object-center scale-[1.04] origin-center brightness-[1.03] contrast-[1.06]',
+  },
+  11: {
+    src: tarotMajorJusticeArt,
+    windowClassName: 'top-[59.5%] h-[42%] w-[53%] rounded-full',
+    imgClassName: 'h-full w-full object-cover object-center scale-[1.10] origin-[50%_42%] brightness-[1.03] contrast-[1.06]',
+  },
+  12: {
+    src: tarotMajorHangedManArt,
+    windowClassName: 'top-[62%] h-[50%] w-[47%] rounded-t-[999px] rounded-b-[4px]',
+    imgClassName: 'h-full w-full object-contain object-center scale-[1.08] origin-center brightness-[1.03] contrast-[1.06]',
   },
   13: {
     src: tarotMajorDeathArt,
@@ -144,10 +180,40 @@ const TAROT_MAJOR_CHARACTER_PLATES: Partial<
     windowClassName: 'top-[62%] h-[50%] w-[47%] rounded-t-[999px] rounded-b-[4px]',
     imgClassName: 'h-full w-full object-cover object-center scale-[1.14] origin-[50%_42%] brightness-[1.03] contrast-[1.06]',
   },
+  15: {
+    src: tarotMajorDevilArt,
+    windowClassName: 'top-[62%] h-[50%] w-[48%] rounded-t-[999px] rounded-b-[4px]',
+    imgClassName: 'h-full w-full object-contain object-center scale-[1.06] origin-[50%_52%] brightness-[1.03] contrast-[1.06]',
+  },
+  16: {
+    src: tarotMajorTowerArt,
+    windowClassName: 'top-[62%] h-[50%] w-[47%] rounded-t-[999px] rounded-b-[4px]',
+    imgClassName: 'h-full w-full object-contain object-center scale-[1.08] origin-[50%_52%] brightness-[1.03] contrast-[1.06]',
+  },
   17: {
     src: tarotMajorStarArt,
     windowClassName: 'top-[62%] h-[50%] w-[47%] rounded-t-[999px] rounded-b-[4px]',
     imgClassName: 'h-full w-full object-cover object-center scale-[1.12] origin-[50%_48%] brightness-[1.03] contrast-[1.06]',
+  },
+  18: {
+    src: tarotMajorMoonArt,
+    windowClassName: 'top-[62%] h-[50%] w-[47%] rounded-t-[999px] rounded-b-[4px]',
+    imgClassName: 'h-full w-full object-contain object-center scale-[1.08] origin-[50%_50%] brightness-[1.03] contrast-[1.06]',
+  },
+  19: {
+    src: tarotMajorSunArt,
+    windowClassName: 'top-[59.5%] h-[42%] w-[53%] rounded-full',
+    imgClassName: 'h-full w-full object-cover object-center scale-[1.18] origin-center brightness-[1.03] contrast-[1.06]',
+  },
+  20: {
+    src: tarotMajorJudgementArt,
+    windowClassName: 'top-[62%] h-[50%] w-[47%] rounded-t-[999px] rounded-b-[4px]',
+    imgClassName: 'h-full w-full object-contain object-center scale-[1.10] origin-[50%_50%] brightness-[1.03] contrast-[1.06]',
+  },
+  21: {
+    src: tarotMajorWorldArt,
+    windowClassName: 'top-[59.5%] h-[42%] w-[53%] rounded-full',
+    imgClassName: 'h-full w-full object-contain object-center scale-[1.14] origin-center brightness-[1.03] contrast-[1.06]',
   },
 };
 
