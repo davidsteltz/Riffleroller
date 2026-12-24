@@ -84,6 +84,7 @@ export const LiveDominoModal: React.FC<LiveDominoModalProps> = ({
   const [setId, setSetId] = useState<DominoSetId>(defaultSetId);
   const [openMexicanImmediately, setOpenMexicanImmediately] = useState(true);
   const [doubleBlankFifty, setDoubleBlankFifty] = useState(false);
+  const [allowChainRuns, setAllowChainRuns] = useState(false);
 
   const [joinCodeInput, setJoinCodeInput] = useState('');
   const [inspectedRoom, setInspectedRoom] = useState<LiveDominoRoomDoc | null>(null);
@@ -191,6 +192,7 @@ export const LiveDominoModal: React.FC<LiveDominoModalProps> = ({
           setId,
           openMexicanImmediately,
           doubleBlankFifty,
+          allowChainRuns,
         },
       });
       setInspectedRoom(null);
@@ -644,6 +646,15 @@ export const LiveDominoModal: React.FC<LiveDominoModalProps> = ({
                 className="h-4 w-4 rounded border-[#FAF7F0]/30 accent-[#D4AB60]"
               />
               <span>Double-blank (0·0) scores 50 pts</span>
+            </label>
+            <label className="inline-flex cursor-pointer items-center gap-2">
+              <input
+                type="checkbox"
+                checked={allowChainRuns}
+                onChange={(e) => setAllowChainRuns(e.target.checked)}
+                className="h-4 w-4 rounded border-[#FAF7F0]/30 accent-[#D4AB60]"
+              />
+              <span>Chain Runs (play any length matching run per turn)</span>
             </label>
           </div>
 

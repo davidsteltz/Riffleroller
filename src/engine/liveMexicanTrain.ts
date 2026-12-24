@@ -18,6 +18,7 @@ import {
   MT_SEAT_ORDER,
   applyMtDrawTile,
   applyMtPassTurn,
+  applyMtPlayRun,
   applyMtPlayTile,
   createMexicanTrainMatch,
   decideMtBotMove,
@@ -631,6 +632,53 @@ export async function submitMtPlayTile(
   }
 }
 
+export async function submitMtPlayRun(
+  rawCode: string,
+  seat: MtSeat,
+  tileIds: readonly string[],
+  trainId: MtTrainId
+): Promise<boolean> {
+  const roomCode = assertRoomCode(rawCode);
+  try {
+    return await runTransaction(db, async (tx) => {
+      const rSnap = await tx.get(roomRef(roomCode));
+      if (!rSnap.exists()) return false;
+      const room = rSnap.data() as LiveDominoRoomDoc;
+      if (room.status === 'finished' || room.publicState.phase !== 'playing') return false;
+      if (room.publicState.turnSeat !== seat) return false;
+
+      const sSnap = await tx.get(seatRef(roomCode, seat));
+      if (!sSnap.exists()) return false;
+      const seatDoc = sSnap.data() as LiveDominoSeatDoc;
+
+      const state = hydrateMtStateFromRoom(room, { [seat]: seatDoc });
+      const next = applyMtPlayRun(state, seat, tileIds, trainId, { deferRoundEnd: true });
+      const pub = extractDominoPublicState(next);
+
+      if (next.hands[seat].length === 0) {
+        pub.phase = 'awaiting_scoring';
+        pub.scoringWinnerSeat = seat;
+        pub.scoringBlocked = false;
+        pub.statusNote = `${MT_SEAT_META[seat].label} went out — tallying pips!`;
+      }
+
+      tx.update(seatRef(roomCode, seat), {
+        hand: next.hands[seat],
+        updatedAt: serverTimestamp(),
+      });
+      tx.update(roomRef(roomCode), {
+        publicState: pub,
+        status: 'active',
+        version: room.version + 1,
+        updatedAt: serverTimestamp(),
+      });
+      return true;
+    });
+  } catch (err) {
+    handleFirestoreError(err, OperationType.WRITE, `${DOMINO_ROOMS}/${roomCode}`);
+  }
+}
+
 export async function requestMtDraw(rawCode: string, seat: MtSeat): Promise<boolean> {
   const roomCode = assertRoomCode(rawCode);
   try {
@@ -858,10 +906,15 @@ export async function runMtHostBotStep(rawCode: string, hostUid: string): Promis
       const state = hydrateMtStateFromRoom(room, { [seat]: sData }, bData.tiles);
       const action = decideMtBotMove(state, seat);
 
-      if (action.kind === 'play') {
-        const next = applyMtPlayTile(state, seat, action.tileId, action.trainId, {
-          deferRoundEnd: true,
-        });
+      if (action.kind === 'play' || action.kind === 'play_run') {
+        const next =
+          action.kind === 'play_run'
+            ? applyMtPlayRun(state, seat, action.tileIds, action.trainId, {
+                deferRoundEnd: true,
+              })
+            : applyMtPlayTile(state, seat, action.tileId, action.trainId, {
+                deferRoundEnd: true,
+              });
         const pub = extractDominoPublicState(next);
         if (next.hands[seat].length === 0) {
           pub.phase = 'awaiting_scoring';

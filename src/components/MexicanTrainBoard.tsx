@@ -2,13 +2,18 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   AlertTriangle,
   ArrowDownUp,
+  ArrowLeft,
+  ArrowRight,
   Check,
   Copy,
   DoorOpen,
   Layers,
+  Link2,
   Play,
   RotateCcw,
+  Undo2,
   Users,
+  X,
 } from 'lucide-react';
 import { DominoTileVisual } from './DominoVisual';
 import {
@@ -22,14 +27,20 @@ import {
   MT_SEAT_ORDER,
   applyMtDrawTile,
   applyMtPassTurn,
+  applyMtPlayRun,
   applyMtPlayTile,
+  canTileMatchPip,
   createMexicanTrainMatch,
   decideMtBotMove,
+  doTilesSharePip,
+  getArrangedRackRunExtension,
   getLegalMtMoves,
   getMtHandPipTotal,
   getMtMatchLeaders,
+  getMtRunTrainEndpoints,
   getMtTrainLabel,
   getTrainOpenPip,
+  sortDominoesIntoChains,
   startNextMexicanTrainRound,
   type MtSeat,
   type MtState,
@@ -42,6 +53,7 @@ import {
   requestMtDraw,
   runMtHostBotStep,
   submitMtPass,
+  submitMtPlayRun,
   submitMtPlayTile,
 } from '../engine/liveMexicanTrain';
 import {
@@ -142,8 +154,12 @@ const BrassLocomotiveToken: React.FC<{ variant: 'communal' | 'open'; className?:
 
 function sortRack(
   hand: readonly DominoTileSpec[],
-  mode: 'pips' | 'suit'
+  mode: 'pips' | 'suit' | 'chains',
+  preferredStartPips: readonly number[] = []
 ): DominoTileSpec[] {
+  if (mode === 'chains') {
+    return sortDominoesIntoChains(hand, preferredStartPips);
+  }
   return [...hand].sort((x, y) => {
     if (mode === 'pips') {
       const diff = getTilePipSum(y) - getTilePipSum(x);
@@ -153,6 +169,20 @@ function sortRack(
     if (maxDiff !== 0) return maxDiff;
     return Math.min(y.a, y.b) - Math.min(x.a, x.b);
   });
+}
+
+function playCascadingRunClacks(count: number, finishId: DominoFinishId, intensity = 0.72): void {
+  const clamped = Math.max(1, Math.min(count, 10));
+  for (let i = 0; i < clamped; i += 1) {
+    const pitchMult = 0.94 + Math.min(i, 7) * 0.045;
+    if (i === 0) {
+      soundEngine.playDominoClack(0, intensity, finishId, pitchMult);
+    } else {
+      window.setTimeout(() => {
+        soundEngine.playDominoClack(0, Math.max(0.42, intensity - 0.05), finishId, pitchMult);
+      }, i * 68);
+    }
+  }
 }
 
 export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
@@ -191,7 +221,9 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
   const [soloState, setSoloState] = useState<MtState>(
     () => initialSavedMtRef.current?.state ?? createMexicanTrainMatch({ setId })
   );
-  const [selectedTileId, setSelectedTileId] = useState<string | null>(null);
+  const [runQueue, setRunQueue] = useState<string[]>([]);
+  const [arrangeMode, setArrangeMode] = useState(false);
+  const [arrangeSelectedId, setArrangeSelectedId] = useState<string | null>(null);
   const [draggingTileId, setDraggingTileId] = useState<string | null>(null);
   const [dragHoverTrainId, setDragHoverTrainId] = useState<MtTrainId | null>(null);
   const [celebration, setCelebration] = useState<{
@@ -240,7 +272,7 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
       return null;
     })()
   );
-  const [rackSortMode, setRackSortMode] = useState<'pips' | 'suit'>(
+  const [rackSortMode, setRackSortMode] = useState<'pips' | 'suit' | 'chains'>(
     () => initialSavedMtRef.current?.rackSortMode ?? 'pips'
   );
   const [customHandOrder, setCustomHandOrder] = useState<string[]>(
@@ -249,6 +281,9 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
   const [dragGhostPos, setDragGhostPos] = useState<{ x: number; y: number; tile: DominoTileSpec } | null>(null);
   const [doubleBlankFifty, setDoubleBlankFifty] = useState<boolean>(
     () => initialSavedMtRef.current?.state.options.doubleBlankFifty ?? false
+  );
+  const [allowChainRuns, setAllowChainRuns] = useState<boolean>(
+    () => Boolean(initialSavedMtRef.current?.state.options.allowChainRuns)
   );
   const [trackLayout, setTrackLayout] = useState<MtTrackLayout>(loadMtTrackLayout);
   const [targetTrainIdx, setTargetTrainIdx] = useState(0);
@@ -292,10 +327,11 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
     }
     if (prevSetIdRef.current !== setId) {
       prevSetIdRef.current = setId;
-      setSoloState(createMexicanTrainMatch({ setId, doubleBlankFifty }));
-      setSelectedTileId(null);
+      setSoloState(createMexicanTrainMatch({ setId, doubleBlankFifty, allowChainRuns }));
+      setRunQueue([]);
+      setArrangeSelectedId(null);
     }
-  }, [setId, isLive, doubleBlankFifty]);
+  }, [setId, isLive, doubleBlankFifty, allowChainRuns]);
 
   useEffect(() => {
     return () => {
@@ -312,10 +348,19 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
     return soloState;
   }, [liveRoom, liveSeatDocs, liveBoneyard, soloState]);
 
+  const chainRunsEnabled = Boolean(state.options.allowChainRuns);
+  const selectedTileId = runQueue[0] ?? null;
+
+  const preferredChainStartPips = useMemo(() => {
+    const ownPip = getTrainOpenPip(state.trains[perspectiveSeat], state.enginePip);
+    const mexPip = getTrainOpenPip(state.trains.mexican, state.enginePip);
+    return [ownPip, mexPip];
+  }, [state.trains, perspectiveSeat, state.enginePip]);
+
   const myHand = useMemo(() => {
     const rawHand = state.hands[perspectiveSeat] ?? [];
     if (customHandOrder.length === 0) {
-      return sortRack(rawHand, rackSortMode);
+      return sortRack(rawHand, rackSortMode, preferredChainStartPips);
     }
     const byId = new Map<string, DominoTileSpec>();
     for (const tile of rawHand) byId.set(tile.id, tile);
@@ -330,10 +375,10 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
     }
     const extras = rawHand.filter((t) => !seen.has(t.id));
     if (extras.length > 0) {
-      ordered.push(...sortRack(extras, rackSortMode));
+      ordered.push(...sortRack(extras, rackSortMode, preferredChainStartPips));
     }
     return ordered;
-  }, [state.hands, perspectiveSeat, rackSortMode, customHandOrder]);
+  }, [state.hands, perspectiveSeat, rackSortMode, customHandOrder, preferredChainStartPips]);
 
   const isMyTurn =
     state.phase === 'playing' &&
@@ -350,23 +395,79 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
     [legalMoves]
   );
 
-  const activeTileIdForTrains = draggingTileId ?? selectedTileId;
-  const validTrainsForSelected = useMemo(() => {
-    if (!activeTileIdForTrains) return new Set<MtTrainId>();
-    const set = new Set<MtTrainId>();
-    for (const move of legalMoves) {
-      if (move.tileId === activeTileIdForTrains) set.add(move.trainId);
-    }
-    return set;
-  }, [legalMoves, activeTileIdForTrains]);
+  const runEndpoints = useMemo(() => {
+    if (!isMyTurn || runQueue.length === 0) return [];
+    return getMtRunTrainEndpoints(state, perspectiveSeat, runQueue, state.hands[perspectiveSeat]);
+  }, [isMyTurn, state, perspectiveSeat, runQueue]);
 
-  // Keep selected tile valid when hand or turn changes
-  useEffect(() => {
-    if (!selectedTileId) return;
-    if (!myHand.some((t) => t.id === selectedTileId) || !isMyTurn) {
-      setSelectedTileId(null);
+  const validTrainsForSelected = useMemo(() => {
+    if (draggingTileId) {
+      const set = new Set<MtTrainId>();
+      for (const move of legalMoves) {
+        if (move.tileId === draggingTileId) set.add(move.trainId);
+      }
+      return set;
     }
-  }, [myHand, selectedTileId, isMyTurn]);
+    return new Set<MtTrainId>(runEndpoints.map((ep) => ep.trainId));
+  }, [draggingTileId, legalMoves, runEndpoints]);
+
+  const extendableTileIds = useMemo(() => {
+    if (!isMyTurn || !chainRunsEnabled || runQueue.length === 0 || runEndpoints.length === 0) {
+      return new Set<string>();
+    }
+    const used = new Set(runQueue);
+    const trailingPips = new Set(runEndpoints.map((ep) => ep.trailingPip));
+    const nextIds = new Set<string>();
+    for (const tile of myHand) {
+      if (used.has(tile.id)) continue;
+      for (const pip of trailingPips) {
+        if (canTileMatchPip(tile, pip)) {
+          nextIds.add(tile.id);
+          break;
+        }
+      }
+    }
+    return nextIds;
+  }, [isMyTurn, chainRunsEnabled, runQueue, runEndpoints, myHand]);
+
+  const arrangedRackExtension = useMemo(() => {
+    if (!isMyTurn || !chainRunsEnabled || runQueue.length === 0) return [];
+    return getArrangedRackRunExtension(state, perspectiveSeat, myHand, runQueue);
+  }, [isMyTurn, chainRunsEnabled, state, perspectiveSeat, myHand, runQueue]);
+
+  const runPreviewChain = useMemo(() => {
+    if (runQueue.length === 0) return null;
+    if (runEndpoints.length > 0) {
+      const primary = runEndpoints[0];
+      return primary.steps.map((s) => `${s.matchedPip}·${s.nextOpenPip}`).join(' → ');
+    }
+    const byId = new Map(myHand.map((t) => [t.id, t]));
+    return runQueue
+      .map((id) => byId.get(id))
+      .filter((t): t is DominoTileSpec => Boolean(t))
+      .map((t) => `${t.a}·${t.b}`)
+      .join(' → ');
+  }, [runQueue, runEndpoints, myHand]);
+
+  // Keep staged run & arrange selection valid when hand or turn changes
+  useEffect(() => {
+    if (runQueue.length === 0) return;
+    const handIds = new Set(myHand.map((t) => t.id));
+    if (!isMyTurn || !runQueue.every((id) => handIds.has(id))) {
+      setRunQueue([]);
+      return;
+    }
+    if (!chainRunsEnabled && runQueue.length > 1) {
+      setRunQueue([runQueue[0]]);
+    }
+  }, [myHand, runQueue, isMyTurn, chainRunsEnabled]);
+
+  useEffect(() => {
+    if (!arrangeSelectedId) return;
+    if (!myHand.some((t) => t.id === arrangeSelectedId)) {
+      setArrangeSelectedId(null);
+    }
+  }, [myHand, arrangeSelectedId]);
 
   useEffect(() => {
     if (!isMyTurn && draggingTileId) {
@@ -385,6 +486,10 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
         if (prev.phase !== 'playing' || prev.turnSeat === 'south') return prev;
         try {
           const action = decideMtBotMove(prev, prev.turnSeat);
+          if (action.kind === 'play_run') {
+            playCascadingRunClacks(action.tileIds.length, finishId, 0.56);
+            return applyMtPlayRun(prev, prev.turnSeat, action.tileIds, action.trainId);
+          }
           if (action.kind === 'play') {
             soundEngine.playDominoClack(0, 0.55, finishId);
             return applyMtPlayTile(prev, prev.turnSeat, action.tileId, action.trainId);
@@ -461,41 +566,88 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
 
   const handleSelectTile = useCallback(
     (tileId: string) => {
-      if (!isMyTurn || !legalTileIds.has(tileId)) return;
+      if (arrangeMode) {
+        setArrangeSelectedId((prev) => (prev === tileId ? null : tileId));
+        hapticsEngine.pulseDominoSnap();
+        return;
+      }
+      if (!isMyTurn) return;
       setActionError(null);
-      setSelectedTileId((prev) => (prev === tileId ? null : tileId));
-      hapticsEngine.pulseDominoSnap();
+
+      // Standard 1-tile mode
+      if (!chainRunsEnabled) {
+        if (!legalTileIds.has(tileId)) return;
+        setRunQueue((prev) => (prev[0] === tileId ? [] : [tileId]));
+        hapticsEngine.pulseDominoSnap();
+        return;
+      }
+
+      // Chain Runs mode: click tiles to assemble or trim any-length matching run
+      const existingIdx = runQueue.indexOf(tileId);
+      if (existingIdx !== -1) {
+        if (existingIdx === runQueue.length - 1) {
+          setRunQueue((prev) => prev.slice(0, -1));
+        } else {
+          setRunQueue((prev) => prev.slice(0, existingIdx + 1));
+        }
+        hapticsEngine.pulseDominoSnap();
+        return;
+      }
+
+      if (runQueue.length > 0 && extendableTileIds.has(tileId)) {
+        const nextLen = runQueue.length + 1;
+        setRunQueue((prev) => [...prev, tileId]);
+        soundEngine.playDominoClack(0, 0.34, finishId, 0.96 + Math.min(nextLen, 7) * 0.04);
+        hapticsEngine.pulseDominoSnap();
+        return;
+      }
+
+      if (legalTileIds.has(tileId)) {
+        setRunQueue([tileId]);
+        hapticsEngine.pulseDominoSnap();
+      }
     },
-    [isMyTurn, legalTileIds]
+    [arrangeMode, isMyTurn, chainRunsEnabled, legalTileIds, runQueue, extendableTileIds, finishId]
   );
 
-  const handlePlayTileOnTrain = useCallback(
-    async (tileId: string, trainId: MtTrainId) => {
-      if (!isMyTurn) return;
-      const isLegal = legalMoves.some((m) => m.tileId === tileId && m.trainId === trainId);
-      if (!isLegal) return;
+  const handlePlayRunOnTrain = useCallback(
+    async (tileIds: readonly string[], trainId: MtTrainId) => {
+      if (!isMyTurn || tileIds.length === 0) return;
+      const validEndpoints = getMtRunTrainEndpoints(
+        state,
+        perspectiveSeat,
+        tileIds,
+        state.hands[perspectiveSeat]
+      );
+      if (!validEndpoints.some((ep) => ep.trainId === trainId)) return;
       setActionError(null);
+
+      const isMulti = tileIds.length > 1;
 
       if (isLive && liveRoom) {
         setActionBusy(true);
         try {
-          const acted = await submitMtPlayTile(liveRoom.roomCode, perspectiveSeat, tileId, trainId);
+          const acted = isMulti
+            ? await submitMtPlayRun(liveRoom.roomCode, perspectiveSeat, tileIds, trainId)
+            : await submitMtPlayTile(liveRoom.roomCode, perspectiveSeat, tileIds[0], trainId);
           if (acted) {
-            soundEngine.playDominoClack(0, 0.75, finishId);
+            playCascadingRunClacks(tileIds.length, finishId, 0.75);
             hapticsEngine.pulseDominoClack();
-            setSelectedTileId(null);
+            setRunQueue([]);
             setDraggingTileId(null);
             setDragHoverTrainId(null);
             onLogEvent?.(
               'Dominoes',
-              'Mexican Train play',
-              `Played tile on ${getMtTrainLabel(trainId, perspectiveSeat)} (${liveRoom.roomCode}).`
+              isMulti ? 'Mexican Train chain run' : 'Mexican Train play',
+              isMulti
+                ? `Ran ${tileIds.length} tiles on ${getMtTrainLabel(trainId, perspectiveSeat)} (${liveRoom.roomCode}).`
+                : `Played tile on ${getMtTrainLabel(trainId, perspectiveSeat)} (${liveRoom.roomCode}).`
             );
           } else {
             setActionError('Table state updated before your play. Check the current turn and try again.');
           }
         } catch (err) {
-          setActionError(err instanceof Error ? err.message : 'Unable to play tile.');
+          setActionError(err instanceof Error ? err.message : 'Unable to play run.');
         } finally {
           setActionBusy(false);
         }
@@ -503,31 +655,51 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
       }
 
       try {
-        setSoloState((prev) => applyMtPlayTile(prev, perspectiveSeat, tileId, trainId));
-        soundEngine.playDominoClack(0, 0.75, finishId);
+        setSoloState((prev) =>
+          isMulti
+            ? applyMtPlayRun(prev, perspectiveSeat, tileIds, trainId)
+            : applyMtPlayTile(prev, perspectiveSeat, tileIds[0], trainId)
+        );
+        playCascadingRunClacks(tileIds.length, finishId, 0.75);
         hapticsEngine.pulseDominoClack();
-        setSelectedTileId(null);
+        setRunQueue([]);
         setDraggingTileId(null);
         setDragHoverTrainId(null);
         onLogEvent?.(
           'Dominoes',
-          'Mexican Train play',
-          `Played tile on ${getMtTrainLabel(trainId, perspectiveSeat)}.`
+          isMulti ? 'Mexican Train chain run' : 'Mexican Train play',
+          isMulti
+            ? `Ran ${tileIds.length} tiles on ${getMtTrainLabel(trainId, perspectiveSeat)}.`
+            : `Played tile on ${getMtTrainLabel(trainId, perspectiveSeat)}.`
         );
       } catch (err) {
-        setActionError(err instanceof Error ? err.message : 'Unable to play tile.');
+        setActionError(err instanceof Error ? err.message : 'Unable to play run.');
       }
     },
-    [isMyTurn, legalMoves, isLive, liveRoom, perspectiveSeat, onLogEvent, finishId]
+    [isMyTurn, state, isLive, liveRoom, perspectiveSeat, onLogEvent, finishId]
+  );
+
+  const handlePlayTileOnTrain = useCallback(
+    async (tileId: string, trainId: MtTrainId) => {
+      await handlePlayRunOnTrain([tileId], trainId);
+    },
+    [handlePlayRunOnTrain]
   );
 
   const handlePlayOnTrain = useCallback(
     async (trainId: MtTrainId) => {
-      if (!selectedTileId) return;
-      await handlePlayTileOnTrain(selectedTileId, trainId);
+      if (runQueue.length === 0) return;
+      await handlePlayRunOnTrain(runQueue, trainId);
     },
-    [selectedTileId, handlePlayTileOnTrain]
+    [runQueue, handlePlayRunOnTrain]
   );
+
+  const handleGrabArrangedRun = useCallback(() => {
+    if (arrangedRackExtension.length === 0) return;
+    setRunQueue((prev) => [...prev, ...arrangedRackExtension]);
+    playCascadingRunClacks(Math.min(arrangedRackExtension.length, 4), finishId, 0.36);
+    hapticsEngine.pulseDominoSnap();
+  }, [arrangedRackExtension, finishId]);
 
   const handleDraw = useCallback(async () => {
     if (!isMyTurn || state.hasDrawnThisTurn || state.boneyardCount <= 0) return;
@@ -568,7 +740,7 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
       try {
         const acted = await submitMtPass(liveRoom.roomCode, perspectiveSeat);
         if (acted) {
-          setSelectedTileId(null);
+          setRunQueue([]);
         } else {
           setActionError('Table state updated before your pass.');
         }
@@ -582,7 +754,7 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
 
     try {
       setSoloState((prev) => applyMtPassTurn(prev, perspectiveSeat));
-      setSelectedTileId(null);
+      setRunQueue([]);
     } catch (err) {
       setActionError(err instanceof Error ? err.message : 'Could not pass turn.');
     }
@@ -606,17 +778,19 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
     soundEngine.playDominoWash(finishId);
     setSoloState((prev) =>
       prev.phase === 'match_complete'
-        ? createMexicanTrainMatch({ setId, doubleBlankFifty })
+        ? createMexicanTrainMatch({ setId, doubleBlankFifty, allowChainRuns })
         : startNextMexicanTrainRound(prev)
     );
-    setSelectedTileId(null);
+    setRunQueue([]);
+    setArrangeSelectedId(null);
     setCustomHandOrder([]);
-  }, [isLive, liveRoom, parlorIdentity, setId, doubleBlankFifty, finishId]);
+  }, [isLive, liveRoom, parlorIdentity, setId, doubleBlankFifty, allowChainRuns, finishId]);
 
   const handleResetSolo = () => {
     soundEngine.playDominoWash(finishId);
-    setSoloState(createMexicanTrainMatch({ setId, doubleBlankFifty }));
-    setSelectedTileId(null);
+    setSoloState(createMexicanTrainMatch({ setId, doubleBlankFifty, allowChainRuns }));
+    setRunQueue([]);
+    setArrangeSelectedId(null);
     setCustomHandOrder([]);
     setActionError(null);
   };
@@ -629,6 +803,69 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
   handlePlayTileOnTrainRef.current = handlePlayTileOnTrain;
   const finishIdRef = useRef(finishId);
   finishIdRef.current = finishId;
+
+  const nudgeTileInRack = useCallback((tileId: string, delta: -1 | 1) => {
+    const baseIds = myHandRef.current.map((t) => t.id);
+    const idx = baseIds.indexOf(tileId);
+    if (idx === -1) return;
+    const nextIdx = idx + delta;
+    if (nextIdx < 0 || nextIdx >= baseIds.length) return;
+    const next = [...baseIds];
+    [next[idx], next[nextIdx]] = [next[nextIdx], next[idx]];
+    setCustomHandOrder(next);
+    soundEngine.playDominoClack(0, 0.24, finishIdRef.current);
+    hapticsEngine.pulseDominoSnap();
+  }, []);
+
+  const handleAutoChainRack = useCallback(() => {
+    const rawHand = state.hands[perspectiveSeat] ?? [];
+    const grouped = sortDominoesIntoChains(rawHand, preferredChainStartPips);
+    setCustomHandOrder(grouped.map((t) => t.id));
+    setRackSortMode('chains');
+    soundEngine.playDominoClack(0, 0.36, finishIdRef.current);
+    hapticsEngine.pulseDominoSnap();
+  }, [state.hands, perspectiveSeat, preferredChainStartPips]);
+
+  // Keyboard shortcuts for rack arranging & run editing
+  useEffect(() => {
+    if (!isActive) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)
+      ) {
+        return;
+      }
+      if (arrangeMode && arrangeSelectedId) {
+        if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          nudgeTileInRack(arrangeSelectedId, -1);
+          return;
+        }
+        if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          nudgeTileInRack(arrangeSelectedId, 1);
+          return;
+        }
+        if (e.key === 'Escape') {
+          setArrangeMode(false);
+          setArrangeSelectedId(null);
+          return;
+        }
+      }
+      if (runQueue.length > 0) {
+        if (e.key === 'Escape') {
+          setRunQueue([]);
+        } else if (e.key === 'Backspace' && chainRunsEnabled) {
+          e.preventDefault();
+          setRunQueue((prev) => prev.slice(0, -1));
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isActive, arrangeMode, arrangeSelectedId, nudgeTileInRack, runQueue.length, chainRunsEnabled]);
 
   const moveTileInRack = useCallback((fromId: string, toId: string) => {
     if (fromId === toId) return;
@@ -837,12 +1074,12 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
           return;
         }
         if (!isMyTurn) return;
-        if (selectedTileId && validTrainsForSelected.size > 0) {
+        if (runQueue.length > 0 && validTrainsForSelected.size > 0) {
           const trains = Array.from(validTrainsForSelected);
           const target = trains[targetTrainIdx % trains.length];
-          void handlePlayTileOnTrain(selectedTileId, target);
+          void handlePlayRunOnTrain(runQueue, target);
         } else if (legalMoves.length > 0) {
-          setSelectedTileId(legalMoves[0].tileId);
+          setRunQueue([legalMoves[0].tileId]);
           setTargetTrainIdx(0);
         } else if (canDrawNow) {
           void handleDraw();
@@ -862,20 +1099,20 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
       },
       reset: () => {
         setCustomHandOrder([]);
-        setRackSortMode((m) => (m === 'pips' ? 'suit' : 'pips'));
+        setRackSortMode((m) => (m === 'pips' ? 'suit' : m === 'suit' ? 'chains' : 'pips'));
       },
       dpadLeft: () => {
         const playable = myHand.filter((t) => legalTileIds.has(t.id));
         if (playable.length === 0) return;
         const cur = selectedTileId ? playable.findIndex((t) => t.id === selectedTileId) : 0;
-        setSelectedTileId(playable[(cur - 1 + playable.length) % playable.length].id);
+        setRunQueue([playable[(cur - 1 + playable.length) % playable.length].id]);
         setTargetTrainIdx(0);
       },
       dpadRight: () => {
         const playable = myHand.filter((t) => legalTileIds.has(t.id));
         if (playable.length === 0) return;
         const cur = selectedTileId ? playable.findIndex((t) => t.id === selectedTileId) : -1;
-        setSelectedTileId(playable[(cur + 1) % playable.length].id);
+        setRunQueue([playable[(cur + 1) % playable.length].id]);
         setTargetTrainIdx(0);
       },
     });
@@ -886,7 +1123,7 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
     handleAdvanceRoundOrNewMatch,
     handleDraw,
     handlePass,
-    handlePlayTileOnTrain,
+    handlePlayRunOnTrain,
     isActive,
     isHost,
     isLive,
@@ -895,6 +1132,7 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
     legalTileIds,
     myHand,
     registerGamepadActions,
+    runQueue,
     selectedTileId,
     state.phase,
     targetTrainIdx,
@@ -956,6 +1194,7 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
           </span>
           <span className="text-xs text-[#C9C0B0] tabular-nums">
             Boneyard: {state.boneyardCount}
+            {isLive && chainRunsEnabled ? ' · Chain Runs' : ''}
           </span>
         </div>
 
@@ -997,6 +1236,29 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
             </>
           ) : (
             <>
+              <label
+                title="House rule: play any length matching run of dominoes onto one train in a single turn"
+                className="inline-flex cursor-pointer items-center gap-1.5 text-[11px] text-[#DED6C6]"
+              >
+                <input
+                  type="checkbox"
+                  data-testid="mt-chain-runs-toggle"
+                  checked={allowChainRuns}
+                  onChange={(e) => {
+                    const next = e.target.checked;
+                    setAllowChainRuns(next);
+                    if (!next) {
+                      setRunQueue((prev) => (prev.length > 1 ? [prev[0]] : prev));
+                    }
+                    setSoloState((prev) => ({
+                      ...prev,
+                      options: { ...prev.options, allowChainRuns: next },
+                    }));
+                  }}
+                  className="h-3.5 w-3.5 accent-[#D4AB60]"
+                />
+                <span>Chain Runs</span>
+              </label>
               <label className="inline-flex cursor-pointer items-center gap-1.5 text-[11px] text-[#DED6C6]">
                 <input
                   type="checkbox"
@@ -1068,7 +1330,11 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
             {state.mustSatisfyOwnDouble
               ? 'Cover Your Double or Draw'
               : legalMoves.length > 0
-                ? 'Your Turn — Tap or Drag a Highlighted Tile'
+                ? chainRunsEnabled
+                  ? runQueue.length > 1
+                    ? `Run of ${runQueue.length} Ready — Extend or Play on a Train`
+                    : 'Your Turn — Click Tiles to Build a Run or Play 1'
+                  : 'Your Turn — Tap or Drag a Highlighted Tile'
                 : canDrawNow
                   ? 'No Match — Draw 1'
                   : 'No Match — Pass & Open Train'}
@@ -1334,7 +1600,13 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
                     onClick={() => void handlePlayOnTrain(trainId)}
                     className="rr-btn-primary min-h-[28px] whitespace-nowrap px-2.5 text-[11px] font-medium"
                   >
-                    {isDropHovered ? 'Drop to Play' : draggingTileId ? 'Drop Here' : 'Play Here'}
+                    {isDropHovered
+                      ? 'Drop to Play'
+                      : draggingTileId
+                        ? 'Drop Here'
+                        : runQueue.length > 1
+                          ? `Play Run (${runQueue.length})`
+                          : 'Play Here'}
                   </button>
                 )}
               </div>
@@ -1382,7 +1654,13 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
                     onClick={() => void handlePlayOnTrain(trainId)}
                     className="rr-btn-primary min-h-[30px] whitespace-nowrap px-3 text-xs font-medium"
                   >
-                    {isDropHovered ? 'Drop to Play' : draggingTileId ? 'Drop Here' : 'Play Here'}
+                    {isDropHovered
+                      ? 'Drop to Play'
+                      : draggingTileId
+                        ? 'Drop Here'
+                        : runQueue.length > 1
+                          ? `Play Run (${runQueue.length})`
+                          : 'Play Here'}
                   </button>
                 )}
               </div>
@@ -1414,35 +1692,68 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
         aria-label="Your domino rack"
         className="rounded-lg border border-[#C89B54]/30 bg-black/42 px-3 py-2.5 sm:px-3.5 sm:py-3 backdrop-blur-md"
       >
-        <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-2.5 text-xs">
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-xs">
             <span className="font-mono uppercase tracking-[0.14em] text-[#E6C580]">
               Your Rack ({myHand.length})
             </span>
             <span className="text-[#C9C0B0] tabular-nums">
-              {handPipSum} pips remaining
+              {handPipSum} pips
             </span>
             <button
               type="button"
               onClick={() => {
-                if (customHandOrder.length > 0) {
-                  setCustomHandOrder([]);
-                } else {
-                  setRackSortMode((m) => (m === 'pips' ? 'suit' : 'pips'));
-                }
+                const nextMode: 'pips' | 'suit' | 'chains' =
+                  customHandOrder.length > 0
+                    ? rackSortMode
+                    : rackSortMode === 'pips'
+                      ? 'suit'
+                      : rackSortMode === 'suit'
+                        ? 'chains'
+                        : 'pips';
+                setCustomHandOrder([]);
+                setRackSortMode(nextMode);
               }}
               className="rr-btn-ghost inline-flex min-h-[30px] items-center gap-1 whitespace-nowrap px-2 text-[11px] text-[#DCE6E0]"
             >
               <ArrowDownUp className="h-3 w-3 text-[#E6C580]" aria-hidden="true" />
               <span>
                 {customHandOrder.length > 0
-                  ? `Re-sort (${rackSortMode === 'pips' ? 'Pips' : 'Suit'})`
-                  : `Sort: ${rackSortMode === 'pips' ? 'Pips' : 'Suit'}`}
+                  ? `Re-sort (${rackSortMode === 'pips' ? 'Pips' : rackSortMode === 'suit' ? 'Suit' : 'Chains'})`
+                  : `Sort: ${rackSortMode === 'pips' ? 'Pips' : rackSortMode === 'suit' ? 'Suit' : 'Chains'}`}
               </span>
             </button>
-            <span className="hidden text-[11px] text-[#9A9080] sm:inline">
-              Drag any bone to arrange your hand
-            </span>
+            <button
+              type="button"
+              data-testid="mt-arrange-toggle"
+              aria-pressed={arrangeMode}
+              onClick={() => {
+                setArrangeMode((prev) => {
+                  const next = !prev;
+                  if (next) {
+                    setRunQueue([]);
+                  } else {
+                    setArrangeSelectedId(null);
+                  }
+                  return next;
+                });
+              }}
+              className={`inline-flex min-h-[30px] items-center gap-1 whitespace-nowrap rounded-md border px-2.5 text-[11px] font-medium transition-colors ${
+                arrangeMode
+                  ? 'border-[#E6C580]/75 bg-[#C89B54]/24 text-[#FFF4D6]'
+                  : 'border-[#FAF7F0]/14 bg-black/28 text-[#DCE6E0] hover:border-[#C89B54]/45 hover:text-[#FAF7F0]'
+              }`}
+            >
+              <Link2 className="h-3 w-3 text-[#E6C580]" aria-hidden="true" />
+              <span>{arrangeMode ? 'Done Arranging' : 'Arrange Rack'}</span>
+            </button>
+            {!arrangeMode && runQueue.length === 0 && (
+              <span className="hidden text-[11px] text-[#9A9080] md:inline">
+                {chainRunsEnabled
+                  ? 'Drag to arrange · click tiles in order to build a run'
+                  : 'Drag any bone sideways to arrange your hand'}
+              </span>
+            )}
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -1466,6 +1777,128 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
           </div>
         </div>
 
+        {/* Arrange Rack Control Strip (works anytime — even during bot turns) */}
+        {arrangeMode && myHand.length > 1 && (
+          <div
+            data-testid="mt-arrange-bar"
+            className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-md border border-[#C89B54]/40 bg-[#1B130B]/85 px-2.5 py-1.5 text-xs text-[#EFE5D1]"
+          >
+            <span className="text-[11px] text-[#E6D6B8]">
+              {arrangeSelectedId
+                ? 'Move selected bone left or right (or use ← / → keys) to line up matching pips.'
+                : 'Tap any bone to move it left or right, drag sideways, or Auto-Chain.'}
+            </span>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                data-testid="mt-nudge-left"
+                disabled={
+                  !arrangeSelectedId ||
+                  myHand.findIndex((t) => t.id === arrangeSelectedId) <= 0
+                }
+                onClick={() => arrangeSelectedId && nudgeTileInRack(arrangeSelectedId, -1)}
+                className="rr-btn-secondary inline-flex min-h-[28px] items-center gap-1 whitespace-nowrap px-2 text-[11px] disabled:opacity-40"
+              >
+                <ArrowLeft className="h-3 w-3 text-[#E6C580]" aria-hidden="true" />
+                <span>Left</span>
+              </button>
+              <button
+                type="button"
+                data-testid="mt-nudge-right"
+                disabled={
+                  !arrangeSelectedId ||
+                  myHand.findIndex((t) => t.id === arrangeSelectedId) === -1 ||
+                  myHand.findIndex((t) => t.id === arrangeSelectedId) >= myHand.length - 1
+                }
+                onClick={() => arrangeSelectedId && nudgeTileInRack(arrangeSelectedId, 1)}
+                className="rr-btn-secondary inline-flex min-h-[28px] items-center gap-1 whitespace-nowrap px-2 text-[11px] disabled:opacity-40"
+              >
+                <span>Right</span>
+                <ArrowRight className="h-3 w-3 text-[#E6C580]" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                data-testid="mt-auto-chain"
+                onClick={handleAutoChainRack}
+                className="rr-btn-secondary inline-flex min-h-[28px] items-center gap-1 whitespace-nowrap px-2.5 text-[11px] text-[#F4D898]"
+              >
+                <Link2 className="h-3 w-3 text-[#E6C580]" aria-hidden="true" />
+                <span>Auto-Chain</span>
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Active Chain Run Builder Strip (only when Chain Runs is ON and 1+ tiles staged) */}
+        {!arrangeMode && chainRunsEnabled && runQueue.length > 0 && isMyTurn && (
+          <div
+            data-testid="mt-run-builder-bar"
+            className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-md border border-[#D4AB60]/55 bg-[#20160B]/88 px-2.5 py-1.5 text-xs text-[#FAF7F0]"
+          >
+            <div className="flex flex-wrap items-center gap-2 min-w-0">
+              <span className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#E6C580] whitespace-nowrap">
+                {runQueue.length > 1 ? `Run (${runQueue.length})` : 'Start Tile'}
+              </span>
+              {runPreviewChain && (
+                <span className="font-mono text-[11.5px] text-[#F5ECD9] tabular-nums truncate">
+                  {runPreviewChain}
+                </span>
+              )}
+              {extendableTileIds.size > 0 && arrangedRackExtension.length === 0 && (
+                <span className="text-[11px] text-[#B9C8C0] hidden sm:inline">
+                  · Tap any glowing bone to extend, or play on a train
+                </span>
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5">
+              {arrangedRackExtension.length > 0 && (
+                <button
+                  type="button"
+                  data-testid="mt-grab-arranged-run"
+                  onClick={handleGrabArrangedRun}
+                  className="rr-btn-secondary inline-flex min-h-[28px] items-center gap-1 whitespace-nowrap border-[#E6C580]/60 bg-[#C89B54]/20 px-2.5 text-[11px] font-medium text-[#FFF4D6] hover:bg-[#C89B54]/34"
+                >
+                  <Link2 className="h-3 w-3 text-[#F4D898]" aria-hidden="true" />
+                  <span>Grab Arranged (+{arrangedRackExtension.length})</span>
+                </button>
+              )}
+              {runEndpoints.length === 1 && runQueue.length > 1 && (
+                <button
+                  type="button"
+                  data-testid="mt-quick-play-run"
+                  disabled={actionBusy}
+                  onClick={() => void handlePlayRunOnTrain(runQueue, runEndpoints[0].trainId)}
+                  className="rr-btn-primary inline-flex min-h-[28px] items-center gap-1 whitespace-nowrap px-2.5 text-[11px] font-medium"
+                >
+                  <Play className="h-3 w-3" aria-hidden="true" />
+                  <span>
+                    Play Run ({runQueue.length}) on {getMtTrainLabel(runEndpoints[0].trainId, perspectiveSeat)}
+                  </span>
+                </button>
+              )}
+              {runQueue.length > 1 && (
+                <button
+                  type="button"
+                  onClick={() => setRunQueue((prev) => prev.slice(0, -1))}
+                  className="rr-btn-ghost inline-flex min-h-[28px] items-center gap-1 whitespace-nowrap px-2 text-[11px] text-[#DCE6E0]"
+                >
+                  <Undo2 className="h-3 w-3" aria-hidden="true" />
+                  <span>Undo</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setRunQueue([])}
+                className="rr-btn-ghost inline-flex min-h-[28px] items-center gap-1 whitespace-nowrap px-2 text-[11px] text-[#C9C0B0]"
+              >
+                <X className="h-3 w-3" aria-hidden="true" />
+                <span>Clear</span>
+              </button>
+            </div>
+          </div>
+        )}
+
         {isLive && !myLiveSeat ? (
           <p className="py-4 text-center text-xs text-[#B9C8C0]">
             Spectating table {liveRoom?.roomCode}. Open Seats to take a seat if one is available.
@@ -1481,54 +1914,106 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
               aria-hidden="true"
               className="pointer-events-none absolute inset-x-3 bottom-2.5 h-[5px] rounded-full bg-[#070402] shadow-[inset_0_2px_3px_rgba(0,0,0,0.95),0_1px_0_rgba(214,172,102,0.24)]"
             />
-            <div className="relative z-10 flex flex-wrap items-end gap-2">
-              {myHand.map((tile) => {
+            <div className="relative z-10 flex flex-wrap items-end gap-y-3 gap-x-1.5">
+              {myHand.map((tile, idx) => {
                 const playable = legalTileIds.has(tile.id);
-                const selected = selectedTileId === tile.id;
+                const runIndex = runQueue.indexOf(tile.id);
+                const inRun = runIndex !== -1;
+                const canExtend = !arrangeMode && extendableTileIds.has(tile.id);
+                const arrangeSelected = arrangeMode && arrangeSelectedId === tile.id;
+                const selected = arrangeSelected || inRun;
+                const canClick =
+                  !actionBusy &&
+                  (arrangeMode || playable || inRun || canExtend);
                 const isDraggingThis = draggingTileId === tile.id;
                 const justDrawn = state.drawnTileId === tile.id;
+                const nextTile = idx < myHand.length - 1 ? myHand[idx + 1] : null;
+                const sharedPipWithNext = nextTile ? doTilesSharePip(tile, nextTile) : null;
+                const bothInRunConsecutive =
+                  inRun &&
+                  nextTile !== null &&
+                  runQueue[runIndex + 1] === nextTile.id;
+
                 return (
-                  <button
-                    key={tile.id}
-                    data-mt-rack-tile-id={tile.id}
-                    type="button"
-                    aria-disabled={!playable || actionBusy}
-                    aria-pressed={selected}
-                    aria-label={`Domino ${tile.a} and ${tile.b}${playable ? ', playable — tap or drag to a highlighted train, or drag sideways to reorder' : ', drag to reorder in your rack'}`}
-                    onPointerDown={(e) => handleRackPointerDown(e, tile, playable)}
-                    onClick={() => {
-                      if (suppressRackClickRef.current) return;
-                      if (!playable || actionBusy) return;
-                      handleSelectTile(tile.id);
-                    }}
-                    style={{ touchAction: 'none' }}
-                    className={`relative select-none rounded-[7px] transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F4D898] ${
-                      isDraggingThis
-                        ? 'opacity-35 scale-95 cursor-grabbing'
-                        : selected
-                          ? '-translate-y-2.5 cursor-grab active:cursor-grabbing'
-                          : playable
-                            ? 'hover:-translate-y-1.5 cursor-grab active:cursor-grabbing'
-                            : 'opacity-75 hover:opacity-95 cursor-grab active:cursor-grabbing'
-                    }`}
-                  >
-                    <DominoTileVisual
-                      tile={tile}
-                      finishId={finishId}
-                      widthPx={rackTileW}
-                      heightPx={rackTileH}
-                      selected={selected}
-                      snappedGlow={playable && !selected && justDrawn}
-                    />
-                    {justDrawn && (
+                  <React.Fragment key={tile.id}>
+                    <button
+                      data-mt-rack-tile-id={tile.id}
+                      data-in-run={inRun ? String(runIndex + 1) : undefined}
+                      data-extendable={canExtend ? 'true' : undefined}
+                      type="button"
+                      aria-disabled={!canClick}
+                      aria-pressed={selected}
+                      aria-label={
+                        arrangeMode
+                          ? `Domino ${tile.a} and ${tile.b}${arrangeSelected ? ', selected for arranging — use Left or Right to move' : ', tap to select for arranging or drag sideways'}`
+                          : `Domino ${tile.a} and ${tile.b}${
+                              inRun
+                                ? `, step ${runIndex + 1} of your staged run — tap to trim`
+                                : canExtend
+                                  ? ', matches your current run — tap to append to run'
+                                  : playable
+                                    ? ', playable — tap or drag to a highlighted train, or drag sideways to reorder'
+                                    : ', drag to reorder in your rack'
+                            }`
+                      }
+                      onPointerDown={(e) => handleRackPointerDown(e, tile, playable && !arrangeMode)}
+                      onClick={() => {
+                        if (suppressRackClickRef.current) return;
+                        if (!canClick) return;
+                        handleSelectTile(tile.id);
+                      }}
+                      style={{ touchAction: 'none' }}
+                      className={`relative select-none rounded-[7px] transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F4D898] ${
+                        isDraggingThis
+                          ? 'opacity-35 scale-95 cursor-grabbing'
+                          : selected
+                            ? '-translate-y-2.5 cursor-grab active:cursor-grabbing'
+                            : canExtend
+                              ? '-translate-y-1 ring-2 ring-[#E6C580]/80 hover:-translate-y-2 cursor-pointer'
+                              : playable || arrangeMode
+                                ? 'hover:-translate-y-1.5 cursor-grab active:cursor-grabbing'
+                                : runQueue.length > 0 && chainRunsEnabled
+                                  ? 'opacity-50 hover:opacity-80 cursor-grab active:cursor-grabbing'
+                                  : 'opacity-75 hover:opacity-95 cursor-grab active:cursor-grabbing'
+                      }`}
+                    >
+                      <DominoTileVisual
+                        tile={tile}
+                        finishId={finishId}
+                        widthPx={rackTileW}
+                        heightPx={rackTileH}
+                        selected={selected}
+                        snappedGlow={(playable && !selected && justDrawn) || canExtend}
+                      />
+                      {inRun && runQueue.length > 1 && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute -top-2.5 left-1/2 -translate-x-1/2 rounded border border-[#4E350E] bg-[#E6C580] px-1.5 py-0 font-mono text-[10px] font-bold leading-4 text-[#16100A] shadow-[0_2px_6px_rgba(0,0,0,0.55)] tabular-nums"
+                        >
+                          {runIndex + 1}
+                        </span>
+                      )}
+                      {justDrawn && !(inRun && runQueue.length > 1) && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute -top-2 left-1/2 -translate-x-1/2 rounded bg-[#C89B54] px-1 text-[9px] font-bold uppercase text-[#14100C]"
+                        >
+                          New
+                        </span>
+                      )}
+                    </button>
+                    {sharedPipWithNext !== null && (chainRunsEnabled || arrangeMode) && (
                       <span
                         aria-hidden="true"
-                        className="absolute -top-2 left-1/2 -translate-x-1/2 rounded bg-[#C89B54] px-1 text-[9px] font-bold uppercase text-[#14100C]"
-                      >
-                        New
-                      </span>
+                        title={`Adjacent match on ${sharedPipWithNext}`}
+                        className={`mb-6 inline-flex h-1.5 w-2.5 shrink-0 items-center justify-center rounded-full transition-opacity ${
+                          bothInRunConsecutive
+                            ? 'bg-[#F4D898] shadow-[0_0_8px_rgba(244,216,152,0.85)]'
+                            : 'bg-[#C89B54]/55'
+                        }`}
+                      />
                     )}
-                  </button>
+                  </React.Fragment>
                 );
               })}
             </div>

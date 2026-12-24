@@ -287,7 +287,7 @@ export function saveDominoSession(state: DominoTableState): void {
 
 export interface SavedMexicanTrainSession {
   state: MtState;
-  rackSortMode: 'pips' | 'suit';
+  rackSortMode: 'pips' | 'suit' | 'chains';
   customHandOrder?: string[];
 }
 
@@ -358,7 +358,8 @@ export function loadMexicanTrainSession(): SavedMexicanTrainSession | null {
     }
     if (!Array.isArray(trains.mexican)) return null;
 
-    const rackSortMode = rec.rackSortMode === 'suit' ? 'suit' : 'pips';
+    const rackSortMode =
+      rec.rackSortMode === 'suit' || rec.rackSortMode === 'chains' ? rec.rackSortMode : 'pips';
     const customHandOrder = Array.isArray(rec.customHandOrder)
       ? rec.customHandOrder.filter((id): id is string => typeof id === 'string')
       : [];

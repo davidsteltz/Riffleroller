@@ -29,12 +29,15 @@ export interface MtOptions {
   setId: DominoSetId;
   openMexicanImmediately: boolean;
   doubleBlankFifty: boolean;
+  /** House rule: allow playing any length matching chain of tiles onto one train in a single turn. */
+  allowChainRuns?: boolean;
 }
 
 export const DEFAULT_MT_OPTIONS: MtOptions = {
   setId: 'double-12',
   openMexicanImmediately: true,
   doubleBlankFifty: false,
+  allowChainRuns: false,
 };
 
 export interface MtTilePlacement {
@@ -106,8 +109,16 @@ export interface MtLegalMove {
 
 export type MtBotAction =
   | { kind: 'play'; tileId: string; trainId: MtTrainId }
+  | { kind: 'play_run'; tileIds: string[]; trainId: MtTrainId }
   | { kind: 'draw' }
   | { kind: 'pass' };
+
+export interface MtRunEndpoint {
+  trainId: MtTrainId;
+  startPip: number;
+  trailingPip: number;
+  steps: Array<{ tile: DominoTileSpec; matchedPip: number; nextOpenPip: number }>;
+}
 
 export function getMtHandSizeForSet(setId: DominoSetId): number {
   switch (setId) {
@@ -553,6 +564,348 @@ export function applyMtPlayTile(
 }
 
 /**
+ * Returns true if two domino tiles share at least one matching pip value (useful for visual rack grouping).
+ */
+export function doTilesSharePip(a: DominoTileSpec, b: DominoTileSpec): number | null {
+  if (a.b === b.a || a.b === b.b) return a.b;
+  if (a.a === b.a || a.a === b.b) return a.a;
+  return null;
+}
+
+/**
+ * Evaluates a staged sequence of tile IDs against every eligible train for `seat`,
+ * returning each train where the entire sequence legally links end-to-end.
+ */
+export function getMtRunTrainEndpoints(
+  state: MtState,
+  seat: MtSeat,
+  tileIds: readonly string[],
+  handOverride?: readonly DominoTileSpec[]
+): MtRunEndpoint[] {
+  if (state.phase !== 'playing' || state.turnSeat !== seat || tileIds.length === 0) {
+    return [];
+  }
+  const hand = handOverride ?? state.hands[seat] ?? [];
+  const tileById = new Map<string, DominoTileSpec>();
+  for (const t of hand) tileById.set(t.id, t);
+
+  const tiles: DominoTileSpec[] = [];
+  const seen = new Set<string>();
+  for (const id of tileIds) {
+    if (seen.has(id)) return [];
+    const tile = tileById.get(id);
+    if (!tile) return [];
+    seen.add(id);
+    tiles.push(tile);
+  }
+
+  const eligibleTrains = getEligibleMtTrains(state, seat);
+  const endpoints: MtRunEndpoint[] = [];
+
+  for (const trainId of eligibleTrains) {
+    const startPip = getTrainOpenPip(state.trains[trainId], state.enginePip);
+    let currentPip = startPip;
+    let valid = true;
+    const steps: MtRunEndpoint['steps'] = [];
+
+    for (const tile of tiles) {
+      if (!canTileMatchPip(tile, currentPip)) {
+        valid = false;
+        break;
+      }
+      const nextOpenPip = computeNextOpenPip(tile, currentPip);
+      steps.push({ tile, matchedPip: currentPip, nextOpenPip });
+      currentPip = nextOpenPip;
+    }
+
+    if (valid) {
+      endpoints.push({
+        trainId,
+        startPip,
+        trailingPip: currentPip,
+        steps,
+      });
+    }
+  }
+
+  return endpoints;
+}
+
+/**
+ * Given a player's visually arranged rack order and currently staged run, checks if consecutive
+ * tiles immediately following the last staged tile in the rack legally extend the run.
+ */
+export function getArrangedRackRunExtension(
+  state: MtState,
+  seat: MtSeat,
+  orderedHand: readonly DominoTileSpec[],
+  currentRunIds: readonly string[]
+): string[] {
+  if (currentRunIds.length === 0) return [];
+  const lastId = currentRunIds[currentRunIds.length - 1];
+  const lastIdx = orderedHand.findIndex((t) => t.id === lastId);
+  if (lastIdx < 0 || lastIdx >= orderedHand.length - 1) return [];
+
+  const candidateRun = [...currentRunIds];
+  const used = new Set(currentRunIds);
+  const added: string[] = [];
+
+  for (let i = lastIdx + 1; i < orderedHand.length; i += 1) {
+    const nextTile = orderedHand[i];
+    if (used.has(nextTile.id)) break;
+    const probe = [...candidateRun, nextTile.id];
+    const endpoints = getMtRunTrainEndpoints(state, seat, probe, orderedHand);
+    if (endpoints.length === 0) break;
+    candidateRun.push(nextTile.id);
+    used.add(nextTile.id);
+    added.push(nextTile.id);
+  }
+
+  return added;
+}
+
+/**
+ * Greedy chain organizer that arranges a hand into contiguous end-to-end matching runs,
+ * prioritizing runs that start from `preferredStartPips` (e.g., current open train ends)
+ * and heavy-pip tiles first.
+ */
+export function sortDominoesIntoChains(
+  hand: readonly DominoTileSpec[],
+  preferredStartPips: readonly number[] = []
+): DominoTileSpec[] {
+  if (hand.length <= 1) return [...hand];
+
+  const remaining = [...hand].sort((x, y) => {
+    const diff = getTilePipSum(y) - getTilePipSum(x);
+    return diff !== 0 ? diff : Math.max(y.a, y.b) - Math.max(x.a, x.b);
+  });
+  const ordered: DominoTileSpec[] = [];
+
+  const pickBestChainFromStart = (startPip: number | null): DominoTileSpec[] => {
+    if (remaining.length === 0) return [];
+    let bestPath: DominoTileSpec[] = [];
+    let bestScore = -1;
+    let nodes = 0;
+    const MAX_NODES = 1200;
+
+    const dfs = (path: DominoTileSpec[], usedMask: Set<string>, tailPip: number) => {
+      nodes += 1;
+      const score = path.length * 100 + path.reduce((s, t) => s + getTilePipSum(t), 0);
+      if (score > bestScore) {
+        bestScore = score;
+        bestPath = [...path];
+      }
+      if (nodes >= MAX_NODES || path.length >= 12) return;
+
+      for (const tile of remaining) {
+        if (usedMask.has(tile.id)) continue;
+        if (!canTileMatchPip(tile, tailPip)) continue;
+        usedMask.add(tile.id);
+        path.push(tile);
+        dfs(path, usedMask, computeNextOpenPip(tile, tailPip));
+        path.pop();
+        usedMask.delete(tile.id);
+        if (nodes >= MAX_NODES) return;
+      }
+    };
+
+    const seeds =
+      startPip !== null
+        ? remaining.filter((t) => canTileMatchPip(t, startPip))
+        : remaining.slice(0, Math.min(remaining.length, 6));
+
+    for (const seed of seeds) {
+      const used = new Set<string>([seed.id]);
+      if (startPip !== null) {
+        dfs([seed], used, computeNextOpenPip(seed, startPip));
+      } else {
+        dfs([seed], used, seed.b);
+        if (seed.a !== seed.b) {
+          dfs([seed], used, seed.a);
+        }
+      }
+      if (nodes >= MAX_NODES) break;
+    }
+
+    return bestPath;
+  };
+
+  // First pull chains matching preferred open train pips (e.g. player's train & Mexican train)
+  const seenPips = new Set<number>();
+  for (const pip of preferredStartPips) {
+    if (seenPips.has(pip) || remaining.length === 0) continue;
+    seenPips.add(pip);
+    const chain = pickBestChainFromStart(pip);
+    if (chain.length > 0) {
+      ordered.push(...chain);
+      const ids = new Set(chain.map((t) => t.id));
+      for (let i = remaining.length - 1; i >= 0; i -= 1) {
+        if (ids.has(remaining[i].id)) remaining.splice(i, 1);
+      }
+    }
+  }
+
+  // Group remaining tiles into longest internal chains
+  while (remaining.length > 0) {
+    const chain = pickBestChainFromStart(null);
+    if (chain.length === 0) {
+      ordered.push(remaining.shift()!);
+    } else {
+      ordered.push(...chain);
+      const ids = new Set(chain.map((t) => t.id));
+      for (let i = remaining.length - 1; i >= 0; i -= 1) {
+        if (ids.has(remaining[i].id)) remaining.splice(i, 1);
+      }
+    }
+  }
+
+  return ordered;
+}
+
+/**
+ * Plays a matching sequence of 1+ dominoes from `seat`'s hand onto `trainId` in one turn.
+ * Doubles inside the run are satisfied by the following tile; a double ending the run
+ * leaves `mustSatisfyOwnDouble = true` (unless the player emptied their hand).
+ */
+export function applyMtPlayRun(
+  state: MtState,
+  seat: MtSeat,
+  tileIds: readonly string[],
+  trainId: MtTrainId,
+  options?: { deferRoundEnd?: boolean }
+): MtState {
+  if (tileIds.length === 0) {
+    throw new Error('Select at least one tile to play.');
+  }
+  if (tileIds.length === 1) {
+    return applyMtPlayTile(state, seat, tileIds[0], trainId, options);
+  }
+  if (!state.options.allowChainRuns) {
+    throw new Error('Chain Runs house rule is not enabled for this match.');
+  }
+  if (state.phase !== 'playing' || state.turnSeat !== seat) {
+    throw new Error(`It is not ${seat}'s turn to play.`);
+  }
+  const eligible = getEligibleMtTrains(state, seat);
+  if (!eligible.includes(trainId)) {
+    throw new Error(`Train ${trainId} is not currently eligible for ${seat}.`);
+  }
+
+  const hand = state.hands[seat] ?? [];
+  const tileById = new Map<string, DominoTileSpec>();
+  for (const t of hand) tileById.set(t.id, t);
+
+  const seen = new Set<string>();
+  const runTiles: DominoTileSpec[] = [];
+  for (const id of tileIds) {
+    if (seen.has(id)) {
+      throw new Error('A tile cannot appear twice in the same run.');
+    }
+    const tile = tileById.get(id);
+    if (!tile) {
+      throw new Error(`Tile ${id} is not in ${seat}'s hand.`);
+    }
+    seen.add(id);
+    runTiles.push(tile);
+  }
+
+  let openPip = getTrainOpenPip(state.trains[trainId], state.enginePip);
+  const newPlacements: MtTilePlacement[] = [];
+  for (const tile of runTiles) {
+    if (!canTileMatchPip(tile, openPip)) {
+      throw new Error(`Tile ${tile.a}-${tile.b} does not match ${openPip} in the run.`);
+    }
+    const nextOpenPip = computeNextOpenPip(tile, openPip);
+    newPlacements.push({
+      tile,
+      openPip: nextOpenPip,
+      playedBy: seat,
+    });
+    openPip = nextOpenPip;
+  }
+
+  const nextHand = hand.filter((t) => !seen.has(t.id));
+  const nextHands: Record<MtSeat, DominoTileSpec[]> = {
+    ...state.hands,
+    [seat]: nextHand,
+  };
+  const nextHandCounts: Record<MtSeat, number> = {
+    ...state.handCounts,
+    [seat]: nextHand.length,
+  };
+  const nextTrains: Record<MtTrainId, MtTilePlacement[]> = {
+    ...state.trains,
+    [trainId]: [...state.trains[trainId], ...newPlacements],
+  };
+
+  const nextMarkers: Record<MtSeat, boolean> = { ...state.markers };
+  let clearedMarker = false;
+  if (trainId === seat && nextMarkers[seat]) {
+    nextMarkers[seat] = false;
+    clearedMarker = true;
+  }
+
+  const nextMexicanStarted = state.mexicanTrainStarted || trainId === 'mexican';
+  const lastTile = runTiles[runTiles.length - 1];
+  const endedOnDouble = isDoubleTile(lastTile);
+  const satisfiedDouble = Boolean(state.pendingDouble && state.pendingDouble.trainId === trainId);
+  const nextPendingDouble: MtPendingDouble | null = endedOnDouble
+    ? { trainId, pip: lastTile.a, playedBy: seat }
+    : satisfiedDouble
+      ? null
+      : state.pendingDouble;
+
+  const baseState: MtState = {
+    ...state,
+    hands: nextHands,
+    handCounts: nextHandCounts,
+    trains: nextTrains,
+    markers: nextMarkers,
+    mexicanTrainStarted: nextMexicanStarted,
+    pendingDouble: nextPendingDouble,
+    consecutivePasses: 0,
+    hasDrawnThisTurn: false,
+    drawnTileId: null,
+  };
+
+  const trainLabel = getMtTrainLabel(trainId);
+
+  if (nextHand.length === 0) {
+    if (options?.deferRoundEnd) {
+      return {
+        ...baseState,
+        mustSatisfyOwnDouble: false,
+        pendingDouble: null,
+        statusNote: `${MT_SEAT_META[seat].label} ran ${runTiles.length} tiles and went out!`,
+      };
+    }
+    return finalizeMtRound(baseState, seat, false);
+  }
+
+  if (endedOnDouble) {
+    return {
+      ...baseState,
+      turnSeat: seat,
+      mustSatisfyOwnDouble: true,
+      statusNote: `${MT_SEAT_META[seat].label} ran ${runTiles.length} tiles on ${trainLabel}, ending on ${lastTile.a}·${lastTile.b} — must cover or draw.`,
+    };
+  }
+
+  const nextSeat = getNextMtSeat(seat);
+  const extraParts: string[] = [];
+  if (satisfiedDouble) extraParts.push('covered the double');
+  if (clearedMarker) extraParts.push('closed their train');
+  const suffix = extraParts.length > 0 ? ` (${extraParts.join(', ')})` : '';
+
+  return {
+    ...baseState,
+    turnSeat: nextSeat,
+    mustSatisfyOwnDouble: false,
+    statusNote: `${MT_SEAT_META[seat].label} ran ${runTiles.length} tiles on ${trainLabel}${suffix}. ${MT_SEAT_META[nextSeat].label}'s turn.`,
+  };
+}
+
+/**
  * Draws a tile for the active seat. If `explicitTile` is supplied (live mode host fulfillment),
  * that exact tile is added; otherwise pops from `state.boneyard`.
  */
@@ -660,6 +1013,7 @@ export function applyMtPassTurn(
 
 /**
  * Smart parlor bot decision maker for solo games and empty seats in live rooms.
+ * Supports multi-tile Chain Runs when `state.options.allowChainRuns` is enabled.
  */
 export function decideMtBotMove(state: MtState, seat: MtSeat): MtBotAction {
   const hand = state.hands[seat] ?? [];
@@ -670,6 +1024,109 @@ export function decideMtBotMove(state: MtState, seat: MtSeat): MtBotAction {
       return { kind: 'draw' };
     }
     return { kind: 'pass' };
+  }
+
+  // Chain Runs mode: search bounded DFS for the highest-value matching run
+  if (state.options.allowChainRuns) {
+    const eligibleTrains = getEligibleMtTrains(state, seat);
+    let bestTrainId: MtTrainId | null = null;
+    let bestTileIds: string[] = [];
+    let bestRunScore = -Infinity;
+    let visits = 0;
+    const MAX_VISITS = 2200;
+
+    // Sort hand heavy-first so bounded search discovers high-value runs immediately
+    const sortedHand = [...hand].sort(
+      (x, y) =>
+        getMtTileScoreValue(y, state.options.doubleBlankFifty) -
+        getMtTileScoreValue(x, state.options.doubleBlankFifty)
+    );
+
+    const evaluateRun = (
+      trainId: MtTrainId,
+      path: DominoTileSpec[],
+      usedIds: Set<string>,
+      trailingPip: number
+    ) => {
+      let score = 0;
+      for (const t of path) {
+        score += getMtTileScoreValue(t, state.options.doubleBlankFifty) + 9;
+      }
+
+      if (path.length === hand.length) {
+        score += 500;
+      }
+      if (trainId === seat && state.markers[seat]) {
+        score += 45;
+      }
+      if (trainId === seat) {
+        score += 8;
+      } else if (trainId === 'mexican') {
+        score += 6;
+      } else {
+        score += 2;
+      }
+
+      const lastTile = path[path.length - 1];
+      if (isDoubleTile(lastTile) && path.length < hand.length) {
+        const hasBackup = sortedHand.some(
+          (other) => !usedIds.has(other.id) && canTileMatchPip(other, trailingPip)
+        );
+        score += hasBackup ? 10 : -22;
+      }
+
+      if (score > bestRunScore) {
+        bestRunScore = score;
+        bestTrainId = trainId;
+        bestTileIds = path.map((t) => t.id);
+      }
+    };
+
+    for (const trainId of eligibleTrains) {
+      const startPip = getTrainOpenPip(state.trains[trainId], state.enginePip);
+      const used = new Set<string>();
+      const path: DominoTileSpec[] = [];
+
+      const dfs = (currentPip: number) => {
+        if (visits >= MAX_VISITS) return;
+        visits += 1;
+
+        let extended = false;
+        for (const tile of sortedHand) {
+          if (used.has(tile.id) || !canTileMatchPip(tile, currentPip)) continue;
+          extended = true;
+          const nextPip = computeNextOpenPip(tile, currentPip);
+          used.add(tile.id);
+          path.push(tile);
+          evaluateRun(trainId, path, used, nextPip);
+          dfs(nextPip);
+          path.pop();
+          used.delete(tile.id);
+          if (visits >= MAX_VISITS) return;
+        }
+
+        if (!extended && path.length > 0) {
+          evaluateRun(trainId, path, used, currentPip);
+        }
+      };
+
+      dfs(startPip);
+    }
+
+    if (bestTrainId && bestTileIds.length > 1) {
+      return {
+        kind: 'play_run',
+        tileIds: bestTileIds,
+        trainId: bestTrainId,
+      };
+    }
+    if (bestTrainId && bestTileIds.length === 1) {
+      return {
+        kind: 'play',
+        tileId: bestTileIds[0],
+        trainId: bestTrainId,
+      };
+    }
   }
 
   const tileById = new Map<string, DominoTileSpec>();
