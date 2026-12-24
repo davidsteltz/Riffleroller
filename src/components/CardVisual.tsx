@@ -3,9 +3,17 @@ import { Check } from 'lucide-react';
 import type { DeckType, PlayingCard } from '../engine/decks';
 import { DECK_DEFAULT_CARD_BACKS, type CardBackId } from '../engine/cardBacks';
 import cardBackFiligree from '../assets/images/card_back_filigree_1797437005036.webp';
+import cardBackGuilloche from '../assets/images/back_guilloche_banknote.webp';
+import cardBackMarbled from '../assets/images/back_marbled_endpaper.webp';
 import spanishCardBack from '../assets/images/spanish_card_back_1797604536531.webp';
+import cardBackAzulejo from '../assets/images/back_azulejo_tile.webp';
+import cardBackCourtyard from '../assets/images/back_courtyard_iron.webp';
 import tarotCardBack from '../assets/images/tarot_card_back_1797436999247.webp';
+import cardBackArmillary from '../assets/images/back_armillary_astrolabe.webp';
+import cardBackBotanical from '../assets/images/back_botanical_knotwork.webp';
 import euchreCardBack from '../assets/images/euchre_card_back_1797604536496.webp';
+import cardBackObservatory from '../assets/images/back_observatory_starchart.webp';
+import cardBackDamask from '../assets/images/back_parlor_damask.webp';
 import jokerGrandArt from '../assets/images/joker_grand_parlor_1797871496628.webp';
 import jokerHarlequinArt from '../assets/images/joker_velvet_harlequin_1797871496626.webp';
 import euchreJokerGrandArt from '../assets/images/euchre_joker_grand_1797926937310.webp';
@@ -177,6 +185,7 @@ const CARD_BACK_ART_META: Record<
     src: string;
     bgClass: string;
     scaleClass: string;
+    thumbScaleClass: string;
     fallbackClass: string;
     medallionBacking: string;
   }
@@ -185,34 +194,106 @@ const CARD_BACK_ART_META: Record<
     src: CARD_BACK_FILIGREE,
     bgClass: 'bg-[#0E2B21]',
     scaleClass: 'scale-[1.09]',
+    thumbScaleClass: 'scale-[1.12]',
     fallbackClass: 'from-[#13382B] to-[#0A1F18]',
     medallionBacking: '#0E3324',
+  },
+  guilloche: {
+    src: cardBackGuilloche,
+    bgClass: 'bg-[#F4EDE0]',
+    scaleClass: 'scale-[1.01]',
+    thumbScaleClass: 'scale-100',
+    fallbackClass: 'from-[#1C3B61] to-[#11243C]',
+    medallionBacking: '#132944',
+  },
+  marbled: {
+    src: cardBackMarbled,
+    bgClass: 'bg-[#F4EDE0]',
+    scaleClass: 'scale-[1.01]',
+    thumbScaleClass: 'scale-100',
+    fallbackClass: 'from-[#3B5D53] to-[#213832]',
+    medallionBacking: '#334E47',
   },
   spanish: {
     src: SPANISH_CARD_BACK,
     bgClass: 'bg-[#460B12]',
     scaleClass: 'scale-[1.09]',
+    thumbScaleClass: 'scale-[1.12]',
     fallbackClass: 'from-[#5A111A] to-[#2F070C]',
     medallionBacking: '#4B0C14',
   },
-  tarot: {
-    src: TAROT_CARD_BACK,
-    bgClass: 'bg-[#081A38]',
-    scaleClass: 'scale-[1.09]',
-    fallbackClass: 'from-[#0D244D] to-[#061229]',
-    medallionBacking: '#0B214A',
+  azulejo: {
+    src: cardBackAzulejo,
+    bgClass: 'bg-[#F4EDE0]',
+    scaleClass: 'scale-[1.01]',
+    thumbScaleClass: 'scale-100',
+    fallbackClass: 'from-[#1B4F91] to-[#0F2E57]',
+    medallionBacking: '#9A5B1C',
+  },
+  courtyard: {
+    src: cardBackCourtyard,
+    bgClass: 'bg-[#F4EDE0]',
+    scaleClass: 'scale-[1.01]',
+    thumbScaleClass: 'scale-100',
+    fallbackClass: 'from-[#7E2C1B] to-[#4A170D]',
+    medallionBacking: '#542014',
   },
   euchre: {
     src: EUCHRE_CARD_BACK,
     bgClass: 'bg-[#260D2E]',
     scaleClass: 'scale-[1.08]',
+    thumbScaleClass: 'scale-[1.12]',
     fallbackClass: 'from-[#361341] to-[#1B0822]',
     medallionBacking: '#2F103A',
+  },
+  observatory: {
+    src: cardBackObservatory,
+    bgClass: 'bg-[#F4EDE0]',
+    scaleClass: 'scale-[1.01]',
+    thumbScaleClass: 'scale-100',
+    fallbackClass: 'from-[#132544] to-[#081224]',
+    medallionBacking: '#0B1933',
+  },
+  damask: {
+    src: cardBackDamask,
+    bgClass: 'bg-[#F4EDE0]',
+    scaleClass: 'scale-[1.01]',
+    thumbScaleClass: 'scale-100',
+    fallbackClass: 'from-[#473542] to-[#281E26]',
+    medallionBacking: '#3A2C35',
+  },
+  tarot: {
+    src: TAROT_CARD_BACK,
+    bgClass: 'bg-[#081A38]',
+    scaleClass: 'scale-[1.09]',
+    thumbScaleClass: 'scale-[1.12]',
+    fallbackClass: 'from-[#0D244D] to-[#061229]',
+    medallionBacking: '#0B214A',
+  },
+  armillary: {
+    src: cardBackArmillary,
+    bgClass: 'bg-[#F4EDE0]',
+    scaleClass: 'scale-[1.01]',
+    thumbScaleClass: 'scale-100',
+    fallbackClass: 'from-[#111D33] to-[#080E1B]',
+    medallionBacking: '#0C1524',
+  },
+  botanical: {
+    src: cardBackBotanical,
+    bgClass: 'bg-[#F4EDE0]',
+    scaleClass: 'scale-[1.01]',
+    thumbScaleClass: 'scale-100',
+    fallbackClass: 'from-[#28301D] to-[#14180F]',
+    medallionBacking: '#1E2417',
   },
 };
 
 export function getCardBackAssetSrc(backId: CardBackId): string {
   return CARD_BACK_ART_META[backId].src;
+}
+
+export function getCardBackThumbScaleClass(backId: CardBackId): string {
+  return CARD_BACK_ART_META[backId].thumbScaleClass;
 }
 
 interface CardBackProps {

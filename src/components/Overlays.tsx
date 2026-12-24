@@ -27,7 +27,7 @@ import { TABLE_THEMES, TABLE_THEME_LIST, type TableThemeId } from '../engine/tab
 import type { ConnectedControllerInfo } from '../hooks/useGamepadInput';
 import { useDialogFocus } from '../hooks/useDialogFocus';
 import { soundEngine } from '../engine/soundEngine';
-import { getCardBackAssetSrc } from './CardVisual';
+import { getCardBackAssetSrc, getCardBackThumbScaleClass } from './CardVisual';
 import { SurfaceTexture } from './SurfaceTexture';
 import { RRMonogramMark } from './RRMonogramMark';
 import { getCompactAlmanacParts } from './FooterAlmanacDateline';
@@ -1166,16 +1166,16 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
                       </div>
                     </div>
 
-                    {/* Personal Card Back Finish (applies across solo & live card tables) */}
+                    {/* Personal Card Back Finish (12 designs: 4 native + 8 bespoke variants) */}
                     <div className="space-y-1.5 border-t border-[#FAF7F0]/10 pt-2.5">
                       <div className="flex items-baseline justify-between gap-2">
                         <p className="text-xs font-medium text-[#D8D3C5]">Card Back</p>
                         <span className="text-[11px] text-[#B6B6BC] truncate">
-                          {CARD_BACKS[cardBack].label}
+                          {CARD_BACKS[cardBack].label} · {CARD_BACKS[cardBack].originLabel}
                         </span>
                       </div>
                       <div
-                        className="grid grid-cols-4 gap-1.5"
+                        className="grid grid-cols-4 gap-1 sm:grid-cols-6"
                         role="radiogroup"
                         aria-label="Choose card back"
                       >
@@ -1187,11 +1187,11 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
                               type="button"
                               role="radio"
                               aria-checked={active}
-                              aria-label={`${option.label} card back`}
+                              aria-label={`${option.label} card back (${option.originLabel})`}
                               data-testid={`card-back-option-${option.id}`}
                               title={`${option.label} (${option.originLabel}) — ${option.subtitle}`}
                               onClick={() => onSelectCardBack(option.id)}
-                              className={`flex min-w-0 flex-col items-center gap-0.5 rounded-lg border px-1 py-1 text-center transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54] ${
+                              className={`flex min-w-0 flex-col items-center gap-0.5 rounded-lg border px-0.5 py-1 text-center transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54] ${
                                 active
                                   ? 'border-[#C89B54] bg-[#C89B54]/18 text-[#FAF7F0]'
                                   : 'border-[#FAF7F0]/12 bg-[#FAF7F0]/[0.05] text-[#DDDAD4] hover:border-[#FAF7F0]/25 hover:text-[#FAF7F0]'
@@ -1208,10 +1208,10 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
                                   loading="lazy"
                                   decoding="async"
                                   referrerPolicy="no-referrer"
-                                  className="h-full w-full scale-[1.12] object-cover select-none pointer-events-none"
+                                  className={`h-full w-full ${getCardBackThumbScaleClass(option.id)} object-cover select-none pointer-events-none`}
                                 />
                               </span>
-                              <span className="w-full truncate text-[10px] font-semibold leading-tight">
+                              <span className="w-full truncate text-[9.5px] font-semibold leading-tight">
                                 {option.shortName}
                               </span>
                             </button>

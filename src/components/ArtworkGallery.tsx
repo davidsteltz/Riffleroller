@@ -14,6 +14,7 @@ import {
   type DeckType,
   type PlayingCard,
 } from '../engine/decks';
+import type { CardBackId } from '../engine/cardBacks';
 import {
   CardBackArt,
   CardFacePlate,
@@ -73,6 +74,7 @@ type ExhibitionItem =
       kind: 'back';
       id: string;
       deckType: DeckType;
+      backId: CardBackId;
       title: string;
       subtitle: string;
       sectionLabel: string;
@@ -93,33 +95,94 @@ const CHAPTERS = [
 
 const BACK_SPECIMENS: Array<{
   deckType: DeckType;
+  backId: CardBackId;
   title: string;
   subtitle: string;
   note: string;
 }> = [
   {
     deckType: 'standard',
+    backId: 'standard',
     title: 'Emerald Filigree',
-    subtitle: 'Standard 52 Back · Botanical goldwork on baize green',
+    subtitle: 'Standard 52 Native · Botanical goldwork on baize green',
     note: 'Symmetrical parlor woodblock pattern stamped with the compact circular antique gold-foil RR seal matching the Ace of Spades cipher, framed by a double-bevel gilt hairline.',
   },
   {
+    deckType: 'standard',
+    backId: 'guilloche',
+    title: 'Guilloché Banknote',
+    subtitle: 'Standard 52 Variant · Prussian-blue lathework on cream stock',
+    note: 'Intricate 19th-century banknote rose-engine guilloché rosettes and interwoven sinusoidal wave ribbons printed in deep Prussian blue over warm linen paper with antique-brass hairlines.',
+  },
+  {
+    deckType: 'standard',
+    backId: 'marbled',
+    title: 'Marbled Endpaper',
+    subtitle: 'Standard 52 Variant · Nonpareil sage, slate teal & brass',
+    note: 'Symmetrical hand-marbled bookbinder peacock endpaper with organic combed swirls of forest sage, slate teal, warm ivory, and fine antique-brass veining.',
+  },
+  {
     deckType: 'spanish',
+    backId: 'spanish',
     title: 'Granada Crimson',
-    subtitle: 'Spanish 48 Back · Mudéjar lattice on deep carmine',
+    subtitle: 'Spanish 48 Native · Mudéjar lattice on deep carmine',
     note: 'Pairs with the Baraja Española plates, echoing Andalusian tilework and stamped with the compact circular antique gold-foil RR seal.',
   },
   {
-    deckType: 'tarot',
-    title: 'Astral Indigo',
-    subtitle: 'Tarot 78 Back · Celestial compass on midnight blue',
-    note: 'A directional celestial compass and paired lunar crescents stamped with the circular antique gold-foil RR seal; holds true north until flipped so upright and reversed draws stay hidden until the turn.',
+    deckType: 'spanish',
+    backId: 'azulejo',
+    title: 'Azulejo Tilework',
+    subtitle: 'Spanish 48 Variant · Cobalt & burnt-ochre Iberian ceramics',
+    note: 'Repeating eight-pointed star rosettes and Moorish diamond tracery in cobalt blue, burnt ochre, and aged cream ivory with matching floral corner tile medallions.',
+  },
+  {
+    deckType: 'spanish',
+    backId: 'courtyard',
+    title: 'Courtyard Iron',
+    subtitle: 'Spanish 48 Variant · Andalusian grille on terracotta',
+    note: 'Symmetrical wrought-iron scroll lattice engraved in dark bronze-black ink with antique-gold highlights over a deep terracotta-crimson woodblock ground.',
   },
   {
     deckType: 'euchre',
+    backId: 'euchre',
     title: 'Plum Medallion',
-    subtitle: 'Euchre 24 Back · Parlor damask on imperial plum',
+    subtitle: 'Euchre 24 Native · Parlor damask on imperial plum',
     note: 'Distinct back colorway created exclusively for the bespoke 24-card Euchre edition (9 through Ace), pairing imperial plum with the circular antique gold-foil RR seal.',
+  },
+  {
+    deckType: 'euchre',
+    backId: 'observatory',
+    title: 'Brass Observatory',
+    subtitle: 'Euchre 24 Variant · Meridian arcs & star-chart on navy',
+    note: 'Parlor astronomy engraving inspired by tarnished brass refractors and celestial globes, featuring graduated degree rings, twin ecliptic orbits, and mirrored constellations.',
+  },
+  {
+    deckType: 'euchre',
+    backId: 'damask',
+    title: 'Parlor Damask',
+    subtitle: 'Euchre 24 Variant · Plum-charcoal & four-seat compasses',
+    note: 'Woven heritage parlor brocade in muted plum-charcoal and antique gold incorporating four symmetrical compass-rose flourishes oriented toward the North, South, East, and West seats.',
+  },
+  {
+    deckType: 'tarot',
+    backId: 'tarot',
+    title: 'Astral Indigo',
+    subtitle: 'Tarot 78 Native · Celestial compass on midnight blue',
+    note: 'A directional celestial compass and paired lunar crescents stamped with the circular antique gold-foil RR seal.',
+  },
+  {
+    deckType: 'tarot',
+    backId: 'armillary',
+    title: 'Armillary Astrolabe',
+    subtitle: 'Tarot 78 Variant · Interlocking brass rings & twin crescents',
+    note: 'Rotationally symmetrical armillary sphere with graduated zodiacal rings, mirrored solar rays, and lunar crescents radiating from a central faceted star over velvet slate-indigo.',
+  },
+  {
+    deckType: 'tarot',
+    backId: 'botanical',
+    title: 'Botanical Knotwork',
+    subtitle: 'Tarot 78 Variant · Gilded olive, laurel & wildflower weave',
+    note: 'Mirrored woodblock garlands of olive sprigs, laurel leaves, and wildflower stems woven into an heirloom symmetrical knotwork border around the recessed center monogram.',
   },
 ];
 
@@ -324,6 +387,8 @@ const ScaledCardPlate: React.FC<{
         {item.kind === 'back' ? (
           <CardBackArt
             deckType={item.deckType}
+            backId={item.backId}
+            ignorePreference
             className="h-full w-full"
             alt={`${item.title} card back`}
           />
@@ -471,13 +536,14 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
 
     const backs: ExhibitionItem[] = BACK_SPECIMENS.map((b) => ({
       kind: 'back',
-      id: `back-${b.deckType}`,
+      id: `back-${b.backId}`,
       deckType: b.deckType,
+      backId: b.backId,
       title: b.title,
       subtitle: b.subtitle,
       sectionLabel: 'Card Backs & Jokers',
       note: b.note,
-      lore: getBackLore(b.deckType),
+      lore: b.backId === b.deckType ? getBackLore(b.deckType) : undefined,
     }));
 
     const jokerSpecs: Array<{
