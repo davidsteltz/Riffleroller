@@ -116,6 +116,7 @@ interface CardTableProps {
   gamepadFrameRef: React.MutableRefObject<GamepadAnalogFrame>;
   controllerName: string | null;
   onDeckTypeChange?: (deckType: DeckType) => void;
+  onOpenGolf?: () => void;
   onOpenEuchre?: () => void;
   onOpenTruco?: () => void;
   onOpenControls?: () => void;
@@ -144,6 +145,7 @@ export const CardTable: React.FC<CardTableProps> = ({
   gamepadFrameRef,
   controllerName,
   onDeckTypeChange,
+  onOpenGolf,
   onOpenEuchre,
   onOpenTruco,
   onOpenControls,
@@ -2389,6 +2391,44 @@ export const CardTable: React.FC<CardTableProps> = ({
             })}
           </div>
 
+          {/* Direct Card Table Game Launcher (9-Card Golf, Euchre, Truco) */}
+          {(onOpenGolf || onOpenEuchre || onOpenTruco) && (
+            <div
+              className="inline-flex items-center gap-1 rounded-lg border border-[#C89B54]/24 px-1.5 py-1"
+              style={{ backgroundColor: themeConfig.controlTrayBg }}
+              aria-label="Playable card games"
+            >
+              {onOpenGolf && (
+                <button
+                  type="button"
+                  data-testid="card-table-open-golf"
+                  onClick={onOpenGolf}
+                  className="rounded-md px-2.5 py-1 text-[11.5px] font-medium text-[#E8D5A8] hover:bg-[#C89B54]/18 hover:text-[#FAF7F0] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54]"
+                >
+                  9-Card Golf
+                </button>
+              )}
+              {onOpenEuchre && (
+                <button
+                  type="button"
+                  onClick={onOpenEuchre}
+                  className="rounded-md px-2.5 py-1 text-[11.5px] font-medium text-[#DED6C4] hover:bg-[#C89B54]/18 hover:text-[#FAF7F0] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54]"
+                >
+                  Euchre
+                </button>
+              )}
+              {onOpenTruco && (
+                <button
+                  type="button"
+                  onClick={onOpenTruco}
+                  className="rounded-md px-2.5 py-1 text-[11.5px] font-medium text-[#DED6C4] hover:bg-[#C89B54]/18 hover:text-[#FAF7F0] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54]"
+                >
+                  Truco
+                </button>
+              )}
+            </div>
+          )}
+
           {/* Compact Joker Count Stepper */}
           <div
             className="inline-flex items-center gap-1.5 rounded-lg border border-[#FAF7F0]/14 px-2.5 py-1.5"
@@ -2450,6 +2490,15 @@ export const CardTable: React.FC<CardTableProps> = ({
                 {deckDef.label}
               </h1>
               <p className="mt-1 text-xs text-[#DCE6E0]">{deckDef.subtitle}</p>
+              {deckType === 'standard' && onOpenGolf && (
+                <button
+                  type="button"
+                  onClick={onOpenGolf}
+                  className="rr-link mt-1.5 text-xs font-medium"
+                >
+                  Play 9-Card Golf →
+                </button>
+              )}
               {deckType === 'euchre' && onOpenEuchre && (
                 <button
                   type="button"

@@ -1,0 +1,1666 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  ArrowRight,
+  ChevronDown,
+  ChevronUp,
+  ClipboardList,
+  DoorOpen,
+  Layers,
+  RotateCcw,
+  SlidersHorizontal,
+  Sparkles,
+  Trophy,
+  Undo2,
+  Users,
+} from 'lucide-react';
+import {
+  DEFAULT_GOLF_OPTIONS,
+  GOLF_COLUMNS,
+  buildSoloGolfRoster,
+  cancelGolfDiscardTake,
+  chooseBotOpeningFlips,
+  createGolfMatch,
+  decideGolfBotAction,
+  discardDrawnGolfCard,
+  drawGolfFromStock,
+  evaluateGolfGrid,
+  flipGolfSlotAfterDiscard,
+  flipOpeningGolfCard,
+  getGolfCardPointLabel,
+  getGolfSlotColumn,
+  startNextGolfHole,
+  swapDrawnGolfCard,
+  takeGolfFromDiscard,
+  type GolfBotCount,
+  type GolfOptions,
+  type GolfPlayerState,
+  type GolfState,
+  type GolfTotalHoles,
+} from '../engine/golfEngine';
+import {
+  findGolfUserPlayer,
+  hydrateGolfStateForViewer,
+  reconstructHostGolfState,
+  type LiveGolfPrivatePlayerDoc,
+  type LiveGolfPrivateShoeDoc,
+  type LiveGolfRoomDoc,
+} from '../engine/liveGolfModel';
+import type { ParlorUserIdentity } from '../engine/parlorAuth';
+import { TABLE_THEMES, type TableThemeId } from '../engine/tableThemes';
+import { soundEngine } from '../engine/soundEngine';
+import { hapticsEngine } from '../engine/hapticsEngine';
+import { loadGolfSession, saveGolfSession } from '../engine/sessionStorage';
+import { CardBackArt, CardFacePlate } from './CardVisual';
+import { TableFrame } from './TableFrame';
+import { GolfLedger } from './GolfLedger';
+import { ChampionFireworksBanner } from './ChampionFireworksBanner';
+
+interface GolfTableProps {
+  isActive: boolean;
+  tableTheme: TableThemeId;
+  parlorIdentity?: ParlorUserIdentity | null;
+  liveRoomCode?: string | null;
+  liveRoom?: LiveGolfRoomDoc | null;
+  livePrivatePlayer?: LiveGolfPrivatePlayerDoc | null;
+  livePrivateShoe?: LiveGolfPrivateShoeDoc | null;
+  liveSyncError?: string | null;
+  onOpenLiveLobby?: () => void;
+  onLeaveLiveRoom?: () => void;
+  onSubmitLiveAction?: (
+    kind:
+      | 'opening_flip'
+      | 'draw_stock'
+      | 'take_discard'
+      | 'cancel_discard'
+      | 'swap'
+      | 'discard_drawn'
+      | 'flip'
+      | 'next_hole'
+      | 'new_match',
+    slotIndex?: number
+  ) => Promise<void>;
+  onStartLiveRoom?: () => Promise<void>;
+  onOpenFreeShuffle?: () => void;
+  onLogEvent: (category: 'Golf', summary: string, detail: string) => void;
+  registerGamepadActions?: (actions: {
+    primary: () => void;
+    secondary: () => void;
+    tertiary: () => void;
+    reset: () => void;
+    dpadLeft?: () => void;
+    dpadRight?: () => void;
+    dpadDown?: () => void;
+  }) => void;
+}
+
+/** Focus cursor: -2 = Discard, -1 = Stock, 0..8 = Player 3x3 Grid slots */
+type FocusTarget = -2 | -1 | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
+
+const FOCUS_ORDER: FocusTarget[] = [-1, -2, 0, 1, 2, 3, 4, 5, 6, 7, 8];
+
+export const GolfTable: React.FC<GolfTableProps> = ({
+  isActive,
+  tableTheme,
+  parlorIdentity,
+  liveRoomCode = null,
+  liveRoom = null,
+  livePrivatePlayer = null,
+  livePrivateShoe = null,
+  liveSyncError = null,
+  onOpenLiveLobby,
+  onLeaveLiveRoom,
+  onSubmitLiveAction,
+  onStartLiveRoom,
+  onOpenFreeShuffle,
+  onLogEvent,
+  registerGamepadActions,
+}) => {
+  const themeConfig = TABLE_THEMES[tableTheme];
+
+  const [soloState, setSoloState] = useState<GolfState>(() => {
+    const saved = loadGolfSession();
+    if (saved) return saved;
+    return createGolfMatch(DEFAULT_GOLF_OPTIONS, buildSoloGolfRoster(DEFAULT_GOLF_OPTIONS.botCount));
+  });
+
+  const [rulesOpen, setRulesOpen] = useState(false);
+  const [ledgerOpen, setLedgerOpen] = useState(false);
+  const [mobileOpponentsExpanded, setMobileOpponentsExpanded] = useState(false);
+  const [focusCursor, setFocusCursor] = useState<FocusTarget>(0);
+  const [busyLive, setBusyLive] = useState(false);
+  const [liveErrorNote, setLiveErrorNote] = useState<string | null>(null);
+  const [recentColsFlash, setRecentColsFlash] = useState<Record<string, number[]>>({});
+  const [championBannerDismissed, setChampionBannerDismissed] = useState(false);
+
+  // Draft house rules inside popover
+  const [draftOptions, setDraftOptions] = useState<GolfOptions>(soloState.options);
+
+  const isLive = Boolean(liveRoomCode && liveRoom);
+  const isLiveHost = Boolean(isLive && liveRoom && parlorIdentity && liveRoom.hostUid === parlorIdentity.uid);
+
+  const liveViewerPlayer = useMemo(() => {
+    if (!isLive || !liveRoom) return null;
+    return findGolfUserPlayer(liveRoom.players, parlorIdentity?.uid);
+  }, [isLive, liveRoom, parlorIdentity?.uid]);
+
+  const gameState = useMemo<GolfState>(() => {
+    if (isLive && liveRoom) {
+      if (isLiveHost && livePrivateShoe && liveRoom.status !== 'lobby') {
+        // Host reconstructs cleanly, then masks non-host face-down slots? No — host should also
+        // only see face-up cards in the UI! So always hydrate via viewer projection for display!
+        const viewerState = hydrateGolfStateForViewer(
+          liveRoom,
+          liveViewerPlayer?.id ?? null,
+          livePrivatePlayer
+        );
+        // If it's the host's own turn and drawnSource === 'stock', read drawnCard from shoe if private doc lags
+        const activeP = liveRoom.players[liveRoom.publicState.turnIndex];
+        if (
+          liveRoom.publicState.drawnSource === 'stock' &&
+          liveViewerPlayer &&
+          activeP?.id === liveViewerPlayer.id &&
+          !viewerState.drawnCard &&
+          livePrivateShoe.drawnCard
+        ) {
+          return { ...viewerState, drawnCard: livePrivateShoe.drawnCard };
+        }
+        return viewerState;
+      }
+      return hydrateGolfStateForViewer(
+        liveRoom,
+        liveViewerPlayer?.id ?? null,
+        livePrivatePlayer
+      );
+    }
+    return soloState;
+  }, [isLive, isLiveHost, livePrivatePlayer, livePrivateShoe, liveRoom, liveViewerPlayer, soloState]);
+
+  const viewerPlayerId = isLive
+    ? (liveViewerPlayer?.id ?? gameState.players[0]?.id ?? 'p-0')
+    : (gameState.players[0]?.id ?? 'p-0');
+
+  const viewerPlayer = useMemo(
+    () => gameState.players.find((p) => p.id === viewerPlayerId) ?? gameState.players[0],
+    [gameState.players, viewerPlayerId]
+  );
+
+  const opponents = useMemo(
+    () => gameState.players.filter((p) => p.id !== viewerPlayer?.id),
+    [gameState.players, viewerPlayer?.id]
+  );
+
+  const activePlayer = gameState.players[gameState.turnIndex] ?? gameState.players[0];
+  const isViewerTurn =
+    (!isLive || liveRoom?.status === 'active') &&
+    Boolean(viewerPlayer) &&
+    activePlayer?.id === viewerPlayer.id;
+
+  const viewerEval = useMemo(
+    () =>
+      viewerPlayer
+        ? evaluateGolfGrid(viewerPlayer.grid, gameState.options)
+        : evaluateGolfGrid([], gameState.options),
+    [viewerPlayer, gameState.options]
+  );
+
+  const viewerNeedsOpeningFlip =
+    (!isLive || liveRoom?.status === 'active') &&
+    gameState.phase === 'opening_flip' &&
+    viewerEval.faceUpCount < 2;
+
+  const isLobbyWaiting = isLive && liveRoom?.status === 'lobby';
+  const topDiscard = gameState.discard.length > 0 ? gameState.discard[gameState.discard.length - 1] : null;
+  const stockCount = isLive && liveRoom ? liveRoom.publicState.stockCount : gameState.stock.length;
+  const discardCount = isLive && liveRoom ? liveRoom.publicState.discardCount : gameState.discard.length;
+
+  // Refs for keyboard focus synchronization
+  const stockBtnRef = useRef<HTMLButtonElement | null>(null);
+  const discardBtnRef = useRef<HTMLButtonElement | null>(null);
+  const slotBtnRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const lastEventSeqRef = useRef<number>(gameState.lastEvent.seq);
+
+  // Persist solo state to localStorage
+  useEffect(() => {
+    if (!isLive) {
+      saveGolfSession(soloState);
+    }
+  }, [isLive, soloState]);
+
+  // Keep draft options synced when solo state options change
+  useEffect(() => {
+    setDraftOptions(gameState.options);
+  }, [gameState.options]);
+
+  // Sound, haptics, and brass column-cancel flash on state transitions
+  useEffect(() => {
+    const ev = gameState.lastEvent;
+    if (ev.seq === lastEventSeqRef.current) return;
+    lastEventSeqRef.current = ev.seq;
+
+    if (ev.cancelledCols && ev.cancelledCols.length > 0 && ev.playerId) {
+      const col = ev.cancelledCols[0];
+      const pan = col === 0 ? -0.35 : col === 2 ? 0.35 : 0;
+      soundEngine.playBrassChime(pan);
+      hapticsEngine.pulseBridgeSnap();
+      const pid = ev.playerId;
+      const cols = ev.cancelledCols;
+      setRecentColsFlash((prev) => ({ ...prev, [pid]: cols }));
+      const timer = window.setTimeout(() => {
+        setRecentColsFlash((prev) => {
+          const next = { ...prev };
+          delete next[pid];
+          return next;
+        });
+      }, 1500);
+      return () => window.clearTimeout(timer);
+    }
+
+    if (ev.type === 'hole_complete') {
+      soundEngine.playBrassChime(0);
+      hapticsEngine.pulseCardTap();
+      setLedgerOpen(true);
+      const summary = `Hole ${gameState.holeNumber} complete`;
+      const detail = gameState.players
+        .map((p) => `${p.name}: ${p.lastHoleScore ?? 0} (Total ${p.totalScore})`)
+        .join(' · ');
+      onLogEvent('Golf', summary, detail);
+    } else if (ev.type === 'match_complete') {
+      setLedgerOpen(true);
+      setChampionBannerDismissed(false);
+      const viewerWon = Boolean(viewerPlayer && gameState.winnerIds.includes(viewerPlayer.id));
+      if (viewerWon) {
+        hapticsEngine.pulseBridgeSnap();
+      } else {
+        soundEngine.playBrassChime(0);
+        hapticsEngine.pulseCardTap();
+      }
+      const winners = gameState.players
+        .filter((p) => gameState.winnerIds.includes(p.id))
+        .map((p) => p.name)
+        .join(' & ');
+      onLogEvent(
+        'Golf',
+        `${gameState.options.totalHoles}-Hole Golf Winner: ${winners}`,
+        gameState.players.map((p) => `${p.name} ${p.totalScore}`).join(' · ')
+      );
+    }
+  }, [gameState.holeNumber, gameState.lastEvent, gameState.options.totalHoles, gameState.players, gameState.winnerIds, onLogEvent, viewerPlayer]);
+
+  // Solo Bot Automation: Opening Flips (after human finishes their 2 opening flips)
+  useEffect(() => {
+    if (isLive || !isActive) return;
+    if (soloState.phase !== 'opening_flip') return;
+    const human = soloState.players[0];
+    if (!human) return;
+    const humanFlipped = human.grid.filter((s) => s.faceUp).length;
+    if (humanFlipped < 2) return;
+
+    const nextBot = soloState.players.find(
+      (p) => p.isBot && p.grid.filter((s) => s.faceUp).length < 2
+    );
+    if (!nextBot) return;
+
+    const timer = window.setTimeout(() => {
+      setSoloState((prev) => {
+        if (prev.phase !== 'opening_flip') return prev;
+        const bot = prev.players.find(
+          (p) => p.id === nextBot.id && p.grid.filter((s) => s.faceUp).length < 2
+        );
+        if (!bot) return prev;
+        const [firstSlot] = chooseBotOpeningFlips(bot.grid);
+        soundEngine.playCardFlip(0.18);
+        return flipOpeningGolfCard(prev, bot.id, firstSlot);
+      });
+    }, 240);
+
+    return () => window.clearTimeout(timer);
+  }, [isActive, isLive, soloState]);
+
+  // Solo Bot Automation: Active Turns
+  useEffect(() => {
+    if (isLive || !isActive) return;
+    if (
+      soloState.phase !== 'turn_choose' &&
+      soloState.phase !== 'turn_resolve_stock' &&
+      soloState.phase !== 'turn_resolve_discard' &&
+      soloState.phase !== 'turn_flip_after_discard'
+    ) {
+      return;
+    }
+
+    const current = soloState.players[soloState.turnIndex];
+    if (!current || !current.isBot) return;
+
+    const delayMs =
+      soloState.phase === 'turn_choose'
+        ? 560
+        : soloState.phase === 'turn_resolve_stock' || soloState.phase === 'turn_resolve_discard'
+          ? 640
+          : 440;
+
+    const timer = window.setTimeout(() => {
+      setSoloState((prev) => {
+        const actor = prev.players[prev.turnIndex];
+        if (!actor || !actor.isBot) return prev;
+        const decision = decideGolfBotAction(prev, actor.id);
+        if (!decision) return prev;
+        const pan = prev.turnIndex % 2 === 0 ? -0.25 : 0.25;
+        switch (decision.type) {
+          case 'draw_stock':
+            soundEngine.playCardDeal(pan);
+            return drawGolfFromStock(prev, actor.id);
+          case 'take_discard':
+            soundEngine.playCardDeal(pan);
+            return takeGolfFromDiscard(prev, actor.id);
+          case 'swap':
+            soundEngine.playCardFlip(pan);
+            return swapDrawnGolfCard(prev, actor.id, decision.slotIndex);
+          case 'discard_drawn':
+            soundEngine.playCardDeal(pan);
+            return discardDrawnGolfCard(prev, actor.id);
+          case 'flip':
+            soundEngine.playCardFlip(pan);
+            return flipGolfSlotAfterDiscard(prev, actor.id, decision.slotIndex);
+        }
+      });
+    }, delayMs);
+
+    return () => window.clearTimeout(timer);
+  }, [isActive, isLive, soloState]);
+
+  // Dispatch unified player actions (Solo direct or Live action)
+  const runAction = useCallback(
+    async (
+      kind:
+        | 'opening_flip'
+        | 'draw_stock'
+        | 'take_discard'
+        | 'cancel_discard'
+        | 'swap'
+        | 'discard_drawn'
+        | 'flip'
+        | 'next_hole'
+        | 'new_match',
+      slotIndex?: number
+    ) => {
+      if (isLive) {
+        if (!onSubmitLiveAction || busyLive) return;
+        setBusyLive(true);
+        setLiveErrorNote(null);
+        try {
+          await onSubmitLiveAction(kind, slotIndex);
+        } catch (err) {
+          setLiveErrorNote(err instanceof Error ? err.message : 'Unable to send table move.');
+        } finally {
+          setBusyLive(false);
+        }
+        return;
+      }
+
+      const pid = viewerPlayerId;
+      setSoloState((prev) => {
+        switch (kind) {
+          case 'opening_flip': {
+            if (slotIndex === undefined) return prev;
+            const col = getGolfSlotColumn(slotIndex);
+            soundEngine.playCardFlip(col === 0 ? -0.3 : col === 2 ? 0.3 : 0);
+            hapticsEngine.pulseCardTap();
+            return flipOpeningGolfCard(prev, pid, slotIndex);
+          }
+          case 'draw_stock':
+            soundEngine.playCardDeal(-0.18);
+            hapticsEngine.pulseCardTap();
+            return drawGolfFromStock(prev, pid);
+          case 'take_discard':
+            soundEngine.playCardDeal(0.18);
+            hapticsEngine.pulseCardTap();
+            return takeGolfFromDiscard(prev, pid);
+          case 'cancel_discard':
+            soundEngine.playCardDeal(0.1);
+            return cancelGolfDiscardTake(prev, pid);
+          case 'swap': {
+            if (slotIndex === undefined) return prev;
+            const col = getGolfSlotColumn(slotIndex);
+            soundEngine.playCardFlip(col === 0 ? -0.3 : col === 2 ? 0.3 : 0);
+            hapticsEngine.pulseCardTap();
+            return swapDrawnGolfCard(prev, pid, slotIndex);
+          }
+          case 'discard_drawn':
+            soundEngine.playCardDeal(0.16);
+            hapticsEngine.pulseCardTap();
+            return discardDrawnGolfCard(prev, pid);
+          case 'flip': {
+            if (slotIndex === undefined) return prev;
+            const col = getGolfSlotColumn(slotIndex);
+            soundEngine.playCardFlip(col === 0 ? -0.3 : col === 2 ? 0.3 : 0);
+            hapticsEngine.pulseCardTap();
+            return flipGolfSlotAfterDiscard(prev, pid, slotIndex);
+          }
+          case 'next_hole':
+            soundEngine.playCardDeal(0);
+            hapticsEngine.pulseCardTap();
+            return startNextGolfHole(prev);
+          case 'new_match':
+            soundEngine.playCardDeal(0);
+            hapticsEngine.pulseCardTap();
+            setChampionBannerDismissed(false);
+            return createGolfMatch(
+              prev.options,
+              buildSoloGolfRoster(prev.options.botCount, 'You')
+            );
+        }
+      });
+    },
+    [busyLive, isLive, onSubmitLiveAction, viewerPlayerId]
+  );
+
+  const handleApplySoloOptions = useCallback(
+    (nextOpts: GolfOptions) => {
+      if (isLive) return;
+      soundEngine.playCardDeal(0);
+      hapticsEngine.pulseCardTap();
+      setChampionBannerDismissed(false);
+      setSoloState(createGolfMatch(nextOpts, buildSoloGolfRoster(nextOpts.botCount, 'You')));
+      setRulesOpen(false);
+    },
+    [isLive]
+  );
+
+  const canDrawStock =
+    !isLobbyWaiting && isViewerTurn && gameState.phase === 'turn_choose' && stockCount > 0;
+  const canTakeDiscard =
+    !isLobbyWaiting && isViewerTurn && gameState.phase === 'turn_choose' && Boolean(topDiscard);
+  const canSwapGrid =
+    !isLobbyWaiting &&
+    isViewerTurn &&
+    (gameState.phase === 'turn_resolve_stock' || gameState.phase === 'turn_resolve_discard') &&
+    Boolean(gameState.drawnCard);
+  const canDiscardDrawn =
+    !isLobbyWaiting &&
+    isViewerTurn &&
+    gameState.phase === 'turn_resolve_stock' &&
+    Boolean(gameState.drawnCard);
+  const canCancelDiscard =
+    !isLobbyWaiting &&
+    isViewerTurn &&
+    gameState.phase === 'turn_resolve_discard' &&
+    Boolean(gameState.drawnCard);
+  const canFlipAfterDiscard =
+    !isLobbyWaiting && isViewerTurn && gameState.phase === 'turn_flip_after_discard';
+
+  const isSlotInteractive = useCallback(
+    (slotIndex: number): boolean => {
+      if (isLobbyWaiting || !viewerPlayer) return false;
+      const slot = viewerPlayer.grid[slotIndex];
+      if (!slot) return false;
+      if (viewerNeedsOpeningFlip) return !slot.faceUp;
+      if (canSwapGrid) return true;
+      if (canFlipAfterDiscard) return !slot.faceUp;
+      return false;
+    },
+    [canFlipAfterDiscard, canSwapGrid, isLobbyWaiting, viewerNeedsOpeningFlip, viewerPlayer]
+  );
+
+  const handleSlotActivate = useCallback(
+    (slotIndex: number) => {
+      if (!isSlotInteractive(slotIndex)) return;
+      if (viewerNeedsOpeningFlip) {
+        void runAction('opening_flip', slotIndex);
+      } else if (canSwapGrid) {
+        void runAction('swap', slotIndex);
+      } else if (canFlipAfterDiscard) {
+        void runAction('flip', slotIndex);
+      }
+    },
+    [canFlipAfterDiscard, canSwapGrid, isSlotInteractive, runAction, viewerNeedsOpeningFlip]
+  );
+
+  const focusDomTarget = useCallback((target: FocusTarget) => {
+    setFocusCursor(target);
+    if (target === -1) {
+      stockBtnRef.current?.focus();
+    } else if (target === -2) {
+      discardBtnRef.current?.focus();
+    } else {
+      slotBtnRefs.current[target]?.focus();
+    }
+  }, []);
+
+  // Keyboard navigation across Stock, Discard, and all 9 grid slots
+  useEffect(() => {
+    if (!isActive) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+
+      if (e.key === 'l' || e.key === 'L') {
+        e.preventDefault();
+        setLedgerOpen((o) => !o);
+        return;
+      }
+
+      if (e.key === 's' || e.key === 'S') {
+        if (canDrawStock) {
+          e.preventDefault();
+          void runAction('draw_stock');
+        }
+        return;
+      }
+
+      if (e.key === 'd' || e.key === 'D') {
+        if (canTakeDiscard) {
+          e.preventDefault();
+          void runAction('take_discard');
+        }
+        return;
+      }
+
+      if (e.key === 'x' || e.key === 'X' || e.key === 'Backspace') {
+        if (canDiscardDrawn) {
+          e.preventDefault();
+          void runAction('discard_drawn');
+        }
+        return;
+      }
+
+      if (e.key === 'Escape') {
+        if (rulesOpen) {
+          e.preventDefault();
+          setRulesOpen(false);
+        } else if (canCancelDiscard) {
+          e.preventDefault();
+          void runAction('cancel_discard');
+        }
+        return;
+      }
+
+      if (e.key === 'n' || e.key === 'N') {
+        if (gameState.phase === 'hole_complete' && (!isLive || isLiveHost)) {
+          e.preventDefault();
+          void runAction('next_hole');
+        }
+        return;
+      }
+
+      // Direct 1-9 grid slot shortcuts
+      if (/^[1-9]$/.test(e.key) && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        const idx = Number(e.key) - 1;
+        e.preventDefault();
+        focusDomTarget(idx as FocusTarget);
+        if (isSlotInteractive(idx)) {
+          handleSlotActivate(idx);
+        }
+        return;
+      }
+
+      // Arrow key spatial navigation across Stock (-1), Discard (-2), and 3x3 Grid (0..8)
+      if (
+        e.key === 'ArrowLeft' ||
+        e.key === 'ArrowRight' ||
+        e.key === 'ArrowUp' ||
+        e.key === 'ArrowDown'
+      ) {
+        e.preventDefault();
+        if (focusCursor === -1) {
+          if (e.key === 'ArrowRight') focusDomTarget(-2);
+          else if (e.key === 'ArrowDown') focusDomTarget(0);
+          else if (e.key === 'ArrowLeft') focusDomTarget(-2);
+          return;
+        }
+        if (focusCursor === -2) {
+          if (e.key === 'ArrowLeft') focusDomTarget(-1);
+          else if (e.key === 'ArrowDown') focusDomTarget(2);
+          else if (e.key === 'ArrowRight') focusDomTarget(-1);
+          return;
+        }
+        const row = Math.floor(focusCursor / 3);
+        const col = focusCursor % 3;
+        if (e.key === 'ArrowLeft') {
+          focusDomTarget((row * 3 + ((col + 2) % 3)) as FocusTarget);
+        } else if (e.key === 'ArrowRight') {
+          focusDomTarget((row * 3 + ((col + 1) % 3)) as FocusTarget);
+        } else if (e.key === 'ArrowUp') {
+          if (row === 0) {
+            focusDomTarget(col === 2 ? -2 : -1);
+          } else {
+            focusDomTarget(((row - 1) * 3 + col) as FocusTarget);
+          }
+        } else if (e.key === 'ArrowDown') {
+          if (row < 2) {
+            focusDomTarget(((row + 1) * 3 + col) as FocusTarget);
+          } else {
+            focusDomTarget(col === 2 ? -2 : -1);
+          }
+        }
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [
+    canCancelDiscard,
+    canDiscardDrawn,
+    canDrawStock,
+    canTakeDiscard,
+    focusCursor,
+    focusDomTarget,
+    gameState.phase,
+    handleSlotActivate,
+    isActive,
+    isLive,
+    isLiveHost,
+    isSlotInteractive,
+    rulesOpen,
+    runAction,
+  ]);
+
+  // Gamepad controller support
+  useEffect(() => {
+    if (!isActive || !registerGamepadActions) return;
+    registerGamepadActions({
+      primary: () => {
+        if (gameState.phase === 'hole_complete' && (!isLive || isLiveHost)) {
+          void runAction('next_hole');
+          return;
+        }
+        if (focusCursor === -1 && canDrawStock) {
+          void runAction('draw_stock');
+        } else if (focusCursor === -2 && canTakeDiscard) {
+          void runAction('take_discard');
+        } else if (focusCursor >= 0 && isSlotInteractive(focusCursor)) {
+          handleSlotActivate(focusCursor);
+        } else if (canDrawStock) {
+          void runAction('draw_stock');
+        }
+      },
+      secondary: () => {
+        if (canDiscardDrawn) {
+          void runAction('discard_drawn');
+        } else if (canCancelDiscard) {
+          void runAction('cancel_discard');
+        }
+      },
+      tertiary: () => {
+        if (canTakeDiscard) {
+          void runAction('take_discard');
+        } else {
+          setLedgerOpen((o) => !o);
+        }
+      },
+      reset: () => {
+        if (gameState.phase === 'hole_complete' && (!isLive || isLiveHost)) {
+          void runAction('next_hole');
+        } else if (!isLive || isLiveHost) {
+          void runAction('new_match');
+        }
+      },
+      dpadLeft: () => {
+        const idx = FOCUS_ORDER.indexOf(focusCursor);
+        const next = FOCUS_ORDER[(idx - 1 + FOCUS_ORDER.length) % FOCUS_ORDER.length];
+        focusDomTarget(next);
+      },
+      dpadRight: () => {
+        const idx = FOCUS_ORDER.indexOf(focusCursor);
+        const next = FOCUS_ORDER[(idx + 1) % FOCUS_ORDER.length];
+        focusDomTarget(next);
+      },
+      dpadDown: () => {
+        if (focusCursor < 0) {
+          focusDomTarget(0);
+        } else {
+          const nextRow = (Math.floor(focusCursor / 3) + 1) % 3;
+          focusDomTarget((nextRow * 3 + (focusCursor % 3)) as FocusTarget);
+        }
+      },
+    });
+  }, [
+    canCancelDiscard,
+    canDiscardDrawn,
+    canDrawStock,
+    canTakeDiscard,
+    focusCursor,
+    focusDomTarget,
+    gameState.phase,
+    handleSlotActivate,
+    isActive,
+    isLive,
+    isLiveHost,
+    isSlotInteractive,
+    registerGamepadActions,
+    runAction,
+  ]);
+
+  // Clear concise single-line phase prompt for the fixed-height status band
+  const turnInstruction = useMemo(() => {
+    if (isLobbyWaiting && liveRoom) {
+      return `Live Lobby ${liveRoom.roomCode} — ${liveRoom.players.length} seated (${gameState.deckCount} ${gameState.deckCount === 1 ? 'deck' : 'decks'}).`;
+    }
+    if (gameState.phase === 'opening_flip') {
+      if (viewerNeedsOpeningFlip) {
+        const left = Math.max(0, 2 - viewerEval.faceUpCount);
+        return `Hole ${gameState.holeNumber} of ${gameState.options.totalHoles} · Flip ${left} ${left === 1 ? 'card' : 'cards'} face up to begin.`;
+      }
+      return `Waiting for other players to flip their 2 opening cards…`;
+    }
+    if (gameState.phase === 'turn_choose') {
+      if (isViewerTurn) {
+        return gameState.finalRoundTriggeredBy
+          ? `Final Turn! Draw from Stock or take the top Discard.`
+          : `Your turn — Draw from Stock or take the top Discard.`;
+      }
+      return `${activePlayer?.name ?? 'Player'} is choosing from Stock or Discard…`;
+    }
+    if (gameState.phase === 'turn_resolve_stock') {
+      if (isViewerTurn) {
+        return `Swap with any of your 9 cards, or discard and flip a face-down card.`;
+      }
+      return `${activePlayer?.name ?? 'Player'} drew from Stock…`;
+    }
+    if (gameState.phase === 'turn_resolve_discard') {
+      if (isViewerTurn) {
+        return `Select any of your 9 cards to swap with ${gameState.drawnCard?.shortRank ?? ''}${gameState.drawnCard?.suitSymbol ?? ''}.`;
+      }
+      return `${activePlayer?.name ?? 'Player'} took from Discard…`;
+    }
+    if (gameState.phase === 'turn_flip_after_discard') {
+      if (isViewerTurn) {
+        return `Choose one of your face-down cards to flip face up.`;
+      }
+      return `${activePlayer?.name ?? 'Player'} is flipping a card…`;
+    }
+    return gameState.statusNote;
+  }, [
+    activePlayer?.name,
+    gameState.deckCount,
+    gameState.drawnCard?.shortRank,
+    gameState.drawnCard?.suitSymbol,
+    gameState.finalRoundTriggeredBy,
+    gameState.holeNumber,
+    gameState.options.totalHoles,
+    gameState.phase,
+    gameState.statusNote,
+    isLobbyWaiting,
+    isViewerTurn,
+    liveRoom,
+    viewerEval.faceUpCount,
+    viewerNeedsOpeningFlip,
+  ]);
+
+  const canAdvanceHole = !isLive || isLiveHost;
+  const canStartNewMatch = !isLive || isLiveHost;
+  const matchWinners = useMemo(
+    () => gameState.players.filter((p) => gameState.winnerIds.includes(p.id)),
+    [gameState.players, gameState.winnerIds]
+  );
+  const viewerWonMatch =
+    gameState.phase === 'match_complete' &&
+    Boolean(viewerPlayer && gameState.winnerIds.includes(viewerPlayer.id));
+
+  const renderOpponentCard = (opp: GolfPlayerState) => {
+    const oppEval = evaluateGolfGrid(opp.grid, gameState.options);
+    const isOppTurn =
+      !isLobbyWaiting &&
+      gameState.phase !== 'opening_flip' &&
+      gameState.phase !== 'hole_complete' &&
+      gameState.phase !== 'match_complete' &&
+      activePlayer?.id === opp.id;
+    const flashCols = recentColsFlash[opp.id] ?? [];
+
+    return (
+      <div
+        key={opp.id}
+        data-golf-opponent={opp.id}
+        className={`flex shrink-0 flex-col gap-1.5 rounded-xl border px-2.5 py-2 transition-colors ${
+          isOppTurn
+            ? 'border-[#E6C580]/65 bg-black/42 shadow-[0_0_20px_rgba(200,155,84,0.16)]'
+            : 'border-[#C89B54]/20 bg-black/28'
+        }`}
+      >
+        {/* Opponent Header */}
+        <div className="flex items-center justify-between gap-2 text-[11px]">
+          <div className="flex min-w-0 items-center gap-1.5">
+            <span
+              className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+                isOppTurn ? 'bg-[#F0CC7A] shadow-[0_0_8px_#F0CC7A]' : 'bg-[#FAF7F0]/25'
+              }`}
+              aria-hidden="true"
+            />
+            <span className="max-w-[92px] truncate font-medium text-[#FAF7F0]">
+              {opp.name}
+            </span>
+          </div>
+          <div className="flex shrink-0 items-baseline gap-1.5 font-mono text-[10px] tabular-nums">
+            <span className="text-[#F0D18E]">{oppEval.visibleScore}</span>
+            {opp.holeScores.length > 0 && (
+              <span className="text-[#B8C4BC]">({opp.totalScore})</span>
+            )}
+          </div>
+        </div>
+
+        {/* Mini 3x3 Opponent Grid organized by 3 columns for hairline cancellation glow */}
+        <div className="grid grid-cols-3 gap-1">
+          {GOLF_COLUMNS.map((colIndices, colIdx) => {
+            const cancelled = oppEval.cancelledColumns[colIdx];
+            const flashing = flashCols.includes(colIdx);
+            return (
+              <div
+                key={colIdx}
+                data-cancelled={cancelled ? 'true' : 'false'}
+                className={`flex flex-col gap-1 rounded-md p-[2px] transition-all duration-300 ${
+                  cancelled
+                    ? `ring-1 ring-[#E6C57A]/80 bg-[#C89B54]/14 shadow-[0_0_12px_rgba(218,176,94,0.34)] ${
+                        flashing ? 'scale-[1.03]' : ''
+                      }`
+                    : ''
+                }`}
+              >
+                {colIndices.map((slotIdx) => {
+                  const slot = opp.grid[slotIdx];
+                  const faceUp = Boolean(slot?.faceUp);
+                  return (
+                    <div
+                      key={slotIdx}
+                      className="relative h-[52px] w-[37px] sm:h-[58px] sm:w-[42px] overflow-hidden rounded-[5px] shadow-[0_2px_6px_rgba(0,0,0,0.45)]"
+                    >
+                      {faceUp && slot ? (
+                        <CardFacePlate
+                          card={slot.card}
+                          jumboIndex
+                          className="h-full w-full !rounded-[5px]"
+                        />
+                      ) : (
+                        <CardBackArt deckType="standard" className="h-full w-full !rounded-[5px]" />
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    );
+  };
+
+  return (
+    <div className="flex flex-col gap-3.5 sm:gap-4" data-testid="golf-table">
+      {/* Screen reader status */}
+      {isActive && (
+        <div className="sr-only" aria-live="polite" aria-atomic="true">
+          {turnInstruction}
+        </div>
+      )}
+
+      {/* Top Mode & Controls Strip (matching CardTable / TrucoTable / EuchreTable) */}
+      <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[#FAF7F0]/10 pb-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex items-baseline gap-2.5">
+            <h1 className="font-display optical-align text-xl sm:text-2xl font-semibold text-[#FAF7F0]">
+              9-Card Golf
+            </h1>
+            <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#C8BFA8] tabular-nums">
+              Hole {gameState.holeNumber}/{gameState.options.totalHoles}
+            </span>
+            {gameState.deckCount > 1 && (
+              <span
+                data-testid="golf-deck-count"
+                className="font-mono text-[10.5px] uppercase tracking-[0.1em] text-[#E6C580] border-l border-[#FAF7F0]/16 pl-2.5 tabular-nums"
+              >
+                {gameState.deckCount} Decks · {gameState.deckCount * (gameState.options.includeJokers ? 54 : 52)} Cards
+              </span>
+            )}
+          </div>
+
+          {onOpenFreeShuffle && (
+            <button
+              type="button"
+              onClick={onOpenFreeShuffle}
+              className="rr-link-subtle text-xs"
+            >
+              <Layers className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Card Table</span>
+            </button>
+          )}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          {/* Solo / Live Table control */}
+          {onOpenLiveLobby && (
+            <button
+              type="button"
+              data-testid="golf-live-btn"
+              onClick={onOpenLiveLobby}
+              className={`rr-btn-secondary px-3 py-1.5 text-xs ${
+                isLive ? '!border-[#D4AB60] !bg-[#C89B54]/20 !text-[#FAF7F0]' : ''
+              }`}
+            >
+              <Users className="h-3.5 w-3.5 text-[#E6C580]" aria-hidden="true" />
+              <span>{isLive && liveRoom ? `Live · ${liveRoom.roomCode}` : 'Live Table'}</span>
+            </button>
+          )}
+
+          {isLive && onLeaveLiveRoom && (
+            <button
+              type="button"
+              onClick={onLeaveLiveRoom}
+              className="rr-btn-secondary px-2.5 py-1.5 text-xs text-[#E8C8B8] hover:!border-[#D98874]"
+              title="Leave live Golf room"
+            >
+              <DoorOpen className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="hidden sm:inline">Leave</span>
+            </button>
+          )}
+
+          {/* House Rules Popover Trigger (Solo) */}
+          {!isLive && (
+            <div className="relative">
+              <button
+                type="button"
+                data-testid="golf-rules-btn"
+                aria-expanded={rulesOpen}
+                onClick={() => {
+                  setDraftOptions(soloState.options);
+                  setRulesOpen((o) => !o);
+                }}
+                className={`rr-btn-secondary px-3 py-1.5 text-xs ${
+                  rulesOpen ? '!border-[#D4AB60] !bg-[#C89B54]/18 !text-[#FAF7F0]' : ''
+                }`}
+              >
+                <SlidersHorizontal className="h-3.5 w-3.5 text-[#E6C580]" aria-hidden="true" />
+                <span>House Rules</span>
+              </button>
+
+              {rulesOpen && (
+                <div
+                  data-testid="golf-rules-popover"
+                  role="dialog"
+                  aria-label="9-Card Golf House Rules"
+                  className="absolute right-0 top-full z-40 mt-2 w-[300px] sm:w-[328px] rounded-xl border border-[#C89B54]/40 bg-[#0E1814]/96 p-4 text-[#F5F1E6] shadow-[0_20px_50px_rgba(0,0,0,0.72)] backdrop-blur-xl"
+                >
+                  <div className="flex items-center justify-between border-b border-[#FAF7F0]/10 pb-2">
+                    <h2 className="font-display text-base font-semibold text-[#FAF7F0]">
+                      House Rules &amp; Table
+                    </h2>
+                    <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#C89B54]">
+                      Solo
+                    </span>
+                  </div>
+
+                  <div className="mt-3 space-y-3 text-xs">
+                    {/* Opponents */}
+                    <div>
+                      <p className="mb-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-[#C4BFB2]">
+                        Parlor Bots
+                      </p>
+                      <div className="rr-seg w-full grid grid-cols-3" style={{ backgroundColor: themeConfig.controlTrayBg }}>
+                        {([1, 2, 3] as GolfBotCount[]).map((cnt) => (
+                          <button
+                            key={cnt}
+                            type="button"
+                            data-active={draftOptions.botCount === cnt ? 'true' : 'false'}
+                            onClick={() => setDraftOptions((o) => ({ ...o, botCount: cnt }))}
+                            className="rr-seg-item py-1.5 text-xs font-medium"
+                          >
+                            {cnt} {cnt === 1 ? 'Bot' : 'Bots'}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Course length */}
+                    <div>
+                      <p className="mb-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-[#C4BFB2]">
+                        Course Length
+                      </p>
+                      <div className="rr-seg w-full grid grid-cols-3" style={{ backgroundColor: themeConfig.controlTrayBg }}>
+                        {([3, 9, 18] as GolfTotalHoles[]).map((holes) => (
+                          <button
+                            key={holes}
+                            type="button"
+                            data-active={draftOptions.totalHoles === holes ? 'true' : 'false'}
+                            onClick={() => setDraftOptions((o) => ({ ...o, totalHoles: holes }))}
+                            className="rr-seg-item py-1.5 text-xs font-medium"
+                          >
+                            {holes} Holes
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* 2s scoring toggle */}
+                    <div className="flex items-center justify-between gap-2">
+                      <div>
+                        <p className="font-medium text-[#FAF7F0]">Twos (2s)</p>
+                        <p className="text-[11px] text-[#B8C4BC]">Bonus −2 or face value 2</p>
+                      </div>
+                      <div className="rr-seg" style={{ backgroundColor: themeConfig.controlTrayBg }}>
+                        <button
+                          type="button"
+                          data-testid="golf-rule-twos-minus"
+                          data-active={draftOptions.twosMinusTwo ? 'true' : 'false'}
+                          onClick={() => setDraftOptions((o) => ({ ...o, twosMinusTwo: true }))}
+                          className="rr-seg-item px-2.5 py-1 text-[11px] font-medium"
+                        >
+                          −2
+                        </button>
+                        <button
+                          type="button"
+                          data-testid="golf-rule-twos-face"
+                          data-active={!draftOptions.twosMinusTwo ? 'true' : 'false'}
+                          onClick={() => setDraftOptions((o) => ({ ...o, twosMinusTwo: false }))}
+                          className="rr-seg-item px-2.5 py-1 text-[11px] font-medium"
+                        >
+                          +2
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Jokers toggle */}
+                    <div className="flex items-center justify-between gap-2">
+                      <div>
+                        <p className="font-medium text-[#FAF7F0]">Jokers (−2 pts)</p>
+                        <p className="text-[11px] text-[#B8C4BC]">2 Jokers per deck</p>
+                      </div>
+                      <div className="rr-seg" style={{ backgroundColor: themeConfig.controlTrayBg }}>
+                        <button
+                          type="button"
+                          data-testid="golf-rule-jokers-off"
+                          data-active={!draftOptions.includeJokers ? 'true' : 'false'}
+                          onClick={() => setDraftOptions((o) => ({ ...o, includeJokers: false }))}
+                          className="rr-seg-item px-2.5 py-1 text-[11px] font-medium"
+                        >
+                          Off
+                        </button>
+                        <button
+                          type="button"
+                          data-testid="golf-rule-jokers-on"
+                          data-active={draftOptions.includeJokers ? 'true' : 'false'}
+                          onClick={() => setDraftOptions((o) => ({ ...o, includeJokers: true }))}
+                          className="rr-seg-item px-2.5 py-1 text-[11px] font-medium"
+                        >
+                          On
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="mt-4 flex items-center justify-end gap-2 border-t border-[#FAF7F0]/10 pt-3">
+                    <button
+                      type="button"
+                      onClick={() => setRulesOpen(false)}
+                      className="rr-btn-secondary px-3 py-1.5 text-xs"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      data-testid="golf-rules-apply"
+                      onClick={() => handleApplySoloOptions(draftOptions)}
+                      className="rr-btn-primary px-3 py-1.5 text-xs"
+                    >
+                      Apply &amp; Deal
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Scorecard Toggle */}
+          <button
+            type="button"
+            data-testid="golf-ledger-toggle"
+            aria-expanded={ledgerOpen}
+            onClick={() => setLedgerOpen((o) => !o)}
+            className={`rr-btn-secondary px-3 py-1.5 text-xs ${
+              ledgerOpen ? '!border-[#D4AB60] !bg-[#C89B54]/20 !text-[#FAF7F0]' : ''
+            }`}
+          >
+            <ClipboardList className="h-3.5 w-3.5 text-[#E6C580]" aria-hidden="true" />
+            <span>Scorecard</span>
+            <span className="font-mono text-[11px] text-[#F0D18E] tabular-nums">
+              {viewerPlayer?.holeScores.length ? viewerPlayer.totalScore : viewerEval.visibleScore}
+            </span>
+          </button>
+
+          {/* New Match */}
+          {canStartNewMatch && (
+            <button
+              type="button"
+              data-testid="golf-new-match-btn"
+              onClick={() => void runAction('new_match')}
+              className="rr-btn-secondary px-2.5 py-1.5 text-xs"
+              title="Deal a fresh match"
+            >
+              <RotateCcw className="h-3.5 w-3.5 text-[#E6C580]" aria-hidden="true" />
+              <span className="hidden sm:inline">New Match</span>
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Sync / Error notice */}
+      {(liveSyncError || liveErrorNote) && (
+        <div
+          role="alert"
+          className="rounded-lg border border-[#D47A6A]/45 bg-[#3A1612]/80 px-3.5 py-2 text-xs text-[#F7D7D0]"
+        >
+          {liveErrorNote ?? liveSyncError}
+        </div>
+      )}
+
+      {/* Main Baize & Walnut Table */}
+      <TableFrame theme={tableTheme} ariaLabel="9-Card Golf tabletop">
+        <div className="flex flex-col gap-3.5">
+          {/* Fixed-Height Turn & Phase Status Band (prevents any vertical layout jump) */}
+          <div
+            data-testid="golf-status-bar"
+            className="flex min-h-[44px] flex-wrap items-center justify-between gap-2 rounded-lg border border-[#C89B54]/24 bg-black/32 px-3.5 py-2"
+          >
+            <div className="flex min-w-0 items-center gap-2.5">
+              <span
+                className={`h-2 w-2 shrink-0 rounded-full ${
+                  gameState.finalRoundTriggeredBy &&
+                  gameState.phase !== 'hole_complete' &&
+                  gameState.phase !== 'match_complete'
+                    ? 'bg-[#E58A54] shadow-[0_0_8px_#E58A54]'
+                    : isViewerTurn || viewerNeedsOpeningFlip
+                      ? 'bg-[#F0CC7A] shadow-[0_0_8px_#F0CC7A]'
+                      : 'bg-[#FAF7F0]/35'
+                }`}
+                aria-hidden="true"
+              />
+              <p className="truncate text-xs sm:text-[13px] font-medium text-[#FAF7F0]">
+                {turnInstruction}
+              </p>
+            </div>
+
+            <div className="flex shrink-0 items-center gap-2">
+              {isLobbyWaiting && isLiveHost && onStartLiveRoom && (
+                <button
+                  type="button"
+                  data-testid="golf-live-start-btn"
+                  disabled={(liveRoom?.players.length ?? 0) < 2}
+                  onClick={() => void onStartLiveRoom()}
+                  className="rr-btn-primary px-3 py-1 text-xs disabled:opacity-45"
+                >
+                  Deal Hole 1
+                </button>
+              )}
+
+              {gameState.phase === 'hole_complete' && canAdvanceHole && (
+                <button
+                  type="button"
+                  data-testid="golf-next-hole-btn"
+                  onClick={() => void runAction('next_hole')}
+                  className="rr-btn-primary px-3 py-1 text-xs"
+                >
+                  <span>Next Hole</span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              )}
+
+              {gameState.phase === 'match_complete' && canStartNewMatch && (
+                <button
+                  type="button"
+                  data-testid="golf-play-again-btn"
+                  onClick={() => void runAction('new_match')}
+                  className="rr-btn-primary px-3 py-1 text-xs"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Play Again</span>
+                </button>
+              )}
+
+              <span className="hidden md:inline font-mono text-[10.5px] uppercase tracking-[0.1em] text-[#D8CFAF] tabular-nums">
+                2s = {gameState.options.twosMinusTwo ? '−2' : '+2'}
+                {gameState.options.includeJokers ? ' · JKR −2' : ''}
+              </span>
+            </div>
+          </div>
+
+          {/* Match Champion Celebration Banner */}
+          <ChampionFireworksBanner
+            visible={gameState.phase === 'match_complete' && matchWinners.length > 0 && !championBannerDismissed}
+            gameTitle="9-Card Golf"
+            eyebrow={`${gameState.options.totalHoles}-Hole Course Complete`}
+            headline={
+              matchWinners.length === 1
+                ? `${matchWinners[0].name} Wins the Course`
+                : `Course Tied: ${matchWinners.map((w) => w.name).join(' & ')}`
+            }
+            subtitle={`Lowest cumulative score wins (${matchWinners[0]?.totalScore ?? 0} pts)`}
+            isPlayerVictory={viewerWonMatch}
+            standings={[...gameState.players]
+              .sort((a, b) => a.totalScore - b.totalScore)
+              .map((p) => ({
+                label: p.name,
+                scoreText: `${p.totalScore} pts`,
+                detail: `${p.holeScores.length} holes`,
+                isChampion: gameState.winnerIds.includes(p.id),
+                isYou: p.id === viewerPlayerId,
+              }))}
+            canStartNewMatch={canStartNewMatch}
+            newMatchLabel="Deal New Course"
+            onNewMatch={() => void runAction('new_match')}
+            onDismiss={() => setChampionBannerDismissed(true)}
+          />
+
+          {/* Opponents Rail — Desktop/Tablet Full Mini Grids; Mobile Compact Collapsible Strip */}
+          {opponents.length > 0 && (
+            <section aria-label="Opponents" className="w-full">
+              {/* Mobile Compact Summary Strip (< sm) */}
+              <div className="sm:hidden">
+                <div className="flex items-center justify-between gap-2 rounded-lg border border-[#C89B54]/22 bg-black/28 px-2.5 py-1.5">
+                  <div className="flex min-w-0 items-center gap-2 overflow-x-auto scrollbar-none">
+                    {opponents.map((opp) => {
+                      const oEval = evaluateGolfGrid(opp.grid, gameState.options);
+                      const isTurn =
+                        !isLobbyWaiting &&
+                        activePlayer?.id === opp.id &&
+                        gameState.phase !== 'opening_flip' &&
+                        gameState.phase !== 'hole_complete' &&
+                        gameState.phase !== 'match_complete';
+                      return (
+                        <div
+                          key={opp.id}
+                          className={`flex shrink-0 items-center gap-1.5 rounded-md border px-2 py-1 text-[11px] ${
+                            isTurn
+                              ? 'border-[#E6C580]/65 bg-[#C89B54]/16 text-[#FAF7F0]'
+                              : 'border-[#FAF7F0]/12 bg-black/25 text-[#E6DFCE]'
+                          }`}
+                        >
+                          <span className="max-w-[68px] truncate font-medium">{opp.name}</span>
+                          <span className="font-mono text-[10.5px] text-[#F0D18E] tabular-nums">
+                            {oEval.visibleScore}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <button
+                    type="button"
+                    aria-expanded={mobileOpponentsExpanded}
+                    onClick={() => setMobileOpponentsExpanded((v) => !v)}
+                    className="inline-flex shrink-0 items-center gap-1 rounded-md border border-[#C89B54]/30 px-2 py-1 text-[11px] font-medium text-[#E6C580]"
+                  >
+                    <span>{mobileOpponentsExpanded ? 'Hide' : 'Cards'}</span>
+                    {mobileOpponentsExpanded ? (
+                      <ChevronUp className="h-3 w-3" aria-hidden="true" />
+                    ) : (
+                      <ChevronDown className="h-3 w-3" aria-hidden="true" />
+                    )}
+                  </button>
+                </div>
+
+                {mobileOpponentsExpanded && (
+                  <div className="mt-2 flex gap-2.5 overflow-x-auto pb-1 scrollbar-quiet">
+                    {opponents.map(renderOpponentCard)}
+                  </div>
+                )}
+              </div>
+
+              {/* Desktop / Tablet Opponents Rail (>= sm) */}
+              <div className="hidden sm:flex items-stretch justify-center gap-3 overflow-x-auto pb-1 scrollbar-quiet">
+                {opponents.map(renderOpponentCard)}
+              </div>
+            </section>
+          )}
+
+          {/* Core Felt Workspace: Center Play Area + Optional Desktop Scorecard */}
+          <div
+            className={`grid grid-cols-1 gap-4 items-start ${
+              ledgerOpen ? 'xl:grid-cols-[minmax(0,1fr)_390px]' : ''
+            }`}
+          >
+            {/* Active Stage: Stock/Discard/Held Column + Viewer's Large 3x3 Grid */}
+            <div className="flex flex-col items-center justify-center gap-5 lg:flex-row lg:items-center lg:gap-8 py-1">
+              {/* Fixed-Geometry Stock / Held / Discard Station */}
+              <div
+                aria-label="Stock and Discard piles"
+                className="flex flex-row lg:flex-col items-center justify-center gap-3 sm:gap-4 shrink-0"
+              >
+                {/* Stock & Discard Row */}
+                <div className="flex items-start gap-3 sm:gap-4">
+                  {/* Stock Pile */}
+                  <div className="flex flex-col items-center gap-1.5">
+                    <button
+                      ref={stockBtnRef}
+                      type="button"
+                      data-testid="golf-stock-pile"
+                      disabled={!canDrawStock}
+                      onClick={() => void runAction('draw_stock')}
+                      onFocus={() => setFocusCursor(-1)}
+                      aria-label={`Draw from Stock (${stockCount} cards remaining)`}
+                      className={`group relative h-[112px] w-[80px] sm:h-[132px] sm:w-[94px] rounded-[10px] transition-[transform,box-shadow] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D2E22] ${
+                        canDrawStock
+                          ? 'cursor-pointer ring-2 ring-[#E6C57A]/80 shadow-[0_8px_22px_rgba(0,0,0,0.52),0_0_20px_rgba(200,155,84,0.28)] hover:-translate-y-1'
+                          : 'cursor-default opacity-80 shadow-[0_6px_16px_rgba(0,0,0,0.45)]'
+                      }`}
+                    >
+                      {/* Stacked deck edge depth */}
+                      {stockCount > 3 && (
+                        <span
+                          aria-hidden="true"
+                          className="pointer-events-none absolute -bottom-1 -right-1 inset-0 rounded-[10px] border border-[#FAF7F0]/25 bg-[#1B1712]"
+                        />
+                      )}
+                      {stockCount > 0 ? (
+                        <CardBackArt deckType="standard" className="relative h-full w-full !rounded-[10px]" />
+                      ) : (
+                        <div className="flex h-full w-full items-center justify-center rounded-[10px] border border-dashed border-[#C89B54]/40 bg-black/25 font-mono text-[10px] uppercase tracking-[0.12em] text-[#B8C4BC]">
+                          Empty
+                        </div>
+                      )}
+                    </button>
+                    <span className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#DED6C4] tabular-nums">
+                      Stock · {stockCount}
+                    </span>
+                  </div>
+
+                  {/* Discard Pile */}
+                  <div className="flex flex-col items-center gap-1.5">
+                    <button
+                      ref={discardBtnRef}
+                      type="button"
+                      data-testid="golf-discard-pile"
+                      disabled={!canTakeDiscard}
+                      onClick={() => void runAction('take_discard')}
+                      onFocus={() => setFocusCursor(-2)}
+                      aria-label={
+                        topDiscard
+                          ? `Take ${topDiscard.name} from Discard pile (${getGolfCardPointLabel(topDiscard, gameState.options)} points)`
+                          : 'Discard pile is empty'
+                      }
+                      className={`group relative h-[112px] w-[80px] sm:h-[132px] sm:w-[94px] rounded-[10px] transition-[transform,box-shadow] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D2E22] ${
+                        canTakeDiscard
+                          ? 'cursor-pointer ring-2 ring-[#E6C57A]/80 shadow-[0_8px_22px_rgba(0,0,0,0.52),0_0_20px_rgba(200,155,84,0.28)] hover:-translate-y-1'
+                          : 'cursor-default shadow-[0_6px_16px_rgba(0,0,0,0.45)]'
+                      }`}
+                    >
+                      {topDiscard ? (
+                        <CardFacePlate
+                          card={topDiscard}
+                          jumboIndex
+                          className="h-full w-full !rounded-[10px]"
+                        />
+                      ) : (
+                        <div className="flex h-full w-full items-center justify-center rounded-[10px] border border-dashed border-[#C89B54]/35 bg-black/25 font-mono text-[10px] uppercase tracking-[0.12em] text-[#B8C4BC]">
+                          Discard
+                        </div>
+                      )}
+                    </button>
+                    <span className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#DED6C4] tabular-nums">
+                      Discard · {discardCount}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Fixed-Height Drawn Card Staging Bay (never shifts layout when drawing/discarding) */}
+                <div
+                  data-testid="golf-drawn-slot"
+                  className="flex min-h-[158px] w-[144px] sm:min-h-[184px] sm:w-[204px] flex-col items-center justify-center gap-2 rounded-xl border border-[#C89B54]/24 bg-black/25 px-3 py-2.5"
+                >
+                  {gameState.drawnCard && isViewerTurn ? (
+                    <>
+                      <div className="relative h-[108px] w-[78px] sm:h-[124px] sm:w-[88px] rounded-[9px] ring-2 ring-[#F0CE84] shadow-[0_12px_26px_rgba(0,0,0,0.58)] transition-transform duration-200">
+                        <CardFacePlate
+                          card={gameState.drawnCard}
+                          jumboIndex
+                          className="h-full w-full !rounded-[9px]"
+                        />
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <span className="font-mono text-[10.5px] font-semibold text-[#F0D18E] tabular-nums">
+                          {getGolfCardPointLabel(gameState.drawnCard, gameState.options)} pts
+                        </span>
+                        {canDiscardDrawn && (
+                          <button
+                            type="button"
+                            data-testid="golf-discard-drawn-btn"
+                            onClick={() => void runAction('discard_drawn')}
+                            className="rounded-md border border-[#C89B54]/55 bg-[#1B2A22] px-2 py-1 text-[11px] font-semibold text-[#FAF7F0] hover:border-[#F0CE84] hover:bg-[#273B30] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72]"
+                          >
+                            Discard &amp; Flip
+                          </button>
+                        )}
+                        {canCancelDiscard && (
+                          <button
+                            type="button"
+                            data-testid="golf-cancel-discard-btn"
+                            onClick={() => void runAction('cancel_discard')}
+                            className="inline-flex items-center gap-1 rounded-md border border-[#FAF7F0]/22 bg-black/35 px-2 py-1 text-[11px] font-medium text-[#E8DFCE] hover:border-[#C89B54]/60 transition-colors"
+                          >
+                            <Undo2 className="h-3 w-3" aria-hidden="true" />
+                            <span>Put Back</span>
+                          </button>
+                        )}
+                      </div>
+                    </>
+                  ) : gameState.drawnSource && !isViewerTurn ? (
+                    <div className="flex flex-col items-center gap-1.5 text-center">
+                      <div className="h-[96px] w-[68px] rounded-[8px] opacity-85 shadow-md">
+                        {gameState.drawnSource === 'discard' && gameState.drawnCard ? (
+                          <CardFacePlate
+                            card={gameState.drawnCard}
+                            jumboIndex
+                            className="h-full w-full !rounded-[8px]"
+                          />
+                        ) : (
+                          <CardBackArt deckType="standard" className="h-full w-full !rounded-[8px]" />
+                        )}
+                      </div>
+                      <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#D8CFAF]">
+                        {activePlayer?.name} holding
+                      </span>
+                    </div>
+                  ) : (
+                    <div className="flex flex-col items-center gap-1 text-center">
+                      <div className="flex h-[98px] w-[70px] sm:h-[112px] sm:w-[80px] items-center justify-center rounded-[9px] border border-dashed border-[#C89B54]/30 bg-black/15">
+                        <Sparkles className="h-4 w-4 text-[#C89B54]/45" aria-hidden="true" />
+                      </div>
+                      <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#B8C4BC]">
+                        {canFlipAfterDiscard
+                          ? 'Flip a card'
+                          : viewerNeedsOpeningFlip
+                            ? 'Opening flip'
+                            : 'In Hand'}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Active Viewer's Generous Centered 3x3 Grid */}
+              {viewerPlayer && (
+                <section
+                  aria-label={`${viewerPlayer.name}'s 3 by 3 Golf grid`}
+                  data-testid="golf-player-grid"
+                  className="flex flex-col items-center gap-2.5"
+                >
+                  {/* Player Bar */}
+                  <div className="flex w-full items-baseline justify-between gap-4 px-1">
+                    <div className="flex items-center gap-2">
+                      <span className="font-display text-base sm:text-lg font-semibold text-[#FAF7F0]">
+                        {viewerPlayer.name}
+                      </span>
+                      {viewerWonMatch && (
+                        <Trophy className="h-4 w-4 text-[#F0CC7A]" aria-hidden="true" />
+                      )}
+                      {viewerEval.cancelledCount > 0 && (
+                        <span
+                          data-testid="golf-cancelled-count"
+                          className="font-mono text-[10.5px] uppercase tracking-[0.1em] text-[#F0D18E]"
+                        >
+                          {viewerEval.cancelledCount}{' '}
+                          {viewerEval.cancelledCount === 1 ? 'column' : 'columns'} cancelled
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="flex items-baseline gap-3 font-mono text-xs tabular-nums">
+                      <span className="text-[#F0D18E]" data-testid="golf-visible-score">
+                        Hole: <strong>{viewerEval.visibleScore}</strong>
+                      </span>
+                      {viewerPlayer.holeScores.length > 0 && (
+                        <span className="text-[#C8D4CC]" data-testid="golf-total-score">
+                          Total: <strong>{viewerPlayer.totalScore}</strong>
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* 3 Vertical Columns — Enables Unified Antique-Brass Hairline Column Cancellation Glow */}
+                  <div className="grid grid-cols-3 gap-2.5 sm:gap-3.5">
+                    {GOLF_COLUMNS.map((colIndices, colIdx) => {
+                      const cancelled = viewerEval.cancelledColumns[colIdx];
+                      const colScore = viewerEval.columnScores[colIdx];
+                      const flashing = (recentColsFlash[viewerPlayer.id] ?? []).includes(colIdx);
+
+                      return (
+                        <div
+                          key={colIdx}
+                          data-golf-column={colIdx}
+                          data-cancelled={cancelled ? 'true' : 'false'}
+                          className={`relative flex flex-col items-center gap-2 sm:gap-2.5 rounded-xl p-1.5 sm:p-2 transition-all duration-300 ${
+                            cancelled
+                              ? `ring-1 ring-[#E8C57B]/85 bg-gradient-to-b from-[#C89B54]/18 via-[#C89B54]/10 to-[#C89B54]/16 shadow-[0_0_24px_rgba(218,176,94,0.34),inset_0_0_0_1px_rgba(248,225,168,0.22)] ${
+                                  flashing ? 'scale-[1.02]' : ''
+                                }`
+                              : 'bg-black/14 ring-1 ring-[#FAF7F0]/6'
+                          }`}
+                        >
+                          {colIndices.map((slotIdx) => {
+                            const slot = viewerPlayer.grid[slotIdx];
+                            const faceUp = Boolean(slot?.faceUp);
+                            const interactive = isSlotInteractive(slotIdx);
+                            const highlightSwap = canSwapGrid && interactive;
+                            const highlightFlip = (viewerNeedsOpeningFlip || canFlipAfterDiscard) && interactive;
+
+                            const slotLabel = faceUp && slot
+                              ? `Slot ${slotIdx + 1}: ${slot.card.name} (${getGolfCardPointLabel(slot.card, gameState.options)} pts)${
+                                  highlightSwap ? '. Press to swap with held card.' : ''
+                                }`
+                              : `Slot ${slotIdx + 1}: Face-down card${
+                                  highlightSwap
+                                    ? '. Press to swap with held card.'
+                                    : highlightFlip
+                                      ? '. Press to flip face up.'
+                                      : ''
+                                }`;
+
+                            return (
+                              <button
+                                key={slotIdx}
+                                ref={(el) => {
+                                  slotBtnRefs.current[slotIdx] = el;
+                                }}
+                                type="button"
+                                data-testid={`golf-slot-${slotIdx}`}
+                                data-face-up={faceUp ? 'true' : 'false'}
+                                data-interactive={interactive ? 'true' : 'false'}
+                                disabled={!interactive}
+                                aria-label={slotLabel}
+                                onFocus={() => setFocusCursor(slotIdx as FocusTarget)}
+                                onClick={() => handleSlotActivate(slotIdx)}
+                                className={`perspective-1200 group relative h-[120px] w-[86px] sm:h-[148px] sm:w-[106px] lg:h-[160px] lg:w-[114px] rounded-[11px] text-left transition-[transform,box-shadow] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D2E22] ${
+                                  highlightSwap
+                                    ? 'cursor-pointer ring-2 ring-[#E8C57B]/80 shadow-[0_8px_22px_rgba(0,0,0,0.48),0_0_16px_rgba(218,176,94,0.22)] hover:-translate-y-1.5'
+                                    : highlightFlip
+                                      ? 'cursor-pointer ring-2 ring-[#E8C57B]/75 shadow-[0_8px_20px_rgba(0,0,0,0.46),0_0_14px_rgba(218,176,94,0.2)] hover:-translate-y-1.5'
+                                      : 'cursor-default shadow-[0_6px_16px_rgba(0,0,0,0.42)]'
+                                }`}
+                              >
+                                <div
+                                  className={`preserve-3d relative h-full w-full transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                                    faceUp ? '' : 'rotate-y-180'
+                                  }`}
+                                >
+                                  {/* Face-Up Woodblock/Ivory Plate (mounted only when faceUp to prevent screen-reader peeking) */}
+                                  <div
+                                    aria-hidden={!faceUp}
+                                    className="backface-hidden absolute inset-0 h-full w-full"
+                                  >
+                                    {faceUp && slot && (
+                                      <CardFacePlate
+                                        card={slot.card}
+                                        jumboIndex
+                                        className="h-full w-full !rounded-[11px]"
+                                      />
+                                    )}
+                                  </div>
+
+                                  {/* Face-Down Card Back */}
+                                  <div
+                                    aria-hidden={faceUp}
+                                    className="backface-hidden rotate-y-180 absolute inset-0"
+                                  >
+                                    <CardBackArt
+                                      deckType="standard"
+                                      className="h-full w-full !rounded-[11px]"
+                                    />
+                                  </div>
+                                </div>
+
+                                {/* Subtle slot index hint on hover/focus when targetable */}
+                                {interactive && (
+                                  <span
+                                    aria-hidden="true"
+                                    className="pointer-events-none absolute right-1.5 bottom-1.5 z-20 rounded bg-[#14110D]/80 px-1 py-0.5 font-mono text-[9px] font-semibold text-[#F0D18E] opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+                                  >
+                                    {slotIdx + 1}
+                                  </span>
+                                )}
+                              </button>
+                            );
+                          })}
+
+                          {/* Column Subtotal / Cancelled Readout */}
+                          <div
+                            className={`pt-0.5 font-mono text-[10.5px] uppercase tracking-[0.12em] tabular-nums ${
+                              cancelled ? 'font-semibold text-[#F2D38B]' : 'text-[#C6D2CA]'
+                            }`}
+                          >
+                            {cancelled ? '0 · Cancelled' : `${colScore} pts`}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </section>
+              )}
+            </div>
+
+            {/* Heirloom Cream-and-Brass Parlor Scorecard Ledger */}
+            {ledgerOpen && (
+              <GolfLedger
+                players={gameState.players}
+                viewerPlayerId={viewerPlayerId}
+                holeNumber={gameState.holeNumber}
+                options={gameState.options}
+                phase={gameState.phase}
+                winnerIds={gameState.winnerIds}
+                canAdvanceHole={canAdvanceHole}
+                canStartNewMatch={canStartNewMatch}
+                onNextHole={() => void runAction('next_hole')}
+                onNewMatch={() => void runAction('new_match')}
+                onClose={() => setLedgerOpen(false)}
+              />
+            )}
+          </div>
+        </div>
+      </TableFrame>
+    </div>
+  );
+};
+
+// Re-export helper so host live controller can use reconstructHostGolfState if needed
+export { reconstructHostGolfState };

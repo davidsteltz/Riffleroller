@@ -2082,6 +2082,69 @@ class TactileSoundEngine {
       cleanup();
     }, 4500);
   }
+
+  /**
+   * Gentle, warm antique-brass harmonic chime for 9-Card Golf column cancellations.
+   */
+  public playBrassChime(pan = 0) {
+    if (!this.enabled) return;
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+
+    const now = ctx.currentTime;
+    const master = ctx.createGain();
+    master.gain.setValueAtTime(0.0001, now);
+    master.gain.linearRampToValueAtTime(0.46, now + 0.012);
+    master.gain.exponentialRampToValueAtTime(0.0001, now + 0.95);
+    const cleanup = this.routeBinaural(ctx, master, pan, 0.92);
+
+    // Warm resonant triad harmonics (D5 + A5 + F#6 shimmer)
+    const notes: Array<{ freq: number; delay: number; gain: number; decay: number }> = [
+      { freq: 587.33, delay: 0, gain: 0.16, decay: 0.72 },
+      { freq: 880.0, delay: 0.055, gain: 0.13, decay: 0.78 },
+      { freq: 1479.98, delay: 0.11, gain: 0.07, decay: 0.62 },
+    ];
+
+    for (const n of notes) {
+      const start = now + n.delay;
+      const osc = ctx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(n.freq, start);
+
+      const overtone = ctx.createOscillator();
+      overtone.type = 'triangle';
+      overtone.frequency.setValueAtTime(n.freq * 2.01, start);
+
+      const env = ctx.createGain();
+      env.gain.setValueAtTime(0.0001, start);
+      env.gain.linearRampToValueAtTime(n.gain, start + 0.008);
+      env.gain.exponentialRampToValueAtTime(0.0001, start + n.decay);
+
+      const overEnv = ctx.createGain();
+      overEnv.gain.setValueAtTime(0.0001, start);
+      overEnv.gain.linearRampToValueAtTime(n.gain * 0.18, start + 0.006);
+      overEnv.gain.exponentialRampToValueAtTime(0.0001, start + n.decay * 0.42);
+
+      osc.connect(env);
+      overtone.connect(overEnv);
+      env.connect(master);
+      overEnv.connect(master);
+
+      osc.start(start);
+      osc.stop(start + n.decay + 0.04);
+      overtone.start(start);
+      overtone.stop(start + n.decay * 0.5);
+    }
+
+    window.setTimeout(() => {
+      try {
+        master.disconnect();
+      } catch {
+        // Ignore
+      }
+      cleanup();
+    }, 1200);
+  }
 }
 
 export const soundEngine = new TactileSoundEngine();

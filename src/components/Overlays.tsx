@@ -36,7 +36,7 @@ const DRAWER_WALNUT_GRAIN = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3
 export interface HistoryEntry {
   id: string;
   timestamp: string;
-  category: 'Card Draw' | 'Deck Shuffle' | 'Dice Roll' | 'Euchre' | 'Truco' | 'Dominoes';
+  category: 'Card Draw' | 'Deck Shuffle' | 'Dice Roll' | 'Euchre' | 'Truco' | 'Golf' | 'Dominoes';
   summary: string;
   detail: string;
 }
@@ -289,7 +289,7 @@ export const ControlsGuideModal: React.FC<ControlsModalProps> = ({
 
 interface ParlorMenuDrawerProps {
   open: boolean;
-  mode: 'cards' | 'euchre' | 'truco' | 'dominoes' | 'dice';
+  mode: 'cards' | 'golf' | 'euchre' | 'truco' | 'dominoes' | 'dice';
   activeModeMeta?: string;
   activeSurfaceLabel?: string;
   historyCount: number;
@@ -303,7 +303,7 @@ interface ParlorMenuDrawerProps {
   hapticsEnabled: boolean;
   hapticIntensity: number;
   tarotReversals: boolean;
-  onSelectMode: (mode: 'cards' | 'euchre' | 'truco' | 'dominoes' | 'dice') => void;
+  onSelectMode: (mode: 'cards' | 'golf' | 'euchre' | 'truco' | 'dominoes' | 'dice') => void;
   onOpenFoyer: () => void;
   onOpenGallery: () => void;
   onOpenTodayBroadside?: () => void;
@@ -692,6 +692,31 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
                       Card Table
                     </span>
                     {mode === 'cards' && (
+                      <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#E6C580]">
+                        Active
+                      </span>
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    data-testid="menu-golf-btn"
+                    aria-current={mode === 'golf' ? 'page' : undefined}
+                    onClick={() => {
+                      onSelectMode('golf');
+                      onClose();
+                    }}
+                    className={`flex w-full items-center justify-between rounded-lg px-3.5 py-2.5 text-left text-sm font-medium transition-colors ${
+                      mode === 'golf'
+                        ? 'bg-[#C89B54]/18 text-[#FAF7F0] border border-[#C89B54]/45'
+                        : 'text-[#E2DFD9] border border-transparent hover:bg-[#FAF7F0]/8 hover:text-[#FAF7F0]'
+                    }`}
+                  >
+                    <span className="inline-flex items-center gap-3">
+                      <LayoutGrid className="h-4 w-4 text-[#C89B54] shrink-0" aria-hidden="true" />
+                      9-Card Golf
+                    </span>
+                    {mode === 'golf' && (
                       <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#E6C580]">
                         Active
                       </span>

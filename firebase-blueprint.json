@@ -303,6 +303,124 @@
         }
       },
       "required": ["roomId", "tiles", "updatedAt"]
+    },
+    "GolfRoom": {
+      "title": "GolfRoom",
+      "description": "Live multiplayer 9-Card Golf room supporting scalable multi-deck play up to 24 seated players.",
+      "type": "object",
+      "properties": {
+        "roomCode": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 8,
+          "pattern": "^[A-Z0-9]+$",
+          "description": "Room code matching document ID."
+        },
+        "gameType": {
+          "type": "string",
+          "enum": ["golf"],
+          "description": "Game identifier."
+        },
+        "hostUid": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Current room host Firebase Auth UID."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["lobby", "active", "finished"],
+          "description": "Lifecycle status of the room."
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["private", "open"],
+          "description": "Whether the room appears in open parlor discovery."
+        },
+        "memberUids": {
+          "type": "array",
+          "description": "Up to 24 unique human Firebase Auth UIDs seated in the room."
+        },
+        "players": {
+          "type": "array",
+          "description": "Ordered roster of up to 24 seated human and bot player metadata objects."
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Monotonically incremented state version counter."
+        },
+        "publicState": {
+          "type": "object",
+          "description": "Publicly visible hole state, face-up card slots, scores, and deck count."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "roomCode",
+        "gameType",
+        "hostUid",
+        "status",
+        "visibility",
+        "memberUids",
+        "players",
+        "version",
+        "publicState",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "GolfPrivatePlayer": {
+      "title": "GolfPrivatePlayer",
+      "description": "Per-player private document holding only that player's confidential drawn stock card.",
+      "type": "object",
+      "properties": {
+        "roomId": { "type": "string", "minLength": 4, "maxLength": 8 },
+        "playerId": { "type": "string", "minLength": 2, "maxLength": 24 },
+        "ownerUid": { "type": "string", "maxLength": 128 },
+        "drawnCard": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["roomId", "playerId", "ownerUid", "drawnCard", "updatedAt"]
+    },
+    "GolfPrivateShoe": {
+      "title": "GolfPrivateShoe",
+      "description": "Host-only concealed multi-deck shoe and face-down grid cards in golfRooms/{roomId}/private/shoe.",
+      "type": "object",
+      "properties": {
+        "roomId": { "type": "string", "minLength": 4, "maxLength": 8 },
+        "stock": { "type": "array" },
+        "discard": { "type": "array" },
+        "fullGrids": { "type": "object" },
+        "drawnCard": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["roomId", "stock", "discard", "fullGrids", "drawnCard", "updatedAt"]
+    },
+    "GolfAction": {
+      "title": "GolfAction",
+      "description": "Seated player turn action relay document processed atomically by the host.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 40 },
+        "roomId": { "type": "string", "minLength": 4, "maxLength": 8 },
+        "playerId": { "type": "string", "minLength": 2, "maxLength": 24 },
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "kind": {
+          "type": "string",
+          "enum": ["opening_flip", "draw_stock", "take_discard", "cancel_discard", "swap", "discard_drawn", "flip", "next_hole", "new_match"]
+        },
+        "slotIndex": { "type": "integer" },
+        "processed": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "roomId", "playerId", "actorUid", "kind", "slotIndex", "processed", "createdAt"]
     }
   },
   "firestore": {
@@ -333,6 +451,22 @@
     "/dominoRooms/{roomId}/private/{docId}": {
       "schema": { "$ref": "#/entities/DominoPrivateBoneyard" },
       "description": "Host-only concealed boneyard draw pool for Mexican Train rooms."
+    },
+    "/golfRooms/{roomId}": {
+      "schema": { "$ref": "#/entities/GolfRoom" },
+      "description": "Live multiplayer 9-Card Golf rooms keyed by uppercase room code."
+    },
+    "/golfRooms/{roomId}/players/{playerId}": {
+      "schema": { "$ref": "#/entities/GolfPrivatePlayer" },
+      "description": "Private per-player drawn stock card document readable only by the player owner or room host."
+    },
+    "/golfRooms/{roomId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/GolfPrivateShoe" },
+      "description": "Host-only concealed multi-deck shoe and face-down grid cards for 9-Card Golf rooms."
+    },
+    "/golfRooms/{roomId}/actions/{actionId}": {
+      "schema": { "$ref": "#/entities/GolfAction" },
+      "description": "Seated player action relay queue processed atomically by the room host."
     }
   }
 }

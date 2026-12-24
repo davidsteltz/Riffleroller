@@ -7,12 +7,14 @@ import type { DominoTableState, DominoTileSpec } from './dominoEngine';
 import type { MtState } from './mexicanTrainEngine';
 import type { TrucoOptions, TrucoState } from './trucoEngine';
 import type { ClassicDominoMode, ClassicDominoState } from './classicDominoEngine';
+import type { GolfState } from './golfEngine';
 import { ALL_SPREAD_LAYOUTS, type SpreadLayout } from './tarotSpreads';
 
 const CARD_STATE_KEY = 'riffleroller-card-session-v1';
 const DICE_STATE_KEY = 'riffleroller-dice-session-v1';
 const EUCHRE_STATE_KEY = 'riffleroller-euchre-session-v1';
 const TRUCO_STATE_KEY = 'riffleroller-truco-session-v1';
+const GOLF_STATE_KEY = 'riffleroller-golf-session-v1';
 const DOMINO_STATE_KEY = 'riffleroller-domino-session-v1';
 const MEXICAN_TRAIN_STATE_KEY = 'riffleroller-mexican-train-session-v1';
 const CLASSIC_DOMINO_STATE_PREFIX = 'riffleroller-classic-domino-v1-';
@@ -535,3 +537,60 @@ export function saveDominoClassicRulesView(showRulesBoard: boolean): void {
     // Ignore storage quota errors
   }
 }
+
+const VALID_GOLF_PHASES = new Set<string>([
+  'opening_flip',
+  'turn_choose',
+  'turn_resolve_stock',
+  'turn_resolve_discard',
+  'turn_flip_after_discard',
+  'hole_complete',
+  'match_complete',
+]);
+
+export function loadGolfSession(): GolfState | null {
+  try {
+    const raw = window.localStorage.getItem(GOLF_STATE_KEY);
+    if (!raw || raw.length > 220_000) return null;
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+    const s = parsed as Record<string, unknown>;
+    if (typeof s.phase !== 'string' || !VALID_GOLF_PHASES.has(s.phase)) return null;
+    if (!Array.isArray(s.players) || s.players.length < 2) return null;
+    if (!Array.isArray(s.stock) || !s.stock.every(isValidCard)) return null;
+    if (!Array.isArray(s.discard) || !s.discard.every(isValidCard)) return null;
+    if (s.drawnCard !== null && !isValidCard(s.drawnCard)) return null;
+    const opts = s.options as Record<string, unknown> | undefined;
+    if (
+      !opts ||
+      typeof opts !== 'object' ||
+      (opts.totalHoles !== 3 && opts.totalHoles !== 9 && opts.totalHoles !== 18)
+    ) {
+      return null;
+    }
+    for (const p of s.players) {
+      if (!p || typeof p !== 'object' || Array.isArray(p)) return null;
+      const pr = p as Record<string, unknown>;
+      if (typeof pr.id !== 'string' || typeof pr.name !== 'string' || !Array.isArray(pr.grid) || pr.grid.length !== 9) {
+        return null;
+      }
+      for (const slot of pr.grid) {
+        if (!slot || typeof slot !== 'object') return null;
+        const sl = slot as Record<string, unknown>;
+        if (!isValidCard(sl.card) || typeof sl.faceUp !== 'boolean') return null;
+      }
+    }
+    return s as unknown as GolfState;
+  } catch {
+    return null;
+  }
+}
+
+export function saveGolfSession(state: GolfState): void {
+  try {
+    window.localStorage.setItem(GOLF_STATE_KEY, JSON.stringify(state));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+

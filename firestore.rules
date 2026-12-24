@@ -883,5 +883,286 @@ service cloud.firestore {
         allow delete: if false;
       }
     }
+
+    function isValidGolfPlayerId(pid) {
+      return pid is string && pid.size() >= 2 && pid.size() <= 24 && pid.matches('^p-[a-z0-9]+$');
+    }
+
+    function isValidGolfRoom(data, roomId) {
+      return data.keys().hasAll([
+          'roomCode',
+          'gameType',
+          'hostUid',
+          'status',
+          'visibility',
+          'memberUids',
+          'players',
+          'version',
+          'publicState',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'roomCode',
+          'gameType',
+          'hostUid',
+          'status',
+          'visibility',
+          'memberUids',
+          'players',
+          'version',
+          'publicState',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidRoomCode(data.roomCode)
+        && data.roomCode == roomId
+        && data.gameType == 'golf'
+        && isValidId(data.hostUid)
+        && data.status in ['lobby', 'active', 'finished']
+        && data.visibility in ['private', 'open']
+        && data.memberUids is list
+        && data.memberUids.size() <= 24
+        && (data.memberUids.size() == 0 || isValidId(data.memberUids[0]))
+        && data.players is list
+        && data.players.size() <= 24
+        && (data.players.size() == 0 || data.players[0] is map)
+        && data.version is int
+        && data.version >= 1
+        && data.publicState is map
+        && data.publicState.keys().hasAll([
+          'options',
+          'phase',
+          'holeNumber',
+          'deckCount',
+          'startingPlayerIndex',
+          'turnIndex',
+          'stockCount',
+          'discardCount',
+          'topDiscard',
+          'drawnSource',
+          'publicDrawnCard',
+          'finalRoundTriggeredBy',
+          'finalTurnsRemaining',
+          'winnerIds',
+          'statusNote',
+          'lastEvent',
+          'playerGrids',
+          'scores'
+        ])
+        && data.publicState.phase in ['opening_flip', 'turn_choose', 'turn_resolve_stock', 'turn_resolve_discard', 'turn_flip_after_discard', 'hole_complete', 'match_complete']
+        && data.publicState.holeNumber is int
+        && data.publicState.holeNumber >= 1
+        && data.publicState.holeNumber <= 18
+        && data.publicState.deckCount is int
+        && data.publicState.deckCount >= 1
+        && data.publicState.deckCount <= 8
+        && data.publicState.stockCount is int
+        && data.publicState.stockCount >= 0
+        && data.publicState.stockCount <= 440
+        && data.publicState.discardCount is int
+        && data.publicState.discardCount >= 0
+        && data.publicState.discardCount <= 440
+        && data.publicState.winnerIds is list
+        && data.publicState.winnerIds.size() <= 24
+        && data.publicState.statusNote is string
+        && data.publicState.statusNote.size() <= 180
+        && data.publicState.playerGrids is map
+        && data.publicState.scores is map
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidGolfPrivatePlayer(data, roomId, playerId) {
+      return data.keys().hasAll(['roomId', 'playerId', 'ownerUid', 'drawnCard', 'updatedAt'])
+        && data.keys().hasOnly(['roomId', 'playerId', 'ownerUid', 'drawnCard', 'updatedAt'])
+        && isValidRoomCode(data.roomId)
+        && data.roomId == roomId
+        && isValidGolfPlayerId(data.playerId)
+        && data.playerId == playerId
+        && (data.ownerUid == null || isValidId(data.ownerUid))
+        && (data.drawnCard == null || data.drawnCard is map)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidGolfPrivateShoe(data, roomId) {
+      return data.keys().hasAll(['roomId', 'stock', 'discard', 'fullGrids', 'drawnCard', 'updatedAt'])
+        && data.keys().hasOnly(['roomId', 'stock', 'discard', 'fullGrids', 'drawnCard', 'updatedAt'])
+        && isValidRoomCode(data.roomId)
+        && data.roomId == roomId
+        && data.stock is list
+        && data.stock.size() <= 440
+        && data.discard is list
+        && data.discard.size() <= 440
+        && data.fullGrids is map
+        && (data.drawnCard == null || data.drawnCard is map)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidGolfAction(data, roomId, actionId) {
+      return data.keys().hasAll(['id', 'roomId', 'playerId', 'actorUid', 'kind', 'slotIndex', 'processed', 'createdAt'])
+        && data.keys().hasOnly(['id', 'roomId', 'playerId', 'actorUid', 'kind', 'slotIndex', 'processed', 'createdAt', 'processedAt'])
+        && data.id is string
+        && data.id == actionId
+        && data.id.size() >= 4
+        && data.id.size() <= 40
+        && isValidRoomCode(data.roomId)
+        && data.roomId == roomId
+        && isValidGolfPlayerId(data.playerId)
+        && isValidId(data.actorUid)
+        && data.kind in ['opening_flip', 'draw_stock', 'take_discard', 'cancel_discard', 'swap', 'discard_drawn', 'flip', 'next_hole', 'new_match']
+        && (data.slotIndex == null || (data.slotIndex is int && data.slotIndex >= 0 && data.slotIndex <= 8))
+        && data.processed is bool
+        && data.createdAt is timestamp;
+    }
+
+    // Collection: /golfRooms/{roomId} (Shared public 9-Card Golf room state)
+    match /golfRooms/{roomId} {
+      allow get: if isSignedIn() && isValidRoomCode(roomId);
+      allow list: if isSignedIn() && (
+        resource.data.visibility == 'open' ||
+        request.auth.uid in resource.data.memberUids
+      );
+      allow create: if isSignedIn()
+        && isValidRoomCode(roomId)
+        && isValidGolfRoom(incoming(), roomId)
+        && incoming().hostUid == request.auth.uid
+        && request.auth.uid in incoming().memberUids
+        && incoming().version == 1
+        && incoming().status == 'lobby'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && existsAfter(/databases/$(database)/documents/golfRooms/$(roomId)/private/shoe);
+      allow update: if isSignedIn()
+        && isValidRoomCode(roomId)
+        && isValidGolfRoom(incoming(), roomId)
+        && existing().status != 'finished'
+        && incoming().roomCode == existing().roomCode
+        && incoming().gameType == existing().gameType
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().version == existing().version + 1
+        && (
+          // Host controls game state transitions, bot roster in lobby, and visibility
+          (
+            existing().hostUid == request.auth.uid
+            && incoming().hostUid == existing().hostUid
+            && incoming().diff(existing()).affectedKeys().hasOnly(['players', 'memberUids', 'status', 'visibility', 'publicState', 'version', 'updatedAt'])
+          )
+          // Seated or joining player joining lobby / taking bot seat / leaving / renaming self
+          || (
+            incoming().diff(existing()).affectedKeys().hasOnly(['players', 'memberUids', 'hostUid', 'status', 'publicState', 'version', 'updatedAt'])
+            && (
+              // Joining or updating own display name
+              (
+                request.auth.uid in incoming().memberUids
+                && incoming().hostUid == existing().hostUid
+                && incoming().status == existing().status
+              )
+              // Leaving room cleanly (with host transfer or finishing empty room)
+              || (
+                request.auth.uid in existing().memberUids
+                && !(request.auth.uid in incoming().memberUids)
+                && (
+                  (incoming().memberUids.size() == 0 && incoming().status == 'finished')
+                  || (incoming().memberUids.size() > 0 && incoming().hostUid in incoming().memberUids)
+                )
+              )
+            )
+          )
+        );
+      allow delete: if false;
+
+      match /players/{playerId} {
+        allow get: if isSignedIn()
+          && isValidRoomCode(roomId)
+          && isValidGolfPlayerId(playerId)
+          && (
+            existing().ownerUid == request.auth.uid
+            || get(/databases/$(database)/documents/golfRooms/$(roomId)).data.hostUid == request.auth.uid
+          );
+        allow list: if false;
+        allow create: if isSignedIn()
+          && isValidRoomCode(roomId)
+          && isValidGolfPlayerId(playerId)
+          && isValidGolfPrivatePlayer(incoming(), roomId, playerId)
+          && incoming().updatedAt == request.time
+          && (
+            getAfter(/databases/$(database)/documents/golfRooms/$(roomId)).data.hostUid == request.auth.uid
+            || (
+              incoming().ownerUid == request.auth.uid
+              && incoming().drawnCard == null
+              && request.auth.uid in getAfter(/databases/$(database)/documents/golfRooms/$(roomId)).data.memberUids
+            )
+          );
+        allow update: if isSignedIn()
+          && isValidRoomCode(roomId)
+          && isValidGolfPlayerId(playerId)
+          && isValidGolfPrivatePlayer(incoming(), roomId, playerId)
+          && incoming().roomId == existing().roomId
+          && incoming().playerId == existing().playerId
+          && incoming().updatedAt == request.time
+          && get(/databases/$(database)/documents/golfRooms/$(roomId)).data.status != 'finished'
+          && (
+            get(/databases/$(database)/documents/golfRooms/$(roomId)).data.hostUid == request.auth.uid
+            || (
+              existing().ownerUid == null
+              && incoming().ownerUid == request.auth.uid
+              && incoming().drawnCard == existing().drawnCard
+              && request.auth.uid in getAfter(/databases/$(database)/documents/golfRooms/$(roomId)).data.memberUids
+            )
+          );
+        allow delete: if false;
+      }
+
+      match /private/{docId} {
+        allow get: if isSignedIn()
+          && isValidRoomCode(roomId)
+          && docId == 'shoe'
+          && get(/databases/$(database)/documents/golfRooms/$(roomId)).data.hostUid == request.auth.uid;
+        allow list: if false;
+        allow create: if isSignedIn()
+          && isValidRoomCode(roomId)
+          && docId == 'shoe'
+          && isValidGolfPrivateShoe(incoming(), roomId)
+          && incoming().updatedAt == request.time
+          && existsAfter(/databases/$(database)/documents/golfRooms/$(roomId))
+          && getAfter(/databases/$(database)/documents/golfRooms/$(roomId)).data.hostUid == request.auth.uid;
+        allow update: if isSignedIn()
+          && isValidRoomCode(roomId)
+          && docId == 'shoe'
+          && isValidGolfPrivateShoe(incoming(), roomId)
+          && incoming().roomId == existing().roomId
+          && incoming().updatedAt == request.time
+          && get(/databases/$(database)/documents/golfRooms/$(roomId)).data.status != 'finished'
+          && get(/databases/$(database)/documents/golfRooms/$(roomId)).data.hostUid == request.auth.uid;
+        allow delete: if false;
+      }
+
+      match /actions/{actionId} {
+        allow get, list: if isSignedIn()
+          && isValidRoomCode(roomId)
+          && (
+            get(/databases/$(database)/documents/golfRooms/$(roomId)).data.hostUid == request.auth.uid
+            || resource.data.actorUid == request.auth.uid
+          );
+        allow create: if isSignedIn()
+          && isValidRoomCode(roomId)
+          && isValidGolfAction(incoming(), roomId, actionId)
+          && incoming().actorUid == request.auth.uid
+          && incoming().processed == false
+          && incoming().createdAt == request.time
+          && get(/databases/$(database)/documents/golfRooms/$(roomId)).data.status == 'active'
+          && request.auth.uid in get(/databases/$(database)/documents/golfRooms/$(roomId)).data.memberUids;
+        allow update: if isSignedIn()
+          && isValidRoomCode(roomId)
+          && get(/databases/$(database)/documents/golfRooms/$(roomId)).data.hostUid == request.auth.uid
+          && incoming().diff(existing()).affectedKeys().hasOnly(['processed', 'processedAt'])
+          && existing().processed == false
+          && incoming().processed == true
+          && incoming().processedAt == request.time;
+        allow delete: if false;
+      }
+    }
   }
 }

@@ -5,6 +5,7 @@ import { DiceTray } from './components/DiceTray';
 import { DominoTable } from './components/DominoTable';
 import { EuchreTable } from './components/EuchreTable';
 import { TrucoTable } from './components/TrucoTable';
+import { GolfTable } from './components/GolfTable';
 import {
   CARD_BACK_FILIGREE,
   EUCHRE_CARD_BACK,
@@ -19,6 +20,7 @@ import {
 } from './components/Overlays';
 import { LiveEuchreModal } from './components/LiveEuchreModal';
 import { LiveTrucoModal } from './components/LiveTrucoModal';
+import { LiveGolfModal } from './components/LiveGolfModal';
 import { LiveDominoModal } from './components/LiveDominoModal';
 import { soundEngine } from './engine/soundEngine';
 import { hapticsEngine } from './engine/hapticsEngine';
@@ -39,6 +41,25 @@ import {
   type LiveTrucoRoomDoc,
   type LiveTrucoSeatDoc,
 } from './engine/liveTrucoModel';
+import {
+  enqueueLiveGolfAction,
+  executeHostGolfAction,
+  getLiveGolfRoom,
+  leaveLiveGolfRoom,
+  processLiveGolfActionAsHost,
+  startLiveGolfMatch,
+  stepLiveGolfBotAsHost,
+  subscribeLiveGolfRoom,
+  syncIdentityInLiveGolfRoom,
+} from './engine/liveGolf';
+import {
+  findGolfUserPlayer,
+  type LiveGolfActionDoc,
+  type LiveGolfActionKind,
+  type LiveGolfPrivatePlayerDoc,
+  type LiveGolfPrivateShoeDoc,
+  type LiveGolfRoomDoc,
+} from './engine/liveGolfModel';
 import {
   getLiveEuchreRoom,
   leaveLiveEuchreRoom,
@@ -127,7 +148,7 @@ function GalleryLoadingFallback() {
   );
 }
 
-type TableMode = 'cards' | 'euchre' | 'truco' | 'dominoes' | 'dice';
+type TableMode = 'cards' | 'golf' | 'euchre' | 'truco' | 'dominoes' | 'dice';
 
 interface Preferences {
   soundEnabled: boolean;
@@ -194,6 +215,7 @@ const LAST_ROOM_KEY = 'riffleroller-last-room';
 const DICE_MATERIAL_KEY = 'riffleroller-dice-material';
 const ACTIVE_EUCHRE_ROOM_KEY = 'riffleroller-active-euchre-room-v1';
 const ACTIVE_TRUCO_ROOM_KEY = 'riffleroller-active-truco-room-v1';
+const ACTIVE_GOLF_ROOM_KEY = 'riffleroller-active-golf-room-v1';
 const ACTIVE_DOMINO_ROOM_KEY = 'riffleroller-active-domino-room-v1';
 
 function readActiveRoomCode(key: string): string | null {
@@ -238,12 +260,13 @@ function readDiceMaterialPref(): DiceMaterialPreset {
   }
 }
 
-function readLastRoom(): FoyerDestination | 'euchre' | 'truco' {
+function readLastRoom(): FoyerDestination | 'golf' | 'euchre' | 'truco' {
   try {
     const saved = window.localStorage.getItem(LAST_ROOM_KEY);
     if (
       saved === 'gallery' ||
       saved === 'cards' ||
+      saved === 'golf' ||
       saved === 'euchre' ||
       saved === 'truco' ||
       saved === 'dominoes' ||
@@ -278,178 +301,88 @@ function parseTrucoRoomHash(hash: string): string | null {
   return isValidRoomCodeFormat(normalized) ? normalized : null;
 }
 
+function parseGolfRoomHash(hash: string): string | null {
+  const match = /^#\/golf\/([A-Za-z0-9]{4,8})$/.exec(hash.trim());
+  if (!match) return null;
+  const normalized = normalizeRoomCode(match[1]);
+  return isValidRoomCodeFormat(normalized) ? normalized : null;
+}
+
 function resolveInitialLocation(): {
   route: AppRoute;
   mode: TableMode;
   focusBroadside: boolean;
   inviteRoomCode: string | null;
   trucoInviteRoomCode: string | null;
+  golfInviteRoomCode: string | null;
   dominoInviteRoomCode: string | null;
 } {
+  const base = {
+    focusBroadside: false,
+    inviteRoomCode: null as string | null,
+    trucoInviteRoomCode: null as string | null,
+    golfInviteRoomCode: null as string | null,
+    dominoInviteRoomCode: null as string | null,
+  };
   if (typeof window === 'undefined') {
-    return {
-      route: 'foyer',
-      mode: 'cards',
-      focusBroadside: false,
-      inviteRoomCode: null,
-      trucoInviteRoomCode: null,
-      dominoInviteRoomCode: null,
-    };
+    return { ...base, route: 'foyer', mode: 'cards' };
   }
   const hash = window.location.hash;
   const inviteRoomCode = parseEuchreRoomHash(hash);
   if (inviteRoomCode) {
-    return {
-      route: 'table',
-      mode: 'euchre',
-      focusBroadside: false,
-      inviteRoomCode,
-      trucoInviteRoomCode: null,
-      dominoInviteRoomCode: null,
-    };
+    return { ...base, route: 'table', mode: 'euchre', inviteRoomCode };
   }
   const trucoInviteRoomCode = parseTrucoRoomHash(hash);
   if (trucoInviteRoomCode) {
-    return {
-      route: 'table',
-      mode: 'truco',
-      focusBroadside: false,
-      inviteRoomCode: null,
-      trucoInviteRoomCode,
-      dominoInviteRoomCode: null,
-    };
+    return { ...base, route: 'table', mode: 'truco', trucoInviteRoomCode };
+  }
+  const golfInviteRoomCode = parseGolfRoomHash(hash);
+  if (golfInviteRoomCode) {
+    return { ...base, route: 'table', mode: 'golf', golfInviteRoomCode };
   }
   const dominoInviteRoomCode = parseDominoRoomHash(hash);
   if (dominoInviteRoomCode) {
-    return {
-      route: 'table',
-      mode: 'dominoes',
-      focusBroadside: false,
-      inviteRoomCode: null,
-      trucoInviteRoomCode: null,
-      dominoInviteRoomCode,
-    };
+    return { ...base, route: 'table', mode: 'dominoes', dominoInviteRoomCode };
   }
   if (hash === '#/privacy' || (hash === '' && window.location.pathname.endsWith('/privacy'))) {
-    return {
-      route: 'privacy',
-      mode: 'cards',
-      focusBroadside: false,
-      inviteRoomCode: null,
-      trucoInviteRoomCode: null,
-      dominoInviteRoomCode: null,
-    };
+    return { ...base, route: 'privacy', mode: 'cards' };
   }
   if (hash === '#/broadside') {
-    return {
-      route: 'foyer',
-      mode: 'cards',
-      focusBroadside: true,
-      inviteRoomCode: null,
-      trucoInviteRoomCode: null,
-      dominoInviteRoomCode: null,
-    };
+    return { ...base, route: 'foyer', mode: 'cards', focusBroadside: true };
   }
   if (hash === '#/gallery') {
-    return {
-      route: 'gallery',
-      mode: 'cards',
-      focusBroadside: false,
-      inviteRoomCode: null,
-      trucoInviteRoomCode: null,
-      dominoInviteRoomCode: null,
-    };
+    return { ...base, route: 'gallery', mode: 'cards' };
   }
   if (hash === '#/cards') {
-    return {
-      route: 'table',
-      mode: 'cards',
-      focusBroadside: false,
-      inviteRoomCode: null,
-      trucoInviteRoomCode: null,
-      dominoInviteRoomCode: null,
-    };
+    return { ...base, route: 'table', mode: 'cards' };
+  }
+  if (hash === '#/golf') {
+    return { ...base, route: 'table', mode: 'golf' };
   }
   if (hash === '#/euchre') {
-    return {
-      route: 'table',
-      mode: 'euchre',
-      focusBroadside: false,
-      inviteRoomCode: null,
-      trucoInviteRoomCode: null,
-      dominoInviteRoomCode: null,
-    };
+    return { ...base, route: 'table', mode: 'euchre' };
   }
   if (hash === '#/truco') {
-    return {
-      route: 'table',
-      mode: 'truco',
-      focusBroadside: false,
-      inviteRoomCode: null,
-      trucoInviteRoomCode: null,
-      dominoInviteRoomCode: null,
-    };
+    return { ...base, route: 'table', mode: 'truco' };
   }
   if (hash === '#/dominoes') {
-    return {
-      route: 'table',
-      mode: 'dominoes',
-      focusBroadside: false,
-      inviteRoomCode: null,
-      trucoInviteRoomCode: null,
-      dominoInviteRoomCode: null,
-    };
+    return { ...base, route: 'table', mode: 'dominoes' };
   }
   if (hash === '#/dice') {
-    return {
-      route: 'table',
-      mode: 'dice',
-      focusBroadside: false,
-      inviteRoomCode: null,
-      trucoInviteRoomCode: null,
-      dominoInviteRoomCode: null,
-    };
+    return { ...base, route: 'table', mode: 'dice' };
   }
   if (hash === '#/foyer') {
-    return {
-      route: 'foyer',
-      mode: 'cards',
-      focusBroadside: false,
-      inviteRoomCode: null,
-      trucoInviteRoomCode: null,
-      dominoInviteRoomCode: null,
-    };
+    return { ...base, route: 'foyer', mode: 'cards' };
   }
 
   if (readSkipFoyerPref()) {
     const last = readLastRoom();
     if (last === 'gallery') {
-      return {
-        route: 'gallery',
-        mode: 'cards',
-        focusBroadside: false,
-        inviteRoomCode: null,
-        trucoInviteRoomCode: null,
-        dominoInviteRoomCode: null,
-      };
+      return { ...base, route: 'gallery', mode: 'cards' };
     }
-    return {
-      route: 'table',
-      mode: last,
-      focusBroadside: false,
-      inviteRoomCode: null,
-      trucoInviteRoomCode: null,
-      dominoInviteRoomCode: null,
-    };
+    return { ...base, route: 'table', mode: last };
   }
-  return {
-    route: 'foyer',
-    mode: 'cards',
-    focusBroadside: false,
-    inviteRoomCode: null,
-    trucoInviteRoomCode: null,
-    dominoInviteRoomCode: null,
-  };
+  return { ...base, route: 'foyer', mode: 'cards' };
 }
 
 export default function App() {
@@ -505,13 +438,28 @@ export default function App() {
     initialLocation.trucoInviteRoomCode
   );
   const [liveTrucoModalOpen, setLiveTrucoModalOpen] = useState<boolean>(false);
+  const [liveGolfRoomCode, setLiveGolfRoomCode] = useState<string | null>(null);
+  const [liveGolfRoom, setLiveGolfRoom] = useState<LiveGolfRoomDoc | null>(null);
+  const [liveGolfRoomError, setLiveGolfRoomError] = useState<string | null>(null);
+  const [liveGolfPrivatePlayer, setLiveGolfPrivatePlayer] =
+    useState<LiveGolfPrivatePlayerDoc | null>(null);
+  const [liveGolfPrivateShoe, setLiveGolfPrivateShoe] =
+    useState<LiveGolfPrivateShoeDoc | null>(null);
+  const [liveGolfPendingActions, setLiveGolfPendingActions] = useState<LiveGolfActionDoc[]>([]);
+  const [pendingGolfInviteCode, setPendingGolfInviteCode] = useState<string | null>(
+    initialLocation.golfInviteRoomCode
+  );
+  const [liveGolfModalOpen, setLiveGolfModalOpen] = useState<boolean>(false);
   const prevSignedInUidRef = useRef<string | null>(null);
   const euchreResumeAttemptedRef = useRef<string | null>(null);
   const trucoResumeAttemptedRef = useRef<string | null>(null);
+  const golfResumeAttemptedRef = useRef<string | null>(null);
   const dominoResumeAttemptedRef = useRef<string | null>(null);
   const lastEuchreIdentitySyncRef = useRef<string | null>(null);
   const lastTrucoIdentitySyncRef = useRef<string | null>(null);
+  const lastGolfIdentitySyncRef = useRef<string | null>(null);
   const lastDominoIdentitySyncRef = useRef<string | null>(null);
+  const processingGolfActionRef = useRef<boolean>(false);
   const [navVisible, setNavVisible] = useState(true);
   const [history, setHistory] = useState<HistoryEntry[]>(() => loadHistoryEntries());
   const [notesCount, setNotesCount] = useState<number>(() =>
@@ -537,7 +485,7 @@ export default function App() {
     []
   );
 
-  const rememberRoom = useCallback((room: FoyerDestination | 'euchre' | 'truco') => {
+  const rememberRoom = useCallback((room: FoyerDestination | 'golf' | 'euchre' | 'truco') => {
     try {
       window.localStorage.setItem(LAST_ROOM_KEY, room);
     } catch {
@@ -621,15 +569,19 @@ export default function App() {
             ? liveDominoRoomCode
               ? `#/dominoes/${liveDominoRoomCode}`
               : '#/dominoes'
-            : resolvedMode === 'truco'
-              ? liveTrucoRoomCode
-                ? `#/truco/${liveTrucoRoomCode}`
-                : '#/truco'
-              : resolvedMode === 'euchre'
-                ? liveRoomCode
-                  ? `#/euchre/${liveRoomCode}`
-                  : '#/euchre'
-                : '#/cards';
+            : resolvedMode === 'golf'
+              ? liveGolfRoomCode
+                ? `#/golf/${liveGolfRoomCode}`
+                : '#/golf'
+              : resolvedMode === 'truco'
+                ? liveTrucoRoomCode
+                  ? `#/truco/${liveTrucoRoomCode}`
+                  : '#/truco'
+                : resolvedMode === 'euchre'
+                  ? liveRoomCode
+                    ? `#/euchre/${liveRoomCode}`
+                    : '#/euchre'
+                  : '#/cards';
       replaceRouteHash(targetHash);
       rememberRoom(resolvedMode);
       setMode(resolvedMode);
@@ -641,7 +593,7 @@ export default function App() {
       setNavVisible(true);
       window.scrollTo({ top: 0, behavior: 'auto' });
     },
-    [liveDominoRoomCode, liveRoomCode, liveTrucoRoomCode, mode, rememberRoom, replaceRouteHash]
+    [liveDominoRoomCode, liveGolfRoomCode, liveRoomCode, liveTrucoRoomCode, mode, rememberRoom, replaceRouteHash]
   );
 
   const handleEnterFromFoyer = useCallback(
@@ -649,7 +601,9 @@ export default function App() {
       if (room === 'gallery') {
         navigateToGallery();
       } else if (room === 'cards') {
-        if (subMode === 'euchre') {
+        if (subMode === 'golf') {
+          navigateToTable('golf');
+        } else if (subMode === 'euchre') {
           navigateToTable('euchre');
         } else if (subMode === 'truco') {
           navigateToTable('truco');
@@ -1072,6 +1026,222 @@ export default function App() {
     }
   }, [liveTrucoRoomCode, parlorIdentity?.uid]);
 
+  // Subscribe to active live 9-Card Golf room, private drawn card, host shoe, and action queue
+  useEffect(() => {
+    if (!liveGolfRoomCode || !parlorIdentity?.uid) {
+      setLiveGolfRoom(null);
+      setLiveGolfPrivatePlayer(null);
+      setLiveGolfPrivateShoe(null);
+      setLiveGolfPendingActions([]);
+      if (!liveGolfRoomCode) setLiveGolfRoomError(null);
+      return;
+    }
+
+    setLiveGolfRoomError(null);
+    return subscribeLiveGolfRoom(liveGolfRoomCode, parlorIdentity.uid, {
+      onRoom: (room) => {
+        setLiveGolfRoomError(null);
+        if (!room || room.status === 'finished') {
+          saveActiveRoomCode(ACTIVE_GOLF_ROOM_KEY, null);
+          setLiveGolfRoom(null);
+          setLiveGolfPrivatePlayer(null);
+          setLiveGolfPrivateShoe(null);
+          setLiveGolfPendingActions([]);
+          setLiveGolfRoomCode(null);
+          return;
+        }
+        setLiveGolfRoom(room);
+      },
+      onPrivatePlayer: (docData) => setLiveGolfPrivatePlayer(docData),
+      onPrivateShoe: (shoe) => setLiveGolfPrivateShoe(shoe),
+      onPendingActions: (actions) => setLiveGolfPendingActions(actions),
+      onError: (msg) => setLiveGolfRoomError(msg),
+    });
+  }, [liveGolfRoomCode, parlorIdentity?.uid]);
+
+  // Keep player's display name synced in active live Golf room
+  useEffect(() => {
+    if (!liveGolfRoom || !parlorIdentity?.uid) return;
+    const myPlayer = findGolfUserPlayer(liveGolfRoom.players, parlorIdentity.uid);
+    if (!myPlayer) return;
+    const syncKey = `${liveGolfRoom.roomCode}:${parlorIdentity.uid}:${parlorIdentity.displayName}`;
+    if (lastGolfIdentitySyncRef.current === syncKey) return;
+    lastGolfIdentitySyncRef.current = syncKey;
+    void syncIdentityInLiveGolfRoom(liveGolfRoom.roomCode, parlorIdentity).catch((err) => {
+      console.warn('Unable to sync display name to live Golf room:', err);
+    });
+  }, [liveGolfRoom, parlorIdentity]);
+
+  // Auto-rejoin live Golf room on reload or invite link
+  useEffect(() => {
+    if (!parlorAuthReady || liveGolfRoomCode) return;
+    const uid = parlorIdentity?.uid ?? null;
+    const candidate =
+      pendingGolfInviteCode ?? (uid ? readActiveRoomCode(ACTIVE_GOLF_ROOM_KEY) : null);
+    if (!candidate) return;
+    const attemptKey = `${uid ?? 'anon'}:${candidate}`;
+    if (golfResumeAttemptedRef.current === attemptKey) return;
+    golfResumeAttemptedRef.current = attemptKey;
+
+    if (!uid) {
+      if (pendingGolfInviteCode) setLiveGolfModalOpen(true);
+      return;
+    }
+
+    let cancelled = false;
+    void getLiveGolfRoom(candidate)
+      .then((room) => {
+        if (cancelled) return;
+        if (room && room.status !== 'finished' && room.memberUids.includes(uid)) {
+          saveActiveRoomCode(ACTIVE_GOLF_ROOM_KEY, room.roomCode);
+          setLiveGolfRoomCode(room.roomCode);
+          setPendingGolfInviteCode(null);
+          setLiveGolfModalOpen(false);
+          return;
+        }
+        if (pendingGolfInviteCode) setLiveGolfModalOpen(true);
+        else saveActiveRoomCode(ACTIVE_GOLF_ROOM_KEY, null);
+      })
+      .catch(() => {
+        if (!cancelled && pendingGolfInviteCode) setLiveGolfModalOpen(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [parlorAuthReady, parlorIdentity?.uid, liveGolfRoomCode, pendingGolfInviteCode]);
+
+  // Host-authoritative processing of queued non-host actions in live Golf
+  useEffect(() => {
+    if (
+      !liveGolfRoom ||
+      !liveGolfPrivateShoe ||
+      !parlorIdentity?.uid ||
+      liveGolfRoom.hostUid !== parlorIdentity.uid ||
+      liveGolfRoom.status !== 'active' ||
+      liveGolfPendingActions.length === 0
+    ) {
+      return;
+    }
+    if (processingGolfActionRef.current) return;
+    const nextAction = liveGolfPendingActions[0];
+    processingGolfActionRef.current = true;
+    void processLiveGolfActionAsHost(liveGolfRoom, liveGolfPrivateShoe, nextAction)
+      .catch((err) => {
+        console.warn('Error processing live Golf action:', err);
+      })
+      .finally(() => {
+        processingGolfActionRef.current = false;
+      });
+  }, [liveGolfPendingActions, liveGolfPrivateShoe, liveGolfRoom, parlorIdentity?.uid]);
+
+  // Host-authoritative parlor bot turns in live Golf
+  useEffect(() => {
+    if (
+      !liveGolfRoom ||
+      !liveGolfPrivateShoe ||
+      !parlorIdentity?.uid ||
+      liveGolfRoom.hostUid !== parlorIdentity.uid ||
+      liveGolfRoom.status !== 'active' ||
+      liveGolfPendingActions.length > 0
+    ) {
+      return;
+    }
+    const pub = liveGolfRoom.publicState;
+    const needsBotOpening =
+      pub.phase === 'opening_flip' &&
+      liveGolfRoom.players.some(
+        (p) => p.isBot && (pub.playerGrids[p.id]?.filter(Boolean).length ?? 0) < 2
+      );
+    const activePlayer = liveGolfRoom.players[pub.turnIndex];
+    const needsBotTurn =
+      (pub.phase === 'turn_choose' ||
+        pub.phase === 'turn_resolve_stock' ||
+        pub.phase === 'turn_resolve_discard' ||
+        pub.phase === 'turn_flip_after_discard') &&
+      Boolean(activePlayer?.isBot);
+
+    if (!needsBotOpening && !needsBotTurn) return;
+
+    const timer = window.setTimeout(() => {
+      if (processingGolfActionRef.current) return;
+      processingGolfActionRef.current = true;
+      void stepLiveGolfBotAsHost(liveGolfRoom, liveGolfPrivateShoe)
+        .catch((err) => {
+          console.warn('Error stepping live Golf bot:', err);
+        })
+        .finally(() => {
+          processingGolfActionRef.current = false;
+        });
+    }, needsBotOpening ? 380 : 580);
+
+    return () => window.clearTimeout(timer);
+  }, [liveGolfPendingActions.length, liveGolfPrivateShoe, liveGolfRoom, parlorIdentity?.uid]);
+
+  const handleEnterLiveGolfRoom = useCallback((code: string) => {
+    const normalized = normalizeRoomCode(code);
+    if (!normalized) return;
+    saveActiveRoomCode(ACTIVE_GOLF_ROOM_KEY, normalized);
+    golfResumeAttemptedRef.current = null;
+    setLiveGolfRoomCode(normalized);
+    setPendingGolfInviteCode(null);
+    setMode('golf');
+    setRoute('table');
+    setNavVisible(true);
+    const nextHash = `#/golf/${normalized}`;
+    if (window.location.hash !== nextHash) window.location.hash = nextHash;
+  }, []);
+
+  const handleLeaveLiveGolfRoom = useCallback(async () => {
+    saveActiveRoomCode(ACTIVE_GOLF_ROOM_KEY, null);
+    if (liveGolfRoomCode && parlorIdentity?.uid) {
+      try {
+        await leaveLiveGolfRoom(liveGolfRoomCode, parlorIdentity.uid);
+      } catch (err) {
+        console.warn('Error leaving live Golf room:', err);
+      }
+    }
+    setLiveGolfRoomCode(null);
+    setLiveGolfRoom(null);
+    setLiveGolfRoomError(null);
+    setLiveGolfPrivatePlayer(null);
+    setLiveGolfPrivateShoe(null);
+    setLiveGolfPendingActions([]);
+    if (window.location.hash.startsWith('#/golf/')) {
+      window.location.hash = '#/golf';
+    }
+  }, [liveGolfRoomCode, parlorIdentity?.uid]);
+
+  const handleSubmitLiveGolfAction = useCallback(
+    async (kind: LiveGolfActionKind, slotIndex?: number) => {
+      if (!liveGolfRoom || !parlorIdentity?.uid) return;
+      const myPlayer = findGolfUserPlayer(liveGolfRoom.players, parlorIdentity.uid);
+      if (!myPlayer) return;
+      if (liveGolfRoom.hostUid === parlorIdentity.uid && liveGolfPrivateShoe) {
+        await executeHostGolfAction(
+          liveGolfRoom,
+          liveGolfPrivateShoe,
+          myPlayer.id,
+          kind,
+          slotIndex
+        );
+      } else {
+        await enqueueLiveGolfAction(
+          liveGolfRoom.roomCode,
+          myPlayer.id,
+          parlorIdentity.uid,
+          kind,
+          slotIndex
+        );
+      }
+    },
+    [liveGolfPrivateShoe, liveGolfRoom, parlorIdentity?.uid]
+  );
+
+  const handleStartLiveGolfRoom = useCallback(async () => {
+    if (!liveGolfRoom) return;
+    await startLiveGolfMatch(liveGolfRoom);
+  }, [liveGolfRoom]);
+
   // Subscribe to active live Domino (Mexican Train) room, private racks, and host-only boneyard
   useEffect(() => {
     if (!liveDominoRoomCode || !parlorIdentity?.uid) {
@@ -1245,6 +1415,20 @@ export default function App() {
         });
         return;
       }
+      const golfInviteCode = parseGolfRoomHash(hash);
+      if (golfInviteCode) {
+        setMode('golf');
+        setRoute('table');
+        setNavVisible(true);
+        setLiveGolfRoomCode((current) => {
+          if (current !== golfInviteCode) {
+            setPendingGolfInviteCode(golfInviteCode);
+            setLiveGolfModalOpen(true);
+          }
+          return current;
+        });
+        return;
+      }
       if (hash === '#/broadside') {
         setMenuOpen(false);
         setHistoryOpen(false);
@@ -1263,6 +1447,10 @@ export default function App() {
         setNavVisible(true);
       } else if (hash === '#/dominoes') {
         setMode('dominoes');
+        setRoute('table');
+        setNavVisible(true);
+      } else if (hash === '#/golf') {
+        setMode('golf');
         setRoute('table');
         setNavVisible(true);
       } else if (hash === '#/truco') {
@@ -1305,13 +1493,15 @@ export default function App() {
         ? 'Privacy Policy — Riffleroller'
         : route === 'gallery'
           ? 'The Woodblock Gallery — Riffleroller'
-          : route === 'table' && mode === 'euchre'
-            ? 'Euchre Parlor Table — Riffleroller'
-            : route === 'table' && mode === 'truco'
-              ? 'Truco Parlor Table — Riffleroller'
-              : route === 'table' && mode === 'dominoes'
-                ? 'Domino Table — Riffleroller'
-                : 'Riffleroller — The art of chance.';
+          : route === 'table' && mode === 'golf'
+            ? '9-Card Golf — Riffleroller'
+            : route === 'table' && mode === 'euchre'
+              ? 'Euchre Parlor Table — Riffleroller'
+              : route === 'table' && mode === 'truco'
+                ? 'Truco Parlor Table — Riffleroller'
+                : route === 'table' && mode === 'dominoes'
+                  ? 'Domino Table — Riffleroller'
+                  : 'Riffleroller — The art of chance.';
   }, [mode, route]);
 
   const headroomRef = useRef(createNavHeadroomState(0));
@@ -1322,6 +1512,7 @@ export default function App() {
     dailyBroadsideOpen ||
     liveModalOpen ||
     liveTrucoModalOpen ||
+    liveGolfModalOpen ||
     liveDominoModalOpen;
   const navPinnedRef = useRef(navPinned);
   navPinnedRef.current = navPinned;
@@ -1486,7 +1677,7 @@ export default function App() {
       onResetAction: () => activeGamepadActionsRef.current.reset(),
       onPrevTab: () => {
         if (routeRef.current === 'table') {
-          const order: TableMode[] = ['cards', 'euchre', 'truco', 'dominoes', 'dice'];
+          const order: TableMode[] = ['cards', 'golf', 'euchre', 'truco', 'dominoes', 'dice'];
           const idx = order.indexOf(modeRef.current);
           navigateToTable(order[(idx - 1 + order.length) % order.length]);
         } else if (routeRef.current === 'foyer') {
@@ -1495,7 +1686,7 @@ export default function App() {
       },
       onNextTab: () => {
         if (routeRef.current === 'table') {
-          const order: TableMode[] = ['cards', 'euchre', 'truco', 'dominoes', 'dice'];
+          const order: TableMode[] = ['cards', 'golf', 'euchre', 'truco', 'dominoes', 'dice'];
           const idx = order.indexOf(modeRef.current);
           navigateToTable(order[(idx + 1) % order.length]);
         } else if (routeRef.current === 'foyer') {
@@ -1525,7 +1716,13 @@ export default function App() {
   );
 
   const effectiveTableTheme = resolveTableThemeForDeck(
-    mode === 'euchre' ? 'euchre' : mode === 'truco' ? 'spanish' : activeDeckType,
+    mode === 'euchre'
+      ? 'euchre'
+      : mode === 'truco'
+        ? 'spanish'
+        : mode === 'golf'
+          ? 'standard'
+          : activeDeckType,
     prefs.tableTheme,
     prefs.matchDeckTheme
   );
@@ -1534,23 +1731,27 @@ export default function App() {
   const activeModeSummary =
     mode === 'cards'
       ? `Card Table · ${activeDeckDef.label}`
-      : mode === 'euchre'
-        ? 'Euchre Table · 4-Seat'
-        : mode === 'truco'
-          ? 'Truco Table · Spanish 40'
-          : mode === 'dominoes'
-            ? 'Domino Table'
-            : 'Dice Tray';
+      : mode === 'golf'
+        ? '9-Card Golf · Standard 52'
+        : mode === 'euchre'
+          ? 'Euchre Table · 4-Seat'
+          : mode === 'truco'
+            ? 'Truco Table · Spanish 40'
+            : mode === 'dominoes'
+              ? 'Domino Table'
+              : 'Dice Tray';
   const activeModeShort =
     mode === 'cards'
       ? 'Cards'
-      : mode === 'euchre'
-        ? 'Euchre'
-        : mode === 'truco'
-          ? 'Truco'
-          : mode === 'dominoes'
-            ? 'Dominoes'
-            : 'Dice';
+      : mode === 'golf'
+        ? '9-Card Golf'
+        : mode === 'euchre'
+          ? 'Euchre'
+          : mode === 'truco'
+            ? 'Truco'
+            : mode === 'dominoes'
+              ? 'Dominoes'
+              : 'Dice';
 
   useEffect(() => {
     soundEngine.setSurface(activeTheme.material);
@@ -1774,6 +1975,7 @@ export default function App() {
             gamepadFrameRef={gamepadFrameRef}
             controllerName={controllerName}
             onDeckTypeChange={setActiveDeckType}
+            onOpenGolf={() => navigateToTable('golf')}
             onOpenEuchre={() => navigateToTable('euchre')}
             onOpenTruco={() => navigateToTable('truco')}
             onOpenControls={() => {
@@ -1785,6 +1987,27 @@ export default function App() {
             registerParlorDrawers={registerParlorDrawers}
             onNotesCountChange={setNotesCount}
             onChapbookCountChange={setChapbookCount}
+            registerGamepadActions={registerGamepadActions}
+          />
+        </div>
+        <div className={mode === 'golf' ? '' : 'hidden'} aria-hidden={route !== 'table' || mode !== 'golf'}>
+          <GolfTable
+            isActive={route === 'table' && mode === 'golf'}
+            tableTheme={effectiveTableTheme}
+            parlorIdentity={parlorIdentity}
+            liveRoomCode={liveGolfRoomCode}
+            liveRoom={liveGolfRoom}
+            livePrivatePlayer={liveGolfPrivatePlayer}
+            livePrivateShoe={liveGolfPrivateShoe}
+            liveSyncError={liveGolfRoomError}
+            onOpenLiveLobby={() => setLiveGolfModalOpen(true)}
+            onLeaveLiveRoom={() => {
+              void handleLeaveLiveGolfRoom();
+            }}
+            onSubmitLiveAction={handleSubmitLiveGolfAction}
+            onStartLiveRoom={handleStartLiveGolfRoom}
+            onOpenFreeShuffle={() => navigateToTable('cards')}
+            onLogEvent={handleLogEvent}
             registerGamepadActions={registerGamepadActions}
           />
         </div>
@@ -1874,7 +2097,9 @@ export default function App() {
               ? 'Keyboard: ← / → select bone · Enter play · Q / E rotate · F flip · U stand · Space topple or draw · R reset'
               : mode === 'dice'
                 ? 'Keyboard: Hold Space or Enter shake & cast · 1–5 hold (Yacht) · Tab + Enter hold die · R reroll · ↑ / ↓ cup energy'
-                : 'Keyboard: ← / → part · Q / E (J / L) thumbs · S / ↓ both · Shift fine · Space bridge · Enter draw · F flip · R reset'}
+                : mode === 'golf'
+                  ? 'Keyboard: S draw stock · D take discard · 1–9 or Arrows + Enter grid slot · X discard & flip · L scorecard · N next hole'
+                  : 'Keyboard: ← / → part · Q / E (J / L) thumbs · S / ↓ both · Shift fine · Space bridge · Enter draw · F flip · R reset'}
           </span>
           <div className="flex flex-wrap items-center gap-3">
             <button
@@ -2012,6 +2237,27 @@ export default function App() {
         }}
         onClearInviteCode={() => setPendingTrucoInviteCode(null)}
         onClose={() => setLiveTrucoModalOpen(false)}
+      />
+
+      <LiveGolfModal
+        open={liveGolfModalOpen}
+        identity={parlorIdentity}
+        activeRoom={liveGolfRoom}
+        initialInviteCode={pendingGolfInviteCode}
+        onEnterRoom={handleEnterLiveGolfRoom}
+        onLeaveRoom={() => {
+          saveActiveRoomCode(ACTIVE_GOLF_ROOM_KEY, null);
+          setLiveGolfRoomCode(null);
+          setLiveGolfRoom(null);
+          setLiveGolfPrivatePlayer(null);
+          setLiveGolfPrivateShoe(null);
+          setLiveGolfPendingActions([]);
+          if (window.location.hash.startsWith('#/golf/')) {
+            window.location.hash = '#/golf';
+          }
+        }}
+        onClearInviteCode={() => setPendingGolfInviteCode(null)}
+        onClose={() => setLiveGolfModalOpen(false)}
       />
 
       <LiveDominoModal
