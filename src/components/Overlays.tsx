@@ -685,7 +685,7 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
 
               {/* Fitted Desk Drawer Interior: Almanac Strip, Tables Across Top, then Balanced Games/Tools/Settings Columns */}
               <div className="scrollbar-quiet overscroll-contain relative z-10 min-h-0 overflow-y-auto px-4 py-3.5 sm:px-6 sm:py-4">
-                {/* Slim Full-Width Today's Almanac & Broadside Bar */}
+                {/* Slim Full-Width Today's Almanac — Etched Brass Masthead */}
                 {onOpenTodayBroadside && (
                   <div className="mb-3.5">
                     <button
@@ -696,14 +696,14 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
                         onClose();
                         onOpenTodayBroadside();
                       }}
-                      className="group/pocket flex w-full flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-lg border border-[#C89B54]/30 bg-[#0C0A08]/55 px-3.5 py-2 text-left shadow-[inset_0_1px_0_rgba(255,235,190,0.08)] transition-all hover:border-[#E2B96D]/65 hover:bg-[#15110B]/75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54]"
+                      className="group/pocket flex w-full flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-sm border-y border-[#D8B46C]/32 bg-transparent px-1 py-2 text-left transition-colors hover:border-[#E6C580]/58 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E2B96D]"
                     >
                       <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-[11px] tracking-[0.04em] text-[#FAF2DF]">
                         <span
-                          className="inline-flex h-2 w-2 shrink-0 rounded-full bg-[#E6C580] shadow-[0_0_8px_#E6C580]"
+                          className="inline-flex h-2 w-2 shrink-0 rounded-full bg-[#E6C580] shadow-[0_0_8px_rgba(230,197,128,0.85)]"
                           aria-hidden="true"
                         />
-                        <span className="text-[10px] uppercase tracking-[0.16em] text-[#CFA962]">
+                        <span className="text-[10px] uppercase tracking-[0.16em] text-[#D8B46C]">
                           Today&apos;s Almanac
                         </span>
                         <span aria-hidden="true" className="text-[#C89B54]/60">·</span>
@@ -721,7 +721,7 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
                           </>
                         )}
                       </span>
-                      <span className="shrink-0 font-mono text-[11px] font-medium text-[#E6C580] transition-transform duration-150 group-hover/pocket:translate-x-0.5">
+                      <span className="shrink-0 font-mono text-[11px] font-medium text-[#E6C580] decoration-[#E6C580]/75 underline-offset-4 transition-all duration-150 group-hover/pocket:translate-x-0.5 group-hover/pocket:text-[#F5DBA0] group-hover/pocket:underline group-focus-visible/pocket:text-[#F5DBA0] group-focus-visible/pocket:underline">
                         Read Broadside →
                       </span>
                     </button>
@@ -785,10 +785,10 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
                             onSelectTable(tableItem.id);
                             onClose();
                           }}
-                          className={`group flex flex-col items-start rounded-xl border px-3 py-2 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54] ${
+                          className={`group flex flex-col items-start rounded-[7px] border px-3 py-2 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E2B96D] ${
                             tableItem.active
-                              ? 'border-[#C89B54]/65 bg-[#C89B54]/16 text-[#FAF7F0] shadow-[inset_0_1px_0_rgba(240,206,136,0.18)]'
-                              : 'border-[#FAF7F0]/12 bg-[#0D0A08]/45 text-[#E8E2D4] hover:border-[#C89B54]/45 hover:bg-[#19140E]/75 hover:text-[#FAF7F0]'
+                              ? 'border-[#D9B166]/72 bg-[#C89B54]/14 text-[#FAF7F0] shadow-[inset_0_2px_7px_rgba(0,0,0,0.42),inset_0_0_0_1px_rgba(230,197,128,0.22),inset_0_1px_0_rgba(250,226,170,0.34)]'
+                              : 'border-[#E6D6B0]/14 bg-[#0A0806]/38 text-[#E8E2D4] shadow-[inset_0_2px_6px_rgba(0,0,0,0.48),inset_0_1px_0_rgba(255,235,190,0.06),0_1px_0_rgba(255,235,190,0.05)] hover:border-[#D9B166]/65 hover:bg-[#0D0A07]/50 hover:text-[#FAF7F0] hover:shadow-[inset_0_2px_6px_rgba(0,0,0,0.42),inset_0_0_0_1px_rgba(230,197,128,0.16),inset_0_1px_0_rgba(248,224,168,0.28)] focus-visible:border-[#D9B166]/70 focus-visible:shadow-[inset_0_2px_6px_rgba(0,0,0,0.42),inset_0_0_0_1px_rgba(230,197,128,0.18),inset_0_1px_0_rgba(248,224,168,0.28)]'
                           }`}
                         >
                           <div className="flex w-full items-center justify-between gap-2">
