@@ -250,7 +250,7 @@ export const TarotSpreadCanvas: React.FC<TarotSpreadCanvasProps> = ({
               }
             : undefined
         }
-        className={`flex flex-col items-center gap-1.5 ${
+        className={`flex flex-col items-center ${compact ? 'gap-2.5' : 'gap-3.5'} ${
           isSpatial ? 'transition-[z-index] duration-150' : ''
         }`}
       >

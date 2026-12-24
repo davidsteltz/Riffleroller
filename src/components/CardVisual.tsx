@@ -1581,8 +1581,10 @@ interface InteractiveCardProps {
   faceUp: boolean;
   selected?: boolean;
   marked?: boolean;
+  multiSelectActive?: boolean;
   linkedCount?: number;
   onInspectTie?: () => void;
+  onHoverChange?: (hovering: boolean) => void;
   onFlip: () => void;
   onSelect?: () => void;
   onToggleMark?: () => void;
@@ -1929,8 +1931,10 @@ export const InteractiveCard: React.FC<InteractiveCardProps> = ({
   faceUp,
   selected = false,
   marked = false,
+  multiSelectActive = false,
   linkedCount = 0,
   onInspectTie,
+  onHoverChange,
   onFlip,
   onSelect,
   onToggleMark,
@@ -1947,6 +1951,8 @@ export const InteractiveCard: React.FC<InteractiveCardProps> = ({
   return (
     <div
       style={style}
+      onMouseEnter={() => onHoverChange?.(true)}
+      onMouseLeave={() => onHoverChange?.(false)}
       className={`card-deal-in group relative h-[222px] w-[158px] sm:h-[248px] sm:w-[176px] shrink-0 transition-[transform,filter] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-2 hover:z-20 hover:[filter:drop-shadow(7px_14px_14px_rgba(0,0,0,0.44))] ${className}`}
     >
       <button
@@ -1962,7 +1968,7 @@ export const InteractiveCard: React.FC<InteractiveCardProps> = ({
         onFocus={() => onSelect?.()}
         aria-label={ariaLabel}
         aria-pressed={faceUp}
-        className={`perspective-1200 relative h-full w-full rounded-[12px] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D2E22] ${
+        className={`perspective-1200 relative h-full w-full rounded-[12px] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D2E22] ${
           marked
             ? 'ring-2 ring-[#F2C974] ring-offset-2 ring-offset-[#0D2E22]'
             : selected
@@ -1987,26 +1993,28 @@ export const InteractiveCard: React.FC<InteractiveCardProps> = ({
         </div>
       </button>
 
-      {/* Subtle brass diamond marker when this card shares an active tie on the baize */}
+      {/* Floating brass diamond jewel perched cleanly above the outer top border (never overlaps K/Q/J/A indices) */}
       {isLinked && onInspectTie && (
         <button
           type="button"
+          data-testid="card-tie-indicator"
           onClick={(e) => {
             e.stopPropagation();
             onInspectTie();
           }}
           title={`View ${linkedCount} active parlor ${linkedCount === 1 ? 'tie' : 'ties'}`}
           aria-label={`Inspect ${card.name} parlor ${linkedCount === 1 ? 'tie' : 'ties'}`}
-          className="absolute -left-1.5 -top-1.5 z-30 flex h-6 w-6 items-center justify-center rounded-full border border-[#E8C882] bg-[#1A130C]/92 text-[10px] leading-none text-[#F2D59B] shadow-[0_2px_6px_rgba(0,0,0,0.65)] transition-transform hover:scale-110 hover:bg-[#C89B54] hover:text-[#111915] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FAF7F0]"
+          className="absolute -top-[13px] left-2.5 z-30 flex h-5 w-5 items-center justify-center rounded-full border border-[#E8C882] bg-[#1A130C]/95 text-[9px] leading-none text-[#F2D59B] shadow-[0_2px_8px_rgba(0,0,0,0.72)] transition-transform hover:scale-110 hover:bg-[#C89B54] hover:text-[#111915] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D2E22]"
         >
           ◆
         </button>
       )}
 
-      {/* Quiet corner multi-select badge tucked cleanly in outer margin */}
+      {/* Selection checkbox badge — hidden at rest on unselected cards; appears on hover, focus, or active multi-select */}
       {onToggleMark && (
         <button
           type="button"
+          data-testid="card-select-checkbox"
           onClick={(e) => {
             e.stopPropagation();
             onToggleMark();
@@ -2018,10 +2026,12 @@ export const InteractiveCard: React.FC<InteractiveCardProps> = ({
               : `Select ${faceUp ? card.name : 'card'} to return to deck`
           }
           title="Select card to return (or Shift+click card)"
-          className={`absolute right-1 top-1 z-30 flex h-5 w-5 sm:h-6 sm:w-6 items-center justify-center rounded-full border transition-[opacity,background-color,transform] focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FAF7F0] ${
+          className={`absolute -right-1.5 -top-1.5 z-30 flex h-5 w-5 sm:h-6 sm:w-6 items-center justify-center rounded-full border transition-[opacity,background-color,transform] duration-150 focus-visible:opacity-100 focus-visible:pointer-events-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D2E22] ${
             marked
-              ? 'opacity-100 border-[#FAF7F0] bg-[#C89B54] text-[#111915] shadow-md scale-105'
-              : 'opacity-75 sm:opacity-0 sm:group-hover:opacity-100 border-[#C89B54]/80 bg-[#0D1112]/80 text-[#FAF7F0] hover:bg-[#C89B54]/90 hover:text-[#111915]'
+              ? 'opacity-100 pointer-events-auto border-[#FAF7F0] bg-[#C89B54] text-[#111915] shadow-md scale-105'
+              : multiSelectActive
+              ? 'opacity-90 pointer-events-auto border-[#C89B54]/85 bg-[#0D1112]/88 text-[#FAF7F0] hover:bg-[#C89B54] hover:text-[#111915]'
+              : 'opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:pointer-events-auto border-[#C89B54]/80 bg-[#0D1112]/85 text-[#FAF7F0] hover:bg-[#C89B54]/90 hover:text-[#111915]'
           }`}
         >
           {marked ? (

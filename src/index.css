@@ -319,6 +319,12 @@
     color: #faf7f0;
     background-color: rgba(250, 247, 240, 0.05);
   }
+  .rr-seg-item:focus-visible {
+    position: relative;
+    z-index: 1;
+    outline: 2px solid #e6be72;
+    outline-offset: 1px;
+  }
   .rr-seg-item[data-active="true"] {
     background-color: rgba(200, 155, 84, 0.22);
     border-color: rgba(200, 155, 84, 0.45);

@@ -172,6 +172,8 @@ export const CardTable: React.FC<CardTableProps> = ({
   const [selectedCardId, setSelectedCardId] = useState<string | null>(() =>
     initialCardSession?.drawn[0]?.card.id ?? null
   );
+  const [hoveredCardId, setHoveredCardId] = useState<string | null>(null);
+  const [lastMarkedCardId, setLastMarkedCardId] = useState<string | null>(null);
   const [spreadLayout, setSpreadLayout] = useState<SpreadLayout>(
     () => initialCardSession?.spreadLayout ?? 'fan'
   );
@@ -186,10 +188,16 @@ export const CardTable: React.FC<CardTableProps> = ({
   const [notesOpen, setNotesOpen] = useState(false);
   const [ledgerNotes, setLedgerNotes] = useState<LedgerNoteEntry[]>(() => loadLedgerNotes());
   const [activeTieIndex, setActiveTieIndex] = useState(0);
-  const [tableTiesCollapsed, setTableTiesCollapsed] = useState(false);
+  const [tableTiesCollapsed, setTableTiesCollapsed] = useState(true);
   const [spreadMenuOpen, setSpreadMenuOpen] = useState(false);
   const spreadMenuRef = useRef<HTMLDivElement | null>(null);
   const [spreadMenuPlacement, setSpreadMenuPlacement] = useState<DropdownPlacementResult>({
+    align: 'right',
+    shiftX: 0,
+  });
+  const [returnMenuOpen, setReturnMenuOpen] = useState(false);
+  const returnMenuRef = useRef<HTMLDivElement | null>(null);
+  const [returnMenuPlacement, setReturnMenuPlacement] = useState<DropdownPlacementResult>({
     align: 'right',
     shiftX: 0,
   });
@@ -245,6 +253,43 @@ export const CardTable: React.FC<CardTableProps> = ({
       document.removeEventListener('keydown', handleEsc);
     };
   }, [spreadMenuOpen]);
+
+  useEffect(() => {
+    if (!returnMenuOpen) return;
+    const updatePlacement = () => {
+      const anchor = returnMenuRef.current;
+      if (!anchor) return;
+      const rect = anchor.getBoundingClientRect();
+      const menuWidth = Math.min(204, window.innerWidth - 24);
+      setReturnMenuPlacement(
+        resolveDropdownPlacement({
+          anchorLeft: rect.left,
+          anchorRight: rect.right,
+          menuWidth,
+          boundLeft: 0,
+          boundRight: window.innerWidth,
+          padding: 12,
+        })
+      );
+    };
+    updatePlacement();
+    const handleOutside = (e: MouseEvent) => {
+      if (returnMenuRef.current && !returnMenuRef.current.contains(e.target as Node)) {
+        setReturnMenuOpen(false);
+      }
+    };
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setReturnMenuOpen(false);
+    };
+    window.addEventListener('resize', updatePlacement);
+    document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('keydown', handleEsc);
+    return () => {
+      window.removeEventListener('resize', updatePlacement);
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('keydown', handleEsc);
+    };
+  }, [returnMenuOpen]);
 
   const persistSavedSpreads = useCallback(
     (next: SavedSpreadTemplate[]) => {
@@ -1463,8 +1508,17 @@ export const CardTable: React.FC<CardTableProps> = ({
   const handleToggleMark = useCallback((cardId: string) => {
     setMarkedIds((prev) => {
       const next = new Set(prev);
-      if (next.has(cardId)) next.delete(cardId);
-      else next.add(cardId);
+      if (next.has(cardId)) {
+        next.delete(cardId);
+        const remaining = Array.from(next);
+        const fallbackId = remaining.length > 0 ? remaining[remaining.length - 1] : null;
+        setLastMarkedCardId(fallbackId);
+        setSelectedCardId(fallbackId);
+      } else {
+        next.add(cardId);
+        setLastMarkedCardId(cardId);
+        setSelectedCardId(cardId);
+      }
       return next;
     });
     soundEngine.playCardFlip(0.12);
@@ -1491,7 +1545,10 @@ export const CardTable: React.FC<CardTableProps> = ({
     setDrawn([]);
     setDeck((current) => [...current, ...returnedCards]);
     setSelectedCardId(null);
+    setLastMarkedCardId(null);
+    setHoveredCardId(null);
     setMarkedIds(new Set());
+    setReturnMenuOpen(false);
     soundEngine.playBridgeSpring();
     hapticsEngine.pulseCardTap();
     setAnnouncement(
@@ -1509,6 +1566,11 @@ export const CardTable: React.FC<CardTableProps> = ({
     setDrawn(undoReturn.drawn);
     setSelectedCardId(undoReturn.selectedCardId);
     setMarkedIds(new Set(undoReturn.markedIds));
+    setLastMarkedCardId(
+      undoReturn.markedIds.length > 0
+        ? undoReturn.markedIds[undoReturn.markedIds.length - 1]
+        : null
+    );
     const count = undoReturn.drawn.length;
     setUndoReturn(null);
     soundEngine.playCardFlip(0);
@@ -1526,7 +1588,9 @@ export const CardTable: React.FC<CardTableProps> = ({
           ? currentDrawn.filter((i) => marked.has(i.card.id))
           : (() => {
               const chosen =
-                currentDrawn.find((i) => i.card.id === selectedCardId) ?? currentDrawn[0];
+                (selectedCardId ? currentDrawn.find((i) => i.card.id === selectedCardId) : undefined) ??
+                (hoveredCardId ? currentDrawn.find((i) => i.card.id === hoveredCardId) : undefined) ??
+                currentDrawn[0];
               return chosen ? [chosen] : [];
             })();
       if (targetItems.length === 0) return;
@@ -1542,7 +1606,12 @@ export const CardTable: React.FC<CardTableProps> = ({
       setDrawn(remaining);
       setDeck(nextDeck);
       setMarkedIds(new Set());
+      setLastMarkedCardId(null);
+      setReturnMenuOpen(false);
       setSelectedCardId(remaining[0]?.card.id ?? null);
+      if (hoveredCardId && removeIds.has(hoveredCardId)) {
+        setHoveredCardId(null);
+      }
       soundEngine.playCardFlip(0);
       hapticsEngine.pulseCardTap();
 
@@ -1553,7 +1622,7 @@ export const CardTable: React.FC<CardTableProps> = ({
       setAnnouncement(`Returned ${label} to the ${position} of the deck.`);
       onLogEvent('Card Draw', `Returned ${label} to ${position}`, 'Placed directly into active deck');
     },
-    [markedIds, onLogEvent, selectedCardId]
+    [hoveredCardId, markedIds, onLogEvent, selectedCardId]
   );
 
   // Register gamepad face buttons & D-pad only when Card Table is the active view
@@ -2139,7 +2208,27 @@ export const CardTable: React.FC<CardTableProps> = ({
   };
 
   const themeConfig = TABLE_THEMES[tableTheme];
-  const selectedDrawn = drawn.find((d) => d.card.id === selectedCardId) ?? drawn[0] ?? null;
+  const checkedDrawn = useMemo(() => {
+    if (markedIds.size === 0) return null;
+    if (lastMarkedCardId && markedIds.has(lastMarkedCardId)) {
+      const exact = drawn.find((d) => d.card.id === lastMarkedCardId);
+      if (exact) return exact;
+    }
+    return drawn.find((d) => markedIds.has(d.card.id)) ?? null;
+  }, [drawn, lastMarkedCardId, markedIds]);
+
+  const selectedDrawn = useMemo(
+    () => (selectedCardId ? drawn.find((d) => d.card.id === selectedCardId) ?? null : null),
+    [drawn, selectedCardId]
+  );
+
+  const hoveredDrawn = useMemo(
+    () => (hoveredCardId ? drawn.find((d) => d.card.id === hoveredCardId) ?? null : null),
+    [drawn, hoveredCardId]
+  );
+
+  // Strictly lock Band 2 & Inspect Plate to the checked/selected card; fall back to hovered only when nothing is selected.
+  const activeBarCard = checkedDrawn ?? selectedDrawn ?? hoveredDrawn ?? null;
 
   // Dynamic 3D packet thickness: packets visibly thin card-by-card while the center bridge stack grows!
   const totalInDeck = deck.length;
@@ -2227,13 +2316,24 @@ export const CardTable: React.FC<CardTableProps> = ({
   );
   // Order drawn cards chronologically left-to-right for Fan and patterned spreads
   const spreadCardsOrdered = useMemo(() => [...drawn].reverse(), [drawn]);
-  const broadsideCards = useMemo(
-    () =>
-      activePatternSpreadId
-        ? spreadCardsOrdered.filter((item) => item.faceUp).map((item) => item.card)
-        : faceUpCards,
-    [activePatternSpreadId, faceUpCards, spreadCardsOrdered]
+  const allActiveTieNotes = useMemo(
+    () => [...activeTableTies.pairings, ...activeTableTies.jokerNotes],
+    [activeTableTies]
   );
+  const currentActiveTie =
+    allActiveTieNotes.length > 0 ? allActiveTieNotes[activeTieIndex % allActiveTieNotes.length] : null;
+  const broadsideCards = useMemo(() => {
+    if (activePatternSpreadId) {
+      return spreadCardsOrdered.filter((item) => item.faceUp).map((item) => item.card);
+    }
+    if (!currentActiveTie) return faceUpCards;
+    const priorityCards =
+      currentActiveTie.kind === 'relationship'
+        ? [currentActiveTie.cardA, currentActiveTie.cardB]
+        : [currentActiveTie.joker, currentActiveTie.courtCard];
+    const priorityIds = new Set(priorityCards.map((c) => c.id));
+    return [...priorityCards, ...faceUpCards.filter((c) => !priorityIds.has(c.id))];
+  }, [activePatternSpreadId, currentActiveTie, faceUpCards, spreadCardsOrdered]);
   const activeSpreadContext = useMemo(() => {
     if (!activePatternSpreadId) return undefined;
     const def = TAROT_SPREADS[activePatternSpreadId];
@@ -2249,8 +2349,6 @@ export const CardTable: React.FC<CardTableProps> = ({
     };
   }, [activePatternSpreadId, activeSpreadLabels, activeSpreadTemplateId, savedSpreads, spreadCardsOrdered]);
   const anyDrawnFaceDown = useMemo(() => drawn.some((item) => !item.faceUp), [drawn]);
-
-  const returnTargetCount = markedIds.size > 0 ? markedIds.size : selectedDrawn ? 1 : 0;
 
   return (
     <div className="flex flex-col gap-4 sm:gap-5">
@@ -3295,84 +3393,19 @@ export const CardTable: React.FC<CardTableProps> = ({
         )}
       </TableFrame>
 
-      {/* Drawn Cards Spread on the Felt with Fan / Grid / 3-Card Layout Switcher */}
-      <section aria-label="Drawn cards on the table" className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1.5">
-            <h2 className="font-display optical-align text-lg font-semibold text-[#FAF7F0]">Table Spread</h2>
-            {selectedDrawn && selectedDrawn.faceUp && (() => {
-              const reading = getTarotCardReading(selectedDrawn.card);
-              const lore = getCardLore(selectedDrawn.card.id);
-              return (
-                <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1 max-w-2xl" data-testid="selected-card-reading">
-                  <p className="text-xs text-[#DCE6E0] leading-relaxed">
-                    <span className="font-semibold text-[#F0DFBA]">
-                      {lore?.character ? `${lore.character} · ${selectedDrawn.card.name}` : selectedDrawn.card.name}
-                      {reading?.orientation === 'Reversed' ? ' (Reversed)' : ''}
-                    </span>
-                    {reading ? (
-                      <>
-                        <span aria-hidden="true" className="mx-1.5 text-[#C89B54]/60">·</span>
-                        <span className="text-[#E6C584]">{reading.tag}</span>
-                        <span aria-hidden="true" className="mx-1.5 text-[#C89B54]/60">·</span>
-                        <span>{reading.meaning}</span>
-                      </>
-                    ) : lore?.lore ? (
-                      <>
-                        <span aria-hidden="true" className="mx-1.5 text-[#C89B54]/60">·</span>
-                        <span className="italic text-[#E4DAC3]">{lore.lore}</span>
-                      </>
-                    ) : null}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => setPeekCard(selectedDrawn.card)}
-                    data-testid="table-inspect-plate-btn"
-                    className="rr-link text-[11px] font-medium whitespace-nowrap shrink-0"
-                  >
-                    <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Inspect Plate</span>
-                  </button>
-                </div>
-              );
-            })()}
-          </div>
+      {/* Drawn Cards Spread on the Felt with Two Fixed-Height Control Bands */}
+      <section aria-label="Drawn cards on the table" className="space-y-3">
+        {/* Band 1: Global Table Header (Title left; Layout Switcher, Notes, Return all to deck right) */}
+        <div
+          data-testid="table-spread-header"
+          className="flex flex-wrap items-center justify-between gap-x-2.5 gap-y-2 min-h-[38px]"
+        >
+          <h2 className="order-1 font-display optical-align text-lg font-semibold text-[#FAF7F0] shrink-0">
+            Table Spread
+          </h2>
 
-          <div className="flex flex-wrap items-center gap-2.5">
-            {/* Personal Ledger Notes Drawer Trigger */}
-            <button
-              type="button"
-              onClick={() => setNotesOpen(true)}
-              data-testid="table-notes-btn"
-              style={{ backgroundColor: themeConfig.controlTrayBg }}
-              className="rr-btn-secondary px-2.5 py-1.5 text-[11px] shrink-0"
-            >
-              <BookOpen className="h-3.5 w-3.5 text-[#D8B268]" aria-hidden="true" />
-              <span>Notes</span>
-              {ledgerNotes.length > 0 && (
-                <span className="font-mono text-[10px] text-[#E8C478] tabular-nums">
-                  · {ledgerNotes.length}
-                </span>
-              )}
-            </button>
-
-            {faceUpCards.length > 0 && (
-              <button
-                type="button"
-                data-testid="press-broadside-btn"
-                onClick={() => {
-                  setBroadsideInitialView('proof');
-                  setBroadsideOpen(true);
-                }}
-                style={{ backgroundColor: themeConfig.controlTrayBg }}
-                className="rr-btn-secondary px-2.5 py-1.5 text-[11px] shrink-0"
-              >
-                <ScrollText className="h-3.5 w-3.5 text-[#D8B268]" aria-hidden="true" />
-                <span>Press Broadside</span>
-              </button>
-            )}
-
-            {/* Spread Layout Switcher */}
+          <div className="order-3 sm:order-2 sm:ml-auto flex w-full sm:w-auto flex-wrap items-center justify-between sm:justify-end gap-2">
+            {/* Spread Layout Switcher (Fan | Grid | Spreads) */}
             <div ref={spreadMenuRef} className="relative z-40">
               <div
                 role="group"
@@ -3416,7 +3449,10 @@ export const CardTable: React.FC<CardTableProps> = ({
                   <span>
                     {activePatternSpreadId ? TAROT_SPREADS[activePatternSpreadId].shortLabel : 'Spreads'}
                   </span>
-                  <ChevronDown className="h-3 w-3 opacity-80" aria-hidden="true" />
+                  <ChevronDown
+                    className={`h-3 w-3 opacity-80 transition-transform duration-150 ${spreadMenuOpen ? 'rotate-180' : ''}`}
+                    aria-hidden="true"
+                  />
                 </button>
               </div>
 
@@ -3448,7 +3484,7 @@ export const CardTable: React.FC<CardTableProps> = ({
                           setActiveSpreadTemplateId(null);
                           setSpreadMenuOpen(false);
                         }}
-                        className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-xs transition-colors ${
+                        className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#E6BE72] ${
                           active
                             ? 'bg-[#C89B54]/20 text-[#F6E2AE]'
                             : 'text-[#EFE6D2] hover:bg-white/[0.06]'
@@ -3477,7 +3513,7 @@ export const CardTable: React.FC<CardTableProps> = ({
                             type="button"
                             role="menuitem"
                             onClick={() => handleApplySpreadTemplate(tpl)}
-                            className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-xs transition-colors ${
+                            className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#E6BE72] ${
                               active
                                 ? 'bg-[#C89B54]/20 text-[#F6E2AE]'
                                 : 'text-[#EFE6D2] hover:bg-white/[0.06]'
@@ -3496,184 +3532,384 @@ export const CardTable: React.FC<CardTableProps> = ({
               )}
             </div>
 
-            {drawn.length > 0 && (
-              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-xs">
-                {returnTargetCount > 0 && (
-                  <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Return selected card position">
-                    <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#B9C8C0] whitespace-nowrap">
-                      {markedIds.size > 0
-                        ? `Return ${markedIds.size}`
-                        : 'Return'}
-                    </span>
-                    {(['top', 'middle', 'bottom'] as CardReturnPosition[]).map((pos, idx) => (
-                      <React.Fragment key={pos}>
-                        {idx > 0 && <span aria-hidden="true" className="text-[#FAF7F0]/22">·</span>}
-                        <button
-                          type="button"
-                          onClick={() => handleReturnCards(pos)}
-                          className="rr-link text-xs font-medium capitalize whitespace-nowrap"
-                        >
-                          {pos}
-                        </button>
-                      </React.Fragment>
-                    ))}
-                    {markedIds.size > 0 && (
-                      <button
-                        type="button"
-                        onClick={() => setMarkedIds(new Set())}
-                        className="rr-link-subtle text-[11px] font-medium whitespace-nowrap ml-1"
-                      >
-                        Clear
-                      </button>
-                    )}
-                    <span aria-hidden="true" className="text-[#FAF7F0]/22 mx-0.5">|</span>
-                  </div>
-                )}
-                <span className="inline-flex items-center gap-2.5 whitespace-nowrap">
-                  <button
-                    type="button"
-                    onClick={handleFlipAll}
-                    className="rr-link text-xs font-medium whitespace-nowrap"
-                  >
-                    {anyDrawnFaceDown ? 'Reveal All' : 'Turn Face Down'}
-                  </button>
-                  <span aria-hidden="true" className="text-[#FAF7F0]/22">·</span>
-                  <button
-                    type="button"
-                    onClick={handleReturnDrawn}
-                    className="rr-link-subtle text-xs font-medium whitespace-nowrap"
-                  >
-                    Return all to deck
-                  </button>
+            {/* Personal Ledger Notes Drawer Trigger */}
+            <button
+              type="button"
+              onClick={() => setNotesOpen(true)}
+              data-testid="table-notes-btn"
+              style={{ backgroundColor: themeConfig.controlTrayBg }}
+              className="rr-btn-secondary px-2.5 py-1.5 text-[11px] shrink-0"
+            >
+              <BookOpen className="h-3.5 w-3.5 text-[#D8B268]" aria-hidden="true" />
+              <span>Notes</span>
+              {ledgerNotes.length > 0 && (
+                <span className="font-mono text-[10px] text-[#E8C478] tabular-nums">
+                  · {ledgerNotes.length}
                 </span>
-              </div>
-            )}
+              )}
+            </button>
           </div>
+
+          {/* Visually separated quiet global deck-return button on far right */}
+          {drawn.length > 0 && (
+            <div className="order-2 sm:order-3 flex items-center gap-2 shrink-0">
+              <span aria-hidden="true" className="hidden sm:inline-block h-4 w-px bg-[#FAF7F0]/14 mx-0.5" />
+              <button
+                type="button"
+                onClick={handleReturnDrawn}
+                data-testid="return-all-deck-btn"
+                className="rr-btn-ghost px-2.5 py-1.5 text-[11px] shrink-0"
+              >
+                Return all to deck
+              </button>
+            </div>
+          )}
         </div>
 
-        {/* Quiet Brass Ledger Strip: Live Table Pairings & Joker Interruptions */}
-        {activeTableTies.totalCount > 0 && (() => {
-          const allNotes = [
-            ...activeTableTies.pairings,
-            ...activeTableTies.jokerNotes,
-          ];
-          const current = allNotes[activeTieIndex % allNotes.length];
-          if (!current) return null;
-          return (
-            <div
-              data-testid="live-table-pairings"
-              style={{ backgroundColor: themeConfig.controlTrayBg }}
-              className="rounded-xl border border-[#C89B54]/30 px-4 py-3 text-xs backdrop-blur-md"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                  <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#CFA962]">
-                    On the Baize
-                  </span>
-                  <span aria-hidden="true" className="text-[#C89B54]/50">·</span>
-                  {current.kind === 'relationship' ? (
-                    <>
-                      <span className="font-display text-sm font-semibold text-[#F5DFAD]">
-                        {current.relationship.title}
-                      </span>
-                      <span aria-hidden="true" className="text-[#C89B54]/50">·</span>
-                      <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#D8BE87]">
-                        {RELATIONSHIP_CATEGORY_LABELS[current.relationship.category]}
-                      </span>
-                      <span aria-hidden="true" className="text-[#C89B54]/50">·</span>
-                      <span className="text-[#DCE6E0]">
-                        <button
-                          type="button"
-                          onClick={() => setPeekCard(current.cardA)}
-                          className="rr-link font-medium !text-[#F5EFE2] hover:!text-[#F4D898]"
-                        >
-                          {getCardLore(current.cardA.id)?.character ?? current.cardA.name}
-                        </button>
-                        {' & '}
-                        <button
-                          type="button"
-                          onClick={() => setPeekCard(current.cardB)}
-                          className="rr-link font-medium !text-[#F5EFE2] hover:!text-[#F4D898]"
-                        >
-                          {getCardLore(current.cardB.id)?.character ?? current.cardB.name}
-                        </button>
-                      </span>
-                    </>
-                  ) : (
-                    <>
-                      <span className="font-display text-sm font-semibold text-[#F5DFAD]">
-                        {current.title}
-                      </span>
-                      <span aria-hidden="true" className="text-[#C89B54]/50">·</span>
-                      <span className="text-[#DCE6E0]">
-                        beside{' '}
-                        <button
-                          type="button"
-                          onClick={() => setPeekCard(current.courtCard)}
-                          className="rr-link font-medium !text-[#F5EFE2] hover:!text-[#F4D898]"
-                        >
-                          {getCardLore(current.courtCard.id)?.character ?? current.courtCard.name}
-                        </button>
-                      </span>
-                    </>
-                  )}
-                </div>
-
-                <div className="flex items-center gap-3 shrink-0">
-                  {allNotes.length > 1 && (
-                    <div className="inline-flex items-center gap-1 font-mono text-[10.5px] text-[#C8B998] tabular-nums">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setActiveTieIndex((i) => (i - 1 + allNotes.length) % allNotes.length)
-                        }
-                        aria-label="Previous table pairing"
-                        className="rounded p-0.5 hover:bg-[#FAF7F0]/10 hover:text-[#FAF7F0]"
-                      >
-                        <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                      </button>
-                      <span>
-                        {(activeTieIndex % allNotes.length) + 1}/{allNotes.length}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => setActiveTieIndex((i) => (i + 1) % allNotes.length)}
-                        aria-label="Next table pairing"
-                        className="rounded p-0.5 hover:bg-[#FAF7F0]/10 hover:text-[#FAF7F0]"
-                      >
-                        <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
-                      </button>
-                    </div>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => setBroadsideOpen(true)}
-                    className="rr-link text-[11px] font-medium whitespace-nowrap"
-                  >
-                    Broadside
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setTableTiesCollapsed((v) => !v)}
-                    aria-expanded={!tableTiesCollapsed}
-                    className="rr-link-subtle text-[11px] font-medium whitespace-nowrap"
-                  >
-                    {tableTiesCollapsed ? 'Read' : 'Hide'}
-                  </button>
-                </div>
-              </div>
-
-              {!tableTiesCollapsed && (
-                <p
-                  data-testid="live-table-pairing-scene"
-                  className="mt-2 border-t border-[#FAF7F0]/10 pt-2 font-display italic text-[14.5px] leading-relaxed text-[#F2E5C6]"
-                >
-                  “{current.kind === 'relationship' ? current.relationship.scene : current.line}”
+        {/* Band 2: Fixed-Height Active Card Bar (active card label + single-line quote left; consolidated card actions & Inspect Plate right) */}
+        {drawn.length > 0 && (
+          <div
+            data-testid="active-card-bar"
+            style={{ backgroundColor: themeConfig.controlTrayBg }}
+            className="relative z-30 flex flex-col md:flex-row md:items-center justify-between gap-2 md:gap-3 rounded-xl border border-[#FAF7F0]/12 px-3 py-2 md:h-[46px] md:py-0 backdrop-blur-md"
+          >
+            <div className="min-w-0 flex-1 overflow-hidden" data-testid="selected-card-reading">
+              {activeBarCard ? (
+                activeBarCard.faceUp ? (() => {
+                  const reading = getTarotCardReading(activeBarCard.card);
+                  const lore = getCardLore(activeBarCard.card.id);
+                  const titleText = `${lore?.character ? `${lore.character} · ${activeBarCard.card.name}` : activeBarCard.card.name}${reading?.orientation === 'Reversed' ? ' (Reversed)' : ''}`;
+                  const quoteText = reading
+                    ? `${reading.tag} · ${reading.meaning}`
+                    : lore?.lore ?? '';
+                  return (
+                    <p
+                      className="truncate text-xs text-[#DCE6E0] leading-normal"
+                      title={quoteText ? `${titleText} — ${quoteText}` : titleText}
+                    >
+                      <span className="font-semibold text-[#F0DFBA]">{titleText}</span>
+                      {reading ? (
+                        <>
+                          <span aria-hidden="true" className="mx-1.5 text-[#C89B54]/60">·</span>
+                          <span className="text-[#E6C584]">{reading.tag}</span>
+                          <span aria-hidden="true" className="mx-1.5 text-[#C89B54]/60">·</span>
+                          <span>{reading.meaning}</span>
+                        </>
+                      ) : lore?.lore ? (
+                        <>
+                          <span aria-hidden="true" className="mx-1.5 text-[#C89B54]/60">·</span>
+                          <span className="italic text-[#E4DAC3]">{lore.lore}</span>
+                        </>
+                      ) : null}
+                    </p>
+                  );
+                })() : (
+                  <p className="truncate text-xs text-[#B9C8C0] leading-normal">
+                    <span className="font-medium text-[#EFE6D2]">Face-down card</span>
+                    <span aria-hidden="true" className="mx-1.5 text-[#C89B54]/60">·</span>
+                    <span>Click any card on the baize to reveal its plate.</span>
+                  </p>
+                )
+              ) : (
+                <p className="truncate text-xs text-[#B9C8C0]/85 leading-normal">
+                  Select or hover a card on the baize to read and inspect its plate.
                 </p>
               )}
             </div>
-          );
-        })()}
+
+            <div className="flex flex-wrap items-center justify-between md:justify-end gap-1.5 sm:gap-2 shrink-0">
+              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                {/* Compact Return Position Dropdown */}
+                <div ref={returnMenuRef} className="relative">
+                  <button
+                    type="button"
+                    aria-haspopup="menu"
+                    aria-expanded={returnMenuOpen}
+                    data-testid="return-cards-menu-btn"
+                    onClick={() => setReturnMenuOpen((v) => !v)}
+                    className="rr-btn-ghost px-2.5 py-1.5 text-[11px] shrink-0"
+                  >
+                    <span>Return</span>
+                    {markedIds.size > 0 && (
+                      <span
+                        data-testid="return-selected-count"
+                        className="inline-flex h-4 min-w-[16px] items-center justify-center rounded bg-[#C89B54]/28 px-1 font-mono text-[10px] font-semibold leading-none text-[#F4D898] tabular-nums"
+                      >
+                        {markedIds.size}
+                      </span>
+                    )}
+                    <ChevronDown
+                      className={`h-3 w-3 opacity-80 transition-transform duration-150 ${returnMenuOpen ? 'rotate-180' : ''}`}
+                      aria-hidden="true"
+                    />
+                  </button>
+
+                  {returnMenuOpen && (
+                    <div
+                      role="menu"
+                      aria-label="Return card position in deck"
+                      style={
+                        returnMenuPlacement.shiftX
+                          ? { transform: `translateX(${returnMenuPlacement.shiftX}px)` }
+                          : undefined
+                      }
+                      className={`absolute ${
+                        returnMenuPlacement.align === 'left' ? 'left-0' : 'right-0'
+                      } top-[calc(100%+6px)] z-50 w-[204px] max-w-[calc(100vw-1.5rem)] rounded-xl border border-[#C89B54]/40 bg-[#0B0B0D]/80 p-1.5 shadow-[0_20px_50px_rgba(0,0,0,0.68)] backdrop-blur-2xl`}
+                    >
+                      <p className="px-2.5 pt-1 pb-1.5 font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#D8BE87] truncate">
+                        {markedIds.size > 0
+                          ? `Return ${markedIds.size} selected`
+                          : activeBarCard?.faceUp
+                          ? `Return ${activeBarCard.card.name}`
+                          : 'Return active card'}
+                      </p>
+                      {(
+                        [
+                          { pos: 'top', label: 'Top of deck' },
+                          { pos: 'middle', label: 'Middle of deck' },
+                          { pos: 'bottom', label: 'Bottom of deck' },
+                        ] as Array<{ pos: CardReturnPosition; label: string }>
+                      ).map((opt) => (
+                        <button
+                          key={opt.pos}
+                          type="button"
+                          role="menuitem"
+                          data-testid={`return-pos-${opt.pos}`}
+                          onClick={() => {
+                            handleReturnCards(opt.pos);
+                            setReturnMenuOpen(false);
+                          }}
+                          className="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-xs font-medium text-[#EFE6D2] transition-colors hover:bg-white/[0.08] hover:text-[#FAF7F0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#E6BE72]"
+                        >
+                          <span>{opt.label}</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* Clear batch selection */}
+                {markedIds.size > 0 && (
+                  <button
+                    type="button"
+                    data-testid="clear-marked-btn"
+                    onClick={() => {
+                      setMarkedIds(new Set());
+                      setLastMarkedCardId(null);
+                      setSelectedCardId(null);
+                    }}
+                    className="rr-btn-ghost px-2.5 py-1.5 text-[11px] shrink-0"
+                  >
+                    Clear
+                  </button>
+                )}
+
+                {/* Turn Face Down / Reveal All */}
+                <button
+                  type="button"
+                  data-testid="flip-all-btn"
+                  onClick={handleFlipAll}
+                  className="rr-btn-ghost px-2.5 py-1.5 text-[11px] shrink-0"
+                >
+                  {anyDrawnFaceDown ? 'Reveal All' : 'Turn Face Down'}
+                </button>
+              </div>
+
+              {/* Promoted, bordered Inspect Plate button pinned to the far right edge */}
+              <button
+                type="button"
+                disabled={!activeBarCard || !activeBarCard.faceUp}
+                onClick={() => {
+                  if (activeBarCard && activeBarCard.faceUp) {
+                    setPeekCard(activeBarCard.card);
+                  }
+                }}
+                data-testid="table-inspect-plate-btn"
+                className="rr-btn-secondary ml-auto md:ml-0 px-2.5 py-1.5 text-[11px] shrink-0"
+              >
+                <Eye className="h-3.5 w-3.5 text-[#D8B268]" aria-hidden="true" />
+                <span>Inspect Plate</span>
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Compact Collapsible Brass Ledger Strip: Live Table Pairings & Single Broadside Trigger */}
+        {currentActiveTie && (
+          <div
+            data-testid="live-table-pairings"
+            style={{ backgroundColor: themeConfig.controlTrayBg }}
+            className="rounded-xl border border-[#C89B54]/28 px-3.5 py-2 text-xs backdrop-blur-md"
+          >
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div className="flex min-w-0 flex-1 items-center gap-2 overflow-hidden">
+                <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#CFA962] shrink-0">
+                  On the Baize
+                </span>
+                <span aria-hidden="true" className="text-[#C89B54]/50 shrink-0">·</span>
+                {currentActiveTie.kind === 'relationship' ? (
+                  <>
+                    <span
+                      className="font-display text-[13.5px] font-semibold text-[#F5DFAD] truncate"
+                      title={currentActiveTie.relationship.title}
+                    >
+                      {currentActiveTie.relationship.title}
+                    </span>
+                    <span aria-hidden="true" className="hidden lg:inline text-[#C89B54]/50 shrink-0">·</span>
+                    <span className="hidden lg:inline font-mono text-[10px] uppercase tracking-[0.12em] text-[#D8BE87] shrink-0">
+                      {RELATIONSHIP_CATEGORY_LABELS[currentActiveTie.relationship.category]}
+                    </span>
+                    <span aria-hidden="true" className="hidden md:inline text-[#C89B54]/50 shrink-0">·</span>
+                    <span className="hidden md:inline-flex items-center gap-1 text-[#DCE6E0] truncate">
+                      <button
+                        type="button"
+                        onClick={() => setPeekCard(currentActiveTie.cardA)}
+                        className="rounded px-0.5 font-medium text-[#F5EFE2] transition-colors hover:text-[#F4D898] truncate"
+                      >
+                        {getCardLore(currentActiveTie.cardA.id)?.character ?? currentActiveTie.cardA.name}
+                      </button>
+                      <span aria-hidden="true" className="text-[#C89B54]/70">&amp;</span>
+                      <button
+                        type="button"
+                        onClick={() => setPeekCard(currentActiveTie.cardB)}
+                        className="rounded px-0.5 font-medium text-[#F5EFE2] transition-colors hover:text-[#F4D898] truncate"
+                      >
+                        {getCardLore(currentActiveTie.cardB.id)?.character ?? currentActiveTie.cardB.name}
+                      </button>
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <span
+                      className="font-display text-[13.5px] font-semibold text-[#F5DFAD] truncate"
+                      title={currentActiveTie.title}
+                    >
+                      {currentActiveTie.title}
+                    </span>
+                    <span aria-hidden="true" className="hidden md:inline text-[#C89B54]/50 shrink-0">·</span>
+                    <span className="hidden md:inline-flex items-center gap-1 text-[#DCE6E0] truncate">
+                      <span className="text-[#B9C8C0]">beside</span>
+                      <button
+                        type="button"
+                        onClick={() => setPeekCard(currentActiveTie.courtCard)}
+                        className="rounded px-0.5 font-medium text-[#F5EFE2] transition-colors hover:text-[#F4D898] truncate"
+                      >
+                        {getCardLore(currentActiveTie.courtCard.id)?.character ?? currentActiveTie.courtCard.name}
+                      </button>
+                    </span>
+                  </>
+                )}
+              </div>
+
+              <div className="flex items-center justify-between sm:justify-end gap-1.5 sm:gap-2 shrink-0 w-full sm:w-auto sm:ml-auto">
+                {allActiveTieNotes.length > 1 && (
+                  <div className="inline-flex items-center gap-0.5 font-mono text-[10.5px] text-[#C8B998] tabular-nums">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setActiveTieIndex(
+                          (i) => (i - 1 + allActiveTieNotes.length) % allActiveTieNotes.length
+                        )
+                      }
+                      aria-label="Previous table pairing"
+                      className="inline-flex h-6 w-6 items-center justify-center rounded-md transition-colors hover:bg-[#FAF7F0]/10 hover:text-[#FAF7F0]"
+                    >
+                      <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                    <span className="px-1 select-none">
+                      {(activeTieIndex % allActiveTieNotes.length) + 1}/{allActiveTieNotes.length}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTieIndex((i) => (i + 1) % allActiveTieNotes.length)}
+                      aria-label="Next table pairing"
+                      className="inline-flex h-6 w-6 items-center justify-center rounded-md transition-colors hover:bg-[#FAF7F0]/10 hover:text-[#FAF7F0]"
+                    >
+                      <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  </div>
+                )}
+
+                <button
+                  type="button"
+                  data-testid="press-broadside-btn"
+                  onClick={() => {
+                    setBroadsideInitialView('proof');
+                    setBroadsideOpen(true);
+                  }}
+                  className="rr-btn-secondary px-2 py-1 text-[11px] shrink-0"
+                >
+                  <ScrollText className="h-3 w-3 text-[#D8B268]" aria-hidden="true" />
+                  <span>Broadside</span>
+                </button>
+
+                <button
+                  type="button"
+                  data-testid="toggle-table-ties-btn"
+                  onClick={() => setTableTiesCollapsed((v) => !v)}
+                  aria-expanded={!tableTiesCollapsed}
+                  className="rr-btn-ghost px-2 py-1 text-[11px] shrink-0"
+                >
+                  <span>{tableTiesCollapsed ? 'Expand' : 'Hide'}</span>
+                  <ChevronDown
+                    className={`h-3 w-3 opacity-80 transition-transform duration-150 ${tableTiesCollapsed ? '' : 'rotate-180'}`}
+                    aria-hidden="true"
+                  />
+                </button>
+              </div>
+            </div>
+
+            {!tableTiesCollapsed && (
+              <div className="mt-2 border-t border-[#FAF7F0]/10 pt-2 space-y-1.5">
+                {/* Mobile/compact character links when expanded */}
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-[#DCE6E0] md:hidden">
+                  {currentActiveTie.kind === 'relationship' ? (
+                    <>
+                      <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#D8BE87]">
+                        {RELATIONSHIP_CATEGORY_LABELS[currentActiveTie.relationship.category]}
+                      </span>
+                      <span aria-hidden="true" className="text-[#C89B54]/50">·</span>
+                      <button
+                        type="button"
+                        onClick={() => setPeekCard(currentActiveTie.cardA)}
+                        className="rounded px-0.5 font-medium text-[#F5EFE2] hover:text-[#F4D898]"
+                      >
+                        {getCardLore(currentActiveTie.cardA.id)?.character ?? currentActiveTie.cardA.name}
+                      </button>
+                      <span aria-hidden="true" className="text-[#C89B54]/70">&amp;</span>
+                      <button
+                        type="button"
+                        onClick={() => setPeekCard(currentActiveTie.cardB)}
+                        className="rounded px-0.5 font-medium text-[#F5EFE2] hover:text-[#F4D898]"
+                      >
+                        {getCardLore(currentActiveTie.cardB.id)?.character ?? currentActiveTie.cardB.name}
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <span className="text-[#B9C8C0]">beside</span>
+                      <button
+                        type="button"
+                        onClick={() => setPeekCard(currentActiveTie.courtCard)}
+                        className="rounded px-0.5 font-medium text-[#F5EFE2] hover:text-[#F4D898]"
+                      >
+                        {getCardLore(currentActiveTie.courtCard.id)?.character ?? currentActiveTie.courtCard.name}
+                      </button>
+                    </>
+                  )}
+                </div>
+
+                <p
+                  data-testid="live-table-pairing-scene"
+                  className="font-display italic text-[14px] leading-relaxed text-[#F2E5C6]"
+                >
+                  “{currentActiveTie.kind === 'relationship' ? currentActiveTie.relationship.scene : currentActiveTie.line}”
+                </p>
+              </div>
+            )}
+          </div>
+        )}
 
         {/* Spread Canvas */}
         {activePatternSpreadId ? (
@@ -3700,8 +3936,14 @@ export const CardTable: React.FC<CardTableProps> = ({
                   faceUp={slotItem.faceUp}
                   selected={selectedCardId === slotItem.card.id}
                   marked={markedIds.has(slotItem.card.id)}
+                  multiSelectActive={markedIds.size > 0}
                   linkedCount={linkedTieCounts.get(slotItem.card.id) ?? 0}
                   onInspectTie={() => setPeekCard(slotItem.card)}
+                  onHoverChange={(hovering) =>
+                    setHoveredCardId((prev) =>
+                      hovering ? slotItem.card.id : prev === slotItem.card.id ? null : prev
+                    )
+                  }
                   onToggleMark={() => handleToggleMark(slotItem.card.id)}
                   onFlip={() => handleFlipCard(slotItem.card.id)}
                   onSelect={() => setSelectedCardId(slotItem.card.id)}
@@ -3755,7 +3997,7 @@ export const CardTable: React.FC<CardTableProps> = ({
                   <button
                     type="button"
                     onClick={handleUndoReturn}
-                    className="rr-link text-xs font-semibold whitespace-nowrap"
+                    className="rr-btn-ghost px-2 py-0.5 text-xs font-semibold whitespace-nowrap"
                   >
                     <RotateCcw className="h-3 w-3" aria-hidden="true" />
                     Undo
@@ -3770,7 +4012,12 @@ export const CardTable: React.FC<CardTableProps> = ({
             data-testid="drawn-cards-spread"
             data-layout="fan"
             style={{ backgroundColor: themeConfig.spreadBg }}
-            className="rounded-2xl border border-[#C89B54]/22 bg-gradient-to-b from-white/[0.025] to-black/12 px-3 py-5 sm:px-5 sm:py-6 overflow-hidden shadow-[inset_0_1px_0_rgba(255,244,218,0.08),0_16px_40px_rgba(0,0,0,0.34)] backdrop-blur-2xl"
+            onClick={(e) => {
+              if (e.target === e.currentTarget && markedIds.size === 0) {
+                setSelectedCardId(null);
+              }
+            }}
+            className="rounded-2xl border border-[#C89B54]/22 bg-gradient-to-b from-white/[0.025] to-black/12 px-3 pt-7 pb-5 sm:px-5 sm:pt-8 sm:pb-6 overflow-hidden shadow-[inset_0_1px_0_rgba(255,244,218,0.08),0_16px_40px_rgba(0,0,0,0.34)] backdrop-blur-2xl"
           >
             {(() => {
               const isCompact = fanWidth < 640;
@@ -3779,12 +4026,12 @@ export const CardTable: React.FC<CardTableProps> = ({
               const rowSizes = partitionFanRows(spreadCardsOrdered.length, isCompact ? 6 : 11);
               let cursor = 0;
               return (
-                <div className="flex flex-col items-center gap-5">
+                <div className="flex flex-col items-center gap-6">
                   {rowSizes.map((rowSize, rowIdx) => {
                     const rowSlice = spreadCardsOrdered.slice(cursor, cursor + rowSize);
                     cursor += rowSize;
                     const layout = computeFanRowLayout(rowSlice.length, fanWidth - 16, cardW);
-                    const rowHeight = cardH + layout.maxArcDropPx + 20;
+                    const rowHeight = cardH + layout.maxArcDropPx + 30;
                     return (
                       <div
                         key={`fan-row-${rowIdx}`}
@@ -3798,7 +4045,7 @@ export const CardTable: React.FC<CardTableProps> = ({
                           return (
                             <div
                               key={`${item.card.id}-${item.drawnAt}`}
-                              className="absolute left-1/2 top-2 transition-transform duration-200 hover:!z-40 focus-within:!z-40"
+                              className="absolute left-1/2 top-4 transition-transform duration-200 hover:!z-40 focus-within:!z-40"
                               style={{
                                 marginLeft: `${-cardW / 2}px`,
                                 transform: `translate3d(${tf.offsetX}px, ${tf.offsetY + (isMarked ? -6 : 0)}px, 0) rotate(${tf.rotateDeg}deg)`,
@@ -3810,8 +4057,14 @@ export const CardTable: React.FC<CardTableProps> = ({
                                 faceUp={item.faceUp}
                                 selected={isSelected}
                                 marked={isMarked}
+                                multiSelectActive={markedIds.size > 0}
                                 linkedCount={linkedTieCounts.get(item.card.id) ?? 0}
                                 onInspectTie={() => setPeekCard(item.card)}
+                                onHoverChange={(hovering) =>
+                                  setHoveredCardId((prev) =>
+                                    hovering ? item.card.id : prev === item.card.id ? null : prev
+                                  )
+                                }
                                 onToggleMark={() => handleToggleMark(item.card.id)}
                                 onFlip={() => handleFlipCard(item.card.id)}
                                 onSelect={() => setSelectedCardId(item.card.id)}
@@ -3832,7 +4085,12 @@ export const CardTable: React.FC<CardTableProps> = ({
             data-testid="drawn-cards-spread"
             data-layout="grid"
             style={{ backgroundColor: themeConfig.spreadBg }}
-            className="flex flex-wrap items-start justify-center sm:justify-start gap-4 rounded-2xl border border-[#C89B54]/20 bg-gradient-to-b from-white/[0.025] to-black/12 p-4 sm:p-5 shadow-[inset_0_1px_0_rgba(255,244,218,0.08),0_16px_40px_rgba(0,0,0,0.34)] backdrop-blur-2xl"
+            onClick={(e) => {
+              if (e.target === e.currentTarget && markedIds.size === 0) {
+                setSelectedCardId(null);
+              }
+            }}
+            className="flex flex-wrap items-start justify-center sm:justify-start gap-x-4 gap-y-6 rounded-2xl border border-[#C89B54]/20 bg-gradient-to-b from-white/[0.025] to-black/12 px-4 pt-6 pb-4 sm:px-5 sm:pt-7 sm:pb-5 shadow-[inset_0_1px_0_rgba(255,244,218,0.08),0_16px_40px_rgba(0,0,0,0.34)] backdrop-blur-2xl"
           >
             {drawn.map((item) => (
               <InteractiveCard
@@ -3841,8 +4099,14 @@ export const CardTable: React.FC<CardTableProps> = ({
                 faceUp={item.faceUp}
                 selected={selectedCardId === item.card.id}
                 marked={markedIds.has(item.card.id)}
+                multiSelectActive={markedIds.size > 0}
                 linkedCount={linkedTieCounts.get(item.card.id) ?? 0}
                 onInspectTie={() => setPeekCard(item.card)}
+                onHoverChange={(hovering) =>
+                  setHoveredCardId((prev) =>
+                    hovering ? item.card.id : prev === item.card.id ? null : prev
+                  )
+                }
                 onToggleMark={() => handleToggleMark(item.card.id)}
                 onFlip={() => handleFlipCard(item.card.id)}
                 onSelect={() => setSelectedCardId(item.card.id)}
