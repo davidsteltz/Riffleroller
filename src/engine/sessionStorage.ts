@@ -3,13 +3,16 @@ import type { DiceRollRule, DieInstance } from './diceEngine';
 import type { DiceMaterialPreset } from '../components/DieVisual';
 import type { HistoryEntry } from '../components/Overlays';
 import type { EuchreState } from './euchreEngine';
-import type { DominoTableState } from './dominoEngine';
+import type { DominoTableState, DominoTileSpec } from './dominoEngine';
+import type { MtState } from './mexicanTrainEngine';
 import { ALL_SPREAD_LAYOUTS, type SpreadLayout } from './tarotSpreads';
 
 const CARD_STATE_KEY = 'riffleroller-card-session-v1';
 const DICE_STATE_KEY = 'riffleroller-dice-session-v1';
 const EUCHRE_STATE_KEY = 'riffleroller-euchre-session-v1';
 const DOMINO_STATE_KEY = 'riffleroller-domino-session-v1';
+const MEXICAN_TRAIN_STATE_KEY = 'riffleroller-mexican-train-session-v1';
+const DOMINO_MT_VIEW_KEY = 'riffleroller-domino-mt-view-v1';
 const HISTORY_STATE_KEY = 'riffleroller-history-v1';
 
 export interface SavedCardSession {
@@ -271,6 +274,114 @@ export function loadDominoSession(): DominoTableState | null {
 export function saveDominoSession(state: DominoTableState): void {
   try {
     window.localStorage.setItem(DOMINO_STATE_KEY, JSON.stringify(state));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+export interface SavedMexicanTrainSession {
+  state: MtState;
+  rackSortMode: 'pips' | 'suit';
+}
+
+const VALID_DOMINO_SETS = new Set<string>(['double-6', 'double-9', 'double-12']);
+const VALID_MT_PHASES = new Set<string>([
+  'playing',
+  'awaiting_draw',
+  'awaiting_scoring',
+  'round_complete',
+  'match_complete',
+]);
+const VALID_MT_SEATS = ['south', 'west', 'north', 'east'] as const;
+
+function isValidDominoTile(raw: unknown): raw is DominoTileSpec {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return false;
+  const t = raw as Record<string, unknown>;
+  return (
+    typeof t.id === 'string' &&
+    typeof t.a === 'number' &&
+    Number.isInteger(t.a) &&
+    t.a >= 0 &&
+    t.a <= 12 &&
+    typeof t.b === 'number' &&
+    Number.isInteger(t.b) &&
+    t.b >= 0 &&
+    t.b <= 12
+  );
+}
+
+export function loadMexicanTrainSession(): SavedMexicanTrainSession | null {
+  try {
+    const raw = window.localStorage.getItem(MEXICAN_TRAIN_STATE_KEY);
+    if (!raw || raw.length > 180_000) return null;
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+    const rec = parsed as Record<string, unknown>;
+    const candidateState = (rec.state ?? rec) as Record<string, unknown>;
+    if (!candidateState || typeof candidateState !== 'object' || Array.isArray(candidateState)) {
+      return null;
+    }
+    const opts = candidateState.options as Record<string, unknown> | undefined;
+    if (!opts || typeof opts !== 'object' || !VALID_DOMINO_SETS.has(String(opts.setId))) {
+      return null;
+    }
+    if (
+      typeof candidateState.phase !== 'string' ||
+      !VALID_MT_PHASES.has(candidateState.phase) ||
+      typeof candidateState.roundNumber !== 'number' ||
+      !Number.isFinite(candidateState.roundNumber) ||
+      !isValidDominoTile(candidateState.engineTile) ||
+      !Array.isArray(candidateState.boneyard) ||
+      !candidateState.boneyard.every(isValidDominoTile)
+    ) {
+      return null;
+    }
+    const hands = candidateState.hands as Record<string, unknown> | undefined;
+    const trains = candidateState.trains as Record<string, unknown> | undefined;
+    const scores = candidateState.scores as Record<string, unknown> | undefined;
+    const markers = candidateState.markers as Record<string, unknown> | undefined;
+    if (!hands || !trains || !scores || !markers) return null;
+    for (const seat of VALID_MT_SEATS) {
+      if (!Array.isArray(hands[seat]) || !hands[seat].every(isValidDominoTile)) {
+        return null;
+      }
+      if (!Array.isArray(trains[seat])) return null;
+      if (typeof scores[seat] !== 'number' || !Number.isFinite(scores[seat])) return null;
+      if (typeof markers[seat] !== 'boolean') return null;
+    }
+    if (!Array.isArray(trains.mexican)) return null;
+
+    const rackSortMode = rec.rackSortMode === 'suit' ? 'suit' : 'pips';
+    return {
+      state: candidateState as unknown as MtState,
+      rackSortMode,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function saveMexicanTrainSession(session: SavedMexicanTrainSession): void {
+  try {
+    window.localStorage.setItem(MEXICAN_TRAIN_STATE_KEY, JSON.stringify(session));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+export function loadDominoMtRulesView(): boolean {
+  try {
+    const raw = window.localStorage.getItem(DOMINO_MT_VIEW_KEY);
+    if (raw === '0') return false;
+    return true;
+  } catch {
+    return true;
+  }
+}
+
+export function saveDominoMtRulesView(showRulesBoard: boolean): void {
+  try {
+    window.localStorage.setItem(DOMINO_MT_VIEW_KEY, showRulesBoard ? '1' : '0');
   } catch {
     // Ignore storage quota errors
   }

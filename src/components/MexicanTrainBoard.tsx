@@ -58,6 +58,10 @@ import {
 import type { ParlorUserIdentity } from '../engine/parlorAuth';
 import { soundEngine } from '../engine/soundEngine';
 import { hapticsEngine } from '../engine/hapticsEngine';
+import {
+  loadMexicanTrainSession,
+  saveMexicanTrainSession,
+} from '../engine/sessionStorage';
 import { SteamTrainCelebration } from './SteamTrainCelebration';
 
 interface MexicanTrainBoardProps {
@@ -122,9 +126,15 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
   const isHost = Boolean(liveRoom && parlorIdentity && liveRoom.hostUid === parlorIdentity.uid);
   const perspectiveSeat: MtSeat = isLive ? myLiveSeat ?? 'south' : 'south';
 
-  // Local solo state (zero sign-in required!)
-  const [soloState, setSoloState] = useState<MtState>(() =>
-    createMexicanTrainMatch({ setId })
+  // Local solo state (zero sign-in required, persisted across refreshes)
+  const initialSavedMtRef = useRef<ReturnType<typeof loadMexicanTrainSession> | undefined>(
+    undefined
+  );
+  if (initialSavedMtRef.current === undefined) {
+    initialSavedMtRef.current = loadMexicanTrainSession();
+  }
+  const [soloState, setSoloState] = useState<MtState>(
+    () => initialSavedMtRef.current?.state ?? createMexicanTrainMatch({ setId })
   );
   const [selectedTileId, setSelectedTileId] = useState<string | null>(null);
   const [draggingTileId, setDraggingTileId] = useState<string | null>(null);
@@ -134,15 +144,38 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
     roundNumber: number;
     isMatchComplete: boolean;
   } | null>(null);
-  const lastCelebratedKeyRef = useRef<string | null>(null);
-  const [rackSortMode, setRackSortMode] = useState<'pips' | 'suit'>('pips');
-  const [doubleBlankFifty, setDoubleBlankFifty] = useState(false);
+  const lastCelebratedKeyRef = useRef<string | null>(
+    (() => {
+      const s = initialSavedMtRef.current?.state;
+      if (
+        s &&
+        (s.phase === 'round_complete' || s.phase === 'match_complete') &&
+        s.lastRoundSummary &&
+        !s.lastRoundSummary.blocked &&
+        s.lastRoundSummary.winnerSeat
+      ) {
+        return `solo-r${s.roundNumber}-${s.lastRoundSummary.winnerSeat}`;
+      }
+      return null;
+    })()
+  );
+  const [rackSortMode, setRackSortMode] = useState<'pips' | 'suit'>(
+    () => initialSavedMtRef.current?.rackSortMode ?? 'pips'
+  );
+  const [doubleBlankFifty, setDoubleBlankFifty] = useState<boolean>(
+    () => initialSavedMtRef.current?.state.options.doubleBlankFifty ?? false
+  );
   const [actionBusy, setActionBusy] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [copiedCode, setCopiedCode] = useState(false);
   const copyTimerRef = useRef<number | null>(null);
   const botStepTimerRef = useRef<number | null>(null);
   const hostWorkInFlightRef = useRef(false);
+
+  // Persist solo Mexican Train progress safely so refreshes never drop the match
+  useEffect(() => {
+    saveMexicanTrainSession({ state: soloState, rackSortMode });
+  }, [soloState, rackSortMode]);
 
   // Sync solo set changes only when user switches set cleanly outside a live room
   const prevSetIdRef = useRef<DominoSetId>(setId);

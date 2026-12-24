@@ -55,7 +55,12 @@ import {
   type DominoTableState,
   type DominoTileSpec,
 } from '../engine/dominoEngine';
-import { loadDominoSession, saveDominoSession } from '../engine/sessionStorage';
+import {
+  loadDominoMtRulesView,
+  loadDominoSession,
+  saveDominoMtRulesView,
+  saveDominoSession,
+} from '../engine/sessionStorage';
 import { soundEngine } from '../engine/soundEngine';
 import { hapticsEngine } from '../engine/hapticsEngine';
 
@@ -118,7 +123,11 @@ export const DominoTable: React.FC<DominoTableProps> = ({
     const saved = loadDominoSession();
     return saved ?? createDominoTableState('double-6', 'bone');
   });
-  const [mtRulesView, setMtRulesView] = useState<boolean>(true);
+  const [mtRulesView, setMtRulesView] = useState<boolean>(() => loadDominoMtRulesView());
+
+  useEffect(() => {
+    saveDominoMtRulesView(mtRulesView);
+  }, [mtRulesView]);
 
   useEffect(() => {
     if (!liveDominoRoom && !liveDominoRoomCode) return;
