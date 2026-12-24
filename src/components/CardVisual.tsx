@@ -188,19 +188,20 @@ const CARD_BACK_ART_META: Record<
     thumbScaleClass: string;
     fallbackClass: string;
     medallionBacking: string;
+    medallionSurface?: 'dark' | 'paper';
   }
 > = {
   standard: {
     src: CARD_BACK_FILIGREE,
-    bgClass: 'bg-[#0E2B21]',
-    scaleClass: 'scale-[1.09]',
-    thumbScaleClass: 'scale-[1.12]',
+    bgClass: 'bg-[#F6EFE0]',
+    scaleClass: 'scale-[1.01]',
+    thumbScaleClass: 'scale-100',
     fallbackClass: 'from-[#13382B] to-[#0A1F18]',
     medallionBacking: '#0E3324',
   },
   guilloche: {
     src: cardBackGuilloche,
-    bgClass: 'bg-[#F4EDE0]',
+    bgClass: 'bg-[#F6EFE0]',
     scaleClass: 'scale-[1.01]',
     thumbScaleClass: 'scale-100',
     fallbackClass: 'from-[#1C3B61] to-[#11243C]',
@@ -208,7 +209,7 @@ const CARD_BACK_ART_META: Record<
   },
   marbled: {
     src: cardBackMarbled,
-    bgClass: 'bg-[#F4EDE0]',
+    bgClass: 'bg-[#F6EFE0]',
     scaleClass: 'scale-[1.01]',
     thumbScaleClass: 'scale-100',
     fallbackClass: 'from-[#3B5D53] to-[#213832]',
@@ -216,15 +217,15 @@ const CARD_BACK_ART_META: Record<
   },
   spanish: {
     src: SPANISH_CARD_BACK,
-    bgClass: 'bg-[#460B12]',
-    scaleClass: 'scale-[1.09]',
-    thumbScaleClass: 'scale-[1.12]',
+    bgClass: 'bg-[#F6EFE0]',
+    scaleClass: 'scale-[1.01]',
+    thumbScaleClass: 'scale-100',
     fallbackClass: 'from-[#5A111A] to-[#2F070C]',
     medallionBacking: '#4B0C14',
   },
   azulejo: {
     src: cardBackAzulejo,
-    bgClass: 'bg-[#F4EDE0]',
+    bgClass: 'bg-[#F6EFE0]',
     scaleClass: 'scale-[1.01]',
     thumbScaleClass: 'scale-100',
     fallbackClass: 'from-[#1B4F91] to-[#0F2E57]',
@@ -232,31 +233,31 @@ const CARD_BACK_ART_META: Record<
   },
   courtyard: {
     src: cardBackCourtyard,
-    bgClass: 'bg-[#F4EDE0]',
+    bgClass: 'bg-[#F6EFE0]',
     scaleClass: 'scale-[1.01]',
     thumbScaleClass: 'scale-100',
     fallbackClass: 'from-[#7E2C1B] to-[#4A170D]',
-    medallionBacking: '#542014',
+    medallionBacking: '#5C351E',
   },
   euchre: {
     src: EUCHRE_CARD_BACK,
-    bgClass: 'bg-[#260D2E]',
-    scaleClass: 'scale-[1.08]',
-    thumbScaleClass: 'scale-[1.12]',
+    bgClass: 'bg-[#F6EFE0]',
+    scaleClass: 'scale-[1.01]',
+    thumbScaleClass: 'scale-100',
     fallbackClass: 'from-[#361341] to-[#1B0822]',
     medallionBacking: '#2F103A',
   },
   observatory: {
     src: cardBackObservatory,
-    bgClass: 'bg-[#F4EDE0]',
+    bgClass: 'bg-[#F6EFE0]',
     scaleClass: 'scale-[1.01]',
     thumbScaleClass: 'scale-100',
-    fallbackClass: 'from-[#132544] to-[#081224]',
-    medallionBacking: '#0B1933',
+    fallbackClass: 'from-[#1C383B] to-[#0D1E21]',
+    medallionBacking: '#2A363B',
   },
   damask: {
     src: cardBackDamask,
-    bgClass: 'bg-[#F4EDE0]',
+    bgClass: 'bg-[#F6EFE0]',
     scaleClass: 'scale-[1.01]',
     thumbScaleClass: 'scale-100',
     fallbackClass: 'from-[#473542] to-[#281E26]',
@@ -264,15 +265,15 @@ const CARD_BACK_ART_META: Record<
   },
   tarot: {
     src: TAROT_CARD_BACK,
-    bgClass: 'bg-[#081A38]',
-    scaleClass: 'scale-[1.09]',
-    thumbScaleClass: 'scale-[1.12]',
+    bgClass: 'bg-[#F6EFE0]',
+    scaleClass: 'scale-[1.01]',
+    thumbScaleClass: 'scale-100',
     fallbackClass: 'from-[#0D244D] to-[#061229]',
-    medallionBacking: '#0B214A',
+    medallionBacking: '#0D1B30',
   },
   armillary: {
     src: cardBackArmillary,
-    bgClass: 'bg-[#F4EDE0]',
+    bgClass: 'bg-[#F6EFE0]',
     scaleClass: 'scale-[1.01]',
     thumbScaleClass: 'scale-100',
     fallbackClass: 'from-[#111D33] to-[#080E1B]',
@@ -280,11 +281,12 @@ const CARD_BACK_ART_META: Record<
   },
   botanical: {
     src: cardBackBotanical,
-    bgClass: 'bg-[#F4EDE0]',
+    bgClass: 'bg-[#F6EFE0]',
     scaleClass: 'scale-[1.01]',
     thumbScaleClass: 'scale-100',
     fallbackClass: 'from-[#28301D] to-[#14180F]',
-    medallionBacking: '#1E2417',
+    medallionBacking: '#EFEAD0',
+    medallionSurface: 'paper',
   },
 };
 
@@ -355,14 +357,14 @@ export const CardBackArt: React.FC<CardBackProps> = ({
         <RRMonogramMark
           variant="card-deboss"
           backingColor={meta.medallionBacking}
+          surface={meta.medallionSurface ?? 'dark'}
           className="h-[9%] w-auto aspect-square"
         />
       </div>
 
-      {/* Subtle linen-stock specular bevel sheen & warm double-bevel gilt hairline */}
-      <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(135deg,rgba(255,248,228,0.12)_0%,transparent_42%,rgba(0,0,0,0.18)_100%)]" />
-      <div className="pointer-events-none absolute inset-[5px] rounded-[8px] border border-[#E4C47C]/48 shadow-[inset_0_0_0_1px_rgba(0,0,0,0.28)]" />
-      <div className="pointer-events-none absolute inset-[8px] rounded-[6px] border border-[#FAF7F0]/22" />
+      {/* Subtle linen-stock specular bevel sheen & clean outer cardstock edge catchlight */}
+      <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(135deg,rgba(255,250,235,0.10)_0%,transparent_44%,rgba(22,16,10,0.12)_100%)]" />
+      <div className="pointer-events-none absolute inset-0 rounded-[11px] ring-1 ring-inset ring-[#FFFFFF]/28" />
     </div>
   );
 };

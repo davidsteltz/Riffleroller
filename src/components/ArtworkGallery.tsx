@@ -167,8 +167,8 @@ const BACK_SPECIMENS: Array<{
     deckType: 'tarot',
     backId: 'tarot',
     title: 'Astral Indigo',
-    subtitle: 'Tarot 78 Native · Celestial compass on midnight blue',
-    note: 'A directional celestial compass and paired lunar crescents stamped with the circular antique gold-foil RR seal.',
+    subtitle: 'Tarot 78 Native · Symmetrical compass on midnight indigo',
+    note: 'Strictly rotationally symmetrical celestial compass rose and four lunar crescents on embossed midnight indigo—free of directional lettering for reversals and framed in matching warm-ivory linen stock with the antique gold-foil RR seal.',
   },
   {
     deckType: 'tarot',

@@ -509,6 +509,7 @@ export const RRMonogramMark: React.FC<RRMonogramMarkProps> = ({
   }
 
   if (variant === 'card-deboss') {
+    const isLight = surface === 'paper';
     const clipId = `rr-press-clip-${uid}`;
     const blurId = `rr-press-blur-${uid}`;
     const pitShadowId = `rr-press-pit-${uid}`;
@@ -534,25 +535,25 @@ export const RRMonogramMark: React.FC<RRMonogramMarkProps> = ({
 
           {/* Soft, tonal depression falloff — keeps deck color rich rather than black */}
           <radialGradient id={pitShadowId} cx="58%" cy="60%" r="58%">
-            <stop offset="0%" stopColor="#000000" stopOpacity="0" />
-            <stop offset="62%" stopColor="#000000" stopOpacity="0.10" />
-            <stop offset="88%" stopColor="#000000" stopOpacity="0.28" />
-            <stop offset="100%" stopColor="#000000" stopOpacity="0.46" />
+            <stop offset="0%" stopColor={isLight ? '#4A3818' : '#000000'} stopOpacity="0" />
+            <stop offset="62%" stopColor={isLight ? '#4A3818' : '#000000'} stopOpacity={isLight ? '0.07' : '0.10'} />
+            <stop offset="88%" stopColor={isLight ? '#4A3818' : '#000000'} stopOpacity={isLight ? '0.18' : '0.28'} />
+            <stop offset="100%" stopColor={isLight ? '#3A2A10' : '#000000'} stopOpacity={isLight ? '0.30' : '0.46'} />
           </radialGradient>
 
           {/* Soft inner edge shading matching 135deg upper-left card light */}
           <linearGradient id={rimShadeId} x1="12%" y1="10%" x2="88%" y2="90%">
-            <stop offset="0%" stopColor="#000000" stopOpacity="0.48" />
-            <stop offset="50%" stopColor="#000000" stopOpacity="0.06" />
-            <stop offset="100%" stopColor="#DFC484" stopOpacity="0.20" />
+            <stop offset="0%" stopColor={isLight ? '#4A3818' : '#000000'} stopOpacity={isLight ? '0.30' : '0.48'} />
+            <stop offset="50%" stopColor="#000000" stopOpacity="0.04" />
+            <stop offset="100%" stopColor={isLight ? '#FFFDF4' : '#DFC484'} stopOpacity={isLight ? '0.45' : '0.20'} />
           </linearGradient>
 
           {/* Matte outer paper lip — whisper-subtle lower-right catchlight, no bright gloss */}
           <linearGradient id={lipCatchId} x1="10%" y1="10%" x2="90%" y2="90%">
-            <stop offset="0%" stopColor="#000000" stopOpacity="0.34" />
-            <stop offset="52%" stopColor="#000000" stopOpacity="0.04" />
-            <stop offset="84%" stopColor="#CBB070" stopOpacity="0.18" />
-            <stop offset="100%" stopColor="#E6CF96" stopOpacity="0.28" />
+            <stop offset="0%" stopColor={isLight ? '#5C4620' : '#000000'} stopOpacity={isLight ? '0.26' : '0.34'} />
+            <stop offset="52%" stopColor="#000000" stopOpacity="0.03" />
+            <stop offset="84%" stopColor={isLight ? '#B6954C' : '#CBB070'} stopOpacity="0.22" />
+            <stop offset="100%" stopColor={isLight ? '#FFFDF4' : '#E6CF96'} stopOpacity={isLight ? '0.52' : '0.28'} />
           </linearGradient>
 
           {/* Matte antique brass ink matched to the surrounding woodblock filigree */}
@@ -565,9 +566,9 @@ export const RRMonogramMark: React.FC<RRMonogramMarkProps> = ({
 
           {/* Very faint top-left shadow washing softly over the pressed floor */}
           <linearGradient id={glyphShadeId} x1="12%" y1="8%" x2="88%" y2="94%">
-            <stop offset="0%" stopColor="#000000" stopOpacity="0.22" />
+            <stop offset="0%" stopColor={isLight ? '#4A3818' : '#000000'} stopOpacity={isLight ? '0.14' : '0.22'} />
             <stop offset="52%" stopColor="#000000" stopOpacity="0" />
-            <stop offset="100%" stopColor="#EBD6A0" stopOpacity="0.08" />
+            <stop offset="100%" stopColor={isLight ? '#FFFDF6' : '#EBD6A0'} stopOpacity={isLight ? '0.18' : '0.08'} />
           </linearGradient>
         </defs>
 
@@ -583,7 +584,7 @@ export const RRMonogramMark: React.FC<RRMonogramMarkProps> = ({
         {/* Recessed impression clipped cleanly to the circular stamp */}
         <g clipPath={`url(#${clipId})`}>
           {/* Rich dyed cardstock base — soft opacity so card texture breathes through */}
-          <circle cx="50" cy="50" r="45.5" fill={backingColor} fillOpacity="0.86" />
+          <circle cx="50" cy="50" r="45.5" fill={backingColor} fillOpacity={isLight ? '0.94' : '0.86'} />
 
           {/* Gentle concave shading */}
           <circle cx="50" cy="50" r="45.5" fill={`url(#${pitShadowId})`} />
@@ -593,7 +594,7 @@ export const RRMonogramMark: React.FC<RRMonogramMarkProps> = ({
             cx="50"
             cy="50"
             r="46.8"
-            stroke="rgba(0,0,0,0.58)"
+            stroke={isLight ? 'rgba(66,48,20,0.34)' : 'rgba(0,0,0,0.58)'}
             strokeWidth="6.5"
             transform="translate(2.6, 3.0)"
             filter={`url(#${blurId})`}
@@ -613,7 +614,7 @@ export const RRMonogramMark: React.FC<RRMonogramMarkProps> = ({
             cx="50"
             cy="50"
             r="40.2"
-            stroke="rgba(0,0,0,0.34)"
+            stroke={isLight ? 'rgba(74,56,24,0.28)' : 'rgba(0,0,0,0.34)'}
             strokeWidth="1.2"
             transform="translate(-0.45, -0.55)"
           />
@@ -623,7 +624,7 @@ export const RRMonogramMark: React.FC<RRMonogramMarkProps> = ({
             r="40.2"
             stroke={`url(#${glyphFoilId})`}
             strokeWidth="1.0"
-            strokeOpacity="0.72"
+            strokeOpacity={isLight ? '0.84' : '0.72'}
           />
 
           {/* Hot-stamped embossed antique gold-foil RR pressed into the floor of the dyed stock */}
@@ -636,8 +637,9 @@ export const RRMonogramMark: React.FC<RRMonogramMarkProps> = ({
             preserveAspectRatio="xMidYMid meet"
             opacity="0.93"
             style={{
-              filter:
-                'drop-shadow(-0.6px -0.8px 0.5px rgba(0,0,0,0.68)) drop-shadow(0.5px 0.6px 0.4px rgba(240,220,166,0.22))',
+              filter: isLight
+                ? 'drop-shadow(-0.5px -0.6px 0.4px rgba(60,42,16,0.42)) drop-shadow(0.5px 0.6px 0.4px rgba(255,252,240,0.55))'
+                : 'drop-shadow(-0.6px -0.8px 0.5px rgba(0,0,0,0.68)) drop-shadow(0.5px 0.6px 0.4px rgba(240,220,166,0.22))',
             }}
           />
 
