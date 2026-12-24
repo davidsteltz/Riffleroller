@@ -1,5 +1,5 @@
 import React, { useId } from 'react';
-import { RRVectorMonogram } from './RRMonogramMark';
+import { RRMonogramMark } from './RRMonogramMark';
 
 interface RifflerollerWordmarkProps {
   /** 'table' matches the main parlor header scale; 'gallery' matches the Archive bar; 'foyer' commands the entrance screen */
@@ -87,7 +87,7 @@ export const RifflerollerWordmark: React.FC<RifflerollerWordmarkProps> = ({
   const ruleMaskId = `rr-wm-rule-mask-${uid}`;
   const ruleGlintId = `rr-wm-rule-glint-${uid}`;
 
-  const resolvedTone = monogramTone ?? (variant === 'foyer' ? 'chiseled' : 'chiseled');
+  const resolvedTone = monogramTone ?? (variant === 'foyer' ? 'chiseled' : 'foil');
 
   const sizeClass =
     variant === 'foyer'
@@ -134,10 +134,14 @@ export const RifflerollerWordmark: React.FC<RifflerollerWordmarkProps> = ({
       data-arrival-glint={variant === 'foyer' ? 'true' : undefined}
       className={`wordmark-display group/wm inline-flex items-center whitespace-nowrap shrink-0 ${sizeClass} ${className}`}
     >
-      <RRVectorMonogram
-        tone={resolvedTone}
+      <RRMonogramMark
+        variant={resolvedTone}
         foilGlint
-        className="h-[1.04em] w-auto shrink-0 drop-shadow-[0_2px_4px_rgba(0,0,0,0.65)]"
+        className={
+          resolvedTone === 'chiseled'
+            ? 'h-[1.22em] w-auto shrink-0 translate-y-[0.02em]'
+            : 'h-[1.08em] w-auto shrink-0 translate-y-[0.02em]'
+        }
       />
 
       {/* Quiet vertical brass hairline divider between monogram and capital R */}

@@ -4,7 +4,6 @@ import rrCipherMask from '../assets/images/rr_cipher_exact_mask.png';
 import rrMonogramWaxSeal from '../assets/images/rr_monogram_wax_seal.webp';
 import rrMonogramHeroChiseled from '../assets/images/rr_monogram_hero_chiseled.webp';
 import rrMonogramGoldFoil from '../assets/images/rr_monogram_gold_foil.webp';
-import rrMonogramGoldFoilTrans from '../assets/images/rr_monogram_gold_foil_trans.webp';
 
 const RR_VECTOR_LEFT_D =
   'M 43,84 C 41,68 30,62 18,67 C 11,69 10,60 18,54 C 31,45 48,52 56,67 C 66,47 84,37 105,35 C 129,33 152,38 171,50 L 163,63 C 146,52 127,48 107,50 C 84,52 67,65 63,86 L 63,142 C 73,144 85,144 97,142 L 97,158 C 85,156 72,156 63,159 L 63,218 C 64,233 72,243 85,244 C 93,245 94,254 86,257 C 73,261 59,254 52,238 C 44,253 29,258 15,250 C 8,246 9,237 17,236 C 30,235 40,224 43,206 L 43,164 C 40,156 35,152 31,149 C 35,146 40,142 43,134 Z';
@@ -293,8 +292,10 @@ interface RRMonogramMarkProps {
   backingColor?: string;
   /** Ink override for die-pip variant */
   inkColor?: string;
-  /** Surface context for seal variant — 'paper' softens shadow into a cotton-pressed impression */
+  /** Surface context for seal/wax/foil variants — 'paper' softens shadow into a cotton-pressed impression */
   surface?: 'dark' | 'paper';
+  /** Activates subtle arrival & hover specular sheen masked strictly to the monogram silhouette */
+  foilGlint?: boolean;
   className?: string;
 }
 
@@ -307,6 +308,7 @@ export const RRMonogramMark: React.FC<RRMonogramMarkProps> = ({
   backingColor = '#0E241C',
   inkColor = '#D4AF6A',
   surface = 'dark',
+  foilGlint = false,
   className = '',
 }) => {
   const uid = useId().replace(/:/g, '');
@@ -314,31 +316,68 @@ export const RRMonogramMark: React.FC<RRMonogramMarkProps> = ({
   const foilSheenId = `rr-foil-sheen-${uid}`;
 
   if (variant === 'chiseled') {
+    const maskStyle: React.CSSProperties = {
+      WebkitMaskImage: `url(${rrMonogramHeroChiseled})`,
+      maskImage: `url(${rrMonogramHeroChiseled})`,
+      WebkitMaskSize: 'contain',
+      maskSize: 'contain',
+      WebkitMaskRepeat: 'no-repeat',
+      maskRepeat: 'no-repeat',
+      WebkitMaskPosition: 'center',
+      maskPosition: 'center',
+    };
     return (
-      <span className={`relative inline-flex items-center justify-center shrink-0 select-none ${className}`}>
+      <span
+        aria-hidden="true"
+        className={`relative inline-flex aspect-[974/1026] items-center justify-center shrink-0 select-none ${className}`}
+      >
         <img
           src={rrMonogramHeroChiseled}
-          alt="Riffleroller chiseled 3D metallic relief monogram"
+          alt=""
           loading="eager"
           decoding="async"
-          className="h-full w-full object-contain drop-shadow-[0_12px_26px_rgba(0,0,0,0.72)] transition-transform duration-300 hover:scale-[1.03]"
+          referrerPolicy="no-referrer"
+          className={`h-full w-full object-contain transition-transform duration-300 ${
+            surface === 'paper'
+              ? 'drop-shadow-[0_6px_14px_rgba(44,28,10,0.34)]'
+              : 'drop-shadow-[0_8px_18px_rgba(0,0,0,0.78)]'
+          }`}
         />
+        {foilGlint && (
+          <span
+            aria-hidden="true"
+            style={maskStyle}
+            className="pointer-events-none absolute inset-0 overflow-hidden mix-blend-screen"
+          >
+            <span
+              className="rr-foil-glint-raster absolute -inset-y-4 left-0 w-[56%]"
+              style={{
+                background:
+                  'linear-gradient(90deg, rgba(255,248,220,0) 0%, rgba(255,246,214,0.68) 50%, rgba(255,248,220,0) 100%)',
+              }}
+            />
+          </span>
+        )}
       </span>
     );
   }
 
   if (variant === 'wax-seal') {
     return (
-      <span className={`relative inline-flex items-center justify-center shrink-0 select-none ${className}`}>
+      <span
+        aria-hidden="true"
+        className={`relative inline-flex aspect-[439/437] items-center justify-center shrink-0 select-none ${className}`}
+      >
         <img
           src={rrMonogramWaxSeal}
-          alt="Riffleroller molten wax seal impression"
+          alt=""
           loading="lazy"
           decoding="async"
-          className={`h-full w-full object-contain transition-transform duration-300 hover:scale-[1.04] ${
+          referrerPolicy="no-referrer"
+          className={`h-full w-full object-contain transition-transform duration-300 ${
             surface === 'paper'
-              ? 'drop-shadow-[0_4px_12px_rgba(40,24,10,0.42)]'
-              : 'drop-shadow-[0_8px_18px_rgba(0,0,0,0.65)]'
+              ? 'drop-shadow-[0_4px_10px_rgba(44,26,10,0.38)]'
+              : 'drop-shadow-[0_7px_16px_rgba(0,0,0,0.68)]'
           }`}
         />
       </span>
@@ -346,16 +385,48 @@ export const RRMonogramMark: React.FC<RRMonogramMarkProps> = ({
   }
 
   if (variant === 'foil') {
-    const foilSrc = surface === 'paper' ? rrMonogramGoldFoilTrans : rrMonogramGoldFoil;
+    const maskStyle: React.CSSProperties = {
+      WebkitMaskImage: `url(${rrMonogramGoldFoil})`,
+      maskImage: `url(${rrMonogramGoldFoil})`,
+      WebkitMaskSize: 'contain',
+      maskSize: 'contain',
+      WebkitMaskRepeat: 'no-repeat',
+      maskRepeat: 'no-repeat',
+      WebkitMaskPosition: 'center',
+      maskPosition: 'center',
+    };
     return (
-      <span className={`relative inline-flex items-center justify-center shrink-0 select-none ${className}`}>
+      <span
+        aria-hidden="true"
+        className={`relative inline-flex aspect-[384/391] items-center justify-center shrink-0 select-none ${className}`}
+      >
         <img
-          src={foilSrc}
-          alt="Riffleroller hot-stamped gold foil monogram"
-          loading="lazy"
+          src={rrMonogramGoldFoil}
+          alt=""
+          loading="eager"
           decoding="async"
-          className="h-full w-full object-contain drop-shadow-[0_4px_12px_rgba(0,0,0,0.52)] transition-transform duration-300 hover:scale-[1.02]"
+          referrerPolicy="no-referrer"
+          className={`h-full w-full object-contain transition-transform duration-300 ${
+            surface === 'paper'
+              ? 'drop-shadow-[0_2px_6px_rgba(48,32,12,0.34)]'
+              : 'drop-shadow-[0_3px_8px_rgba(0,0,0,0.65)]'
+          }`}
         />
+        {foilGlint && (
+          <span
+            aria-hidden="true"
+            style={maskStyle}
+            className="pointer-events-none absolute inset-0 overflow-hidden mix-blend-screen"
+          >
+            <span
+              className="rr-foil-glint-raster absolute -inset-y-4 left-0 w-[56%]"
+              style={{
+                background:
+                  'linear-gradient(90deg, rgba(255,248,220,0) 0%, rgba(255,246,214,0.72) 50%, rgba(255,248,220,0) 100%)',
+              }}
+            />
+          </span>
+        )}
       </span>
     );
   }

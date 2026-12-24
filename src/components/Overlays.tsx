@@ -27,6 +27,7 @@ import type { ConnectedControllerInfo } from '../hooks/useGamepadInput';
 import { useDialogFocus } from '../hooks/useDialogFocus';
 import { soundEngine } from '../engine/soundEngine';
 import { SurfaceTexture } from './SurfaceTexture';
+import { RRMonogramMark } from './RRMonogramMark';
 import { getCompactAlmanacParts } from './FooterAlmanacDateline';
 import tableFeltTexture from '../assets/images/table_baize_felt_1797437003642.webp';
 
@@ -630,8 +631,13 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
                 onPointerCancel={(e) => finishPullDrag(e, true)}
                 className="relative z-10 flex touch-none select-none items-center justify-between gap-4 border-b border-[#C89B54]/22 bg-[#080B09]/35 px-5 py-3 sm:px-7"
               >
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+                <div className="flex items-center gap-3 min-w-0">
+                  <RRMonogramMark
+                    variant="foil"
+                    surface="dark"
+                    className="h-7 w-7 shrink-0"
+                  />
+                  <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 min-w-0">
                     <h2
                       id="parlor-menu-heading"
                       className="font-display optical-align text-lg sm:text-xl font-semibold text-[#FAF7F0]"

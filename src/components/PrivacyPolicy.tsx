@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { ArrowLeft, CheckCircle2, Lock, Shield, Sparkles } from 'lucide-react';
 import { RifflerollerWordmark } from './RifflerollerWordmark';
+import { RRMonogramMark } from './RRMonogramMark';
 import { FooterImprint } from './FooterAlmanacDateline';
 
 interface PrivacyPolicyProps {
@@ -272,7 +273,14 @@ export const PrivacyPolicy: React.FC<PrivacyPolicyProps> = ({ onBack, onReturnTo
             <span>Return to Parlor</span>
           </button>
 
-          <FooterImprint privacyActive />
+          <div className="flex items-center gap-3">
+            <RRMonogramMark
+              variant="wax-seal"
+              surface="dark"
+              className="h-10 w-10 shrink-0"
+            />
+            <FooterImprint privacyActive />
+          </div>
         </div>
       </main>
     </div>

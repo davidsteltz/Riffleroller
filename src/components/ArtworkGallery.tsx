@@ -1307,7 +1307,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                   <RRMonogramMark
                     variant="wax-seal"
                     surface="paper"
-                    className="h-9 w-9 shrink-0 drop-shadow-[0_3px_8px_rgba(40,24,10,0.35)]"
+                    className="h-11 w-11 shrink-0"
                   />
                 </div>
               </div>
