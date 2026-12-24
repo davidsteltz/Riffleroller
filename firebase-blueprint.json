@@ -151,17 +151,17 @@
     },
     "ParlorStateDoc": {
       "title": "ParlorStateDoc",
-      "description": "Private per-user synced parlor preferences, ledger notes, or chapbook archive stored under /users/{userId}/parlorState/{docId}.",
+      "description": "Private per-user synced parlor preferences (surface, card back, audio, haptics, dice material), ledger notes, chapbook archive, or saved spread templates stored under /users/{userId}/parlorState/{docId}.",
       "type": "object",
       "properties": {
         "kind": {
           "type": "string",
-          "enum": ["preferences", "notes", "chapbook"],
+          "enum": ["preferences", "notes", "chapbook", "spreads"],
           "description": "Document slot identifier matching docId."
         },
         "data": {
           "type": "object",
-          "description": "Bounded payload for preferences, notes entries (max 50), or chapbook entries (max 36)."
+          "description": "Bounded payload for preferences (including tableTheme, cardBack, matchDeckCardBack), notes entries (max 50), chapbook entries (max 36), or saved spread templates (max 24)."
         },
         "updatedAt": {
           "type": "string",

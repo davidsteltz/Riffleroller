@@ -1030,7 +1030,7 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
       )}
 
       {rulesOpen && (
-        <div className="rounded-xl border border-[#C89B54]/35 bg-[#0B0B0D]/76 p-4 shadow-[0_18px_44px_rgba(0,0,0,0.48)] backdrop-blur-2xl">
+        <div className="rounded-xl border border-[#C89B54]/42 bg-[#0E0E11]/[0.95] p-4 shadow-[0_18px_44px_rgba(0,0,0,0.68)] backdrop-blur-xl">
           <div className="mb-2.5 flex items-center justify-between">
             <h2 className="font-display text-sm font-semibold text-[#F6E2AE]">
               Argentine Truco Card Hierarchy
@@ -1194,7 +1194,7 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
 
           {/* Pending Envido / Truco Response Bar */}
           {mustRespondEnvido && state.envido && (
-            <div className="flex flex-wrap items-center justify-center gap-2 rounded-xl border border-[#D4AB60]/55 bg-[#0B0B0D]/76 p-3 shadow-lg backdrop-blur-xl">
+            <div className="flex flex-wrap items-center justify-center gap-2 rounded-xl border border-[#D4AB60]/55 bg-[#0E0E11]/[0.95] p-3 shadow-lg backdrop-blur-xl">
               <span className="mr-1 font-display text-sm font-semibold text-[#F6E2AE]">
                 {state.envido.chain.map((c) => ENVIDO_CALL_LABELS[c]).join(' → ')}!
               </span>
@@ -1229,7 +1229,7 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
           )}
 
           {mustRespondTruco && state.pendingTrucoLevel && (
-            <div className="flex flex-wrap items-center justify-center gap-2 rounded-xl border border-[#D4AB60]/55 bg-[#0B0B0D]/76 p-3 shadow-lg backdrop-blur-xl">
+            <div className="flex flex-wrap items-center justify-center gap-2 rounded-xl border border-[#D4AB60]/55 bg-[#0E0E11]/[0.95] p-3 shadow-lg backdrop-blur-xl">
               <span className="mr-1 font-display text-sm font-semibold text-[#F6E2AE]">
                 ¡{TRUCO_LEVEL_LABELS[state.pendingTrucoLevel]}!
               </span>
@@ -1390,7 +1390,7 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
 
           {/* Animated Hand / Match Summary Plaque */}
           {(state.phase === 'hand_complete' || state.phase === 'match_complete') && state.lastHandSummary && (
-            <div className="mt-1 rounded-2xl border border-[#D4AB60]/55 bg-[#0B0B0D]/76 p-4 sm:p-5 text-center shadow-[0_24px_60px_rgba(0,0,0,0.72)] backdrop-blur-2xl">
+            <div className="mt-1 rounded-2xl border border-[#D4AB60]/55 bg-[#0E0E11]/[0.95] p-4 sm:p-5 text-center shadow-[0_24px_60px_rgba(0,0,0,0.82)] backdrop-blur-xl">
               <div className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-[#D8BE87]">
                 {state.phase === 'match_complete' && <Trophy className="h-3.5 w-3.5 text-[#F4D898]" />}
                 <span>

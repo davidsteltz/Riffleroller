@@ -3516,9 +3516,9 @@ export const CardTable: React.FC<CardTableProps> = ({
                   }
                   className={`absolute ${
                     spreadMenuPlacement.align === 'left' ? 'left-0' : 'right-0'
-                  } top-[calc(100%+6px)] z-50 w-[264px] max-w-[calc(100vw-1.5rem)] max-h-[70vh] overflow-y-auto scrollbar-quiet rounded-xl border border-[#C89B54]/40 bg-[#0B0B0D]/74 p-1.5 shadow-[0_20px_50px_rgba(0,0,0,0.68)] backdrop-blur-2xl`}
+                  } top-[calc(100%+6px)] z-50 w-[264px] max-w-[calc(100vw-1.5rem)] max-h-[70vh] overflow-y-auto scrollbar-quiet rounded-xl border border-[#C89B54]/55 bg-[#0C0D10]/[0.97] p-1.5 shadow-[0_24px_56px_rgba(0,0,0,0.88)] ring-1 ring-inset ring-[#FAF7F0]/[0.06] backdrop-blur-xl`}
                 >
-                  <p className="px-2.5 pt-1.5 pb-1 font-mono text-[9.5px] uppercase tracking-[0.16em] text-[#D8BE87]">
+                  <p className="px-2.5 pt-1.5 pb-1 font-mono text-[9.5px] uppercase tracking-[0.16em] text-[#E3C88E]">
                     Classic Patterns
                   </p>
                   {PATTERN_SPREAD_LIST.map((sp) => {
@@ -3535,12 +3535,16 @@ export const CardTable: React.FC<CardTableProps> = ({
                         }}
                         className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#E6BE72] ${
                           active
-                            ? 'bg-[#C89B54]/20 text-[#F6E2AE]'
-                            : 'text-[#EFE6D2] hover:bg-white/[0.06]'
+                            ? 'bg-[#C89B54]/24 text-[#FBF0D2] ring-1 ring-inset ring-[#C89B54]/40'
+                            : 'text-[#F3ECE0] hover:bg-white/[0.09] hover:text-[#FAF7F0]'
                         }`}
                       >
                         <span className="font-medium truncate">{sp.name}</span>
-                        <span className="font-mono text-[10px] text-[#C8B894] tabular-nums shrink-0">
+                        <span
+                          className={`font-mono text-[10px] tabular-nums shrink-0 ${
+                            active ? 'text-[#EED296]' : 'text-[#CFC2A4]'
+                          }`}
+                        >
                           {sp.cardCount}
                         </span>
                       </button>
@@ -3704,9 +3708,9 @@ export const CardTable: React.FC<CardTableProps> = ({
                       }
                       className={`absolute ${
                         returnMenuPlacement.align === 'left' ? 'left-0' : 'right-0'
-                      } top-[calc(100%+6px)] z-50 w-[204px] max-w-[calc(100vw-1.5rem)] rounded-xl border border-[#C89B54]/40 bg-[#0B0B0D]/80 p-1.5 shadow-[0_20px_50px_rgba(0,0,0,0.68)] backdrop-blur-2xl`}
+                      } top-[calc(100%+6px)] z-50 w-[204px] max-w-[calc(100vw-1.5rem)] rounded-xl border border-[#C89B54]/55 bg-[#0C0D10]/[0.97] p-1.5 shadow-[0_24px_56px_rgba(0,0,0,0.88)] ring-1 ring-inset ring-[#FAF7F0]/[0.06] backdrop-blur-xl`}
                     >
-                      <p className="px-2.5 pt-1 pb-1.5 font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#D8BE87] truncate">
+                      <p className="px-2.5 pt-1 pb-1.5 font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#E3C88E] truncate">
                         {markedIds.size > 0
                           ? `Return ${markedIds.size} selected`
                           : activeBarCard?.faceUp

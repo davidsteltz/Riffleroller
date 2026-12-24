@@ -1,4 +1,5 @@
 import type { DeckType } from './decks';
+import { isValidCardBackId, type CardBackId } from './cardBacks';
 import { isValidTableThemeId, type TableThemeId } from './tableThemes';
 import type { SavedChapbookEntry, WitnessToneId } from './vignettePress';
 import type { DiceMaterialPreset } from '../components/DieVisual';
@@ -26,6 +27,8 @@ const VALID_TONE_IDS: readonly WitnessToneId[] = [
 export interface SyncedParlorPreferences {
   tableTheme: TableThemeId;
   matchDeckTheme: boolean;
+  cardBack: CardBackId;
+  matchDeckCardBack: boolean;
   soundEnabled: boolean;
   soundVolume: number;
   hapticsEnabled: boolean;
@@ -38,6 +41,8 @@ export interface SyncedParlorPreferences {
 export const DEFAULT_SYNCED_PREFERENCES: SyncedParlorPreferences = {
   tableTheme: 'emerald',
   matchDeckTheme: true,
+  cardBack: 'standard',
+  matchDeckCardBack: true,
   soundEnabled: true,
   soundVolume: 0.75,
   hapticsEnabled: true,
@@ -76,6 +81,11 @@ export function sanitizeSyncedPreferences(
     tableTheme: isValidTableThemeId(rec.tableTheme) ? rec.tableTheme : fallback.tableTheme,
     matchDeckTheme:
       typeof rec.matchDeckTheme === 'boolean' ? rec.matchDeckTheme : fallback.matchDeckTheme,
+    cardBack: isValidCardBackId(rec.cardBack) ? rec.cardBack : fallback.cardBack,
+    matchDeckCardBack:
+      typeof rec.matchDeckCardBack === 'boolean'
+        ? rec.matchDeckCardBack
+        : fallback.matchDeckCardBack,
     soundEnabled:
       typeof rec.soundEnabled === 'boolean' ? rec.soundEnabled : fallback.soundEnabled,
     soundVolume: clampFinite(rec.soundVolume, fallback.soundVolume, 0, 1),
@@ -99,6 +109,8 @@ export function areSyncedPreferencesEqual(
   return (
     a.tableTheme === b.tableTheme &&
     a.matchDeckTheme === b.matchDeckTheme &&
+    a.cardBack === b.cardBack &&
+    a.matchDeckCardBack === b.matchDeckCardBack &&
     a.soundEnabled === b.soundEnabled &&
     Math.abs(a.soundVolume - b.soundVolume) < 0.0001 &&
     a.hapticsEnabled === b.hapticsEnabled &&

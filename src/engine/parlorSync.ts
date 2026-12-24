@@ -119,6 +119,8 @@ export function writeLocalSyncedPreferences(prefs: SyncedParlorPreferences): voi
         tarotReversals: prefs.tarotReversals,
         tableTheme: prefs.tableTheme,
         matchDeckTheme: prefs.matchDeckTheme,
+        cardBack: prefs.cardBack,
+        matchDeckCardBack: prefs.matchDeckCardBack,
       })
     );
     window.localStorage.setItem(DICE_MATERIAL_STORAGE_KEY, prefs.diceMaterial);

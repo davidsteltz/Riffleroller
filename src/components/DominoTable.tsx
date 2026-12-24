@@ -1916,7 +1916,7 @@ export const DominoTable: React.FC<DominoTableProps> = ({
                   }
                   className={`absolute ${
                     drawMenuPlacement.align === 'left' ? 'left-0' : 'right-0'
-                  } top-full z-50 mt-1.5 w-48 max-w-[calc(100vw-2.5rem)] rounded-lg border border-[#C89B54]/45 bg-[#0B0B0D]/74 p-1.5 shadow-[0_18px_36px_rgba(0,0,0,0.68)] backdrop-blur-2xl`}
+                  } top-full z-50 mt-1.5 w-48 max-w-[calc(100vw-2.5rem)] rounded-lg border border-[#C89B54]/55 bg-[#0C0D10]/[0.97] p-1.5 shadow-[0_22px_50px_rgba(0,0,0,0.86)] ring-1 ring-inset ring-[#FAF7F0]/[0.06] backdrop-blur-xl`}
                 >
                   {PATTERN_OPTIONS.map((p) => (
                     <button
@@ -1924,7 +1924,7 @@ export const DominoTable: React.FC<DominoTableProps> = ({
                       type="button"
                       role="menuitem"
                       onClick={() => handleLoadPattern(p.id)}
-                      className="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-xs text-[#F2E9D6] hover:bg-[#C89B54]/18 hover:text-[#FAF7F0]"
+                      className="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-xs font-medium text-[#F3ECE0] hover:bg-[#C89B54]/22 hover:text-[#FAF7F0]"
                     >
                       <span>{p.label}</span>
                     </button>
@@ -2132,7 +2132,7 @@ export const DominoTable: React.FC<DominoTableProps> = ({
               role="dialog"
               aria-label="The Boneyard concealed tile scatter"
               onPointerDown={(e) => e.stopPropagation()}
-              className="absolute inset-2 sm:inset-4 z-50 flex flex-col overflow-hidden rounded-xl border border-[#C89B54]/45 bg-[#0B0B0D]/78 shadow-[0_24px_56px_rgba(0,0,0,0.8)] backdrop-blur-2xl"
+              className="absolute inset-2 sm:inset-4 z-50 flex flex-col overflow-hidden rounded-xl border border-[#C89B54]/50 bg-[#0C0D10]/[0.95] shadow-[0_24px_56px_rgba(0,0,0,0.86)] backdrop-blur-xl"
             >
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#FAF7F0]/12 px-3.5 py-2.5">
                 <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs">

@@ -22,10 +22,12 @@ import {
   X,
 } from 'lucide-react';
 import type { ParlorUserIdentity } from '../engine/parlorAuth';
+import { CARD_BACK_LIST, CARD_BACKS, type CardBackId } from '../engine/cardBacks';
 import { TABLE_THEMES, TABLE_THEME_LIST, type TableThemeId } from '../engine/tableThemes';
 import type { ConnectedControllerInfo } from '../hooks/useGamepadInput';
 import { useDialogFocus } from '../hooks/useDialogFocus';
 import { soundEngine } from '../engine/soundEngine';
+import { getCardBackAssetSrc } from './CardVisual';
 import { SurfaceTexture } from './SurfaceTexture';
 import { RRMonogramMark } from './RRMonogramMark';
 import { getCompactAlmanacParts } from './FooterAlmanacDateline';
@@ -65,7 +67,7 @@ export const HistoryDrawer: React.FC<HistoryDrawerProps> = ({ open, entries, onC
       <div
         ref={panelRef}
         tabIndex={-1}
-        className="flex h-full w-full max-w-md flex-col border-l border-[#C89B54]/28 bg-[#0B0B0D]/66 text-[#F5F1E6] shadow-[0_24px_64px_rgba(0,0,0,0.72)] backdrop-blur-2xl focus:outline-none"
+        className="flex h-full w-full max-w-md flex-col border-l border-[#C89B54]/35 bg-[#0E0E11]/[0.96] text-[#F5F1E6] shadow-[0_24px_64px_rgba(0,0,0,0.82)] backdrop-blur-xl focus:outline-none"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-[#FAF7F0]/10 px-6 py-4">
@@ -160,7 +162,7 @@ export const ControlsGuideModal: React.FC<ControlsModalProps> = ({
       <div
         ref={modalRef}
         tabIndex={-1}
-        className="w-full max-w-2xl rounded-2xl border border-[#C89B54]/30 bg-[#0B0B0D]/68 p-6 text-[#F5F1E6] shadow-[0_24px_64px_rgba(0,0,0,0.72)] backdrop-blur-2xl focus:outline-none"
+        className="w-full max-w-2xl rounded-2xl border border-[#C89B54]/38 bg-[#0E0E11]/[0.96] p-6 text-[#F5F1E6] shadow-[0_24px_64px_rgba(0,0,0,0.82)] backdrop-blur-xl focus:outline-none"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4 border-b border-[#FAF7F0]/10 pb-4">
@@ -303,6 +305,8 @@ interface ParlorMenuDrawerProps {
   controllerName: string | null;
   tableTheme: TableThemeId;
   matchDeckTheme: boolean;
+  cardBack: CardBackId;
+  matchDeckCardBack: boolean;
   soundEnabled: boolean;
   soundVolume: number;
   hapticsEnabled: boolean;
@@ -322,6 +326,8 @@ interface ParlorMenuDrawerProps {
   onOpenPrivacy?: () => void;
   onSelectTableTheme: (theme: TableThemeId) => void;
   onToggleMatchDeckTheme: () => void;
+  onSelectCardBack: (back: CardBackId) => void;
+  onToggleMatchDeckCardBack: () => void;
   onToggleSound: () => void;
   onSoundVolumeChange: (v: number) => void;
   onToggleHaptics: () => void;
@@ -343,6 +349,8 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
   controllerName,
   tableTheme,
   matchDeckTheme,
+  cardBack,
+  matchDeckCardBack,
   soundEnabled,
   soundVolume,
   hapticsEnabled,
@@ -362,6 +370,8 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
   onOpenPrivacy,
   onSelectTableTheme,
   onToggleMatchDeckTheme,
+  onSelectCardBack,
+  onToggleMatchDeckCardBack,
   onToggleSound,
   onSoundVolumeChange,
   onToggleHaptics,
@@ -1131,6 +1141,88 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
                       aria-hidden="true"
                       className={`inline-block h-4 w-4 rounded-full bg-[#FAF7F0] shadow transition-transform ${
                         matchDeckTheme ? 'translate-x-5' : 'translate-x-1'
+                      }`}
+                    />
+                  </button>
+                </div>
+              </div>
+
+              {/* Personal Card Back Finish (applies across solo & live card tables) */}
+              <div className="space-y-2.5 border-t border-[#FAF7F0]/10 pt-3.5">
+                <div className="flex items-baseline justify-between gap-2">
+                  <p className="text-xs font-medium text-[#D8D3C5]">Card Back</p>
+                  <span className="text-[11px] text-[#B6B6BC] truncate">
+                    {CARD_BACKS[cardBack].label}
+                  </span>
+                </div>
+                <div
+                  className="grid grid-cols-4 gap-1.5"
+                  role="radiogroup"
+                  aria-label="Choose card back"
+                >
+                  {CARD_BACK_LIST.map((option) => {
+                    const active = option.id === cardBack;
+                    return (
+                      <button
+                        key={option.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        aria-label={`${option.label} card back`}
+                        data-testid={`card-back-option-${option.id}`}
+                        title={`${option.label} (${option.originLabel}) — ${option.subtitle}`}
+                        onClick={() => onSelectCardBack(option.id)}
+                        className={`flex flex-col items-center gap-1 rounded-lg border px-1.5 py-1.5 text-center transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54] ${
+                          active
+                            ? 'border-[#C89B54] bg-[#C89B54]/18 text-[#FAF7F0]'
+                            : 'border-[#FAF7F0]/12 bg-[#FAF7F0]/[0.05] text-[#DDDAD4] hover:border-[#FAF7F0]/25 hover:text-[#FAF7F0]'
+                        }`}
+                      >
+                        <span
+                          className="relative block aspect-[5/7] w-7 overflow-hidden rounded-[4px] border border-[#EDE4CF]/80 shadow-sm"
+                          style={{ backgroundColor: option.swatchHex }}
+                          aria-hidden="true"
+                        >
+                          <img
+                            src={getCardBackAssetSrc(option.id)}
+                            alt=""
+                            loading="lazy"
+                            decoding="async"
+                            referrerPolicy="no-referrer"
+                            className="h-full w-full scale-[1.12] object-cover select-none pointer-events-none"
+                          />
+                        </span>
+                        <span className="text-[10px] font-semibold leading-tight">
+                          {option.shortName}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="flex items-center justify-between gap-2 pt-0.5">
+                  <div className="min-w-0">
+                    <p className="text-xs font-medium text-[#D8D3C5]">Match back to deck</p>
+                    <p className="text-[11px] text-[#B6B6BC]">
+                      Use each deck&apos;s native back (personal view)
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={matchDeckCardBack}
+                    data-testid="match-card-back-switch"
+                    onClick={onToggleMatchDeckCardBack}
+                    className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54] ${
+                      matchDeckCardBack
+                        ? 'border-[#C89B54] bg-[#C89B54]/80'
+                        : 'border-[#FAF7F0]/20 bg-[#FAF7F0]/10'
+                    }`}
+                  >
+                    <span className="sr-only">Match back to deck</span>
+                    <span
+                      aria-hidden="true"
+                      className={`inline-block h-4 w-4 rounded-full bg-[#FAF7F0] shadow transition-transform ${
+                        matchDeckCardBack ? 'translate-x-5' : 'translate-x-1'
                       }`}
                     />
                   </button>

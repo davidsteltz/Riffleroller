@@ -44,6 +44,8 @@ describe('parlorSyncModel', () => {
     const clean = sanitizeSyncedPreferences({
       tableTheme: 'plum', // invalid theme id should fall back
       matchDeckTheme: false,
+      cardBack: 'tarot',
+      matchDeckCardBack: false,
       soundEnabled: false,
       soundVolume: 4.5,
       hapticsEnabled: true,
@@ -56,6 +58,8 @@ describe('parlorSyncModel', () => {
 
     assert.equal(clean.tableTheme, DEFAULT_SYNCED_PREFERENCES.tableTheme);
     assert.equal(clean.matchDeckTheme, false);
+    assert.equal(clean.cardBack, 'tarot');
+    assert.equal(clean.matchDeckCardBack, false);
     assert.equal(clean.soundEnabled, false);
     assert.equal(clean.soundVolume, 1);
     assert.equal(clean.hapticsEnabled, true);
@@ -64,6 +68,9 @@ describe('parlorSyncModel', () => {
     assert.equal(clean.diceMaterial, 'brass');
     assert.equal(clean.skipFoyerOnReturn, true);
     assert.equal('extraJunk' in clean, false);
+
+    const invalidBack = sanitizeSyncedPreferences({ cardBack: 'velvet-neon' });
+    assert.equal(invalidBack.cardBack, DEFAULT_SYNCED_PREFERENCES.cardBack);
   });
 
   it('compares synced preferences cleanly', () => {
@@ -71,6 +78,8 @@ describe('parlorSyncModel', () => {
     const b = { ...DEFAULT_SYNCED_PREFERENCES };
     assert.equal(areSyncedPreferencesEqual(a, b), true);
     assert.equal(areSyncedPreferencesEqual(a, { ...b, diceMaterial: 'obsidian' }), false);
+    assert.equal(areSyncedPreferencesEqual(a, { ...b, cardBack: 'euchre' }), false);
+    assert.equal(areSyncedPreferencesEqual(a, { ...b, matchDeckCardBack: false }), false);
   });
 
   it('merges ledger notes without losing pre-login local notes and caps at 50', () => {

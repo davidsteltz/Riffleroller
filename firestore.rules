@@ -62,6 +62,8 @@ service cloud.firestore {
         && pref.keys().hasOnly([
           'tableTheme',
           'matchDeckTheme',
+          'cardBack',
+          'matchDeckCardBack',
           'soundEnabled',
           'soundVolume',
           'hapticsEnabled',
@@ -72,6 +74,8 @@ service cloud.firestore {
         ])
         && pref.tableTheme in ['emerald', 'midnight', 'leather', 'claret', 'smoked', 'cognac']
         && pref.matchDeckTheme is bool
+        && (!('cardBack' in pref) || pref.cardBack in ['standard', 'spanish', 'tarot', 'euchre'])
+        && (!('matchDeckCardBack' in pref) || pref.matchDeckCardBack is bool)
         && pref.soundEnabled is bool
         && pref.soundVolume is number && pref.soundVolume >= 0 && pref.soundVolume <= 1
         && pref.hapticsEnabled is bool

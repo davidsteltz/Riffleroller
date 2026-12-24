@@ -8,6 +8,7 @@ import { TrucoTable } from './components/TrucoTable';
 import { GolfTable } from './components/GolfTable';
 import {
   CARD_BACK_FILIGREE,
+  CardBackPreferenceProvider,
   EUCHRE_CARD_BACK,
   SPANISH_CARD_BACK,
   TAROT_CARD_BACK,
@@ -102,6 +103,11 @@ import {
   resolveTableThemeForDeck,
   type TableThemeId,
 } from './engine/tableThemes';
+import {
+  isValidCardBackId,
+  resolveCardBackForDeck,
+  type CardBackId,
+} from './engine/cardBacks';
 import type { DiceMaterialPreset } from './components/DieVisual';
 import { SurfaceTexture } from './components/SurfaceTexture';
 import { RifflerollerWordmark } from './components/RifflerollerWordmark';
@@ -160,6 +166,8 @@ interface Preferences {
   tarotReversals: boolean;
   tableTheme: TableThemeId;
   matchDeckTheme: boolean;
+  cardBack: CardBackId;
+  matchDeckCardBack: boolean;
 }
 
 const DEFAULT_PREFS: Preferences = {
@@ -170,6 +178,8 @@ const DEFAULT_PREFS: Preferences = {
   tarotReversals: true,
   tableTheme: 'emerald',
   matchDeckTheme: true,
+  cardBack: 'standard',
+  matchDeckCardBack: true,
 };
 
 function readStoredArrayCount(key: string): number {
@@ -198,6 +208,7 @@ function loadPreferences(): Preferences {
     }
     const rec = parsed as Record<string, unknown>;
     const validTheme: TableThemeId = isValidTableThemeId(rec.tableTheme) ? rec.tableTheme : 'emerald';
+    const validCardBack: CardBackId = isValidCardBackId(rec.cardBack) ? rec.cardBack : 'standard';
     return {
       soundEnabled: typeof rec.soundEnabled === 'boolean' ? rec.soundEnabled : DEFAULT_PREFS.soundEnabled,
       soundVolume: clampUnit(rec.soundVolume, DEFAULT_PREFS.soundVolume, 0, 1),
@@ -206,6 +217,11 @@ function loadPreferences(): Preferences {
       tarotReversals: typeof rec.tarotReversals === 'boolean' ? rec.tarotReversals : DEFAULT_PREFS.tarotReversals,
       tableTheme: validTheme,
       matchDeckTheme: typeof rec.matchDeckTheme === 'boolean' ? rec.matchDeckTheme : DEFAULT_PREFS.matchDeckTheme,
+      cardBack: validCardBack,
+      matchDeckCardBack:
+        typeof rec.matchDeckCardBack === 'boolean'
+          ? rec.matchDeckCardBack
+          : DEFAULT_PREFS.matchDeckCardBack,
     };
   } catch {
     return DEFAULT_PREFS;
@@ -762,6 +778,8 @@ export default function App() {
           tarotReversals: hydrated.preferences.tarotReversals,
           tableTheme: hydrated.preferences.tableTheme,
           matchDeckTheme: hydrated.preferences.matchDeckTheme,
+          cardBack: hydrated.preferences.cardBack,
+          matchDeckCardBack: hydrated.preferences.matchDeckCardBack,
         });
         setDiceMaterial(hydrated.preferences.diceMaterial);
         setSkipFoyerOnReturn(hydrated.preferences.skipFoyerOnReturn);
@@ -1759,16 +1777,23 @@ export default function App() {
     []
   );
 
-  const effectiveTableTheme = resolveTableThemeForDeck(
+  const effectiveDeckForTable: DeckType =
     mode === 'euchre'
       ? 'euchre'
       : mode === 'truco'
         ? 'spanish'
         : mode === 'golf'
           ? 'standard'
-          : activeDeckType,
+          : activeDeckType;
+  const effectiveTableTheme = resolveTableThemeForDeck(
+    effectiveDeckForTable,
     prefs.tableTheme,
     prefs.matchDeckTheme
+  );
+  const effectiveCardBack = resolveCardBackForDeck(
+    effectiveDeckForTable,
+    prefs.cardBack,
+    prefs.matchDeckCardBack
   );
   const activeTheme = TABLE_THEMES[effectiveTableTheme];
   const activeDeckDef = getDeckDefinition(activeDeckType);
@@ -1918,6 +1943,10 @@ export default function App() {
           />
         </Suspense>
       )}
+      <CardBackPreferenceProvider
+        cardBack={prefs.cardBack}
+        matchDeckCardBack={prefs.matchDeckCardBack}
+      >
       <div className={route !== 'table' ? 'hidden' : ''}>
       {/* Luxury Switchable Parlor Tabletop Backdrop (Macro photo + Native-DPI 4K/Retina micro-texture) */}
       <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
@@ -2189,6 +2218,8 @@ export default function App() {
         controllerName={controllerName}
         tableTheme={effectiveTableTheme}
         matchDeckTheme={prefs.matchDeckTheme}
+        cardBack={effectiveCardBack}
+        matchDeckCardBack={prefs.matchDeckCardBack}
         soundEnabled={prefs.soundEnabled}
         soundVolume={prefs.soundVolume}
         hapticsEnabled={prefs.hapticsEnabled}
@@ -2240,6 +2271,16 @@ export default function App() {
             tableTheme: p.matchDeckTheme ? effectiveTableTheme : p.tableTheme,
           }))
         }
+        onSelectCardBack={(back) =>
+          setPrefs((p) => ({ ...p, cardBack: back, matchDeckCardBack: false }))
+        }
+        onToggleMatchDeckCardBack={() =>
+          setPrefs((p) => ({
+            ...p,
+            matchDeckCardBack: !p.matchDeckCardBack,
+            cardBack: p.matchDeckCardBack ? effectiveCardBack : p.cardBack,
+          }))
+        }
         onToggleSound={() => setPrefs((p) => ({ ...p, soundEnabled: !p.soundEnabled }))}
         onSoundVolumeChange={(v) => setPrefs((p) => ({ ...p, soundVolume: v }))}
         onToggleHaptics={() => setPrefs((p) => ({ ...p, hapticsEnabled: !p.hapticsEnabled }))}
@@ -2255,6 +2296,7 @@ export default function App() {
         onClear={() => setHistory([])}
       />
       </div>
+      </CardBackPreferenceProvider>
 
       <LiveEuchreModal
         open={liveModalOpen}

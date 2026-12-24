@@ -1,6 +1,7 @@
-import React, { useId, useState } from 'react';
+import React, { createContext, useContext, useId, useMemo, useState } from 'react';
 import { Check } from 'lucide-react';
 import type { DeckType, PlayingCard } from '../engine/decks';
+import { DECK_DEFAULT_CARD_BACKS, type CardBackId } from '../engine/cardBacks';
 import cardBackFiligree from '../assets/images/card_back_filigree_1797437005036.webp';
 import spanishCardBack from '../assets/images/spanish_card_back_1797604536531.webp';
 import tarotCardBack from '../assets/images/tarot_card_back_1797436999247.webp';
@@ -147,8 +148,31 @@ export const SPANISH_CARD_BACK = spanishCardBack;
 export const TAROT_CARD_BACK = tarotCardBack;
 export const EUCHRE_CARD_BACK = euchreCardBack;
 
-const DECK_BACK_META: Record<
-  DeckType,
+interface CardBackPreferenceValue {
+  cardBack: CardBackId;
+  matchDeckCardBack: boolean;
+}
+
+const CardBackPreferenceContext = createContext<CardBackPreferenceValue | null>(null);
+
+export const CardBackPreferenceProvider: React.FC<{
+  cardBack: CardBackId;
+  matchDeckCardBack: boolean;
+  children: React.ReactNode;
+}> = ({ cardBack, matchDeckCardBack, children }) => {
+  const value = useMemo(
+    () => ({ cardBack, matchDeckCardBack }),
+    [cardBack, matchDeckCardBack]
+  );
+  return (
+    <CardBackPreferenceContext.Provider value={value}>
+      {children}
+    </CardBackPreferenceContext.Provider>
+  );
+};
+
+const CARD_BACK_ART_META: Record<
+  CardBackId,
   {
     src: string;
     bgClass: string;
@@ -187,20 +211,41 @@ const DECK_BACK_META: Record<
   },
 };
 
+export function getCardBackAssetSrc(backId: CardBackId): string {
+  return CARD_BACK_ART_META[backId].src;
+}
+
 interface CardBackProps {
   deckType: DeckType;
+  /** Optional explicit card back override (bypasses tabletop personal preference). */
+  backId?: CardBackId;
+  /** When true, always renders the native back for `deckType` (e.g. Gallery proofs). */
+  ignorePreference?: boolean;
   className?: string;
   alt?: string;
 }
 
-export const CardBackArt: React.FC<CardBackProps> = ({ deckType, className = '', alt = '' }) => {
-  const [failedDecks, setFailedDecks] = useState<Partial<Record<DeckType, boolean>>>({});
+export const CardBackArt: React.FC<CardBackProps> = ({
+  deckType,
+  backId,
+  ignorePreference = false,
+  className = '',
+  alt = '',
+}) => {
+  const [failedBacks, setFailedBacks] = useState<Partial<Record<CardBackId, boolean>>>({});
   const imageLoading = useImageLoading();
-  const meta = DECK_BACK_META[deckType];
-  const imgError = Boolean(failedDecks[deckType]);
+  const pref = useContext(CardBackPreferenceContext);
+  const effectiveBackId: CardBackId =
+    backId ??
+    (ignorePreference || !pref || pref.matchDeckCardBack
+      ? DECK_DEFAULT_CARD_BACKS[deckType]
+      : pref.cardBack);
+  const meta = CARD_BACK_ART_META[effectiveBackId];
+  const imgError = Boolean(failedBacks[effectiveBackId]);
 
   return (
     <div
+      data-card-back={effectiveBackId}
       className={`relative overflow-hidden rounded-[12px] border border-[#EDE4CF]/88 ${meta.bgClass} shadow-[0_1.5px_0_rgba(18,13,8,0.52),0_8px_22px_rgba(0,0,0,0.48)] ${className}`}
     >
       {!imgError ? (
@@ -211,7 +256,7 @@ export const CardBackArt: React.FC<CardBackProps> = ({ deckType, className = '',
           loading={imageLoading}
           decoding="async"
           referrerPolicy="no-referrer"
-          onError={() => setFailedDecks((prev) => ({ ...prev, [deckType]: true }))}
+          onError={() => setFailedBacks((prev) => ({ ...prev, [effectiveBackId]: true }))}
           className={`h-full w-full ${meta.scaleClass} object-cover select-none pointer-events-none`}
         />
       ) : (
