@@ -1057,26 +1057,27 @@ const EUCHRE_ACE_ART: Record<string, { src: string; className: string }> = {
   },
 };
 
-const SPANISH_ACE_ART: Record<string, { src: string; className: string }> = {
+const SPANISH_ACE_ART: Record<string, { src: string; className: string; isArchFramed?: boolean }> = {
   Oros: {
     src: spanishAceOrosArt,
     className:
-      'h-[108%] w-[108%] contrast-[1.16] brightness-[1.11] saturate-[1.06] [clip-path:inset(4%_5%_4%_5%)]',
+      'h-[108%] w-[108%] contrast-[1.12] brightness-[1.02] sepia-[0.07] saturate-[1.06] [clip-path:inset(3.5%_4.5%_3.5%_4.5%)] [mask-image:radial-gradient(ellipse_68%_72%_at_50%_50%,black_80%,transparent_100%)]',
   },
   Copas: {
     src: spanishAceCopasArt,
+    isArchFramed: true,
     className:
-      'h-[104%] w-[104%] contrast-[1.1] brightness-[1.08] saturate-[1.05] scale-[1.2] [clip-path:inset(9%_12%_9%_12%)]',
+      'h-[102%] w-[102%] contrast-[1.08] brightness-[1.02] sepia-[0.06] saturate-[1.05] scale-[1.22] [clip-path:inset(10%_13.5%_10%_13.5%)] [mask-image:radial-gradient(ellipse_78%_80%_at_50%_50%,black_86%,transparent_100%)]',
   },
   Espadas: {
     src: spanishAceEspadasArt,
     className:
-      'h-[108%] w-[108%] contrast-[1.16] brightness-[1.1] saturate-[1.06] [clip-path:inset(4.5%_5.5%_4.5%_5.5%)]',
+      'h-[108%] w-[108%] contrast-[1.12] brightness-[1.02] sepia-[0.06] saturate-[1.05] [clip-path:inset(4%_5%_4%_5%)] [mask-image:radial-gradient(ellipse_68%_72%_at_50%_50%,black_80%,transparent_100%)]',
   },
   Bastos: {
     src: spanishAceBastosArt,
     className:
-      'h-[108%] w-[108%] contrast-[1.16] brightness-[1.1] saturate-[1.05] [clip-path:inset(4.5%_5.5%_4.5%_5.5%)]',
+      'h-[108%] w-[108%] contrast-[1.12] brightness-[1.02] sepia-[0.07] saturate-[1.04] [clip-path:inset(4%_5%_4%_5%)] [mask-image:radial-gradient(ellipse_68%_72%_at_50%_50%,black_80%,transparent_100%)]',
   },
 };
 
@@ -1302,15 +1303,188 @@ export const SpanishSuitGlyph: React.FC<{ suit: string; className?: string }> = 
   );
 };
 
+const SPANISH_ACE_PALETTE: Record<string, { ink: string; wash: string; border: string }> = {
+  Oros: { ink: '#8E6215', wash: 'rgba(182, 134, 42, 0.20)', border: 'rgba(150, 106, 26, 0.56)' },
+  Copas: { ink: '#8F2127', wash: 'rgba(143, 33, 39, 0.16)', border: 'rgba(143, 33, 39, 0.50)' },
+  Espadas: { ink: '#1E3A69', wash: 'rgba(30, 58, 105, 0.16)', border: 'rgba(30, 58, 105, 0.50)' },
+  Bastos: { ink: '#1A4B35', wash: 'rgba(26, 75, 53, 0.17)', border: 'rgba(26, 75, 53, 0.50)' },
+};
+
+/**
+ * Decorative copperplate burin crosshatch mat & feathered parchment transition
+ * for Spanish Ace plates so the woodcut margins dissolve seamlessly into the
+ * antique ivory stock and Iberian 'la pinta' outer border.
+ */
+const SpanishAceEngravingMat: React.FC<{ suit: string; isArchFramed?: boolean }> = ({
+  suit,
+  isArchFramed = false,
+}) => {
+  const uid = useId().replace(/:/g, '');
+  const hatchId = `sp-ace-hatch-${uid}`;
+  const fineHatchId = `sp-ace-fhatch-${uid}`;
+  const maskId = `sp-ace-mask-${uid}`;
+  const maskGradId = `sp-ace-mgrad-${uid}`;
+  const palette = SPANISH_ACE_PALETTE[suit] ?? SPANISH_ACE_PALETTE.Oros;
+
+  // Slimmer mat for Copas so its baked Moorish arch frame kisses the inner brass rule
+  const inset = isArchFramed ? 5.5 : 10.5;
+  const innerInset = isArchFramed ? 4 : 6.5;
+
+  return (
+    <>
+      {/* Warm tea-stained edge vignette softening pale paper toward the perimeter */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-[4] rounded-[4px]"
+        style={{
+          background: isArchFramed
+            ? `radial-gradient(ellipse 76% 78% at 50% 50%, transparent 62%, rgba(164, 128, 72, 0.12) 86%, rgba(86, 60, 28, 0.24) 100%)`
+            : `radial-gradient(ellipse 68% 72% at 50% 50%, transparent 50%, rgba(168, 134, 78, 0.15) 78%, ${palette.wash} 100%)`,
+          boxShadow: 'inset 0 0 14px rgba(72, 48, 22, 0.18), inset 0 0 4px rgba(56, 36, 16, 0.14)',
+        }}
+      />
+
+      {/* Copperplate crosshatched transition band + double brass rules + corner lozenges */}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 120 180"
+        preserveAspectRatio="none"
+        className="pointer-events-none absolute inset-0 z-[5] h-full w-full select-none"
+      >
+        <defs>
+          {/* Primary diagonal burin hatching */}
+          <pattern
+            id={hatchId}
+            width="5.5"
+            height="5.5"
+            patternUnits="userSpaceOnUse"
+            patternTransform="rotate(42)"
+          >
+            <line
+              x1="0"
+              y1="0"
+              x2="0"
+              y2="5.5"
+              stroke={palette.ink}
+              strokeOpacity="0.22"
+              strokeWidth="0.65"
+            />
+            <line
+              x1="0"
+              y1="0"
+              x2="5.5"
+              y2="0"
+              stroke="#5A4024"
+              strokeOpacity="0.16"
+              strokeWidth="0.5"
+            />
+          </pattern>
+
+          {/* Tighter outer corner crosshatch accent */}
+          <pattern
+            id={fineHatchId}
+            width="3.6"
+            height="3.6"
+            patternUnits="userSpaceOnUse"
+            patternTransform="rotate(-45)"
+          >
+            <line
+              x1="0"
+              y1="0"
+              x2="0"
+              y2="3.6"
+              stroke="#4B341C"
+              strokeOpacity="0.14"
+              strokeWidth="0.45"
+            />
+          </pattern>
+
+          {/* Feathered radial mask so crosshatching dissolves organically inward */}
+          <radialGradient id={maskGradId} cx="50%" cy="50%" r="64%">
+            <stop offset={isArchFramed ? '72%' : '56%'} stopColor="#000000" />
+            <stop offset={isArchFramed ? '88%' : '78%'} stopColor="#888888" />
+            <stop offset="100%" stopColor="#FFFFFF" />
+          </radialGradient>
+          <mask id={maskId}>
+            <rect x="0" y="0" width="120" height="180" fill={`url(#${maskGradId})`} />
+          </mask>
+        </defs>
+
+        {/* Feathered perimeter engraving hatching dissolving inward */}
+        <g mask={`url(#${maskId})`}>
+          <rect x="0" y="0" width="120" height="180" fill={`url(#${hatchId})`} />
+          <rect x="0" y="0" width="120" height="180" fill={`url(#${fineHatchId})`} />
+        </g>
+
+        {/* Crisp crosshatched mat ring framed cleanly around the plate perimeter */}
+        <path
+          d={`M0 0 H120 V180 H0 Z M${inset} ${inset} V${180 - inset} H${120 - inset} V${inset} Z`}
+          fill={`url(#${hatchId})`}
+          fillRule="evenodd"
+          opacity={isArchFramed ? 0.55 : 0.78}
+        />
+
+        {/* Delicate inner parchment bevel neutralizing any sharp white cut */}
+        <rect
+          x="1"
+          y="1"
+          width="118"
+          height="178"
+          rx="3"
+          fill="none"
+          stroke={palette.border}
+          strokeWidth="0.95"
+          vectorEffect="non-scaling-stroke"
+        />
+        <rect
+          x={innerInset}
+          y={innerInset}
+          width={120 - innerInset * 2}
+          height={180 - innerInset * 2}
+          rx="1.5"
+          fill="none"
+          stroke="#9E7835"
+          strokeOpacity="0.5"
+          strokeWidth="0.7"
+          strokeDasharray="2.2 1.8"
+          vectorEffect="non-scaling-stroke"
+        />
+
+        {/* Corner antique-brass bracket ticks & diamond accents */}
+        <g fill="none" stroke={palette.ink} strokeOpacity="0.62" strokeWidth="1.05" vectorEffect="non-scaling-stroke">
+          <path d="M1 13 V1 H13" />
+          <path d="M107 1 H119 V13" />
+          <path d="M1 167 V179 H13" />
+          <path d="M107 179 H119 V167" />
+        </g>
+        <g fill="#B0873D" fillOpacity="0.72" stroke={palette.ink} strokeOpacity="0.5" strokeWidth="0.45">
+          <polygon points={`${innerInset + 1},${innerInset + 1 - 2.3} ${innerInset + 1 + 2.3},${innerInset + 1} ${innerInset + 1},${innerInset + 1 + 2.3} ${innerInset + 1 - 2.3},${innerInset + 1}`} />
+          <polygon points={`${120 - innerInset - 1},${innerInset + 1 - 2.3} ${120 - innerInset - 1 + 2.3},${innerInset + 1} ${120 - innerInset - 1},${innerInset + 1 + 2.3} ${120 - innerInset - 1 - 2.3},${innerInset + 1}`} />
+          <polygon points={`${innerInset + 1},${180 - innerInset - 1 - 2.3} ${innerInset + 1 + 2.3},${180 - innerInset - 1} ${innerInset + 1},${180 - innerInset - 1 + 2.3} ${innerInset + 1 - 2.3},${180 - innerInset - 1}`} />
+          <polygon points={`${120 - innerInset - 1},${180 - innerInset - 1 - 2.3} ${120 - innerInset - 1 + 2.3},${180 - innerInset - 1} ${120 - innerInset - 1},${180 - innerInset - 1 + 2.3} ${120 - innerInset - 1 - 2.3},${180 - innerInset - 1}`} />
+        </g>
+      </svg>
+    </>
+  );
+};
+
 const SpanishPipField: React.FC<{ suit: string; value: number }> = ({ suit, value }) => {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const imageLoading = useImageLoading();
 
   if (value === 1) {
     const aceSpec = SPANISH_ACE_ART[suit];
+    const palette = SPANISH_ACE_PALETTE[suit] ?? SPANISH_ACE_PALETTE.Oros;
     if (aceSpec && failedSrc !== aceSpec.src) {
       return (
-        <div className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-[4px]">
+        <div
+          className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-[4px] border bg-[#F3E9D6]"
+          style={{
+            borderColor: palette.border,
+            backgroundImage: `radial-gradient(ellipse at 50% 44%, rgba(252,246,232,0.72) 0%, rgba(235,221,194,0.62) 68%, ${palette.wash} 100%)`,
+          }}
+        >
+          <MinorCardWatermark variant="spanish" suit={suit} isAce />
           <img
             src={aceSpec.src}
             alt={`As de ${suit}`}
@@ -1318,18 +1492,23 @@ const SpanishPipField: React.FC<{ suit: string; value: number }> = ({ suit, valu
             decoding="async"
             referrerPolicy="no-referrer"
             onError={() => setFailedSrc(aceSpec.src)}
-            className={`max-w-none object-contain mix-blend-multiply select-none pointer-events-none ${aceSpec.className}`}
+            className={`relative z-[2] max-w-none object-contain mix-blend-multiply select-none pointer-events-none ${aceSpec.className}`}
           />
+          <SpanishAceEngravingMat suit={suit} isArchFramed={aceSpec.isArchFramed} />
         </div>
       );
     }
 
     return (
-      <div className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-[4px] px-0.5">
+      <div
+        className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-[4px] border bg-[#F3E9D6] px-0.5"
+        style={{ borderColor: palette.border }}
+      >
         <MinorCardWatermark variant="spanish" suit={suit} isAce />
         <div className="relative z-10 flex h-full w-full items-center justify-center">
           <SpanishAceEmblem suit={suit} />
         </div>
+        <SpanishAceEngravingMat suit={suit} />
       </div>
     );
   }

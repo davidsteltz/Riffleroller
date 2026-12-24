@@ -75,28 +75,28 @@ const TAROT_COURT_PORTRAITS: Record<
   Record<number, { src: string; fitClass: string; hasBakedFrame?: boolean }>
 > = {
   Wands: {
-    11: { src: tarotPageWandsArt, fitClass: 'object-cover object-center scale-[1.06] origin-[50%_62%] brightness-[1.02] contrast-[1.05]' },
-    12: { src: tarotKnightWandsArt, fitClass: 'object-cover object-center scale-[1.06] origin-[50%_38%] brightness-[1.02] contrast-[1.06]' },
-    13: { src: tarotQueenWandsArt, fitClass: 'object-cover object-center scale-[1.05] origin-[50%_60%] brightness-[1.02] contrast-[1.05]' },
-    14: { src: tarotKingWandsArt, fitClass: 'object-cover object-center scale-[1.03] origin-[50%_55%] brightness-[1.02] contrast-[1.05]' },
+    11: { src: tarotPageWandsArt, fitClass: 'object-cover object-center scale-[1.06] origin-[50%_62%] brightness-[1.06] contrast-[1.10]' },
+    12: { src: tarotKnightWandsArt, fitClass: 'object-cover object-center scale-[1.06] origin-[50%_38%] brightness-[1.06] contrast-[1.10]' },
+    13: { src: tarotQueenWandsArt, fitClass: 'object-cover object-center scale-[1.05] origin-[50%_60%] brightness-[1.06] contrast-[1.10]' },
+    14: { src: tarotKingWandsArt, fitClass: 'object-cover object-center scale-[1.03] origin-[50%_55%] brightness-[1.06] contrast-[1.10]' },
   },
   Cups: {
-    11: { src: tarotPageCupsArt, fitClass: 'object-cover object-center scale-[1.06] origin-[50%_55%] brightness-[1.02] contrast-[1.05]' },
-    12: { src: tarotKnightCupsArt, fitClass: 'object-cover object-center scale-[1.12] origin-center brightness-[1.02] contrast-[1.06]' },
-    13: { src: tarotQueenCupsArt, fitClass: 'object-cover object-center scale-[1.04] origin-[50%_62%] brightness-[1.02] contrast-[1.05]' },
-    14: { src: tarotKingCupsArt, fitClass: 'object-cover object-center scale-[1.03] origin-[50%_60%] brightness-[1.02] contrast-[1.05]' },
+    11: { src: tarotPageCupsArt, fitClass: 'object-cover object-center scale-[1.06] origin-[50%_55%] brightness-[1.06] contrast-[1.10]' },
+    12: { src: tarotKnightCupsArt, fitClass: 'object-cover object-center scale-[1.12] origin-center brightness-[1.06] contrast-[1.10]' },
+    13: { src: tarotQueenCupsArt, fitClass: 'object-cover object-center scale-[1.04] origin-[50%_62%] brightness-[1.06] contrast-[1.10]' },
+    14: { src: tarotKingCupsArt, fitClass: 'object-cover object-center scale-[1.03] origin-[50%_60%] brightness-[1.06] contrast-[1.10]' },
   },
   Swords: {
-    11: { src: tarotPageSwordsArt, fitClass: 'object-cover object-center scale-[1.09] origin-[50%_60%] brightness-[1.02] contrast-[1.05]' },
-    12: { src: tarotKnightSwordsArt, fitClass: 'object-cover object-[50%_28%] scale-[1.00] origin-center brightness-[1.02] contrast-[1.05]' },
-    13: { src: tarotQueenSwordsArt, fitClass: 'object-cover object-center scale-[1.11] origin-[50%_54%] brightness-[1.02] contrast-[1.05]' },
-    14: { src: tarotKingSwordsArt, fitClass: 'object-cover object-[50%_45%] scale-[1.02] origin-center brightness-[1.02] contrast-[1.05]' },
+    11: { src: tarotPageSwordsArt, fitClass: 'object-cover object-center scale-[1.09] origin-[50%_60%] brightness-[1.06] contrast-[1.10]' },
+    12: { src: tarotKnightSwordsArt, fitClass: 'object-cover object-[50%_28%] scale-[1.00] origin-center brightness-[1.06] contrast-[1.10]' },
+    13: { src: tarotQueenSwordsArt, fitClass: 'object-cover object-center scale-[1.11] origin-[50%_54%] brightness-[1.06] contrast-[1.10]' },
+    14: { src: tarotKingSwordsArt, fitClass: 'object-cover object-[50%_45%] scale-[1.02] origin-center brightness-[1.06] contrast-[1.10]' },
   },
   Pentacles: {
-    11: { src: tarotPagePentaclesArt, fitClass: 'object-cover object-center scale-[1.04] origin-center brightness-[1.02] contrast-[1.05]' },
-    12: { src: tarotKnightPentaclesArt, fitClass: 'object-cover object-center scale-[1.05] origin-[50%_65%] brightness-[1.02] contrast-[1.06]' },
-    13: { src: tarotQueenPentaclesArt, fitClass: 'object-cover object-[50%_46%] scale-[1.02] origin-center brightness-[1.02] contrast-[1.05]' },
-    14: { src: tarotKingPentaclesArt, fitClass: 'object-cover object-[50%_46%] scale-[1.02] origin-center brightness-[1.02] contrast-[1.05]' },
+    11: { src: tarotPagePentaclesArt, fitClass: 'object-cover object-center scale-[1.04] origin-center brightness-[1.06] contrast-[1.10]' },
+    12: { src: tarotKnightPentaclesArt, fitClass: 'object-cover object-center scale-[1.05] origin-[50%_65%] brightness-[1.06] contrast-[1.10]' },
+    13: { src: tarotQueenPentaclesArt, fitClass: 'object-cover object-[50%_46%] scale-[1.02] origin-center brightness-[1.06] contrast-[1.10]' },
+    14: { src: tarotKingPentaclesArt, fitClass: 'object-cover object-[50%_46%] scale-[1.02] origin-center brightness-[1.06] contrast-[1.10]' },
   },
 };
 
@@ -108,112 +108,112 @@ const TAROT_MAJOR_CHARACTER_PLATES: Partial<
   0: {
     src: tarotMajorFoolArt,
     windowClassName: 'top-[59.5%] h-[42%] w-[53%] rounded-full',
-    imgClassName: 'h-full w-full object-cover object-center scale-[1.12] origin-[50%_48%] brightness-[1.03] contrast-[1.06]',
+    imgClassName: 'h-full w-full object-cover object-center scale-[1.12] origin-[50%_48%] brightness-[1.06] contrast-[1.11]',
   },
   1: {
     src: tarotMajorMagicianArt,
     windowClassName: 'top-[59.5%] h-[42%] w-[53%] rounded-full',
-    imgClassName: 'h-full w-full object-cover object-center scale-[1.08] origin-[50%_42%] brightness-[1.03] contrast-[1.06]',
+    imgClassName: 'h-full w-full object-cover object-center scale-[1.08] origin-[50%_42%] brightness-[1.06] contrast-[1.11]',
   },
   2: {
     src: tarotMajorPriestessArt,
     windowClassName: 'top-[62%] h-[50%] w-[47%] rounded-t-[999px] rounded-b-[4px]',
-    imgClassName: 'h-full w-full object-cover object-top scale-[1.18] origin-[50%_30%] brightness-[1.03] contrast-[1.06]',
+    imgClassName: 'h-full w-full object-cover object-top scale-[1.18] origin-[50%_30%] brightness-[1.06] contrast-[1.11]',
   },
   3: {
     src: tarotMajorEmpressArt,
     windowClassName: 'top-[59.5%] h-[42%] w-[53%] rounded-full',
-    imgClassName: 'h-full w-full object-cover object-center scale-[1.10] origin-[50%_40%] brightness-[1.03] contrast-[1.06]',
+    imgClassName: 'h-full w-full object-cover object-center scale-[1.10] origin-[50%_40%] brightness-[1.06] contrast-[1.11]',
   },
   4: {
     src: tarotMajorEmperorArt,
     windowClassName: 'top-[59.5%] h-[42%] w-[53%] rounded-full',
-    imgClassName: 'h-full w-full object-cover object-center scale-[1.12] origin-[50%_44%] brightness-[1.03] contrast-[1.06]',
+    imgClassName: 'h-full w-full object-cover object-center scale-[1.12] origin-[50%_44%] brightness-[1.06] contrast-[1.11]',
   },
   5: {
     src: tarotMajorHierophantArt,
     windowClassName: 'top-[62%] h-[50%] w-[47%] rounded-t-[999px] rounded-b-[4px]',
-    imgClassName: 'h-full w-full object-cover object-top scale-[1.16] origin-[50%_32%] brightness-[1.03] contrast-[1.06]',
+    imgClassName: 'h-full w-full object-cover object-top scale-[1.16] origin-[50%_32%] brightness-[1.06] contrast-[1.11]',
   },
   6: {
     src: tarotMajorLoversArt,
     windowClassName: 'top-[59.5%] h-[42%] w-[53%] rounded-full',
-    imgClassName: 'h-full w-full object-cover object-center scale-[1.14] origin-[50%_48%] brightness-[1.03] contrast-[1.06]',
+    imgClassName: 'h-full w-full object-cover object-center scale-[1.14] origin-[50%_48%] brightness-[1.06] contrast-[1.11]',
   },
   7: {
     src: tarotMajorChariotArt,
     windowClassName: 'top-[59.5%] h-[42%] w-[53%] rounded-full',
-    imgClassName: 'h-full w-full object-cover object-center scale-[1.12] origin-center brightness-[1.03] contrast-[1.06]',
+    imgClassName: 'h-full w-full object-cover object-center scale-[1.12] origin-center brightness-[1.06] contrast-[1.11]',
   },
   8: {
     src: tarotMajorStrengthArt,
     windowClassName: 'top-[59.5%] h-[42%] w-[53%] rounded-full',
-    imgClassName: 'h-full w-full object-contain object-center scale-[1.08] origin-[50%_52%] brightness-[1.03] contrast-[1.06]',
+    imgClassName: 'h-full w-full object-contain object-center scale-[1.08] origin-[50%_52%] brightness-[1.06] contrast-[1.11]',
   },
   9: {
     src: tarotMajorHermitArt,
     windowClassName: 'top-[62%] h-[50%] w-[47%] rounded-t-[999px] rounded-b-[4px]',
-    imgClassName: 'h-full w-full object-cover object-center scale-[1.14] origin-[50%_45%] brightness-[1.03] contrast-[1.06]',
+    imgClassName: 'h-full w-full object-cover object-center scale-[1.14] origin-[50%_45%] brightness-[1.06] contrast-[1.11]',
   },
   10: {
     src: tarotMajorWheelArt,
     windowClassName: 'top-[59.5%] h-[42%] w-[53%] rounded-full',
-    imgClassName: 'h-full w-full object-contain object-center scale-[1.04] origin-center brightness-[1.03] contrast-[1.06]',
+    imgClassName: 'h-full w-full object-contain object-center scale-[1.04] origin-center brightness-[1.06] contrast-[1.11]',
   },
   11: {
     src: tarotMajorJusticeArt,
     windowClassName: 'top-[59.5%] h-[42%] w-[53%] rounded-full',
-    imgClassName: 'h-full w-full object-cover object-center scale-[1.10] origin-[50%_42%] brightness-[1.03] contrast-[1.06]',
+    imgClassName: 'h-full w-full object-cover object-center scale-[1.10] origin-[50%_42%] brightness-[1.06] contrast-[1.11]',
   },
   12: {
     src: tarotMajorHangedManArt,
     windowClassName: 'top-[62%] h-[50%] w-[47%] rounded-t-[999px] rounded-b-[4px]',
-    imgClassName: 'h-full w-full object-contain object-center scale-[1.08] origin-center brightness-[1.03] contrast-[1.06]',
+    imgClassName: 'h-full w-full object-contain object-center scale-[1.08] origin-center brightness-[1.06] contrast-[1.11]',
   },
   13: {
     src: tarotMajorDeathArt,
     windowClassName: 'top-[62%] h-[50%] w-[47%] rounded-t-[999px] rounded-b-[4px]',
-    imgClassName: 'h-full w-full object-cover object-center scale-[1.30] origin-[50%_44%] brightness-[1.03] contrast-[1.08]',
+    imgClassName: 'h-full w-full object-cover object-center scale-[1.30] origin-[50%_44%] brightness-[1.06] contrast-[1.12]',
   },
   14: {
     src: tarotMajorTemperanceArt,
     windowClassName: 'top-[62%] h-[50%] w-[47%] rounded-t-[999px] rounded-b-[4px]',
-    imgClassName: 'h-full w-full object-cover object-center scale-[1.14] origin-[50%_42%] brightness-[1.03] contrast-[1.06]',
+    imgClassName: 'h-full w-full object-cover object-center scale-[1.14] origin-[50%_42%] brightness-[1.06] contrast-[1.11]',
   },
   15: {
     src: tarotMajorDevilArt,
     windowClassName: 'top-[62%] h-[50%] w-[48%] rounded-t-[999px] rounded-b-[4px]',
-    imgClassName: 'h-full w-full object-contain object-center scale-[1.06] origin-[50%_52%] brightness-[1.03] contrast-[1.06]',
+    imgClassName: 'h-full w-full object-contain object-center scale-[1.06] origin-[50%_52%] brightness-[1.06] contrast-[1.11]',
   },
   16: {
     src: tarotMajorTowerArt,
     windowClassName: 'top-[62%] h-[50%] w-[47%] rounded-t-[999px] rounded-b-[4px]',
-    imgClassName: 'h-full w-full object-contain object-center scale-[1.08] origin-[50%_52%] brightness-[1.03] contrast-[1.06]',
+    imgClassName: 'h-full w-full object-contain object-center scale-[1.08] origin-[50%_52%] brightness-[1.06] contrast-[1.11]',
   },
   17: {
     src: tarotMajorStarArt,
     windowClassName: 'top-[62%] h-[50%] w-[47%] rounded-t-[999px] rounded-b-[4px]',
-    imgClassName: 'h-full w-full object-cover object-center scale-[1.12] origin-[50%_48%] brightness-[1.03] contrast-[1.06]',
+    imgClassName: 'h-full w-full object-cover object-center scale-[1.12] origin-[50%_48%] brightness-[1.06] contrast-[1.11]',
   },
   18: {
     src: tarotMajorMoonArt,
     windowClassName: 'top-[62%] h-[50%] w-[47%] rounded-t-[999px] rounded-b-[4px]',
-    imgClassName: 'h-full w-full object-contain object-center scale-[1.08] origin-[50%_50%] brightness-[1.03] contrast-[1.06]',
+    imgClassName: 'h-full w-full object-contain object-center scale-[1.08] origin-[50%_50%] brightness-[1.06] contrast-[1.11]',
   },
   19: {
     src: tarotMajorSunArt,
     windowClassName: 'top-[59.5%] h-[42%] w-[53%] rounded-full',
-    imgClassName: 'h-full w-full object-cover object-center scale-[1.18] origin-center brightness-[1.03] contrast-[1.06]',
+    imgClassName: 'h-full w-full object-cover object-center scale-[1.18] origin-center brightness-[1.06] contrast-[1.11]',
   },
   20: {
     src: tarotMajorJudgementArt,
     windowClassName: 'top-[62%] h-[50%] w-[47%] rounded-t-[999px] rounded-b-[4px]',
-    imgClassName: 'h-full w-full object-contain object-center scale-[1.10] origin-[50%_50%] brightness-[1.03] contrast-[1.06]',
+    imgClassName: 'h-full w-full object-contain object-center scale-[1.10] origin-[50%_50%] brightness-[1.06] contrast-[1.11]',
   },
   21: {
     src: tarotMajorWorldArt,
     windowClassName: 'top-[59.5%] h-[42%] w-[53%] rounded-full',
-    imgClassName: 'h-full w-full object-contain object-center scale-[1.14] origin-center brightness-[1.03] contrast-[1.06]',
+    imgClassName: 'h-full w-full object-contain object-center scale-[1.14] origin-center brightness-[1.06] contrast-[1.11]',
   },
 };
 
@@ -1063,6 +1063,129 @@ const renderMajorEmblem = (idx: number) => {
   }
 };
 
+/** Minimal single-stroke sacred geometry wireframes for Minor Arcana suit foil overlays */
+const renderSuitWireframe = (suit: string) => {
+  switch (suit) {
+    case 'Wands':
+      return (
+        <>
+          <line x1="40" y1="11" x2="40" y2="69" stroke="currentColor" />
+          <circle cx="40" cy="14" r="3.4" stroke="currentColor" />
+          <path d="M40 28 C33 25 29 20 30 14 C34 17 38 22 40 28 Z" stroke="currentColor" />
+          <path d="M40 36 C47 33 52 28 51 21 C46 24 42 29 40 36 Z" stroke="currentColor" />
+          <path d="M40 49 C33 46 28 41 29 34 C34 37 38 42 40 49 Z" stroke="currentColor" />
+          <circle cx="40" cy="40" r="24" stroke="currentColor" strokeDasharray="2 3" />
+          <line x1="25" y1="69" x2="55" y2="69" stroke="currentColor" />
+        </>
+      );
+    case 'Cups':
+      return (
+        <>
+          <path d="M22 22 H58 C57 40 49 48 40 49 C31 48 23 40 22 22 Z" stroke="currentColor" />
+          <line x1="25" y1="30" x2="55" y2="30" stroke="currentColor" strokeDasharray="2 2.5" />
+          <line x1="40" y1="49" x2="40" y2="64" stroke="currentColor" />
+          <ellipse cx="40" cy="56" rx="4.5" ry="2.2" stroke="currentColor" />
+          <path d="M26 67 L32 64 H48 L54 67 Z" stroke="currentColor" />
+          <circle cx="40" cy="16" r="3.6" stroke="currentColor" />
+          <path d="M28 19 Q40 10 52 19" stroke="currentColor" />
+        </>
+      );
+    case 'Swords':
+      return (
+        <>
+          <path d="M40 9 L45 19 L43.5 52 H36.5 L35 19 Z" stroke="currentColor" />
+          <line x1="40" y1="12" x2="40" y2="52" stroke="currentColor" />
+          <path d="M22 52 Q31 49 40 53 Q49 49 58 52" stroke="currentColor" />
+          <circle cx="22" cy="52" r="2.2" stroke="currentColor" />
+          <circle cx="58" cy="52" r="2.2" stroke="currentColor" />
+          <line x1="40" y1="53" x2="40" y2="65" stroke="currentColor" />
+          <circle cx="40" cy="67.5" r="2.8" stroke="currentColor" />
+          <circle cx="40" cy="34" r="21" stroke="currentColor" strokeDasharray="2 3.2" />
+        </>
+      );
+    case 'Pentacles':
+    default:
+      return (
+        <>
+          <circle cx="40" cy="40" r="26" stroke="currentColor" />
+          <circle cx="40" cy="40" r="22.5" stroke="currentColor" strokeDasharray="2 2.6" />
+          <polygon points={regularPentagramPoints(40, 40, 22.5, -90)} stroke="currentColor" />
+          <circle cx="40" cy="40" r="5" stroke="currentColor" />
+        </>
+      );
+  }
+};
+
+/**
+ * Full-bleed stamped-in antique gold hairline overlay.
+ * Layers a blind-deboss multiply groove, a luminance-reactive overlay gold foil pass
+ * (so the linework appears to weave naturally in and out of dark crosshatching & parchment),
+ * and a whisper-fine screen specular sheen along the upper lip.
+ */
+const TarotFoilHairlineOverlay: React.FC<{
+  children: React.ReactNode;
+  scale?: number;
+}> = ({ children, scale = 1.3 }) => {
+  const uid = useId().replace(/:/g, '');
+  const goldGradId = `rr-foil-gold-${uid}`;
+  const sheenGradId = `rr-foil-sheen-${uid}`;
+  const groupTransform = `translate(40 40) scale(${scale}) translate(-40 -40)`;
+
+  return (
+    <>
+      {/* Pass 1: Blind-deboss pressed-in shadow groove */}
+      <svg
+        viewBox="0 0 80 80"
+        preserveAspectRatio="xMidYMid meet"
+        aria-hidden="true"
+        className="rr-foil-wireframe-deboss pointer-events-none absolute inset-0 z-10 h-full w-full translate-x-[0.55px] translate-y-[0.75px] opacity-[0.22] mix-blend-multiply"
+      >
+        <g transform={groupTransform}>{children}</g>
+      </svg>
+
+      {/* Pass 2: Luminance-reactive stamped gold foil weaving through engraving & vellum */}
+      <svg
+        viewBox="0 0 80 80"
+        preserveAspectRatio="xMidYMid meet"
+        aria-hidden="true"
+        className="rr-foil-wireframe-gold pointer-events-none absolute inset-0 z-10 h-full w-full opacity-[0.76] mix-blend-overlay"
+        style={{ '--foil-stroke': `url(#${goldGradId})` } as React.CSSProperties}
+      >
+        <defs>
+          <linearGradient id={goldGradId} gradientUnits="userSpaceOnUse" x1="8" y1="6" x2="72" y2="74">
+            <stop offset="0%" stopColor="#FFF2C6" />
+            <stop offset="28%" stopColor="#C89B54" />
+            <stop offset="52%" stopColor="#FFF6D8" />
+            <stop offset="78%" stopColor="#B8873B" />
+            <stop offset="100%" stopColor="#F8E2A4" />
+          </linearGradient>
+        </defs>
+        <g transform={groupTransform}>{children}</g>
+      </svg>
+
+      {/* Pass 3: Whisper-light top specular glint catching dark ink & crosshatching */}
+      <svg
+        viewBox="0 0 80 80"
+        preserveAspectRatio="xMidYMid meet"
+        aria-hidden="true"
+        className="rr-foil-wireframe-sheen pointer-events-none absolute inset-0 z-10 h-full w-full -translate-x-[0.25px] -translate-y-[0.25px] opacity-[0.28] mix-blend-screen"
+        style={{ '--foil-stroke': `url(#${sheenGradId})` } as React.CSSProperties}
+      >
+        <defs>
+          <linearGradient id={sheenGradId} gradientUnits="userSpaceOnUse" x1="6" y1="10" x2="74" y2="70">
+            <stop offset="0%" stopColor="#F7DC94" stopOpacity="0.1" />
+            <stop offset="32%" stopColor="#FFF6D6" stopOpacity="0.95" />
+            <stop offset="54%" stopColor="#E6C070" stopOpacity="0.22" />
+            <stop offset="78%" stopColor="#FFF8DF" stopOpacity="0.9" />
+            <stop offset="100%" stopColor="#D4A64A" stopOpacity="0.15" />
+          </linearGradient>
+        </defs>
+        <g transform={groupTransform}>{children}</g>
+      </svg>
+    </>
+  );
+};
+
 /**
  * Cohesive antique woodcut Tarot illustration panel matching the deck's engraved court style.
  * Major Arcana sit inside bespoke solar/lunar gothic woodcut plates; Minor Courts use the
@@ -1102,15 +1225,20 @@ export const TarotIllustration: React.FC<{ card: PlayingCard }> = ({ card }) => 
           }
         >
           {!imgError ? (
-            <img
-              src={courtArt.src}
-              alt={card.name}
-              loading={imageLoading}
-              decoding="async"
-              referrerPolicy="no-referrer"
-              onError={() => setImgError(true)}
-              className={`h-full w-full ${courtArt.fitClass} mix-blend-multiply select-none pointer-events-none`}
-            />
+            <>
+              <img
+                src={courtArt.src}
+                alt={card.name}
+                loading={imageLoading}
+                decoding="async"
+                referrerPolicy="no-referrer"
+                onError={() => setImgError(true)}
+                className={`h-full w-full ${courtArt.fitClass} mix-blend-multiply select-none pointer-events-none`}
+              />
+              <TarotFoilHairlineOverlay scale={1.18}>
+                {renderSuitWireframe(card.suit)}
+              </TarotFoilHairlineOverlay>
+            </>
           ) : (
             <div className="flex h-full w-full items-center justify-center">
               <TarotSuitEmblem suit={card.suit} className="h-14 w-14" />
@@ -1137,7 +1265,10 @@ export const TarotIllustration: React.FC<{ card: PlayingCard }> = ({ card }) => 
               onError={() => setImgError(true)}
               className={`${aceArt.className} mix-blend-multiply select-none pointer-events-none`}
             />
-            <div className="pointer-events-none absolute inset-[3px] rounded-[3px] border border-[#B88D42]/45" />
+            <TarotFoilHairlineOverlay scale={1.24}>
+              {renderSuitWireframe(card.suit)}
+            </TarotFoilHairlineOverlay>
+            <div className="pointer-events-none absolute inset-[3px] z-20 rounded-[3px] border border-[#B88D42]/45" />
           </div>
         );
       }
@@ -1232,19 +1363,24 @@ export const TarotIllustration: React.FC<{ card: PlayingCard }> = ({ card }) => 
         />
       )}
       {characterPlate && !imgError ? (
-        <div
-          className={`pointer-events-none absolute left-1/2 -translate-x-1/2 -translate-y-1/2 overflow-hidden ${characterPlate.windowClassName}`}
-        >
-          <img
-            src={characterPlate.src}
-            alt=""
-            aria-hidden="true"
-            loading={imageLoading}
-            decoding="async"
-            referrerPolicy="no-referrer"
-            className={`${characterPlate.imgClassName} mix-blend-multiply select-none pointer-events-none`}
-          />
-        </div>
+        <>
+          <div
+            className={`pointer-events-none absolute left-1/2 -translate-x-1/2 -translate-y-1/2 overflow-hidden mix-blend-multiply ${characterPlate.windowClassName}`}
+          >
+            <img
+              src={characterPlate.src}
+              alt=""
+              aria-hidden="true"
+              loading={imageLoading}
+              decoding="async"
+              referrerPolicy="no-referrer"
+              className={`${characterPlate.imgClassName} select-none pointer-events-none`}
+            />
+          </div>
+          <TarotFoilHairlineOverlay scale={1.32}>
+            {renderMajorEmblem(card.numericValue)}
+          </TarotFoilHairlineOverlay>
+        </>
       ) : (
         /* Double-inked woodcut medallion seal & bold esoteric emblem seated inside the open cathedral window */
         <div

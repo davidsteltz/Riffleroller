@@ -1929,6 +1929,154 @@ class TactileSoundEngine {
       cleanup();
     }, 6600);
   }
+
+  /**
+   * Triumphant Da Vinci parlor finale audio: whistling firework ascents, warm aerial
+   * gunpowder booms with stereo golden crackle tails, and a rich brass chime fanfare.
+   */
+  public playChampionFireworks() {
+    const ctx = this.ensureContext();
+    if (!ctx || !this.linenNoiseBuffer || !this.crispNoiseBuffer) return;
+
+    const now = ctx.currentTime;
+    const master = ctx.createGain();
+    master.gain.setValueAtTime(0.92, now);
+    const cleanup = this.routeBinaural(ctx, master, 0, 0.96);
+
+    // 1. Warm triumphant brass & bell fanfare chord progression (D4 -> A4 -> D5 bloom)
+    const fanfareNotes: Array<{ at: number; freqs: number[]; dur: number; peak: number }> = [
+      { at: 0.04, freqs: [293.66, 440.0], dur: 0.36, peak: 0.085 },
+      { at: 0.24, freqs: [369.99, 554.37], dur: 0.38, peak: 0.09 },
+      { at: 0.45, freqs: [440.0, 587.33], dur: 0.44, peak: 0.095 },
+      { at: 0.68, freqs: [293.66, 369.99, 440.0, 587.33, 880.0], dur: 1.85, peak: 0.11 },
+    ];
+
+    fanfareNotes.forEach(({ at, freqs, dur, peak }) => {
+      const t0 = now + at;
+      const bus = ctx.createGain();
+      bus.gain.setValueAtTime(0.0001, t0);
+      bus.gain.linearRampToValueAtTime(peak, t0 + 0.04);
+      bus.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(2400, t0);
+      lp.frequency.exponentialRampToValueAtTime(1400, t0 + dur);
+      bus.connect(lp);
+      lp.connect(master);
+
+      freqs.forEach((f, idx) => {
+        const osc = ctx.createOscillator();
+        osc.type = idx % 2 === 0 ? 'triangle' : 'sine';
+        osc.frequency.setValueAtTime(f * 0.992, t0);
+        osc.frequency.exponentialRampToValueAtTime(f, t0 + 0.045);
+        const og = ctx.createGain();
+        og.gain.setValueAtTime(idx === 0 ? 0.42 : 0.26 / Math.sqrt(idx + 1), t0);
+        osc.connect(og);
+        og.connect(bus);
+        osc.start(t0);
+        osc.stop(t0 + dur + 0.04);
+      });
+    });
+
+    // 2. Staggered aerial rockets: whistle up -> chest boom -> crackling shimmer stars
+    const rockets: Array<{ launchAt: number; pan: number; pitch: number }> = [
+      { launchAt: 0.1, pan: -0.52, pitch: 1.0 },
+      { launchAt: 0.72, pan: 0.48, pitch: 1.14 },
+      { launchAt: 1.38, pan: -0.15, pitch: 0.92 },
+      { launchAt: 2.1, pan: 0.28, pitch: 1.08 },
+    ];
+
+    rockets.forEach(({ launchAt, pan, pitch }, idx) => {
+      const tLaunch = now + launchAt;
+      const tBurst = tLaunch + 0.34;
+      const rGain = ctx.createGain();
+      rGain.gain.setValueAtTime(0.95, tLaunch);
+      const rClean = this.routeBinaural(ctx, rGain, pan, 0.95);
+
+      // Whistling skyrocket ascent
+      const whistle = ctx.createOscillator();
+      whistle.type = 'sine';
+      whistle.frequency.setValueAtTime(420 * pitch, tLaunch);
+      whistle.frequency.exponentialRampToValueAtTime(1280 * pitch, tBurst - 0.02);
+      const wg = ctx.createGain();
+      wg.gain.setValueAtTime(0.0001, tLaunch);
+      wg.gain.linearRampToValueAtTime(0.028, tLaunch + 0.06);
+      wg.gain.exponentialRampToValueAtTime(0.0001, tBurst);
+      whistle.connect(wg);
+      wg.connect(rGain);
+      whistle.start(tLaunch);
+      whistle.stop(tBurst + 0.02);
+
+      // Aerial shell low-end thump
+      const boom = ctx.createOscillator();
+      boom.type = 'sine';
+      boom.frequency.setValueAtTime(102 * pitch, tBurst);
+      boom.frequency.exponentialRampToValueAtTime(36, tBurst + 0.26);
+      const boomG = ctx.createGain();
+      boomG.gain.setValueAtTime(0.0001, tBurst);
+      boomG.gain.linearRampToValueAtTime(0.18, tBurst + 0.012);
+      boomG.gain.exponentialRampToValueAtTime(0.0001, tBurst + 0.34);
+      boom.connect(boomG);
+      boomG.connect(rGain);
+      boom.start(tBurst);
+      boom.stop(tBurst + 0.38);
+
+      // Broad gunpowder burst bloom
+      const burstSrc = ctx.createBufferSource();
+      burstSrc.buffer = this.linenNoiseBuffer!;
+      const burstBp = ctx.createBiquadFilter();
+      burstBp.type = 'bandpass';
+      burstBp.frequency.setValueAtTime(840, tBurst);
+      burstBp.frequency.exponentialRampToValueAtTime(240, tBurst + 0.45);
+      burstBp.Q.setValueAtTime(0.75, tBurst);
+      const burstG = ctx.createGain();
+      burstG.gain.setValueAtTime(0.0001, tBurst);
+      burstG.gain.linearRampToValueAtTime(0.14, tBurst + 0.016);
+      burstG.gain.exponentialRampToValueAtTime(0.0001, tBurst + 0.48);
+      burstSrc.connect(burstBp);
+      burstBp.connect(burstG);
+      burstG.connect(rGain);
+      burstSrc.start(tBurst, (idx * 0.27) % 1.1, 0.52);
+
+      // Shimmering glitter crackle sparks
+      for (let s = 0; s < 5; s += 1) {
+        const ts = tBurst + 0.14 + s * 0.085;
+        const crk = ctx.createBufferSource();
+        crk.buffer = this.crispNoiseBuffer!;
+        const crkHp = ctx.createBiquadFilter();
+        crkHp.type = 'bandpass';
+        crkHp.frequency.setValueAtTime(2600 + s * 620, ts);
+        crkHp.Q.setValueAtTime(2.6, ts);
+        const crkG = ctx.createGain();
+        crkG.gain.setValueAtTime(0.0001, ts);
+        crkG.gain.linearRampToValueAtTime(0.042 - s * 0.005, ts + 0.005);
+        crkG.gain.exponentialRampToValueAtTime(0.0001, ts + 0.075);
+        crk.connect(crkHp);
+        crkHp.connect(crkG);
+        crkG.connect(rGain);
+        crk.start(ts, ((idx + s) * 0.13) % 0.65, 0.09);
+      }
+
+      window.setTimeout(() => {
+        try {
+          rGain.disconnect();
+        } catch {
+          // Ignore
+        }
+        rClean();
+      }, (launchAt + 1.6) * 1000);
+    });
+
+    window.setTimeout(() => {
+      try {
+        master.disconnect();
+      } catch {
+        // Ignore
+      }
+      cleanup();
+    }, 4500);
+  }
 }
 
 export const soundEngine = new TactileSoundEngine();

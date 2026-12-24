@@ -134,8 +134,8 @@ export const CourtPortraitFrame: React.FC<CourtPortraitFrameProps> = ({
         )}
       </svg>
 
-      {/* Original character portrait (untouched illustration, blended cleanly onto the textured ground) */}
-      <div className="relative z-[1] h-full w-full overflow-hidden">
+      {/* Original character portrait (no z-index isolation so mix-blend-multiply blends straight onto the crosshatching & arch) */}
+      <div className="relative h-full w-full overflow-hidden">
         {children}
       </div>
 

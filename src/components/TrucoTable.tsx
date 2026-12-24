@@ -54,6 +54,7 @@ import { hapticsEngine } from '../engine/hapticsEngine';
 import { loadTrucoSession, saveTrucoSession } from '../engine/sessionStorage';
 import { CardBackArt, CardFacePlate } from './CardVisual';
 import { TableFrame } from './TableFrame';
+import { ChampionFireworksBanner } from './ChampionFireworksBanner';
 
 interface TrucoTableProps {
   isActive: boolean;
@@ -216,11 +217,21 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
   const [peekCardId, setPeekCardId] = useState<string | null>(null);
   const [gamepadCardIdx, setGamepadCardIdx] = useState<number>(0);
   const [actionBusy, setActionBusy] = useState(false);
+  const [championBannerOpen, setChampionBannerOpen] = useState(false);
   const peekTimerRef = useRef<number | null>(null);
   const peekConsumedRef = useRef(false);
   const calloutTimerRef = useRef<number | null>(null);
   const dragCleanupRef = useRef<(() => void) | null>(null);
   const suppressCardClickRef = useRef(false);
+  const lastCelebratedMatchKeyRef = useRef<string | null>(
+    (() => {
+      const s = initialSavedTrucoRef.current?.state;
+      if (s && s.phase === 'match_complete') {
+        return `solo-${s.handNumber}-${s.scores.us}-${s.scores.them}`;
+      }
+      return null;
+    })()
+  );
 
   useEffect(() => {
     return () => {
@@ -242,6 +253,22 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
   const oppTeam: TrucoTeam = myTeam === 'us' ? 'them' : 'us';
   const callouts = isLive && liveRoom ? liveRoom.publicState.callouts : soloCallouts;
   const livePhase = isLive && liveRoom ? liveRoom.publicState.phase : state.phase;
+
+  // Trigger dramatic Grand Champion fireworks banner when Truco target score is reached
+  useEffect(() => {
+    if (state.phase !== 'match_complete') {
+      setChampionBannerOpen(false);
+      return;
+    }
+    const key = `${isLive ? liveRoomCode ?? 'live' : 'solo'}-${state.handNumber}-${state.scores.us}-${state.scores.them}`;
+    if (lastCelebratedMatchKeyRef.current === key) return;
+    lastCelebratedMatchKeyRef.current = key;
+    if (!isActive) return;
+
+    soundEngine.playChampionFireworks();
+    hapticsEngine.pulseBridgeSnap();
+    setChampionBannerOpen(true);
+  }, [isActive, isLive, liveRoomCode, state.handNumber, state.phase, state.scores.them, state.scores.us]);
 
   const flashSoloCallout = useCallback((seat: TrucoSeat, text: string) => {
     setSoloCallouts((prev) => ({ ...prev, [seat]: text }));
@@ -1369,6 +1396,38 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
           )}
         </div>
       </TableFrame>
+
+      <ChampionFireworksBanner
+        visible={championBannerOpen && state.phase === 'match_complete'}
+        gameTitle="Truco Argentino"
+        eyebrow={`Truco · First to ${state.options.targetScore} Tantos`}
+        headline={
+          state.matchWinner === myTeam
+            ? `${myTeamLabel} Win the Match!`
+            : `${oppTeamLabel} Win the Match`
+        }
+        subtitle={state.lastHandSummary?.reason}
+        isPlayerVictory={state.matchWinner === myTeam}
+        standings={[
+          {
+            label: myTeamLabel,
+            scoreText: `${myTeamScore} tantos`,
+            detail: state.matchWinner === myTeam ? 'Match Champion' : `Target ${state.options.targetScore}`,
+            isChampion: state.matchWinner === myTeam,
+            isYou: true,
+          },
+          {
+            label: oppTeamLabel,
+            scoreText: `${oppTeamScore} tantos`,
+            detail: state.matchWinner === oppTeam ? 'Match Champion' : `Target ${state.options.targetScore}`,
+            isChampion: state.matchWinner === oppTeam,
+          },
+        ]}
+        canStartNewMatch={(!isLive || isLiveHost) && !actionBusy}
+        newMatchLabel="New Match"
+        onNewMatch={() => void dispatchAction({ kind: 'rematch' })}
+        onDismiss={() => setChampionBannerOpen(false)}
+      />
     </div>
   );
 };

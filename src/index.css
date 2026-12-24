@@ -1027,6 +1027,85 @@ html[data-desktop-fullscreen="true"] .rr-top-header {
   padding-top: max(env(safe-area-inset-top, 0px), 28px);
 }
 
+/* Stamped-in antique gold hairline foil overlay for bespoke Tarot plates */
+.rr-foil-wireframe-deboss :is(path, circle, ellipse, rect, polygon, line):not([stroke="none"]) {
+  fill: none !important;
+  fill-opacity: 0 !important;
+  stroke: #1c1208 !important;
+  stroke-width: 1px !important;
+  stroke-linecap: round !important;
+  stroke-linejoin: round !important;
+  vector-effect: non-scaling-stroke;
+}
+
+.rr-foil-wireframe-gold :is(path, circle, ellipse, rect, polygon, line):not([stroke="none"]) {
+  fill: none !important;
+  fill-opacity: 0 !important;
+  stroke: var(--foil-stroke) !important;
+  stroke-width: 0.9px !important;
+  stroke-linecap: round !important;
+  stroke-linejoin: round !important;
+  vector-effect: non-scaling-stroke;
+}
+
+.rr-foil-wireframe-sheen :is(path, circle, ellipse, rect, polygon, line):not([stroke="none"]) {
+  fill: none !important;
+  fill-opacity: 0 !important;
+  stroke: var(--foil-stroke) !important;
+  stroke-width: 0.72px !important;
+  stroke-linecap: round !important;
+  stroke-linejoin: round !important;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Zero-JS compositor-thread scroll glint so each Tarot card's embossed gold wireframe catches the light */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes rr-foil-view-glint {
+      0% {
+        opacity: 0.16;
+        transform: translate3d(-0.35px, -0.3px, 0);
+      }
+      46% {
+        opacity: 0.46;
+        transform: translate3d(-0.1px, -0.1px, 0);
+      }
+      64% {
+        opacity: 0.34;
+        transform: translate3d(0.14px, 0.1px, 0);
+      }
+      100% {
+        opacity: 0.16;
+        transform: translate3d(0.35px, 0.3px, 0);
+      }
+    }
+
+    @keyframes rr-foil-view-deboss {
+      0% {
+        opacity: 0.16;
+      }
+      48% {
+        opacity: 0.29;
+      }
+      100% {
+        opacity: 0.16;
+      }
+    }
+
+    .rr-foil-wireframe-sheen {
+      animation: rr-foil-view-glint linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 100%;
+    }
+
+    .rr-foil-wireframe-deboss {
+      animation: rr-foil-view-deboss linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 100%;
+    }
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

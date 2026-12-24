@@ -84,6 +84,7 @@ import { SurfaceTexture } from './components/SurfaceTexture';
 import { RifflerollerWordmark } from './components/RifflerollerWordmark';
 import { ParlorFoyer, type FoyerDestination } from './components/ParlorFoyer';
 import { FoyerAtmosphere } from './components/FoyerAtmosphere';
+import { ParlorAmbientLight } from './components/ParlorAmbientLight';
 import { FooterImprint } from './components/FooterAlmanacDateline';
 import { createNavHeadroomState, stepNavHeadroom } from './engine/navHeadroom';
 import { useGamepadInput, type GamepadAnalogFrame } from './hooks/useGamepadInput';
@@ -1566,6 +1567,8 @@ export default function App() {
     >
       {/* Persistent lamplit parlor smoke & shimmering gilt dust motes across every room */}
       <FoyerAtmosphere room={route === 'privacy' ? 'foyer' : route} />
+      {/* GPU-composited raking parlor light & metallic foil sheen that shifts as you scroll */}
+      <ParlorAmbientLight room={route === 'privacy' ? 'foyer' : route} />
 
       {route === 'foyer' && (
         <ParlorFoyer

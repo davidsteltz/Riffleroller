@@ -62,6 +62,7 @@ import {
 } from '../engine/sessionStorage';
 import { SteamTrainCelebration } from './SteamTrainCelebration';
 import { MexicanTrainTrack, type MtTrackLayout } from './MexicanTrainTrack';
+import { ChampionFireworksBanner } from './ChampionFireworksBanner';
 
 const MT_TRACK_LAYOUT_STORAGE_KEY = 'riffleroller-mt-track-layout-v1';
 
@@ -161,6 +162,8 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
     roundNumber: number;
     isMatchComplete: boolean;
   } | null>(null);
+  const [championBannerOpen, setChampionBannerOpen] = useState(false);
+  const pendingChampionAfterTrainRef = useRef(false);
   const lastCelebratedKeyRef = useRef<string | null>(
     (() => {
       const s = initialSavedMtRef.current?.state;
@@ -172,6 +175,15 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
         s.lastRoundSummary.winnerSeat
       ) {
         return `solo-r${s.roundNumber}-${s.lastRoundSummary.winnerSeat}`;
+      }
+      return null;
+    })()
+  );
+  const lastCelebratedMatchKeyRef = useRef<string | null>(
+    (() => {
+      const s = initialSavedMtRef.current?.state;
+      if (s && s.phase === 'match_complete') {
+        return `solo-match-${s.roundNumber}-${s.enginePip}`;
       }
       return null;
     })()
@@ -724,12 +736,38 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
     const winnerLabel = seatDisplayName(summary.winnerSeat);
     soundEngine.playSteamTrainCelebration();
     hapticsEngine.pulseDominoSnap();
+    if (state.phase === 'match_complete') {
+      pendingChampionAfterTrainRef.current = true;
+    }
     setCelebration({
       winnerName: winnerLabel,
       roundNumber: state.roundNumber,
       isMatchComplete: state.phase === 'match_complete',
     });
   }, [isActive, isLive, liveRoom?.roomCode, seatDisplayName, state.lastRoundSummary, state.phase, state.roundNumber]);
+
+  // Trigger dramatic Grand Champion fireworks banner when full match finishes
+  useEffect(() => {
+    if (state.phase !== 'match_complete') {
+      pendingChampionAfterTrainRef.current = false;
+      setChampionBannerOpen(false);
+      return;
+    }
+    const matchKey = `${isLive ? liveRoom?.roomCode ?? 'live' : 'solo'}-match-${state.roundNumber}-${state.enginePip}`;
+    if (lastCelebratedMatchKeyRef.current === matchKey) return;
+    lastCelebratedMatchKeyRef.current = matchKey;
+    if (!isActive) return;
+
+    // If round ended with a train celebration, wait until the user dismisses it;
+    // if the final round was blocked, launch fireworks immediately.
+    if (!state.lastRoundSummary || state.lastRoundSummary.blocked || !state.lastRoundSummary.winnerSeat) {
+      soundEngine.playChampionFireworks();
+      hapticsEngine.pulseDominoClack();
+      setChampionBannerOpen(true);
+    } else {
+      pendingChampionAfterTrainRef.current = true;
+    }
+  }, [isActive, isLive, liveRoom?.roomCode, state.enginePip, state.lastRoundSummary, state.phase, state.roundNumber]);
 
   const handPipSum = getMtHandPipTotal(myHand, state.options.doubleBlankFifty);
   const canPassNow = isMyTurn && (state.hasDrawnThisTurn || state.boneyardCount === 0);
@@ -1384,7 +1422,41 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
         winnerName={celebration?.winnerName ?? ''}
         roundNumber={celebration?.roundNumber ?? state.roundNumber}
         isMatchComplete={celebration?.isMatchComplete}
-        onDismiss={() => setCelebration(null)}
+        onDismiss={() => {
+          setCelebration(null);
+          if (pendingChampionAfterTrainRef.current && state.phase === 'match_complete') {
+            pendingChampionAfterTrainRef.current = false;
+            soundEngine.playChampionFireworks();
+            hapticsEngine.pulseDominoClack();
+            setChampionBannerOpen(true);
+          }
+        }}
+      />
+
+      <ChampionFireworksBanner
+        visible={championBannerOpen && state.phase === 'match_complete'}
+        gameTitle="Mexican Train"
+        eyebrow={`Grand Finale · Terminus Reached (${state.roundNumber} Rounds)`}
+        headline={
+          leaders.length === 1
+            ? `${seatDisplayName(leaders[0])} ${leaders[0] === perspectiveSeat ? 'Win' : 'Wins'} the Match!`
+            : `Co-Champions: ${leaders.map((s) => seatDisplayName(s)).join(' & ')}`
+        }
+        subtitle="Lowest cumulative score across the full engine line claims the laurel crown."
+        isPlayerVictory={leaders.includes(perspectiveSeat)}
+        standings={[...MT_SEAT_ORDER]
+          .sort((a, b) => state.scores[a] - state.scores[b])
+          .map((seat) => ({
+            label: seatDisplayName(seat),
+            scoreText: `${state.scores[seat]} pts`,
+            detail: leaders.includes(seat) ? 'Lowest Tally · Champion' : 'Final Ledger',
+            isChampion: leaders.includes(seat),
+            isYou: seat === perspectiveSeat,
+          }))}
+        canStartNewMatch={!isLive || isHost}
+        newMatchLabel="Start New Match"
+        onNewMatch={() => void handleAdvanceRoundOrNewMatch()}
+        onDismiss={() => setChampionBannerOpen(false)}
       />
     </div>
   );

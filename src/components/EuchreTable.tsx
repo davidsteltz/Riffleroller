@@ -54,6 +54,7 @@ import { useDialogFocus } from '../hooks/useDialogFocus';
 import { CardBackArt, CardFacePlate, EuchreSuitGlyph } from './CardVisual';
 import { EuchreSummaryPlaque } from './EuchreSummaryPlaque';
 import { TableFrame } from './TableFrame';
+import { ChampionFireworksBanner } from './ChampionFireworksBanner';
 
 interface EuchreTableProps {
   isActive: boolean;
@@ -200,12 +201,16 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
   const [draggingCardId, setDraggingCardId] = useState<string | null>(null);
   const [trickDropHover, setTrickDropHover] = useState(false);
   const [peekCardId, setPeekCardId] = useState<string | null>(null);
+  const [championBannerOpen, setChampionBannerOpen] = useState(false);
 
   const lastLoggedHandRef = useRef<string | null>(null);
   const lastHostStepKeyRef = useRef<string | null>(null);
   const lastLiveSoundVersionRef = useRef<number>(0);
   const lastHistoryMatchIdRef = useRef<string | null>(null);
   const lastHandOrderKeyRef = useRef<string | null>(null);
+  const lastCelebratedMatchKeyRef = useRef<string | null>(
+    soloState.phase === 'match_complete' ? soloState.matchId : null
+  );
   const rulesModalRef = useRef<HTMLDivElement | null>(null);
   const handContainerRef = useRef<HTMLDivElement | null>(null);
   const trickArenaRef = useRef<HTMLDivElement | null>(null);
@@ -267,6 +272,21 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
     }
     return soloState;
   }, [isLiveMode, liveRoom, liveSeatDocs, soloState]);
+
+  // Trigger dramatic Grand Champion fireworks banner when Euchre match completes
+  useEffect(() => {
+    if (state.phase !== 'match_complete') {
+      setChampionBannerOpen(false);
+      return;
+    }
+    if (lastCelebratedMatchKeyRef.current === state.matchId) return;
+    lastCelebratedMatchKeyRef.current = state.matchId;
+    if (!isActive) return;
+
+    soundEngine.playChampionFireworks();
+    hapticsEngine.pulseBridgeSnap();
+    setChampionBannerOpen(true);
+  }, [isActive, state.matchId, state.phase]);
 
   const seatCallouts = useMemo(() => {
     if (isLiveMode && liveRoom) {
@@ -2411,6 +2431,38 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
           </div>
         </div>
       )}
+
+      <ChampionFireworksBanner
+        visible={championBannerOpen && state.phase === 'match_complete'}
+        gameTitle="Euchre"
+        eyebrow={`Euchre · First to ${state.options.targetScore} Points`}
+        headline={
+          state.matchWinner === myTeam
+            ? `${myTeamLabel} Win the Match!`
+            : `${oppTeamLabel} Win the Match`
+        }
+        subtitle={state.lastHandSummary?.detail}
+        isPlayerVictory={state.matchWinner === myTeam}
+        standings={[
+          {
+            label: myTeamLabel,
+            scoreText: `${state.scores[myTeam]} pts`,
+            detail: state.matchWinner === myTeam ? 'Parlor Champions' : `Target ${state.options.targetScore}`,
+            isChampion: state.matchWinner === myTeam,
+            isYou: true,
+          },
+          {
+            label: oppTeamLabel,
+            scoreText: `${state.scores[oppTeam]} pts`,
+            detail: state.matchWinner === oppTeam ? 'Parlor Champions' : `Target ${state.options.targetScore}`,
+            isChampion: state.matchWinner === oppTeam,
+          },
+        ]}
+        canStartNewMatch={!isLiveMode || isRoomHost}
+        newMatchLabel="Play New Match"
+        onNewMatch={handleNewMatch}
+        onDismiss={() => setChampionBannerOpen(false)}
+      />
     </div>
   );
 };

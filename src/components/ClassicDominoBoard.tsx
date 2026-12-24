@@ -33,6 +33,7 @@ import {
 } from '../engine/sessionStorage';
 import { soundEngine } from '../engine/soundEngine';
 import { hapticsEngine } from '../engine/hapticsEngine';
+import { ChampionFireworksBanner } from './ChampionFireworksBanner';
 
 interface ClassicDominoBoardProps {
   isActive: boolean;
@@ -98,19 +99,35 @@ export const ClassicDominoBoard: React.FC<ClassicDominoBoardProps> = ({
   const [dragGhostPos, setDragGhostPos] = useState<{ x: number; y: number; tile: DominoTileSpec } | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [targetArmIdx, setTargetArmIdx] = useState(0);
+  const [championBannerOpen, setChampionBannerOpen] = useState(false);
 
   const botTimerRef = useRef<number | null>(null);
   const dragCleanupRef = useRef<(() => void) | null>(null);
   const suppressClickRef = useRef(false);
   const prevModeRef = useRef<ClassicDominoMode>(mode);
   const prevSetIdRef = useRef<DominoSetId>(setId);
+  const lastCelebratedMatchKeyRef = useRef<string | null>(
+    (() => {
+      const s = initialRef.current?.saved?.state;
+      if (s && s.phase === 'match_complete') {
+        return `${s.mode}-r${s.roundNumber}-${s.scores.south}-${s.scores.north}`;
+      }
+      return null;
+    })()
+  );
 
   // Switch cleanly between Draw, Block, and All Fives while preserving each mode's saved game
   useEffect(() => {
     if (prevModeRef.current !== mode) {
       prevModeRef.current = mode;
       const saved = loadClassicDominoSession(mode);
-      setState(saved?.state ?? createClassicDominoMatch(mode, setId));
+      const nextState = saved?.state ?? createClassicDominoMatch(mode, setId);
+      lastCelebratedMatchKeyRef.current =
+        nextState.phase === 'match_complete'
+          ? `${nextState.mode}-r${nextState.roundNumber}-${nextState.scores.south}-${nextState.scores.north}`
+          : null;
+      setChampionBannerOpen(false);
+      setState(nextState);
       setCustomHandOrder(saved?.customHandOrder ?? []);
       setSelectedTileId(null);
       setActionError(null);
@@ -132,6 +149,22 @@ export const ClassicDominoBoard: React.FC<ClassicDominoBoardProps> = ({
   useEffect(() => {
     saveClassicDominoSession({ state, customHandOrder });
   }, [state, customHandOrder]);
+
+  // Trigger dramatic Grand Champion fireworks banner when target match score is reached
+  useEffect(() => {
+    if (state.phase !== 'match_complete') {
+      setChampionBannerOpen(false);
+      return;
+    }
+    const key = `${state.mode}-r${state.roundNumber}-${state.scores.south}-${state.scores.north}`;
+    if (lastCelebratedMatchKeyRef.current === key) return;
+    lastCelebratedMatchKeyRef.current = key;
+    if (!isActive) return;
+
+    soundEngine.playChampionFireworks();
+    hapticsEngine.pulseDominoClack();
+    setChampionBannerOpen(true);
+  }, [isActive, state.mode, state.phase, state.roundNumber, state.scores.north, state.scores.south]);
 
   useEffect(() => {
     return () => {
@@ -857,6 +890,50 @@ export const ClassicDominoBoard: React.FC<ClassicDominoBoardProps> = ({
           />
         </div>
       )}
+
+      {(() => {
+        const classicMatchWinner =
+          state.scores.south > state.scores.north
+            ? 'south'
+            : state.scores.north > state.scores.south
+              ? 'north'
+              : null;
+        return (
+          <ChampionFireworksBanner
+            visible={championBannerOpen && state.phase === 'match_complete'}
+            gameTitle={getClassicModeLabel(state.mode)}
+            eyebrow={`${getClassicModeLabel(state.mode)} · First to ${state.targetScore} pts`}
+            headline={
+              classicMatchWinner === 'south'
+                ? 'You Win the Match!'
+                : classicMatchWinner === 'north'
+                  ? `${CLASSIC_SEAT_META.north.name} Wins the Match`
+                  : 'Match Tied!'
+            }
+            subtitle={state.lastRoundSummary?.reason}
+            isPlayerVictory={classicMatchWinner === 'south'}
+            standings={[
+              {
+                label: 'You',
+                scoreText: `${state.scores.south} pts`,
+                detail: classicMatchWinner === 'south' ? 'Match Champion' : `Target ${state.targetScore}`,
+                isChampion: classicMatchWinner === 'south',
+                isYou: true,
+              },
+              {
+                label: CLASSIC_SEAT_META.north.name,
+                scoreText: `${state.scores.north} pts`,
+                detail: classicMatchWinner === 'north' ? 'Match Champion' : `Target ${state.targetScore}`,
+                isChampion: classicMatchWinner === 'north',
+              },
+            ]}
+            canStartNewMatch
+            newMatchLabel="Play New Match"
+            onNewMatch={handleNewMatch}
+            onDismiss={() => setChampionBannerOpen(false)}
+          />
+        );
+      })()}
     </div>
   );
 };
