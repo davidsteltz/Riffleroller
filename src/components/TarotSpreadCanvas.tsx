@@ -199,7 +199,7 @@ export const TarotSpreadCanvas: React.FC<TarotSpreadCanvasProps> = ({
         className={`flex flex-col items-center justify-center rounded-[12px] border border-dashed border-[#C89B54]/30 bg-[#0A0D16]/44 backdrop-blur-xs px-2 text-center ${
           compact
             ? 'h-[146px] w-[104px]'
-            : 'h-[208px] w-[148px] sm:h-[222px] sm:w-[158px]'
+            : 'h-[222px] w-[158px] sm:h-[262px] sm:w-[186px] lg:h-[302px] lg:w-[214px] xl:h-[327px] xl:w-[232px]'
         }`}
       >
         <span className={`font-display text-[#D8BE87]/75 ${compact ? 'text-base' : 'text-lg'}`}>

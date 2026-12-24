@@ -1708,7 +1708,7 @@ export default function App() {
         }`}
         style={{ backgroundColor: activeTheme.headerBg }}
       >
-        <div className="mx-auto grid max-w-[1380px] grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 py-2.5 sm:px-6">
+        <div className="mx-auto grid max-w-[1560px] grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 py-2.5 sm:px-6 xl:px-8">
           <a
             href="#/foyer"
             onClick={(e) => {
@@ -1764,7 +1764,7 @@ export default function App() {
       </header>
 
       {/* Main Tabletop Workspace — all tables stay mounted so switching views preserves state */}
-      <main id="tabletop" tabIndex={-1} className="relative z-20 mx-auto max-w-[1380px] px-3 py-3 sm:px-6 sm:py-4 focus:outline-none">
+      <main id="tabletop" tabIndex={-1} className="relative z-20 mx-auto max-w-[1560px] px-3 py-3 sm:px-6 sm:py-4 xl:px-8 focus:outline-none">
         <div className={mode === 'cards' ? '' : 'hidden'} aria-hidden={route !== 'table' || mode !== 'cards'}>
           <CardTable
             isActive={route === 'table' && mode === 'cards'}
@@ -1867,7 +1867,7 @@ export default function App() {
       </main>
 
       {/* Quiet Accessible Footer with Keyboard Guide & Pressmark */}
-      <footer className="relative z-10 mx-auto max-w-[1380px] border-t border-[#FAF7F0]/10 px-3 py-4 sm:px-6">
+      <footer className="relative z-10 mx-auto max-w-[1560px] border-t border-[#FAF7F0]/10 px-3 py-4 sm:px-6 xl:px-8">
         <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-[#DCE6E0]">
           <span>Keyboard: ← / → part · Q / E (J / L) thumbs · S / ↓ both · Shift fine · Space bridge · Enter draw or roll · F flip · R reset</span>
           <div className="flex flex-wrap items-center gap-3">

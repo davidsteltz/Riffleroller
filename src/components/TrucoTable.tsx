@@ -158,6 +158,61 @@ const TRUCO_HIERARCHY = [
   { rank: '6 → 5 → 4', label: 'Low cards (4 weakest)', power: '12–14th' },
 ];
 
+type TrucoViewportTier = 'mobile' | 'tablet' | 'desktop' | 'wide';
+
+function getTrucoViewportTier(): TrucoViewportTier {
+  if (typeof window === 'undefined') return 'wide';
+  if (window.matchMedia('(min-width: 1280px)').matches) return 'wide';
+  if (window.matchMedia('(min-width: 1024px)').matches) return 'desktop';
+  if (window.matchMedia('(min-width: 640px)').matches) return 'tablet';
+  return 'mobile';
+}
+
+function useTrucoViewportTier(): TrucoViewportTier {
+  const [tier, setTier] = useState<TrucoViewportTier>(getTrucoViewportTier);
+
+  useEffect(() => {
+    const mqs = [
+      window.matchMedia('(min-width: 640px)'),
+      window.matchMedia('(min-width: 1024px)'),
+      window.matchMedia('(min-width: 1280px)'),
+    ];
+    const sync = () => setTier(getTrucoViewportTier());
+    sync();
+    mqs.forEach((mq) => mq.addEventListener('change', sync));
+    return () => mqs.forEach((mq) => mq.removeEventListener('change', sync));
+  }, []);
+
+  return tier;
+}
+
+const ScaledTrucoFace: React.FC<{
+  card: PlayingCard;
+  scale: number;
+  className?: string;
+}> = ({ card, scale, className = '' }) => {
+  const width = Math.round(176 * scale);
+  const height = Math.round(248 * scale);
+
+  return (
+    <div
+      className={`relative shrink-0 select-none ${className}`}
+      style={{ width, height }}
+    >
+      <div
+        className="pointer-events-none origin-top-left"
+        style={{
+          width: 176,
+          height: 248,
+          transform: `scale(${scale})`,
+        }}
+      >
+        <CardFacePlate card={card} jumboIndex className="h-[248px] w-[176px]" />
+      </div>
+    </div>
+  );
+};
+
 export const TrucoTable: React.FC<TrucoTableProps> = ({
   isActive,
   tableTheme,
@@ -172,6 +227,23 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
   onLogEvent,
   registerGamepadActions,
 }) => {
+  const viewportTier = useTrucoViewportTier();
+  const handScale =
+    viewportTier === 'wide'
+      ? 1.18
+      : viewportTier === 'desktop'
+        ? 1.06
+        : viewportTier === 'tablet'
+          ? 0.86
+          : 0.64;
+  const trickScale =
+    viewportTier === 'wide'
+      ? 0.96
+      : viewportTier === 'desktop'
+        ? 0.86
+        : viewportTier === 'tablet'
+          ? 0.72
+          : 0.56;
   const isLive = Boolean(liveRoom && liveRoomCode);
   const myLiveSeat = useMemo(
     () =>
@@ -1037,7 +1109,7 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
               {/* Center Baza / Trick Stage (accepts mouse & touch dragged card drops when it is your turn) */}
               <div
                 data-truco-baza-zone="true"
-                className={`relative flex min-h-[168px] flex-col items-center justify-center gap-3 rounded-2xl border px-3 py-4 transition-all ${
+                className={`relative flex min-h-[172px] sm:min-h-[218px] lg:min-h-[256px] xl:min-h-[282px] flex-col items-center justify-center gap-3 rounded-2xl border px-3 py-4 sm:px-5 sm:py-5 transition-all ${
                   trickDropHover
                     ? 'border-[#F4D898] bg-[#C89B54]/20 ring-2 ring-[#F4D898]/85 shadow-[inset_0_0_28px_rgba(244,216,152,0.18)]'
                     : dragCardId && isMyTurn
@@ -1093,13 +1165,11 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
                             {getSeatLabel(play.seat)}
                           </span>
                           <div
-                            className={`relative h-[132px] w-[94px] overflow-hidden rounded-[8px] shadow-[0_12px_28px_rgba(0,0,0,0.48)] transition-transform ${
+                            className={`relative overflow-hidden rounded-[9px] shadow-[0_12px_28px_rgba(0,0,0,0.48)] transition-transform ${
                               isWinner ? 'scale-105 ring-2 ring-[#F4D898]' : 'ring-1 ring-[#FAF7F0]/20'
                             }`}
                           >
-                            <div className="origin-top-left scale-[0.534] h-[248px] w-[176px]">
-                              <CardFacePlate card={play.card} className="h-full w-full" />
-                            </div>
+                            <ScaledTrucoFace card={play.card} scale={trickScale} />
                           </div>
                         </div>
                       );
@@ -1290,7 +1360,7 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
                       zIndex: isPeeking ? 45 : 10 + idx,
                       touchAction: 'none',
                     }}
-                    className={`relative h-[154px] w-[110px] sm:h-[192px] sm:w-[136px] shrink-0 select-none overflow-hidden rounded-[10px] shadow-[0_14px_30px_rgba(0,0,0,0.52)] transition-transform duration-150 ${
+                    className={`relative shrink-0 select-none overflow-hidden rounded-[11px] shadow-[0_14px_30px_rgba(0,0,0,0.52)] transition-transform duration-150 ${
                       isDraggingThis
                         ? 'opacity-35 scale-95 cursor-grabbing'
                         : isMyTurn
@@ -1298,9 +1368,7 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
                           : 'opacity-90 ring-1 ring-[#FAF7F0]/18 cursor-grab active:cursor-grabbing'
                     }`}
                   >
-                    <div className="origin-top-left scale-[0.625] sm:scale-[0.773] h-[248px] w-[176px]">
-                      <CardFacePlate card={card} className="h-full w-full" />
-                    </div>
+                    <ScaledTrucoFace card={card} scale={handScale} />
                   </button>
                 );
               })}
@@ -1313,12 +1381,10 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
           {dragGhostPos && (
             <div
               aria-hidden="true"
-              className="pointer-events-none fixed z-50 h-[154px] w-[110px] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-[10px] shadow-[0_18px_36px_rgba(0,0,0,0.65)] ring-2 ring-[#F4D898]/85"
+              className="pointer-events-none fixed z-50 -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-[11px] shadow-[0_18px_36px_rgba(0,0,0,0.65)] ring-2 ring-[#F4D898]/85"
               style={{ left: dragGhostPos.x, top: dragGhostPos.y }}
             >
-              <div className="origin-top-left scale-[0.625] h-[248px] w-[176px]">
-                <CardFacePlate card={dragGhostPos.card} className="h-full w-full" />
-              </div>
+              <ScaledTrucoFace card={dragGhostPos.card} scale={handScale} />
             </div>
           )}
 

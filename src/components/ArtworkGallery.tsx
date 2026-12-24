@@ -279,24 +279,47 @@ function getTarotCourtNote(card: PlayingCard): string {
 const ScaledCardPlate: React.FC<{
   item: ExhibitionItem;
   scale?: number;
+  responsiveMode?: 'tile' | 'tile-compact' | 'lightbox';
   flipped?: boolean;
-}> = ({ item, scale = 1, flipped = false }) => {
+}> = ({ item, scale = 1, responsiveMode, flipped = false }) => {
   const width = Math.round(176 * scale);
   const height = Math.round(248 * scale);
 
+  const outerClass =
+    responsiveMode === 'tile'
+      ? 'h-[233px] w-[165px] sm:h-[258px] sm:w-[183px] xl:h-[288px] xl:w-[204px]'
+      : responsiveMode === 'tile-compact'
+        ? 'h-[213px] w-[151px] sm:h-[218px] sm:w-[155px] xl:h-[228px] xl:w-[162px]'
+        : responsiveMode === 'lightbox'
+          ? 'h-[293px] w-[208px] sm:h-[387px] sm:w-[275px] lg:h-[446px] lg:w-[317px]'
+          : '';
+
+  const innerScaleClass =
+    responsiveMode === 'tile'
+      ? 'scale-[0.938] sm:scale-[1.04] xl:scale-[1.16]'
+      : responsiveMode === 'tile-compact'
+        ? 'scale-[0.858] sm:scale-[0.88] xl:scale-[0.92]'
+        : responsiveMode === 'lightbox'
+          ? 'scale-[1.18] sm:scale-[1.56] lg:scale-[1.80]'
+          : '';
+
   return (
     <div
-      className="relative shrink-0"
-      style={{ width, height }}
+      className={`relative shrink-0 ${outerClass}`}
+      style={responsiveMode ? undefined : { width, height }}
     >
       <div
-        style={{
-          width: 176,
-          height: 248,
-          transform: `scale(${scale})`,
-          transformOrigin: 'top left',
-        }}
-        className="perspective-1200"
+        style={
+          responsiveMode
+            ? { width: 176, height: 248 }
+            : {
+                width: 176,
+                height: 248,
+                transform: `scale(${scale})`,
+                transformOrigin: 'top left',
+              }
+        }
+        className={`perspective-1200 origin-top-left ${innerScaleClass}`}
       >
         {item.kind === 'back' ? (
           <CardBackArt
@@ -351,10 +374,10 @@ const GalleryCardTile: React.FC<GalleryCardTileProps> = ({
       className="relative rounded-[14px] p-1 transition-transform duration-200 ease-out hover:-translate-y-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] focus-visible:ring-offset-4 focus-visible:ring-offset-[#0E0C09] motion-reduce:transition-none"
     >
       <div className="transition-shadow duration-200 rounded-[12px] shadow-[0_14px_30px_rgba(0,0,0,0.52)] group-hover:shadow-[0_22px_44px_rgba(0,0,0,0.68),0_0_0_1px_rgba(200,155,84,0.45)]">
-        <ScaledCardPlate item={item} scale={compact ? 0.88 : 1} />
+        <ScaledCardPlate item={item} responsiveMode={compact ? 'tile-compact' : 'tile'} />
       </div>
     </button>
-    <figcaption className={`mt-3 w-full ${compact ? 'max-w-[162px]' : 'max-w-[184px]'}`}>
+    <figcaption className={`mt-3 w-full ${compact ? 'max-w-[162px] xl:max-w-[170px]' : 'max-w-[184px] xl:max-w-[208px]'}`}>
       {plateNumber && (
         <span className="block font-mono text-[10px] tracking-[0.14em] text-[#C8A86C] tabular-nums">
           {plateNumber}
@@ -1097,7 +1120,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
           className="pointer-events-none absolute inset-x-0 top-0 h-[2px] w-full origin-left bg-[#D4AB60]"
           style={{ transform: 'scaleX(0)' }}
         />
-        <div className="mx-auto flex max-w-[1380px] items-center justify-between gap-4 px-4 py-2.5 sm:px-6">
+        <div className="mx-auto flex max-w-[1560px] items-center justify-between gap-4 px-4 py-2.5 sm:px-6 xl:px-8">
           <button
             type="button"
             onClick={onReturnToFoyer ?? onBackToTable}
@@ -1160,7 +1183,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         </nav>
       </header>
 
-      <main className="relative z-10 mx-auto max-w-[1380px] px-4 pb-24 sm:px-6">
+      <main className="relative z-10 mx-auto max-w-[1560px] px-4 pb-24 sm:px-6 xl:px-8">
         {/* Hero Frontispiece */}
         <section className="pt-12 pb-14 sm:pt-16 sm:pb-20 text-center">
           <p className="font-mono text-[11px] tracking-[0.2em] text-[#CFA962] uppercase">
@@ -1214,7 +1237,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                       idx === 0 || idx === 4 ? 'hidden sm:block' : ''
                     }`}
                   >
-                    <ScaledCardPlate item={item} scale={idx === 2 ? 1.04 : 0.92} />
+                    <ScaledCardPlate item={item} scale={idx === 2 ? 1.14 : 1.0} />
                   </button>
                 );
               })}
@@ -2038,7 +2061,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
 
       {/* Quiet Editorial Footer */}
       <footer className="relative z-10 border-t border-[#C89B54]/18 px-4 py-8 sm:px-6">
-        <div className="mx-auto flex max-w-[1380px] flex-col gap-3 text-xs text-[#B9B0A0]">
+        <div className="mx-auto flex max-w-[1560px] flex-col gap-3 text-xs text-[#B9B0A0]">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <span>Riffleroller™ Woodblock Gallery · All plates rendered directly from the live deck engine.</span>
             <div className="flex flex-wrap items-center gap-3">
@@ -2088,7 +2111,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
             ref={dialogRef}
             tabIndex={-1}
             onClick={(e) => e.stopPropagation()}
-            className="scrollbar-quiet relative flex max-h-[90vh] w-full max-w-4xl flex-col gap-6 overflow-y-auto rounded-2xl border border-[#C89B54]/35 bg-[#0E0C09]/82 p-5 sm:p-8 shadow-[0_32px_80px_rgba(0,0,0,0.85)] backdrop-blur-2xl focus:outline-none md:flex-row md:items-start md:gap-10"
+            className="scrollbar-quiet relative flex max-h-[90vh] w-full max-w-5xl flex-col gap-6 overflow-y-auto rounded-2xl border border-[#C89B54]/35 bg-[#0E0C09]/82 p-5 sm:p-8 shadow-[0_32px_80px_rgba(0,0,0,0.85)] backdrop-blur-2xl focus:outline-none md:flex-row md:items-start md:gap-10"
           >
             <button
               type="button"
@@ -2100,13 +2123,8 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
             </button>
 
             {/* Magnified Plate Column */}
-            <div className="flex flex-col items-center justify-center shrink-0 md:min-w-[300px] md:sticky md:top-0">
-              <div className="hidden sm:block">
-                <ScaledCardPlate item={activeItem} scale={1.55} flipped={lightboxFlipped} />
-              </div>
-              <div className="block sm:hidden">
-                <ScaledCardPlate item={activeItem} scale={1.18} flipped={lightboxFlipped} />
-              </div>
+            <div className="flex flex-col items-center justify-center shrink-0 md:min-w-[320px] md:sticky md:top-0">
+              <ScaledCardPlate item={activeItem} responsiveMode="lightbox" flipped={lightboxFlipped} />
 
               {activeItem.kind === 'card' && (
                 <button

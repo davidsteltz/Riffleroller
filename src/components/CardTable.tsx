@@ -3946,6 +3946,7 @@ export const CardTable: React.FC<CardTableProps> = ({
                   }
                   onToggleMark={() => handleToggleMark(slotItem.card.id)}
                   onFlip={() => handleFlipCard(slotItem.card.id)}
+                  cardSize={compact ? 'compact' : 'default'}
                   onSelect={() => setSelectedCardId(slotItem.card.id)}
                   style={{ animationDelay: `${Math.min(slotItem.dealOrder, 12) * 55}ms` }}
                 />
@@ -4021,9 +4022,12 @@ export const CardTable: React.FC<CardTableProps> = ({
           >
             {(() => {
               const isCompact = fanWidth < 640;
-              const cardW = isCompact ? 158 : 176;
-              const cardH = isCompact ? 222 : 248;
-              const rowSizes = partitionFanRows(spreadCardsOrdered.length, isCompact ? 6 : 11);
+              const cardW = fanWidth < 640 ? 158 : fanWidth < 960 ? 186 : fanWidth < 1180 ? 214 : 232;
+              const cardH = fanWidth < 640 ? 222 : fanWidth < 960 ? 262 : fanWidth < 1180 ? 302 : 327;
+              const rowSizes = partitionFanRows(
+                spreadCardsOrdered.length,
+                isCompact ? 5 : fanWidth >= 1180 ? 9 : 10
+              );
               let cursor = 0;
               return (
                 <div className="flex flex-col items-center gap-6">
@@ -4068,7 +4072,11 @@ export const CardTable: React.FC<CardTableProps> = ({
                                 onToggleMark={() => handleToggleMark(item.card.id)}
                                 onFlip={() => handleFlipCard(item.card.id)}
                                 onSelect={() => setSelectedCardId(item.card.id)}
-                                style={{ animationDelay: `${item.dealOrder * 70}ms` }}
+                                style={{
+                                  width: `${cardW}px`,
+                                  height: `${cardH}px`,
+                                  animationDelay: `${item.dealOrder * 70}ms`,
+                                }}
                               />
                             </div>
                           );

@@ -124,7 +124,7 @@ export const TablePlatePeekModal: React.FC<TablePlatePeekModalProps> = ({
         ref={dialogRef}
         tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
-        className="scrollbar-quiet relative flex max-h-[88vh] w-full max-w-3xl flex-col gap-6 overflow-y-auto rounded-2xl border border-[#C89B54]/35 bg-[#0E0C09]/80 p-5 sm:p-7 shadow-[0_32px_80px_rgba(0,0,0,0.85)] backdrop-blur-2xl focus:outline-none md:flex-row md:items-start md:gap-8"
+        className="scrollbar-quiet relative flex max-h-[90vh] w-full max-w-4xl flex-col gap-6 overflow-y-auto rounded-2xl border border-[#C89B54]/35 bg-[#0E0C09]/80 p-5 sm:p-7 shadow-[0_32px_80px_rgba(0,0,0,0.85)] backdrop-blur-2xl focus:outline-none md:flex-row md:items-start md:gap-9"
       >
         <button
           type="button"
@@ -138,16 +138,8 @@ export const TablePlatePeekModal: React.FC<TablePlatePeekModalProps> = ({
 
         {/* Magnified Card Column */}
         <div className="flex flex-col items-center shrink-0 md:sticky md:top-0">
-          <div className="relative h-[322px] w-[228px] overflow-hidden rounded-[13px] shadow-[0_20px_48px_rgba(0,0,0,0.72)]">
-            <div
-              style={{
-                width: '176px',
-                height: '248px',
-                transform: 'scale(1.3)',
-                transformOrigin: 'top left',
-              }}
-              className="relative pointer-events-none select-none"
-            >
+          <div className="relative h-[322px] w-[228px] sm:h-[387px] sm:w-[275px] lg:h-[434px] lg:w-[308px] overflow-hidden rounded-[14px] shadow-[0_20px_48px_rgba(0,0,0,0.72)]">
+            <div className="relative h-[248px] w-[176px] origin-top-left scale-[1.3] sm:scale-[1.56] lg:scale-[1.75] pointer-events-none select-none">
               {flipped ? (
                 <CardBackArt deckType={inspectCard.deckType} className="h-full w-full" />
               ) : (

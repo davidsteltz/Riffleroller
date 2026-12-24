@@ -86,20 +86,32 @@ const SEAT_PAN: Record<EuchreSeat, number> = {
   east: 0.58,
 };
 
-function useIsDesktop(): boolean {
-  const [isDesktop, setIsDesktop] = useState(() =>
-    typeof window !== 'undefined' ? window.matchMedia('(min-width: 640px)').matches : true
-  );
+type EuchreViewportTier = 'mobile' | 'tablet' | 'desktop' | 'wide';
+
+function getEuchreViewportTier(): EuchreViewportTier {
+  if (typeof window === 'undefined') return 'wide';
+  if (window.matchMedia('(min-width: 1280px)').matches) return 'wide';
+  if (window.matchMedia('(min-width: 1024px)').matches) return 'desktop';
+  if (window.matchMedia('(min-width: 640px)').matches) return 'tablet';
+  return 'mobile';
+}
+
+function useEuchreViewportTier(): EuchreViewportTier {
+  const [tier, setTier] = useState<EuchreViewportTier>(getEuchreViewportTier);
 
   useEffect(() => {
-    const mq = window.matchMedia('(min-width: 640px)');
-    const sync = () => setIsDesktop(mq.matches);
+    const mqs = [
+      window.matchMedia('(min-width: 640px)'),
+      window.matchMedia('(min-width: 1024px)'),
+      window.matchMedia('(min-width: 1280px)'),
+    ];
+    const sync = () => setTier(getEuchreViewportTier());
     sync();
-    mq.addEventListener('change', sync);
-    return () => mq.removeEventListener('change', sync);
+    mqs.forEach((mq) => mq.addEventListener('change', sync));
+    return () => mqs.forEach((mq) => mq.removeEventListener('change', sync));
   }, []);
 
-  return isDesktop;
+  return tier;
 }
 
 const ScaledEuchreFace: React.FC<{
@@ -186,7 +198,8 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
   onLogEvent,
   registerGamepadActions,
 }) => {
-  const isDesktop = useIsDesktop();
+  const viewportTier = useEuchreViewportTier();
+  const isDesktop = viewportTier !== 'mobile';
   const [soloState, setSoloState] = useState<EuchreState>(() => loadEuchreSession() ?? createEuchreMatch());
   const [goAloneChecked, setGoAloneChecked] = useState(false);
   const [soloSeatCallouts, setSoloSeatCallouts] = useState<Partial<Record<EuchreSeat, string>>>({});
@@ -1566,20 +1579,50 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
     return map;
   }, [state.currentTrick]);
 
-  const handScale = isDesktop ? 0.68 : 0.52;
-  const handOverlapPx = isDesktop
-    ? bottomHand.length > 5
-      ? -28
-      : -18
-    : bottomHand.length >= 6
-      ? -40
-      : bottomHand.length === 5
-        ? -32
-        : bottomHand.length === 4
-          ? -24
-          : -18;
-  const trickScale = isDesktop ? 0.58 : 0.48;
-  const upcardScale = isDesktop ? 0.62 : 0.54;
+  const handScale =
+    viewportTier === 'wide'
+      ? 1.08
+      : viewportTier === 'desktop'
+        ? 0.96
+        : viewportTier === 'tablet'
+          ? 0.78
+          : 0.56;
+  const handOverlapPx =
+    viewportTier === 'wide'
+      ? bottomHand.length > 5
+        ? -34
+        : -20
+      : viewportTier === 'desktop'
+        ? bottomHand.length > 5
+          ? -32
+          : -20
+        : viewportTier === 'tablet'
+          ? bottomHand.length > 5
+            ? -30
+            : -20
+          : bottomHand.length >= 6
+            ? -42
+            : bottomHand.length === 5
+              ? -34
+              : bottomHand.length === 4
+                ? -26
+                : -18;
+  const trickScale =
+    viewportTier === 'wide'
+      ? 0.84
+      : viewportTier === 'desktop'
+        ? 0.76
+        : viewportTier === 'tablet'
+          ? 0.64
+          : 0.50;
+  const upcardScale =
+    viewportTier === 'wide'
+      ? 1.00
+      : viewportTier === 'desktop'
+        ? 0.90
+        : viewportTier === 'tablet'
+          ? 0.74
+          : 0.58;
 
   const isBottomPlayingTurn =
     isMyTurn &&
@@ -1938,7 +1981,7 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
             {/* Center Trick & Bidding Arena */}
             <div
               ref={trickArenaRef}
-              className={`relative order-3 col-span-2 flex min-h-[250px] sm:min-h-[300px] flex-col items-center justify-center rounded-2xl border px-3 py-4 sm:px-5 sm:py-5 transition-all md:order-2 md:col-span-1 ${
+              className={`relative order-3 col-span-2 flex min-h-[258px] sm:min-h-[340px] lg:min-h-[404px] xl:min-h-[448px] flex-col items-center justify-center rounded-2xl border px-3 py-4 sm:px-5 sm:py-5 transition-all md:order-2 md:col-span-1 ${
                 trickDropHover
                   ? 'ring-2 ring-[#F4D898] shadow-[inset_0_0_34px_rgba(244,216,152,0.2)]'
                   : draggingCardId && isBottomPlayingTurn && legalPlayIds.has(draggingCardId)
@@ -2100,13 +2143,13 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
               {(state.phase === 'playing' || state.phase === 'trick_complete') && (
                 <div className="flex w-full flex-col items-center gap-2">
                   <div
-                    className="relative mx-auto h-[238px] w-[264px] sm:h-[292px] sm:w-[330px]"
+                    className="relative mx-auto h-[254px] w-[286px] sm:h-[326px] sm:w-[372px] lg:h-[386px] lg:w-[442px] xl:h-[426px] xl:w-[488px]"
                     onClick={state.phase === 'trick_complete' ? handleAdvanceTrickOrHand : undefined}
                   >
                     {/* Subtle engraved brass trick ring */}
                     <div
                       aria-hidden="true"
-                      className="pointer-events-none absolute left-1/2 top-1/2 h-[142px] w-[142px] sm:h-[178px] sm:w-[178px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#C89B54]/20"
+                      className="pointer-events-none absolute left-1/2 top-1/2 h-[146px] w-[146px] sm:h-[192px] sm:w-[192px] lg:h-[228px] lg:w-[228px] xl:h-[256px] xl:w-[256px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#C89B54]/20"
                     />
                     {state.trump && (
                       <div
