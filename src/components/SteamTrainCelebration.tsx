@@ -9,7 +9,40 @@ interface SteamTrainCelebrationProps {
 }
 
 const AUTO_DISMISS_STORAGE_KEY = 'riffleroller-mt-celebration-autodismiss-v1';
-const AUTO_DISMISS_MS = 6200;
+const AUTO_DISMISS_MS = 7600;
+
+interface BottomSteamPlume {
+  leftPct: number;
+  sizePx: number;
+  driftX: number;
+  riseVh: number;
+  durSec: number;
+  delaySec: number;
+  opacity: number;
+  frontLayer?: boolean;
+}
+
+const BOTTOM_STEAM_PLUMES: readonly BottomSteamPlume[] = [
+  { leftPct: 4, sizePx: 148, driftX: -24, riseVh: 54, durSec: 5.4, delaySec: 0.0, opacity: 0.62 },
+  { leftPct: 11, sizePx: 184, driftX: 18, riseVh: 64, durSec: 6.2, delaySec: 0.45, opacity: 0.68, frontLayer: true },
+  { leftPct: 18, sizePx: 132, driftX: -14, riseVh: 48, durSec: 4.9, delaySec: 1.1, opacity: 0.54 },
+  { leftPct: 24, sizePx: 204, driftX: 26, riseVh: 60, durSec: 5.8, delaySec: 0.2, opacity: 0.6 },
+  { leftPct: 32, sizePx: 158, driftX: -22, riseVh: 52, durSec: 5.2, delaySec: 1.6, opacity: 0.52 },
+  { leftPct: 39, sizePx: 190, driftX: 14, riseVh: 58, durSec: 6.0, delaySec: 0.75, opacity: 0.56 },
+  { leftPct: 46, sizePx: 170, driftX: -16, riseVh: 50, durSec: 5.5, delaySec: 1.9, opacity: 0.48 },
+  { leftPct: 54, sizePx: 196, driftX: 22, riseVh: 56, durSec: 5.9, delaySec: 0.35, opacity: 0.54 },
+  { leftPct: 62, sizePx: 162, driftX: -20, riseVh: 53, durSec: 5.1, delaySec: 1.3, opacity: 0.56 },
+  { leftPct: 69, sizePx: 210, driftX: 18, riseVh: 62, durSec: 6.3, delaySec: 0.6, opacity: 0.62 },
+  { leftPct: 76, sizePx: 144, driftX: -12, riseVh: 49, durSec: 4.8, delaySec: 2.1, opacity: 0.52 },
+  { leftPct: 83, sizePx: 192, driftX: 24, riseVh: 66, durSec: 6.1, delaySec: 0.15, opacity: 0.66, frontLayer: true },
+  { leftPct: 90, sizePx: 156, driftX: -18, riseVh: 55, durSec: 5.3, delaySec: 0.95, opacity: 0.6 },
+  { leftPct: 96, sizePx: 174, driftX: -28, riseVh: 60, durSec: 5.7, delaySec: 1.5, opacity: 0.62, frontLayer: true },
+  // Second staggered wave for continuous rich boil-off
+  { leftPct: 8, sizePx: 168, driftX: 16, riseVh: 58, durSec: 5.6, delaySec: 2.6, opacity: 0.58 },
+  { leftPct: 28, sizePx: 178, driftX: -18, riseVh: 56, durSec: 5.4, delaySec: 2.9, opacity: 0.5 },
+  { leftPct: 72, sizePx: 176, driftX: 20, riseVh: 59, durSec: 5.8, delaySec: 2.75, opacity: 0.54 },
+  { leftPct: 88, sizePx: 164, driftX: -14, riseVh: 62, durSec: 5.5, delaySec: 3.1, opacity: 0.62, frontLayer: true },
+];
 
 function loadAutoDismissPref(): boolean {
   try {
@@ -239,6 +272,28 @@ export const SteamTrainCelebration: React.FC<SteamTrainCelebrationProps> = ({
           0%, 100% { opacity: 0.2; transform: scale(0.7); }
           50% { opacity: 0.95; transform: scale(1.18); }
         }
+        @keyframes rr-bottom-steam {
+          0% {
+            opacity: 0;
+            transform: translate3d(0px, 36px, 0) scale(0.55) rotate(-8deg);
+          }
+          16% {
+            opacity: var(--steam-opacity, 0.58);
+            transform: translate3d(calc(var(--steam-drift, 16px) * 0.25), -8vh, 0) scale(1.0) rotate(2deg);
+          }
+          58% {
+            opacity: calc(var(--steam-opacity, 0.58) * 0.78);
+            transform: translate3d(calc(var(--steam-drift, 16px) * 0.72), calc(var(--steam-rise, 56vh) * -0.58), 0) scale(1.62) rotate(10deg);
+          }
+          100% {
+            opacity: 0;
+            transform: translate3d(var(--steam-drift, 16px), calc(var(--steam-rise, 56vh) * -1), 0) scale(2.25) rotate(18deg);
+          }
+        }
+        @keyframes rr-steam-bank-breathe {
+          0%, 100% { opacity: 0.72; transform: translateY(4px) scaleX(1.01); }
+          50% { opacity: 0.95; transform: translateY(-6px) scaleX(1.04); }
+        }
         @keyframes rr-timer-bar {
           from { transform: scaleX(1); }
           to { transform: scaleX(0); }
@@ -255,15 +310,92 @@ export const SteamTrainCelebration: React.FC<SteamTrainCelebrationProps> = ({
           .rr-whistle-anim,
           .rr-lamp-anim,
           .rr-pennant-anim,
-          .rr-sparkle-anim {
+          .rr-sparkle-anim,
+          .rr-bottom-steam-anim,
+          .rr-steam-bank-anim {
             animation: none !important;
           }
         }
       `}</style>
 
+      {/* Atmospheric Steam Bank & Billowing Plumes Rising from Bottom of Screen */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-x-0 bottom-0 z-0 h-[72vh] overflow-hidden"
+      >
+        {/* Warm ground mist rolling along the very bottom */}
+        <div
+          className="rr-steam-bank-anim absolute inset-x-0 -bottom-6 h-[210px] sm:h-[245px]"
+          style={{
+            background:
+              'radial-gradient(ellipse 85% 95% at 22% 100%, rgba(246,238,220,0.48), transparent 72%), radial-gradient(ellipse 90% 90% at 52% 105%, rgba(235,222,196,0.42), transparent 70%), radial-gradient(ellipse 85% 95% at 82% 100%, rgba(246,238,220,0.5), transparent 72%), linear-gradient(to top, rgba(244,235,216,0.42) 0%, rgba(244,235,216,0.14) 44%, transparent 100%)',
+            animation: 'rr-steam-bank-breathe 4.4s ease-in-out infinite',
+          }}
+        />
+
+        {/* Back-layer billowing plumes (behind plaque) */}
+        {BOTTOM_STEAM_PLUMES.filter((p) => !p.frontLayer).map((plume, idx) => (
+          <div
+            key={`back-${idx}`}
+            className="rr-bottom-steam-anim absolute -bottom-10 -translate-x-1/2"
+            style={
+              {
+                left: `${plume.leftPct}%`,
+                width: plume.sizePx,
+                height: plume.sizePx,
+                '--steam-drift': `${plume.driftX}px`,
+                '--steam-rise': `${plume.riseVh}vh`,
+                '--steam-opacity': String(plume.opacity),
+                animation: `rr-bottom-steam ${plume.durSec}s cubic-bezier(0.22, 0.45, 0.36, 1) ${plume.delaySec}s infinite both`,
+              } as React.CSSProperties
+            }
+          >
+            <div
+              className="h-full w-full rounded-full blur-[12px]"
+              style={{
+                background:
+                  'radial-gradient(circle at 42% 38%, rgba(252,247,236,0.88) 0%, rgba(236,222,194,0.52) 48%, rgba(196,166,118,0.14) 76%, transparent 100%)',
+              }}
+            />
+          </div>
+        ))}
+      </div>
+
+      {/* Front-edge atmospheric plumes curving up past the sides */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-x-0 bottom-0 z-20 h-[70vh] overflow-hidden"
+      >
+        {BOTTOM_STEAM_PLUMES.filter((p) => p.frontLayer).map((plume, idx) => (
+          <div
+            key={`front-${idx}`}
+            className="rr-bottom-steam-anim absolute -bottom-12 -translate-x-1/2"
+            style={
+              {
+                left: `${plume.leftPct}%`,
+                width: plume.sizePx,
+                height: plume.sizePx,
+                '--steam-drift': `${plume.driftX}px`,
+                '--steam-rise': `${plume.riseVh}vh`,
+                '--steam-opacity': String(plume.opacity * 0.72),
+                animation: `rr-bottom-steam ${plume.durSec}s cubic-bezier(0.22, 0.45, 0.36, 1) ${plume.delaySec}s infinite both`,
+              } as React.CSSProperties
+            }
+          >
+            <div
+              className="h-full w-full rounded-full blur-[14px]"
+              style={{
+                background:
+                  'radial-gradient(circle at 50% 45%, rgba(254,250,240,0.82) 0%, rgba(240,227,202,0.44) 52%, transparent 82%)',
+              }}
+            />
+          </div>
+        ))}
+      </div>
+
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-xl cursor-default overflow-hidden rounded-2xl border-2 border-[#A8803B] bg-[#F6EFE0] px-6 py-7 text-[#231B13] shadow-[0_32px_90px_rgba(0,0,0,0.75),inset_0_0_0_4px_rgba(246,239,224,1),inset_0_0_0_5px_rgba(168,128,59,0.52)]"
+        className="relative z-10 w-full max-w-xl cursor-default overflow-hidden rounded-2xl border-2 border-[#A8803B] bg-[#F6EFE0] px-6 py-7 text-[#231B13] shadow-[0_32px_90px_rgba(0,0,0,0.75),inset_0_0_0_4px_rgba(246,239,224,1),inset_0_0_0_5px_rgba(168,128,59,0.52)]"
         style={{
           backgroundImage:
             'radial-gradient(circle at 18% 16%, rgba(200,155,84,0.16), transparent 52%), radial-gradient(circle at 84% 82%, rgba(120,86,38,0.12), transparent 54%)',
@@ -428,10 +560,10 @@ export const SteamTrainCelebration: React.FC<SteamTrainCelebrationProps> = ({
             </svg>
           </div>
 
-          {/* Train Wrapper: enters smoothly then cruises on center stage */}
+          {/* Train Wrapper: rolls in unhurriedly from standstill, then cruises */}
           <div
             className="rr-train-arrive-anim absolute bottom-[22px] left-1/2 -ml-[156px] w-[312px]"
-            style={{ animation: 'rr-train-arrive 1.75s cubic-bezier(0.22, 1, 0.36, 1) both' }}
+            style={{ animation: 'rr-train-arrive 3.1s cubic-bezier(0.22, 1, 0.36, 1) both' }}
           >
             <div
               className="rr-chug-anim relative"
