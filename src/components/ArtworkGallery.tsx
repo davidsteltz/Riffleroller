@@ -153,8 +153,8 @@ const BACK_SPECIMENS: Array<{
     deckType: 'euchre',
     backId: 'observatory',
     title: 'Brass Observatory',
-    subtitle: 'Euchre 24 Variant · Constellations over deep-space nebulae',
-    note: 'Parlor astronomy engraving pairing sleek tarnished-brass meridian arcs, ecliptic orbits, and mirrored constellations over atmospheric deep-space nebulae and distant spiral galaxies.',
+    subtitle: 'Euchre 24 Variant · White-gold filigree on mineral granite',
+    note: 'Victorian copperplate engraving of mirrored antique-brass sextants, diagonal spyglass refractors, draftsman dividers, and compass roses—chased in delicate white-gold filigree over a concentrically hatched dark slate-granite slab pressed with crushed turquoise and pyrite flecks.',
   },
   {
     deckType: 'euchre',

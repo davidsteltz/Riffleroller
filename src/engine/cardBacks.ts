@@ -101,11 +101,11 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
   observatory: {
     id: 'observatory',
     label: 'Brass Observatory',
-    shortName: 'Star Chart',
+    shortName: 'Observatory',
     deckOrigin: 'euchre',
     originLabel: 'Euchre 24',
-    subtitle: 'Gold constellations over atmospheric deep-space nebulae',
-    swatchHex: '#0C1A34',
+    subtitle: 'Brass sextants & spyglasses on turquoise-flecked granite',
+    swatchHex: '#1A3437',
   },
   damask: {
     id: 'damask',
