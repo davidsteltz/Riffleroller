@@ -29,6 +29,10 @@ import cupsPrincessPlate from '../assets/images/cups_princess_lirien_17981964740
 import cupsPrincePlate from '../assets/images/cups_prince_tidewright_1798196474381.jpg';
 import cupsQueenPlate from '../assets/images/cups_queen_nerine_1798196475391.jpg';
 import cupsKnightPlate from '../assets/images/cups_knight_calder_1798196475544.jpg';
+import swordsPrincessPlate from '../assets/images/swords_princess_vespera_1798197413734.jpg';
+import swordsPrincePlate from '../assets/images/swords_prince_zephyr_1798197415456.jpg';
+import swordsQueenPlate from '../assets/images/swords_queen_clarity_1798197418304.jpg';
+import swordsKnightPlate from '../assets/images/swords_knight_aurex_1798197419193.jpg';
 import { ThothMajorLithoPlate } from './thoth/ThothMajorsPlates';
 import { ThothCourtLithoPlate } from './thoth/ThothCourtPlates';
 import { ThothAceLithoPlate } from './thoth/ThothAcePlates';
@@ -143,6 +147,26 @@ export const THOTH_COURT_PLATES: Record<string, { src: string; scaleClass?: stri
     src: cupsKnightPlate,
     scaleClass: '',
     alt: 'Deco Knight of Cups — Calder',
+  },
+  'Swords-11': {
+    src: swordsPrincessPlate,
+    scaleClass: '',
+    alt: 'Deco Princess of Swords — Vespera',
+  },
+  'Swords-12': {
+    src: swordsPrincePlate,
+    scaleClass: '',
+    alt: 'Deco Prince of Swords — Zephyr',
+  },
+  'Swords-13': {
+    src: swordsQueenPlate,
+    scaleClass: '',
+    alt: 'Deco Queen of Swords — Clarity',
+  },
+  'Swords-14': {
+    src: swordsKnightPlate,
+    scaleClass: '',
+    alt: 'Deco Knight of Swords — Aurex',
   },
 };
 
