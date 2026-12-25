@@ -1,9 +1,18 @@
 import React from 'react';
 import foolPlate from '../assets/images/thoth_major_00_fool.webp';
+import magusPlate from '../assets/images/thoth_major_01_magus_1798179427933.jpg';
+import priestessPlate from '../assets/images/thoth_major_02_priestess_1798179437635.jpg';
+import loversPlate from '../assets/images/thoth_major_06_lovers_1798179436946.jpg';
 import adjustmentPlate from '../assets/images/thoth_major_08_adjustment.webp';
 import lustPlate from '../assets/images/thoth_major_11_lust.webp';
+import deathPlate from '../assets/images/thoth_major_13_death_1798179432030.jpg';
 import artPlate from '../assets/images/thoth_major_14_art.webp';
+import starPlate from '../assets/images/thoth_major_17_star_1798179439454.jpg';
 import aeonPlate from '../assets/images/thoth_major_20_aeon.webp';
+import universePlate from '../assets/images/thoth_major_21_universe_1798179431328.jpg';
+import { ThothMajorLithoPlate } from './thoth/ThothMajorsPlates';
+import { ThothCourtLithoPlate } from './thoth/ThothCourtPlates';
+import { ThothAceLithoPlate } from './thoth/ThothAcePlates';
 
 export const THOTH_SUIT_COLORS: Record<
   string,
@@ -41,11 +50,24 @@ export const THOTH_SUIT_COLORS: Record<
 
 export const THOTH_MAJOR_PLATES: Record<number, string> = {
   0: foolPlate,
+  1: magusPlate,
+  2: priestessPlate,
+  6: loversPlate,
   8: adjustmentPlate,
   11: lustPlate,
+  13: deathPlate,
   14: artPlate,
+  17: starPlate,
   20: aeonPlate,
+  21: universePlate,
 };
+
+/**
+ * The 6 newly generated raster plates carry a slight paper margin around the full-bleed
+ * lithograph field; cropping slightly via scale-[1.06] keeps them edge-to-edge aligned
+ * inside the brass hairline frame without altering the 5 flagship .webp plates.
+ */
+const RASTER_BLEED_INDICES = new Set([1, 2, 6, 13, 17, 21]);
 
 /**
  * Crisp modernist enamel suit glyph engineered to remain instantly legible at 12-16px.
@@ -378,283 +400,7 @@ function getPipPositions(count: number): Array<[number, number]> {
   }
 }
 
-const MAJOR_SVG_THEMES: Record<
-  number,
-  { bg: string; plane: string; ray: string; primary: string; secondary: string; motif: string }
-> = {
-  1: { bg: '#1D446B', plane: '#DF9E3C', ray: '#F5EDE0', primary: '#C44329', secondary: '#518772', motif: 'magus' },
-  2: { bg: '#14385A', plane: '#518772', ray: '#E9DFC9', primary: '#B8964A', secondary: '#724658', motif: 'priestess' },
-  3: { bg: '#724658', plane: '#DF9E3C', ray: '#F4E5D2', primary: '#518772', secondary: '#C44329', motif: 'empress' },
-  4: { bg: '#C44329', plane: '#DF9E3C', ray: '#F5EDE0', primary: '#1D446B', secondary: '#724658', motif: 'emperor' },
-  5: { bg: '#4E2E2B', plane: '#B8964A', ray: '#F5EDE0', primary: '#C44329', secondary: '#518772', motif: 'hierophant' },
-  6: { bg: '#1D446B', plane: '#C44329', ray: '#DF9E3C', primary: '#518772', secondary: '#F5EDE0', motif: 'lovers' },
-  7: { bg: '#1D3342', plane: '#DF9E3C', ray: '#518772', primary: '#C44329', secondary: '#B8964A', motif: 'chariot' },
-  9: { bg: '#26232E', plane: '#B8964A', ray: '#DF9E3C', primary: '#518772', secondary: '#C44329', motif: 'hermit' },
-  10: { bg: '#14385A', plane: '#DF9E3C', ray: '#C44329', primary: '#518772', secondary: '#F5EDE0', motif: 'fortune' },
-  12: { bg: '#234946', plane: '#1D446B', ray: '#DF9E3C', primary: '#C44329', secondary: '#F5EDE0', motif: 'hanged' },
-  13: { bg: '#1B1D24', plane: '#518772', ray: '#B8964A', primary: '#724658', secondary: '#C44329', motif: 'death' },
-  15: { bg: '#3E2027', plane: '#B8964A', ray: '#C44329', primary: '#1D446B', secondary: '#DF9E3C', motif: 'devil' },
-  16: { bg: '#2A1818', plane: '#C44329', ray: '#DF9E3C', primary: '#1D446B', secondary: '#F5EDE0', motif: 'tower' },
-  17: { bg: '#102840', plane: '#518772', ray: '#F5EDE0', primary: '#DF9E3C', secondary: '#724658', motif: 'star' },
-  18: { bg: '#2B1F3A', plane: '#724658', ray: '#DF9E3C', primary: '#1D446B', secondary: '#518772', motif: 'moon' },
-  19: { bg: '#A63A22', plane: '#DF9E3C', ray: '#F6EFE0', primary: '#518772', secondary: '#1D446B', motif: 'sun' },
-  21: { bg: '#142B40', plane: '#518772', ray: '#DF9E3C', primary: '#724658', secondary: '#C44329', motif: 'universe' },
-};
 
-const ThothMajorVectorPlate: React.FC<{ index: number }> = ({ index }) => {
-  const theme = MAJOR_SVG_THEMES[index] ?? MAJOR_SVG_THEMES[1];
-  const rays = Array.from({ length: 12 }, (_, i) => i * 30);
-
-  return (
-    <svg viewBox="0 0 120 180" className="h-full w-full" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <rect x="0" y="0" width="120" height="180" fill={theme.bg} />
-      {/* Faceted diagonal art-deco architectural planes */}
-      <polygon points="0,0 120,0 74,180 0,180" fill={theme.plane} fillOpacity="0.16" />
-      <polygon points="120,0 120,142 22,180 0,118" fill={theme.primary} fillOpacity="0.18" />
-      <polygon points="0,28 120,96 120,180 0,152" fill={theme.secondary} fillOpacity="0.14" />
-
-      {/* Radial lithograph sun-rays */}
-      <g transform="translate(60,82)" opacity="0.28">
-        {rays.map((deg) => (
-          <line
-            key={deg}
-            x1="0"
-            y1="0"
-            x2={Math.cos((deg * Math.PI) / 180) * 110}
-            y2={Math.sin((deg * Math.PI) / 180) * 110}
-            stroke={theme.ray}
-            strokeWidth={deg % 60 === 0 ? 1.4 : 0.7}
-          />
-        ))}
-      </g>
-
-      {/* Outer interlocking sacred geometry */}
-      <circle cx="60" cy="82" r="46" fill="none" stroke="#B8964A" strokeWidth="1" strokeOpacity="0.6" />
-      <polygon points="60,22 104,98 16,98" fill="none" stroke="#F5EDE0" strokeWidth="0.7" strokeOpacity="0.34" />
-      <polygon points="60,142 104,66 16,66" fill="none" stroke="#DF9E3C" strokeWidth="0.7" strokeOpacity="0.32" />
-
-      {/* Motif-specific sculpted modernist centerpiece */}
-      {theme.motif === 'magus' && (
-        <g>
-          <polygon points="60,30 88,82 60,134 32,82" fill="#DF9E3C" fillOpacity="0.92" stroke="#1A1511" strokeWidth="2" />
-          <line x1="60" y1="18" x2="60" y2="148" stroke="#1A1511" strokeWidth="3.2" />
-          <circle cx="60" cy="64" r="11" fill="#F5EDE0" stroke="#1A1511" strokeWidth="1.8" />
-          <polygon points="60,86 76,120 44,120" fill="#C44329" stroke="#1A1511" strokeWidth="1.8" />
-          <circle cx="34" cy="48" r="6" fill="#518772" stroke="#1A1511" strokeWidth="1.4" />
-          <circle cx="86" cy="48" r="6" fill="#C44329" stroke="#1A1511" strokeWidth="1.4" />
-        </g>
-      )}
-      {theme.motif === 'priestess' && (
-        <g>
-          <rect x="26" y="28" width="12" height="124" fill="#F5EDE0" stroke="#1A1511" strokeWidth="1.6" />
-          <rect x="82" y="28" width="12" height="124" fill="#1A1511" stroke="#B8964A" strokeWidth="1.2" />
-          <path d="M60 40a24 24 0 1 0 0 48 16 16 0 1 1 0-48z" fill="#DF9E3C" stroke="#1A1511" strokeWidth="1.8" />
-          <polygon points="60,72 80,136 40,136" fill="#518772" stroke="#1A1511" strokeWidth="1.8" />
-          <circle cx="60" cy="112" r="7" fill="#F5EDE0" stroke="#1A1511" strokeWidth="1.4" />
-        </g>
-      )}
-      {theme.motif === 'empress' && (
-        <g>
-          <circle cx="60" cy="70" r="28" fill="#DF9E3C" stroke="#1A1511" strokeWidth="2" />
-          <polygon points="60,42 82,118 38,118" fill="#518772" stroke="#1A1511" strokeWidth="1.8" />
-          <polygon points="60,56 72,76 48,76" fill="#C44329" stroke="#1A1511" strokeWidth="1.4" />
-          <path d="M36 124 Q60 152 84 124" fill="none" stroke="#F5EDE0" strokeWidth="2.4" />
-          <circle cx="60" cy="134" r="7" fill="#B8964A" stroke="#1A1511" strokeWidth="1.5" />
-        </g>
-      )}
-      {theme.motif === 'emperor' && (
-        <g>
-          <polygon points="28,140 60,34 92,140" fill="#1D446B" stroke="#1A1511" strokeWidth="2.2" />
-          <polygon points="44,58 60,26 76,58" fill="#DF9E3C" stroke="#1A1511" strokeWidth="1.8" />
-          <line x1="60" y1="58" x2="60" y2="140" stroke="#DF9E3C" strokeWidth="3.5" />
-          <circle cx="60" cy="96" r="14" fill="#F5EDE0" stroke="#1A1511" strokeWidth="1.8" />
-          <circle cx="60" cy="96" r="5" fill="#C44329" />
-        </g>
-      )}
-      {theme.motif === 'hierophant' && (
-        <g>
-          <polygon points="24,144 60,24 96,144" fill="none" stroke="#DF9E3C" strokeWidth="2.2" />
-          <rect x="40" y="54" width="40" height="82" fill="#C44329" stroke="#1A1511" strokeWidth="2" />
-          <circle cx="60" cy="78" r="12" fill="#F5EDE0" stroke="#1A1511" strokeWidth="1.6" />
-          <line x1="32" y1="108" x2="88" y2="108" stroke="#DF9E3C" strokeWidth="2.6" />
-          <polygon points="60,88 72,130 48,130" fill="#518772" stroke="#1A1511" strokeWidth="1.6" />
-        </g>
-      )}
-      {theme.motif === 'lovers' && (
-        <g>
-          <polygon points="24,132 58,48 58,132" fill="#C44329" stroke="#1A1511" strokeWidth="1.8" />
-          <polygon points="96,132 62,48 62,132" fill="#518772" stroke="#1A1511" strokeWidth="1.8" />
-          <circle cx="60" cy="52" r="18" fill="#DF9E3C" stroke="#1A1511" strokeWidth="1.8" />
-          <polygon points="60,38 72,62 48,62" fill="#F5EDE0" stroke="#1A1511" strokeWidth="1.4" />
-        </g>
-      )}
-      {theme.motif === 'chariot' && (
-        <g>
-          <rect x="28" y="64" width="64" height="62" fill="#B8964A" stroke="#1A1511" strokeWidth="2" />
-          <polygon points="28,64 60,26 92,64" fill="#C44329" stroke="#1A1511" strokeWidth="2" />
-          <circle cx="38" cy="134" r="14" fill="#1D446B" stroke="#DF9E3C" strokeWidth="2.2" />
-          <circle cx="82" cy="134" r="14" fill="#F5EDE0" stroke="#1A1511" strokeWidth="2.2" />
-          <polygon points="60,72 78,104 42,104" fill="#518772" stroke="#1A1511" strokeWidth="1.8" />
-        </g>
-      )}
-      {theme.motif === 'hermit' && (
-        <g>
-          <polygon points="34,152 60,28 86,152" fill="#518772" fillOpacity="0.88" stroke="#1A1511" strokeWidth="2" />
-          <circle cx="60" cy="70" r="19" fill="#DF9E3C" stroke="#1A1511" strokeWidth="2" />
-          <polygon points="60,54 70,70 60,86 50,70" fill="#F5EDE0" stroke="#1A1511" strokeWidth="1.5" />
-          <line x1="60" y1="90" x2="60" y2="152" stroke="#B8964A" strokeWidth="2.4" />
-        </g>
-      )}
-      {theme.motif === 'fortune' && (
-        <g>
-          <circle cx="60" cy="84" r="40" fill="#DF9E3C" fillOpacity="0.92" stroke="#1A1511" strokeWidth="2.2" />
-          <circle cx="60" cy="84" r="24" fill="#14385A" stroke="#F5EDE0" strokeWidth="1.8" />
-          <polygon points="60,44 74,84 60,124 46,84" fill="#C44329" stroke="#1A1511" strokeWidth="1.6" />
-          <circle cx="60" cy="84" r="8" fill="#F5EDE0" stroke="#1A1511" strokeWidth="1.6" />
-        </g>
-      )}
-      {theme.motif === 'hanged' && (
-        <g>
-          <line x1="22" y1="36" x2="98" y2="36" stroke="#DF9E3C" strokeWidth="4" />
-          <line x1="60" y1="36" x2="60" y2="132" stroke="#F5EDE0" strokeWidth="2.6" />
-          <polygon points="34,76 86,76 60,142" fill="#C44329" stroke="#1A1511" strokeWidth="2" />
-          <circle cx="60" cy="134" r="10" fill="#DF9E3C" stroke="#1A1511" strokeWidth="1.8" />
-        </g>
-      )}
-      {theme.motif === 'death' && (
-        <g>
-          <polygon points="18,148 92,34 102,42 36,154" fill="#F5EDE0" stroke="#1A1511" strokeWidth="1.8" />
-          <circle cx="60" cy="82" r="22" fill="#1A1511" stroke="#B8964A" strokeWidth="2" />
-          <polygon points="60,52 78,108 42,108" fill="#724658" fillOpacity="0.9" stroke="#DF9E3C" strokeWidth="1.6" />
-          <circle cx="60" cy="82" r="6" fill="#518772" />
-        </g>
-      )}
-      {theme.motif === 'devil' && (
-        <g>
-          <polygon points="60,26 98,134 22,134" fill="#C44329" stroke="#1A1511" strokeWidth="2.2" />
-          <path d="M36 52 Q60 18 84 52" fill="none" stroke="#DF9E3C" strokeWidth="4" strokeLinecap="round" />
-          <circle cx="60" cy="96" r="18" fill="#1D446B" stroke="#DF9E3C" strokeWidth="2" />
-          <polygon points="60,80 72,104 48,104" fill="#F5EDE0" stroke="#1A1511" strokeWidth="1.4" />
-        </g>
-      )}
-      {theme.motif === 'tower' && (
-        <g>
-          <rect x="42" y="54" width="36" height="96" fill="#724658" stroke="#1A1511" strokeWidth="2" />
-          <polygon points="34,54 60,24 86,54" fill="#C44329" stroke="#1A1511" strokeWidth="2" />
-          <polyline points="20,24 54,68 42,74 96,126" fill="none" stroke="#DF9E3C" strokeWidth="4.2" strokeLinejoin="round" />
-          <circle cx="60" cy="96" r="7" fill="#F5EDE0" stroke="#1A1511" strokeWidth="1.5" />
-        </g>
-      )}
-      {theme.motif === 'star' && (
-        <g>
-          <polygon
-            points="60,24 68,54 98,46 76,72 96,98 66,92 60,124 54,92 24,98 44,72 22,46 52,54"
-            fill="#DF9E3C"
-            stroke="#1A1511"
-            strokeWidth="1.8"
-          />
-          <circle cx="60" cy="74" r="12" fill="#F5EDE0" stroke="#1A1511" strokeWidth="1.6" />
-          <path d="M22 140 Q42 126 60 140 T98 140" fill="none" stroke="#518772" strokeWidth="3.2" />
-        </g>
-      )}
-      {theme.motif === 'moon' && (
-        <g>
-          <polygon points="24,148 50,62 60,148" fill="#1D446B" stroke="#1A1511" strokeWidth="1.8" />
-          <polygon points="60,148 70,62 96,148" fill="#1D446B" stroke="#1A1511" strokeWidth="1.8" />
-          <circle cx="60" cy="54" r="24" fill="#DF9E3C" stroke="#1A1511" strokeWidth="2" />
-          <circle cx="68" cy="48" r="18" fill={theme.bg} />
-          <path d="M18 146 Q60 122 102 146" fill="none" stroke="#518772" strokeWidth="2.6" />
-        </g>
-      )}
-      {theme.motif === 'sun' && (
-        <g>
-          <circle cx="60" cy="78" r="34" fill="#DF9E3C" stroke="#1A1511" strokeWidth="2.2" />
-          <circle cx="60" cy="78" r="22" fill="#F6EFE0" stroke="#1A1511" strokeWidth="1.8" />
-          <circle cx="60" cy="78" r="9" fill="#C44329" />
-          <polygon points="26,146 60,118 94,146" fill="#518772" stroke="#1A1511" strokeWidth="1.8" />
-        </g>
-      )}
-      {theme.motif === 'universe' && (
-        <g>
-          <ellipse cx="60" cy="86" rx="44" ry="56" fill="none" stroke="#DF9E3C" strokeWidth="3" />
-          <ellipse cx="60" cy="86" rx="33" ry="44" fill="#1D446B" fillOpacity="0.55" stroke="#518772" strokeWidth="1.6" />
-          <polygon points="60,42 82,86 60,130 38,86" fill="#724658" stroke="#F5EDE0" strokeWidth="1.8" />
-          <circle cx="60" cy="86" r="11" fill="#DF9E3C" stroke="#1A1511" strokeWidth="1.8" />
-          <circle cx="20" cy="30" r="4" fill="#DF9E3C" />
-          <circle cx="100" cy="30" r="4" fill="#518772" />
-          <circle cx="20" cy="146" r="4" fill="#C44329" />
-          <circle cx="100" cy="146" r="4" fill="#F5EDE0" />
-        </g>
-      )}
-    </svg>
-  );
-};
-
-const ThothCourtPlate: React.FC<{ suit: string; rankValue: number }> = ({ suit, rankValue }) => {
-  const palette = THOTH_SUIT_COLORS[suit] ?? THOTH_SUIT_COLORS.Wands;
-  const crown = rankValue === 14 ? 'knight' : rankValue === 13 ? 'queen' : rankValue === 12 ? 'prince' : 'princess';
-
-  return (
-    <svg viewBox="0 0 120 172" className="h-full w-full" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <rect x="0" y="0" width="120" height="172" fill={palette.wash} />
-      {/* Faceted diagonal architectural backdrop */}
-      <polygon points="0,0 120,0 120,76 0,130" fill={palette.primary} fillOpacity="0.16" />
-      <polygon points="0,42 94,0 120,0 120,172 0,172" fill={palette.deep} fillOpacity="0.09" />
-      <circle cx="60" cy="70" r="40" fill={palette.accent} fillOpacity="0.22" stroke={palette.ink} strokeWidth="0.9" strokeOpacity="0.35" />
-
-      {/* Radial halo rays */}
-      {Array.from({ length: 8 }, (_, i) => i * 45).map((deg) => (
-        <line
-          key={deg}
-          x1="60"
-          y1="70"
-          x2={60 + Math.cos((deg * Math.PI) / 180) * 58}
-          y2={70 + Math.sin((deg * Math.PI) / 180) * 58}
-          stroke={palette.primary}
-          strokeWidth="0.7"
-          strokeOpacity="0.3"
-        />
-      ))}
-
-      {/* Sculpted geometric figure mantle */}
-      <polygon
-        points={crown === 'knight' ? '20,156 60,72 100,156' : crown === 'queen' ? '26,156 44,82 76,82 94,156' : crown === 'prince' ? '22,156 54,78 96,136' : '32,156 60,84 88,156'}
-        fill={palette.primary}
-        stroke={palette.ink}
-        strokeWidth="2"
-        strokeLinejoin="round"
-      />
-      {/* Faceted collar / armor plane */}
-      <polygon points="40,104 60,84 80,104 60,132" fill={palette.accent} stroke={palette.ink} strokeWidth="1.6" />
-
-      {/* Sculpted modernist head */}
-      <polygon points="60,44 74,62 60,84 46,62" fill="#F5EDE0" stroke={palette.ink} strokeWidth="1.9" />
-      <line x1="60" y1="44" x2="60" y2="84" stroke={palette.ink} strokeWidth="0.9" strokeOpacity="0.35" />
-
-      {/* Dynamic rank crest */}
-      {crown === 'knight' && (
-        <polygon points="36,46 60,16 84,46 60,38" fill={palette.accent} stroke={palette.ink} strokeWidth="1.7" />
-      )}
-      {crown === 'queen' && (
-        <>
-          <circle cx="60" cy="34" r="14" fill="none" stroke={palette.ink} strokeWidth="1.8" />
-          <polygon points="44,44 60,22 76,44" fill={palette.accent} stroke={palette.ink} strokeWidth="1.6" />
-        </>
-      )}
-      {crown === 'prince' && (
-        <polygon points="32,48 52,24 60,36 68,24 88,48" fill={palette.deep} stroke={palette.accent} strokeWidth="1.5" />
-      )}
-      {crown === 'princess' && (
-        <polygon points="46,44 60,26 74,44" fill={palette.primary} stroke={palette.ink} strokeWidth="1.6" />
-      )}
-
-      {/* Suit emblem held at heart axis */}
-      <g transform="translate(49,102)">
-        <ThothSuitGlyph suit={suit} className="h-[22px] w-[22px]" strokeWidth={1.7} />
-      </g>
-    </svg>
-  );
-};
 
 export interface ThothIllustrationProps {
   suit: string;
@@ -672,51 +418,30 @@ export const ThothIllustration: React.FC<ThothIllustrationProps> = ({
   if (isMajorArcana) {
     const heroPlate = THOTH_MAJOR_PLATES[rankValue];
     if (heroPlate) {
+      const needsBleedCrop = RASTER_BLEED_INDICES.has(rankValue);
       return (
-        <img
-          src={heroPlate}
-          alt={`Thoth Major Arcana ${rankValue}`}
-          className="h-full w-full object-cover object-center"
-          loading="lazy"
-          decoding="async"
-        />
+        <div className="h-full w-full overflow-hidden">
+          <img
+            src={heroPlate}
+            alt={`Deco Major Arcana ${rankValue}`}
+            className={`h-full w-full object-cover object-center ${needsBleedCrop ? 'scale-[1.06]' : ''}`}
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
       );
     }
-    return <ThothMajorVectorPlate index={rankValue} />;
+    return <ThothMajorLithoPlate index={rankValue} />;
   }
 
   if (rankValue >= 11) {
-    return <ThothCourtPlate suit={suit} rankValue={rankValue} />;
+    return <ThothCourtLithoPlate suit={suit} rankValue={rankValue} />;
   }
 
   const palette = THOTH_SUIT_COLORS[suit] ?? THOTH_SUIT_COLORS.Wands;
 
   if (rankValue === 1) {
-    return (
-      <div className="relative h-full w-full overflow-hidden" style={{ backgroundColor: palette.wash }}>
-        <svg viewBox="0 0 120 172" className="h-full w-full" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-          <polygon points="0,0 120,0 120,172" fill={palette.primary} fillOpacity="0.14" />
-          <polygon points="0,172 120,96 0,48" fill={palette.accent} fillOpacity="0.18" />
-          {Array.from({ length: 16 }, (_, i) => i * 22.5).map((deg) => (
-            <line
-              key={deg}
-              x1="60"
-              y1="86"
-              x2={60 + Math.cos((deg * Math.PI) / 180) * 90}
-              y2={86 + Math.sin((deg * Math.PI) / 180) * 90}
-              stroke={palette.primary}
-              strokeWidth={deg % 45 === 0 ? 1.1 : 0.55}
-              strokeOpacity="0.32"
-            />
-          ))}
-          <circle cx="60" cy="86" r="36" fill="none" stroke="#B8964A" strokeWidth="1.2" strokeOpacity="0.8" />
-          <polygon points="60,38 98,86 60,134 22,86" fill="none" stroke={palette.ink} strokeWidth="0.9" strokeOpacity="0.35" />
-          <g transform="translate(32,58)">
-            <ThothSuitGlyph suit={suit} className="h-[56px] w-[56px]" strokeWidth={1.6} />
-          </g>
-        </svg>
-      </div>
-    );
+    return <ThothAceLithoPlate suit={suit} />;
   }
 
   const positions = getPipPositions(rankValue);

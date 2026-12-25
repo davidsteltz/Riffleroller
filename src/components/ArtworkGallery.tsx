@@ -2106,7 +2106,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
             formatSubtitle="Tarot 78"
             cycleTitle={DECK_LORE_META.thoth.cycleTitle}
             meta="22 original Majors · 16 courts (Princess–Knight) · 4 Aces · 36 titled pips"
-            description="An original Hermetic Tarot 78 edition cast in art-deco geometric lithography from the exact same Riffleroller workshop—warm ivory cardstock, double-hairline antique brass rules, weathered jewel pigments, and a 180° symmetrical Solar Lithograph back."
+            description="An original art-deco Tarot 78 edition cast in art-deco geometric lithography from the exact same Riffleroller workshop—warm ivory cardstock, double-hairline antique brass rules, weathered jewel pigments, and a 180° symmetrical Solar Lithograph back."
           />
 
           <div className="mt-10">
