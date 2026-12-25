@@ -23,6 +23,7 @@ import {
   CardFacePlate,
   EuchreSuitGlyph,
   FrenchSuitGlyph,
+  LaTigraSuitGlyph,
   SpanishSuitGlyph,
   TarijaSuitGlyph,
   ThousandIslandsSuitGlyph,
@@ -93,7 +94,7 @@ type ExhibitionItem =
     };
 
 type GalleryWingId = 'lobby' | 'backs' | 'playing' | 'tarot' | 'curations';
-type PlayingDeckRoomId = 'standard' | 'adirondack' | 'thousand-islands' | 'tarija' | 'euchre' | 'spanish';
+type PlayingDeckRoomId = 'standard' | 'adirondack' | 'thousand-islands' | 'tarija' | 'la-tigra' | 'euchre' | 'spanish';
 type TarotDeckRoomId = 'tarot' | 'thoth';
 type CurationRoomId = 'walks' | 'ledger' | 'emblems';
 
@@ -121,6 +122,7 @@ const PLAYING_DECK_ROOMS: ReadonlyArray<{
   { id: 'adirondack', title: 'Adirondack', subtitle: 'Standard 52', badge: 'Monochrome' },
   { id: 'thousand-islands', title: 'Thousand Islands', subtitle: 'Standard 52', badge: 'River Atlas' },
   { id: 'tarija', title: 'Tarija', subtitle: 'Standard 52', badge: 'Andean Textile' },
+  { id: 'la-tigra', title: 'La Tigra', subtitle: 'Standard 52', badge: 'Cloud Forest' },
   { id: 'euchre', title: 'Victorian', subtitle: 'Euchre 24', badge: '24 plates' },
   { id: 'spanish', title: 'Spanish', subtitle: 'Baraja 48', badge: '48 plates' },
 ];
@@ -193,6 +195,13 @@ const BACK_SPECIMENS: Array<{
     title: 'Aguayo & Toqapu',
     subtitle: 'Tarija · Standard 52 (Native) — 180° woven wool textile & woodcut',
     note: 'Strictly 180-degree rotationally symmetrical Bolivian Andean back uniting rhythmic southern-valley aguayo natural-dye bands in cochineal crimson, deep indigo, marigold-saffron, cactus moss, and terracotta with stepped chakana toqapu medallions around an obsidian-indigo seal.',
+  },
+  {
+    deckType: 'la-tigra',
+    backId: 'la-tigra',
+    title: 'Quetzal & Mahogany',
+    subtitle: 'La Tigra · Standard 52 (Native) — 180° carved hardwood & cloud-forest lithograph',
+    note: 'Strictly 180-degree rotationally symmetrical Honduran cloud-forest back uniting mirrored Resplendent Quetzal emerald-and-brass plumes, Scarlet Macaw vermilion-saffron-cobalt feathers, carved mahogany diamond latticework, tree ferns, and mossy Copán limestone corner rosettes around a deep mahogany medallion.',
   },
   {
     deckType: 'spanish',
@@ -405,6 +414,34 @@ const EMBLEM_SPECIMENS: Array<{
     label: 'Diamonds',
     detail: 'Stepped terracotta & cochineal chakana lozenge',
     render: (cls) => <TarijaSuitGlyph suit="Diamonds" className={cls} />,
+  },
+  {
+    group: 'La Tigra · Standard 52',
+    suit: 'Spades',
+    label: 'Spades',
+    detail: 'Carved mahogany-obsidian & quetzal-brass canopy leaf',
+    render: (cls) => <LaTigraSuitGlyph suit="Spades" className={cls} />,
+  },
+  {
+    group: 'La Tigra · Standard 52',
+    suit: 'Hearts',
+    label: 'Hearts',
+    detail: 'Scarlet macaw vermilion & wing-tip cobalt heart',
+    render: (cls) => <LaTigraSuitGlyph suit="Hearts" className={cls} />,
+  },
+  {
+    group: 'La Tigra · Standard 52',
+    suit: 'Clubs',
+    label: 'Clubs',
+    detail: 'Quetzal emerald & mossy-fern trefoil',
+    render: (cls) => <LaTigraSuitGlyph suit="Clubs" className={cls} />,
+  },
+  {
+    group: 'La Tigra · Standard 52',
+    suit: 'Diamonds',
+    label: 'Diamonds',
+    detail: 'Amber-resin copper & cloud-mist prism lozenge',
+    render: (cls) => <LaTigraSuitGlyph suit="Diamonds" className={cls} />,
   },
   {
     group: 'Victorian · Euchre 24',
@@ -729,6 +766,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
   const [showAllAdirondack, setShowAllAdirondack] = useState(false);
   const [showAllThousandIslands, setShowAllThousandIslands] = useState(false);
   const [showAllTarija, setShowAllTarija] = useState(false);
+  const [showAllLaTigra, setShowAllLaTigra] = useState(false);
   const [showAllEuchre, setShowAllEuchre] = useState(false);
   const [showAllSpanish, setShowAllSpanish] = useState(false);
   const [showAllTarotMinor, setShowAllTarotMinor] = useState(false);
@@ -745,6 +783,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
     const adirondack = createDeck('adirondack', 0);
     const thousandIslands = createDeck('thousand-islands', 0);
     const tarija = createDeck('tarija', 0);
+    const laTigra = createDeck('la-tigra', 0);
     const euchre = createDeck('euchre', 0);
     const spanish = createDeck('spanish', 0);
     const tarot = createDeck('tarot', 0);
@@ -758,6 +797,8 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
       thousandIslands.find((c) => c.suit === suit && c.shortRank === shortRank)!;
     const findTar = (suit: string, shortRank: string) =>
       tarija.find((c) => c.suit === suit && c.shortRank === shortRank)!;
+    const findLtg = (suit: string, shortRank: string) =>
+      laTigra.find((c) => c.suit === suit && c.shortRank === shortRank)!;
     const findEuc = (suit: string, shortRank: string) =>
       euchre.find((c) => c.suit === suit && c.shortRank === shortRank)!;
     const findEsp = (suit: string, numericValue: number) =>
@@ -838,6 +879,18 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         index: 2,
         caption: 'Tarija · Standard 52 · La Alpaca T’ika',
         note: 'High-Altiplano white alpaca crowned with cochineal and saffron wool t’ika ear-tassels standing before the three snow-capped peaks of Mount Illimani.',
+      },
+      {
+        deckType: 'la-tigra',
+        index: 1,
+        caption: 'La Tigra · Standard 52 · El Mono Araña',
+        note: 'High-canopy spider monkey swinging by prehensile tail through mist-draped mahogany lianas, orchid garlands, and brass chimes above El Hatillo.',
+      },
+      {
+        deckType: 'la-tigra',
+        index: 2,
+        caption: 'La Tigra · Standard 52 · El Colibrí Esmeralda',
+        note: 'Iridescent Honduran emerald hummingbird hovering in mid-mist beside a scarlet bromeliad, amber rain prisms, and carved Copán-inspired limestone border flourishes.',
       },
       {
         deckType: 'euchre',
@@ -1103,6 +1156,80 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
             card.numericValue >= 11
               ? `River-atlas portrait of ${getCardLore(card.id)?.character ?? card.name}.`
               : 'Struck over faint Wolfe Island bathymetric contours, rhumb lines, and St. Lawrence channel soundings.',
+          ...withLore(card),
+        })),
+    }));
+
+    const laTigraBack =
+      backs.find((b) => b.kind === 'back' && b.backId === 'la-tigra') ?? backs[0];
+    const laTigraSpotlight: ExhibitionItem[] = [
+      laTigraBack,
+      ...[
+        findLtg('Spades', 'A'),
+        findLtg('Hearts', 'A'),
+        findLtg('Clubs', 'A'),
+        findLtg('Diamonds', 'A'),
+        findLtg('Hearts', '7'),
+        findLtg('Clubs', '9'),
+      ].map((card): ExhibitionItem => ({
+        kind: 'card',
+        id: card.id,
+        card,
+        sectionLabel: 'La Tigra · Standard 52 · Cloud-Forest Hardwood',
+        caption:
+          card.shortRank === 'A'
+            ? card.suit === 'Hearts' || card.suit === 'Diamonds'
+              ? 'Scarlet macaw & amber highland Ace'
+              : 'Quetzal emerald & mahogany Ace'
+            : 'Hardwood & Copán-border pip study',
+        note:
+          card.id === 'ltg-spades-a'
+            ? 'Regal Resplendent Quetzal perched amid mist-wreathed El Hatillo mahogany boughs with long emerald-and-brass tail plumes curving down the spade plate.'
+            : card.id === 'ltg-hearts-a'
+            ? 'Commanding Scarlet Macaw (guacamaya roja) spreading vermilion, saffron, and wing-tip cobalt plumage through wild cloud-forest orchids.'
+            : card.id === 'ltg-clubs-a'
+            ? 'Sovereign highland jaguar (balam) emerging from mossy ravine boulders and giant tree ferns above carved Copán limestone relief accents.'
+            : card.id === 'ltg-diamonds-a'
+            ? 'Sun-shafts breaking through El Hatillo ridge fog onto a cloud-forest waterfall and faceted golden amber-resin prism.'
+            : 'Deep mahogany-obsidian and quetzal-emerald Spades and Clubs contrast cleanly with scarlet macaw vermilion and copper-amber Hearts and Diamonds.',
+        ...withLore(card),
+      })),
+    ];
+
+    const laTigraCourtsBySuit = frenchSuits.map((suit) => ({
+      suit,
+      items: laTigra
+        .filter((c) => c.suit === suit && c.numericValue >= 11)
+        .map((card): ExhibitionItem => ({
+          kind: 'card',
+          id: card.id,
+          card,
+          sectionLabel: `La Tigra · Standard 52 · ${suit} Court`,
+          caption: `${card.suit} Court · La Tigra de El Hatillo`,
+          note: `Hand-carved hardwood & botanical cloud-forest portrait of ${getCardLore(card.id)?.character ?? card.name}.`,
+          ...withLore(card),
+        })),
+    }));
+
+    const allLaTigraBySuit = frenchSuits.map((suit) => ({
+      suit,
+      items: laTigra
+        .filter((c) => c.suit === suit)
+        .map((card): ExhibitionItem => ({
+          kind: 'card',
+          id: card.id,
+          card,
+          sectionLabel: `La Tigra · Standard 52 · ${suit}`,
+          caption:
+            card.numericValue >= 11
+              ? `${suit} Court`
+              : card.suit === 'Hearts' || card.suit === 'Diamonds'
+              ? 'Scarlet vermilion & amber pip plate'
+              : 'Mahogany & quetzal-emerald pip plate',
+          note:
+            card.numericValue >= 11
+              ? `Cloud-forest portrait of ${getCardLore(card.id)?.character ?? card.name}.`
+              : 'Engraved with dense mahogany woodgrain watermarks, mossy Copán limestone corner step-frets, and drifting El Hatillo cloud mist.',
           ...withLore(card),
         })),
     }));
@@ -1473,6 +1600,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         adirondack.length +
         thousandIslands.length +
         tarija.length +
+        laTigra.length +
         euchre.length +
         spanish.length +
         tarot.length +
@@ -1483,6 +1611,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         adirondack.filter((c) => c.shortRank === 'A').length +
         thousandIslands.filter((c) => c.shortRank === 'A').length +
         tarija.filter((c) => c.shortRank === 'A').length +
+        laTigra.filter((c) => c.shortRank === 'A').length +
         euchre.filter((c) => c.shortRank === 'A').length +
         spanish.filter((c) => c.numericValue === 1).length +
         tarotAces.length +
@@ -1492,6 +1621,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         adirondackCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
         thousandIslandsCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
         tarijaCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
+        laTigraCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
         euchreCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
         spanishCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
         tarotCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
@@ -1520,6 +1650,8 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
     registerCardItems(allThousandIslandsBySuit.flatMap((g) => g.items));
     registerCardItems(tarijaCourtsBySuit.flatMap((g) => g.items));
     registerCardItems(allTarijaBySuit.flatMap((g) => g.items));
+    registerCardItems(laTigraCourtsBySuit.flatMap((g) => g.items));
+    registerCardItems(allLaTigraBySuit.flatMap((g) => g.items));
     registerCardItems(euchreCourtsBySuit.flatMap((g) => g.items));
     registerCardItems(allEuchreBySuit.flatMap((g) => g.items));
     registerCardItems(spanishCourtsBySuit.flatMap((g) => g.items));
@@ -1550,6 +1682,9 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
       tarijaSpotlight,
       tarijaCourtsBySuit,
       allTarijaBySuit,
+      laTigraSpotlight,
+      laTigraCourtsBySuit,
+      allLaTigraBySuit,
       euchreSpotlight,
       euchreCourtsBySuit,
       allEuchreBySuit,
@@ -1595,6 +1730,13 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
               ...archive.tarijaSpotlight,
               ...archive.tarijaCourtsBySuit.flatMap((g) => g.items),
             ];
+      } else if (activePlayingDeck === 'la-tigra') {
+        raw = showAllLaTigra
+          ? archive.allLaTigraBySuit.flatMap((g) => g.items)
+          : [
+              ...archive.laTigraSpotlight,
+              ...archive.laTigraCourtsBySuit.flatMap((g) => g.items),
+            ];
       } else if (activePlayingDeck === 'euchre') {
         raw = showAllEuchre
           ? archive.allEuchreBySuit.flatMap((g) => g.items)
@@ -1631,6 +1773,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         ...archive.adirondackSpotlight,
         ...archive.thousandIslandsSpotlight,
         ...archive.tarijaSpotlight,
+        ...archive.laTigraSpotlight,
         ...archive.euchreSpotlight,
         ...archive.spanishSpotlight,
         ...archive.majorArcana,
@@ -1652,6 +1795,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
     showAllAdirondack,
     showAllThousandIslands,
     showAllTarija,
+    showAllLaTigra,
     showAllEuchre,
     showAllSpanish,
     showAllTarotMinor,
@@ -1693,14 +1837,14 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
 
     return {
       backs: [
+        pickBack('la-tigra'),
         pickBack('tarija'),
         pickBack('thousand-islands'),
-        pickBack('adirondack'),
       ].filter((x): x is ExhibitionItem => Boolean(x)),
       playing: [
+        pickCard('ltg-spades-a'),
         pickCard('tar-spades-a'),
         pickCard('ti-spades-a'),
-        pickCard('adk-spades-a'),
       ].filter((x): x is ExhibitionItem => Boolean(x)),
       tarot: [
         pickCard('tarot-major-17'),
@@ -2089,7 +2233,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                         Card Backs &amp; Parlor Jokers
                       </h3>
                       <p className="text-xs sm:text-[13.5px] leading-relaxed text-[#C4BAA8]">
-                        Eight native edition backs, eleven alternate parlor press variants, and sixteen bespoke deck-specific Jokers.
+                        Nine native edition backs, eleven alternate parlor press variants, and eighteen bespoke deck-specific Jokers.
                       </p>
                       <p className="font-mono text-[11px] tracking-[0.04em] text-[#9E9484] tabular-nums">
                         {archive.backs.length} card backs · {archive.jokers.length} Jokers
@@ -2115,7 +2259,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                   </div>
                   <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#C89B54]/14 pt-4">
                     <span className="font-mono text-[10.5px] text-[#9E9484]">
-                      Aguayo &amp; Toqapu · Heron &amp; Span · Snowshoe &amp; Birch
+                      Quetzal &amp; Mahogany · Aguayo &amp; Toqapu · Heron &amp; Span
                     </span>
                     <button
                       type="button"
@@ -2140,10 +2284,10 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                         Playing Card Editions
                       </h3>
                       <p className="text-xs sm:text-[13.5px] leading-relaxed text-[#C4BAA8]">
-                        Six distinct parlor and regional editions—each housed in its own focused viewing room with courts, Aces, and full-deck plates.
+                        Seven distinct parlor and regional editions—each housed in its own focused viewing room with courts, Aces, and full-deck plates.
                       </p>
                       <p className="font-mono text-[11px] tracking-[0.04em] text-[#9E9484] tabular-nums">
-                        6 editions · 280 unique faces · 72 courts
+                        7 editions · 332 unique faces · 84 courts
                       </p>
                     </div>
                     <div
@@ -3163,12 +3307,153 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         </section>
         )}
 
-        {/* WING II · ROOM E: Victorian · Euchre 24 */}
+        {/* WING II · ROOM E: La Tigra · Standard 52 (Honduran Cloud-Forest & Hardwood Lithograph Edition) */}
+        {activeWing === 'playing' && activePlayingDeck === 'la-tigra' && (
+        <section className="pb-16">
+          <SectionHeader
+            id="chapter-la-tigra"
+            chapterNum="Wing II · Room V"
+            title="La Tigra"
+            formatSubtitle="Standard 52"
+            cycleTitle={DECK_LORE_META['la-tigra'].cycleTitle}
+            meta="52 cards · Hardwood engraving & cloud-forest lithograph · 4 Aces · 12 courts · 2 Jokers"
+            description="A handcrafted hardwood-engraving and botanical cloud-forest lithograph edition celebrating Honduras’s La Tigra de El Hatillo — pairing dense mahogany, rosewood, cedar, and lignum vitae woodgrain textures with Resplendent Quetzals, Scarlet Macaws (guacamayas rojas), highland jaguars (balam), mossy Copán limestone relief accents, hanging wild orchids, and drifting mountain mist."
+          />
+
+          <div className="mt-10">
+            <h3 className="font-display text-lg font-medium text-[#EFE6D2]">
+              Quetzal &amp; Mahogany Back, Cloud-Forest Aces &amp; Hardwood Pips
+            </h3>
+            <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-9 sm:grid-cols-4 lg:grid-cols-7">
+              {archive.laTigraSpotlight.map((item, idx) => (
+                <GalleryCardTile
+                  key={item.id}
+                  item={item}
+                  onInspect={(it) => openInspect(it)}
+                  plateNumber={idx === 0 ? 'LTG · BK' : `LTG · ${String(idx).padStart(2, '0')}`}
+                  title={item.kind === 'back' ? item.title : item.card.name}
+                  subtitle={item.kind === 'back' ? 'La Tigra · Standard 52 Back' : 'Cloud-Forest Plate'}
+                  inspectLabel={
+                    item.kind === 'back'
+                      ? `Inspect ${item.title} card back (La Tigra · Standard 52)`
+                      : `Inspect ${item.card.name} (La Tigra · Standard 52)`
+                  }
+                  compact
+                />
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-14 space-y-12">
+            <h3 className="font-display text-lg font-medium text-[#EFE6D2]">
+              El Hatillo Canopy Court — Botanists, Rangers, Carvers &amp; Forest Folklore
+            </h3>
+            <div className="grid grid-cols-1 gap-10 xl:grid-cols-2">
+              {archive.laTigraCourtsBySuit.map((group) => (
+                <div key={group.suit} className="border-t border-[#FAF5E8]/12 pt-5">
+                  <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2.5">
+                      <span className="inline-flex h-6 w-6 items-center justify-center rounded-[4px] bg-[#F5EFE0] p-0.5 shrink-0">
+                        <LaTigraSuitGlyph suit={group.suit} className="h-4.5 w-4.5" />
+                      </span>
+                      <h4 className="font-display text-base font-medium text-[#F5EFE2]">
+                        {group.suit}
+                        <span className="font-display italic text-[13px] font-normal text-[#C8A86C]">
+                          {' — '}
+                          {DECK_LORE_META['la-tigra'].suitSubtitles[group.suit]}
+                        </span>
+                      </h4>
+                    </div>
+                    <span className="font-mono text-[11px] text-[#A9A091] shrink-0">
+                      {group.suit === 'Hearts'
+                        ? 'Scarlet macaw vermilion · J · Q · K'
+                        : group.suit === 'Diamonds'
+                        ? 'Amber copper & cobalt · J · Q · K'
+                        : group.suit === 'Clubs'
+                        ? 'Quetzal emerald · J · Q · K'
+                        : 'Mahogany & rosewood · J · Q · K'}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 sm:gap-4">
+                    {group.items.map((item, idx) => (
+                      <div key={item.id} className={idx === 2 ? 'col-span-2 flex justify-center sm:col-span-1 sm:block' : ''}>
+                        <GalleryCardTile
+                          item={item}
+                          onInspect={(it) => openInspect(it)}
+                          title={item.kind === 'card' ? item.card.name.replace(` of ${group.suit}`, '') : ''}
+                          subtitle={item.kind === 'card' ? item.character : undefined}
+                          inspectLabel={
+                            item.kind === 'card'
+                              ? `Inspect ${item.card.name}${item.character ? ` — ${item.character}` : ''} (La Tigra)`
+                              : undefined
+                          }
+                          compact
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-12 border-t border-[#FAF5E8]/10 pt-7">
+            <button
+              type="button"
+              onClick={() => setShowAllLaTigra((v) => !v)}
+              aria-expanded={showAllLaTigra}
+              className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-[#C89B54]/45 bg-[#C89B54]/10 px-5 py-2 text-xs sm:text-sm font-medium text-[#F3D89A] hover:bg-[#C89B54]/20 transition-colors"
+            >
+              {showAllLaTigra ? 'Hide Full 52-Card Plate' : 'Show All 52 La Tigra Cards'}
+            </button>
+            {showAllLaTigra && (
+              <div className="mt-10 space-y-12">
+                {archive.allLaTigraBySuit.map((group) => (
+                  <div key={group.suit}>
+                    <div className="mb-5 flex items-center gap-2.5 border-b border-[#FAF5E8]/10 pb-2">
+                      <span className="inline-flex h-6 w-6 items-center justify-center rounded-[4px] bg-[#F5EFE0] p-0.5 shrink-0">
+                        <LaTigraSuitGlyph suit={group.suit} className="h-4.5 w-4.5" />
+                      </span>
+                      <h4 className="font-display text-base font-medium text-[#F5EFE2]">
+                        All 13 {group.suit}
+                      </h4>
+                    </div>
+                    <div className="grid grid-cols-2 gap-x-3 gap-y-7 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-7">
+                      {group.items.map((item) => (
+                        <GalleryCardTile
+                          key={`full-${item.id}`}
+                          item={item}
+                          onInspect={(it) =>
+                            openInspect(
+                              it,
+                              archive.allLaTigraBySuit.flatMap((g) => g.items)
+                            )
+                          }
+                          title={item.kind === 'card' ? item.card.shortRank : ''}
+                          subtitle={item.kind === 'card' ? item.card.name : ''}
+                          inspectLabel={
+                            item.kind === 'card'
+                              ? `Inspect ${item.card.name} (La Tigra full deck)`
+                              : undefined
+                          }
+                          compact
+                        />
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
+        )}
+
+        {/* WING II · ROOM F: Victorian · Euchre 24 */}
         {activeWing === 'playing' && activePlayingDeck === 'euchre' && (
         <section className="pb-16">
           <SectionHeader
             id="chapter-euchre"
-            chapterNum="Wing II · Room V"
+            chapterNum="Wing II · Room VI"
             title="Victorian"
             formatSubtitle="Euchre 24"
             cycleTitle={DECK_LORE_META.euchre.cycleTitle}
@@ -3297,12 +3582,12 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         </section>
         )}
 
-        {/* WING II · ROOM F: Spanish · Baraja 48 */}
+        {/* WING II · ROOM G: Spanish · Baraja 48 */}
         {activeWing === 'playing' && activePlayingDeck === 'spanish' && (
         <section className="pb-16">
           <SectionHeader
             id="chapter-spanish"
-            chapterNum="Wing II · Room VI"
+            chapterNum="Wing II · Room VII"
             title="Spanish"
             formatSubtitle="Baraja 48"
             cycleTitle={DECK_LORE_META.spanish.cycleTitle}

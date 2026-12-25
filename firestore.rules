@@ -74,7 +74,7 @@ service cloud.firestore {
         ])
         && pref.tableTheme in ['emerald', 'midnight', 'leather', 'claret', 'smoked', 'cognac']
         && pref.matchDeckTheme is bool
-        && (!('cardBack' in pref) || pref.cardBack in ['standard', 'guilloche', 'marbled', 'adirondack', 'thousand-islands', 'tarija', 'spanish', 'azulejo', 'courtyard', 'euchre', 'observatory', 'damask', 'tarot', 'armillary', 'botanical', 'thoth', 'rose', 'alchemical', 'ziggurat'])
+        && (!('cardBack' in pref) || pref.cardBack in ['standard', 'guilloche', 'marbled', 'adirondack', 'thousand-islands', 'tarija', 'la-tigra', 'spanish', 'azulejo', 'courtyard', 'euchre', 'observatory', 'damask', 'tarot', 'armillary', 'botanical', 'thoth', 'rose', 'alchemical', 'ziggurat'])
         && (!('matchDeckCardBack' in pref) || pref.matchDeckCardBack is bool)
         && pref.soundEnabled is bool
         && pref.soundVolume is number && pref.soundVolume >= 0 && pref.soundVolume <= 1

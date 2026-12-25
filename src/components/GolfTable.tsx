@@ -78,7 +78,7 @@ import { ChampionFireworksBanner } from './ChampionFireworksBanner';
 interface GolfTableProps {
   isActive: boolean;
   tableTheme: TableThemeId;
-  cardEdition?: 'standard' | 'adirondack' | 'thousand-islands' | 'tarija';
+  cardEdition?: 'standard' | 'adirondack' | 'thousand-islands' | 'tarija' | 'la-tigra';
   parlorIdentity?: ParlorUserIdentity | null;
   liveRoomCode?: string | null;
   liveRoom?: LiveGolfRoomDoc | null;
@@ -146,6 +146,14 @@ export const GolfTable: React.FC<GolfTableProps> = ({
           ...card,
           deckType: 'tarija',
           colorTone: isRedSuit ? 'red' : 'indigo',
+        };
+      }
+      if (cardEdition === 'la-tigra') {
+        const isRedSuit = card.suit === 'Hearts' || card.suit === 'Diamonds';
+        return {
+          ...card,
+          deckType: 'la-tigra',
+          colorTone: isRedSuit ? 'red' : 'emerald',
         };
       }
       return card;

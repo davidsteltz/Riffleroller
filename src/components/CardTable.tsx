@@ -469,7 +469,7 @@ export const CardTable: React.FC<CardTableProps> = ({
     soundEngine.setDeckStock(
       deckType === 'thoth'
         ? 'tarot'
-        : deckType === 'adirondack' || deckType === 'thousand-islands' || deckType === 'tarija'
+        : deckType === 'adirondack' || deckType === 'thousand-islands' || deckType === 'tarija' || deckType === 'la-tigra'
           ? 'standard'
           : deckType
     );
@@ -2527,7 +2527,7 @@ export const CardTable: React.FC<CardTableProps> = ({
                 {deckDef.formatSubtitle}
               </p>
               <p className="mt-1 text-xs text-[#DCE6E0]">{deckDef.subtitle}</p>
-              {(deckType === 'standard' || deckType === 'adirondack' || deckType === 'thousand-islands' || deckType === 'tarija') && onOpenGolf && (
+              {(deckType === 'standard' || deckType === 'adirondack' || deckType === 'thousand-islands' || deckType === 'tarija' || deckType === 'la-tigra') && onOpenGolf && (
                 <button
                   type="button"
                   onClick={onOpenGolf}

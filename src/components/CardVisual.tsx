@@ -116,8 +116,15 @@ import {
   TarijaLoomWatermark,
   TarijaSuitGlyph,
 } from './TarijaArt';
+import {
+  LaTigraAcePlateSvg,
+  LaTigraCanopyWatermark,
+  LaTigraCourtPlateSvg,
+  LaTigraJokerPlateSvg,
+  LaTigraSuitGlyph,
+} from './LaTigraArt';
 
-export { ThousandIslandsSuitGlyph, TarijaSuitGlyph };
+export { ThousandIslandsSuitGlyph, TarijaSuitGlyph, LaTigraSuitGlyph };
 
 interface CourtPortraitEntry {
   src: string;
@@ -178,6 +185,8 @@ const THOUSAND_ISLANDS_COURT_PORTRAITS: Record<string, Partial<Record<number, Co
 };
 
 const TARIJA_COURT_PORTRAITS: Record<string, Partial<Record<number, CourtPortraitEntry>>> = {};
+
+const LA_TIGRA_COURT_PORTRAITS: Record<string, Partial<Record<number, CourtPortraitEntry>>> = {};
 
 const EUCHRE_COURT_PORTRAITS: Record<string, Record<number, CourtPortraitEntry>> = {
   Spades: {
@@ -370,6 +379,22 @@ function getSuitHex(card: PlayingCard): { ink: string; accent: string; wash: str
           accent: '#D49424',
           wash: 'rgba(29,47,83,0.09)',
           border: 'rgba(29,47,83,0.52)',
+        };
+  }
+  if (card.deckType === 'la-tigra') {
+    const isRed = card.suit === 'Hearts' || card.suit === 'Diamonds';
+    return isRed
+      ? {
+          ink: card.suit === 'Diamonds' ? '#C03E1F' : '#C42C22',
+          accent: '#C49234',
+          wash: 'rgba(196,44,34,0.09)',
+          border: 'rgba(196,44,34,0.48)',
+        }
+      : {
+          ink: card.suit === 'Clubs' ? '#166143' : '#2A1812',
+          accent: '#C49234',
+          wash: 'rgba(22,97,67,0.09)',
+          border: 'rgba(42,24,18,0.54)',
         };
   }
   if (card.suit === 'Hearts') return { ink: '#9B1D23', accent: '#C48A3B', wash: 'rgba(165,30,36,0.09)', border: 'rgba(155,30,36,0.44)' };
@@ -922,7 +947,7 @@ export const FrenchSuitGlyph: React.FC<{ suit: string; className?: string }> = (
  * Mudéjar 8-point rosette for Spanish naipes).
  */
 const MinorCardWatermark: React.FC<{
-  variant: 'french' | 'adirondack' | 'thousand-islands' | 'tarija' | 'spanish' | 'euchre';
+  variant: 'french' | 'adirondack' | 'thousand-islands' | 'tarija' | 'la-tigra' | 'spanish' | 'euchre';
   suit: string;
   isAce?: boolean;
 }> = ({ variant, suit, isAce = false }) => {
@@ -937,6 +962,10 @@ const MinorCardWatermark: React.FC<{
       ? suit === 'Hearts' || suit === 'Diamonds'
         ? '#A62639'
         : '#1D2F53'
+      : variant === 'la-tigra'
+      ? suit === 'Hearts' || suit === 'Diamonds'
+        ? '#C42C22'
+        : '#166143'
       : variant === 'euchre'
       ? suit === 'Hearts'
         ? '#781D38'
@@ -1045,6 +1074,8 @@ const MinorCardWatermark: React.FC<{
         <ThousandIslandsChartWatermark suit={suit} isAce={isAce} />
       ) : variant === 'tarija' ? (
         <TarijaLoomWatermark suit={suit} isAce={isAce} />
+      ) : variant === 'la-tigra' ? (
+        <LaTigraCanopyWatermark suit={suit} />
       ) : (
         <svg
           viewBox="0 0 120 180"
@@ -1238,6 +1269,26 @@ const DECK_JOKER_PLATES: Record<DeckType, Record<'grand' | 'harlequin', JokerPla
       deckSubtitle: 'LA ALPACA T’IKA · ALTIPLANO',
     },
   },
+  'la-tigra': {
+    grand: {
+      src: '',
+      ink: '#166143',
+      borderColor: 'rgba(22,97,67,0.58)',
+      flourishStroke: '#C49234',
+      bgColor: '#F5EFE0',
+      imgClass: 'h-full w-full object-cover scale-[1.04] contrast-[1.04] mix-blend-multiply select-none pointer-events-none',
+      deckSubtitle: 'EL MONO ARAÑA · EL HATILLO',
+    },
+    harlequin: {
+      src: '',
+      ink: '#C42C22',
+      borderColor: 'rgba(196,44,34,0.54)',
+      flourishStroke: '#166143',
+      bgColor: '#F5EFE0',
+      imgClass: 'h-full w-full object-cover scale-[1.04] contrast-[1.04] mix-blend-multiply select-none pointer-events-none',
+      deckSubtitle: 'EL COLIBRÍ ESMERALDA · LA TIGRA',
+    },
+  },
   euchre: {
     grand: {
       src: euchreJokerGrandArt,
@@ -1364,6 +1415,8 @@ const JokerCardFace: React.FC<{ card: PlayingCard }> = ({ card }) => {
           <ThousandIslandsJokerStudySvg variant={variantKey} />
         ) : card.deckType === 'tarija' && !plate.src ? (
           <TarijaJokerPlateSvg variant={variantKey} />
+        ) : card.deckType === 'la-tigra' && !plate.src ? (
+          <LaTigraJokerPlateSvg variant={variantKey} />
         ) : !imgError && plate.src ? (
           <img
             src={plate.src}
@@ -1406,7 +1459,7 @@ const JokerCardFace: React.FC<{ card: PlayingCard }> = ({ card }) => {
   );
 };
 
-/** Ornate woodcut French, Adirondack, Thousand Islands, Tarija & Euchre Court Cards (J/Q/K) */
+/** Ornate woodcut French, Adirondack, Thousand Islands, Tarija, La Tigra & Euchre Court Cards (J/Q/K) */
 const CourtMedallion: React.FC<{ card: PlayingCard }> = ({ card }) => {
   const [imgError, setImgError] = useState(false);
   const imageLoading = useImageLoading();
@@ -1414,6 +1467,7 @@ const CourtMedallion: React.FC<{ card: PlayingCard }> = ({ card }) => {
   const isAdirondack = card.deckType === 'adirondack';
   const isThousandIslands = card.deckType === 'thousand-islands';
   const isTarija = card.deckType === 'tarija';
+  const isLaTigra = card.deckType === 'la-tigra';
   const { ink, wash, border } = getSuitHex(card);
 
   const tiEntry = isThousandIslands
@@ -1421,6 +1475,9 @@ const CourtMedallion: React.FC<{ card: PlayingCard }> = ({ card }) => {
     : null;
   const tarEntry = isTarija
     ? TARIJA_COURT_PORTRAITS[card.suit]?.[card.numericValue] ?? null
+    : null;
+  const ltgEntry = isLaTigra
+    ? LA_TIGRA_COURT_PORTRAITS[card.suit]?.[card.numericValue] ?? null
     : null;
   const table = isAdirondack
     ? ADIRONDACK_COURT_PORTRAITS
@@ -1431,6 +1488,8 @@ const CourtMedallion: React.FC<{ card: PlayingCard }> = ({ card }) => {
     ? tiEntry
     : isTarija
     ? tarEntry
+    : isLaTigra
+    ? ltgEntry
     : table[card.suit]?.[card.numericValue] ??
       table.Spades?.[card.numericValue] ??
       table.Diamonds?.[13] ??
@@ -1441,7 +1500,7 @@ const CourtMedallion: React.FC<{ card: PlayingCard }> = ({ card }) => {
       borderColor={
         isAdirondack
           ? 'rgba(26,23,20,0.66)'
-          : isThousandIslands || isTarija
+          : isThousandIslands || isTarija || isLaTigra
           ? border
           : isEuchre
           ? 'rgba(59,24,69,0.62)'
@@ -1450,7 +1509,7 @@ const CourtMedallion: React.FC<{ card: PlayingCard }> = ({ card }) => {
       washColor={
         isAdirondack
           ? 'rgba(26,23,20,0.06)'
-          : isThousandIslands || isTarija
+          : isThousandIslands || isTarija || isLaTigra
           ? wash
           : isEuchre
           ? 'rgba(59,24,69,0.14)'
@@ -1462,6 +1521,8 @@ const CourtMedallion: React.FC<{ card: PlayingCard }> = ({ card }) => {
           ? 'rgba(26,23,20,0.42)'
           : isTarija
           ? 'rgba(212,148,36,0.72)'
+          : isLaTigra
+          ? 'rgba(196,146,52,0.72)'
           : isThousandIslands
           ? 'rgba(184,141,72,0.62)'
           : isEuchre
@@ -1471,13 +1532,13 @@ const CourtMedallion: React.FC<{ card: PlayingCard }> = ({ card }) => {
       vignetteColor={
         isAdirondack
           ? 'rgba(26,23,20,0.12)'
-          : isThousandIslands || isTarija
+          : isThousandIslands || isTarija || isLaTigra
           ? wash
           : isEuchre
           ? 'rgba(59,24,69,0.2)'
           : wash
       }
-      hasBakedFrame={Boolean(entry?.hasBakedFrame) || (isTarija && !entry)}
+      hasBakedFrame={Boolean(entry?.hasBakedFrame) || ((isTarija || isLaTigra) && !entry)}
       seal={
         <span
           aria-hidden="true"
@@ -1486,6 +1547,8 @@ const CourtMedallion: React.FC<{ card: PlayingCard }> = ({ card }) => {
               ? 'border-[#1A1714]/65'
               : isTarija
               ? 'border-[#D49424]/80'
+              : isLaTigra
+              ? 'border-[#C49234]/80'
               : isThousandIslands
               ? 'border-[#B88D48]/75'
               : 'border-[#B0873D]/70'
@@ -1498,6 +1561,8 @@ const CourtMedallion: React.FC<{ card: PlayingCard }> = ({ card }) => {
             <ThousandIslandsSuitGlyph suit={card.suit} className="h-3.5 w-3.5" />
           ) : isTarija ? (
             <TarijaSuitGlyph suit={card.suit} className="h-3.5 w-3.5" />
+          ) : isLaTigra ? (
+            <LaTigraSuitGlyph suit={card.suit} className="h-3.5 w-3.5" />
           ) : isEuchre ? (
             <EuchreSuitGlyph suit={card.suit} className="h-3.5 w-3.5" />
           ) : (
@@ -1510,6 +1575,8 @@ const CourtMedallion: React.FC<{ card: PlayingCard }> = ({ card }) => {
         <ThousandIslandsCourtStudySvg suit={card.suit} rankValue={card.numericValue} />
       ) : isTarija && !entry ? (
         <TarijaCourtPlateSvg suit={card.suit} numericValue={card.numericValue} />
+      ) : isLaTigra && !entry ? (
+        <LaTigraCourtPlateSvg card={card} />
       ) : entry && !imgError ? (
         <img
           src={entry.src}
@@ -1528,6 +1595,8 @@ const CourtMedallion: React.FC<{ card: PlayingCard }> = ({ card }) => {
             <ThousandIslandsSuitGlyph suit={card.suit} className="h-12 w-12" />
           ) : isTarija ? (
             <TarijaSuitGlyph suit={card.suit} className="h-12 w-12" />
+          ) : isLaTigra ? (
+            <LaTigraSuitGlyph suit={card.suit} className="h-12 w-12" />
           ) : isEuchre ? (
             <EuchreSuitGlyph suit={card.suit} className="h-12 w-12" />
           ) : (
@@ -1561,6 +1630,8 @@ const THOUSAND_ISLANDS_ACE_ART: Record<string, string> = {
 };
 
 const TARIJA_ACE_ART: Partial<Record<string, string>> = {};
+
+const LA_TIGRA_ACE_ART: Partial<Record<string, string>> = {};
 
 const EUCHRE_ACE_ART: Record<string, { src: string; className: string }> = {
   Spades: {
@@ -1617,19 +1688,29 @@ const AceCenterpiece: React.FC<{ card: PlayingCard }> = ({ card }) => {
   const isAdirondack = card.deckType === 'adirondack';
   const isThousandIslands = card.deckType === 'thousand-islands';
   const isTarija = card.deckType === 'tarija';
+  const isLaTigra = card.deckType === 'la-tigra';
   const { wash } = getSuitHex(card);
 
   const euchreSpec = isEuchre ? EUCHRE_ACE_ART[card.suit] ?? null : null;
   const adkSrc = isAdirondack ? ADIRONDACK_ACE_ART[card.suit] ?? null : null;
   const tiSrc = isThousandIslands ? THOUSAND_ISLANDS_ACE_ART[card.suit] ?? null : null;
   const tarSrc = isTarija ? TARIJA_ACE_ART[card.suit] ?? null : null;
-  const standardSrc = !isEuchre && !isAdirondack && !isThousandIslands && !isTarija ? STANDARD_ACE_ART[card.suit] ?? null : null;
-  const woodcutSrc = euchreSpec ? euchreSpec.src : adkSrc ?? tiSrc ?? tarSrc ?? standardSrc;
+  const ltgSrc = isLaTigra ? LA_TIGRA_ACE_ART[card.suit] ?? null : null;
+  const standardSrc = !isEuchre && !isAdirondack && !isThousandIslands && !isTarija && !isLaTigra ? STANDARD_ACE_ART[card.suit] ?? null : null;
+  const woodcutSrc = euchreSpec ? euchreSpec.src : adkSrc ?? tiSrc ?? tarSrc ?? ltgSrc ?? standardSrc;
 
   if (isTarija && !woodcutSrc) {
     return (
       <div className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-[4px] bg-[#F5EFE1]">
         <TarijaAcePlateSvg suit={card.suit} />
+      </div>
+    );
+  }
+
+  if (isLaTigra && !woodcutSrc) {
+    return (
+      <div className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-[4px] bg-[#F5EFE0]">
+        <LaTigraAcePlateSvg suit={card.suit} />
       </div>
     );
   }
@@ -2269,6 +2350,7 @@ export const CardFacePlate: React.FC<{
   const isAdirondack = card.deckType === 'adirondack';
   const isThousandIslands = card.deckType === 'thousand-islands';
   const isTarija = card.deckType === 'tarija';
+  const isLaTigra = card.deckType === 'la-tigra';
   const isJoker = Boolean(card.isJoker);
 
   const spanishBreaks =
@@ -2299,12 +2381,22 @@ export const CardFacePlate: React.FC<{
       : card.suit === 'Clubs'
       ? 'text-[#244B37]'
       : 'text-[#1D2F53]';
+  const laTigraInkClass =
+    card.suit === 'Hearts'
+      ? 'text-[#C42C22]'
+      : card.suit === 'Diamonds'
+      ? 'text-[#C03E1F]'
+      : card.suit === 'Clubs'
+      ? 'text-[#166143]'
+      : 'text-[#2A1812]';
   const activeInk = isAdirondack
     ? 'text-[#1A1714]'
     : isThousandIslands
     ? tiInkClass
     : isTarija
     ? tarijaInkClass
+    : isLaTigra
+    ? laTigraInkClass
     : isEuchre
     ? euchreInkClass
     : ink;
@@ -2322,6 +2414,14 @@ export const CardFacePlate: React.FC<{
       : card.suit === 'Clubs'
       ? '#244B37'
       : '#1D2F53'
+    : isLaTigra
+    ? card.suit === 'Hearts'
+      ? '#C42C22'
+      : card.suit === 'Diamonds'
+      ? '#C03E1F'
+      : card.suit === 'Clubs'
+      ? '#166143'
+      : '#2A1812'
     : isEuchre
     ? card.suit === 'Hearts'
       ? '#A61732'
@@ -2592,10 +2692,10 @@ export const CardFacePlate: React.FC<{
             )}
           </div>
         ) : (
-          /* Standard 52, Adirondack 52, Thousand Islands 52, Tarija 52 & Bespoke Euchre 24 */
+          /* Standard 52, Adirondack 52, Thousand Islands 52, Tarija 52, La Tigra 52 & Bespoke Euchre 24 */
           <div
             className={`relative flex h-full w-full flex-col justify-between overflow-hidden rounded-[7px] border ${
-              isTarija ? 'bg-[#F5EFE1]' : isThousandIslands ? 'bg-[#F4EDE0]' : 'bg-[#F6EFE0]'
+              isLaTigra ? 'bg-[#F5EFE0]' : isTarija ? 'bg-[#F5EFE1]' : isThousandIslands ? 'bg-[#F4EDE0]' : 'bg-[#F6EFE0]'
             } ${
               isAdirondack
                 ? 'border-[#1A1714]/65'
@@ -2603,6 +2703,8 @@ export const CardFacePlate: React.FC<{
                 ? 'border-[#1D3347]/56'
                 : isTarija
                 ? 'border-[#A62639]/54'
+                : isLaTigra
+                ? 'border-[#2A1812]/58'
                 : isEuchre
                 ? 'border-[#3B1845]/62'
                 : 'border-[#9E7835]/52'
@@ -2615,13 +2717,15 @@ export const CardFacePlate: React.FC<{
                   ? '#1A1714'
                   : isTarija
                   ? '#D49424'
+                  : isLaTigra
+                  ? '#C49234'
                   : isThousandIslands
                   ? '#B88D48'
                   : isEuchre
                   ? '#5B2B6A'
                   : '#9E7835'
               }
-              opacity={isAdirondack ? 0.52 : isTarija ? 0.64 : isThousandIslands ? 0.6 : isEuchre ? 0.56 : 0.45}
+              opacity={isAdirondack ? 0.52 : isTarija ? 0.64 : isLaTigra ? 0.62 : isThousandIslands ? 0.6 : isEuchre ? 0.56 : 0.45}
             />
 
             {/* Top-Left Engraved Index (compact classic, container-scaled desktop, or side-by-side jumbo index for gameplay) */}
@@ -2637,6 +2741,8 @@ export const CardFacePlate: React.FC<{
                     <ThousandIslandsSuitGlyph suit={card.suit} className="h-[22px] w-[22px] shrink-0" />
                   ) : isTarija ? (
                     <TarijaSuitGlyph suit={card.suit} className="h-[22px] w-[22px] shrink-0" />
+                  ) : isLaTigra ? (
+                    <LaTigraSuitGlyph suit={card.suit} className="h-[22px] w-[22px] shrink-0" />
                   ) : isEuchre ? (
                     <EuchreSuitGlyph suit={card.suit} className="h-[22px] w-[22px] shrink-0" />
                   ) : (
@@ -2654,6 +2760,8 @@ export const CardFacePlate: React.FC<{
                     <ThousandIslandsSuitGlyph suit={card.suit} className="h-3 w-3 sm:h-3.5 sm:w-3.5 @[200px]:h-[17px] @[200px]:w-[17px]" />
                   ) : isTarija ? (
                     <TarijaSuitGlyph suit={card.suit} className="h-3 w-3 sm:h-3.5 sm:w-3.5 @[200px]:h-[17px] @[200px]:w-[17px]" />
+                  ) : isLaTigra ? (
+                    <LaTigraSuitGlyph suit={card.suit} className="h-3 w-3 sm:h-3.5 sm:w-3.5 @[200px]:h-[17px] @[200px]:w-[17px]" />
                   ) : isEuchre ? (
                     <EuchreSuitGlyph suit={card.suit} className="h-3 w-3 sm:h-3.5 sm:w-3.5 @[200px]:h-[17px] @[200px]:w-[17px]" />
                   ) : (
@@ -2672,6 +2780,8 @@ export const CardFacePlate: React.FC<{
                     ? `${card.suit} · Mille-Îles`
                     : isTarija
                     ? `${card.suit} · Tarija`
+                    : isLaTigra
+                    ? `${card.suit} · La Tigra`
                     : isEuchre
                     ? `${card.suit} · Euchre`
                     : card.suit}
@@ -2689,7 +2799,7 @@ export const CardFacePlate: React.FC<{
                   ? {
                       borderColor: isAdirondack
                         ? 'rgba(26,23,20,0.44)'
-                        : isThousandIslands || isTarija
+                        : isThousandIslands || isTarija || isLaTigra
                         ? suitBorder
                         : isEuchre
                         ? card.numericValue === 1
@@ -2714,6 +2824,8 @@ export const CardFacePlate: React.FC<{
                         ? 'thousand-islands'
                         : isTarija
                         ? 'tarija'
+                        : isLaTigra
+                        ? 'la-tigra'
                         : isEuchre
                         ? 'euchre'
                         : 'french'
@@ -2756,6 +2868,15 @@ export const CardFacePlate: React.FC<{
                               : 'h-[25px] w-[25px] sm:h-[30px] sm:w-[30px] @[200px]:h-[36px] @[200px]:w-[36px]'
                           }
                         />
+                      ) : isLaTigra ? (
+                        <LaTigraSuitGlyph
+                          suit={card.suit}
+                          className={
+                            card.numericValue >= 8
+                              ? 'h-[21px] w-[21px] sm:h-[24px] sm:w-[24px] @[200px]:h-[30px] @[200px]:w-[30px]'
+                              : 'h-[25px] w-[25px] sm:h-[30px] sm:w-[30px] @[200px]:h-[36px] @[200px]:w-[36px]'
+                          }
+                        />
                       ) : isEuchre ? (
                         <EuchreSuitGlyph
                           suit={card.suit}
@@ -2791,6 +2912,8 @@ export const CardFacePlate: React.FC<{
                       ? 'rgba(26,23,20,0.42)'
                       : isTarija
                       ? 'rgba(212,148,36,0.58)'
+                      : isLaTigra
+                      ? 'rgba(196,146,52,0.58)'
                       : isThousandIslands
                       ? 'rgba(184,141,72,0.52)'
                       : isEuchre
@@ -2832,6 +2955,11 @@ export const CardFacePlate: React.FC<{
                       suit={card.suit}
                       className={jumboIndex ? 'h-[15px] w-[15px] shrink-0' : 'h-2.5 w-2.5 sm:h-3 sm:w-3 @[200px]:h-[15px] @[200px]:w-[15px]'}
                     />
+                  ) : isLaTigra ? (
+                    <LaTigraSuitGlyph
+                      suit={card.suit}
+                      className={jumboIndex ? 'h-[15px] w-[15px] shrink-0' : 'h-2.5 w-2.5 sm:h-3 sm:w-3 @[200px]:h-[15px] @[200px]:w-[15px]'}
+                    />
                   ) : isEuchre ? (
                     <EuchreSuitGlyph
                       suit={card.suit}
@@ -2867,6 +2995,11 @@ export const CardFacePlate: React.FC<{
                     />
                   ) : isTarija ? (
                     <TarijaSuitGlyph
+                      suit={card.suit}
+                      className={jumboIndex ? 'h-[18px] w-[18px] shrink-0' : 'h-3 w-3 sm:h-3.5 sm:w-3.5 @[200px]:h-[17px] @[200px]:w-[17px]'}
+                    />
+                  ) : isLaTigra ? (
+                    <LaTigraSuitGlyph
                       suit={card.suit}
                       className={jumboIndex ? 'h-[18px] w-[18px] shrink-0' : 'h-3 w-3 sm:h-3.5 sm:w-3.5 @[200px]:h-[17px] @[200px]:w-[17px]'}
                     />

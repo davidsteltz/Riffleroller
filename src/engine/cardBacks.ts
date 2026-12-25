@@ -12,6 +12,7 @@ export type CardBackId =
   | 'adirondack'
   | 'thousand-islands'
   | 'tarija'
+  | 'la-tigra'
   | 'spanish'
   | 'azulejo'
   | 'courtyard'
@@ -97,6 +98,17 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
     originLabel: 'Tarija · Standard 52',
     subtitle: '180° symmetrical woven aguayo stripes, stepped Andean diamonds & toqapu borders',
     swatchHex: '#A62639',
+  },
+
+  // Deck 1E: La Tigra · Standard 52 (Honduran Cloud-Forest & Hardwood Lithograph Edition)
+  'la-tigra': {
+    id: 'la-tigra',
+    label: 'Quetzal & Mahogany',
+    shortName: 'La Tigra',
+    deckOrigin: 'la-tigra',
+    originLabel: 'La Tigra · Standard 52',
+    subtitle: '180° symmetrical Quetzal & Macaw plumes over carved mahogany lattice & Copán rosettes',
+    swatchHex: '#176B4B',
   },
 
   // Deck 2: Spanish · Baraja 48
@@ -232,6 +244,7 @@ export const CARD_BACK_LIST: CardBackConfig[] = [
   CARD_BACKS.adirondack,
   CARD_BACKS['thousand-islands'],
   CARD_BACKS.tarija,
+  CARD_BACKS['la-tigra'],
   CARD_BACKS.spanish,
   CARD_BACKS.azulejo,
   CARD_BACKS.courtyard,
@@ -252,6 +265,7 @@ export const DECK_DEFAULT_CARD_BACKS: Record<DeckType, CardBackId> = {
   adirondack: 'adirondack',
   'thousand-islands': 'thousand-islands',
   tarija: 'tarija',
+  'la-tigra': 'la-tigra',
   spanish: 'spanish',
   tarot: 'tarot',
   thoth: 'thoth',

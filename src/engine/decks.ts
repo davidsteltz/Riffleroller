@@ -1,4 +1,4 @@
-export type DeckType = 'standard' | 'adirondack' | 'thousand-islands' | 'tarija' | 'spanish' | 'tarot' | 'thoth' | 'euchre';
+export type DeckType = 'standard' | 'adirondack' | 'thousand-islands' | 'tarija' | 'la-tigra' | 'spanish' | 'tarot' | 'thoth' | 'euchre';
 
 export function isTarotDeck(deckType: DeckType): boolean {
   return deckType === 'tarot' || deckType === 'thoth';
@@ -161,7 +161,7 @@ export interface DeckDefinition {
   fullLabel: string;
   cardCount: number;
   subtitle: string;
-  backStyle: 'filigree' | 'adirondack' | 'thousand-islands' | 'tarija' | 'tarot' | 'thoth' | 'spanish' | 'euchre';
+  backStyle: 'filigree' | 'adirondack' | 'thousand-islands' | 'tarija' | 'la-tigra' | 'tarot' | 'thoth' | 'spanish' | 'euchre';
   supportsReversal: boolean;
 }
 
@@ -204,6 +204,16 @@ export const DECK_DEFINITIONS: DeckDefinition[] = [
     cardCount: 52,
     subtitle: 'Standard 52 · Bolivian Andes & Chapaco textile · Aguayo & woodcut',
     backStyle: 'tarija',
+    supportsReversal: false,
+  },
+  {
+    id: 'la-tigra',
+    label: 'La Tigra',
+    formatSubtitle: 'Standard 52',
+    fullLabel: 'La Tigra · Standard 52',
+    cardCount: 52,
+    subtitle: 'Standard 52 · Honduran cloud-forest & hardwood lithograph · El Hatillo',
+    backStyle: 'la-tigra',
     supportsReversal: false,
   },
   {
@@ -537,6 +547,26 @@ export function createDeck(deckType: DeckType, jokerCount = 0): PlayingCard[] {
           suit: suit.name,
           suitSymbol: suit.symbol,
           colorTone: isRedSuit ? 'red' : 'indigo',
+          numericValue: rank.value,
+        });
+      }
+    }
+    return withJokers(cards);
+  }
+
+  if (deckType === 'la-tigra') {
+    const cards: PlayingCard[] = [];
+    for (const suit of STANDARD_SUITS) {
+      const isRedSuit = suit.name === 'Hearts' || suit.name === 'Diamonds';
+      for (const rank of STANDARD_RANKS) {
+        cards.push({
+          id: `ltg-${suit.name.toLowerCase()}-${rank.short.toLowerCase()}`,
+          deckType: 'la-tigra',
+          name: `${rank.label} of ${suit.name}`,
+          shortRank: rank.short,
+          suit: suit.name,
+          suitSymbol: suit.symbol,
+          colorTone: isRedSuit ? 'red' : 'emerald',
           numericValue: rank.value,
         });
       }

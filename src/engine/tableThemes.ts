@@ -167,6 +167,7 @@ export const DECK_DEFAULT_THEMES: Record<DeckType, TableThemeId> = {
   adirondack: 'smoked',
   'thousand-islands': 'midnight',
   tarija: 'claret',
+  'la-tigra': 'emerald',
   spanish: 'leather',
   tarot: 'midnight',
   thoth: 'smoked',

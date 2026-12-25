@@ -51,6 +51,15 @@ export const DECK_LORE_META: Record<
       Diamonds: 'Sun, Stars & Silver',
     },
   },
+  'la-tigra': {
+    cycleTitle: 'La Tigra de El Hatillo · Cloud Forest & Hardwood',
+    suitSubtitles: {
+      Spades: 'Cloud Canopy & Hardwood',
+      Hearts: 'Winged Jewels & Orchids',
+      Clubs: 'Jaguar & Forest Myth',
+      Diamonds: 'Mist, Amber & Gold',
+    },
+  },
   euchre: {
     cycleTitle: 'The Stolen Hour',
     suitSubtitles: {
@@ -106,6 +115,8 @@ export const BACK_LORE: Record<DeckType, string> = {
     'Turn the river plate halfway round: twin Great Blue Herons mirror above the parabolic suspension span while St. Lawrence compass rays hold the channel true.',
   tarija:
     'Turn the woven aguayo halfway round: stepped toqapu diamonds mirror across cochineal, indigo, and marigold warp threads without breaking a single row.',
+  'la-tigra':
+    'Turn the carved mahogany plate halfway round: Resplendent Quetzal emerald plumes and Scarlet Macaw ribbons mirror through mist-curled ferns and Copán corner rosettes.',
   spanish: 'A mason hid a narrow road in the crimson tiles. Walk it barefoot at dusk.',
   tarot: 'The heavens as charted from the bottom of an unmapped well.',
   thoth: 'Two mirrored sun-dials locked along one axis; turn it half a circle and noon answers noon.',
@@ -695,6 +706,85 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
   'tar-diamonds-k': {
     character: 'Pachakuti Apaza · Watcher of the Southern Cross',
     lore: 'From terraced highland ridges beneath crystalline winter skies, he charts the turning of the Southern Cross (Chakana) to mark planting seasons and frost.',
+  },
+
+  // ── La Tigra · Standard 52 (Honduran Cloud-Forest & Hardwood Lithograph) ─
+  // Celebrating Honduras's La Tigra de El Hatillo cloud forest & hardwoods
+  'joker-la-tigra-1': {
+    character: 'El Mono Araña · Canopy Acrobat',
+    lore: 'Swinging by prehensile tail across mossy mahogany boughs high above El Hatillo, the spider monkey shakes loose rain-heavy orchids and rings carved cedar bells through the morning fog.',
+  },
+  'joker-la-tigra-2': {
+    character: 'El Colibrí Esmeralda · Mist Flash',
+    lore: 'Endemic jewel of the Honduran valleys and cloud margins, the Honduran emerald hummingbird hovers inside a refracted golden rain-prism before vanishing into mist-jade ferns.',
+  },
+
+  // Spades — Cloud Canopy & Hardwood
+  'ltg-spades-a': {
+    lore: 'A regal Resplendent Quetzal perches along a mossy mahogany bough of La Tigra, its impossibly long emerald-and-brass twin tail plumes curving symmetrically down through swirling El Hatillo ridge mist.',
+  },
+  'ltg-spades-j': {
+    character: 'Mateo Zúniga · Cedar Timberman',
+    lore: 'Carrying a seasoned hand-gouge along the misted trails of El Hatillo, he harvests only storm-felled mahogany and Spanish cedar, reading every ring of tropical hardwood before striking the first cut.',
+  },
+  'ltg-spades-q': {
+    character: 'Doña Marisol Zelaya · Canopy Botanist',
+    lore: 'Beneath strangler figs and giant tree ferns draped in highland mist, she presses cloud-forest fronds and catalogs mossy oak bromeliads in her linen-bound herbarium.',
+  },
+  'ltg-spades-k': {
+    character: 'Don Aurelio Pineda · Master of Lignum Vitae',
+    lore: 'Working dense rosewood and lignum vitae alongside mossy limestone relief rubbings inspired by Copán, he carves latticework borders whose grain holds the quiet humidity of the ridge.',
+  },
+
+  // Hearts — Winged Jewels & Orchids
+  'ltg-hearts-a': {
+    lore: 'Honduras’s national bird, the commanding Scarlet Macaw (guacamaya roja), spreads dazzling vermilion, saffron, and wing-tip cobalt plumage through mist-laced cloud-forest orchids and bromeliads.',
+  },
+  'ltg-hearts-j': {
+    character: 'Andrés Valladares · Morpho Scout',
+    lore: 'Following the sudden electric flash of blue morpho wings down damp cedar ravines, he maps flowering canopy vines where hummingbirds and scarlet macaws gather after rain.',
+  },
+  'ltg-hearts-q': {
+    character: 'Lucía Morales · Keeper of Orchids',
+    lore: 'Draped in an orchid-plum shawl beside hanging wild blossoms and mist-washed bromeliads, she tends the highland epiphyte gardens where Honduran emerald hummingbirds drink at dawn.',
+  },
+  'ltg-hearts-k': {
+    character: 'Don Ernesto Cálix · Warden of Macaws',
+    lore: 'Standing beneath weathered highland cedar eaves with a Scarlet Macaw perched proudly on his gloved forearm, he guards nesting hollows across the forested slopes.',
+  },
+
+  // Clubs — Jaguar & Forest Myth
+  'ltg-clubs-a': {
+    lore: 'A stalking highland Jaguar (balam) emerges silently between mossy Copán-inspired carved limestone framing and giant tree ferns—amber coat dappled by filtered cloud-forest light.',
+  },
+  'ltg-clubs-j': {
+    character: 'El Duende · Hatillo Trickster',
+    lore: 'Wearing a wide-brimmed hat above mossy waterfall ravines, the diminutive folklore spirit blows three soft notes on a cedar whistle—braiding horse manes and leading careless hikers around in playful circles.',
+  },
+  'ltg-clubs-q': {
+    character: 'La Señora del Danto · Ravine Guardian',
+    lore: 'Moving without sound beside the highland tapir (danto) and canopy spider monkeys, she keeps watch over cold spring pools and mossy limestone gorges hidden beneath giant ferns.',
+  },
+  'ltg-clubs-k': {
+    character: 'El Sisimite · Sovereign of the Mist',
+    lore: 'Revered mythic guardian of the deepest Honduran cloud forest, crowned in living moss, bromeliads, and ancient carved stone—protector of every jaguar trail and untouched hardwood grove.',
+  },
+
+  // Diamonds — Mist, Amber & Gold
+  'ltg-diamonds-a': {
+    lore: 'Sun shafts pierce the high fog above an El Hatillo cloud-forest waterfall, refracting liquidambar amber droplets and mist-jade spray across carved hardwood diamond geometry.',
+  },
+  'ltg-diamonds-j': {
+    character: 'Diego Castellanos · Amber Collector',
+    lore: 'Gathering fragrant golden liquidambar resin beads along mist-wet highland ridges, he holds each translucent drop up to the fog until it glows like antique brass.',
+  },
+  'ltg-diamonds-q': {
+    character: 'Elena Suazo · Seer of the Sun-Shaft',
+    lore: 'Where afternoon fog parts above woven canopy vines, she turns a faceted brass-and-cobalt rain prism to catch the brief golden flare breaking across volcanic peaks.',
+  },
+  'ltg-diamonds-k': {
+    character: 'Don Cristóbal Lanza · Steward of El Hatillo',
+    lore: 'Resting one hand upon a mossy carved boundary stone overlooking the volcanic cloud-forest ridge, he charts every watershed cascade feeding the valleys below La Tigra.',
   },
 };
 

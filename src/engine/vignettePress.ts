@@ -194,6 +194,7 @@ const DECK_JOKER_NAMES: Record<DeckType, { grand: string; harlequin: string }> =
   adirondack: { grand: 'Ratirón:taks (Barkeater)', harlequin: 'Ahkwesáhsne Partridge' },
   'thousand-islands': { grand: 'Le Passeur du Pont de Glace', harlequin: 'La Loutre des Mille-Îles' },
   tarija: { grand: 'El Diablo Chapaco', harlequin: "La Alpaca T’ika" },
+  'la-tigra': { grand: 'El Mono Araña', harlequin: 'El Colibrí Esmeralda' },
   euchre: { grand: 'The Borrowed Bell', harlequin: 'Beneath the Plumwood' },
   spanish: { grand: 'Seventh Gate', harlequin: 'Lantern in the Alley' },
   tarot: { grand: 'Unlisted Trump', harlequin: 'Fallen Stars' },
@@ -216,6 +217,10 @@ const DECK_JOKER_INTRUSIONS: Record<DeckType, { grand: string; harlequin: string
   tarija: {
     grand: 'A single sweeping note from the curved erke carries down the valley, scattering sweet basil across the loom.',
     harlequin: 'A tassel-crowned alpaca pauses beside the stone apacheta, trading one cochineal thread for another.',
+  },
+  'la-tigra': {
+    grand: 'A spider monkey drops from the mossy mahogany canopy, swinging a carved cedar bell through El Hatillo fog.',
+    harlequin: 'An emerald hummingbird hovers inside a shaft of cloud-forest rainlight, flashing like struck brass before vanishing.',
   },
   euchre: {
     grand: 'The borrowed bell answers a stroke the mantel clock never struck.',
@@ -326,6 +331,7 @@ function pickBroadsideTitle(
     adirondack: ['High Ridge in Charcoal', 'Wawôbadenik Mist', 'Notes from Long Lake'],
     'thousand-islands': ['Soundings off Île Wolfe', 'Channel Dusk at Gananoque', 'Heron Above Pink Granite'],
     tarija: ['Erke Over Guadalquivir', 'Snowlight on Illimani', 'Threads of the Aguayo'],
+    'la-tigra': ['Mist Along El Hatillo', 'Plumes in the Mahogany Canopy', 'Amber Below the Cloud Line'],
     euchre: ['The Uncounted Trick', 'Plumwood After Twelve', 'A Second Glass'],
     spanish: ['Chalk on the Arch', 'Between Two Gates', 'Lantern Before Bell'],
     tarot: ['An Uncharted Latitude', 'Below the Astral Line', 'The Plate Turned Late'],

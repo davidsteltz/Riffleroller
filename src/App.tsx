@@ -1838,7 +1838,8 @@ export default function App() {
         : mode === 'golf'
           ? activeDeckType === 'adirondack' ||
             activeDeckType === 'thousand-islands' ||
-            activeDeckType === 'tarija'
+            activeDeckType === 'tarija' ||
+            activeDeckType === 'la-tigra'
             ? activeDeckType
             : 'standard'
           : activeDeckType;
@@ -1864,7 +1865,9 @@ export default function App() {
             ? '9-Card Golf · Thousand Islands (Standard 52)'
             : activeDeckType === 'tarija'
               ? '9-Card Golf · Tarija (Standard 52)'
-              : '9-Card Golf · French (Standard 52)'
+              : activeDeckType === 'la-tigra'
+                ? '9-Card Golf · La Tigra (Standard 52)'
+                : '9-Card Golf · French (Standard 52)'
         : mode === 'euchre'
           ? 'Euchre · 4-Seat'
           : mode === 'truco'
@@ -2148,7 +2151,8 @@ export default function App() {
                 cardEdition={
                   activeDeckType === 'adirondack' ||
                   activeDeckType === 'thousand-islands' ||
-                  activeDeckType === 'tarija'
+                  activeDeckType === 'tarija' ||
+                  activeDeckType === 'la-tigra'
                     ? activeDeckType
                     : 'standard'
                 }

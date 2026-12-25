@@ -367,6 +367,7 @@ test('tableThemes exposes 6 material-balanced surfaces and authentic default dec
     adirondack: 'smoked',
     'thousand-islands': 'midnight',
     tarija: 'claret',
+    'la-tigra': 'emerald',
     spanish: 'leather',
     tarot: 'midnight',
     thoth: 'smoked',
@@ -742,5 +743,45 @@ test('Tarija · Standard 52 builds 52 Chapaco & Andean cards, indigo/red suit to
   assert.equal(label, 'Q♥');
   assert.equal(/[\u2800-\u28FF]/.test(label), false);
 });
+
+test('La Tigra · Standard 52 builds 52 Honduran cloud-forest cards, emerald/red suit tones, native back, lore, and Braille cleanly', async () => {
+  const laTigra = createDeck('la-tigra');
+  assert.equal(laTigra.length, 52);
+  assert.equal(new Set(laTigra.map((c) => c.id)).size, 52);
+  assert.ok(laTigra.every((c) => c.deckType === 'la-tigra'));
+
+  const redCards = laTigra.filter((c) => c.suit === 'Hearts' || c.suit === 'Diamonds');
+  const emeraldCards = laTigra.filter((c) => c.suit === 'Spades' || c.suit === 'Clubs');
+  assert.equal(redCards.length, 26);
+  assert.equal(emeraldCards.length, 26);
+  assert.ok(redCards.every((c) => c.colorTone === 'red'));
+  assert.ok(emeraldCards.every((c) => c.colorTone === 'emerald'));
+
+  const { DECK_DEFAULT_CARD_BACKS, isValidCardBackId } = await import('./cardBacks');
+  assert.equal(DECK_DEFAULT_CARD_BACKS['la-tigra'], 'la-tigra');
+  assert.equal(isValidCardBackId('la-tigra'), true);
+
+  const { DECK_LORE_META, getBackLore, getCardLore } = await import('../data/lore');
+  assert.ok(DECK_LORE_META['la-tigra']);
+  assert.ok(getBackLore('la-tigra'));
+  assert.equal(getCardLore('joker-la-tigra-1')?.character, 'El Mono Araña · Canopy Acrobat');
+  assert.equal(getCardLore('joker-la-tigra-2')?.character, 'El Colibrí Esmeralda · Mist Flash');
+
+  const featuredCards = laTigra.filter((c) => c.shortRank === 'A' || c.numericValue >= 11);
+  assert.equal(featuredCards.length, 16);
+  for (const card of featuredCards) {
+    assert.ok(getCardLore(card.id), `Missing bespoke lore for ${card.id}`);
+  }
+
+  const { encodeCardBrailleCells, formatCardAriaLabel } = await import('./brailleAccessibility');
+  const aceHearts = laTigra.find((c) => c.id === 'ltg-hearts-a')!;
+  const braille = encodeCardBrailleCells(aceHearts);
+  assert.equal(braille.cells.length, 2);
+  assert.equal(braille.code.toLowerCase(), 'ah');
+  const label = formatCardAriaLabel({ card: aceHearts, faceUp: true });
+  assert.equal(label, 'A♥');
+  assert.equal(/[\u2800-\u28FF]/.test(label), false);
+});
+
 
 
