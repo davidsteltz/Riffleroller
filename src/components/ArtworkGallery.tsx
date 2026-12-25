@@ -1,6 +1,7 @@
 import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
+  ArrowRight,
   ArrowUpRight,
   ChevronLeft,
   ChevronRight,
@@ -89,18 +90,56 @@ type ExhibitionItem =
       lore?: string;
     };
 
-const CHAPTERS = [
-  { id: 'chapter-backs', label: 'Backs' },
-  { id: 'chapter-standard', label: 'French' },
-  { id: 'chapter-adirondack', label: 'Adirondack' },
-  { id: 'chapter-euchre', label: 'Victorian' },
-  { id: 'chapter-spanish', label: 'Spanish' },
-  { id: 'chapter-tarot', label: 'Pastoral' },
-  { id: 'chapter-thoth', label: 'Deco' },
-  { id: 'chapter-walks', label: 'Walks' },
-  { id: 'chapter-ledger', label: 'Ledger' },
-  { id: 'chapter-emblems', label: 'Emblems' },
-] as const;
+type GalleryWingId = 'lobby' | 'backs' | 'playing' | 'tarot' | 'curations';
+type PlayingDeckRoomId = 'standard' | 'adirondack' | 'euchre' | 'spanish';
+type TarotDeckRoomId = 'tarot' | 'thoth';
+type CurationRoomId = 'walks' | 'ledger' | 'emblems';
+
+const GALLERY_WINGS: ReadonlyArray<{
+  id: GalleryWingId;
+  numeral: string;
+  label: string;
+  shortLabel: string;
+  fullTitle: string;
+}> = [
+  { id: 'lobby', numeral: '00', label: 'Atrium', shortLabel: 'Atrium', fullTitle: 'Gallery Atrium' },
+  { id: 'backs', numeral: 'I', label: 'Backs & Jokers', shortLabel: 'Backs', fullTitle: 'Wing I · Card Backs & Parlor Jokers' },
+  { id: 'playing', numeral: 'II', label: 'Playing Cards', shortLabel: 'Decks', fullTitle: 'Wing II · Playing Card Editions' },
+  { id: 'tarot', numeral: 'III', label: 'Tarot Hall', shortLabel: 'Tarot', fullTitle: 'Wing III · Tarot Hall' },
+  { id: 'curations', numeral: 'IV', label: 'Curations', shortLabel: 'Curations', fullTitle: 'Wing IV · Curations & Ledger' },
+];
+
+const PLAYING_DECK_ROOMS: ReadonlyArray<{
+  id: PlayingDeckRoomId;
+  title: string;
+  subtitle: string;
+  badge: string;
+}> = [
+  { id: 'standard', title: 'French', subtitle: 'Standard 52', badge: '52 plates' },
+  { id: 'adirondack', title: 'Adirondack', subtitle: 'Standard 52', badge: 'Monochrome' },
+  { id: 'euchre', title: 'Victorian', subtitle: 'Euchre 24', badge: '24 plates' },
+  { id: 'spanish', title: 'Spanish', subtitle: 'Baraja 48', badge: '48 plates' },
+];
+
+const TAROT_DECK_ROOMS: ReadonlyArray<{
+  id: TarotDeckRoomId;
+  title: string;
+  subtitle: string;
+  badge: string;
+}> = [
+  { id: 'tarot', title: 'Pastoral', subtitle: 'Tarot 78', badge: 'Solar & Lunar' },
+  { id: 'thoth', title: 'Deco', subtitle: 'Tarot 78', badge: 'Geometric Lithograph' },
+];
+
+const CURATION_ROOMS: ReadonlyArray<{
+  id: CurationRoomId;
+  title: string;
+  subtitle: string;
+}> = [
+  { id: 'walks', title: 'Curator’s Walks', subtitle: '4 Thematic Rooms' },
+  { id: 'ledger', title: 'Parlor Ledger', subtitle: '78 Ties & 5 Marked Hands' },
+  { id: 'emblems', title: 'Macro Emblems', subtitle: 'Engraved Suit Glyphs' },
+];
 
 const BACK_SPECIMENS: Array<{
   deckType: DeckType;
@@ -264,6 +303,34 @@ const EMBLEM_SPECIMENS: Array<{
     label: 'Diamonds',
     detail: 'Faceted carmine lozenge',
     render: (cls) => <FrenchSuitGlyph suit="Diamonds" className={cls} />,
+  },
+  {
+    group: 'Adirondack · Standard 52',
+    suit: 'Spades',
+    label: 'Spades',
+    detail: 'Solid lampblack charcoal & birch-grain ridge',
+    render: (cls) => <AdirondackSuitGlyph suit="Spades" className={cls} />,
+  },
+  {
+    group: 'Adirondack · Standard 52',
+    suit: 'Hearts',
+    label: 'Hearts',
+    detail: 'Hollow double-ruled open ink & fine hatch',
+    render: (cls) => <AdirondackSuitGlyph suit="Hearts" className={cls} />,
+  },
+  {
+    group: 'Adirondack · Standard 52',
+    suit: 'Clubs',
+    label: 'Clubs',
+    detail: 'Solid charcoal trefoil & scraperboard grain',
+    render: (cls) => <AdirondackSuitGlyph suit="Clubs" className={cls} />,
+  },
+  {
+    group: 'Adirondack · Standard 52',
+    suit: 'Diamonds',
+    label: 'Diamonds',
+    detail: 'Hollow double-ruled crosshatched diamond',
+    render: (cls) => <AdirondackSuitGlyph suit="Diamonds" className={cls} />,
   },
   {
     group: 'Victorian · Euchre 24',
@@ -541,11 +608,11 @@ const SectionHeader: React.FC<{
   meta: string;
   description: string;
 }> = ({ id, chapterNum, title, formatSubtitle, cycleTitle, meta, description }) => (
-  <div id={id} className="border-t border-[#C89B54]/22 pt-14 sm:pt-18">
+  <div id={id} className="pt-8 sm:pt-10">
     <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
       <div className="max-w-2xl">
         <p className="font-mono text-[11px] tracking-[0.18em] text-[#CFA962] tabular-nums uppercase">
-          Plate {chapterNum} &nbsp;·&nbsp; {meta}
+          {chapterNum} &nbsp;·&nbsp; {meta}
         </p>
         <div className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
           <h2 className="font-display optical-align text-3xl sm:text-4xl font-semibold text-[#FAF5E8]">
@@ -579,6 +646,11 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
   onReturnToFoyer,
   focusBroadsideSignal = 0,
 }) => {
+  const [activeWing, setActiveWing] = useState<GalleryWingId>('lobby');
+  const [activePlayingDeck, setActivePlayingDeck] = useState<PlayingDeckRoomId>('standard');
+  const [activeTarotDeck, setActiveTarotDeck] = useState<TarotDeckRoomId>('tarot');
+  const [activeCurationRoom, setActiveCurationRoom] = useState<CurationRoomId>('walks');
+  const [wingStatusAnnouncement, setWingStatusAnnouncement] = useState<string>('');
   const [showAllStandard, setShowAllStandard] = useState(false);
   const [showAllAdirondack, setShowAllAdirondack] = useState(false);
   const [showAllEuchre, setShowAllEuchre] = useState(false);
@@ -588,7 +660,6 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
   const [activeItem, setActiveItem] = useState<ExhibitionItem | null>(null);
   const [customSequence, setCustomSequence] = useState<ExhibitionItem[] | null>(null);
   const [lightboxFlipped, setLightboxFlipped] = useState(false);
-  const [activeChapter, setActiveChapter] = useState<string>('chapter-backs');
   const progressBarRef = useRef<HTMLDivElement | null>(null);
   const dialogRef = useRef<HTMLDivElement | null>(null);
 
@@ -1226,53 +1297,78 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
     };
   }, []);
 
-  // Flat sequence for Lightbox Previous / Next stepping (includes expanded decks in natural order)
+  // Flat sequence for Lightbox Previous / Next stepping scoped to the active museum wing/room
   const defaultSequence = useMemo<ExhibitionItem[]>(() => {
-    const raw: ExhibitionItem[] = [
-      ...archive.backs,
-      ...archive.jokers,
-      ...(showAllStandard
-        ? archive.allStandardBySuit.flatMap((g) => g.items)
-        : [
-            ...archive.standardSpotlight,
-            ...archive.frenchCourtsBySuit.flatMap((g) => g.items),
-          ]),
-      ...(showAllAdirondack
-        ? archive.allAdirondackBySuit.flatMap((g) => g.items)
-        : [
-            ...archive.adirondackSpotlight,
-            ...archive.adirondackCourtsBySuit.flatMap((g) => g.items),
-          ]),
-      ...(showAllEuchre
-        ? archive.allEuchreBySuit.flatMap((g) => g.items)
-        : [
-            ...archive.euchreSpotlight,
-            ...archive.euchreCourtsBySuit.flatMap((g) => g.items),
-          ]),
-      ...(showAllSpanish
-        ? archive.allSpanishBySuit.flatMap((g) => g.items)
-        : [
-            ...archive.spanishSpotlight,
-            ...archive.spanishCourtsBySuit.flatMap((g) => g.items),
-          ]),
-      ...archive.majorArcana,
-      ...archive.tarotCourtsBySuit.flatMap((g) => g.items),
-      ...(showAllTarotMinor
-        ? archive.tarotMinorPipsBySuit.flatMap((g) => g.items)
-        : archive.tarotAces),
-      ...archive.thothMajors,
-      ...archive.thothCourtsBySuit.flatMap((g) => g.items),
-      ...(showAllThothMinor
-        ? archive.thothMinorPipsBySuit.flatMap((g) => g.items)
-        : archive.thothAces),
-    ];
+    let raw: ExhibitionItem[];
+    if (activeWing === 'backs') {
+      raw = [...archive.backs, ...archive.jokers];
+    } else if (activeWing === 'playing') {
+      if (activePlayingDeck === 'standard') {
+        raw = showAllStandard
+          ? archive.allStandardBySuit.flatMap((g) => g.items)
+          : [...archive.standardSpotlight, ...archive.frenchCourtsBySuit.flatMap((g) => g.items)];
+      } else if (activePlayingDeck === 'adirondack') {
+        raw = showAllAdirondack
+          ? archive.allAdirondackBySuit.flatMap((g) => g.items)
+          : [...archive.adirondackSpotlight, ...archive.adirondackCourtsBySuit.flatMap((g) => g.items)];
+      } else if (activePlayingDeck === 'euchre') {
+        raw = showAllEuchre
+          ? archive.allEuchreBySuit.flatMap((g) => g.items)
+          : [...archive.euchreSpotlight, ...archive.euchreCourtsBySuit.flatMap((g) => g.items)];
+      } else {
+        raw = showAllSpanish
+          ? archive.allSpanishBySuit.flatMap((g) => g.items)
+          : [...archive.spanishSpotlight, ...archive.spanishCourtsBySuit.flatMap((g) => g.items)];
+      }
+    } else if (activeWing === 'tarot') {
+      if (activeTarotDeck === 'tarot') {
+        raw = [
+          ...archive.majorArcana,
+          ...archive.tarotCourtsBySuit.flatMap((g) => g.items),
+          ...(showAllTarotMinor
+            ? archive.tarotMinorPipsBySuit.flatMap((g) => g.items)
+            : archive.tarotAces),
+        ];
+      } else {
+        raw = [
+          ...archive.thothMajors,
+          ...archive.thothCourtsBySuit.flatMap((g) => g.items),
+          ...(showAllThothMinor
+            ? archive.thothMinorPipsBySuit.flatMap((g) => g.items)
+            : archive.thothAces),
+        ];
+      }
+    } else {
+      raw = [
+        ...archive.heroFan,
+        ...archive.backs,
+        ...archive.jokers,
+        ...archive.standardSpotlight,
+        ...archive.adirondackSpotlight,
+        ...archive.euchreSpotlight,
+        ...archive.spanishSpotlight,
+        ...archive.majorArcana,
+        ...archive.thothMajors,
+      ];
+    }
     const seen = new Set<string>();
     return raw.filter((item) => {
       if (seen.has(item.id)) return false;
       seen.add(item.id);
       return true;
     });
-  }, [archive, showAllStandard, showAllAdirondack, showAllEuchre, showAllSpanish, showAllTarotMinor, showAllThothMinor]);
+  }, [
+    activeWing,
+    activePlayingDeck,
+    activeTarotDeck,
+    archive,
+    showAllStandard,
+    showAllAdirondack,
+    showAllEuchre,
+    showAllSpanish,
+    showAllTarotMinor,
+    showAllThothMinor,
+  ]);
 
   const sequence = customSequence ?? defaultSequence;
 
@@ -1299,6 +1395,75 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
   const activeWalk = useMemo(
     () => EXHIBITION_WALKS.find((w) => w.id === activeWalkId) ?? EXHIBITION_WALKS[0],
     [activeWalkId]
+  );
+
+  // Miniature specimen previews for the Atrium Wing Directory plaques
+  const wingDirectoryPreviews = useMemo(() => {
+    const pickCard = (id: string) => archive.itemsByCardId.get(id);
+    const pickBack = (backId: CardBackId) =>
+      archive.backs.find((b) => b.kind === 'back' && b.backId === backId);
+
+    return {
+      backs: [
+        pickBack('ziggurat'),
+        pickBack('adirondack'),
+        pickBack('armillary'),
+      ].filter((x): x is ExhibitionItem => Boolean(x)),
+      playing: [
+        pickCard('std-spades-k'),
+        pickCard('adk-spades-a'),
+        pickCard('esp-oros-12'),
+      ].filter((x): x is ExhibitionItem => Boolean(x)),
+      tarot: [
+        pickCard('tarot-major-17'),
+        pickCard('thoth-major-19'),
+        pickCard('tarot-major-18'),
+      ].filter((x): x is ExhibitionItem => Boolean(x)),
+      curations: [
+        pickCard('euc-hearts-q'),
+        pickCard('joker-adirondack-grand'),
+        pickCard('thoth-major-0'),
+      ].filter((x): x is ExhibitionItem => Boolean(x)),
+    };
+  }, [archive]);
+
+  const scrollGalleryTop = useCallback((instant = false) => {
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: instant || prefersReduced ? 'auto' : 'smooth' });
+  }, []);
+
+  const enterWing = useCallback(
+    (
+      wing: GalleryWingId,
+      options?: {
+        playingDeck?: PlayingDeckRoomId;
+        tarotDeck?: TarotDeckRoomId;
+        curationRoom?: CurationRoomId;
+        skipScroll?: boolean;
+      }
+    ) => {
+      setActiveWing(wing);
+      if (options?.playingDeck) setActivePlayingDeck(options.playingDeck);
+      if (options?.tarotDeck) setActiveTarotDeck(options.tarotDeck);
+      if (options?.curationRoom) setActiveCurationRoom(options.curationRoom);
+
+      const wingMeta = GALLERY_WINGS.find((w) => w.id === wing);
+      const roomNote =
+        wing === 'playing'
+          ? PLAYING_DECK_ROOMS.find((r) => r.id === (options?.playingDeck ?? activePlayingDeck))?.title
+          : wing === 'tarot'
+          ? TAROT_DECK_ROOMS.find((r) => r.id === (options?.tarotDeck ?? activeTarotDeck))?.title
+          : wing === 'curations'
+          ? CURATION_ROOMS.find((r) => r.id === (options?.curationRoom ?? activeCurationRoom))?.title
+          : undefined;
+      setWingStatusAnnouncement(
+        roomNote ? `${wingMeta?.fullTitle ?? wing} · ${roomNote}` : wingMeta?.fullTitle ?? wing
+      );
+      if (!options?.skipScroll) {
+        scrollGalleryTop(true);
+      }
+    },
+    [activePlayingDeck, activeTarotDeck, activeCurationRoom, scrollGalleryTop]
   );
 
   const openInspect = useCallback((item: ExhibitionItem, list?: ExhibitionItem[]) => {
@@ -1334,7 +1499,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
 
   const headerRef = useRef<HTMLElement | null>(null);
 
-  // Reading progress bar (compositor-only scaleX) + active chapter tracking
+  // Reading progress bar (compositor-only scaleX) scoped to the active museum wing
   useEffect(() => {
     let rafId = 0;
 
@@ -1348,24 +1513,6 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
       if (progressBarRef.current) {
         progressBarRef.current.style.transform = `scaleX(${ratio})`;
       }
-
-      const headerBottom = headerRef.current?.getBoundingClientRect().bottom ?? 72;
-      const threshold = headerBottom + 96;
-      const atBottom =
-        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40;
-
-      let current: string = CHAPTERS[0].id;
-      if (atBottom) {
-        current = CHAPTERS[CHAPTERS.length - 1].id;
-      } else if (window.scrollY > 120) {
-        for (const ch of CHAPTERS) {
-          const el = document.getElementById(ch.id);
-          if (el && el.getBoundingClientRect().top <= threshold) {
-            current = ch.id;
-          }
-        }
-      }
-      setActiveChapter(current);
     };
 
     const onScroll = () => {
@@ -1380,7 +1527,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
       window.removeEventListener('resize', onScroll);
       if (rafId) window.cancelAnimationFrame(rafId);
     };
-  }, []);
+  }, [activeWing, activePlayingDeck, activeTarotDeck, activeCurationRoom]);
 
   // Lightbox keyboard navigation & focus management
   useEffect(() => {
@@ -1413,40 +1560,59 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
   }, [activeItem, stepLightbox]);
 
   const scrollToDailyBroadside = useCallback((instant = false) => {
-    const el = document.getElementById('daily-broadside');
-    if (!el) return;
-    const headerHeight = headerRef.current?.getBoundingClientRect().height ?? 64;
-    const targetY = Math.max(0, el.getBoundingClientRect().top + window.scrollY - headerHeight - 20);
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    window.scrollTo({
-      top: targetY,
-      behavior: instant || prefersReduced ? 'auto' : 'smooth',
-    });
-  }, []);
+    const performScroll = () => {
+      const el = document.getElementById('daily-broadside');
+      if (!el) return;
+      const headerHeight = headerRef.current?.getBoundingClientRect().height ?? 64;
+      const targetY = Math.max(0, el.getBoundingClientRect().top + window.scrollY - headerHeight - 20);
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({
+        top: targetY,
+        behavior: instant || prefersReduced ? 'auto' : 'smooth',
+      });
+    };
+
+    if (activeWing !== 'lobby') {
+      setActiveWing('lobby');
+      window.requestAnimationFrame(() => window.requestAnimationFrame(performScroll));
+    } else {
+      performScroll();
+    }
+  }, [activeWing]);
 
   useEffect(() => {
     if (!focusBroadsideSignal) return;
+    setActiveWing('lobby');
     const rafId = window.requestAnimationFrame(() => {
-      scrollToDailyBroadside(false);
+      window.requestAnimationFrame(() => {
+        const el = document.getElementById('daily-broadside');
+        if (!el) return;
+        const headerHeight = headerRef.current?.getBoundingClientRect().height ?? 64;
+        const targetY = Math.max(0, el.getBoundingClientRect().top + window.scrollY - headerHeight - 20);
+        const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        window.scrollTo({ top: targetY, behavior: prefersReduced ? 'auto' : 'smooth' });
+      });
     });
     return () => window.cancelAnimationFrame(rafId);
-  }, [focusBroadsideSignal, scrollToDailyBroadside]);
+  }, [focusBroadsideSignal]);
 
-  const jumpToChapter = (id: string) => {
-    const el = document.getElementById(id);
-    if (!el) return;
-    setActiveChapter(id);
-    const headerHeight = headerRef.current?.getBoundingClientRect().height ?? 64;
-    const targetY = Math.max(0, el.getBoundingClientRect().top + window.scrollY - headerHeight - 8);
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    window.scrollTo({ top: targetY, behavior: prefersReduced ? 'auto' : 'smooth' });
-  };
+  const activeWingIdx = GALLERY_WINGS.findIndex((w) => w.id === activeWing);
+  const prevWing = activeWingIdx > 0 ? GALLERY_WINGS[activeWingIdx - 1] : null;
+  const nextWing =
+    activeWingIdx >= 0 && activeWingIdx < GALLERY_WINGS.length - 1
+      ? GALLERY_WINGS[activeWingIdx + 1]
+      : null;
 
   return (
     <div
       data-testid="artwork-gallery"
       className="relative min-h-screen bg-[#0D0B09] text-[#F5EFE2]"
     >
+      {/* Polite screen-reader / refreshable Braille wing announcement */}
+      <div className="sr-only" aria-live="polite" aria-atomic="true">
+        {wingStatusAnnouncement}
+      </div>
+
       {/* Subtle warm gallery lamp ambiance */}
       <div
         aria-hidden="true"
@@ -1476,20 +1642,24 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
           </button>
 
           <nav
-            aria-label="Gallery chapters"
-            className="hidden md:flex items-center gap-6"
+            aria-label="Museum wings"
+            className="hidden md:flex items-center gap-6 lg:gap-7"
           >
-            {CHAPTERS.map((chapter) => {
-              const isCurrent = activeChapter === chapter.id;
+            {GALLERY_WINGS.map((wing) => {
+              const isCurrent = activeWing === wing.id;
               return (
                 <button
-                  key={chapter.id}
+                  key={wing.id}
                   type="button"
-                  onClick={() => jumpToChapter(chapter.id)}
+                  onClick={() => enterWing(wing.id)}
+                  aria-current={isCurrent ? 'page' : undefined}
                   data-active={isCurrent ? 'true' : 'false'}
                   className="rr-nav-link"
                 >
-                  {chapter.label}
+                  {wing.id !== 'lobby' && (
+                    <span className="mr-1.5 font-mono text-[10px] opacity-60">{wing.numeral}</span>
+                  )}
+                  {wing.label}
                 </button>
               );
             })}
@@ -1506,22 +1676,23 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
           </button>
         </div>
 
-        {/* Compact single-row chapter strip on narrow mobile viewports */}
+        {/* Compact single-row museum wing strip on narrow mobile viewports */}
         <nav
-          aria-label="Gallery chapters mobile"
-          className="scrollbar-none flex md:hidden items-center justify-between gap-3 overflow-x-auto border-t border-[#C89B54]/14 px-4 py-1.5"
+          aria-label="Museum wings mobile"
+          className="scrollbar-none flex md:hidden items-center justify-between gap-2 overflow-x-auto border-t border-[#C89B54]/14 px-4 py-1.5"
         >
-          {CHAPTERS.map((chapter) => {
-            const isCurrent = activeChapter === chapter.id;
+          {GALLERY_WINGS.map((wing) => {
+            const isCurrent = activeWing === wing.id;
             return (
               <button
-                key={chapter.id}
+                key={wing.id}
                 type="button"
-                onClick={() => jumpToChapter(chapter.id)}
+                onClick={() => enterWing(wing.id)}
+                aria-current={isCurrent ? 'page' : undefined}
                 data-active={isCurrent ? 'true' : 'false'}
                 className="rr-nav-link !min-h-[30px] !text-[10px] !tracking-[0.12em] shrink-0"
               >
-                {chapter.label}
+                {wing.shortLabel}
               </button>
             );
           })}
@@ -1529,8 +1700,11 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
       </header>
 
       <main className="relative z-10 mx-auto max-w-[1560px] px-4 pb-24 sm:px-6 xl:px-8">
-        {/* Hero Frontispiece */}
-        <section className="pt-12 pb-14 sm:pt-16 sm:pb-20 text-center">
+        {/* WING 00: GALLERY ATRIUM (Overview, Wing Directory & Today's Broadside) */}
+        {activeWing === 'lobby' && (
+          <>
+            {/* Hero Frontispiece */}
+            <section className="pt-12 pb-12 sm:pt-16 sm:pb-16 text-center">
           <p className="font-mono text-[11px] tracking-[0.2em] text-[#CFA962] uppercase">
             Riffleroller™ Exhibition Catalogue
           </p>
@@ -1592,8 +1766,265 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
           </div>
         </section>
 
-        {/* Today's Broadside — Date-seeded frontispiece drawing */}
-        <section id="daily-broadside" className="pb-16" data-testid="daily-broadside-section">
+            {/* Museum Wing Directory — Four Curated Architectural Wings */}
+            <section
+              aria-labelledby="museum-directory-heading"
+              data-testid="museum-wing-directory"
+              className="pb-16 sm:pb-20"
+            >
+              <div className="mb-8 flex flex-col items-start justify-between gap-2 border-b border-[#C89B54]/22 pb-4 sm:flex-row sm:items-end">
+                <div>
+                  <p className="font-mono text-[10.5px] uppercase tracking-[0.2em] text-[#CFA962]">
+                    Museum Directory
+                  </p>
+                  <h2
+                    id="museum-directory-heading"
+                    className="mt-1 font-display text-2xl sm:text-3xl font-semibold text-[#FAF5E8]"
+                  >
+                    Four Curated Wings
+                  </h2>
+                </div>
+                <p className="max-w-md text-xs sm:text-[13px] leading-relaxed text-[#B9B0A0]">
+                  Enter any wing to browse its full-scale plates without loading the entire archive at once.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 gap-5 lg:grid-cols-2 lg:gap-6">
+                {/* Wing I: Card Backs & Parlor Jokers */}
+                <article className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-[#C89B54]/26 bg-[linear-gradient(155deg,rgba(28,22,15,0.92)_0%,rgba(16,13,10,0.96)_100%)] p-6 sm:p-7 shadow-[0_18px_42px_rgba(0,0,0,0.46)] transition-colors duration-200 hover:border-[#D4AB60]/52">
+                  <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="min-w-0 flex-1 space-y-2.5">
+                      <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#CFA962]">
+                        Wing I · Press &amp; Reverse Plates
+                      </p>
+                      <h3 className="font-display text-2xl font-semibold text-[#FAF5E8]">
+                        Card Backs &amp; Parlor Jokers
+                      </h3>
+                      <p className="text-xs sm:text-[13.5px] leading-relaxed text-[#C4BAA8]">
+                        Six native edition backs, eleven alternate parlor press variants, and twelve bespoke deck-specific Jokers.
+                      </p>
+                      <p className="font-mono text-[11px] tracking-[0.04em] text-[#9E9484] tabular-nums">
+                        {archive.backs.length} card backs · {archive.jokers.length} Jokers
+                      </p>
+                    </div>
+                    <div
+                      aria-hidden="true"
+                      className="flex shrink-0 items-end justify-center -space-x-6 py-2 sm:pr-2"
+                    >
+                      {wingDirectoryPreviews.backs.map((item, idx) => (
+                        <div
+                          key={item.id}
+                          style={{
+                            transform: `translateY(${idx === 1 ? -6 : 4}px) rotate(${idx === 0 ? -9 : idx === 2 ? 9 : 0}deg)`,
+                            zIndex: idx === 1 ? 20 : 10,
+                          }}
+                          className="rounded-[8px] shadow-[0_12px_24px_rgba(0,0,0,0.65)] transition-transform duration-300 group-hover:-translate-y-1"
+                        >
+                          <ScaledCardPlate item={item} scale={0.44} />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#C89B54]/14 pt-4">
+                    <span className="font-mono text-[10.5px] text-[#9E9484]">
+                      Snowshoe &amp; Birch · Draftsman’s Ziggurat · Armillary
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => enterWing('backs')}
+                      data-testid="enter-wing-backs"
+                      className="inline-flex items-center gap-1.5 text-xs font-medium tracking-[0.06em] uppercase text-[#E6C580] transition-colors hover:text-[#FAF5E8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] rounded"
+                    >
+                      <span>Enter Wing I</span>
+                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  </div>
+                </article>
+
+                {/* Wing II: Playing Card Editions */}
+                <article className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-[#C89B54]/26 bg-[linear-gradient(155deg,rgba(28,22,15,0.92)_0%,rgba(16,13,10,0.96)_100%)] p-6 sm:p-7 shadow-[0_18px_42px_rgba(0,0,0,0.46)] transition-colors duration-200 hover:border-[#D4AB60]/52">
+                  <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="min-w-0 flex-1 space-y-2.5">
+                      <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#CFA962]">
+                        Wing II · Standard, Regional &amp; Heritage
+                      </p>
+                      <h3 className="font-display text-2xl font-semibold text-[#FAF5E8]">
+                        Playing Card Editions
+                      </h3>
+                      <p className="text-xs sm:text-[13.5px] leading-relaxed text-[#C4BAA8]">
+                        Four distinct parlor and regional editions—each housed in its own focused viewing room with courts, Aces, and full-deck plates.
+                      </p>
+                      <p className="font-mono text-[11px] tracking-[0.04em] text-[#9E9484] tabular-nums">
+                        4 editions · 176 unique faces · 48 courts
+                      </p>
+                    </div>
+                    <div
+                      aria-hidden="true"
+                      className="flex shrink-0 items-end justify-center -space-x-6 py-2 sm:pr-2"
+                    >
+                      {wingDirectoryPreviews.playing.map((item, idx) => (
+                        <div
+                          key={item.id}
+                          style={{
+                            transform: `translateY(${idx === 1 ? -6 : 4}px) rotate(${idx === 0 ? -9 : idx === 2 ? 9 : 0}deg)`,
+                            zIndex: idx === 1 ? 20 : 10,
+                          }}
+                          className="rounded-[8px] shadow-[0_12px_24px_rgba(0,0,0,0.65)] transition-transform duration-300 group-hover:-translate-y-1"
+                        >
+                          <ScaledCardPlate item={item} scale={0.44} />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#C89B54]/14 pt-4">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                      {PLAYING_DECK_ROOMS.map((room) => (
+                        <button
+                          key={room.id}
+                          type="button"
+                          onClick={() => enterWing('playing', { playingDeck: room.id })}
+                          className="font-mono text-[10.5px] text-[#B9B0A0] underline-offset-4 transition-colors hover:text-[#F0D18D] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] rounded"
+                        >
+                          {room.title}
+                        </button>
+                      ))}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => enterWing('playing')}
+                      data-testid="enter-wing-playing"
+                      className="inline-flex items-center gap-1.5 text-xs font-medium tracking-[0.06em] uppercase text-[#E6C580] transition-colors hover:text-[#FAF5E8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] rounded"
+                    >
+                      <span>Enter Wing II</span>
+                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  </div>
+                </article>
+
+                {/* Wing III: Tarot Hall */}
+                <article className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-[#C89B54]/26 bg-[linear-gradient(155deg,rgba(28,22,15,0.92)_0%,rgba(16,13,10,0.96)_100%)] p-6 sm:p-7 shadow-[0_18px_42px_rgba(0,0,0,0.46)] transition-colors duration-200 hover:border-[#D4AB60]/52">
+                  <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="min-w-0 flex-1 space-y-2.5">
+                      <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#CFA962]">
+                        Wing III · Major &amp; Minor Arcana
+                      </p>
+                      <h3 className="font-display text-2xl font-semibold text-[#FAF5E8]">
+                        Tarot Hall
+                      </h3>
+                      <p className="text-xs sm:text-[13.5px] leading-relaxed text-[#C4BAA8]">
+                        Two complete 78-card woodblock and art-deco lithograph suites—Pastoral and Deco—with all 44 bespoke Major Arcana and 32 courts.
+                      </p>
+                      <p className="font-mono text-[11px] tracking-[0.04em] text-[#9E9484] tabular-nums">
+                        2 editions · 156 unique faces · 44 Major Arcana
+                      </p>
+                    </div>
+                    <div
+                      aria-hidden="true"
+                      className="flex shrink-0 items-end justify-center -space-x-6 py-2 sm:pr-2"
+                    >
+                      {wingDirectoryPreviews.tarot.map((item, idx) => (
+                        <div
+                          key={item.id}
+                          style={{
+                            transform: `translateY(${idx === 1 ? -6 : 4}px) rotate(${idx === 0 ? -9 : idx === 2 ? 9 : 0}deg)`,
+                            zIndex: idx === 1 ? 20 : 10,
+                          }}
+                          className="rounded-[8px] shadow-[0_12px_24px_rgba(0,0,0,0.65)] transition-transform duration-300 group-hover:-translate-y-1"
+                        >
+                          <ScaledCardPlate item={item} scale={0.44} />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#C89B54]/14 pt-4">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                      {TAROT_DECK_ROOMS.map((room) => (
+                        <button
+                          key={room.id}
+                          type="button"
+                          onClick={() => enterWing('tarot', { tarotDeck: room.id })}
+                          className="font-mono text-[10.5px] text-[#B9B0A0] underline-offset-4 transition-colors hover:text-[#F0D18D] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] rounded"
+                        >
+                          {room.title} · {room.subtitle}
+                        </button>
+                      ))}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => enterWing('tarot')}
+                      data-testid="enter-wing-tarot"
+                      className="inline-flex items-center gap-1.5 text-xs font-medium tracking-[0.06em] uppercase text-[#E6C580] transition-colors hover:text-[#FAF5E8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] rounded"
+                    >
+                      <span>Enter Wing III</span>
+                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  </div>
+                </article>
+
+                {/* Wing IV: Curations & Ledger */}
+                <article className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-[#C89B54]/26 bg-[linear-gradient(155deg,rgba(28,22,15,0.92)_0%,rgba(16,13,10,0.96)_100%)] p-6 sm:p-7 shadow-[0_18px_42px_rgba(0,0,0,0.46)] transition-colors duration-200 hover:border-[#D4AB60]/52">
+                  <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="min-w-0 flex-1 space-y-2.5">
+                      <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#CFA962]">
+                        Wing IV · Cross-Edition Studies
+                      </p>
+                      <h3 className="font-display text-2xl font-semibold text-[#FAF5E8]">
+                        Curations &amp; Ledger
+                      </h3>
+                      <p className="text-xs sm:text-[13.5px] leading-relaxed text-[#C4BAA8]">
+                        Follow four cross-edition Curator’s Walks, trace seventy-eight parlor ties and Marked Hands, or study every suit glyph up close.
+                      </p>
+                      <p className="font-mono text-[11px] tracking-[0.04em] text-[#9E9484] tabular-nums">
+                        4 walks · 78 parlor ties · {EMBLEM_SPECIMENS.length} macro glyphs
+                      </p>
+                    </div>
+                    <div
+                      aria-hidden="true"
+                      className="flex shrink-0 items-end justify-center -space-x-6 py-2 sm:pr-2"
+                    >
+                      {wingDirectoryPreviews.curations.map((item, idx) => (
+                        <div
+                          key={item.id}
+                          style={{
+                            transform: `translateY(${idx === 1 ? -6 : 4}px) rotate(${idx === 0 ? -9 : idx === 2 ? 9 : 0}deg)`,
+                            zIndex: idx === 1 ? 20 : 10,
+                          }}
+                          className="rounded-[8px] shadow-[0_12px_24px_rgba(0,0,0,0.65)] transition-transform duration-300 group-hover:-translate-y-1"
+                        >
+                          <ScaledCardPlate item={item} scale={0.44} />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#C89B54]/14 pt-4">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                      {CURATION_ROOMS.map((room) => (
+                        <button
+                          key={room.id}
+                          type="button"
+                          onClick={() => enterWing('curations', { curationRoom: room.id })}
+                          className="font-mono text-[10.5px] text-[#B9B0A0] underline-offset-4 transition-colors hover:text-[#F0D18D] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] rounded"
+                        >
+                          {room.title}
+                        </button>
+                      ))}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => enterWing('curations')}
+                      data-testid="enter-wing-curations"
+                      className="inline-flex items-center gap-1.5 text-xs font-medium tracking-[0.06em] uppercase text-[#E6C580] transition-colors hover:text-[#FAF5E8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] rounded"
+                    >
+                      <span>Enter Wing IV</span>
+                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  </div>
+                </article>
+              </div>
+            </section>
+
+            {/* Today's Broadside — Date-seeded frontispiece drawing */}
+            <section id="daily-broadside" className="pb-16" data-testid="daily-broadside-section">
           <div className="relative mx-auto max-w-[1200px] rounded-2xl border border-[#C89B54]/40 bg-[#F4EEE0] px-5 py-6 sm:px-8 sm:py-7 lg:px-10 lg:py-8 text-[#1E1711] shadow-[0_24px_60px_rgba(0,0,0,0.55),inset_0_0_46px_rgba(120,88,36,0.12)]">
             <AlmanacWatermark variant="banner" dateKey={dailyBroadside.vignette.dateKey} />
             <div
@@ -1674,19 +2105,200 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
               </div>
             </div>
           </div>
-        </section>
+            </section>
 
-        {/* Below-the-fold Archive Plates — lazy-decoded & lazy-loaded for smooth scrolling */}
+            {/* Closing Printer's Colophon in the Atrium */}
+            <figure
+              aria-label="The Artisan’s Parlor manifesto"
+              data-testid="gallery-colophon"
+              className="mx-auto mt-6 max-w-xl pt-4 text-center sm:mt-10"
+            >
+              <div className="mx-auto flex max-w-xs items-center justify-center gap-4">
+                <span
+                  aria-hidden="true"
+                  className="h-px flex-1 bg-gradient-to-r from-transparent to-[#C89B54]/45"
+                />
+                <RRVectorMonogram tone="foil" className="h-6 w-6 shrink-0 opacity-85" />
+                <span
+                  aria-hidden="true"
+                  className="h-px flex-1 bg-gradient-to-l from-transparent to-[#C89B54]/45"
+                />
+              </div>
+
+              <figcaption className="mt-5 font-mono text-[10px] uppercase tracking-[0.22em] text-[#B89352]/85">
+                The Artisan’s Parlor
+              </figcaption>
+
+              <blockquote className="mt-3.5 space-y-3 font-display text-base leading-relaxed text-[#EFE5D0] sm:text-lg">
+                <p className="space-y-0.5 italic text-[#DED2BA]">
+                  <span className="block">“The illustrations are heirlooms.</span>
+                  <span className="block">The materials are artifacts.</span>
+                  <span className="block">The glyphs are language.”</span>
+                </p>
+                <p className="font-medium tracking-[0.03em] text-[#E6C580]">
+                  Equal craftsmanship. Distinct purposes.
+                </p>
+              </blockquote>
+
+              <div
+                aria-hidden="true"
+                className="mx-auto mt-6 h-px max-w-[140px] bg-gradient-to-r from-transparent via-[#C89B54]/40 to-transparent"
+              />
+            </figure>
+          </>
+        )}
+
+        {/* Active Exhibition Wing Top Bar & Sub-Room Switcher */}
+        {activeWing !== 'lobby' && (
+          <div className="pt-8 sm:pt-10">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#C89B54]/20 pb-4">
+              <button
+                type="button"
+                onClick={() => enterWing('lobby')}
+                className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#CFA962] transition-colors hover:text-[#FAF5E8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] rounded"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Gallery Atrium</span>
+              </button>
+              <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-[#9E9484]">
+                {GALLERY_WINGS[activeWingIdx]?.fullTitle}
+              </p>
+            </div>
+
+            {activeWing === 'playing' && (
+              <div
+                role="tablist"
+                aria-label="Playing card editions"
+                className="mt-5 flex flex-wrap items-end gap-x-6 gap-y-3 border-b border-[#FAF5E8]/12 pb-3"
+              >
+                {PLAYING_DECK_ROOMS.map((room) => {
+                  const selected = activePlayingDeck === room.id;
+                  return (
+                    <button
+                      key={room.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={selected}
+                      data-testid={`playing-room-${room.id}`}
+                      onClick={() => enterWing('playing', { playingDeck: room.id, skipScroll: true })}
+                      className={`group relative pb-1.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] rounded ${
+                        selected ? 'text-[#FAF5E8]' : 'text-[#A69C8C] hover:text-[#EFE6D2]'
+                      }`}
+                    >
+                      <span className="flex items-baseline gap-2">
+                        <span className="font-display text-lg sm:text-xl font-semibold">
+                          {room.title}
+                        </span>
+                        <span className="font-mono text-[10px] uppercase tracking-[0.12em] opacity-75">
+                          {room.subtitle}
+                        </span>
+                      </span>
+                      {selected && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute inset-x-0 -bottom-[13px] h-[2px] bg-[#D4AB60]"
+                        />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            {activeWing === 'tarot' && (
+              <div
+                role="tablist"
+                aria-label="Tarot editions"
+                className="mt-5 flex flex-wrap items-end gap-x-7 gap-y-3 border-b border-[#FAF5E8]/12 pb-3"
+              >
+                {TAROT_DECK_ROOMS.map((room) => {
+                  const selected = activeTarotDeck === room.id;
+                  return (
+                    <button
+                      key={room.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={selected}
+                      data-testid={`tarot-room-${room.id}`}
+                      onClick={() => enterWing('tarot', { tarotDeck: room.id, skipScroll: true })}
+                      className={`group relative pb-1.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] rounded ${
+                        selected ? 'text-[#FAF5E8]' : 'text-[#A69C8C] hover:text-[#EFE6D2]'
+                      }`}
+                    >
+                      <span className="flex items-baseline gap-2">
+                        <span className="font-display text-lg sm:text-xl font-semibold">
+                          {room.title}
+                        </span>
+                        <span className="font-mono text-[10px] uppercase tracking-[0.12em] opacity-75">
+                          {room.subtitle}
+                        </span>
+                      </span>
+                      {selected && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute inset-x-0 -bottom-[13px] h-[2px] bg-[#D4AB60]"
+                        />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            {activeWing === 'curations' && (
+              <div
+                role="tablist"
+                aria-label="Curations rooms"
+                className="mt-5 flex flex-wrap items-end gap-x-6 gap-y-3 border-b border-[#FAF5E8]/12 pb-3"
+              >
+                {CURATION_ROOMS.map((room) => {
+                  const selected = activeCurationRoom === room.id;
+                  return (
+                    <button
+                      key={room.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={selected}
+                      data-testid={`curation-room-${room.id}`}
+                      onClick={() => enterWing('curations', { curationRoom: room.id, skipScroll: true })}
+                      className={`group relative pb-1.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] rounded ${
+                        selected ? 'text-[#FAF5E8]' : 'text-[#A69C8C] hover:text-[#EFE6D2]'
+                      }`}
+                    >
+                      <span className="flex items-baseline gap-2">
+                        <span className="font-display text-lg sm:text-xl font-semibold">
+                          {room.title}
+                        </span>
+                        <span className="hidden sm:inline font-mono text-[10px] uppercase tracking-[0.12em] opacity-70">
+                          {room.subtitle}
+                        </span>
+                      </span>
+                      {selected && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute inset-x-0 -bottom-[13px] h-[2px] bg-[#D4AB60]"
+                        />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Active Wing Exhibition Plates — lazy-decoded & mounted only for the open wing/room */}
         <ImageLoadingContext.Provider value="lazy">
-        {/* CHAPTER 01: Backs & Jokers */}
+        {/* WING I: Backs & Jokers */}
+        {activeWing === 'backs' && (
         <section className="pb-16">
           <SectionHeader
             id="chapter-backs"
-            chapterNum="01"
+            chapterNum="Wing I"
             title="Card Backs & Parlor Jokers"
             cycleTitle={DECK_LORE_META.jokers.cycleTitle}
             meta={`${archive.backs.length} card backs · ${archive.jokers.length} deck-specific Jokers`}
-            description="Five native backings stamped with the compact circular antique gold-foil RR seal—plus eleven alternate parlor press variants—distinguish each edition on the baize, paired with ten bespoke Jokers cut individually for each deck’s world."
+            description="Six native backings stamped with the compact circular letterpress RR seal—plus eleven alternate parlor press variants—distinguish each edition on the baize, paired with twelve bespoke Jokers cut individually for each deck’s world."
           />
 
           <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-4">
@@ -1728,12 +2340,14 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
             </div>
           </div>
         </section>
+        )}
 
-        {/* CHAPTER 02: French · Standard 52 */}
-        <section className="pb-20 sm:pb-24">
+        {/* WING II · ROOM A: French · Standard 52 */}
+        {activeWing === 'playing' && activePlayingDeck === 'standard' && (
+        <section className="pb-16">
           <SectionHeader
             id="chapter-standard"
-            chapterNum="02"
+            chapterNum="Wing II · Room I"
             title="French"
             formatSubtitle="Standard 52"
             cycleTitle={DECK_LORE_META.standard.cycleTitle}
@@ -1850,12 +2464,14 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
             )}
           </div>
         </section>
+        )}
 
-        {/* CHAPTER 02B: Adirondack · Standard 52 (Charcoal & Ink Monochrome Edition) */}
-        <section className="pb-20 sm:pb-24">
+        {/* WING II · ROOM B: Adirondack · Standard 52 (Charcoal & Ink Monochrome Edition) */}
+        {activeWing === 'playing' && activePlayingDeck === 'adirondack' && (
+        <section className="pb-16">
           <SectionHeader
             id="chapter-adirondack"
-            chapterNum="02B"
+            chapterNum="Wing II · Room II"
             title="Adirondack"
             formatSubtitle="Standard 52"
             cycleTitle={DECK_LORE_META.adirondack.cycleTitle}
@@ -1979,12 +2595,14 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
             )}
           </div>
         </section>
+        )}
 
-        {/* CHAPTER 03: Victorian · Euchre 24 */}
-        <section className="pb-20 sm:pb-24">
+        {/* WING II · ROOM C: Victorian · Euchre 24 */}
+        {activeWing === 'playing' && activePlayingDeck === 'euchre' && (
+        <section className="pb-16">
           <SectionHeader
             id="chapter-euchre"
-            chapterNum="03"
+            chapterNum="Wing II · Room III"
             title="Victorian"
             formatSubtitle="Euchre 24"
             cycleTitle={DECK_LORE_META.euchre.cycleTitle}
@@ -2111,12 +2729,14 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
             )}
           </div>
         </section>
+        )}
 
-        {/* CHAPTER 04: Spanish · Baraja 48 */}
-        <section className="pb-20 sm:pb-24">
+        {/* WING II · ROOM D: Spanish · Baraja 48 */}
+        {activeWing === 'playing' && activePlayingDeck === 'spanish' && (
+        <section className="pb-16">
           <SectionHeader
             id="chapter-spanish"
-            chapterNum="04"
+            chapterNum="Wing II · Room IV"
             title="Spanish"
             formatSubtitle="Baraja 48"
             cycleTitle={DECK_LORE_META.spanish.cycleTitle}
@@ -2233,12 +2853,14 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
             )}
           </div>
         </section>
+        )}
 
-        {/* CHAPTER 05: Pastoral · Tarot 78 */}
-        <section className="pb-20 sm:pb-24">
+        {/* WING III · ROOM A: Pastoral · Tarot 78 */}
+        {activeWing === 'tarot' && activeTarotDeck === 'tarot' && (
+        <section className="pb-16">
           <SectionHeader
             id="chapter-tarot"
-            chapterNum="05"
+            chapterNum="Wing III · Room I"
             title="Pastoral"
             formatSubtitle="Tarot 78"
             cycleTitle={DECK_LORE_META.tarot.cycleTitle}
@@ -2375,12 +2997,14 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
             </div>
           </div>
         </section>
+        )}
 
-        {/* CHAPTER 06: Deco · Tarot 78 */}
-        <section className="pb-20 sm:pb-24">
+        {/* WING III · ROOM B: Deco · Tarot 78 */}
+        {activeWing === 'tarot' && activeTarotDeck === 'thoth' && (
+        <section className="pb-16">
           <SectionHeader
             id="chapter-thoth"
-            chapterNum="06"
+            chapterNum="Wing III · Room II"
             title="Deco"
             formatSubtitle="Tarot 78"
             cycleTitle={DECK_LORE_META.thoth.cycleTitle}
@@ -2518,12 +3142,14 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
             </div>
           </div>
         </section>
+        )}
 
-        {/* CHAPTER 07: Curator's Walks (Cross-Edition Exhibitions) */}
-        <section className="pb-20 sm:pb-24" data-testid="curators-walks-section">
+        {/* WING IV · ROOM A: Curator's Walks (Cross-Edition Exhibitions) */}
+        {activeWing === 'curations' && activeCurationRoom === 'walks' && (
+        <section className="pb-16" data-testid="curators-walks-section">
           <SectionHeader
             id="chapter-walks"
-            chapterNum="07"
+            chapterNum="Wing IV · Room I"
             title="Curator’s Walks"
             cycleTitle="Four Thematic Rooms Across All Editions"
             meta="4 cross-edition walks · 24 featured plates"
@@ -2606,12 +3232,14 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
             </div>
           </div>
         </section>
+        )}
 
-        {/* CHAPTER 08: Parlor Ledger & Marked Hands */}
-        <section className="pb-20 sm:pb-24">
+        {/* WING IV · ROOM B: Parlor Ledger & Marked Hands */}
+        {activeWing === 'curations' && activeCurationRoom === 'ledger' && (
+        <section className="pb-16">
           <SectionHeader
             id="chapter-ledger"
-            chapterNum="08"
+            chapterNum="Wing IV · Room II"
             title="Parlor Ledger & Marked Hands"
             cycleTitle="Shared Debts, Vows & Curated Sequences"
             meta="78 ties across all editions · 5 Marked Hands"
@@ -2623,15 +3251,17 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
             onInspectCardId={openInspectByCardId}
           />
         </section>
+        )}
 
-        {/* CHAPTER 09: Macro Emblem Study */}
-        <section>
+        {/* WING IV · ROOM C: Macro Emblem Study */}
+        {activeWing === 'curations' && activeCurationRoom === 'emblems' && (
+        <section className="pb-16">
           <SectionHeader
             id="chapter-emblems"
-            chapterNum="09"
+            chapterNum="Wing IV · Room III"
             title="Macro Emblem Study"
             meta={`${EMBLEM_SPECIMENS.length} engraved suit glyphs`}
-            description="Every minor icon across all five deck editions scaled up on warm rag-paper specimen plates to reveal its copperplate gradients, vector burin hatching, geometric enamel facets, and brass highlights."
+            description="Every minor icon across all six deck editions scaled up on warm rag-paper specimen plates to reveal its copperplate gradients, monochrome charcoal hatchwork, vector burin lines, geometric enamel facets, and brass highlights."
           />
 
           <div className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-4">
@@ -2655,47 +3285,71 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
               </div>
             ))}
           </div>
-
-          {/* Closing Printer's Colophon */}
-          <figure
-            aria-label="The Artisan’s Parlor manifesto"
-            data-testid="gallery-colophon"
-            className="mx-auto mt-16 max-w-xl pt-4 text-center sm:mt-20"
-          >
-            <div className="mx-auto flex max-w-xs items-center justify-center gap-4">
-              <span
-                aria-hidden="true"
-                className="h-px flex-1 bg-gradient-to-r from-transparent to-[#C89B54]/45"
-              />
-              <RRVectorMonogram tone="foil" className="h-6 w-6 shrink-0 opacity-85" />
-              <span
-                aria-hidden="true"
-                className="h-px flex-1 bg-gradient-to-l from-transparent to-[#C89B54]/45"
-              />
-            </div>
-
-            <figcaption className="mt-5 font-mono text-[10px] uppercase tracking-[0.22em] text-[#B89352]/85">
-              The Artisan’s Parlor
-            </figcaption>
-
-            <blockquote className="mt-3.5 space-y-3 font-display text-base leading-relaxed text-[#EFE5D0] sm:text-lg">
-              <p className="space-y-0.5 italic text-[#DED2BA]">
-                <span className="block">“The illustrations are heirlooms.</span>
-                <span className="block">The materials are artifacts.</span>
-                <span className="block">The glyphs are language.”</span>
-              </p>
-              <p className="font-medium tracking-[0.03em] text-[#E6C580]">
-                Equal craftsmanship. Distinct purposes.
-              </p>
-            </blockquote>
-
-            <div
-              aria-hidden="true"
-              className="mx-auto mt-6 h-px max-w-[140px] bg-gradient-to-r from-transparent via-[#C89B54]/40 to-transparent"
-            />
-          </figure>
         </section>
+        )}
         </ImageLoadingContext.Provider>
+
+        {/* Bottom Wing Transition Bar for non-Atrium wings */}
+        {activeWing !== 'lobby' && (
+          <nav
+            aria-label="Adjacent museum wings"
+            className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-[#C89B54]/20 pt-8"
+          >
+            {prevWing ? (
+              <button
+                type="button"
+                onClick={() => enterWing(prevWing.id)}
+                className="group inline-flex items-center gap-2.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] rounded"
+              >
+                <ArrowLeft className="h-4 w-4 text-[#CFA962] transition-transform group-hover:-translate-x-0.5" aria-hidden="true" />
+                <span>
+                  <span className="block font-mono text-[10px] uppercase tracking-[0.16em] text-[#9E9484]">
+                    Previous
+                  </span>
+                  <span className="font-display text-base font-medium text-[#EFE6D2] group-hover:text-[#F0D18D]">
+                    {prevWing.fullTitle}
+                  </span>
+                </span>
+              </button>
+            ) : (
+              <span />
+            )}
+
+            {nextWing ? (
+              <button
+                type="button"
+                onClick={() => enterWing(nextWing.id)}
+                className="group inline-flex items-center gap-2.5 text-right focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] rounded"
+              >
+                <span>
+                  <span className="block font-mono text-[10px] uppercase tracking-[0.16em] text-[#9E9484]">
+                    Next Wing
+                  </span>
+                  <span className="font-display text-base font-medium text-[#EFE6D2] group-hover:text-[#F0D18D]">
+                    {nextWing.fullTitle}
+                  </span>
+                </span>
+                <ArrowRight className="h-4 w-4 text-[#CFA962] transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => enterWing('lobby')}
+                className="group inline-flex items-center gap-2.5 text-right focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] rounded"
+              >
+                <span>
+                  <span className="block font-mono text-[10px] uppercase tracking-[0.16em] text-[#9E9484]">
+                    Return
+                  </span>
+                  <span className="font-display text-base font-medium text-[#EFE6D2] group-hover:text-[#F0D18D]">
+                    Gallery Atrium
+                  </span>
+                </span>
+                <ArrowRight className="h-4 w-4 text-[#CFA962] transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+              </button>
+            )}
+          </nav>
+        )}
       </main>
 
       {/* Quiet Editorial Footer */}
