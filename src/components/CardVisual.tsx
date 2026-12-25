@@ -288,7 +288,7 @@ export const CardBackArt: React.FC<CardBackProps> = ({
           referrerPolicy="no-referrer"
           onError={() => setFailedBacks((prev) => ({ ...prev, [effectiveBackId]: true }))}
           className={`h-full w-full ${meta.scaleClass} object-cover select-none pointer-events-none ${
-            isMonochromeBack ? 'grayscale contrast-[1.06]' : ''
+            isMonochromeBack ? 'contrast-[1.03]' : ''
           }`}
         />
       ) : (
@@ -301,10 +301,10 @@ export const CardBackArt: React.FC<CardBackProps> = ({
         </div>
       )}
 
-      {/* Centered recessed letterpress RR impression (monochrome cream-and-charcoal on Adirondack) */}
+      {/* Centered recessed letterpress RR impression (retains understated antique-gold warmth on Adirondack) */}
       <div
         className={`pointer-events-none absolute inset-0 flex items-center justify-center ${
-          isMonochromeBack ? 'grayscale brightness-[1.2] contrast-[1.08]' : ''
+          isMonochromeBack ? 'saturate-[0.84] brightness-[1.08] contrast-[1.04]' : ''
         }`}
       >
         <RRMonogramMark

@@ -19,7 +19,12 @@ import {
 import { soundEngine } from './engine/soundEngine';
 import { hapticsEngine } from './engine/hapticsEngine';
 import { loadHistoryEntries, saveHistoryEntries } from './engine/sessionStorage';
-import { getDeckDefinition, isTarotDeck, type DeckType } from './engine/decks';
+import {
+  getDeckDefinition,
+  isTarotDeck,
+  resolvePublicDeckType,
+  type DeckType,
+} from './engine/decks';
 import type { EuchreSeat } from './engine/euchreEngine';
 import type { TrucoSeat } from './engine/trucoEngine';
 import type { DominoScoringMode, DominoTileSpec } from './engine/dominoEngine';
@@ -97,6 +102,7 @@ import {
 import {
   isValidCardBackId,
   resolveCardBackForDeck,
+  resolvePublicCardBackId,
   type CardBackId,
 } from './engine/cardBacks';
 import type { DiceMaterialPreset } from './components/DieVisual';
@@ -248,7 +254,9 @@ function loadPreferences(): Preferences {
     }
     const rec = parsed as Record<string, unknown>;
     const validTheme: TableThemeId = isValidTableThemeId(rec.tableTheme) ? rec.tableTheme : 'emerald';
-    const validCardBack: CardBackId = isValidCardBackId(rec.cardBack) ? rec.cardBack : 'standard';
+    const validCardBack: CardBackId = isValidCardBackId(rec.cardBack)
+      ? resolvePublicCardBackId(rec.cardBack)
+      : 'standard';
     return {
       soundEnabled: typeof rec.soundEnabled === 'boolean' ? rec.soundEnabled : DEFAULT_PREFS.soundEnabled,
       soundVolume: clampUnit(rec.soundVolume, DEFAULT_PREFS.soundVolume, 0, 1),
@@ -831,7 +839,7 @@ export default function App() {
           tarotReversals: hydrated.preferences.tarotReversals,
           tableTheme: hydrated.preferences.tableTheme,
           matchDeckTheme: hydrated.preferences.matchDeckTheme,
-          cardBack: hydrated.preferences.cardBack,
+          cardBack: resolvePublicCardBackId(hydrated.preferences.cardBack),
           matchDeckCardBack: hydrated.preferences.matchDeckCardBack,
         }));
         setDiceMaterial(hydrated.preferences.diceMaterial);
@@ -1830,19 +1838,15 @@ export default function App() {
     []
   );
 
+  const publicActiveDeckType = resolvePublicDeckType(activeDeckType);
   const effectiveDeckForTable: DeckType =
     mode === 'euchre'
       ? 'euchre'
       : mode === 'truco'
         ? 'spanish'
         : mode === 'golf'
-          ? activeDeckType === 'adirondack' ||
-            activeDeckType === 'thousand-islands' ||
-            activeDeckType === 'tarija' ||
-            activeDeckType === 'la-tigra'
-            ? activeDeckType
-            : 'standard'
-          : activeDeckType;
+          ? 'standard'
+          : publicActiveDeckType;
   const effectiveTableTheme = resolveTableThemeForDeck(
     effectiveDeckForTable,
     prefs.tableTheme,
@@ -1850,24 +1854,16 @@ export default function App() {
   );
   const effectiveCardBack = resolveCardBackForDeck(
     effectiveDeckForTable,
-    prefs.cardBack,
+    resolvePublicCardBackId(prefs.cardBack),
     prefs.matchDeckCardBack
   );
   const activeTheme = TABLE_THEMES[effectiveTableTheme];
-  const activeDeckDef = getDeckDefinition(activeDeckType);
+  const activeDeckDef = getDeckDefinition(publicActiveDeckType);
   const activeModeSummary =
     mode === 'cards'
       ? `Card Table · ${activeDeckDef.fullLabel}`
       : mode === 'golf'
-        ? activeDeckType === 'adirondack'
-          ? '9-Card Golf · Adirondack (Standard 52)'
-          : activeDeckType === 'thousand-islands'
-            ? '9-Card Golf · Thousand Islands (Standard 52)'
-            : activeDeckType === 'tarija'
-              ? '9-Card Golf · Tarija (Standard 52)'
-              : activeDeckType === 'la-tigra'
-                ? '9-Card Golf · La Tigra (Standard 52)'
-                : '9-Card Golf · French (Standard 52)'
+        ? '9-Card Golf · French (Standard 52)'
         : mode === 'euchre'
           ? 'Euchre · 4-Seat'
           : mode === 'truco'
@@ -2148,14 +2144,7 @@ export default function App() {
               <GolfTable
                 isActive={route === 'table' && mode === 'golf'}
                 tableTheme={effectiveTableTheme}
-                cardEdition={
-                  activeDeckType === 'adirondack' ||
-                  activeDeckType === 'thousand-islands' ||
-                  activeDeckType === 'tarija' ||
-                  activeDeckType === 'la-tigra'
-                    ? activeDeckType
-                    : 'standard'
-                }
+                cardEdition="standard"
                 parlorIdentity={parlorIdentity}
                 liveRoomCode={liveGolfRoomCode}
                 liveRoom={liveGolfRoom}
@@ -2253,7 +2242,7 @@ export default function App() {
               <DiceTray
                 isActive={route === 'table' && mode === 'dice'}
                 tableTheme={effectiveTableTheme}
-                activeDeckType={activeDeckType}
+                activeDeckType={publicActiveDeckType}
                 syncedMaterialPreset={diceMaterial}
                 onMaterialPresetChange={setDiceMaterial}
                 requestedTrayMode={diceModeRequest}

@@ -1,13 +1,14 @@
 import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BookOpen, ChevronDown, ChevronLeft, ChevronRight, Eye, Layers, RotateCcw, Scissors, ScrollText, Shuffle, Sparkles } from 'lucide-react';
 import {
-  DECK_DEFINITIONS,
   MAX_JOKERS,
+  PUBLIC_DECK_DEFINITIONS,
   countJokers,
   createDeck,
   getDeckDefinition,
   insertCardsIntoDeck,
   isTarotDeck,
+  resolvePublicDeckType,
   syncJokerCount,
   type CardReturnPosition,
   type DeckType,
@@ -169,7 +170,12 @@ export const CardTable: React.FC<CardTableProps> = ({
   if (initialCardSessionRef.current === undefined) {
     initialCardSessionRef.current = loadCardSession();
   }
-  const initialCardSession = initialCardSessionRef.current;
+  const rawInitialCardSession = initialCardSessionRef.current;
+  const initialCardSession =
+    rawInitialCardSession &&
+    resolvePublicDeckType(rawInitialCardSession.deckType) === rawInitialCardSession.deckType
+      ? rawInitialCardSession
+      : null;
 
   const [deckType, setDeckType] = useState<DeckType>(() => initialCardSession?.deckType ?? 'standard');
   const [canonicalDeck, setCanonicalDeck] = useState<PlayingCard[]>(() =>
@@ -2402,7 +2408,7 @@ export const CardTable: React.FC<CardTableProps> = ({
             className="rr-seg flex-wrap gap-0.5"
             style={{ backgroundColor: themeConfig.controlTrayBg }}
           >
-            {DECK_DEFINITIONS.map((def) => {
+            {PUBLIC_DECK_DEFINITIONS.map((def) => {
               const active = def.id === deckType;
               return (
                 <button

@@ -13,6 +13,7 @@ import {
   createDeck,
   createJokerCard,
   getDeckDefinition,
+  isInDevelopmentDeck,
   type DeckType,
   type PlayingCard,
 } from '../engine/decks';
@@ -112,7 +113,7 @@ const GALLERY_WINGS: ReadonlyArray<{
   { id: 'curations', numeral: 'IV', label: 'Curations', shortLabel: 'Curations', fullTitle: 'Wing IV · Curations & Ledger' },
 ];
 
-const PLAYING_DECK_ROOMS: ReadonlyArray<{
+const ALL_PLAYING_DECK_ROOMS: ReadonlyArray<{
   id: PlayingDeckRoomId;
   title: string;
   subtitle: string;
@@ -126,6 +127,10 @@ const PLAYING_DECK_ROOMS: ReadonlyArray<{
   { id: 'euchre', title: 'Victorian', subtitle: 'Euchre 24', badge: '24 plates' },
   { id: 'spanish', title: 'Spanish', subtitle: 'Baraja 48', badge: '48 plates' },
 ];
+
+const PLAYING_DECK_ROOMS = ALL_PLAYING_DECK_ROOMS.filter(
+  (room) => !isInDevelopmentDeck(room.id)
+);
 
 const TAROT_DECK_ROOMS: ReadonlyArray<{
   id: TarotDeckRoomId;
@@ -147,7 +152,7 @@ const CURATION_ROOMS: ReadonlyArray<{
   { id: 'emblems', title: 'Macro Emblems', subtitle: 'Engraved Suit Glyphs' },
 ];
 
-const BACK_SPECIMENS: Array<{
+const ALL_BACK_SPECIMENS: Array<{
   deckType: DeckType;
   backId: CardBackId;
   title: string;
@@ -296,7 +301,10 @@ const BACK_SPECIMENS: Array<{
   },
 ];
 
-const EMBLEM_SPECIMENS: Array<{
+const BACK_SPECIMENS = ALL_BACK_SPECIMENS.filter((b) => !isInDevelopmentDeck(b.deckType));
+
+const ALL_EMBLEM_SPECIMENS: Array<{
+  deckType: DeckType;
   group: string;
   suit: string;
   label: string;
@@ -304,6 +312,7 @@ const EMBLEM_SPECIMENS: Array<{
   render: (className: string) => React.ReactNode;
 }> = [
   {
+    deckType: 'standard',
     group: 'French · Standard 52',
     suit: 'Spades',
     label: 'Spades',
@@ -311,6 +320,7 @@ const EMBLEM_SPECIMENS: Array<{
     render: (cls) => <FrenchSuitGlyph suit="Spades" className={cls} />,
   },
   {
+    deckType: 'standard',
     group: 'French · Standard 52',
     suit: 'Hearts',
     label: 'Hearts',
@@ -318,6 +328,7 @@ const EMBLEM_SPECIMENS: Array<{
     render: (cls) => <FrenchSuitGlyph suit="Hearts" className={cls} />,
   },
   {
+    deckType: 'standard',
     group: 'French · Standard 52',
     suit: 'Clubs',
     label: 'Clubs',
@@ -325,6 +336,7 @@ const EMBLEM_SPECIMENS: Array<{
     render: (cls) => <FrenchSuitGlyph suit="Clubs" className={cls} />,
   },
   {
+    deckType: 'standard',
     group: 'French · Standard 52',
     suit: 'Diamonds',
     label: 'Diamonds',
@@ -332,6 +344,7 @@ const EMBLEM_SPECIMENS: Array<{
     render: (cls) => <FrenchSuitGlyph suit="Diamonds" className={cls} />,
   },
   {
+    deckType: 'adirondack',
     group: 'Adirondack · Standard 52',
     suit: 'Spades',
     label: 'Spades',
@@ -339,6 +352,7 @@ const EMBLEM_SPECIMENS: Array<{
     render: (cls) => <AdirondackSuitGlyph suit="Spades" className={cls} />,
   },
   {
+    deckType: 'adirondack',
     group: 'Adirondack · Standard 52',
     suit: 'Hearts',
     label: 'Hearts',
@@ -346,6 +360,7 @@ const EMBLEM_SPECIMENS: Array<{
     render: (cls) => <AdirondackSuitGlyph suit="Hearts" className={cls} />,
   },
   {
+    deckType: 'adirondack',
     group: 'Adirondack · Standard 52',
     suit: 'Clubs',
     label: 'Clubs',
@@ -353,6 +368,7 @@ const EMBLEM_SPECIMENS: Array<{
     render: (cls) => <AdirondackSuitGlyph suit="Clubs" className={cls} />,
   },
   {
+    deckType: 'adirondack',
     group: 'Adirondack · Standard 52',
     suit: 'Diamonds',
     label: 'Diamonds',
@@ -360,6 +376,7 @@ const EMBLEM_SPECIMENS: Array<{
     render: (cls) => <AdirondackSuitGlyph suit="Diamonds" className={cls} />,
   },
   {
+    deckType: 'thousand-islands',
     group: 'Thousand Islands · Standard 52',
     suit: 'Spades',
     label: 'Spades',
@@ -367,6 +384,7 @@ const EMBLEM_SPECIMENS: Array<{
     render: (cls) => <ThousandIslandsSuitGlyph suit="Spades" className={cls} />,
   },
   {
+    deckType: 'thousand-islands',
     group: 'Thousand Islands · Standard 52',
     suit: 'Hearts',
     label: 'Hearts',
@@ -374,6 +392,7 @@ const EMBLEM_SPECIMENS: Array<{
     render: (cls) => <ThousandIslandsSuitGlyph suit="Hearts" className={cls} />,
   },
   {
+    deckType: 'thousand-islands',
     group: 'Thousand Islands · Standard 52',
     suit: 'Clubs',
     label: 'Clubs',
@@ -381,6 +400,7 @@ const EMBLEM_SPECIMENS: Array<{
     render: (cls) => <ThousandIslandsSuitGlyph suit="Clubs" className={cls} />,
   },
   {
+    deckType: 'thousand-islands',
     group: 'Thousand Islands · Standard 52',
     suit: 'Diamonds',
     label: 'Diamonds',
@@ -388,6 +408,7 @@ const EMBLEM_SPECIMENS: Array<{
     render: (cls) => <ThousandIslandsSuitGlyph suit="Diamonds" className={cls} />,
   },
   {
+    deckType: 'tarija',
     group: 'Tarija · Standard 52',
     suit: 'Spades',
     label: 'Spades',
@@ -395,6 +416,7 @@ const EMBLEM_SPECIMENS: Array<{
     render: (cls) => <TarijaSuitGlyph suit="Spades" className={cls} />,
   },
   {
+    deckType: 'tarija',
     group: 'Tarija · Standard 52',
     suit: 'Hearts',
     label: 'Hearts',
@@ -402,6 +424,7 @@ const EMBLEM_SPECIMENS: Array<{
     render: (cls) => <TarijaSuitGlyph suit="Hearts" className={cls} />,
   },
   {
+    deckType: 'tarija',
     group: 'Tarija · Standard 52',
     suit: 'Clubs',
     label: 'Clubs',
@@ -409,6 +432,7 @@ const EMBLEM_SPECIMENS: Array<{
     render: (cls) => <TarijaSuitGlyph suit="Clubs" className={cls} />,
   },
   {
+    deckType: 'tarija',
     group: 'Tarija · Standard 52',
     suit: 'Diamonds',
     label: 'Diamonds',
@@ -416,6 +440,7 @@ const EMBLEM_SPECIMENS: Array<{
     render: (cls) => <TarijaSuitGlyph suit="Diamonds" className={cls} />,
   },
   {
+    deckType: 'la-tigra',
     group: 'La Tigra · Standard 52',
     suit: 'Spades',
     label: 'Spades',
@@ -423,6 +448,7 @@ const EMBLEM_SPECIMENS: Array<{
     render: (cls) => <LaTigraSuitGlyph suit="Spades" className={cls} />,
   },
   {
+    deckType: 'la-tigra',
     group: 'La Tigra · Standard 52',
     suit: 'Hearts',
     label: 'Hearts',
@@ -430,6 +456,7 @@ const EMBLEM_SPECIMENS: Array<{
     render: (cls) => <LaTigraSuitGlyph suit="Hearts" className={cls} />,
   },
   {
+    deckType: 'la-tigra',
     group: 'La Tigra · Standard 52',
     suit: 'Clubs',
     label: 'Clubs',
@@ -437,6 +464,7 @@ const EMBLEM_SPECIMENS: Array<{
     render: (cls) => <LaTigraSuitGlyph suit="Clubs" className={cls} />,
   },
   {
+    deckType: 'la-tigra',
     group: 'La Tigra · Standard 52',
     suit: 'Diamonds',
     label: 'Diamonds',
@@ -444,6 +472,7 @@ const EMBLEM_SPECIMENS: Array<{
     render: (cls) => <LaTigraSuitGlyph suit="Diamonds" className={cls} />,
   },
   {
+    deckType: 'euchre',
     group: 'Victorian · Euchre 24',
     suit: 'Spades',
     label: 'Spades',
@@ -451,6 +480,7 @@ const EMBLEM_SPECIMENS: Array<{
     render: (cls) => <EuchreSuitGlyph suit="Spades" className={cls} />,
   },
   {
+    deckType: 'euchre',
     group: 'Victorian · Euchre 24',
     suit: 'Hearts',
     label: 'Hearts',
@@ -458,6 +488,7 @@ const EMBLEM_SPECIMENS: Array<{
     render: (cls) => <EuchreSuitGlyph suit="Hearts" className={cls} />,
   },
   {
+    deckType: 'euchre',
     group: 'Victorian · Euchre 24',
     suit: 'Clubs',
     label: 'Clubs',
@@ -465,6 +496,7 @@ const EMBLEM_SPECIMENS: Array<{
     render: (cls) => <EuchreSuitGlyph suit="Clubs" className={cls} />,
   },
   {
+    deckType: 'euchre',
     group: 'Victorian · Euchre 24',
     suit: 'Diamonds',
     label: 'Diamonds',
@@ -472,6 +504,7 @@ const EMBLEM_SPECIMENS: Array<{
     render: (cls) => <EuchreSuitGlyph suit="Diamonds" className={cls} />,
   },
   {
+    deckType: 'spanish',
     group: 'Spanish · Baraja 48',
     suit: 'Oros',
     label: 'Oros',
@@ -479,6 +512,7 @@ const EMBLEM_SPECIMENS: Array<{
     render: (cls) => <SpanishSuitGlyph suit="Oros" className={cls} />,
   },
   {
+    deckType: 'spanish',
     group: 'Spanish · Baraja 48',
     suit: 'Copas',
     label: 'Copas',
@@ -486,6 +520,7 @@ const EMBLEM_SPECIMENS: Array<{
     render: (cls) => <SpanishSuitGlyph suit="Copas" className={cls} />,
   },
   {
+    deckType: 'spanish',
     group: 'Spanish · Baraja 48',
     suit: 'Espadas',
     label: 'Espadas',
@@ -493,6 +528,7 @@ const EMBLEM_SPECIMENS: Array<{
     render: (cls) => <SpanishSuitGlyph suit="Espadas" className={cls} />,
   },
   {
+    deckType: 'spanish',
     group: 'Spanish · Baraja 48',
     suit: 'Bastos',
     label: 'Bastos',
@@ -500,6 +536,7 @@ const EMBLEM_SPECIMENS: Array<{
     render: (cls) => <SpanishSuitGlyph suit="Bastos" className={cls} />,
   },
   {
+    deckType: 'tarot',
     group: 'Pastoral · Tarot 78',
     suit: 'Wands',
     label: 'Wands',
@@ -507,6 +544,7 @@ const EMBLEM_SPECIMENS: Array<{
     render: (cls) => <TarotSuitEmblem suit="Wands" className={cls} />,
   },
   {
+    deckType: 'tarot',
     group: 'Pastoral · Tarot 78',
     suit: 'Cups',
     label: 'Cups',
@@ -514,6 +552,7 @@ const EMBLEM_SPECIMENS: Array<{
     render: (cls) => <TarotSuitEmblem suit="Cups" className={cls} />,
   },
   {
+    deckType: 'tarot',
     group: 'Pastoral · Tarot 78',
     suit: 'Swords',
     label: 'Swords',
@@ -521,6 +560,7 @@ const EMBLEM_SPECIMENS: Array<{
     render: (cls) => <TarotSuitEmblem suit="Swords" className={cls} />,
   },
   {
+    deckType: 'tarot',
     group: 'Pastoral · Tarot 78',
     suit: 'Pentacles',
     label: 'Pentacles',
@@ -528,6 +568,7 @@ const EMBLEM_SPECIMENS: Array<{
     render: (cls) => <TarotSuitEmblem suit="Pentacles" className={cls} />,
   },
   {
+    deckType: 'thoth',
     group: 'Deco · Tarot 78',
     suit: 'Wands',
     label: 'Wands',
@@ -535,6 +576,7 @@ const EMBLEM_SPECIMENS: Array<{
     render: (cls) => <ThothSuitGlyph suit="Wands" className={cls} />,
   },
   {
+    deckType: 'thoth',
     group: 'Deco · Tarot 78',
     suit: 'Cups',
     label: 'Cups',
@@ -542,6 +584,7 @@ const EMBLEM_SPECIMENS: Array<{
     render: (cls) => <ThothSuitGlyph suit="Cups" className={cls} />,
   },
   {
+    deckType: 'thoth',
     group: 'Deco · Tarot 78',
     suit: 'Swords',
     label: 'Swords',
@@ -549,6 +592,7 @@ const EMBLEM_SPECIMENS: Array<{
     render: (cls) => <ThothSuitGlyph suit="Swords" className={cls} />,
   },
   {
+    deckType: 'thoth',
     group: 'Deco · Tarot 78',
     suit: 'Disks',
     label: 'Disks',
@@ -556,6 +600,10 @@ const EMBLEM_SPECIMENS: Array<{
     render: (cls) => <ThothSuitGlyph suit="Disks" className={cls} />,
   },
 ];
+
+const EMBLEM_SPECIMENS = ALL_EMBLEM_SPECIMENS.filter(
+  (item) => !isInDevelopmentDeck(item.deckType)
+);
 
 function getFrenchCourtNote(card: PlayingCard): string {
   return `Individual woodcut portrait created exclusively for the ${card.name} — one of twelve unique upright French · Standard 52 court characters across Spades, Hearts, Clubs, and Diamonds.`;
@@ -826,7 +874,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
       lore: b.backId === b.deckType ? getBackLore(b.deckType) : undefined,
     }));
 
-    const jokerSpecs: Array<{
+    const allJokerSpecs: Array<{
       deckType: DeckType;
       index: 1 | 2;
       caption: string;
@@ -941,6 +989,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         note: 'A constructivist Art-Deco harlequin built solely of diamond lozenges and chevrons, crowned by a radial sunburst ruff with a gleaming brass dot for an eye.',
       },
     ];
+    const jokerSpecs = allJokerSpecs.filter((spec) => !isInDevelopmentDeck(spec.deckType));
 
     const jokers: ExhibitionItem[] = jokerSpecs.map((spec) => {
       const card = createJokerCard(spec.deckType, spec.index);
@@ -1597,10 +1646,6 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
     const counts = {
       uniqueFaces:
         standard.length +
-        adirondack.length +
-        thousandIslands.length +
-        tarija.length +
-        laTigra.length +
         euchre.length +
         spanish.length +
         tarot.length +
@@ -1608,20 +1653,12 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         jokers.length,
       bespokeAces:
         standard.filter((c) => c.shortRank === 'A').length +
-        adirondack.filter((c) => c.shortRank === 'A').length +
-        thousandIslands.filter((c) => c.shortRank === 'A').length +
-        tarija.filter((c) => c.shortRank === 'A').length +
-        laTigra.filter((c) => c.shortRank === 'A').length +
         euchre.filter((c) => c.shortRank === 'A').length +
         spanish.filter((c) => c.numericValue === 1).length +
         tarotAces.length +
         thothAces.length,
       uniqueCourts:
         frenchCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
-        adirondackCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
-        thousandIslandsCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
-        tarijaCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
-        laTigraCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
         euchreCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
         spanishCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
         tarotCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
@@ -1635,7 +1672,11 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
     const cardsById = new Map<string, PlayingCard>();
     const registerCardItems = (list: ExhibitionItem[]) => {
       for (const item of list) {
-        if (item.kind === 'card' && !itemsByCardId.has(item.card.id)) {
+        if (
+          item.kind === 'card' &&
+          !isInDevelopmentDeck(item.card.deckType) &&
+          !itemsByCardId.has(item.card.id)
+        ) {
           itemsByCardId.set(item.card.id, item);
           cardsById.set(item.card.id, item.card);
         }
@@ -1644,14 +1685,6 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
     registerCardItems(jokers);
     registerCardItems(frenchCourtsBySuit.flatMap((g) => g.items));
     registerCardItems(allStandardBySuit.flatMap((g) => g.items));
-    registerCardItems(adirondackCourtsBySuit.flatMap((g) => g.items));
-    registerCardItems(allAdirondackBySuit.flatMap((g) => g.items));
-    registerCardItems(thousandIslandsCourtsBySuit.flatMap((g) => g.items));
-    registerCardItems(allThousandIslandsBySuit.flatMap((g) => g.items));
-    registerCardItems(tarijaCourtsBySuit.flatMap((g) => g.items));
-    registerCardItems(allTarijaBySuit.flatMap((g) => g.items));
-    registerCardItems(laTigraCourtsBySuit.flatMap((g) => g.items));
-    registerCardItems(allLaTigraBySuit.flatMap((g) => g.items));
     registerCardItems(euchreCourtsBySuit.flatMap((g) => g.items));
     registerCardItems(allEuchreBySuit.flatMap((g) => g.items));
     registerCardItems(spanishCourtsBySuit.flatMap((g) => g.items));
@@ -1770,10 +1803,6 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         ...archive.backs,
         ...archive.jokers,
         ...archive.standardSpotlight,
-        ...archive.adirondackSpotlight,
-        ...archive.thousandIslandsSpotlight,
-        ...archive.tarijaSpotlight,
-        ...archive.laTigraSpotlight,
         ...archive.euchreSpotlight,
         ...archive.spanishSpotlight,
         ...archive.majorArcana,
@@ -1837,14 +1866,14 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
 
     return {
       backs: [
-        pickBack('la-tigra'),
-        pickBack('tarija'),
-        pickBack('thousand-islands'),
+        pickBack('azulejo'),
+        pickBack('observatory'),
+        pickBack('marbled'),
       ].filter((x): x is ExhibitionItem => Boolean(x)),
       playing: [
-        pickCard('ltg-spades-a'),
-        pickCard('tar-spades-a'),
-        pickCard('ti-spades-a'),
+        pickCard('std-spades-a'),
+        pickCard('euc-spades-a'),
+        pickCard('esp-oros-1'),
       ].filter((x): x is ExhibitionItem => Boolean(x)),
       tarot: [
         pickCard('tarot-major-17'),
@@ -1853,7 +1882,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
       ].filter((x): x is ExhibitionItem => Boolean(x)),
       curations: [
         pickCard('euc-hearts-q'),
-        pickCard('joker-adirondack-1'),
+        pickCard('joker-standard-1'),
         pickCard('thoth-major-0'),
       ].filter((x): x is ExhibitionItem => Boolean(x)),
     };
@@ -2233,7 +2262,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                         Card Backs &amp; Parlor Jokers
                       </h3>
                       <p className="text-xs sm:text-[13.5px] leading-relaxed text-[#C4BAA8]">
-                        Nine native edition backs, eleven alternate parlor press variants, and eighteen bespoke deck-specific Jokers.
+                        Five native edition backs, eleven alternate parlor press variants, and ten bespoke deck-specific Jokers.
                       </p>
                       <p className="font-mono text-[11px] tracking-[0.04em] text-[#9E9484] tabular-nums">
                         {archive.backs.length} card backs · {archive.jokers.length} Jokers
@@ -2259,7 +2288,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                   </div>
                   <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#C89B54]/14 pt-4">
                     <span className="font-mono text-[10.5px] text-[#9E9484]">
-                      Quetzal &amp; Mahogany · Aguayo &amp; Toqapu · Heron &amp; Span
+                      Emerald Filigree · Azulejo Tilework · Brass Observatory
                     </span>
                     <button
                       type="button"
@@ -2284,10 +2313,10 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                         Playing Card Editions
                       </h3>
                       <p className="text-xs sm:text-[13.5px] leading-relaxed text-[#C4BAA8]">
-                        Seven distinct parlor and regional editions—each housed in its own focused viewing room with courts, Aces, and full-deck plates.
+                        Three distinct parlor and heritage editions—each housed in its own focused viewing room with courts, Aces, and full-deck plates.
                       </p>
                       <p className="font-mono text-[11px] tracking-[0.04em] text-[#9E9484] tabular-nums">
-                        7 editions · 332 unique faces · 84 courts
+                        3 editions · 124 unique faces · 36 courts
                       </p>
                     </div>
                     <div
@@ -2730,7 +2759,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
             title="Card Backs & Parlor Jokers"
             cycleTitle={DECK_LORE_META.jokers.cycleTitle}
             meta={`${archive.backs.length} card backs · ${archive.jokers.length} deck-specific Jokers`}
-            description="Six native backings stamped with the compact circular letterpress RR seal—plus eleven alternate parlor press variants—distinguish each edition on the baize, paired with twelve bespoke Jokers cut individually for each deck’s world."
+            description="Five native backings stamped with the compact circular letterpress RR seal—plus eleven alternate parlor press variants—distinguish each edition on the baize, paired with ten bespoke Jokers cut individually for each deck’s world."
           />
 
           <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-4">
@@ -3453,7 +3482,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         <section className="pb-16">
           <SectionHeader
             id="chapter-euchre"
-            chapterNum="Wing II · Room VI"
+            chapterNum="Wing II · Room II"
             title="Victorian"
             formatSubtitle="Euchre 24"
             cycleTitle={DECK_LORE_META.euchre.cycleTitle}
@@ -3587,7 +3616,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         <section className="pb-16">
           <SectionHeader
             id="chapter-spanish"
-            chapterNum="Wing II · Room VII"
+            chapterNum="Wing II · Room III"
             title="Spanish"
             formatSubtitle="Baraja 48"
             cycleTitle={DECK_LORE_META.spanish.cycleTitle}

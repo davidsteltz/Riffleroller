@@ -16,7 +16,7 @@ import thothCardBack from '../assets/images/thoth_card_back_engraved.webp';
 import cardBackRose from '../assets/images/back_stained_glass_rose_v3_1798208599006.jpg';
 import cardBackAlchemical from '../assets/images/back_alchemical_armillary_v3_1798208952806.jpg';
 import cardBackZiggurat from '../assets/images/back_draftsmans_ziggurat_det.jpg';
-import adirondackCardBack from '../assets/images/adk_card_back.jpg';
+import adirondackCardBack from '../assets/images/adk_card_back.svg';
 import thousandIslandsCardBack from '../assets/images/ti_card_back.jpg';
 import tarijaCardBack from '../assets/images/tarija_alpaca_back_v2_1798232281999.jpg';
 import laTigraCardBack from '../assets/images/la_tigra_card_back.svg';

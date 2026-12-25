@@ -22,7 +22,12 @@ import {
   X,
 } from 'lucide-react';
 import type { ParlorUserIdentity } from '../engine/parlorAuth';
-import { CARD_BACK_LIST, CARD_BACKS, type CardBackId } from '../engine/cardBacks';
+import {
+  CARD_BACKS,
+  PUBLIC_CARD_BACK_LIST,
+  resolvePublicCardBackId,
+  type CardBackId,
+} from '../engine/cardBacks';
 import { TABLE_THEMES, TABLE_THEME_LIST, type TableThemeId } from '../engine/tableThemes';
 import type { ConnectedControllerInfo } from '../hooks/useGamepadInput';
 import { useDialogFocus } from '../hooks/useDialogFocus';
@@ -1200,7 +1205,8 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
                       <div className="flex items-baseline justify-between gap-2">
                         <p className="text-xs font-medium text-[#D8D3C5]">Card Back</p>
                         <span className="text-[11px] text-[#B6B6BC] truncate">
-                          {CARD_BACKS[cardBack].label} ({CARD_BACKS[cardBack].originLabel})
+                          {CARD_BACKS[resolvePublicCardBackId(cardBack)].label} (
+                          {CARD_BACKS[resolvePublicCardBackId(cardBack)].originLabel})
                         </span>
                       </div>
                       <div
@@ -1208,8 +1214,8 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
                         role="radiogroup"
                         aria-label="Choose card back"
                       >
-                        {CARD_BACK_LIST.map((option) => {
-                          const active = option.id === cardBack;
+                        {PUBLIC_CARD_BACK_LIST.map((option) => {
+                          const active = option.id === resolvePublicCardBackId(cardBack);
                           return (
                             <button
                               key={option.id}

@@ -1,8 +1,8 @@
-import type { DeckType } from './decks';
+import { isInDevelopmentDeck, type DeckType } from './decks';
 
 /**
  * Extensible card back identifier.
- * Includes the 5 native deck classics plus 11 bespoke variant engravings,
+ * Includes the native deck classics plus bespoke variant engravings,
  * selectable freely across solo and live card tables.
  */
 export type CardBackId =
@@ -74,7 +74,7 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
     shortName: 'Birch',
     deckOrigin: 'adirondack',
     originLabel: 'Adirondack · Standard 52',
-    subtitle: '180° symmetrical charcoal linocut of paddles, snowshoes, birch bark & pine',
+    subtitle: '180° symmetrical charcoal linocut & fine pen hatching on precious-metal-woven birchwood stock',
     swatchHex: '#1F1B17',
   },
 
@@ -260,6 +260,10 @@ export const CARD_BACK_LIST: CardBackConfig[] = [
   CARD_BACKS.ziggurat,
 ];
 
+export const PUBLIC_CARD_BACK_LIST: CardBackConfig[] = CARD_BACK_LIST.filter(
+  (back) => !isInDevelopmentDeck(back.deckOrigin)
+);
+
 export const DECK_DEFAULT_CARD_BACKS: Record<DeckType, CardBackId> = {
   standard: 'standard',
   adirondack: 'adirondack',
@@ -274,6 +278,10 @@ export const DECK_DEFAULT_CARD_BACKS: Record<DeckType, CardBackId> = {
 
 export function isValidCardBackId(value: unknown): value is CardBackId {
   return typeof value === 'string' && Object.prototype.hasOwnProperty.call(CARD_BACKS, value);
+}
+
+export function resolvePublicCardBackId(cardBack: CardBackId): CardBackId {
+  return isInDevelopmentDeck(CARD_BACKS[cardBack].deckOrigin) ? 'standard' : cardBack;
 }
 
 export function resolveCardBackForDeck(

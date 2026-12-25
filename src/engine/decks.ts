@@ -1,5 +1,20 @@
 export type DeckType = 'standard' | 'adirondack' | 'thousand-islands' | 'tarija' | 'la-tigra' | 'spanish' | 'tarot' | 'thoth' | 'euchre';
 
+export const IN_DEVELOPMENT_DECK_IDS: ReadonlySet<DeckType> = new Set<DeckType>([
+  'adirondack',
+  'thousand-islands',
+  'tarija',
+  'la-tigra',
+]);
+
+export function isInDevelopmentDeck(deckType: DeckType): boolean {
+  return IN_DEVELOPMENT_DECK_IDS.has(deckType);
+}
+
+export function resolvePublicDeckType(deckType: DeckType): DeckType {
+  return isInDevelopmentDeck(deckType) ? 'standard' : deckType;
+}
+
 export function isTarotDeck(deckType: DeckType): boolean {
   return deckType === 'tarot' || deckType === 'thoth';
 }
@@ -257,6 +272,10 @@ export const DECK_DEFINITIONS: DeckDefinition[] = [
     supportsReversal: false,
   },
 ];
+
+export const PUBLIC_DECK_DEFINITIONS: DeckDefinition[] = DECK_DEFINITIONS.filter(
+  (def) => !isInDevelopmentDeck(def.id)
+);
 
 const STANDARD_SUITS: Array<{ name: string; symbol: string; tone: CardColorTone }> = [
   { name: 'Spades', symbol: '♠', tone: 'dark' },
