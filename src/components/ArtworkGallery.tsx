@@ -2144,9 +2144,11 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
               The Artisan’s Parlor
             </figcaption>
 
-            <blockquote className="mt-3.5 space-y-2.5 font-display text-base leading-relaxed text-[#EFE5D0] sm:text-lg">
-              <p className="italic text-[#DED2BA]">
-                “The illustrations are heirlooms. The materials are artifacts. The glyphs are language.”
+            <blockquote className="mt-3.5 space-y-3 font-display text-base leading-relaxed text-[#EFE5D0] sm:text-lg">
+              <p className="space-y-0.5 italic text-[#DED2BA]">
+                <span className="block">“The illustrations are heirlooms.</span>
+                <span className="block">The materials are artifacts.</span>
+                <span className="block">The glyphs are language.”</span>
               </p>
               <p className="font-medium tracking-[0.03em] text-[#E6C580]">
                 Equal craftsmanship. Distinct purposes.
