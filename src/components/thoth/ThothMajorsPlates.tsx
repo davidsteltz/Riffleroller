@@ -127,209 +127,298 @@ export const ThothMajorLithoPlate: React.FC<{ index: number }> = ({ index }) => 
         </g>
       )}
 
-      {/* V. THE HIEROPHANT — The Brass Cantor */}
+      {/* V. THE HIEROPHANT — The Architect of Sacred Law */}
       {index === 5 && (
         <g>
           <ThothDecoBackdrop
             uid={uid}
-            base="#3B2326"
-            facetA="#6E454A"
+            base="#2F1C20"
+            facetA="#6E3D45"
             facetB="#1D446B"
             facetC="#B8964A"
             rayColor="#F5EDE0"
-            centerY={96}
+            centerY={90}
+            rayCount={16}
           />
-          {/* Vaulted stained-glass apse with concentric acoustic brass rings */}
-          <circle cx="90" cy="86" r="56" fill="none" stroke={brass} strokeWidth="1.4" strokeOpacity="0.65" />
-          <circle cx="90" cy="86" r="40" fill="none" stroke="#F5EDE0" strokeWidth="1.1" strokeOpacity="0.55" />
-          {/* Suspended Fifth Acoustic Plate */}
-          <polygon points="90,26 124,60 90,94 56,60" fill={brass} fillOpacity="0.92" stroke="#1A1511" strokeWidth="1.9" />
-          <polygon points="90,38 112,60 90,82 68,60" fill={vermilion} stroke="#1A1511" strokeWidth="1.4" />
-          <circle cx="90" cy="60" r="6" fill={ivory} stroke="#1A1511" strokeWidth="1.3" />
-          {/* Flanking brass acolytes / twin temple pillars */}
-          <rect x="20" y="138" width="16" height="126" fill={lapis} stroke="#1A1511" strokeWidth="1.6" />
-          <rect x="144" y="138" width="16" height="126" fill={lapis} stroke="#1A1511" strokeWidth="1.6" />
-          {/* Hierophant in crimson-and-verdigris triple stole */}
-          <polygon points="48,264 66,120 114,120 132,264" fill={vermilion} stroke="#1A1511" strokeWidth="1.9" />
-          <polygon points="78,120 102,120 108,264 72,264" fill={verdigris} stroke="#1A1511" strokeWidth="1.4" />
-          {/* Triple transverse liturgical crossbars */}
-          <line x1="66" y1="154" x2="114" y2="154" stroke={brass} strokeWidth="2.8" />
-          <line x1="60" y1="184" x2="120" y2="184" stroke={brass} strokeWidth="2.4" />
-          <line x1="56" y1="216" x2="124" y2="216" stroke={brass} strokeWidth="2" />
-          {/* Raised hands with triple-crowned bell mallet & brass key */}
-          <polyline points="66,128 46,112 56,88" fill="none" stroke="#1A1511" strokeWidth="5.6" strokeLinecap="round" strokeLinejoin="round" />
-          <polyline points="66,128 46,112 56,88" fill="none" stroke={ivory} strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
-          <line x1="56" y1="88" x2="72" y2="66" stroke={brass} strokeWidth="2.6" strokeLinecap="round" />
-          <polyline points="114,128 134,116 128,150" fill="none" stroke="#1A1511" strokeWidth="5.6" strokeLinecap="round" strokeLinejoin="round" />
-          <polyline points="114,128 134,116 128,150" fill="none" stroke={ivory} strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
-          {/* Triple miter & sculpted face */}
-          <polygon points="77,80 90,46 103,80" fill={brass} stroke="#1A1511" strokeWidth="1.5" />
-          <DecoSculptedHead cx={90} cy={96} scale={1.06} tone="ivory" />
+          {/* Stepped monumental temple pylons */}
+          <rect x="14" y="64" width="22" height="200" fill="#182332" stroke={brass} strokeWidth="1.6" />
+          <polygon points="14,64 36,64 25,42" fill={brass} stroke="#1A1511" strokeWidth="1.4" />
+          <rect x="144" y="64" width="22" height="200" fill="#182332" stroke={brass} strokeWidth="1.6" />
+          <polygon points="144,64 166,64 155,42" fill={brass} stroke="#1A1511" strokeWidth="1.4" />
+
+          {/* Concentric acoustic cathedral arch & Sacred Pentagram */}
+          <circle cx="90" cy="80" r="54" fill="none" stroke={brass} strokeWidth="1.8" strokeOpacity="0.75" />
+          <circle cx="90" cy="80" r="42" fill="none" stroke="#F5EDE0" strokeWidth="1.1" strokeOpacity="0.55" strokeDasharray="4 3" />
+          <polygon points="90,32 102,68 138,68 108,90 120,126 90,104 60,126 72,90 42,68 78,68" fill="none" stroke={brass} strokeWidth="1.3" strokeOpacity="0.8" />
+
+          {/* The Winged Taurus Capital / Plinth behind throne */}
+          <polygon points="40,240 64,124 116,124 140,240" fill={plum} stroke="#1A1511" strokeWidth="2" />
+          <polygon points="90,124 116,124 140,240 90,240" fill={hatch} />
+
+          {/* Hierophant in crimson pontifical mantle with triple-band stole */}
+          <polygon points="46,264 68,104 112,104 134,264" fill={vermilion} stroke="#1A1511" strokeWidth="2" strokeLinejoin="round" />
+          <polygon points="76,104 104,104 110,264 70,264" fill={verdigris} stroke="#1A1511" strokeWidth="1.5" />
+          {/* Liturgical gold breastplate with 9 jewel facets */}
+          <polygon points="74,112 106,112 100,148 80,148" fill={brass} stroke="#1A1511" strokeWidth="1.4" />
+          <circle cx="90" cy="126" r="4" fill={vermilion} />
+          <circle cx="82" cy="138" r="3" fill={lapis} />
+          <circle cx="98" cy="138" r="3" fill={lapis} />
+
+          {/* Left hand holding the Triple-Cross Pontifical Wand */}
+          <line x1="134" y1="36" x2="134" y2="246" stroke="#1A1511" strokeWidth="5.5" strokeLinecap="round" />
+          <line x1="134" y1="36" x2="134" y2="246" stroke={brass} strokeWidth="3" strokeLinecap="round" />
+          {/* Triple crossbars */}
+          <line x1="120" y1="48" x2="148" y2="48" stroke={brass} strokeWidth="2.8" />
+          <line x1="114" y1="64" x2="154" y2="64" stroke={brass} strokeWidth="3.2" />
+          <line x1="124" y1="80" x2="144" y2="80" stroke={brass} strokeWidth="2.4" />
+          <circle cx="134" cy="34" r="5" fill={ivory} stroke="#1A1511" strokeWidth="1.2" />
+
+          {/* Right hand raised in blessing (esoteric mudra) */}
+          <polyline points="68,124 50,110 56,86" fill="none" stroke="#1A1511" strokeWidth="5.5" strokeLinecap="round" strokeLinejoin="round" />
+          <polyline points="68,124 50,110 56,86" fill="none" stroke={ivory} strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
+          <polygon points="52,86 62,86 60,70 54,70" fill={ivory} stroke="#1A1511" strokeWidth="1.1" />
+
+          {/* Triple-tiered papal tiara with spiral ram horns */}
+          <path d="M68,74 Q56,48 70,38 Q78,48 72,62" fill={brass} stroke="#1A1511" strokeWidth="1.4" />
+          <path d="M112,74 Q124,48 110,38 Q102,48 108,62" fill={brass} stroke="#1A1511" strokeWidth="1.4" />
+          <polygon points="76,74 90,32 104,74" fill={brass} stroke="#1A1511" strokeWidth="1.7" />
+          <line x1="74" y1="60" x2="106" y2="60" stroke={brassDeep} strokeWidth="2.2" />
+          <line x1="78" y1="46" x2="102" y2="46" stroke={brassDeep} strokeWidth="2" />
+          <DecoSculptedHead cx={90} cy={88} scale={1.08} tone="ivory" />
+
+          {/* Twin kneeling initiates in profile in foreground plinths */}
+          <polygon points="20,264 42,216 46,264" fill="#182332" stroke="#1A1511" strokeWidth="1.4" />
+          <circle cx="36" cy="214" r="6" fill={ivory} stroke="#1A1511" strokeWidth="1.1" />
+          <polygon points="160,264 138,216 134,264" fill="#182332" stroke="#1A1511" strokeWidth="1.4" />
+          <circle cx="144" cy="214" r="6" fill={ivory} stroke="#1A1511" strokeWidth="1.1" />
         </g>
       )}
 
-      {/* VII. THE CHARIOT — The Rail-Captain */}
+      {/* VII. THE CHARIOT — The Sovereign of the Rotating Canopy */}
       {index === 7 && (
         <g>
           <ThothDecoBackdrop
             uid={uid}
-            base="#182C3C"
+            base="#102538"
             facetA="#DF9E3C"
-            facetB="#518772"
+            facetB="#3B6958"
             facetC="#C44329"
-            rayColor="#F5EDE0"
-            centerY={88}
+            rayColor="#DCE8EF"
+            centerY={84}
+            rayCount={16}
           />
-          {/* Bridged stone viaduct spanning diagonal waves */}
-          <path d="M0 198 H180 V270 H0 Z" fill="#101E2B" />
-          <path d="M12 270 V218 A20 20 0 0 1 52 218 V270 M68 270 V218 A20 20 0 0 1 108 218 V270 M124 270 V218 A20 20 0 0 1 164 218 V270" fill="#1D3D59" stroke={brass} strokeWidth="1.2" />
-          {/* Twin opposing geometric steeds/sphinxes */}
-          <polygon points="16,222 24,174 52,166 56,222" fill={ivory} stroke="#1A1511" strokeWidth="1.7" />
-          <polygon points="164,222 156,174 128,166 124,222" fill="#232B38" stroke={brass} strokeWidth="1.5" />
-          {/* Armored Chariot rail-cabin & canopy */}
-          <polygon points="48,100 132,100 124,186 56,186" fill={brass} stroke="#1A1511" strokeWidth="2" />
-          <polygon points="90,100 132,100 124,186 90,186" fill={hatch} />
-          <polygon points="42,100 90,46 138,100" fill={lapis} stroke="#1A1511" strokeWidth="1.9" />
-          <polygon points="56,100 90,62 124,100" fill={vermilion} stroke="#1A1511" strokeWidth="1.4" />
-          {/* Twin spiked rail wheels */}
-          <circle cx="48" cy="196" r="22" fill={lapis} stroke={brass} strokeWidth="3" />
-          <circle cx="48" cy="196" r="7" fill={brass} stroke="#1A1511" strokeWidth="1.4" />
-          <circle cx="132" cy="196" r="22" fill={lapis} stroke={brass} strokeWidth="3" />
-          <circle cx="132" cy="196" r="7" fill={brass} stroke="#1A1511" strokeWidth="1.4" />
-          {/* Armored Rail-Captain gripping plumbline */}
-          <polygon points="68,144 74,104 106,104 112,144" fill={verdigris} stroke="#1A1511" strokeWidth="1.6" />
-          <polygon points="78,108 90,126 102,108" fill={brass} stroke="#1A1511" strokeWidth="1.2" />
-          <DecoSculptedHead cx={90} cy={84} scale={0.96} tone="bronze" />
-          <line x1="90" y1="126" x2="90" y2="180" stroke="#F5EDE0" strokeWidth="1.6" />
-          <polygon points="84,178 96,178 90,192" fill={brass} stroke="#1A1511" strokeWidth="1.2" />
+          {/* Starry domed canopy of azure night with 8-point stars */}
+          <path d="M24 106 A68 62 0 0 1 156 106 Z" fill={lapis} stroke={brass} strokeWidth="2.2" />
+          <polygon points="90,48 93,56 102,56 94,62 97,70 90,64 83,70 86,62 78,56 87,56" fill="#F5EDE0" />
+          <polygon points="56,66 58,72 65,72 59,76 61,82 56,78 51,82 53,76 47,72 54,72" fill={brass} />
+          <polygon points="124,66 126,72 133,72 127,76 129,82 124,78 119,82 121,76 115,72 122,72" fill={brass} />
+
+          {/* Four monumental stone pillars supporting the chariot canopy */}
+          <line x1="30" y1="106" x2="30" y2="198" stroke={brass} strokeWidth="3.5" />
+          <line x1="42" y1="106" x2="42" y2="198" stroke="#102538" strokeWidth="2.5" />
+          <line x1="150" y1="106" x2="150" y2="198" stroke={brass} strokeWidth="3.5" />
+          <line x1="138" y1="106" x2="138" y2="198" stroke="#102538" strokeWidth="2.5" />
+
+          {/* Armored Cubic Chariot Body */}
+          <polygon points="40,140 140,140 132,204 48,204" fill={brassDeep} stroke="#1A1511" strokeWidth="2.2" />
+          <polygon points="90,140 140,140 132,204 90,204" fill={hatch} />
+          <polygon points="54,150 126,150 120,194 60,194" fill={verdigris} stroke="#1A1511" strokeWidth="1.5" />
+
+          {/* Twin Spiked Wheel hubs */}
+          <circle cx="36" cy="204" r="26" fill={lapis} stroke={brass} strokeWidth="3.4" />
+          <circle cx="36" cy="204" r="10" fill={brass} stroke="#1A1511" strokeWidth="1.6" />
+          <circle cx="144" cy="204" r="26" fill={lapis} stroke={brass} strokeWidth="3.4" />
+          <circle cx="144" cy="204" r="10" fill={brass} stroke="#1A1511" strokeWidth="1.6" />
+
+          {/* Four harnessed Sphinx steeds: Winged Bull, Lion, Eagle, Man */}
+          <polygon points="14,236 28,188 56,182 62,236" fill={ivory} stroke="#1A1511" strokeWidth="1.6" />
+          <polygon points="58,236 68,188 94,188 90,236" fill="#CFA14D" stroke="#1A1511" strokeWidth="1.4" />
+          <polygon points="90,236 86,188 112,188 122,236" fill="#A84C32" stroke="#1A1511" strokeWidth="1.4" />
+          <polygon points="118,236 124,182 152,188 166,236" fill="#203042" stroke={brass} strokeWidth="1.5" />
+
+          {/* Enthroned Charioteer in amber/verdigris plate armor holding spinning Grail Disc */}
+          <polygon points="68,144 76,98 104,98 112,144" fill={pewter} stroke="#1A1511" strokeWidth="1.8" />
+          <polygon points="76,104 90,126 104,104" fill={brass} stroke="#1A1511" strokeWidth="1.4" />
+          <DecoSculptedHead cx={90} cy={82} scale={1.04} tone="bronze" />
+
+          {/* Radiant Revolving Holy Grail / Meridian Disc held at center */}
+          <circle cx="90" cy="148" r="16" fill={brass} stroke="#1A1511" strokeWidth="1.8" />
+          <circle cx="90" cy="148" r="10" fill={vermilion} stroke="#F5EDE0" strokeWidth="1.2" />
+          <polygon points="90,136 94,148 90,160 86,148" fill="#FFF7DE" />
         </g>
       )}
 
-      {/* IX. THE HERMIT — The Lantern-Scribe */}
+      {/* IX. THE HERMIT — The Keeper of the Inward Fire */}
       {index === 9 && (
         <g>
           <ThothDecoBackdrop
             uid={uid}
-            base="#1A1926"
-            facetA="#2E374D"
-            facetB="#473344"
-            facetC="#B8964A"
+            base="#161524"
+            facetA="#2B354C"
+            facetB="#4A2F45"
+            facetC="#CFA14D"
             rayColor="#DF9E3C"
-            centerX={116}
-            centerY={94}
+            centerX={124}
+            centerY={90}
+            rayCount={14}
           />
-          {/* Isometric descending slate staircase */}
-          <polygon points="0,180 42,180 42,202 84,202 84,224 126,224 126,246 180,246 180,270 0,270" fill="#12141E" stroke={brass} strokeWidth="1.2" />
-          {/* Cone of projected lantern geometry */}
-          <polygon points="124,96 180,68 180,224 52,224" fill="#DF9E3C" fillOpacity="0.18" />
-          <polygon points="124,96 168,144 96,184" fill="none" stroke="#F5EDE0" strokeWidth="0.9" strokeOpacity="0.45" />
-          {/* Cloaked sage descending left-to-right */}
-          <polygon points="34,244 62,82 96,86 106,244" fill={verdigris} stroke="#1A1511" strokeWidth="1.9" strokeLinejoin="round" />
-          <polygon points="62,82 78,244 34,244" fill={hatch} />
-          {/* Hooded cowl & sculpted profile facing right */}
-          <polygon points="56,92 70,50 96,60 90,94" fill={lapis} stroke="#1A1511" strokeWidth="1.7" />
-          <DecoSculptedHead cx={78} cy={78} scale={0.96} tone="ivory" facing="right" />
-          {/* Scribe staff in left hand */}
-          <line x1="56" y1="110" x2="42" y2="238" stroke="#1A1511" strokeWidth="5" strokeLinecap="round" />
-          <line x1="56" y1="110" x2="42" y2="238" stroke={brass} strokeWidth="2.6" strokeLinecap="round" />
-          {/* Outstretched hand & 6-pointed geometric brass lantern */}
-          <polyline points="84,112 114,104 124,96" fill="none" stroke="#1A1511" strokeWidth="5.4" strokeLinecap="round" />
-          <polyline points="84,112 114,104 124,96" fill="none" stroke={ivory} strokeWidth="3" strokeLinecap="round" />
-          <line x1="124" y1="96" x2="124" y2="110" stroke={brass} strokeWidth="2" />
-          <polygon points="112,110 136,110 140,136 124,146 108,136" fill={brass} fillOpacity="0.92" stroke="#1A1511" strokeWidth="1.6" />
-          <polygon points="124,116 132,130 116,130" fill="#FFF7DE" />
-          <polygon points="124,138 132,124 116,124" fill="#FFF7DE" fillOpacity="0.72" />
+          {/* Labyrinthine mountain trail with terraced limestone crags */}
+          <polygon points="0,172 48,172 48,198 94,198 94,226 142,226 142,250 180,250 180,270 0,270" fill="#10111A" stroke={brass} strokeWidth="1.3" />
+          <line x1="0" y1="172" x2="180" y2="250" stroke={brass} strokeWidth="0.8" strokeOpacity="0.45" />
+
+          {/* Sweeping radiant beam of golden light emanating from lantern */}
+          <polygon points="128,94 180,56 180,236 44,236" fill="#DF9E3C" fillOpacity="0.22" />
+          <polygon points="128,94 172,136 86,188" fill="none" stroke="#FFF7DE" strokeWidth="1.1" strokeOpacity="0.55" />
+
+          {/* Cloaked Sage advancing in meditative stride */}
+          <polygon points="28,246 58,74 96,78 108,246" fill={verdigris} stroke="#1A1511" strokeWidth="2" strokeLinejoin="round" />
+          <polygon points="58,74 78,246 28,246" fill={hatch} />
+          {/* Deep cowl hood & sculpted contemplative profile */}
+          <polygon points="54,86 68,44 98,54 90,92" fill={lapis} stroke="#1A1511" strokeWidth="1.8" />
+          <DecoSculptedHead cx={76} cy={76} scale={1.02} tone="ivory" facing="right" />
+
+          {/* Tall Pilgrim's Staff with coiled serpent of wisdom */}
+          <line x1="52" y1="98" x2="36" y2="242" stroke="#1A1511" strokeWidth="5.6" strokeLinecap="round" />
+          <line x1="52" y1="98" x2="36" y2="242" stroke={brass} strokeWidth="3" strokeLinecap="round" />
+          <circle cx="53" cy="94" r="5" fill={ivory} stroke="#1A1511" strokeWidth="1.2" />
+
+          {/* Outstretched right arm lifting the Hexagonal Sun-Lantern */}
+          <polyline points="86,110 116,102 128,94" fill="none" stroke="#1A1511" strokeWidth="5.5" strokeLinecap="round" />
+          <polyline points="86,110 116,102 128,94" fill="none" stroke={ivory} strokeWidth="3.2" strokeLinecap="round" />
+          <line x1="128" y1="94" x2="128" y2="108" stroke={brass} strokeWidth="2.2" />
+
+          {/* Faceted Sun-Lantern with radiant Orphic core */}
+          <polygon points="114,108 142,108 146,138 128,150 110,138" fill={brass} stroke="#1A1511" strokeWidth="1.8" />
+          <polygon points="128,114 138,130 118,130" fill="#FFF7DE" />
+          <polygon points="128,142 138,126 118,126" fill="#FFF7DE" fillOpacity="0.85" />
+          <circle cx="128" cy="128" r="5" fill={vermilion} />
+
+          {/* Three-headed guardian hound Cerberus at the sage's feet */}
+          <polygon points="98,246 112,214 136,218 142,246" fill="#1C1B2A" stroke={brass} strokeWidth="1.4" />
+          <circle cx="112" cy="214" r="4" fill={vermilion} />
+          <circle cx="124" cy="212" r="4" fill={vermilion} />
+          <circle cx="136" cy="216" r="4" fill={vermilion} />
+
+          {/* Orphic Egg wrapped in golden snake in background trail */}
+          <ellipse cx="28" cy="242" rx="9" ry="12" fill={ivory} stroke="#1A1511" strokeWidth="1.3" />
+          <path d="M20 246 Q28 238 36 242 T24 236" fill="none" stroke={brass} strokeWidth="1.5" />
         </g>
       )}
 
-      {/* X. FORTUNE — The Flywheel */}
+      {/* X. FORTUNE — The Great Horological Engine of Taro */}
       {index === 10 && (
         <g>
           <ThothDecoBackdrop
             uid={uid}
-            base="#142C47"
+            base="#12263F"
             facetA="#DF9E3C"
-            facetB="#724658"
-            facetC="#518772"
+            facetB="#6B3850"
+            facetC="#487A68"
             rayColor="#F5EDE0"
-            centerY={132}
+            centerY={134}
+            rayCount={16}
           />
-          {/* Diagonal industrial brass beams */}
-          <line x1="12" y1="262" x2="168" y2="18" stroke={brassDeep} strokeWidth="8" opacity="0.5" />
-          <line x1="168" y1="262" x2="12" y2="18" stroke={brassDeep} strokeWidth="8" opacity="0.5" />
-          {/* Three counter-rotating horological gear rings */}
-          <circle cx="90" cy="132" r="66" fill={plum} fillOpacity="0.45" stroke={brass} strokeWidth="4.5" />
-          <circle cx="90" cy="132" r="52" fill={lapis} fillOpacity="0.88" stroke="#F5EDE0" strokeWidth="1.5" strokeDasharray="6 4" />
-          <circle cx="90" cy="132" r="34" fill={verdigris} fillOpacity="0.82" stroke={brass} strokeWidth="2.8" />
-          {/* Eight compass spokes */}
-          {Array.from({ length: 8 }, (_, k) => k * 45).map((deg) => (
+          {/* Heavy industrial brass cantilever beams */}
+          <line x1="10" y1="264" x2="170" y2="14" stroke={brassDeep} strokeWidth="9" opacity="0.55" />
+          <line x1="170" y1="264" x2="10" y2="14" stroke={brassDeep} strokeWidth="9" opacity="0.55" />
+
+          {/* Outer Zodiacal Wheel rim with 10 horological teeth */}
+          <circle cx="90" cy="134" r="68" fill={plum} fillOpacity="0.45" stroke={brass} strokeWidth="4.8" />
+          <circle cx="90" cy="134" r="54" fill={lapis} fillOpacity="0.9" stroke="#F5EDE0" strokeWidth="1.6" strokeDasharray="6 4" />
+          <circle cx="90" cy="134" r="36" fill={verdigris} fillOpacity="0.85" stroke={brass} strokeWidth="3" />
+
+          {/* Ten radial spokes connecting the cosmic dynamo */}
+          {Array.from({ length: 10 }, (_, k) => k * 36).map((deg) => (
             <line
               key={deg}
-              x1={90 + Math.cos((deg * Math.PI) / 180) * 14}
-              y1={132 + Math.sin((deg * Math.PI) / 180) * 14}
-              x2={90 + Math.cos((deg * Math.PI) / 180) * 64}
-              y2={132 + Math.sin((deg * Math.PI) / 180) * 64}
+              x1={90 + Math.cos((deg * Math.PI) / 180) * 16}
+              y1={134 + Math.sin((deg * Math.PI) / 180) * 16}
+              x2={90 + Math.cos((deg * Math.PI) / 180) * 66}
+              y2={134 + Math.sin((deg * Math.PI) / 180) * 66}
               stroke={brass}
-              strokeWidth={deg % 90 === 0 ? 3 : 1.5}
+              strokeWidth={deg % 72 === 0 ? 3.2 : 1.6}
             />
           ))}
-          {/* Winged Sphinx sentinel perched atop the meridian rim */}
-          <polygon points="74,64 90,34 106,64" fill={brass} stroke="#1A1511" strokeWidth="1.7" />
-          <polygon points="52,58 78,52 72,66" fill={ivory} stroke="#1A1511" strokeWidth="1.3" />
-          <polygon points="128,58 102,52 108,66" fill={ivory} stroke="#1A1511" strokeWidth="1.3" />
-          <circle cx="90" cy="48" r="7" fill={vermilion} stroke="#1A1511" strokeWidth="1.4" />
-          {/* Rising golden jackal-weight (left) & descending slate serpent-weight (right) */}
-          <polygon points="24,140 38,94 46,140" fill={brass} stroke="#1A1511" strokeWidth="1.5" />
-          <polygon points="134,132 146,184 156,132" fill={vermilion} stroke="#1A1511" strokeWidth="1.5" />
-          {/* Central jewel hub */}
-          <polygon points="90,114 108,132 90,150 72,132" fill={ivory} stroke="#1A1511" strokeWidth="1.8" />
-          <circle cx="90" cy="132" r="7" fill={vermilion} stroke="#1A1511" strokeWidth="1.3" />
+
+          {/* Enthroned Sphinx atop wheel holding the Sword of Equilibrium */}
+          <polygon points="72,62 90,28 108,62" fill={brass} stroke="#1A1511" strokeWidth="1.8" />
+          <polygon points="50,56 76,50 70,66" fill={ivory} stroke="#1A1511" strokeWidth="1.4" />
+          <polygon points="130,56 104,50 110,66" fill={ivory} stroke="#1A1511" strokeWidth="1.4" />
+          <polygon points="88,24 92,24 92,62 88,62" fill="#E8E6DC" stroke="#1A1511" strokeWidth="1.2" />
+          <circle cx="90" cy="44" r="8" fill={vermilion} stroke="#1A1511" strokeWidth="1.4" />
+
+          {/* Rising Hermanubis on left rim (Anubis with caduceus) */}
+          <polygon points="20,152 38,102 48,152" fill={brass} stroke="#1A1511" strokeWidth="1.6" />
+          <line x1="26" y1="112" x2="44" y2="102" stroke="#FFF7DE" strokeWidth="2.2" />
+          <circle cx="38" cy="98" r="5" fill={ivory} />
+
+          {/* Plunging Typhon-Crocodile on right rim */}
+          <polygon points="132,126 148,178 160,126" fill={vermilion} stroke="#1A1511" strokeWidth="1.6" />
+          <polygon points="144,178 152,192 140,192" fill={brass} stroke="#1A1511" strokeWidth="1.2" />
+
+          {/* Central jewel dynamo hub */}
+          <polygon points="90,116 108,134 90,152 72,134" fill={ivory} stroke="#1A1511" strokeWidth="2" />
+          <polygon points="90,122 102,134 90,146 78,134" fill={brass} stroke="#1A1511" strokeWidth="1.3" />
+          <circle cx="90" cy="134" r="6" fill={vermilion} stroke="#1A1511" strokeWidth="1.2" />
         </g>
       )}
 
-      {/* XII. THE HANGED MAN — The Inverted Plumb */}
+      {/* XII. THE HANGED MAN — The Initiate of the Waters */}
       {index === 12 && (
         <g>
           <ThothDecoBackdrop
             uid={uid}
-            base="#1B3C3A"
-            facetA="#1D446B"
+            base="#163836"
+            facetA="#174563"
             facetB="#C44329"
             facetC="#DF9E3C"
-            rayColor="#F5EDE0"
-            centerY={186}
+            rayColor="#E2F1ED"
+            centerY={188}
+            rayCount={16}
           />
-          {/* Submerged arched cistern wall & still water mirror below */}
-          <rect x="0" y="220" width="180" height="50" fill={lapis} opacity="0.82" />
-          <ellipse cx="90" cy="236" rx="64" ry="8" fill="none" stroke={brass} strokeWidth="1.3" strokeOpacity="0.65" />
-          {/* Heavy top keystone beam & T-gallows */}
-          <rect x="18" y="18" width="144" height="16" fill={brass} stroke="#1A1511" strokeWidth="1.8" />
-          <polygon points="74,18 106,18 98,42 82,42" fill={vermilion} stroke="#1A1511" strokeWidth="1.5" />
-          {/* Suspended plumb rope */}
-          <line x1="90" y1="42" x2="90" y2="86" stroke="#F5EDE0" strokeWidth="3.2" />
-          {/* Radiant golden halo glowing around inverted head */}
-          <circle cx="90" cy="186" r="28" fill={brass} fillOpacity="0.28" stroke={brass} strokeWidth="1.6" />
-          <circle cx="90" cy="186" r="19" fill="#F5EDE0" fillOpacity="0.2" stroke="#F5EDE0" strokeWidth="1" />
-          {/* Inverted suspended figure: left leg bent in triangle of 4, right leg upright */}
-          <polyline points="90,82 90,118" stroke="#1A1511" strokeWidth="9" strokeLinecap="round" />
-          <polyline points="90,82 90,118" stroke={ivory} strokeWidth="6" strokeLinecap="round" />
-          <polyline points="90,118 62,102 88,92" fill="none" stroke="#1A1511" strokeWidth="8" strokeLinejoin="round" />
-          <polyline points="90,118 62,102 88,92" fill="none" stroke={verdigris} strokeWidth="5" strokeLinejoin="round" />
-          {/* Vermilion faceted tunic torso */}
-          <polygon points="70,118 110,118 104,174 76,174" fill={vermilion} stroke="#1A1511" strokeWidth="1.8" />
-          <polygon points="90,118 110,118 104,174 90,174" fill={hatch} />
-          {/* Arms calmly holding unfurled geometric scroll */}
-          <polyline points="76,162 56,192 78,208" fill="none" stroke="#1A1511" strokeWidth="5.5" strokeLinecap="round" strokeLinejoin="round" />
-          <polyline points="76,162 56,192 78,208" fill="none" stroke={ivory} strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
-          <polyline points="104,162 124,192 102,208" fill="none" stroke="#1A1511" strokeWidth="5.5" strokeLinecap="round" strokeLinejoin="round" />
-          <polyline points="104,162 124,192 102,208" fill="none" stroke={ivory} strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
-          {/* Blueprint scroll */}
-          <rect x="66" y="204" width="48" height="16" rx="2" fill="#F5EDE0" stroke="#1A1511" strokeWidth="1.4" />
-          <line x1="74" y1="212" x2="106" y2="212" stroke={lapis} strokeWidth="1.2" />
-          {/* Inverted calm head rotated 180° */}
-          <g transform="translate(90,186) rotate(180)">
-            <DecoSculptedHead cx={0} cy={0} scale={0.95} tone="ivory" />
+          {/* Submerged crystalline cistern & reflective dark pool */}
+          <rect x="0" y="218" width="180" height="52" fill="#0C2424" />
+          <ellipse cx="90" cy="236" rx="68" ry="10" fill={lapis} fillOpacity="0.8" stroke={brass} strokeWidth="1.4" />
+          <ellipse cx="90" cy="236" rx="46" ry="6" fill="none" stroke="#F5EDE0" strokeWidth="0.8" strokeOpacity="0.65" />
+
+          {/* Heavy carved Living Tree / T-Gallows Beam */}
+          <rect x="16" y="16" width="148" height="18" fill={brassDeep} stroke="#1A1511" strokeWidth="2" />
+          <polygon points="72,16 108,16 98,42 82,42" fill={brass} stroke="#1A1511" strokeWidth="1.6" />
+          <circle cx="90" cy="25" r="5" fill={vermilion} />
+
+          {/* Radiant Crystalline Halo glowing around inverted crown */}
+          <polygon points="90,154 104,174 126,174 114,194 124,216 90,206 56,216 66,194 54,174 76,174" fill={brass} fillOpacity="0.32" stroke={brass} strokeWidth="1.6" />
+          <circle cx="90" cy="188" r="22" fill="#FFF7DE" fillOpacity="0.22" stroke="#FFF7DE" strokeWidth="1.1" />
+
+          {/* Suspended cord from right ankle */}
+          <line x1="90" y1="42" x2="90" y2="82" stroke="#FFF7DE" strokeWidth="3.6" />
+          <line x1="90" y1="42" x2="90" y2="82" stroke="#1A1511" strokeWidth="1.2" strokeDasharray="3 3" />
+
+          {/* Inverted figure: upright suspended right leg, bent left leg forming the 4 */}
+          <polyline points="90,82 90,118" stroke="#1A1511" strokeWidth="9.5" strokeLinecap="round" />
+          <polyline points="90,82 90,118" stroke={ivory} strokeWidth="6.5" strokeLinecap="round" />
+          <polyline points="90,118 60,102 88,90" fill="none" stroke="#1A1511" strokeWidth="8.5" strokeLinejoin="round" />
+          <polyline points="90,118 60,102 88,90" fill="none" stroke={verdigris} strokeWidth="5.5" strokeLinejoin="round" />
+
+          {/* Faceted vermilion robe torso */}
+          <polygon points="68,118 112,118 106,176 74,176" fill={vermilion} stroke="#1A1511" strokeWidth="2" />
+          <polygon points="90,118 112,118 106,176 90,176" fill={hatch} />
+          <polygon points="80,126 100,126 96,168 84,168" fill={brass} stroke="#1A1511" strokeWidth="1.2" />
+
+          {/* Calm crossed arms behind back forming inverted triangle */}
+          <polyline points="74,164 54,194 76,210" fill="none" stroke="#1A1511" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+          <polyline points="74,164 54,194 76,210" fill="none" stroke={ivory} strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
+          <polyline points="106,164 126,194 104,210" fill="none" stroke="#1A1511" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+          <polyline points="106,164 126,194 104,210" fill="none" stroke={ivory} strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
+
+          {/* Inverted calm head rotated 180° with golden crown illumination */}
+          <g transform="translate(90,188) rotate(180)">
+            <DecoSculptedHead cx={0} cy={0} scale={1.02} tone="ivory" />
           </g>
+
+          {/* Coiled Serpent of the Abyss emerging from bottom waters */}
+          <path d="M48 248 Q70 232 90 248 T132 248" fill="none" stroke={verdigris} strokeWidth="3.4" strokeLinecap="round" />
+          <circle cx="134" cy="247" r="3" fill={brass} />
         </g>
       )}
 
