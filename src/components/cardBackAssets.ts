@@ -18,7 +18,7 @@ import cardBackAlchemical from '../assets/images/back_alchemical_armillary_v3_17
 import cardBackZiggurat from '../assets/images/back_draftsmans_ziggurat_det.jpg';
 import adirondackCardBack from '../assets/images/adk_card_back.jpg';
 import thousandIslandsCardBack from '../assets/images/ti_card_back.jpg';
-import tarijaCardBack from '../assets/images/tarija_card_back.svg';
+import tarijaCardBack from '../assets/images/tarija_alpaca_back_v2_1798232281999.jpg';
 import laTigraCardBack from '../assets/images/la_tigra_card_back.svg';
 
 export const CARD_BACK_FILIGREE = cardBackFiligree;
@@ -106,12 +106,12 @@ export const CARD_BACK_ART_META: Record<CardBackId, CardBackArtMeta> = {
   },
   tarija: {
     src: TARIJA_CARD_BACK,
-    bgClass: 'bg-[#F5EFE1]',
-    scaleClass: 'scale-[1.01]',
-    thumbScaleClass: 'scale-100',
-    fallbackClass: 'from-[#8E2032] to-[#1D2F53]',
-    medallionBacking: '#17223B',
-    medallionSizeClass: 'h-[12.5%]',
+    bgClass: 'bg-[#F1E5CD]',
+    scaleClass: 'scale-[1.03]',
+    thumbScaleClass: 'scale-[1.02]',
+    fallbackClass: 'from-[#6C523D] to-[#2D251F]',
+    medallionBacking: '#342B26',
+    medallionSizeClass: 'h-[16%]',
   },
   'la-tigra': {
     src: LA_TIGRA_CARD_BACK,
@@ -120,7 +120,7 @@ export const CARD_BACK_ART_META: Record<CardBackId, CardBackArtMeta> = {
     thumbScaleClass: 'scale-100',
     fallbackClass: 'from-[#2A1812] to-[#176B4B]',
     medallionBacking: '#1E100B',
-    medallionSizeClass: 'h-[12.5%]',
+    medallionSizeClass: 'h-[15%]',
   },
   spanish: {
     src: SPANISH_CARD_BACK,

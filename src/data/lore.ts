@@ -114,9 +114,9 @@ export const BACK_LORE: Record<DeckType, string> = {
   'thousand-islands':
     'Turn the river plate halfway round: twin Great Blue Herons mirror above the parabolic suspension span while St. Lawrence compass rays hold the channel true.',
   tarija:
-    'Turn the woven aguayo halfway round: stepped toqapu diamonds mirror across cochineal, indigo, and marigold warp threads without breaking a single row.',
+    'Turn the hand-loomed alpaca wool halfway round: snow-dusted Cordillera peaks, soft highland clouds, t’ika-tasseled alpacas, and Bolivianite ametrine, sodalite, chrysocolla, and garnet stones stitched into burnished saddle leather mirror beneath fine threaded filigree.',
   'la-tigra':
-    'Turn the carved mahogany plate halfway round: Resplendent Quetzal emerald plumes and Scarlet Macaw ribbons mirror through mist-curled ferns and Copán corner rosettes.',
+    'Turn the hardwood plate halfway round: gnarled mahogany trunks bind Resplendent Quetzal and Pavo Real feathers, jaguar-rosette saddle leather, Copán jade stelae, curling Honduran cigar smoke, and wax-bound treaty blades of a truce never broken.',
   spanish: 'A mason hid a narrow road in the crimson tiles. Walk it barefoot at dusk.',
   tarot: 'The heavens as charted from the bottom of an unmapped well.',
   thoth: 'Two mirrored sun-dials locked along one axis; turn it half a circle and noon answers noon.',

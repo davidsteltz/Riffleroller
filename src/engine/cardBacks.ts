@@ -96,7 +96,7 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
     shortName: 'Aguayo',
     deckOrigin: 'tarija',
     originLabel: 'Tarija · Standard 52',
-    subtitle: '180° symmetrical woven aguayo stripes, stepped Andean diamonds & toqapu borders',
+    subtitle: '180° symmetrical hand-loomed alpaca wool, Andean peaks, saddle-leather Bolivian stones & threaded filigree',
     swatchHex: '#A62639',
   },
 
@@ -107,7 +107,7 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
     shortName: 'La Tigra',
     deckOrigin: 'la-tigra',
     originLabel: 'La Tigra · Standard 52',
-    subtitle: '180° symmetrical Quetzal & Macaw plumes over carved mahogany lattice & Copán rosettes',
+    subtitle: '180° symmetrical Quetzal & Pavo Real plumes, jaguar leather, Copán jade, cigar smoke & mahogany trunks',
     swatchHex: '#176B4B',
   },
 

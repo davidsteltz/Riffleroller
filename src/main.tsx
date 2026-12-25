@@ -1,6 +1,48 @@
-import {createRoot} from 'react-dom/client';
-import App from './App.tsx';
+import { Suspense, lazy, useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import { StudioCardPreview } from './components/StudioCardPreview.tsx';
 import './index.css';
+
+const App = lazy(() => import('./App.tsx'));
+
+/**
+ * Optional dev-only single-card studio preview target (e.g. 'back:tarija' or 'card:tarija:tar-spades-a').
+ * Ignored in production builds (`import.meta.env.DEV === false`) so GitHub Pages always boots Riffleroller normally.
+ */
+const DEV_STUDIO_PREVIEW_TARGET: string | null = 'back:la-tigra';
+
+function getInitialPreviewTarget(): string | null {
+  const params = new URLSearchParams(window.location.search);
+  const queryTarget = params.get('preview');
+  if (queryTarget) return queryTarget;
+  return import.meta.env.DEV ? DEV_STUDIO_PREVIEW_TARGET : null;
+}
+
+const RootShell = () => {
+  const [previewTarget, setPreviewTarget] = useState<string | null>(getInitialPreviewTarget);
+
+  if (previewTarget) {
+    return (
+      <StudioCardPreview
+        target={previewTarget}
+        onExitPreview={() => {
+          const url = new URL(window.location.href);
+          if (url.searchParams.has('preview')) {
+            url.searchParams.delete('preview');
+            window.history.replaceState({}, '', url.toString());
+          }
+          setPreviewTarget(null);
+        }}
+      />
+    );
+  }
+
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-[#0D1A15]" />}>
+      <App />
+    </Suspense>
+  );
+};
 
 // Quietly reveal scrollbars only while actively scrolling
 const scrollTimers = new WeakMap<HTMLElement, number>();
@@ -28,5 +70,4 @@ const handleQuietScroll = (event: Event) => {
 
 window.addEventListener('scroll', handleQuietScroll, { capture: true, passive: true });
 
-createRoot(document.getElementById('root')!).render(<App />);
-
+createRoot(document.getElementById('root')!).render(<RootShell />);

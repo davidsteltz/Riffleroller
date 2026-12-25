@@ -1,157 +1,449 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 450" width="320" height="450">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 848 1264" width="848" height="1264">
   <defs>
-    <!-- Mahogany & rosewood vertical hardwood grain -->
-    <pattern id="mahoganyGrain" width="16" height="40" patternUnits="userSpaceOnUse">
-      <rect width="16" height="40" fill="#26140E" />
-      <path d="M2 0 C3 14 1 26 2 40 M7 0 C6 13 8 27 7 40 M12 0 C13 15 11 25 12 40" fill="none" stroke="#3C2016" stroke-width="0.9" opacity="0.65" />
-      <path d="M4.5 0 C5 18 4 24 4.5 40 M14.5 0 C14 16 15 28 14.5 40" fill="none" stroke="#180B07" stroke-width="0.7" opacity="0.55" />
+    <!-- Soft tactile paper & leather micro-grain + gossamer smoke blur -->
+    <filter id="ltg-smoke-blur" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="5.5" />
+    </filter>
+    <filter id="ltg-smoke-soft" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="2.4" />
+    </filter>
+    <filter id="ltg-relief-shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="3" stdDeviation="3.5" flood-color="#0B0503" flood-opacity="0.58" />
+    </filter>
+    <filter id="ltg-bark-grain" x="0%" y="0%" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.015 0.14" numOctaves="3" seed="11" result="noise" />
+      <feColorMatrix type="matrix" values="0 0 0 0 0.12  0 0 0 0 0.06  0 0 0 0 0.03  0 0 0 0.22 0" in="noise" result="tinted" />
+      <feBlend mode="multiply" in="SourceGraphic" in2="tinted" />
+    </filter>
+
+    <!-- Warm parchment outer cardstock & deep mahogany-leather inner ground -->
+    <linearGradient id="ltg-parchment" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F7F1E3" />
+      <stop offset="50%" stop-color="#F3EBD8" />
+      <stop offset="100%" stop-color="#EBE0C7" />
+    </linearGradient>
+
+    <radialGradient id="ltg-leather-ground" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#3B2316" />
+      <stop offset="55%" stop-color="#28160E" />
+      <stop offset="100%" stop-color="#170C07" />
+    </radialGradient>
+
+    <!-- Tropical mahogany / rosewood trunk gradients -->
+    <linearGradient id="ltg-trunk-h" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#1A0C07" />
+      <stop offset="22%" stop-color="#3F2114" />
+      <stop offset="48%" stop-color="#5B311D" />
+      <stop offset="76%" stop-color="#351B10" />
+      <stop offset="100%" stop-color="#160A05" />
+    </linearGradient>
+    <linearGradient id="ltg-trunk-v" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1B0D07" />
+      <stop offset="30%" stop-color="#4F2A19" />
+      <stop offset="65%" stop-color="#371C11" />
+      <stop offset="100%" stop-color="#180B06" />
+    </linearGradient>
+
+    <!-- Burnished saddle leather & jaguar-hide gradients -->
+    <linearGradient id="ltg-saddle" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#613720" />
+      <stop offset="50%" stop-color="#452514" />
+      <stop offset="100%" stop-color="#28130A" />
+    </linearGradient>
+    <radialGradient id="ltg-jaguar-hide" cx="50%" cy="50%" r="70%">
+      <stop offset="0%" stop-color="#8A5E35" />
+      <stop offset="55%" stop-color="#6A4322" />
+      <stop offset="100%" stop-color="#3D2411" />
+    </radialGradient>
+
+    <!-- Iridescent Resplendent Quetzal emerald-gold feather gradient -->
+    <linearGradient id="ltg-quetzal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0E442F" />
+      <stop offset="32%" stop-color="#1C7C54" />
+      <stop offset="62%" stop-color="#38A672" />
+      <stop offset="84%" stop-color="#8EA84B" />
+      <stop offset="100%" stop-color="#C89B3C" />
+    </linearGradient>
+    <linearGradient id="ltg-quetzal-deep" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2CA06F" />
+      <stop offset="55%" stop-color="#145A3E" />
+      <stop offset="100%" stop-color="#0B3323" />
+    </linearGradient>
+
+    <!-- Pavo Real (peacock) iridescent ocelli gradients -->
+    <radialGradient id="ltg-peacock-eye" cx="50%" cy="46%" r="54%">
+      <stop offset="0%" stop-color="#0B132B" />
+      <stop offset="28%" stop-color="#1A3E7A" />
+      <stop offset="52%" stop-color="#1E7B73" />
+      <stop offset="74%" stop-color="#C5983A" />
+      <stop offset="92%" stop-color="#5B7F3E" />
+      <stop offset="100%" stop-color="#18543B" />
+    </radialGradient>
+
+    <!-- Scarlet Macaw vermilion & saffron plumes -->
+    <linearGradient id="ltg-macaw-red" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#DE3B2D" />
+      <stop offset="55%" stop-color="#B7251C" />
+      <stop offset="100%" stop-color="#6E140F" />
+    </linearGradient>
+    <linearGradient id="ltg-macaw-gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#EBC258" />
+      <stop offset="60%" stop-color="#C68E28" />
+      <stop offset="100%" stop-color="#7B5014" />
+    </linearGradient>
+    <linearGradient id="ltg-macaw-cobalt" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2D67B2" />
+      <stop offset="60%" stop-color="#1B427A" />
+      <stop offset="100%" stop-color="#0E2344" />
+    </linearGradient>
+
+    <!-- Copan weathered mossy limestone & Motagua jadeite -->
+    <linearGradient id="ltg-copan-stone" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#8C8F7C" />
+      <stop offset="48%" stop-color="#6B705F" />
+      <stop offset="100%" stop-color="#484C3F" />
+    </linearGradient>
+    <radialGradient id="ltg-jadeite" cx="35%" cy="32%" r="68%">
+      <stop offset="0%" stop-color="#7AD1AE" />
+      <stop offset="38%" stop-color="#2E8B6A" />
+      <stop offset="78%" stop-color="#17523C" />
+      <stop offset="100%" stop-color="#0B2E21" />
+    </radialGradient>
+
+    <!-- Antique brass & tarnished treaty silver + scarlet wax seal -->
+    <linearGradient id="ltg-brass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#E7C472" />
+      <stop offset="50%" stop-color="#B98B34" />
+      <stop offset="100%" stop-color="#715018" />
+    </linearGradient>
+    <linearGradient id="ltg-silver" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#7A817E" />
+      <stop offset="35%" stop-color="#D7DCD8" />
+      <stop offset="65%" stop-color="#9EA6A1" />
+      <stop offset="100%" stop-color="#4E5552" />
+    </linearGradient>
+    <radialGradient id="ltg-wax-seal" cx="36%" cy="34%" r="66%">
+      <stop offset="0%" stop-color="#D94034" />
+      <stop offset="55%" stop-color="#9A1F19" />
+      <stop offset="100%" stop-color="#560E0B" />
+    </radialGradient>
+
+    <!-- Jaguar / Ocelot rosette pelage tile pattern for leather inlay -->
+    <pattern id="ltg-jaguar-pattern" width="64" height="64" patternUnits="userSpaceOnUse">
+      <rect width="64" height="64" fill="#5A391E" opacity="0.45" />
+      <!-- Rosette 1 -->
+      <path d="M18 11 C25 10 29 16 26 23 C23 28 13 28 11 22 C9 16 12 12 18 11 Z" fill="#8C5F34" stroke="#1E0E07" stroke-width="3.2" stroke-dasharray="11 3 14 2" />
+      <circle cx="18" cy="19" r="2.2" fill="#231108" />
+      <!-- Rosette 2 -->
+      <path d="M48 16 C55 15 58 22 55 29 C51 34 42 33 40 27 C38 21 42 17 48 16 Z" fill="#7D522B" stroke="#1E0E07" stroke-width="3" stroke-dasharray="9 3 12 3" />
+      <circle cx="48" cy="24" r="2" fill="#231108" />
+      <circle cx="45" cy="26" r="1.4" fill="#231108" />
+      <!-- Rosette 3 -->
+      <path d="M29 41 C37 40 41 47 38 54 C34 59 24 58 22 52 C20 46 23 42 29 41 Z" fill="#865930" stroke="#1E0E07" stroke-width="3.2" stroke-dasharray="12 3 10 3" />
+      <circle cx="30" cy="49" r="2.2" fill="#231108" />
+      <!-- Ocelot dash spots -->
+      <ellipse cx="8" cy="48" rx="4.5" ry="2.6" transform="rotate(-24 8 48)" fill="#1E0E07" opacity="0.82" />
+      <ellipse cx="56" cy="52" rx="4" ry="2.5" transform="rotate(28 56 52)" fill="#1E0E07" opacity="0.82" />
+      <ellipse cx="35" cy="8" rx="3.8" ry="2.2" transform="rotate(14 35 8)" fill="#1E0E07" opacity="0.78" />
     </pattern>
 
-    <!-- Carved mahogany diamond latticework -->
-    <pattern id="mahoganyLattice" width="24" height="24" patternUnits="userSpaceOnUse">
-      <path d="M0 12 L12 0 L24 12 L12 24 Z" fill="none" stroke="#6E3924" stroke-width="0.85" opacity="0.48" />
-      <path d="M12 4 L20 12 L12 20 L4 12 Z" fill="none" stroke="#C49234" stroke-width="0.4" opacity="0.32" />
-      <circle cx="12" cy="12" r="1.1" fill="#176B4B" opacity="0.55" />
+    <!-- Mahogany diamond latticework subtle underlay -->
+    <pattern id="ltg-mahogany-lattice" width="44" height="44" patternUnits="userSpaceOnUse">
+      <path d="M22 0 L44 22 L22 44 L0 22 Z" fill="none" stroke="#C49234" stroke-opacity="0.16" stroke-width="1" />
+      <path d="M22 6 L38 22 L22 38 L6 22 Z" fill="none" stroke="#1F7A54" stroke-opacity="0.14" stroke-width="0.9" />
     </pattern>
 
-    <!-- Subtle warm cotton-rag tooth for the parchment outer border -->
-    <pattern id="ragTooth" width="12" height="12" patternUnits="userSpaceOnUse">
-      <rect width="12" height="12" fill="#F5EFE0" />
-      <path d="M0 4 H12 M0 10 H12" stroke="#DFD4BD" stroke-width="0.35" opacity="0.45" />
-      <path d="M4 0 V12 M10 0 V12" stroke="#E5DAC3" stroke-width="0.35" opacity="0.38" />
-    </pattern>
+    <!-- Clip inside inner card panel -->
+    <clipPath id="ltg-inner-clip">
+      <rect x="46" y="46" width="756" height="1172" rx="22" />
+    </clipPath>
 
-    <!-- Reusable half-plate motif mirrored 180 degrees for strict rotational symmetry -->
-    <g id="laTigraHalf">
-      <!-- Copán-inspired mossy carved-limestone corner rosettes (top-left & top-right) -->
-      <g transform="translate(38, 42)">
-        <rect x="-13" y="-13" width="26" height="26" rx="2.5" fill="#6E7860" stroke="#C49234" stroke-width="1" />
-        <path d="M-9 -9 H9 V9 H-9 Z" fill="#3B4736" stroke="#A7B096" stroke-width="0.85" />
-        <path d="M-5 -5 H5 V5 H-5 Z" fill="#176B4B" stroke="#E2B44F" stroke-width="0.75" />
-        <path d="M-13 0 H-9 M9 0 H13 M0 -13 V-9 M0 9 V13" stroke="#E2B44F" stroke-width="0.85" />
-        <circle cx="0" cy="0" r="2.2" fill="#E2B44F" />
+    <!-- Reusable Pavo Real (Peacock) ocellus eye feather -->
+    <g id="ltg-peacock-feather">
+      <!-- Fine radiating emerald-gold barbules -->
+      <path d="M0 0 C-18 -24 -26 -62 -16 -96 C-9 -114 0 -122 0 -122 C0 -122 9 -114 16 -96 C26 -62 18 -24 0 0 Z" fill="url(#ltg-quetzal-deep)" stroke="#0A2B1D" stroke-width="1.2" />
+      <g stroke="#8DB04E" stroke-width="0.85" opacity="0.62">
+        <path d="M0 -18 L-15 -34 M0 -28 L-19 -48 M0 -40 L-21 -62 M0 -54 L-20 -78 M0 -68 L-17 -92 M0 -82 L-12 -106" />
+        <path d="M0 -18 L15 -34 M0 -28 L19 -48 M0 -40 L21 -62 M0 -54 L20 -78 M0 -68 L17 -92 M0 -82 L12 -106" />
       </g>
-      <g transform="translate(282, 42)">
-        <rect x="-13" y="-13" width="26" height="26" rx="2.5" fill="#6E7860" stroke="#C49234" stroke-width="1" />
-        <path d="M-9 -9 H9 V9 H-9 Z" fill="#3B4736" stroke="#A7B096" stroke-width="0.85" />
-        <path d="M-5 -5 H5 V5 H-5 Z" fill="#C82E24" stroke="#E2B44F" stroke-width="0.75" />
-        <path d="M-13 0 H-9 M9 0 H13 M0 -13 V-9 M0 9 V13" stroke="#E2B44F" stroke-width="0.85" />
-        <circle cx="0" cy="0" r="2.2" fill="#E2B44F" />
+      <!-- Central golden rachis quill -->
+      <path d="M0 6 L0 -116" stroke="#D8AE52" stroke-width="1.5" stroke-linecap="round" />
+      <!-- Iridescent peacock ocellus eye -->
+      <ellipse cx="0" cy="-76" rx="16.5" ry="23" fill="url(#ltg-peacock-eye)" stroke="#DFB95E" stroke-width="1.1" />
+      <ellipse cx="0" cy="-77" rx="11.5" ry="15.5" fill="#186D6C" opacity="0.88" />
+      <!-- Heart-shaped cobalt-indigo core -->
+      <path d="M0 -65 C-7 -68 -9 -77 -6 -84 C-4 -88 -1 -86 0 -82 C1 -86 4 -88 6 -84 C9 -77 7 -68 0 -65 Z" fill="#13295E" stroke="#3E8ED0" stroke-width="0.9" />
+      <circle cx="-2.4" cy="-76" r="1.8" fill="#B5E5FF" opacity="0.72" />
+    </g>
+
+    <!-- Reusable single HALF composition (rendered upright, then rotated 180° for strict rotational symmetry!) -->
+    <g id="ltg-half-composition">
+      <!-- 1. EXOTIC JAGUAR / OCELOT LEATHER ARCHED PANEL -->
+      <path
+        d="M114 114 L734 114 L734 452 C666 492 586 520 424 520 C262 520 182 492 114 452 Z"
+        fill="url(#ltg-jaguar-pattern)"
+        opacity="0.62"
+      />
+      <!-- Stitched dark saddle-leather border strap framing the jaguar-hide field -->
+      <path
+        d="M116 116 L732 116 L732 452 C664 490 584 516 424 516 C264 516 184 490 116 452 Z"
+        fill="none"
+        stroke="url(#ltg-saddle)"
+        stroke-width="16"
+        stroke-linejoin="round"
+      />
+      <path
+        d="M116 116 L732 116 L732 452 C664 490 584 516 424 516 C264 516 184 490 116 452 Z"
+        fill="none"
+        stroke="#D8B67A"
+        stroke-width="1.5"
+        stroke-dasharray="5 5"
+        opacity="0.72"
+      />
+
+      <!-- 2. CURLING HONDURAN CIGAR SMOKE & CLOUD-FOREST MIST TENDRILS (symmetric drift) -->
+      <g filter="url(#ltg-smoke-blur)" opacity="0.34">
+        <path d="M180 545 C225 470 190 390 260 330 C325 274 288 214 356 176 C394 155 415 186 424 222" fill="none" stroke="#E8E3D5" stroke-width="26" stroke-linecap="round" />
+        <path d="M668 545 C623 470 658 390 588 330 C523 274 560 214 492 176 C454 155 433 186 424 222" fill="none" stroke="#DCE5DE" stroke-width="26" stroke-linecap="round" />
+        <path d="M310 470 C355 412 493 412 538 470" fill="none" stroke="#EDE6D6" stroke-width="22" stroke-linecap="round" />
       </g>
-
-      <!-- Top horizontal carved limestone & brass fret rail -->
-      <path d="M58 34 H262" stroke="#C49234" stroke-width="1.2" opacity="0.85" />
-      <path d="M66 42 H254" stroke="#8F957D" stroke-width="0.9" stroke-dasharray="6 3" opacity="0.85" />
-      <path d="M58 50 H262" stroke="#C49234" stroke-width="0.75" opacity="0.65" />
-
-      <!-- Carved Copán stepped crest centered at top -->
-      <path d="M134 50 L142 36 L152 36 L156 29 L164 29 L168 36 L178 36 L186 50 Z" fill="#5D6953" stroke="#E2B44F" stroke-width="1" />
-      <path d="M148 47 L160 35 L172 47 L160 55 Z" fill="#176B4B" stroke="#E2B44F" stroke-width="0.85" />
-      <circle cx="160" cy="45" r="3" fill="#E2B44F" />
-
-      <!-- Mist-curled giant tree ferns sweeping down left and right sides -->
-      <g fill="none" stroke-linecap="round">
-        <!-- Left fern frond -->
-        <path d="M36 68 C48 94 56 128 84 152 C102 167 118 176 128 184" stroke="#4A8D76" stroke-width="2.4" opacity="0.85" />
-        <path d="M36 68 C48 94 56 128 84 152 C102 167 118 176 128 184" stroke="#93C7B5" stroke-width="0.75" opacity="0.75" />
-        <path d="M44 82 L60 76 M50 98 L68 92 M58 116 L78 109 M69 134 L90 126 M84 150 L104 142" stroke="#228B5D" stroke-width="2" />
-        <path d="M44 82 L32 94 M50 98 L36 112 M58 116 L44 132 M69 134 L54 152 M84 150 L68 166" stroke="#176B4B" stroke-width="1.8" />
-
-        <!-- Right fern frond -->
-        <path d="M284 68 C272 94 264 128 236 152 C218 167 202 176 192 184" stroke="#4A8D76" stroke-width="2.4" opacity="0.85" />
-        <path d="M284 68 C272 94 264 128 236 152 C218 167 202 176 192 184" stroke="#93C7B5" stroke-width="0.75" opacity="0.75" />
-        <path d="M276 82 L260 76 M270 98 L252 92 M262 116 L242 109 M251 134 L230 126 M236 150 L216 142" stroke="#228B5D" stroke-width="2" />
-        <path d="M276 82 L288 94 M270 98 L284 112 M262 116 L276 132 M251 134 L266 152 M236 150 L252 166" stroke="#176B4B" stroke-width="1.8" />
-      </g>
-
-      <!-- Intertwining Resplendent Quetzal emerald-and-brass plumes (sweeping from top-left toward center) -->
-      <g>
-        <path d="M62 66 C94 58 128 74 148 104 C162 126 154 156 134 176" fill="none" stroke="#176B4B" stroke-width="8" stroke-linecap="round" />
-        <path d="M62 66 C94 58 128 74 148 104 C162 126 154 156 134 176" fill="none" stroke="#289F6B" stroke-width="4.2" stroke-linecap="round" />
-        <path d="M62 66 C94 58 128 74 148 104 C162 126 154 156 134 176" fill="none" stroke="#E2B44F" stroke-width="1.2" stroke-linecap="round" />
-        <!-- Quetzal plume barbules -->
-        <path d="M84 64 L78 76 M102 68 L94 81 M120 77 L110 90 M136 91 L124 103 M148 110 L134 119 M151 132 L136 138 M145 154 L131 157" stroke="#E2B44F" stroke-width="0.85" opacity="0.82" />
-        <!-- Quetzal iridescent ocellus tip -->
-        <ellipse cx="64" cy="66" rx="10" ry="6" transform="rotate(-18 64 66)" fill="#176B4B" stroke="#E2B44F" stroke-width="1" />
-        <ellipse cx="64" cy="66" rx="5.2" ry="3" transform="rotate(-18 64 66)" fill="#1F4F8C" />
-        <circle cx="64" cy="66" r="1.8" fill="#E2B44F" />
-      </g>
-
-      <!-- Intertwining Scarlet Macaw vermilion-saffron-cobalt plumes (sweeping from top-right toward center) -->
-      <g>
-        <path d="M258 66 C226 58 192 74 172 104 C158 126 166 156 186 176" fill="none" stroke="#B6251C" stroke-width="8" stroke-linecap="round" />
-        <path d="M258 66 C226 58 192 74 172 104 C158 126 166 156 186 176" fill="none" stroke="#E0432D" stroke-width="4" stroke-linecap="round" />
-        <!-- Saffron mid-band and wing-tip cobalt accent -->
-        <path d="M236 63 C214 64 192 78 178 96" fill="none" stroke="#E2B44F" stroke-width="2.1" stroke-linecap="round" />
-        <path d="M174 102 C163 120 165 144 178 164" fill="none" stroke="#1F4F8C" stroke-width="2.6" stroke-linecap="round" />
-        <!-- Macaw plume shaft & barbules -->
-        <path d="M258 66 C226 58 192 74 172 104 C158 126 166 156 186 176" fill="none" stroke="#F5EFE0" stroke-width="0.9" opacity="0.72" />
-        <path d="M236 64 L242 76 M218 68 L226 81 M200 77 L210 90 M184 91 L196 103 M172 110 L186 119 M169 132 L184 138 M175 154 L189 157" stroke="#E2B44F" stroke-width="0.8" opacity="0.78" />
-        <!-- Macaw jewel tip -->
-        <ellipse cx="256" cy="66" rx="10" ry="6" transform="rotate(18 256 66)" fill="#C82E24" stroke="#E2B44F" stroke-width="1" />
-        <ellipse cx="256" cy="66" rx="5.2" ry="3" transform="rotate(18 256 66)" fill="#E2B44F" />
-        <circle cx="256" cy="66" r="1.8" fill="#1F4F8C" />
+      <!-- Finer translucent wisp ribbons of cigar smoke -->
+      <g filter="url(#ltg-smoke-soft)" opacity="0.46">
+        <path d="M196 524 C236 456 206 396 276 340 C330 296 314 236 376 196 C400 180 416 198 424 230" fill="none" stroke="#F4EFE2" stroke-width="5.5" stroke-linecap="round" />
+        <path d="M652 524 C612 456 642 396 572 340 C518 296 534 236 472 196 C448 180 432 198 424 230" fill="none" stroke="#EEF3EE" stroke-width="5.5" stroke-linecap="round" />
+        <path d="M242 436 C284 392 318 418 358 378 C386 350 404 358 424 382" fill="none" stroke="#E9E2D2" stroke-width="3.2" stroke-linecap="round" />
+        <path d="M606 436 C564 392 530 418 490 378 C462 350 444 358 424 382" fill="none" stroke="#E9E2D2" stroke-width="3.2" stroke-linecap="round" />
       </g>
 
-      <!-- Hanging cloud-forest orchid-plum blossom tucked inside upper arch -->
-      <g transform="translate(160, 114)">
-        <ellipse cx="0" cy="-12" rx="5" ry="9" fill="#6E345A" stroke="#E2B44F" stroke-width="0.75" />
-        <ellipse cx="-11" cy="-3" rx="8.5" ry="4.5" transform="rotate(-22 -11 -3)" fill="#8B4673" stroke="#E2B44F" stroke-width="0.75" />
-        <ellipse cx="11" cy="-3" rx="8.5" ry="4.5" transform="rotate(22 11 -3)" fill="#8B4673" stroke="#E2B44F" stroke-width="0.75" />
-        <path d="M-5 3 Q0 14 5 3 Q0 7 -5 3 Z" fill="#C82E24" stroke="#E2B44F" stroke-width="0.7" />
-        <circle cx="0" cy="0" r="2.6" fill="#E2B44F" />
+      <!-- 3. PAVO REAL (PEACOCK) IRIDESCENT FEATHER FAN (5 symmetric ocelli arching behind crown) -->
+      <g transform="translate(424, 342)" filter="url(#ltg-relief-shadow)">
+        <use href="#ltg-peacock-feather" transform="rotate(-62) scale(1.18)" />
+        <use href="#ltg-peacock-feather" transform="rotate(-31) scale(1.32)" />
+        <use href="#ltg-peacock-feather" transform="rotate(0) scale(1.42)" />
+        <use href="#ltg-peacock-feather" transform="rotate(31) scale(1.32)" />
+        <use href="#ltg-peacock-feather" transform="rotate(62) scale(1.18)" />
       </g>
 
-      <!-- Carved hardwood arched brace & mist curls framing the central medallion -->
-      <path d="M52 178 C64 152 94 142 122 150" fill="none" stroke="#C49234" stroke-width="1.15" opacity="0.82" />
-      <path d="M268 178 C256 152 226 142 198 150" fill="none" stroke="#C49234" stroke-width="1.15" opacity="0.82" />
-      <path d="M44 196 C58 190 72 198 86 192 C96 188 104 192 110 198" fill="none" stroke="#7AAFA0" stroke-width="1.1" opacity="0.58" />
-      <path d="M276 196 C262 190 248 198 234 192 C224 188 216 192 210 198" fill="none" stroke="#7AAFA0" stroke-width="1.1" opacity="0.58" />
-
-      <!-- Side carved mahogany diamond bosses at mid-edge -->
-      <g transform="translate(36, 146)">
-        <path d="M0 -10 L7 0 L0 10 L-7 0 Z" fill="#5A2C1D" stroke="#C49234" stroke-width="0.9" />
-        <circle cx="0" cy="0" r="2.2" fill="#228B5D" />
+      <!-- 4. SCARLET MACAW VERMILION, SAFFRON & WING-TIP COBALT PLUME ARCS -->
+      <g filter="url(#ltg-relief-shadow)">
+        <!-- Left macaw wing plumes -->
+        <path d="M424 350 C362 332 292 316 218 258 C264 316 322 356 410 372 Z" fill="url(#ltg-macaw-red)" stroke="#520F0A" stroke-width="1.5" />
+        <path d="M412 360 C354 354 294 344 234 304 C282 352 334 378 408 382 Z" fill="url(#ltg-macaw-gold)" stroke="#613D0D" stroke-width="1.3" />
+        <path d="M406 376 C348 380 296 382 246 354 C290 392 340 404 404 396 Z" fill="url(#ltg-macaw-cobalt)" stroke="#0A1A36" stroke-width="1.3" />
+        <!-- Right macaw wing plumes (mirrored) -->
+        <path d="M424 350 C486 332 556 316 630 258 C584 316 526 356 438 372 Z" fill="url(#ltg-macaw-red)" stroke="#520F0A" stroke-width="1.5" />
+        <path d="M436 360 C494 354 554 344 614 304 C566 352 514 378 440 382 Z" fill="url(#ltg-macaw-gold)" stroke="#613D0D" stroke-width="1.3" />
+        <path d="M442 376 C500 380 552 382 602 354 C558 392 508 404 444 396 Z" fill="url(#ltg-macaw-cobalt)" stroke="#0A1A36" stroke-width="1.3" />
       </g>
-      <g transform="translate(284, 146)">
-        <path d="M0 -10 L7 0 L0 10 L-7 0 Z" fill="#5A2C1D" stroke="#C49234" stroke-width="0.9" />
-        <circle cx="0" cy="0" r="2.2" fill="#C82E24" />
+
+      <!-- 5. RESPLENDENT QUETZAL FLOWING EMERALD-AND-GOLD TAIL PLUMES -->
+      <g filter="url(#ltg-relief-shadow)">
+        <!-- Sweeping left quetzal streamer curving gracefully down beside the mahogany trunk -->
+        <path d="M424 348 C346 358 232 396 176 474 C144 518 140 578 156 626 C164 568 184 522 224 476 C276 416 346 388 424 378 Z" fill="url(#ltg-quetzal)" stroke="#0B3322" stroke-width="1.6" />
+        <path d="M420 364 C338 376 238 418 188 492 C164 528 154 574 156 618" fill="none" stroke="#E4C46A" stroke-width="1.5" opacity="0.86" />
+        <!-- Fine emerald barbules along left streamer -->
+        <g stroke="#7AD8A4" stroke-width="0.9" opacity="0.58">
+          <path d="M366 374 L344 392 M324 388 L302 408 M284 408 L262 430 M246 436 L226 460 M214 468 L196 496 M186 508 L172 540 M168 552 L160 584" />
+        </g>
+
+        <!-- Sweeping right quetzal streamer (mirrored) -->
+        <path d="M424 348 C502 358 616 396 672 474 C704 518 708 578 692 626 C684 568 664 522 624 476 C572 416 502 388 424 378 Z" fill="url(#ltg-quetzal)" stroke="#0B3322" stroke-width="1.6" />
+        <path d="M428 364 C510 376 610 418 660 492 C684 528 694 574 692 618" fill="none" stroke="#E4C46A" stroke-width="1.5" opacity="0.86" />
+        <g stroke="#7AD8A4" stroke-width="0.9" opacity="0.58">
+          <path d="M482 374 L504 392 M524 388 L546 408 M564 408 L586 430 M602 436 L622 460 M634 468 L652 496 M662 508 L676 540 M680 552 L688 584" />
+        </g>
+      </g>
+
+      <!-- 6. LONG-FORGOTTEN, NEVER-BROKEN TRUCE EMBLEM (Crossed Treaty Blades + Wax-Sealed Cord + Cacao Sprigs) -->
+      <g transform="translate(424, 372)" filter="url(#ltg-relief-shadow)">
+        <!-- Cacao-and-fern peace sprigs arching behind the crossed blades -->
+        <path d="M-86 18 C-60 42 -26 52 0 46 C26 52 60 42 86 18" fill="none" stroke="#3A8E66" stroke-width="3.2" stroke-linecap="round" />
+        <g fill="#2A7A54" stroke="#0F3523" stroke-width="1">
+          <ellipse cx="-66" cy="28" rx="11" ry="5" transform="rotate(24 -66 28)" />
+          <ellipse cx="-42" cy="40" rx="11" ry="5" transform="rotate(14 -42 40)" />
+          <ellipse cx="66" cy="28" rx="11" ry="5" transform="rotate(-24 66 28)" />
+          <ellipse cx="42" cy="40" rx="11" ry="5" transform="rotate(-14 42 40)" />
+        </g>
+        <!-- Crossed tarnished ceremonial treaty blades (sheathed/bound in truce) -->
+        <g transform="rotate(-38)">
+          <path d="M-5 -62 L0 -84 L5 -62 L4 34 L-4 34 Z" fill="url(#ltg-silver)" stroke="#242927" stroke-width="1.4" />
+          <line x1="0" y1="-74" x2="0" y2="28" stroke="#F0F4F2" stroke-width="1" opacity="0.7" />
+          <rect x="-18" y="30" width="36" height="7" rx="3" fill="url(#ltg-brass)" stroke="#3D290A" stroke-width="1.2" />
+          <rect x="-4.5" y="37" width="9" height="24" rx="2" fill="#4A2715" stroke="#1E0E07" stroke-width="1.2" />
+          <circle cx="0" cy="65" r="6" fill="url(#ltg-brass)" stroke="#3D290A" stroke-width="1.2" />
+        </g>
+        <g transform="rotate(38)">
+          <path d="M-5 -62 L0 -84 L5 -62 L4 34 L-4 34 Z" fill="url(#ltg-silver)" stroke="#242927" stroke-width="1.4" />
+          <line x1="0" y1="-74" x2="0" y2="28" stroke="#F0F4F2" stroke-width="1" opacity="0.7" />
+          <rect x="-18" y="30" width="36" height="7" rx="3" fill="url(#ltg-brass)" stroke="#3D290A" stroke-width="1.2" />
+          <rect x="-4.5" y="37" width="9" height="24" rx="2" fill="#4A2715" stroke="#1E0E07" stroke-width="1.2" />
+          <circle cx="0" cy="65" r="6" fill="url(#ltg-brass)" stroke="#3D290A" stroke-width="1.2" />
+        </g>
+        <!-- Braided crimson-and-gold truce cord binding the crossed blades permanently -->
+        <path d="M-24 -8 C-10 10 10 10 24 -8 M-24 8 C-10 -10 10 -10 24 8" fill="none" stroke="#C89B42" stroke-width="4" stroke-linecap="round" />
+        <path d="M-16 14 C-24 44 -34 54 -44 64 M16 14 C24 44 34 54 44 64" fill="none" stroke="#9F221C" stroke-width="3.4" stroke-linecap="round" />
+        <!-- Scarlet wax treaty seal with embossed Copan stepped cross -->
+        <circle cx="0" cy="0" r="22" fill="url(#ltg-wax-seal)" stroke="#480A08" stroke-width="2" />
+        <circle cx="0" cy="0" r="16.5" fill="none" stroke="#E4BA66" stroke-width="1.2" stroke-dasharray="2.5 2" opacity="0.82" />
+        <path d="M-5 -10 H5 V-5 H10 V5 H5 V10 H-5 V5 H-10 V-5 H-5 Z" fill="none" stroke="#F2D28B" stroke-width="1.7" />
+        <circle cx="0" cy="0" r="3" fill="#F2D28B" />
+      </g>
+
+      <!-- 7. REAL, HARD, GNARLED ANCIENT TROPICAL HARDWOOD TREE TRUNKS HOLDING IT ALL TOGETHER -->
+      <g filter="url(#ltg-relief-shadow)">
+        <!-- Left living mahogany/rosewood trunk column + roots gripping top arch -->
+        <path
+          d="M52 632 L52 146 C52 96 86 60 144 58 L356 58 C394 58 412 72 424 94 C436 72 454 58 492 58 L704 58 C762 60 796 96 796 146 L796 632
+             L746 632 L746 164 C746 122 724 102 686 102 L488 102 C454 102 436 116 424 136 C412 116 394 102 360 102 L162 102 C124 102 102 122 102 164 L102 632 Z"
+          fill="url(#ltg-trunk-h)"
+          stroke="#130804"
+          stroke-width="2.5"
+        />
+        <!-- Deep gnarled hardwood bark fissures & woodgrain striations along trunks -->
+        <g fill="none" stroke="#180A05" stroke-linecap="round" opacity="0.72">
+          <path d="M64 624 C68 540 58 460 66 372 C72 292 60 218 68 148 C72 110 96 80 142 74 L366 74" stroke-width="2.4" />
+          <path d="M80 624 C76 520 88 430 78 338 C74 268 88 202 84 146 C86 108 110 88 154 88 L382 88" stroke-width="1.8" />
+          <path d="M92 624 C96 544 88 470 94 388 C98 310 90 232 95 162" stroke-width="1.5" />
+          <path d="M784 624 C780 540 790 460 782 372 C776 292 788 218 780 148 C776 110 752 80 706 74 L482 74" stroke-width="2.4" />
+          <path d="M768 624 C772 520 760 430 770 338 C774 268 760 202 764 146 C762 108 738 88 694 88 L466 88" stroke-width="1.8" />
+          <path d="M756 624 C752 544 760 470 754 388 C750 310 758 232 753 162" stroke-width="1.5" />
+        </g>
+        <!-- Warm rosewood / cedar specular bark highlights -->
+        <g fill="none" stroke="#854E2F" stroke-linecap="round" opacity="0.52">
+          <path d="M72 612 C74 522 66 440 74 352 C78 276 70 210 76 150 C80 116 104 94 146 82 L358 82" stroke-width="1.3" />
+          <path d="M776 612 C774 522 782 440 774 352 C770 276 778 210 772 150 C768 116 744 94 702 82 L490 82" stroke-width="1.3" />
+        </g>
+        <!-- Creeping cloud-forest moss & liana vines gripping the tree trunks -->
+        <g fill="none" stroke="#2D7E58" stroke-linecap="round" opacity="0.82">
+          <path d="M56 540 C82 518 98 492 98 460 C98 430 62 406 60 374 C58 344 96 322 98 290 C100 258 64 236 66 204" stroke-width="4.2" />
+          <path d="M792 540 C766 518 750 492 750 460 C750 430 786 406 788 374 C790 344 752 322 750 290 C748 258 784 236 782 204" stroke-width="4.2" />
+        </g>
+        <g fill="none" stroke="#5FB98C" stroke-linecap="round" opacity="0.52">
+          <path d="M58 538 C82 516 96 492 96 460 C96 430 64 406 62 374 C60 344 94 322 96 290" stroke-width="1.4" />
+          <path d="M790 538 C766 516 752 492 752 460 C752 430 784 406 786 374 C788 344 754 322 752 290" stroke-width="1.4" />
+        </g>
+        <!-- Gnarled interior roots reaching from side trunks toward center medallion -->
+        <path d="M100 580 C166 574 226 590 290 612 C230 606 168 602 100 616 Z" fill="url(#ltg-trunk-v)" stroke="#140905" stroke-width="1.6" />
+        <path d="M748 580 C682 574 622 590 558 612 C618 606 680 602 748 616 Z" fill="url(#ltg-trunk-v)" stroke="#140905" stroke-width="1.6" />
+      </g>
+
+      <!-- 8. COPÁN MAYA ARTIFACTS & CARVED MOSSY LIMESTONE CORNER STELA PLAQUES -->
+      <!-- Top-left Copan stela corner clasp -->
+      <g transform="translate(52, 52)" filter="url(#ltg-relief-shadow)">
+        <path d="M0 16 C0 6 6 0 16 0 L124 0 L124 44 C124 72 104 98 76 112 L44 124 L0 124 Z" fill="url(#ltg-copan-stone)" stroke="#252820" stroke-width="2.4" />
+        <!-- Moss patches growing in carved limestone crevices -->
+        <path d="M12 108 C22 96 36 104 42 118 L6 118 Z M98 10 C112 12 118 24 114 38 L104 34 Z" fill="#2A6D4B" opacity="0.65" />
+        <!-- Carved Copan Maya stepped glyph relief -->
+        <path d="M14 14 H104 V34 H82 V52 H60 V72 H34 V104 H14 Z" fill="none" stroke="#2D3027" stroke-width="2.4" />
+        <path d="M17 17 H100 V31 H79 V49 H57 V69 H31 V100 H17 Z" fill="none" stroke="#B6BA9E" stroke-width="1.1" opacity="0.62" />
+        <!-- Stylized carved Copan glyph bars & dots -->
+        <rect x="26" y="24" width="22" height="5" rx="2" fill="#2B2E25" />
+        <circle cx="30" cy="36" r="3" fill="#2B2E25" />
+        <circle cx="37" cy="36" r="3" fill="#2B2E25" />
+        <circle cx="44" cy="36" r="3" fill="#2B2E25" />
+        <!-- Motagua green jadeite ear-spool cabochon set in antique brass collar -->
+        <circle cx="56" cy="56" r="20" fill="url(#ltg-brass)" stroke="#312009" stroke-width="2" />
+        <circle cx="56" cy="56" r="14.5" fill="url(#ltg-jadeite)" stroke="#0C2A1E" stroke-width="1.4" />
+        <circle cx="56" cy="56" r="5" fill="#170E09" stroke="#C89F48" stroke-width="1.2" />
+        <ellipse cx="51" cy="50" rx="4.2" ry="2.2" transform="rotate(-32 51 50)" fill="#C9F5E3" opacity="0.58" />
+      </g>
+
+      <!-- Top-right Copan stela corner clasp (horizontally mirrored) -->
+      <g transform="translate(796, 52) scale(-1, 1)" filter="url(#ltg-relief-shadow)">
+        <path d="M0 16 C0 6 6 0 16 0 L124 0 L124 44 C124 72 104 98 76 112 L44 124 L0 124 Z" fill="url(#ltg-copan-stone)" stroke="#252820" stroke-width="2.4" />
+        <path d="M12 108 C22 96 36 104 42 118 L6 118 Z M98 10 C112 12 118 24 114 38 L104 34 Z" fill="#2A6D4B" opacity="0.65" />
+        <path d="M14 14 H104 V34 H82 V52 H60 V72 H34 V104 H14 Z" fill="none" stroke="#2D3027" stroke-width="2.4" />
+        <path d="M17 17 H100 V31 H79 V49 H57 V69 H31 V100 H17 Z" fill="none" stroke="#B6BA9E" stroke-width="1.1" opacity="0.62" />
+        <rect x="26" y="24" width="22" height="5" rx="2" fill="#2B2E25" />
+        <circle cx="30" cy="36" r="3" fill="#2B2E25" />
+        <circle cx="37" cy="36" r="3" fill="#2B2E25" />
+        <circle cx="44" cy="36" r="3" fill="#2B2E25" />
+        <circle cx="56" cy="56" r="20" fill="url(#ltg-brass)" stroke="#312009" stroke-width="2" />
+        <circle cx="56" cy="56" r="14.5" fill="url(#ltg-jadeite)" stroke="#0C2A1E" stroke-width="1.4" />
+        <circle cx="56" cy="56" r="5" fill="#170E09" stroke="#C89F48" stroke-width="1.2" />
+        <ellipse cx="51" cy="50" rx="4.2" ry="2.2" transform="rotate(-32 51 50)" fill="#C9F5E3" opacity="0.58" />
+      </g>
+
+      <!-- Top-center Copan carved limestone stela keystone crest & jaguar-leather tab -->
+      <g transform="translate(424, 96)" filter="url(#ltg-relief-shadow)">
+        <path d="M-58 -42 H58 L48 28 C34 46 -34 46 -48 28 Z" fill="url(#ltg-copan-stone)" stroke="#252820" stroke-width="2.2" />
+        <path d="M-46 -32 H46 L38 20 C24 34 -24 34 -38 20 Z" fill="none" stroke="#2D3027" stroke-width="2" />
+        <!-- Copan stepped Maya calendar bar & stylized macaw eye glyph -->
+        <path d="M-28 -20 H28 M-22 -12 H22" stroke="#2B2E25" stroke-width="3" stroke-linecap="round" />
+        <circle cx="-18" cy="-2" r="3.4" fill="#2B2E25" />
+        <circle cx="0" cy="-2" r="3.4" fill="#2B2E25" />
+        <circle cx="18" cy="-2" r="3.4" fill="#2B2E25" />
+        <!-- Recessed scarlet-amber & Motagua jade medallion -->
+        <ellipse cx="0" cy="18" rx="16" ry="12" fill="url(#ltg-brass)" stroke="#362209" stroke-width="1.6" />
+        <ellipse cx="0" cy="18" rx="11.5" ry="8" fill="url(#ltg-jadeite)" stroke="#0D2C20" stroke-width="1.2" />
+      </g>
+
+      <!-- Fine antique-brass filigree vine linking the corner plaques, trunks & feathers -->
+      <g fill="none" stroke="url(#ltg-brass)" stroke-width="1.8" opacity="0.82" stroke-linecap="round">
+        <path d="M182 80 C236 124 278 134 346 112" />
+        <path d="M666 80 C612 124 570 134 502 112" />
+        <path d="M118 208 C144 248 136 296 116 346 C138 394 146 446 122 496" />
+        <path d="M730 208 C704 248 712 296 732 346 C710 394 702 446 726 496" />
+        <circle cx="268" cy="119" r="3.5" fill="#DFB65B" />
+        <circle cx="580" cy="119" r="3.5" fill="#DFB65B" />
       </g>
     </g>
   </defs>
 
-  <!-- Opaque warm parchment/ivory rag border -->
-  <rect x="0" y="0" width="320" height="450" fill="url(#ragTooth)" />
+  <!-- SOLID WARM IVORY-PARCHMENT OUTER CARDSTOCK BORDER -->
+  <rect x="0" y="0" width="848" height="1264" fill="url(#ltg-parchment)" />
+  <!-- Delicate Riffleroller double-hairline antique brass perimeter rules -->
+  <rect x="26" y="26" width="796" height="1212" rx="28" fill="none" stroke="#B68B39" stroke-width="2" opacity="0.82" />
+  <rect x="35" y="35" width="778" height="1194" rx="24" fill="none" stroke="#3D2416" stroke-width="1.4" opacity="0.58" />
 
-  <!-- Outer double-hairline hardwood framing rules -->
-  <rect x="11" y="11" width="298" height="428" rx="10" fill="none" stroke="#3C2016" stroke-width="1.2" opacity="0.88" />
-  <rect x="15" y="15" width="290" height="420" rx="8" fill="none" stroke="#C49234" stroke-width="0.8" opacity="0.72" />
+  <!-- CLIPPED INNER PLAYFIELD -->
+  <g clip-path="url(#ltg-inner-clip)">
+    <!-- Deep mahogany-espresso tobacconist leather base + subtle diamond lattice -->
+    <rect x="46" y="46" width="756" height="1172" fill="url(#ltg-leather-ground)" />
+    <rect x="46" y="46" width="756" height="1172" fill="url(#ltg-mahogany-lattice)" />
 
-  <!-- Main deep mahogany & carved lattice field -->
-  <rect x="20" y="20" width="280" height="410" rx="6" fill="url(#mahoganyGrain)" />
-  <rect x="20" y="20" width="280" height="410" rx="6" fill="url(#mahoganyLattice)" />
+    <!-- STRICT 180-DEGREE ROTATIONALLY SYMMETRICAL COMPOSITION -->
+    <use href="#ltg-half-composition" />
+    <use href="#ltg-half-composition" transform="rotate(180 424 632)" />
 
-  <!-- Subtle misty cloud-forest emerald radial bloom behind plumes -->
-  <ellipse cx="160" cy="225" rx="115" ry="160" fill="#176B4B" opacity="0.14" />
+    <!-- SIDE CARDINAL COPÁN CARVED LIMESTONE & LEATHER CLASPS (exact vertical midpoint) -->
+    <g transform="translate(76, 632)" filter="url(#ltg-relief-shadow)">
+      <path d="M-26 -54 L26 -46 C42 -26 42 26 26 46 L-26 54 Z" fill="url(#ltg-saddle)" stroke="#160904" stroke-width="2.2" />
+      <path d="M-20 -46 L20 -39 C33 -22 33 22 20 39 L-20 46 Z" fill="none" stroke="#D8B67A" stroke-width="1.3" stroke-dasharray="4 4" opacity="0.72" />
+      <ellipse cx="4" cy="0" rx="15" ry="22" fill="url(#ltg-brass)" stroke="#2F1F08" stroke-width="1.6" />
+      <ellipse cx="4" cy="0" rx="10.5" ry="16" fill="url(#ltg-jadeite)" stroke="#0C2A1E" stroke-width="1.3" />
+    </g>
+    <g transform="translate(772, 632) scale(-1, 1)" filter="url(#ltg-relief-shadow)">
+      <path d="M-26 -54 L26 -46 C42 -26 42 26 26 46 L-26 54 Z" fill="url(#ltg-saddle)" stroke="#160904" stroke-width="2.2" />
+      <path d="M-20 -46 L20 -39 C33 -22 33 22 20 39 L-20 46 Z" fill="none" stroke="#D8B67A" stroke-width="1.3" stroke-dasharray="4 4" opacity="0.72" />
+      <ellipse cx="4" cy="0" rx="15" ry="22" fill="url(#ltg-brass)" stroke="#2F1F08" stroke-width="1.6" />
+      <ellipse cx="4" cy="0" rx="10.5" ry="16" fill="url(#ltg-jadeite)" stroke="#0C2A1E" stroke-width="1.3" />
+    </g>
 
-  <!-- Inner mossy limestone & antique-brass border frame -->
-  <rect x="24" y="24" width="272" height="402" rx="4.5" fill="none" stroke="#8F957D" stroke-width="1.35" opacity="0.72" />
-  <rect x="28" y="28" width="264" height="394" rx="3" fill="none" stroke="#C49234" stroke-width="0.8" opacity="0.75" />
+    <!-- CENTRAL CARVED MAHOGANY, SADDLE-LEATHER, JADE & BRASS MEDALLION RING (EMPTY CENTER FOR RR SEAL) -->
+    <g transform="translate(424, 632)" filter="url(#ltg-relief-shadow)">
+      <!-- 4-point cardinal leather & Copan jade collar tabs -->
+      <g>
+        <path d="M-26 -150 C-26 -170 26 -170 26 -150 L34 -116 L-34 -116 Z" fill="url(#ltg-saddle)" stroke="#140804" stroke-width="2" />
+        <ellipse cx="0" cy="-142" rx="11" ry="14" fill="url(#ltg-jadeite)" stroke="#C69A42" stroke-width="2" />
+        <path d="M-26 150 C-26 170 26 170 26 150 L34 116 L-34 116 Z" fill="url(#ltg-saddle)" stroke="#140804" stroke-width="2" />
+        <ellipse cx="0" cy="142" rx="11" ry="14" fill="url(#ltg-jadeite)" stroke="#C69A42" stroke-width="2" />
+        <path d="M-150 -26 C-170 -26 -170 26 -150 26 L-116 34 L-116 -34 Z" fill="url(#ltg-saddle)" stroke="#140804" stroke-width="2" />
+        <ellipse cx="-142" cy="0" rx="14" ry="11" fill="url(#ltg-wax-seal)" stroke="#C69A42" stroke-width="2" />
+        <path d="M150 -26 C170 -26 170 26 150 26 L116 34 L116 -34 Z" fill="url(#ltg-saddle)" stroke="#140804" stroke-width="2" />
+        <ellipse cx="142" cy="0" rx="14" ry="11" fill="url(#ltg-wax-seal)" stroke="#C69A42" stroke-width="2" />
+      </g>
 
-  <!-- Top half & exact 180-degree rotated bottom half -->
-  <use href="#laTigraHalf" />
-  <use href="#laTigraHalf" transform="rotate(180 160 225)" />
-
-  <!-- Horizontal mist-jade & brass center equator accents -->
-  <path d="M32 225 H108 M212 225 H288" stroke="#C49234" stroke-width="1.15" opacity="0.75" />
-  <path d="M40 221 H102 M218 221 H280 M40 229 H102 M218 229 H280" stroke="#4A8D76" stroke-width="0.75" opacity="0.55" />
-
-  <!-- Central Copán-stepped mahogany & brass halo surrounding the empty circular seal well -->
-  <g transform="translate(160, 225)">
-    <path d="M0 -62 L18 -54 L38 -48 L48 -38 L54 -18 L62 0 L54 18 L48 38 L38 48 L18 54 L0 62 L-18 54 L-38 48 L-48 38 L-54 18 L-62 0 L-54 -18 L-48 -38 L-38 -48 L-18 -54 Z" fill="#3B4736" stroke="#C49234" stroke-width="1.2" opacity="0.92" />
-    <circle cx="0" cy="0" r="50" fill="#2A1610" stroke="#E2B44F" stroke-width="1.6" />
-    <circle cx="0" cy="0" r="45.5" fill="none" stroke="#228B5D" stroke-width="1.4" stroke-dasharray="4 3" />
-    <!-- Clean, unobstructed deep mahogany-emerald medallion for the centered RR gold-foil seal -->
-    <circle cx="0" cy="0" r="41" fill="#1E100B" stroke="#C49234" stroke-width="0.9" />
+      <!-- Antique brass filigree wreath encircling the medallion -->
+      <circle r="134" fill="none" stroke="url(#ltg-brass)" stroke-width="2.2" stroke-dasharray="10 6" opacity="0.86" />
+      <circle r="124" fill="url(#ltg-saddle)" stroke="#150905" stroke-width="3" />
+      <!-- Waxed linen saddle stitching -->
+      <circle r="115" fill="none" stroke="#DEC084" stroke-width="1.5" stroke-dasharray="4.5 4.5" opacity="0.78" />
+      <!-- Carved mahogany & brass inner bezel -->
+      <circle r="106" fill="none" stroke="url(#ltg-brass)" stroke-width="3.2" />
+      <circle r="101" fill="none" stroke="#2D7E58" stroke-width="1.6" opacity="0.78" />
+      <!-- CLEAN EMPTY DARK MAHOGANY-ESPRESSO CENTER MEDALLION FOR RR SEAL -->
+      <circle r="97" fill="#1E100B" />
+    </g>
   </g>
 </svg>
