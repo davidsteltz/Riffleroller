@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { BookOpen, Check, Copy, DoorOpen, RotateCcw, Users, X } from 'lucide-react';
 import type { PlayingCard } from '../engine/decks';
+import { formatCardAriaLabel } from '../engine/brailleAccessibility';
 import { computeCardLandingJitter } from '../engine/tactileEffects';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { BidiName } from './BidiName';
@@ -2327,6 +2328,22 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
                         ? `Discard ${card.name} · Hold to peek · Drag to reorder`
                         : `Play ${card.name}${bowerNote ? ` · ${bowerNote}` : ''} · Hold to peek · Drag to reorder`
                       : `Cannot play ${card.name} — must follow ${ledSuit} · Hold to peek · Drag to reorder`;
+                  const brailleAriaLabel = formatCardAriaLabel({
+                    card,
+                    faceUp: true,
+                    playable: isBottomPlayingTurn && isLegal,
+                    blocked: isBottomPlayingTurn && !isLegal,
+                    selected: isKeyboardFocused,
+                    tag: isRightBower(card, state.trump)
+                      ? 'right bower'
+                      : isLeftBower(card, state.trump)
+                        ? 'left bower'
+                        : state.phase === 'dealer_discard' && isBottomPlayingTurn
+                          ? 'discard'
+                          : isTrumpCard
+                            ? 'trump'
+                            : undefined,
+                  });
 
                   return (
                     <div
@@ -2367,7 +2384,8 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
                           }}
                           style={{ WebkitTouchCallout: 'none' }}
                           title={actionTitle}
-                          aria-label={actionTitle}
+                          aria-label={brailleAriaLabel}
+                          aria-pressed={isKeyboardFocused}
                           data-testid={`euchre-hand-card-${idx}`}
                           className={`group relative touch-none select-none rounded-[10px] transition-[opacity,filter,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6C580] ${
                             isDragging

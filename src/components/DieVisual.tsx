@@ -1,6 +1,7 @@
 import React, { useEffect, useId, useRef } from 'react';
 import { Lock } from 'lucide-react';
 import type { DieFinish, DieInstance } from '../engine/diceEngine';
+import { formatDieAriaLabel } from '../engine/brailleAccessibility';
 import { getDieBounceClassName, getDieBounceVariant } from '../engine/tactileEffects';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { RRCipherGlyph } from './RRMonogramMark';
@@ -903,7 +904,7 @@ export const DieVisual: React.FC<DieVisualProps> = ({
       onKeyDown={handleButtonKeyDown}
       title={onReroll ? 'Click to hold · Double-click or press R to reroll' : 'Click to hold'}
       aria-pressed={die.held}
-      aria-label={`d${die.sides} showing ${die.value}${die.held ? ', held' : ''}${dropped ? ', dropped' : ''}. Press to ${die.held ? 'release' : 'hold'} die${onReroll ? ', double-click or press R to reroll' : ''}.`}
+      aria-label={formatDieAriaLabel({ sides: die.sides, value: die.value, held: die.held, dropped })}
       className={`group relative flex h-[86px] w-[80px] touch-pan-y flex-col items-center justify-center rounded-xl transition-[transform,opacity] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D2E22] ${
         die.held ? 'scale-[1.04]' : 'hover:scale-105'
       } ${dropped ? 'opacity-45' : ''}`}

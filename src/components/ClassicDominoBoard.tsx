@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDownUp, Layers, Maximize2, Play, RotateCcw, Sparkles, Trophy } from 'lucide-react';
 import { DominoTileVisual, getTileMicroRotation } from './DominoVisual';
+import { formatDominoAriaLabel } from '../engine/brailleAccessibility';
 import {
   getTilePipSum,
   isDoubleTile,
@@ -666,6 +667,11 @@ export const ClassicDominoBoard: React.FC<ClassicDominoBoardProps> = ({
 
   return (
     <div className="space-y-4">
+      <div className="sr-only" aria-live="polite" aria-atomic="true">
+        {isMyTurn
+          ? `Your turn · ${legalTileIds.size} playable`
+          : `${CLASSIC_SEAT_META.north.name} turn`}
+      </div>
       {/* Header Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#FAF7F0]/12 pb-3">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -918,7 +924,12 @@ export const ClassicDominoBoard: React.FC<ClassicDominoBoardProps> = ({
                   type="button"
                   aria-disabled={!playable}
                   aria-pressed={selected}
-                  aria-label={`Domino ${tile.a} and ${tile.b}${playable ? ', playable' : ', drag to reorder'}`}
+                  aria-label={formatDominoAriaLabel({
+                    a: tile.a,
+                    b: tile.b,
+                    playable,
+                    selected,
+                  })}
                   onPointerDown={(e) => handleRackPointerDown(e, tile, playable)}
                   onClick={() => {
                     if (suppressClickRef.current || !playable) return;

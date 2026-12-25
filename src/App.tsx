@@ -7,6 +7,7 @@ import {
   SPANISH_CARD_BACK,
   TAROT_CARD_BACK,
 } from './components/cardBackAssets';
+import { EmbossedBrailleProvider } from './components/EmbossedBrailleMark';
 import {
   ControlsGuideModal,
   HistoryDrawer,
@@ -200,6 +201,7 @@ interface Preferences {
   soundVolume: number;
   hapticsEnabled: boolean;
   hapticIntensity: number;
+  embossedBraille: boolean;
   tarotReversals: boolean;
   tableTheme: TableThemeId;
   matchDeckTheme: boolean;
@@ -212,6 +214,7 @@ const DEFAULT_PREFS: Preferences = {
   soundVolume: 0.75,
   hapticsEnabled: true,
   hapticIntensity: 0.85,
+  embossedBraille: false,
   tarotReversals: true,
   tableTheme: 'emerald',
   matchDeckTheme: true,
@@ -251,6 +254,10 @@ function loadPreferences(): Preferences {
       soundVolume: clampUnit(rec.soundVolume, DEFAULT_PREFS.soundVolume, 0, 1),
       hapticsEnabled: typeof rec.hapticsEnabled === 'boolean' ? rec.hapticsEnabled : DEFAULT_PREFS.hapticsEnabled,
       hapticIntensity: clampUnit(rec.hapticIntensity, DEFAULT_PREFS.hapticIntensity, 0.1, 1),
+      embossedBraille:
+        typeof rec.embossedBraille === 'boolean'
+          ? rec.embossedBraille
+          : DEFAULT_PREFS.embossedBraille,
       tarotReversals: typeof rec.tarotReversals === 'boolean' ? rec.tarotReversals : DEFAULT_PREFS.tarotReversals,
       tableTheme: validTheme,
       matchDeckTheme: typeof rec.matchDeckTheme === 'boolean' ? rec.matchDeckTheme : DEFAULT_PREFS.matchDeckTheme,
@@ -815,17 +822,18 @@ export default function App() {
       .then((hydrated) => {
         if (cancelled || !hydrated) return;
         hydratedUidRef.current = uid;
-        setPrefs({
+        setPrefs((prev) => ({
           soundEnabled: hydrated.preferences.soundEnabled,
           soundVolume: hydrated.preferences.soundVolume,
           hapticsEnabled: hydrated.preferences.hapticsEnabled,
           hapticIntensity: hydrated.preferences.hapticIntensity,
+          embossedBraille: prev.embossedBraille,
           tarotReversals: hydrated.preferences.tarotReversals,
           tableTheme: hydrated.preferences.tableTheme,
           matchDeckTheme: hydrated.preferences.matchDeckTheme,
           cardBack: hydrated.preferences.cardBack,
           matchDeckCardBack: hydrated.preferences.matchDeckCardBack,
-        });
+        }));
         setDiceMaterial(hydrated.preferences.diceMaterial);
         setSkipFoyerOnReturn(hydrated.preferences.skipFoyerOnReturn);
         setNotesCount(hydrated.notesCount);
@@ -1992,6 +2000,7 @@ export default function App() {
         cardBack={prefs.cardBack}
         matchDeckCardBack={prefs.matchDeckCardBack}
       >
+      <EmbossedBrailleProvider enabled={prefs.embossedBraille}>
       <div className={route !== 'table' ? 'hidden' : ''}>
       {/* Luxury Switchable Parlor Tabletop Backdrop (Macro photo + Native-DPI 4K/Retina micro-texture) */}
       <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
@@ -2293,6 +2302,7 @@ export default function App() {
         soundVolume={prefs.soundVolume}
         hapticsEnabled={prefs.hapticsEnabled}
         hapticIntensity={prefs.hapticIntensity}
+        embossedBraille={prefs.embossedBraille}
         tarotReversals={prefs.tarotReversals}
         isTarotActive={mode === 'cards' && isTarotDeck(activeDeckType)}
         onSelectTable={handleSelectMenuTable}
@@ -2355,6 +2365,9 @@ export default function App() {
         onSoundVolumeChange={(v) => setPrefs((p) => ({ ...p, soundVolume: v }))}
         onToggleHaptics={() => setPrefs((p) => ({ ...p, hapticsEnabled: !p.hapticsEnabled }))}
         onHapticIntensityChange={(v) => setPrefs((p) => ({ ...p, hapticIntensity: v }))}
+        onToggleEmbossedBraille={() =>
+          setPrefs((p) => ({ ...p, embossedBraille: !p.embossedBraille }))
+        }
         onToggleTarotReversals={() => setPrefs((p) => ({ ...p, tarotReversals: !p.tarotReversals }))}
         onClose={() => setMenuOpen(false)}
       />
@@ -2366,6 +2379,7 @@ export default function App() {
         onClear={() => setHistory([])}
       />
       </div>
+      </EmbossedBrailleProvider>
       </CardBackPreferenceProvider>
 
       {liveModalOpen && (

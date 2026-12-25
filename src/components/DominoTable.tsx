@@ -34,6 +34,7 @@ import {
   groupRackTilesWithDoublesFirst,
   sortRackTilesByPips,
 } from '../engine/dominoRackModel';
+import { formatDominoAriaLabel } from '../engine/brailleAccessibility';
 import type { ClassicDominoMode } from '../engine/classicDominoEngine';
 import type { LiveDominoRoomDoc, LiveDominoSeatDoc } from '../engine/liveMexicanTrainModel';
 import type { MtSeat } from '../engine/mexicanTrainEngine';
@@ -1665,6 +1666,9 @@ export const DominoTable: React.FC<DominoTableProps> = ({
 
   return (
     <div className="space-y-4">
+      <div className="sr-only" aria-live="polite" aria-atomic="true">
+        {`${activeSeatMeta.label} · ${activeRack.length} bones${chainAnalysis.endValues.length > 0 ? ` · open ${chainAnalysis.endValues.join(', ')}` : ''}`}
+      </div>
       {/* Editorial Top Setup & Status Bar — Unboxed & Zero Pills */}
       <div className="flex flex-col gap-3 border-b border-[#FAF7F0]/10 pb-3.5 lg:flex-row lg:items-end lg:justify-between">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -2114,7 +2118,13 @@ export const DominoTable: React.FC<DominoTableProps> = ({
                 key={tile.tile.id}
                 role="button"
                 tabIndex={0}
-                aria-label={`Domino ${tile.tile.a} and ${tile.tile.b}, ${tile.posture}${tile.faceUp ? '' : ', face down'}`}
+                aria-label={formatDominoAriaLabel({
+                  a: tile.tile.a,
+                  b: tile.tile.b,
+                  faceUp: tile.faceUp,
+                  posture: tile.posture,
+                  selected: selectedTileId === tile.tile.id,
+                })}
                 onPointerDown={(e) => handleTilePointerDown(e, tile)}
                 onPointerMove={handleTilePointerMove}
                 onPointerUp={handleTilePointerUp}
@@ -2641,9 +2651,12 @@ export const DominoTable: React.FC<DominoTableProps> = ({
                           }
                           handlePlayFromRack(t);
                         }}
-                        aria-label={`Rack tile ${isInverted ? `${t.b}|${t.a}` : `${t.a}|${t.b}`}${
-                          linkInfo?.prevLabel ? ` · linked to ${linkInfo.prevLabel}` : ''
-                        }. Click to play, drag or press Shift+Arrow keys to reorder, right-click to invert ends.`}
+                        aria-label={formatDominoAriaLabel({
+                          a: isInverted ? t.b : t.a,
+                          b: isInverted ? t.a : t.b,
+                          linkedTo: linkInfo?.prevLabel ?? null,
+                          selected: isBeingDragged,
+                        })}
                         title={`Click to play ${isInverted ? `${t.b}·${t.a}` : `${t.a}·${t.b}`} · Drag to reorder · Right-click to turn 180°`}
                         className={`group relative block touch-none select-none rounded-[7px] ${
                           isBeingDragged

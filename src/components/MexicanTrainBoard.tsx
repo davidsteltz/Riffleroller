@@ -17,6 +17,7 @@ import {
   X,
 } from 'lucide-react';
 import { DominoTileVisual } from './DominoVisual';
+import { formatDominoAriaLabel } from '../engine/brailleAccessibility';
 import {
   getTilePipSum,
   type DominoFinishId,
@@ -1976,19 +1977,14 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
                       type="button"
                       aria-disabled={!canClick}
                       aria-pressed={selected}
-                      aria-label={
-                        arrangeMode
-                          ? `Domino ${tile.a} and ${tile.b}${arrangeSelected ? ', selected for arranging — use Left or Right to move' : ', tap to select for arranging or drag sideways'}`
-                          : `Domino ${tile.a} and ${tile.b}${
-                              inRun
-                                ? `, step ${runIndex + 1} of your staged run — tap to trim`
-                                : canExtend
-                                  ? ', matches your current run — tap to append to run'
-                                  : playable
-                                    ? ', playable — tap or drag to a highlighted train, or drag sideways to reorder'
-                                    : ', drag to reorder in your rack'
-                            }`
-                      }
+                      aria-label={formatDominoAriaLabel({
+                        a: tile.a,
+                        b: tile.b,
+                        playable: !arrangeMode && playable,
+                        selected: arrangeMode ? arrangeSelected : selected,
+                        stagedStep: inRun ? runIndex + 1 : null,
+                        canExtend: !arrangeMode && canExtend,
+                      })}
                       onPointerDown={(e) => handleRackPointerDown(e, tile, playable && !arrangeMode)}
                       onClick={() => {
                         if (suppressRackClickRef.current) return;

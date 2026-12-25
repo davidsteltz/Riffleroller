@@ -2,6 +2,8 @@ import React, { useContext, useEffect, useId, useRef, useState } from 'react';
 import { Check } from 'lucide-react';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { isTarotDeck, type DeckType, type PlayingCard } from '../engine/decks';
+import { formatCardAriaLabel, formatCardShortLabel } from '../engine/brailleAccessibility';
+import { EmbossedBrailleMargin } from './EmbossedBrailleMark';
 import { DECK_DEFAULT_CARD_BACKS, type CardBackId } from '../engine/cardBacks';
 import {
   CARD_BACK_ART_META,
@@ -1848,7 +1850,7 @@ export const CardFacePlate: React.FC<{
 
   return (
     <div
-      className={`@container overflow-hidden rounded-[12px] border border-[#C9B794] bg-[#F6EFE0] shadow-[0_12px_28px_rgba(0,0,0,0.46)] ${className}`}
+      className={`@container relative overflow-hidden rounded-[12px] border border-[#C9B794] bg-[#F6EFE0] shadow-[0_12px_28px_rgba(0,0,0,0.46)] ${className}`}
     >
       <div className="flex h-full w-full flex-col justify-between p-[7px] @[200px]:p-[9px]">
         {isJoker ? (
@@ -2274,6 +2276,11 @@ export const CardFacePlate: React.FC<{
           </div>
         )}
       </div>
+      {/* Optional blind-embossed letterpress visual Braille in outer warm-ivory bottom-left margin (strictly aria-hidden) */}
+      <EmbossedBrailleMargin
+        card={card}
+        className="absolute bottom-[0.5px] @[200px]:bottom-[1.5px] left-[10px] z-30"
+      />
     </div>
   );
 };
@@ -2297,10 +2304,14 @@ export const InteractiveCard: React.FC<InteractiveCardProps> = ({
 }) => {
   const isTarot = isTarotDeck(card.deckType);
   const isLinked = faceUp && linkedCount > 0;
-  const orientationText = isTarot && card.reversed ? ' (Reversed)' : '';
-  const ariaLabel = faceUp
-    ? `${card.name}${orientationText}${isLinked ? `, ${linkedCount} active parlor ${linkedCount === 1 ? 'tie' : 'ties'} on table` : ''}. Press to turn face down.`
-    : `Face-down card from ${card.deckType} deck. Press to turn face up.`;
+  const ariaLabel = formatCardAriaLabel({
+    card,
+    faceUp,
+    reversed: isTarot && Boolean(card.reversed),
+    selected: marked,
+    marked,
+    linkedCount,
+  });
   const reducedMotion = usePrefersReducedMotion();
   const prevFaceUpRef = useRef(faceUp);
   const [flipSheenKey, setFlipSheenKey] = useState(0);
@@ -2386,7 +2397,7 @@ export const InteractiveCard: React.FC<InteractiveCardProps> = ({
             onInspectTie();
           }}
           title={`View ${linkedCount} active parlor ${linkedCount === 1 ? 'tie' : 'ties'}`}
-          aria-label={`Inspect ${card.name} parlor ${linkedCount === 1 ? 'tie' : 'ties'}`}
+          aria-label={`${formatCardShortLabel(card)} · ${linkedCount} ${linkedCount === 1 ? 'tie' : 'ties'}`}
           className="absolute -top-[13px] left-2.5 z-30 flex h-5 w-5 items-center justify-center rounded-full border border-[#E8C882] bg-[#1A130C]/95 text-[9px] leading-none text-[#F2D59B] shadow-[0_2px_8px_rgba(0,0,0,0.72)] transition-transform hover:scale-110 hover:bg-[#C89B54] hover:text-[#111915] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D2E22]"
         >
           ◆
@@ -2405,8 +2416,8 @@ export const InteractiveCard: React.FC<InteractiveCardProps> = ({
           aria-pressed={marked}
           aria-label={
             marked
-              ? `Deselect ${faceUp ? card.name : 'card'} from return batch`
-              : `Select ${faceUp ? card.name : 'card'} to return to deck`
+              ? `${faceUp ? formatCardShortLabel(card) : 'Facedown'} · unmark return`
+              : `${faceUp ? formatCardShortLabel(card) : 'Facedown'} · mark return`
           }
           title="Select card to return (or Shift+click card)"
           className={`absolute -right-1.5 -top-1.5 z-30 flex h-5 w-5 sm:h-6 sm:w-6 items-center justify-center rounded-full border transition-[opacity,background-color,transform] duration-150 focus-visible:opacity-100 focus-visible:pointer-events-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D2E22] ${

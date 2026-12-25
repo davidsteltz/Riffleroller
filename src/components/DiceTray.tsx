@@ -655,7 +655,7 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
         .map((d) => `d${d.sides}:${d.value}${d.held ? '(held)' : ''}`)
         .join(', ');
       setAnnouncement(
-        `Rolled ${nextSummary.notation}${ruleLabel}${modStr} for a final total of ${nextSummary.finalTotal}.`
+        `${nextSummary.notation}${ruleLabel}${modStr} = ${nextSummary.finalTotal}`
       );
       onLogEvent(
         'Dice Roll',
@@ -685,7 +685,7 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
         rule: rollRuleRef.current,
         modifier: modifierRef.current,
       });
-      setAnnouncement(`Rerolled d${updated.sides} to ${updated.value}. New total ${nextSummary.finalTotal}.`);
+      setAnnouncement(`d${updated.sides}: ${updated.value} · total ${nextSummary.finalTotal}`);
       onLogEvent(
         'Dice Roll',
         `Rerolled d${updated.sides} → ${updated.value}`,
@@ -781,7 +781,7 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
           const pan = Math.max(-0.72, Math.min(0.72, ((d.x - 50) / 50) * 0.72));
           soundEngine.playDieHold(nextHeld, pan);
           hapticsEngine.pulseCardTap();
-          setAnnouncement(`d6 showing ${d.value} is now ${nextHeld ? 'held' : 'released'}.`);
+          setAnnouncement(`d6: ${d.value} · ${nextHeld ? 'held' : 'open'}`);
           return { ...d, held: nextHeld };
         })
       );
@@ -795,7 +795,7 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
         const pan = Math.max(-0.72, Math.min(0.72, ((d.x - 50) / 50) * 0.72));
         soundEngine.playDieHold(nextHeld, pan);
         hapticsEngine.pulseCardTap();
-        setAnnouncement(`d${d.sides} showing ${d.value} is now ${nextHeld ? 'held' : 'released'}.`);
+        setAnnouncement(`d${d.sides}: ${d.value} · ${nextHeld ? 'held' : 'open'}`);
         return { ...d, held: nextHeld };
       })
     );

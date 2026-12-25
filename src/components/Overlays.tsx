@@ -316,6 +316,7 @@ interface ParlorMenuDrawerProps {
   soundVolume: number;
   hapticsEnabled: boolean;
   hapticIntensity: number;
+  embossedBraille: boolean;
   tarotReversals: boolean;
   isTarotActive?: boolean;
   onSelectTable: (table: ParlorMenuTableId) => void;
@@ -338,6 +339,7 @@ interface ParlorMenuDrawerProps {
   onSoundVolumeChange: (v: number) => void;
   onToggleHaptics: () => void;
   onHapticIntensityChange: (v: number) => void;
+  onToggleEmbossedBraille: () => void;
   onToggleTarotReversals: () => void;
   onClose: () => void;
 }
@@ -361,6 +363,7 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
   soundVolume,
   hapticsEnabled,
   hapticIntensity,
+  embossedBraille,
   tarotReversals,
   isTarotActive = false,
   onSelectTable,
@@ -383,6 +386,7 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
   onSoundVolumeChange,
   onToggleHaptics,
   onHapticIntensityChange,
+  onToggleEmbossedBraille,
   onToggleTarotReversals,
   onClose,
 }) => {
@@ -1335,6 +1339,22 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
                           className="tactile-slider w-full disabled:opacity-40"
                         />
                       </div>
+                    </div>
+
+                    {/* Optional Blind-Embossed Visual Braille Card Margin Toggle */}
+                    <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-[#FAF7F0]/10 pt-2.5">
+                      <span className="truncate text-xs font-medium text-[#D8D3C5]">
+                        Embossed Braille
+                      </span>
+                      <button
+                        type="button"
+                        data-testid="toggle-embossed-braille"
+                        onClick={onToggleEmbossedBraille}
+                        aria-pressed={embossedBraille}
+                        className="shrink-0 rounded-md px-2 py-0.5 text-[11px] font-medium bg-[#FAF7F0]/10 text-[#FAF7F0] hover:bg-[#FAF7F0]/15 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54]"
+                      >
+                        {embossedBraille ? 'On' : 'Off'}
+                      </button>
                     </div>
                   </div>
                 </div>

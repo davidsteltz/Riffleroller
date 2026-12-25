@@ -20,6 +20,7 @@ import {
   type ImpactDustMote,
 } from '../engine/tactileEffects';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
+import { formatCardAriaLabel, formatCardShortLabel } from '../engine/brailleAccessibility';
 import { ImpactDustLayer } from './ImpactDustLayer';
 import { BidiName } from './BidiName';
 import {
@@ -141,6 +142,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
   const [busyLive, setBusyLive] = useState(false);
   const [liveErrorNote, setLiveErrorNote] = useState<string | null>(null);
   const [recentColsFlash, setRecentColsFlash] = useState<Record<string, number[]>>({});
+  const [liveNotice, setLiveNotice] = useState<string>('');
   const [championBannerDismissed, setChampionBannerDismissed] = useState(false);
   const reducedMotion = usePrefersReducedMotion();
   const [discardDustMotes, setDiscardDustMotes] = useState<ImpactDustMote[]>([]);
@@ -258,6 +260,8 @@ export const GolfTable: React.FC<GolfTableProps> = ({
       hapticsEngine.pulseBridgeSnap();
       const pid = ev.playerId;
       const cols = ev.cancelledCols;
+      const owner = gameState.players.find((p) => p.id === pid)?.name ?? 'Player';
+      setLiveNotice(`${owner} C${cols.map((c) => c + 1).join('+')} cancelled · 0 pts`);
       setRecentColsFlash((prev) => ({ ...prev, [pid]: cols }));
       const timer = window.setTimeout(() => {
         setRecentColsFlash((prev) => {
@@ -948,7 +952,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
       {/* Screen reader status */}
       {isActive && (
         <div className="sr-only" aria-live="polite" aria-atomic="true">
-          {turnInstruction}
+          {liveNotice || turnInstruction}
         </div>
       )}
 
@@ -1431,7 +1435,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                       disabled={!canDrawStock}
                       onClick={() => void runAction('draw_stock')}
                       onFocus={() => setFocusCursor(-1)}
-                      aria-label={`Draw from Stock (${stockCount} cards remaining)`}
+                      aria-label={`Stock · ${stockCount} left`}
                       className={`group relative h-[112px] w-[80px] sm:h-[132px] sm:w-[94px] rounded-[10px] transition-[transform,box-shadow] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D2E22] ${
                         canDrawStock
                           ? 'cursor-pointer ring-2 ring-[#E6C57A]/80 shadow-[0_8px_22px_rgba(0,0,0,0.52),0_0_20px_rgba(200,155,84,0.28)] hover:-translate-y-1'
@@ -1470,8 +1474,8 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                       onFocus={() => setFocusCursor(-2)}
                       aria-label={
                         topDiscard
-                          ? `Take ${topDiscard.name} from Discard pile (${getGolfCardPointLabel(topDiscard, gameState.options)} points)`
-                          : 'Discard pile is empty'
+                          ? `${formatCardShortLabel(topDiscard)} · discard · ${getGolfCardPointLabel(topDiscard, gameState.options)} pts`
+                          : 'Discard · empty'
                       }
                       style={
                         topDiscard
@@ -1666,17 +1670,24 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                             const highlightSwap = canSwapGrid && interactive;
                             const highlightFlip = (viewerNeedsOpeningFlip || canFlipAfterDiscard) && interactive;
 
-                            const slotLabel = faceUp && slot
-                              ? `Slot ${slotIdx + 1}: ${slot.card.name} (${getGolfCardPointLabel(slot.card, gameState.options)} pts)${
-                                  highlightSwap ? '. Press to swap with held card.' : ''
-                                }`
-                              : `Slot ${slotIdx + 1}: Face-down card${
-                                  highlightSwap
-                                    ? '. Press to swap with held card.'
+                            const gridRow = Math.floor(slotIdx / 3);
+                            const gridCol = colIdx;
+                            const slotLabel = slot
+                              ? formatCardAriaLabel({
+                                  card: slot.card,
+                                  faceUp,
+                                  row: gridRow,
+                                  col: gridCol,
+                                  points: faceUp
+                                    ? getGolfCardPointLabel(slot.card, gameState.options)
+                                    : undefined,
+                                  tag: highlightSwap
+                                    ? 'swap'
                                     : highlightFlip
-                                      ? '. Press to flip face up.'
-                                      : ''
-                                }`;
+                                      ? 'flip'
+                                      : undefined,
+                                })
+                              : `Facedown · R${gridRow + 1} C${gridCol + 1}`;
 
                             return (
                               <button

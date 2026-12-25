@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BookOpen, Check, Copy, DoorOpen, RotateCcw, Sparkles, Trophy, Users, X } from 'lucide-react';
 import type { PlayingCard } from '../engine/decks';
+import { formatCardAriaLabel } from '../engine/brailleAccessibility';
 import { computeCardLandingJitter } from '../engine/tactileEffects';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { BidiName } from './BidiName';
@@ -920,6 +921,11 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
 
   return (
     <div className="flex flex-col gap-4">
+      <div className="sr-only" aria-live="polite" aria-atomic="true">
+        {isMyTurn
+          ? `Your turn · trick ${state.completedTricks.length + 1}`
+          : state.statusNote || `${TRUCO_SEAT_META[state.turnSeat]?.name ?? 'Opponent'} turn`}
+      </div>
       {/* Slim Header & Controls */}
       <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[#FAF7F0]/10 pb-3">
         <div className="flex flex-wrap items-center gap-2.5">
@@ -1361,7 +1367,13 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
                     data-truco-card-id={card.id}
                     type="button"
                     aria-disabled={!isMyTurn || actionBusy}
-                    aria-label={`${getTrucoCardLabel(card)}${isMyTurn ? ' — tap or drag up to play, drag sideways to reorder' : ' — drag sideways to reorder, hold to peek'}`}
+                    aria-label={formatCardAriaLabel({
+                      card,
+                      faceUp: true,
+                      playable: isMyTurn && !actionBusy,
+                      selected: isPeeking,
+                    })}
+                    title={getTrucoCardLabel(card)}
                     onPointerDown={(e) => handleCardPointerDown(e, card)}
                     onContextMenu={(e) => e.preventDefault()}
                     onClick={() => {

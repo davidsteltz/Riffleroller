@@ -11,6 +11,7 @@ import {
   type YachtRuleset,
   type YachtState,
 } from '../engine/yachtEngine';
+import { formatYachtRowAriaLabel } from '../engine/brailleAccessibility';
 
 interface YachtLedgerProps {
   state: YachtState;
@@ -218,12 +219,15 @@ export const YachtLedger: React.FC<YachtLedgerProps> = ({
           key={cat.id}
           data-yacht-row={cat.id}
           data-scored="true"
+          role="group"
+          aria-label={formatYachtRowAriaLabel({ label: cat.label, scored: true, committed })}
           className={`flex min-h-[44px] lg:min-h-[34px] touch-pan-y items-center justify-between gap-2 border-b border-[#8B6B38]/22 px-3 py-1.5 text-[12px] transition-colors ${
             isRecentlyScored ? 'bg-[#C89B54]/18' : ''
           }`}
         >
-          <span className="truncate font-medium text-[#5A4834]">{cat.label}</span>
+          <span aria-hidden="true" className="truncate font-medium text-[#5A4834]">{cat.label}</span>
           <span
+            aria-hidden="true"
             className={`font-mono text-[13px] font-semibold tabular-nums ${
               committed === 0 ? 'text-[#927F66] line-through' : 'text-[#21170E]'
             }`}
@@ -263,6 +267,14 @@ export const YachtLedger: React.FC<YachtLedgerProps> = ({
           data-scored="false"
           data-confirming={isConfirming ? 'true' : 'false'}
           disabled={!canPreview}
+          aria-pressed={isConfirming}
+          aria-label={formatYachtRowAriaLabel({
+            label: cat.label,
+            scored: false,
+            canPreview,
+            preview,
+            confirming: isConfirming,
+          })}
           title={cat.hint}
           onPointerDown={(e) => handleRowPointerDown(e, cat.id)}
           onPointerMove={handleRowPointerMove}
