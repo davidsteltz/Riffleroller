@@ -243,14 +243,14 @@ const EMBLEM_SPECIMENS: Array<{
     group: 'Euchre Parlor',
     suit: 'Clubs',
     label: 'Clubs',
-    detail: 'Slate-teal clover medallion',
+    detail: 'Verdigris engraved clover',
     render: (cls) => <EuchreSuitGlyph suit="Clubs" className={cls} />,
   },
   {
     group: 'Euchre Parlor',
     suit: 'Diamonds',
     label: 'Diamonds',
-    detail: 'Antique-brass facet lozenge',
+    detail: 'Faceted terracotta lozenge',
     render: (cls) => <EuchreSuitGlyph suit="Diamonds" className={cls} />,
   },
   {

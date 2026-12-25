@@ -430,8 +430,8 @@ const OrnateCornerFlourishes: React.FC<{ stroke?: string; opacity?: number }> = 
 );
 
 /** Bespoke Victorian parlor suit glyphs exclusively for the Euchre 24 edition.
- *  Uses a refined 4-color engraving palette (Carmine Hearts, Terracotta Diamonds,
- *  Verdigris Clubs, Royal Plum Spades) so suits stay instantly distinct at small sizes. */
+ *  Uses an engraved 4-color copperplate palette (Carmine Hearts, Terracotta Diamonds,
+ *  Verdigris Clubs, Royal Plum Spades) with burin hatching and restrained antique-gilt accents. */
 export const EuchreSuitGlyph: React.FC<{
   suit: string;
   className?: string;
@@ -444,57 +444,95 @@ export const EuchreSuitGlyph: React.FC<{
     return (
       <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
         <defs>
-          <radialGradient id={gradId} cx="35%" cy="28%" r="72%">
-            <stop offset="0%" stopColor={onDarkFelt ? '#F25C77' : '#D93452'} />
-            <stop offset="56%" stopColor={onDarkFelt ? '#CE2747' : '#A61732'} />
-            <stop offset="100%" stopColor={onDarkFelt ? '#8A1229' : '#630B1D'} />
+          <radialGradient id={gradId} cx="35%" cy="30%" r="72%">
+            <stop offset="0%" stopColor={onDarkFelt ? '#E44967' : '#BA2844'} />
+            <stop offset="56%" stopColor={onDarkFelt ? '#B9203E' : '#85142A'} />
+            <stop offset="100%" stopColor={onDarkFelt ? '#751024' : '#4E0917'} />
           </radialGradient>
         </defs>
         <path
           d="M20 35.5 C20 35.5 6.5 26.2 6.5 15.6 C6.5 10.6 10.2 7.2 14.8 7.2 C17.5 7.2 19.3 8.8 20 10.8 C20.7 8.8 22.5 7.2 25.2 7.2 C29.8 7.2 33.5 10.6 33.5 15.6 C33.5 26.2 20 35.5 20 35.5 Z"
           fill={`url(#${gradId})`}
-          stroke={onDarkFelt ? '#FCE0A2' : '#400713'}
-          strokeWidth={onDarkFelt ? '1.65' : '1.45'}
+          stroke={onDarkFelt ? '#F2D08C' : '#3B0712'}
+          strokeWidth={onDarkFelt ? '1.55' : '1.45'}
           strokeLinejoin="round"
         />
+        {/* Direct copperplate burin shadow hatching along lower-right lobe */}
         <path
-          d="M20 30.2 C20 30.2 11 23.2 11 16.2 C11 12.8 13.1 10.9 15.6 10.9 C17.5 10.9 19.1 12.2 20 14.2 C20.9 12.2 22.5 10.9 24.4 10.9 C26.9 10.9 29 12.8 29 16.2 C29 23.2 20 30.2 20 30.2 Z"
+          d="M29.4 11.4 L31.9 14.2 M27.8 14.8 L32.2 19.4 M25.6 18.8 L30.6 23.6 M23.2 22.6 L28 27.3 M20.8 26.6 L25 30.5"
           fill="none"
-          stroke="#F0CE82"
-          strokeWidth="0.95"
-          opacity={onDarkFelt ? '0.62' : '0.8'}
+          stroke="#2E050E"
+          strokeWidth="0.7"
+          strokeLinecap="round"
+          opacity={onDarkFelt ? '0.45' : '0.52'}
         />
-        <path d="M20 16 L22.4 20 L20 24 L17.6 20 Z" fill="#F8DC98" opacity="0.9" />
+        <path
+          d="M20 32.1 C20 32.1 9 24.4 9 15.9 C9 12 11.5 9.6 14.8 9.6 C17.2 9.6 18.7 11 20 13.3 C21.3 11 22.8 9.6 25.2 9.6 C28.5 9.6 31 12 31 15.9 C31 24.4 20 32.1 20 32.1 Z"
+          fill="none"
+          stroke="#E5C07B"
+          strokeWidth="0.68"
+          opacity={onDarkFelt ? '0.5' : '0.52'}
+        />
+        <path
+          d="M12.3 11.9 C10.6 12.8 10 14.9 10.5 17.2"
+          fill="none"
+          stroke="#FADFE4"
+          strokeWidth="1.15"
+          strokeLinecap="round"
+          opacity="0.62"
+        />
+        <circle cx="20" cy="20.4" r="1.55" fill="#D8B162" stroke="#3B0712" strokeWidth="0.55" />
+        <circle cx="19.5" cy="19.9" r="0.5" fill="#FFF3D2" opacity="0.82" />
       </svg>
     );
   }
 
   if (suit === 'Diamonds') {
-    const gradId = `ed-g-${uid}`;
+    const gradL = `ed-l-${uid}`;
+    const gradR = `ed-r-${uid}`;
     return (
       <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
         <defs>
-          <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor={onDarkFelt ? '#F5A04C' : '#E07428'} />
-            <stop offset="54%" stopColor={onDarkFelt ? '#D66D1E' : '#B54B12'} />
-            <stop offset="100%" stopColor={onDarkFelt ? '#96420A' : '#702A06'} />
+          <linearGradient id={gradL} x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor={onDarkFelt ? '#EB8542' : '#CE6126'} />
+            <stop offset="100%" stopColor={onDarkFelt ? '#B54F17' : '#963A10'} />
+          </linearGradient>
+          <linearGradient id={gradR} x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor={onDarkFelt ? '#9A3D0E' : '#7D2D0A'} />
+            <stop offset="100%" stopColor={onDarkFelt ? '#662406' : '#4E1904'} />
           </linearGradient>
         </defs>
         <path
           d="M20 4.2 Q25 14.8 35.8 20 Q25 25.2 20 35.8 Q15 25.2 4.2 20 Q15 14.8 20 4.2 Z"
-          fill={`url(#${gradId})`}
-          stroke={onDarkFelt ? '#FCE0A2' : '#4A1B05'}
-          strokeWidth={onDarkFelt ? '1.65' : '1.45'}
+          fill={`url(#${gradL})`}
+          stroke={onDarkFelt ? '#F2D08C' : '#451805'}
+          strokeWidth={onDarkFelt ? '1.55' : '1.45'}
           strokeLinejoin="round"
         />
+        {/* Faceted right-lower bevel plane */}
         <path
-          d="M20 10.2 L29.2 20 L20 29.8 L10.8 20 Z"
-          fill="none"
-          stroke="#FCE2A0"
-          strokeWidth="1"
-          opacity="0.88"
+          d="M20 4.2 Q25 14.8 35.8 20 Q25 25.2 20 35.8 Z"
+          fill={`url(#${gradR})`}
+          opacity={onDarkFelt ? '0.5' : '0.58'}
         />
-        <circle cx="20" cy="20" r="2.6" fill="#FFF0C4" stroke="#6E2A06" strokeWidth="0.8" />
+        {/* Direct burin facet lines on lower-right bevel */}
+        <path
+          d="M22.2 21.6 L29.4 21.6 M21.4 24.4 L26.5 24.4 M20.8 27.4 L24.2 27.4 M20.4 30.4 L22.4 30.4"
+          stroke="#3A1204"
+          strokeWidth="0.68"
+          strokeLinecap="round"
+          opacity={onDarkFelt ? '0.42' : '0.5'}
+        />
+        <path
+          d="M20 9.8 Q23.8 16.4 30.2 20 Q23.8 23.6 20 30.2 Q16.2 23.6 9.8 20 Q16.2 16.4 20 9.8 Z"
+          fill="none"
+          stroke="#E5C07B"
+          strokeWidth="0.72"
+          opacity={onDarkFelt ? '0.58' : '0.62'}
+        />
+        <path d="M20 12.2 L20 27.8 M12.2 20 L27.8 20" stroke="#F6DFAC" strokeWidth="0.55" opacity="0.42" />
+        <circle cx="20" cy="20" r="1.7" fill="#D8B162" stroke="#451805" strokeWidth="0.6" />
+        <circle cx="19.5" cy="19.5" r="0.55" fill="#FFF3D2" opacity="0.82" />
       </svg>
     );
   }
@@ -505,51 +543,99 @@ export const EuchreSuitGlyph: React.FC<{
       <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
         <defs>
           <radialGradient id={gradId} cx="35%" cy="30%" r="72%">
-            <stop offset="0%" stopColor={onDarkFelt ? '#5BC4A8' : '#2C8C74'} />
-            <stop offset="55%" stopColor={onDarkFelt ? '#2B8F75' : '#185C4B'} />
-            <stop offset="100%" stopColor={onDarkFelt ? '#165545' : '#0E382D'} />
+            <stop offset="0%" stopColor={onDarkFelt ? '#4CB59A' : '#2E7B68'} />
+            <stop offset="56%" stopColor={onDarkFelt ? '#247B65' : '#184F41'} />
+            <stop offset="100%" stopColor={onDarkFelt ? '#12493B' : '#0B2B23'} />
           </radialGradient>
         </defs>
         <path
           d="M20 6 C15.8 6 12.6 9.1 12.6 13.1 C12.6 14.3 12.9 15.4 13.5 16.4 C12.5 15.9 11.4 15.6 10.2 15.6 C6.5 15.6 3.5 18.6 3.5 22.3 C3.5 26 6.5 29 10.2 29 C13.1 29 15.5 27.2 16.5 24.7 L17.3 24.7 C16.6 29.2 14.8 32.8 11.8 35.2 L28.2 35.2 C25.2 32.8 23.4 29.2 22.7 24.7 L23.5 24.7 C24.5 27.2 26.9 29 29.8 29 C33.5 29 36.5 26 36.5 22.3 C36.5 18.6 33.5 15.6 29.8 15.6 C28.6 15.6 27.5 15.9 26.5 16.4 C27.1 15.4 27.4 14.3 27.4 13.1 C27.4 9.1 24.2 6 20 6 Z"
           fill={`url(#${gradId})`}
-          stroke={onDarkFelt ? '#FCE0A2' : '#0A261E'}
-          strokeWidth={onDarkFelt ? '1.65' : '1.45'}
+          stroke={onDarkFelt ? '#F2D08C' : '#0A241D'}
+          strokeWidth={onDarkFelt ? '1.55' : '1.4'}
           strokeLinejoin="round"
         />
-        <circle cx="20" cy="13.2" r="2.1" fill="#F2D282" />
-        <circle cx="11.2" cy="22.4" r="1.9" fill="#F2D282" />
-        <circle cx="28.8" cy="22.4" r="1.9" fill="#F2D282" />
-        <circle cx="20" cy="21" r="1.6" fill="#FAF0C8" />
+        {/* Direct copperplate burin hatching across right lobes & stem */}
+        <path
+          d="M22.5 8.8 L25.4 11.5 M22 11.6 L25.2 14.5 M29.2 18.8 L33 22.1 M27 21.4 L31.8 25.3 M24.4 24 L28 27.1 M20.5 28.2 L23.8 31.6 M18.4 31.4 L22.6 34.3"
+          stroke="#061914"
+          strokeWidth="0.68"
+          strokeLinecap="round"
+          opacity={onDarkFelt ? '0.44' : '0.52'}
+        />
+        <path
+          d="M16.2 10.2 C15 11.1 14.6 12.7 15 14.3"
+          fill="none"
+          stroke="#BEE3D8"
+          strokeWidth="0.95"
+          strokeLinecap="round"
+          opacity="0.54"
+        />
+        <path
+          d="M8.6 19 C7 19.9 6.5 21.6 7 23.2"
+          fill="none"
+          stroke="#BEE3D8"
+          strokeWidth="0.9"
+          strokeLinecap="round"
+          opacity="0.48"
+        />
+        <circle cx="20" cy="20.4" r="2.05" fill="#D8B162" stroke="#0C2A22" strokeWidth="0.65" />
+        <circle cx="19.5" cy="19.8" r="0.6" fill="#FFF3D2" opacity="0.85" />
       </svg>
     );
   }
 
-  const gradId = `es-g-${uid}`;
+  const gradL = `es-l-${uid}`;
+  const gradR = `es-r-${uid}`;
   return (
     <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
       <defs>
-        <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor={onDarkFelt ? '#B87AE0' : '#7E3DA6'} />
-          <stop offset="52%" stopColor={onDarkFelt ? '#8343AB' : '#4E1E6B'} />
-          <stop offset="100%" stopColor={onDarkFelt ? '#4D2168' : '#2A0E3B'} />
+        <linearGradient id={gradL} x1="0%" y1="0%" x2="100%" y2="85%">
+          <stop offset="0%" stopColor={onDarkFelt ? '#AE72D8' : '#6D3892'} />
+          <stop offset="56%" stopColor={onDarkFelt ? '#783CA3' : '#431C60'} />
+          <stop offset="100%" stopColor={onDarkFelt ? '#481E66' : '#240B36'} />
+        </linearGradient>
+        <linearGradient id={gradR} x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stopColor="#260C38" stopOpacity="0.1" />
+          <stop offset="100%" stopColor="#160622" stopOpacity="0.55" />
         </linearGradient>
       </defs>
       <path
         d="M20 4.5 C20 4.5 33.2 15.8 33.2 23.2 C33.2 27.6 29.8 30.2 26.1 30.2 C23.8 30.2 22.1 29 21.1 27.4 C21.8 31.1 23.5 33.7 26.4 35.8 L13.6 35.8 C16.5 33.7 18.2 31.1 18.9 27.4 C17.9 29 16.2 30.2 13.9 30.2 C10.2 30.2 6.8 27.6 6.8 23.2 C6.8 15.8 20 4.5 20 4.5 Z"
-        fill={`url(#${gradId})`}
-        stroke={onDarkFelt ? '#FCE0A2' : '#1E092B'}
-        strokeWidth={onDarkFelt ? '1.65' : '1.45'}
+        fill={`url(#${gradL})`}
+        stroke={onDarkFelt ? '#F2D08C' : '#1E092B'}
+        strokeWidth={onDarkFelt ? '1.55' : '1.4'}
         strokeLinejoin="round"
       />
       <path
-        d="M20 10.6 C20 10.6 28.1 17.8 28.1 22.7 C28.1 25.1 26.4 26.6 24.4 26.6 C22.5 26.6 21.2 25.4 20 23.7 C18.8 25.4 17.5 26.6 15.6 26.6 C13.6 26.6 11.9 25.1 11.9 22.7 C11.9 17.8 20 10.6 20 10.6 Z"
-        fill="none"
-        stroke="#F0CE82"
-        strokeWidth="0.95"
-        opacity={onDarkFelt ? '0.68' : '0.88'}
+        d="M20 5 C20 5 33 15.8 33 23.2 C33 27.4 29.6 30 26 30 C23.8 30 22.1 28.8 21.1 27.2 L20 27.2 Z"
+        fill={`url(#${gradR})`}
       />
-      <circle cx="20" cy="20.2" r="2.1" fill="#F8DC98" />
+      {/* Direct copperplate burin lines across right lobe & foot */}
+      <path
+        d="M21.8 11.4 L25 14.2 M21.8 15 L28 20 M21.8 18.6 L30.8 25.2 M22.2 22.4 L28.2 27.8 M19 30.4 L23.5 34"
+        stroke="#160521"
+        strokeWidth="0.68"
+        strokeLinecap="round"
+        opacity={onDarkFelt ? '0.45' : '0.54'}
+      />
+      <path
+        d="M18.2 9.4 C15.2 12.6 10.2 18 9.7 22.4"
+        fill="none"
+        stroke="#DFCBEF"
+        strokeWidth="0.95"
+        strokeLinecap="round"
+        opacity="0.54"
+      />
+      <path
+        d="M20 10.8 L20 26.2"
+        stroke="#E0C384"
+        strokeWidth="0.95"
+        strokeLinecap="round"
+        opacity="0.72"
+      />
+      <circle cx="20" cy="20.6" r="1.9" fill="#D8B162" stroke="#1E092B" strokeWidth="0.6" />
+      <circle cx="19.5" cy="20.1" r="0.58" fill="#FFF3D2" opacity="0.85" />
     </svg>
   );
 };
@@ -1289,32 +1375,60 @@ export const SpanishSuitGlyph: React.FC<{ suit: string; className?: string }> = 
       <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
         <defs>
           <radialGradient id={coinGrad} cx="35%" cy="30%" r="72%">
-            <stop offset="0%" stopColor="#F5D783" />
-            <stop offset="48%" stopColor="#D4A034" />
-            <stop offset="100%" stopColor="#8A5C12" />
+            <stop offset="0%" stopColor="#F3D47D" />
+            <stop offset="50%" stopColor="#CF9B2E" />
+            <stop offset="100%" stopColor="#855711" />
           </radialGradient>
           <linearGradient id={starGrad} x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#FFF8E2" />
-            <stop offset="100%" stopColor="#E6C26D" />
+            <stop offset="0%" stopColor="#EED078" />
+            <stop offset="100%" stopColor="#BD8B27" />
           </linearGradient>
         </defs>
-        <circle cx="32" cy="32" r="22.5" fill={`url(#${coinGrad})`} stroke="#452B07" strokeWidth="2.3" />
+        <circle cx="32" cy="32" r="22.5" fill={`url(#${coinGrad})`} stroke="#452B07" strokeWidth="2.2" />
         {/* Milled coin rim notches */}
-        <circle cx="32" cy="32" r="19.8" fill="none" stroke="#6E4A0E" strokeWidth="1.2" strokeDasharray="1.8 2.1" opacity="0.65" />
-        <circle cx="32" cy="32" r="17" fill="none" stroke="#FAF2D4" strokeWidth="1.2" strokeDasharray="2.5 2" />
-        <circle cx="32" cy="32" r="12.2" fill="rgba(110,72,14,0.14)" stroke="#4D330C" strokeWidth="0.9" />
-        {/* Subtle engraved rays inside recessed disc */}
+        <circle cx="32" cy="32" r="19.8" fill="none" stroke="#6E4A0E" strokeWidth="1.15" strokeDasharray="1.8 2.1" opacity="0.6" />
+        <circle cx="32" cy="32" r="17" fill="none" stroke="#F4DF9B" strokeWidth="1.05" strokeDasharray="2.4 2" opacity="0.72" />
+        <circle cx="32" cy="32" r="13.2" fill="rgba(104,67,12,0.24)" stroke="#5A3C0E" strokeWidth="0.95" />
+        {/* Chased die-struck burin lines inside recessed field */}
         <path
-          d="M23 23 L41 41 M21 29 L35 43 M29 21 L43 35"
-          stroke="#5A3908"
-          strokeWidth="0.65"
-          opacity="0.32"
+          d="M22.5 22.5 L41.5 41.5 M20.5 28.5 L35.5 43.5 M28.5 20.5 L43.5 35.5 M24 38 L38 24"
+          stroke="#4F3208"
+          strokeWidth="0.6"
+          opacity="0.34"
         />
-        {/* Classic six-pointed star (hexagram) */}
-        <polygon points="32,16.5 45.4,39.75 18.6,39.75" fill={`url(#${starGrad})`} stroke="#4D330C" strokeWidth="1.2" strokeLinejoin="round" />
-        <polygon points="32,47.5 45.4,24.25 18.6,24.25" fill={`url(#${starGrad})`} stroke="#4D330C" strokeWidth="1.2" strokeLinejoin="round" />
-        <circle cx="32" cy="32" r="2.7" fill={`url(#${coinGrad})`} stroke="#4D330C" strokeWidth="0.95" />
-        <circle cx="31.2" cy="31.2" r="0.85" fill="#FFF8E2" opacity="0.88" />
+        {/* Subtly struck six-pointed star in gold relief */}
+        <polygon
+          points="32,17.2 44.8,39.4 19.2,39.4"
+          fill={`url(#${starGrad})`}
+          stroke="#5C3D0E"
+          strokeWidth="0.9"
+          strokeLinejoin="round"
+          opacity="0.92"
+        />
+        <polygon
+          points="32,46.8 44.8,24.6 19.2,24.6"
+          fill={`url(#${starGrad})`}
+          stroke="#5C3D0E"
+          strokeWidth="0.9"
+          strokeLinejoin="round"
+          opacity="0.92"
+        />
+        <polygon
+          points="32,20.8 41.7,37.6 22.3,37.6"
+          fill="none"
+          stroke="#F8E6AC"
+          strokeWidth="0.6"
+          opacity="0.58"
+        />
+        <polygon
+          points="32,43.2 41.7,26.4 22.3,26.4"
+          fill="none"
+          stroke="#F8E6AC"
+          strokeWidth="0.6"
+          opacity="0.58"
+        />
+        <circle cx="32" cy="32" r="2.4" fill={`url(#${coinGrad})`} stroke="#5C3D0E" strokeWidth="0.85" />
+        <circle cx="31.3" cy="31.3" r="0.7" fill="#FBECC0" opacity="0.78" />
       </svg>
     );
   }
@@ -1370,7 +1484,7 @@ export const SpanishSuitGlyph: React.FC<{ suit: string; className?: string }> = 
       <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
         <defs>
           <linearGradient id={bladeL} x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#9DB8DC" />
+            <stop offset="0%" stopColor="#A2BDE0" />
             <stop offset="100%" stopColor="#3B629B" />
           </linearGradient>
           <linearGradient id={bladeR} x1="0%" y1="0%" x2="100%" y2="0%">
@@ -1383,55 +1497,118 @@ export const SpanishSuitGlyph: React.FC<{ suit: string; className?: string }> = 
             <stop offset="100%" stopColor="#7C5214" />
           </linearGradient>
         </defs>
-        {/* Two-tone beveled forged steel blade */}
-        <path d="M32 6 L32 40 H25.5 Z" fill={`url(#${bladeL})`} />
-        <path d="M32 6 L38.5 40 H32 Z" fill={`url(#${bladeR})`} />
-        <path d="M32 6 L38.5 40 H25.5 Z" fill="none" stroke="#11223B" strokeWidth="2.1" strokeLinejoin="round" />
-        <line x1="32" y1="10" x2="32" y2="39" stroke="#E9F2FC" strokeWidth="1.45" />
-        <path d="M29 22 L31.2 21 M28.3 29 L31.2 28 M32.8 25 L35.4 26 M32.8 32 L36.1 33" stroke="#11223B" strokeWidth="0.7" opacity="0.45" />
-        <rect x="17" y="40" width="30" height="5" rx="2.2" fill={`url(#${goldGrad})`} stroke="#11223B" strokeWidth="1.7" />
-        <rect x="28.8" y="45" width="6.4" height="8.5" fill="#4E3120" stroke="#11223B" strokeWidth="1.4" />
-        <path d="M29 47 L35 48.8 M29 50.2 L35 52" stroke="#C89B54" strokeWidth="0.85" opacity="0.7" />
-        <circle cx="32" cy="56.2" r="3.9" fill={`url(#${goldGrad})`} stroke="#11223B" strokeWidth="1.5" />
+        {/* Iberian leaf-profile forged Toledo broadblade */}
+        <path d="M32 5.5 C30 14 27 23.5 26 37.5 H32 Z" fill={`url(#${bladeL})`} />
+        <path d="M32 5.5 C34 14 37 23.5 38 37.5 H32 Z" fill={`url(#${bladeR})`} />
+        <path
+          d="M32 5.5 C34 14 37 23.5 38 37.5 H26 C27 23.5 30 14 32 5.5 Z"
+          fill="none"
+          stroke="#11223B"
+          strokeWidth="2.05"
+          strokeLinejoin="round"
+        />
+        <line x1="32" y1="9.5" x2="32" y2="36.5" stroke="#E9F2FC" strokeWidth="1.4" />
+        <path
+          d="M28.6 21.5 L31.2 20.5 M27.8 28.5 L31.2 27.5 M32.8 24.5 L35.6 25.5 M32.8 31.5 L36.4 32.5"
+          stroke="#11223B"
+          strokeWidth="0.7"
+          opacity="0.46"
+        />
+        {/* Swept upturned Toledo quillons & chased shell guard */}
+        <path
+          d="M15.2 33.8 C17.5 38.2 23.5 39.2 32 39.2 C40.5 39.2 46.5 38.2 48.8 33.8 C48.4 39.8 41.5 42.5 32 42.5 C22.5 42.5 15.6 39.8 15.2 33.8 Z"
+          fill={`url(#${goldGrad})`}
+          stroke="#11223B"
+          strokeWidth="1.6"
+          strokeLinejoin="round"
+        />
+        <circle cx="15.2" cy="33.5" r="1.9" fill={`url(#${goldGrad})`} stroke="#11223B" strokeWidth="1.1" />
+        <circle cx="48.8" cy="33.5" r="1.9" fill={`url(#${goldGrad})`} stroke="#11223B" strokeWidth="1.1" />
+        <path
+          d="M25.2 39 Q32 35 38.8 39 Q35.8 43.2 32 43.2 Q28.2 43.2 25.2 39 Z"
+          fill={`url(#${goldGrad})`}
+          stroke="#11223B"
+          strokeWidth="1.3"
+        />
+        <rect x="29.2" y="43.2" width="5.6" height="8.8" fill="#4E3120" stroke="#11223B" strokeWidth="1.4" />
+        <path d="M29.4 45.4 L34.6 47.2 M29.4 48.8 L34.6 50.6" stroke="#C89B54" strokeWidth="0.85" opacity="0.72" />
+        {/* Faceted teardrop Spanish pommel */}
+        <path
+          d="M32 51.8 L35.6 55.6 L32 60.2 L28.4 55.6 Z"
+          fill={`url(#${goldGrad})`}
+          stroke="#11223B"
+          strokeWidth="1.45"
+          strokeLinejoin="round"
+        />
       </svg>
     );
   }
 
   const woodGrad = `ba-w-${uid}`;
-  const goldGrad = `ba-g-${uid}`;
+  const knotGrad = `ba-k-${uid}`;
+  const leafGrad = `ba-l-${uid}`;
   return (
     <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
       <defs>
         <linearGradient id={woodGrad} x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stopColor="#14442C" />
-          <stop offset="36%" stopColor="#3B875F" />
-          <stop offset="72%" stopColor="#216243" />
-          <stop offset="100%" stopColor="#0D2C1D" />
+          <stop offset="0%" stopColor="#123C27" />
+          <stop offset="36%" stopColor="#357B56" />
+          <stop offset="72%" stopColor="#1E583B" />
+          <stop offset="100%" stopColor="#0C281A" />
         </linearGradient>
-        <linearGradient id={goldGrad} x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stopColor="#9A6E24" />
-          <stop offset="50%" stopColor="#F0CE7C" />
-          <stop offset="100%" stopColor="#7C5214" />
+        <linearGradient id={knotGrad} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#EAC674" />
+          <stop offset="100%" stopColor="#A97926" />
+        </linearGradient>
+        <linearGradient id={leafGrad} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#4E9E71" />
+          <stop offset="100%" stopColor="#194F33" />
         </linearGradient>
       </defs>
-      <path d="M26 23 L16 18 M38 29 L48 24 M25 38 L15 33 M39 42 L48 38" stroke="#0D281A" strokeWidth="2.9" strokeLinecap="round" />
-      <path d="M26 23 L16 18 M38 29 L48 24 M25 38 L15 33 M39 42 L48 38" stroke="#3D875F" strokeWidth="1.1" strokeLinecap="round" />
-      {/* Tiny budding olive leaves */}
-      <path d="M16 18 C13 15 11 18 14 21 Z" fill="#4B9A6D" stroke="#0E2C1D" strokeWidth="0.9" />
-      <path d="M48 24 C51 21 53 24 50 27 Z" fill="#4B9A6D" stroke="#0E2C1D" strokeWidth="0.9" />
+      {/* Tapered curved side shoots & crisp pointed olive leaves */}
+      <path d="M27.2 22.8 Q21 20.5 16.5 16.5 Q21.5 17.8 27.6 19.6 Z" fill={`url(#${woodGrad})`} stroke="#0C2618" strokeWidth="1.4" strokeLinejoin="round" />
+      <path d="M16.5 16.5 C12 13.2 10 17.8 14.5 20.4 C16.8 19.6 17.5 17.8 16.5 16.5 Z" fill={`url(#${leafGrad})`} stroke="#0D2A1B" strokeWidth="1.1" strokeLinejoin="round" />
+      <path d="M14 17.5 L16.2 16.8" stroke="#9ED8B8" strokeWidth="0.65" opacity="0.7" strokeLinecap="round" />
+
+      <path d="M36.8 28.8 Q43 26.2 47.5 21.8 Q42.5 23.4 36.4 25.5 Z" fill={`url(#${woodGrad})`} stroke="#0C2618" strokeWidth="1.4" strokeLinejoin="round" />
+      <path d="M47.5 21.8 C52 18.6 54 23.2 49.5 25.8 C47.2 25 46.5 23.2 47.5 21.8 Z" fill={`url(#${leafGrad})`} stroke="#0D2A1B" strokeWidth="1.1" strokeLinejoin="round" />
+      <path d="M50 22.8 L47.8 22.1" stroke="#9ED8B8" strokeWidth="0.65" opacity="0.7" strokeLinecap="round" />
+
+      <path d="M28 38.2 Q22 36 17.8 32.2 Q22.5 33.4 28.4 35.2 Z" fill={`url(#${woodGrad})`} stroke="#0C2618" strokeWidth="1.35" strokeLinejoin="round" />
+      <path d="M17.8 32.2 C13.5 29.2 11.8 33.6 16 36 C18.2 35.2 18.8 33.5 17.8 32.2 Z" fill={`url(#${leafGrad})`} stroke="#0D2A1B" strokeWidth="1.05" strokeLinejoin="round" />
+      <path d="M15.4 33.2 L17.5 32.5" stroke="#9ED8B8" strokeWidth="0.6" opacity="0.68" strokeLinecap="round" />
+
+      {/* Gnarled tapered oakwood cudgel body: rounded crown -> knotted head -> slim wrist -> knobbed pommel */}
       <path
-        d="M27 12 C27 8.5 37 8.5 37 12 L40.5 50 C40.5 54 23.5 54 23.5 50 Z"
+        d="M27.5 10.5 C27.5 6.8 36.5 6.8 36.5 10.5 C37 15.5 38.2 20 37.4 24 C38.6 26.2 38.5 29.5 36.8 32 C36 37 35 42.5 34.5 49.5 C36.2 51 36.6 54.5 32 55.2 C27.4 54.5 27.8 51 29.5 49.5 C29 42.5 28 37 27.2 32 C25.5 29.5 25.4 26.2 26.6 24 C25.8 20 27 15.5 27.5 10.5 Z"
         fill={`url(#${woodGrad})`}
-        stroke="#0D2B1C"
-        strokeWidth="2.2"
+        stroke="#0C2618"
+        strokeWidth="2.15"
+        strokeLinejoin="round"
       />
-      {/* Bark grain burin lines */}
-      <path d="M29 14 L27.5 49 M32.5 13 L33.5 50 M36 16 L37.8 48" stroke="#0E2C1D" strokeWidth="0.85" opacity="0.48" />
-      <line x1="31" y1="14" x2="30.5" y2="48" stroke="#C5DFCF" strokeWidth="1" opacity="0.52" />
-      <rect x="25.5" y="13.5" width="13" height="2.4" rx="1" fill={`url(#${goldGrad})`} stroke="#0E2C1D" strokeWidth="0.7" />
-      <rect x="23.8" y="47" width="16.4" height="2.6" rx="1" fill={`url(#${goldGrad})`} stroke="#0E2C1D" strokeWidth="0.7" />
-      <ellipse cx="32" cy="24" rx="2.6" ry="2.2" fill="#D5A63E" stroke="#0F3020" strokeWidth="0.9" />
-      <ellipse cx="32" cy="37" rx="2.8" ry="2.3" fill="#D5A63E" stroke="#0F3020" strokeWidth="0.9" />
+      {/* Bark grain burin lines & shaded right-side hatching */}
+      <path
+        d="M29.4 12.5 Q28 24 30.2 36 Q30.8 43 30.6 49.2 M34.4 13 Q35.8 22 33.6 34 Q33 42 33.4 49"
+        fill="none"
+        stroke="#092014"
+        strokeWidth="0.85"
+        opacity="0.52"
+      />
+      <path
+        d="M34.2 15.5 L36.5 16.8 M34.4 20 L37 21.5 M33.5 35.5 L35.8 36.8 M32.6 40.5 L35 41.6 M32.2 45 L34.4 46"
+        stroke="#081C11"
+        strokeWidth="0.7"
+        strokeLinecap="round"
+        opacity="0.45"
+      />
+      {/* Upper-left woodcut highlight along club head */}
+      <path d="M29 12.2 C28.4 17 28.2 21 28.8 24" fill="none" stroke="#BEE0CA" strokeWidth="1.15" strokeLinecap="round" opacity="0.55" />
+      {/* Asymmetrical cut branch-scar heartwood knots anchored near side burls */}
+      <ellipse cx="30.3" cy="20.6" rx="2.1" ry="2.6" transform="rotate(-14 30.3 20.6)" fill={`url(#${knotGrad})`} stroke="#0C2618" strokeWidth="0.85" />
+      <circle cx="30.3" cy="20.6" r="0.75" fill="#7D5214" opacity="0.72" />
+      <ellipse cx="34.1" cy="28.2" rx="1.9" ry="2.4" transform="rotate(14 34.1 28.2)" fill={`url(#${knotGrad})`} stroke="#0C2618" strokeWidth="0.85" />
+      <circle cx="34.1" cy="28.2" r="0.7" fill="#7D5214" opacity="0.72" />
+      <ellipse cx="30.5" cy="36.8" rx="1.6" ry="2" transform="rotate(-10 30.5 36.8)" fill={`url(#${knotGrad})`} stroke="#0C2618" strokeWidth="0.8" />
     </svg>
   );
 };

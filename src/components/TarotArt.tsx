@@ -369,7 +369,7 @@ const TAROT_PIP_LAYOUTS: Record<number, Array<[number, number, boolean]>> = {
   ],
 };
 
-/** Hand-engraved woodcut Minor Arcana suit emblem with beveled gradients, crosshatch fills and gilt highlights */
+/** Hand-engraved woodcut Minor Arcana suit emblem with beveled gradients, burin hatching and gilt highlights */
 export const TarotSuitEmblem: React.FC<{ suit: string; className?: string }> = ({
   suit,
   className = 'h-7 w-7',
@@ -394,28 +394,51 @@ export const TarotSuitEmblem: React.FC<{ suit: string; className?: string }> = (
             <stop offset="100%" stopColor="#7A5214" />
           </linearGradient>
         </defs>
+        {/* Flared tulip-bell cobalt chalice */}
         <path
-          d="M15 13 H49 C49 30 40 38 32 39 C24 38 15 30 15 13 Z"
+          d="M12.5 11.5 Q16.5 15.5 17 21.5 C17.6 31.8 24.5 38.5 32 39.5 C39.5 38.5 46.4 31.8 47 21.5 Q47.5 15.5 51.5 11.5 Z"
           fill={`url(#${bowlGrad})`}
           stroke="#111F38"
-          strokeWidth="2.3"
+          strokeWidth="2.2"
           strokeLinejoin="round"
         />
         {/* Direct burin shading lines on right curve of chalice */}
         <path
-          d="M34 18.5 H46.5 M34.5 23 H45.2 M34 27.5 H43.4 M33.2 32 H40"
-          stroke="#0C172B"
+          d="M37 17.5 H46.8 M37.5 22 H45.8 M36.8 26.5 H44.2 M34.5 31 H41.2"
+          stroke="#0B1528"
           strokeWidth="0.72"
           strokeLinecap="round"
-          opacity="0.4"
+          opacity="0.45"
         />
-        <rect x="14.2" y="11.5" width="35.6" height="4" rx="1.6" fill={`url(#${goldGrad})`} stroke="#111F38" strokeWidth="1.4" />
-        <path d="M21 20.5 C21 27.5 24 32.5 28 34.5" fill="none" stroke="#DDE8F7" strokeWidth="1.45" strokeLinecap="round" opacity="0.68" />
-        <path d="M22 22 H42 M24 27.5 H40" stroke="#E7C983" strokeWidth="0.85" opacity="0.45" />
-        <path d="M29 38.5 H35 V48 H29 Z" fill={`url(#${goldGrad})`} stroke="#111F38" strokeWidth="1.8" />
-        <ellipse cx="32" cy="42.5" rx="5.2" ry="2.1" fill={`url(#${goldGrad})`} stroke="#111F38" strokeWidth="1.3" />
-        <path d="M18 52 H46 L41 47 H23 Z" fill={`url(#${goldGrad})`} stroke="#111F38" strokeWidth="1.9" strokeLinejoin="round" />
-        <path d="M25 10 Q32 3.5 39 10" fill="none" stroke="#9E7324" strokeWidth="1.9" strokeLinecap="round" />
+        <path
+          d="M13 11.5 H51 Q49.8 14.5 47.6 15 H16.4 Q14.2 14.5 13 11.5 Z"
+          fill={`url(#${goldGrad})`}
+          stroke="#111F38"
+          strokeWidth="1.45"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M20.2 19 C20.4 27 23.6 32.5 27.6 35.2"
+          fill="none"
+          stroke="#DDE8F7"
+          strokeWidth="1.35"
+          strokeLinecap="round"
+          opacity="0.65"
+        />
+        {/* Engraved gilt crescent moon emblem incised on bowl */}
+        <path
+          d="M34.2 21.2 A5.2 5.2 0 1 0 34.2 30.8 A4.1 4.1 0 1 1 34.2 21.2 Z"
+          fill="#F0CE7E"
+          stroke="#111F38"
+          strokeWidth="0.7"
+          opacity="0.92"
+        />
+        <circle cx="35.6" cy="26" r="1.05" fill="#F6DFA0" opacity="0.85" />
+        {/* Turned stem, knop & tiered chalice base */}
+        <path d="M29.2 39 H34.8 V48.5 H29.2 Z" fill={`url(#${goldGrad})`} stroke="#111F38" strokeWidth="1.75" />
+        <ellipse cx="32" cy="43" rx="5.5" ry="2.1" fill={`url(#${goldGrad})`} stroke="#111F38" strokeWidth="1.3" />
+        <path d="M17.5 53.5 H46.5 L41.2 48 H22.8 Z" fill={`url(#${goldGrad})`} stroke="#111F38" strokeWidth="1.85" strokeLinejoin="round" />
+        <line x1="21.5" y1="50.8" x2="42.5" y2="50.8" stroke="#6E4C14" strokeWidth="0.75" opacity="0.55" />
       </svg>
     );
   }
@@ -423,34 +446,80 @@ export const TarotSuitEmblem: React.FC<{ suit: string; className?: string }> = (
   if (suit === 'Wands') {
     const woodGrad = `tw-w-${uid}`;
     const leafGrad = `tw-l-${uid}`;
+    const flameGrad = `tw-f-${uid}`;
+    const goldGrad = `tw-g-${uid}`;
     return (
       <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
         <defs>
           <linearGradient id={woodGrad} x1="0%" y1="0%" x2="100%" y2="0%">
             <stop offset="0%" stopColor="#5C350B" />
-            <stop offset="38%" stopColor="#B87A2A" />
+            <stop offset="38%" stopColor="#BF802C" />
             <stop offset="72%" stopColor="#7C4D14" />
-            <stop offset="100%" stopColor="#422507" />
+            <stop offset="100%" stopColor="#402307" />
           </linearGradient>
           <linearGradient id={leafGrad} x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#3B9368" />
+            <stop offset="0%" stopColor="#439D6F" />
             <stop offset="100%" stopColor="#144930" />
           </linearGradient>
+          <linearGradient id={flameGrad} x1="0%" y1="100%" x2="0%" y2="0%">
+            <stop offset="0%" stopColor="#9A1F1B" />
+            <stop offset="55%" stopColor="#CE392E" />
+            <stop offset="100%" stopColor="#E6683C" />
+          </linearGradient>
+          <linearGradient id={goldGrad} x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#946A20" />
+            <stop offset="45%" stopColor="#F2D180" />
+            <stop offset="100%" stopColor="#7A5214" />
+          </linearGradient>
         </defs>
-        <path d="M35 20 Q43 16 46 11 M29 31 Q20 27 17 22 M35 42 Q43 39 47 34" stroke="#2C1D0D" strokeWidth="2.4" fill="none" strokeLinecap="round" />
-        <path d="M46 11 C49.5 11.5 50.5 17 44 17.5 C42 15 43 11.8 46 11 Z" fill={`url(#${leafGrad})`} stroke="#0F3020" strokeWidth="1.2" />
-        <path d="M17 22 C13.5 22.5 12.5 28 19 28.5 C21 26 20 22.8 17 22 Z" fill={`url(#${leafGrad})`} stroke="#0F3020" strokeWidth="1.2" />
-        <path d="M47 34 C50.5 34.5 51.5 40 45 40.5 C43 38 44 34.8 47 34 Z" fill={`url(#${leafGrad})`} stroke="#0F3020" strokeWidth="1.2" />
+        {/* Sprouted bay shoots with tapered wood twigs & crisp veined leaves */}
+        <path d="M35.5 24.4 Q42.5 21.8 47.8 16.2 Q41.5 19.6 35.5 21.4 Z" fill={`url(#${woodGrad})`} stroke="#2C1D0D" strokeWidth="1.25" strokeLinejoin="round" />
+        <path d="M47.8 15.2 C53 15.7 53.5 23.2 44.8 22.9 C42.6 19.7 44.2 15.7 47.8 15.2 Z" fill={`url(#${leafGrad})`} stroke="#0F3020" strokeWidth="1.25" strokeLinejoin="round" />
+        <path d="M45 20.9 L49 17.2" stroke="#9AD6B6" strokeWidth="0.7" opacity="0.75" strokeLinecap="round" />
+
+        <path d="M28.5 33.4 Q20.5 30.2 15.7 24.2 Q21.5 27.6 28.5 30.4 Z" fill={`url(#${woodGrad})`} stroke="#2C1D0D" strokeWidth="1.25" strokeLinejoin="round" />
+        <path d="M15.7 23.2 C10.5 23.7 10 31.2 18.7 30.9 C20.9 27.7 19.3 23.7 15.7 23.2 Z" fill={`url(#${leafGrad})`} stroke="#0F3020" strokeWidth="1.25" strokeLinejoin="round" />
+        <path d="M18.5 28.9 L14.5 25.2" stroke="#9AD6B6" strokeWidth="0.7" opacity="0.75" strokeLinecap="round" />
+
+        <path d="M35.5 43.4 Q43 40.6 48.3 35 Q42 38.4 35.5 40.4 Z" fill={`url(#${woodGrad})`} stroke="#2C1D0D" strokeWidth="1.25" strokeLinejoin="round" />
+        <path d="M48.3 34 C53.5 34.5 54 42 45.3 41.7 C43.1 38.5 44.7 34.5 48.3 34 Z" fill={`url(#${leafGrad})`} stroke="#0F3020" strokeWidth="1.25" strokeLinejoin="round" />
+        <path d="M45.5 39.7 L49.5 36" stroke="#9AD6B6" strokeWidth="0.7" opacity="0.75" strokeLinecap="round" />
+
+        {/* Heraldic tri-tongued flame crown */}
         <path
-          d="M29 10 C29 7 35 7 35 10 L36 53 C36 56 28 56 28 53 Z"
+          d="M27.2 16.8 C24.2 13 25.2 8.2 28.2 6.8 C28.2 9.4 29.6 10.6 30.2 9.2 C30.8 6.4 31.8 4.4 32 3.8 C32.2 4.4 33.2 6.4 33.8 9.2 C34.4 10.6 35.8 9.4 35.8 6.8 C38.8 8.2 39.8 13 36.8 16.8 Z"
+          fill={`url(#${flameGrad})`}
+          stroke="#2C1D0D"
+          strokeWidth="1.35"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M29.6 16.2 C28.5 13.5 30.2 10.6 32 8.8 C33.8 10.6 35.5 13.5 34.4 16.2 Z"
+          fill="#F5D37B"
+          stroke="#6A2010"
+          strokeWidth="0.65"
+        />
+
+        {/* Stout tapered hazel staff */}
+        <path
+          d="M28 17.5 C28 15.5 36 15.5 36 17.5 L35.2 54.5 C35.2 57.5 28.8 57.5 28.8 54.5 Z"
           fill={`url(#${woodGrad})`}
           stroke="#2C1D0D"
-          strokeWidth="2.1"
+          strokeWidth="2.15"
+          strokeLinejoin="round"
         />
-        <path d="M30.5 13 L30.2 50 M33.8 15 L34.2 49" stroke="#2C1D0D" strokeWidth="0.7" opacity="0.45" />
-        <line x1="31.4" y1="12" x2="31.2" y2="51" stroke="#F0D89E" strokeWidth="1.1" opacity="0.62" />
-        <path d="M29 10 L32 3.2 L35 10 Z" fill="#C42E30" stroke="#2C1D0D" strokeWidth="1.2" strokeLinejoin="round" />
-        <circle cx="32" cy="7.5" r="1.1" fill="#F6D88C" opacity="0.88" />
+        {/* Bark grain burin hatching */}
+        <path
+          d="M30 20 L29.8 51.5 M33.6 20.5 L33.8 51 M32.8 26 L35.2 27.2 M32.8 34.5 L35 35.6 M32.6 43 L34.8 44"
+          stroke="#2C1D0D"
+          strokeWidth="0.72"
+          strokeLinecap="round"
+          opacity="0.48"
+        />
+        <line x1="30.8" y1="20" x2="30.6" y2="51.5" stroke="#F0D89E" strokeWidth="1.15" opacity="0.64" />
+        {/* Brass collar ferrule & base cap */}
+        <rect x="27.2" y="16" width="9.6" height="3" rx="1.2" fill={`url(#${goldGrad})`} stroke="#2C1D0D" strokeWidth="1.15" />
+        <rect x="28" y="51.5" width="8" height="3.2" rx="1.2" fill={`url(#${goldGrad})`} stroke="#2C1D0D" strokeWidth="1.1" />
       </svg>
     );
   }
@@ -463,12 +532,12 @@ export const TarotSuitEmblem: React.FC<{ suit: string; className?: string }> = (
       <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
         <defs>
           <linearGradient id={bladeL} x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#94A8BF" />
-            <stop offset="100%" stopColor="#43566E" />
+            <stop offset="0%" stopColor="#9DB3CA" />
+            <stop offset="100%" stopColor="#465A73" />
           </linearGradient>
           <linearGradient id={bladeR} x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#2A394C" />
-            <stop offset="100%" stopColor="#141C26" />
+            <stop offset="0%" stopColor="#2B3B4F" />
+            <stop offset="100%" stopColor="#141D28" />
           </linearGradient>
           <linearGradient id={goldGrad} x1="0%" y1="0%" x2="100%" y2="0%">
             <stop offset="0%" stopColor="#946A20" />
@@ -476,15 +545,56 @@ export const TarotSuitEmblem: React.FC<{ suit: string; className?: string }> = (
             <stop offset="100%" stopColor="#7A5214" />
           </linearGradient>
         </defs>
-        <path d="M32 6 L32 40 H26 Z" fill={`url(#${bladeL})`} />
-        <path d="M32 6 L38 40 H32 Z" fill={`url(#${bladeR})`} />
-        <path d="M32 6 L38 40 H26 Z" fill="none" stroke="#121922" strokeWidth="2.1" strokeLinejoin="round" />
-        <line x1="32" y1="10" x2="32" y2="39" stroke="#EDF4FC" strokeWidth="1.5" />
-        <path d="M29.2 22 L31.2 21.2 M28.5 29.5 L31.2 28.5 M32.8 25 L35.2 26" stroke="#121922" strokeWidth="0.7" opacity="0.4" />
-        <path d="M16.5 41 Q32 35.5 47.5 41 L46.2 44.5 Q32 39.8 17.8 44.5 Z" fill={`url(#${goldGrad})`} stroke="#121922" strokeWidth="1.6" strokeLinejoin="round" />
-        <rect x="28.8" y="43" width="6.4" height="9.8" rx="1" fill="#4A3222" stroke="#121922" strokeWidth="1.5" />
-        <path d="M29 45.5 L35 47.5 M29 49 L35 51" stroke="#C89B54" strokeWidth="0.85" opacity="0.72" />
-        <circle cx="32" cy="55.8" r="3.8" fill={`url(#${goldGrad})`} stroke="#121922" strokeWidth="1.6" />
+        {/* Architectural diamond-section straight longsword blade */}
+        <path d="M32 4.5 L28.2 11.2 L27.4 39 H32 Z" fill={`url(#${bladeL})`} />
+        <path d="M32 4.5 L35.8 11.2 L36.6 39 H32 Z" fill={`url(#${bladeR})`} />
+        <path
+          d="M32 4.5 L35.8 11.2 L36.6 39 H27.4 L28.2 11.2 Z"
+          fill="none"
+          stroke="#121922"
+          strokeWidth="2.05"
+          strokeLinejoin="round"
+        />
+        <line x1="32" y1="7.5" x2="32" y2="38.5" stroke="#EDF4FC" strokeWidth="1.45" />
+        <path
+          d="M28.8 17 L31.2 17 M28.6 23 L31.2 23 M32.8 20 L35.4 20 M32.8 26 L35.4 26"
+          stroke="#121922"
+          strokeWidth="0.68"
+          opacity="0.42"
+        />
+        {/* Celestial 4-point star mark at the ricasso */}
+        <path
+          d="M32 29.8 L32.9 32.3 L35.4 33.2 L32.9 34.1 L32 36.6 L31.1 34.1 L28.6 33.2 L31.1 32.3 Z"
+          fill="#F0CE7E"
+          stroke="#121922"
+          strokeWidth="0.55"
+        />
+        {/* True straight cruciform crossguard with diamond finials */}
+        <path
+          d="M12.2 40.8 L15.5 38.4 L17.8 39.2 H46.2 L48.5 38.4 L51.8 40.8 L48.5 43.2 L46.2 42.4 H17.8 L15.5 43.2 Z"
+          fill={`url(#${goldGrad})`}
+          stroke="#121922"
+          strokeWidth="1.55"
+          strokeLinejoin="round"
+        />
+        <polygon
+          points="32,37.2 35.8,40.8 32,44.4 28.2,40.8"
+          fill={`url(#${goldGrad})`}
+          stroke="#121922"
+          strokeWidth="1.25"
+          strokeLinejoin="round"
+        />
+        <rect x="29.4" y="43.8" width="5.2" height="9" rx="0.8" fill="#4A3222" stroke="#121922" strokeWidth="1.4" />
+        <path d="M29.6 46 L34.4 47.8 M29.6 49.4 L34.4 51.2" stroke="#C89B54" strokeWidth="0.82" opacity="0.72" />
+        {/* Faceted octagonal pommel */}
+        <polygon
+          points="30,52.8 34,52.8 36.2,55.5 34,59.2 30,59.2 27.8,55.5"
+          fill={`url(#${goldGrad})`}
+          stroke="#121922"
+          strokeWidth="1.5"
+          strokeLinejoin="round"
+        />
+        <circle cx="32" cy="56" r="1.15" fill="#121922" opacity="0.55" />
       </svg>
     );
   }
@@ -505,18 +615,32 @@ export const TarotSuitEmblem: React.FC<{ suit: string; className?: string }> = (
           <stop offset="100%" stopColor="#0C2E20" />
         </radialGradient>
       </defs>
-      <circle cx="32" cy="32" r="22.5" fill={`url(#${coinGrad})`} stroke="#123124" strokeWidth="2.3" />
+      <circle cx="32" cy="32" r="22.5" fill={`url(#${coinGrad})`} stroke="#123124" strokeWidth="2.25" />
       <circle cx="32" cy="32" r="20" fill="none" stroke="#68470F" strokeWidth="1" strokeDasharray="1.8 2" opacity="0.55" />
-      <circle cx="32" cy="32" r="18" fill={`url(#${innerGrad})`} stroke="#F5E3B3" strokeWidth="1.2" strokeDasharray="2.5 2" />
+      <circle cx="32" cy="32" r="18" fill={`url(#${innerGrad})`} stroke="#F5E3B3" strokeWidth="1.15" strokeDasharray="2.5 2" />
+      {/* Subtle radial engraving ticks inside emerald disc */}
+      <path
+        d="M21 21 L25 25 M43 21 L39 25 M21 43 L25 39 M43 43 L39 39"
+        stroke="#0A2418"
+        strokeWidth="0.7"
+        opacity="0.5"
+      />
       <polygon
         points="32,14 36.8,26.8 49.5,27.7 39.7,35.9 42.8,48.3 32,41.6 21.2,48.3 24.3,35.9 14.5,27.7 27.2,26.8"
         fill={`url(#${coinGrad})`}
         stroke="#0F2A1E"
-        strokeWidth="1.65"
+        strokeWidth="1.6"
         strokeLinejoin="round"
       />
-      <circle cx="32" cy="32" r="3.4" fill={`url(#${innerGrad})`} stroke="#F5E3B3" strokeWidth="1" />
-      <circle cx="31.2" cy="31.1" r="0.95" fill="#EAF7F0" opacity="0.68" />
+      {/* Crisp bevel facet ridges from star points to center */}
+      <path
+        d="M32 14 L32 32 M49.5 27.7 L32 32 M42.8 48.3 L32 32 M21.2 48.3 L32 32 M14.5 27.7 L32 32"
+        stroke="#6B480E"
+        strokeWidth="0.65"
+        opacity="0.48"
+      />
+      <circle cx="32" cy="32" r="3.3" fill={`url(#${innerGrad})`} stroke="#F5E3B3" strokeWidth="0.95" />
+      <circle cx="31.2" cy="31.1" r="0.9" fill="#EAF7F0" opacity="0.68" />
     </svg>
   );
 };
