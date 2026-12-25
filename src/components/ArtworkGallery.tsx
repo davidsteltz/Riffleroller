@@ -209,8 +209,8 @@ const BACK_SPECIMENS: Array<{
     deckType: 'thoth',
     backId: 'alchemical',
     title: 'Alchemical Armillary',
-    subtitle: 'Deco · Tarot 78 (Variant) — Interlocking orbital rings & elemental triangles',
-    note: 'Echoes Art and The Universe with mirrored elemental triangles, figure-eight brass armillary rings marked in degree ticks, cardinal compass stars, and dense concentric woodblock hatching over deep indigo.',
+    subtitle: 'Deco · Tarot 78 (Variant) — Sacred geometry, prism arcs & woven ribbons',
+    note: 'Draws straight from Art and The Universe with mirrored mineral rainbow arcs, braided coral-and-jade infinity ribbons, interlocking hexagrams, cloud volutes, beaded gold-foil filigree, and hatched plum-aubergine prism facets.',
   },
   {
     deckType: 'thoth',

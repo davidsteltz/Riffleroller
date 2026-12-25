@@ -14,7 +14,7 @@ import cardBackObservatory from '../assets/images/back_observatory_starchart.web
 import cardBackDamask from '../assets/images/back_parlor_damask.webp';
 import thothCardBack from '../assets/images/thoth_card_back_engraved.webp';
 import cardBackRose from '../assets/images/back_stained_glass_rose_v3_1798208599006.jpg';
-import cardBackAlchemical from '../assets/images/back_alchemical_armillary_1798204568376.jpg';
+import cardBackAlchemical from '../assets/images/back_alchemical_armillary_v3_1798208952806.jpg';
 import cardBackZiggurat from '../assets/images/back_draftsmans_ziggurat_1798204568077.jpg';
 
 export const CARD_BACK_FILIGREE = cardBackFiligree;
@@ -174,8 +174,8 @@ export const CARD_BACK_ART_META: Record<CardBackId, CardBackArtMeta> = {
     bgClass: 'bg-[#F6EFE0]',
     scaleClass: 'scale-[1.01]',
     thumbScaleClass: 'scale-100',
-    fallbackClass: 'from-[#132942] to-[#0A1727]',
-    medallionBacking: '#122840',
+    fallbackClass: 'from-[#3A1E42] to-[#1D0E22]',
+    medallionBacking: '#271A31',
     medallionSizeClass: 'h-[12%]',
   },
   ziggurat: {

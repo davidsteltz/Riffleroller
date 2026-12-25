@@ -175,8 +175,8 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
     shortName: 'Armillary',
     deckOrigin: 'thoth',
     originLabel: 'Deco · Tarot 78',
-    subtitle: 'Mirrored elemental triangles, interlocking brass orbital rings & hatched indigo',
-    swatchHex: '#11273C',
+    subtitle: 'Abstract hexagrams, mineral prism arcs, braided ribbons & alchemical glyphs on plum',
+    swatchHex: '#271A31',
   },
   ziggurat: {
     id: 'ziggurat',
