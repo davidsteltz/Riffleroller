@@ -1423,7 +1423,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                 key={item.id}
                 item={item}
                 onInspect={openInspect}
-                plateNumber={`B · 0${idx + 1}`}
+                plateNumber={`B · ${String(idx + 1).padStart(2, '0')}`}
                 title={item.kind === 'back' ? item.title : ''}
                 subtitle={item.kind === 'back' ? item.subtitle.split('·')[0].trim() : ''}
                 compact
@@ -1452,7 +1452,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                     key={item.id}
                     item={item}
                     onInspect={openInspect}
-                    plateNumber={`J · 0${idx + 1}`}
+                    plateNumber={`J · ${String(idx + 1).padStart(2, '0')}`}
                     title={item.kind === 'card' ? item.card.name : ''}
                     subtitle={deckName}
                     compact
@@ -1484,7 +1484,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                   key={item.id}
                   item={item}
                   onInspect={(it) => openInspect(it)}
-                  plateNumber={`S · 0${idx + 1}`}
+                  plateNumber={`S · ${String(idx + 1).padStart(2, '0')}`}
                   title={item.kind === 'card' ? item.card.name : ''}
                   compact
                 />
@@ -1605,7 +1605,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                   key={item.id}
                   item={item}
                   onInspect={(it) => openInspect(it)}
-                  plateNumber={idx === 0 ? 'EU · BK' : `EU · 0${idx}`}
+                  plateNumber={idx === 0 ? 'EU · BK' : `EU · ${String(idx).padStart(2, '0')}`}
                   title={item.kind === 'back' ? item.title : item.card.name}
                   subtitle={item.kind === 'back' ? 'Euchre 24 Back' : 'Euchre Edition'}
                   inspectLabel={
@@ -1736,7 +1736,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                   key={item.id}
                   item={item}
                   onInspect={(it) => openInspect(it)}
-                  plateNumber={`E · 0${idx + 1}`}
+                  plateNumber={`E · ${String(idx + 1).padStart(2, '0')}`}
                   title={item.kind === 'card' ? item.card.name : ''}
                   compact
                 />
