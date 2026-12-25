@@ -4,14 +4,14 @@
   --font-display: "Fraunces", Georgia, serif;
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
-  --font-hebrew: "Frank Ruhl Libre", "Times New Roman", serif;
+  --font-hebrew: "David", "David Libre", "David CLM", "Times New Roman", serif;
   --font-cjk: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
 }
 
 @layer utilities {
   .font-hebrew {
     font-family: var(--font-hebrew);
-    font-size: 1.14em;
+    font-size: 1.18em;
     line-height: 1;
     letter-spacing: 0;
     font-weight: 500;
