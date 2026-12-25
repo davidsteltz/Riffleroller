@@ -295,7 +295,7 @@ export const LiveDominoModal: React.FC<LiveDominoModalProps> = ({
     >
       <div
         ref={modalRef}
-        className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[#C89B54]/30 bg-[#0B0B0D]/88 p-5 text-[#F4EFE4] shadow-[0_28px_72px_rgba(0,0,0,0.78)] backdrop-blur-2xl sm:p-6"
+        className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[#C89B54]/30 bg-[#0B0B0D]/88 p-5 text-[#F4EFE4] shadow-[0_28px_72px_rgba(0,0,0,0.78)] backdrop-blur-md sm:p-6"
       >
         <div className="flex items-start justify-between gap-4 border-b border-[#FAF7F0]/12 pb-4">
           <div>

@@ -2219,7 +2219,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
             ref={dialogRef}
             tabIndex={-1}
             onClick={(e) => e.stopPropagation()}
-            className="scrollbar-quiet relative flex max-h-[90vh] w-full max-w-5xl flex-col gap-6 overflow-y-auto rounded-2xl border border-[#C89B54]/42 bg-[#0E0C09]/[0.96] p-5 sm:p-8 shadow-[0_32px_80px_rgba(0,0,0,0.88)] backdrop-blur-xl focus:outline-none md:flex-row md:items-start md:gap-10"
+            className="scrollbar-quiet relative flex max-h-[90vh] w-full max-w-5xl flex-col gap-6 overflow-y-auto rounded-2xl border border-[#C89B54]/42 bg-[#0E0C09]/[0.96] p-5 sm:p-8 shadow-[0_32px_80px_rgba(0,0,0,0.88)] focus:outline-none md:flex-row md:items-start md:gap-10"
           >
             <button
               type="button"

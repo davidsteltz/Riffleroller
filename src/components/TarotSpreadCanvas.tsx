@@ -327,7 +327,7 @@ export const TarotSpreadCanvas: React.FC<TarotSpreadCanvasProps> = ({
       data-testid="drawn-cards-spread"
       data-layout={spreadId}
       style={{ backgroundColor: spreadBg }}
-      className="rounded-2xl border border-[#C89B54]/26 bg-gradient-to-b from-white/[0.03] to-black/15 p-3.5 sm:p-5 space-y-4 shadow-[inset_0_1px_0_rgba(255,244,218,0.09),0_18px_44px_rgba(0,0,0,0.40)] backdrop-blur-2xl"
+      className="rounded-2xl border border-[#C89B54]/26 bg-gradient-to-b from-white/[0.03] to-black/15 p-3.5 sm:p-5 space-y-4 shadow-[inset_0_1px_0_rgba(255,244,218,0.09),0_18px_44px_rgba(0,0,0,0.40)] backdrop-blur-md"
     >
       {/* Pattern Header & Label Controls */}
       <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[#FAF7F0]/10 pb-3">

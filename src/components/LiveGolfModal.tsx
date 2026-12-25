@@ -216,7 +216,7 @@ export const LiveGolfModal: React.FC<LiveGolfModalProps> = ({
         ref={modalRef}
         tabIndex={-1}
         data-testid="live-golf-modal"
-        className="w-full max-w-lg rounded-2xl border border-[#C89B54]/35 bg-[#0C1411]/95 p-5 sm:p-6 text-[#F5F1E6] shadow-[0_24px_64px_rgba(0,0,0,0.78)] backdrop-blur-2xl focus:outline-none max-h-[90vh] overflow-y-auto scrollbar-quiet"
+        className="w-full max-w-lg rounded-2xl border border-[#C89B54]/35 bg-[#0C1411]/95 p-5 sm:p-6 text-[#F5F1E6] shadow-[0_24px_64px_rgba(0,0,0,0.78)] focus:outline-none max-h-[90vh] overflow-y-auto scrollbar-quiet"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3 border-b border-[#FAF7F0]/10 pb-3.5">

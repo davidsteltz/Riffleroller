@@ -96,7 +96,7 @@ export const EuchreSummaryPlaque: React.FC<EuchreSummaryPlaqueProps> = ({
   return (
     <div
       key={replayKey}
-      className="euchre-plaque-in flex w-full max-w-[490px] flex-col items-center gap-3.5 rounded-2xl border border-[#C89B54]/35 bg-[#091611]/74 px-4 py-4 sm:px-6 sm:py-5 text-center shadow-[0_18px_42px_rgba(0,0,0,0.52)] backdrop-blur-xl"
+      className="euchre-plaque-in flex w-full max-w-[490px] flex-col items-center gap-3.5 rounded-2xl border border-[#C89B54]/35 bg-[#091611]/74 px-4 py-4 sm:px-6 sm:py-5 text-center shadow-[0_18px_42px_rgba(0,0,0,0.52)] backdrop-blur-md"
       data-testid="euchre-hand-summary"
     >
       {/* Emblem & Heading */}

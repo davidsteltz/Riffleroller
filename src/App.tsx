@@ -1,18 +1,12 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { ChevronDown, Menu, X } from 'lucide-react';
-import { CardTable } from './components/CardTable';
-import { DiceTray } from './components/DiceTray';
-import { DominoTable } from './components/DominoTable';
-import { EuchreTable } from './components/EuchreTable';
-import { TrucoTable } from './components/TrucoTable';
-import { GolfTable } from './components/GolfTable';
 import {
   CARD_BACK_FILIGREE,
   CardBackPreferenceProvider,
   EUCHRE_CARD_BACK,
   SPANISH_CARD_BACK,
   TAROT_CARD_BACK,
-} from './components/CardVisual';
+} from './components/cardBackAssets';
 import {
   ControlsGuideModal,
   HistoryDrawer,
@@ -21,10 +15,6 @@ import {
   type ParlorMenuGameId,
   type ParlorMenuTableId,
 } from './components/Overlays';
-import { LiveEuchreModal } from './components/LiveEuchreModal';
-import { LiveTrucoModal } from './components/LiveTrucoModal';
-import { LiveGolfModal } from './components/LiveGolfModal';
-import { LiveDominoModal } from './components/LiveDominoModal';
 import { soundEngine } from './engine/soundEngine';
 import { hapticsEngine } from './engine/hapticsEngine';
 import { loadHistoryEntries, saveHistoryEntries } from './engine/sessionStorage';
@@ -128,6 +118,36 @@ import tableFeltTexture from './assets/images/table_baize_felt_1797437003642.web
 
 const TABLE_FELT_TEXTURE = tableFeltTexture;
 
+const CardTable = lazy(() =>
+  import('./components/CardTable').then((m) => ({ default: m.CardTable }))
+);
+const GolfTable = lazy(() =>
+  import('./components/GolfTable').then((m) => ({ default: m.GolfTable }))
+);
+const EuchreTable = lazy(() =>
+  import('./components/EuchreTable').then((m) => ({ default: m.EuchreTable }))
+);
+const TrucoTable = lazy(() =>
+  import('./components/TrucoTable').then((m) => ({ default: m.TrucoTable }))
+);
+const DominoTable = lazy(() =>
+  import('./components/DominoTable').then((m) => ({ default: m.DominoTable }))
+);
+const DiceTray = lazy(() =>
+  import('./components/DiceTray').then((m) => ({ default: m.DiceTray }))
+);
+const LiveEuchreModal = lazy(() =>
+  import('./components/LiveEuchreModal').then((m) => ({ default: m.LiveEuchreModal }))
+);
+const LiveTrucoModal = lazy(() =>
+  import('./components/LiveTrucoModal').then((m) => ({ default: m.LiveTrucoModal }))
+);
+const LiveGolfModal = lazy(() =>
+  import('./components/LiveGolfModal').then((m) => ({ default: m.LiveGolfModal }))
+);
+const LiveDominoModal = lazy(() =>
+  import('./components/LiveDominoModal').then((m) => ({ default: m.LiveDominoModal }))
+);
 const ArtworkGallery = lazy(() =>
   import('./components/ArtworkGallery').then((m) => ({ default: m.ArtworkGallery }))
 );
@@ -151,6 +171,22 @@ function GalleryLoadingFallback() {
       <div className="my-3 h-px w-20 bg-[#C89B54]/40" aria-hidden="true" />
       <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#B9B0A0]">
         Opening The Woodblock Gallery…
+      </p>
+    </div>
+  );
+}
+
+function TableLoadingFallback({ label }: { label: string }) {
+  return (
+    <div
+      className="flex min-h-[60vh] flex-col items-center justify-center px-6 text-center text-[#E8DFCB]"
+      role="status"
+      aria-live="polite"
+    >
+      <p className="font-display italic text-xl text-[#F4D898]">Riffleroller</p>
+      <div className="my-2.5 h-px w-16 bg-[#C89B54]/40" aria-hidden="true" />
+      <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#C8C0B0]">
+        Preparing {label}…
       </p>
     </div>
   );
@@ -407,6 +443,13 @@ export default function App() {
   const initialLocation = resolveInitialLocation();
   const [route, setRoute] = useState<AppRoute>(initialLocation.route);
   const [mode, setMode] = useState<TableMode>(initialLocation.mode);
+  const [visitedTables, setVisitedTables] = useState<Partial<Record<TableMode, boolean>>>(() =>
+    initialLocation.route === 'table' ? { [initialLocation.mode]: true } : {}
+  );
+  useEffect(() => {
+    if (route !== 'table') return;
+    setVisitedTables((prev) => (prev[mode] ? prev : { ...prev, [mode]: true }));
+  }, [route, mode]);
   const [broadsideRequestId, setBroadsideRequestId] = useState<number>(
     initialLocation.focusBroadside ? 1 : 0
   );
@@ -2045,133 +2088,157 @@ export default function App() {
         </div>
       </header>
 
-      {/* Main Tabletop Workspace — all tables stay mounted so switching views preserves state */}
+      {/* Main Tabletop Workspace — visited tables lazy-load once and stay mounted so switching views preserves state */}
       <main id="tabletop" tabIndex={-1} className="relative z-20 mx-auto max-w-[1560px] px-3 py-3 sm:px-6 sm:py-4 xl:px-8 focus:outline-none">
-        <div className={mode === 'cards' ? '' : 'hidden'} aria-hidden={route !== 'table' || mode !== 'cards'}>
-          <CardTable
-            isActive={route === 'table' && mode === 'cards'}
-            parlorUid={parlorIdentity?.uid ?? null}
-            tableTheme={effectiveTableTheme}
-            tarotReversals={prefs.tarotReversals}
-            gamepadFrameRef={gamepadFrameRef}
-            controllerName={controllerName}
-            onDeckTypeChange={setActiveDeckType}
-            onOpenGolf={() => navigateToTable('golf')}
-            onOpenEuchre={() => navigateToTable('euchre')}
-            onOpenTruco={() => navigateToTable('truco')}
-            onOpenControls={() => {
-              setHistoryOpen(false);
-              setMenuOpen(false);
-              setControlsOpen(true);
-            }}
-            onLogEvent={handleLogEvent}
-            registerParlorDrawers={registerParlorDrawers}
-            onNotesCountChange={setNotesCount}
-            onChapbookCountChange={setChapbookCount}
-            registerGamepadActions={registerGamepadActions}
-          />
-        </div>
-        <div className={mode === 'golf' ? '' : 'hidden'} aria-hidden={route !== 'table' || mode !== 'golf'}>
-          <GolfTable
-            isActive={route === 'table' && mode === 'golf'}
-            tableTheme={effectiveTableTheme}
-            parlorIdentity={parlorIdentity}
-            liveRoomCode={liveGolfRoomCode}
-            liveRoom={liveGolfRoom}
-            livePrivatePlayer={liveGolfPrivatePlayer}
-            livePrivateShoe={liveGolfPrivateShoe}
-            liveSyncError={liveGolfRoomError}
-            onOpenLiveLobby={() => setLiveGolfModalOpen(true)}
-            onLeaveLiveRoom={() => {
-              void handleLeaveLiveGolfRoom();
-            }}
-            onSubmitLiveAction={handleSubmitLiveGolfAction}
-            onStartLiveRoom={handleStartLiveGolfRoom}
-            onOpenFreeShuffle={() => navigateToTable('cards')}
-            onLogEvent={handleLogEvent}
-            registerGamepadActions={registerGamepadActions}
-          />
-        </div>
-        <div className={mode === 'euchre' ? '' : 'hidden'} aria-hidden={route !== 'table' || mode !== 'euchre'}>
-          <EuchreTable
-            isActive={route === 'table' && mode === 'euchre'}
-            tableTheme={effectiveTableTheme}
-            parlorIdentity={parlorIdentity}
-            liveRoomCode={liveRoomCode}
-            liveRoom={liveRoom}
-            liveSeatDocs={liveSeatDocs}
-            liveSyncError={liveRoomError}
-            onRetryLiveSync={() => setLiveRoomReconnectNonce((n) => n + 1)}
-            onOpenLiveLobby={() => {
-              setLiveModalTab('table');
-              setLiveModalOpen(true);
-            }}
-            onLeaveLiveRoom={() => {
-              void handleLeaveLiveRoom();
-            }}
-            onLogEvent={handleLogEvent}
-            registerGamepadActions={registerGamepadActions}
-          />
-        </div>
-        <div className={mode === 'truco' ? '' : 'hidden'} aria-hidden={route !== 'table' || mode !== 'truco'}>
-          <TrucoTable
-            isActive={route === 'table' && mode === 'truco'}
-            tableTheme={effectiveTableTheme}
-            parlorIdentity={parlorIdentity}
-            liveRoomCode={liveTrucoRoomCode}
-            liveRoom={liveTrucoRoom}
-            liveSeatDocs={liveTrucoSeatDocs}
-            liveSyncError={liveTrucoRoomError}
-            onOpenLiveLobby={() => setLiveTrucoModalOpen(true)}
-            onLeaveLiveRoom={() => {
-              void handleLeaveLiveTrucoRoom();
-            }}
-            onOpenSpanishDeck={() => navigateToTable('cards')}
-            onLogEvent={handleLogEvent}
-            registerGamepadActions={registerGamepadActions}
-          />
-        </div>
-        <div className={mode === 'dominoes' ? '' : 'hidden'} aria-hidden={route !== 'table' || mode !== 'dominoes'}>
-          <DominoTable
-            isActive={route === 'table' && mode === 'dominoes'}
-            tableTheme={effectiveTableTheme}
-            parlorIdentity={parlorIdentity}
-            liveDominoRoomCode={liveDominoRoomCode}
-            liveDominoRoom={liveDominoRoom}
-            liveDominoSeatDocs={liveDominoSeatDocs}
-            liveDominoBoneyard={liveDominoBoneyard}
-            liveDominoSyncError={liveDominoRoomError}
-            requestedScoringMode={dominoModeRequest}
-            onScoringModeChange={setActiveDominoMode}
-            onRetryLiveDominoSync={() => setLiveDominoReconnectNonce((n) => n + 1)}
-            onOpenLiveDominoLobby={() => setLiveDominoModalOpen(true)}
-            onLeaveLiveDominoRoom={() => {
-              void handleLeaveLiveDominoRoom();
-            }}
-            onLogEvent={handleLogEvent}
-            registerGamepadActions={registerGamepadActions}
-          />
-        </div>
-        <div className={mode === 'dice' ? '' : 'hidden'} aria-hidden={route !== 'table' || mode !== 'dice'}>
-          <DiceTray
-            isActive={route === 'table' && mode === 'dice'}
-            tableTheme={effectiveTableTheme}
-            activeDeckType={activeDeckType}
-            syncedMaterialPreset={diceMaterial}
-            onMaterialPresetChange={setDiceMaterial}
-            requestedTrayMode={diceModeRequest}
-            onTrayModeChange={setActiveDiceMode}
-            gamepadFrameRef={gamepadFrameRef}
-            controllerName={controllerName}
-            onOpenControls={() => {
-              setHistoryOpen(false);
-              setMenuOpen(false);
-              setControlsOpen(true);
-            }}
-            onLogEvent={handleLogEvent}
-            registerGamepadActions={registerGamepadActions}
-          />
-        </div>
+        {visitedTables.cards && (
+          <div className={mode === 'cards' ? '' : 'hidden'} aria-hidden={route !== 'table' || mode !== 'cards'}>
+            <Suspense fallback={<TableLoadingFallback label="Card Table" />}>
+              <CardTable
+                isActive={route === 'table' && mode === 'cards'}
+                parlorUid={parlorIdentity?.uid ?? null}
+                tableTheme={effectiveTableTheme}
+                tarotReversals={prefs.tarotReversals}
+                gamepadFrameRef={gamepadFrameRef}
+                controllerName={controllerName}
+                onDeckTypeChange={setActiveDeckType}
+                onOpenGolf={() => navigateToTable('golf')}
+                onOpenEuchre={() => navigateToTable('euchre')}
+                onOpenTruco={() => navigateToTable('truco')}
+                onOpenControls={() => {
+                  setHistoryOpen(false);
+                  setMenuOpen(false);
+                  setControlsOpen(true);
+                }}
+                onLogEvent={handleLogEvent}
+                registerParlorDrawers={registerParlorDrawers}
+                onNotesCountChange={setNotesCount}
+                onChapbookCountChange={setChapbookCount}
+                registerGamepadActions={registerGamepadActions}
+              />
+            </Suspense>
+          </div>
+        )}
+        {visitedTables.golf && (
+          <div className={mode === 'golf' ? '' : 'hidden'} aria-hidden={route !== 'table' || mode !== 'golf'}>
+            <Suspense fallback={<TableLoadingFallback label="9-Card Golf" />}>
+              <GolfTable
+                isActive={route === 'table' && mode === 'golf'}
+                tableTheme={effectiveTableTheme}
+                parlorIdentity={parlorIdentity}
+                liveRoomCode={liveGolfRoomCode}
+                liveRoom={liveGolfRoom}
+                livePrivatePlayer={liveGolfPrivatePlayer}
+                livePrivateShoe={liveGolfPrivateShoe}
+                liveSyncError={liveGolfRoomError}
+                onOpenLiveLobby={() => setLiveGolfModalOpen(true)}
+                onLeaveLiveRoom={() => {
+                  void handleLeaveLiveGolfRoom();
+                }}
+                onSubmitLiveAction={handleSubmitLiveGolfAction}
+                onStartLiveRoom={handleStartLiveGolfRoom}
+                onOpenFreeShuffle={() => navigateToTable('cards')}
+                onLogEvent={handleLogEvent}
+                registerGamepadActions={registerGamepadActions}
+              />
+            </Suspense>
+          </div>
+        )}
+        {visitedTables.euchre && (
+          <div className={mode === 'euchre' ? '' : 'hidden'} aria-hidden={route !== 'table' || mode !== 'euchre'}>
+            <Suspense fallback={<TableLoadingFallback label="Euchre" />}>
+              <EuchreTable
+                isActive={route === 'table' && mode === 'euchre'}
+                tableTheme={effectiveTableTheme}
+                parlorIdentity={parlorIdentity}
+                liveRoomCode={liveRoomCode}
+                liveRoom={liveRoom}
+                liveSeatDocs={liveSeatDocs}
+                liveSyncError={liveRoomError}
+                onRetryLiveSync={() => setLiveRoomReconnectNonce((n) => n + 1)}
+                onOpenLiveLobby={() => {
+                  setLiveModalTab('table');
+                  setLiveModalOpen(true);
+                }}
+                onLeaveLiveRoom={() => {
+                  void handleLeaveLiveRoom();
+                }}
+                onLogEvent={handleLogEvent}
+                registerGamepadActions={registerGamepadActions}
+              />
+            </Suspense>
+          </div>
+        )}
+        {visitedTables.truco && (
+          <div className={mode === 'truco' ? '' : 'hidden'} aria-hidden={route !== 'table' || mode !== 'truco'}>
+            <Suspense fallback={<TableLoadingFallback label="Truco" />}>
+              <TrucoTable
+                isActive={route === 'table' && mode === 'truco'}
+                tableTheme={effectiveTableTheme}
+                parlorIdentity={parlorIdentity}
+                liveRoomCode={liveTrucoRoomCode}
+                liveRoom={liveTrucoRoom}
+                liveSeatDocs={liveTrucoSeatDocs}
+                liveSyncError={liveTrucoRoomError}
+                onOpenLiveLobby={() => setLiveTrucoModalOpen(true)}
+                onLeaveLiveRoom={() => {
+                  void handleLeaveLiveTrucoRoom();
+                }}
+                onOpenSpanishDeck={() => navigateToTable('cards')}
+                onLogEvent={handleLogEvent}
+                registerGamepadActions={registerGamepadActions}
+              />
+            </Suspense>
+          </div>
+        )}
+        {visitedTables.dominoes && (
+          <div className={mode === 'dominoes' ? '' : 'hidden'} aria-hidden={route !== 'table' || mode !== 'dominoes'}>
+            <Suspense fallback={<TableLoadingFallback label="Domino Table" />}>
+              <DominoTable
+                isActive={route === 'table' && mode === 'dominoes'}
+                tableTheme={effectiveTableTheme}
+                parlorIdentity={parlorIdentity}
+                liveDominoRoomCode={liveDominoRoomCode}
+                liveDominoRoom={liveDominoRoom}
+                liveDominoSeatDocs={liveDominoSeatDocs}
+                liveDominoBoneyard={liveDominoBoneyard}
+                liveDominoSyncError={liveDominoRoomError}
+                requestedScoringMode={dominoModeRequest}
+                onScoringModeChange={setActiveDominoMode}
+                onRetryLiveDominoSync={() => setLiveDominoReconnectNonce((n) => n + 1)}
+                onOpenLiveDominoLobby={() => setLiveDominoModalOpen(true)}
+                onLeaveLiveDominoRoom={() => {
+                  void handleLeaveLiveDominoRoom();
+                }}
+                onLogEvent={handleLogEvent}
+                registerGamepadActions={registerGamepadActions}
+              />
+            </Suspense>
+          </div>
+        )}
+        {visitedTables.dice && (
+          <div className={mode === 'dice' ? '' : 'hidden'} aria-hidden={route !== 'table' || mode !== 'dice'}>
+            <Suspense fallback={<TableLoadingFallback label="Dice Tray" />}>
+              <DiceTray
+                isActive={route === 'table' && mode === 'dice'}
+                tableTheme={effectiveTableTheme}
+                activeDeckType={activeDeckType}
+                syncedMaterialPreset={diceMaterial}
+                onMaterialPresetChange={setDiceMaterial}
+                requestedTrayMode={diceModeRequest}
+                onTrayModeChange={setActiveDiceMode}
+                gamepadFrameRef={gamepadFrameRef}
+                controllerName={controllerName}
+                onOpenControls={() => {
+                  setHistoryOpen(false);
+                  setMenuOpen(false);
+                  setControlsOpen(true);
+                }}
+                onLogEvent={handleLogEvent}
+                registerGamepadActions={registerGamepadActions}
+              />
+            </Suspense>
+          </div>
+        )}
       </main>
 
       {/* Quiet Accessible Footer with Keyboard Guide & Pressmark */}
@@ -2299,94 +2366,110 @@ export default function App() {
       </div>
       </CardBackPreferenceProvider>
 
-      <LiveEuchreModal
-        open={liveModalOpen}
-        initialTab={liveModalTab}
-        identity={parlorIdentity}
-        activeRoom={liveRoom}
-        initialInviteCode={pendingInviteCode}
-        defaultStickTheDealer={true}
-        skipFoyerOnReturn={skipFoyerOnReturn}
-        onToggleSkipFoyer={toggleSkipFoyer}
-        onEnterRoom={handleEnterLiveRoom}
-        onLeaveRoom={() => {
-          saveActiveRoomCode(ACTIVE_EUCHRE_ROOM_KEY, null);
-          setLiveRoomCode(null);
-          setLiveRoom(null);
-          setLiveSeatDocs({});
-          if (window.location.hash.startsWith('#/euchre/')) {
-            window.location.hash = '#/euchre';
-          }
-        }}
-        onClearInviteCode={() => setPendingInviteCode(null)}
-        onClose={() => setLiveModalOpen(false)}
-      />
+      {liveModalOpen && (
+        <Suspense fallback={null}>
+          <LiveEuchreModal
+            open={liveModalOpen}
+            initialTab={liveModalTab}
+            identity={parlorIdentity}
+            activeRoom={liveRoom}
+            initialInviteCode={pendingInviteCode}
+            defaultStickTheDealer={true}
+            skipFoyerOnReturn={skipFoyerOnReturn}
+            onToggleSkipFoyer={toggleSkipFoyer}
+            onEnterRoom={handleEnterLiveRoom}
+            onLeaveRoom={() => {
+              saveActiveRoomCode(ACTIVE_EUCHRE_ROOM_KEY, null);
+              setLiveRoomCode(null);
+              setLiveRoom(null);
+              setLiveSeatDocs({});
+              if (window.location.hash.startsWith('#/euchre/')) {
+                window.location.hash = '#/euchre';
+              }
+            }}
+            onClearInviteCode={() => setPendingInviteCode(null)}
+            onClose={() => setLiveModalOpen(false)}
+          />
+        </Suspense>
+      )}
 
-      <LiveTrucoModal
-        open={liveTrucoModalOpen}
-        identity={parlorIdentity}
-        activeRoom={liveTrucoRoom}
-        initialInviteCode={pendingTrucoInviteCode}
-        onEnterRoom={handleEnterLiveTrucoRoom}
-        onLeaveRoom={() => {
-          saveActiveRoomCode(ACTIVE_TRUCO_ROOM_KEY, null);
-          setLiveTrucoRoomCode(null);
-          setLiveTrucoRoom(null);
-          setLiveTrucoSeatDocs({});
-          if (window.location.hash.startsWith('#/truco/')) {
-            window.location.hash = '#/truco';
-          }
-        }}
-        onClearInviteCode={() => setPendingTrucoInviteCode(null)}
-        onClose={() => setLiveTrucoModalOpen(false)}
-      />
+      {liveTrucoModalOpen && (
+        <Suspense fallback={null}>
+          <LiveTrucoModal
+            open={liveTrucoModalOpen}
+            identity={parlorIdentity}
+            activeRoom={liveTrucoRoom}
+            initialInviteCode={pendingTrucoInviteCode}
+            onEnterRoom={handleEnterLiveTrucoRoom}
+            onLeaveRoom={() => {
+              saveActiveRoomCode(ACTIVE_TRUCO_ROOM_KEY, null);
+              setLiveTrucoRoomCode(null);
+              setLiveTrucoRoom(null);
+              setLiveTrucoSeatDocs({});
+              if (window.location.hash.startsWith('#/truco/')) {
+                window.location.hash = '#/truco';
+              }
+            }}
+            onClearInviteCode={() => setPendingTrucoInviteCode(null)}
+            onClose={() => setLiveTrucoModalOpen(false)}
+          />
+        </Suspense>
+      )}
 
-      <LiveGolfModal
-        open={liveGolfModalOpen}
-        identity={parlorIdentity}
-        activeRoom={liveGolfRoom}
-        initialInviteCode={pendingGolfInviteCode}
-        onEnterRoom={handleEnterLiveGolfRoom}
-        onLeaveRoom={() => {
-          saveActiveRoomCode(ACTIVE_GOLF_ROOM_KEY, null);
-          setLiveGolfRoomCode(null);
-          setLiveGolfRoom(null);
-          setLiveGolfPrivatePlayer(null);
-          setLiveGolfPrivateShoe(null);
-          setLiveGolfPendingActions([]);
-          if (window.location.hash.startsWith('#/golf/')) {
-            window.location.hash = '#/golf';
-          }
-        }}
-        onClearInviteCode={() => setPendingGolfInviteCode(null)}
-        onClose={() => setLiveGolfModalOpen(false)}
-      />
+      {liveGolfModalOpen && (
+        <Suspense fallback={null}>
+          <LiveGolfModal
+            open={liveGolfModalOpen}
+            identity={parlorIdentity}
+            activeRoom={liveGolfRoom}
+            initialInviteCode={pendingGolfInviteCode}
+            onEnterRoom={handleEnterLiveGolfRoom}
+            onLeaveRoom={() => {
+              saveActiveRoomCode(ACTIVE_GOLF_ROOM_KEY, null);
+              setLiveGolfRoomCode(null);
+              setLiveGolfRoom(null);
+              setLiveGolfPrivatePlayer(null);
+              setLiveGolfPrivateShoe(null);
+              setLiveGolfPendingActions([]);
+              if (window.location.hash.startsWith('#/golf/')) {
+                window.location.hash = '#/golf';
+              }
+            }}
+            onClearInviteCode={() => setPendingGolfInviteCode(null)}
+            onClose={() => setLiveGolfModalOpen(false)}
+          />
+        </Suspense>
+      )}
 
-      <LiveDominoModal
-        open={liveDominoModalOpen}
-        authReady={parlorAuthReady}
-        identity={parlorIdentity}
-        activeRoom={liveDominoRoom}
-        initialInviteCode={pendingDominoInviteCode}
-        defaultSetId="double-12"
-        onEnterRoom={handleEnterLiveDominoRoom}
-        onLeaveRoom={() => {
-          saveActiveRoomCode(ACTIVE_DOMINO_ROOM_KEY, null);
-          setLiveDominoRoomCode(null);
-          setLiveDominoRoom(null);
-          setLiveDominoSeatDocs({});
-          setLiveDominoBoneyard([]);
-          if (window.location.hash.startsWith('#/dominoes/')) {
-            window.location.hash = '#/dominoes';
-          }
-        }}
-        onOpenAccount={() => {
-          setLiveModalTab('account');
-          setLiveModalOpen(true);
-        }}
-        onClearInviteCode={() => setPendingDominoInviteCode(null)}
-        onClose={() => setLiveDominoModalOpen(false)}
-      />
+      {liveDominoModalOpen && (
+        <Suspense fallback={null}>
+          <LiveDominoModal
+            open={liveDominoModalOpen}
+            authReady={parlorAuthReady}
+            identity={parlorIdentity}
+            activeRoom={liveDominoRoom}
+            initialInviteCode={pendingDominoInviteCode}
+            defaultSetId="double-12"
+            onEnterRoom={handleEnterLiveDominoRoom}
+            onLeaveRoom={() => {
+              saveActiveRoomCode(ACTIVE_DOMINO_ROOM_KEY, null);
+              setLiveDominoRoomCode(null);
+              setLiveDominoRoom(null);
+              setLiveDominoSeatDocs({});
+              setLiveDominoBoneyard([]);
+              if (window.location.hash.startsWith('#/dominoes/')) {
+                window.location.hash = '#/dominoes';
+              }
+            }}
+            onOpenAccount={() => {
+              setLiveModalTab('account');
+              setLiveModalOpen(true);
+            }}
+            onClearInviteCode={() => setPendingDominoInviteCode(null)}
+            onClose={() => setLiveDominoModalOpen(false)}
+          />
+        </Suspense>
+      )}
 
       <ControlsGuideModal
         open={controlsOpen}

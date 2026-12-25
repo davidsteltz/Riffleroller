@@ -27,7 +27,7 @@ import { TABLE_THEMES, TABLE_THEME_LIST, type TableThemeId } from '../engine/tab
 import type { ConnectedControllerInfo } from '../hooks/useGamepadInput';
 import { useDialogFocus } from '../hooks/useDialogFocus';
 import { soundEngine } from '../engine/soundEngine';
-import { getCardBackAssetSrc, getCardBackThumbScaleClass } from './CardVisual';
+import { getCardBackAssetSrc, getCardBackThumbScaleClass } from './cardBackAssets';
 import { SurfaceTexture } from './SurfaceTexture';
 import { RRMonogramMark } from './RRMonogramMark';
 import { getCompactAlmanacParts } from './FooterAlmanacDateline';
@@ -67,7 +67,7 @@ export const HistoryDrawer: React.FC<HistoryDrawerProps> = ({ open, entries, onC
       <div
         ref={panelRef}
         tabIndex={-1}
-        className="flex h-full w-full max-w-md flex-col border-l border-[#C89B54]/35 bg-[#0E0E11]/[0.96] text-[#F5F1E6] shadow-[0_24px_64px_rgba(0,0,0,0.82)] backdrop-blur-xl focus:outline-none"
+        className="flex h-full w-full max-w-md flex-col border-l border-[#C89B54]/35 bg-[#0E0E11]/[0.96] text-[#F5F1E6] shadow-[0_24px_64px_rgba(0,0,0,0.82)] focus:outline-none"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-[#FAF7F0]/10 px-6 py-4">
@@ -162,7 +162,7 @@ export const ControlsGuideModal: React.FC<ControlsModalProps> = ({
       <div
         ref={modalRef}
         tabIndex={-1}
-        className="w-full max-w-2xl rounded-2xl border border-[#C89B54]/38 bg-[#0E0E11]/[0.96] p-6 text-[#F5F1E6] shadow-[0_24px_64px_rgba(0,0,0,0.82)] backdrop-blur-xl focus:outline-none"
+        className="w-full max-w-2xl rounded-2xl border border-[#C89B54]/38 bg-[#0E0E11]/[0.96] p-6 text-[#F5F1E6] shadow-[0_24px_64px_rgba(0,0,0,0.82)] focus:outline-none"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4 border-b border-[#FAF7F0]/10 pb-4">

@@ -1004,7 +1004,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                   data-testid="golf-rules-popover"
                   role="dialog"
                   aria-label="9-Card Golf House Rules"
-                  className="scrollbar-quiet absolute left-0 right-0 top-full z-40 mx-auto mt-2 max-h-[75dvh] w-full max-w-[348px] overflow-y-auto rounded-xl border border-[#C89B54]/40 bg-[#0E1814]/96 p-4 text-[#F5F1E6] shadow-[0_20px_50px_rgba(0,0,0,0.72)] backdrop-blur-xl sm:left-auto sm:right-0 sm:mx-0 sm:w-[328px] sm:max-w-none"
+                  className="scrollbar-quiet absolute left-0 right-0 top-full z-40 mx-auto mt-2 max-h-[75dvh] w-full max-w-[348px] overflow-y-auto rounded-xl border border-[#C89B54]/40 bg-[#0E1814]/96 p-4 text-[#F5F1E6] shadow-[0_20px_50px_rgba(0,0,0,0.72)] sm:left-auto sm:right-0 sm:mx-0 sm:w-[328px] sm:max-w-none"
                 >
                   <div className="flex items-center justify-between border-b border-[#FAF7F0]/10 pb-2">
                     <h2 className="font-display text-base font-semibold text-[#FAF7F0]">

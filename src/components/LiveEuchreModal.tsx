@@ -447,7 +447,7 @@ export const LiveEuchreModal: React.FC<LiveEuchreModalProps> = ({
       <div
         ref={modalRef}
         tabIndex={-1}
-        className="flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-[#C89B54]/30 bg-[#0B0B0D]/88 text-[#F5F1E6] shadow-[0_24px_64px_rgba(0,0,0,0.78)] backdrop-blur-2xl focus:outline-none"
+        className="flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-[#C89B54]/30 bg-[#0B0B0D]/88 text-[#F5F1E6] shadow-[0_24px_64px_rgba(0,0,0,0.78)] backdrop-blur-md focus:outline-none"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}

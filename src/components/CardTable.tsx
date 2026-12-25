@@ -3516,7 +3516,7 @@ export const CardTable: React.FC<CardTableProps> = ({
                   }
                   className={`absolute ${
                     spreadMenuPlacement.align === 'left' ? 'left-0' : 'right-0'
-                  } top-[calc(100%+6px)] z-50 w-[264px] max-w-[calc(100vw-1.5rem)] max-h-[70vh] overflow-y-auto scrollbar-quiet rounded-xl border border-[#C89B54]/55 bg-[#0C0D10]/[0.97] p-1.5 shadow-[0_24px_56px_rgba(0,0,0,0.88)] ring-1 ring-inset ring-[#FAF7F0]/[0.06] backdrop-blur-xl`}
+                  } top-[calc(100%+6px)] z-50 w-[264px] max-w-[calc(100vw-1.5rem)] max-h-[70vh] overflow-y-auto scrollbar-quiet rounded-xl border border-[#C89B54]/55 bg-[#0C0D10]/[0.97] p-1.5 shadow-[0_24px_56px_rgba(0,0,0,0.88)] ring-1 ring-inset ring-[#FAF7F0]/[0.06]`}
                 >
                   <p className="px-2.5 pt-1.5 pb-1 font-mono text-[9.5px] uppercase tracking-[0.16em] text-[#E3C88E]">
                     Classic Patterns
@@ -3708,7 +3708,7 @@ export const CardTable: React.FC<CardTableProps> = ({
                       }
                       className={`absolute ${
                         returnMenuPlacement.align === 'left' ? 'left-0' : 'right-0'
-                      } top-[calc(100%+6px)] z-50 w-[204px] max-w-[calc(100vw-1.5rem)] rounded-xl border border-[#C89B54]/55 bg-[#0C0D10]/[0.97] p-1.5 shadow-[0_24px_56px_rgba(0,0,0,0.88)] ring-1 ring-inset ring-[#FAF7F0]/[0.06] backdrop-blur-xl`}
+                      } top-[calc(100%+6px)] z-50 w-[204px] max-w-[calc(100vw-1.5rem)] rounded-xl border border-[#C89B54]/55 bg-[#0C0D10]/[0.97] p-1.5 shadow-[0_24px_56px_rgba(0,0,0,0.88)] ring-1 ring-inset ring-[#FAF7F0]/[0.06]`}
                     >
                       <p className="px-2.5 pt-1 pb-1.5 font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#E3C88E] truncate">
                         {markedIds.size > 0
@@ -4049,7 +4049,7 @@ export const CardTable: React.FC<CardTableProps> = ({
         ) : drawn.length === 0 ? (
           <div
             style={{ backgroundColor: themeConfig.spreadBg }}
-            className="relative overflow-hidden rounded-2xl border border-[#C89B54]/22 bg-gradient-to-b from-white/[0.025] to-black/12 px-5 py-9 sm:py-11 text-center shadow-[inset_0_1px_0_rgba(255,244,218,0.08),0_16px_40px_rgba(0,0,0,0.34)] backdrop-blur-2xl"
+            className="relative overflow-hidden rounded-2xl border border-[#C89B54]/22 bg-gradient-to-b from-white/[0.025] to-black/12 px-5 py-9 sm:py-11 text-center shadow-[inset_0_1px_0_rgba(255,244,218,0.08),0_16px_40px_rgba(0,0,0,0.34)] backdrop-blur-md"
           >
             {/* Subtle Da Vinci drafting-plate registration etching (kept clear of centered copy) */}
             <div aria-hidden="true" className="pointer-events-none absolute inset-0">
@@ -4103,7 +4103,7 @@ export const CardTable: React.FC<CardTableProps> = ({
                 setSelectedCardId(null);
               }
             }}
-            className="rounded-2xl border border-[#C89B54]/22 bg-gradient-to-b from-white/[0.025] to-black/12 px-3 pt-7 pb-5 sm:px-5 sm:pt-8 sm:pb-6 overflow-hidden shadow-[inset_0_1px_0_rgba(255,244,218,0.08),0_16px_40px_rgba(0,0,0,0.34)] backdrop-blur-2xl"
+            className="rounded-2xl border border-[#C89B54]/22 bg-gradient-to-b from-white/[0.025] to-black/12 px-3 pt-7 pb-5 sm:px-5 sm:pt-8 sm:pb-6 overflow-hidden shadow-[inset_0_1px_0_rgba(255,244,218,0.08),0_16px_40px_rgba(0,0,0,0.34)] backdrop-blur-md"
           >
             {(() => {
               const isCompact = fanWidth < 640;
@@ -4186,7 +4186,7 @@ export const CardTable: React.FC<CardTableProps> = ({
                 setSelectedCardId(null);
               }
             }}
-            className="flex flex-wrap items-start justify-center sm:justify-start gap-x-4 gap-y-6 rounded-2xl border border-[#C89B54]/20 bg-gradient-to-b from-white/[0.025] to-black/12 px-4 pt-6 pb-4 sm:px-5 sm:pt-7 sm:pb-5 shadow-[inset_0_1px_0_rgba(255,244,218,0.08),0_16px_40px_rgba(0,0,0,0.34)] backdrop-blur-2xl"
+            className="flex flex-wrap items-start justify-center sm:justify-start gap-x-4 gap-y-6 rounded-2xl border border-[#C89B54]/20 bg-gradient-to-b from-white/[0.025] to-black/12 px-4 pt-6 pb-4 sm:px-5 sm:pt-7 sm:pb-5 shadow-[inset_0_1px_0_rgba(255,244,218,0.08),0_16px_40px_rgba(0,0,0,0.34)] backdrop-blur-md"
           >
             {drawn.map((item) => (
               <InteractiveCard

@@ -2409,7 +2409,7 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
           <div
             ref={rulesModalRef}
             tabIndex={-1}
-            className="w-full max-w-xl rounded-2xl border border-[#C89B54]/38 bg-[#0E0E11]/[0.96] p-6 text-[#F5F1E6] shadow-[0_24px_64px_rgba(0,0,0,0.82)] backdrop-blur-xl focus:outline-none"
+            className="w-full max-w-xl rounded-2xl border border-[#C89B54]/38 bg-[#0E0E11]/[0.96] p-6 text-[#F5F1E6] shadow-[0_24px_64px_rgba(0,0,0,0.82)] focus:outline-none"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-4 border-b border-[#FAF7F0]/10 pb-3.5">

@@ -1,19 +1,18 @@
-import React, { createContext, useContext, useId, useMemo, useState } from 'react';
+import React, { useContext, useId, useState } from 'react';
 import { Check } from 'lucide-react';
 import type { DeckType, PlayingCard } from '../engine/decks';
 import { DECK_DEFAULT_CARD_BACKS, type CardBackId } from '../engine/cardBacks';
-import cardBackFiligree from '../assets/images/card_back_filigree_1797437005036.webp';
-import cardBackGuilloche from '../assets/images/back_guilloche_banknote.webp';
-import cardBackMarbled from '../assets/images/back_marbled_endpaper.webp';
-import spanishCardBack from '../assets/images/spanish_card_back_1797604536531.webp';
-import cardBackAzulejo from '../assets/images/back_azulejo_tile.webp';
-import cardBackCourtyard from '../assets/images/back_courtyard_iron.webp';
-import tarotCardBack from '../assets/images/tarot_card_back_1797436999247.webp';
-import cardBackArmillary from '../assets/images/back_armillary_astrolabe.webp';
-import cardBackBotanical from '../assets/images/back_botanical_knotwork.webp';
-import euchreCardBack from '../assets/images/euchre_card_back_1797604536496.webp';
-import cardBackObservatory from '../assets/images/back_observatory_starchart.webp';
-import cardBackDamask from '../assets/images/back_parlor_damask.webp';
+import {
+  CARD_BACK_ART_META,
+  CARD_BACK_FILIGREE,
+  CardBackPreferenceContext,
+  CardBackPreferenceProvider,
+  EUCHRE_CARD_BACK,
+  SPANISH_CARD_BACK,
+  TAROT_CARD_BACK,
+  getCardBackAssetSrc,
+  getCardBackThumbScaleClass,
+} from './cardBackAssets';
 import jokerGrandArt from '../assets/images/joker_grand_parlor_1797871496628.webp';
 import jokerHarlequinArt from '../assets/images/joker_velvet_harlequin_1797871496626.webp';
 import euchreJokerGrandArt from '../assets/images/euchre_joker_grand_1797926937310.webp';
@@ -151,152 +150,15 @@ const SPANISH_COURT_PORTRAITS: Record<string, Record<number, CourtPortraitEntry>
   },
 };
 
-export const CARD_BACK_FILIGREE = cardBackFiligree;
-export const SPANISH_CARD_BACK = spanishCardBack;
-export const TAROT_CARD_BACK = tarotCardBack;
-export const EUCHRE_CARD_BACK = euchreCardBack;
-
-interface CardBackPreferenceValue {
-  cardBack: CardBackId;
-  matchDeckCardBack: boolean;
-}
-
-const CardBackPreferenceContext = createContext<CardBackPreferenceValue | null>(null);
-
-export const CardBackPreferenceProvider: React.FC<{
-  cardBack: CardBackId;
-  matchDeckCardBack: boolean;
-  children: React.ReactNode;
-}> = ({ cardBack, matchDeckCardBack, children }) => {
-  const value = useMemo(
-    () => ({ cardBack, matchDeckCardBack }),
-    [cardBack, matchDeckCardBack]
-  );
-  return (
-    <CardBackPreferenceContext.Provider value={value}>
-      {children}
-    </CardBackPreferenceContext.Provider>
-  );
+export {
+  CARD_BACK_FILIGREE,
+  SPANISH_CARD_BACK,
+  TAROT_CARD_BACK,
+  EUCHRE_CARD_BACK,
+  CardBackPreferenceProvider,
+  getCardBackAssetSrc,
+  getCardBackThumbScaleClass,
 };
-
-const CARD_BACK_ART_META: Record<
-  CardBackId,
-  {
-    src: string;
-    bgClass: string;
-    scaleClass: string;
-    thumbScaleClass: string;
-    fallbackClass: string;
-    medallionBacking: string;
-    medallionSurface?: 'dark' | 'paper';
-  }
-> = {
-  standard: {
-    src: CARD_BACK_FILIGREE,
-    bgClass: 'bg-[#F6EFE0]',
-    scaleClass: 'scale-[1.01]',
-    thumbScaleClass: 'scale-100',
-    fallbackClass: 'from-[#13382B] to-[#0A1F18]',
-    medallionBacking: '#0E3324',
-  },
-  guilloche: {
-    src: cardBackGuilloche,
-    bgClass: 'bg-[#F6EFE0]',
-    scaleClass: 'scale-[1.01]',
-    thumbScaleClass: 'scale-100',
-    fallbackClass: 'from-[#1C3B61] to-[#11243C]',
-    medallionBacking: '#132944',
-  },
-  marbled: {
-    src: cardBackMarbled,
-    bgClass: 'bg-[#F6EFE0]',
-    scaleClass: 'scale-[1.01]',
-    thumbScaleClass: 'scale-100',
-    fallbackClass: 'from-[#3B5D53] to-[#213832]',
-    medallionBacking: '#334E47',
-  },
-  spanish: {
-    src: SPANISH_CARD_BACK,
-    bgClass: 'bg-[#F6EFE0]',
-    scaleClass: 'scale-[1.01]',
-    thumbScaleClass: 'scale-100',
-    fallbackClass: 'from-[#5A111A] to-[#2F070C]',
-    medallionBacking: '#4B0C14',
-  },
-  azulejo: {
-    src: cardBackAzulejo,
-    bgClass: 'bg-[#F6EFE0]',
-    scaleClass: 'scale-[1.01]',
-    thumbScaleClass: 'scale-100',
-    fallbackClass: 'from-[#1B4F91] to-[#0F2E57]',
-    medallionBacking: '#9A5B1C',
-  },
-  courtyard: {
-    src: cardBackCourtyard,
-    bgClass: 'bg-[#F6EFE0]',
-    scaleClass: 'scale-[1.01]',
-    thumbScaleClass: 'scale-100',
-    fallbackClass: 'from-[#7E2C1B] to-[#4A170D]',
-    medallionBacking: '#5C351E',
-  },
-  euchre: {
-    src: EUCHRE_CARD_BACK,
-    bgClass: 'bg-[#F6EFE0]',
-    scaleClass: 'scale-[1.01]',
-    thumbScaleClass: 'scale-100',
-    fallbackClass: 'from-[#361341] to-[#1B0822]',
-    medallionBacking: '#2F103A',
-  },
-  observatory: {
-    src: cardBackObservatory,
-    bgClass: 'bg-[#F6EFE0]',
-    scaleClass: 'scale-[1.01]',
-    thumbScaleClass: 'scale-100',
-    fallbackClass: 'from-[#1C383B] to-[#0D1E21]',
-    medallionBacking: '#2A363B',
-  },
-  damask: {
-    src: cardBackDamask,
-    bgClass: 'bg-[#F6EFE0]',
-    scaleClass: 'scale-[1.01]',
-    thumbScaleClass: 'scale-100',
-    fallbackClass: 'from-[#473542] to-[#281E26]',
-    medallionBacking: '#3A2C35',
-  },
-  tarot: {
-    src: TAROT_CARD_BACK,
-    bgClass: 'bg-[#F6EFE0]',
-    scaleClass: 'scale-[1.01]',
-    thumbScaleClass: 'scale-100',
-    fallbackClass: 'from-[#0D244D] to-[#061229]',
-    medallionBacking: '#0D1B30',
-  },
-  armillary: {
-    src: cardBackArmillary,
-    bgClass: 'bg-[#F6EFE0]',
-    scaleClass: 'scale-[1.01]',
-    thumbScaleClass: 'scale-100',
-    fallbackClass: 'from-[#111D33] to-[#080E1B]',
-    medallionBacking: '#0C1524',
-  },
-  botanical: {
-    src: cardBackBotanical,
-    bgClass: 'bg-[#F6EFE0]',
-    scaleClass: 'scale-[1.01]',
-    thumbScaleClass: 'scale-100',
-    fallbackClass: 'from-[#28301D] to-[#14180F]',
-    medallionBacking: '#EFEAD0',
-    medallionSurface: 'paper',
-  },
-};
-
-export function getCardBackAssetSrc(backId: CardBackId): string {
-  return CARD_BACK_ART_META[backId].src;
-}
-
-export function getCardBackThumbScaleClass(backId: CardBackId): string {
-  return CARD_BACK_ART_META[backId].thumbScaleClass;
-}
 
 interface CardBackProps {
   deckType: DeckType;

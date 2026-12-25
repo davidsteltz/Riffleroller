@@ -181,7 +181,7 @@ export const LiveTrucoModal: React.FC<LiveTrucoModalProps> = ({
       <div
         ref={modalRef}
         tabIndex={-1}
-        className="w-full max-w-[540px] overflow-hidden rounded-2xl border border-[#C89B54]/45 bg-[#0E0E11]/[0.96] shadow-[0_32px_90px_rgba(0,0,0,0.86)] backdrop-blur-xl focus:outline-none"
+        className="w-full max-w-[540px] overflow-hidden rounded-2xl border border-[#C89B54]/45 bg-[#0E0E11]/[0.96] shadow-[0_32px_90px_rgba(0,0,0,0.86)] focus:outline-none"
       >
         <div className="flex items-center justify-between border-b border-[#C89B54]/22 px-5 py-3.5">
           <div className="flex items-center gap-2">
