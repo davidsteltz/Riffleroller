@@ -27,8 +27,10 @@ import { ClassicDominoBoard } from './ClassicDominoBoard';
 import { DominoRackView } from './DominoRackView';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import {
+  analyzeRackChains,
   applyCustomTileOrder,
   formatRackTurnStatus,
+  getRackPairKey,
   groupRackTilesWithDoublesFirst,
   sortRackTilesByPips,
 } from '../engine/dominoRackModel';
@@ -206,6 +208,7 @@ export const DominoTable: React.FC<DominoTableProps> = ({
   const [rackDropOnFelt, setRackDropOnFelt] = useState<boolean>(false);
   const rackDropOnFeltRef = useRef<boolean>(false);
   const [rackInvertedIds, setRackInvertedIds] = useState<Record<string, boolean>>({});
+  const [rackBrokenPairKeys, setRackBrokenPairKeys] = useState<Record<string, boolean>>({});
   const [drawMenuOpen, setDrawMenuOpen] = useState<boolean>(false);
   const drawMenuRef = useRef<HTMLDivElement | null>(null);
   const [drawMenuPlacement, setDrawMenuPlacement] = useState<DropdownPlacementResult>({
@@ -1222,6 +1225,16 @@ export const DominoTable: React.FC<DominoTableProps> = ({
     () => activeRack.reduce((sum, t) => sum + getTilePipSum(t), 0),
     [activeRack]
   );
+  const rackChainAnalysis = useMemo(
+    () =>
+      analyzeRackChains(
+        activeRack,
+        rackInvertedIds,
+        chainAnalysis.endValues,
+        rackBrokenPairKeys
+      ),
+    [activeRack, rackInvertedIds, chainAnalysis.endValues, rackBrokenPairKeys]
+  );
 
   const captureRackFlipSnapshot = useCallback(() => {
     if (
@@ -1406,6 +1419,18 @@ export const DominoTable: React.FC<DominoTableProps> = ({
 
   const toggleRackTileInvert = useCallback((tileId: string) => {
     setRackInvertedIds((prev) => ({ ...prev, [tileId]: !prev[tileId] }));
+    setRackBrokenPairKeys((prev) => {
+      let changed = false;
+      const next: Record<string, boolean> = {};
+      for (const [k, v] of Object.entries(prev)) {
+        if (v && (k.startsWith(`${tileId}::`) || k.endsWith(`::${tileId}`))) {
+          changed = true;
+        } else if (v) {
+          next[k] = true;
+        }
+      }
+      return changed ? next : prev;
+    });
     soundEngine.playDominoClack(0, 0.32, stateRef.current.finishId);
     hapticsEngine.pulseDominoClack(0.16);
   }, []);
@@ -2550,11 +2575,18 @@ export const DominoTable: React.FC<DominoTableProps> = ({
             <div className="relative z-10 space-y-2.5">
               <div
                 ref={rackGridRef}
-                className="relative flex flex-wrap items-end justify-center sm:justify-start gap-2.5"
+                className="relative flex flex-wrap items-end justify-center sm:justify-start"
+                style={{ rowGap: '14px' }}
               >
                 {activeRack.map((t, idx) => {
                   const isBeingDragged = draggingRackTileId === t.id;
                   const isInverted = Boolean(rackInvertedIds[t.id]);
+                  const nextTile = idx < activeRack.length - 1 ? activeRack[idx + 1] : null;
+                  const isLinkedToNext = Boolean(
+                    nextTile && rackChainAnalysis.linkedPairs[getRackPairKey(t.id, nextTile.id)]
+                  );
+                  const linkInfo = rackChainAnalysis.tileLinks[t.id];
+                  const tileInChain = Boolean(linkInfo?.isLinked);
                   return (
                     <div
                       key={t.id}
@@ -2565,7 +2597,10 @@ export const DominoTable: React.FC<DominoTableProps> = ({
                           rackSlotRefs.current.delete(t.id);
                         }
                       }}
-                      className={`relative ${isBeingDragged ? 'z-30' : 'z-10'}`}
+                      className={`relative flex items-center ${isBeingDragged ? 'z-30' : 'z-10'}`}
+                      style={{
+                        marginRight: nextTile ? (isLinkedToNext ? '5px' : '15px') : '0px',
+                      }}
                     >
                       {isBeingDragged && (
                         <div
@@ -2606,12 +2641,16 @@ export const DominoTable: React.FC<DominoTableProps> = ({
                           }
                           handlePlayFromRack(t);
                         }}
-                        aria-label={`Rack tile ${t.a} and ${t.b}. Click to play, drag or press Shift+Arrow keys to reorder, right-click to invert ends.`}
+                        aria-label={`Rack tile ${isInverted ? `${t.b}|${t.a}` : `${t.a}|${t.b}`}${
+                          linkInfo?.prevLabel ? ` · linked to ${linkInfo.prevLabel}` : ''
+                        }. Click to play, drag or press Shift+Arrow keys to reorder, right-click to invert ends.`}
                         title={`Click to play ${isInverted ? `${t.b}·${t.a}` : `${t.a}·${t.b}`} · Drag to reorder · Right-click to turn 180°`}
                         className={`group relative block touch-none select-none rounded-[7px] ${
                           isBeingDragged
                             ? 'cursor-grabbing ring-2 ring-[#F2C974] shadow-[0_18px_34px_rgba(0,0,0,0.82)]'
-                            : 'cursor-grab transition-transform duration-150 hover:-translate-y-1.5 focus-visible:-translate-y-1.5'
+                            : tileInChain
+                              ? 'cursor-grab ring-1 ring-[#D4AB60]/45 transition-transform duration-150 hover:-translate-y-1.5 focus-visible:-translate-y-1.5'
+                              : 'cursor-grab transition-transform duration-150 hover:-translate-y-1.5 focus-visible:-translate-y-1.5'
                         }`}
                       >
                         <div
@@ -2629,6 +2668,17 @@ export const DominoTable: React.FC<DominoTableProps> = ({
                           />
                         </div>
                       </button>
+
+                      {/* Preserved antique-brass chain clasp from Rack View */}
+                      {isLinkedToNext && (
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute -right-[8px] top-1/2 z-20 flex h-3 w-[11px] -translate-y-1/2 items-center justify-center"
+                        >
+                          <span className="h-[1.5px] w-full bg-gradient-to-r from-[#A57A36]/75 via-[#F2D38D] to-[#A57A36]/75" />
+                          <span className="absolute h-[5.5px] w-[5.5px] rotate-45 rounded-[1px] border border-[#6E4E1B] bg-gradient-to-br from-[#F7DFA4] via-[#CFA04A] to-[#8C6322] shadow-sm" />
+                        </div>
+                      )}
                     </div>
                   );
                 })}
@@ -2786,6 +2836,8 @@ export const DominoTable: React.FC<DominoTableProps> = ({
           finishId={tableState.finishId}
           tiles={activeRack}
           invertedIds={rackInvertedIds}
+          openEnds={chainAnalysis.endValues}
+          brokenPairKeys={rackBrokenPairKeys}
           isMyTurn
           titleLabel={`${activeSeatMeta.label} · Your Rack`}
           turnStatusLabel={formatRackTurnStatus({
@@ -2793,6 +2845,20 @@ export const DominoTable: React.FC<DominoTableProps> = ({
             isFreeform: true,
             openEnds: chainAnalysis.endValues,
           })}
+          onToggleInvert={toggleRackTileInvert}
+          onSetInvertedIds={setRackInvertedIds}
+          onBrokenPairKeysChange={setRackBrokenPairKeys}
+          onApplyAutoChain={(orderIds, nextInverted) => {
+            setRackBrokenPairKeys({});
+            setRackInvertedIds(nextInverted);
+            setTableState((prev) => ({
+              ...prev,
+              racks: {
+                ...prev.racks,
+                [prev.activeSeat]: applyCustomTileOrder(prev.racks[prev.activeSeat] ?? [], orderIds),
+              },
+            }));
+          }}
           onReorderIds={(nextIds) => {
             setTableState((prev) => ({
               ...prev,
@@ -2803,6 +2869,7 @@ export const DominoTable: React.FC<DominoTableProps> = ({
             }));
           }}
           onSortByPips={() => {
+            setRackBrokenPairKeys({});
             setTableState((prev) => ({
               ...prev,
               racks: {
@@ -2815,6 +2882,7 @@ export const DominoTable: React.FC<DominoTableProps> = ({
             }));
           }}
           onGroupDoubles={() => {
+            setRackBrokenPairKeys({});
             setTableState((prev) => ({
               ...prev,
               racks: {

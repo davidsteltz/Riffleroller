@@ -290,6 +290,8 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
   const [customHandOrder, setCustomHandOrder] = useState<string[]>(
     () => initialSavedMtRef.current?.customHandOrder ?? []
   );
+  const [rackInvertedIds, setRackInvertedIds] = useState<Record<string, boolean>>({});
+  const [rackBrokenPairKeys, setRackBrokenPairKeys] = useState<Record<string, boolean>>({});
   const [dragGhostPos, setDragGhostPos] = useState<{ x: number; y: number; tile: DominoTileSpec } | null>(null);
   const [doubleBlankFifty, setDoubleBlankFifty] = useState<boolean>(
     () => initialSavedMtRef.current?.state.options.doubleBlankFifty ?? false
@@ -2110,36 +2112,57 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
         onDismiss={() => setChampionBannerOpen(false)}
       />
 
-      <DominoRackView
-        isOpen={rackViewOpen}
-        onClose={() => setRackViewOpen(false)}
-        tableTheme={tableTheme}
-        finishId={finishId}
-        tiles={myHand}
-        playableIds={legalTileIds}
-        isMyTurn={isMyTurn}
-        titleLabel="Mexican Train · Your Rack"
-        turnStatusLabel={formatRackTurnStatus({
-          isMyTurn,
-          openEnds: [
-            getTrainOpenPip(state.trains[perspectiveSeat], state.enginePip),
-            getTrainOpenPip(state.trains.mexican, state.enginePip),
-            ...MT_SEAT_ORDER.filter(
-              (s) => s !== perspectiveSeat && state.markers[s]
-            ).map((s) => getTrainOpenPip(state.trains[s], state.enginePip)),
-          ],
-          opponentName: seatDisplayName(state.turnSeat),
-        })}
-        onReorderIds={(nextIds) => setCustomHandOrder(nextIds)}
-        onSortByPips={() => {
-          setCustomHandOrder(sortRackTilesByPips(myHand).reverse());
-          setRackSortMode('pips');
-        }}
-        onGroupDoubles={() => {
-          setCustomHandOrder(groupRackTilesWithDoublesFirst(myHand));
-        }}
-        registerGamepadActions={registerGamepadActions}
-      />
+      {(() => {
+        const mtOpenEnds = [
+          getTrainOpenPip(state.trains[perspectiveSeat], state.enginePip),
+          getTrainOpenPip(state.trains.mexican, state.enginePip),
+          ...MT_SEAT_ORDER.filter(
+            (s) => s !== perspectiveSeat && state.markers[s]
+          ).map((s) => getTrainOpenPip(state.trains[s], state.enginePip)),
+        ];
+
+        return (
+          <DominoRackView
+            isOpen={rackViewOpen}
+            onClose={() => setRackViewOpen(false)}
+            tableTheme={tableTheme}
+            finishId={finishId}
+            tiles={myHand}
+            playableIds={legalTileIds}
+            invertedIds={rackInvertedIds}
+            openEnds={mtOpenEnds}
+            brokenPairKeys={rackBrokenPairKeys}
+            isMyTurn={isMyTurn}
+            titleLabel="Mexican Train · Your Rack"
+            turnStatusLabel={formatRackTurnStatus({
+              isMyTurn,
+              openEnds: mtOpenEnds,
+              opponentName: seatDisplayName(state.turnSeat),
+            })}
+            onToggleInvert={(tileId) =>
+              setRackInvertedIds((prev) => ({ ...prev, [tileId]: !prev[tileId] }))
+            }
+            onSetInvertedIds={setRackInvertedIds}
+            onBrokenPairKeysChange={setRackBrokenPairKeys}
+            onApplyAutoChain={(orderIds, nextInverted) => {
+              setRackBrokenPairKeys({});
+              setRackInvertedIds(nextInverted);
+              setCustomHandOrder(orderIds);
+            }}
+            onReorderIds={(nextIds) => setCustomHandOrder(nextIds)}
+            onSortByPips={() => {
+              setRackBrokenPairKeys({});
+              setCustomHandOrder(sortRackTilesByPips(myHand).reverse());
+              setRackSortMode('pips');
+            }}
+            onGroupDoubles={() => {
+              setRackBrokenPairKeys({});
+              setCustomHandOrder(groupRackTilesWithDoublesFirst(myHand));
+            }}
+            registerGamepadActions={registerGamepadActions}
+          />
+        );
+      })()}
     </div>
   );
 };

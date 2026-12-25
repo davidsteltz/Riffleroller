@@ -127,14 +127,22 @@ interface FinishPalette {
   faceBg: string;
   faceBorder: string;
   bottomEdge: string;
+  sideEdgeLeft: string;
+  sideEdgeRight: string;
   innerRim: string;
+  glazePool: string;
+  topCatchlight: string;
   backBg: string;
   backAccent: string;
   divider: string;
+  dividerHighlight: string;
   pinFill: string;
+  pinHighlight: string;
   pinRim: string;
+  pinWell: string;
   pipHighlight: string;
   pipRecess: string;
+  pipFloorShadow: string;
   standingSide: string;
   standingTop: string;
   defaultPipColor: string;
@@ -143,70 +151,102 @@ interface FinishPalette {
 
 const FINISH_PALETTES: Record<DominoFinishId, FinishPalette> = {
   bone: {
-    faceBg: 'linear-gradient(155deg, #FBF6E9 0%, #F1E6CE 54%, #E1D0AC 100%)',
-    faceBorder: '#826A40',
-    bottomEdge: '#544125',
-    innerRim: 'rgba(130, 102, 58, 0.28)',
-    backBg: 'linear-gradient(155deg, #EFE5CD 0%, #D9C9A5 100%)',
-    backAccent: 'rgba(128, 96, 46, 0.45)',
-    divider: '#544530',
+    faceBg: 'linear-gradient(156deg, #FDF8EC 0%, #F2E7CE 48%, #E0CFA9 100%)',
+    faceBorder: '#7B6239',
+    bottomEdge: '#48351C',
+    sideEdgeLeft: '#6A522D',
+    sideEdgeRight: '#5A4524',
+    innerRim: 'rgba(130, 102, 58, 0.3)',
+    glazePool: 'rgba(146, 112, 58, 0.14)',
+    topCatchlight: 'rgba(255, 252, 241, 0.72)',
+    backBg: 'linear-gradient(155deg, #F1E7CF 0%, #D8C7A1 100%)',
+    backAccent: 'rgba(122, 92, 42, 0.48)',
+    divider: '#4E3F2B',
+    dividerHighlight: 'rgba(255, 250, 234, 0.48)',
     pinFill: '#CFA24E',
-    pinRim: '#6B4B16',
-    pipHighlight: 'rgba(255, 252, 240, 0.62)',
-    pipRecess: 'rgba(46, 33, 14, 0.44)',
-    standingSide: 'linear-gradient(180deg, #EDE2C8 0%, #C7B58C 100%)',
-    standingTop: '#FAF5E7',
+    pinHighlight: '#F4DA9B',
+    pinRim: '#624312',
+    pinWell: 'rgba(54, 38, 16, 0.56)',
+    pipHighlight: 'rgba(255, 252, 240, 0.76)',
+    pipRecess: 'rgba(42, 28, 10, 0.54)',
+    pipFloorShadow: 'rgba(12, 9, 5, 0.48)',
+    standingSide: 'linear-gradient(180deg, #EEE3C8 0%, #C4B186 100%)',
+    standingTop: '#FBF6E8',
     defaultPipColor: '#1B1A17',
     isDarkFace: false,
   },
   polychrome: {
-    faceBg: 'linear-gradient(155deg, #FCF8EC 0%, #F3EAD4 54%, #E3D3B0 100%)',
-    faceBorder: '#8D7140',
-    bottomEdge: '#594524',
-    innerRim: 'rgba(136, 104, 56, 0.28)',
-    backBg: 'linear-gradient(155deg, #EFE5CD 0%, #D9C9A5 100%)',
-    backAccent: 'rgba(146, 106, 48, 0.5)',
-    divider: '#5B4932',
+    faceBg: 'linear-gradient(156deg, #FDF9EE 0%, #F3E9D2 50%, #E0CFA8 100%)',
+    faceBorder: '#846738',
+    bottomEdge: '#4D391C',
+    sideEdgeLeft: '#70552C',
+    sideEdgeRight: '#5E4724',
+    innerRim: 'rgba(142, 106, 52, 0.32)',
+    glazePool: 'rgba(164, 118, 48, 0.18)',
+    topCatchlight: 'rgba(255, 253, 244, 0.7)',
+    backBg: 'linear-gradient(155deg, #F1E7CF 0%, #D7C6A0 100%)',
+    backAccent: 'rgba(146, 106, 48, 0.52)',
+    divider: '#54432C',
+    dividerHighlight: 'rgba(255, 249, 232, 0.44)',
     pinFill: '#D4A854',
-    pinRim: '#725118',
-    pipHighlight: 'rgba(255, 252, 244, 0.64)',
-    pipRecess: 'rgba(42, 30, 14, 0.42)',
-    standingSide: 'linear-gradient(180deg, #EFE4CA 0%, #CBB992 100%)',
-    standingTop: '#FCF8EC',
+    pinHighlight: '#F6DFAA',
+    pinRim: '#684712',
+    pinWell: 'rgba(56, 39, 14, 0.56)',
+    pipHighlight: 'rgba(255, 253, 246, 0.78)',
+    pipRecess: 'rgba(38, 26, 10, 0.52)',
+    pipFloorShadow: 'rgba(10, 8, 5, 0.42)',
+    standingSide: 'linear-gradient(180deg, #EFE4CA 0%, #C7B48B 100%)',
+    standingTop: '#FDF9EE',
     defaultPipColor: '#1D1D1B',
     isDarkFace: false,
   },
   obsidian: {
-    faceBg: 'linear-gradient(155deg, #272B34 0%, #171A20 54%, #0E1014 100%)',
+    faceBg: 'linear-gradient(156deg, #282B33 0%, #17191F 48%, #0C0E12 100%)',
     faceBorder: '#C89B54',
-    bottomEdge: '#060709',
-    innerRim: 'rgba(216, 174, 100, 0.3)',
-    backBg: 'linear-gradient(155deg, #1E2128 0%, #101217 100%)',
-    backAccent: 'rgba(212, 170, 96, 0.45)',
+    bottomEdge: '#040507',
+    sideEdgeLeft: '#5B4624',
+    sideEdgeRight: '#3B2D16',
+    innerRim: 'rgba(220, 178, 102, 0.34)',
+    glazePool: 'rgba(6, 7, 10, 0.55)',
+    topCatchlight: 'rgba(244, 212, 144, 0.28)',
+    backBg: 'linear-gradient(155deg, #1E2128 0%, #0D0F14 100%)',
+    backAccent: 'rgba(214, 172, 98, 0.48)',
     divider: '#C89B54',
+    dividerHighlight: 'rgba(255, 235, 186, 0.28)',
     pinFill: '#E6C276',
-    pinRim: '#735017',
-    pipHighlight: 'rgba(255, 236, 188, 0.28)',
-    pipRecess: 'rgba(0, 0, 0, 0.72)',
-    standingSide: 'linear-gradient(180deg, #262932 0%, #111318 100%)',
-    standingTop: '#323642',
+    pinHighlight: '#FFF0C2',
+    pinRim: '#664612',
+    pinWell: 'rgba(0, 0, 0, 0.85)',
+    pipHighlight: 'rgba(255, 238, 192, 0.38)',
+    pipRecess: 'rgba(0, 0, 0, 0.82)',
+    pipFloorShadow: 'rgba(72, 50, 16, 0.65)',
+    standingSide: 'linear-gradient(180deg, #262932 0%, #0D0F14 100%)',
+    standingTop: '#333744',
     defaultPipColor: '#F3DFB2',
     isDarkFace: true,
   },
   porcelain: {
-    faceBg: 'linear-gradient(155deg, #FAFBFD 0%, #ECF1F8 56%, #D7E2F0 100%)',
-    faceBorder: '#355485',
-    bottomEdge: '#223759',
-    innerRim: 'rgba(40, 74, 132, 0.28)',
-    backBg: 'linear-gradient(155deg, #ECF1F8 0%, #D3DFEE 100%)',
-    backAccent: 'rgba(34, 68, 128, 0.42)',
-    divider: '#23447A',
+    faceBg: 'linear-gradient(156deg, #FCFDFE 0%, #EDF2F9 52%, #D3DFEF 100%)',
+    faceBorder: '#315080',
+    bottomEdge: '#1C3050',
+    sideEdgeLeft: '#375688',
+    sideEdgeRight: '#243D65',
+    innerRim: 'rgba(38, 72, 130, 0.3)',
+    glazePool: 'rgba(36, 76, 142, 0.14)',
+    topCatchlight: 'rgba(255, 255, 255, 0.88)',
+    backBg: 'linear-gradient(155deg, #EEF3FA 0%, #CEDCEB 100%)',
+    backAccent: 'rgba(32, 66, 126, 0.45)',
+    divider: '#214176',
+    dividerHighlight: 'rgba(255, 255, 255, 0.66)',
     pinFill: '#B6C4D8',
-    pinRim: '#37517B',
-    pipHighlight: 'rgba(255, 255, 255, 0.78)',
-    pipRecess: 'rgba(18, 36, 68, 0.36)',
-    standingSide: 'linear-gradient(180deg, #E8EEF6 0%, #C2D0E3 100%)',
-    standingTop: '#FAFBFD',
+    pinHighlight: '#F1F5FA',
+    pinRim: '#324C75',
+    pinWell: 'rgba(22, 39, 68, 0.5)',
+    pipHighlight: 'rgba(255, 255, 255, 0.9)',
+    pipRecess: 'rgba(14, 30, 62, 0.48)',
+    pipFloorShadow: 'rgba(10, 22, 48, 0.42)',
+    standingSide: 'linear-gradient(180deg, #E8EEF6 0%, #BBCBE0 100%)',
+    standingTop: '#FCFDFE',
     defaultPipColor: '#193B78',
     isDarkFace: false,
   },
@@ -244,35 +284,211 @@ const PipField: React.FC<{
       : palette.defaultPipColor;
   const radius = count >= 10 ? 6.2 : count >= 7 ? 7.2 : 8.9;
   const gradId = `dom-pip-${uid}`;
+  const rimGradId = `dom-pip-rim-${uid}`;
 
   return (
     <svg viewBox="0 0 100 100" className="h-full w-full" aria-hidden="true">
       <defs>
-        <radialGradient id={gradId} cx="64%" cy="66%" r="65%">
-          <stop offset="0%" stopColor={color} stopOpacity={palette.isDarkFace ? '1' : '0.84'} />
-          <stop offset="58%" stopColor={color} />
-          <stop offset="100%" stopColor={palette.isDarkFace ? '#8A6728' : '#080706'} />
+        {/* Deeper concave drilled dimple shading: darker upper-left wall, warmer enamel/gilt pool lower-right */}
+        <radialGradient id={gradId} cx="64%" cy="68%" r="68%">
+          <stop offset="0%" stopColor={palette.isDarkFace ? '#FFF0C6' : color} stopOpacity={palette.isDarkFace ? '0.96' : '0.88'} />
+          <stop offset="46%" stopColor={color} />
+          <stop offset="86%" stopColor={palette.isDarkFace ? '#8A6422' : '#090806'} />
+          <stop offset="100%" stopColor={palette.isDarkFace ? '#422C0B' : '#040302'} />
         </radialGradient>
+        <linearGradient id={rimGradId} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor={palette.pipRecess} />
+          <stop offset="52%" stopColor="transparent" />
+          <stop offset="100%" stopColor={palette.pipHighlight} />
+        </linearGradient>
       </defs>
       {coords.map(([cx, cy], idx) => (
         <g key={idx}>
-          {/* Lower-right rim catchlight along carved dimple bevel */}
-          <circle cx={cx + 0.8} cy={cy + 1.35} r={radius + 0.45} fill={palette.pipHighlight} />
-          {/* Upper-left sunken shadow crescent */}
-          <circle cx={cx - 0.65} cy={cy - 0.85} r={radius + 0.3} fill={palette.pipRecess} />
-          {/* Concave ink/gold-filled dimple */}
+          {/* Outer lower-right carved bevel catchlight */}
+          <circle cx={cx + 0.9} cy={cy + 1.4} r={radius + 0.85} fill={palette.pipHighlight} opacity="0.88" />
+          {/* Outer upper-left sunken rim shadow */}
+          <circle cx={cx - 0.85} cy={cy - 1.0} r={radius + 0.65} fill={palette.pipRecess} />
+          {/* Concave ink/enamel/gilt-filled dimple */}
           <circle cx={cx} cy={cy} r={radius} fill={`url(#${gradId})`} />
-          {/* Subtle inner concave specular dot */}
+          {/* Inner drilled wall crescent ring (top-left shadow inside dimple + subtle lower-right bounce) */}
           <circle
+            cx={cx}
+            cy={cy}
+            r={Math.max(1, radius - 0.75)}
+            fill="none"
+            stroke={`url(#${rimGradId})`}
+            strokeWidth="1.5"
+          />
+          {/* Subtle inner concave glaze/gilt specular glint */}
+          <ellipse
             cx={cx + radius * 0.28}
-            cy={cy + radius * 0.28}
-            r={radius * 0.2}
+            cy={cy + radius * 0.3}
+            rx={radius * 0.26}
+            ry={radius * 0.17}
+            transform={`rotate(-32 ${cx + radius * 0.28} ${cy + radius * 0.3})`}
             fill="#FFFFFF"
-            opacity={palette.isDarkFace ? '0.32' : '0.18'}
+            opacity={
+              finishId === 'porcelain'
+                ? '0.42'
+                : palette.isDarkFace
+                  ? '0.36'
+                  : '0.2'
+            }
+          />
+          {/* Tiny deep inner recess arc at upper-left */}
+          <path
+            d={`M ${cx - radius * 0.78} ${cy + radius * 0.08} A ${radius * 0.8} ${radius * 0.8} 0 0 1 ${cx + radius * 0.14} ${cy - radius * 0.76}`}
+            fill="none"
+            stroke={palette.pipFloorShadow}
+            strokeWidth="1.15"
+            strokeLinecap="round"
+            opacity={palette.isDarkFace ? '0.52' : '0.58'}
           />
         </g>
       ))}
     </svg>
+  );
+};
+
+interface FinishSurfaceOverlayProps {
+  finishId: DominoFinishId;
+  seed: number;
+  uidBase: string;
+}
+
+/**
+ * Deterministic procedural tactile surface grain, organic veining, glaze pooling,
+ * ebony tooth, or porcelain ink bloom layered softly under the pips.
+ */
+const FinishSurfaceOverlay: React.FC<FinishSurfaceOverlayProps> = ({ finishId, seed, uidBase }) => {
+  const bloomX = 18 + ((seed >>> 6) % 64);
+  const bloomY = 16 + ((seed >>> 12) % 68);
+  const secondX = 18 + ((seed >>> 16) % 64);
+  const secondY = 16 + ((seed >>> 20) % 68);
+  const veinStartY = 8 + (seed % 26);
+  const veinMidX = 24 + ((seed >>> 4) % 52);
+  const veinEndY = 66 + ((seed >>> 8) % 28);
+  const grainAngle = 126 + (seed % 48);
+  const warmShift = ((seed >>> 18) % 2) === 0;
+
+  if (finishId === 'bone') {
+    return (
+      <>
+        {/* Micro-mottling + soft warm bone patina */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            backgroundImage: [
+              `radial-gradient(circle at ${bloomX}% ${bloomY}%, ${
+                warmShift ? 'rgba(176, 138, 76, 0.16)' : 'rgba(255, 252, 240, 0.28)'
+              } 0%, transparent 56%)`,
+              `radial-gradient(circle at ${secondX}% ${secondY}%, rgba(138, 106, 54, 0.08) 0%, transparent 48%)`,
+              `repeating-linear-gradient(${grainAngle}deg, rgba(126, 98, 52, 0.036) 0px, rgba(126, 98, 52, 0.036) 1px, transparent 1px, transparent 4px)`,
+              `repeating-radial-gradient(circle at ${bloomX}% ${bloomY}%, rgba(120, 92, 48, 0.025) 0px, rgba(120, 92, 48, 0.025) 1px, transparent 1px, transparent 3px)`,
+            ].join(', '),
+          }}
+        />
+        {/* Faint organic bone veining */}
+        <svg
+          viewBox="0 0 100 200"
+          preserveAspectRatio="none"
+          className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.14]"
+          aria-hidden="true"
+        >
+          <path
+            d={`M -4 ${veinStartY * 1.6} Q ${veinMidX} ${veinStartY * 2.1 + 38}, 104 ${veinEndY * 1.85}`}
+            fill="none"
+            stroke="#8B6E41"
+            strokeWidth="0.9"
+          />
+          <path
+            d={`M 104 ${veinStartY * 1.2 + 24} Q ${100 - veinMidX} ${veinEndY + 26}, -4 ${veinEndY * 1.45 + 14}`}
+            fill="none"
+            stroke="#9D8256"
+            strokeWidth="0.55"
+          />
+        </svg>
+      </>
+    );
+  }
+
+  if (finishId === 'polychrome') {
+    return (
+      <>
+        {/* Matte hand-enameled speckle & subtle warm ivory mottling */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            backgroundImage: [
+              `radial-gradient(circle at ${bloomX}% ${bloomY}%, rgba(190, 146, 74, 0.14) 0%, transparent 60%)`,
+              `radial-gradient(circle at ${secondX}% ${secondY}%, rgba(255, 250, 236, 0.28) 0%, transparent 52%)`,
+              `repeating-linear-gradient(${grainAngle}deg, rgba(118, 86, 40, 0.028) 0px, rgba(118, 86, 40, 0.028) 1px, transparent 1px, transparent 5px)`,
+            ].join(', '),
+          }}
+        />
+        {/* Subtle glaze edge pooling around the perimeter */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 rounded-[5px]"
+          style={{
+            boxShadow: 'inset 0 0 8px 1px rgba(132, 92, 38, 0.24), inset 0 0 2px rgba(98, 66, 22, 0.2)',
+          }}
+        />
+      </>
+    );
+  }
+
+  if (finishId === 'obsidian') {
+    return (
+      <>
+        {/* Fine grained dark ebony wood tooth & warm gilt sheen */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            backgroundImage: [
+              `radial-gradient(circle at ${bloomX}% ${bloomY}%, rgba(232, 196, 124, 0.09) 0%, transparent 58%)`,
+              `repeating-linear-gradient(${84 + (seed % 14)}deg, rgba(255, 234, 192, 0.028) 0px, rgba(255, 234, 192, 0.028) 1px, transparent 1px, transparent 3.5px)`,
+              `repeating-linear-gradient(${90 + (seed % 10)}deg, rgba(0, 0, 0, 0.28) 0px, rgba(0, 0, 0, 0.28) 1px, transparent 1px, transparent 6px)`,
+            ].join(', '),
+          }}
+        />
+        {/* Delicate inlaid gilt perimeter pin-line */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-[3px] rounded-[3.5px] border border-[#DFB96E]/22"
+        />
+      </>
+    );
+  }
+
+  // Delft Cobalt porcelain
+  return (
+    <>
+      {/* Subtle cobalt ink wash blooms beneath the clear porcelain glaze */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          backgroundImage: [
+            `radial-gradient(circle at ${bloomX}% ${bloomY}%, rgba(30, 68, 136, 0.11) 0%, transparent 58%)`,
+            `radial-gradient(circle at ${secondX}% ${secondY}%, rgba(62, 108, 178, 0.07) 0%, transparent 46%)`,
+            'linear-gradient(128deg, rgba(255,255,255,0.44) 0%, rgba(255,255,255,0.06) 36%, transparent 52%, rgba(255,255,255,0.16) 100%)',
+          ].join(', '),
+        }}
+      />
+      {/* Fine glazed porcelain sheen & soft cobalt edge pooling */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 rounded-[5px]"
+        style={{
+          boxShadow: 'inset 0 0 7px rgba(32, 68, 132, 0.2)',
+        }}
+        data-uid={uidBase}
+      />
+    </>
   );
 };
 
@@ -303,10 +519,6 @@ export const DominoTileVisual: React.FC<DominoTileVisualProps> = ({
 }) => {
   const palette = FINISH_PALETTES[finishId];
   const seed = hashTileId(tile.id);
-  const grainAngle = 128 + (seed % 46);
-  const bloomX = 20 + ((seed >>> 6) % 60);
-  const bloomY = 18 + ((seed >>> 12) % 64);
-  const warmShift = ((seed >>> 18) % 2) === 0;
   const uidBase = `${tile.id}-${finishId}`.replace(/[^a-zA-Z0-9_-]/g, '');
 
   // Upright standing 2.5D domino block for geometric trails & toppling cascades
@@ -316,9 +528,7 @@ export const DominoTileVisual: React.FC<DominoTileVisualProps> = ({
     return (
       <div
         className={`relative select-none rounded-[5px] transition-all duration-150 ${
-          selected
-            ? 'ring-2 ring-[#F2C974]'
-            : ''
+          selected ? 'ring-2 ring-[#F2C974]' : ''
         } ${className}`}
         style={{
           width: standingW,
@@ -326,8 +536,8 @@ export const DominoTileVisual: React.FC<DominoTileVisualProps> = ({
           background: palette.standingSide,
           border: `1.25px solid ${palette.faceBorder}`,
           boxShadow: selected
-            ? `0 3px 0 ${palette.bottomEdge}, 0 0 18px rgba(242,201,116,0.52), 0 12px 18px rgba(0,0,0,0.65)`
-            : `0 3px 0 ${palette.bottomEdge}, 0 11px 16px rgba(0,0,0,0.64), 0 3px 6px rgba(0,0,0,0.58)`,
+            ? `0 4px 0 ${palette.bottomEdge}, 0 0 18px rgba(242,201,116,0.52), 0 14px 20px rgba(0,0,0,0.68)`
+            : `0 4px 0 ${palette.bottomEdge}, 0 12px 18px rgba(0,0,0,0.66), 0 3px 6px rgba(0,0,0,0.6), inset 1px 1px 0 ${palette.topCatchlight}`,
         }}
       >
         {/* Top carved rim showing upright thickness & facing edge */}
@@ -338,10 +548,15 @@ export const DominoTileVisual: React.FC<DominoTileVisualProps> = ({
             borderColor: palette.innerRim,
           }}
         />
-        {/* Brass spinner pin / center registration */}
-        <div
-          className="absolute left-1/2 top-[22%] h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full border"
-          style={{ backgroundColor: palette.pinFill, borderColor: palette.pinRim }}
+        {/* Countersunk brass spinner pin */}
+        <span
+          aria-hidden="true"
+          className="absolute left-1/2 top-[22%] h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full"
+          style={{
+            background: `radial-gradient(circle at 35% 32%, ${palette.pinHighlight} 0%, ${palette.pinFill} 55%, ${palette.pinRim} 100%)`,
+            border: `0.75px solid ${palette.pinRim}`,
+            boxShadow: `0 0 0 1.25px ${palette.pinWell}, inset 0 0.5px 0.5px ${palette.pinHighlight}`,
+          }}
         />
         {/* Subtle directional chevron on top face showing which way the tile tips */}
         <div
@@ -355,56 +570,66 @@ export const DominoTileVisual: React.FC<DominoTileVisualProps> = ({
     );
   }
 
-  const bevelPx = widthPx >= 44 ? 3.5 : 2.5;
+  const bevelPx = widthPx >= 72 ? 5.5 : widthPx >= 44 ? 4.5 : 3;
   const tileShadow = lifted
-    ? `0 ${bevelPx + 1.5}px 0 ${palette.bottomEdge}, 0 22px 36px rgba(0,0,0,0.74), 0 8px 14px rgba(0,0,0,0.52), inset 0 1px 0 rgba(255,255,255,0.34)`
+    ? `0 ${bevelPx + 1.5}px 0 ${palette.bottomEdge}, 0 26px 40px -4px rgba(0,0,0,0.78), 0 12px 18px rgba(0,0,0,0.52), inset 1.5px 1.5px 0 ${palette.topCatchlight}, inset -1px -1.5px 2px rgba(0,0,0,0.22)`
     : snappedGlow
-      ? `0 ${bevelPx}px 0 ${palette.bottomEdge}, 0 0 0 2px #F2C974, 0 0 18px rgba(242,201,116,0.45), 0 8px 14px rgba(0,0,0,0.56)`
+      ? `0 ${bevelPx}px 0 ${palette.bottomEdge}, 0 0 0 2px #F2C974, 0 0 20px rgba(242,201,116,0.48), 0 10px 18px rgba(0,0,0,0.6), inset 1.5px 1.5px 0 ${palette.topCatchlight}, inset -1px -2px 2px rgba(0,0,0,0.2)`
       : selected
-        ? `0 ${bevelPx}px 0 ${palette.bottomEdge}, 0 0 0 2px #E6C580, 0 12px 24px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.28)`
-        : `0 ${bevelPx}px 0 ${palette.bottomEdge}, 0 7px 14px rgba(0,0,0,0.56), 0 2px 4px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.28), inset 0 -2px 2px rgba(0,0,0,0.14)`;
+        ? `0 ${bevelPx}px 0 ${palette.bottomEdge}, 0 0 0 2px #E6C580, 0 14px 26px rgba(0,0,0,0.64), inset 1.5px 1.5px 0 ${palette.topCatchlight}, inset -1px -2px 2px rgba(0,0,0,0.2)`
+        : `0 ${bevelPx}px 0 ${palette.bottomEdge}, 0 9px 18px -2px rgba(0,0,0,0.62), 0 3px 6px rgba(0,0,0,0.66), inset 1.5px 1.5px 0 ${palette.topCatchlight}, inset -1px -2.5px 3px rgba(0,0,0,0.18)`;
 
-  // Subtle natural ivory/bone surface variation per tile
-  const boneVariationBg = palette.isDarkFace
-    ? `radial-gradient(circle at ${bloomX}% ${bloomY}%, rgba(255,232,184,0.06) 0%, transparent 62%)`
-    : `radial-gradient(circle at ${bloomX}% ${bloomY}%, ${
-        warmShift ? 'rgba(182, 146, 86, 0.13)' : 'rgba(255, 252, 242, 0.24)'
-      } 0%, transparent 64%), repeating-linear-gradient(${grainAngle}deg, rgba(132, 104, 58, 0.032) 0px, rgba(132, 104, 58, 0.032) 1px, transparent 1px, transparent 5px)`;
+  const pinSizePx = widthPx >= 76 ? 8 : widthPx >= 52 ? 6.5 : 5;
 
   // Flat or Fallen 1:2 carved domino face / back
   return (
     <div
-      className={`relative overflow-hidden rounded-[6px] select-none transition-[box-shadow,transform] duration-150 ${
-        lifted ? 'scale-[1.06]' : ''
+      className={`relative overflow-hidden rounded-[7px] select-none transition-[box-shadow,transform] duration-150 ${
+        lifted ? 'will-change-transform' : ''
       } ${className}`}
       style={{
         width: widthPx,
         height: heightPx,
         background: faceUp ? palette.faceBg : palette.backBg,
         border: `1.25px solid ${palette.faceBorder}`,
+        borderBottomColor: palette.bottomEdge,
         boxShadow: tileShadow,
       }}
     >
-      {/* Organic bone/ivory surface grain & faint warm patina variation */}
+      {/* Procedural per-finish material grain, veining, glaze pooling, ebony tooth, or porcelain wash */}
+      <FinishSurfaceOverlay finishId={finishId} seed={seed} uidBase={uidBase} />
+
+      {/* Top-left warm lamp bevel catchlight */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
-        style={{ backgroundImage: boneVariationBg }}
+        className="pointer-events-none absolute inset-0 rounded-[6px]"
+        style={{
+          background:
+            finishId === 'porcelain'
+              ? 'linear-gradient(142deg, rgba(255,255,255,0.42) 0%, transparent 28%)'
+              : palette.isDarkFace
+                ? 'linear-gradient(142deg, rgba(246,214,146,0.14) 0%, transparent 32%)'
+                : 'linear-gradient(142deg, rgba(255,248,224,0.34) 0%, transparent 32%)',
+        }}
       />
 
       {/* Subtle carved inner chamfer frame + darker bottom bevel ledge */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-[2px] rounded-[4px] border"
-        style={{ borderColor: palette.innerRim }}
+        className="pointer-events-none absolute inset-[2px] rounded-[4.5px] border"
+        style={{
+          borderColor: palette.innerRim,
+          borderTopColor: palette.topCatchlight,
+          borderLeftColor: palette.topCatchlight,
+        }}
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-[3px]"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-[4px]"
         style={{
           background: palette.isDarkFace
-            ? 'linear-gradient(180deg, transparent, rgba(0,0,0,0.55))'
-            : 'linear-gradient(180deg, transparent, rgba(72,52,24,0.22))',
+            ? 'linear-gradient(180deg, transparent, rgba(0,0,0,0.62))'
+            : 'linear-gradient(180deg, transparent, rgba(64,44,18,0.28))',
         }}
       />
 
@@ -414,18 +639,37 @@ export const DominoTileVisual: React.FC<DominoTileVisualProps> = ({
             <PipField count={tile.a} finishId={finishId} uid={`${uidBase}-a`} />
           </div>
 
-          {/* Center dividing bar & brass/pewter spinner pin */}
-          <div className="relative flex h-[4px] w-full items-center justify-center px-1">
+          {/* Center dividing groove & countersunk brass/pewter spinner pin */}
+          <div className="relative flex h-[6px] w-full items-center justify-center px-1.5">
             <div
-              className="h-[1.25px] w-full rounded-full"
-              style={{ backgroundColor: palette.divider, opacity: 0.74 }}
+              className="h-[1.5px] w-full rounded-full"
+              style={{
+                backgroundColor: palette.divider,
+                opacity: 0.78,
+                boxShadow: `0 1px 0 ${palette.dividerHighlight}`,
+              }}
             />
+            {/* Countersunk milled recess ring around spinner hardware */}
             <span
               aria-hidden="true"
-              className="absolute h-[5px] w-[5px] rounded-full border shadow-xs"
+              className="absolute rounded-full"
               style={{
-                backgroundColor: palette.pinFill,
-                borderColor: palette.pinRim,
+                width: pinSizePx + 3.5,
+                height: pinSizePx + 3.5,
+                backgroundColor: palette.pinWell,
+                boxShadow: `inset 0 1px 1.5px rgba(0,0,0,0.65), 0 0.75px 0 ${palette.topCatchlight}`,
+              }}
+            />
+            {/* Domed brass / pewter spinner pin */}
+            <span
+              aria-hidden="true"
+              className="absolute rounded-full"
+              style={{
+                width: pinSizePx,
+                height: pinSizePx,
+                background: `radial-gradient(circle at 34% 30%, ${palette.pinHighlight} 0%, ${palette.pinFill} 54%, ${palette.pinRim} 100%)`,
+                border: `0.75px solid ${palette.pinRim}`,
+                boxShadow: `inset 0 0.5px 0.75px ${palette.pinHighlight}`,
               }}
             />
           </div>
@@ -435,7 +679,7 @@ export const DominoTileVisual: React.FC<DominoTileVisualProps> = ({
           </div>
         </div>
       ) : (
-        /* Face-Down Carved Back with Filigree Lozenge & Brass Center Pin */
+        /* Face-Down Carved Back with Filigree Lozenge & Countersunk Center Pin */
         <div className="relative flex h-full w-full items-center justify-center p-1.5">
           <div
             className="flex h-full w-full items-center justify-center rounded-[4px] border"
@@ -448,14 +692,17 @@ export const DominoTileVisual: React.FC<DominoTileVisualProps> = ({
                 stroke={palette.backAccent}
                 strokeWidth="1.2"
               />
+              {/* Countersunk well ring */}
+              <circle cx="12" cy="24" r="3.8" fill={palette.pinWell} />
               <circle
                 cx="12"
                 cy="24"
                 r="2.6"
                 fill={palette.pinFill}
                 stroke={palette.pinRim}
-                strokeWidth="0.9"
+                strokeWidth="0.85"
               />
+              <circle cx="11.2" cy="23.1" r="0.8" fill={palette.pinHighlight} opacity="0.85" />
             </svg>
           </div>
         </div>

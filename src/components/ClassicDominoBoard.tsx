@@ -108,6 +108,8 @@ export const ClassicDominoBoard: React.FC<ClassicDominoBoardProps> = ({
   );
   const [selectedTileId, setSelectedTileId] = useState<string | null>(null);
   const [rackViewOpen, setRackViewOpen] = useState<boolean>(false);
+  const [rackInvertedIds, setRackInvertedIds] = useState<Record<string, boolean>>({});
+  const [rackBrokenPairKeys, setRackBrokenPairKeys] = useState<Record<string, boolean>>({});
   const [draggingTileId, setDraggingTileId] = useState<string | null>(null);
   const [dragHoverArm, setDragHoverArm] = useState<ClassicArmId | null>(null);
   const [dragGhostPos, setDragGhostPos] = useState<{ x: number; y: number; tile: DominoTileSpec } | null>(null);
@@ -1027,31 +1029,56 @@ export const ClassicDominoBoard: React.FC<ClassicDominoBoardProps> = ({
         );
       })()}
 
-      <DominoRackView
-        isOpen={rackViewOpen}
-        onClose={() => setRackViewOpen(false)}
-        tableTheme={tableTheme}
-        finishId={finishId}
-        tiles={myHand}
-        playableIds={legalTileIds}
-        isMyTurn={isMyTurn}
-        titleLabel={`${getClassicModeLabel(state.mode)} · Your Rack`}
-        turnStatusLabel={formatRackTurnStatus({
-          isMyTurn,
-          openEnds: (
-            spinnerOpen
-              ? (['left', 'right', 'top', 'bottom'] as ClassicArmId[])
-              : (['left', 'right'] as ClassicArmId[])
-          )
-            .map((arm) => getArmOpenPip(state, arm))
-            .filter((pip): pip is number => pip !== null),
-          opponentName: CLASSIC_SEAT_META.north.name,
-        })}
-        onReorderIds={(nextIds) => setCustomHandOrder(nextIds)}
-        onSortByPips={() => setCustomHandOrder([])}
-        onGroupDoubles={() => setCustomHandOrder(groupRackTilesWithDoublesFirst(myHand))}
-        registerGamepadActions={registerGamepadActions}
-      />
+      {(() => {
+        const classicOpenEnds = (
+          spinnerOpen
+            ? (['left', 'right', 'top', 'bottom'] as ClassicArmId[])
+            : (['left', 'right'] as ClassicArmId[])
+        )
+          .map((arm) => getArmOpenPip(state, arm))
+          .filter((pip): pip is number => pip !== null);
+
+        return (
+          <DominoRackView
+            isOpen={rackViewOpen}
+            onClose={() => setRackViewOpen(false)}
+            tableTheme={tableTheme}
+            finishId={finishId}
+            tiles={myHand}
+            playableIds={legalTileIds}
+            invertedIds={rackInvertedIds}
+            openEnds={classicOpenEnds}
+            brokenPairKeys={rackBrokenPairKeys}
+            isMyTurn={isMyTurn}
+            titleLabel={`${getClassicModeLabel(state.mode)} · Your Rack`}
+            turnStatusLabel={formatRackTurnStatus({
+              isMyTurn,
+              openEnds: classicOpenEnds,
+              opponentName: CLASSIC_SEAT_META.north.name,
+            })}
+            onToggleInvert={(tileId) =>
+              setRackInvertedIds((prev) => ({ ...prev, [tileId]: !prev[tileId] }))
+            }
+            onSetInvertedIds={setRackInvertedIds}
+            onBrokenPairKeysChange={setRackBrokenPairKeys}
+            onApplyAutoChain={(orderIds, nextInverted) => {
+              setRackBrokenPairKeys({});
+              setRackInvertedIds(nextInverted);
+              setCustomHandOrder(orderIds);
+            }}
+            onReorderIds={(nextIds) => setCustomHandOrder(nextIds)}
+            onSortByPips={() => {
+              setRackBrokenPairKeys({});
+              setCustomHandOrder([]);
+            }}
+            onGroupDoubles={() => {
+              setRackBrokenPairKeys({});
+              setCustomHandOrder(groupRackTilesWithDoublesFirst(myHand));
+            }}
+            registerGamepadActions={registerGamepadActions}
+          />
+        );
+      })()}
     </div>
   );
 };

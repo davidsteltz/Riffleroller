@@ -1722,6 +1722,81 @@ class TactileSoundEngine {
   }
 
   /**
+   * Soft antique-brass magnetic detent click when two matching dominoes clasp into an in-rack chain.
+   */
+  public playDominoMagneticSnap(pan = 0, pitchMult = 1) {
+    const ctx = this.ensureContext();
+    if (!ctx || !this.crispNoiseBuffer) return;
+
+    const now = ctx.currentTime;
+    const clampedPitch = Math.max(0.85, Math.min(1.35, pitchMult));
+    const voiceMix = ctx.createGain();
+    voiceMix.gain.setValueAtTime(1, now);
+    const cleanup = this.routeBinaural(ctx, voiceMix, pan, 0.22);
+
+    // Subtle crisp brass clasp ping + muted damped harmonic
+    const ping = ctx.createOscillator();
+    ping.type = 'sine';
+    ping.frequency.setValueAtTime(1480 * clampedPitch, now);
+    ping.frequency.exponentialRampToValueAtTime(1760 * clampedPitch, now + 0.016);
+
+    const overtone = ctx.createOscillator();
+    overtone.type = 'triangle';
+    overtone.frequency.setValueAtTime(2920 * clampedPitch, now);
+
+    const pg = ctx.createGain();
+    pg.gain.setValueAtTime(0.0001, now);
+    pg.gain.linearRampToValueAtTime(0.068, now + 0.002);
+    pg.gain.exponentialRampToValueAtTime(0.0001, now + 0.065);
+
+    const og = ctx.createGain();
+    og.gain.setValueAtTime(0.0001, now);
+    og.gain.linearRampToValueAtTime(0.032, now + 0.0012);
+    og.gain.exponentialRampToValueAtTime(0.0001, now + 0.032);
+
+    // Tiny magnetic click transient
+    const click = ctx.createBufferSource();
+    click.buffer = this.crispNoiseBuffer;
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.setValueAtTime(3600 * clampedPitch, now);
+    bp.Q.setValueAtTime(3.1, now);
+    const cg = ctx.createGain();
+    cg.gain.setValueAtTime(0.0001, now);
+    cg.gain.linearRampToValueAtTime(0.085, now + 0.0008);
+    cg.gain.exponentialRampToValueAtTime(0.0001, now + 0.011);
+
+    ping.connect(pg);
+    overtone.connect(og);
+    click.connect(bp);
+    bp.connect(cg);
+    pg.connect(voiceMix);
+    og.connect(voiceMix);
+    cg.connect(voiceMix);
+
+    ping.onended = () => {
+      try {
+        ping.disconnect();
+        overtone.disconnect();
+        click.disconnect();
+        bp.disconnect();
+        pg.disconnect();
+        og.disconnect();
+        cg.disconnect();
+      } catch {
+        // Ignore
+      }
+      cleanup();
+    };
+
+    ping.start(now);
+    overtone.start(now);
+    click.start(now, Math.random() * 0.6, 0.014);
+    ping.stop(now + 0.072);
+    overtone.stop(now + 0.038);
+  }
+
+  /**
    * Binaural walnut-and-brass parlor desk drawer slide (opening unlatch + dry wood runner glide,
    * closing runner glide + solid walnut seat & brass ball-catch click).
    */

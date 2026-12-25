@@ -168,8 +168,8 @@ function GalleryLoadingFallback() {
       role="status"
       aria-live="polite"
     >
-      <p className="font-display italic text-2xl text-[#F4D898]">Riffleroller</p>
-      <div className="my-3 h-px w-20 bg-[#C89B54]/40" aria-hidden="true" />
+      <RifflerollerWordmark variant="table" />
+      <div className="my-4 h-px w-24 bg-[#C89B54]/40" aria-hidden="true" />
       <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#B9B0A0]">
         Opening The Woodblock Gallery…
       </p>

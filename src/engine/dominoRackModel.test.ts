@@ -2,9 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createDominoSet } from './dominoEngine';
 import {
+  analyzeRackChains,
   applyCustomTileOrder,
+  buildAutoChainedRack,
   computeRackViewDimensions,
+  formatRackTileAriaLabel,
   formatRackTurnStatus,
+  getOrientedTileEnds,
+  getRackPairKey,
   groupRackTilesWithDoublesFirst,
   moveRackOrderItem,
   nudgeRackOrderByTileId,
@@ -83,3 +88,70 @@ test('formatRackTurnStatus summarizes turn & open ends concisely', () => {
     'Waiting for Beatrice'
   );
 });
+
+test('analyzeRackChains links matching adjacent ends and honors flips and broken pairs', () => {
+  const hand = [
+    { id: 't-6-4', a: 6, b: 4 },
+    { id: 't-2-4', a: 2, b: 4 }, // inverted -> 4|2 links with 6|4
+    { id: 't-2-5', a: 2, b: 5 },
+    { id: 't-0-1', a: 0, b: 1 },
+  ];
+
+  // Without flip: 6|4 does not chain to 2|4, only 2|4 -> 2|5? No, 4 !== 2
+  const unflipped = analyzeRackChains(hand, {}, [6]);
+  assert.equal(unflipped.chainCount, 0);
+  assert.equal(unflipped.totalLinkedEdges, 0);
+
+  // Flip t-2-4 to 4|2 -> forms a clean chain of 3: 6|4 — 4|2 — 2|5 matching open end 6
+  const flipped = analyzeRackChains(hand, { 't-2-4': true }, [6]);
+  assert.equal(flipped.chainCount, 1);
+  assert.equal(flipped.totalLinkedEdges, 2);
+  assert.equal(flipped.runs.length, 2);
+  assert.equal(flipped.runs[0].length, 3);
+  assert.equal(flipped.runs[0].startPip, 6);
+  assert.equal(flipped.runs[0].endPip, 5);
+  assert.equal(flipped.runs[0].matchesOpenEnd, 6);
+
+  // Aria label matches Braille-friendly concise convention
+  const secondOriented = getOrientedTileEnds(hand[1], { 't-2-4': true });
+  assert.equal(
+    formatRackTileAriaLabel({
+      oriented: secondOriented,
+      linkInfo: flipped.tileLinks['t-2-4'],
+    }),
+    '4|2 · linked to 6|4 · chain of 3'
+  );
+
+  // Breaking the first link cleanly splits the chain without altering tiles
+  const broken = analyzeRackChains(
+    hand,
+    { 't-2-4': true },
+    [6],
+    { [getRackPairKey('t-6-4', 't-2-4')]: true }
+  );
+  assert.equal(broken.totalLinkedEdges, 1);
+  assert.equal(broken.runs.length, 3);
+  assert.equal(broken.runs[1].length, 2);
+});
+
+test('buildAutoChainedRack preserves every tile once and chains from playable open end', () => {
+  const hand = [
+    { id: 'd-0-1', a: 0, b: 1 },
+    { id: 'd-2-5', a: 2, b: 5 },
+    { id: 'd-4-4', a: 4, b: 4 },
+    { id: 'd-2-4', a: 2, b: 4 },
+    { id: 'd-6-4', a: 6, b: 4 },
+  ];
+
+  const result = buildAutoChainedRack(hand, [6]);
+  assert.equal(result.orderIds.length, hand.length);
+  assert.equal(new Set(result.orderIds).size, hand.length);
+  assert.equal(result.orderIds[0], 'd-6-4');
+  assert.ok(result.longestChain >= 4);
+
+  const reordered = applyCustomTileOrder(hand, result.orderIds);
+  const analysis = analyzeRackChains(reordered, result.invertedIds, [6]);
+  assert.equal(analysis.runs[0].matchesOpenEnd, 6);
+  assert.ok(analysis.runs[0].length >= 4);
+});
+

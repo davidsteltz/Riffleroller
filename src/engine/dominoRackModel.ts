@@ -152,3 +152,312 @@ export function formatRackTurnStatus(params: {
   }
   return 'Opponent turn · arranging locally';
 }
+
+export interface OrientedDominoTile {
+  tile: DominoTileSpec;
+  top: number;
+  bottom: number;
+  inverted: boolean;
+}
+
+export interface RackChainRun {
+  id: string;
+  tileIds: string[];
+  tiles: OrientedDominoTile[];
+  startPip: number;
+  endPip: number;
+  length: number;
+  matchesOpenEnd: number | null;
+  isSingle: boolean;
+}
+
+export interface RackChainLink {
+  pip: number;
+  leftId: string;
+  rightId: string;
+}
+
+export interface RackTileLinkInfo {
+  prevId: string | null;
+  prevLabel: string | null;
+  nextId: string | null;
+  nextLabel: string | null;
+  runId: string;
+  runLength: number;
+  isLinked: boolean;
+}
+
+export interface RackChainAnalysis {
+  runs: RackChainRun[];
+  linkedPairs: Record<string, RackChainLink>;
+  tileLinks: Record<string, RackTileLinkInfo>;
+  chainCount: number;
+  totalLinkedEdges: number;
+}
+
+export function getRackPairKey(leftId: string, rightId: string): string {
+  return `${leftId}::${rightId}`;
+}
+
+export function getOrientedTileEnds(
+  tile: DominoTileSpec,
+  invertedIds?: Readonly<Record<string, boolean>>
+): OrientedDominoTile {
+  const inverted = Boolean(invertedIds?.[tile.id]);
+  return {
+    tile,
+    top: inverted ? tile.b : tile.a,
+    bottom: inverted ? tile.a : tile.b,
+    inverted,
+  };
+}
+
+/**
+ * Analyzes adjacent dominoes inside an ordered rack row or full hand to detect
+ * head-to-tail matching chains (left.bottom === right.top) unless explicitly broken.
+ */
+export function analyzeRackChains(
+  orderedTiles: readonly DominoTileSpec[],
+  invertedIds?: Readonly<Record<string, boolean>>,
+  openEnds: readonly number[] = [],
+  brokenPairKeys?: Readonly<Record<string, boolean>>
+): RackChainAnalysis {
+  const uniqueOpen = new Set<number>(openEnds);
+  const runs: RackChainRun[] = [];
+  const linkedPairs: Record<string, RackChainLink> = {};
+  const tileLinks: Record<string, RackTileLinkInfo> = {};
+
+  if (orderedTiles.length === 0) {
+    return { runs, linkedPairs, tileLinks, chainCount: 0, totalLinkedEdges: 0 };
+  }
+
+  const oriented = orderedTiles.map((t) => getOrientedTileEnds(t, invertedIds));
+  let curGroup: OrientedDominoTile[] = [oriented[0]];
+
+  const flushGroup = () => {
+    const first = curGroup[0];
+    const last = curGroup[curGroup.length - 1];
+    const runId = first.tile.id;
+    const matchesOpenEnd = uniqueOpen.has(first.top) ? first.top : null;
+    runs.push({
+      id: runId,
+      tileIds: curGroup.map((o) => o.tile.id),
+      tiles: curGroup,
+      startPip: first.top,
+      endPip: last.bottom,
+      length: curGroup.length,
+      matchesOpenEnd,
+      isSingle: curGroup.length === 1,
+    });
+    for (let i = 0; i < curGroup.length; i += 1) {
+      const cur = curGroup[i];
+      const prev = i > 0 ? curGroup[i - 1] : null;
+      const next = i < curGroup.length - 1 ? curGroup[i + 1] : null;
+      tileLinks[cur.tile.id] = {
+        prevId: prev ? prev.tile.id : null,
+        prevLabel: prev ? `${prev.top}|${prev.bottom}` : null,
+        nextId: next ? next.tile.id : null,
+        nextLabel: next ? `${next.top}|${next.bottom}` : null,
+        runId,
+        runLength: curGroup.length,
+        isLinked: curGroup.length > 1,
+      };
+    }
+  };
+
+  for (let i = 1; i < oriented.length; i += 1) {
+    const prev = oriented[i - 1];
+    const cur = oriented[i];
+    const pairKey = getRackPairKey(prev.tile.id, cur.tile.id);
+    const isBroken = Boolean(brokenPairKeys?.[pairKey]);
+
+    if (!isBroken && prev.bottom === cur.top) {
+      linkedPairs[pairKey] = {
+        pip: prev.bottom,
+        leftId: prev.tile.id,
+        rightId: cur.tile.id,
+      };
+      curGroup.push(cur);
+    } else {
+      flushGroup();
+      curGroup = [cur];
+    }
+  }
+  flushGroup();
+
+  return {
+    runs,
+    linkedPairs,
+    tileLinks,
+    chainCount: runs.filter((r) => !r.isSingle).length,
+    totalLinkedEdges: Object.keys(linkedPairs).length,
+  };
+}
+
+/**
+ * Formats a concise Braille-friendly aria-label for a tile inside Rack View.
+ */
+export function formatRackTileAriaLabel(params: {
+  oriented: OrientedDominoTile;
+  linkInfo?: RackTileLinkInfo;
+  isPlayable?: boolean;
+  isSelected?: boolean;
+  isGrabbed?: boolean;
+  matchesOpenEnd?: number | null;
+}): string {
+  const { oriented, linkInfo, isPlayable, isSelected, isGrabbed, matchesOpenEnd } = params;
+  const parts: string[] = [`${oriented.top}|${oriented.bottom}`];
+
+  if (linkInfo?.prevLabel) {
+    parts.push(`linked to ${linkInfo.prevLabel}`);
+  } else if (linkInfo?.nextLabel) {
+    parts.push(`links to ${linkInfo.nextLabel}`);
+  }
+
+  if (linkInfo && linkInfo.runLength >= 2) {
+    parts.push(`chain of ${linkInfo.runLength}`);
+  }
+  if (matchesOpenEnd !== null && matchesOpenEnd !== undefined) {
+    parts.push(`matches train ${matchesOpenEnd}`);
+  } else if (isPlayable) {
+    parts.push('playable');
+  }
+  if (isGrabbed) {
+    parts.push('grabbed for moving');
+  } else if (isSelected) {
+    parts.push('selected');
+  }
+  return parts.join(' · ');
+}
+
+export interface AutoChainResult {
+  orderIds: string[];
+  invertedIds: Record<string, boolean>;
+  chainCount: number;
+  longestChain: number;
+}
+
+/**
+ * Builds greedy local combo chains (pure, never mutating the hand), preferring to
+ * begin runs from open table ends and automatically orienting matching ends head-to-tail.
+ */
+export function buildAutoChainedRack(
+  tiles: readonly DominoTileSpec[],
+  openEnds: readonly number[] = []
+): AutoChainResult {
+  if (tiles.length === 0) {
+    return { orderIds: [], invertedIds: {}, chainCount: 0, longestChain: 0 };
+  }
+
+  const remaining = new Map<string, DominoTileSpec>();
+  for (const t of tiles) {
+    remaining.set(t.id, t);
+  }
+  const openSet = new Set<number>(openEnds);
+
+  const countMatches = (pip: number, excludeId: string): number => {
+    let count = 0;
+    for (const candidate of remaining.values()) {
+      if (candidate.id === excludeId) continue;
+      if (candidate.a === pip || candidate.b === pip) count += 1;
+    }
+    return count;
+  };
+
+  const ordered: OrientedDominoTile[] = [];
+  const invertedIds: Record<string, boolean> = {};
+  let chainCount = 0;
+  let longestChain = 0;
+
+  while (remaining.size > 0) {
+    // Pick best seed tile: open-end match first, then highest remaining connectivity, then pip sum
+    const pool = [...remaining.values()];
+    const candidateSeeds: { tile: DominoTileSpec; inverted: boolean; score: number }[] = [];
+
+    for (const tile of pool) {
+      const orientations = tile.a === tile.b ? [false] : [false, true];
+      for (const inv of orientations) {
+        const top = inv ? tile.b : tile.a;
+        const bottom = inv ? tile.a : tile.b;
+        const matchesOpen = openSet.has(top) ? 1000 : 0;
+        const isDouble = tile.a === tile.b ? 15 : 0;
+        const reach = countMatches(bottom, tile.id) * 100;
+        const sum = tile.a + tile.b;
+        candidateSeeds.push({
+          tile,
+          inverted: inv,
+          score: matchesOpen + reach + isDouble + sum,
+        });
+      }
+    }
+
+    candidateSeeds.sort((a, b) => {
+      if (b.score !== a.score) return b.score - a.score;
+      return a.tile.id.localeCompare(b.tile.id);
+    });
+
+    const seed = candidateSeeds[0];
+    let currentLen = 1;
+    remaining.delete(seed.tile.id);
+    ordered.push(getOrientedTileEnds(seed.tile, seed.inverted ? { [seed.tile.id]: true } : undefined));
+    if (seed.inverted) invertedIds[seed.tile.id] = true;
+
+    let tailPip = seed.inverted ? seed.tile.a : seed.tile.b;
+
+    // Greedily extend chain forward from tailPip
+    while (remaining.size > 0) {
+      const nextCandidates: { tile: DominoTileSpec; inverted: boolean; score: number }[] = [];
+      for (const candidate of remaining.values()) {
+        if (candidate.a !== tailPip && candidate.b !== tailPip) continue;
+        const inv = candidate.a !== tailPip;
+        const nextBottom = inv ? candidate.a : candidate.b;
+        const isDouble = candidate.a === candidate.b ? 500 : 0;
+        const followUp = countMatches(nextBottom, candidate.id) * 50;
+        const sum = candidate.a + candidate.b;
+        nextCandidates.push({
+          tile: candidate,
+          inverted: inv,
+          score: isDouble + followUp + sum,
+        });
+      }
+      if (nextCandidates.length === 0) break;
+
+      nextCandidates.sort((a, b) => {
+        if (b.score !== a.score) return b.score - a.score;
+        return a.tile.id.localeCompare(b.tile.id);
+      });
+      const chosen = nextCandidates[0];
+      remaining.delete(chosen.tile.id);
+      ordered.push(
+        getOrientedTileEnds(chosen.tile, chosen.inverted ? { [chosen.tile.id]: true } : undefined)
+      );
+      if (chosen.inverted) invertedIds[chosen.tile.id] = true;
+      tailPip = chosen.inverted ? chosen.tile.a : chosen.tile.b;
+      currentLen += 1;
+    }
+
+    if (currentLen >= 2) chainCount += 1;
+    if (currentLen > longestChain) longestChain = currentLen;
+  }
+
+  return {
+    orderIds: ordered.map((o) => o.tile.id),
+    invertedIds,
+    chainCount,
+    longestChain,
+  };
+}
+
+/**
+ * Splits a row of ordered tiles into contiguous visual chain clusters so rows can
+ * tighten linked spacing while leaving wider breathing room between distinct chains.
+ */
+export function groupRowIntoChainClusters(
+  rowTiles: readonly DominoTileSpec[],
+  invertedIds?: Readonly<Record<string, boolean>>,
+  openEnds: readonly number[] = [],
+  brokenPairKeys?: Readonly<Record<string, boolean>>
+): RackChainRun[] {
+  return analyzeRackChains(rowTiles, invertedIds, openEnds, brokenPairKeys).runs;
+}
+
