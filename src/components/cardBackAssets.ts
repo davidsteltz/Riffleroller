@@ -163,11 +163,11 @@ export const CARD_BACK_ART_META: Record<CardBackId, CardBackArtMeta> = {
   rose: {
     src: cardBackRose,
     bgClass: 'bg-[#F6EFE0]',
-    scaleClass: 'scale-[1.01]',
-    thumbScaleClass: 'scale-100',
+    scaleClass: 'scale-[1.06]',
+    thumbScaleClass: 'scale-[1.05]',
     fallbackClass: 'from-[#18161B] to-[#0B0A0D]',
-    medallionBacking: '#0F0F12',
-    medallionSizeClass: 'h-[12.5%]',
+    medallionBacking: '#121114',
+    medallionSizeClass: 'h-[11%]',
   },
   alchemical: {
     src: cardBackAlchemical,
@@ -175,8 +175,8 @@ export const CARD_BACK_ART_META: Record<CardBackId, CardBackArtMeta> = {
     scaleClass: 'scale-[1.01]',
     thumbScaleClass: 'scale-100',
     fallbackClass: 'from-[#132942] to-[#0A1727]',
-    medallionBacking: '#11273C',
-    medallionSizeClass: 'h-[14.5%]',
+    medallionBacking: '#122840',
+    medallionSizeClass: 'h-[12%]',
   },
   ziggurat: {
     src: cardBackZiggurat,
@@ -184,8 +184,8 @@ export const CARD_BACK_ART_META: Record<CardBackId, CardBackArtMeta> = {
     scaleClass: 'scale-[1.01]',
     thumbScaleClass: 'scale-100',
     fallbackClass: 'from-[#284444] to-[#162728]',
-    medallionBacking: '#213C3C',
-    medallionSizeClass: 'h-[14.5%]',
+    medallionBacking: '#273E3F',
+    medallionSizeClass: 'h-[12%]',
   },
 };
 

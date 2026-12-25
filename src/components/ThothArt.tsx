@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 import foolPlate from '../assets/images/thoth_major_fool_1798187145676.jpg';
 import magusPlate from '../assets/images/thoth_major_01_magus_v2_1798200492847.jpg';
 import priestessPlate from '../assets/images/thoth_major_02_priestess_1798179437635.jpg';
@@ -228,13 +228,17 @@ export const THOTH_ACE_PLATES: Record<string, { src: string; scaleClass?: string
 };
 
 /**
- * Crisp modernist enamel suit glyph engineered to remain instantly legible at 12-16px.
+ * Hand-engraved 1930s Art-Deco cloisonné-enamel & chased-brass suit glyphs.
+ * Built with faceted bevel planes, radial/linear mineral gradients, burin hatching,
+ * and stepped ziggurat filigree to match the craftsmanship of the other decks while
+ * keeping iconic elemental silhouettes legible down to 12-16px.
  */
 export const ThothSuitGlyph: React.FC<{
   suit: string;
   className?: string;
   strokeWidth?: number;
-}> = ({ suit, className = 'h-3.5 w-3.5', strokeWidth = 1.6 }) => {
+}> = ({ suit, className = 'h-3.5 w-3.5' }) => {
+  const uid = useId().replace(/:/g, '');
   const palette = THOTH_SUIT_COLORS[suit] ?? {
     primary: '#B8964A',
     deep: '#6E5520',
@@ -244,45 +248,313 @@ export const ThothSuitGlyph: React.FC<{
   };
 
   if (suit === 'Wands') {
+    const leftGrad = `tw-l-${uid}`;
+    const rightGrad = `tw-r-${uid}`;
+    const flameGrad = `tw-f-${uid}`;
+    const brassGrad = `tw-b-${uid}`;
     return (
-      <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
-        <polygon points="12,2.2 21,18.8 3,18.8" fill={palette.primary} stroke={palette.ink} strokeWidth={strokeWidth} strokeLinejoin="round" />
-        <polygon points="12,7.5 16.2,16 7.8,16" fill={palette.accent} stroke={palette.ink} strokeWidth={strokeWidth * 0.65} strokeLinejoin="round" />
-        <line x1="12" y1="18.8" x2="12" y2="22.4" stroke={palette.ink} strokeWidth={strokeWidth * 1.1} strokeLinecap="round" />
+      <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
+        <defs>
+          <linearGradient id={leftGrad} x1="15%" y1="10%" x2="85%" y2="95%">
+            <stop offset="0%" stopColor="#E4653F" />
+            <stop offset="55%" stopColor={palette.primary} />
+            <stop offset="100%" stopColor="#942C19" />
+          </linearGradient>
+          <linearGradient id={rightGrad} x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#9F2E1A" />
+            <stop offset="100%" stopColor="#5C180C" />
+          </linearGradient>
+          <linearGradient id={flameGrad} x1="50%" y1="0%" x2="50%" y2="100%">
+            <stop offset="0%" stopColor="#FFF0C4" />
+            <stop offset="48%" stopColor={palette.accent} />
+            <stop offset="100%" stopColor="#C46A1E" />
+          </linearGradient>
+          <linearGradient id={brassGrad} x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#946D28" />
+            <stop offset="45%" stopColor="#F0CE82" />
+            <stop offset="100%" stopColor="#7C561B" />
+          </linearGradient>
+        </defs>
+        {/* Stepped Art-Deco brass sunburst rays */}
+        <path
+          d="M16 40 L9 44 L14 48 L22 44 M48 40 L55 44 L50 48 L42 44"
+          fill={`url(#${brassGrad})`}
+          stroke={palette.ink}
+          strokeWidth="1.6"
+          strokeLinejoin="round"
+        />
+        <line x1="32" y1="3" x2="32" y2="8.5" stroke={palette.accent} strokeWidth="2.1" strokeLinecap="round" />
+        {/* Faceted Fire pyramid body */}
+        <polygon
+          points="32,8.5 53.5,48.5 10.5,48.5"
+          fill={`url(#${leftGrad})`}
+          stroke={palette.ink}
+          strokeWidth="2.4"
+          strokeLinejoin="round"
+        />
+        {/* Shaded right bevel plane */}
+        <polygon points="32,8.5 53.5,48.5 32,48.5" fill={`url(#${rightGrad})`} opacity="0.62" />
+        {/* Direct burin hatching across right bevel */}
+        <path
+          d="M35.5 22 L43 22 M36.8 27 L46 27 M38.2 32 L48.5 32 M39.5 37 L50.8 37 M40.6 42 L52.2 42"
+          stroke="#3E0F06"
+          strokeWidth="1.05"
+          strokeLinecap="round"
+          opacity="0.48"
+        />
+        {/* Inner gilt cloisonné chevron border */}
+        <polygon
+          points="32,14.8 48.2,45.2 15.8,45.2"
+          fill="none"
+          stroke="#F0CC80"
+          strokeWidth="1.15"
+          strokeLinejoin="round"
+          opacity="0.72"
+        />
+        {/* Sculpted Art-Deco triple-tongue flame spire */}
+        <path
+          d="M32 21.5 C34.8 27 39.2 32.5 38.4 39.2 C37.9 42.8 35.4 45.2 32 45.2 C28.6 45.2 26.1 42.8 25.6 39.2 C24.8 32.5 29.2 27 32 21.5 Z"
+          fill={`url(#${flameGrad})`}
+          stroke={palette.ink}
+          strokeWidth="1.55"
+          strokeLinejoin="round"
+        />
+        <polygon points="32,27.5 35.2,39.5 32,42.5 28.8,39.5" fill="#FFF3CF" opacity="0.76" />
+        {/* Left-edge warm specular catchlight */}
+        <line x1="15.5" y1="45" x2="29.8" y2="16.5" stroke="#FAD7AE" strokeWidth="1.5" strokeLinecap="round" opacity="0.62" />
+        {/* Turned brass staff pedestal & crossbar */}
+        <rect x="20" y="48.5" width="24" height="3.6" rx="1" fill={`url(#${brassGrad})`} stroke={palette.ink} strokeWidth="1.5" />
+        <rect x="28.6" y="52.1" width="6.8" height="5.5" fill={`url(#${brassGrad})`} stroke={palette.ink} strokeWidth="1.5" />
+        <polygon points="22.5,57.6 41.5,57.6 43.5,60.5 20.5,60.5" fill={`url(#${brassGrad})`} stroke={palette.ink} strokeWidth="1.5" strokeLinejoin="round" />
       </svg>
     );
   }
+
   if (suit === 'Cups') {
+    const leftGrad = `tc-l-${uid}`;
+    const rightGrad = `tc-r-${uid}`;
+    const rimGrad = `tc-rim-${uid}`;
+    const tealGrad = `tc-t-${uid}`;
     return (
-      <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
-        <polygon points="3.2,4.4 20.8,4.4 12,20.2" fill={palette.primary} stroke={palette.ink} strokeWidth={strokeWidth} strokeLinejoin="round" />
-        <polygon points="7.8,7.2 16.2,7.2 12,14.8" fill={palette.accent} stroke={palette.ink} strokeWidth={strokeWidth * 0.55} strokeLinejoin="round" />
-        <line x1="6.8" y1="21" x2="17.2" y2="21" stroke={palette.ink} strokeWidth={strokeWidth} strokeLinecap="round" />
+      <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
+        <defs>
+          <linearGradient id={leftGrad} x1="10%" y1="10%" x2="90%" y2="85%">
+            <stop offset="0%" stopColor="#3B6FA0" />
+            <stop offset="52%" stopColor={palette.primary} />
+            <stop offset="100%" stopColor={palette.deep} />
+          </linearGradient>
+          <linearGradient id={rightGrad} x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#143252" />
+            <stop offset="100%" stopColor="#09192A" />
+          </linearGradient>
+          <linearGradient id={tealGrad} x1="50%" y1="0%" x2="50%" y2="100%">
+            <stop offset="0%" stopColor="#9ED4C2" />
+            <stop offset="55%" stopColor={palette.accent} />
+            <stop offset="100%" stopColor="#265448" />
+          </linearGradient>
+          <linearGradient id={rimGrad} x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#8A6826" />
+            <stop offset="38%" stopColor="#F2D288" />
+            <stop offset="100%" stopColor="#72521B" />
+          </linearGradient>
+        </defs>
+        {/* Stepped Art-Deco flared brass lip */}
+        <rect x="8.5" y="9" width="47" height="4.4" rx="1.2" fill={`url(#${rimGrad})`} stroke={palette.ink} strokeWidth="1.8" />
+        {/* Downward Water triangle chalice bowl */}
+        <polygon
+          points="10.8,13.4 53.2,13.4 32,48.5"
+          fill={`url(#${leftGrad})`}
+          stroke={palette.ink}
+          strokeWidth="2.4"
+          strokeLinejoin="round"
+        />
+        {/* Shaded right facet bevel */}
+        <polygon points="32,13.4 53.2,13.4 32,48.5" fill={`url(#${rightGrad})`} opacity="0.58" />
+        {/* Direct burin shading ticks along shaded right wall */}
+        <path
+          d="M36 19 L49 19 M35.2 24 L46.2 24 M34.4 29 L43.2 29 M33.6 34 L40 34 M32.8 39 L37 39"
+          stroke="#071320"
+          strokeWidth="1.05"
+          strokeLinecap="round"
+          opacity="0.52"
+        />
+        {/* Inner gilt rib border */}
+        <polygon
+          points="16.2,16.8 47.8,16.8 32,42.8"
+          fill="none"
+          stroke="#E5C072"
+          strokeWidth="1.1"
+          opacity="0.68"
+        />
+        {/* Recessed sea-teal fluted water basin */}
+        <polygon
+          points="20.6,18.8 43.4,18.8 32,36.2"
+          fill={`url(#${tealGrad})`}
+          stroke={palette.ink}
+          strokeWidth="1.45"
+          strokeLinejoin="round"
+        />
+        <line x1="32" y1="19.5" x2="32" y2="34.5" stroke="#E4F6F0" strokeWidth="1.15" opacity="0.72" />
+        <line x1="25" y1="21.5" x2="39" y2="21.5" stroke="#D8EFE9" strokeWidth="0.95" strokeLinecap="round" opacity="0.7" />
+        {/* Cool porcelain specular edge on left bowl */}
+        <line x1="14.5" y1="16.2" x2="29.4" y2="41.2" stroke="#DCEBF2" strokeWidth="1.45" strokeLinecap="round" opacity="0.58" />
+        {/* Geometric chased brass collar knop */}
+        <polygon points="26,48.5 38,48.5 35.8,53.2 28.2,53.2" fill={`url(#${rimGrad})`} stroke={palette.ink} strokeWidth="1.6" strokeLinejoin="round" />
+        <circle cx="32" cy="50.8" r="1.4" fill="#FFF1CB" opacity="0.85" />
+        {/* Stepped Art-Deco cistern base */}
+        <polygon points="21.5,53.2 42.5,53.2 46,56.8 18,56.8" fill={`url(#${leftGrad})`} stroke={palette.ink} strokeWidth="1.7" strokeLinejoin="round" />
+        <rect x="14.5" y="56.8" width="35" height="3.8" rx="1" fill={`url(#${rimGrad})`} stroke={palette.ink} strokeWidth="1.6" />
       </svg>
     );
   }
+
   if (suit === 'Swords') {
+    const steelL = `ts-sl-${uid}`;
+    const steelR = `ts-sr-${uid}`;
+    const brassGrad = `ts-b-${uid}`;
     return (
-      <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
-        <polygon points="12,2 20,12 12,22 4,12" fill={palette.primary} stroke={palette.ink} strokeWidth={strokeWidth} strokeLinejoin="round" />
-        <line x1="5.6" y1="12" x2="18.4" y2="12" stroke={palette.accent} strokeWidth={strokeWidth * 1.1} />
-        <line x1="12" y1="4.8" x2="12" y2="19.2" stroke="#F5EDE0" strokeWidth={strokeWidth * 0.85} />
+      <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
+        <defs>
+          <linearGradient id={steelL} x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#94B5B0" />
+            <stop offset="50%" stopColor={palette.primary} />
+            <stop offset="100%" stopColor={palette.deep} />
+          </linearGradient>
+          <linearGradient id={steelR} x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#2A403D" />
+            <stop offset="100%" stopColor="#131E1D" />
+          </linearGradient>
+          <linearGradient id={brassGrad} x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#82652A" />
+            <stop offset="48%" stopColor="#F0D088" />
+            <stop offset="100%" stopColor="#6D5220" />
+          </linearGradient>
+        </defs>
+        {/* Outer stepped compass lozenge (subtle Art-Deco Air framing) */}
+        <polygon
+          points="32,4.5 56,32 32,59.5 8,32"
+          fill={`url(#${steelL})`}
+          stroke={palette.ink}
+          strokeWidth="2.4"
+          strokeLinejoin="round"
+        />
+        {/* Shaded right half of lozenge */}
+        <polygon points="32,4.5 56,32 32,59.5" fill={`url(#${steelR})`} opacity="0.58" />
+        {/* Burin cross-hatch shading in shaded right wing */}
+        <path
+          d="M36 16 L45.5 16 M39 22 L49.5 22 M41 28 L52.5 28 M39 38 L50 38 M36 44 L46.5 44"
+          stroke="#0D1615"
+          strokeWidth="1.05"
+          strokeLinecap="round"
+          opacity="0.46"
+        />
+        {/* Inner gilt compass diamond */}
+        <polygon
+          points="32,10.5 49.8,32 32,53.5 14.2,32"
+          fill="none"
+          stroke="#E8C97F"
+          strokeWidth="1.15"
+          strokeLinejoin="round"
+          opacity="0.76"
+        />
+        {/* Horizontal Air bar / winged brass Art-Deco quillon */}
+        <polygon
+          points="10,32 20,28.8 44,28.8 54,32 44,35.2 20,35.2"
+          fill={`url(#${brassGrad})`}
+          stroke={palette.ink}
+          strokeWidth="1.65"
+          strokeLinejoin="round"
+        />
+        {/* Vertical faceted razor-steel blade & fuller ridge */}
+        <polygon points="32,7.5 36.8,32 32,32" fill="#F2EAD8" stroke={palette.ink} strokeWidth="1.4" strokeLinejoin="round" />
+        <polygon points="32,7.5 32,32 27.2,32" fill="#C7D5CF" stroke={palette.ink} strokeWidth="1.4" strokeLinejoin="round" />
+        <polygon points="32,56.5 36.2,32 32,32" fill="#5D7E79" stroke={palette.ink} strokeWidth="1.4" strokeLinejoin="round" />
+        <polygon points="32,56.5 32,32 27.8,32" fill="#C7D5CF" stroke={palette.ink} strokeWidth="1.4" strokeLinejoin="round" />
+        {/* Crisp white-gold center fuller highlight */}
+        <line x1="32" y1="10" x2="32" y2="54" stroke="#FBF6EA" strokeWidth="1.25" opacity="0.85" />
+        {/* Central brass hub rivet */}
+        <polygon points="32,27.2 36.8,32 32,36.8 27.2,32" fill={`url(#${brassGrad})`} stroke={palette.ink} strokeWidth="1.5" />
+        <circle cx="32" cy="32" r="1.45" fill="#FFF4D8" />
+        {/* Faceted pommel cap */}
+        <circle cx="32" cy="56.5" r="2.6" fill={`url(#${brassGrad})`} stroke={palette.ink} strokeWidth="1.4" />
       </svg>
     );
   }
+
   if (suit === 'Disks') {
+    const rimGrad = `td-r-${uid}`;
+    const faceGrad = `td-f-${uid}`;
+    const starGrad = `td-s-${uid}`;
     return (
-      <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
-        <circle cx="12" cy="12" r="9.2" fill={palette.primary} stroke={palette.ink} strokeWidth={strokeWidth} />
-        <polygon points="12,5 19,12 12,19 5,12" fill={palette.accent} stroke={palette.ink} strokeWidth={strokeWidth * 0.65} />
-        <circle cx="12" cy="12" r="2.2" fill={palette.ink} />
+      <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
+        <defs>
+          <radialGradient id={rimGrad} cx="34%" cy="28%" r="74%">
+            <stop offset="0%" stopColor="#F5DC93" />
+            <stop offset="52%" stopColor={palette.accent} />
+            <stop offset="100%" stopColor="#7A5318" />
+          </radialGradient>
+          <radialGradient id={faceGrad} cx="36%" cy="32%" r="70%">
+            <stop offset="0%" stopColor="#945D73" />
+            <stop offset="56%" stopColor={palette.primary} />
+            <stop offset="100%" stopColor={palette.deep} />
+          </radialGradient>
+          <linearGradient id={starGrad} x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#FBE6AC" />
+            <stop offset="52%" stopColor="#D6A445" />
+            <stop offset="100%" stopColor="#855B19" />
+          </linearGradient>
+        </defs>
+        {/* Outer minted brass coin */}
+        <circle cx="32" cy="32" r="25" fill={`url(#${rimGrad})`} stroke={palette.ink} strokeWidth="2.4" />
+        {/* Milled coin notch ring */}
+        <circle cx="32" cy="32" r="22.1" fill="none" stroke="#5A3C0D" strokeWidth="1.5" strokeDasharray="2.1 2.2" opacity="0.62" />
+        {/* Recessed plum cloisonné-enamel field */}
+        <circle cx="32" cy="32" r="19" fill={`url(#${faceGrad})`} stroke={palette.ink} strokeWidth="1.8" />
+        {/* Burin cross-hatch shading in recessed plum enamel */}
+        <path
+          d="M21 21 L43 43 M18.5 28 L36 45.5 M28 18.5 L45.5 36 M22 40 L40 22"
+          stroke="#2A151E"
+          strokeWidth="0.95"
+          opacity="0.38"
+        />
+        {/* Nested Art-Deco square + diamond (classic Earth / Mint of Angles motif) */}
+        <rect
+          x="21.2"
+          y="21.2"
+          width="21.6"
+          height="21.6"
+          fill="none"
+          stroke={`url(#${starGrad})`}
+          strokeWidth="2.1"
+        />
+        <polygon
+          points="32,14.8 49.2,32 32,49.2 14.8,32"
+          fill="none"
+          stroke={`url(#${starGrad})`}
+          strokeWidth="2.1"
+          strokeLinejoin="round"
+        />
+        {/* Solid stepped inner brass diamond */}
+        <polygon
+          points="32,21.2 42.8,32 32,42.8 21.2,32"
+          fill={`url(#${starGrad})`}
+          stroke={palette.ink}
+          strokeWidth="1.5"
+          strokeLinejoin="round"
+        />
+        {/* Recessed inner plum eye & minted specular boss */}
+        <circle cx="32" cy="32" r="4.8" fill={`url(#${faceGrad})`} stroke={palette.ink} strokeWidth="1.2" />
+        <circle cx="32" cy="32" r="2.2" fill={`url(#${rimGrad})`} />
+        <circle cx="31.2" cy="31.1" r="0.9" fill="#FFF7DE" opacity="0.9" />
+        {/* Upper-left coin specular crescent */}
+        <path d="M16.2 21.8 A19 19 0 0 1 25.5 14.4" fill="none" stroke="#F8E7F0" strokeWidth="1.3" strokeLinecap="round" opacity="0.45" />
       </svg>
     );
   }
   return (
-    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
-      <polygon points="12,2.5 21.5,12 12,21.5 2.5,12" fill="#B8964A" stroke="#1A1511" strokeWidth={strokeWidth} />
-      <circle cx="12" cy="12" r="3" fill="#1A1511" />
+    <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
+      <polygon points="32,6 58,32 32,58 6,32" fill="#B8964A" stroke="#1A1511" strokeWidth="2.4" />
+      <circle cx="32" cy="32" r="8" fill="#1A1511" />
     </svg>
   );
 };

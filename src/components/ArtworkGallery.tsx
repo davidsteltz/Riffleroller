@@ -344,28 +344,28 @@ const EMBLEM_SPECIMENS: Array<{
     group: 'Deco · Tarot 78',
     suit: 'Wands',
     label: 'Wands',
-    detail: 'Vermilion flame triangle',
+    detail: 'Stepped flame brazier & brass wings',
     render: (cls) => <ThothSuitGlyph suit="Wands" className={cls} />,
   },
   {
     group: 'Deco · Tarot 78',
     suit: 'Cups',
     label: 'Cups',
-    detail: 'Deep lapis vessel',
+    detail: 'Fluted lapis & brass chalice',
     render: (cls) => <ThothSuitGlyph suit="Cups" className={cls} />,
   },
   {
     group: 'Deco · Tarot 78',
     suit: 'Swords',
     label: 'Swords',
-    detail: 'Verdigris crossed blade',
+    detail: 'Beveled gale blade & quillon',
     render: (cls) => <ThothSuitGlyph suit="Swords" className={cls} />,
   },
   {
     group: 'Deco · Tarot 78',
     suit: 'Disks',
     label: 'Disks',
-    detail: 'Muted plum & brass coin',
+    detail: 'Milled plum & ziggurat coin',
     render: (cls) => <ThothSuitGlyph suit="Disks" className={cls} />,
   },
 ];
@@ -672,6 +672,18 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         index: 2,
         caption: 'Pastoral · Tarot 78 · Fallen Stars',
         note: 'Lunar harlequin kneeling beside a folded linen cloth to gather fallen five-pointed stars by lamplight.',
+      },
+      {
+        deckType: 'thoth',
+        index: 1,
+        caption: 'Deco · Tarot 78 · Unlisted Degree',
+        note: 'Armillary court jester in vermilion, indigo, and ochre lozenges bearing a brass surveyor’s bell and plumb rod.',
+      },
+      {
+        deckType: 'thoth',
+        index: 2,
+        caption: 'Deco · Tarot 78 · Solstice Cipher',
+        note: 'Nocturnal ziggurat harlequin balancing a hammered gold solar disc and crescent brass lantern beneath the compass arch.',
       },
     ];
 
@@ -1557,7 +1569,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
             title="Card Backs & Parlor Jokers"
             cycleTitle={DECK_LORE_META.jokers.cycleTitle}
             meta={`${archive.backs.length} card backs · ${archive.jokers.length} deck-specific Jokers`}
-            description="Five native backings stamped with the compact circular antique gold-foil RR seal—plus eleven alternate parlor press variants—distinguish each edition on the baize, paired with eight bespoke Jokers cut individually for each deck’s world."
+            description="Five native backings stamped with the compact circular antique gold-foil RR seal—plus eleven alternate parlor press variants—distinguish each edition on the baize, paired with ten bespoke Jokers cut individually for each deck’s world."
           />
 
           <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-4">

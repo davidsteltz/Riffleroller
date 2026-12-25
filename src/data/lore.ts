@@ -91,6 +91,12 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
   'joker-standard-2': {
     lore: 'When the last glass dries, he takes a brass lantern beneath the table to sort fallen stars.',
   },
+  'joker-thoth-1': {
+    lore: 'He sights the missing degree between noon and midnight, striking his tiny brass bell before the plumb stops swinging.',
+  },
+  'joker-thoth-2': {
+    lore: 'He waits behind the stepped transom after solstice, trading one minted sun for a crescent of borrowed light.',
+  },
 
   // ── Standard 52 · The River That Left Its Bed ────────────────────────────
   // Spades — The Bed

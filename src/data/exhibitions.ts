@@ -89,9 +89,9 @@ export const EXHIBITION_WALKS: readonly ExhibitionWalk[] = [
     id: 'keepers-after-closing',
     roman: 'IV',
     title: 'Keepers After Closing',
-    subtitle: 'All six wild intruders cut for the quiet hours',
+    subtitle: 'All eight wild intruders cut for the quiet hours',
     curatorialNote:
-      'When the lamps drop low and the regular courts pack away, the Jokers step through the seams of their own editions—bells, plumwood shadows, hidden gates, and fallen stars.',
+      'When the lamps drop low and the regular courts pack away, the Jokers step through the seams of their own editions—bells, plumwood shadows, hidden gates, fallen stars, and brass meridians.',
     cardIds: [
       'joker-standard-1',
       'joker-standard-2',
@@ -99,6 +99,8 @@ export const EXHIBITION_WALKS: readonly ExhibitionWalk[] = [
       'joker-spanish-2',
       'joker-tarot-1',
       'joker-tarot-2',
+      'joker-thoth-1',
+      'joker-thoth-2',
     ],
     captions: {
       'joker-standard-1': 'He collects one brass bell from every hand nobody finished.',
@@ -107,6 +109,8 @@ export const EXHIBITION_WALKS: readonly ExhibitionWalk[] = [
       'joker-spanish-2': 'An alley lantern that only burns when the six gates bar their shutters.',
       'joker-tarot-1': 'An unlisted trump slipped into the astral deck between revisions.',
       'joker-tarot-2': 'Fallen stars stacked neatly behind the curtain until dawn.',
+      'joker-thoth-1': 'An unlisted degree sighted between noon and midnight before the plumb rests.',
+      'joker-thoth-2': 'A solstice cipher trading one minted sun for a crescent of borrowed light.',
     },
   },
 ] as const;

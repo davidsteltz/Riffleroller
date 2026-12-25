@@ -22,6 +22,8 @@ import spanishJokerGrandArt from '../assets/images/spanish_joker_grand_179792693
 import spanishJokerHarlequinArt from '../assets/images/spanish_joker_harlequin_1797926938933.webp';
 import tarotJokerGrandArt from '../assets/images/tarot_joker_grand_1797926941461.webp';
 import tarotJokerHarlequinArt from '../assets/images/tarot_joker_harlequin_1797926941765.webp';
+import thothJokerGrandArt from '../assets/images/thoth_joker_degree_1798206438991.jpg';
+import thothJokerHarlequinArt from '../assets/images/thoth_joker_solstice_1798206440898.jpg';
 import { RRMonogramMark } from './RRMonogramMark';
 import kingDiamondsUprightArt from '../assets/images/king_diamonds_upright_1797901130660.webp';
 import courtQueenArt from '../assets/images/court_queen_woodcut_1797871496684.webp';
@@ -974,23 +976,23 @@ const DECK_JOKER_PLATES: Record<DeckType, Record<'grand' | 'harlequin', JokerPla
   },
   thoth: {
     grand: {
-      src: tarotJokerGrandArt,
-      ink: '#14385A',
+      src: thothJokerGrandArt,
+      ink: '#1D446B',
       borderColor: 'rgba(184,150,74,0.68)',
       flourishStroke: '#B8964A',
       bgColor: '#F5EDE0',
       imgClass:
-        'h-full w-full object-cover scale-[1.32] [clip-path:inset(10.8%_9.5%_10.8%_9.5%)] contrast-[1.08] sepia-[0.14] mix-blend-multiply select-none pointer-events-none',
+        'h-full w-full object-cover scale-[1.07] contrast-[1.04] select-none pointer-events-none',
       deckSubtitle: 'UNLISTED DEGREE',
     },
     harlequin: {
-      src: tarotJokerHarlequinArt,
+      src: thothJokerHarlequinArt,
       ink: '#724658',
       borderColor: 'rgba(196,67,41,0.52)',
       flourishStroke: '#B8964A',
-      bgColor: '#F5EDE0',
+      bgColor: '#1B2838',
       imgClass:
-        'h-full w-full object-cover scale-[1.22] contrast-[1.08] sepia-[0.12] mix-blend-multiply select-none pointer-events-none',
+        'h-full w-full object-cover scale-[1.02] contrast-[1.04] select-none pointer-events-none',
       deckSubtitle: 'SOLSTICE CIPHER',
     },
   },
