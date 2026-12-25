@@ -194,6 +194,7 @@ const DECK_JOKER_NAMES: Record<DeckType, { grand: string; harlequin: string }> =
   euchre: { grand: 'The Borrowed Bell', harlequin: 'Beneath the Plumwood' },
   spanish: { grand: 'Seventh Gate', harlequin: 'Lantern in the Alley' },
   tarot: { grand: 'Unlisted Trump', harlequin: 'Fallen Stars' },
+  thoth: { grand: 'Unlisted Degree', harlequin: 'Solstice Cipher' },
 };
 
 const DECK_JOKER_INTRUSIONS: Record<DeckType, { grand: string; harlequin: string }> = {
@@ -212,6 +213,10 @@ const DECK_JOKER_INTRUSIONS: Record<DeckType, { grand: string; harlequin: string
   tarot: {
     grand: 'An unlisted trump drops face-up where no major numeral was meant to fall.',
     harlequin: 'Fallen brass stars scatter across the felt, refusing every charted latitude.',
+  },
+  thoth: {
+    grand: 'An unlisted meridian degree cuts diagonally across the engraved plate.',
+    harlequin: 'A solstice brass prism splits one quiet candle into seven rival angles.',
   },
 };
 
@@ -235,7 +240,7 @@ function getRankRegister(card: PlayingCard): { label: string; clause: string } {
       clause: 'First seal broken; nothing after it reads plainly.',
     };
   }
-  if (['J', 'Q', 'K', 'S', 'C', 'R', 'P', 'KN'].includes(sr)) {
+  if (['J', 'Q', 'K', 'S', 'C', 'R', 'P', 'PR', 'PN', 'KN'].includes(sr)) {
     return {
       label: 'Witness',
       clause: 'A named figure steps directly into the candlelight.',
@@ -306,6 +311,7 @@ function pickBroadsideTitle(
     euchre: ['The Uncounted Trick', 'Plumwood After Twelve', 'A Second Glass'],
     spanish: ['Chalk on the Arch', 'Between Two Gates', 'Lantern Before Bell'],
     tarot: ['An Uncharted Latitude', 'Below the Astral Line', 'The Plate Turned Late'],
+    thoth: ['The Brass Meridian', 'Across the Diagonal Axis', 'Prism Before Noon'],
   };
   const pool = fallbackTitles[deckType];
   return pool[seed % pool.length];

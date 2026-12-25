@@ -166,6 +166,7 @@ export const DECK_DEFAULT_THEMES: Record<DeckType, TableThemeId> = {
   standard: 'emerald',
   spanish: 'leather',
   tarot: 'midnight',
+  thoth: 'smoked',
   euchre: 'claret',
 };
 

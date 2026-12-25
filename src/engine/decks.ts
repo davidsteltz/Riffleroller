@@ -1,4 +1,8 @@
-export type DeckType = 'standard' | 'spanish' | 'tarot' | 'euchre';
+export type DeckType = 'standard' | 'spanish' | 'tarot' | 'thoth' | 'euchre';
+
+export function isTarotDeck(deckType: DeckType): boolean {
+  return deckType === 'tarot' || deckType === 'thoth';
+}
 
 export type CardColorTone = 'dark' | 'red' | 'gold' | 'emerald' | 'indigo' | 'crimson';
 
@@ -13,6 +17,8 @@ export interface PlayingCard {
   numericValue: number;
   isMajorArcana?: boolean;
   arcanaNumeral?: string;
+  esotericTitle?: string;
+  esotericGlyphId?: string;
   uprightMeaning?: string;
   reversedMeaning?: string;
   reversed?: boolean;
@@ -151,42 +157,62 @@ export function syncJokerCount<T extends { card: PlayingCard }>(
 export interface DeckDefinition {
   id: DeckType;
   label: string;
+  formatSubtitle: string;
+  fullLabel: string;
   cardCount: number;
   subtitle: string;
-  backStyle: 'filigree' | 'tarot' | 'spanish' | 'euchre';
+  backStyle: 'filigree' | 'tarot' | 'thoth' | 'spanish' | 'euchre';
   supportsReversal: boolean;
 }
 
 export const DECK_DEFINITIONS: DeckDefinition[] = [
   {
     id: 'standard',
-    label: 'Standard 52',
+    label: 'French',
+    formatSubtitle: 'Standard 52',
+    fullLabel: 'French · Standard 52',
     cardCount: 52,
-    subtitle: 'French suits · A through K',
+    subtitle: 'Standard 52 · French suits · A through K',
     backStyle: 'filigree',
     supportsReversal: false,
   },
   {
     id: 'spanish',
-    label: 'Spanish 48',
+    label: 'Spanish',
+    formatSubtitle: 'Baraja 48',
+    fullLabel: 'Spanish · Baraja 48',
     cardCount: 48,
-    subtitle: 'Baraja Española · Oros, Copas, Espadas, Bastos',
+    subtitle: 'Baraja 48 · Oros, Copas, Espadas, Bastos',
     backStyle: 'spanish',
     supportsReversal: false,
   },
   {
     id: 'tarot',
-    label: 'Tarot 78',
+    label: 'Pastoral',
+    formatSubtitle: 'Tarot 78',
+    fullLabel: 'Pastoral · Tarot 78',
     cardCount: 78,
-    subtitle: '22 Major Arcana & 56 Minor Arcana',
+    subtitle: 'Tarot 78 · Woodblock 22 Majors & 56 Minors',
     backStyle: 'tarot',
     supportsReversal: true,
   },
   {
+    id: 'thoth',
+    label: 'Deco',
+    formatSubtitle: 'Tarot 78',
+    fullLabel: 'Deco · Tarot 78',
+    cardCount: 78,
+    subtitle: 'Tarot 78 · Geometric lithograph 22 Majors & 56 Minors',
+    backStyle: 'thoth',
+    supportsReversal: true,
+  },
+  {
     id: 'euchre',
-    label: 'Euchre 24',
+    label: 'Victorian',
+    formatSubtitle: 'Euchre 24',
+    fullLabel: 'Victorian · Euchre 24',
     cardCount: 24,
-    subtitle: 'Short trick-taking deck · 9 through A',
+    subtitle: 'Euchre 24 · Short trick-taking deck · 9 through A',
     backStyle: 'euchre',
     supportsReversal: false,
   },
@@ -291,6 +317,115 @@ const TAROT_MINOR_RANKS: Array<{ short: string; label: string; value: number }> 
   { short: 'K', label: 'King', value: 14 },
 ];
 
+export const THOTH_MAJOR_ARCANA: Array<{
+  numeral: string;
+  name: string;
+  glyphId: string;
+  upright: string;
+  reversed: string;
+}> = [
+  { numeral: '0', name: 'The Fool', glyphId: 'air', upright: 'Unbound breath, leap into uncharted geometry', reversed: 'Scattered aim, ungrounded risk' },
+  { numeral: 'I', name: 'The Magus', glyphId: 'mercury', upright: 'Measured speech, nimble craft, focused signal', reversed: 'Clever illusion, crossed wires' },
+  { numeral: 'II', name: 'The Priestess', glyphId: 'moon', upright: 'Silver stillness, veiled memory, lunar poise', reversed: 'Hidden murmur, clouded reception' },
+  { numeral: 'III', name: 'The Empress', glyphId: 'venus', upright: 'Radiant harvest, woven bounty, living cadence', reversed: 'Overripe excess, creative stall' },
+  { numeral: 'IV', name: 'The Emperor', glyphId: 'aries', upright: 'Compass line, sovereign command, forged order', reversed: 'Brittle edict, clenched rule' },
+  { numeral: 'V', name: 'The Hierophant', glyphId: 'taurus', upright: 'Stewarded rite, brass key, enduring vow', reversed: 'Dogma fraying, solitary study' },
+  { numeral: 'VI', name: 'The Lovers', glyphId: 'gemini', upright: 'Twin vectors, magnetic union, deliberate pact', reversed: 'Diverging arcs, deferred consent' },
+  { numeral: 'VII', name: 'The Chariot', glyphId: 'cancer', upright: 'Armored will, balanced reins, forward vault', reversed: 'Strained axle, halted march' },
+  { numeral: 'VIII', name: 'Adjustment', glyphId: 'libra', upright: 'Exact counterpoise, poised blade, true calibration', reversed: 'Tilted beam, postponed reckoning' },
+  { numeral: 'IX', name: 'The Hermit', glyphId: 'virgo', upright: 'Lantern bearing, honed solitude, quiet harvest', reversed: 'Guarded retreat, dimmed beacon' },
+  { numeral: 'X', name: 'Fortune', glyphId: 'jupiter', upright: 'Turning meridian, ascending arc, timely grace', reversed: 'Stalled gear, cyclical friction' },
+  { numeral: 'XI', name: 'Lust', glyphId: 'leo', upright: 'Solar ardor, untamed joy, fearless vitality', reversed: 'Spent ember, unruly appetite' },
+  { numeral: 'XII', name: 'The Hanged Man', glyphId: 'water', upright: 'Inverted sight, buoyant pause, willing yield', reversed: 'Suspended drift, resisted turn' },
+  { numeral: 'XIII', name: 'Death', glyphId: 'scorpio', upright: 'Clean molt, forged renewal, severed tether', reversed: 'Stubborn husk, delayed clearing' },
+  { numeral: 'XIV', name: 'Art', glyphId: 'sagittarius', upright: 'Crucible fusion, tempered fire, luminous alloy', reversed: 'Uneven pour, volatile blend' },
+  { numeral: 'XV', name: 'The Devil', glyphId: 'capricorn', upright: 'Fierce appetite, raw drive, candid laughter', reversed: 'Unclasped chain, sober clarity' },
+  { numeral: 'XVI', name: 'The Tower', glyphId: 'mars', upright: 'Lightning breach, fallen facade, sudden truth', reversed: 'Shaken pillar, overdue repair' },
+  { numeral: 'XVII', name: 'The Star', glyphId: 'aquarius', upright: 'Radiant channel, steady draught, bright horizon', reversed: 'Dry basin, wavering trust' },
+  { numeral: 'XVIII', name: 'The Moon', glyphId: 'pisces', upright: 'Tidal gate, twilight passage, deep instinct', reversed: 'Ebbing fog, quiet dawn' },
+  { numeral: 'XIX', name: 'The Sun', glyphId: 'sun', upright: 'Zenith flare, clear triumph, generous warmth', reversed: 'Veiled noon, tempered glow' },
+  { numeral: 'XX', name: 'The Aeon', glyphId: 'fire', upright: 'New horizon, winged dawn, waking era', reversed: 'Echoed past, hesitant step' },
+  { numeral: 'XXI', name: 'The Universe', glyphId: 'saturn', upright: 'Sealed ring, cosmic cadence, whole design', reversed: 'Unfinished rim, patient closure' },
+];
+
+const THOTH_MINOR_SUITS: Array<{ name: string; symbol: string; tone: CardColorTone }> = [
+  { name: 'Wands', symbol: '△', tone: 'gold' },
+  { name: 'Cups', symbol: '▽', tone: 'indigo' },
+  { name: 'Swords', symbol: '◇', tone: 'dark' },
+  { name: 'Disks', symbol: '◉', tone: 'emerald' },
+];
+
+const THOTH_MINOR_RANKS: Array<{ short: string; label: string; value: number }> = [
+  { short: 'A', label: 'Ace', value: 1 },
+  { short: '2', label: 'Two', value: 2 },
+  { short: '3', label: 'Three', value: 3 },
+  { short: '4', label: 'Four', value: 4 },
+  { short: '5', label: 'Five', value: 5 },
+  { short: '6', label: 'Six', value: 6 },
+  { short: '7', label: 'Seven', value: 7 },
+  { short: '8', label: 'Eight', value: 8 },
+  { short: '9', label: 'Nine', value: 9 },
+  { short: '10', label: 'Ten', value: 10 },
+  { short: 'Pr', label: 'Princess', value: 11 },
+  { short: 'Pn', label: 'Prince', value: 12 },
+  { short: 'Q', label: 'Queen', value: 13 },
+  { short: 'Kn', label: 'Knight', value: 14 },
+];
+
+export const THOTH_PIP_TITLES: Record<string, Record<number, string>> = {
+  Wands: {
+    2: 'Dominion',
+    3: 'Virtue',
+    4: 'Completion',
+    5: 'Strife',
+    6: 'Victory',
+    7: 'Valour',
+    8: 'Swiftness',
+    9: 'Strength',
+    10: 'Oppression',
+  },
+  Cups: {
+    2: 'Love',
+    3: 'Abundance',
+    4: 'Luxury',
+    5: 'Disappointment',
+    6: 'Pleasure',
+    7: 'Debauch',
+    8: 'Indolence',
+    9: 'Happiness',
+    10: 'Satiety',
+  },
+  Swords: {
+    2: 'Peace',
+    3: 'Sorrow',
+    4: 'Truce',
+    5: 'Defeat',
+    6: 'Science',
+    7: 'Futility',
+    8: 'Interference',
+    9: 'Cruelty',
+    10: 'Ruin',
+  },
+  Disks: {
+    2: 'Change',
+    3: 'Work',
+    4: 'Power',
+    5: 'Worry',
+    6: 'Success',
+    7: 'Failure',
+    8: 'Prudence',
+    9: 'Gain',
+    10: 'Wealth',
+  },
+};
+
+export const THOTH_PIP_GLYPHS: Record<string, Record<number, string>> = {
+  Wands: { 1: 'fire', 2: 'mars', 3: 'sun', 4: 'venus', 5: 'saturn', 6: 'jupiter', 7: 'mars', 8: 'mercury', 9: 'moon', 10: 'saturn', 11: 'earth', 12: 'air', 13: 'water', 14: 'fire' },
+  Cups: { 1: 'water', 2: 'venus', 3: 'mercury', 4: 'moon', 5: 'mars', 6: 'sun', 7: 'venus', 8: 'saturn', 9: 'jupiter', 10: 'mars', 11: 'earth', 12: 'air', 13: 'water', 14: 'fire' },
+  Swords: { 1: 'air', 2: 'moon', 3: 'saturn', 4: 'jupiter', 5: 'venus', 6: 'mercury', 7: 'moon', 8: 'jupiter', 9: 'mars', 10: 'sun', 11: 'earth', 12: 'air', 13: 'water', 14: 'fire' },
+  Disks: { 1: 'earth', 2: 'jupiter', 3: 'mars', 4: 'sun', 5: 'mercury', 6: 'moon', 7: 'saturn', 8: 'sun', 9: 'venus', 10: 'mercury', 11: 'earth', 12: 'air', 13: 'water', 14: 'fire' },
+};
+
 export function createDeck(deckType: DeckType, jokerCount = 0): PlayingCard[] {
   const withJokers = (base: PlayingCard[]): PlayingCard[] => {
     const clamped = Math.max(0, Math.min(MAX_JOKERS, Math.trunc(jokerCount)));
@@ -356,6 +491,51 @@ export function createDeck(deckType: DeckType, jokerCount = 0): PlayingCard[] {
         });
       }
     }
+    return withJokers(cards);
+  }
+
+  if (deckType === 'thoth') {
+    const cards: PlayingCard[] = [];
+    THOTH_MAJOR_ARCANA.forEach((arc, index) => {
+      cards.push({
+        id: `thoth-major-${index}`,
+        deckType: 'thoth',
+        name: arc.name,
+        shortRank: arc.numeral,
+        suit: 'Major Arcana',
+        suitSymbol: '◈',
+        colorTone: 'gold',
+        numericValue: index,
+        isMajorArcana: true,
+        arcanaNumeral: arc.numeral,
+        esotericGlyphId: arc.glyphId,
+        uprightMeaning: arc.upright,
+        reversedMeaning: arc.reversed,
+        reversed: false,
+      });
+    });
+
+    for (const suit of THOTH_MINOR_SUITS) {
+      for (const rank of THOTH_MINOR_RANKS) {
+        const title = THOTH_PIP_TITLES[suit.name]?.[rank.value];
+        const glyphId = THOTH_PIP_GLYPHS[suit.name]?.[rank.value];
+        cards.push({
+          id: `thoth-${suit.name.toLowerCase()}-${rank.short.toLowerCase()}`,
+          deckType: 'thoth',
+          name: `${rank.label} of ${suit.name}`,
+          shortRank: rank.short,
+          suit: suit.name,
+          suitSymbol: suit.symbol,
+          colorTone: suit.tone,
+          numericValue: rank.value,
+          isMajorArcana: false,
+          esotericTitle: title,
+          esotericGlyphId: glyphId,
+          reversed: false,
+        });
+      }
+    }
+
     return withJokers(cards);
   }
 

@@ -1,4 +1,4 @@
-import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { ChevronDown, Menu, X } from 'lucide-react';
 import {
   CARD_BACK_FILIGREE,
@@ -18,7 +18,7 @@ import {
 import { soundEngine } from './engine/soundEngine';
 import { hapticsEngine } from './engine/hapticsEngine';
 import { loadHistoryEntries, saveHistoryEntries } from './engine/sessionStorage';
-import { getDeckDefinition, type DeckType } from './engine/decks';
+import { getDeckDefinition, isTarotDeck, type DeckType } from './engine/decks';
 import type { EuchreSeat } from './engine/euchreEngine';
 import type { TrucoSeat } from './engine/trucoEngine';
 import type { DominoScoringMode, DominoTileSpec } from './engine/dominoEngine';
@@ -114,49 +114,50 @@ import {
   saveDominoSession,
 } from './engine/sessionStorage';
 import { createDeck } from './engine/decks';
+import { lazyWithRetry } from './engine/lazyWithRetry';
 import tableFeltTexture from './assets/images/table_baize_felt_1797437003642.webp';
 
 const TABLE_FELT_TEXTURE = tableFeltTexture;
 
-const CardTable = lazy(() =>
+const CardTable = lazyWithRetry(() =>
   import('./components/CardTable').then((m) => ({ default: m.CardTable }))
 );
-const GolfTable = lazy(() =>
+const GolfTable = lazyWithRetry(() =>
   import('./components/GolfTable').then((m) => ({ default: m.GolfTable }))
 );
-const EuchreTable = lazy(() =>
+const EuchreTable = lazyWithRetry(() =>
   import('./components/EuchreTable').then((m) => ({ default: m.EuchreTable }))
 );
-const TrucoTable = lazy(() =>
+const TrucoTable = lazyWithRetry(() =>
   import('./components/TrucoTable').then((m) => ({ default: m.TrucoTable }))
 );
-const DominoTable = lazy(() =>
+const DominoTable = lazyWithRetry(() =>
   import('./components/DominoTable').then((m) => ({ default: m.DominoTable }))
 );
-const DiceTray = lazy(() =>
+const DiceTray = lazyWithRetry(() =>
   import('./components/DiceTray').then((m) => ({ default: m.DiceTray }))
 );
-const LiveEuchreModal = lazy(() =>
+const LiveEuchreModal = lazyWithRetry(() =>
   import('./components/LiveEuchreModal').then((m) => ({ default: m.LiveEuchreModal }))
 );
-const LiveTrucoModal = lazy(() =>
+const LiveTrucoModal = lazyWithRetry(() =>
   import('./components/LiveTrucoModal').then((m) => ({ default: m.LiveTrucoModal }))
 );
-const LiveGolfModal = lazy(() =>
+const LiveGolfModal = lazyWithRetry(() =>
   import('./components/LiveGolfModal').then((m) => ({ default: m.LiveGolfModal }))
 );
-const LiveDominoModal = lazy(() =>
+const LiveDominoModal = lazyWithRetry(() =>
   import('./components/LiveDominoModal').then((m) => ({ default: m.LiveDominoModal }))
 );
-const ArtworkGallery = lazy(() =>
+const ArtworkGallery = lazyWithRetry(() =>
   import('./components/ArtworkGallery').then((m) => ({ default: m.ArtworkGallery }))
 );
-const StandaloneDailyBroadside = lazy(() =>
+const StandaloneDailyBroadside = lazyWithRetry(() =>
   import('./components/StandaloneDailyBroadside').then((m) => ({
     default: m.StandaloneDailyBroadside,
   }))
 );
-const PrivacyPolicy = lazy(() =>
+const PrivacyPolicy = lazyWithRetry(() =>
   import('./components/PrivacyPolicy').then((m) => ({ default: m.PrivacyPolicy }))
 );
 
@@ -678,13 +679,14 @@ export default function App() {
           navigateToTable('euchre');
         } else if (subMode === 'truco') {
           navigateToTable('truco');
-        } else if (subMode === 'tarot') {
+        } else if (subMode === 'tarot' || subMode === 'thoth') {
+          const targetDeck = subMode === 'thoth' ? 'thoth' : 'tarot';
           try {
             const current = loadCardSession();
             saveCardSession({
-              deckType: 'tarot',
-              canonicalDeck: createDeck('tarot'),
-              deck: createDeck('tarot'),
+              deckType: targetDeck,
+              canonicalDeck: createDeck(targetDeck),
+              deck: createDeck(targetDeck),
               drawn: [],
               spreadLayout: current?.spreadLayout ?? 'fan',
               shuffleStyle: current?.shuffleStyle ?? 'riffle',
@@ -1842,9 +1844,9 @@ export default function App() {
   const activeDeckDef = getDeckDefinition(activeDeckType);
   const activeModeSummary =
     mode === 'cards'
-      ? `Card Table · ${activeDeckDef.label}`
+      ? `Card Table · ${activeDeckDef.fullLabel}`
       : mode === 'golf'
-        ? '9-Card Golf · Standard 52'
+        ? '9-Card Golf · French (Standard 52)'
         : mode === 'euchre'
           ? 'Euchre · 4-Seat'
           : mode === 'truco'
@@ -2292,7 +2294,7 @@ export default function App() {
         hapticsEnabled={prefs.hapticsEnabled}
         hapticIntensity={prefs.hapticIntensity}
         tarotReversals={prefs.tarotReversals}
-        isTarotActive={mode === 'cards' && activeDeckType === 'tarot'}
+        isTarotActive={mode === 'cards' && isTarotDeck(activeDeckType)}
         onSelectTable={handleSelectMenuTable}
         onSelectGame={handleSelectMenuGame}
         onOpenFoyer={navigateToFoyer}

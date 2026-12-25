@@ -42,7 +42,7 @@ import tableFeltTexture from '../assets/images/table_baize_felt_1797437003642.we
 
 const PRESS_WALNUT_GRAIN = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='512' height='128' viewBox='0 0 512 128'%3E%3Cfilter id='wp' x='0' y='0' width='1' height='1'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012 0.15' numOctaves='4' seed='17' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0.58 0 0 0 0.18  0.34 0 0 0 0.09  0.16 0 0 0 0.04  0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='512' height='128' filter='url(%23wp)'/%3E%3C/svg%3E")`;
 
-const ALL_DECK_TYPES: readonly DeckType[] = ['standard', 'euchre', 'spanish', 'tarot'];
+const ALL_DECK_TYPES: readonly DeckType[] = ['standard', 'euchre', 'spanish', 'tarot', 'thoth'];
 
 function buildFullEditionLookup(): Map<string, PlayingCard> {
   const map = new Map<string, PlayingCard>();

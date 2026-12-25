@@ -18,19 +18,21 @@ interface ParlorLedgerSectionProps {
   onInspectCardId: (cardId: string) => void;
 }
 
-const DECK_TABS: Array<{ id: DeckType | 'all'; label: string }> = [
-  { id: 'euchre', label: 'Euchre 24' },
-  { id: 'standard', label: 'Standard 52' },
-  { id: 'spanish', label: 'Spanish 48' },
-  { id: 'tarot', label: 'Tarot 78' },
+const DECK_TABS: Array<{ id: DeckType | 'all'; label: string; subtitle?: string }> = [
+  { id: 'euchre', label: 'Victorian', subtitle: 'Euchre 24' },
+  { id: 'standard', label: 'French', subtitle: 'Standard 52' },
+  { id: 'spanish', label: 'Spanish', subtitle: 'Baraja 48' },
+  { id: 'tarot', label: 'Pastoral', subtitle: 'Tarot 78' },
+  { id: 'thoth', label: 'Deco', subtitle: 'Tarot 78' },
   { id: 'all', label: 'All Editions' },
 ];
 
 const DECK_SHORT_LABEL: Record<DeckType, string> = {
-  euchre: 'Euchre 24',
-  standard: 'Standard 52',
-  spanish: 'Spanish 48',
-  tarot: 'Tarot 78',
+  euchre: 'Victorian · Euchre 24',
+  standard: 'French · Standard 52',
+  spanish: 'Spanish · Baraja 48',
+  tarot: 'Pastoral · Tarot 78',
+  thoth: 'Deco · Tarot 78',
 };
 
 const MiniCardPlate: React.FC<{
@@ -163,13 +165,20 @@ export const ParlorLedgerSection: React.FC<ParlorLedgerSectionProps> = ({
                   role="tab"
                   aria-selected={active}
                   onClick={() => setDeckFilter(tab.id)}
-                  className={`relative pb-1.5 text-xs font-medium tracking-[0.06em] uppercase transition-colors whitespace-nowrap shrink-0 ${
+                  className={`relative pb-1.5 text-left transition-colors whitespace-nowrap shrink-0 ${
                     active
                       ? 'text-[#F0D18D]'
                       : 'text-[#A9A091] hover:text-[#F5EFE2]'
                   }`}
                 >
-                  {tab.label}
+                  <span className="block text-xs font-medium tracking-[0.06em] uppercase leading-tight">
+                    {tab.label}
+                  </span>
+                  {tab.subtitle && (
+                    <span className="block font-mono text-[9.5px] tracking-[0.04em] opacity-75 leading-tight">
+                      {tab.subtitle}
+                    </span>
+                  )}
                   {active && (
                     <span
                       aria-hidden="true"

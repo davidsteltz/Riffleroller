@@ -17,7 +17,8 @@ export type CardBackId =
   | 'damask'
   | 'tarot'
   | 'armillary'
-  | 'botanical';
+  | 'botanical'
+  | 'thoth';
 
 export interface CardBackConfig {
   id: CardBackId;
@@ -30,13 +31,13 @@ export interface CardBackConfig {
 }
 
 export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
-  // Deck 1: Standard 52
+  // Deck 1: French · Standard 52
   standard: {
     id: 'standard',
     label: 'Emerald Filigree',
     shortName: 'Filigree',
     deckOrigin: 'standard',
-    originLabel: 'Standard 52',
+    originLabel: 'French · Standard 52',
     subtitle: 'Classic emerald parlor lattice & gold-foil R seal',
     swatchHex: '#0E2B21',
   },
@@ -45,7 +46,7 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
     label: 'Guilloché Banknote',
     shortName: 'Guilloché',
     deckOrigin: 'standard',
-    originLabel: 'Standard 52',
+    originLabel: 'French · Standard 52',
     subtitle: 'Watermarked cream stock, blue lathework & gold foil',
     swatchHex: '#142B47',
   },
@@ -54,18 +55,18 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
     label: 'Marbled Endpaper',
     shortName: 'Marbled',
     deckOrigin: 'standard',
-    originLabel: 'Standard 52',
+    originLabel: 'French · Standard 52',
     subtitle: 'Hand-marbled sage, peacock mineral flecks & brass',
     swatchHex: '#35534B',
   },
 
-  // Deck 2: Spanish 48 (Truco)
+  // Deck 2: Spanish · Baraja 48
   spanish: {
     id: 'spanish',
     label: 'Crimson Alhambra',
     shortName: 'Crimson',
     deckOrigin: 'spanish',
-    originLabel: 'Spanish 48',
+    originLabel: 'Spanish · Baraja 48',
     subtitle: 'Deep crimson woodblock ornament & gilt border',
     swatchHex: '#460B12',
   },
@@ -74,7 +75,7 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
     label: 'Azulejo Tilework',
     shortName: 'Azulejo',
     deckOrigin: 'spanish',
-    originLabel: 'Spanish 48',
+    originLabel: 'Spanish · Baraja 48',
     subtitle: 'Kiln-glazed cobalt & ochre ceramic star-rosettes',
     swatchHex: '#164682',
   },
@@ -83,18 +84,18 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
     label: 'Courtyard Iron',
     shortName: 'Ironwork',
     deckOrigin: 'spanish',
-    originLabel: 'Spanish 48',
+    originLabel: 'Spanish · Baraja 48',
     subtitle: 'Burnished-bronze ironwork over earthy terracotta',
     swatchHex: '#9C4B26',
   },
 
-  // Deck 3: Euchre 24
+  // Deck 3: Victorian · Euchre 24
   euchre: {
     id: 'euchre',
     label: 'Royal Plum',
     shortName: 'Plum',
     deckOrigin: 'euchre',
-    originLabel: 'Euchre 24',
+    originLabel: 'Victorian · Euchre 24',
     subtitle: 'Brocade plum damask & antique gold crest',
     swatchHex: '#260D2E',
   },
@@ -103,7 +104,7 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
     label: 'Brass Observatory',
     shortName: 'Observatory',
     deckOrigin: 'euchre',
-    originLabel: 'Euchre 24',
+    originLabel: 'Victorian · Euchre 24',
     subtitle: 'Brass sextants & spyglasses on turquoise-flecked granite',
     swatchHex: '#1A3437',
   },
@@ -112,18 +113,18 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
     label: 'Parlor Damask',
     shortName: 'Damask',
     deckOrigin: 'euchre',
-    originLabel: 'Euchre 24',
+    originLabel: 'Victorian · Euchre 24',
     subtitle: 'Plum-charcoal woven damask & four-seat compass roses',
     swatchHex: '#3B2D37',
   },
 
-  // Deck 4: Tarot 78
+  // Deck 4: Pastoral · Tarot 78
   tarot: {
     id: 'tarot',
     label: 'Astral Indigo',
     shortName: 'Astral',
     deckOrigin: 'tarot',
-    originLabel: 'Tarot 78',
+    originLabel: 'Pastoral · Tarot 78',
     subtitle: 'Celestial indigo starfield & gilded compass frame',
     swatchHex: '#081A38',
   },
@@ -132,7 +133,7 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
     label: 'Armillary Astrolabe',
     shortName: 'Armillary',
     deckOrigin: 'tarot',
-    originLabel: 'Tarot 78',
+    originLabel: 'Pastoral · Tarot 78',
     subtitle: 'Hammered gold-foil celestial rings on midnight linen',
     swatchHex: '#0B1324',
   },
@@ -141,9 +142,20 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
     label: 'Botanical Knotwork',
     shortName: 'Botanical',
     deckOrigin: 'tarot',
-    originLabel: 'Tarot 78',
+    originLabel: 'Pastoral · Tarot 78',
     subtitle: 'Gilded knotwork, dainty vines & muted wildflower blossoms',
     swatchHex: '#1D2216',
+  },
+
+  // Deck 5: Deco · Tarot 78
+  thoth: {
+    id: 'thoth',
+    label: 'Solar Lithograph',
+    shortName: 'Solar',
+    deckOrigin: 'thoth',
+    originLabel: 'Deco · Tarot 78',
+    subtitle: '180° symmetrical engraved sunburst, hatched shading & embossed gold foil',
+    swatchHex: '#082B41',
   },
 };
 
@@ -160,12 +172,14 @@ export const CARD_BACK_LIST: CardBackConfig[] = [
   CARD_BACKS.tarot,
   CARD_BACKS.armillary,
   CARD_BACKS.botanical,
+  CARD_BACKS.thoth,
 ];
 
 export const DECK_DEFAULT_CARD_BACKS: Record<DeckType, CardBackId> = {
   standard: 'standard',
   spanish: 'spanish',
   tarot: 'tarot',
+  thoth: 'thoth',
   euchre: 'euchre',
 };
 

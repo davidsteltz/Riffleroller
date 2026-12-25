@@ -1,4 +1,4 @@
-import type { DeckType, PlayingCard } from '../engine/decks';
+import { isTarotDeck, type DeckType, type PlayingCard } from '../engine/decks';
 
 export type RelationshipCategory = 'debt' | 'vow' | 'rival' | 'unspoken' | 'instrument';
 
@@ -1040,7 +1040,7 @@ export const MARKED_HANDS: readonly MarkedHand[] = [
     id: 'hand-euchre-midnight',
     deckType: 'euchre',
     title: 'Midnight at the Plumwood Table',
-    subtitle: 'Euchre 24 · Five-Card Parlor Sequence',
+    subtitle: 'Victorian · Euchre 24 · Five-Card Parlor Sequence',
     epigraph: 'Four chairs set for supper. One spare key dropped in porcelain. Sixty minutes bought outright.',
     beats: [
       {
@@ -1074,7 +1074,7 @@ export const MARKED_HANDS: readonly MarkedHand[] = [
     id: 'hand-euchre-thirteenth',
     deckType: 'euchre',
     title: 'The Thirteenth Chime',
-    subtitle: 'Euchre 24 · Four-Card Clockwork Study',
+    subtitle: 'Victorian · Euchre 24 · Four-Card Clockwork Study',
     epigraph: 'Doctor Bell closed the register at eleven sharp. The clock had other instructions.',
     beats: [
       {
@@ -1103,7 +1103,7 @@ export const MARKED_HANDS: readonly MarkedHand[] = [
     id: 'hand-standard-channel',
     deckType: 'standard',
     title: 'The Dry Channel',
-    subtitle: 'Standard 52 · Four-Card Survey',
+    subtitle: 'French · Standard 52 · Four-Card Survey',
     epigraph: 'Before the river dropped below the timberline, four hands signed four different maps.',
     beats: [
       {
@@ -1132,7 +1132,7 @@ export const MARKED_HANDS: readonly MarkedHand[] = [
     id: 'hand-spanish-six-bolts',
     deckType: 'spanish',
     title: 'Six Bolts at Dusk',
-    subtitle: 'Spanish 48 · Four-Card Gate Ledger',
+    subtitle: 'Spanish · Baraja 48 · Four-Card Gate Ledger',
     epigraph: 'They built a limestone ring to keep the harbor out. Three seams opened before the mortar cooled.',
     beats: [
       {
@@ -1161,7 +1161,7 @@ export const MARKED_HANDS: readonly MarkedHand[] = [
     id: 'hand-tarot-observatory',
     deckType: 'tarot',
     title: 'After the Observatory Dome',
-    subtitle: 'Tarot 78 · Four-Card Night Spread',
+    subtitle: 'Pastoral · Tarot 78 · Four-Card Night Spread',
     epigraph: 'Once the copper dome split, the back bar had the clearest view of the bay.',
     beats: [
       {
@@ -1246,7 +1246,7 @@ export function isCourtCard(card: PlayingCard): boolean {
   if (card.deckType === 'spanish') {
     return card.numericValue >= 10 && card.numericValue <= 12;
   }
-  if (card.deckType === 'tarot') {
+  if (isTarotDeck(card.deckType)) {
     return card.numericValue >= 11 && card.numericValue <= 14;
   }
   return false;

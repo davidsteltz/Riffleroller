@@ -366,6 +366,7 @@ test('tableThemes exposes 6 material-balanced surfaces and authentic default dec
     standard: 'emerald',
     spanish: 'leather',
     tarot: 'midnight',
+    thoth: 'smoked',
     euchre: 'claret',
   });
 

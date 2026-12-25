@@ -55,10 +55,11 @@ function loadDiceTrayMode(): DiceTrayMode {
 }
 
 const DECK_FELT_ECHO: Record<DeckType, { label: string; glow: string }> = {
-  standard: { label: 'Standard 52 · Emerald', glow: 'radial-gradient(ellipse at 50% 48%, rgba(28, 102, 74, 0.22) 0%, transparent 72%)' },
-  euchre: { label: 'Euchre 24 · Plum', glow: 'radial-gradient(ellipse at 50% 48%, rgba(92, 34, 80, 0.26) 0%, transparent 72%)' },
-  spanish: { label: 'Spanish 48 · Crimson', glow: 'radial-gradient(ellipse at 50% 48%, rgba(126, 28, 38, 0.24) 0%, transparent 72%)' },
-  tarot: { label: 'Tarot 78 · Astral Indigo', glow: 'radial-gradient(ellipse at 50% 48%, rgba(26, 52, 114, 0.28) 0%, transparent 72%)' },
+  standard: { label: 'French · Standard 52 · Emerald', glow: 'radial-gradient(ellipse at 50% 48%, rgba(28, 102, 74, 0.22) 0%, transparent 72%)' },
+  euchre: { label: 'Victorian · Euchre 24 · Plum', glow: 'radial-gradient(ellipse at 50% 48%, rgba(92, 34, 80, 0.26) 0%, transparent 72%)' },
+  spanish: { label: 'Spanish · Baraja 48 · Crimson', glow: 'radial-gradient(ellipse at 50% 48%, rgba(126, 28, 38, 0.24) 0%, transparent 72%)' },
+  tarot: { label: 'Pastoral · Tarot 78 · Astral Indigo', glow: 'radial-gradient(ellipse at 50% 48%, rgba(26, 52, 114, 0.28) 0%, transparent 72%)' },
+  thoth: { label: 'Deco · Tarot 78 · Smoked Brass', glow: 'radial-gradient(ellipse at 50% 48%, rgba(184, 150, 74, 0.22) 0%, transparent 72%)' },
 };
 
 const CUP_MOTES: Array<{ angleDeg: number; dx: number; dy: number; delayMs: number; size: number }> = [

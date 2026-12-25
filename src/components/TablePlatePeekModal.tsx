@@ -21,10 +21,11 @@ interface TablePlatePeekModalProps {
 }
 
 const DECK_TITLES = {
-  standard: 'Standard 52',
-  euchre: 'Euchre 24',
-  spanish: 'Spanish 48',
-  tarot: 'Tarot 78',
+  standard: 'French · Standard 52',
+  euchre: 'Victorian · Euchre 24',
+  spanish: 'Spanish · Baraja 48',
+  tarot: 'Pastoral · Tarot 78',
+  thoth: 'Deco · Tarot 78',
 } as const;
 
 export const TablePlatePeekModal: React.FC<TablePlatePeekModalProps> = ({

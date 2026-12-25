@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BookOpen, ChevronDown, ChevronLeft, ChevronRight, Eye, Layers, RotateCcw, Scissors, ScrollText, Shuffle, Sparkles } from 'lucide-react';
 import {
   DECK_DEFINITIONS,
@@ -7,6 +7,7 @@ import {
   createDeck,
   getDeckDefinition,
   insertCardsIntoDeck,
+  isTarotDeck,
   syncJokerCount,
   type CardReturnPosition,
   type DeckType,
@@ -51,7 +52,8 @@ import type { GamepadAnalogFrame } from '../hooks/useGamepadInput';
 import { CardBackArt, InteractiveCard } from './CardVisual';
 import { TableFrame } from './TableFrame';
 import { TablePlatePeekModal } from './TablePlatePeekModal';
-const BroadsidePressModal = lazy(() =>
+import { lazyWithRetry } from '../engine/lazyWithRetry';
+const BroadsidePressModal = lazyWithRetry(() =>
   import('./BroadsidePressModal').then((m) => ({ default: m.BroadsidePressModal }))
 );
 import {
@@ -454,7 +456,7 @@ export const CardTable: React.FC<CardTableProps> = ({
 
   // Sync deck stock acoustic patina whenever deck edition changes
   useEffect(() => {
-    soundEngine.setDeckStock(deckType);
+    soundEngine.setDeckStock(deckType === 'thoth' ? 'tarot' : deckType);
   }, [deckType]);
 
   // Sync restored deck type upward once on mount so paired table themes match immediately
@@ -692,10 +694,10 @@ export const CardTable: React.FC<CardTableProps> = ({
       setShuffleCount((c) => c + 1);
       const def = getDeckDefinition(deckTypeRef.current);
       const nextDisorder = estimateDeckDisorder(plan.resultDeck, canonicalDeckRef.current);
-      setAnnouncement(`${methodLabel} complete on ${def.label}. Deck mix is ${nextDisorder}%.`);
+      setAnnouncement(`${methodLabel} complete on ${def.fullLabel}. Deck mix is ${nextDisorder}%.`);
       onLogEvent(
         'Deck Shuffle',
-        `${methodLabel} — ${def.label}`,
+        `${methodLabel} — ${def.fullLabel}`,
         `Split ${plan.leftPacket.length}/${plan.rightPacket.length} · ${nextDisorder}% mixed`
       );
 
@@ -800,7 +802,7 @@ export const CardTable: React.FC<CardTableProps> = ({
         current = createManualRiffleSession(
           deckRef.current,
           splitRatioRef.current,
-          deckTypeRef.current === 'tarot' && tarotReversalsRef.current
+          isTarotDeck(deckTypeRef.current) && tarotReversalsRef.current
         );
         if (splitRef.current < 0.45) {
           setSplitProgress(0.76);
@@ -861,7 +863,7 @@ export const CardTable: React.FC<CardTableProps> = ({
         current = createManualRiffleSession(
           deckRef.current,
           splitRatioRef.current,
-          deckTypeRef.current === 'tarot' && tarotReversalsRef.current
+          isTarotDeck(deckTypeRef.current) && tarotReversalsRef.current
         );
         if (splitRef.current < 0.45) {
           setSplitProgress(0.76);
@@ -942,7 +944,7 @@ export const CardTable: React.FC<CardTableProps> = ({
         buildRifflePlan(deckRef.current, {
           splitRatio: splitRatioRef.current,
           handBias,
-          allowReversals: deckTypeRef.current === 'tarot' && tarotReversalsRef.current,
+          allowReversals: isTarotDeck(deckTypeRef.current) && tarotReversalsRef.current,
         });
       activePlanRef.current = plan;
       lastLeafIndexRef.current = -1;
@@ -1043,15 +1045,15 @@ export const CardTable: React.FC<CardTableProps> = ({
         const nextDeck = applyOverhandPass(
           deckRef.current,
           0.65,
-          deckTypeRef.current === 'tarot' && tarotReversalsRef.current
+          isTarotDeck(deckTypeRef.current) && tarotReversalsRef.current
         );
         setDeck(nextDeck);
         setShuffleCount((c) => c + 1);
         setOverhandShift(0);
         setPhase('idle');
         const def = getDeckDefinition(deckTypeRef.current);
-        setAnnouncement(`Overhand shuffle pass complete on ${def.label}.`);
-        onLogEvent('Deck Shuffle', `Overhand pass — ${def.label}`, `${nextDeck.length} cards stripped and stacked`);
+        setAnnouncement(`Overhand shuffle pass complete on ${def.fullLabel}.`);
+        onLogEvent('Deck Shuffle', `Overhand pass — ${def.fullLabel}`, `${nextDeck.length} cards stripped and stacked`);
       }
     }, 145);
   }, [onLogEvent, stopAnimation]);
@@ -1060,7 +1062,7 @@ export const CardTable: React.FC<CardTableProps> = ({
   const handleOverhandStrip = useCallback(() => {
     if (deckRef.current.length <= 2 || phaseRef.current === 'bridging' || phaseRef.current === 'washing') return;
     stopAnimation();
-    const allowReversals = deckTypeRef.current === 'tarot' && tarotReversalsRef.current;
+    const allowReversals = isTarotDeck(deckTypeRef.current) && tarotReversalsRef.current;
     const base = overhandSessionRef.current ?? createOverhandSession(deckRef.current, allowReversals);
     if (base.remaining.length === 0) {
       const committed = finishOverhandSession(base);
@@ -1073,8 +1075,8 @@ export const CardTable: React.FC<CardTableProps> = ({
       soundEngine.playBridgeSpring();
       hapticsEngine.pulseBridgeSnap();
       const def = getDeckDefinition(deckTypeRef.current);
-      setAnnouncement(`Finished overhand pass on ${def.label} (${base.stripCount} packets stripped).`);
-      onLogEvent('Deck Shuffle', `Manual overhand — ${def.label}`, `${base.stripCount} packets stripped`);
+      setAnnouncement(`Finished overhand pass on ${def.fullLabel} (${base.stripCount} packets stripped).`);
+      onLogEvent('Deck Shuffle', `Manual overhand — ${def.fullLabel}`, `${base.stripCount} packets stripped`);
       return;
     }
 
@@ -1107,8 +1109,8 @@ export const CardTable: React.FC<CardTableProps> = ({
     soundEngine.playBridgeSpring();
     hapticsEngine.pulseBridgeSnap();
     const def = getDeckDefinition(deckTypeRef.current);
-    setAnnouncement(`Finished manual overhand pass on ${def.label} (${active.stripCount} strips).`);
-    onLogEvent('Deck Shuffle', `Manual overhand — ${def.label}`, `${active.stripCount} packets stripped and squared`);
+    setAnnouncement(`Finished manual overhand pass on ${def.fullLabel} (${active.stripCount} strips).`);
+    onLogEvent('Deck Shuffle', `Manual overhand — ${def.fullLabel}`, `${active.stripCount} packets stripped and squared`);
   }, [onLogEvent]);
 
   /** Exact-index deck cut */
@@ -1129,8 +1131,8 @@ export const CardTable: React.FC<CardTableProps> = ({
         hapticsEngine.pulseBridgeSnap();
         setPhase('idle');
         const def = getDeckDefinition(deckTypeRef.current);
-        setAnnouncement(`Cut ${def.label} at card ${targetIdx}.`);
-        onLogEvent('Deck Shuffle', `Cut deck — ${def.label}`, `Cut cleanly at card #${targetIdx}`);
+        setAnnouncement(`Cut ${def.fullLabel} at card ${targetIdx}.`);
+        onLogEvent('Deck Shuffle', `Cut deck — ${def.fullLabel}`, `Cut cleanly at card #${targetIdx}`);
       }, 240);
     },
     [onLogEvent, scheduleTimeout, stopAnimation]
@@ -1166,8 +1168,8 @@ export const CardTable: React.FC<CardTableProps> = ({
     if (swaps > 0) {
       setShuffleCount((c) => c + 1);
       const def = getDeckDefinition(deckTypeRef.current);
-      setAnnouncement(`Gathered and squared ${def.label} after ${swaps} wash swirls.`);
-      onLogEvent('Deck Shuffle', `Manual wash — ${def.label}`, `${swaps} card swirls gathered and squared`);
+      setAnnouncement(`Gathered and squared ${def.fullLabel} after ${swaps} wash swirls.`);
+      onLogEvent('Deck Shuffle', `Manual wash — ${def.fullLabel}`, `${swaps} card swirls gathered and squared`);
     } else {
       setAnnouncement('Gathered deck back into a neat stack.');
     }
@@ -1218,7 +1220,7 @@ export const CardTable: React.FC<CardTableProps> = ({
       const shouldSwap = lastWashCardRef.current !== nearestIdx || moveDist > 20;
       if (shouldSwap) {
         const curDeck = deckRef.current;
-        const allowReversals = deckTypeRef.current === 'tarot' && tarotReversalsRef.current;
+        const allowReversals = isTarotDeck(deckTypeRef.current) && tarotReversalsRef.current;
         const idxA = Math.floor(Math.random() * curDeck.length);
         const idxB = Math.floor(Math.random() * curDeck.length);
         const swapped = swapWashIndices(curDeck, idxA, idxB, allowReversals);
@@ -1254,7 +1256,7 @@ export const CardTable: React.FC<CardTableProps> = ({
     scheduleTimeout(() => {
       const nextDeck = washShuffle(
         deckRef.current,
-        deckTypeRef.current === 'tarot' && tarotReversalsRef.current
+        isTarotDeck(deckTypeRef.current) && tarotReversalsRef.current
       );
       setDeck(nextDeck);
       setShuffleCount((c) => c + 1);
@@ -1262,8 +1264,8 @@ export const CardTable: React.FC<CardTableProps> = ({
       soundEngine.playBridgeSpring();
       hapticsEngine.pulseBridgeSnap();
       const def = getDeckDefinition(deckTypeRef.current);
-      setAnnouncement(`Wash shuffled ${def.label}.`);
-      onLogEvent('Deck Shuffle', `Wash shuffle — ${def.label}`, `${nextDeck.length} cards scrambled across felt`);
+      setAnnouncement(`Wash shuffled ${def.fullLabel}.`);
+      onLogEvent('Deck Shuffle', `Wash shuffle — ${def.fullLabel}`, `${nextDeck.length} cards scrambled across felt`);
     }, 780);
   }, [onLogEvent, scheduleTimeout, stopAnimation]);
 
@@ -1310,18 +1312,18 @@ export const CardTable: React.FC<CardTableProps> = ({
 
       const def = getDeckDefinition(deckTypeRef.current);
       setAnnouncement(
-        `${clamped === 0 ? 'No Jokers' : `${clamped} ${clamped === 1 ? 'Joker' : 'Jokers'}`} in ${def.label} (${nextCanonical.length} cards total).`
+        `${clamped === 0 ? 'No Jokers' : `${clamped} ${clamped === 1 ? 'Joker' : 'Jokers'}`} in ${def.fullLabel} (${nextCanonical.length} cards total).`
       );
       onLogEvent(
         'Deck Shuffle',
         delta > 0 ? `Added ${delta} ${delta === 1 ? 'Joker' : 'Jokers'}` : `Removed ${Math.abs(delta)} ${Math.abs(delta) === 1 ? 'Joker' : 'Jokers'}`,
-        `${def.label} now has ${nextCanonical.length} cards`
+        `${def.fullLabel} now has ${nextCanonical.length} cards`
       );
     },
     [onLogEvent, stopAnimation]
   );
 
-  /** Switch between Standard 52, Spanish 48, Tarot 78, Euchre 24 (preserving Joker count) */
+  /** Switch between French (Standard 52), Spanish (Baraja 48), Pastoral (Tarot 78), Deco (Tarot 78), Victorian (Euchre 24) */
   const handleSelectDeck = useCallback(
     (nextType: DeckType) => {
       stopAnimation();
@@ -1355,7 +1357,7 @@ export const CardTable: React.FC<CardTableProps> = ({
       setCutIndex(Math.floor(fresh.length / 2));
       soundEngine.playDeckSplit();
       const def = getDeckDefinition(nextType);
-      setAnnouncement(`${def.label} placed on table with ${fresh.length} cards.`);
+      setAnnouncement(`${def.fullLabel} placed on table with ${fresh.length} cards.`);
     },
     [onDeckTypeChange, stopAnimation]
   );
@@ -1390,7 +1392,7 @@ export const CardTable: React.FC<CardTableProps> = ({
     soundEngine.playBridgeSpring();
     hapticsEngine.pulseCardTap();
     const def = getDeckDefinition(deckTypeRef.current);
-    setAnnouncement(`${def.label} returned to fresh order.`);
+    setAnnouncement(`${def.fullLabel} returned to fresh order.`);
   }, [stopAnimation]);
 
   const handleDrawCards = useCallback(
@@ -1459,7 +1461,7 @@ export const CardTable: React.FC<CardTableProps> = ({
       });
       if (flippedCard) {
         const { card, nextFaceUp } = flippedCard as { card: PlayingCard; nextFaceUp: boolean };
-        const label = card.deckType === 'tarot' && card.reversed ? `${card.name} (Reversed)` : card.name;
+        const label = isTarotDeck(card.deckType) && card.reversed ? `${card.name} (Reversed)` : card.name;
         if (nextFaceUp) {
           setAnnouncement(`Revealed ${label}.`);
           onLogEvent('Card Draw', `Revealed ${label}`, card.suit);
@@ -1484,7 +1486,7 @@ export const CardTable: React.FC<CardTableProps> = ({
       if (anyFaceDown) {
         const hiddenCards = prev.filter((i) => !i.faceUp);
         const names = hiddenCards
-          .map((i) => (i.card.deckType === 'tarot' && i.card.reversed ? `${i.card.name} (Reversed)` : i.card.name))
+          .map((i) => (isTarotDeck(i.card.deckType) && i.card.reversed ? `${i.card.name} (Reversed)` : i.card.name))
           .join(', ');
         revealInfo = { revealing: true, names, count: hiddenCards.length };
       } else {
@@ -2379,13 +2381,15 @@ export const CardTable: React.FC<CardTableProps> = ({
                   role="tab"
                   aria-selected={active}
                   data-active={active ? 'true' : 'false'}
+                  aria-label={`${def.label} — ${def.formatSubtitle}`}
                   onClick={(e) => {
                     if (e.detail > 0) e.currentTarget.blur();
                     handleSelectDeck(def.id);
                   }}
-                  className="rr-seg-item px-2.5 sm:px-3.5 py-1.5 text-[11.5px] sm:text-xs font-medium shrink-0"
+                  className="rr-seg-item flex-col !gap-0 px-2.5 sm:px-3 py-1 text-center shrink-0 leading-tight"
                 >
-                  {def.label}
+                  <span className="text-[11.5px] sm:text-xs font-medium">{def.label}</span>
+                  <span className="font-mono text-[9px] tracking-[0.04em] opacity-75">{def.formatSubtitle}</span>
                 </button>
               );
             })}
@@ -2489,6 +2493,9 @@ export const CardTable: React.FC<CardTableProps> = ({
               <h1 className="font-display optical-align text-2xl sm:text-[1.65rem] font-semibold text-[#FAF7F0]">
                 {deckDef.label}
               </h1>
+              <p className="mt-0.5 font-mono text-[11px] uppercase tracking-[0.14em] text-[#E6BE72]">
+                {deckDef.formatSubtitle}
+              </p>
               <p className="mt-1 text-xs text-[#DCE6E0]">{deckDef.subtitle}</p>
               {deckType === 'standard' && onOpenGolf && (
                 <button
@@ -2614,7 +2621,7 @@ export const CardTable: React.FC<CardTableProps> = ({
                   onClick={handleResetDeck}
                   className="rounded-lg bg-[#C89B54] px-4 py-2 text-xs font-semibold text-[#111915] hover:bg-[#D7AC67] transition-colors whitespace-nowrap"
                 >
-                  Restack {deckDef.label}
+                  Restack {deckDef.label} ({deckDef.formatSubtitle})
                 </button>
               </div>
             ) : (

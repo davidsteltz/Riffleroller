@@ -21,7 +21,7 @@ export interface SpreadDrawnItem {
 
 interface TarotSpreadCanvasProps {
   spreadId: PatternSpreadId;
-  deckType: 'standard' | 'spanish' | 'tarot' | 'euchre';
+  deckType: 'standard' | 'spanish' | 'tarot' | 'thoth' | 'euchre';
   cards: SpreadDrawnItem[];
   labels: string[];
   savedTemplates: SavedSpreadTemplate[];

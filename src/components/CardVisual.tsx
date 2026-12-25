@@ -1,6 +1,6 @@
 import React, { useContext, useId, useState } from 'react';
 import { Check } from 'lucide-react';
-import type { DeckType, PlayingCard } from '../engine/decks';
+import { isTarotDeck, type DeckType, type PlayingCard } from '../engine/decks';
 import { DECK_DEFAULT_CARD_BACKS, type CardBackId } from '../engine/cardBacks';
 import {
   CARD_BACK_ART_META,
@@ -71,6 +71,7 @@ import euchreJackDiamondsArt from '../assets/images/euchre_jack_diamonds_1797901
 import euchreQueenDiamondsArt from '../assets/images/euchre_queen_diamonds_1797901162218.webp';
 import euchreKingDiamondsArt from '../assets/images/euchre_king_diamonds_1797901162228.webp';
 import { TarotIllustration } from './TarotArt';
+import { ThothEsotericGlyph, ThothIllustration, ThothSuitGlyph } from './ThothArt';
 import { CourtPortraitFrame } from './CourtPortraitFrame';
 import { EuchreAceEmblem, SpanishAceEmblem } from './AceWoodblockEmblems';
 import { useImageLoading } from './ImageLoadingContext';
@@ -220,7 +221,7 @@ export const CardBackArt: React.FC<CardBackProps> = ({
           variant="card-deboss"
           backingColor={meta.medallionBacking}
           surface={meta.medallionSurface ?? 'dark'}
-          className="h-[9%] w-auto aspect-square"
+          className={`${meta.medallionSizeClass ?? 'h-[9%]'} w-auto aspect-square`}
         />
       </div>
 
@@ -968,6 +969,28 @@ const DECK_JOKER_PLATES: Record<DeckType, Record<'grand' | 'harlequin', JokerPla
       imgClass:
         'h-full w-full object-cover scale-[1.22] brightness-[1.05] contrast-[1.06] mix-blend-multiply select-none pointer-events-none',
       deckSubtitle: 'FALLEN STARS',
+    },
+  },
+  thoth: {
+    grand: {
+      src: tarotJokerGrandArt,
+      ink: '#14385A',
+      borderColor: 'rgba(184,150,74,0.68)',
+      flourishStroke: '#B8964A',
+      bgColor: '#F5EDE0',
+      imgClass:
+        'h-full w-full object-cover scale-[1.32] [clip-path:inset(10.8%_9.5%_10.8%_9.5%)] contrast-[1.08] sepia-[0.14] mix-blend-multiply select-none pointer-events-none',
+      deckSubtitle: 'UNLISTED DEGREE',
+    },
+    harlequin: {
+      src: tarotJokerHarlequinArt,
+      ink: '#724658',
+      borderColor: 'rgba(196,67,41,0.52)',
+      flourishStroke: '#B8964A',
+      bgColor: '#F5EDE0',
+      imgClass:
+        'h-full w-full object-cover scale-[1.22] contrast-[1.08] sepia-[0.12] mix-blend-multiply select-none pointer-events-none',
+      deckSubtitle: 'SOLSTICE CIPHER',
     },
   },
 };
@@ -1786,6 +1809,7 @@ export const CardFacePlate: React.FC<{
   const ink = getSuitInkColor(card);
   const { ink: suitInkHex, border: suitBorder } = getSuitHex(card);
   const isTarot = card.deckType === 'tarot';
+  const isThoth = card.deckType === 'thoth';
   const isSpanish = card.deckType === 'spanish';
   const isEuchre = card.deckType === 'euchre';
   const isJoker = Boolean(card.isJoker);
@@ -1798,7 +1822,7 @@ export const CardFacePlate: React.FC<{
   const frenchCourtTitle =
     card.numericValue === 11 ? 'JACK' : card.numericValue === 12 ? 'QUEEN' : card.numericValue === 13 ? 'KING' : null;
 
-  const pipCoords = !isTarot && !isSpanish && !isJoker ? PIP_LAYOUTS[card.numericValue] : undefined;
+  const pipCoords = !isTarot && !isThoth && !isSpanish && !isJoker ? PIP_LAYOUTS[card.numericValue] : undefined;
 
   const euchreInkClass =
     card.suit === 'Hearts'
@@ -1871,6 +1895,90 @@ export const CardFacePlate: React.FC<{
               >
                 {card.reversed ? 'Reversed' : card.isMajorArcana ? 'Major Arcana' : card.suit}
               </p>
+            </div>
+          </div>
+        ) : isThoth ? (
+          <div className="relative flex h-full flex-col justify-between overflow-hidden rounded-[7px] border border-[#B8964A]/80 bg-[#F5EDE0] p-[2px]">
+            <div className="relative flex h-full flex-col justify-between overflow-hidden rounded-[5px] border border-[#B8964A]/45 bg-[#F5EDE0] px-1.5 py-1 @[200px]:px-2 @[200px]:py-1.5 text-center">
+              <PaperStockTint />
+
+              {/* Top antique-brass header with crisp playing-scale indices & esoteric margin glyph */}
+              {card.isMajorArcana ? (
+                <div className="relative z-10 flex items-center justify-center gap-1.5 pb-1 leading-none">
+                  <span aria-hidden="true" className="h-px w-3.5 @[200px]:w-4.5 bg-[#B8964A]/65" />
+                  <span
+                    className={`font-display font-bold text-[#4F3914] tabular-nums ${
+                      jumboIndex
+                        ? 'text-[13.5px] tracking-[0.16em]'
+                        : 'text-[11px] @[200px]:text-[13.5px] tracking-[0.2em]'
+                    }`}
+                  >
+                    {card.shortRank}
+                  </span>
+                  <span aria-hidden="true" className="h-px w-3.5 @[200px]:w-4.5 bg-[#B8964A]/65" />
+                  {card.esotericGlyphId && (
+                    <span className="absolute right-0 top-0 text-[#8F6F2C]" aria-hidden="true">
+                      <ThothEsotericGlyph glyphId={card.esotericGlyphId} className="h-3 w-3 @[200px]:h-3.5 @[200px]:w-3.5" />
+                    </span>
+                  )}
+                </div>
+              ) : (
+                <div className="relative z-10 flex items-center justify-between pb-1 leading-none">
+                  <div className="flex items-center gap-1">
+                    <span
+                      className={`font-display font-bold tracking-[-0.02em] text-[#1A1511] tabular-nums ${
+                        jumboIndex
+                          ? 'text-[15px] leading-none'
+                          : 'text-[11.5px] @[200px]:text-[14px]'
+                      }`}
+                    >
+                      {card.shortRank}
+                    </span>
+                    <ThothSuitGlyph
+                      suit={card.suit}
+                      className={jumboIndex ? 'h-[15px] w-[15px] shrink-0' : 'h-3 w-3 @[200px]:h-3.5 @[200px]:w-3.5 shrink-0'}
+                      strokeWidth={1.65}
+                    />
+                  </div>
+                  {card.esotericGlyphId && (
+                    <span className="text-[#8F6F2C]" aria-hidden="true">
+                      <ThothEsotericGlyph glyphId={card.esotericGlyphId} className="h-3 w-3 @[200px]:h-3.5 @[200px]:w-3.5" />
+                    </span>
+                  )}
+                </div>
+              )}
+
+              {/* Lithograph artwork frame */}
+              <div className="relative z-10 flex-1 min-h-0 overflow-hidden rounded-[2px] border border-[#B8964A]/55">
+                <ThothIllustration
+                  suit={card.suit}
+                  rankValue={card.numericValue}
+                  isMajorArcana={Boolean(card.isMajorArcana)}
+                  esotericTitle={card.esotericTitle}
+                />
+              </div>
+
+              {/* Refined parlor serif nameplate */}
+              <div className="relative z-10 mt-1 flex min-h-[29px] @[200px]:min-h-[36px] flex-col justify-center border-t border-[#B8964A]/50 pt-1 pb-[1px]">
+                <p
+                  className={`font-display font-bold uppercase tracking-[0.055em] leading-[1.12] text-[#1A1511] ${
+                    jumboIndex
+                      ? 'text-[11px]'
+                      : 'text-[9.5px] sm:text-[10px] @[200px]:text-[12.5px]'
+                  }`}
+                >
+                  {card.name}
+                </p>
+                <p
+                  className={`mt-[2px] font-display font-semibold uppercase tracking-[0.18em] text-[#7A561A] ${
+                    jumboIndex
+                      ? 'text-[8.5px]'
+                      : 'text-[7.5px] @[200px]:text-[9px]'
+                  }`}
+                >
+                  {card.reversed ? 'Reversed' : card.isMajorArcana ? 'Major Arcana' : card.suit}
+                </p>
+              </div>
             </div>
           </div>
         ) : isSpanish ? (
@@ -2184,7 +2292,7 @@ export const InteractiveCard: React.FC<InteractiveCardProps> = ({
   style,
   className = '',
 }) => {
-  const isTarot = card.deckType === 'tarot';
+  const isTarot = isTarotDeck(card.deckType);
   const isLinked = faceUp && linkedCount > 0;
   const orientationText = isTarot && card.reversed ? ' (Reversed)' : '';
   const ariaLabel = faceUp

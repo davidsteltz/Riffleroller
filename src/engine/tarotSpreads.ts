@@ -349,10 +349,10 @@ export function isValidSpreadLayout(value: unknown): value is SpreadLayout {
 
 export function getDefaultLabelsForSpread(
   spreadId: PatternSpreadId,
-  deckType: 'standard' | 'spanish' | 'tarot' | 'euchre' = 'tarot'
+  deckType: 'standard' | 'spanish' | 'tarot' | 'thoth' | 'euchre' = 'tarot'
 ): string[] {
   const def = TAROT_SPREADS[spreadId];
-  if (spreadId === 'three-card' && deckType !== 'tarot') {
+  if (spreadId === 'three-card' && deckType !== 'tarot' && deckType !== 'thoth') {
     return ['Card I', 'Card II', 'Card III'];
   }
   return def.slots.map((s) => s.defaultLabel);
@@ -361,7 +361,7 @@ export function getDefaultLabelsForSpread(
 export function resolveSpreadLabels(
   spreadId: PatternSpreadId,
   customLabels?: readonly string[] | null,
-  deckType: 'standard' | 'spanish' | 'tarot' | 'euchre' = 'tarot'
+  deckType: 'standard' | 'spanish' | 'tarot' | 'thoth' | 'euchre' = 'tarot'
 ): string[] {
   const defaults = getDefaultLabelsForSpread(spreadId, deckType);
   if (!customLabels || customLabels.length === 0) return defaults;

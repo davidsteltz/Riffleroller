@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -11,6 +11,7 @@ import {
 import {
   createDeck,
   createJokerCard,
+  getDeckDefinition,
   type DeckType,
   type PlayingCard,
 } from '../engine/decks';
@@ -23,6 +24,7 @@ import {
   SpanishSuitGlyph,
 } from './CardVisual';
 import { LUNAR_MAJOR_INDICES, TarotSuitEmblem } from './TarotArt';
+import { ThothSuitGlyph } from './ThothArt';
 import {
   ARCHIVE_EPIGRAPH,
   DECK_LORE_META,
@@ -45,11 +47,10 @@ import {
 } from './FooterAlmanacDateline';
 import { ImageLoadingContext } from './ImageLoadingContext';
 import type { ParlorUserIdentity } from '../engine/parlorAuth';
+import { lazyWithRetry } from '../engine/lazyWithRetry';
+import { ParlorLedgerSection } from './ParlorLedgerSection';
 
-const ParlorLedgerSection = lazy(() =>
-  import('./ParlorLedgerSection').then((m) => ({ default: m.ParlorLedgerSection }))
-);
-const BroadsidePressModal = lazy(() =>
+const BroadsidePressModal = lazyWithRetry(() =>
   import('./BroadsidePressModal').then((m) => ({ default: m.BroadsidePressModal }))
 );
 
@@ -88,10 +89,11 @@ type ExhibitionItem =
 
 const CHAPTERS = [
   { id: 'chapter-backs', label: 'Backs' },
-  { id: 'chapter-standard', label: 'Standard' },
-  { id: 'chapter-euchre', label: 'Euchre' },
+  { id: 'chapter-standard', label: 'French' },
+  { id: 'chapter-euchre', label: 'Victorian' },
   { id: 'chapter-spanish', label: 'Spanish' },
-  { id: 'chapter-tarot', label: 'Tarot' },
+  { id: 'chapter-tarot', label: 'Pastoral' },
+  { id: 'chapter-thoth', label: 'Deco' },
   { id: 'chapter-walks', label: 'Walks' },
   { id: 'chapter-ledger', label: 'Ledger' },
   { id: 'chapter-emblems', label: 'Emblems' },
@@ -108,85 +110,92 @@ const BACK_SPECIMENS: Array<{
     deckType: 'standard',
     backId: 'standard',
     title: 'Emerald Filigree',
-    subtitle: 'Standard 52 Native · Botanical goldwork on baize green',
+    subtitle: 'French · Standard 52 (Native) — Botanical goldwork on baize green',
     note: 'Symmetrical parlor woodblock pattern stamped with the compact circular antique gold-foil RR seal matching the Ace of Spades cipher, framed by a double-bevel gilt hairline.',
   },
   {
     deckType: 'standard',
     backId: 'guilloche',
     title: 'Guilloché Banknote',
-    subtitle: 'Standard 52 Variant · Watermarked rag stock & gold foil',
+    subtitle: 'French · Standard 52 (Variant) — Watermarked rag stock & gold foil',
     note: 'Intricate 19th-century banknote rose-engine guilloché rosettes printed in deep Prussian blue over watermarked cotton stock, finished with translucent treasury seals and hot-stamped antique gold foil.',
   },
   {
     deckType: 'standard',
     backId: 'marbled',
     title: 'Marbled Endpaper',
-    subtitle: 'Standard 52 Variant · Peacock mineral flecks & antique brass',
+    subtitle: 'French · Standard 52 (Variant) — Peacock mineral flecks & antique brass',
     note: 'Symmetrical hand-marbled bookbinder peacock endpaper with organic combed swirls of forest sage, deep peacock-blue and emerald mineral flecks, warm ivory, and fine antique-brass veining.',
   },
   {
     deckType: 'spanish',
     backId: 'spanish',
     title: 'Granada Crimson',
-    subtitle: 'Spanish 48 Native · Mudéjar lattice on deep carmine',
-    note: 'Pairs with the Baraja Española plates, echoing Andalusian tilework and stamped with the compact circular antique gold-foil RR seal.',
+    subtitle: 'Spanish · Baraja 48 (Native) — Mudéjar lattice on deep carmine',
+    note: 'Pairs with the Spanish · Baraja 48 plates, echoing Andalusian tilework and stamped with the compact circular antique gold-foil RR seal.',
   },
   {
     deckType: 'spanish',
     backId: 'azulejo',
     title: 'Azulejo Tilework',
-    subtitle: 'Spanish 48 Variant · Kiln-glazed cobalt & ochre ceramics',
+    subtitle: 'Spanish · Baraja 48 (Variant) — Kiln-glazed cobalt & ochre ceramics',
     note: 'Repeating eight-pointed star rosettes and Moorish diamond tracery in cobalt blue, burnt ochre, and aged cream ivory, finished with symmetrical kiln-glaze sheen, ceramic bevel light, and fine craquelure.',
   },
   {
     deckType: 'spanish',
     backId: 'courtyard',
     title: 'Courtyard Iron',
-    subtitle: 'Spanish 48 Variant · Shimmering bronze grille on terracotta',
+    subtitle: 'Spanish · Baraja 48 (Variant) — Shimmering bronze grille on terracotta',
     note: 'Symmetrical Andalusian wrought-iron scroll lattice forged in dark iron with luminous burnished-bronze highlights set cleanly against a warm, sun-baked earthy terracotta stucco ground.',
   },
   {
     deckType: 'euchre',
     backId: 'euchre',
     title: 'Plum Medallion',
-    subtitle: 'Euchre 24 Native · Parlor damask on imperial plum',
-    note: 'Distinct back colorway created exclusively for the bespoke 24-card Euchre edition (9 through Ace), pairing imperial plum with the circular antique gold-foil RR seal.',
+    subtitle: 'Victorian · Euchre 24 (Native) — Parlor damask on imperial plum',
+    note: 'Distinct back colorway created exclusively for the bespoke Victorian · Euchre 24 edition (9 through Ace), pairing imperial plum with the circular antique gold-foil RR seal.',
   },
   {
     deckType: 'euchre',
     backId: 'observatory',
     title: 'Brass Observatory',
-    subtitle: 'Euchre 24 Variant · White-gold filigree on mineral granite',
+    subtitle: 'Victorian · Euchre 24 (Variant) — White-gold filigree on mineral granite',
     note: 'Victorian copperplate engraving of mirrored antique-brass sextants, diagonal spyglass refractors, draftsman dividers, and compass roses—chased in delicate white-gold filigree over a concentrically hatched dark slate-granite slab pressed with crushed turquoise and pyrite flecks.',
   },
   {
     deckType: 'euchre',
     backId: 'damask',
     title: 'Parlor Damask',
-    subtitle: 'Euchre 24 Variant · Plum-charcoal & four-seat compasses',
+    subtitle: 'Victorian · Euchre 24 (Variant) — Plum-charcoal & four-seat compasses',
     note: 'Woven heritage parlor brocade in muted plum-charcoal and antique gold incorporating four symmetrical compass-rose flourishes oriented toward the North, South, East, and West seats.',
   },
   {
     deckType: 'tarot',
     backId: 'tarot',
     title: 'Astral Indigo',
-    subtitle: 'Tarot 78 Native · Symmetrical compass on midnight indigo',
+    subtitle: 'Pastoral · Tarot 78 (Native) — Symmetrical compass on midnight indigo',
     note: 'Strictly rotationally symmetrical celestial compass rose and four lunar crescents on embossed midnight indigo—free of directional lettering for reversals and framed in matching warm-ivory linen stock with the antique gold-foil RR seal.',
   },
   {
     deckType: 'tarot',
     backId: 'armillary',
     title: 'Armillary Astrolabe',
-    subtitle: 'Tarot 78 Variant · Hot-stamped gold foil on midnight linen',
+    subtitle: 'Pastoral · Tarot 78 (Variant) — Hot-stamped gold foil on midnight linen',
     note: 'Rotationally symmetrical armillary sphere stamped in hammered antique gold foil with graduated zodiacal rings, mirrored solar rays, and lunar crescents over embossed midnight celestial linen.',
   },
   {
     deckType: 'tarot',
     backId: 'botanical',
     title: 'Botanical Knotwork',
-    subtitle: 'Tarot 78 Variant · Wildflower blossoms & trailing vines',
+    subtitle: 'Pastoral · Tarot 78 (Variant) — Wildflower blossoms & trailing vines',
     note: 'Mirrored woodblock garlands of olive sprigs, laurel leaves, dainty trailing vines, and muted dusty-rose, periwinkle, and ochre wildflower blossoms woven into an heirloom symmetrical knotwork border.',
+  },
+  {
+    deckType: 'thoth',
+    backId: 'thoth',
+    title: 'Solar Lithograph',
+    subtitle: 'Deco · Tarot 78 (Native) — Engraved sunburst & embossed gold foil filigree',
+    note: 'Strictly 180-degree rotationally symmetrical art-deco lithograph finished with fine burin hatched shading around the compass halo, miniature symmetrical tarot emblems (flames, chalices, crossed swords, crescents, stars), and hot-stamped antique gold-foil latticework over warm-ivory linen stock.',
   },
 ];
 
@@ -198,125 +207,153 @@ const EMBLEM_SPECIMENS: Array<{
   render: (className: string) => React.ReactNode;
 }> = [
   {
-    group: 'French Copperplate',
+    group: 'French · Standard 52',
     suit: 'Spades',
     label: 'Spades',
     detail: 'Engraved ink & gilt stem',
     render: (cls) => <FrenchSuitGlyph suit="Spades" className={cls} />,
   },
   {
-    group: 'French Copperplate',
+    group: 'French · Standard 52',
     suit: 'Hearts',
     label: 'Hearts',
     detail: 'Beveled vermilion hatch',
     render: (cls) => <FrenchSuitGlyph suit="Hearts" className={cls} />,
   },
   {
-    group: 'French Copperplate',
+    group: 'French · Standard 52',
     suit: 'Clubs',
     label: 'Clubs',
     detail: 'Three-lobe woodcut trefoil',
     render: (cls) => <FrenchSuitGlyph suit="Clubs" className={cls} />,
   },
   {
-    group: 'French Copperplate',
+    group: 'French · Standard 52',
     suit: 'Diamonds',
     label: 'Diamonds',
     detail: 'Faceted carmine lozenge',
     render: (cls) => <FrenchSuitGlyph suit="Diamonds" className={cls} />,
   },
   {
-    group: 'Euchre Parlor',
+    group: 'Victorian · Euchre 24',
     suit: 'Spades',
     label: 'Spades',
     detail: 'Plum & brass parlor spade',
     render: (cls) => <EuchreSuitGlyph suit="Spades" className={cls} />,
   },
   {
-    group: 'Euchre Parlor',
+    group: 'Victorian · Euchre 24',
     suit: 'Hearts',
     label: 'Hearts',
     detail: 'Burgundy & gilt valentine',
     render: (cls) => <EuchreSuitGlyph suit="Hearts" className={cls} />,
   },
   {
-    group: 'Euchre Parlor',
+    group: 'Victorian · Euchre 24',
     suit: 'Clubs',
     label: 'Clubs',
     detail: 'Verdigris engraved clover',
     render: (cls) => <EuchreSuitGlyph suit="Clubs" className={cls} />,
   },
   {
-    group: 'Euchre Parlor',
+    group: 'Victorian · Euchre 24',
     suit: 'Diamonds',
     label: 'Diamonds',
     detail: 'Faceted terracotta lozenge',
     render: (cls) => <EuchreSuitGlyph suit="Diamonds" className={cls} />,
   },
   {
-    group: 'Baraja Española',
+    group: 'Spanish · Baraja 48',
     suit: 'Oros',
     label: 'Oros',
     detail: 'Six-pointed star coin',
     render: (cls) => <SpanishSuitGlyph suit="Oros" className={cls} />,
   },
   {
-    group: 'Baraja Española',
+    group: 'Spanish · Baraja 48',
     suit: 'Copas',
     label: 'Copas',
     detail: 'Chased ceremonial chalice',
     render: (cls) => <SpanishSuitGlyph suit="Copas" className={cls} />,
   },
   {
-    group: 'Baraja Española',
+    group: 'Spanish · Baraja 48',
     suit: 'Espadas',
     label: 'Espadas',
     detail: 'Double-edged Toledo blade',
     render: (cls) => <SpanishSuitGlyph suit="Espadas" className={cls} />,
   },
   {
-    group: 'Baraja Española',
+    group: 'Spanish · Baraja 48',
     suit: 'Bastos',
     label: 'Bastos',
     detail: 'Sprouted oakwood cudgel',
     render: (cls) => <SpanishSuitGlyph suit="Bastos" className={cls} />,
   },
   {
-    group: 'Tarot Minor Arcana',
+    group: 'Pastoral · Tarot 78',
     suit: 'Wands',
     label: 'Wands',
     detail: 'Flame-tipped hazel staff',
     render: (cls) => <TarotSuitEmblem suit="Wands" className={cls} />,
   },
   {
-    group: 'Tarot Minor Arcana',
+    group: 'Pastoral · Tarot 78',
     suit: 'Cups',
     label: 'Cups',
     detail: 'Engraved lunar goblet',
     render: (cls) => <TarotSuitEmblem suit="Cups" className={cls} />,
   },
   {
-    group: 'Tarot Minor Arcana',
+    group: 'Pastoral · Tarot 78',
     suit: 'Swords',
     label: 'Swords',
     detail: 'Cruciform celestial steel',
     render: (cls) => <TarotSuitEmblem suit="Swords" className={cls} />,
   },
   {
-    group: 'Tarot Minor Arcana',
+    group: 'Pastoral · Tarot 78',
     suit: 'Pentacles',
     label: 'Pentacles',
     detail: 'Emerald & gold disc',
     render: (cls) => <TarotSuitEmblem suit="Pentacles" className={cls} />,
   },
+  {
+    group: 'Deco · Tarot 78',
+    suit: 'Wands',
+    label: 'Wands',
+    detail: 'Vermilion flame triangle',
+    render: (cls) => <ThothSuitGlyph suit="Wands" className={cls} />,
+  },
+  {
+    group: 'Deco · Tarot 78',
+    suit: 'Cups',
+    label: 'Cups',
+    detail: 'Deep lapis vessel',
+    render: (cls) => <ThothSuitGlyph suit="Cups" className={cls} />,
+  },
+  {
+    group: 'Deco · Tarot 78',
+    suit: 'Swords',
+    label: 'Swords',
+    detail: 'Verdigris crossed blade',
+    render: (cls) => <ThothSuitGlyph suit="Swords" className={cls} />,
+  },
+  {
+    group: 'Deco · Tarot 78',
+    suit: 'Disks',
+    label: 'Disks',
+    detail: 'Muted plum & brass coin',
+    render: (cls) => <ThothSuitGlyph suit="Disks" className={cls} />,
+  },
 ];
 
 function getFrenchCourtNote(card: PlayingCard): string {
-  return `Individual woodcut portrait created exclusively for the ${card.name} — one of twelve unique upright French court characters across Spades, Hearts, Clubs, and Diamonds.`;
+  return `Individual woodcut portrait created exclusively for the ${card.name} — one of twelve unique upright French · Standard 52 court characters across Spades, Hearts, Clubs, and Diamonds.`;
 }
 
 function getEuchreCourtNote(card: PlayingCard): string {
-  return `Bespoke Victorian parlor woodcut crafted exclusively for the Euchre ${card.name}.`;
+  return `Bespoke Victorian · Euchre 24 parlor woodcut crafted exclusively for the ${card.name}.`;
 }
 
 function getSpanishCourtNote(card: PlayingCard): string {
@@ -332,11 +369,11 @@ function getSpanishCourtNote(card: PlayingCard): string {
     breaks === 0
       ? 'uninterrupted border line (la pinta — zero breaks)'
       : `interrupted border line (la pinta — ${breaks} ${breaks === 1 ? 'break' : 'breaks'})`;
-  return `Individual Baraja Española portrait for ${card.name}. Notice the ${pintaLabel} marking the ${card.suit} suit at a glance during fanned play.`;
+  return `Individual Spanish · Baraja 48 portrait for ${card.name}. Notice the ${pintaLabel} marking the ${card.suit} suit at a glance during fanned play.`;
 }
 
 function getTarotCourtNote(card: PlayingCard): string {
-  return `Unique Minor Arcana court plate for the ${card.name}, rendered on warm rag stock in matching woodcut ink alongside the celestial astrolabe minor suits.`;
+  return `Unique Pastoral · Tarot 78 Minor Arcana court plate for the ${card.name}, rendered on warm rag stock in matching woodcut ink alongside the celestial astrolabe minor suits.`;
 }
 
 /**
@@ -468,19 +505,27 @@ const SectionHeader: React.FC<{
   id: string;
   chapterNum: string;
   title: string;
+  formatSubtitle?: string;
   cycleTitle?: string;
   meta: string;
   description: string;
-}> = ({ id, chapterNum, title, cycleTitle, meta, description }) => (
+}> = ({ id, chapterNum, title, formatSubtitle, cycleTitle, meta, description }) => (
   <div id={id} className="border-t border-[#C89B54]/22 pt-14 sm:pt-18">
     <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
       <div className="max-w-2xl">
         <p className="font-mono text-[11px] tracking-[0.18em] text-[#CFA962] tabular-nums uppercase">
           Plate {chapterNum} &nbsp;·&nbsp; {meta}
         </p>
-        <h2 className="mt-2 font-display optical-align text-3xl sm:text-4xl font-semibold text-[#FAF5E8]">
-          {title}
-        </h2>
+        <div className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <h2 className="font-display optical-align text-3xl sm:text-4xl font-semibold text-[#FAF5E8]">
+            {title}
+          </h2>
+          {formatSubtitle && (
+            <span className="font-mono text-xs sm:text-[13px] uppercase tracking-[0.14em] text-[#E6BE72]">
+              {formatSubtitle}
+            </span>
+          )}
+        </div>
         {cycleTitle && (
           <p className="mt-1 font-display italic text-[16px] sm:text-[17px] text-[#D8BC84]">
             {cycleTitle}
@@ -507,6 +552,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
   const [showAllEuchre, setShowAllEuchre] = useState(false);
   const [showAllSpanish, setShowAllSpanish] = useState(false);
   const [showAllTarotMinor, setShowAllTarotMinor] = useState(false);
+  const [showAllThothMinor, setShowAllThothMinor] = useState(false);
   const [activeItem, setActiveItem] = useState<ExhibitionItem | null>(null);
   const [customSequence, setCustomSequence] = useState<ExhibitionItem[] | null>(null);
   const [lightboxFlipped, setLightboxFlipped] = useState(false);
@@ -520,6 +566,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
     const euchre = createDeck('euchre', 0);
     const spanish = createDeck('spanish', 0);
     const tarot = createDeck('tarot', 0);
+    const thoth = createDeck('thoth', 0);
 
     const findStd = (suit: string, shortRank: string) =>
       standard.find((c) => c.suit === suit && c.shortRank === shortRank)!;
@@ -559,49 +606,49 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
       {
         deckType: 'standard',
         index: 1,
-        caption: 'Standard 52 · Solar crimson parlor jester',
-        note: 'River Toll — taps one lifted bell against the survey glass whenever a deck-specific Standard hand turns.',
+        caption: 'French · Standard 52 · Solar crimson parlor jester',
+        note: 'River Toll — taps one lifted bell against the survey glass whenever a deck-specific French hand turns.',
       },
       {
         deckType: 'standard',
         index: 2,
-        caption: 'Standard 52 · Lunar indigo velvet harlequin',
+        caption: 'French · Standard 52 · Lunar indigo velvet harlequin',
         note: 'After Closing — gathers the damp river slips under the rail and deals them back in the order nobody signed.',
       },
       {
         deckType: 'euchre',
         index: 1,
-        caption: 'Euchre 24 · The Borrowed Bell',
-        note: 'Victorian plumwood parlor jester cut exclusively for the Euchre 24 short deck.',
+        caption: 'Victorian · Euchre 24 · The Borrowed Bell',
+        note: 'Victorian plumwood parlor jester cut exclusively for the Victorian · Euchre 24 short deck.',
       },
       {
         deckType: 'euchre',
         index: 2,
-        caption: 'Euchre 24 · Beneath the Plumwood',
+        caption: 'Victorian · Euchre 24 · Beneath the Plumwood',
         note: 'Slate-teal and burgundy harlequin peering past the draped plum velvet tablecloth with a brass lantern.',
       },
       {
         deckType: 'spanish',
         index: 1,
-        caption: 'Spanish 48 · Seventh Gate',
-        note: 'Granada crimson baraja jester carrying a muffled brass bell and gate key before a limestone arch.',
+        caption: 'Spanish · Baraja 48 · Seventh Gate',
+        note: 'Granada crimson jester carrying a muffled brass bell and gate key before a limestone arch.',
       },
       {
         deckType: 'spanish',
         index: 2,
-        caption: 'Spanish 48 · Lantern in the Alley',
+        caption: 'Spanish · Baraja 48 · Lantern in the Alley',
         note: 'Nocturnal crimson-and-ivory lozenge harlequin holding a low wick lamp against the masonry seam.',
       },
       {
         deckType: 'tarot',
         index: 1,
-        caption: 'Tarot 78 · Unlisted Trump',
+        caption: 'Pastoral · Tarot 78 · Unlisted Trump',
         note: 'Esoteric astral-indigo jester inside brass astrolabe rings with pocket bell and sun-moon staff.',
       },
       {
         deckType: 'tarot',
         index: 2,
-        caption: 'Tarot 78 · Fallen Stars',
+        caption: 'Pastoral · Tarot 78 · Fallen Stars',
         note: 'Lunar harlequin kneeling beside a folded linen cloth to gather fallen five-pointed stars by lamplight.',
       },
     ];
@@ -631,11 +678,11 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
       kind: 'card',
       id: card.id,
       card,
-      sectionLabel: 'Standard 52',
+      sectionLabel: 'French · Standard 52',
       caption: card.shortRank === 'A' ? 'Bespoke woodblock Ace plate' : 'Copperplate pip layout over compass-rose watermark',
       note:
         card.id === 'std-spades-a'
-          ? 'The centerpiece woodcut Ace of Spades—bearing an engraved watching eye within the bosom of the spade and an interlocking antique-gold RR monogram in the lower shield—sets the ink weight and frame proportions across Standard 52.'
+          ? 'The centerpiece woodcut Ace of Spades—bearing an engraved watching eye within the bosom of the spade and an interlocking antique-gold RR monogram in the lower shield—sets the ink weight and frame proportions across French · Standard 52.'
           : card.id === 'std-hearts-a'
           ? 'Bespoke crimson-vermilion woodblock Ace of Hearts centered on an embossed rose wax seal inside a baroque acanthus wreath.'
           : card.id === 'std-clubs-a'
@@ -655,7 +702,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
           kind: 'card',
           id: card.id,
           card,
-          sectionLabel: `Standard 52 · ${suit} Court`,
+          sectionLabel: `French · Standard 52 · ${suit} Court`,
           caption: `${card.suit} Court`,
           note: getFrenchCourtNote(card),
           ...withLore(card),
@@ -670,7 +717,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
           kind: 'card',
           id: card.id,
           card,
-          sectionLabel: `Standard 52 · ${suit}`,
+          sectionLabel: `French · Standard 52 · ${suit}`,
           caption: card.numericValue >= 11 ? `${suit} Court` : `${suit} Pip Plate`,
           note: card.numericValue >= 11 ? getFrenchCourtNote(card) : 'Beveled French suit glyph with vector burin hatching.',
           ...withLore(card),
@@ -678,7 +725,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
     }));
 
     const euchreSpotlight: ExhibitionItem[] = [
-      backs[3],
+      backs[6] ?? backs[0],
       ...[
         findEuc('Spades', 'A'),
         findEuc('Hearts', 'A'),
@@ -690,7 +737,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         kind: 'card',
         id: card.id,
         card,
-        sectionLabel: 'Euchre 24 · Bespoke Parlor Edition',
+        sectionLabel: 'Victorian · Euchre 24 · Bespoke Parlor Edition',
         caption:
           card.id === 'euc-spades-a'
             ? 'Victorian plum-blossom woodblock Ace'
@@ -703,8 +750,8 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
             : 'Parlor pip plate over quatrefoil watermark',
         note:
           card.shortRank === 'A'
-            ? 'Bespoke Victorian woodblock Ace plate cut exclusively for the Euchre 24 edition, pairing dense plum-blossom trellis scrollwork with burnished antique brass.'
-            : 'Distinct Euchre suit glyphs sit over a Victorian quatrefoil damask watermark.',
+            ? 'Bespoke Victorian woodblock Ace plate cut exclusively for the Victorian · Euchre 24 edition, pairing dense plum-blossom trellis scrollwork with burnished antique brass.'
+            : 'Distinct Victorian suit glyphs sit over a Victorian quatrefoil damask watermark.',
         ...withLore(card),
       })),
     ];
@@ -717,8 +764,8 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
           kind: 'card',
           id: card.id,
           card,
-          sectionLabel: `Euchre 24 · ${suit} Court`,
-          caption: `Euchre ${card.suit} Court`,
+          sectionLabel: `Victorian · Euchre 24 · ${suit} Court`,
+          caption: `${card.suit} Court`,
           note: getEuchreCourtNote(card),
           ...withLore(card),
         })),
@@ -732,12 +779,12 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
           kind: 'card',
           id: card.id,
           card,
-          sectionLabel: `Euchre 24 · ${suit}`,
-          caption: card.numericValue >= 11 ? `Euchre ${suit} Court` : `Euchre ${suit} Pip Plate`,
+          sectionLabel: `Victorian · Euchre 24 · ${suit}`,
+          caption: card.numericValue >= 11 ? `${suit} Court` : `${suit} Pip Plate`,
           note:
             card.numericValue >= 11
               ? getEuchreCourtNote(card)
-              : 'Bespoke Victorian plum, burgundy, slate-teal, or antique-brass Euchre pip over damask watermark.',
+              : 'Bespoke Victorian plum, burgundy, slate-teal, or antique-brass pip over damask watermark.',
           ...withLore(card),
         })),
     }));
@@ -753,7 +800,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
       kind: 'card',
       id: card.id,
       card,
-      sectionLabel: 'Baraja Española · Highlights',
+      sectionLabel: 'Spanish · Baraja 48 · Highlights',
       caption:
         card.suit === 'Oros' && card.numericValue === 1
           ? 'Six-pointed star solar woodblock Ace'
@@ -786,7 +833,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
           kind: 'card',
           id: card.id,
           card,
-          sectionLabel: `Spanish 48 · ${suit} Court`,
+          sectionLabel: `Spanish · Baraja 48 · ${suit} Court`,
           caption: `${suit} Court`,
           note: getSpanishCourtNote(card),
           ...withLore(card),
@@ -801,7 +848,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
           kind: 'card',
           id: card.id,
           card,
-          sectionLabel: `Spanish 48 · ${suit}`,
+          sectionLabel: `Spanish · Baraja 48 · ${suit}`,
           caption: card.numericValue >= 10 ? `${suit} Court` : `${suit} Pip Plate`,
           note: card.numericValue >= 10 ? getSpanishCourtNote(card) : 'Hand-engraved Spanish emblem over subtle rosette paper watermark.',
           ...withLore(card),
@@ -814,7 +861,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         kind: 'card',
         id: card.id,
         card,
-        sectionLabel: 'Tarot 78 · Major Arcana',
+        sectionLabel: 'Pastoral · Tarot 78 · Major Arcana',
         caption: card.uprightMeaning ?? '',
         note: `Major Arcana ${card.arcanaNumeral} — Bespoke ${
           LUNAR_MAJOR_INDICES.has(card.numericValue) ? 'lunar' : 'solar'
@@ -831,7 +878,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
           kind: 'card',
           id: card.id,
           card,
-          sectionLabel: `Tarot 78 · ${suit} Court`,
+          sectionLabel: `Pastoral · Tarot 78 · ${suit} Court`,
           caption: `${suit} Court`,
           note: getTarotCourtNote(card),
           ...withLore(card),
@@ -844,9 +891,9 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         kind: 'card',
         id: card.id,
         card,
-        sectionLabel: 'Tarot 78 · Minor Aces',
+        sectionLabel: 'Pastoral · Tarot 78 · Minor Aces',
         caption: 'Esoteric woodblock Ace plate',
-        note: `Bespoke hand-colored woodblock Ace of ${suit} rendered in the 17th-century esoteric engraving tradition of the Tarot 78 edition.`,
+        note: `Bespoke hand-colored woodblock Ace of ${suit} rendered in the 17th-century esoteric engraving tradition of the Pastoral · Tarot 78 edition.`,
         ...withLore(card),
       };
     });
@@ -859,9 +906,65 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
           kind: 'card',
           id: card.id,
           card,
-          sectionLabel: `Tarot 78 · ${suit}`,
+          sectionLabel: `Pastoral · Tarot 78 · ${suit}`,
           caption: `Minor Arcana · ${suit}`,
           note: `Engraved ${suit} pip plate rendered on unified rag paper with beveled vector shading and astrolabe watermark.`,
+          ...withLore(card),
+        })),
+    }));
+
+    const thothMajors: ExhibitionItem[] = thoth
+      .filter((c) => c.isMajorArcana)
+      .map((card) => ({
+        kind: 'card',
+        id: card.id,
+        card,
+        sectionLabel: 'Deco · Tarot 78 · Major Arcana',
+        caption: `${card.arcanaNumeral} · ${card.name}`,
+        note: `Art-deco geometric lithograph trump from The Brass Meridian cycle with antique-brass double-hairline framing and esoteric margin glyph.`,
+        ...withLore(card),
+      }));
+
+    const thothSuits = ['Wands', 'Cups', 'Swords', 'Disks'] as const;
+    const thothCourtsBySuit = thothSuits.map((suit) => ({
+      suit,
+      items: thoth
+        .filter((c) => !c.isMajorArcana && c.suit === suit && c.numericValue >= 11)
+        .map((card): ExhibitionItem => ({
+          kind: 'card',
+          id: card.id,
+          card,
+          sectionLabel: `Deco · Tarot 78 · ${suit} Court`,
+          caption: `${suit} Court`,
+          note: `Sculpted modernist court plate for the ${card.name} featuring crisp elemental iconography and weathered jewel pigments.`,
+          ...withLore(card),
+        })),
+    }));
+
+    const thothAces: ExhibitionItem[] = thothSuits.map((suit) => {
+      const card = thoth.find((c) => c.suit === suit && c.shortRank === 'A')!;
+      return {
+        kind: 'card',
+        id: card.id,
+        card,
+        sectionLabel: 'Deco · Tarot 78 · Minor Aces',
+        caption: 'Monumental geometric Ace',
+        note: `Architectural lithograph Ace of ${suit} framed on warm ivory cardstock with antique-brass double hairlines.`,
+        ...withLore(card),
+      };
+    });
+
+    const thothMinorPipsBySuit = thothSuits.map((suit) => ({
+      suit,
+      items: thoth
+        .filter((c) => !c.isMajorArcana && c.suit === suit && c.numericValue <= 10)
+        .map((card): ExhibitionItem => ({
+          kind: 'card',
+          id: card.id,
+          card,
+          sectionLabel: `Deco · Tarot 78 · ${suit}`,
+          caption: card.esotericTitle ? `${card.esotericTitle} · ${suit}` : `Minor Arcana · ${suit}`,
+          note: `Rhythmic geometric ${suit} pip plate paired with its traditional terse title (${card.esotericTitle ?? 'Root'}) in parlor serif typography.`,
           ...withLore(card),
         })),
     }));
@@ -875,7 +978,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         card: findEsp('Oros', 1),
         sectionLabel: 'Featured Specimen',
         caption: 'As de Oros · Six-pointed star',
-        note: 'Flagship gold coin plate from the Baraja Española featuring the six-pointed star hexagram.',
+        note: 'Flagship gold coin plate from Spanish · Baraja 48 featuring the six-pointed star hexagram.',
         ...withLore(findEsp('Oros', 1)),
       },
       {
@@ -892,8 +995,8 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         id: `hero-${findEuc('Spades', 'A').id}`,
         card: findEuc('Spades', 'A'),
         sectionLabel: 'Featured Specimen',
-        caption: 'Euchre Ace of Spades',
-        note: 'Victorian plum-blossom Ace crafted exclusively for the bespoke Euchre 24 edition.',
+        caption: 'Victorian Ace of Spades',
+        note: 'Victorian plum-blossom Ace crafted exclusively for the bespoke Victorian · Euchre 24 edition.',
         ...withLore(findEuc('Spades', 'A')),
       },
       {
@@ -902,24 +1005,27 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         card: findTarot('Major Arcana', 'XIX'),
         sectionLabel: 'Featured Specimen',
         caption: 'XIX · The Sun',
-        note: 'Solar woodcut trump from the 22-card Major Arcana.',
+        note: 'Solar woodcut trump from Pastoral · Tarot 78.',
         ...withLore(findTarot('Major Arcana', 'XIX')),
       },
     ];
 
     const counts = {
-      uniqueFaces: standard.length + euchre.length + spanish.length + tarot.length + jokers.length,
+      uniqueFaces:
+        standard.length + euchre.length + spanish.length + tarot.length + thoth.length + jokers.length,
       bespokeAces:
         standard.filter((c) => c.shortRank === 'A').length +
         euchre.filter((c) => c.shortRank === 'A').length +
         spanish.filter((c) => c.numericValue === 1).length +
-        tarotAces.length,
+        tarotAces.length +
+        thothAces.length,
       uniqueCourts:
         frenchCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
         euchreCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
         spanishCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
-        tarotCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0),
-      majorArcana: majorArcana.length,
+        tarotCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
+        thothCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0),
+      majorArcana: majorArcana.length + thothMajors.length,
       backs: backs.length,
       jokers: jokers.length,
     };
@@ -944,6 +1050,9 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
     registerCardItems(majorArcana);
     registerCardItems(tarotCourtsBySuit.flatMap((g) => g.items));
     registerCardItems(tarotMinorPipsBySuit.flatMap((g) => g.items));
+    registerCardItems(thothMajors);
+    registerCardItems(thothCourtsBySuit.flatMap((g) => g.items));
+    registerCardItems(thothMinorPipsBySuit.flatMap((g) => g.items));
 
     return {
       backs,
@@ -965,6 +1074,10 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
       tarotCourtsBySuit,
       tarotAces,
       tarotMinorPipsBySuit,
+      thothMajors,
+      thothCourtsBySuit,
+      thothAces,
+      thothMinorPipsBySuit,
     };
   }, []);
 
@@ -996,6 +1109,11 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
       ...(showAllTarotMinor
         ? archive.tarotMinorPipsBySuit.flatMap((g) => g.items)
         : archive.tarotAces),
+      ...archive.thothMajors,
+      ...archive.thothCourtsBySuit.flatMap((g) => g.items),
+      ...(showAllThothMinor
+        ? archive.thothMinorPipsBySuit.flatMap((g) => g.items)
+        : archive.thothAces),
     ];
     const seen = new Set<string>();
     return raw.filter((item) => {
@@ -1003,7 +1121,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
       seen.add(item.id);
       return true;
     });
-  }, [archive, showAllStandard, showAllEuchre, showAllSpanish, showAllTarotMinor]);
+  }, [archive, showAllStandard, showAllEuchre, showAllSpanish, showAllTarotMinor, showAllThothMinor]);
 
   const sequence = customSequence ?? defaultSequence;
 
@@ -1296,11 +1414,11 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                 const lifts = [22, 8, -10, 8, 22];
                 const zOrder = [10, 20, 30, 20, 10];
                 const title =
-                  item.kind === 'back'
-                    ? item.title
-                    : item.card.deckType === 'euchre'
-                    ? `${item.card.name} (Euchre)`
-                    : item.card.name;
+                    item.kind === 'card' && item.card.deckType === 'euchre'
+                    ? `${item.card.name} (Victorian)`
+                    : item.kind === 'card'
+                    ? item.card.name
+                    : item.title;
                 return (
                   <button
                     key={item.id}
@@ -1416,8 +1534,8 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
             chapterNum="01"
             title="Card Backs & Parlor Jokers"
             cycleTitle={DECK_LORE_META.jokers.cycleTitle}
-            meta="4 RR-stamped backs · 8 deck-specific Jokers"
-            description="Four bespoke backings stamped with the compact circular antique gold-foil RR seal carrying the Ace of Spades cipher distinguish each edition on the baize—emerald filigree, crimson tilework, astral indigo, and plum damask—paired with eight bespoke Jokers cut individually for each deck’s world."
+            meta={`${archive.backs.length} card backs · ${archive.jokers.length} deck-specific Jokers`}
+            description="Five native backings stamped with the compact circular antique gold-foil RR seal—plus eight alternate parlor press variants—distinguish each edition on the baize, paired with eight bespoke Jokers cut individually for each deck’s world."
           />
 
           <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-4">
@@ -1428,7 +1546,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                 onInspect={openInspect}
                 plateNumber={`B · ${String(idx + 1).padStart(2, '0')}`}
                 title={item.kind === 'back' ? item.title : ''}
-                subtitle={item.kind === 'back' ? item.subtitle.split('·')[0].trim() : ''}
+                subtitle={item.kind === 'back' ? item.subtitle.split('—')[0].trim() : ''}
                 compact
               />
             ))}
@@ -1442,13 +1560,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
               {archive.jokers.map((item, idx) => {
                 const deckName =
                   item.kind === 'card'
-                    ? item.card.deckType === 'standard'
-                      ? 'Standard 52'
-                      : item.card.deckType === 'euchre'
-                        ? 'Euchre 24'
-                        : item.card.deckType === 'spanish'
-                          ? 'Spanish 48'
-                          : 'Tarot 78'
+                    ? getDeckDefinition(item.card.deckType).fullLabel
                     : '';
                 return (
                   <GalleryCardTile
@@ -1466,12 +1578,13 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
           </div>
         </section>
 
-        {/* CHAPTER 02: Standard 52 */}
+        {/* CHAPTER 02: French · Standard 52 */}
         <section className="pb-20 sm:pb-24">
           <SectionHeader
             id="chapter-standard"
             chapterNum="02"
-            title="Standard 52"
+            title="French"
+            formatSubtitle="Standard 52"
             cycleTitle={DECK_LORE_META.standard.cycleTitle}
             meta="52 cards · 4 woodblock Aces · 12 unique upright courts"
             description="Copperplate French pips rest over a subtle oval compass-rose watermark impressed across warm rag paper. All twelve Jacks, Queens, and Kings portray individual upright characters with matching inverted suit indices."
@@ -1587,15 +1700,16 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
           </div>
         </section>
 
-        {/* CHAPTER 03: Euchre 24 (Bespoke Parlor Edition) */}
+        {/* CHAPTER 03: Victorian · Euchre 24 */}
         <section className="pb-20 sm:pb-24">
           <SectionHeader
             id="chapter-euchre"
             chapterNum="03"
-            title="Euchre 24"
+            title="Victorian"
+            formatSubtitle="Euchre 24"
             cycleTitle={DECK_LORE_META.euchre.cycleTitle}
             meta="24 cards · 4 woodblock Aces · 12 unique courts · Plum Medallion"
-            description="Every face in the 24-card Euchre short deck (9 through Ace) is drawn exclusively for this edition. Victorian plum, burgundy, slate-teal, and antique-brass glyphs sit over a quatrefoil damask watermark, paired with the Plum Medallion back."
+            description="Every face in the Victorian · Euchre 24 short deck (9 through Ace) is drawn exclusively for this edition. Plum, burgundy, slate-teal, and antique-brass glyphs sit over a quatrefoil damask watermark, paired with the Plum Medallion back."
           />
 
           <div className="mt-10">
@@ -1610,11 +1724,11 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                   onInspect={(it) => openInspect(it)}
                   plateNumber={idx === 0 ? 'EU · BK' : `EU · ${String(idx).padStart(2, '0')}`}
                   title={item.kind === 'back' ? item.title : item.card.name}
-                  subtitle={item.kind === 'back' ? 'Euchre 24 Back' : 'Euchre Edition'}
+                  subtitle={item.kind === 'back' ? 'Victorian · Euchre 24 Back' : 'Victorian · Euchre 24'}
                   inspectLabel={
                     item.kind === 'back'
-                      ? `Inspect ${item.title} card back (Euchre chapter)`
-                      : `Inspect ${item.card.name} (Euchre)`
+                      ? `Inspect ${item.title} card back (Victorian · Euchre 24)`
+                      : `Inspect ${item.card.name} (Victorian · Euchre 24)`
                   }
                   compact
                 />
@@ -1624,7 +1738,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
 
           <div className="mt-14 space-y-12">
             <h3 className="font-display text-lg font-medium text-[#EFE6D2]">
-              The Euchre Court — Twelve Exclusive Portraits
+              The Victorian Court — Twelve Exclusive Portraits
             </h3>
             <div className="grid grid-cols-1 gap-10 xl:grid-cols-2">
               {archive.euchreCourtsBySuit.map((group) => (
@@ -1718,15 +1832,16 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
           </div>
         </section>
 
-        {/* CHAPTER 04: Spanish 48 (Baraja Española) */}
+        {/* CHAPTER 04: Spanish · Baraja 48 */}
         <section className="pb-20 sm:pb-24">
           <SectionHeader
             id="chapter-spanish"
             chapterNum="04"
-            title="Spanish 48 — Baraja Española"
+            title="Spanish"
+            formatSubtitle="Baraja 48"
             cycleTitle={DECK_LORE_META.spanish.cycleTitle}
             meta="48 cards · 4 woodblock Aces · 12 unique courts · Six-pointed Oros"
-            description="Built in the classic Iberian tradition with visible la pinta border markings (uninterrupted Oros, 1 break Copas, 2 Espadas, 3 Bastos), burin-hatched coins, chalices, swords, and oak cudgels over Mudéjar eight-point rosette watermarks. Every Oros coin bears a six-pointed star hexagram."
+            description="Built in the classic Iberian Baraja Española tradition with visible la pinta border markings (uninterrupted Oros, 1 break Copas, 2 Espadas, 3 Bastos), burin-hatched coins, chalices, swords, and oak cudgels over Mudéjar eight-point rosette watermarks. Every Oros coin bears a six-pointed star hexagram."
           />
 
           <div className="mt-10">
@@ -1839,12 +1954,13 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
           </div>
         </section>
 
-        {/* CHAPTER 05: Tarot 78 */}
+        {/* CHAPTER 05: Pastoral · Tarot 78 */}
         <section className="pb-20 sm:pb-24">
           <SectionHeader
             id="chapter-tarot"
             chapterNum="05"
-            title="Tarot 78"
+            title="Pastoral"
+            formatSubtitle="Tarot 78"
             cycleTitle={DECK_LORE_META.tarot.cycleTitle}
             meta="22 bespoke Major Arcana · 16 unique courts · 4 woodblock Aces · 36 minor pips"
             description="Twenty-two individual bespoke woodblock plates compose the Major Arcana across balanced solar and lunar border editions. Beneath them sit sixteen unique Minor Arcana court characters, four bespoke woodblock Aces, and thirty-six engraved minor pip cards framed over celestial astrolabe watermarks."
@@ -1874,7 +1990,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
 
           <div className="mt-16 space-y-12">
             <h3 className="font-display text-lg font-medium text-[#EFE6D2]">
-              The Tarot Court — Sixteen Unique Figures
+              The Pastoral Court — Sixteen Unique Figures
             </h3>
             <div className="space-y-10">
               {archive.tarotCourtsBySuit.map((group) => (
@@ -1980,15 +2096,158 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
           </div>
         </section>
 
-        {/* CHAPTER 06: Curator's Walks (Cross-Edition Exhibitions) */}
+        {/* CHAPTER 06: Deco · Tarot 78 */}
+        <section className="pb-20 sm:pb-24">
+          <SectionHeader
+            id="chapter-thoth"
+            chapterNum="06"
+            title="Deco"
+            formatSubtitle="Tarot 78"
+            cycleTitle={DECK_LORE_META.thoth.cycleTitle}
+            meta="22 original Majors · 16 courts (Princess–Knight) · 4 Aces · 36 titled pips"
+            description="An original Hermetic Tarot 78 edition cast in art-deco geometric lithography from the exact same Riffleroller workshop—warm ivory cardstock, double-hairline antique brass rules, weathered jewel pigments, and a 180° symmetrical Solar Lithograph back."
+          />
+
+          <div className="mt-10">
+            <h3 className="font-display text-lg font-medium text-[#EFE6D2]">
+              Major Arcana (0 – XXI)
+              <span className="ml-2 font-display italic text-[14px] font-normal text-[#C8A86C]">
+                — {DECK_LORE_META.thoth.suitSubtitles['Major Arcana']}
+              </span>
+            </h3>
+            <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+              {archive.thothMajors.map((item) => (
+                <GalleryCardTile
+                  key={item.id}
+                  item={item}
+                  onInspect={(it) => openInspect(it)}
+                  plateNumber={item.kind === 'card' ? item.card.arcanaNumeral : undefined}
+                  title={item.kind === 'card' ? item.card.name : ''}
+                  subtitle={item.kind === 'card' ? item.card.uprightMeaning : undefined}
+                  compact
+                />
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-16 space-y-12">
+            <h3 className="font-display text-lg font-medium text-[#EFE6D2]">
+              The Elemental Court — Princess, Prince, Queen &amp; Knight
+            </h3>
+            <div className="space-y-10">
+              {archive.thothCourtsBySuit.map((group) => (
+                <div
+                  key={group.suit}
+                  className="border-t border-[#FAF5E8]/12 pt-5"
+                >
+                  <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2.5">
+                      <ThothSuitGlyph suit={group.suit} className="h-5 w-5 shrink-0" />
+                      <h4 className="font-display text-base font-medium text-[#F5EFE2]">
+                        {group.suit}
+                        <span className="font-display italic text-[13px] font-normal text-[#C8A86C]">
+                          {' — '}
+                          {DECK_LORE_META.thoth.suitSubtitles[group.suit]}
+                        </span>
+                      </h4>
+                    </div>
+                    <span className="font-mono text-[11px] text-[#A9A091] shrink-0">
+                      Princess · Prince · Queen · Knight
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-x-2 gap-y-8 sm:grid-cols-4 sm:gap-4">
+                    {group.items.map((item) => (
+                      <GalleryCardTile
+                        key={item.id}
+                        item={item}
+                        onInspect={(it) => openInspect(it)}
+                        title={item.kind === 'card' ? item.card.name.replace(` of ${group.suit}`, '') : ''}
+                        subtitle={item.kind === 'card' ? item.character : undefined}
+                        inspectLabel={
+                          item.kind === 'card'
+                            ? `Inspect ${item.card.name}${item.character ? ` — ${item.character}` : ''}`
+                            : undefined
+                        }
+                        compact
+                      />
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-16">
+            <h3 className="font-display text-lg font-medium text-[#EFE6D2]">
+              Minor Arcana Aces &amp; Titled Pips
+            </h3>
+            <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-9 sm:grid-cols-4">
+              {archive.thothAces.map((item, idx) => (
+                <GalleryCardTile
+                  key={item.id}
+                  item={item}
+                  onInspect={(it) => openInspect(it)}
+                  plateNumber={`TH · A${idx + 1}`}
+                  title={item.kind === 'card' ? item.card.name : ''}
+                  subtitle="Lithograph Ace"
+                />
+              ))}
+            </div>
+
+            <div className="mt-10 border-t border-[#FAF5E8]/10 pt-7">
+              <button
+                type="button"
+                onClick={() => setShowAllThothMinor((v) => !v)}
+                aria-expanded={showAllThothMinor}
+                className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-[#C89B54]/45 bg-[#C89B54]/10 px-5 py-2 text-xs sm:text-sm font-medium text-[#F3D89A] hover:bg-[#C89B54]/20 transition-colors"
+              >
+                {showAllThothMinor ? 'Hide Deco Minor Pips' : 'Show All 40 Deco Pips'}
+              </button>
+              {showAllThothMinor && (
+                <div className="mt-10 space-y-12">
+                  {archive.thothMinorPipsBySuit.map((group) => (
+                    <div key={group.suit}>
+                      <div className="mb-5 flex items-center gap-2.5 border-b border-[#FAF5E8]/10 pb-2">
+                        <ThothSuitGlyph suit={group.suit} className="h-5 w-5" />
+                        <h4 className="font-display text-base font-medium text-[#F5EFE2]">
+                          {group.suit} (Ace – 10)
+                        </h4>
+                      </div>
+                      <div className="grid grid-cols-2 gap-x-3 gap-y-7 sm:grid-cols-5">
+                        {group.items.map((item) => (
+                          <GalleryCardTile
+                            key={`thoth-full-${item.id}`}
+                            item={item}
+                            onInspect={(it) =>
+                              openInspect(
+                                it,
+                                archive.thothMinorPipsBySuit.flatMap((g) => g.items)
+                              )
+                            }
+                            title={item.kind === 'card' ? item.card.name : ''}
+                            subtitle={item.kind === 'card' ? item.card.esotericTitle : undefined}
+                            inspectLabel={item.kind === 'card' ? `Inspect ${item.card.name} (Deco minor grid)` : undefined}
+                            compact
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+
+        {/* CHAPTER 07: Curator's Walks (Cross-Edition Exhibitions) */}
         <section className="pb-20 sm:pb-24" data-testid="curators-walks-section">
           <SectionHeader
             id="chapter-walks"
-            chapterNum="06"
+            chapterNum="07"
             title="Curator’s Walks"
             cycleTitle="Four Thematic Rooms Across All Editions"
             meta="4 cross-edition walks · 24 featured plates"
-            description="Step outside any single deck to follow recurring obsessions across Standard, Euchre, Spanish, and Tarot—eyes that return your gaze, unmapped doors, uncollected debts, and the wild keepers after closing."
+            description="Step outside any single deck to follow recurring obsessions across French, Victorian, Spanish, Pastoral, and Deco—eyes that return your gaze, unmapped doors, uncollected debts, and the wild keepers after closing."
           />
 
           <div className="mt-8 space-y-6">
@@ -2068,39 +2327,31 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
           </div>
         </section>
 
-        {/* CHAPTER 07: Parlor Ledger & Marked Hands */}
+        {/* CHAPTER 08: Parlor Ledger & Marked Hands */}
         <section className="pb-20 sm:pb-24">
           <SectionHeader
             id="chapter-ledger"
-            chapterNum="07"
+            chapterNum="08"
             title="Parlor Ledger & Marked Hands"
             cycleTitle="Shared Debts, Vows & Curated Sequences"
-            meta="78 ties across all 4 editions · 5 Marked Hands"
-            description="Every court figure across Standard 52, Euchre 24, Spanish 48, and Tarot 78 carries quiet business with others at the table. Trace their mutual ties across the watchmaker’s ledger, open the interactive Constellation thread map, or flip through curated Marked Hands beat by beat."
+            meta="78 ties across all editions · 5 Marked Hands"
+            description="Every court figure across French (Standard 52), Spanish (Baraja 48), Pastoral (Tarot 78), Deco (Tarot 78), and Victorian (Euchre 24) carries quiet business with others at the table. Trace their mutual ties across the watchmaker’s ledger, open the interactive Constellation thread map, or flip through curated Marked Hands beat by beat."
           />
 
-          <Suspense
-            fallback={
-              <div className="mt-8 rounded-xl border border-[#C89B54]/20 bg-[#14110D]/60 px-6 py-10 text-center text-xs text-[#B9B0A0]">
-                Opening the Parlor Ledger…
-              </div>
-            }
-          >
-            <ParlorLedgerSection
-              cardsById={archive.cardsById}
-              onInspectCardId={openInspectByCardId}
-            />
-          </Suspense>
+          <ParlorLedgerSection
+            cardsById={archive.cardsById}
+            onInspectCardId={openInspectByCardId}
+          />
         </section>
 
-        {/* CHAPTER 08: Macro Emblem Study */}
+        {/* CHAPTER 09: Macro Emblem Study */}
         <section>
           <SectionHeader
             id="chapter-emblems"
-            chapterNum="08"
+            chapterNum="09"
             title="Macro Emblem Study"
             meta={`${EMBLEM_SPECIMENS.length} engraved suit glyphs`}
-            description="Every minor icon across all four deck editions scaled up on warm rag-paper specimen plates to reveal its copperplate gradients, vector burin hatching, and brass highlights."
+            description="Every minor icon across all five deck editions scaled up on warm rag-paper specimen plates to reveal its copperplate gradients, vector burin hatching, geometric enamel facets, and brass highlights."
           />
 
           <div className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-4">
@@ -2281,8 +2532,8 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                   <dt className="font-mono uppercase tracking-[0.12em] text-[#9F9584]">
                     Edition
                   </dt>
-                  <dd className="mt-0.5 font-medium text-[#F5EFE2] capitalize">
-                    {activeItem.kind === 'back' ? activeItem.deckType : activeItem.card.deckType}
+                  <dd className="mt-0.5 font-medium text-[#F5EFE2]">
+                    {getDeckDefinition(activeItem.kind === 'back' ? activeItem.deckType : activeItem.card.deckType).fullLabel}
                   </dd>
                 </div>
                 {activeItem.kind === 'card' && (

@@ -12,10 +12,12 @@ import cardBackBotanical from '../assets/images/back_botanical_knotwork.webp';
 import euchreCardBack from '../assets/images/euchre_card_back_1797604536496.webp';
 import cardBackObservatory from '../assets/images/back_observatory_starchart.webp';
 import cardBackDamask from '../assets/images/back_parlor_damask.webp';
+import thothCardBack from '../assets/images/thoth_card_back_engraved.webp';
 
 export const CARD_BACK_FILIGREE = cardBackFiligree;
 export const SPANISH_CARD_BACK = spanishCardBack;
 export const TAROT_CARD_BACK = tarotCardBack;
+export const THOTH_CARD_BACK = thothCardBack;
 export const EUCHRE_CARD_BACK = euchreCardBack;
 
 export interface CardBackPreferenceValue {
@@ -45,6 +47,7 @@ export interface CardBackArtMeta {
   fallbackClass: string;
   medallionBacking: string;
   medallionSurface?: 'dark' | 'paper';
+  medallionSizeClass?: string;
 }
 
 export const CARD_BACK_ART_META: Record<CardBackId, CardBackArtMeta> = {
@@ -144,6 +147,15 @@ export const CARD_BACK_ART_META: Record<CardBackId, CardBackArtMeta> = {
     fallbackClass: 'from-[#28301D] to-[#14180F]',
     medallionBacking: '#EFEAD0',
     medallionSurface: 'paper',
+  },
+  thoth: {
+    src: THOTH_CARD_BACK,
+    bgClass: 'bg-[#F6EFE0]',
+    scaleClass: 'scale-[1.01]',
+    thumbScaleClass: 'scale-100',
+    fallbackClass: 'from-[#082B41] to-[#041522]',
+    medallionBacking: '#082B41',
+    medallionSizeClass: 'h-[11%]',
   },
 };
 

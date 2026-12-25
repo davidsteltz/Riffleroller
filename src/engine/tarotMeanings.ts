@@ -1,10 +1,18 @@
-import type { PlayingCard } from './decks';
+import { isTarotDeck, type PlayingCard } from './decks';
 
 const MINOR_SUIT_THEMES: Record<string, { element: string; domain: string }> = {
   Wands: { element: 'Fire', domain: 'drive, craft, and momentum' },
   Cups: { element: 'Water', domain: 'emotion, connection, and intuition' },
   Swords: { element: 'Air', domain: 'thought, candor, and decisive choices' },
   Pentacles: { element: 'Earth', domain: 'stewardship, work, and material footing' },
+  Disks: { element: 'Earth', domain: 'craft, circulation, and enduring form' },
+};
+
+const THOTH_COURT_MEANINGS: Record<number, { element: string; upright: string; reversed: string }> = {
+  11: { element: 'Earth', upright: 'Grounded spark, embodied apprenticeship', reversed: 'Hesitant start, unanchored zeal' },
+  12: { element: 'Air', upright: 'Swift intellect, bold vector in motion', reversed: 'Restless haste, wavering course' },
+  13: { element: 'Water', upright: 'Deep composure, magnetic receptivity', reversed: 'Brittle poise, guarded inward turn' },
+  14: { element: 'Fire', upright: 'Charging mastery, incandescent command', reversed: 'Fiery excess, abrupt burnout' },
 };
 
 const MINOR_RANK_MEANINGS: Record<number, { upright: string; reversed: string }> = {
@@ -42,7 +50,7 @@ export function getTarotCardReading(card: PlayingCard): TarotCardReading | null 
       meaning: 'Unexpected turn, humor, and unbound possibility entering the hand',
     };
   }
-  if (card.deckType !== 'tarot') return null;
+  if (!isTarotDeck(card.deckType)) return null;
 
   const isReversed = Boolean(card.reversed);
   if (card.isMajorArcana) {
@@ -56,12 +64,24 @@ export function getTarotCardReading(card: PlayingCard): TarotCardReading | null 
   }
 
   const suitMeta = MINOR_SUIT_THEMES[card.suit];
+  if (card.deckType === 'thoth' && card.numericValue >= 11 && suitMeta) {
+    const courtMeta = THOTH_COURT_MEANINGS[card.numericValue];
+    if (courtMeta) {
+      return {
+        orientation: isReversed ? 'Reversed' : 'Upright',
+        tag: `${card.suit} · ${courtMeta.element} of ${suitMeta.element}`,
+        meaning: `${isReversed ? courtMeta.reversed : courtMeta.upright} — ${suitMeta.domain}`,
+      };
+    }
+  }
+
   const rankMeta = MINOR_RANK_MEANINGS[card.numericValue];
   if (!suitMeta || !rankMeta) return null;
 
+  const titleSuffix = card.esotericTitle ? ` · ${card.esotericTitle}` : '';
   return {
     orientation: isReversed ? 'Reversed' : 'Upright',
-    tag: `${card.suit} · ${suitMeta.element}`,
+    tag: `${card.suit} · ${suitMeta.element}${titleSuffix}`,
     meaning: `${isReversed ? rankMeta.reversed : rankMeta.upright} — ${suitMeta.domain}`,
   };
 }
