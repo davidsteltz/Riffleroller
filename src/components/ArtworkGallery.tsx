@@ -216,8 +216,8 @@ const BACK_SPECIMENS: Array<{
     deckType: 'thoth',
     backId: 'ziggurat',
     title: "Draftsman's Ziggurat",
-    subtitle: 'Deco · Tarot 78 (Variant) — Stepped chevrons & pale brass compass arcs',
-    note: 'Calmer architectural nod to Swords and Disks—stepped art-deco ziggurat corners, hairline compass geometry, and mirrored laurel sprigs rendered in pale antique brass over muted verdigris and storm slate.',
+    subtitle: 'Deco · Tarot 78 (Variant) — Mirrored temples, Escher colonnades & intaglio ticks',
+    note: 'A hushed study in basalt charcoal, storm sage, celadon, travertine, pale champagne brass, and tiny burnt-umber diamond stops—two mirrored seven-tier ziggurat facades and sideways colonnades frame concentric banknote burin hatching, braided stone infinity columns, plumb lines, compass arcs, planetary pediment marks, and coded survey ticks.',
   },
 ];
 
