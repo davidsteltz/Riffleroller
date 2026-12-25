@@ -1905,7 +1905,7 @@ export const CardFacePlate: React.FC<{
 
               {/* Top antique-brass header with crisp playing-scale indices & esoteric margin glyph */}
               {card.isMajorArcana ? (
-                <div className="relative z-10 flex items-center justify-center gap-1.5 pb-1 leading-none">
+                <div className="relative z-20 flex items-center justify-center gap-1.5 pb-1 leading-none">
                   <span aria-hidden="true" className="h-px w-3.5 @[200px]:w-4.5 bg-[#B8964A]/65" />
                   <span
                     className={`font-display font-bold text-[#4F3914] tabular-nums ${
@@ -1924,7 +1924,7 @@ export const CardFacePlate: React.FC<{
                   )}
                 </div>
               ) : (
-                <div className="relative z-10 flex items-center justify-between pb-1 leading-none">
+                <div className="relative z-20 flex items-center justify-between pb-1 leading-none">
                   <div className="flex items-center gap-1">
                     <span
                       className={`font-display font-bold tracking-[-0.02em] text-[#1A1511] tabular-nums ${
@@ -1950,7 +1950,7 @@ export const CardFacePlate: React.FC<{
               )}
 
               {/* Lithograph artwork frame */}
-              <div className="relative z-10 flex-1 min-h-0 overflow-hidden rounded-[2px] border border-[#B8964A]/55">
+              <div className="relative z-10 isolate flex-1 min-h-0 overflow-hidden rounded-[2px] border border-[#B8964A]/55">
                 <ThothIllustration
                   suit={card.suit}
                   rankValue={card.numericValue}

@@ -60,7 +60,9 @@ export const ThothCourtLithoPlate: React.FC<{ suit: string; rankValue: number }>
           <path d="M22 252 V102 A68 64 0 0 1 158 102 V252" fill="none" stroke={brass} strokeWidth="2" strokeOpacity="0.65" />
           {/* Tilted swirling terracotta & brass dancer skirt */}
           <polygon points="40,248 76,120 102,120 132,238" fill={vermilion} stroke="#1A1511" strokeWidth="1.8" strokeLinejoin="round" />
+          <polygon points="40,248 76,120 88,120 74,244" fill={`url(#thoth-fh-b-${uid})`} />
           <polygon points="88,120 102,120 132,238 78,248" fill={brass} fillOpacity="0.82" stroke="#1A1511" strokeWidth="1.4" />
+          <polygon points="88,120 102,120 132,238 104,242" fill={`url(#thoth-fh-a-${uid})`} opacity="0.72" />
           <polygon points="74,120 88,148 102,120" fill="#2A120D" stroke={brass} strokeWidth="1.2" />
           {/* Flowing diagonal flame sash */}
           <path d="M44,186 Q16,136 42,84 Q56,126 68,162" fill="#DF9E3C" fillOpacity="0.72" stroke="#1A1511" strokeWidth="1.4" />
@@ -99,9 +101,12 @@ export const ThothCourtLithoPlate: React.FC<{ suit: string; rankValue: number }>
           <polygon points="28,196 152,196 132,232 48,232" fill={brass} stroke="#1A1511" strokeWidth="1.8" />
           {/* Sweeping saffron flame cloak */}
           <polygon points="88,92 24,130 34,186 92,162" fill="#DF9E3C" fillOpacity="0.88" stroke="#1A1511" strokeWidth="1.6" />
+          <polygon points="88,92 24,130 34,186 70,170" fill={`url(#thoth-fh-b-${uid})`} opacity="0.65" />
           <polygon points="92,92 156,126 146,184 90,162" fill={vermilion} stroke="#1A1511" strokeWidth="1.6" />
+          <polygon points="118,106 156,126 146,184 108,168" fill={`url(#thoth-fh-a-${uid})`} />
           {/* Kinetic standing torso & brass armor */}
           <polygon points="68,196 72,96 108,96 112,196" fill={vermilion} stroke="#1A1511" strokeWidth="1.9" />
+          <polygon points="90,96 108,96 112,196 90,196" fill={`url(#thoth-fh-a-${uid})`} opacity="0.72" />
           <polygon points="74,98 90,136 106,98" fill={brass} stroke="#1A1511" strokeWidth="1.4" />
           {/* Mirrored solar stave held diagonally */}
           <line x1="36" y1="158" x2="148" y2="54" stroke="#1A1511" strokeWidth="6" strokeLinecap="round" />
@@ -132,6 +137,7 @@ export const ThothCourtLithoPlate: React.FC<{ suit: string; rankValue: number }>
           <circle cx="90" cy="92" r="46" fill="none" stroke="#FFF1C2" strokeWidth="1" strokeDasharray="3 3" />
           {/* Stepped terracotta throne back */}
           <rect x="38" y="96" width="104" height="154" fill="#2E1310" stroke={brass} strokeWidth="1.8" />
+          <rect x="38" y="96" width="104" height="154" fill={`url(#thoth-fh-c-${uid})`} opacity="0.72" />
           {/* Regal pleated crimson-and-saffron robes */}
           <polygon points="44,248 64,114 116,114 136,248" fill={vermilion} stroke="#1A1511" strokeWidth="1.9" />
           <polygon points="90,114 116,114 136,248 90,248" fill={hatch} />
@@ -165,11 +171,14 @@ export const ThothCourtLithoPlate: React.FC<{ suit: string; rankValue: number }>
           />
           {/* Tall parted kiln arch doors */}
           <polygon points="8,14 54,14 40,252 8,252" fill="#2A120D" stroke={brass} strokeWidth="1.5" />
+          <polygon points="8,14 54,14 40,252 8,252" fill={`url(#thoth-fh-a-${uid})`} opacity="0.82" />
           {/* Faceted crimson & amber leaping steed */}
           <polygon points="22,214 58,156 124,148 158,176 132,204 146,246 118,246 106,204 58,208 42,248" fill={vermilion} stroke="#1A1511" strokeWidth="1.9" strokeLinejoin="round" />
+          <polygon points="22,214 58,156 96,174 58,208 42,248" fill={`url(#thoth-fh-b-${uid})`} opacity="0.75" />
           <polygon points="124,148 158,128 168,144 144,174" fill="#DF9E3C" stroke="#1A1511" strokeWidth="1.7" />
           {/* Forward-leaning armored knight */}
           <polygon points="62,158 76,88 112,96 102,162" fill={brass} stroke="#1A1511" strokeWidth="1.8" />
+          <polygon points="84,90 112,96 102,162 80,160" fill={`url(#thoth-fh-a-${uid})`} opacity="0.6" />
           <polygon points="78,94 34,116 44,132 76,114" fill="#C44329" stroke="#1A1511" strokeWidth="1.5" />
           {/* Roaring blazing torch angled forward */}
           <line x1="94" y1="118" x2="154" y2="62" stroke="#1A1511" strokeWidth="6.2" strokeLinecap="round" />
@@ -201,9 +210,11 @@ export const ThothCourtLithoPlate: React.FC<{ suit: string; rankValue: number }>
           />
           {/* Breakwater stepped limestone blocks */}
           <polygon points="0,206 108,184 180,224 180,258 0,258" fill="#183854" stroke="#B8964A" strokeWidth="1.3" />
+          <polygon points="0,206 108,184 180,224 180,258 0,258" fill={`url(#thoth-fh-b-${uid})`} opacity="0.78" />
           <ellipse cx="134" cy="228" rx="34" ry="8" fill="none" stroke="#9AC8B8" strokeWidth="1.4" />
           {/* Pearl & indigo graceful draped figure */}
           <polygon points="48,242 66,112 96,112 108,242" fill={lapis} stroke="#151821" strokeWidth="1.8" />
+          <polygon points="82,112 96,112 108,242 84,242" fill={`url(#thoth-fh-a-${uid})`} opacity="0.82" />
           <polygon points="68,112 84,242 54,242" fill={ivory} fillOpacity="0.88" stroke="#151821" strokeWidth="1.3" />
           {/* Arms tilting pearlescent bowl with bright water arc */}
           <polyline points="92,118 122,126 132,142" fill="none" stroke="#151821" strokeWidth="5.4" strokeLinecap="round" />
@@ -233,12 +244,14 @@ export const ThothCourtLithoPlate: React.FC<{ suit: string; rankValue: number }>
           />
           {/* Cantilevered stone aqueduct & uphill rising streams */}
           <polygon points="14,196 166,156 166,258 14,258" fill="#13314D" stroke={brass} strokeWidth="1.4" />
+          <polygon points="14,196 166,156 166,258 14,258" fill={`url(#thoth-fh-c-${uid})`} opacity="0.72" />
           <path d="M16 232 Q90 182 164 148" fill="none" stroke="#85B8A5" strokeWidth="4.2" />
           <path d="M24 246 Q96 196 168 164" fill="none" stroke="#E2E9EC" strokeWidth="1.6" strokeOpacity="0.65" />
           {/* Crescent moon behind surveyor */}
           <path d="M90 22a32 32 0 1 0 0 64 24 24 0 1 1 0-64z" fill={brass} stroke="#151821" strokeWidth="1.6" />
           {/* Kinetic striding slate-indigo cloak & pearl doublet */}
           <polygon points="56,192 72,96 108,96 124,180" fill={lapis} stroke="#151821" strokeWidth="1.8" />
+          <polygon points="90,96 108,96 124,180 90,188" fill={`url(#thoth-fh-a-${uid})`} opacity="0.8" />
           <polygon points="74,98 90,148 106,98" fill={verdigris} stroke="#151821" strokeWidth="1.4" />
           {/* Brass sluice compass & pearl cup */}
           <line x1="50" y1="116" x2="136" y2="90" stroke={brass} strokeWidth="2.8" />
@@ -263,8 +276,10 @@ export const ThothCourtLithoPlate: React.FC<{ suit: string; rankValue: number }>
           />
           {/* Vaulted recessed cistern alcove */}
           <path d="M26 254 V104 A64 62 0 0 1 154 104 V254" fill="#183A5A" fillOpacity="0.72" stroke={brass} strokeWidth="2" />
+          <path d="M26 254 V104 A64 62 0 0 1 154 104 V254" fill={`url(#thoth-fh-c-${uid})`} opacity="0.68" />
           {/* Flowing muted-teal & lapis queen robes */}
           <polygon points="44,248 64,114 116,114 136,248" fill={lapis} stroke="#151821" strokeWidth="1.9" />
+          <polygon points="90,114 116,114 136,248 90,248" fill={hatch} opacity="0.72" />
           <polygon points="72,114 108,114 120,248 60,248" fill={verdigris} fillOpacity="0.88" stroke="#151821" strokeWidth="1.4" />
           {/* Held curved prism chalice refracting pale blueprint rays */}
           <polygon points="90,118 118,162 62,162" fill={lapis} stroke={brass} strokeWidth="1.8" />
@@ -296,10 +311,12 @@ export const ThothCourtLithoPlate: React.FC<{ suit: string; rankValue: number }>
           />
           {/* Angular breaking storm crests */}
           <polygon points="0,214 48,188 94,218 142,186 180,212 180,258 0,258" fill="#184363" stroke="#9AC8B8" strokeWidth="1.6" />
+          <polygon points="0,214 48,188 94,218 142,186 180,212 180,258 0,258" fill={`url(#thoth-fh-b-${uid})`} opacity="0.75" />
           <polygon points="0,234 62,212 126,238 180,222 180,258 0,258" fill="#0B1B2B" />
           {/* Sharp maritime prow & surging cloak */}
           <polygon points="18,196 106,144 136,158 118,214 42,214" fill={lapis} stroke={brass} strokeWidth="1.8" />
           <polygon points="56,162 72,88 112,92 104,166" fill={verdigris} stroke="#151821" strokeWidth="1.8" />
+          <polygon points="88,90 112,92 104,166 84,164" fill={`url(#thoth-fh-a-${uid})`} opacity="0.78" />
           {/* Sealed lapis flask lifted forward */}
           <polyline points="96,108 134,112 142,126" fill="none" stroke="#151821" strokeWidth="5.4" strokeLinecap="round" />
           <polyline points="96,108 134,112 142,126" fill="none" stroke={ivory} strokeWidth="3.2" strokeLinecap="round" />
@@ -337,6 +354,7 @@ export const ThothCourtLithoPlate: React.FC<{ suit: string; rankValue: number }>
           <polygon points="16,136 92,102 88,118 24,150" fill="#E8E6DC" fillOpacity="0.72" stroke="#161714" strokeWidth="1.2" />
           {/* Poised slender sentinel cloak */}
           <polygon points="54,246 74,108 106,108 124,246" fill={pewter} stroke="#161714" strokeWidth="1.8" />
+          <polygon points="90,108 106,108 124,246 90,246" fill={`url(#thoth-fh-a-${uid})`} opacity="0.78" />
           <polygon points="82,108 98,108 104,246 76,246" fill="#233736" stroke={brass} strokeWidth="1.2" />
           {/* Crisp bone-hilted dagger slicing outward */}
           <polyline points="104,116 132,104 140,86" fill="none" stroke="#161714" strokeWidth="5.2" strokeLinecap="round" />
@@ -366,6 +384,7 @@ export const ThothCourtLithoPlate: React.FC<{ suit: string; rankValue: number }>
           <path d="M28 246 Q90 68 152 246" fill="none" stroke="#99ABA8" strokeWidth="1.2" strokeDasharray="4 3" />
           {/* Kinetic storm cape & crossed dividers */}
           <polygon points="48,148 76,92 104,92 148,128 110,186 68,186" fill="#2A4645" stroke="#161714" strokeWidth="1.8" />
+          <polygon points="104,92 148,128 110,186 90,186" fill={`url(#thoth-fh-b-${uid})`} opacity="0.8" />
           <polygon points="74,94 106,94 102,196 78,196" fill={pewter} stroke="#161714" strokeWidth="1.6" />
           {/* Twin giant drafting blades / dividers */}
           <line x1="36" y1="78" x2="146" y2="152" stroke="#E8E6DC" strokeWidth="2.6" strokeLinecap="round" />
@@ -394,6 +413,7 @@ export const ThothCourtLithoPlate: React.FC<{ suit: string; rankValue: number }>
           <line x1="138" y1="42" x2="42" y2="248" stroke="#99ABA8" strokeWidth="0.8" strokeOpacity="0.4" />
           {/* Sharp architectural pewter & storm-blue robes */}
           <polygon points="44,248 64,108 116,108 136,248" fill="#223536" stroke="#161714" strokeWidth="1.9" />
+          <polygon points="90,108 116,108 136,248 90,248" fill={`url(#thoth-fh-a-${uid})`} opacity="0.85" />
           <polygon points="56,108 90,74 124,108 106,130 74,130" fill={pewter} stroke="#161714" strokeWidth="1.6" />
           {/* Upright pewter sword at right side */}
           <polygon points="134,54 139,66 139,184 129,184 129,66" fill="#E8E6DC" stroke="#161714" strokeWidth="1.5" />
@@ -424,7 +444,9 @@ export const ThothCourtLithoPlate: React.FC<{ suit: string; rankValue: number }>
           />
           {/* Twin belltower silhouettes framing storm alley */}
           <rect x="8" y="34" width="24" height="224" fill="#111C21" stroke={brass} strokeWidth="1.2" />
+          <rect x="8" y="34" width="24" height="224" fill={`url(#thoth-fh-c-${uid})`} opacity="0.72" />
           <rect x="148" y="34" width="24" height="224" fill="#111C21" stroke={brass} strokeWidth="1.2" />
+          <rect x="148" y="34" width="24" height="224" fill={`url(#thoth-fh-c-${uid})`} opacity="0.72" />
           {/* Winged storm mount lunging diagonally with chiseled lithograph facets */}
           <polygon points="24,186 78,136 138,144 156,174 114,196 48,214" fill={pewter} stroke="#161714" strokeWidth="1.8" />
           <polygon points="24,186 78,136 102,166 48,214" fill="#D5D2C6" fillOpacity="0.82" />
@@ -458,12 +480,14 @@ export const ThothCourtLithoPlate: React.FC<{ suit: string; rankValue: number }>
           />
           {/* Ashlar dressed stone course in lower terrace */}
           <rect x="0" y="196" width="180" height="62" fill="#4A3828" stroke={brass} strokeWidth="1.4" />
+          <rect x="0" y="196" width="180" height="62" fill={`url(#thoth-fh-b-${uid})`} opacity="0.74" />
           <line x1="90" y1="196" x2="90" y2="258" stroke="#1A1511" strokeWidth="1.6" />
           {/* Sprouting olive geometric shoots */}
           <polygon points="90,196 70,152 84,164" fill="#6D7D44" stroke="#1A1511" strokeWidth="1.3" />
           <polygon points="90,196 112,150 96,164" fill="#6D7D44" stroke="#1A1511" strokeWidth="1.3" />
           {/* Poised ochre & olive kneeling silhouette */}
           <polygon points="36,214 58,108 98,112 114,214" fill="#5A6638" stroke="#1A1511" strokeWidth="1.8" />
+          <polygon points="74,110 98,112 114,214 78,214" fill={`url(#thoth-fh-a-${uid})`} opacity="0.78" />
           <polygon points="62,110 84,154 100,114" fill={brass} stroke="#1A1511" strokeWidth="1.4" />
           {/* Arms pressing glowing faceted brass seed-disk into seam */}
           <polyline points="92,120 112,156 96,192" fill="none" stroke="#1A1511" strokeWidth="5.4" strokeLinecap="round" />
@@ -494,6 +518,7 @@ export const ThothCourtLithoPlate: React.FC<{ suit: string; rankValue: number }>
           <polygon points="120,214 148,214 160,258 132,258" fill="#2A1D13" stroke={brass} strokeWidth="1.2" />
           {/* Sturdy standing artisan tunic */}
           <polygon points="62,196 68,98 112,98 118,196" fill={plum} stroke="#1A1511" strokeWidth="1.9" />
+          <polygon points="90,98 112,98 118,196 90,196" fill={`url(#thoth-fh-a-${uid})`} opacity="0.82" />
           <polygon points="74,98 90,142 106,98" fill={brass} stroke="#1A1511" strokeWidth="1.4" />
           {/* Elevated calm wooden mallet & stamped girder weight */}
           <line x1="126" y1="68" x2="126" y2="196" stroke="#1A1511" strokeWidth="5.4" strokeLinecap="round" />
@@ -519,6 +544,7 @@ export const ThothCourtLithoPlate: React.FC<{ suit: string; rankValue: number }>
           />
           {/* Cedar cabinet shelving & rain-glazed stone arch */}
           <path d="M24 252 V102 A66 64 0 0 1 156 102 V252" fill="#2A1A1D" fillOpacity="0.65" stroke={brass} strokeWidth="2.2" />
+          <path d="M24 252 V102 A66 64 0 0 1 156 102 V252" fill={`url(#thoth-fh-c-${uid})`} opacity="0.7" />
           {/* Rich plum & antique-gold enthroned mantle */}
           <polygon points="42,248 64,114 116,114 138,248" fill={plum} stroke="#1A1511" strokeWidth="1.9" />
           <polygon points="90,114 116,114 138,248 90,248" fill={hatch} />
@@ -549,8 +575,10 @@ export const ThothCourtLithoPlate: React.FC<{ suit: string; rankValue: number }>
           />
           {/* Winter stone lane perspective */}
           <polygon points="0,204 180,204 180,258 0,258" fill="#DED5C5" fillOpacity="0.22" stroke={brass} strokeWidth="1.2" />
+          <polygon points="0,204 180,204 180,258 0,258" fill={`url(#thoth-fh-b-${uid})`} opacity="0.6" />
           {/* Striding heavy-plated courier & broad cloak */}
           <polygon points="34,218 60,96 112,96 128,208 98,216 86,174 68,224" fill="#5A6638" stroke="#1A1511" strokeWidth="1.9" strokeLinejoin="round" />
+          <polygon points="34,218 60,96 86,96 76,220" fill={`url(#thoth-fh-a-${uid})`} opacity="0.72" />
           <polygon points="70,96 106,96 102,158 72,158" fill={plum} stroke="#1A1511" strokeWidth="1.6" />
           {/* Great embossed antique-brass corner seal borne forward */}
           <polygon points="104,106 154,106 154,156 104,156" fill={brass} stroke="#1A1511" strokeWidth="1.9" />

@@ -2490,7 +2490,9 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
 
             {/* Magnified Plate Column */}
             <div className="flex flex-col items-center justify-center shrink-0 md:min-w-[320px] md:sticky md:top-0">
-              <ScaledCardPlate item={activeItem} responsiveMode="lightbox" flipped={lightboxFlipped} />
+              <div className="group rounded-[12px]">
+                <ScaledCardPlate item={activeItem} responsiveMode="lightbox" flipped={lightboxFlipped} />
+              </div>
 
               {activeItem.kind === 'card' && (
                 <button

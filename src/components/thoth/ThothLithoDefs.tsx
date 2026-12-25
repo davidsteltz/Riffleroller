@@ -38,13 +38,25 @@ export const ThothLithoDefs: React.FC<{ uid: string }> = ({ uid }) => {
 
       {/* Directional engraved hatch for dark faceted shadows */}
       <pattern id={hatchDarkId} width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(38)">
-        <line x1="0" y1="0" x2="0" y2="4" stroke="#15100B" strokeWidth="0.65" strokeOpacity="0.22" />
+        <line x1="0" y1="0" x2="0" y2="4" stroke="#15100B" strokeWidth="0.58" strokeOpacity="0.18" />
       </pattern>
 
       {/* Cross-hatch texture for sunlit stone & brass planes */}
       <pattern id={hatchFineId} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-32)">
-        <line x1="0" y1="0" x2="0" y2="6" stroke="#1A1511" strokeWidth="0.45" strokeOpacity="0.12" />
-        <line x1="0" y1="0" x2="6" y2="0" stroke="#F5EDE0" strokeWidth="0.35" strokeOpacity="0.08" />
+        <line x1="0" y1="0" x2="0" y2="6" stroke="#1A1511" strokeWidth="0.4" strokeOpacity="0.1" />
+        <line x1="0" y1="0" x2="6" y2="0" stroke="#F5EDE0" strokeWidth="0.3" strokeOpacity="0.06" />
+      </pattern>
+
+      {/* Facet-oriented woodblock hatching patterns aligned to Deco diagonal/radial axes */}
+      <pattern id={`thoth-fh-a-${uid}`} width="4.4" height="4.4" patternUnits="userSpaceOnUse" patternTransform="rotate(34)">
+        <line x1="0" y1="0" x2="0" y2="4.4" stroke="#15100B" strokeWidth="0.5" strokeOpacity="0.15" />
+      </pattern>
+      <pattern id={`thoth-fh-b-${uid}`} width="4.6" height="4.6" patternUnits="userSpaceOnUse" patternTransform="rotate(-36)">
+        <line x1="0" y1="0" x2="0" y2="4.6" stroke="#15100B" strokeWidth="0.48" strokeOpacity="0.14" />
+      </pattern>
+      <pattern id={`thoth-fh-c-${uid}`} width="5.2" height="5.2" patternUnits="userSpaceOnUse" patternTransform="rotate(58)">
+        <line x1="0" y1="0" x2="0" y2="5.2" stroke="#15100B" strokeWidth="0.45" strokeOpacity="0.12" />
+        <line x1="0" y1="0" x2="5.2" y2="0" stroke="#F5EDE0" strokeWidth="0.32" strokeOpacity="0.08" />
       </pattern>
 
       {/* Multi-stop weathered antique brass */}
@@ -113,8 +125,8 @@ export const ThothLithoDefs: React.FC<{ uid: string }> = ({ uid }) => {
 };
 
 /**
- * Top finish layer applied last in every SVG plate: crosshatch shadow grain,
- * authentic matte paper-tooth stipple, and subtle ink-warm vignette.
+ * Top finish layer applied last in every SVG plate: gentle matte paper-tooth
+ * stipple and subtle ink-warm vignette (keeps sculpted faces clean and luminous).
  */
 export const ThothLithoFinishOverlay: React.FC<{ uid: string; width?: number; height?: number }> = ({
   uid,
@@ -122,8 +134,8 @@ export const ThothLithoFinishOverlay: React.FC<{ uid: string; width?: number; he
   height = 270,
 }) => (
   <g pointerEvents="none">
-    <rect x="0" y="0" width={width} height={height} fill={`url(#thoth-hatch-f-${uid})`} opacity="0.5" />
-    <rect x="0" y="0" width={width} height={height} fill={`url(#thoth-grain-${uid})`} opacity="0.88" />
+    <rect x="0" y="0" width={width} height={height} fill={`url(#thoth-hatch-f-${uid})`} opacity="0.22" />
+    <rect x="0" y="0" width={width} height={height} fill={`url(#thoth-grain-${uid})`} opacity="0.82" />
     <rect x="0" y="0" width={width} height={height} fill={`url(#thoth-vig-${uid})`} />
   </g>
 );
@@ -144,9 +156,10 @@ export interface DecoBackdropProps {
 
 /**
  * Builds angular diagonal planes, sunburst wedges, and concentric astrolabe rings
- * matching the lithograph geometry of Adjustment / Lust / Fool / Aeon.
+ * with interior woodblock directional hatching aligned to each facet's orientation.
  */
 export const ThothDecoBackdrop: React.FC<DecoBackdropProps> = ({
+  uid,
   facetA,
   facetB,
   facetC,
@@ -159,16 +172,26 @@ export const ThothDecoBackdrop: React.FC<DecoBackdropProps> = ({
   height = 270,
 }) => {
   const rays = Array.from({ length: rayCount }, (_, i) => i * (360 / rayCount));
+  const hatchA = `url(#thoth-fh-a-${uid})`;
+  const hatchB = `url(#thoth-fh-b-${uid})`;
+  const hatchC = `url(#thoth-fh-c-${uid})`;
 
   return (
     <g>
       <rect x="0" y="0" width={width} height={height} fill={base} />
-      {/* Bold intersecting modernist planes */}
+      {/* Bold intersecting modernist planes with oriented interior woodblock hatching */}
       <polygon points={`0,0 ${width * 0.78},0 ${width * 0.34},${height} 0,${height}`} fill={facetA} fillOpacity="0.42" />
+      <polygon points={`0,0 ${width * 0.78},0 ${width * 0.34},${height} 0,${height}`} fill={hatchA} />
+
       <polygon points={`${width},0 ${width},${height * 0.74} ${width * 0.16},${height} 0,${height * 0.62}`} fill={facetB} fillOpacity="0.34" />
+      <polygon points={`${width},0 ${width},${height * 0.74} ${width * 0.16},${height} 0,${height * 0.62}`} fill={hatchB} />
+
       <polygon points={`0,${height * 0.24} ${width},${height * 0.56} ${width},${height} ${width * 0.42},${height}`} fill={facetC} fillOpacity="0.28" />
+      <polygon points={`0,${height * 0.24} ${width},${height * 0.56} ${width},${height} ${width * 0.42},${height}`} fill={hatchC} />
+
       {/* Subtle darker opposing wedge */}
       <polygon points={`${width * 0.56},0 ${width},0 ${width},${height * 0.42}`} fill="#14100D" fillOpacity="0.22" />
+      <polygon points={`${width * 0.56},0 ${width},0 ${width},${height * 0.42}`} fill={hatchA} opacity="0.85" />
 
       {/* Alternating sunlit wedge rays */}
       <g>
@@ -181,12 +204,23 @@ export const ThothDecoBackdrop: React.FC<DecoBackdropProps> = ({
           const x2 = centerX + Math.cos(a2) * r;
           const y2 = centerY + Math.sin(a2) * r;
           return idx % 2 === 0 ? (
-            <polygon
-              key={deg}
-              points={`${centerX},${centerY} ${x1.toFixed(1)},${y1.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}`}
-              fill={rayColor}
-              fillOpacity="0.16"
-            />
+            <g key={deg}>
+              <polygon
+                points={`${centerX},${centerY} ${x1.toFixed(1)},${y1.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}`}
+                fill={rayColor}
+                fillOpacity="0.16"
+              />
+              {/* Whisper-fine interior engraving spine along alternating rays */}
+              <line
+                x1={centerX}
+                y1={centerY}
+                x2={centerX + Math.cos((deg * Math.PI) / 180) * r}
+                y2={centerY + Math.sin((deg * Math.PI) / 180) * r}
+                stroke={rayColor}
+                strokeWidth="0.4"
+                strokeOpacity="0.22"
+              />
+            </g>
           ) : (
             <line
               key={deg}
@@ -195,8 +229,8 @@ export const ThothDecoBackdrop: React.FC<DecoBackdropProps> = ({
               x2={centerX + Math.cos((deg * Math.PI) / 180) * r}
               y2={centerY + Math.sin((deg * Math.PI) / 180) * r}
               stroke={rayColor}
-              strokeWidth="0.7"
-              strokeOpacity="0.25"
+              strokeWidth="0.65"
+              strokeOpacity="0.24"
             />
           );
         })}

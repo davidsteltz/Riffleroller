@@ -24,6 +24,10 @@ import universePlate from '../assets/images/thoth_major_21_universe_179817943132
 import { ThothMajorLithoPlate } from './thoth/ThothMajorsPlates';
 import { ThothCourtLithoPlate } from './thoth/ThothCourtPlates';
 import { ThothAceLithoPlate } from './thoth/ThothAcePlates';
+import {
+  ThothFoilFiligreeOverlay,
+  ThothInteriorHatchOverlay,
+} from './thoth/ThothArtisanFinish';
 
 export const THOTH_SUIT_COLORS: Record<
   string,
@@ -442,27 +446,56 @@ export const ThothIllustration: React.FC<ThothIllustrationProps> = ({
     if (heroPlate) {
       const needsBleedCrop = RASTER_BLEED_INDICES.has(rankValue);
       return (
-        <div className="h-full w-full overflow-hidden">
+        <div className="relative h-full w-full overflow-hidden">
           <img
             src={heroPlate}
             alt={`Deco Major Arcana ${rankValue}`}
             className={`h-full w-full object-cover object-center ${rankValue === 7 ? 'scale-[1.14]' : needsBleedCrop ? 'scale-[1.06]' : ''}`}
             decoding="async"
           />
+          <ThothInteriorHatchOverlay
+            suit={suit}
+            rankValue={rankValue}
+            isMajorArcana
+          />
+          <ThothFoilFiligreeOverlay
+            suit={suit}
+            rankValue={rankValue}
+            isMajorArcana
+          />
         </div>
       );
     }
-    return <ThothMajorLithoPlate index={rankValue} />;
+    return (
+      <div className="relative h-full w-full overflow-hidden">
+        <ThothMajorLithoPlate index={rankValue} />
+        <ThothFoilFiligreeOverlay
+          suit={suit}
+          rankValue={rankValue}
+          isMajorArcana
+        />
+      </div>
+    );
   }
 
   if (rankValue >= 11) {
-    return <ThothCourtLithoPlate suit={suit} rankValue={rankValue} />;
+    return (
+      <div className="relative h-full w-full overflow-hidden">
+        <ThothCourtLithoPlate suit={suit} rankValue={rankValue} />
+        <ThothFoilFiligreeOverlay suit={suit} rankValue={rankValue} />
+      </div>
+    );
   }
 
   const palette = THOTH_SUIT_COLORS[suit] ?? THOTH_SUIT_COLORS.Wands;
 
   if (rankValue === 1) {
-    return <ThothAceLithoPlate suit={suit} />;
+    return (
+      <div className="relative h-full w-full overflow-hidden">
+        <ThothAceLithoPlate suit={suit} />
+        <ThothFoilFiligreeOverlay suit={suit} rankValue={rankValue} />
+      </div>
+    );
   }
 
   const positions = getPipPositions(rankValue);
@@ -478,10 +511,16 @@ export const ThothIllustration: React.FC<ThothIllustrationProps> = ({
         <polygon points="60,26 102,86 60,146 18,86" fill="none" stroke={palette.ink} strokeWidth="0.45" strokeOpacity="0.2" />
       </svg>
 
+      {/* Layer 1: Facet-oriented woodblock hatching kept clear of pips */}
+      <ThothInteriorHatchOverlay suit={suit} rankValue={rankValue} />
+
+      {/* Layer 2: Unified white-gold foil filigree beneath suit pips & title nameplate */}
+      <ThothFoilFiligreeOverlay suit={suit} rankValue={rankValue} />
+
       {positions.map(([x, y], idx) => (
         <div
           key={`${idx}-${x}-${y}`}
-          className="absolute -translate-x-1/2 -translate-y-1/2"
+          className="absolute z-10 -translate-x-1/2 -translate-y-1/2"
           style={{ left: `${x}%`, top: `${y}%` }}
         >
           <ThothSuitGlyph
@@ -493,7 +532,7 @@ export const ThothIllustration: React.FC<ThothIllustrationProps> = ({
       ))}
 
       {esotericTitle && (
-        <div className="pointer-events-none absolute inset-x-0 bottom-[3%] flex justify-center">
+        <div className="pointer-events-none absolute inset-x-0 bottom-[3%] z-20 flex justify-center">
           <span
             className="rounded-sm border border-[#B8964A]/45 bg-[#F5EDE0]/92 px-1.5 py-[1px] font-display text-[8px] sm:text-[9px] font-medium tracking-[0.09em] text-[#2A2018] shadow-xs"
           >

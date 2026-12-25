@@ -57,6 +57,11 @@ export const ThothAceLithoPlate: React.FC<{ suit: string }> = ({ suit }) => {
             strokeWidth="1.2"
           />
           <path
+            d="M22 250 V98 L62 42 H118 L158 98 V250 Z"
+            fill={`url(#thoth-fh-c-${uid})`}
+            opacity="0.72"
+          />
+          <path
             d="M34 250 V104 L68 54 H112 L146 104 V250"
             fill="none"
             stroke="#DF9E3C"
@@ -132,6 +137,11 @@ export const ThothAceLithoPlate: React.FC<{ suit: string }> = ({ suit }) => {
             stroke="#518772"
             strokeWidth="1.2"
           />
+          <path
+            d="M20 250 V108 A70 70 0 0 1 160 108 V250 Z"
+            fill={`url(#thoth-fh-b-${uid})`}
+            opacity="0.68"
+          />
           <circle cx="90" cy="108" r="54" fill="none" stroke="#CFA14D" strokeWidth="1.15" strokeOpacity="0.7" />
           <circle cx="90" cy="108" r="42" fill="none" stroke="#E2E9EC" strokeWidth="0.7" strokeOpacity="0.45" />
 
@@ -198,6 +208,11 @@ export const ThothAceLithoPlate: React.FC<{ suit: string }> = ({ suit }) => {
             stroke="#CFA14D"
             strokeWidth="1.1"
           />
+          <polygon
+            points="28,154 90,36 152,154"
+            fill={`url(#thoth-fh-a-${uid})`}
+            opacity="0.68"
+          />
 
           {/* Crowned Brass Astrolabe Ring Pierced by Blade */}
           <circle cx="90" cy="76" r="34" fill="none" stroke={brass} strokeWidth="3.4" />
@@ -248,6 +263,11 @@ export const ThothAceLithoPlate: React.FC<{ suit: string }> = ({ suit }) => {
             fillOpacity="0.55"
             stroke="#CFA14D"
             strokeWidth="1.2"
+          />
+          <polygon
+            points="44,44 136,44 156,64 156,190 136,210 44,210 24,190 24,64"
+            fill={`url(#thoth-fh-c-${uid})`}
+            opacity="0.72"
           />
 
           {/* Olive Geometric Corner Fronds */}
