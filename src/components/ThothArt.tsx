@@ -1,5 +1,5 @@
 import React from 'react';
-import foolPlate from '../assets/images/thoth_major_00_fool.webp';
+import foolPlate from '../assets/images/thoth_major_fool_1798187145676.jpg';
 import magusPlate from '../assets/images/thoth_major_01_magus_1798179427933.jpg';
 import priestessPlate from '../assets/images/thoth_major_02_priestess_1798179437635.jpg';
 import empressPlate from '../assets/images/thoth_major_empress_1798185397354.jpg';
@@ -7,19 +7,19 @@ import emperorPlate from '../assets/images/thoth_major_emperor_1798185397331.jpg
 import hierophantPlate from '../assets/images/thoth_major_hierophant_1798186034119.jpg';
 import loversPlate from '../assets/images/thoth_major_06_lovers_1798179436946.jpg';
 import chariotPlate from '../assets/images/thoth_major_chariot_1798186034300.jpg';
-import adjustmentPlate from '../assets/images/thoth_major_08_adjustment.webp';
+import adjustmentPlate from '../assets/images/thoth_major_adjustment_1798187144300.jpg';
 import hermitPlate from '../assets/images/thoth_major_hermit_1798186035963.jpg';
 import fortunePlate from '../assets/images/thoth_major_fortune_1798186034652.jpg';
-import lustPlate from '../assets/images/thoth_major_11_lust.webp';
+import lustPlate from '../assets/images/thoth_major_lust_1798187144694.jpg';
 import hangedPlate from '../assets/images/thoth_major_hanged_1798186035346.jpg';
 import deathPlate from '../assets/images/thoth_major_13_death_1798179432030.jpg';
-import artPlate from '../assets/images/thoth_major_14_art.webp';
+import artPlate from '../assets/images/thoth_major_art_1798187148254.jpg';
 import devilPlate from '../assets/images/thoth_major_devil_1798185400058.jpg';
 import towerPlate from '../assets/images/thoth_major_tower_1798185399235.jpg';
 import starPlate from '../assets/images/thoth_major_17_star_1798179439454.jpg';
 import moonPlate from '../assets/images/thoth_major_moon_1798185400262.jpg';
 import sunPlate from '../assets/images/thoth_major_sun_1798185399789.jpg';
-import aeonPlate from '../assets/images/thoth_major_20_aeon.webp';
+import aeonPlate from '../assets/images/thoth_major_aeon_1798187147202.jpg';
 import universePlate from '../assets/images/thoth_major_21_universe_1798179431328.jpg';
 import { ThothMajorLithoPlate } from './thoth/ThothMajorsPlates';
 import { ThothCourtLithoPlate } from './thoth/ThothCourtPlates';
@@ -85,11 +85,11 @@ export const THOTH_MAJOR_PLATES: Record<number, string> = {
 };
 
 /**
- * The newly generated raster plates carry a slight paper margin around the full-bleed
- * lithograph field; cropping slightly via scale-[1.06] keeps them edge-to-edge aligned
- * inside the brass hairline frame without altering the 5 flagship .webp plates.
+ * All 22 Major Arcana plates carry an authentic lithograph paper margin around the field;
+ * cropping slightly via scale-[1.06] (and scale-[1.14] for The Chariot) keeps them edge-to-edge
+ * aligned inside the brass hairline card frame.
  */
-const RASTER_BLEED_INDICES = new Set([1, 2, 3, 4, 5, 6, 7, 9, 10, 12, 13, 15, 16, 17, 18, 19, 21]);
+const RASTER_BLEED_INDICES = new Set(Array.from({ length: 22 }, (_, i) => i));
 
 /**
  * Crisp modernist enamel suit glyph engineered to remain instantly legible at 12-16px.
@@ -447,7 +447,6 @@ export const ThothIllustration: React.FC<ThothIllustrationProps> = ({
             src={heroPlate}
             alt={`Deco Major Arcana ${rankValue}`}
             className={`h-full w-full object-cover object-center ${rankValue === 7 ? 'scale-[1.14]' : needsBleedCrop ? 'scale-[1.06]' : ''}`}
-            loading="lazy"
             decoding="async"
           />
         </div>
