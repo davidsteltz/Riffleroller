@@ -198,6 +198,27 @@ const BACK_SPECIMENS: Array<{
     subtitle: 'Deco · Tarot 78 (Native) — Engraved sunburst & embossed gold foil filigree',
     note: 'Strictly 180-degree rotationally symmetrical art-deco lithograph finished with fine burin hatched shading around the compass halo, miniature symmetrical tarot emblems (flames, chalices, crossed swords, crescents, stars), and hot-stamped antique gold-foil latticework over warm-ivory linen stock.',
   },
+  {
+    deckType: 'thoth',
+    backId: 'rose',
+    title: 'Stained-Glass Rose',
+    subtitle: 'Deco · Tarot 78 (Variant) — Faceted cathedral tracery & white-gold leading',
+    note: 'Gothic meets 1930s art-deco rose-window geometry pulling vermilion, deep lapis, sea-teal, and warm ochre directly from the four Deco Aces—separated by crisp white-gold foil leading lines over deep ink-black stock and framed in warm-ivory linen.',
+  },
+  {
+    deckType: 'thoth',
+    backId: 'alchemical',
+    title: 'Alchemical Armillary',
+    subtitle: 'Deco · Tarot 78 (Variant) — Interlocking orbital rings & elemental triangles',
+    note: 'Echoes Art and The Universe with mirrored elemental triangles, figure-eight brass armillary rings marked in degree ticks, cardinal compass stars, and dense concentric woodblock hatching over deep indigo.',
+  },
+  {
+    deckType: 'thoth',
+    backId: 'ziggurat',
+    title: "Draftsman's Ziggurat",
+    subtitle: 'Deco · Tarot 78 (Variant) — Stepped chevrons & pale brass compass arcs',
+    note: 'Calmer architectural nod to Swords and Disks—stepped art-deco ziggurat corners, hairline compass geometry, and mirrored laurel sprigs rendered in pale antique brass over muted verdigris and storm slate.',
+  },
 ];
 
 const EMBLEM_SPECIMENS: Array<{
@@ -1536,7 +1557,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
             title="Card Backs & Parlor Jokers"
             cycleTitle={DECK_LORE_META.jokers.cycleTitle}
             meta={`${archive.backs.length} card backs · ${archive.jokers.length} deck-specific Jokers`}
-            description="Five native backings stamped with the compact circular antique gold-foil RR seal—plus eight alternate parlor press variants—distinguish each edition on the baize, paired with eight bespoke Jokers cut individually for each deck’s world."
+            description="Five native backings stamped with the compact circular antique gold-foil RR seal—plus eleven alternate parlor press variants—distinguish each edition on the baize, paired with eight bespoke Jokers cut individually for each deck’s world."
           />
 
           <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-4">

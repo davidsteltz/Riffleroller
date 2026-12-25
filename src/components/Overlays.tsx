@@ -1191,7 +1191,7 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
                       </div>
                     </div>
 
-                    {/* Personal Card Back Finish (12 designs: 4 native + 8 bespoke variants) */}
+                    {/* Personal Card Back Finish (16 designs: 5 native + 11 bespoke variants) */}
                     <div className="space-y-1.5 border-t border-[#FAF7F0]/10 pt-2.5">
                       <div className="flex items-baseline justify-between gap-2">
                         <p className="text-xs font-medium text-[#D8D3C5]">Card Back</p>

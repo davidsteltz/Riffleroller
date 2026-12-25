@@ -51,6 +51,15 @@ test('Thoth 78 pairs with Solar Lithograph back, Smoked Velvet theme, and covers
   assert.equal(isValidCardBackId('thoth'), true);
   assert.equal(CARD_BACKS.thoth.label, 'Solar Lithograph');
   assert.equal(DECK_DEFAULT_CARD_BACKS.thoth, 'thoth');
+  for (const [id, label] of [
+    ['rose', 'Stained-Glass Rose'],
+    ['alchemical', 'Alchemical Armillary'],
+    ['ziggurat', "Draftsman's Ziggurat"],
+  ] as const) {
+    assert.equal(isValidCardBackId(id), true);
+    assert.equal(CARD_BACKS[id].label, label);
+    assert.equal(CARD_BACKS[id].deckOrigin, 'thoth');
+  }
   assert.equal(DECK_DEFAULT_THEMES.thoth, 'smoked');
   assert.equal(DECK_LORE_META.thoth.cycleTitle, 'The Brass Meridian');
   assert.ok(BACK_LORE.thoth.length > 20);

@@ -2,8 +2,8 @@ import type { DeckType } from './decks';
 
 /**
  * Extensible card back identifier.
- * Includes the 4 native deck classics plus 8 bespoke variant engravings
- * (2 per deck), selectable freely across solo and live card tables.
+ * Includes the 5 native deck classics plus 11 bespoke variant engravings,
+ * selectable freely across solo and live card tables.
  */
 export type CardBackId =
   | 'standard'
@@ -18,7 +18,10 @@ export type CardBackId =
   | 'tarot'
   | 'armillary'
   | 'botanical'
-  | 'thoth';
+  | 'thoth'
+  | 'rose'
+  | 'alchemical'
+  | 'ziggurat';
 
 export interface CardBackConfig {
   id: CardBackId;
@@ -157,6 +160,33 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
     subtitle: '180° symmetrical engraved sunburst, hatched shading & embossed gold foil',
     swatchHex: '#082B41',
   },
+  rose: {
+    id: 'rose',
+    label: 'Stained-Glass Rose',
+    shortName: 'Rose',
+    deckOrigin: 'thoth',
+    originLabel: 'Deco · Tarot 78',
+    subtitle: 'Cathedral rose-window facets in vermilion, lapis, teal & ochre over ink-black',
+    swatchHex: '#0F0F12',
+  },
+  alchemical: {
+    id: 'alchemical',
+    label: 'Alchemical Armillary',
+    shortName: 'Armillary',
+    deckOrigin: 'thoth',
+    originLabel: 'Deco · Tarot 78',
+    subtitle: 'Mirrored elemental triangles, interlocking brass orbital rings & hatched indigo',
+    swatchHex: '#11273C',
+  },
+  ziggurat: {
+    id: 'ziggurat',
+    label: "Draftsman's Ziggurat",
+    shortName: 'Ziggurat',
+    deckOrigin: 'thoth',
+    originLabel: 'Deco · Tarot 78',
+    subtitle: 'Stepped chevron corners, compass arcs & pale brass laurels on verdigris slate',
+    swatchHex: '#213C3C',
+  },
 };
 
 export const CARD_BACK_LIST: CardBackConfig[] = [
@@ -173,6 +203,9 @@ export const CARD_BACK_LIST: CardBackConfig[] = [
   CARD_BACKS.armillary,
   CARD_BACKS.botanical,
   CARD_BACKS.thoth,
+  CARD_BACKS.rose,
+  CARD_BACKS.alchemical,
+  CARD_BACKS.ziggurat,
 ];
 
 export const DECK_DEFAULT_CARD_BACKS: Record<DeckType, CardBackId> = {
