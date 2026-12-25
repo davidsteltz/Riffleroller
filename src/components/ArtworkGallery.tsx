@@ -202,8 +202,8 @@ const BACK_SPECIMENS: Array<{
     deckType: 'thoth',
     backId: 'rose',
     title: 'Stained-Glass Rose',
-    subtitle: 'Deco · Tarot 78 (Variant) — Faceted cathedral tracery & white-gold leading',
-    note: 'Gothic meets 1930s art-deco rose-window geometry pulling vermilion, deep lapis, sea-teal, and warm ochre directly from the four Deco Aces—separated by crisp white-gold foil leading lines over deep ink-black stock and framed in warm-ivory linen.',
+    subtitle: 'Deco · Tarot 78 (Variant) — Faceted tracery, block hatching & gold filigree',
+    note: 'Gothic meets 1930s art-deco rose-window geometry pulling ruby-vermilion, royal lapis, sea-jade teal, and ochre directly from the four Deco Aces—enriched with inner woodblock hatch shading and embossed pale white-gold foil filigree over deep ink-black stock.',
   },
   {
     deckType: 'thoth',

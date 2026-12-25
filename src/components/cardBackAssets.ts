@@ -13,7 +13,7 @@ import euchreCardBack from '../assets/images/euchre_card_back_1797604536496.webp
 import cardBackObservatory from '../assets/images/back_observatory_starchart.webp';
 import cardBackDamask from '../assets/images/back_parlor_damask.webp';
 import thothCardBack from '../assets/images/thoth_card_back_engraved.webp';
-import cardBackRose from '../assets/images/back_stained_glass_rose_v2_1798204613358.jpg';
+import cardBackRose from '../assets/images/back_stained_glass_rose_v3_1798208599006.jpg';
 import cardBackAlchemical from '../assets/images/back_alchemical_armillary_1798204568376.jpg';
 import cardBackZiggurat from '../assets/images/back_draftsmans_ziggurat_1798204568077.jpg';
 
