@@ -33,7 +33,7 @@ import {
   RELATIONSHIP_CATEGORY_LABELS,
   getRelationshipsForCard,
 } from '../data/relationships';
-import { RRMonogramMark } from './RRMonogramMark';
+import { RRMonogramMark, RRVectorMonogram } from './RRMonogramMark';
 import { RifflerollerWordmark } from './RifflerollerWordmark';
 import { EXHIBITION_WALKS } from '../data/exhibitions';
 import { generateDailyBroadside } from '../engine/vignettePress';
@@ -2121,6 +2121,43 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
               </div>
             ))}
           </div>
+
+          {/* Closing Printer's Colophon */}
+          <figure
+            aria-label="The Artisan’s Parlor manifesto"
+            data-testid="gallery-colophon"
+            className="mx-auto mt-16 max-w-xl pt-4 text-center sm:mt-20"
+          >
+            <div className="mx-auto flex max-w-xs items-center justify-center gap-4">
+              <span
+                aria-hidden="true"
+                className="h-px flex-1 bg-gradient-to-r from-transparent to-[#C89B54]/45"
+              />
+              <RRVectorMonogram tone="foil" className="h-6 w-6 shrink-0 opacity-85" />
+              <span
+                aria-hidden="true"
+                className="h-px flex-1 bg-gradient-to-l from-transparent to-[#C89B54]/45"
+              />
+            </div>
+
+            <figcaption className="mt-5 font-mono text-[10px] uppercase tracking-[0.22em] text-[#B89352]/85">
+              The Artisan’s Parlor
+            </figcaption>
+
+            <blockquote className="mt-3.5 space-y-2.5 font-display text-base leading-relaxed text-[#EFE5D0] sm:text-lg">
+              <p className="italic text-[#DED2BA]">
+                “The illustrations are heirlooms. The materials are artifacts. The glyphs are language.”
+              </p>
+              <p className="font-medium tracking-[0.03em] text-[#E6C580]">
+                Equal craftsmanship. Distinct purposes.
+              </p>
+            </blockquote>
+
+            <div
+              aria-hidden="true"
+              className="mx-auto mt-6 h-px max-w-[140px] bg-gradient-to-r from-transparent via-[#C89B54]/40 to-transparent"
+            />
+          </figure>
         </section>
         </ImageLoadingContext.Provider>
       </main>
