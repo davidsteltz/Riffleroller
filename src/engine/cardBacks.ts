@@ -10,6 +10,7 @@ export type CardBackId =
   | 'guilloche'
   | 'marbled'
   | 'adirondack'
+  | 'thousand-islands'
   | 'spanish'
   | 'azulejo'
   | 'courtyard'
@@ -73,6 +74,17 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
     originLabel: 'Adirondack · Standard 52',
     subtitle: '180° symmetrical charcoal linocut of paddles, snowshoes, birch bark & pine',
     swatchHex: '#1F1B17',
+  },
+
+  // Deck 1C: Thousand Islands · Standard 52 (Freshwater River-Atlas Lithograph)
+  'thousand-islands': {
+    id: 'thousand-islands',
+    label: 'Heron & Span',
+    shortName: 'Mille-Îles',
+    deckOrigin: 'thousand-islands',
+    originLabel: 'Thousand Islands · Standard 52',
+    subtitle: '180° symmetrical river-atlas lithograph of twin Great Blue Herons, steel span & cedar',
+    swatchHex: '#1D3347',
   },
 
   // Deck 2: Spanish · Baraja 48
@@ -206,6 +218,7 @@ export const CARD_BACK_LIST: CardBackConfig[] = [
   CARD_BACKS.guilloche,
   CARD_BACKS.marbled,
   CARD_BACKS.adirondack,
+  CARD_BACKS['thousand-islands'],
   CARD_BACKS.spanish,
   CARD_BACKS.azulejo,
   CARD_BACKS.courtyard,
@@ -224,6 +237,7 @@ export const CARD_BACK_LIST: CardBackConfig[] = [
 export const DECK_DEFAULT_CARD_BACKS: Record<DeckType, CardBackId> = {
   standard: 'standard',
   adirondack: 'adirondack',
+  'thousand-islands': 'thousand-islands',
   spanish: 'spanish',
   tarot: 'tarot',
   thoth: 'thoth',

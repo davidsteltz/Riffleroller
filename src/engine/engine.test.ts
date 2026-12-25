@@ -365,6 +365,7 @@ test('tableThemes exposes 6 material-balanced surfaces and authentic default dec
   assert.deepEqual(DECK_DEFAULT_THEMES, {
     standard: 'emerald',
     adirondack: 'smoked',
+    'thousand-islands': 'midnight',
     spanish: 'leather',
     tarot: 'midnight',
     thoth: 'smoked',
@@ -662,3 +663,43 @@ test('Adirondack · Standard 52 builds 52 monochrome cards, resolves native back
   assert.equal(label, 'K♥');
   assert.equal(/[\u2800-\u28FF]/.test(label), false);
 });
+
+test('Thousand Islands · Standard 52 builds 52 river-atlas cards, indigo/red suit tones, native back, lore, and Braille cleanly', async () => {
+  const ti = createDeck('thousand-islands');
+  assert.equal(ti.length, 52);
+  assert.equal(new Set(ti.map((c) => c.id)).size, 52);
+  assert.ok(ti.every((c) => c.deckType === 'thousand-islands'));
+
+  const redCards = ti.filter((c) => c.suit === 'Hearts' || c.suit === 'Diamonds');
+  const indigoCards = ti.filter((c) => c.suit === 'Spades' || c.suit === 'Clubs');
+  assert.equal(redCards.length, 26);
+  assert.equal(indigoCards.length, 26);
+  assert.ok(redCards.every((c) => c.colorTone === 'red'));
+  assert.ok(indigoCards.every((c) => c.colorTone === 'indigo'));
+
+  const { DECK_DEFAULT_CARD_BACKS, isValidCardBackId } = await import('./cardBacks');
+  assert.equal(DECK_DEFAULT_CARD_BACKS['thousand-islands'], 'thousand-islands');
+  assert.equal(isValidCardBackId('thousand-islands'), true);
+
+  const { DECK_LORE_META, getBackLore, getCardLore } = await import('../data/lore');
+  assert.ok(DECK_LORE_META['thousand-islands']);
+  assert.ok(getBackLore('thousand-islands'));
+  assert.equal(getCardLore('joker-thousand-islands-1')?.character, 'Le Passeur du Pont de Glace');
+  assert.equal(getCardLore('joker-thousand-islands-2')?.character, 'La Loutre des Mille-Îles');
+
+  const featuredCards = ti.filter((c) => c.shortRank === 'A' || c.numericValue >= 11);
+  assert.equal(featuredCards.length, 16);
+  for (const card of featuredCards) {
+    assert.ok(getCardLore(card.id), `Missing bespoke lore for ${card.id}`);
+  }
+
+  const { encodeCardBrailleCells, formatCardAriaLabel } = await import('./brailleAccessibility');
+  const jackSpades = ti.find((c) => c.id === 'ti-spades-j')!;
+  const braille = encodeCardBrailleCells(jackSpades);
+  assert.equal(braille.cells.length, 2);
+  assert.equal(braille.code.toLowerCase(), 'js');
+  const label = formatCardAriaLabel({ card: jackSpades, faceUp: true });
+  assert.equal(label, 'J♠');
+  assert.equal(/[\u2800-\u28FF]/.test(label), false);
+});
+

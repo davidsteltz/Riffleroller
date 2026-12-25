@@ -63,6 +63,7 @@ function loadDiceTrayMode(): DiceTrayMode {
 const DECK_FELT_ECHO: Record<DeckType, { label: string; glow: string }> = {
   standard: { label: 'French · Standard 52 · Emerald', glow: 'radial-gradient(ellipse at 50% 48%, rgba(28, 102, 74, 0.22) 0%, transparent 72%)' },
   adirondack: { label: 'Adirondack · Standard 52 · Charcoal', glow: 'radial-gradient(ellipse at 50% 48%, rgba(168, 162, 148, 0.16) 0%, transparent 72%)' },
+  'thousand-islands': { label: 'Thousand Islands · Standard 52 · Indigo', glow: 'radial-gradient(ellipse at 50% 48%, rgba(34, 68, 92, 0.24) 0%, transparent 72%)' },
   euchre: { label: 'Victorian · Euchre 24 · Plum', glow: 'radial-gradient(ellipse at 50% 48%, rgba(92, 34, 80, 0.26) 0%, transparent 72%)' },
   spanish: { label: 'Spanish · Baraja 48 · Crimson', glow: 'radial-gradient(ellipse at 50% 48%, rgba(126, 28, 38, 0.24) 0%, transparent 72%)' },
   tarot: { label: 'Pastoral · Tarot 78 · Astral Indigo', glow: 'radial-gradient(ellipse at 50% 48%, rgba(26, 52, 114, 0.28) 0%, transparent 72%)' },

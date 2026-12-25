@@ -17,9 +17,11 @@ import cardBackRose from '../assets/images/back_stained_glass_rose_v3_1798208599
 import cardBackAlchemical from '../assets/images/back_alchemical_armillary_v3_1798208952806.jpg';
 import cardBackZiggurat from '../assets/images/back_draftsmans_ziggurat_det.jpg';
 import adirondackCardBack from '../assets/images/adk_card_back.jpg';
+import thousandIslandsCardBack from '../assets/images/ti_card_back.jpg';
 
 export const CARD_BACK_FILIGREE = cardBackFiligree;
 export const ADIRONDACK_CARD_BACK = adirondackCardBack;
+export const THOUSAND_ISLANDS_CARD_BACK = thousandIslandsCardBack;
 export const SPANISH_CARD_BACK = spanishCardBack;
 export const TAROT_CARD_BACK = tarotCardBack;
 export const THOTH_CARD_BACK = thothCardBack;
@@ -87,6 +89,15 @@ export const CARD_BACK_ART_META: Record<CardBackId, CardBackArtMeta> = {
     thumbScaleClass: 'scale-[1.02]',
     fallbackClass: 'from-[#2A2621] to-[#141210]',
     medallionBacking: '#141210',
+    medallionSizeClass: 'h-[15%]',
+  },
+  'thousand-islands': {
+    src: THOUSAND_ISLANDS_CARD_BACK,
+    bgClass: 'bg-[#F4EDE0]',
+    scaleClass: 'scale-[1.03]',
+    thumbScaleClass: 'scale-[1.02]',
+    fallbackClass: 'from-[#223B50] to-[#11202D]',
+    medallionBacking: '#1A2D3E',
     medallionSizeClass: 'h-[15%]',
   },
   spanish: {

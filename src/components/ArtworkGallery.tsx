@@ -24,6 +24,7 @@ import {
   EuchreSuitGlyph,
   FrenchSuitGlyph,
   SpanishSuitGlyph,
+  ThousandIslandsSuitGlyph,
 } from './CardVisual';
 import { LUNAR_MAJOR_INDICES, TarotSuitEmblem } from './TarotArt';
 import { ThothSuitGlyph } from './ThothArt';
@@ -91,7 +92,7 @@ type ExhibitionItem =
     };
 
 type GalleryWingId = 'lobby' | 'backs' | 'playing' | 'tarot' | 'curations';
-type PlayingDeckRoomId = 'standard' | 'adirondack' | 'euchre' | 'spanish';
+type PlayingDeckRoomId = 'standard' | 'adirondack' | 'thousand-islands' | 'euchre' | 'spanish';
 type TarotDeckRoomId = 'tarot' | 'thoth';
 type CurationRoomId = 'walks' | 'ledger' | 'emblems';
 
@@ -117,6 +118,7 @@ const PLAYING_DECK_ROOMS: ReadonlyArray<{
 }> = [
   { id: 'standard', title: 'French', subtitle: 'Standard 52', badge: '52 plates' },
   { id: 'adirondack', title: 'Adirondack', subtitle: 'Standard 52', badge: 'Monochrome' },
+  { id: 'thousand-islands', title: 'Thousand Islands', subtitle: 'Standard 52', badge: 'River Atlas' },
   { id: 'euchre', title: 'Victorian', subtitle: 'Euchre 24', badge: '24 plates' },
   { id: 'spanish', title: 'Spanish', subtitle: 'Baraja 48', badge: '48 plates' },
 ];
@@ -175,6 +177,13 @@ const BACK_SPECIMENS: Array<{
     title: 'Snowshoe & Birch',
     subtitle: 'Adirondack · Standard 52 (Native) — 180° symmetrical charcoal linocut',
     note: 'Strictly 180-degree rotationally symmetrical black-and-white linocut framing crossed Adirondack canoe paddles, woven ash-and-rawhide snowshoes, horizontal white birch striations, pine cones, and evergreen boughs around a dark circular seal.',
+  },
+  {
+    deckType: 'thousand-islands',
+    backId: 'thousand-islands',
+    title: 'Heron & Span',
+    subtitle: 'Thousand Islands · Standard 52 (Native) — 180° hydrographic stone lithograph',
+    note: 'Strictly 180-degree rotationally symmetrical river-atlas back framing mirrored great blue herons, oxidized-verdigris suspension trusses, mahogany guide-skiff paddles, pine boughs, and St. Lawrence bathymetric contours around a channel-indigo medallion.',
   },
   {
     deckType: 'spanish',
@@ -331,6 +340,34 @@ const EMBLEM_SPECIMENS: Array<{
     label: 'Diamonds',
     detail: 'Hollow double-ruled crosshatched diamond',
     render: (cls) => <AdirondackSuitGlyph suit="Diamonds" className={cls} />,
+  },
+  {
+    group: 'Thousand Islands · Standard 52',
+    suit: 'Spades',
+    label: 'Spades',
+    detail: 'Channel-indigo & oxidized bridge verdigris',
+    render: (cls) => <ThousandIslandsSuitGlyph suit="Spades" className={cls} />,
+  },
+  {
+    group: 'Thousand Islands · Standard 52',
+    suit: 'Hearts',
+    label: 'Hearts',
+    detail: 'Terracotta buoy red & antique brass bevel',
+    render: (cls) => <ThousandIslandsSuitGlyph suit="Hearts" className={cls} />,
+  },
+  {
+    group: 'Thousand Islands · Standard 52',
+    suit: 'Clubs',
+    label: 'Clubs',
+    detail: 'Deep channel indigo & pine-bough verdigris',
+    render: (cls) => <ThousandIslandsSuitGlyph suit="Clubs" className={cls} />,
+  },
+  {
+    group: 'Thousand Islands · Standard 52',
+    suit: 'Diamonds',
+    label: 'Diamonds',
+    detail: 'Terracotta buoy crimson & compass-rose brass',
+    render: (cls) => <ThousandIslandsSuitGlyph suit="Diamonds" className={cls} />,
   },
   {
     group: 'Victorian · Euchre 24',
@@ -653,6 +690,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
   const [wingStatusAnnouncement, setWingStatusAnnouncement] = useState<string>('');
   const [showAllStandard, setShowAllStandard] = useState(false);
   const [showAllAdirondack, setShowAllAdirondack] = useState(false);
+  const [showAllThousandIslands, setShowAllThousandIslands] = useState(false);
   const [showAllEuchre, setShowAllEuchre] = useState(false);
   const [showAllSpanish, setShowAllSpanish] = useState(false);
   const [showAllTarotMinor, setShowAllTarotMinor] = useState(false);
@@ -667,6 +705,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
   const archive = useMemo(() => {
     const standard = createDeck('standard', 0);
     const adirondack = createDeck('adirondack', 0);
+    const thousandIslands = createDeck('thousand-islands', 0);
     const euchre = createDeck('euchre', 0);
     const spanish = createDeck('spanish', 0);
     const tarot = createDeck('tarot', 0);
@@ -676,6 +715,8 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
       standard.find((c) => c.suit === suit && c.shortRank === shortRank)!;
     const findAdk = (suit: string, shortRank: string) =>
       adirondack.find((c) => c.suit === suit && c.shortRank === shortRank)!;
+    const findTi = (suit: string, shortRank: string) =>
+      thousandIslands.find((c) => c.suit === suit && c.shortRank === shortRank)!;
     const findEuc = (suit: string, shortRank: string) =>
       euchre.find((c) => c.suit === suit && c.shortRank === shortRank)!;
     const findEsp = (suit: string, numericValue: number) =>
@@ -732,6 +773,18 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         index: 2,
         caption: 'Adirondack · Standard 52 · Partridge of Ahkwesáhsne',
         note: 'Ruffed grouse mid-drum upon a snow-dusted birch log, nodding to Ahkwesáhsne (“Land Where the Partridge Drums”).',
+      },
+      {
+        deckType: 'thousand-islands',
+        index: 1,
+        caption: 'Thousand Islands · Standard 52 · Le Passeur du Pont de Glace',
+        note: 'Winter ice-bridge punt runner crossing the frozen St. Lawrence channel between Cape Vincent and Île Wolfe with mail and lantern.',
+      },
+      {
+        deckType: 'thousand-islands',
+        index: 2,
+        caption: 'Thousand Islands · Standard 52 · La Loutre des Mille-Îles',
+        note: 'Northern river otter slipping between pink-granite shoals, red nun buoys, and weathered cedar boathouse pilings.',
       },
       {
         deckType: 'euchre',
@@ -923,6 +976,80 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
             card.numericValue >= 11
               ? `Monochrome woodcut portrait of ${getCardLore(card.id)?.character ?? card.name}.`
               : 'Struck in deep lampblack ink over birch-bark lenticel and mountain-ridge watermarks.',
+          ...withLore(card),
+        })),
+    }));
+
+    const thousandIslandsBack =
+      backs.find((b) => b.kind === 'back' && b.backId === 'thousand-islands') ?? backs[0];
+    const thousandIslandsSpotlight: ExhibitionItem[] = [
+      thousandIslandsBack,
+      ...[
+        findTi('Spades', 'A'),
+        findTi('Hearts', 'A'),
+        findTi('Clubs', 'A'),
+        findTi('Diamonds', 'A'),
+        findTi('Spades', '7'),
+        findTi('Diamonds', '9'),
+      ].map((card): ExhibitionItem => ({
+        kind: 'card',
+        id: card.id,
+        card,
+        sectionLabel: 'Thousand Islands · Standard 52 · River Atlas',
+        caption:
+          card.shortRank === 'A'
+            ? card.suit === 'Hearts' || card.suit === 'Diamonds'
+              ? 'Terracotta-red river-atlas Ace'
+              : 'Channel-indigo river-atlas Ace'
+            : 'Hydrographic chart pip study',
+        note:
+          card.id === 'ti-spades-a'
+            ? 'Verdigris steel suspension trusses arching above Wellesley Island and the Wolfe Island ferry crossing.'
+            : card.id === 'ti-hearts-a'
+            ? 'Crowned Great Blue Heron framed inside a terracotta-red heart amid pink-granite shore, cattails, and northern wild rice.'
+            : card.id === 'ti-clubs-a'
+            ? 'Weathered cedar Victorian boathouse, stone turret, and eastern white pines rising above calm St. Lawrence shoals.'
+            : card.id === 'ti-diamonds-a'
+            ? 'Fleur-de-lis antique-brass compass rose over a Wolfe Island & Lake Ontario gateway hydrographic chart and mahogany skiff.'
+            : 'Channel-indigo Spades & Clubs pair cleanly against terracotta-buoy-red Hearts & Diamonds over faint Wolfe Island bathymetric contours.',
+        ...withLore(card),
+      })),
+    ];
+
+    const thousandIslandsCourtsBySuit = frenchSuits.map((suit) => ({
+      suit,
+      items: thousandIslands
+        .filter((c) => c.suit === suit && c.numericValue >= 11)
+        .map((card): ExhibitionItem => ({
+          kind: 'card',
+          id: card.id,
+          card,
+          sectionLabel: `Thousand Islands · Standard 52 · ${suit} Court`,
+          caption: `${card.suit} Court · Freshwater river atlas`,
+          note: `St. Lawrence borderlands court plate for ${getCardLore(card.id)?.character ?? card.name}.`,
+          ...withLore(card),
+        })),
+    }));
+
+    const allThousandIslandsBySuit = frenchSuits.map((suit) => ({
+      suit,
+      items: thousandIslands
+        .filter((c) => c.suit === suit)
+        .map((card): ExhibitionItem => ({
+          kind: 'card',
+          id: card.id,
+          card,
+          sectionLabel: `Thousand Islands · Standard 52 · ${suit}`,
+          caption:
+            card.numericValue >= 11
+              ? `${suit} Court`
+              : card.suit === 'Hearts' || card.suit === 'Diamonds'
+              ? 'Terracotta-red chart pip plate'
+              : 'Channel-indigo chart pip plate',
+          note:
+            card.numericValue >= 11
+              ? `River-atlas portrait of ${getCardLore(card.id)?.character ?? card.name}.`
+              : 'Struck over faint Wolfe Island bathymetric contours, rhumb lines, and St. Lawrence channel soundings.',
           ...withLore(card),
         })),
     }));
@@ -1217,6 +1344,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
       uniqueFaces:
         standard.length +
         adirondack.length +
+        thousandIslands.length +
         euchre.length +
         spanish.length +
         tarot.length +
@@ -1225,6 +1353,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
       bespokeAces:
         standard.filter((c) => c.shortRank === 'A').length +
         adirondack.filter((c) => c.shortRank === 'A').length +
+        thousandIslands.filter((c) => c.shortRank === 'A').length +
         euchre.filter((c) => c.shortRank === 'A').length +
         spanish.filter((c) => c.numericValue === 1).length +
         tarotAces.length +
@@ -1232,6 +1361,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
       uniqueCourts:
         frenchCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
         adirondackCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
+        thousandIslandsCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
         euchreCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
         spanishCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
         tarotCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
@@ -1256,6 +1386,8 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
     registerCardItems(allStandardBySuit.flatMap((g) => g.items));
     registerCardItems(adirondackCourtsBySuit.flatMap((g) => g.items));
     registerCardItems(allAdirondackBySuit.flatMap((g) => g.items));
+    registerCardItems(thousandIslandsCourtsBySuit.flatMap((g) => g.items));
+    registerCardItems(allThousandIslandsBySuit.flatMap((g) => g.items));
     registerCardItems(euchreCourtsBySuit.flatMap((g) => g.items));
     registerCardItems(allEuchreBySuit.flatMap((g) => g.items));
     registerCardItems(spanishCourtsBySuit.flatMap((g) => g.items));
@@ -1280,6 +1412,9 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
       adirondackSpotlight,
       adirondackCourtsBySuit,
       allAdirondackBySuit,
+      thousandIslandsSpotlight,
+      thousandIslandsCourtsBySuit,
+      allThousandIslandsBySuit,
       euchreSpotlight,
       euchreCourtsBySuit,
       allEuchreBySuit,
@@ -1311,6 +1446,13 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         raw = showAllAdirondack
           ? archive.allAdirondackBySuit.flatMap((g) => g.items)
           : [...archive.adirondackSpotlight, ...archive.adirondackCourtsBySuit.flatMap((g) => g.items)];
+      } else if (activePlayingDeck === 'thousand-islands') {
+        raw = showAllThousandIslands
+          ? archive.allThousandIslandsBySuit.flatMap((g) => g.items)
+          : [
+              ...archive.thousandIslandsSpotlight,
+              ...archive.thousandIslandsCourtsBySuit.flatMap((g) => g.items),
+            ];
       } else if (activePlayingDeck === 'euchre') {
         raw = showAllEuchre
           ? archive.allEuchreBySuit.flatMap((g) => g.items)
@@ -1345,6 +1487,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         ...archive.jokers,
         ...archive.standardSpotlight,
         ...archive.adirondackSpotlight,
+        ...archive.thousandIslandsSpotlight,
         ...archive.euchreSpotlight,
         ...archive.spanishSpotlight,
         ...archive.majorArcana,
@@ -1364,6 +1507,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
     archive,
     showAllStandard,
     showAllAdirondack,
+    showAllThousandIslands,
     showAllEuchre,
     showAllSpanish,
     showAllTarotMinor,
@@ -1405,12 +1549,12 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
 
     return {
       backs: [
-        pickBack('ziggurat'),
+        pickBack('thousand-islands'),
         pickBack('adirondack'),
         pickBack('armillary'),
       ].filter((x): x is ExhibitionItem => Boolean(x)),
       playing: [
-        pickCard('std-spades-k'),
+        pickCard('ti-spades-a'),
         pickCard('adk-spades-a'),
         pickCard('esp-oros-12'),
       ].filter((x): x is ExhibitionItem => Boolean(x)),
@@ -1421,7 +1565,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
       ].filter((x): x is ExhibitionItem => Boolean(x)),
       curations: [
         pickCard('euc-hearts-q'),
-        pickCard('joker-adirondack-grand'),
+        pickCard('joker-adirondack-1'),
         pickCard('thoth-major-0'),
       ].filter((x): x is ExhibitionItem => Boolean(x)),
     };
@@ -1801,7 +1945,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                         Card Backs &amp; Parlor Jokers
                       </h3>
                       <p className="text-xs sm:text-[13.5px] leading-relaxed text-[#C4BAA8]">
-                        Six native edition backs, eleven alternate parlor press variants, and twelve bespoke deck-specific Jokers.
+                        Seven native edition backs, eleven alternate parlor press variants, and fourteen bespoke deck-specific Jokers.
                       </p>
                       <p className="font-mono text-[11px] tracking-[0.04em] text-[#9E9484] tabular-nums">
                         {archive.backs.length} card backs · {archive.jokers.length} Jokers
@@ -1827,7 +1971,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                   </div>
                   <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#C89B54]/14 pt-4">
                     <span className="font-mono text-[10.5px] text-[#9E9484]">
-                      Snowshoe &amp; Birch · Draftsman’s Ziggurat · Armillary
+                      Heron &amp; Span · Snowshoe &amp; Birch · Armillary
                     </span>
                     <button
                       type="button"
@@ -1852,10 +1996,10 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                         Playing Card Editions
                       </h3>
                       <p className="text-xs sm:text-[13.5px] leading-relaxed text-[#C4BAA8]">
-                        Four distinct parlor and regional editions—each housed in its own focused viewing room with courts, Aces, and full-deck plates.
+                        Five distinct parlor and regional editions—each housed in its own focused viewing room with courts, Aces, and full-deck plates.
                       </p>
                       <p className="font-mono text-[11px] tracking-[0.04em] text-[#9E9484] tabular-nums">
-                        4 editions · 176 unique faces · 48 courts
+                        5 editions · 228 unique faces · 60 courts
                       </p>
                     </div>
                     <div
@@ -2597,12 +2741,149 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         </section>
         )}
 
-        {/* WING II · ROOM C: Victorian · Euchre 24 */}
+        {/* WING II · ROOM C: Thousand Islands · Standard 52 (Freshwater River-Atlas Lithograph Edition) */}
+        {activeWing === 'playing' && activePlayingDeck === 'thousand-islands' && (
+        <section className="pb-16">
+          <SectionHeader
+            id="chapter-thousand-islands"
+            chapterNum="Wing II · Room III"
+            title="Thousand Islands"
+            formatSubtitle="Standard 52"
+            cycleTitle={DECK_LORE_META['thousand-islands'].cycleTitle}
+            meta="52 cards · River-atlas stone lithograph · 4 Aces · 12 courts · 2 Jokers"
+            description="A weathered freshwater river-atlas edition celebrating Les Mille-Îles and the upper St. Lawrence borderlands from Wolfe Island and Cape Vincent through Clayton, Alexandria Bay, Gananoque, and Brockville. Faint bathymetric contours, rhumb lines, and channel soundings underlie channel-indigo Spades and Clubs paired with terracotta-buoy-red Hearts and Diamonds."
+          />
+
+          <div className="mt-10">
+            <h3 className="font-display text-lg font-medium text-[#EFE6D2]">
+              Heron &amp; Span Back, River-Atlas Aces &amp; Hydrographic Chart Pips
+            </h3>
+            <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-9 sm:grid-cols-4 lg:grid-cols-7">
+              {archive.thousandIslandsSpotlight.map((item, idx) => (
+                <GalleryCardTile
+                  key={item.id}
+                  item={item}
+                  onInspect={(it) => openInspect(it)}
+                  plateNumber={idx === 0 ? 'TI · BK' : `TI · ${String(idx).padStart(2, '0')}`}
+                  title={item.kind === 'back' ? item.title : item.card.name}
+                  subtitle={item.kind === 'back' ? 'Thousand Islands · Standard 52 Back' : 'River Atlas'}
+                  inspectLabel={
+                    item.kind === 'back'
+                      ? `Inspect ${item.title} card back (Thousand Islands · Standard 52)`
+                      : `Inspect ${item.card.name} (Thousand Islands · Standard 52)`
+                  }
+                  compact
+                />
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-14 space-y-12">
+            <h3 className="font-display text-lg font-medium text-[#EFE6D2]">
+              Les Mille-Îles Court — Ferrymen, Naturalists, Keepers &amp; River Cartographers
+            </h3>
+            <div className="grid grid-cols-1 gap-10 xl:grid-cols-2">
+              {archive.thousandIslandsCourtsBySuit.map((group) => (
+                <div key={group.suit} className="border-t border-[#FAF5E8]/12 pt-5">
+                  <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2.5">
+                      <span className="inline-flex h-6 w-6 items-center justify-center rounded-[4px] bg-[#F4EDE0] p-0.5 shrink-0">
+                        <ThousandIslandsSuitGlyph suit={group.suit} className="h-4.5 w-4.5" />
+                      </span>
+                      <h4 className="font-display text-base font-medium text-[#F5EFE2]">
+                        {group.suit}
+                        <span className="font-display italic text-[13px] font-normal text-[#C8A86C]">
+                          {' — '}
+                          {DECK_LORE_META['thousand-islands'].suitSubtitles[group.suit]}
+                        </span>
+                      </h4>
+                    </div>
+                    <span className="font-mono text-[11px] text-[#A9A091] shrink-0">
+                      {group.suit === 'Hearts' || group.suit === 'Diamonds'
+                        ? 'Terracotta red · J · Q · K'
+                        : 'Channel indigo · J · Q · K'}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 sm:gap-4">
+                    {group.items.map((item, idx) => (
+                      <div key={item.id} className={idx === 2 ? 'col-span-2 flex justify-center sm:col-span-1 sm:block' : ''}>
+                        <GalleryCardTile
+                          item={item}
+                          onInspect={(it) => openInspect(it)}
+                          title={item.kind === 'card' ? item.card.name.replace(` of ${group.suit}`, '') : ''}
+                          subtitle={item.kind === 'card' ? item.character : undefined}
+                          inspectLabel={
+                            item.kind === 'card'
+                              ? `Inspect ${item.card.name}${item.character ? ` — ${item.character}` : ''} (Thousand Islands)`
+                              : undefined
+                          }
+                          compact
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-12 border-t border-[#FAF5E8]/10 pt-7">
+            <button
+              type="button"
+              onClick={() => setShowAllThousandIslands((v) => !v)}
+              aria-expanded={showAllThousandIslands}
+              className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-[#C89B54]/45 bg-[#C89B54]/10 px-5 py-2 text-xs sm:text-sm font-medium text-[#F3D89A] hover:bg-[#C89B54]/20 transition-colors"
+            >
+              {showAllThousandIslands ? 'Hide Full 52-Card Plate' : 'Show All 52 Thousand Islands Cards'}
+            </button>
+            {showAllThousandIslands && (
+              <div className="mt-10 space-y-12">
+                {archive.allThousandIslandsBySuit.map((group) => (
+                  <div key={group.suit}>
+                    <div className="mb-5 flex items-center gap-2.5 border-b border-[#FAF5E8]/10 pb-2">
+                      <span className="inline-flex h-6 w-6 items-center justify-center rounded-[4px] bg-[#F4EDE0] p-0.5 shrink-0">
+                        <ThousandIslandsSuitGlyph suit={group.suit} className="h-4.5 w-4.5" />
+                      </span>
+                      <h4 className="font-display text-base font-medium text-[#F5EFE2]">
+                        All 13 {group.suit}
+                      </h4>
+                    </div>
+                    <div className="grid grid-cols-2 gap-x-3 gap-y-7 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-7">
+                      {group.items.map((item) => (
+                        <GalleryCardTile
+                          key={`full-${item.id}`}
+                          item={item}
+                          onInspect={(it) =>
+                            openInspect(
+                              it,
+                              archive.allThousandIslandsBySuit.flatMap((g) => g.items)
+                            )
+                          }
+                          title={item.kind === 'card' ? item.card.shortRank : ''}
+                          subtitle={item.kind === 'card' ? item.card.name : ''}
+                          inspectLabel={
+                            item.kind === 'card'
+                              ? `Inspect ${item.card.name} (Thousand Islands full deck)`
+                              : undefined
+                          }
+                          compact
+                        />
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
+        )}
+
+        {/* WING II · ROOM D: Victorian · Euchre 24 */}
         {activeWing === 'playing' && activePlayingDeck === 'euchre' && (
         <section className="pb-16">
           <SectionHeader
             id="chapter-euchre"
-            chapterNum="Wing II · Room III"
+            chapterNum="Wing II · Room IV"
             title="Victorian"
             formatSubtitle="Euchre 24"
             cycleTitle={DECK_LORE_META.euchre.cycleTitle}
@@ -2731,12 +3012,12 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         </section>
         )}
 
-        {/* WING II · ROOM D: Spanish · Baraja 48 */}
+        {/* WING II · ROOM E: Spanish · Baraja 48 */}
         {activeWing === 'playing' && activePlayingDeck === 'spanish' && (
         <section className="pb-16">
           <SectionHeader
             id="chapter-spanish"
-            chapterNum="Wing II · Room IV"
+            chapterNum="Wing II · Room V"
             title="Spanish"
             formatSubtitle="Baraja 48"
             cycleTitle={DECK_LORE_META.spanish.cycleTitle}

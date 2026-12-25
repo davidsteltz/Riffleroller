@@ -1836,8 +1836,8 @@ export default function App() {
       : mode === 'truco'
         ? 'spanish'
         : mode === 'golf'
-          ? activeDeckType === 'adirondack'
-            ? 'adirondack'
+          ? activeDeckType === 'adirondack' || activeDeckType === 'thousand-islands'
+            ? activeDeckType
             : 'standard'
           : activeDeckType;
   const effectiveTableTheme = resolveTableThemeForDeck(
@@ -1858,7 +1858,9 @@ export default function App() {
       : mode === 'golf'
         ? activeDeckType === 'adirondack'
           ? '9-Card Golf · Adirondack (Standard 52)'
-          : '9-Card Golf · French (Standard 52)'
+          : activeDeckType === 'thousand-islands'
+            ? '9-Card Golf · Thousand Islands (Standard 52)'
+            : '9-Card Golf · French (Standard 52)'
         : mode === 'euchre'
           ? 'Euchre · 4-Seat'
           : mode === 'truco'
@@ -2139,7 +2141,11 @@ export default function App() {
               <GolfTable
                 isActive={route === 'table' && mode === 'golf'}
                 tableTheme={effectiveTableTheme}
-                cardEdition={activeDeckType === 'adirondack' ? 'adirondack' : 'standard'}
+                cardEdition={
+                  activeDeckType === 'adirondack' || activeDeckType === 'thousand-islands'
+                    ? activeDeckType
+                    : 'standard'
+                }
                 parlorIdentity={parlorIdentity}
                 liveRoomCode={liveGolfRoomCode}
                 liveRoom={liveGolfRoom}

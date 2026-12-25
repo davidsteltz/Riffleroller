@@ -1240,7 +1240,12 @@ export function getMarkedHands(deckFilter: DeckType | 'all' = 'all'): MarkedHand
  */
 export function isCourtCard(card: PlayingCard): boolean {
   if (card.isJoker || card.isMajorArcana) return false;
-  if (card.deckType === 'standard' || card.deckType === 'adirondack' || card.deckType === 'euchre') {
+  if (
+    card.deckType === 'standard' ||
+    card.deckType === 'adirondack' ||
+    card.deckType === 'thousand-islands' ||
+    card.deckType === 'euchre'
+  ) {
     return card.numericValue >= 11 && card.numericValue <= 13;
   }
   if (card.deckType === 'spanish') {

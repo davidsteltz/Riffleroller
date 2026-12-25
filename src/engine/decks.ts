@@ -1,4 +1,4 @@
-export type DeckType = 'standard' | 'adirondack' | 'spanish' | 'tarot' | 'thoth' | 'euchre';
+export type DeckType = 'standard' | 'adirondack' | 'thousand-islands' | 'spanish' | 'tarot' | 'thoth' | 'euchre';
 
 export function isTarotDeck(deckType: DeckType): boolean {
   return deckType === 'tarot' || deckType === 'thoth';
@@ -161,7 +161,7 @@ export interface DeckDefinition {
   fullLabel: string;
   cardCount: number;
   subtitle: string;
-  backStyle: 'filigree' | 'adirondack' | 'tarot' | 'thoth' | 'spanish' | 'euchre';
+  backStyle: 'filigree' | 'adirondack' | 'thousand-islands' | 'tarot' | 'thoth' | 'spanish' | 'euchre';
   supportsReversal: boolean;
 }
 
@@ -184,6 +184,16 @@ export const DECK_DEFINITIONS: DeckDefinition[] = [
     cardCount: 52,
     subtitle: 'Standard 52 · Charcoal & ink monochrome · High Peaks & woods',
     backStyle: 'adirondack',
+    supportsReversal: false,
+  },
+  {
+    id: 'thousand-islands',
+    label: 'Thousand Islands',
+    formatSubtitle: 'Standard 52',
+    fullLabel: 'Thousand Islands · Standard 52',
+    cardCount: 52,
+    subtitle: 'Standard 52 · Freshwater river-atlas lithograph · Les Mille-Îles',
+    backStyle: 'thousand-islands',
     supportsReversal: false,
   },
   {
@@ -477,6 +487,26 @@ export function createDeck(deckType: DeckType, jokerCount = 0): PlayingCard[] {
           suit: suit.name,
           suitSymbol: suit.symbol,
           colorTone: 'dark',
+          numericValue: rank.value,
+        });
+      }
+    }
+    return withJokers(cards);
+  }
+
+  if (deckType === 'thousand-islands') {
+    const cards: PlayingCard[] = [];
+    for (const suit of STANDARD_SUITS) {
+      const isRedSuit = suit.name === 'Hearts' || suit.name === 'Diamonds';
+      for (const rank of STANDARD_RANKS) {
+        cards.push({
+          id: `ti-${suit.name.toLowerCase()}-${rank.short.toLowerCase()}`,
+          deckType: 'thousand-islands',
+          name: `${rank.label} of ${suit.name}`,
+          shortRank: rank.short,
+          suit: suit.name,
+          suitSymbol: suit.symbol,
+          colorTone: isRedSuit ? 'red' : 'indigo',
           numericValue: rank.value,
         });
       }

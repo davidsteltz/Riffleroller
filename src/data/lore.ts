@@ -33,6 +33,15 @@ export const DECK_LORE_META: Record<
       Diamonds: 'Rivers, Ice & Angling',
     },
   },
+  'thousand-islands': {
+    cycleTitle: 'Les Mille-Îles · Atlas du Fleuve Saint-Laurent',
+    suitSubtitles: {
+      Spades: 'Pique · Spans & Crossings',
+      Hearts: 'Cœur · Great Blue Heron & Marsh',
+      Clubs: 'Trèfle · Granite, Pines & Boathouses',
+      Diamonds: 'Carreau · Channel, Charts & Rivercraft',
+    },
+  },
   euchre: {
     cycleTitle: 'The Stolen Hour',
     suitSubtitles: {
@@ -84,6 +93,8 @@ export const BACK_LORE: Record<DeckType, string> = {
   standard: 'Trace either vine far enough and your thumb comes back damp with river ink.',
   adirondack:
     'Turn the print halfway round: paddle answers paddle, snowshoe mirrors snowshoe, and horizontal birch lenticels hold the quiet winter trail.',
+  'thousand-islands':
+    'Turn the river plate halfway round: twin Great Blue Herons mirror above the parabolic suspension span while St. Lawrence compass rays hold the channel true.',
   spanish: 'A mason hid a narrow road in the crimson tiles. Walk it barefoot at dusk.',
   tarot: 'The heavens as charted from the bottom of an unmapped well.',
   thoth: 'Two mirrored sun-dials locked along one axis; turn it half a circle and noon answers noon.',
@@ -515,6 +526,85 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
   'adk-diamonds-k': {
     character: 'Surveyor of Kayaderosseras',
     lore: 'Kayaderosseras derives from Kanien’kehá:ka roots meaning “country of the lake of the crooked stream.” Armed with pocket compass and hemlock staff, 19th-century winter surveyors walked frozen meanders under hanging ice.',
+  },
+
+  // ── Thousand Islands · Standard 52 (Freshwater River-Atlas Lithograph) ───
+  // French suit heritage meeting Les Mille-Îles / Fleuve Saint-Laurent / Manitowanna
+  'joker-thousand-islands-1': {
+    character: 'Le Passeur du Pont de Glace',
+    lore: 'When winter locks the Lake Ontario gateway between Cape Vincent and Île Wolfe, ice-bridge runners haul cedar punts fitted with iron sled shoes across the pressure cracks—carrying letters when ferries sleep.',
+  },
+  'joker-thousand-islands-2': {
+    character: 'La Loutre des Mille-Îles',
+    lore: 'Northern river otters slip between pink-granite shoals and cedar boathouse pilings from Gananoque to Alexandria Bay, surfacing beside red nun buoys with freshwater perch and quiet mischief.',
+  },
+
+  // Spades (Pique) — Spans & Crossings
+  'ti-spades-a': {
+    lore: 'Riveted steel suspension trusses arch in oxidized verdigris above Wellesley Island and Hill Island, binding the American and Canadian spans across deep St. Lawrence channel indigo.',
+  },
+  'ti-spades-j': {
+    character: 'Étienne Bélanger · Ferryman of Île Wolfe',
+    lore: 'Standing at the varnished mahogany helm between Cape Vincent and Marysville, the young Wolfe Island ferryman reads channel soundings through early morning mist while braided hawsers hum astern.',
+  },
+  'ti-spades-q': {
+    character: 'Céline Desmarais · Truss Draftswoman',
+    lore: 'Over copperplate blueprints of the International Span at Gananoque, she weighs parabolic cable sag and winter ice load with oxidized brass calipers and steady ink.',
+  },
+  'ti-spades-k': {
+    character: 'Capitaine Henri Lavoie · Pilot of Cataraqui',
+    lore: 'Seasoned in every eddy from Kingston’s old Cataraqui shore through the Brockville Narrows, he threads Seaway freighters and timber rafts cleanly past submerged pink-granite ledges.',
+  },
+
+  // Hearts (Cœur) — The Great Blue Heron & Marsh
+  'ti-hearts-a': {
+    lore: 'In Mohawk tradition the archipelago is Manitowanna—“Garden of the Great Spirit.” Here the Great Blue Heron reigns motionless among cattails, wild rice, and pink-granite shallows.',
+  },
+  'ti-hearts-j': {
+    character: 'Mathieu Gagnon · Marsh Naturalist',
+    lore: 'Poling a flat-bottomed punt along the sedge coves of Howe Island at first light, he logs painted turtles, circling osprey, and wild-rice beds on damp rag paper.',
+  },
+  'ti-hearts-q': {
+    character: 'Mireille Tremblay · Heron-Ward of Grindstone',
+    lore: 'Along the sheltered bays of Île aux Pierres à Meules (Grindstone Island), she keeps quiet watch over the slate-blue heron rookeries where driftwood gathers along granite shelves.',
+  },
+  'ti-hearts-k': {
+    character: 'Laurent Bouchard · Keeper of the Shallows',
+    lore: 'He knows every freshwater muskellunge drift and heron roost between Alexandria Bay and Wolfe Island’s southern bays, reading water depth solely by the shift from shale green to channel indigo.',
+  },
+
+  // Clubs (Trèfle) — Granite, Pines & Boathouses
+  'ti-clubs-a': {
+    lore: 'An aged-cedar Victorian boathouse and stone island turret anchored onto pink-granite shoals, framed by windswept eastern white pines and a single glowing dock lantern.',
+  },
+  'ti-clubs-j': {
+    character: 'Olivier Paquette · Lantern-Keeper of Clayton',
+    lore: 'At dusk he walks the arched timber footbridges and cedar slips of Clayton’s granite islets, trimming brass oil wicks so late skiffs find the leeward channel safely.',
+  },
+  'ti-clubs-q': {
+    character: 'Solange Moreau · Steward of the Stone Turret',
+    lore: 'From a shingled verandah overhanging sheer pink granite, she keeps cedar shutters latched against autumn squalls while eastern white pines bend over the narrows.',
+  },
+  'ti-clubs-k': {
+    character: 'Gaspard Roy · Timber-Wright of Wellesley',
+    lore: 'With cedar mallets and iron pins he builds cribbed docks and peaked boathouse trusses engineered to hold square through fifty spring St. Lawrence ice breakups.',
+  },
+
+  // Diamonds (Carreau) — Channel, Charts & Rivercraft
+  'ti-diamonds-a': {
+    lore: 'A fleur-de-lis antique brass compass rose laid across the hydrographic chart of Île Wolfe, Grindstone, and Wellesley—measuring the freshwater gateway where Lake Ontario becomes the St. Lawrence.',
+  },
+  'ti-diamonds-j': {
+    character: 'Benoît Lefebvre · Skiff Builder of Clayton',
+    lore: 'He planes double-ended St. Lawrence skiffs and varnished mahogany runabouts whose balanced sheer tracks dead straight under hand-carved guide paddles without a rudder.',
+  },
+  'ti-diamonds-q': {
+    character: 'Delphine Vasseur · River Cartographer',
+    lore: 'Walking brass dividers from Tibbetts Point to Rock Island Light, she inks bathymetric soundings, rhumb lines, and hidden shoal contours onto matte cotton-rag charts.',
+  },
+  'ti-diamonds-k': {
+    character: 'Armand Couture · Channel Master of Cape Vincent',
+    lore: 'Where the great lake narrows past Wolfe Island’s shoals, he commands mahogany launches and braided ferry hawsers—charting every fresh river bend by brass compass and lead line.',
   },
 };
 
