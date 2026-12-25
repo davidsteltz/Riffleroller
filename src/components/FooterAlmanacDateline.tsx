@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { formatAlmanacDates } from '../engine/vignettePress';
+import { formatAlmanacDates, type BroadsideAlmanacDates } from '../engine/vignettePress';
 
 interface FooterAlmanacDatelineProps {
   onOpenTodayBroadside: () => void;
@@ -38,16 +38,91 @@ function compactChinese(chinese: string): string {
 
 export function getCompactAlmanacParts(dateInput: Date = new Date()) {
   const dates = formatAlmanacDates(dateInput);
-  const fullLine = [dates.gregorian, dates.hebrew, dates.chinese]
-    .filter(Boolean)
-    .join(' · ');
+  const hebrewIsNative = Boolean(dates.hebrewCompact);
+  const chineseIsNative = Boolean(dates.chineseCompact);
   return {
     gregorian: abbreviateMonth(dates.gregorian),
-    hebrew: compactHebrew(dates.hebrew),
-    chinese: compactChinese(dates.chinese),
-    fullLine,
+    hebrew: dates.hebrewCompact || compactHebrew(dates.hebrew),
+    hebrewEnglish: dates.hebrew,
+    hebrewIsNative,
+    chinese: dates.chineseCompact || compactChinese(dates.chinese),
+    chineseEnglish: dates.chinese,
+    chineseIsNative,
+    fullLine: dates.line,
   };
 }
+
+interface AlmanacDatesDisplayProps {
+  dates: BroadsideAlmanacDates;
+  separatorClassName?: string;
+  parenClassName?: string;
+  itemClassName?: string;
+}
+
+/**
+ * Renders full tri-calendar dates with native Hebrew and Traditional Chinese
+ * scripts leading and concise English readings in parentheses.
+ */
+export const AlmanacDatesDisplay: React.FC<AlmanacDatesDisplayProps> = ({
+  dates,
+  separatorClassName = 'text-[#8A682D]/60',
+  parenClassName = 'opacity-75 tracking-[0.04em]',
+  itemClassName = '',
+}) => (
+  <>
+    <span title="Gregorian calendar" className={`whitespace-nowrap ${itemClassName}`}>
+      {dates.gregorian}
+    </span>
+    {(dates.hebrewNative || dates.hebrew) && (
+      <>
+        <span aria-hidden="true" className={separatorClassName}>·</span>
+        <span
+          title={dates.hebrew ? `Hebrew lunisolar calendar (${dates.hebrew})` : 'Hebrew lunisolar calendar'}
+          className={`inline-flex items-baseline gap-1 whitespace-nowrap ${itemClassName}`}
+        >
+          {dates.hebrewNative ? (
+            <>
+              <bdi dir="rtl" lang="he" className="font-hebrew">
+                {dates.hebrewNative}
+              </bdi>
+              {dates.hebrew && (
+                <span className={parenClassName}>({dates.hebrew})</span>
+              )}
+            </>
+          ) : (
+            dates.hebrew
+          )}
+        </span>
+      </>
+    )}
+    {(dates.chineseNative || dates.chinese) && (
+      <>
+        <span aria-hidden="true" className={separatorClassName}>·</span>
+        <span
+          title={
+            dates.chinese
+              ? `Traditional Chinese lunisolar calendar (${dates.chinese})`
+              : 'Traditional Chinese lunisolar calendar'
+          }
+          className={`inline-flex items-baseline gap-1 whitespace-nowrap ${itemClassName}`}
+        >
+          {dates.chineseNative ? (
+            <>
+              <span lang="zh-Hant" className="font-cjk">
+                {dates.chineseNative}
+              </span>
+              {dates.chinese && (
+                <span className={parenClassName}>({dates.chinese})</span>
+              )}
+            </>
+          ) : (
+            dates.chinese
+          )}
+        </span>
+      </>
+    )}
+  </>
+);
 
 /**
  * Quiet editorial tri-calendar dateline (Gregorian · Hebrew · Chinese lunisolar)
@@ -61,11 +136,10 @@ export const FooterAlmanacDateline: React.FC<FooterAlmanacDatelineProps> = ({
   const dates = useMemo(() => formatAlmanacDates(new Date()), []);
   const compact = useMemo(() => getCompactAlmanacParts(new Date()), []);
 
-  const gregorianText = variant === 'compact' ? compact.gregorian : dates.gregorian;
-  const hebrewText = variant === 'compact' ? compact.hebrew : dates.hebrew;
-  const chineseText = variant === 'compact' ? compact.chinese : dates.chinese;
   const fullLine = compact.fullLine;
   const accessibleLabel = `Today's broadside — ${fullLine}`;
+  const underlineClass =
+    'decoration-[#C89B54]/50 underline-offset-4 group-hover/almanac:underline whitespace-nowrap';
 
   return (
     <a
@@ -79,23 +153,40 @@ export const FooterAlmanacDateline: React.FC<FooterAlmanacDatelineProps> = ({
       aria-label={accessibleLabel}
       className={`group/almanac inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 rounded-sm font-mono text-[10.5px] tracking-[0.07em] text-[#A8A090] transition-colors duration-200 hover:text-[#E6C580] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54]/70 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent ${className}`}
     >
-      <span className="decoration-[#C89B54]/50 underline-offset-4 group-hover/almanac:underline whitespace-nowrap">
-        {gregorianText}
-      </span>
-      {hebrewText && (
+      {variant === 'full' ? (
+        <AlmanacDatesDisplay
+          dates={dates}
+          separatorClassName="text-[#C89B54]/45"
+          parenClassName="opacity-70 tracking-[0.03em]"
+          itemClassName="decoration-[#C89B54]/50 underline-offset-4 group-hover/almanac:underline"
+        />
+      ) : (
         <>
-          <span aria-hidden="true" className="text-[#C89B54]/45">·</span>
-          <span className="decoration-[#C89B54]/50 underline-offset-4 group-hover/almanac:underline whitespace-nowrap">
-            {hebrewText}
-          </span>
-        </>
-      )}
-      {chineseText && (
-        <>
-          <span aria-hidden="true" className="text-[#C89B54]/45">·</span>
-          <span className="decoration-[#C89B54]/50 underline-offset-4 group-hover/almanac:underline whitespace-nowrap">
-            {chineseText}
-          </span>
+          <span className={underlineClass}>{compact.gregorian}</span>
+          {compact.hebrew && (
+            <>
+              <span aria-hidden="true" className="text-[#C89B54]/45">·</span>
+              {compact.hebrewIsNative ? (
+                <bdi dir="rtl" lang="he" className={`font-hebrew ${underlineClass}`}>
+                  {compact.hebrew}
+                </bdi>
+              ) : (
+                <span className={underlineClass}>{compact.hebrew}</span>
+              )}
+            </>
+          )}
+          {compact.chinese && (
+            <>
+              <span aria-hidden="true" className="text-[#C89B54]/45">·</span>
+              {compact.chineseIsNative ? (
+                <span lang="zh-Hant" className={`font-cjk ${underlineClass}`}>
+                  {compact.chinese}
+                </span>
+              ) : (
+                <span className={underlineClass}>{compact.chinese}</span>
+              )}
+            </>
+          )}
         </>
       )}
     </a>

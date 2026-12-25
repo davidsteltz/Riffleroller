@@ -72,7 +72,15 @@ describe('vignettePress narrative grammar', () => {
     assert.equal(WITNESS_TONES.length, 6);
     assert.equal(a.almanacDates.gregorian, 'December 22, 2026');
     assert.equal(a.almanacDates.hebrew, '12 Tevet 5787');
+    assert.equal(a.almanacDates.hebrewNative, 'י״ב טבת תשפ״ז');
+    assert.equal(a.almanacDates.hebrewCompact, 'י״ב טבת');
     assert.equal(a.almanacDates.chinese, '11th Month 14, Bing-Wu');
+    assert.equal(a.almanacDates.chineseNative, '丙午年十一月十四');
+    assert.equal(a.almanacDates.chineseCompact, '丙午 十一月十四');
+    assert.equal(
+      a.almanacDates.line,
+      'December 22, 2026 · י״ב טבת תשפ״ז (12 Tevet 5787) · 丙午年十一月十四 (11th Month 14, Bing-Wu)'
+    );
     assert.equal(a.vignette.almanacDates?.line, a.almanacDates.line);
     assert.ok(formatBroadsidePlainText(a.vignette).includes(a.almanacDates.line));
   });
@@ -81,11 +89,33 @@ describe('vignettePress narrative grammar', () => {
     const leapDate = formatAlmanacDates(new Date(2025, 6, 30));
     assert.equal(leapDate.gregorian, 'July 30, 2025');
     assert.equal(leapDate.hebrew, '5 Av 5785');
+    assert.equal(leapDate.hebrewNative, 'ה׳ אב תשפ״ה');
+    assert.equal(leapDate.hebrewCompact, 'ה׳ אב');
     assert.equal(leapDate.chinese, 'Leap 6th Month 6, Yi-Si');
+    assert.equal(leapDate.chineseNative, '乙巳年閏六月初六');
+    assert.equal(leapDate.chineseCompact, '乙巳 閏六月初六');
 
     const janFirst = formatAlmanacDates(new Date(2026, 0, 1));
     assert.equal(janFirst.hebrew, '12 Tevet 5786');
+    assert.equal(janFirst.hebrewNative, 'י״ב טבת תשפ״ו');
     assert.equal(janFirst.chinese, '11th Month 13, Yi-Si');
+    assert.equal(janFirst.chineseNative, '乙巳年十一月十三');
+
+    // Gematria special cases: 15 (ט״ו) and 16 (ט״ז), single-digit geresh (׳), twenties (כ׳ / 廿)
+    const tevet15 = formatAlmanacDates(new Date(2026, 11, 25));
+    assert.equal(tevet15.hebrew, '15 Tevet 5787');
+    assert.equal(tevet15.hebrewNative, 'ט״ו טבת תשפ״ז');
+    assert.equal(tevet15.chineseNative, '丙午年十一月十七');
+
+    const tevet16 = formatAlmanacDates(new Date(2026, 11, 26));
+    assert.equal(tevet16.hebrew, '16 Tevet 5787');
+    assert.equal(tevet16.hebrewNative, 'ט״ז טבת תשפ״ז');
+    assert.equal(tevet16.chineseNative, '丙午年十一月十八');
+
+    const tevet20 = formatAlmanacDates(new Date(2026, 11, 30));
+    assert.equal(tevet20.hebrew, '20 Tevet 5787');
+    assert.equal(tevet20.hebrewNative, 'כ׳ טבת תשפ״ז');
+    assert.equal(tevet20.chineseNative, '丙午年十一月廿二');
 
     // Re-generating with dateKey preserves almanac dates when switching tone
     const picked = [
@@ -99,7 +129,9 @@ describe('vignettePress narrative grammar', () => {
       toneId: 'wry',
     });
     assert.equal(retoned.almanacDates?.hebrew, '12 Tevet 5787');
+    assert.equal(retoned.almanacDates?.hebrewNative, 'י״ב טבת תשפ״ז');
     assert.equal(retoned.almanacDates?.chinese, '11th Month 14, Bing-Wu');
+    assert.equal(retoned.almanacDates?.chineseNative, '丙午年十一月十四');
   });
 
   it('stitches fragments cleanly without colon splices, abrupt perspective jumps, or repeated reversals', () => {

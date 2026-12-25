@@ -38,7 +38,11 @@ import { RifflerollerWordmark } from './RifflerollerWordmark';
 import { EXHIBITION_WALKS } from '../data/exhibitions';
 import { generateDailyBroadside } from '../engine/vignettePress';
 import { AlmanacWatermark } from './AlmanacWatermark';
-import { FooterAlmanacDateline, FooterImprint } from './FooterAlmanacDateline';
+import {
+  AlmanacDatesDisplay,
+  FooterAlmanacDateline,
+  FooterImprint,
+} from './FooterAlmanacDateline';
 import { ImageLoadingContext } from './ImageLoadingContext';
 import type { ParlorUserIdentity } from '../engine/parlorAuth';
 
@@ -1367,19 +1371,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                     data-testid="daily-almanac-dateline"
                     className="flex flex-wrap items-center justify-center lg:justify-start gap-x-2 gap-y-0.5 font-mono text-[10.5px] tracking-[0.09em] text-[#6A5026]"
                   >
-                    <span title="Gregorian calendar">{dailyBroadside.almanacDates.gregorian}</span>
-                    {dailyBroadside.almanacDates.hebrew && (
-                      <>
-                        <span aria-hidden="true" className="text-[#8A682D]/60">·</span>
-                        <span title="Hebrew lunisolar calendar">{dailyBroadside.almanacDates.hebrew}</span>
-                      </>
-                    )}
-                    {dailyBroadside.almanacDates.chinese && (
-                      <>
-                        <span aria-hidden="true" className="text-[#8A682D]/60">·</span>
-                        <span title="Traditional Chinese lunisolar calendar">{dailyBroadside.almanacDates.chinese}</span>
-                      </>
-                    )}
+                    <AlmanacDatesDisplay dates={dailyBroadside.almanacDates} />
                   </p>
                 </div>
                 <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#1A130D]">

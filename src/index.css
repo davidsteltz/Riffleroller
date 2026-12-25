@@ -4,6 +4,26 @@
   --font-display: "Fraunces", Georgia, serif;
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-hebrew: "Frank Ruhl Libre", "Times New Roman", serif;
+  --font-cjk: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+}
+
+@layer utilities {
+  .font-hebrew {
+    font-family: var(--font-hebrew);
+    font-size: 1.14em;
+    line-height: 1;
+    letter-spacing: 0;
+    font-weight: 500;
+  }
+
+  .font-cjk {
+    font-family: var(--font-cjk);
+    font-size: 1.07em;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    font-weight: 500;
+  }
 }
 
 @layer base {

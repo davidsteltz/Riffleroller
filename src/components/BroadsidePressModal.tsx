@@ -27,6 +27,7 @@ import {
   type SavedChapbookEntry,
   type WitnessToneId,
 } from '../engine/vignettePress';
+import { AlmanacDatesDisplay } from './FooterAlmanacDateline';
 import {
   PARLOR_CHAPBOOK_SYNC_EVENT,
   syncChapbookToCloud,
@@ -604,19 +605,7 @@ export const BroadsidePressModal: React.FC<BroadsidePressModalProps> = ({
                       data-testid="broadside-almanac-dateline"
                       className="mt-1.5 flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 font-mono text-[10.5px] tracking-[0.1em] text-[#6A5026]"
                     >
-                      <span title="Gregorian calendar">{vignette.almanacDates.gregorian}</span>
-                      {vignette.almanacDates.hebrew && (
-                        <>
-                          <span aria-hidden="true" className="text-[#8A682D]/60">·</span>
-                          <span title="Hebrew lunisolar calendar">{vignette.almanacDates.hebrew}</span>
-                        </>
-                      )}
-                      {vignette.almanacDates.chinese && (
-                        <>
-                          <span aria-hidden="true" className="text-[#8A682D]/60">·</span>
-                          <span title="Traditional Chinese lunisolar calendar">{vignette.almanacDates.chinese}</span>
-                        </>
-                      )}
+                      <AlmanacDatesDisplay dates={vignette.almanacDates} />
                     </p>
                   )}
                   <h2 className="mt-2 font-display text-2xl sm:text-4xl font-semibold tracking-[-0.01em] text-[#1A130D]">

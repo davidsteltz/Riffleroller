@@ -711,13 +711,32 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
                         {almanac.hebrew && (
                           <>
                             <span aria-hidden="true" className="text-[#C89B54]/60">·</span>
-                            <span>{almanac.hebrew}</span>
+                            {almanac.hebrewIsNative ? (
+                              <bdi
+                                dir="rtl"
+                                lang="he"
+                                className="font-hebrew whitespace-nowrap"
+                              >
+                                {almanac.hebrew}
+                              </bdi>
+                            ) : (
+                              <span>{almanac.hebrew}</span>
+                            )}
                           </>
                         )}
                         {almanac.chinese && (
                           <>
                             <span aria-hidden="true" className="text-[#C89B54]/60">·</span>
-                            <span>{almanac.chinese}</span>
+                            {almanac.chineseIsNative ? (
+                              <span
+                                lang="zh-Hant"
+                                className="font-cjk whitespace-nowrap"
+                              >
+                                {almanac.chinese}
+                              </span>
+                            ) : (
+                              <span>{almanac.chinese}</span>
+                            )}
                           </>
                         )}
                       </span>

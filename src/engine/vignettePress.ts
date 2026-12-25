@@ -138,7 +138,11 @@ export interface BroadsideJokerNote {
 export interface BroadsideAlmanacDates {
   gregorian: string;
   hebrew: string;
+  hebrewNative: string;
+  hebrewCompact: string;
   chinese: string;
+  chineseNative: string;
+  chineseCompact: string;
   line: string;
 }
 
@@ -672,6 +676,109 @@ const EARTHLY_BRANCHES = [
   'Hai',
 ] as const;
 
+const HEAVENLY_STEMS_HANZI = ['甲', '乙', '丙', '丁', '戊', '己', '庚', '辛', '壬', '癸'] as const;
+const EARTHLY_BRANCHES_HANZI = [
+  '子',
+  '丑',
+  '寅',
+  '卯',
+  '辰',
+  '巳',
+  '午',
+  '未',
+  '申',
+  '酉',
+  '戌',
+  '亥',
+] as const;
+const CHINESE_MONTH_NAMES = [
+  '正月',
+  '二月',
+  '三月',
+  '四月',
+  '五月',
+  '六月',
+  '七月',
+  '八月',
+  '九月',
+  '十月',
+  '十一月',
+  '十二月',
+] as const;
+const CHINESE_ONES = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九'] as const;
+
+const HEBREW_MONTH_NAMES: Record<string, string> = {
+  tishri: 'תשרי',
+  tishrei: 'תשרי',
+  heshvan: 'חשוון',
+  cheshvan: 'חשוון',
+  kislev: 'כסלו',
+  tevet: 'טבת',
+  shevat: 'שבט',
+  adar: 'אדר',
+  'adar i': 'אדר א׳',
+  'adar ii': 'אדר ב׳',
+  nisan: 'ניסן',
+  iyar: 'אייר',
+  iyyar: 'אייר',
+  sivan: 'סיון',
+  tamuz: 'תמוז',
+  tammuz: 'תמוז',
+  av: 'אב',
+  elul: 'אלול',
+};
+
+const HEBREW_HUNDREDS = ['', 'ק', 'ר', 'ש', 'ת'] as const;
+const HEBREW_TENS = ['', 'י', 'כ', 'ל', 'מ', 'נ', 'ס', 'ע', 'פ', 'צ'] as const;
+const HEBREW_ONES = ['', 'א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ז', 'ח', 'ט'] as const;
+const HEBREW_GERESH = '׳';
+const HEBREW_GERSHAYIM = '״';
+
+/** Formats a positive integer (day 1–30 or calendar year mod 1000) in traditional Hebrew gematria. */
+export function formatHebrewGematria(num: number): string {
+  let n = Math.floor(Math.abs(num));
+  if (n === 0) return '';
+  if (n >= 1000) n %= 1000;
+
+  const letters: string[] = [];
+  while (n >= 400) {
+    letters.push('ת');
+    n -= 400;
+  }
+  const h = Math.floor(n / 100);
+  if (h > 0) {
+    letters.push(HEBREW_HUNDREDS[h]);
+    n -= h * 100;
+  }
+  if (n === 15) {
+    letters.push('ט', 'ו');
+  } else if (n === 16) {
+    letters.push('ט', 'ז');
+  } else {
+    const t = Math.floor(n / 10);
+    if (t > 0) {
+      letters.push(HEBREW_TENS[t]);
+      n -= t * 10;
+    }
+    if (n > 0) {
+      letters.push(HEBREW_ONES[n]);
+    }
+  }
+
+  if (letters.length === 1) return `${letters[0]}${HEBREW_GERESH}`;
+  return `${letters.slice(0, -1).join('')}${HEBREW_GERSHAYIM}${letters[letters.length - 1]}`;
+}
+
+function formatChineseDay(dayNum: number): string {
+  if (dayNum >= 1 && dayNum <= 9) return `初${CHINESE_ONES[dayNum]}`;
+  if (dayNum === 10) return '初十';
+  if (dayNum >= 11 && dayNum <= 19) return `十${CHINESE_ONES[dayNum - 10]}`;
+  if (dayNum === 20) return '二十';
+  if (dayNum >= 21 && dayNum <= 29) return `廿${CHINESE_ONES[dayNum - 20]}`;
+  if (dayNum === 30) return '三十';
+  return String(dayNum);
+}
+
 function formatOrdinal(n: number): string {
   const mod100 = n % 100;
   if (mod100 >= 11 && mod100 <= 13) return `${n}th`;
@@ -690,6 +797,11 @@ function formatOrdinal(n: number): string {
 function formatChineseStemBranch(relatedYear: number): string {
   const idx = (((relatedYear - 4) % 60) + 60) % 60;
   return `${HEAVENLY_STEMS[idx % 10]}-${EARTHLY_BRANCHES[idx % 12]}`;
+}
+
+function formatChineseStemBranchHanzi(relatedYear: number): string {
+  const idx = (((relatedYear - 4) % 60) + 60) % 60;
+  return `${HEAVENLY_STEMS_HANZI[idx % 10]}${EARTHLY_BRANCHES_HANZI[idx % 12]}`;
 }
 
 function parseDateKey(dateKey: string): Date | null {
@@ -727,6 +839,8 @@ export function formatAlmanacDates(dateInput: Date): BroadsideAlmanacDates {
   });
 
   let hebrew = '';
+  let hebrewNative = '';
+  let hebrewCompact = '';
   try {
     const parts = new Intl.DateTimeFormat('en-US-u-ca-hebrew', {
       day: 'numeric',
@@ -738,12 +852,25 @@ export function formatAlmanacDates(dateInput: Date): BroadsideAlmanacDates {
     const year = parts.find((p) => p.type === 'year')?.value;
     if (day && month && year) {
       hebrew = `${day} ${month} ${year}`;
+      const dayNum = Number.parseInt(day, 10);
+      const yearNum = Number.parseInt(year, 10);
+      const nativeMonth = HEBREW_MONTH_NAMES[month.trim().toLowerCase()];
+      if (nativeMonth && Number.isFinite(dayNum) && Number.isFinite(yearNum)) {
+        const dayHeb = formatHebrewGematria(dayNum);
+        const yearHeb = formatHebrewGematria(yearNum);
+        hebrewCompact = `${dayHeb} ${nativeMonth}`;
+        hebrewNative = `${dayHeb} ${nativeMonth} ${yearHeb}`;
+      }
     }
   } catch {
     hebrew = '';
+    hebrewNative = '';
+    hebrewCompact = '';
   }
 
   let chinese = '';
+  let chineseNative = '';
+  let chineseCompact = '';
   try {
     const parts = new Intl.DateTimeFormat('en-US-u-ca-chinese', {
       day: 'numeric',
@@ -777,13 +904,34 @@ export function formatAlmanacDates(dateInput: Date): BroadsideAlmanacDates {
       chinese = stemBranch
         ? `${monthLabel} ${dayNum}, ${stemBranch}`
         : `${monthLabel} ${dayNum}`;
+
+      const monthHanzi = `${isLeap ? '閏' : ''}${CHINESE_MONTH_NAMES[monthNum - 1]}`;
+      const dayHanzi = formatChineseDay(dayNum);
+      const sbHanzi = Number.isFinite(relatedYear)
+        ? formatChineseStemBranchHanzi(relatedYear)
+        : '';
+      chineseCompact = sbHanzi ? `${sbHanzi} ${monthHanzi}${dayHanzi}` : `${monthHanzi}${dayHanzi}`;
+      chineseNative = sbHanzi ? `${sbHanzi}年${monthHanzi}${dayHanzi}` : `${monthHanzi}${dayHanzi}`;
     }
   } catch {
     chinese = '';
+    chineseNative = '';
+    chineseCompact = '';
   }
 
-  const line = [gregorian, hebrew, chinese].filter(Boolean).join(' · ');
-  return { gregorian, hebrew, chinese, line };
+  const hebrewFull = hebrewNative ? `${hebrewNative} (${hebrew})` : hebrew;
+  const chineseFull = chineseNative ? `${chineseNative} (${chinese})` : chinese;
+  const line = [gregorian, hebrewFull, chineseFull].filter(Boolean).join(' · ');
+  return {
+    gregorian,
+    hebrew,
+    hebrewNative,
+    hebrewCompact,
+    chinese,
+    chineseNative,
+    chineseCompact,
+    line,
+  };
 }
 
 /**
