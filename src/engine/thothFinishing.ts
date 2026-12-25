@@ -106,10 +106,10 @@ const COURT_COMPOSITION_MAP: Record<string, { cx: number; cy: number; headX: num
 };
 
 const ACE_COMPOSITION_MAP: Record<string, { cy: number; safeRx: number; safeRy: number; rays: number; radius: number }> = {
-  Wands: { cy: 112, safeRx: 44, safeRy: 62, rays: 16, radius: 64 },
-  Cups: { cy: 108, safeRx: 46, safeRy: 58, rays: 16, radius: 64 },
-  Swords: { cy: 116, safeRx: 38, safeRy: 70, rays: 16, radius: 64 },
-  Disks: { cy: 126, safeRx: 52, safeRy: 52, rays: 16, radius: 66 },
+  Wands: { cy: 86, safeRx: 46, safeRy: 74, rays: 16, radius: 66 },
+  Cups: { cy: 92, safeRx: 48, safeRy: 66, rays: 16, radius: 64 },
+  Swords: { cy: 90, safeRx: 42, safeRy: 76, rays: 16, radius: 66 },
+  Disks: { cy: 126, safeRx: 54, safeRy: 58, rays: 16, radius: 66 },
 };
 
 const SUIT_HATCH_ANGLES: Record<string, [number, number]> = {

@@ -37,6 +37,10 @@ import disksPrincessPlate from '../assets/images/disks_princess_ochre_1798199221
 import disksPrincePlate from '../assets/images/disks_prince_bramwell_1798199224334.jpg';
 import disksQueenPlate from '../assets/images/disks_queen_terracina_1798199229053.jpg';
 import disksKnightPlate from '../assets/images/disks_knight_garrick_1798199229050.jpg';
+import aceWandsPlate from '../assets/images/ace_wands_kiln_1798199564653.jpg';
+import aceCupsPlate from '../assets/images/ace_cups_cistern_1798199567024.jpg';
+import aceSwordsPlate from '../assets/images/ace_swords_gale_1798199574720.jpg';
+import aceDisksPlate from '../assets/images/ace_disks_mint_clean_1798199594527.jpg';
 import { ThothMajorLithoPlate } from './thoth/ThothMajorsPlates';
 import { ThothCourtLithoPlate } from './thoth/ThothCourtPlates';
 import { ThothAceLithoPlate } from './thoth/ThothAcePlates';
@@ -191,6 +195,29 @@ export const THOTH_COURT_PLATES: Record<string, { src: string; scaleClass?: stri
     src: disksKnightPlate,
     scaleClass: 'scale-[1.11]',
     alt: 'Deco Knight of Disks — Garrick',
+  },
+};
+
+export const THOTH_ACE_PLATES: Record<string, { src: string; scaleClass?: string; alt: string }> = {
+  Wands: {
+    src: aceWandsPlate,
+    scaleClass: '',
+    alt: 'Deco Ace of Wands — The Kiln of Mirrors',
+  },
+  Cups: {
+    src: aceCupsPlate,
+    scaleClass: '',
+    alt: 'Deco Ace of Cups — The Cistern of Indigo',
+  },
+  Swords: {
+    src: aceSwordsPlate,
+    scaleClass: '',
+    alt: 'Deco Ace of Swords — The Draftsman’s Gale',
+  },
+  Disks: {
+    src: aceDisksPlate,
+    scaleClass: '',
+    alt: 'Deco Ace of Disks — The Mint of Angles',
   },
 };
 
@@ -604,6 +631,21 @@ export const ThothIllustration: React.FC<ThothIllustrationProps> = ({
   const palette = THOTH_SUIT_COLORS[suit] ?? THOTH_SUIT_COLORS.Wands;
 
   if (rankValue === 1) {
+    const acePlate = THOTH_ACE_PLATES[suit];
+    if (acePlate) {
+      return (
+        <div className="relative h-full w-full overflow-hidden">
+          <img
+            src={acePlate.src}
+            alt={acePlate.alt}
+            className={`h-full w-full object-cover object-center ${acePlate.scaleClass ?? ''}`}
+            decoding="async"
+          />
+          <ThothInteriorHatchOverlay suit={suit} rankValue={rankValue} />
+          <ThothFoilFiligreeOverlay suit={suit} rankValue={rankValue} />
+        </div>
+      );
+    }
     return (
       <div className="relative h-full w-full overflow-hidden">
         <ThothAceLithoPlate suit={suit} />
