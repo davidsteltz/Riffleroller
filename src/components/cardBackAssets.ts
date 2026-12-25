@@ -18,7 +18,7 @@ import cardBackAlchemical from '../assets/images/back_alchemical_armillary_v3_17
 import cardBackZiggurat from '../assets/images/back_draftsmans_ziggurat_det.jpg';
 import adirondackCardBack from '../assets/images/adk_card_back.svg';
 import thousandIslandsCardBack from '../assets/images/ti_card_back.svg';
-import tarijaCardBack from '../assets/images/tarija_alpaca_back_v2_1798232281999.jpg';
+import tarijaCardBack from '../assets/images/tarija_alpaca_back_v2.svg';
 import laTigraCardBack from '../assets/images/la_tigra_card_back.svg';
 
 export const CARD_BACK_FILIGREE = cardBackFiligree;
