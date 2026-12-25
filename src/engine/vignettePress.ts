@@ -191,6 +191,7 @@ export function getBeatRoles(count: number): BeatRole[] {
 
 const DECK_JOKER_NAMES: Record<DeckType, { grand: string; harlequin: string }> = {
   standard: { grand: 'Grand Joker', harlequin: 'Harlequin Joker' },
+  adirondack: { grand: 'Ratirón:taks (Barkeater)', harlequin: 'Ahkwesáhsne Partridge' },
   euchre: { grand: 'The Borrowed Bell', harlequin: 'Beneath the Plumwood' },
   spanish: { grand: 'Seventh Gate', harlequin: 'Lantern in the Alley' },
   tarot: { grand: 'Unlisted Trump', harlequin: 'Fallen Stars' },
@@ -201,6 +202,10 @@ const DECK_JOKER_INTRUSIONS: Record<DeckType, { grand: string; harlequin: string
   standard: {
     grand: 'A bell stolen from an earlier hand strikes once across the slate.',
     harlequin: 'A brass lantern slips below the cloth, counting fallen stars out of order.',
+  },
+  adirondack: {
+    grand: 'Inner bark and cedar wind cross the high pass, remembering how hard winters are survived.',
+    harlequin: 'A ruffed grouse drums twice along the birch log, waking snow from every hemlock limb.',
   },
   euchre: {
     grand: 'The borrowed bell answers a stroke the mantel clock never struck.',
@@ -308,6 +313,7 @@ function pickBroadsideTitle(
   }
   const fallbackTitles: Record<DeckType, readonly string[]> = {
     standard: ['The River Margin', 'Notes from the Tollhouse', 'After the Timber Settled'],
+    adirondack: ['High Ridge in Charcoal', 'Wawôbadenik Mist', 'Notes from Long Lake'],
     euchre: ['The Uncounted Trick', 'Plumwood After Twelve', 'A Second Glass'],
     spanish: ['Chalk on the Arch', 'Between Two Gates', 'Lantern Before Bell'],
     tarot: ['An Uncharted Latitude', 'Below the Astral Line', 'The Plate Turned Late'],

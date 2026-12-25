@@ -1,4 +1,4 @@
-export type DeckType = 'standard' | 'spanish' | 'tarot' | 'thoth' | 'euchre';
+export type DeckType = 'standard' | 'adirondack' | 'spanish' | 'tarot' | 'thoth' | 'euchre';
 
 export function isTarotDeck(deckType: DeckType): boolean {
   return deckType === 'tarot' || deckType === 'thoth';
@@ -161,7 +161,7 @@ export interface DeckDefinition {
   fullLabel: string;
   cardCount: number;
   subtitle: string;
-  backStyle: 'filigree' | 'tarot' | 'thoth' | 'spanish' | 'euchre';
+  backStyle: 'filigree' | 'adirondack' | 'tarot' | 'thoth' | 'spanish' | 'euchre';
   supportsReversal: boolean;
 }
 
@@ -174,6 +174,16 @@ export const DECK_DEFINITIONS: DeckDefinition[] = [
     cardCount: 52,
     subtitle: 'Standard 52 · French suits · A through K',
     backStyle: 'filigree',
+    supportsReversal: false,
+  },
+  {
+    id: 'adirondack',
+    label: 'Adirondack',
+    formatSubtitle: 'Standard 52',
+    fullLabel: 'Adirondack · Standard 52',
+    cardCount: 52,
+    subtitle: 'Standard 52 · Charcoal & ink monochrome · High Peaks & woods',
+    backStyle: 'adirondack',
     supportsReversal: false,
   },
   {
@@ -448,6 +458,25 @@ export function createDeck(deckType: DeckType, jokerCount = 0): PlayingCard[] {
           suit: suit.name,
           suitSymbol: suit.symbol,
           colorTone: suit.tone,
+          numericValue: rank.value,
+        });
+      }
+    }
+    return withJokers(cards);
+  }
+
+  if (deckType === 'adirondack') {
+    const cards: PlayingCard[] = [];
+    for (const suit of STANDARD_SUITS) {
+      for (const rank of STANDARD_RANKS) {
+        cards.push({
+          id: `adk-${suit.name.toLowerCase()}-${rank.short.toLowerCase()}`,
+          deckType: 'adirondack',
+          name: `${rank.label} of ${suit.name}`,
+          shortRank: rank.short,
+          suit: suit.name,
+          suitSymbol: suit.symbol,
+          colorTone: 'dark',
           numericValue: rank.value,
         });
       }

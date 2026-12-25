@@ -9,6 +9,7 @@ export type CardBackId =
   | 'standard'
   | 'guilloche'
   | 'marbled'
+  | 'adirondack'
   | 'spanish'
   | 'azulejo'
   | 'courtyard'
@@ -61,6 +62,17 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
     originLabel: 'French · Standard 52',
     subtitle: 'Hand-marbled sage, peacock mineral flecks & brass',
     swatchHex: '#35534B',
+  },
+
+  // Deck 1B: Adirondack · Standard 52 (Charcoal & Ink Monochrome)
+  adirondack: {
+    id: 'adirondack',
+    label: 'Snowshoe & Birch',
+    shortName: 'Birch',
+    deckOrigin: 'adirondack',
+    originLabel: 'Adirondack · Standard 52',
+    subtitle: '180° symmetrical charcoal linocut of paddles, snowshoes, birch bark & pine',
+    swatchHex: '#1F1B17',
   },
 
   // Deck 2: Spanish · Baraja 48
@@ -193,6 +205,7 @@ export const CARD_BACK_LIST: CardBackConfig[] = [
   CARD_BACKS.standard,
   CARD_BACKS.guilloche,
   CARD_BACKS.marbled,
+  CARD_BACKS.adirondack,
   CARD_BACKS.spanish,
   CARD_BACKS.azulejo,
   CARD_BACKS.courtyard,
@@ -210,6 +223,7 @@ export const CARD_BACK_LIST: CardBackConfig[] = [
 
 export const DECK_DEFAULT_CARD_BACKS: Record<DeckType, CardBackId> = {
   standard: 'standard',
+  adirondack: 'adirondack',
   spanish: 'spanish',
   tarot: 'tarot',
   thoth: 'thoth',

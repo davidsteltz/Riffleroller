@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { BookmarkPlus, Check, Pencil, RotateCcw, Sparkles, Trash2, X } from 'lucide-react';
-import type { PlayingCard } from '../engine/decks';
+import type { DeckType, PlayingCard } from '../engine/decks';
 import {
   MAX_SPREAD_LABEL_LENGTH,
   MAX_SPREAD_NAME_LENGTH,
@@ -21,7 +21,7 @@ export interface SpreadDrawnItem {
 
 interface TarotSpreadCanvasProps {
   spreadId: PatternSpreadId;
-  deckType: 'standard' | 'spanish' | 'tarot' | 'thoth' | 'euchre';
+  deckType: DeckType;
   cards: SpreadDrawnItem[];
   labels: string[];
   savedTemplates: SavedSpreadTemplate[];

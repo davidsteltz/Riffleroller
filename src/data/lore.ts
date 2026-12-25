@@ -24,6 +24,15 @@ export const DECK_LORE_META: Record<
       Diamonds: 'The Toll',
     },
   },
+  adirondack: {
+    cycleTitle: 'Ratirón:taks · Notes in Lampblack',
+    suitSubtitles: {
+      Spades: 'High Peaks & Deep Winter',
+      Hearts: 'Lakes, Hearth & Wildlife',
+      Clubs: 'Timber & Birch',
+      Diamonds: 'Rivers, Ice & Angling',
+    },
+  },
   euchre: {
     cycleTitle: 'The Stolen Hour',
     suitSubtitles: {
@@ -73,6 +82,8 @@ export const DECK_LORE_META: Record<
 
 export const BACK_LORE: Record<DeckType, string> = {
   standard: 'Trace either vine far enough and your thumb comes back damp with river ink.',
+  adirondack:
+    'Turn the print halfway round: paddle answers paddle, snowshoe mirrors snowshoe, and horizontal birch lenticels hold the quiet winter trail.',
   spanish: 'A mason hid a narrow road in the crimson tiles. Walk it barefoot at dusk.',
   tarot: 'The heavens as charted from the bottom of an unmapped well.',
   thoth: 'Two mirrored sun-dials locked along one axis; turn it half a circle and noon answers noon.',
@@ -426,6 +437,85 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
   'thoth-disks-pn': { character: 'Bramwell', lore: 'He checks every girder with a calm wooden mallet, listening for the quiet ring of solid work.' },
   'thoth-disks-q': { character: 'Terracina', lore: 'Her ledger smells of cedar oil and rain-soaked clay; she wastes neither coin nor breath.' },
   'thoth-disks-kn': { character: 'Garrick', lore: 'He bears the heavy corner seal through winter lanes and lays it dead square on the sill.' },
+
+  // ── Adirondack · Standard 52 (Charcoal & Ink Monochrome Edition) ─────────
+  // Verifiable Kanien'kehá:ka (Mohawk) & Western Abenaki historical grounding
+  'joker-adirondack-1': {
+    character: 'Ratirón:taks',
+    lore: 'Derived from Kanien’kehá:ka (Mohawk) ratirón:taks (“they eat trees,” first recorded in 1635 by Harmen Meyndertsz van den Bogaert as “Adirondakx”). Used historically for northern Algonquian neighbors surviving harsh winters on white-pine inner bark, buds, and elm sap—later giving the mountains their name.',
+  },
+  'joker-adirondack-2': {
+    character: 'Partridge of Ahkwesáhsne',
+    lore: 'Ahkwesáhsne—Kanien’kehá:ka for “Land Where the Partridge Drums.” In cool morning timber, male ruffed grouse beat the air from mossy birch logs with a hollow, echoing wing-roll.',
+  },
+
+  // Spades — High Peaks & Deep Winter
+  'adk-spades-a': {
+    lore: 'Western Abenaki speakers call the white granite and quartz-lit peaks Wawôbadenik—“at the white mountains.” (By contrast, “Tahawus” as “cloud-splitter” for Mount Marcy arose largely in 19th-century survey romanticism rather than documented Indigenous naming.)',
+  },
+  'adk-spades-j': {
+    character: 'The Snowshoe Courier',
+    lore: 'Ash-frame rawhide snowshoes spread winter weight over four feet of crust. Long before surveyors mapped the 46 peaks, Northeastern hunters and couriers moved quietly along frozen stream beds and hemlock ridges.',
+  },
+  'adk-spades-q': {
+    character: 'Ridge-Keeper & Raven',
+    lore: 'Within the traditional ancestral hunting corridors of the Kanien’kehá:ka (Keepers of the Eastern Door), winter watchers read wind shifts off bare granite crags while common ravens ride the updrafts.',
+  },
+  'adk-spades-k': {
+    character: 'Ohkwá:ri (Black Bear)',
+    lore: 'Kanien’kehá:ka word Ohkwá:ri honors the Bear Clan. Eastern black bears range from hemlock hollows up into krummholz alpine spruce, retiring beneath root-tangles when the first hard squall seals the pass.',
+  },
+
+  // Hearts — Lakes, Hearth & Wildlife
+  'adk-hearts-a': {
+    lore: 'A hollow, double-ruled heart holding a common loon at dawn. On quiet lakes south of Pitawbagw (Western Abenaki: “the waters between”—Lake Champlain), loon calls carry straight across black glass water.',
+  },
+  'adk-hearts-j': {
+    character: 'Mitchell Sabattis (1821–1906)',
+    lore: 'Legendary Western Abenaki guide and Long Lake pioneer, son of Capt. Peter Sabattis (veteran of the Revolutionary War and War of 1812). Renowned for tracking skill, community stewardship, and key innovations in the lightweight Adirondack guideboat.',
+  },
+  'adk-hearts-q': {
+    character: 'Lean-To Hearth-Keeper',
+    lore: 'Built open-fronted against wind and rain, rough-bark Adirondack lean-tos keep the evening lantern light pressed tight against warm cream paper while twilight hemlock ridges fall pure charcoal.',
+  },
+  'adk-hearts-k': {
+    character: 'Stag of Pitawbagw',
+    lore: 'Before summer boats stir the cedar coves, white-tailed bucks wade knee-deep along the northern shore of Pitawbagw (“the waters between” Abenaki and Kanien’kehá:ka homelands).',
+  },
+
+  // Clubs — Timber & Birch
+  'adk-clubs-a': {
+    lore: 'Paper birch lenticels cut directly across solid lampblack ink. Its peeling outer bark lit trails, lined vessels, and served as winter kindling across both Haudenosaunee and Algonquian country.',
+  },
+  'adk-clubs-j': {
+    character: 'Beaver of Sacandaga',
+    lore: 'Sacandaga recalls Kanien’kehá:ka descriptions of “waving grass” or drowned meadows. Beaver dams continuously reshape those flat marsh valleys, raising cold ponds beneath dark spruce reflections.',
+  },
+  'adk-clubs-q': {
+    character: 'Black-Ash Basketmaker',
+    lore: 'Northeastern Haudenosaunee and Abenaki basketmakers pound felled black-ash logs along annual growth rings to peel ribbon-thin splints—a living craft tied directly to healthy shaded wetlands and birch-lined woods.',
+  },
+  'adk-clubs-k': {
+    character: 'Barred Owl of Hemlock Hollow',
+    lore: 'Perched motionless above shelf fungi and tangled roots, Strix varia marks old-growth hemlock ravines. Concentric woodcut feather rings echo the horizontal grain of the birches behind it.',
+  },
+
+  // Diamonds — Rivers, Ice & Angling
+  'adk-diamonds-a': {
+    lore: 'Native Adirondack brook trout (Salvelinus fontinalis) hold cold, oxygen-rich headwaters feeding rivers like Saranac (Western Abenaki: zalônák:tégw, “staghorn sumac cone river”; Kanien’kehá:ka: Tsi ietsénhtha, “where one scoops water”).',
+  },
+  'adk-diamonds-j': {
+    character: 'Fly-Tier of the Ausable',
+    lore: 'Through long February thaws beside frosted windowpanes, anglers wind silk thread and hackle feathers onto steel hooks in preparation for spring runoff down the Ausable gorges.',
+  },
+  'adk-diamonds-q': {
+    character: 'Watcher of Ahkwesáhsne Rapids',
+    lore: 'Where river mist lifts past rounded glacial boulders, great blue herons stalk shallow gravel bars beneath the northern watershed bordering Ahkwesáhsne.',
+  },
+  'adk-diamonds-k': {
+    character: 'Surveyor of Kayaderosseras',
+    lore: 'Kayaderosseras derives from Kanien’kehá:ka roots meaning “country of the lake of the crooked stream.” Armed with pocket compass and hemlock staff, 19th-century winter surveyors walked frozen meanders under hanging ice.',
+  },
 };
 
 export function getCardLore(cardId: string): CardLoreEntry | undefined {

@@ -364,6 +364,7 @@ test('tableThemes exposes 6 material-balanced surfaces and authentic default dec
 
   assert.deepEqual(DECK_DEFAULT_THEMES, {
     standard: 'emerald',
+    adirondack: 'smoked',
     spanish: 'leather',
     tarot: 'midnight',
     thoth: 'smoked',
@@ -627,3 +628,37 @@ test('deck acoustic stock profiles differentiate Tarot heavy rag, Euchre brisk l
   assert.ok(spanish.thumpGainMult > euchre.thumpGainMult, 'Spanish card stock should have slightly heavier body than Euchre');
 });
 
+test('Adirondack · Standard 52 builds 52 monochrome cards, resolves native back, lore, and Braille cleanly', async () => {
+  const adk = createDeck('adirondack');
+  assert.equal(adk.length, 52);
+  assert.equal(new Set(adk.map((c) => c.id)).size, 52);
+  assert.ok(adk.every((c) => c.deckType === 'adirondack' && c.colorTone === 'dark'));
+
+  const suits = new Set(adk.map((c) => c.suit));
+  assert.deepEqual(suits, new Set(['Spades', 'Hearts', 'Clubs', 'Diamonds']));
+
+  const { DECK_DEFAULT_CARD_BACKS, isValidCardBackId } = await import('./cardBacks');
+  assert.equal(DECK_DEFAULT_CARD_BACKS.adirondack, 'adirondack');
+  assert.equal(isValidCardBackId('adirondack'), true);
+
+  const { DECK_LORE_META, getBackLore, getCardLore } = await import('../data/lore');
+  assert.ok(DECK_LORE_META.adirondack);
+  assert.ok(getBackLore('adirondack'));
+  assert.ok(getCardLore('joker-adirondack-grand'));
+  assert.ok(getCardLore('joker-adirondack-harlequin'));
+
+  const featuredCards = adk.filter((c) => c.shortRank === 'A' || c.numericValue >= 11);
+  assert.equal(featuredCards.length, 16);
+  for (const card of featuredCards) {
+    assert.ok(getCardLore(card.id), `Missing bespoke lore for ${card.id}`);
+  }
+
+  const { encodeCardBrailleCells, formatCardAriaLabel } = await import('./brailleAccessibility');
+  const kingHearts = adk.find((c) => c.id === 'adk-hearts-k')!;
+  const braille = encodeCardBrailleCells(kingHearts);
+  assert.equal(braille.cells.length, 2);
+  assert.equal(braille.code.toLowerCase(), 'kh');
+  const label = formatCardAriaLabel({ card: kingHearts, faceUp: true });
+  assert.equal(label, 'K♥');
+  assert.equal(/[\u2800-\u28FF]/.test(label), false);
+});

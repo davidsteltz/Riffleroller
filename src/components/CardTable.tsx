@@ -466,7 +466,9 @@ export const CardTable: React.FC<CardTableProps> = ({
 
   // Sync deck stock acoustic patina whenever deck edition changes
   useEffect(() => {
-    soundEngine.setDeckStock(deckType === 'thoth' ? 'tarot' : deckType);
+    soundEngine.setDeckStock(
+      deckType === 'thoth' ? 'tarot' : deckType === 'adirondack' ? 'standard' : deckType
+    );
   }, [deckType]);
 
   // Sync restored deck type upward once on mount so paired table themes match immediately
@@ -2521,7 +2523,7 @@ export const CardTable: React.FC<CardTableProps> = ({
                 {deckDef.formatSubtitle}
               </p>
               <p className="mt-1 text-xs text-[#DCE6E0]">{deckDef.subtitle}</p>
-              {deckType === 'standard' && onOpenGolf && (
+              {(deckType === 'standard' || deckType === 'adirondack') && onOpenGolf && (
                 <button
                   type="button"
                   onClick={onOpenGolf}

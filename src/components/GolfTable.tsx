@@ -21,6 +21,7 @@ import {
 } from '../engine/tactileEffects';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { formatCardAriaLabel, formatCardShortLabel } from '../engine/brailleAccessibility';
+import type { PlayingCard } from '../engine/decks';
 import { ImpactDustLayer } from './ImpactDustLayer';
 import { BidiName } from './BidiName';
 import {
@@ -77,6 +78,7 @@ import { ChampionFireworksBanner } from './ChampionFireworksBanner';
 interface GolfTableProps {
   isActive: boolean;
   tableTheme: TableThemeId;
+  cardEdition?: 'standard' | 'adirondack';
   parlorIdentity?: ParlorUserIdentity | null;
   liveRoomCode?: string | null;
   liveRoom?: LiveGolfRoomDoc | null;
@@ -108,6 +110,7 @@ const FOCUS_ORDER: FocusTarget[] = [-1, -2, 0, 1, 2, 3, 4, 5, 6, 7, 8];
 export const GolfTable: React.FC<GolfTableProps> = ({
   isActive,
   tableTheme,
+  cardEdition = 'standard',
   parlorIdentity,
   liveRoomCode = null,
   liveRoom = null,
@@ -123,6 +126,13 @@ export const GolfTable: React.FC<GolfTableProps> = ({
   registerGamepadActions,
 }) => {
   const themeConfig = TABLE_THEMES[tableTheme];
+  const presentGolfCard = useCallback(
+    (card: PlayingCard): PlayingCard =>
+      cardEdition === 'adirondack' && card.deckType === 'standard'
+        ? { ...card, deckType: 'adirondack', colorTone: 'dark' }
+        : card,
+    [cardEdition]
+  );
 
   const [soloState, setSoloState] = useState<GolfState>(() => {
     const saved = loadGolfSession();
@@ -929,12 +939,12 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                     >
                       {faceUp && slot ? (
                         <CardFacePlate
-                          card={slot.card}
+                          card={presentGolfCard(slot.card)}
                           jumboIndex
                           className="h-full w-full !rounded-[5px]"
                         />
                       ) : (
-                        <CardBackArt deckType="standard" className="h-full w-full !rounded-[5px]" />
+                        <CardBackArt deckType={cardEdition} className="h-full w-full !rounded-[5px]" />
                       )}
                     </div>
                   );
@@ -1450,7 +1460,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                         />
                       )}
                       {stockCount > 0 ? (
-                        <CardBackArt deckType="standard" className="relative h-full w-full !rounded-[10px]" />
+                        <CardBackArt deckType={cardEdition} className="relative h-full w-full !rounded-[10px]" />
                       ) : (
                         <div className="flex h-full w-full items-center justify-center rounded-[10px] border border-dashed border-[#C89B54]/40 bg-black/25 font-mono text-[10px] uppercase tracking-[0.12em] text-[#B8C4BC]">
                           Empty
@@ -1499,7 +1509,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                       {topDiscard ? (
                         <CardFacePlate
                           key={topDiscard.id}
-                          card={topDiscard}
+                          card={presentGolfCard(topDiscard)}
                           jumboIndex
                           className={`${reducedMotion ? '' : 'card-deal-in '}h-full w-full !rounded-[10px]`}
                         />
@@ -1524,7 +1534,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                     <>
                       <div className="relative h-[108px] w-[78px] sm:h-[124px] sm:w-[88px] rounded-[9px] ring-2 ring-[#F0CE84] shadow-[0_12px_26px_rgba(0,0,0,0.58)] transition-transform duration-200">
                         <CardFacePlate
-                          card={gameState.drawnCard}
+                          card={presentGolfCard(gameState.drawnCard)}
                           jumboIndex
                           className="h-full w-full !rounded-[9px]"
                         />
@@ -1561,12 +1571,12 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                       <div className="h-[96px] w-[68px] rounded-[8px] opacity-85 shadow-md">
                         {gameState.drawnSource === 'discard' && gameState.drawnCard ? (
                           <CardFacePlate
-                            card={gameState.drawnCard}
+                            card={presentGolfCard(gameState.drawnCard)}
                             jumboIndex
                             className="h-full w-full !rounded-[8px]"
                           />
                         ) : (
-                          <CardBackArt deckType="standard" className="h-full w-full !rounded-[8px]" />
+                          <CardBackArt deckType={cardEdition} className="h-full w-full !rounded-[8px]" />
                         )}
                       </div>
                       <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#D8CFAF]">
@@ -1730,7 +1740,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                                   >
                                     {faceUp && slot && (
                                       <CardFacePlate
-                                        card={slot.card}
+                                        card={presentGolfCard(slot.card)}
                                         jumboIndex
                                         className="h-full w-full !rounded-[11px]"
                                       />
@@ -1743,7 +1753,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                                     className="backface-hidden rotate-y-180 absolute inset-0"
                                   >
                                     <CardBackArt
-                                      deckType="standard"
+                                      deckType={cardEdition}
                                       className="h-full w-full !rounded-[11px]"
                                     />
                                   </div>

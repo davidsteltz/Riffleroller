@@ -22,6 +22,7 @@ interface TablePlatePeekModalProps {
 
 const DECK_TITLES = {
   standard: 'French · Standard 52',
+  adirondack: 'Adirondack · Standard 52',
   euchre: 'Victorian · Euchre 24',
   spanish: 'Spanish · Baraja 48',
   tarot: 'Pastoral · Tarot 78',

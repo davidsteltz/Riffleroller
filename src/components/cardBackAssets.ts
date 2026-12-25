@@ -16,8 +16,10 @@ import thothCardBack from '../assets/images/thoth_card_back_engraved.webp';
 import cardBackRose from '../assets/images/back_stained_glass_rose_v3_1798208599006.jpg';
 import cardBackAlchemical from '../assets/images/back_alchemical_armillary_v3_1798208952806.jpg';
 import cardBackZiggurat from '../assets/images/back_draftsmans_ziggurat_det.jpg';
+import adirondackCardBack from '../assets/images/adk_card_back.jpg';
 
 export const CARD_BACK_FILIGREE = cardBackFiligree;
+export const ADIRONDACK_CARD_BACK = adirondackCardBack;
 export const SPANISH_CARD_BACK = spanishCardBack;
 export const TAROT_CARD_BACK = tarotCardBack;
 export const THOTH_CARD_BACK = thothCardBack;
@@ -77,6 +79,15 @@ export const CARD_BACK_ART_META: Record<CardBackId, CardBackArtMeta> = {
     thumbScaleClass: 'scale-100',
     fallbackClass: 'from-[#3B5D53] to-[#213832]',
     medallionBacking: '#334E47',
+  },
+  adirondack: {
+    src: ADIRONDACK_CARD_BACK,
+    bgClass: 'bg-[#F6EFE0]',
+    scaleClass: 'scale-[1.03]',
+    thumbScaleClass: 'scale-[1.02]',
+    fallbackClass: 'from-[#2A2621] to-[#141210]',
+    medallionBacking: '#141210',
+    medallionSizeClass: 'h-[15%]',
   },
   spanish: {
     src: SPANISH_CARD_BACK,

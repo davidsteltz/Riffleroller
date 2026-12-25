@@ -30,6 +30,7 @@ const DECK_TABS: Array<{ id: DeckType | 'all'; label: string; subtitle?: string 
 const DECK_SHORT_LABEL: Record<DeckType, string> = {
   euchre: 'Victorian · Euchre 24',
   standard: 'French · Standard 52',
+  adirondack: 'Adirondack · Standard 52',
   spanish: 'Spanish · Baraja 48',
   tarot: 'Pastoral · Tarot 78',
   thoth: 'Deco · Tarot 78',

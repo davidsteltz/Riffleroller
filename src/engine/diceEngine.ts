@@ -48,7 +48,7 @@ export const DIE_TYPES: Array<{ sides: DieSides; label: string; finish: DieFinis
 export const DICE_PRESETS: DicePreset[] = [
   { id: 'classic-2d6', label: '2d6 Classic', description: 'Pair of parlor six-siders', dice: [6, 6] },
   { id: 'rpg-set', label: 'RPG Full Set', description: 'd4, d6, d8, d10, d12, d20', dice: [4, 6, 8, 10, 12, 20] },
-  { id: 'farkle-6d6', label: '6d6 Pool', description: 'Six-die pool for Farkle & Yahtzee', dice: [6, 6, 6, 6, 6, 6] },
+  { id: 'farkle-6d6', label: '6d6 Pool', description: 'Six-die pool for classic parlor dice games', dice: [6, 6, 6, 6, 6, 6] },
   { id: 'advantage', label: '2d20 Advantage', description: 'Dual twenty-sided check', dice: [20, 20] },
   { id: 'percentile', label: 'd100 + d20', description: 'Percentile & fate check', dice: [100, 20] },
 ];

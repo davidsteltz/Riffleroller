@@ -62,6 +62,7 @@ function loadDiceTrayMode(): DiceTrayMode {
 
 const DECK_FELT_ECHO: Record<DeckType, { label: string; glow: string }> = {
   standard: { label: 'French · Standard 52 · Emerald', glow: 'radial-gradient(ellipse at 50% 48%, rgba(28, 102, 74, 0.22) 0%, transparent 72%)' },
+  adirondack: { label: 'Adirondack · Standard 52 · Charcoal', glow: 'radial-gradient(ellipse at 50% 48%, rgba(168, 162, 148, 0.16) 0%, transparent 72%)' },
   euchre: { label: 'Victorian · Euchre 24 · Plum', glow: 'radial-gradient(ellipse at 50% 48%, rgba(92, 34, 80, 0.26) 0%, transparent 72%)' },
   spanish: { label: 'Spanish · Baraja 48 · Crimson', glow: 'radial-gradient(ellipse at 50% 48%, rgba(126, 28, 38, 0.24) 0%, transparent 72%)' },
   tarot: { label: 'Pastoral · Tarot 78 · Astral Indigo', glow: 'radial-gradient(ellipse at 50% 48%, rgba(26, 52, 114, 0.28) 0%, transparent 72%)' },
@@ -1970,7 +1971,7 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
           data-testid="yacht-mobile-jump-btn"
           onClick={() => {
             const target = isViewingLedger ? diceArenaRef.current : yachtLedgerAnchorRef.current;
-            target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            target?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
           }}
           className="fixed right-4 bottom-4 z-30 inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#C89B54]/75 bg-[#1B140E]/92 px-4 py-2 text-xs font-semibold text-[#F6E8CA] shadow-[0_10px_26px_rgba(0,0,0,0.62)] backdrop-blur-md transition-colors hover:border-[#F0CE84] hover:bg-[#291E15] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D2E22] lg:hidden"
         >

@@ -17,6 +17,7 @@ import {
 } from '../engine/decks';
 import type { CardBackId } from '../engine/cardBacks';
 import {
+  AdirondackSuitGlyph,
   CardBackArt,
   CardFacePlate,
   EuchreSuitGlyph,
@@ -91,6 +92,7 @@ type ExhibitionItem =
 const CHAPTERS = [
   { id: 'chapter-backs', label: 'Backs' },
   { id: 'chapter-standard', label: 'French' },
+  { id: 'chapter-adirondack', label: 'Adirondack' },
   { id: 'chapter-euchre', label: 'Victorian' },
   { id: 'chapter-spanish', label: 'Spanish' },
   { id: 'chapter-tarot', label: 'Pastoral' },
@@ -127,6 +129,13 @@ const BACK_SPECIMENS: Array<{
     title: 'Marbled Endpaper',
     subtitle: 'French · Standard 52 (Variant) — Peacock mineral flecks & antique brass',
     note: 'Symmetrical hand-marbled bookbinder peacock endpaper with organic combed swirls of forest sage, deep peacock-blue and emerald mineral flecks, warm ivory, and fine antique-brass veining.',
+  },
+  {
+    deckType: 'adirondack',
+    backId: 'adirondack',
+    title: 'Snowshoe & Birch',
+    subtitle: 'Adirondack · Standard 52 (Native) — 180° symmetrical charcoal linocut',
+    note: 'Strictly 180-degree rotationally symmetrical black-and-white linocut framing crossed Adirondack canoe paddles, woven ash-and-rawhide snowshoes, horizontal white birch striations, pine cones, and evergreen boughs around a dark circular seal.',
   },
   {
     deckType: 'spanish',
@@ -571,6 +580,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
   focusBroadsideSignal = 0,
 }) => {
   const [showAllStandard, setShowAllStandard] = useState(false);
+  const [showAllAdirondack, setShowAllAdirondack] = useState(false);
   const [showAllEuchre, setShowAllEuchre] = useState(false);
   const [showAllSpanish, setShowAllSpanish] = useState(false);
   const [showAllTarotMinor, setShowAllTarotMinor] = useState(false);
@@ -585,6 +595,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
   // Build deterministic deck collections once
   const archive = useMemo(() => {
     const standard = createDeck('standard', 0);
+    const adirondack = createDeck('adirondack', 0);
     const euchre = createDeck('euchre', 0);
     const spanish = createDeck('spanish', 0);
     const tarot = createDeck('tarot', 0);
@@ -592,6 +603,8 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
 
     const findStd = (suit: string, shortRank: string) =>
       standard.find((c) => c.suit === suit && c.shortRank === shortRank)!;
+    const findAdk = (suit: string, shortRank: string) =>
+      adirondack.find((c) => c.suit === suit && c.shortRank === shortRank)!;
     const findEuc = (suit: string, shortRank: string) =>
       euchre.find((c) => c.suit === suit && c.shortRank === shortRank)!;
     const findEsp = (suit: string, numericValue: number) =>
@@ -636,6 +649,18 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         index: 2,
         caption: 'French · Standard 52 · Lunar indigo velvet harlequin',
         note: 'After Closing — gathers the damp river slips under the rail and deals them back in the order nobody signed.',
+      },
+      {
+        deckType: 'adirondack',
+        index: 1,
+        caption: 'Adirondack · Standard 52 · Ratirón:taks (Barkeater)',
+        note: 'Charcoal & ink winter emblem honoring the Kanien’kehá:ka root ratirón:taks (“they eat trees,” first recorded in 1635 as “Adirondakx”).',
+      },
+      {
+        deckType: 'adirondack',
+        index: 2,
+        caption: 'Adirondack · Standard 52 · Partridge of Ahkwesáhsne',
+        note: 'Ruffed grouse mid-drum upon a snow-dusted birch log, nodding to Ahkwesáhsne (“Land Where the Partridge Drums”).',
       },
       {
         deckType: 'euchre',
@@ -758,8 +783,81 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         })),
     }));
 
+    const adirondackBack = backs.find((b) => b.kind === 'back' && b.backId === 'adirondack') ?? backs[0];
+    const adirondackSpotlight: ExhibitionItem[] = [
+      adirondackBack,
+      ...[
+        findAdk('Spades', 'A'),
+        findAdk('Hearts', 'A'),
+        findAdk('Clubs', 'A'),
+        findAdk('Diamonds', 'A'),
+        findAdk('Hearts', '8'),
+        findAdk('Diamonds', '9'),
+      ].map((card): ExhibitionItem => ({
+        kind: 'card',
+        id: card.id,
+        card,
+        sectionLabel: 'Adirondack · Standard 52 · Monochrome',
+        caption:
+          card.shortRank === 'A'
+            ? card.suit === 'Hearts' || card.suit === 'Diamonds'
+              ? 'Hollow double-ruled charcoal Ace'
+              : 'Solid filled charcoal Ace'
+            : 'Hollow crosshatched pip study',
+        note:
+          card.id === 'adk-spades-a'
+            ? 'Solid velvet-lampblack spade framing Wawôbadenik’s snow-heavy white pines and swirling stippled snowfall.'
+            : card.id === 'adk-hearts-a'
+            ? 'Hollow double-ruled crosshatched heart enclosing a common loon at dawn on rippled cold lake water.'
+            : card.id === 'adk-clubs-a'
+            ? 'Solid lampblack club etched internally with white birch-bark lenticels, hemlock bark fissures, and fiddlehead ferns.'
+            : card.id === 'adk-diamonds-a'
+            ? 'Hollow double-ruled crosshatched diamond pierced by a leaping brook trout amid frost crystals.'
+            : 'Open crosshatched Hearts & Diamonds contrast clearly against solid charcoal Spades & Clubs for pure monochrome readability.',
+        ...withLore(card),
+      })),
+    ];
+
+    const adirondackCourtsBySuit = frenchSuits.map((suit) => ({
+      suit,
+      items: adirondack
+        .filter((c) => c.suit === suit && c.numericValue >= 11)
+        .map((card): ExhibitionItem => ({
+          kind: 'card',
+          id: card.id,
+          card,
+          sectionLabel: `Adirondack · Standard 52 · ${suit} Court`,
+          caption: `${card.suit} Court · Monochrome charcoal`,
+          note: `Bespoke charcoal & dry-brush India ink plate for ${getCardLore(card.id)?.character ?? card.name}.`,
+          ...withLore(card),
+        })),
+    }));
+
+    const allAdirondackBySuit = frenchSuits.map((suit) => ({
+      suit,
+      items: adirondack
+        .filter((c) => c.suit === suit)
+        .map((card): ExhibitionItem => ({
+          kind: 'card',
+          id: card.id,
+          card,
+          sectionLabel: `Adirondack · Standard 52 · ${suit}`,
+          caption:
+            card.numericValue >= 11
+              ? `${suit} Court`
+              : card.suit === 'Hearts' || card.suit === 'Diamonds'
+              ? 'Hollow open-ink pip plate'
+              : 'Solid charcoal pip plate',
+          note:
+            card.numericValue >= 11
+              ? `Monochrome woodcut portrait of ${getCardLore(card.id)?.character ?? card.name}.`
+              : 'Struck in deep lampblack ink over birch-bark lenticel and mountain-ridge watermarks.',
+          ...withLore(card),
+        })),
+    }));
+
     const euchreSpotlight: ExhibitionItem[] = [
-      backs[6] ?? backs[0],
+      backs.find((b) => b.kind === 'back' && b.backId === 'euchre') ?? backs[0],
       ...[
         findEuc('Spades', 'A'),
         findEuc('Hearts', 'A'),
@@ -1046,15 +1144,23 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
 
     const counts = {
       uniqueFaces:
-        standard.length + euchre.length + spanish.length + tarot.length + thoth.length + jokers.length,
+        standard.length +
+        adirondack.length +
+        euchre.length +
+        spanish.length +
+        tarot.length +
+        thoth.length +
+        jokers.length,
       bespokeAces:
         standard.filter((c) => c.shortRank === 'A').length +
+        adirondack.filter((c) => c.shortRank === 'A').length +
         euchre.filter((c) => c.shortRank === 'A').length +
         spanish.filter((c) => c.numericValue === 1).length +
         tarotAces.length +
         thothAces.length,
       uniqueCourts:
         frenchCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
+        adirondackCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
         euchreCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
         spanishCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
         tarotCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
@@ -1077,6 +1183,8 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
     registerCardItems(jokers);
     registerCardItems(frenchCourtsBySuit.flatMap((g) => g.items));
     registerCardItems(allStandardBySuit.flatMap((g) => g.items));
+    registerCardItems(adirondackCourtsBySuit.flatMap((g) => g.items));
+    registerCardItems(allAdirondackBySuit.flatMap((g) => g.items));
     registerCardItems(euchreCourtsBySuit.flatMap((g) => g.items));
     registerCardItems(allEuchreBySuit.flatMap((g) => g.items));
     registerCardItems(spanishCourtsBySuit.flatMap((g) => g.items));
@@ -1098,6 +1206,9 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
       standardSpotlight,
       frenchCourtsBySuit,
       allStandardBySuit,
+      adirondackSpotlight,
+      adirondackCourtsBySuit,
+      allAdirondackBySuit,
       euchreSpotlight,
       euchreCourtsBySuit,
       allEuchreBySuit,
@@ -1125,6 +1236,12 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         : [
             ...archive.standardSpotlight,
             ...archive.frenchCourtsBySuit.flatMap((g) => g.items),
+          ]),
+      ...(showAllAdirondack
+        ? archive.allAdirondackBySuit.flatMap((g) => g.items)
+        : [
+            ...archive.adirondackSpotlight,
+            ...archive.adirondackCourtsBySuit.flatMap((g) => g.items),
           ]),
       ...(showAllEuchre
         ? archive.allEuchreBySuit.flatMap((g) => g.items)
@@ -1155,7 +1272,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
       seen.add(item.id);
       return true;
     });
-  }, [archive, showAllStandard, showAllEuchre, showAllSpanish, showAllTarotMinor, showAllThothMinor]);
+  }, [archive, showAllStandard, showAllAdirondack, showAllEuchre, showAllSpanish, showAllTarotMinor, showAllThothMinor]);
 
   const sequence = customSequence ?? defaultSequence;
 
@@ -1723,6 +1840,135 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                           title={item.kind === 'card' ? item.card.shortRank : ''}
                           subtitle={item.kind === 'card' ? item.card.name : ''}
                           inspectLabel={item.kind === 'card' ? `Inspect ${item.card.name} (full deck)` : undefined}
+                          compact
+                        />
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* CHAPTER 02B: Adirondack · Standard 52 (Charcoal & Ink Monochrome Edition) */}
+        <section className="pb-20 sm:pb-24">
+          <SectionHeader
+            id="chapter-adirondack"
+            chapterNum="02B"
+            title="Adirondack"
+            formatSubtitle="Standard 52"
+            cycleTitle={DECK_LORE_META.adirondack.cycleTitle}
+            meta="52 cards · Monochrome charcoal & ink · 4 Aces · 12 courts · 2 Jokers"
+            description="A strictly black-and-white charcoal, dry-brush India ink, and scraperboard edition celebrating the High Peaks, northern timber, and verifiable Kanien’kehá:ka and Western Abenaki history behind the name Adirondack (ratirón:taks). Solid charcoal Spades and Clubs contrast against hollow, double-ruled Hearts and Diamonds for effortless monochrome play."
+          />
+
+          <div className="mt-10">
+            <h3 className="font-display text-lg font-medium text-[#EFE6D2]">
+              Snowshoe &amp; Birch Back, Monumental Aces &amp; Open-Ink Pip Studies
+            </h3>
+            <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-9 sm:grid-cols-4 lg:grid-cols-7">
+              {archive.adirondackSpotlight.map((item, idx) => (
+                <GalleryCardTile
+                  key={item.id}
+                  item={item}
+                  onInspect={(it) => openInspect(it)}
+                  plateNumber={idx === 0 ? 'ADK · BK' : `ADK · ${String(idx).padStart(2, '0')}`}
+                  title={item.kind === 'back' ? item.title : item.card.name}
+                  subtitle={item.kind === 'back' ? 'Adirondack · Standard 52 Back' : 'Charcoal & Ink'}
+                  inspectLabel={
+                    item.kind === 'back'
+                      ? `Inspect ${item.title} card back (Adirondack · Standard 52)`
+                      : `Inspect ${item.card.name} (Adirondack · Standard 52)`
+                  }
+                  compact
+                />
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-14 space-y-12">
+            <h3 className="font-display text-lg font-medium text-[#EFE6D2]">
+              The Adirondack Court — Wildlife, Craft &amp; Historical Figures
+            </h3>
+            <div className="grid grid-cols-1 gap-10 xl:grid-cols-2">
+              {archive.adirondackCourtsBySuit.map((group) => (
+                <div key={group.suit} className="border-t border-[#FAF5E8]/12 pt-5">
+                  <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2.5">
+                      <span className="inline-flex h-6 w-6 items-center justify-center rounded-[4px] bg-[#F6EFE0] p-0.5 shrink-0">
+                        <AdirondackSuitGlyph suit={group.suit} className="h-4.5 w-4.5" />
+                      </span>
+                      <h4 className="font-display text-base font-medium text-[#F5EFE2]">
+                        {group.suit}
+                        <span className="font-display italic text-[13px] font-normal text-[#C8A86C]">
+                          {' — '}
+                          {DECK_LORE_META.adirondack.suitSubtitles[group.suit]}
+                        </span>
+                      </h4>
+                    </div>
+                    <span className="font-mono text-[11px] text-[#A9A091] shrink-0">
+                      {group.suit === 'Hearts' || group.suit === 'Diamonds' ? 'Open ink · J · Q · K' : 'Solid ink · J · Q · K'}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 sm:gap-4">
+                    {group.items.map((item, idx) => (
+                      <div key={item.id} className={idx === 2 ? 'col-span-2 flex justify-center sm:col-span-1 sm:block' : ''}>
+                        <GalleryCardTile
+                          item={item}
+                          onInspect={(it) => openInspect(it)}
+                          title={item.kind === 'card' ? item.card.name.replace(` of ${group.suit}`, '') : ''}
+                          subtitle={item.kind === 'card' ? item.character : undefined}
+                          inspectLabel={
+                            item.kind === 'card'
+                              ? `Inspect ${item.card.name}${item.character ? ` — ${item.character}` : ''} (Adirondack)`
+                              : undefined
+                          }
+                          compact
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-12 border-t border-[#FAF5E8]/10 pt-7">
+            <button
+              type="button"
+              onClick={() => setShowAllAdirondack((v) => !v)}
+              aria-expanded={showAllAdirondack}
+              className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-[#C89B54]/45 bg-[#C89B54]/10 px-5 py-2 text-xs sm:text-sm font-medium text-[#F3D89A] hover:bg-[#C89B54]/20 transition-colors"
+            >
+              {showAllAdirondack ? 'Hide Full 52-Card Plate' : 'Show All 52 Adirondack Cards'}
+            </button>
+            {showAllAdirondack && (
+              <div className="mt-10 space-y-12">
+                {archive.allAdirondackBySuit.map((group) => (
+                  <div key={group.suit}>
+                    <div className="mb-5 flex items-center gap-2.5 border-b border-[#FAF5E8]/10 pb-2">
+                      <span className="inline-flex h-6 w-6 items-center justify-center rounded-[4px] bg-[#F6EFE0] p-0.5 shrink-0">
+                        <AdirondackSuitGlyph suit={group.suit} className="h-4.5 w-4.5" />
+                      </span>
+                      <h4 className="font-display text-base font-medium text-[#F5EFE2]">
+                        All 13 {group.suit}
+                      </h4>
+                    </div>
+                    <div className="grid grid-cols-2 gap-x-3 gap-y-7 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-7">
+                      {group.items.map((item) => (
+                        <GalleryCardTile
+                          key={`full-${item.id}`}
+                          item={item}
+                          onInspect={(it) =>
+                            openInspect(
+                              it,
+                              archive.allAdirondackBySuit.flatMap((g) => g.items)
+                            )
+                          }
+                          title={item.kind === 'card' ? item.card.shortRank : ''}
+                          subtitle={item.kind === 'card' ? item.card.name : ''}
+                          inspectLabel={item.kind === 'card' ? `Inspect ${item.card.name} (Adirondack full deck)` : undefined}
                           compact
                         />
                       ))}

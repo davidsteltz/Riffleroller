@@ -164,6 +164,7 @@ export const TABLE_THEME_LIST: TableThemeConfig[] = [
 
 export const DECK_DEFAULT_THEMES: Record<DeckType, TableThemeId> = {
   standard: 'emerald',
+  adirondack: 'smoked',
   spanish: 'leather',
   tarot: 'midnight',
   thoth: 'smoked',
