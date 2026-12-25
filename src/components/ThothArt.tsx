@@ -21,6 +21,10 @@ import moonPlate from '../assets/images/thoth_major_moon_1798185400262.jpg';
 import sunPlate from '../assets/images/thoth_major_sun_1798185399789.jpg';
 import aeonPlate from '../assets/images/thoth_major_aeon_1798187147202.jpg';
 import universePlate from '../assets/images/thoth_major_21_universe_1798179431328.jpg';
+import wandsPrincessPlate from '../assets/images/wands_princess_cinder_1798196059108.jpg';
+import wandsPrincePlate from '../assets/images/wands_prince_helios_1798196060584.jpg';
+import wandsQueenPlate from '../assets/images/wands_queen_saffra_1798196061615.jpg';
+import wandsKnightPlate from '../assets/images/wands_knight_vaelor_1798196063764.jpg';
 import { ThothMajorLithoPlate } from './thoth/ThothMajorsPlates';
 import { ThothCourtLithoPlate } from './thoth/ThothCourtPlates';
 import { ThothAceLithoPlate } from './thoth/ThothAcePlates';
@@ -94,6 +98,29 @@ export const THOTH_MAJOR_PLATES: Record<number, string> = {
  * aligned inside the brass hairline card frame.
  */
 const RASTER_BLEED_INDICES = new Set(Array.from({ length: 22 }, (_, i) => i));
+
+export const THOTH_COURT_PLATES: Record<string, { src: string; scaleClass?: string; alt: string }> = {
+  'Wands-11': {
+    src: wandsPrincessPlate,
+    scaleClass: 'scale-[1.12]',
+    alt: 'Deco Princess of Wands — Cinder',
+  },
+  'Wands-12': {
+    src: wandsPrincePlate,
+    scaleClass: 'scale-[1.12]',
+    alt: 'Deco Prince of Wands — Helios',
+  },
+  'Wands-13': {
+    src: wandsQueenPlate,
+    scaleClass: '',
+    alt: 'Deco Queen of Wands — Saffra',
+  },
+  'Wands-14': {
+    src: wandsKnightPlate,
+    scaleClass: '',
+    alt: 'Deco Knight of Wands — Vaelor',
+  },
+};
 
 /**
  * Crisp modernist enamel suit glyph engineered to remain instantly legible at 12-16px.
@@ -479,6 +506,21 @@ export const ThothIllustration: React.FC<ThothIllustrationProps> = ({
   }
 
   if (rankValue >= 11) {
+    const courtPlate = THOTH_COURT_PLATES[`${suit}-${rankValue}`];
+    if (courtPlate) {
+      return (
+        <div className="relative h-full w-full overflow-hidden">
+          <img
+            src={courtPlate.src}
+            alt={courtPlate.alt}
+            className={`h-full w-full object-cover object-center ${courtPlate.scaleClass ?? ''}`}
+            decoding="async"
+          />
+          <ThothInteriorHatchOverlay suit={suit} rankValue={rankValue} />
+          <ThothFoilFiligreeOverlay suit={suit} rankValue={rankValue} />
+        </div>
+      );
+    }
     return (
       <div className="relative h-full w-full overflow-hidden">
         <ThothCourtLithoPlate suit={suit} rankValue={rankValue} />

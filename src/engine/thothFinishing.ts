@@ -87,7 +87,7 @@ const MAJOR_COMPOSITION_MAP: Record<
 };
 
 const COURT_COMPOSITION_MAP: Record<string, { cx: number; cy: number; headX: number; headY: number }> = {
-  'Wands-11': { cx: 124, cy: 96, headX: 84, headY: 86 },
+  'Wands-11': { cx: 98, cy: 94, headX: 96, headY: 82 },
   'Wands-12': { cx: 90, cy: 72, headX: 90, headY: 72 },
   'Wands-13': { cx: 90, cy: 94, headX: 90, headY: 82 },
   'Wands-14': { cx: 126, cy: 88, headX: 94, headY: 74 },
