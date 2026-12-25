@@ -676,14 +676,14 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
       {
         deckType: 'thoth',
         index: 1,
-        caption: 'Deco · Tarot 78 · Unlisted Degree',
-        note: 'Armillary court jester in vermilion, indigo, and ochre lozenges bearing a brass surveyor’s bell and plumb rod.',
+        caption: 'Deco · Tarot 78 · The Counterfeit Sun',
+        note: 'A grinning sunburst cut directly from the Solar Lithograph back—twin bell-tipped rays and a pleated collar waking the card back itself to life.',
       },
       {
         deckType: 'thoth',
         index: 2,
-        caption: 'Deco · Tarot 78 · Solstice Cipher',
-        note: 'Nocturnal ziggurat harlequin balancing a hammered gold solar disc and crescent brass lantern beneath the compass arch.',
+        caption: 'Deco · Tarot 78 · The Meridian Jester',
+        note: 'A constructivist Art-Deco harlequin built solely of diamond lozenges and chevrons, crowned by a radial sunburst ruff with a gleaming brass dot for an eye.',
       },
     ];
 

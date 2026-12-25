@@ -109,8 +109,8 @@ export const EXHIBITION_WALKS: readonly ExhibitionWalk[] = [
       'joker-spanish-2': 'An alley lantern that only burns when the six gates bar their shutters.',
       'joker-tarot-1': 'An unlisted trump slipped into the astral deck between revisions.',
       'joker-tarot-2': 'Fallen stars stacked neatly behind the curtain until dawn.',
-      'joker-thoth-1': 'An unlisted degree sighted between noon and midnight before the plumb rests.',
-      'joker-thoth-2': 'A solstice cipher trading one minted sun for a crescent of borrowed light.',
+      'joker-thoth-1': 'The Counterfeit Sun—the Solar Lithograph back woken up with a wicked grin.',
+      'joker-thoth-2': 'The Meridian Jester—diamond lozenges, sunburst ruff, and one gleaming brass-dot eye.',
     },
   },
 ] as const;
