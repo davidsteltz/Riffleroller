@@ -25,6 +25,10 @@ import wandsPrincessPlate from '../assets/images/wands_princess_cinder_179819605
 import wandsPrincePlate from '../assets/images/wands_prince_helios_1798196060584.jpg';
 import wandsQueenPlate from '../assets/images/wands_queen_saffra_1798196061615.jpg';
 import wandsKnightPlate from '../assets/images/wands_knight_vaelor_1798196063764.jpg';
+import cupsPrincessPlate from '../assets/images/cups_princess_lirien_1798196474048.jpg';
+import cupsPrincePlate from '../assets/images/cups_prince_tidewright_1798196474381.jpg';
+import cupsQueenPlate from '../assets/images/cups_queen_nerine_1798196475391.jpg';
+import cupsKnightPlate from '../assets/images/cups_knight_calder_1798196475544.jpg';
 import { ThothMajorLithoPlate } from './thoth/ThothMajorsPlates';
 import { ThothCourtLithoPlate } from './thoth/ThothCourtPlates';
 import { ThothAceLithoPlate } from './thoth/ThothAcePlates';
@@ -119,6 +123,26 @@ export const THOTH_COURT_PLATES: Record<string, { src: string; scaleClass?: stri
     src: wandsKnightPlate,
     scaleClass: '',
     alt: 'Deco Knight of Wands — Vaelor',
+  },
+  'Cups-11': {
+    src: cupsPrincessPlate,
+    scaleClass: 'scale-[1.11]',
+    alt: 'Deco Princess of Cups — Lirien',
+  },
+  'Cups-12': {
+    src: cupsPrincePlate,
+    scaleClass: '',
+    alt: 'Deco Prince of Cups — Tidewright',
+  },
+  'Cups-13': {
+    src: cupsQueenPlate,
+    scaleClass: '',
+    alt: 'Deco Queen of Cups — Nerine',
+  },
+  'Cups-14': {
+    src: cupsKnightPlate,
+    scaleClass: '',
+    alt: 'Deco Knight of Cups — Calder',
   },
 };
 
