@@ -99,10 +99,10 @@ const COURT_COMPOSITION_MAP: Record<string, { cx: number; cy: number; headX: num
   'Swords-12': { cx: 90, cy: 82, headX: 90, headY: 78 },
   'Swords-13': { cx: 90, cy: 86, headX: 90, headY: 82 },
   'Swords-14': { cx: 92, cy: 84, headX: 96, headY: 76 },
-  'Disks-11': { cx: 90, cy: 118, headX: 78, headY: 86 },
-  'Disks-12': { cx: 90, cy: 94, headX: 90, headY: 76 },
-  'Disks-13': { cx: 90, cy: 94, headX: 90, headY: 82 },
-  'Disks-14': { cx: 76, cy: 94, headX: 88, headY: 78 },
+  'Disks-11': { cx: 90, cy: 86, headX: 90, headY: 84 },
+  'Disks-12': { cx: 90, cy: 82, headX: 90, headY: 78 },
+  'Disks-13': { cx: 90, cy: 86, headX: 90, headY: 82 },
+  'Disks-14': { cx: 90, cy: 76, headX: 90, headY: 74 },
 };
 
 const ACE_COMPOSITION_MAP: Record<string, { cy: number; safeRx: number; safeRy: number; rays: number; radius: number }> = {

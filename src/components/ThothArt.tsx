@@ -33,6 +33,10 @@ import swordsPrincessPlate from '../assets/images/swords_princess_vespera_179819
 import swordsPrincePlate from '../assets/images/swords_prince_zephyr_1798197415456.jpg';
 import swordsQueenPlate from '../assets/images/swords_queen_clarity_1798197418304.jpg';
 import swordsKnightPlate from '../assets/images/swords_knight_aurex_1798197419193.jpg';
+import disksPrincessPlate from '../assets/images/disks_princess_ochre_1798199221594.jpg';
+import disksPrincePlate from '../assets/images/disks_prince_bramwell_1798199224334.jpg';
+import disksQueenPlate from '../assets/images/disks_queen_terracina_1798199229053.jpg';
+import disksKnightPlate from '../assets/images/disks_knight_garrick_1798199229050.jpg';
 import { ThothMajorLithoPlate } from './thoth/ThothMajorsPlates';
 import { ThothCourtLithoPlate } from './thoth/ThothCourtPlates';
 import { ThothAceLithoPlate } from './thoth/ThothAcePlates';
@@ -167,6 +171,26 @@ export const THOTH_COURT_PLATES: Record<string, { src: string; scaleClass?: stri
     src: swordsKnightPlate,
     scaleClass: '',
     alt: 'Deco Knight of Swords — Aurex',
+  },
+  'Disks-11': {
+    src: disksPrincessPlate,
+    scaleClass: '',
+    alt: 'Deco Princess of Disks — Ochre',
+  },
+  'Disks-12': {
+    src: disksPrincePlate,
+    scaleClass: '',
+    alt: 'Deco Prince of Disks — Bramwell',
+  },
+  'Disks-13': {
+    src: disksQueenPlate,
+    scaleClass: '',
+    alt: 'Deco Queen of Disks — Terracina',
+  },
+  'Disks-14': {
+    src: disksKnightPlate,
+    scaleClass: 'scale-[1.11]',
+    alt: 'Deco Knight of Disks — Garrick',
   },
 };
 
