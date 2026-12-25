@@ -1,16 +1,16 @@
 import React from 'react';
 import foolPlate from '../assets/images/thoth_major_fool_1798187145676.jpg';
-import magusPlate from '../assets/images/thoth_major_01_magus_1798179427933.jpg';
+import magusPlate from '../assets/images/thoth_major_01_magus_v2_1798200492847.jpg';
 import priestessPlate from '../assets/images/thoth_major_02_priestess_1798179437635.jpg';
 import empressPlate from '../assets/images/thoth_major_empress_1798185397354.jpg';
 import emperorPlate from '../assets/images/thoth_major_emperor_1798185397331.jpg';
 import hierophantPlate from '../assets/images/thoth_major_hierophant_1798186034119.jpg';
 import loversPlate from '../assets/images/thoth_major_06_lovers_1798179436946.jpg';
-import chariotPlate from '../assets/images/thoth_major_chariot_1798186034300.jpg';
+import chariotPlate from '../assets/images/thoth_major_chariot_v2_1798200493922.jpg';
 import adjustmentPlate from '../assets/images/thoth_major_adjustment_1798187144300.jpg';
 import hermitPlate from '../assets/images/thoth_major_hermit_1798186035963.jpg';
-import fortunePlate from '../assets/images/thoth_major_fortune_1798186034652.jpg';
-import lustPlate from '../assets/images/thoth_major_lust_1798187144694.jpg';
+import fortunePlate from '../assets/images/thoth_major_fortune_v2_1798200497411.jpg';
+import lustPlate from '../assets/images/thoth_major_lust_v2_1798200498414.jpg';
 import hangedPlate from '../assets/images/thoth_major_hanged_1798186035346.jpg';
 import deathPlate from '../assets/images/thoth_major_13_death_1798179432030.jpg';
 import artPlate from '../assets/images/thoth_major_art_1798187148254.jpg';
@@ -109,11 +109,17 @@ export const THOTH_MAJOR_PLATES: Record<number, string> = {
 };
 
 /**
- * All 22 Major Arcana plates carry an authentic lithograph paper margin around the field;
- * cropping slightly via scale-[1.06] (and scale-[1.14] for The Chariot) keeps them edge-to-edge
- * aligned inside the brass hairline card frame.
+ * Most Major Arcana plates carry a lithograph paper margin around the field;
+ * cropping via MAJOR_SCALE_OVERRIDES (or default scale-[1.06]) keeps them
+ * edge-to-edge inside the brass hairline card frame.
  */
 const RASTER_BLEED_INDICES = new Set(Array.from({ length: 22 }, (_, i) => i));
+const MAJOR_SCALE_OVERRIDES: Record<number, string> = {
+  1: '', // Magus v2 is full-bleed edge-to-edge
+  7: '', // Chariot v2 is full-bleed edge-to-edge
+  10: 'scale-[1.11]', // Fortune v2 crops outer cream margin flush
+  11: '', // Lust v2 is full-bleed edge-to-edge
+};
 
 export const THOTH_COURT_PLATES: Record<string, { src: string; scaleClass?: string; alt: string }> = {
   'Wands-11': {
@@ -576,7 +582,13 @@ export const ThothIllustration: React.FC<ThothIllustrationProps> = ({
           <img
             src={heroPlate}
             alt={`Deco Major Arcana ${rankValue}`}
-            className={`h-full w-full object-cover object-center ${rankValue === 7 ? 'scale-[1.14]' : needsBleedCrop ? 'scale-[1.06]' : ''}`}
+            className={`h-full w-full object-cover object-center ${
+              rankValue in MAJOR_SCALE_OVERRIDES
+                ? MAJOR_SCALE_OVERRIDES[rankValue]
+                : needsBleedCrop
+                  ? 'scale-[1.06]'
+                  : ''
+            }`}
             decoding="async"
           />
           <ThothInteriorHatchOverlay

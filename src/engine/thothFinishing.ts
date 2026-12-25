@@ -73,7 +73,7 @@ const MAJOR_COMPOSITION_MAP: Record<
   8: { cx: 90, cy: 116, safeCy: 124, safeRx: 54, safeRy: 74, angleA: 45, angleB: -45, rays: 16, radius: 68 }, // Adjustment
   9: { cx: 90, cy: 114, safeCy: 126, safeRx: 56, safeRy: 78, angleA: 32, angleB: -40, rays: 12, radius: 64 }, // The Hermit
   10: { cx: 90, cy: 122, safeCy: 124, safeRx: 58, safeRy: 66, angleA: 30, angleB: -30, rays: 16, radius: 68 }, // Fortune
-  11: { cx: 90, cy: 120, safeCy: 126, safeRx: 58, safeRy: 72, angleA: 36, angleB: -32, rays: 16, radius: 68 }, // Lust
+  11: { cx: 90, cy: 96, safeCy: 112, safeRx: 58, safeRy: 74, angleA: 36, angleB: -32, rays: 16, radius: 68 }, // Lust
   12: { cx: 90, cy: 122, safeCy: 128, safeRx: 54, safeRy: 78, angleA: 26, angleB: -26, rays: 12, radius: 64 }, // The Hanged Man
   13: { cx: 90, cy: 120, safeCy: 128, safeRx: 56, safeRy: 76, angleA: 42, angleB: -36, rays: 12, radius: 66 }, // Death
   14: { cx: 90, cy: 116, safeCy: 126, safeRx: 56, safeRy: 76, angleA: 38, angleB: -38, rays: 16, radius: 68 }, // Art
