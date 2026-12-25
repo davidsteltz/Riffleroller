@@ -1325,14 +1325,14 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
 
         {/* Today's Broadside — Date-seeded frontispiece drawing */}
         <section id="daily-broadside" className="pb-16" data-testid="daily-broadside-section">
-          <div className="relative mx-auto max-w-[1060px] rounded-2xl border border-[#C89B54]/40 bg-[#F4EEE0] px-5 py-6 sm:px-9 sm:py-8 text-[#1E1711] shadow-[0_24px_60px_rgba(0,0,0,0.55),inset_0_0_46px_rgba(120,88,36,0.12)]">
+          <div className="relative mx-auto max-w-[1200px] rounded-2xl border border-[#C89B54]/40 bg-[#F4EEE0] px-5 py-6 sm:px-8 sm:py-7 lg:px-10 lg:py-8 text-[#1E1711] shadow-[0_24px_60px_rgba(0,0,0,0.55),inset_0_0_46px_rgba(120,88,36,0.12)]">
             <AlmanacWatermark variant="banner" dateKey={dailyBroadside.vignette.dateKey} />
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-[8px] rounded-[11px] border border-[#8A682D]/30"
             />
-            <div className="relative grid grid-cols-1 items-center gap-6 lg:grid-cols-12">
-              <div className="lg:col-span-6 flex items-center justify-center -space-x-6 sm:-space-x-3 py-2">
+            <div className="relative grid grid-cols-1 items-center gap-7 lg:grid-cols-12 lg:gap-8">
+              <div className="lg:col-span-5 flex items-center justify-center -space-x-7 sm:-space-x-5 lg:-space-x-6 py-2">
                 {dailyBroadside.cards.map((card, idx) => {
                   const rot = idx === 0 ? -7 : idx === 1 ? 0 : 7;
                   const lift = idx === 1 ? -6 : 6;
@@ -1353,14 +1353,14 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                           sectionLabel: "Today's Broadside",
                           caption: card.name,
                         }}
-                        scale={idx === 1 ? 0.68 : 0.62}
+                        scale={idx === 1 ? 0.80 : 0.72}
                       />
                     </button>
                   );
                 })}
               </div>
 
-              <div className="lg:col-span-6 space-y-3 text-center lg:text-left">
+              <div className="lg:col-span-7 min-w-0 space-y-3 text-center lg:text-left">
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-[#7A5B24]">
                     <span>Today’s Broadside</span>
@@ -1369,9 +1369,12 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                   </div>
                   <p
                     data-testid="daily-almanac-dateline"
-                    className="flex flex-wrap items-center justify-center lg:justify-start gap-x-2 gap-y-0.5 font-mono text-[10.5px] tracking-[0.09em] text-[#6A5026]"
+                    className="flex flex-wrap xl:flex-nowrap items-center justify-center lg:justify-start gap-x-1.5 gap-y-0.5 font-mono text-[10px] xl:text-[10.5px] tracking-[0.02em] text-[#6A5026]"
                   >
-                    <AlmanacDatesDisplay dates={dailyBroadside.almanacDates} />
+                    <AlmanacDatesDisplay
+                      dates={dailyBroadside.almanacDates}
+                      parenClassName="opacity-75 tracking-normal"
+                    />
                   </p>
                 </div>
                 <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#1A130D]">

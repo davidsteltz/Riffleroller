@@ -70,7 +70,7 @@ export const AlmanacDatesDisplay: React.FC<AlmanacDatesDisplayProps> = ({
   itemClassName = '',
 }) => (
   <>
-    <span title="Gregorian calendar" className={`whitespace-nowrap ${itemClassName}`}>
+    <span title="Gregorian calendar" className={`font-almanac-latin whitespace-nowrap ${itemClassName}`}>
       {dates.gregorian}
     </span>
     {(dates.hebrewNative || dates.hebrew) && (
@@ -86,11 +86,11 @@ export const AlmanacDatesDisplay: React.FC<AlmanacDatesDisplayProps> = ({
                 {dates.hebrewNative}
               </bdi>
               {dates.hebrew && (
-                <span className={parenClassName}>({dates.hebrew})</span>
+                <span className={`font-mono ${parenClassName}`}>({dates.hebrew})</span>
               )}
             </>
           ) : (
-            dates.hebrew
+            <span className="font-almanac-latin">{dates.hebrew}</span>
           )}
         </span>
       </>
@@ -112,11 +112,11 @@ export const AlmanacDatesDisplay: React.FC<AlmanacDatesDisplayProps> = ({
                 {dates.chineseNative}
               </span>
               {dates.chinese && (
-                <span className={parenClassName}>({dates.chinese})</span>
+                <span className={`font-mono ${parenClassName}`}>({dates.chinese})</span>
               )}
             </>
           ) : (
-            dates.chinese
+            <span className="font-almanac-latin">{dates.chinese}</span>
           )}
         </span>
       </>
@@ -162,7 +162,7 @@ export const FooterAlmanacDateline: React.FC<FooterAlmanacDatelineProps> = ({
         />
       ) : (
         <>
-          <span className={underlineClass}>{compact.gregorian}</span>
+          <span className={`font-almanac-latin ${underlineClass}`}>{compact.gregorian}</span>
           {compact.hebrew && (
             <>
               <span aria-hidden="true" className="text-[#C89B54]/45">·</span>
@@ -171,7 +171,7 @@ export const FooterAlmanacDateline: React.FC<FooterAlmanacDatelineProps> = ({
                   {compact.hebrew}
                 </bdi>
               ) : (
-                <span className={underlineClass}>{compact.hebrew}</span>
+                <span className={`font-almanac-latin ${underlineClass}`}>{compact.hebrew}</span>
               )}
             </>
           )}

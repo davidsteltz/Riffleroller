@@ -5,13 +5,23 @@
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
   --font-hebrew: "David", "David Libre", "David CLM", "Times New Roman", serif;
-  --font-cjk: "Heiti TC", "STHeiti", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --font-cjk: "Songti TC", "PMingLiU", "MingLiU", "Noto Serif TC", "STSong", serif;
 }
 
 @layer utilities {
+  .font-almanac-latin {
+    font-family: var(--font-display);
+    font-size: 1.12em;
+    line-height: 1;
+    letter-spacing: 0.01em;
+    font-optical-sizing: auto;
+    font-variation-settings: "SOFT" 40;
+    font-variant-numeric: oldstyle-nums proportional-nums;
+  }
+
   .font-hebrew {
     font-family: var(--font-hebrew);
-    font-size: 1.18em;
+    font-size: 1.32em;
     line-height: 1;
     letter-spacing: 0;
     font-weight: 500;
@@ -19,10 +29,10 @@
 
   .font-cjk {
     font-family: var(--font-cjk);
-    font-size: 1.04em;
+    font-size: 1.08em;
     line-height: 1;
     letter-spacing: 0.02em;
-    font-weight: 400;
+    font-weight: 500;
   }
 }
 

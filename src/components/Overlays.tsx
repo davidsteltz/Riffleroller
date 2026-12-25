@@ -707,7 +707,7 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
                           Today&apos;s Almanac
                         </span>
                         <span aria-hidden="true" className="text-[#C89B54]/60">·</span>
-                        <span className="font-semibold text-[#FAF5E8]">{almanac.gregorian}</span>
+                        <span className="font-almanac-latin font-medium text-[#FAF5E8]">{almanac.gregorian}</span>
                         {almanac.hebrew && (
                           <>
                             <span aria-hidden="true" className="text-[#C89B54]/60">·</span>
