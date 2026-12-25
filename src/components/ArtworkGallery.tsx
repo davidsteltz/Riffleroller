@@ -216,8 +216,8 @@ const BACK_SPECIMENS: Array<{
     deckType: 'thoth',
     backId: 'ziggurat',
     title: "Draftsman's Ziggurat",
-    subtitle: 'Deco · Tarot 78 (Variant) — Mirrored temples, Escher colonnades & intaglio ticks',
-    note: 'A hushed study in basalt charcoal, storm sage, celadon, travertine, pale champagne brass, and tiny burnt-umber diamond stops—two mirrored seven-tier ziggurat facades and sideways colonnades frame concentric banknote burin hatching, braided stone infinity columns, plumb lines, compass arcs, planetary pediment marks, and coded survey ticks.',
+    subtitle: 'Deco · Tarot 78 (Variant) — Four-way symmetrical temples, laurels & intaglio ticks',
+    note: 'A hushed study in basalt charcoal, storm sage, celadon, travertine, pale champagne brass, and burnt-umber corner stops—exact four-way symmetrical five-tier crenellated ziggurat facades cradled in laurel sprigs, sideways Escher colonnades, braided stone infinity columns, plumb lines, a crisp interlocking octagram seal seat, banknote burin hatching, and coded survey ticks.',
   },
 ];
 

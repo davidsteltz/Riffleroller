@@ -184,8 +184,8 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
     shortName: 'Ziggurat',
     deckOrigin: 'thoth',
     originLabel: 'Deco · Tarot 78',
-    subtitle: 'Mirrored ziggurat temples, sideways colonnades & coded survey ticks on storm sage',
-    swatchHex: '#243230',
+    subtitle: 'Mirrored five-tier ziggurat temples, laurels, Escher colonnades & coded ticks',
+    swatchHex: '#232F2D',
   },
 };
 
