@@ -11,6 +11,7 @@ export type CardBackId =
   | 'marbled'
   | 'adirondack'
   | 'thousand-islands'
+  | 'tarija'
   | 'spanish'
   | 'azulejo'
   | 'courtyard'
@@ -85,6 +86,17 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
     originLabel: 'Thousand Islands · Standard 52',
     subtitle: '180° symmetrical river-atlas lithograph of twin Great Blue Herons, steel span & cedar',
     swatchHex: '#1D3347',
+  },
+
+  // Deck 1D: Tarija · Standard 52 (Bolivian Andes & Chapaco Textile Edition)
+  tarija: {
+    id: 'tarija',
+    label: 'Aguayo & Toqapu',
+    shortName: 'Aguayo',
+    deckOrigin: 'tarija',
+    originLabel: 'Tarija · Standard 52',
+    subtitle: '180° symmetrical woven aguayo stripes, stepped Andean diamonds & toqapu borders',
+    swatchHex: '#A62639',
   },
 
   // Deck 2: Spanish · Baraja 48
@@ -219,6 +231,7 @@ export const CARD_BACK_LIST: CardBackConfig[] = [
   CARD_BACKS.marbled,
   CARD_BACKS.adirondack,
   CARD_BACKS['thousand-islands'],
+  CARD_BACKS.tarija,
   CARD_BACKS.spanish,
   CARD_BACKS.azulejo,
   CARD_BACKS.courtyard,
@@ -238,6 +251,7 @@ export const DECK_DEFAULT_CARD_BACKS: Record<DeckType, CardBackId> = {
   standard: 'standard',
   adirondack: 'adirondack',
   'thousand-islands': 'thousand-islands',
+  tarija: 'tarija',
   spanish: 'spanish',
   tarot: 'tarot',
   thoth: 'thoth',

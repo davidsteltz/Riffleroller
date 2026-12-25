@@ -366,6 +366,7 @@ test('tableThemes exposes 6 material-balanced surfaces and authentic default dec
     standard: 'emerald',
     adirondack: 'smoked',
     'thousand-islands': 'midnight',
+    tarija: 'claret',
     spanish: 'leather',
     tarot: 'midnight',
     thoth: 'smoked',
@@ -702,4 +703,44 @@ test('Thousand Islands · Standard 52 builds 52 river-atlas cards, indigo/red su
   assert.equal(label, 'J♠');
   assert.equal(/[\u2800-\u28FF]/.test(label), false);
 });
+
+test('Tarija · Standard 52 builds 52 Chapaco & Andean cards, indigo/red suit tones, native back, lore, and Braille cleanly', async () => {
+  const tarija = createDeck('tarija');
+  assert.equal(tarija.length, 52);
+  assert.equal(new Set(tarija.map((c) => c.id)).size, 52);
+  assert.ok(tarija.every((c) => c.deckType === 'tarija'));
+
+  const redCards = tarija.filter((c) => c.suit === 'Hearts' || c.suit === 'Diamonds');
+  const indigoCards = tarija.filter((c) => c.suit === 'Spades' || c.suit === 'Clubs');
+  assert.equal(redCards.length, 26);
+  assert.equal(indigoCards.length, 26);
+  assert.ok(redCards.every((c) => c.colorTone === 'red'));
+  assert.ok(indigoCards.every((c) => c.colorTone === 'indigo'));
+
+  const { DECK_DEFAULT_CARD_BACKS, isValidCardBackId } = await import('./cardBacks');
+  assert.equal(DECK_DEFAULT_CARD_BACKS.tarija, 'tarija');
+  assert.equal(isValidCardBackId('tarija'), true);
+
+  const { DECK_LORE_META, getBackLore, getCardLore } = await import('../data/lore');
+  assert.ok(DECK_LORE_META.tarija);
+  assert.ok(getBackLore('tarija'));
+  assert.equal(getCardLore('joker-tarija-1')?.character, 'El Diablo Chapaco · Carnaval Mask');
+  assert.equal(getCardLore('joker-tarija-2')?.character, 'La Alpaca T’ika · Tassel Bearer');
+
+  const featuredCards = tarija.filter((c) => c.shortRank === 'A' || c.numericValue >= 11);
+  assert.equal(featuredCards.length, 16);
+  for (const card of featuredCards) {
+    assert.ok(getCardLore(card.id), `Missing bespoke lore for ${card.id}`);
+  }
+
+  const { encodeCardBrailleCells, formatCardAriaLabel } = await import('./brailleAccessibility');
+  const queenHearts = tarija.find((c) => c.id === 'tar-hearts-q')!;
+  const braille = encodeCardBrailleCells(queenHearts);
+  assert.equal(braille.cells.length, 2);
+  assert.equal(braille.code.toLowerCase(), 'qh');
+  const label = formatCardAriaLabel({ card: queenHearts, faceUp: true });
+  assert.equal(label, 'Q♥');
+  assert.equal(/[\u2800-\u28FF]/.test(label), false);
+});
+
 

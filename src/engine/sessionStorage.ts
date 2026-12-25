@@ -46,7 +46,7 @@ export interface SavedDiceSession {
   materialPreset?: DiceMaterialPreset;
 }
 
-const VALID_DECK_TYPES = new Set<string>(['standard', 'adirondack', 'thousand-islands', 'spanish', 'tarot', 'thoth', 'euchre']);
+const VALID_DECK_TYPES = new Set<string>(['standard', 'adirondack', 'thousand-islands', 'tarija', 'spanish', 'tarot', 'thoth', 'euchre']);
 const VALID_SPREADS = new Set<string>(ALL_SPREAD_LAYOUTS);
 const VALID_STYLES = new Set<string>(['riffle', 'overhand', 'cut', 'wash']);
 const VALID_RULES = new Set<string>(['sum', 'advantage', 'disadvantage', 'drop-lowest']);

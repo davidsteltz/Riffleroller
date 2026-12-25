@@ -42,6 +42,15 @@ export const DECK_LORE_META: Record<
       Diamonds: 'Carreau · Channel, Charts & Rivercraft',
     },
   },
+  tarija: {
+    cycleTitle: 'La Chura Tarija · Aguayo & Cordillera',
+    suitSubtitles: {
+      Spades: 'High Peaks & Camelids',
+      Hearts: 'Tarija Festivals & Music',
+      Clubs: 'Valley Harvest & Flora',
+      Diamonds: 'Sun, Stars & Silver',
+    },
+  },
   euchre: {
     cycleTitle: 'The Stolen Hour',
     suitSubtitles: {
@@ -95,6 +104,8 @@ export const BACK_LORE: Record<DeckType, string> = {
     'Turn the print halfway round: paddle answers paddle, snowshoe mirrors snowshoe, and horizontal birch lenticels hold the quiet winter trail.',
   'thousand-islands':
     'Turn the river plate halfway round: twin Great Blue Herons mirror above the parabolic suspension span while St. Lawrence compass rays hold the channel true.',
+  tarija:
+    'Turn the woven aguayo halfway round: stepped toqapu diamonds mirror across cochineal, indigo, and marigold warp threads without breaking a single row.',
   spanish: 'A mason hid a narrow road in the crimson tiles. Walk it barefoot at dusk.',
   tarot: 'The heavens as charted from the bottom of an unmapped well.',
   thoth: 'Two mirrored sun-dials locked along one axis; turn it half a circle and noon answers noon.',
@@ -605,6 +616,85 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
   'ti-diamonds-k': {
     character: 'Armand Couture · Channel Master of Cape Vincent',
     lore: 'Where the great lake narrows past Wolfe Island’s shoals, he commands mahogany launches and braided ferry hawsers—charting every fresh river bend by brass compass and lead line.',
+  },
+
+  // ── Tarija · Standard 52 (Bolivian Andes & Chapaco Textile Edition) ───────
+  // Honoring southern-valley La Chura Tarija alongside the high Cordillera Real
+  'joker-tarija-1': {
+    character: 'El Diablo Chapaco · Carnaval Mask',
+    lore: 'Through February’s Carnaval Chapaco in Tarija, masked revellers weave between guitars, erke horns, and bundles of fragrant sweet basil (albahaca), scattering laughter beneath bright aguayo banners.',
+  },
+  'joker-tarija-2': {
+    character: 'La Alpaca T’ika · Tassel Bearer',
+    lore: 'Across the high Bolivian Altiplano, herders adorn prized llamas and alpacas with hand-dyed cochineal and saffron wool ear-tassels (t’ika)—celebrating kinship between herd, mountain, and weaver.',
+  },
+
+  // Spades — High Peaks & Camelids (Cordillera Real & Altiplano)
+  'tar-spades-a': {
+    lore: 'Mount Illimani’s three snow-crowned peaks rise 6,438 meters above the Cordillera Real while an Andean condor glides on cold thermals above stepped loom borders and stone apacheta cairns.',
+  },
+  'tar-spades-j': {
+    character: 'Tupac Mamani · Altiplano Camelid Herder',
+    lore: 'Leading llamas and alpacas adorned with bright cochineal and marigold ear-tassels (t’ika), he lays a smooth stone upon each high-pass apacheta cairn before the evening frost settles.',
+  },
+  'tar-spades-q': {
+    character: 'Killa Quispe · Master Aguayo Weaver',
+    lore: 'Counting warp threads in natural indigo, cochineal, and moss dye on her backstrap loom, she weaves stepped mountain ridges and camelid trails into heirloom wool cloth.',
+  },
+  'tar-spades-k': {
+    character: 'Anselmo Condori · Guide of Illimani',
+    lore: 'With braided wool rope and weathered cedar staff, he reads every cloud veil crossing Illimani’s three glaciers and knows where granite scree turns to wind-carved snow.',
+  },
+
+  // Hearts — Tarija Festivals & Music (La Chura Tarija)
+  'tar-hearts-a': {
+    lore: 'The feathered turbante headdress of Tarija’s Chunchos of San Roque rises above sweeping curved erke horns, comadres florals, and woven festival ribbons in cochineal and saffron.',
+  },
+  'tar-hearts-j': {
+    character: 'Mateo Aramayo · Chuncho of San Roque',
+    lore: 'Dancing in Tarija’s Fiesta Grande de San Roque, he wears a tall feathered headdress and braided streamers, marking every step with wooden clapper and sweet caña flute.',
+  },
+  'tar-hearts-q': {
+    character: 'Valeria Castellanos · Comadre of Carnaval Chapaco',
+    lore: 'In embroidered shawl and tilted chapaca hat, she carries a ribboned comadres basket brimming with peaches, sweet basil, and valley blooms through Tarija’s sun-warmed plazas.',
+  },
+  'tar-hearts-k': {
+    character: 'Don Lisandro Vaca · Master of Erke & Caja',
+    lore: 'Balancing a sweeping cow-horn-and-cane erke across his shoulder while keeping steady pulse on the hide caja hand drum, he calls the entire Guadalquivir valley into Carnaval song.',
+  },
+
+  // Clubs — Valley Harvest & Flora (Tarija Vineyards & Highlands)
+  'tar-clubs-a': {
+    lore: 'High-altitude Tarija grapevines and rosy lapacho blossoms twine around a carved cedar drop-spindle (pushka) wound with natural-dyed cochineal, marigold, and deep indigo yarn skeins.',
+  },
+  'tar-clubs-j': {
+    character: 'Sebastián Orozco · Vineyard Cooper of Uriondo',
+    lore: 'Tending sunlit rows of high-altitude Moscatel vines in the Tarija valley above 1,800 meters, he seals terracotta tinajas at dusk while cool mountain air settles across the arbors.',
+  },
+  'tar-clubs-q': {
+    character: 'Rosario Lema · Spinner of Lapacho Valley',
+    lore: 'Beneath spring canopies of rosy lapacho blossoms and blooming valley cacti, she twirls raw alpaca fleece on a carved wooden pushka into fine, even warp thread.',
+  },
+  'tar-clubs-k': {
+    character: 'Don Evaristo Méndez · Keeper of the Golden Maize',
+    lore: 'Beside weathered adobe arches and stacked terracotta vessels in San Lorenzo, he braids golden valley maize and sorts natural-dyed skeins cured in mountain sunlight.',
+  },
+
+  // Diamonds — Sun, Stars & Silver (Andean Sky & Craft)
+  'tar-diamonds-a': {
+    lore: 'A radiant Andean sun (Inti) and the Southern Cross starfield (Chakana) shine at the heart of cochineal-and-indigo aguayo diamond geometry framed by hammered silver topo pins.',
+  },
+  'tar-diamonds-j': {
+    character: 'Inti Huanca · Silversmith of the Topo',
+    lore: 'By the steady amber flame of a carved clay lamp, he hammers crescent silver topo shawl pins and punches fine solar stars into bright highland metal.',
+  },
+  'tar-diamonds-q': {
+    character: 'Nayra Choque · Keeper of the Toqapu Loom',
+    lore: 'Tracing centuries-old stepped geometric toqapu squares, she translates terraced mountain shadows and solstice bearings into tightly woven crimson-and-saffron borders.',
+  },
+  'tar-diamonds-k': {
+    character: 'Pachakuti Apaza · Watcher of the Southern Cross',
+    lore: 'From terraced highland ridges beneath crystalline winter skies, he charts the turning of the Southern Cross (Chakana) to mark planting seasons and frost.',
   },
 };
 

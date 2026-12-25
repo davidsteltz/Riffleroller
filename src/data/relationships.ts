@@ -1244,6 +1244,7 @@ export function isCourtCard(card: PlayingCard): boolean {
     card.deckType === 'standard' ||
     card.deckType === 'adirondack' ||
     card.deckType === 'thousand-islands' ||
+    card.deckType === 'tarija' ||
     card.deckType === 'euchre'
   ) {
     return card.numericValue >= 11 && card.numericValue <= 13;

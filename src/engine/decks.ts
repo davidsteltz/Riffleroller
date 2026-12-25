@@ -1,4 +1,4 @@
-export type DeckType = 'standard' | 'adirondack' | 'thousand-islands' | 'spanish' | 'tarot' | 'thoth' | 'euchre';
+export type DeckType = 'standard' | 'adirondack' | 'thousand-islands' | 'tarija' | 'spanish' | 'tarot' | 'thoth' | 'euchre';
 
 export function isTarotDeck(deckType: DeckType): boolean {
   return deckType === 'tarot' || deckType === 'thoth';
@@ -161,7 +161,7 @@ export interface DeckDefinition {
   fullLabel: string;
   cardCount: number;
   subtitle: string;
-  backStyle: 'filigree' | 'adirondack' | 'thousand-islands' | 'tarot' | 'thoth' | 'spanish' | 'euchre';
+  backStyle: 'filigree' | 'adirondack' | 'thousand-islands' | 'tarija' | 'tarot' | 'thoth' | 'spanish' | 'euchre';
   supportsReversal: boolean;
 }
 
@@ -194,6 +194,16 @@ export const DECK_DEFINITIONS: DeckDefinition[] = [
     cardCount: 52,
     subtitle: 'Standard 52 · Freshwater river-atlas lithograph · Les Mille-Îles',
     backStyle: 'thousand-islands',
+    supportsReversal: false,
+  },
+  {
+    id: 'tarija',
+    label: 'Tarija',
+    formatSubtitle: 'Standard 52',
+    fullLabel: 'Tarija · Standard 52',
+    cardCount: 52,
+    subtitle: 'Standard 52 · Bolivian Andes & Chapaco textile · Aguayo & woodcut',
+    backStyle: 'tarija',
     supportsReversal: false,
   },
   {
@@ -502,6 +512,26 @@ export function createDeck(deckType: DeckType, jokerCount = 0): PlayingCard[] {
         cards.push({
           id: `ti-${suit.name.toLowerCase()}-${rank.short.toLowerCase()}`,
           deckType: 'thousand-islands',
+          name: `${rank.label} of ${suit.name}`,
+          shortRank: rank.short,
+          suit: suit.name,
+          suitSymbol: suit.symbol,
+          colorTone: isRedSuit ? 'red' : 'indigo',
+          numericValue: rank.value,
+        });
+      }
+    }
+    return withJokers(cards);
+  }
+
+  if (deckType === 'tarija') {
+    const cards: PlayingCard[] = [];
+    for (const suit of STANDARD_SUITS) {
+      const isRedSuit = suit.name === 'Hearts' || suit.name === 'Diamonds';
+      for (const rank of STANDARD_RANKS) {
+        cards.push({
+          id: `tar-${suit.name.toLowerCase()}-${rank.short.toLowerCase()}`,
+          deckType: 'tarija',
           name: `${rank.label} of ${suit.name}`,
           shortRank: rank.short,
           suit: suit.name,

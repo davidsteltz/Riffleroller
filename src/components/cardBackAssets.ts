@@ -18,10 +18,12 @@ import cardBackAlchemical from '../assets/images/back_alchemical_armillary_v3_17
 import cardBackZiggurat from '../assets/images/back_draftsmans_ziggurat_det.jpg';
 import adirondackCardBack from '../assets/images/adk_card_back.jpg';
 import thousandIslandsCardBack from '../assets/images/ti_card_back.jpg';
+import tarijaCardBack from '../assets/images/tarija_card_back.svg';
 
 export const CARD_BACK_FILIGREE = cardBackFiligree;
 export const ADIRONDACK_CARD_BACK = adirondackCardBack;
 export const THOUSAND_ISLANDS_CARD_BACK = thousandIslandsCardBack;
+export const TARIJA_CARD_BACK = tarijaCardBack;
 export const SPANISH_CARD_BACK = spanishCardBack;
 export const TAROT_CARD_BACK = tarotCardBack;
 export const THOTH_CARD_BACK = thothCardBack;
@@ -99,6 +101,15 @@ export const CARD_BACK_ART_META: Record<CardBackId, CardBackArtMeta> = {
     fallbackClass: 'from-[#223B50] to-[#11202D]',
     medallionBacking: '#1A2D3E',
     medallionSizeClass: 'h-[15%]',
+  },
+  tarija: {
+    src: TARIJA_CARD_BACK,
+    bgClass: 'bg-[#F5EFE1]',
+    scaleClass: 'scale-[1.01]',
+    thumbScaleClass: 'scale-100',
+    fallbackClass: 'from-[#8E2032] to-[#1D2F53]',
+    medallionBacking: '#17223B',
+    medallionSizeClass: 'h-[12.5%]',
   },
   spanish: {
     src: SPANISH_CARD_BACK,

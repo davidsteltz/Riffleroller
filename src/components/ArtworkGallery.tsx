@@ -24,6 +24,7 @@ import {
   EuchreSuitGlyph,
   FrenchSuitGlyph,
   SpanishSuitGlyph,
+  TarijaSuitGlyph,
   ThousandIslandsSuitGlyph,
 } from './CardVisual';
 import { LUNAR_MAJOR_INDICES, TarotSuitEmblem } from './TarotArt';
@@ -92,7 +93,7 @@ type ExhibitionItem =
     };
 
 type GalleryWingId = 'lobby' | 'backs' | 'playing' | 'tarot' | 'curations';
-type PlayingDeckRoomId = 'standard' | 'adirondack' | 'thousand-islands' | 'euchre' | 'spanish';
+type PlayingDeckRoomId = 'standard' | 'adirondack' | 'thousand-islands' | 'tarija' | 'euchre' | 'spanish';
 type TarotDeckRoomId = 'tarot' | 'thoth';
 type CurationRoomId = 'walks' | 'ledger' | 'emblems';
 
@@ -119,6 +120,7 @@ const PLAYING_DECK_ROOMS: ReadonlyArray<{
   { id: 'standard', title: 'French', subtitle: 'Standard 52', badge: '52 plates' },
   { id: 'adirondack', title: 'Adirondack', subtitle: 'Standard 52', badge: 'Monochrome' },
   { id: 'thousand-islands', title: 'Thousand Islands', subtitle: 'Standard 52', badge: 'River Atlas' },
+  { id: 'tarija', title: 'Tarija', subtitle: 'Standard 52', badge: 'Andean Textile' },
   { id: 'euchre', title: 'Victorian', subtitle: 'Euchre 24', badge: '24 plates' },
   { id: 'spanish', title: 'Spanish', subtitle: 'Baraja 48', badge: '48 plates' },
 ];
@@ -184,6 +186,13 @@ const BACK_SPECIMENS: Array<{
     title: 'Heron & Span',
     subtitle: 'Thousand Islands · Standard 52 (Native) — 180° hydrographic stone lithograph',
     note: 'Strictly 180-degree rotationally symmetrical river-atlas back framing mirrored great blue herons, oxidized-verdigris suspension trusses, mahogany guide-skiff paddles, pine boughs, and St. Lawrence bathymetric contours around a channel-indigo medallion.',
+  },
+  {
+    deckType: 'tarija',
+    backId: 'tarija',
+    title: 'Aguayo & Toqapu',
+    subtitle: 'Tarija · Standard 52 (Native) — 180° woven wool textile & woodcut',
+    note: 'Strictly 180-degree rotationally symmetrical Bolivian Andean back uniting rhythmic southern-valley aguayo natural-dye bands in cochineal crimson, deep indigo, marigold-saffron, cactus moss, and terracotta with stepped chakana toqapu medallions around an obsidian-indigo seal.',
   },
   {
     deckType: 'spanish',
@@ -368,6 +377,34 @@ const EMBLEM_SPECIMENS: Array<{
     label: 'Diamonds',
     detail: 'Terracotta buoy crimson & compass-rose brass',
     render: (cls) => <ThousandIslandsSuitGlyph suit="Diamonds" className={cls} />,
+  },
+  {
+    group: 'Tarija · Standard 52',
+    suit: 'Spades',
+    label: 'Spades',
+    detail: 'Deep Andean indigo & saffron-loomed peak',
+    render: (cls) => <TarijaSuitGlyph suit="Spades" className={cls} />,
+  },
+  {
+    group: 'Tarija · Standard 52',
+    suit: 'Hearts',
+    label: 'Hearts',
+    detail: 'Cochineal crimson & marigold-thread hatch',
+    render: (cls) => <TarijaSuitGlyph suit="Hearts" className={cls} />,
+  },
+  {
+    group: 'Tarija · Standard 52',
+    suit: 'Clubs',
+    label: 'Clubs',
+    detail: 'Cactus-moss & obsidian-indigo woodcut trefoil',
+    render: (cls) => <TarijaSuitGlyph suit="Clubs" className={cls} />,
+  },
+  {
+    group: 'Tarija · Standard 52',
+    suit: 'Diamonds',
+    label: 'Diamonds',
+    detail: 'Stepped terracotta & cochineal chakana lozenge',
+    render: (cls) => <TarijaSuitGlyph suit="Diamonds" className={cls} />,
   },
   {
     group: 'Victorian · Euchre 24',
@@ -691,6 +728,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
   const [showAllStandard, setShowAllStandard] = useState(false);
   const [showAllAdirondack, setShowAllAdirondack] = useState(false);
   const [showAllThousandIslands, setShowAllThousandIslands] = useState(false);
+  const [showAllTarija, setShowAllTarija] = useState(false);
   const [showAllEuchre, setShowAllEuchre] = useState(false);
   const [showAllSpanish, setShowAllSpanish] = useState(false);
   const [showAllTarotMinor, setShowAllTarotMinor] = useState(false);
@@ -706,6 +744,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
     const standard = createDeck('standard', 0);
     const adirondack = createDeck('adirondack', 0);
     const thousandIslands = createDeck('thousand-islands', 0);
+    const tarija = createDeck('tarija', 0);
     const euchre = createDeck('euchre', 0);
     const spanish = createDeck('spanish', 0);
     const tarot = createDeck('tarot', 0);
@@ -717,6 +756,8 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
       adirondack.find((c) => c.suit === suit && c.shortRank === shortRank)!;
     const findTi = (suit: string, shortRank: string) =>
       thousandIslands.find((c) => c.suit === suit && c.shortRank === shortRank)!;
+    const findTar = (suit: string, shortRank: string) =>
+      tarija.find((c) => c.suit === suit && c.shortRank === shortRank)!;
     const findEuc = (suit: string, shortRank: string) =>
       euchre.find((c) => c.suit === suit && c.shortRank === shortRank)!;
     const findEsp = (suit: string, numericValue: number) =>
@@ -785,6 +826,18 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         index: 2,
         caption: 'Thousand Islands · Standard 52 · La Loutre des Mille-Îles',
         note: 'Northern river otter slipping between pink-granite shoals, red nun buoys, and weathered cedar boathouse pilings.',
+      },
+      {
+        deckType: 'tarija',
+        index: 1,
+        caption: 'Tarija · Standard 52 · El Diablo Chapaco',
+        note: 'Carnaval Chapaco masked dancer with marigold-saffron ribbons, small festival caja drum, and aguayo sash beneath rosada lapacho petals.',
+      },
+      {
+        deckType: 'tarija',
+        index: 2,
+        caption: 'Tarija · Standard 52 · La Alpaca T’ika',
+        note: 'High-Altiplano white alpaca crowned with cochineal and saffron wool t’ika ear-tassels standing before the three snow-capped peaks of Mount Illimani.',
       },
       {
         deckType: 'euchre',
@@ -1050,6 +1103,80 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
             card.numericValue >= 11
               ? `River-atlas portrait of ${getCardLore(card.id)?.character ?? card.name}.`
               : 'Struck over faint Wolfe Island bathymetric contours, rhumb lines, and St. Lawrence channel soundings.',
+          ...withLore(card),
+        })),
+    }));
+
+    const tarijaBack =
+      backs.find((b) => b.kind === 'back' && b.backId === 'tarija') ?? backs[0];
+    const tarijaSpotlight: ExhibitionItem[] = [
+      tarijaBack,
+      ...[
+        findTar('Spades', 'A'),
+        findTar('Hearts', 'A'),
+        findTar('Clubs', 'A'),
+        findTar('Diamonds', 'A'),
+        findTar('Hearts', '7'),
+        findTar('Diamonds', '9'),
+      ].map((card): ExhibitionItem => ({
+        kind: 'card',
+        id: card.id,
+        card,
+        sectionLabel: 'Tarija · Standard 52 · Andean Textile',
+        caption:
+          card.shortRank === 'A'
+            ? card.suit === 'Hearts' || card.suit === 'Diamonds'
+              ? 'Cochineal & terracotta Andean Ace'
+              : 'Indigo & cactus-moss Andean Ace'
+            : 'Aguayo loom-trim pip study',
+        note:
+          card.id === 'tar-spades-a'
+            ? 'Mount Illimani’s three glaciated Cordillera Real summits framed beneath a soaring Andean condor and stepped indigo-charcoal spade.'
+            : card.id === 'tar-hearts-a'
+            ? 'Cochineal-crimson heart uniting a feathered Chuncho of San Roque headdress, curving Chapaco erke horn, and braided comadres basket.'
+            : card.id === 'tar-clubs-a'
+            ? 'High-altitude Tarija vineyard terraces, rosy lapacho blossoms, and a wool-laden pushka drop spindle anchored in cactus-moss trefoil ink.'
+            : card.id === 'tar-diamonds-a'
+            ? 'Golden marigold Inti sun-medallion and stepped Southern Cross chakana woven inside a terracotta-and-cochineal toqapu diamond.'
+            : 'Indigo-and-moss Spades and Clubs pair crisply against cochineal-and-terracotta Hearts and Diamonds over woven wool tooth and aguayo banding.',
+        ...withLore(card),
+      })),
+    ];
+
+    const tarijaCourtsBySuit = frenchSuits.map((suit) => ({
+      suit,
+      items: tarija
+        .filter((c) => c.suit === suit && c.numericValue >= 11)
+        .map((card): ExhibitionItem => ({
+          kind: 'card',
+          id: card.id,
+          card,
+          sectionLabel: `Tarija · Standard 52 · ${suit} Court`,
+          caption: `${card.suit} Court · Bolivian Andes & Tarija`,
+          note: `Woven-textile & woodcut court plate for ${getCardLore(card.id)?.character ?? card.name}.`,
+          ...withLore(card),
+        })),
+    }));
+
+    const allTarijaBySuit = frenchSuits.map((suit) => ({
+      suit,
+      items: tarija
+        .filter((c) => c.suit === suit)
+        .map((card): ExhibitionItem => ({
+          kind: 'card',
+          id: card.id,
+          card,
+          sectionLabel: `Tarija · Standard 52 · ${suit}`,
+          caption:
+            card.numericValue >= 11
+              ? `${suit} Court`
+              : card.suit === 'Hearts' || card.suit === 'Diamonds'
+              ? 'Cochineal & terracotta pip plate'
+              : 'Indigo & moss pip plate',
+          note:
+            card.numericValue >= 11
+              ? `Chapaco & Andean portrait of ${getCardLore(card.id)?.character ?? card.name}.`
+              : 'Struck in natural-dye woodcut ink over raw alpaca-cream warp-and-weft grain and aguayo geometric loom trims.',
           ...withLore(card),
         })),
     }));
@@ -1345,6 +1472,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         standard.length +
         adirondack.length +
         thousandIslands.length +
+        tarija.length +
         euchre.length +
         spanish.length +
         tarot.length +
@@ -1354,6 +1482,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         standard.filter((c) => c.shortRank === 'A').length +
         adirondack.filter((c) => c.shortRank === 'A').length +
         thousandIslands.filter((c) => c.shortRank === 'A').length +
+        tarija.filter((c) => c.shortRank === 'A').length +
         euchre.filter((c) => c.shortRank === 'A').length +
         spanish.filter((c) => c.numericValue === 1).length +
         tarotAces.length +
@@ -1362,6 +1491,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         frenchCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
         adirondackCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
         thousandIslandsCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
+        tarijaCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
         euchreCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
         spanishCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
         tarotCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
@@ -1388,6 +1518,8 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
     registerCardItems(allAdirondackBySuit.flatMap((g) => g.items));
     registerCardItems(thousandIslandsCourtsBySuit.flatMap((g) => g.items));
     registerCardItems(allThousandIslandsBySuit.flatMap((g) => g.items));
+    registerCardItems(tarijaCourtsBySuit.flatMap((g) => g.items));
+    registerCardItems(allTarijaBySuit.flatMap((g) => g.items));
     registerCardItems(euchreCourtsBySuit.flatMap((g) => g.items));
     registerCardItems(allEuchreBySuit.flatMap((g) => g.items));
     registerCardItems(spanishCourtsBySuit.flatMap((g) => g.items));
@@ -1415,6 +1547,9 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
       thousandIslandsSpotlight,
       thousandIslandsCourtsBySuit,
       allThousandIslandsBySuit,
+      tarijaSpotlight,
+      tarijaCourtsBySuit,
+      allTarijaBySuit,
       euchreSpotlight,
       euchreCourtsBySuit,
       allEuchreBySuit,
@@ -1453,6 +1588,13 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
               ...archive.thousandIslandsSpotlight,
               ...archive.thousandIslandsCourtsBySuit.flatMap((g) => g.items),
             ];
+      } else if (activePlayingDeck === 'tarija') {
+        raw = showAllTarija
+          ? archive.allTarijaBySuit.flatMap((g) => g.items)
+          : [
+              ...archive.tarijaSpotlight,
+              ...archive.tarijaCourtsBySuit.flatMap((g) => g.items),
+            ];
       } else if (activePlayingDeck === 'euchre') {
         raw = showAllEuchre
           ? archive.allEuchreBySuit.flatMap((g) => g.items)
@@ -1488,6 +1630,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         ...archive.standardSpotlight,
         ...archive.adirondackSpotlight,
         ...archive.thousandIslandsSpotlight,
+        ...archive.tarijaSpotlight,
         ...archive.euchreSpotlight,
         ...archive.spanishSpotlight,
         ...archive.majorArcana,
@@ -1508,6 +1651,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
     showAllStandard,
     showAllAdirondack,
     showAllThousandIslands,
+    showAllTarija,
     showAllEuchre,
     showAllSpanish,
     showAllTarotMinor,
@@ -1549,14 +1693,14 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
 
     return {
       backs: [
+        pickBack('tarija'),
         pickBack('thousand-islands'),
         pickBack('adirondack'),
-        pickBack('armillary'),
       ].filter((x): x is ExhibitionItem => Boolean(x)),
       playing: [
+        pickCard('tar-spades-a'),
         pickCard('ti-spades-a'),
         pickCard('adk-spades-a'),
-        pickCard('esp-oros-12'),
       ].filter((x): x is ExhibitionItem => Boolean(x)),
       tarot: [
         pickCard('tarot-major-17'),
@@ -1945,7 +2089,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                         Card Backs &amp; Parlor Jokers
                       </h3>
                       <p className="text-xs sm:text-[13.5px] leading-relaxed text-[#C4BAA8]">
-                        Seven native edition backs, eleven alternate parlor press variants, and fourteen bespoke deck-specific Jokers.
+                        Eight native edition backs, eleven alternate parlor press variants, and sixteen bespoke deck-specific Jokers.
                       </p>
                       <p className="font-mono text-[11px] tracking-[0.04em] text-[#9E9484] tabular-nums">
                         {archive.backs.length} card backs · {archive.jokers.length} Jokers
@@ -1971,7 +2115,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                   </div>
                   <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#C89B54]/14 pt-4">
                     <span className="font-mono text-[10.5px] text-[#9E9484]">
-                      Heron &amp; Span · Snowshoe &amp; Birch · Armillary
+                      Aguayo &amp; Toqapu · Heron &amp; Span · Snowshoe &amp; Birch
                     </span>
                     <button
                       type="button"
@@ -1996,10 +2140,10 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                         Playing Card Editions
                       </h3>
                       <p className="text-xs sm:text-[13.5px] leading-relaxed text-[#C4BAA8]">
-                        Five distinct parlor and regional editions—each housed in its own focused viewing room with courts, Aces, and full-deck plates.
+                        Six distinct parlor and regional editions—each housed in its own focused viewing room with courts, Aces, and full-deck plates.
                       </p>
                       <p className="font-mono text-[11px] tracking-[0.04em] text-[#9E9484] tabular-nums">
-                        5 editions · 228 unique faces · 60 courts
+                        6 editions · 280 unique faces · 72 courts
                       </p>
                     </div>
                     <div
@@ -2878,12 +3022,153 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         </section>
         )}
 
-        {/* WING II · ROOM D: Victorian · Euchre 24 */}
+        {/* WING II · ROOM D: Tarija · Standard 52 (Bolivian Andes & Chapaco Textile Edition) */}
+        {activeWing === 'playing' && activePlayingDeck === 'tarija' && (
+        <section className="pb-16">
+          <SectionHeader
+            id="chapter-tarija"
+            chapterNum="Wing II · Room IV"
+            title="Tarija"
+            formatSubtitle="Standard 52"
+            cycleTitle={DECK_LORE_META.tarija.cycleTitle}
+            meta="52 cards · Woven wool textile & woodcut · 4 Aces · 12 courts · 2 Jokers"
+            description="A handcrafted natural-dye textile and woodcut edition uniting southern Bolivia’s Tarija valley (La Chura Tarija — Chunchos de San Roque, Carnaval Chapaco, erke, caja, comadres baskets, high-altitude vineyards, and rosy lapacho blossoms) with high-Altiplano Cordillera Real icons including Mount Illimani, llamas and alpacas adorned with t’ika wool tassels, condor wings, and stepped chakana geometry."
+          />
+
+          <div className="mt-10">
+            <h3 className="font-display text-lg font-medium text-[#EFE6D2]">
+              Aguayo &amp; Toqapu Back, Andean Aces &amp; Woven-Loom Pips
+            </h3>
+            <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-9 sm:grid-cols-4 lg:grid-cols-7">
+              {archive.tarijaSpotlight.map((item, idx) => (
+                <GalleryCardTile
+                  key={item.id}
+                  item={item}
+                  onInspect={(it) => openInspect(it)}
+                  plateNumber={idx === 0 ? 'TAR · BK' : `TAR · ${String(idx).padStart(2, '0')}`}
+                  title={item.kind === 'back' ? item.title : item.card.name}
+                  subtitle={item.kind === 'back' ? 'Tarija · Standard 52 Back' : 'Andean Textile'}
+                  inspectLabel={
+                    item.kind === 'back'
+                      ? `Inspect ${item.title} card back (Tarija · Standard 52)`
+                      : `Inspect ${item.card.name} (Tarija · Standard 52)`
+                  }
+                  compact
+                />
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-14 space-y-12">
+            <h3 className="font-display text-lg font-medium text-[#EFE6D2]">
+              La Chura Tarija &amp; Altiplano Court — Herders, Chunchos, Vintners &amp; Master Weavers
+            </h3>
+            <div className="grid grid-cols-1 gap-10 xl:grid-cols-2">
+              {archive.tarijaCourtsBySuit.map((group) => (
+                <div key={group.suit} className="border-t border-[#FAF5E8]/12 pt-5">
+                  <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2.5">
+                      <span className="inline-flex h-6 w-6 items-center justify-center rounded-[4px] bg-[#F5EFE1] p-0.5 shrink-0">
+                        <TarijaSuitGlyph suit={group.suit} className="h-4.5 w-4.5" />
+                      </span>
+                      <h4 className="font-display text-base font-medium text-[#F5EFE2]">
+                        {group.suit}
+                        <span className="font-display italic text-[13px] font-normal text-[#C8A86C]">
+                          {' — '}
+                          {DECK_LORE_META.tarija.suitSubtitles[group.suit]}
+                        </span>
+                      </h4>
+                    </div>
+                    <span className="font-mono text-[11px] text-[#A9A091] shrink-0">
+                      {group.suit === 'Hearts'
+                        ? 'Cochineal crimson · J · Q · K'
+                        : group.suit === 'Diamonds'
+                        ? 'Saffron-terracotta · J · Q · K'
+                        : group.suit === 'Clubs'
+                        ? 'Cactus moss & ink · J · Q · K'
+                        : 'Deep Andean indigo · J · Q · K'}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 sm:gap-4">
+                    {group.items.map((item, idx) => (
+                      <div key={item.id} className={idx === 2 ? 'col-span-2 flex justify-center sm:col-span-1 sm:block' : ''}>
+                        <GalleryCardTile
+                          item={item}
+                          onInspect={(it) => openInspect(it)}
+                          title={item.kind === 'card' ? item.card.name.replace(` of ${group.suit}`, '') : ''}
+                          subtitle={item.kind === 'card' ? item.character : undefined}
+                          inspectLabel={
+                            item.kind === 'card'
+                              ? `Inspect ${item.card.name}${item.character ? ` — ${item.character}` : ''} (Tarija)`
+                              : undefined
+                          }
+                          compact
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-12 border-t border-[#FAF5E8]/10 pt-7">
+            <button
+              type="button"
+              onClick={() => setShowAllTarija((v) => !v)}
+              aria-expanded={showAllTarija}
+              className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-[#C89B54]/45 bg-[#C89B54]/10 px-5 py-2 text-xs sm:text-sm font-medium text-[#F3D89A] hover:bg-[#C89B54]/20 transition-colors"
+            >
+              {showAllTarija ? 'Hide Full 52-Card Plate' : 'Show All 52 Tarija Cards'}
+            </button>
+            {showAllTarija && (
+              <div className="mt-10 space-y-12">
+                {archive.allTarijaBySuit.map((group) => (
+                  <div key={group.suit}>
+                    <div className="mb-5 flex items-center gap-2.5 border-b border-[#FAF5E8]/10 pb-2">
+                      <span className="inline-flex h-6 w-6 items-center justify-center rounded-[4px] bg-[#F5EFE1] p-0.5 shrink-0">
+                        <TarijaSuitGlyph suit={group.suit} className="h-4.5 w-4.5" />
+                      </span>
+                      <h4 className="font-display text-base font-medium text-[#F5EFE2]">
+                        All 13 {group.suit}
+                      </h4>
+                    </div>
+                    <div className="grid grid-cols-2 gap-x-3 gap-y-7 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-7">
+                      {group.items.map((item) => (
+                        <GalleryCardTile
+                          key={`full-${item.id}`}
+                          item={item}
+                          onInspect={(it) =>
+                            openInspect(
+                              it,
+                              archive.allTarijaBySuit.flatMap((g) => g.items)
+                            )
+                          }
+                          title={item.kind === 'card' ? item.card.shortRank : ''}
+                          subtitle={item.kind === 'card' ? item.card.name : ''}
+                          inspectLabel={
+                            item.kind === 'card'
+                              ? `Inspect ${item.card.name} (Tarija full deck)`
+                              : undefined
+                          }
+                          compact
+                        />
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
+        )}
+
+        {/* WING II · ROOM E: Victorian · Euchre 24 */}
         {activeWing === 'playing' && activePlayingDeck === 'euchre' && (
         <section className="pb-16">
           <SectionHeader
             id="chapter-euchre"
-            chapterNum="Wing II · Room IV"
+            chapterNum="Wing II · Room V"
             title="Victorian"
             formatSubtitle="Euchre 24"
             cycleTitle={DECK_LORE_META.euchre.cycleTitle}
@@ -3012,12 +3297,12 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         </section>
         )}
 
-        {/* WING II · ROOM E: Spanish · Baraja 48 */}
+        {/* WING II · ROOM F: Spanish · Baraja 48 */}
         {activeWing === 'playing' && activePlayingDeck === 'spanish' && (
         <section className="pb-16">
           <SectionHeader
             id="chapter-spanish"
-            chapterNum="Wing II · Room V"
+            chapterNum="Wing II · Room VI"
             title="Spanish"
             formatSubtitle="Baraja 48"
             cycleTitle={DECK_LORE_META.spanish.cycleTitle}

@@ -193,6 +193,7 @@ const DECK_JOKER_NAMES: Record<DeckType, { grand: string; harlequin: string }> =
   standard: { grand: 'Grand Joker', harlequin: 'Harlequin Joker' },
   adirondack: { grand: 'Ratirón:taks (Barkeater)', harlequin: 'Ahkwesáhsne Partridge' },
   'thousand-islands': { grand: 'Le Passeur du Pont de Glace', harlequin: 'La Loutre des Mille-Îles' },
+  tarija: { grand: 'El Diablo Chapaco', harlequin: "La Alpaca T’ika" },
   euchre: { grand: 'The Borrowed Bell', harlequin: 'Beneath the Plumwood' },
   spanish: { grand: 'Seventh Gate', harlequin: 'Lantern in the Alley' },
   tarot: { grand: 'Unlisted Trump', harlequin: 'Fallen Stars' },
@@ -211,6 +212,10 @@ const DECK_JOKER_INTRUSIONS: Record<DeckType, { grand: string; harlequin: string
   'thousand-islands': {
     grand: 'Steel-shod punt runners hiss across the Wolfe Island ice bridge, carrying mail past frozen buoys.',
     harlequin: 'A river otter surfaces beside a pink-granite shoal, slipping a brass divider under the cedar dock.',
+  },
+  tarija: {
+    grand: 'A single sweeping note from the curved erke carries down the valley, scattering sweet basil across the loom.',
+    harlequin: 'A tassel-crowned alpaca pauses beside the stone apacheta, trading one cochineal thread for another.',
   },
   euchre: {
     grand: 'The borrowed bell answers a stroke the mantel clock never struck.',
@@ -320,6 +325,7 @@ function pickBroadsideTitle(
     standard: ['The River Margin', 'Notes from the Tollhouse', 'After the Timber Settled'],
     adirondack: ['High Ridge in Charcoal', 'Wawôbadenik Mist', 'Notes from Long Lake'],
     'thousand-islands': ['Soundings off Île Wolfe', 'Channel Dusk at Gananoque', 'Heron Above Pink Granite'],
+    tarija: ['Erke Over Guadalquivir', 'Snowlight on Illimani', 'Threads of the Aguayo'],
     euchre: ['The Uncounted Trick', 'Plumwood After Twelve', 'A Second Glass'],
     spanish: ['Chalk on the Arch', 'Between Two Gates', 'Lantern Before Bell'],
     tarot: ['An Uncharted Latitude', 'Below the Astral Line', 'The Plate Turned Late'],
