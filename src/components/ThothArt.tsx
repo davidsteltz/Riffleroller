@@ -32,7 +32,7 @@ import cupsKnightPlate from '../assets/images/cups_knight_calder_1798196475544.j
 import swordsPrincessPlate from '../assets/images/swords_princess_vespera_1798197413734.jpg';
 import swordsPrincePlate from '../assets/images/swords_prince_zephyr_1798197415456.jpg';
 import swordsQueenPlate from '../assets/images/swords_queen_clarity_1798197418304.jpg';
-import swordsKnightPlate from '../assets/images/swords_knight_aurex_1798197419193.jpg';
+import swordsKnightPlate from '../assets/images/swords_knight_aurex_v2_1798223478547.jpg';
 import disksPrincessPlate from '../assets/images/disks_princess_ochre_1798199221594.jpg';
 import disksPrincePlate from '../assets/images/disks_prince_bramwell_1798199224334.jpg';
 import disksQueenPlate from '../assets/images/disks_queen_terracina_1798199229053.jpg';
