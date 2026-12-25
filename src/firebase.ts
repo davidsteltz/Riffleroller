@@ -12,12 +12,12 @@ import firebaseConfig from '../firebase-applet-config.json';
 const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
 
 // Pass firestoreDatabaseId explicitly so Enterprise/named databases resolve accurately,
-// and auto-detect long polling so embedded iframes or strict proxies don't stall WebChannel for 10s.
+// and force long polling so embedded iframes or strict proxies don't stall WebChannel for 10s.
 function createParlorFirestore(): Firestore {
   try {
     return initializeFirestore(
       app,
-      { experimentalAutoDetectLongPolling: true },
+      { experimentalForceLongPolling: true },
       firebaseConfig.firestoreDatabaseId
     );
   } catch {
@@ -82,16 +82,21 @@ export function handleFirestoreError(
   throw new Error(JSON.stringify(errInfo));
 }
 
+function scheduleOnlineConnectionCheck(): void {
+  if (typeof window === 'undefined') return;
+  window.addEventListener(
+    'online',
+    () => {
+      void testConnection(true);
+    },
+    { once: true }
+  );
+}
+
 // Verify Firestore connectivity on boot without exposing secrets or blocking offline solo play.
 async function testConnection(retried = false): Promise<void> {
   if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-    window.addEventListener(
-      'online',
-      () => {
-        void testConnection(true);
-      },
-      { once: true }
-    );
+    scheduleOnlineConnectionCheck();
     return;
   }
 
@@ -99,11 +104,15 @@ async function testConnection(retried = false): Promise<void> {
     await getDocFromServer(doc(db, 'test', 'connection'));
   } catch (error) {
     if (error instanceof Error && error.message.includes('the client is offline')) {
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        scheduleOnlineConnectionCheck();
+        return;
+      }
       if (!retried) {
-        // Allow one brief retry after long-polling transport auto-detection settles.
+        // Allow one retry if the browser or preview proxy was still settling on boot.
         window.setTimeout(() => {
           void testConnection(true);
-        }, 1500);
+        }, 2000);
         return;
       }
       console.error('Please check your Firebase configuration: client is offline.');
@@ -112,5 +121,7 @@ async function testConnection(retried = false): Promise<void> {
 }
 
 if (typeof window !== 'undefined') {
-  void testConnection();
+  window.setTimeout(() => {
+    void testConnection();
+  }, 250);
 }

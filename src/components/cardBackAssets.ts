@@ -15,7 +15,7 @@ import cardBackDamask from '../assets/images/back_parlor_damask.webp';
 import thothCardBack from '../assets/images/thoth_card_back_engraved.webp';
 import cardBackRose from '../assets/images/back_stained_glass_rose_v3_1798208599006.jpg';
 import cardBackAlchemical from '../assets/images/back_alchemical_armillary_v3_1798208952806.jpg';
-import cardBackZiggurat from '../assets/images/back_draftsmans_ziggurat_sym.jpg';
+import cardBackZiggurat from '../assets/images/back_draftsmans_ziggurat_det.jpg';
 
 export const CARD_BACK_FILIGREE = cardBackFiligree;
 export const SPANISH_CARD_BACK = spanishCardBack;
