@@ -22,9 +22,15 @@ import { loadDiceSession, saveDiceSession } from '../engine/sessionStorage';
 import { TABLE_THEMES, type TableThemeId } from '../engine/tableThemes';
 import type { GamepadAnalogFrame } from '../hooks/useGamepadInput';
 import { DICE_MATERIAL_OPTIONS, DieVisual, type DiceMaterialPreset } from './DieVisual';
+import { ImpactDustLayer } from './ImpactDustLayer';
 import { RRMonogramMark } from './RRMonogramMark';
 import { TableFrame } from './TableFrame';
 import { YachtLedger } from './YachtLedger';
+import {
+  createImpactDustMotes,
+  type ImpactDustMote,
+} from '../engine/tactileEffects';
+import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import {
   commitYachtScore,
   computeYachtTotals,
@@ -185,6 +191,8 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
   const [modifier, setModifier] = useState(() => initialSession?.modifier ?? 0);
   const [rollRule, setRollRule] = useState<DiceRollRule>(() => initialSession?.rollRule ?? 'sum');
   const [announcement, setAnnouncement] = useState('Dice tray ready.');
+  const reducedMotion = usePrefersReducedMotion();
+  const [castDustMotes, setCastDustMotes] = useState<ImpactDustMote[]>([]);
   const [customOpen, setCustomOpen] = useState(false);
   const [customSidesInput, setCustomSidesInput] = useState('30');
   const [customError, setCustomError] = useState<string | null>(null);
@@ -535,6 +543,24 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
         }, 450);
         tumbleTimersRef.current.push(settleTimerId);
 
+        if (!reducedMotion && energy >= 0.65) {
+          let nextMotes: ImpactDustMote[] = [];
+          nextPool
+            .filter((d) => !d.held)
+            .slice(0, 3)
+            .forEach((d, idx) => {
+              nextMotes = createImpactDustMotes(d.x, d.y, energy, nextMotes, {
+                reducedMotion,
+                seed: `${d.id}-${Date.now()}-${idx}`,
+                includeRing: false,
+                radiusPx: 16,
+              });
+            });
+          setCastDustMotes(nextMotes);
+          const dustClearTimer = window.setTimeout(() => setCastDustMotes([]), 420);
+          tumbleTimersRef.current.push(dustClearTimer);
+        }
+
         const faceList = nextPool.map((d) => d.value).join(', ');
         setAnnouncement(
           `Yacht Roll ${nextRollsUsed} of 3: rolled ${faceList}.${nextRollsUsed < 3 ? ' Click any die to hold or select a ledger box.' : ' Choose an open box on the ledger to score.'}`
@@ -589,6 +615,24 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
       }, 450);
       tumbleTimersRef.current.push(settleTimerId);
 
+      if (!reducedMotion && energy >= 0.65) {
+        let nextMotes: ImpactDustMote[] = [];
+        nextPool
+          .filter((d) => !d.held)
+          .slice(0, 3)
+          .forEach((d, idx) => {
+            nextMotes = createImpactDustMotes(d.x, d.y, energy, nextMotes, {
+              reducedMotion,
+              seed: `${d.id}-${Date.now()}-${idx}`,
+              includeRing: false,
+              radiusPx: 16,
+            });
+          });
+        setCastDustMotes(nextMotes);
+        const dustClearTimer = window.setTimeout(() => setCastDustMotes([]), 420);
+        tumbleTimersRef.current.push(dustClearTimer);
+      }
+
       const nextSummary = summarizeDicePool(nextPool, {
         rule: rollRuleRef.current,
         modifier: modifierRef.current,
@@ -619,7 +663,7 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
         breakdown
       );
     },
-    [clearTumbleTimers, onLogEvent]
+    [clearTumbleTimers, onLogEvent, reducedMotion]
   );
 
   const handleRerollSingleDie = useCallback(
@@ -1490,6 +1534,8 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
               );
             })
           )}
+
+          <ImpactDustLayer motes={castDustMotes} reducedMotion={reducedMotion} />
 
           {/* Live Shake Energy Caption */}
           {isShaking && (

@@ -1,6 +1,8 @@
 import React, { useEffect, useId, useRef } from 'react';
 import { Lock } from 'lucide-react';
 import type { DieFinish, DieInstance } from '../engine/diceEngine';
+import { getDieBounceClassName, getDieBounceVariant } from '../engine/tactileEffects';
+import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { RRCipherGlyph } from './RRMonogramMark';
 
 export type DiceMaterialPreset = 'mixed' | 'ivory' | 'brass' | 'obsidian';
@@ -258,6 +260,7 @@ export const DieVisual: React.FC<DieVisualProps> = ({
       ? FINISH_PALETTES[die.finish]
       : FINISH_PALETTES[materialPreset];
 
+  const reducedMotion = usePrefersReducedMotion();
   const activeValue = transientValue ?? die.value;
   const isMaxCrit = !transientValue && die.sides >= 8 && activeValue === die.sides;
   const displayValue = die.sides === 100 ? String(activeValue).padStart(2, '0') : String(activeValue);
@@ -954,8 +957,21 @@ export const DieVisual: React.FC<DieVisualProps> = ({
         );
       })()}
 
-      {/* Die Body with Physical Bounce Hop on Cast */}
-      <div className={isRolling && !die.held ? 'die-bounce-hop' : ''}>
+      {!reducedMotion && isRolling && !die.held && (
+        <span
+          aria-hidden="true"
+          className="felt-compression-pulse pointer-events-none absolute left-1/2 top-[70%] h-7 w-14 rounded-full border border-black/35 bg-black/20"
+        />
+      )}
+
+      {/* Die Body with Material-Matched Physical Bounce Arc on Cast */}
+      <div
+        className={
+          !reducedMotion && isRolling && !die.held
+            ? getDieBounceClassName(getDieBounceVariant(die.finish, materialPreset))
+            : ''
+        }
+      >
         <div
           className={`relative flex h-[72px] w-[72px] items-center justify-center drop-shadow-[0_4px_7px_rgba(0,0,0,0.44)] transition-transform ${
             isRolling ? 'duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]' : 'duration-200'

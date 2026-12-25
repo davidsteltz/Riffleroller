@@ -12,6 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import type { DominoSetId } from '../engine/dominoEngine';
+import { BidiName } from './BidiName';
 import {
   claimDominoHost,
   claimDominoSeat,
@@ -325,7 +326,7 @@ export const LiveDominoModal: React.FC<LiveDominoModalProps> = ({
             <UserCheck className="h-3.5 w-3.5 text-[#E6C580]" aria-hidden="true" />
             {identity ? (
               <span>
-                Seated as <strong className="text-[#FAF7F0]">{identity.displayName}</strong>{' '}
+                Seated as <strong className="text-[#FAF7F0]"><BidiName name={identity.displayName} /></strong>{' '}
                 <span className="text-[#A8B6AE]">({formatBadge(identity.accountKind)})</span>
               </span>
             ) : (
@@ -433,7 +434,9 @@ export const LiveDominoModal: React.FC<LiveDominoModalProps> = ({
                       <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#B9B0A0]">
                         {MT_SEAT_META[seat].label}
                       </p>
-                      <p className="truncate font-medium text-[#FAF7F0]">{slot.displayName}</p>
+                      <p className="truncate font-medium text-[#FAF7F0]">
+                        <BidiName name={slot.displayName} />
+                      </p>
                       <p className="text-[11px] text-[#A8B6AE]">{formatBadge(slot.accountKind)}</p>
                     </div>
                     {canClaim && (
@@ -543,7 +546,9 @@ export const LiveDominoModal: React.FC<LiveDominoModalProps> = ({
                         <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#B9B0A0]">
                           {MT_SEAT_META[seat].label}
                         </span>
-                        <p className="truncate text-[#FAF7F0]">{slot.displayName}</p>
+                        <p className="truncate text-[#FAF7F0]">
+                          <BidiName name={slot.displayName} />
+                        </p>
                       </div>
                       {openSeat ? (
                         <button

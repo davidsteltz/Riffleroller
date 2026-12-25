@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { BidiName } from './BidiName';
 
 interface SteamTrainCelebrationProps {
   visible: boolean;
@@ -434,7 +435,7 @@ export const SteamTrainCelebration: React.FC<SteamTrainCelebrationProps> = ({
             {isMatchComplete ? 'Grand Finale · Terminus Reached' : `Round ${roundNumber} · Station Reached`}
           </p>
           <h2 className="mt-1.5 font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[#1E160F]">
-            {winnerName} Went Out!
+            <BidiName name={winnerName} /> Went Out!
           </h2>
           <p className="mt-1 font-display italic text-sm text-[#5D482E]">
             Last bone laid upon the line — all aboard for the tally

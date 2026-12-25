@@ -232,6 +232,50 @@ export function getDeckAcousticProfile(
   }
 }
 
+/**
+ * Computes randomized ±4–7% organic micro-pitch factor (0.935..1.065)
+ * so repeated card deals, slides, flips, bone clacks, and die bounces never sound robotic.
+ */
+export function computeMicroPitchFactor(
+  rng: () => number = Math.random,
+  spread = 0.06
+): number {
+  const clampedSpread = Math.max(0.04, Math.min(0.07, spread));
+  const u = Math.max(0, Math.min(1, rng()));
+  return Number((1 + (u * 2 - 1) * clampedSpread).toFixed(4));
+}
+
+/**
+ * Scales tactile contact gain smoothly with gesture velocity (clamped to safe parlor dynamics).
+ */
+export function computeVelocityGainScale(
+  velocity = 0.75,
+  minScale = 0.55,
+  maxScale = 1.18
+): number {
+  const v = Number.isFinite(velocity) ? Math.max(0.15, Math.min(1.2, velocity)) : 0.75;
+  return Number((minScale + (maxScale - minScale) * Math.min(1, v)).toFixed(4));
+}
+
+/**
+ * Pure surface warmth multiplier for cards (crisper mid-high snap on leather,
+ * softer low-passed brush on baize & velvet).
+ */
+export function getSurfaceCardFilterMultiplier(surface: TableAcousticSurface = 'baize'): {
+  cutoffMult: number;
+  airMult: number;
+  slideBaseHz: number;
+} {
+  switch (surface) {
+    case 'leather':
+      return { cutoffMult: 1.24, airMult: 1.14, slideBaseHz: 2050 };
+    case 'velvet':
+      return { cutoffMult: 0.74, airMult: 0.72, slideBaseHz: 1120 };
+    default:
+      return { cutoffMult: 0.92, airMult: 0.9, slideBaseHz: 1480 };
+  }
+}
+
 class TactileSoundEngine {
   private ctx: AudioContext | null = null;
   private dryBus: GainNode | null = null;
@@ -798,68 +842,96 @@ class TactileSoundEngine {
   }
 
   /**
-   * Close-mic silky glide when dealing a card across the baize felt.
-   * Accepts a target stereo pan (-0.7..0.7) for spatial spread positioning.
+   * Close-mic silky glide when dealing a card across the parlor surface.
+   * Adapts warmth to Baize/Velvet/Leather and applies randomized micro-pitch, filter cutoff, and velocity scaling.
    */
-  public playCardDeal(pan = 0) {
+  public playCardDeal(pan = 0, velocity = 0.74) {
     const ctx = this.ensureContext();
     if (!ctx || !this.linenNoiseBuffer || !this.crispNoiseBuffer) return;
 
     const now = ctx.currentTime;
     const dp = getDeckAcousticProfile(this.deckStock);
+    const sp = getSurfaceAcousticProfile(this.surface);
+    const surfCard = getSurfaceCardFilterMultiplier(this.surface);
+    const pitchJitter = computeMicroPitchFactor(Math.random, 0.06);
+    const cutoffJitter = computeMicroPitchFactor(Math.random, 0.065);
+    const velScale = computeVelocityGainScale(velocity, 0.62, 1.16);
+
     const targetPan = Math.max(-0.75, Math.min(0.75, pan + (Math.random() - 0.5) * 0.08));
     const voiceMix = ctx.createGain();
     voiceMix.gain.setValueAtTime(1, now);
-    const cleanup = this.routeBinaural(ctx, voiceMix, targetPan, 0.9);
+    const cleanup = this.routeBinaural(ctx, voiceMix, targetPan, 0.9 * sp.wetMixMult);
 
-    // Layer 1: Plush baize felt slide friction
+    // Surface acoustic shaping filter (brighter hide slap on leather, softer low-passed brush on baize/velvet)
+    const surfaceLp = ctx.createBiquadFilter();
+    surfaceLp.type = 'lowpass';
+    surfaceLp.frequency.setValueAtTime(
+      Math.min(16500, sp.tableCutoffHz * surfCard.cutoffMult * cutoffJitter),
+      now
+    );
+    surfaceLp.Q.setValueAtTime(0.72, now);
+    surfaceLp.connect(voiceMix);
+
+    // Layer 1: Surface felt/leather slide friction
     const feltSrc = ctx.createBufferSource();
     feltSrc.buffer = this.linenNoiseBuffer;
     const feltBp = ctx.createBiquadFilter();
     feltBp.type = 'bandpass';
-    feltBp.frequency.setValueAtTime(980 * dp.snapFreqMult, now);
-    feltBp.frequency.exponentialRampToValueAtTime(2200 * dp.snapFreqMult, now + 0.095);
+    feltBp.frequency.setValueAtTime(980 * dp.snapFreqMult * pitchJitter * surfCard.cutoffMult, now);
+    feltBp.frequency.exponentialRampToValueAtTime(
+      2180 * dp.snapFreqMult * pitchJitter * surfCard.cutoffMult,
+      now + 0.088
+    );
     feltBp.Q.setValueAtTime(1.3, now);
 
     const feltGain = ctx.createGain();
     feltGain.gain.setValueAtTime(0.0001, now);
-    feltGain.gain.linearRampToValueAtTime(0.19, now + 0.016);
-    feltGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.115 * dp.decayMult);
+    feltGain.gain.linearRampToValueAtTime(0.185 * velScale, now + 0.015);
+    feltGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.11 * dp.decayMult);
 
     // Layer 2: Crisp linen air kiss (high-frequency ASMR sheen)
     const silkSrc = ctx.createBufferSource();
     silkSrc.buffer = this.crispNoiseBuffer;
     const silkBp = ctx.createBiquadFilter();
     silkBp.type = 'bandpass';
-    silkBp.frequency.setValueAtTime(4800 * dp.snapFreqMult, now);
-    silkBp.frequency.exponentialRampToValueAtTime(7400 * dp.snapFreqMult, now + 0.085);
+    silkBp.frequency.setValueAtTime(4700 * dp.snapFreqMult * cutoffJitter, now);
+    silkBp.frequency.exponentialRampToValueAtTime(7200 * dp.snapFreqMult * cutoffJitter, now + 0.082);
     silkBp.Q.setValueAtTime(1.4, now);
 
     const silkGain = ctx.createGain();
     silkGain.gain.setValueAtTime(0.0001, now);
-    silkGain.gain.linearRampToValueAtTime(0.075 * dp.airMult, now + 0.012);
-    silkGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.095 * dp.decayMult);
+    silkGain.gain.linearRampToValueAtTime(0.072 * dp.airMult * surfCard.airMult * velScale, now + 0.011);
+    silkGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.09 * dp.decayMult);
 
-    // Layer 3: Soft fingertip landing kiss on the felt
+    // Layer 3: Soft fingertip landing kiss on the table
     const landOsc = ctx.createOscillator();
     landOsc.type = 'sine';
-    landOsc.frequency.setValueAtTime(155 * dp.bodyFreqMult, now + 0.078);
-    landOsc.frequency.exponentialRampToValueAtTime(68 * dp.bodyFreqMult, now + 0.118);
+    landOsc.frequency.setValueAtTime(
+      Math.max(85, sp.thumpFreqHz * 1.18 * dp.bodyFreqMult * pitchJitter),
+      now + 0.072
+    );
+    landOsc.frequency.exponentialRampToValueAtTime(
+      Math.max(46, 66 * dp.bodyFreqMult * pitchJitter),
+      now + 0.112
+    );
     const landGain = ctx.createGain();
-    landGain.gain.setValueAtTime(0.0001, now + 0.078);
-    landGain.gain.linearRampToValueAtTime(0.07 * dp.thumpGainMult, now + 0.083);
-    landGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.125 * dp.decayMult);
+    landGain.gain.setValueAtTime(0.0001, now + 0.072);
+    landGain.gain.linearRampToValueAtTime(
+      0.068 * dp.thumpGainMult * sp.thumpGainMult * velScale,
+      now + 0.078
+    );
+    landGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.12 * dp.decayMult);
 
     feltSrc.connect(feltBp);
     feltBp.connect(feltGain);
-    feltGain.connect(voiceMix);
+    feltGain.connect(surfaceLp);
 
     silkSrc.connect(silkBp);
     silkBp.connect(silkGain);
-    silkGain.connect(voiceMix);
+    silkGain.connect(surfaceLp);
 
     landOsc.connect(landGain);
-    landGain.connect(voiceMix);
+    landGain.connect(surfaceLp);
 
     landOsc.onended = () => {
       try {
@@ -871,6 +943,7 @@ class TactileSoundEngine {
         silkGain.disconnect();
         landOsc.disconnect();
         landGain.disconnect();
+        surfaceLp.disconnect();
       } catch {
         // Ignore
       }
@@ -879,70 +952,153 @@ class TactileSoundEngine {
 
     feltSrc.start(now, Math.random() * 1.4, 0.125);
     silkSrc.start(now, Math.random() * 0.7, 0.105);
-    landOsc.start(now + 0.078);
-    landOsc.stop(now + 0.13);
+    landOsc.start(now + 0.072);
+    landOsc.stop(now + 0.128);
   }
 
   /**
-   * Two-stage crisp parchment flick when turning a card over on the felt.
+   * Subtle linen-over-felt slide cue for card fan/grid repositioning and hand draws.
    */
-  public playCardFlip(pan = 0) {
+  public playCardSlide(pan = 0, velocity = 0.64) {
+    const ctx = this.ensureContext();
+    if (!ctx || !this.linenNoiseBuffer) return;
+
+    const now = ctx.currentTime;
+    const dp = getDeckAcousticProfile(this.deckStock);
+    const sp = getSurfaceAcousticProfile(this.surface);
+    const surfCard = getSurfaceCardFilterMultiplier(this.surface);
+    const pitchJitter = computeMicroPitchFactor(Math.random, 0.055);
+    const cutoffJitter = computeMicroPitchFactor(Math.random, 0.06);
+    const velScale = computeVelocityGainScale(velocity, 0.52, 1.12);
+
+    const voiceMix = ctx.createGain();
+    voiceMix.gain.setValueAtTime(1, now);
+    const cleanup = this.routeBinaural(ctx, voiceMix, pan, 0.75 * sp.wetMixMult);
+
+    const surfaceLp = ctx.createBiquadFilter();
+    surfaceLp.type = 'lowpass';
+    surfaceLp.frequency.setValueAtTime(
+      Math.min(14000, sp.tableCutoffHz * surfCard.cutoffMult * cutoffJitter),
+      now
+    );
+    surfaceLp.connect(voiceMix);
+
+    const src = ctx.createBufferSource();
+    src.buffer = this.linenNoiseBuffer;
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.setValueAtTime(surfCard.slideBaseHz * 0.78 * dp.snapFreqMult * pitchJitter, now);
+    bp.frequency.exponentialRampToValueAtTime(
+      surfCard.slideBaseHz * 1.24 * dp.snapFreqMult * pitchJitter,
+      now + 0.072
+    );
+    bp.Q.setValueAtTime(1.45, now);
+
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(0.095 * velScale, now + 0.014);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.088 * dp.decayMult);
+
+    src.connect(bp);
+    bp.connect(g);
+    g.connect(surfaceLp);
+
+    src.onended = () => {
+      try {
+        src.disconnect();
+        bp.disconnect();
+        g.disconnect();
+        surfaceLp.disconnect();
+      } catch {
+        // Ignore
+      }
+      cleanup();
+    };
+
+    src.start(now, Math.random() * 1.4, 0.1);
+  }
+
+  /**
+   * Two-stage crisp parchment flick when turning a card over on the surface.
+   */
+  public playCardFlip(pan = 0, velocity = 0.75) {
     const ctx = this.ensureContext();
     if (!ctx || !this.crispNoiseBuffer || !this.linenNoiseBuffer) return;
 
     const now = ctx.currentTime;
     const dp = getDeckAcousticProfile(this.deckStock);
+    const sp = getSurfaceAcousticProfile(this.surface);
+    const surfCard = getSurfaceCardFilterMultiplier(this.surface);
+    const pitchJitter = computeMicroPitchFactor(Math.random, 0.055);
+    const cutoffJitter = computeMicroPitchFactor(Math.random, 0.06);
+    const velScale = computeVelocityGainScale(velocity, 0.62, 1.15);
+
     const voiceMix = ctx.createGain();
     voiceMix.gain.setValueAtTime(1, now);
-    const cleanup = this.routeBinaural(ctx, voiceMix, pan, 0.8);
+    const cleanup = this.routeBinaural(ctx, voiceMix, pan, 0.8 * sp.wetMixMult);
+
+    const surfaceLp = ctx.createBiquadFilter();
+    surfaceLp.type = 'lowpass';
+    surfaceLp.frequency.setValueAtTime(
+      Math.min(16500, sp.tableCutoffHz * surfCard.cutoffMult * cutoffJitter),
+      now
+    );
+    surfaceLp.Q.setValueAtTime(0.7, now);
+    surfaceLp.connect(voiceMix);
 
     // Stage 1: Crisp cardstock corner lift
     const liftSrc = ctx.createBufferSource();
     liftSrc.buffer = this.crispNoiseBuffer;
     const liftHp = ctx.createBiquadFilter();
     liftHp.type = 'bandpass';
-    liftHp.frequency.setValueAtTime(3400 * dp.snapFreqMult, now);
-    liftHp.frequency.exponentialRampToValueAtTime(6400 * dp.snapFreqMult, now + 0.026);
+    liftHp.frequency.setValueAtTime(3400 * dp.snapFreqMult * pitchJitter, now);
+    liftHp.frequency.exponentialRampToValueAtTime(6400 * dp.snapFreqMult * pitchJitter, now + 0.026);
     liftHp.Q.setValueAtTime(1.5, now);
 
     const liftGain = ctx.createGain();
     liftGain.gain.setValueAtTime(0.0001, now);
-    liftGain.gain.linearRampToValueAtTime(0.17 * dp.airMult, now + 0.003);
+    liftGain.gain.linearRampToValueAtTime(0.165 * dp.airMult * surfCard.airMult * velScale, now + 0.003);
     liftGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.032 * dp.decayMult);
 
-    // Stage 2: Air-pocket settle slap on felt (24ms later)
+    // Stage 2: Air-pocket settle slap on table (24ms later)
     const slapTime = now + 0.024;
     const slapSrc = ctx.createBufferSource();
     slapSrc.buffer = this.linenNoiseBuffer;
     const slapBp = ctx.createBiquadFilter();
     slapBp.type = 'bandpass';
-    slapBp.frequency.setValueAtTime(1500 * dp.snapFreqMult, slapTime);
+    slapBp.frequency.setValueAtTime(1500 * dp.snapFreqMult * surfCard.cutoffMult * pitchJitter, slapTime);
     slapBp.Q.setValueAtTime(1.1, slapTime);
 
     const slapGain = ctx.createGain();
     slapGain.gain.setValueAtTime(0.0001, slapTime);
-    slapGain.gain.linearRampToValueAtTime(0.14 * dp.thumpGainMult, slapTime + 0.004);
+    slapGain.gain.linearRampToValueAtTime(
+      0.135 * dp.thumpGainMult * sp.thumpGainMult * velScale,
+      slapTime + 0.004
+    );
     slapGain.gain.exponentialRampToValueAtTime(0.0001, slapTime + 0.045 * dp.decayMult);
 
     const bodyOsc = ctx.createOscillator();
     bodyOsc.type = 'sine';
-    bodyOsc.frequency.setValueAtTime(210 * dp.bodyFreqMult, slapTime);
-    bodyOsc.frequency.exponentialRampToValueAtTime(84 * dp.bodyFreqMult, slapTime + 0.03 * dp.decayMult);
+    bodyOsc.frequency.setValueAtTime(205 * dp.bodyFreqMult * pitchJitter, slapTime);
+    bodyOsc.frequency.exponentialRampToValueAtTime(80 * dp.bodyFreqMult * pitchJitter, slapTime + 0.03 * dp.decayMult);
     const bodyGain = ctx.createGain();
     bodyGain.gain.setValueAtTime(0.0001, slapTime);
-    bodyGain.gain.linearRampToValueAtTime(0.08 * dp.thumpGainMult, slapTime + 0.003);
+    bodyGain.gain.linearRampToValueAtTime(
+      0.078 * dp.thumpGainMult * sp.thumpGainMult * velScale,
+      slapTime + 0.003
+    );
     bodyGain.gain.exponentialRampToValueAtTime(0.0001, slapTime + 0.036 * dp.decayMult);
 
     liftSrc.connect(liftHp);
     liftHp.connect(liftGain);
-    liftGain.connect(voiceMix);
+    liftGain.connect(surfaceLp);
 
     slapSrc.connect(slapBp);
     slapBp.connect(slapGain);
-    slapGain.connect(voiceMix);
+    slapGain.connect(surfaceLp);
 
     bodyOsc.connect(bodyGain);
-    bodyGain.connect(voiceMix);
+    bodyGain.connect(surfaceLp);
 
     slapSrc.onended = () => {
       try {
@@ -954,6 +1110,7 @@ class TactileSoundEngine {
         slapGain.disconnect();
         bodyOsc.disconnect();
         bodyGain.disconnect();
+        surfaceLp.disconnect();
       } catch {
         // Ignore
       }
@@ -1068,18 +1225,23 @@ class TactileSoundEngine {
       (inCup ? 0.55 : 0.95) * surfaceProfile.wetMixMult
     );
 
-    // Optional soft leather-cup interior damping or surface cloth absorption filter
     let targetNode: AudioNode = voiceMix;
     let cupFilter: BiquadFilterNode | null = null;
+    const cutoffVariance = computeMicroPitchFactor(Math.random, 0.06);
     cupFilter = ctx.createBiquadFilter();
     cupFilter.type = 'lowpass';
-    cupFilter.frequency.setValueAtTime(inCup ? 4600 : surfaceProfile.tableCutoffHz, startTime);
+    cupFilter.frequency.setValueAtTime(
+      inCup ? 4600 * cutoffVariance : surfaceProfile.tableCutoffHz * cutoffVariance,
+      startTime
+    );
     cupFilter.Q.setValueAtTime(inCup ? 1.1 : 0.75, startTime);
     cupFilter.connect(voiceMix);
     targetNode = cupFilter;
 
+    const pitchVariance = computeMicroPitchFactor(Math.random, 0.055);
     const baseFreq =
-      profile.baseFreqMin + Math.random() * (profile.baseFreqMax - profile.baseFreqMin);
+      (profile.baseFreqMin + Math.random() * (profile.baseFreqMax - profile.baseFreqMin)) *
+      pitchVariance;
     const decay = profile.decaySec * (0.85 + Math.random() * 0.3);
 
     const oscs: OscillatorNode[] = [];
@@ -1407,7 +1569,9 @@ class TactileSoundEngine {
           ? 1420
           : 1640;
     const partialRatio = material === 'porcelain' ? 2.12 : 1.78;
-    const pitchJitter = 0.96 + Math.random() * 0.08;
+    const pitchJitter = computeMicroPitchFactor(Math.random, 0.06);
+    const cutoffJitter = computeMicroPitchFactor(Math.random, 0.06);
+    const velScale = computeVelocityGainScale(amp, 0.5, 1.15);
     const f1 = baseHz * pitchJitter * clampedPitch;
     const f2 = f1 * partialRatio;
 
@@ -1422,32 +1586,36 @@ class TactileSoundEngine {
 
     const g1 = ctx.createGain();
     g1.gain.setValueAtTime(0.0001, now);
-    g1.gain.linearRampToValueAtTime(0.16 * amp, now + 0.0014);
+    g1.gain.linearRampToValueAtTime(0.155 * velScale, now + 0.0014);
     g1.gain.exponentialRampToValueAtTime(0.0001, now + 0.042);
 
     const g2 = ctx.createGain();
     g2.gain.setValueAtTime(0.0001, now);
-    g2.gain.linearRampToValueAtTime(0.08 * amp, now + 0.001);
+    g2.gain.linearRampToValueAtTime(0.078 * velScale, now + 0.001);
     g2.gain.exponentialRampToValueAtTime(0.0001, now + 0.024);
 
     // Table settle thud beneath the bone clack
     const thud = ctx.createOscillator();
     thud.type = 'sine';
-    thud.frequency.setValueAtTime(surfaceProfile.thumpFreqHz * (1.22 + (clampedPitch - 1) * 0.22), now);
+    thud.frequency.setValueAtTime(
+      surfaceProfile.thumpFreqHz * (1.22 + (clampedPitch - 1) * 0.22) * pitchJitter,
+      now
+    );
     thud.frequency.exponentialRampToValueAtTime(surfaceProfile.thumpFreqHz * 0.55, now + 0.045);
 
     const thudGain = ctx.createGain();
     thudGain.gain.setValueAtTime(0.0001, now);
-    thudGain.gain.linearRampToValueAtTime(0.11 * amp * surfaceProfile.thumpGainMult, now + 0.002);
+    thudGain.gain.linearRampToValueAtTime(0.11 * velScale * surfaceProfile.thumpGainMult, now + 0.002);
     thudGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.048);
 
-    // Crisp transient click
+    // Crisp transient click modulated by tabletop absorption warmth
     const clickSrc = ctx.createBufferSource();
     clickSrc.buffer = this.crispNoiseBuffer;
     const clickBp = ctx.createBiquadFilter();
     clickBp.type = 'bandpass';
+    const surfaceBright = this.surface === 'leather' ? 1.12 : this.surface === 'velvet' ? 0.82 : 0.96;
     clickBp.frequency.setValueAtTime(
-      (material === 'porcelain' ? 4200 : 3200) * (0.94 + (clampedPitch - 1) * 0.4),
+      (material === 'porcelain' ? 4200 : 3200) * (0.94 + (clampedPitch - 1) * 0.4) * surfaceBright * cutoffJitter,
       now
     );
     clickBp.Q.setValueAtTime(2.2, now);

@@ -1,6 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BookOpen, Check, Copy, DoorOpen, RotateCcw, Sparkles, Trophy, Users, X } from 'lucide-react';
 import type { PlayingCard } from '../engine/decks';
+import { computeCardLandingJitter } from '../engine/tactileEffects';
+import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
+import { BidiName } from './BidiName';
 import {
   ENVIDO_CALL_LABELS,
   TRUCO_BOT_NAMES_1V1,
@@ -228,6 +231,7 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
   registerGamepadActions,
 }) => {
   const viewportTier = useTrucoViewportTier();
+  const reducedMotion = usePrefersReducedMotion();
   const handScale =
     viewportTier === 'wide'
       ? 1.18
@@ -887,9 +891,10 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
           </div>
         )}
         <div className="flex items-center gap-1.5">
-          <span className="max-w-[120px] truncate text-xs font-medium text-[#FAF7F0]">
-            {getSeatLabel(seat)}
-          </span>
+          <BidiName
+            name={getSeatLabel(seat)}
+            className="max-w-[120px] truncate text-xs font-medium text-[#FAF7F0]"
+          />
           {isMano && (
             <span className="rounded bg-[#C89B54]/22 px-1 py-0.5 font-mono text-[8.5px] uppercase tracking-[0.12em] text-[#F4D898]">
               Mano
@@ -1159,17 +1164,31 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
                     {state.currentTrick.map((play) => {
                       const isWinner =
                         state.phase === 'trick_complete' && state.lastTrickWinner === play.seat;
+                      const jitter = computeCardLandingJitter(play.card.id, {
+                        reducedMotion,
+                        strength: 0.8,
+                      });
                       return (
                         <div key={`${play.seat}-${play.card.id}`} className="flex flex-col items-center gap-1">
                           <span className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-[#EFE6D2]/85">
-                            {getSeatLabel(play.seat)}
+                            <BidiName name={getSeatLabel(play.seat)} />
                           </span>
                           <div
-                            className={`relative overflow-hidden rounded-[9px] shadow-[0_12px_28px_rgba(0,0,0,0.48)] transition-transform ${
-                              isWinner ? 'scale-105 ring-2 ring-[#F4D898]' : 'ring-1 ring-[#FAF7F0]/20'
-                            }`}
+                            style={
+                              reducedMotion
+                                ? undefined
+                                : {
+                                    transform: `translate3d(${jitter.xPx}px, ${jitter.yPx}px, 0) rotate(${jitter.rotateDeg}deg)`,
+                                  }
+                            }
                           >
-                            <ScaledTrucoFace card={play.card} scale={trickScale} />
+                            <div
+                              className={`${reducedMotion ? '' : 'card-deal-in '}relative overflow-hidden rounded-[9px] shadow-[0_12px_28px_rgba(0,0,0,0.48)] transition-transform ${
+                                isWinner ? 'scale-105 ring-2 ring-[#F4D898]' : 'ring-1 ring-[#FAF7F0]/20'
+                              }`}
+                            >
+                              <ScaledTrucoFace card={play.card} scale={trickScale} />
+                            </div>
                           </div>
                         </div>
                       );

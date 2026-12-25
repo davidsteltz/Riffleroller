@@ -14,6 +14,7 @@ import {
   X,
 } from 'lucide-react';
 import { EUCHRE_SEAT_ORDER, getPartnerSeat, type EuchreSeat } from '../engine/euchreEngine';
+import { BidiName } from './BidiName';
 import {
   claimHostInRoom,
   claimSeatInRoom,
@@ -408,10 +409,10 @@ export const LiveEuchreModal: React.FC<LiveEuchreModalProps> = ({
               <div className="flex items-center gap-1.5 text-xs font-semibold text-[#FAF7F0]">
                 <span>{SEAT_TITLE[seat]}</span>
                 <span aria-hidden="true" className="text-[#C89B54]/60">·</span>
-                <span className="truncate text-[#F4D898]">{slot.displayName}</span>
+                <BidiName name={slot.displayName} className="truncate text-[#F4D898]" />
               </div>
               <p className="mt-0.5 font-mono text-[10.5px] text-[#B9C8C0]">
-                {formatAccountBadge(slot.accountKind)} · Partner: {partnerName}
+                {formatAccountBadge(slot.accountKind)} · Partner: <BidiName name={partnerName} />
                 {room.hostUid === slot.uid && slot.uid ? ' · Host' : ''}
               </p>
             </div>
@@ -464,11 +465,18 @@ export const LiveEuchreModal: React.FC<LiveEuchreModalProps> = ({
                   : 'Live Euchre Parlor'}
             </h2>
             <p className="mt-0.5 text-xs text-[#B9C8C0]">
-              {identity && !identity.isAnonymous
-                ? `Signed in as ${identity.displayName} · ${formatAccountBadge(identity.accountKind)} Account`
-                : identity?.isAnonymous
-                  ? `Playing as ${identity.displayName} · Guest Session`
-                  : 'Sign-in is optional—sync your table finishes, notes, and chapbook across devices, or play live Euchre.'}
+              {identity && !identity.isAnonymous ? (
+                <>
+                  Signed in as <BidiName name={identity.displayName} /> ·{' '}
+                  {formatAccountBadge(identity.accountKind)} Account
+                </>
+              ) : identity?.isAnonymous ? (
+                <>
+                  Playing as <BidiName name={identity.displayName} /> · Guest Session
+                </>
+              ) : (
+                'Sign-in is optional—sync your table finishes, notes, and chapbook across devices, or play live Euchre.'
+              )}
             </p>
           </div>
           <button
@@ -548,7 +556,7 @@ export const LiveEuchreModal: React.FC<LiveEuchreModalProps> = ({
               onClick={() => setTab('account')}
               className="hidden sm:inline text-xs text-[#E6C580] hover:underline underline-offset-4"
             >
-              {identity.isAnonymous ? 'Upgrade Guest Account' : identity.displayName}
+              {identity.isAnonymous ? 'Upgrade Guest Account' : <BidiName name={identity.displayName} />}
             </button>
           )}
         </div>
@@ -807,10 +815,12 @@ export const LiveEuchreModal: React.FC<LiveEuchreModalProps> = ({
                     <input
                       id="quick-guest-handle"
                       type="text"
+                      dir="auto"
+                      style={{ unicodeBidi: 'isolate' }}
                       value={handleInput}
                       maxLength={32}
                       onChange={(e) => setHandleInput(e.target.value)}
-                      className="min-h-[40px] w-52 rounded-lg border border-[#FAF7F0]/18 bg-black/40 px-3 py-1.5 text-xs sm:text-sm text-[#FAF7F0] focus:border-[#C89B54] focus:outline-none"
+                      className="parlor-display-name min-h-[40px] w-52 rounded-lg border border-[#FAF7F0]/18 bg-black/40 px-3 py-1.5 text-xs sm:text-sm text-[#FAF7F0] focus:border-[#C89B54] focus:outline-none"
                     />
                   </div>
                 )}
@@ -926,7 +936,7 @@ export const LiveEuchreModal: React.FC<LiveEuchreModalProps> = ({
                           </span>
                         </div>
                         <h3 className="font-display text-lg font-semibold text-[#FAF7F0]">
-                          {identity.displayName}
+                          <BidiName name={identity.displayName} />
                         </h3>
                         {identity.email && (
                           <p className="font-mono text-xs text-[#C6D2CC]">
@@ -966,11 +976,13 @@ export const LiveEuchreModal: React.FC<LiveEuchreModalProps> = ({
                       <input
                         id="parlor-handle-input"
                         type="text"
+                        dir="auto"
+                        style={{ unicodeBidi: 'isolate' }}
                         value={handleInput}
                         maxLength={32}
                         onChange={(e) => setHandleInput(e.target.value)}
                         placeholder="Enter parlor handle"
-                        className="min-h-[42px] flex-1 min-w-[180px] rounded-lg border border-[#FAF7F0]/18 bg-black/40 px-3.5 py-2 text-sm text-[#FAF7F0] focus:border-[#C89B54] focus:outline-none"
+                        className="parlor-display-name min-h-[42px] flex-1 min-w-[180px] rounded-lg border border-[#FAF7F0]/18 bg-black/40 px-3.5 py-2 text-sm text-[#FAF7F0] focus:border-[#C89B54] focus:outline-none"
                       />
                       <button
                         type="button"
@@ -1008,7 +1020,7 @@ export const LiveEuchreModal: React.FC<LiveEuchreModalProps> = ({
                             aria-hidden="true"
                           />
                           <p className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#E6C580]">
-                            Guest Session · {identity.displayName}
+                            Guest Session · <BidiName name={identity.displayName} />
                           </p>
                         </div>
                         <p className="text-xs text-[#B9C8C0]">
@@ -1038,11 +1050,13 @@ export const LiveEuchreModal: React.FC<LiveEuchreModalProps> = ({
                       <input
                         id="parlor-handle-input"
                         type="text"
+                        dir="auto"
+                        style={{ unicodeBidi: 'isolate' }}
                         value={handleInput}
                         maxLength={32}
                         onChange={(e) => setHandleInput(e.target.value)}
                         placeholder="Enter parlor handle"
-                        className="min-h-[42px] flex-1 min-w-[180px] rounded-lg border border-[#FAF7F0]/18 bg-black/40 px-3.5 py-2 text-sm text-[#FAF7F0] focus:border-[#C89B54] focus:outline-none"
+                        className="parlor-display-name min-h-[42px] flex-1 min-w-[180px] rounded-lg border border-[#FAF7F0]/18 bg-black/40 px-3.5 py-2 text-sm text-[#FAF7F0] focus:border-[#C89B54] focus:outline-none"
                       />
                       <button
                         type="button"

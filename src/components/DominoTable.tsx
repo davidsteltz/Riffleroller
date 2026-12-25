@@ -9,6 +9,7 @@ import {
   Hand,
   Layers,
   Magnet,
+  Maximize2,
   PenTool,
   Play,
   RotateCcw,
@@ -23,6 +24,14 @@ import { TableFrame } from './TableFrame';
 import { DominoTileVisual } from './DominoVisual';
 import { MexicanTrainBoard } from './MexicanTrainBoard';
 import { ClassicDominoBoard } from './ClassicDominoBoard';
+import { DominoRackView } from './DominoRackView';
+import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
+import {
+  applyCustomTileOrder,
+  formatRackTurnStatus,
+  groupRackTilesWithDoublesFirst,
+  sortRackTilesByPips,
+} from '../engine/dominoRackModel';
 import type { ClassicDominoMode } from '../engine/classicDominoEngine';
 import type { LiveDominoRoomDoc, LiveDominoSeatDoc } from '../engine/liveMexicanTrainModel';
 import type { MtSeat } from '../engine/mexicanTrainEngine';
@@ -282,6 +291,19 @@ export const DominoTable: React.FC<DominoTableProps> = ({
     height: DOMINO_BOARD_HEIGHT,
   });
   const [topplePuffs, setTopplePuffs] = useState<Array<{ id: string; x: number; y: number }>>([]);
+  const reducedMotion = usePrefersReducedMotion();
+  const [rackViewOpen, setRackViewOpen] = useState(false);
+  const [feltImpact, setFeltImpact] = useState<{ landedId: string; sympathyId: string | null } | null>(null);
+  const feltImpactTimerRef = useRef<number | null>(null);
+  const triggerFeltImpact = useCallback(
+    (landedId: string, sympathyId: string | null = null) => {
+      if (reducedMotion) return;
+      setFeltImpact({ landedId, sympathyId });
+      if (feltImpactTimerRef.current !== null) window.clearTimeout(feltImpactTimerRef.current);
+      feltImpactTimerRef.current = window.setTimeout(() => setFeltImpact(null), 260);
+    },
+    [reducedMotion]
+  );
   const [isDesktopViewport, setIsDesktopViewport] = useState<boolean>(() =>
     typeof window !== 'undefined' ? window.innerWidth >= 1024 : true
   );
@@ -549,10 +571,13 @@ export const DominoTable: React.FC<DominoTableProps> = ({
   // Place a tile from the active rack onto the tabletop felt
   const handlePlayFromRack = useCallback(
     (tile: DominoTileSpec) => {
+      let played = false;
+      let snappedTargetId: string | null = null;
       setTableState((prev) => {
         const seat = prev.activeSeat;
         const rack = prev.racks[seat];
         if (!rack.some((t) => t.id === tile.id)) return prev;
+        played = true;
 
         const nextRack = rack.filter((t) => t.id !== tile.id);
         const offsetCount = prev.board.length % 7;
@@ -577,6 +602,7 @@ export const DominoTable: React.FC<DominoTableProps> = ({
             placed.x = cand.x;
             placed.y = cand.y;
             placed.rotation = cand.rotation;
+            snappedTargetId = cand.targetTileId;
           }
         }
 
@@ -592,16 +618,20 @@ export const DominoTable: React.FC<DominoTableProps> = ({
         };
       });
 
+      if (played) {
+        triggerFeltImpact(tile.id, snappedTargetId);
+      }
       soundEngine.playDominoClack(0, 0.85, stateRef.current.finishId);
       hapticsEngine.pulseDominoSnap();
     },
-    [rackInvertedIds]
+    [rackInvertedIds, triggerFeltImpact]
   );
 
   // Place a rack tile at a specific dropped tabletop coordinate (supports smart snap)
   const handleDropFromRackAt = useCallback(
     (tileId: string, logicalX: number, logicalY: number) => {
       let played = false;
+      let snappedTargetId: string | null = null;
       setTableState((prev) => {
         const seat = prev.activeSeat;
         const rack = prev.racks[seat];
@@ -630,6 +660,7 @@ export const DominoTable: React.FC<DominoTableProps> = ({
             placed.x = cand.x;
             placed.y = cand.y;
             placed.rotation = cand.rotation;
+            snappedTargetId = cand.targetTileId;
           }
         }
 
@@ -646,11 +677,12 @@ export const DominoTable: React.FC<DominoTableProps> = ({
       });
 
       if (played) {
+        triggerFeltImpact(tileId, snappedTargetId);
         soundEngine.playDominoClack(getPanFromX(logicalX), 0.85, stateRef.current.finishId);
         hapticsEngine.pulseDominoSnap();
       }
     },
-    [getPanFromX, rackInvertedIds]
+    [getPanFromX, rackInvertedIds, triggerFeltImpact]
   );
 
   // Selected tile manipulation helpers
@@ -782,12 +814,15 @@ export const DominoTable: React.FC<DominoTableProps> = ({
                 : t
             ),
           }));
-          const puffId = `${step.tileId}-${Date.now()}-${idx}`;
-          setTopplePuffs((prev) => [...prev.slice(-14), { id: puffId, x: step.x, y: step.y }]);
-          const puffCleanup = window.setTimeout(() => {
-            setTopplePuffs((prev) => prev.filter((p) => p.id !== puffId));
-          }, 440);
-          toppleTimeoutsRef.current.push(puffCleanup);
+          if (!reducedMotion) {
+            const puffId = `${step.tileId}-${Date.now()}-${idx}`;
+            // Strict cap (max 4 puffs * 3 motes = 12 active particles)
+            setTopplePuffs((prev) => [...prev.slice(-3), { id: puffId, x: step.x, y: step.y }]);
+            const puffCleanup = window.setTimeout(() => {
+              setTopplePuffs((prev) => prev.filter((p) => p.id !== puffId));
+            }, 400);
+            toppleTimeoutsRef.current.push(puffCleanup);
+          }
 
           if (isActiveRef.current) {
             soundEngine.playDominoClack(
@@ -977,6 +1012,7 @@ export const DominoTable: React.FC<DominoTableProps> = ({
               : t
           ),
         }));
+        triggerFeltImpact(draggedId, activeSnap.targetTileId);
         soundEngine.playDominoClack(
           getPanFromX(activeSnap.x),
           activeSnap.pipMatch ? 0.92 : 0.72,
@@ -985,6 +1021,7 @@ export const DominoTable: React.FC<DominoTableProps> = ({
         hapticsEngine.pulseDominoSnap();
       } else {
         const landed = stateRef.current.board.find((t) => t.tile.id === draggedId);
+        triggerFeltImpact(draggedId, null);
         soundEngine.playDominoClack(
           landed ? getPanFromX(landed.x) : 0,
           0.62,
@@ -1074,7 +1111,7 @@ export const DominoTable: React.FC<DominoTableProps> = ({
 
   // Keyboard shortcuts when Domino Table is active
   useEffect(() => {
-    if (!isActive) return;
+    if (!isActive || rackViewOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       const target = e.target as HTMLElement | null;
@@ -1137,6 +1174,7 @@ export const DominoTable: React.FC<DominoTableProps> = ({
     boneyardOpen,
     flipSelected,
     isActive,
+    rackViewOpen,
     returnTileToRack,
     rotateSelected,
     selectedTileId,
@@ -1147,7 +1185,7 @@ export const DominoTable: React.FC<DominoTableProps> = ({
 
   // Register Gamepad actions cleanly (only while the freeform sandbox felt is active)
   useEffect(() => {
-    if (!isActive || showMtRulesBoard || showClassicRulesBoard || !registerGamepadActions) return;
+    if (!isActive || rackViewOpen || showMtRulesBoard || showClassicRulesBoard || !registerGamepadActions) return;
     registerGamepadActions({
       primary: () => handleDrawFromBoneyard(1, 'rack'),
       secondary: () => {
@@ -1167,6 +1205,7 @@ export const DominoTable: React.FC<DominoTableProps> = ({
     handleDrawFromBoneyard,
     handleShuffleBoneyard,
     isActive,
+    rackViewOpen,
     registerGamepadActions,
     rotateSelected,
     selectedTileId,
@@ -1780,6 +1819,7 @@ export const DominoTable: React.FC<DominoTableProps> = ({
             isActive={isActive}
             setId={tableState.setId}
             finishId={tableState.finishId}
+            tableTheme={tableTheme}
             parlorIdentity={parlorIdentity}
             liveRoomCode={liveDominoRoomCode}
             liveRoom={liveDominoRoom}
@@ -1803,6 +1843,7 @@ export const DominoTable: React.FC<DominoTableProps> = ({
             mode={tableState.scoringMode as ClassicDominoMode}
             setId={tableState.setId}
             finishId={tableState.finishId}
+            tableTheme={tableTheme}
             onSwitchToSandbox={() => setClassicRulesView(false)}
             onLogEvent={onLogEvent}
             registerGamepadActions={registerGamepadActions}
@@ -2084,23 +2125,39 @@ export const DominoTable: React.FC<DominoTableProps> = ({
                   isDragging ? 'cursor-grabbing' : toolMode === 'trace' ? 'pointer-events-none' : 'cursor-grab'
                 }`}
               >
-                <DominoTileVisual
-                  tile={tile.tile}
-                  finishId={tableState.finishId}
-                  faceUp={tile.faceUp}
-                  posture={tile.posture}
-                  selected={isSelected}
-                  lifted={isDragging}
-                  snappedGlow={Boolean(tile.isEngine)}
-                  widthPx={Math.max(22, tileW)}
-                  heightPx={Math.max(44, tileH)}
-                />
+                <div
+                  className={
+                    !reducedMotion && feltImpact?.landedId === tile.tile.id
+                      ? 'domino-drop-settle relative'
+                      : !reducedMotion && feltImpact?.sympathyId === tile.tile.id
+                        ? 'domino-sympathy-jostle relative'
+                        : 'relative'
+                  }
+                >
+                  {!reducedMotion && feltImpact?.landedId === tile.tile.id && (
+                    <span
+                      aria-hidden="true"
+                      className="felt-compression-pulse pointer-events-none absolute left-1/2 top-1/2 h-9 w-9 rounded-full border border-black/30 bg-black/15"
+                    />
+                  )}
+                  <DominoTileVisual
+                    tile={tile.tile}
+                    finishId={tableState.finishId}
+                    faceUp={tile.faceUp}
+                    posture={tile.posture}
+                    selected={isSelected}
+                    lifted={isDragging}
+                    snappedGlow={Boolean(tile.isEngine)}
+                    widthPx={Math.max(22, tileW)}
+                    heightPx={Math.max(44, tileH)}
+                  />
+                </div>
               </div>
             );
           })}
 
           {/* Subtle dust & felt-compression puffs during toppling cascades */}
-          {topplePuffs.map((puff) => (
+          {!reducedMotion && topplePuffs.map((puff) => (
             <div
               key={puff.id}
               aria-hidden="true"
@@ -2439,6 +2496,17 @@ export const DominoTable: React.FC<DominoTableProps> = ({
 
             <button
               type="button"
+              data-testid="freeform-rack-view-toggle"
+              disabled={activeRack.length === 0 || activeRackConcealed}
+              onClick={() => setRackViewOpen(true)}
+              className="rr-btn-secondary inline-flex min-h-[36px] items-center gap-1.5 px-3 text-xs disabled:opacity-45"
+            >
+              <Maximize2 className="h-3.5 w-3.5 text-[#E6C580]" aria-hidden="true" />
+              <span>Rack View</span>
+            </button>
+
+            <button
+              type="button"
               disabled={tableState.boneyard.length === 0}
               onClick={() => handleDrawFromBoneyard(1, 'rack')}
               className="rr-btn-secondary min-h-[36px] px-3 text-xs"
@@ -2708,6 +2776,58 @@ export const DominoTable: React.FC<DominoTableProps> = ({
         </section>
       )}
       </>
+      )}
+
+      {!showMtRulesBoard && !showClassicRulesBoard && (
+        <DominoRackView
+          isOpen={rackViewOpen}
+          onClose={() => setRackViewOpen(false)}
+          tableTheme={tableTheme}
+          finishId={tableState.finishId}
+          tiles={activeRack}
+          invertedIds={rackInvertedIds}
+          isMyTurn
+          titleLabel={`${activeSeatMeta.label} · Your Rack`}
+          turnStatusLabel={formatRackTurnStatus({
+            isMyTurn: true,
+            isFreeform: true,
+            openEnds: chainAnalysis.endValues,
+          })}
+          onReorderIds={(nextIds) => {
+            setTableState((prev) => ({
+              ...prev,
+              racks: {
+                ...prev.racks,
+                [prev.activeSeat]: applyCustomTileOrder(prev.racks[prev.activeSeat] ?? [], nextIds),
+              },
+            }));
+          }}
+          onSortByPips={() => {
+            setTableState((prev) => ({
+              ...prev,
+              racks: {
+                ...prev.racks,
+                [prev.activeSeat]: applyCustomTileOrder(
+                  prev.racks[prev.activeSeat] ?? [],
+                  sortRackTilesByPips(prev.racks[prev.activeSeat] ?? [])
+                ),
+              },
+            }));
+          }}
+          onGroupDoubles={() => {
+            setTableState((prev) => ({
+              ...prev,
+              racks: {
+                ...prev.racks,
+                [prev.activeSeat]: applyCustomTileOrder(
+                  prev.racks[prev.activeSeat] ?? [],
+                  groupRackTilesWithDoublesFirst(prev.racks[prev.activeSeat] ?? [])
+                ),
+              },
+            }));
+          }}
+          registerGamepadActions={registerGamepadActions}
+        />
       )}
     </div>
   );

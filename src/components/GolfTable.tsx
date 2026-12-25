@@ -14,6 +14,15 @@ import {
   Users,
 } from 'lucide-react';
 import {
+  computeCardLandingJitter,
+  createImpactDustMotes,
+  getCardDealTiming,
+  type ImpactDustMote,
+} from '../engine/tactileEffects';
+import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
+import { ImpactDustLayer } from './ImpactDustLayer';
+import { BidiName } from './BidiName';
+import {
   DEFAULT_GOLF_OPTIONS,
   GOLF_COLUMNS,
   GOLF_ON_DISCARD_OPTIONS,
@@ -133,6 +142,9 @@ export const GolfTable: React.FC<GolfTableProps> = ({
   const [liveErrorNote, setLiveErrorNote] = useState<string | null>(null);
   const [recentColsFlash, setRecentColsFlash] = useState<Record<string, number[]>>({});
   const [championBannerDismissed, setChampionBannerDismissed] = useState(false);
+  const reducedMotion = usePrefersReducedMotion();
+  const [discardDustMotes, setDiscardDustMotes] = useState<ImpactDustMote[]>([]);
+  const discardDustTimerRef = useRef<number | null>(null);
 
   // Draft house rules inside popover
   const [draftOptions, setDraftOptions] = useState<GolfOptions>(soloState.options);
@@ -416,11 +428,33 @@ export const GolfTable: React.FC<GolfTableProps> = ({
             const col = getGolfSlotColumn(slotIndex);
             soundEngine.playCardFlip(col === 0 ? -0.3 : col === 2 ? 0.3 : 0);
             hapticsEngine.pulseCardTap();
+            if (!reducedMotion) {
+              setDiscardDustMotes((m) =>
+                createImpactDustMotes(68, 52, 0.78, m, {
+                  reducedMotion,
+                  seed: `swap-${prev.holeNumber}-${slotIndex}-${Date.now()}`,
+                  radiusPx: 14,
+                })
+              );
+              if (discardDustTimerRef.current !== null) window.clearTimeout(discardDustTimerRef.current);
+              discardDustTimerRef.current = window.setTimeout(() => setDiscardDustMotes([]), 420);
+            }
             return swapDrawnGolfCard(prev, pid, slotIndex);
           }
           case 'discard_drawn':
-            soundEngine.playCardDeal(0.16);
+            soundEngine.playCardDeal(0.16, 0.85);
             hapticsEngine.pulseCardTap();
+            if (!reducedMotion) {
+              setDiscardDustMotes((m) =>
+                createImpactDustMotes(72, 48, 0.8, m, {
+                  reducedMotion,
+                  seed: `disc-${prev.holeNumber}-${Date.now()}`,
+                  radiusPx: 15,
+                })
+              );
+              if (discardDustTimerRef.current !== null) window.clearTimeout(discardDustTimerRef.current);
+              discardDustTimerRef.current = window.setTimeout(() => setDiscardDustMotes([]), 420);
+            }
             return discardDrawnGolfCard(prev, pid);
           case 'pass_flip':
             soundEngine.playCardDeal(0.12);
@@ -854,9 +888,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
               }`}
               aria-hidden="true"
             />
-            <span className="max-w-[92px] truncate font-medium text-[#FAF7F0]">
-              {opp.name}
-            </span>
+            <BidiName name={opp.name} className="max-w-[92px] truncate font-medium text-[#FAF7F0]" />
           </div>
           <div className="flex shrink-0 items-baseline gap-1.5 font-mono text-[10px] tabular-nums">
             <span className="text-[#F0D18E]">{oppEval.visibleScore}</span>
@@ -1338,7 +1370,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                               : 'border-[#FAF7F0]/12 bg-black/25 text-[#E6DFCE]'
                           }`}
                         >
-                          <span className="max-w-[68px] truncate font-medium">{opp.name}</span>
+                          <BidiName name={opp.name} className="max-w-[68px] truncate font-medium" />
                           <span className="font-mono text-[10.5px] text-[#F0D18E] tabular-nums">
                             {oEval.visibleScore}
                           </span>
@@ -1427,7 +1459,8 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                   </div>
 
                   {/* Discard Pile */}
-                  <div className="flex flex-col items-center gap-1.5">
+                  <div className="relative flex flex-col items-center gap-1.5">
+                    <ImpactDustLayer motes={discardDustMotes} reducedMotion={reducedMotion} />
                     <button
                       ref={discardBtnRef}
                       type="button"
@@ -1440,6 +1473,19 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                           ? `Take ${topDiscard.name} from Discard pile (${getGolfCardPointLabel(topDiscard, gameState.options)} points)`
                           : 'Discard pile is empty'
                       }
+                      style={
+                        topDiscard
+                          ? (() => {
+                              const j = computeCardLandingJitter(topDiscard.id, {
+                                reducedMotion,
+                                strength: 0.9,
+                              });
+                              return {
+                                transform: `translate3d(${j.xPx}px, ${j.yPx}px, 0) rotate(${j.rotateDeg}deg)`,
+                              };
+                            })()
+                          : undefined
+                      }
                       className={`group relative h-[112px] w-[80px] sm:h-[132px] sm:w-[94px] rounded-[10px] transition-[transform,box-shadow] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D2E22] ${
                         canTakeDiscard
                           ? 'cursor-pointer ring-2 ring-[#E6C57A]/80 shadow-[0_8px_22px_rgba(0,0,0,0.52),0_0_20px_rgba(200,155,84,0.28)] hover:-translate-y-1'
@@ -1448,9 +1494,10 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                     >
                       {topDiscard ? (
                         <CardFacePlate
+                          key={topDiscard.id}
                           card={topDiscard}
                           jumboIndex
-                          className="h-full w-full !rounded-[10px]"
+                          className={`${reducedMotion ? '' : 'card-deal-in '}h-full w-full !rounded-[10px]`}
                         />
                       ) : (
                         <div className="flex h-full w-full items-center justify-center rounded-[10px] border border-dashed border-[#C89B54]/35 bg-black/25 font-mono text-[10px] uppercase tracking-[0.12em] text-[#B8C4BC]">
@@ -1519,7 +1566,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                         )}
                       </div>
                       <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#D8CFAF]">
-                        {activePlayer?.name} holding
+                        <BidiName name={activePlayer?.name} /> holding
                       </span>
                     </div>
                   ) : (
@@ -1562,9 +1609,10 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                   {/* Player Bar */}
                   <div className="flex w-full items-baseline justify-between gap-4 px-1">
                     <div className="flex items-center gap-2">
-                      <span className="font-display text-base sm:text-lg font-semibold text-[#FAF7F0]">
-                        {viewerPlayer.name}
-                      </span>
+                      <BidiName
+                        name={viewerPlayer.name}
+                        className="font-display text-base sm:text-lg font-semibold text-[#FAF7F0]"
+                      />
                       {viewerWonMatch && (
                         <Trophy className="h-4 w-4 text-[#F0CC7A]" aria-hidden="true" />
                       )}
@@ -1632,7 +1680,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
 
                             return (
                               <button
-                                key={slotIdx}
+                                key={`${gameState.holeNumber}-${slotIdx}`}
                                 ref={(el) => {
                                   slotBtnRefs.current[slotIdx] = el;
                                 }}
@@ -1644,7 +1692,14 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                                 aria-label={slotLabel}
                                 onFocus={() => setFocusCursor(slotIdx as FocusTarget)}
                                 onClick={() => handleSlotActivate(slotIdx)}
-                                className={`perspective-1200 group relative h-[120px] w-[86px] sm:h-[148px] sm:w-[106px] lg:h-[160px] lg:w-[114px] rounded-[11px] text-left transition-[transform,box-shadow] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D2E22] ${
+                                style={
+                                  reducedMotion
+                                    ? undefined
+                                    : {
+                                        animationDelay: `${getCardDealTiming(slotIdx, 9, reducedMotion).delayMs}ms`,
+                                      }
+                                }
+                                className={`${reducedMotion ? '' : 'card-deal-in '}perspective-1200 group relative h-[120px] w-[86px] sm:h-[148px] sm:w-[106px] lg:h-[160px] lg:w-[114px] rounded-[11px] text-left transition-[transform,box-shadow] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D2E22] ${
                                   highlightSwap
                                     ? 'cursor-pointer ring-2 ring-[#E8C57B]/80 shadow-[0_8px_22px_rgba(0,0,0,0.48),0_0_16px_rgba(218,176,94,0.22)] hover:-translate-y-1.5'
                                     : highlightFlip
@@ -1681,6 +1736,14 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                                       className="h-full w-full !rounded-[11px]"
                                     />
                                   </div>
+
+                                  {!reducedMotion && faceUp && slot && (
+                                    <div
+                                      key={`sheen-${slot.card.id}`}
+                                      aria-hidden="true"
+                                      className="card-flip-sheen pointer-events-none absolute inset-0 z-20 rounded-[11px]"
+                                    />
+                                  )}
                                 </div>
 
                                 {/* Subtle slot index hint on hover/focus when targetable */}

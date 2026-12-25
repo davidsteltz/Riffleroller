@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { Crown, RotateCcw, Sparkles, Trophy, X } from 'lucide-react';
 import { soundEngine } from '../engine/soundEngine';
+import { BidiName } from './BidiName';
 
 export interface ChampionStandingRow {
   label: string;
@@ -482,7 +483,10 @@ export const ChampionFireworksBanner: React.FC<ChampionFireworksBannerProps> = (
         </div>
 
         {/* Champion Headline */}
-        <h2 className="relative z-10 mt-3.5 font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[#FAF7F0] drop-shadow-[0_3px_12px_rgba(0,0,0,0.6)]">
+        <h2
+          dir="auto"
+          className="parlor-display-name relative z-10 mt-3.5 font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[#FAF7F0] drop-shadow-[0_3px_12px_rgba(0,0,0,0.6)]"
+        >
           {headline}
         </h2>
         {subtitle && (
@@ -515,13 +519,12 @@ export const ChampionFireworksBanner: React.FC<ChampionFireworksBannerProps> = (
                   {row.isChampion && (
                     <Crown className="h-3.5 w-3.5 shrink-0 text-[#F4D898]" aria-hidden="true" />
                   )}
-                  <span
+                  <BidiName
+                    name={row.label}
                     className={`truncate text-xs font-semibold ${
                       row.isChampion ? 'text-[#F9E5B2]' : 'text-[#EAE3D5]'
                     }`}
-                  >
-                    {row.label}
-                  </span>
+                  />
                 </div>
                 <p className="mt-1 font-display text-xl font-semibold text-[#FAF7F0] tabular-nums">
                   {row.scoreText}

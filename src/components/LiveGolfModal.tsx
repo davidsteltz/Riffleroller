@@ -11,6 +11,7 @@ import {
   Users,
   X,
 } from 'lucide-react';
+import { BidiName } from './BidiName';
 import {
   GOLF_ON_DISCARD_OPTIONS,
   computeGolfDeckCount,
@@ -392,7 +393,7 @@ export const LiveGolfModal: React.FC<LiveGolfModalProps> = ({
                   >
                     <div className="flex items-center gap-2 min-w-0">
                       <Users className="h-3.5 w-3.5 text-[#C89B54] shrink-0" aria-hidden="true" />
-                      <span className="truncate font-medium text-[#FAF7F0]">{p.displayName}</span>
+                      <BidiName name={p.displayName} className="truncate font-medium text-[#FAF7F0]" />
                       {p.uid === activeRoom.hostUid && (
                         <span className="font-mono text-[9.5px] uppercase tracking-[0.1em] text-[#E6C580]">
                           Host

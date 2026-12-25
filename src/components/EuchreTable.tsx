@@ -1,6 +1,9 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { BookOpen, Check, Copy, DoorOpen, RotateCcw, Users, X } from 'lucide-react';
 import type { PlayingCard } from '../engine/decks';
+import { computeCardLandingJitter } from '../engine/tactileEffects';
+import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
+import { BidiName } from './BidiName';
 import {
   EUCHRE_SEAT_META,
   EUCHRE_SUITS,
@@ -200,6 +203,7 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
 }) => {
   const viewportTier = useEuchreViewportTier();
   const isDesktop = viewportTier !== 'mobile';
+  const reducedMotion = usePrefersReducedMotion();
   const [soloState, setSoloState] = useState<EuchreState>(() => loadEuchreSession() ?? createEuchreMatch());
   const [goAloneChecked, setGoAloneChecked] = useState(false);
   const [soloSeatCallouts, setSoloSeatCallouts] = useState<Partial<Record<EuchreSeat, string>>>({});
@@ -1677,7 +1681,7 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
           }`}
         >
           <p className="font-display text-xs sm:text-sm font-semibold text-[#FAF7F0]">
-            {displayName}
+            <BidiName name={displayName} />
           </p>
         </div>
         <p className="mt-0.5 font-mono text-[10px] tracking-[0.08em] text-[#B9C8C0]">
@@ -1704,6 +1708,9 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
     const isSittingOut = state.sittingOutSeat === seat;
     const width = Math.round(176 * trickScale);
     const height = Math.round(248 * trickScale);
+    const jitter = played
+      ? computeCardLandingJitter(played.id, { reducedMotion, strength: 0.78 })
+      : { xPx: 0, yPx: 0, rotateDeg: 0 };
 
     if (isSittingOut && !played) {
       return null;
@@ -1716,13 +1723,23 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
       >
         {played ? (
           <div
-            className={`card-deal-in rounded-[9px] transition-all duration-200 ${
-              isWinner
-                ? 'ring-2 ring-[#F2C974] shadow-[0_0_24px_rgba(242,201,116,0.42)] scale-[1.04]'
-                : 'shadow-[0_10px_20px_rgba(0,0,0,0.48)]'
-            }`}
+            style={
+              reducedMotion
+                ? undefined
+                : {
+                    transform: `translate3d(${jitter.xPx}px, ${jitter.yPx}px, 0) rotate(${jitter.rotateDeg}deg)`,
+                  }
+            }
           >
-            <ScaledEuchreFace card={played} scale={trickScale} />
+            <div
+              className={`${reducedMotion ? '' : 'card-deal-in '}rounded-[9px] transition-all duration-200 ${
+                isWinner
+                  ? 'ring-2 ring-[#F2C974] shadow-[0_0_24px_rgba(242,201,116,0.42)] scale-[1.04]'
+                  : 'shadow-[0_10px_20px_rgba(0,0,0,0.48)]'
+              }`}
+            >
+              <ScaledEuchreFace card={played} scale={trickScale} />
+            </div>
           </div>
         ) : (
           <div
@@ -2172,7 +2189,9 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
                       onClick={handleAdvanceTrickOrHand}
                       className="mt-1 inline-flex min-h-[36px] items-center gap-2 font-mono text-[11px] uppercase tracking-[0.12em] text-[#F4D898] hover:text-[#FAF7F0] transition-colors"
                     >
-                      <span>{getSeatLabel(state.lastTrickWinner)} won the trick</span>
+                      <span>
+                        <BidiName name={getSeatLabel(state.lastTrickWinner)} /> won the trick
+                      </span>
                       {(!isLiveMode || isRoomHost || state.lastTrickWinner === myCanonicalSeat) && (
                         <>
                           <span aria-hidden="true" className="text-[#C89B54]">·</span>

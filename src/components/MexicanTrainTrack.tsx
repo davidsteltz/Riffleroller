@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, CornerDownLeft, CornerDownRight } from 'lucide-react';
 import { DominoTileVisual, getTileMicroRotation } from './DominoVisual';
 import { isDoubleTile, type DominoFinishId } from '../engine/dominoEngine';
+import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import {
   MT_SEAT_META,
   getMtPlacementDisplayPips,
@@ -192,23 +193,61 @@ export const MexicanTrainTrack: React.FC<MexicanTrainTrackProps> = ({
     return rows;
   }, [resolved, wrapWidth]);
 
+  const reducedMotion = usePrefersReducedMotion();
+  const prevTileIdsRef = useRef<string[]>(placements.map((p) => p.tile.id));
+  const [recentLandedId, setRecentLandedId] = useState<string | null>(null);
+  const [sympathyId, setSympathyId] = useState<string | null>(null);
+
+  useEffect(() => {
+    const prevIds = prevTileIdsRef.current;
+    const nextIds = placements.map((p) => p.tile.id);
+    prevTileIdsRef.current = nextIds;
+
+    if (reducedMotion || nextIds.length <= prevIds.length) {
+      return;
+    }
+
+    const landedId = nextIds[nextIds.length - 1] ?? null;
+    const neighborId = nextIds.length >= 2 ? nextIds[nextIds.length - 2] : null;
+    setRecentLandedId(landedId);
+    setSympathyId(neighborId);
+
+    const timer = window.setTimeout(() => {
+      setRecentLandedId(null);
+      setSympathyId(null);
+    }, 260);
+    return () => window.clearTimeout(timer);
+  }, [placements, reducedMotion]);
+
   const renderTile = (item: ResolvedPlacement, reverseDirection: boolean) => {
     const baseDeg = item.isDouble ? 0 : reverseDirection ? 90 : -90;
     const microDeg = getTileMicroRotation(item.placement.tile.id);
+    const tileId = item.placement.tile.id;
+    const isLanded = !reducedMotion && recentLandedId === tileId;
+    const isSympathy = !reducedMotion && sympathyId === tileId;
+
     return (
       <div
-        key={`${item.placement.tile.id}-${item.index}`}
-        className="relative flex shrink-0 items-center justify-center"
+        key={`${tileId}-${item.index}`}
+        className={`relative flex shrink-0 items-center justify-center ${
+          isLanded ? 'domino-drop-settle' : isSympathy ? 'domino-sympathy-jostle' : ''
+        }`}
         style={{
           width: item.widthPx,
           height: item.isDouble ? laneTileH : laneTileW,
         }}
         title={`${item.placement.tile.a}·${item.placement.tile.b} (${MT_SEAT_META[item.placement.playedBy].label})${item.isLast ? ' — active end' : ''}`}
       >
+        {isLanded && (
+          <span
+            aria-hidden="true"
+            className="felt-compression-pulse pointer-events-none absolute left-1/2 top-1/2 h-8 w-8 rounded-full border border-black/30 bg-black/15"
+          />
+        )}
         <div style={{ transform: `rotate(${baseDeg + microDeg}deg)` }}>
           <DominoTileVisual
             tile={{
-              id: item.placement.tile.id,
+              id: tileId,
               a: item.leftPip,
               b: item.rightPip,
             }}

@@ -31,6 +31,7 @@ import { getCardBackAssetSrc, getCardBackThumbScaleClass } from './cardBackAsset
 import { SurfaceTexture } from './SurfaceTexture';
 import { RRMonogramMark } from './RRMonogramMark';
 import { getCompactAlmanacParts } from './FooterAlmanacDateline';
+import { BidiName } from './BidiName';
 import tableFeltTexture from '../assets/images/table_baize_felt_1797437003642.webp';
 
 const DRAWER_WALNUT_GRAIN = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='512' height='128' viewBox='0 0 512 128'%3E%3Cfilter id='wd' x='0' y='0' width='1' height='1'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012 0.15' numOctaves='4' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0.58 0 0 0 0.18  0.34 0 0 0 0.09  0.16 0 0 0 0.04  0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='512' height='128' filter='url(%23wd)'/%3E%3C/svg%3E")`;
@@ -117,8 +118,12 @@ export const HistoryDrawer: React.FC<HistoryDrawerProps> = ({ open, entries, onC
                     <span>{entry.category}</span>
                     <span className="font-mono tabular-nums">{entry.timestamp}</span>
                   </div>
-                  <p className="mt-1 text-sm font-semibold text-[#FAF7F0]">{entry.summary}</p>
-                  <p className="mt-0.5 text-xs text-[#C6D2CC]">{entry.detail}</p>
+                  <p dir="auto" className="parlor-display-name mt-1 text-sm font-semibold text-[#FAF7F0]">
+                    {entry.summary}
+                  </p>
+                  <p dir="auto" className="parlor-display-name mt-0.5 text-xs text-[#C6D2CC]">
+                    {entry.detail}
+                  </p>
                 </li>
               ))}
             </ol>
@@ -1053,9 +1058,10 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
                           <span className="truncate">{parlorIdentity ? 'Parlor Account' : 'Sign In & Sync'}</span>
                         </span>
                         {parlorIdentity ? (
-                          <span className="max-w-[92px] shrink-0 truncate text-xs text-[#E6C580]">
-                            {parlorIdentity.displayName}
-                          </span>
+                          <BidiName
+                            name={parlorIdentity.displayName}
+                            className="max-w-[92px] shrink-0 truncate text-xs text-[#E6C580]"
+                          />
                         ) : (
                           <span className="shrink-0 text-[11px] text-[#A89E8B]">Optional</span>
                         )}

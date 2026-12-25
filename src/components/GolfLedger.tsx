@@ -1,5 +1,6 @@
 import React from 'react';
 import { ArrowRight, RotateCcw, Trophy, X } from 'lucide-react';
+import { BidiName } from './BidiName';
 import {
   evaluateGolfGrid,
   type GolfOptions,
@@ -158,7 +159,7 @@ export const GolfLedger: React.FC<GolfLedgerProps> = ({
                   >
                     <span className="inline-flex items-center gap-1.5">
                       {isWinner && <Trophy className="h-3 w-3 shrink-0 text-[#8F6012]" aria-hidden="true" />}
-                      <span className="truncate">{player.name}</span>
+                      <BidiName name={player.name} className="truncate" />
                       {isViewer && !isWinner && (
                         <span className="font-mono text-[9px] uppercase tracking-[0.08em] text-[#7D5C2B]">
                           You

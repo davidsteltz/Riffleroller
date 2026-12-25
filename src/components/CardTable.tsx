@@ -45,11 +45,19 @@ import {
 } from '../engine/dropdownPlacement';
 import { soundEngine } from '../engine/soundEngine';
 import { hapticsEngine } from '../engine/hapticsEngine';
+import {
+  computeCardLandingJitter,
+  createImpactDustMotes,
+  getCardDealTiming,
+  type ImpactDustMote,
+} from '../engine/tactileEffects';
+import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { getTarotCardReading } from '../engine/tarotMeanings';
 import { loadCardSession, saveCardSession } from '../engine/sessionStorage';
 import { TABLE_THEMES, type TableThemeId } from '../engine/tableThemes';
 import type { GamepadAnalogFrame } from '../hooks/useGamepadInput';
 import { CardBackArt, InteractiveCard } from './CardVisual';
+import { ImpactDustLayer } from './ImpactDustLayer';
 import { TableFrame } from './TableFrame';
 import { TablePlatePeekModal } from './TablePlatePeekModal';
 import { lazyWithRetry } from '../engine/lazyWithRetry';
@@ -186,6 +194,8 @@ export const CardTable: React.FC<CardTableProps> = ({
   );
   const [shuffleCount, setShuffleCount] = useState(() => initialCardSession?.shuffleCount ?? 0);
   const [announcement, setAnnouncement] = useState('Card table ready.');
+  const reducedMotion = usePrefersReducedMotion();
+  const [spreadDustMotes, setSpreadDustMotes] = useState<ImpactDustMote[]>([]);
   const [peekCard, setPeekCard] = useState<PlayingCard | null>(null);
   const [broadsideOpen, setBroadsideOpen] = useState(false);
   const [broadsideInitialView, setBroadsideInitialView] = useState<'proof' | 'chapbook'>('proof');
@@ -1418,15 +1428,29 @@ export const CardTable: React.FC<CardTableProps> = ({
       setSelectedCardId(picked[picked.length - 1].id);
       setCutIndex((prev) => Math.max(1, Math.min(Math.max(1, remaining.length - 1), prev)));
 
-      picked.forEach((_, idx) => {
+      picked.forEach((card, idx) => {
         const dealPan =
           actualCount === 1
             ? 0
             : ((idx / Math.max(1, actualCount - 1)) - 0.5) * 0.92;
+        const timing = getCardDealTiming(idx, actualCount, reducedMotion);
         scheduleTimeout(() => {
-          soundEngine.playCardDeal(dealPan);
+          soundEngine.playCardDeal(dealPan, actualCount >= 3 ? 0.84 : 0.72);
           hapticsEngine.pulseCardTap();
-        }, idx * 80);
+          if (!reducedMotion && idx === picked.length - 1) {
+            const originX = Math.max(14, Math.min(86, 50 + dealPan * 40));
+            setSpreadDustMotes((prev) =>
+              createImpactDustMotes(originX, 52, actualCount >= 3 ? 0.82 : 0.65, prev, {
+                reducedMotion,
+                seed: `${card.id}-${now}`,
+                radiusPx: 20,
+              })
+            );
+            scheduleTimeout(() => {
+              setSpreadDustMotes([]);
+            }, 420);
+          }
+        }, timing.delayMs);
       });
 
       const remainingLabel = `${remaining.length} ${remaining.length === 1 ? 'card' : 'cards'} remaining in deck`;
@@ -1439,7 +1463,7 @@ export const CardTable: React.FC<CardTableProps> = ({
         remainingLabel
       );
     },
-    [onLogEvent, scheduleTimeout]
+    [onLogEvent, reducedMotion, scheduleTimeout]
   );
 
   const handleFlipCard = useCallback(
@@ -4020,15 +4044,17 @@ export const CardTable: React.FC<CardTableProps> = ({
                       ? {
                           width: `${baseW}px`,
                           height: `${baseH}px`,
-                          animationDelay: `${Math.min(slotItem.dealOrder, 12) * 55}ms`,
+                          animationDelay: `${getCardDealTiming(slotItem.dealOrder, spreadCardsOrdered.length, reducedMotion).delayMs}ms`,
                         }
                       : targetW && targetH
                         ? {
                             width: `${targetW}px`,
                             height: `${targetH}px`,
-                            animationDelay: `${Math.min(slotItem.dealOrder, 12) * 55}ms`,
+                            animationDelay: `${getCardDealTiming(slotItem.dealOrder, spreadCardsOrdered.length, reducedMotion).delayMs}ms`,
                           }
-                        : { animationDelay: `${Math.min(slotItem.dealOrder, 12) * 55}ms` }
+                        : {
+                            animationDelay: `${getCardDealTiming(slotItem.dealOrder, spreadCardsOrdered.length, reducedMotion).delayMs}ms`,
+                          }
                   }
                 />
               );
@@ -4110,8 +4136,9 @@ export const CardTable: React.FC<CardTableProps> = ({
                 setSelectedCardId(null);
               }
             }}
-            className="rounded-2xl border border-[#C89B54]/22 bg-gradient-to-b from-white/[0.025] to-black/12 px-3 pt-7 pb-5 sm:px-5 sm:pt-8 sm:pb-6 overflow-hidden shadow-[inset_0_1px_0_rgba(255,244,218,0.08),0_16px_40px_rgba(0,0,0,0.34)] backdrop-blur-md"
+            className="relative rounded-2xl border border-[#C89B54]/22 bg-gradient-to-b from-white/[0.025] to-black/12 px-3 pt-7 pb-5 sm:px-5 sm:pt-8 sm:pb-6 overflow-hidden shadow-[inset_0_1px_0_rgba(255,244,218,0.08),0_16px_40px_rgba(0,0,0,0.34)] backdrop-blur-md"
           >
+            <ImpactDustLayer motes={spreadDustMotes} reducedMotion={reducedMotion} />
             {(() => {
               const isCompact = fanWidth < 640;
               const innerFanWidth = Math.max(240, fanWidth - (isCompact ? 28 : 44));
@@ -4140,6 +4167,11 @@ export const CardTable: React.FC<CardTableProps> = ({
                           const tf = layout.cards[localIdx];
                           const isSelected = selectedCardId === item.card.id;
                           const isMarked = markedIds.has(item.card.id);
+                          const jitter = computeCardLandingJitter(item.card.id, {
+                            aligned: false,
+                            reducedMotion,
+                            strength: 0.9,
+                          });
                           return (
                             <div
                               key={`${item.card.id}-${item.drawnAt}`}
@@ -4147,7 +4179,7 @@ export const CardTable: React.FC<CardTableProps> = ({
                               style={{
                                 top: `${topOffsetPx}px`,
                                 marginLeft: `${-cardW / 2}px`,
-                                transform: `translate3d(${tf.offsetX}px, ${tf.offsetY + (isMarked ? -6 : 0)}px, 0) rotate(${tf.rotateDeg}deg)`,
+                                transform: `translate3d(${(tf.offsetX + jitter.xPx).toFixed(2)}px, ${(tf.offsetY + jitter.yPx + (isMarked ? -6 : 0)).toFixed(2)}px, 0) rotate(${(tf.rotateDeg + jitter.rotateDeg).toFixed(2)}deg)`,
                                 zIndex: isSelected || isMarked ? 32 + localIdx : tf.zIndex,
                               }}
                             >
@@ -4166,11 +4198,16 @@ export const CardTable: React.FC<CardTableProps> = ({
                                 }
                                 onToggleMark={() => handleToggleMark(item.card.id)}
                                 onFlip={() => handleFlipCard(item.card.id)}
-                                onSelect={() => setSelectedCardId(item.card.id)}
+                                onSelect={() => {
+                                  if (selectedCardId !== item.card.id) {
+                                    soundEngine.playCardSlide(0, 0.56);
+                                  }
+                                  setSelectedCardId(item.card.id);
+                                }}
                                 style={{
                                   width: `${cardW}px`,
                                   height: `${cardH}px`,
-                                  animationDelay: `${item.dealOrder * 70}ms`,
+                                  animationDelay: `${getCardDealTiming(item.dealOrder, drawn.length, reducedMotion).delayMs}ms`,
                                 }}
                               />
                             </div>
@@ -4193,8 +4230,9 @@ export const CardTable: React.FC<CardTableProps> = ({
                 setSelectedCardId(null);
               }
             }}
-            className="flex flex-wrap items-start justify-center sm:justify-start gap-x-4 gap-y-6 rounded-2xl border border-[#C89B54]/20 bg-gradient-to-b from-white/[0.025] to-black/12 px-4 pt-6 pb-4 sm:px-5 sm:pt-7 sm:pb-5 shadow-[inset_0_1px_0_rgba(255,244,218,0.08),0_16px_40px_rgba(0,0,0,0.34)] backdrop-blur-md"
+            className="relative flex flex-wrap items-start justify-center sm:justify-start gap-x-4 gap-y-6 rounded-2xl border border-[#C89B54]/20 bg-gradient-to-b from-white/[0.025] to-black/12 px-4 pt-6 pb-4 sm:px-5 sm:pt-7 sm:pb-5 shadow-[inset_0_1px_0_rgba(255,244,218,0.08),0_16px_40px_rgba(0,0,0,0.34)] backdrop-blur-md"
           >
+            <ImpactDustLayer motes={spreadDustMotes} reducedMotion={reducedMotion} />
             {drawn.map((item) => (
               <InteractiveCard
                 key={`${item.card.id}-${item.drawnAt}`}
@@ -4212,8 +4250,15 @@ export const CardTable: React.FC<CardTableProps> = ({
                 }
                 onToggleMark={() => handleToggleMark(item.card.id)}
                 onFlip={() => handleFlipCard(item.card.id)}
-                onSelect={() => setSelectedCardId(item.card.id)}
-                style={{ animationDelay: `${item.dealOrder * 70}ms` }}
+                onSelect={() => {
+                  if (selectedCardId !== item.card.id) {
+                    soundEngine.playCardSlide(0, 0.56);
+                  }
+                  setSelectedCardId(item.card.id);
+                }}
+                style={{
+                  animationDelay: `${getCardDealTiming(item.dealOrder, drawn.length, reducedMotion).delayMs}ms`,
+                }}
               />
             ))}
           </div>

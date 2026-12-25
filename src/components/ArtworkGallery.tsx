@@ -25,6 +25,7 @@ import {
 } from './CardVisual';
 import { LUNAR_MAJOR_INDICES, TarotSuitEmblem } from './TarotArt';
 import { ThothSuitGlyph } from './ThothArt';
+import { BidiName } from './BidiName';
 import {
   ARCHIVE_EPIGRAPH,
   DECK_LORE_META,
@@ -2432,7 +2433,13 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                     data-testid="gallery-account-btn"
                     className="rr-link-subtle text-xs font-medium whitespace-nowrap"
                   >
-                    {parlorIdentity ? `Account · ${parlorIdentity.displayName}` : 'Sign In'}
+                    {parlorIdentity ? (
+                      <>
+                        Account · <BidiName name={parlorIdentity.displayName} />
+                      </>
+                    ) : (
+                      'Sign In'
+                    )}
                   </button>
                   <span aria-hidden="true" className="text-[#C89B54]/40">·</span>
                 </>

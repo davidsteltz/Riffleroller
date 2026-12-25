@@ -9,6 +9,7 @@ import {
   DoorOpen,
   Layers,
   Link2,
+  Maximize2,
   Play,
   RotateCcw,
   Undo2,
@@ -74,6 +75,14 @@ import {
 import { SteamTrainCelebration } from './SteamTrainCelebration';
 import { MexicanTrainTrack, type MtTrackLayout } from './MexicanTrainTrack';
 import { ChampionFireworksBanner } from './ChampionFireworksBanner';
+import { DominoRackView } from './DominoRackView';
+import { BidiName } from './BidiName';
+import {
+  formatRackTurnStatus,
+  groupRackTilesWithDoublesFirst,
+  sortRackTilesByPips,
+} from '../engine/dominoRackModel';
+import type { TableThemeId } from '../engine/tableThemes';
 
 const MT_TRACK_LAYOUT_STORAGE_KEY = 'riffleroller-mt-track-layout-v1';
 
@@ -90,6 +99,7 @@ interface MexicanTrainBoardProps {
   isActive: boolean;
   setId: DominoSetId;
   finishId: DominoFinishId;
+  tableTheme?: TableThemeId;
   parlorIdentity?: ParlorUserIdentity | null;
   liveRoomCode?: string | null;
   liveRoom?: LiveDominoRoomDoc | null;
@@ -189,6 +199,7 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
   isActive,
   setId,
   finishId,
+  tableTheme = 'emerald',
   parlorIdentity,
   liveRoomCode = null,
   liveRoom,
@@ -224,6 +235,7 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
   const [runQueue, setRunQueue] = useState<string[]>([]);
   const [arrangeMode, setArrangeMode] = useState(false);
   const [arrangeSelectedId, setArrangeSelectedId] = useState<string | null>(null);
+  const [rackViewOpen, setRackViewOpen] = useState(false);
   const [draggingTileId, setDraggingTileId] = useState<string | null>(null);
   const [dragHoverTrainId, setDragHoverTrainId] = useState<MtTrainId | null>(null);
   const [celebration, setCelebration] = useState<{
@@ -828,7 +840,7 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
 
   // Keyboard shortcuts for rack arranging & run editing
   useEffect(() => {
-    if (!isActive) return;
+    if (!isActive || rackViewOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
       if (
@@ -865,7 +877,7 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isActive, arrangeMode, arrangeSelectedId, nudgeTileInRack, runQueue.length, chainRunsEnabled]);
+  }, [isActive, rackViewOpen, arrangeMode, arrangeSelectedId, nudgeTileInRack, runQueue.length, chainRunsEnabled]);
 
   const moveTileInRack = useCallback((fromId: string, toId: string) => {
     if (fromId === toId) return;
@@ -1065,7 +1077,7 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
 
   // Register Gamepad controls for Mexican Train
   useEffect(() => {
-    if (!isActive || !registerGamepadActions) return;
+    if (!isActive || rackViewOpen || !registerGamepadActions) return;
     registerGamepadActions({
       primary: () => {
         if (actionBusy) return;
@@ -1131,6 +1143,7 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
     legalMoves,
     legalTileIds,
     myHand,
+    rackViewOpen,
     registerGamepadActions,
     runQueue,
     selectedTileId,
@@ -1399,9 +1412,10 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
                 }`}
               >
                 <div className="flex items-center justify-between gap-1">
-                  <span className="truncate font-medium text-[#FAF7F0]">
-                    {seatDisplayName(seat)}
-                  </span>
+                  <BidiName
+                    name={seatDisplayName(seat)}
+                    className="truncate font-medium text-[#FAF7F0]"
+                  />
                   {isMarked && (
                     <span
                       title="Open train marker — anyone may play on this track"
@@ -1464,7 +1478,9 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
                   key={seat}
                   className="rounded-md border border-[#FAF7F0]/12 bg-black/40 px-3 py-2 text-xs tabular-nums"
                 >
-                  <p className="truncate font-medium text-[#FAF7F0]">{seatDisplayName(seat)}</p>
+                  <p className="truncate font-medium text-[#FAF7F0]">
+                    <BidiName name={seatDisplayName(seat)} />
+                  </p>
                   <p className="text-[#C89B54]">+{state.lastRoundSummary!.deltas[seat]} this round</p>
                   <p className="text-[11px] text-[#B9C8C0]">
                     Total: {state.lastRoundSummary!.endScores[seat]} pts
@@ -1524,11 +1540,17 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
           const isPlayableTarget = validTrainsForSelected.has(trainId);
           const isDropHovered = isPlayableTarget && dragHoverTrainId === trainId;
 
-          const laneName = isMexican
-            ? 'Mexican Train (Communal)'
-            : trainId === perspectiveSeat
-              ? `Your Train (${seatDisplayName(trainId)})`
-              : `${seatDisplayName(trainId)}'s Train`;
+          const laneNameNode = isMexican ? (
+            'Mexican Train (Communal)'
+          ) : trainId === perspectiveSeat ? (
+            <>
+              Your Train (<BidiName name={seatDisplayName(trainId)} />)
+            </>
+          ) : (
+            <>
+              <BidiName name={seatDisplayName(trainId)} />&apos;s Train
+            </>
+          );
 
           const laneClasses = isDropHovered
             ? 'border-[#F4D898] bg-[#C89B54]/26 ring-2 ring-[#F4D898]/85 shadow-[0_0_26px_rgba(244,216,152,0.32)]'
@@ -1557,7 +1579,7 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
                       isMexican ? 'text-[#F4D898]' : 'text-[#FAF7F0]'
                     }`}
                   >
-                    {laneName}
+                    {laneNameNode}
                   </span>
                   {isOpenMarker && (
                     <span className="inline-flex items-center gap-1 rounded border border-[#D96B5A]/60 bg-[#4A1D18]/80 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-[#FFD0C8]">
@@ -1629,7 +1651,7 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
                       isMexican ? 'text-[#F4D898]' : 'text-[#FAF7F0]'
                     }`}
                   >
-                    {laneName}
+                    {laneNameNode}
                   </span>
                   {isOpenMarker && (
                     <span className="inline-flex items-center gap-1 rounded border border-[#D96B5A]/60 bg-[#4A1D18]/80 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-[#FFD0C8]">
@@ -1722,6 +1744,15 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
                   ? `Re-sort (${rackSortMode === 'pips' ? 'Pips' : rackSortMode === 'suit' ? 'Suit' : 'Chains'})`
                   : `Sort: ${rackSortMode === 'pips' ? 'Pips' : rackSortMode === 'suit' ? 'Suit' : 'Chains'}`}
               </span>
+            </button>
+            <button
+              type="button"
+              data-testid="mt-rack-view-toggle"
+              onClick={() => setRackViewOpen(true)}
+              className="rr-btn-secondary inline-flex min-h-[30px] items-center gap-1 whitespace-nowrap px-2.5 text-[11px]"
+            >
+              <Maximize2 className="h-3 w-3 text-[#E6C580]" aria-hidden="true" />
+              <span>Rack View</span>
             </button>
             <button
               type="button"
@@ -2077,6 +2108,37 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
         newMatchLabel="Start New Match"
         onNewMatch={() => void handleAdvanceRoundOrNewMatch()}
         onDismiss={() => setChampionBannerOpen(false)}
+      />
+
+      <DominoRackView
+        isOpen={rackViewOpen}
+        onClose={() => setRackViewOpen(false)}
+        tableTheme={tableTheme}
+        finishId={finishId}
+        tiles={myHand}
+        playableIds={legalTileIds}
+        isMyTurn={isMyTurn}
+        titleLabel="Mexican Train · Your Rack"
+        turnStatusLabel={formatRackTurnStatus({
+          isMyTurn,
+          openEnds: [
+            getTrainOpenPip(state.trains[perspectiveSeat], state.enginePip),
+            getTrainOpenPip(state.trains.mexican, state.enginePip),
+            ...MT_SEAT_ORDER.filter(
+              (s) => s !== perspectiveSeat && state.markers[s]
+            ).map((s) => getTrainOpenPip(state.trains[s], state.enginePip)),
+          ],
+          opponentName: seatDisplayName(state.turnSeat),
+        })}
+        onReorderIds={(nextIds) => setCustomHandOrder(nextIds)}
+        onSortByPips={() => {
+          setCustomHandOrder(sortRackTilesByPips(myHand).reverse());
+          setRackSortMode('pips');
+        }}
+        onGroupDoubles={() => {
+          setCustomHandOrder(groupRackTilesWithDoublesFirst(myHand));
+        }}
+        registerGamepadActions={registerGamepadActions}
       />
     </div>
   );

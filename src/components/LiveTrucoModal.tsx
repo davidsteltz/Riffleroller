@@ -10,6 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import { getTrucoSeats, type TrucoFormat, type TrucoSeat } from '../engine/trucoEngine';
+import { BidiName } from './BidiName';
 import {
   claimSeatInTrucoRoom,
   createLiveTrucoRoom,
@@ -264,7 +265,7 @@ export const LiveTrucoModal: React.FC<LiveTrucoModalProps> = ({
                         {SEAT_TITLE[seat]}
                       </p>
                       <p className="mt-0.5 truncate text-sm font-medium text-[#FAF7F0]">
-                        {slot.displayName}
+                        <BidiName name={slot.displayName} />
                       </p>
                       {!isMine && slot.uid === null && identity && (
                         <button

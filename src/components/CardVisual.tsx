@@ -1,5 +1,6 @@
-import React, { useContext, useId, useState } from 'react';
+import React, { useContext, useEffect, useId, useRef, useState } from 'react';
 import { Check } from 'lucide-react';
+import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { isTarotDeck, type DeckType, type PlayingCard } from '../engine/decks';
 import { DECK_DEFAULT_CARD_BACKS, type CardBackId } from '../engine/cardBacks';
 import {
@@ -2298,6 +2299,19 @@ export const InteractiveCard: React.FC<InteractiveCardProps> = ({
   const ariaLabel = faceUp
     ? `${card.name}${orientationText}${isLinked ? `, ${linkedCount} active parlor ${linkedCount === 1 ? 'tie' : 'ties'} on table` : ''}. Press to turn face down.`
     : `Face-down card from ${card.deckType} deck. Press to turn face up.`;
+  const reducedMotion = usePrefersReducedMotion();
+  const prevFaceUpRef = useRef(faceUp);
+  const [flipSheenKey, setFlipSheenKey] = useState(0);
+
+  useEffect(() => {
+    if (prevFaceUpRef.current !== faceUp) {
+      prevFaceUpRef.current = faceUp;
+      if (!reducedMotion) {
+        setFlipSheenKey((k) => k + 1);
+      }
+    }
+  }, [faceUp, reducedMotion]);
+
   const sizeClass =
     cardSize === 'compact'
       ? 'h-[222px] w-[158px] sm:h-[248px] sm:w-[176px]'
@@ -2308,7 +2322,7 @@ export const InteractiveCard: React.FC<InteractiveCardProps> = ({
       style={style}
       onMouseEnter={() => onHoverChange?.(true)}
       onMouseLeave={() => onHoverChange?.(false)}
-      className={`card-deal-in group relative ${sizeClass} shrink-0 transition-[transform,filter] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-2 hover:z-20 hover:[filter:drop-shadow(7px_14px_14px_rgba(0,0,0,0.44))] ${className}`}
+      className={`${reducedMotion ? '' : 'card-deal-in '}group relative ${sizeClass} shrink-0 transition-[transform,filter] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-2 hover:z-20 hover:[filter:drop-shadow(7px_14px_14px_rgba(0,0,0,0.44))] ${className}`}
     >
       <button
         type="button"
@@ -2349,6 +2363,14 @@ export const InteractiveCard: React.FC<InteractiveCardProps> = ({
           <div className="backface-hidden rotate-y-180 absolute inset-0">
             <CardBackArt deckType={card.deckType} className="h-full w-full" />
           </div>
+
+          {!reducedMotion && flipSheenKey > 0 && (
+            <div
+              key={flipSheenKey}
+              aria-hidden="true"
+              className="card-flip-sheen pointer-events-none absolute inset-0 z-20 rounded-[12px]"
+            />
+          )}
         </div>
       </button>
 

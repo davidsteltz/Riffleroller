@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowDownUp, Layers, Play, RotateCcw, Sparkles, Trophy } from 'lucide-react';
+import { ArrowDownUp, Layers, Maximize2, Play, RotateCcw, Sparkles, Trophy } from 'lucide-react';
 import { DominoTileVisual, getTileMicroRotation } from './DominoVisual';
 import {
   getTilePipSum,
@@ -33,13 +33,21 @@ import {
 } from '../engine/sessionStorage';
 import { soundEngine } from '../engine/soundEngine';
 import { hapticsEngine } from '../engine/hapticsEngine';
+import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { ChampionFireworksBanner } from './ChampionFireworksBanner';
+import { DominoRackView } from './DominoRackView';
+import {
+  formatRackTurnStatus,
+  groupRackTilesWithDoublesFirst,
+} from '../engine/dominoRackModel';
+import type { TableThemeId } from '../engine/tableThemes';
 
 interface ClassicDominoBoardProps {
   isActive: boolean;
   mode: ClassicDominoMode;
   setId: DominoSetId;
   finishId: DominoFinishId;
+  tableTheme?: TableThemeId;
   onSwitchToSandbox: () => void;
   onLogEvent?: (category: 'Dominoes', summary: string, detail: string) => void;
   registerGamepadActions?: (actions: {
@@ -82,6 +90,7 @@ export const ClassicDominoBoard: React.FC<ClassicDominoBoardProps> = ({
   mode,
   setId,
   finishId,
+  tableTheme = 'emerald',
   onSwitchToSandbox,
   onLogEvent,
   registerGamepadActions,
@@ -98,6 +107,7 @@ export const ClassicDominoBoard: React.FC<ClassicDominoBoardProps> = ({
     () => initialRef.current?.saved?.customHandOrder ?? []
   );
   const [selectedTileId, setSelectedTileId] = useState<string | null>(null);
+  const [rackViewOpen, setRackViewOpen] = useState<boolean>(false);
   const [draggingTileId, setDraggingTileId] = useState<string | null>(null);
   const [dragHoverArm, setDragHoverArm] = useState<ClassicArmId | null>(null);
   const [dragGhostPos, setDragGhostPos] = useState<{ x: number; y: number; tile: DominoTileSpec } | null>(null);
@@ -121,6 +131,38 @@ export const ClassicDominoBoard: React.FC<ClassicDominoBoardProps> = ({
   const rackTileH = isDesktopViewport ? RACK_TILE_H_LG : RACK_TILE_H_SM;
   const [targetArmIdx, setTargetArmIdx] = useState(0);
   const [championBannerOpen, setChampionBannerOpen] = useState(false);
+  const reducedMotion = usePrefersReducedMotion();
+  const [lastPlacedInfo, setLastPlacedInfo] = useState<{
+    arm: ClassicArmId;
+    landedId: string;
+    neighborId: string | null;
+  } | null>(null);
+  const prevArmCountsRef = useRef<Record<ClassicArmId, number>>({
+    left: state.arms.left.length,
+    right: state.arms.right.length,
+    top: state.arms.top.length,
+    bottom: state.arms.bottom.length,
+  });
+
+  useEffect(() => {
+    const prevCounts = prevArmCountsRef.current;
+    const arms: ClassicArmId[] = ['left', 'right', 'top', 'bottom'];
+    let detected: { arm: ClassicArmId; landedId: string; neighborId: string | null } | null = null;
+    for (const arm of arms) {
+      const list = state.arms[arm];
+      if (list.length > prevCounts[arm] && list.length > 0) {
+        const landedId = list[list.length - 1].tile.id;
+        const neighborId = list.length >= 2 ? list[list.length - 2].tile.id : null;
+        detected = { arm, landedId, neighborId };
+      }
+      prevCounts[arm] = list.length;
+    }
+    if (!reducedMotion && detected) {
+      setLastPlacedInfo(detected);
+      const t = window.setTimeout(() => setLastPlacedInfo(null), 260);
+      return () => window.clearTimeout(t);
+    }
+  }, [state.arms, reducedMotion]);
 
   const botTimerRef = useRef<number | null>(null);
   const dragCleanupRef = useRef<(() => void) | null>(null);
@@ -466,7 +508,7 @@ export const ClassicDominoBoard: React.FC<ClassicDominoBoardProps> = ({
 
   // Gamepad controls
   useEffect(() => {
-    if (!isActive || !registerGamepadActions) return;
+    if (!isActive || rackViewOpen || !registerGamepadActions) return;
     registerGamepadActions({
       primary: () => {
         if (state.phase !== 'playing') {
@@ -524,6 +566,7 @@ export const ClassicDominoBoard: React.FC<ClassicDominoBoardProps> = ({
     legalMoves,
     legalTileIds,
     myHand,
+    rackViewOpen,
     registerGamepadActions,
     selectedTileId,
     state.phase,
@@ -572,15 +615,25 @@ export const ClassicDominoBoard: React.FC<ClassicDominoBoardProps> = ({
               const rotateHorizontal = vertical ? dbl : !dbl;
               const baseDeg = rotateHorizontal ? -90 : 0;
               const microDeg = getTileMicroRotation(p.tile.id);
+              const isLanded = !reducedMotion && lastPlacedInfo?.arm === arm && lastPlacedInfo.landedId === p.tile.id;
+              const isSympathy = !reducedMotion && lastPlacedInfo?.arm === arm && lastPlacedInfo.neighborId === p.tile.id;
               return (
                 <div
                   key={`${p.tile.id}-${idx}`}
-                  className="flex shrink-0 items-center justify-center"
+                  className={`relative flex shrink-0 items-center justify-center ${
+                    isLanded ? 'domino-drop-settle' : isSympathy ? 'domino-sympathy-jostle' : ''
+                  }`}
                   style={{
                     width: rotateHorizontal ? laneTileH : laneTileW,
                     height: rotateHorizontal ? laneTileW : laneTileH,
                   }}
                 >
+                  {isLanded && (
+                    <span
+                      aria-hidden="true"
+                      className="felt-compression-pulse pointer-events-none absolute left-1/2 top-1/2 h-8 w-8 rounded-full border border-black/30 bg-black/15"
+                    />
+                  )}
                   <div style={{ transform: `rotate(${baseDeg + microDeg}deg)` }}>
                     <DominoTileVisual
                       tile={{ id: p.tile.id, a: display.a, b: display.b }}
@@ -807,6 +860,15 @@ export const ClassicDominoBoard: React.FC<ClassicDominoBoardProps> = ({
               <ArrowDownUp className="h-3 w-3 text-[#E6C580]" aria-hidden="true" />
               <span>Sort by Pips</span>
             </button>
+            <button
+              type="button"
+              data-testid="classic-rack-view-toggle"
+              onClick={() => setRackViewOpen(true)}
+              className="rr-btn-secondary inline-flex min-h-[28px] items-center gap-1 whitespace-nowrap px-2.5 text-[11px]"
+            >
+              <Maximize2 className="h-3 w-3 text-[#E6C580]" aria-hidden="true" />
+              <span>Rack View</span>
+            </button>
             <span className="hidden text-[11px] text-[#9A9080] sm:inline">
               Drag any bone to arrange · Drag playable bones to an end
             </span>
@@ -964,6 +1026,32 @@ export const ClassicDominoBoard: React.FC<ClassicDominoBoardProps> = ({
           />
         );
       })()}
+
+      <DominoRackView
+        isOpen={rackViewOpen}
+        onClose={() => setRackViewOpen(false)}
+        tableTheme={tableTheme}
+        finishId={finishId}
+        tiles={myHand}
+        playableIds={legalTileIds}
+        isMyTurn={isMyTurn}
+        titleLabel={`${getClassicModeLabel(state.mode)} · Your Rack`}
+        turnStatusLabel={formatRackTurnStatus({
+          isMyTurn,
+          openEnds: (
+            spinnerOpen
+              ? (['left', 'right', 'top', 'bottom'] as ClassicArmId[])
+              : (['left', 'right'] as ClassicArmId[])
+          )
+            .map((arm) => getArmOpenPip(state, arm))
+            .filter((pip): pip is number => pip !== null),
+          opponentName: CLASSIC_SEAT_META.north.name,
+        })}
+        onReorderIds={(nextIds) => setCustomHandOrder(nextIds)}
+        onSortByPips={() => setCustomHandOrder([])}
+        onGroupDoubles={() => setCustomHandOrder(groupRackTilesWithDoublesFirst(myHand))}
+        registerGamepadActions={registerGamepadActions}
+      />
     </div>
   );
 };

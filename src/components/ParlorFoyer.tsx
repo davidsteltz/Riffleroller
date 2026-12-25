@@ -12,6 +12,7 @@ import { soundEngine } from '../engine/soundEngine';
 import { FooterAlmanacDateline, FooterImprint } from './FooterAlmanacDateline';
 import type { ParlorUserIdentity } from '../engine/parlorAuth';
 import type { GamepadAnalogFrame } from '../hooks/useGamepadInput';
+import { BidiName } from './BidiName';
 
 export type FoyerDestination = 'gallery' | 'cards' | 'dominoes' | 'dice';
 
@@ -605,7 +606,13 @@ export const ParlorFoyer: React.FC<ParlorFoyerProps> = ({
                   data-testid="foyer-account-btn"
                   className="rr-link-subtle text-xs whitespace-nowrap"
                 >
-                  {parlorIdentity ? `Account · ${parlorIdentity.displayName}` : 'Sign In'}
+                  {parlorIdentity ? (
+                    <>
+                      Account · <BidiName name={parlorIdentity.displayName} />
+                    </>
+                  ) : (
+                    'Sign In'
+                  )}
                 </button>
               )}
               {onOpenAccount && <span aria-hidden="true" className="text-[#C89B54]/30">·</span>}

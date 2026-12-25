@@ -8,6 +8,7 @@ import type {
   HandOutcomeKind,
 } from '../engine/euchreEngine';
 import { EuchreSuitGlyph } from './CardVisual';
+import { BidiName } from './BidiName';
 
 interface EuchreSummaryPlaqueProps {
   matchId: string;
@@ -273,9 +274,10 @@ export const EuchreSummaryPlaque: React.FC<EuchreSummaryPlaqueProps> = ({
                           {cardShort || (wonByUs ? 'Us' : 'Opp')}
                         </span>
                       )}
-                      <span className="mt-0.5 max-w-full truncate text-[9px] opacity-80">
-                        {winnerName}
-                      </span>
+                      <BidiName
+                        name={winnerName}
+                        className="mt-0.5 max-w-full truncate text-[9px] opacity-80"
+                      />
                     </div>
                   );
                 })
@@ -376,7 +378,7 @@ export const EuchreSummaryPlaque: React.FC<EuchreSummaryPlaqueProps> = ({
           </button>
         ) : (
           <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#E6C580]">
-            Waiting for {hostName} to deal…
+            Waiting for <BidiName name={hostName} /> to deal…
           </p>
         )}
       </div>
