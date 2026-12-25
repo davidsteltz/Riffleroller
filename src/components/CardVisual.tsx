@@ -86,7 +86,7 @@ const FRENCH_COURT_PORTRAITS: Record<string, Record<number, CourtPortraitEntry>>
   Diamonds: {
     11: { src: courtJackArt, hasBakedFrame: true, fitClass: 'object-cover object-center scale-[1.15] origin-[50%_52%] sepia-[0.16] contrast-[1.04]' },
     12: { src: courtQueenArt, hasBakedFrame: true, fitClass: 'object-cover object-center scale-[1.18] origin-[50%_55%] sepia-[0.12] contrast-[1.12] brightness-[0.95]' },
-    13: { src: kingDiamondsUprightArt, hasBakedFrame: true, fitClass: 'object-cover object-center scale-[1.48] origin-[50%_45%] contrast-[1.05]' },
+    13: { src: kingDiamondsUprightArt, hasBakedFrame: true, fitClass: 'object-cover object-center scale-[1.40] origin-[50%_44%] sepia-[0.14] brightness-[0.98] contrast-[1.05]' },
   },
   Spades: {
     11: { src: jackSpadesArt, fitClass: 'object-cover object-top scale-[1.04] origin-bottom brightness-[1.03] contrast-[1.05]' },
@@ -95,7 +95,7 @@ const FRENCH_COURT_PORTRAITS: Record<string, Record<number, CourtPortraitEntry>>
   },
   Hearts: {
     11: { src: jackHeartsArt, fitClass: 'object-cover object-center scale-[1.10] origin-[50%_62%] brightness-[1.03] contrast-[1.05]' },
-    12: { src: queenHeartsArt, fitClass: 'object-cover object-center scale-[1.33] origin-[50%_40%] brightness-[1.03] contrast-[1.06]' },
+    12: { src: queenHeartsArt, fitClass: 'object-cover object-center scale-[1.18] origin-[50%_46%] brightness-[1.03] contrast-[1.06]' },
     13: { src: kingHeartsArt, fitClass: 'object-cover object-center scale-[1.14] origin-[50%_62%] brightness-[1.03] contrast-[1.05]' },
   },
   Clubs: {
@@ -952,7 +952,8 @@ const DECK_JOKER_PLATES: Record<DeckType, Record<'grand' | 'harlequin', JokerPla
       borderColor: 'rgba(28,46,84,0.62)',
       flourishStroke: '#384D76',
       bgColor: '#0C152B',
-      imgClass: 'h-full w-full object-cover scale-[1.05] select-none pointer-events-none',
+      imgClass:
+        'h-full w-full object-cover scale-[1.07] [clip-path:inset(1.8%_2%_1.8%_2%_round_3px)] select-none pointer-events-none',
     },
   },
   euchre: {
@@ -1005,9 +1006,9 @@ const DECK_JOKER_PLATES: Record<DeckType, Record<'grand' | 'harlequin', JokerPla
       ink: '#17284B',
       borderColor: 'rgba(23,40,75,0.58)',
       flourishStroke: '#A3803A',
-      bgColor: '#EDE2C8',
+      bgColor: '#F6EFE0',
       imgClass:
-        'h-full w-full object-cover scale-[1.32] [clip-path:inset(10.8%_9.5%_10.8%_9.5%)] select-none pointer-events-none',
+        'h-full w-full object-cover scale-[1.32] [clip-path:inset(10.8%_9.5%_10.8%_9.5%)] brightness-[1.05] contrast-[1.05] mix-blend-multiply select-none pointer-events-none',
       deckSubtitle: 'UNLISTED TRUMP',
     },
     harlequin: {
@@ -1166,7 +1167,7 @@ const EUCHRE_ACE_ART: Record<string, { src: string; className: string }> = {
   Spades: {
     src: euchreAceSpadesArt,
     className:
-      'h-[112%] w-[112%] contrast-[1.32] brightness-[1.15] saturate-[0.72] scale-[1.12] [clip-path:inset(6%_7%_6%_7%)] [mask-image:radial-gradient(ellipse_62%_64%_at_50%_50%,black_78%,transparent_100%)]',
+      'h-[108%] w-[108%] contrast-[1.16] brightness-[1.08] saturate-[0.88] [mask-image:radial-gradient(ellipse_62%_64%_at_50%_50%,black_78%,transparent_100%)]',
   },
   Hearts: {
     src: euchreAceHeartsArt,
@@ -1195,7 +1196,7 @@ const SPANISH_ACE_ART: Record<string, { src: string; className: string; isArchFr
     src: spanishAceCopasArt,
     isArchFramed: true,
     className:
-      'h-[102%] w-[102%] contrast-[1.08] brightness-[1.02] sepia-[0.06] saturate-[1.05] scale-[1.22] [clip-path:inset(10%_13.5%_10%_13.5%)] [mask-image:radial-gradient(ellipse_78%_80%_at_50%_50%,black_86%,transparent_100%)]',
+      'h-[104%] w-[104%] contrast-[1.08] brightness-[1.02] sepia-[0.06] saturate-[1.05] scale-[1.16] [clip-path:inset(7%_10%_7%_10%)] [mask-image:radial-gradient(ellipse_78%_80%_at_50%_50%,black_84%,transparent_100%)]',
   },
   Espadas: {
     src: spanishAceEspadasArt,
@@ -1231,7 +1232,7 @@ const AceCenterpiece: React.FC<{ card: PlayingCard }> = ({ card }) => {
         }`;
 
     return (
-      <div className="relative flex h-full w-full items-center justify-center overflow-hidden">
+      <div className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-[4px]">
         <img
           src={woodcutSrc}
           alt={card.name}
@@ -1240,6 +1241,10 @@ const AceCenterpiece: React.FC<{ card: PlayingCard }> = ({ card }) => {
           referrerPolicy="no-referrer"
           onError={() => setFailedSrc(woodcutSrc)}
           className={`max-w-none object-contain mix-blend-multiply select-none pointer-events-none ${imgClasses}`}
+        />
+        <div
+          className="pointer-events-none absolute inset-[2.5px] rounded-[3px] border"
+          style={{ borderColor: isEuchre ? 'rgba(176,135,61,0.32)' : 'rgba(176,135,61,0.28)' }}
         />
       </div>
     );
@@ -1684,6 +1689,14 @@ const SpanishCourtMedallion: React.FC<{ card: PlayingCard }> = ({ card }) => {
       goldRuleColor="rgba(176,135,61,0.58)"
       vignetteColor={wash}
       hasBakedFrame={Boolean(entry.hasBakedFrame)}
+      seal={
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute right-[5px] top-[5px] z-20 flex h-5 w-5 items-center justify-center rounded-full border border-[#B0873D]/70 bg-[#F6EFE0]/95 shadow-xs"
+        >
+          <SpanishSuitGlyph suit={card.suit} className="h-3.5 w-3.5" />
+        </span>
+      }
     >
       {!imgError ? (
         <img
@@ -1769,9 +1782,7 @@ export const CardFacePlate: React.FC<{
 
   return (
     <div
-      className={`@container overflow-hidden rounded-[12px] border bg-[#F6EFE0] shadow-[0_12px_28px_rgba(0,0,0,0.46)] ${
-        isEuchre ? 'border-[#6D4775]/65' : 'border-[#C9B794]'
-      } ${className}`}
+      className={`@container overflow-hidden rounded-[12px] border border-[#C9B794] bg-[#F6EFE0] shadow-[0_12px_28px_rgba(0,0,0,0.46)] ${className}`}
     >
       <div className="flex h-full w-full flex-col justify-between p-[7px] @[200px]:p-[9px]">
         {isJoker ? (
@@ -1869,17 +1880,17 @@ export const CardFacePlate: React.FC<{
 
               {/* Dedicated printed cartouche footer (court name for 10–12, inverted index for 1–9) */}
               {spanishCourtTitle ? (
-                <div className="relative z-10 flex items-center justify-between border-t border-[#B0873D]/48 px-0.5 pt-1 leading-none">
+                <div className="relative z-10 grid grid-cols-[1fr_auto_1fr] items-center gap-1 border-t border-[#B0873D]/48 px-0.5 pt-1 leading-none">
                   <span
-                    className={`font-display font-bold tabular-nums ${ink} ${
-                      jumboIndex ? 'text-[16px]' : 'text-[11.5px] @[200px]:text-[14.5px]'
+                    className={`justify-self-start font-display font-bold tabular-nums ${ink} ${
+                      jumboIndex ? 'text-[14px]' : 'text-[11.5px] @[200px]:text-[14.5px]'
                     }`}
                   >
                     {card.shortRank}
                   </span>
                   <span
-                    className={`font-display font-bold tracking-[0.2em] ${
-                      jumboIndex ? 'text-[10px]' : 'text-[9px] @[200px]:text-[11px]'
+                    className={`font-display font-bold text-center ${
+                      jumboIndex ? 'text-[9px] tracking-[0.16em]' : 'text-[9px] @[200px]:text-[11px] tracking-[0.2em]'
                     }`}
                     style={{ color: suitInkHex }}
                   >
@@ -1887,7 +1898,9 @@ export const CardFacePlate: React.FC<{
                   </span>
                   <SpanishSuitGlyph
                     suit={card.suit}
-                    className={jumboIndex ? 'h-[16px] w-[16px]' : 'h-3.5 w-3.5 @[200px]:h-4 @[200px]:w-4'}
+                    className={`justify-self-end ${
+                      jumboIndex ? 'h-[15px] w-[15px]' : 'h-3.5 w-3.5 @[200px]:h-4 @[200px]:w-4'
+                    }`}
                   />
                 </div>
               ) : (
@@ -1977,7 +1990,7 @@ export const CardFacePlate: React.FC<{
                   )}
                 </div>
               )}
-              {(frenchCourtTitle || (isEuchre && card.numericValue === 1)) && !jumboIndex && (
+              {frenchCourtTitle && !jumboIndex && (
                 <span
                   className="pt-0.5 font-display text-[8px] @[200px]:text-[10px] font-bold uppercase tracking-[0.16em] opacity-85"
                   style={{ color: activeInkHex }}
@@ -1990,13 +2003,17 @@ export const CardFacePlate: React.FC<{
             {/* Center Artwork Field */}
             <div
               className={`relative ${jumboIndex ? 'mx-[12px]' : 'mx-[21px] sm:mx-[23px] @[200px]:mx-[28px]'} my-[2px] flex-1 min-h-0 ${
-                card.numericValue <= 10 && card.numericValue >= 2
-                  ? 'rounded-[5px] border'
-                  : ''
+                card.numericValue <= 10 ? 'rounded-[5px] border' : ''
               }`}
               style={
-                card.numericValue <= 10 && card.numericValue >= 2
-                  ? { borderColor: isEuchre ? 'rgba(59,24,69,0.44)' : suitBorder }
+                card.numericValue <= 10
+                  ? {
+                      borderColor: isEuchre
+                        ? card.numericValue === 1
+                          ? 'rgba(59,24,69,0.36)'
+                          : 'rgba(59,24,69,0.44)'
+                        : suitBorder,
+                    }
                   : undefined
               }
             >
@@ -2043,22 +2060,26 @@ export const CardFacePlate: React.FC<{
 
             {/* Bottom Footer — Dedicated printed ribbon for Courts with matched lower index, mirrored index for Ace/Pips */}
             {frenchCourtTitle ? (
-              <div className="relative z-10 flex items-end justify-between px-1.5 @[200px]:px-2 pb-1 @[200px]:pb-1.5 leading-none">
+              <div className="relative z-10 grid grid-cols-[1fr_auto_1fr] items-end gap-1.5 px-1.5 @[200px]:px-2 pb-1 @[200px]:pb-1.5 leading-none">
                 <span
-                  className="h-px flex-1 mb-1.5"
+                  className="h-px w-full mb-1.5"
                   style={{ backgroundColor: isEuchre ? 'rgba(59,24,69,0.38)' : 'rgba(176,135,61,0.45)' }}
                   aria-hidden="true"
                 />
                 <span
-                  className="mx-2 mb-0.5 font-display text-[9px] @[200px]:text-[11px] font-bold tracking-[0.22em]"
+                  className={`mb-0.5 font-display font-bold text-center ${
+                    jumboIndex
+                      ? 'text-[8.5px] tracking-[0.18em]'
+                      : 'text-[9px] @[200px]:text-[11px] tracking-[0.22em]'
+                  }`}
                   style={{ color: activeInkHex }}
                 >
                   {frenchCourtTitle}
                 </span>
-                <div className={`flex rotate-180 items-center ${jumboIndex ? 'gap-[3px]' : 'flex-col gap-[1px] @[200px]:gap-[2px]'} ${activeInk}`}>
+                <div className={`justify-self-end flex rotate-180 items-center ${jumboIndex ? 'gap-[2px]' : 'flex-col gap-[1px] @[200px]:gap-[2px]'} ${activeInk}`}>
                   <span
                     className={`font-display font-bold tracking-tight tabular-nums leading-none ${
-                      jumboIndex ? 'text-[22px]' : 'text-[14.5px] sm:text-[15.5px] @[200px]:text-[19px]'
+                      jumboIndex ? 'text-[19px]' : 'text-[14.5px] sm:text-[15.5px] @[200px]:text-[19px]'
                     }`}
                   >
                     {card.shortRank}
@@ -2066,12 +2087,12 @@ export const CardFacePlate: React.FC<{
                   {isEuchre ? (
                     <EuchreSuitGlyph
                       suit={card.suit}
-                      className={jumboIndex ? 'h-[18px] w-[18px] shrink-0' : 'h-2.5 w-2.5 sm:h-3 sm:w-3 @[200px]:h-[15px] @[200px]:w-[15px]'}
+                      className={jumboIndex ? 'h-[15px] w-[15px] shrink-0' : 'h-2.5 w-2.5 sm:h-3 sm:w-3 @[200px]:h-[15px] @[200px]:w-[15px]'}
                     />
                   ) : (
                     <FrenchSuitGlyph
                       suit={card.suit}
-                      className={jumboIndex ? 'h-[18px] w-[18px] shrink-0' : 'h-2.5 w-2.5 sm:h-3 sm:w-3 @[200px]:h-[15px] @[200px]:w-[15px]'}
+                      className={jumboIndex ? 'h-[15px] w-[15px] shrink-0' : 'h-2.5 w-2.5 sm:h-3 sm:w-3 @[200px]:h-[15px] @[200px]:w-[15px]'}
                     />
                   )}
                 </div>
