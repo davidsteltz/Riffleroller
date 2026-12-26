@@ -1,6 +1,6 @@
 import React, { createContext, useMemo } from 'react';
 import type { CardBackId } from '../engine/cardBacks';
-import cardBackFiligree from '../assets/images/card_back_filigree_1797437005036.webp';
+import cardBackFiligree from '../assets/images/standard_filigree_back.svg';
 import cardBackGuilloche from '../assets/images/back_guilloche_banknote.webp';
 import cardBackMarbled from '../assets/images/back_marbled_endpaper.webp';
 import spanishCardBack from '../assets/images/spanish_card_back_1797604536531.webp';
@@ -70,7 +70,8 @@ export const CARD_BACK_ART_META: Record<CardBackId, CardBackArtMeta> = {
     scaleClass: 'scale-[1.01]',
     thumbScaleClass: 'scale-100',
     fallbackClass: 'from-[#13382B] to-[#0A1F18]',
-    medallionBacking: '#0E3324',
+    medallionBacking: '#061610',
+    medallionSizeClass: 'h-[5.5%]',
   },
   guilloche: {
     src: cardBackGuilloche,
