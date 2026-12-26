@@ -32,7 +32,7 @@ export const LA_TIGRA_CARD_BACK = laTigraCardBack;
 export const EDO_CARD_BACK = edoCardBack;
 export const SPANISH_CARD_BACK = spanishCardBack;
 export const PASTORAL_CARD_BACK = pastoralCardBack;
-export const TAROT_CARD_BACK = pastoralCardBack;
+export const TAROT_CARD_BACK = tarotCardBack;
 export const DECO_CARD_BACK = decoCardBack;
 export const THOTH_CARD_BACK = decoCardBack;
 export const EUCHRE_CARD_BACK = euchreCardBack;
@@ -193,9 +193,8 @@ export const CARD_BACK_ART_META: Record<CardBackId, CardBackArtMeta> = {
     bgClass: 'bg-[#F6EFE0]',
     scaleClass: 'scale-[1.01]',
     thumbScaleClass: 'scale-100',
-    fallbackClass: 'from-[#1C160F] to-[#0A0704]',
-    medallionBacking: '#140C07',
-    medallionSizeClass: 'h-[5.2%]',
+    fallbackClass: 'from-[#0D244D] to-[#061229]',
+    medallionBacking: '#0D1B30',
   },
   armillary: {
     src: cardBackArmillary,

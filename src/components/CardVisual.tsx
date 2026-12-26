@@ -283,7 +283,7 @@ export const CardBackArt: React.FC<CardBackProps> = ({
   const isStandardBack = effectiveBackId === 'standard';
   const isSpanishBack = effectiveBackId === 'spanish';
   const isEuchreBack = effectiveBackId === 'euchre';
-  const isPastoralBack = effectiveBackId === 'botanical' || effectiveBackId === 'tarot';
+  const isPastoralBack = effectiveBackId === 'botanical';
   const isDecoBack = effectiveBackId === 'thoth';
 
   return (
