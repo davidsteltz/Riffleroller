@@ -282,8 +282,8 @@ const ALL_BACK_SPECIMENS: Array<{
     deckType: 'thoth',
     backId: 'thoth',
     title: 'Solar Lithograph',
-    subtitle: 'Deco · Tarot 78 (Native) — Engraved sunburst & embossed gold foil filigree',
-    note: 'Strictly 180-degree rotationally symmetrical art-deco lithograph finished with fine burin hatched shading around the compass halo, miniature symmetrical tarot emblems (flames, chalices, crossed swords, crescents, stars), and hot-stamped antique gold-foil latticework over warm-ivory linen stock.',
+    subtitle: 'Deco · Tarot 78 (Native) — Stepped Art Deco ziggurat dial & obsidian enamel',
+    note: 'Strictly 180° rotationally symmetrical stepped Art Deco ziggurat meridian dial: crisp concentric brass rings, ultra-fine engraved degree ticks, and tiny cardinal chevron notches in brushed antique gold and deep obsidian enamel around a recessed matte-black core seating the raised gold RR monogram.',
   },
   {
     deckType: 'thoth',

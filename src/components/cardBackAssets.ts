@@ -13,6 +13,7 @@ import pastoralCardBack from '../assets/images/pastoral_card_back.svg';
 import euchreCardBack from '../assets/images/euchre_card_back.svg';
 import cardBackObservatory from '../assets/images/back_observatory_starchart.webp';
 import cardBackDamask from '../assets/images/back_parlor_damask.webp';
+import decoCardBack from '../assets/images/deco_card_back.svg';
 import thothCardBack from '../assets/images/thoth_card_back_engraved.webp';
 import cardBackRose from '../assets/images/back_stained_glass_rose_v3_1798208599006.jpg';
 import cardBackAlchemical from '../assets/images/back_alchemical_armillary_v3_1798208952806.jpg';
@@ -32,7 +33,8 @@ export const EDO_CARD_BACK = edoCardBack;
 export const SPANISH_CARD_BACK = spanishCardBack;
 export const PASTORAL_CARD_BACK = pastoralCardBack;
 export const TAROT_CARD_BACK = pastoralCardBack;
-export const THOTH_CARD_BACK = thothCardBack;
+export const DECO_CARD_BACK = decoCardBack;
+export const THOTH_CARD_BACK = decoCardBack;
 export const EUCHRE_CARD_BACK = euchreCardBack;
 
 export interface CardBackPreferenceValue {
@@ -217,9 +219,9 @@ export const CARD_BACK_ART_META: Record<CardBackId, CardBackArtMeta> = {
     bgClass: 'bg-[#F6EFE0]',
     scaleClass: 'scale-[1.01]',
     thumbScaleClass: 'scale-100',
-    fallbackClass: 'from-[#082B41] to-[#041522]',
-    medallionBacking: '#082B41',
-    medallionSizeClass: 'h-[11%]',
+    fallbackClass: 'from-[#0A0A0C] to-[#040405]',
+    medallionBacking: '#050505',
+    medallionSizeClass: 'h-[10.5%]',
   },
   rose: {
     src: cardBackRose,

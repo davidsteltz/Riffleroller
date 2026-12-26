@@ -217,8 +217,8 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
     shortName: 'Solar',
     deckOrigin: 'thoth',
     originLabel: 'Deco · Tarot 78',
-    subtitle: '180° symmetrical engraved sunburst, hatched shading & embossed gold foil',
-    swatchHex: '#082B41',
+    subtitle: '180° symmetrical stepped Art Deco ziggurat dial, brass meridian rings & obsidian chevrons',
+    swatchHex: '#0B0C0E',
   },
   rose: {
     id: 'rose',
