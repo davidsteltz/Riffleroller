@@ -179,7 +179,7 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
     shortName: 'Observatory',
     deckOrigin: 'observatory-52',
     originLabel: 'Observatory · Standard 52',
-    subtitle: '180° symmetrical 1960s California lithograph of breeze-block tiles, interlocking orbits, halftone eclipses & malachite transit dial',
+    subtitle: '180° symmetrical 1960s California lithograph of sunlit breeze-blocks, Googie radar pavilions, palms, Joshua trees, halftone dunes, subtle sky anomalies & malachite transit dial',
     swatchHex: '#2C4464',
   },
 

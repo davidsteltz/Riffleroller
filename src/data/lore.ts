@@ -182,7 +182,7 @@ export const BACK_LORE: Record<DeckType, string> = {
   masorah:
     'Turn the klaf vellum plate halfway round: Sephardic carpet-page tessellation, pointed horseshoe arches, split gilded pomegranates, abstract micrographic lacework, and chased Torah silver frame a deep tekhelet lapis seal bearing zero sacred Names.',
   'observatory-52':
-    'Turn the sun-faded newsprint plate halfway round: perforated breeze-block tiles, interlocking orbital ellipses, succulent starbursts, and Ben-Day halftone eclipses revolve around a malachite-and-brass transit dial.',
+    'Turn the sun-faded newsprint plate halfway round: sunlit cast-concrete breeze-blocks, Googie radar dishes, palms, Joshua trees, halftone sand contours, and quiet sky anomalies revolve around a malachite-and-brass transit dial.',
   spanish: 'A mason hid a narrow road in the crimson tiles. Walk it barefoot at dusk.',
   tarot: 'The heavens as charted from the bottom of an unmapped well.',
   thoth: 'Two mirrored sun-dials locked along one axis; turn it half a circle and noon answers noon.',

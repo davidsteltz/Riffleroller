@@ -248,7 +248,7 @@ const ALL_BACK_SPECIMENS: Array<{
     backId: 'observatory-52',
     title: 'Orbit & Breeze-Block',
     subtitle: 'Observatory · Standard 52 (In Development) — Acid-washed 1960s California lithograph & Ben-Day halftone',
-    note: 'Strictly 180-degree rotationally symmetrical vintage offset lithograph and Ben-Day halftone newsprint back on sun-bleached dune sand cardstock: perforated Palm Springs breeze-block tiles in avocado-olive and terracotta-coral, interlocking eccentric orbital ellipses with mineral dot nodes, cantilevered parabolic arches framing halftone crescent-eclipse starbursts, four succulent sunburst corners over chalk cerulean dots, and a malachite-and-brass transit dial around the deep chalk-cobalt R seal.',
+    note: 'Strictly 180-degree rotationally symmetrical vintage offset lithograph and layered Ben-Day halftone newsprint back on sun-bleached dune sand cardstock: sunlit cast-concrete Palm Springs breeze-block tiles in avocado-olive and terracotta-coral, interlocking eccentric orbital ellipses, Googie desert radar pavilions, California fan palms, Mojave Joshua trees, red-rock mesas, fine sandstone-stippled dune contours, distant saucer and triangular sky anomalies, cantilevered parabolic arches framing halftone crescent-eclipse starbursts, and a malachite-and-brass transit dial around the deep chalk-cobalt R seal.',
   },
   {
     deckType: 'spanish',
