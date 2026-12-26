@@ -304,13 +304,13 @@ export const CardBackArt: React.FC<CardBackProps> = ({
         </div>
       )}
 
-      {/* Centered RR impression (raised gleaming maki-e gold leaf on Edo obsidian; subtly recessed into Adirondack compass hub) */}
+      {/* Centered RR impression (subtly burnished antique maki-e gold leaf on Edo obsidian; recessed into Adirondack compass hub) */}
       <div
         className={`pointer-events-none absolute inset-0 flex items-center justify-center ${
           isMonochromeBack
             ? 'opacity-[0.68] saturate-[0.44] brightness-[0.82] contrast-[1.08]'
             : isEdoBack
-              ? 'brightness-[1.18] saturate-[1.16] contrast-[1.06] drop-shadow-[0_2px_8px_rgba(242,206,120,0.52)]'
+              ? 'opacity-[0.84] brightness-[0.94] saturate-[0.90] contrast-[1.04] drop-shadow-[0_1px_3px_rgba(205,165,86,0.22)]'
               : ''
         }`}
       >

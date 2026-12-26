@@ -131,7 +131,7 @@ export const CARD_BACK_ART_META: Record<CardBackId, CardBackArtMeta> = {
     thumbScaleClass: 'scale-100',
     fallbackClass: 'from-[#12100E] to-[#050505]',
     medallionBacking: '#050505',
-    medallionSizeClass: 'h-[8.2%]',
+    medallionSizeClass: 'h-[7.2%]',
   },
   spanish: {
     src: SPANISH_CARD_BACK,
