@@ -95,7 +95,7 @@ export const CARD_BACK_ART_META: Record<CardBackId, CardBackArtMeta> = {
     thumbScaleClass: 'scale-100',
     fallbackClass: 'from-[#2A2621] to-[#141210]',
     medallionBacking: '#141210',
-    medallionSizeClass: 'h-[15%]',
+    medallionSizeClass: 'h-[5.8%]',
   },
   'thousand-islands': {
     src: THOUSAND_ISLANDS_CARD_BACK,
@@ -126,12 +126,12 @@ export const CARD_BACK_ART_META: Record<CardBackId, CardBackArtMeta> = {
   },
   edo: {
     src: EDO_CARD_BACK,
-    bgClass: 'bg-[#0B0A09]',
+    bgClass: 'bg-[#050505]',
     scaleClass: 'scale-100',
     thumbScaleClass: 'scale-100',
-    fallbackClass: 'from-[#181512] to-[#080706]',
-    medallionBacking: '#0D0C0B',
-    medallionSizeClass: 'h-[11%]',
+    fallbackClass: 'from-[#12100E] to-[#050505]',
+    medallionBacking: '#050505',
+    medallionSizeClass: 'h-[8.2%]',
   },
   spanish: {
     src: SPANISH_CARD_BACK,

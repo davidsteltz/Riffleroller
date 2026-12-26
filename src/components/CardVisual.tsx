@@ -304,18 +304,18 @@ export const CardBackArt: React.FC<CardBackProps> = ({
         </div>
       )}
 
-      {/* Centered recessed letterpress RR impression (subtle low-contrast lacquer seal on Edo; antique-gold warmth on Adirondack) */}
+      {/* Centered RR impression (raised gleaming maki-e gold leaf on Edo obsidian; subtly recessed into Adirondack compass hub) */}
       <div
         className={`pointer-events-none absolute inset-0 flex items-center justify-center ${
           isMonochromeBack
-            ? 'saturate-[0.84] brightness-[1.08] contrast-[1.04]'
+            ? 'opacity-[0.68] saturate-[0.44] brightness-[0.82] contrast-[1.08]'
             : isEdoBack
-              ? 'opacity-[0.66] brightness-[0.82] saturate-[0.76] contrast-[1.02]'
+              ? 'brightness-[1.18] saturate-[1.16] contrast-[1.06] drop-shadow-[0_2px_8px_rgba(242,206,120,0.52)]'
               : ''
         }`}
       >
         <RRMonogramMark
-          variant="card-deboss"
+          variant={isEdoBack ? 'foil' : 'card-deboss'}
           backingColor={meta.medallionBacking}
           surface={meta.medallionSurface ?? 'dark'}
           className={`${meta.medallionSizeClass ?? 'h-[9%]'} w-auto aspect-square`}

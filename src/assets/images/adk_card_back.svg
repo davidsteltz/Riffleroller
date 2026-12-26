@@ -37,6 +37,190 @@
       <stop offset="65%" stop-color="#F4DD9B" stop-opacity="0.42" />
       <stop offset="100%" stop-color="#FFF9E6" stop-opacity="0.72" />
     </linearGradient>
+
+    <!-- Local centered gold-foil gradient for compass needles, bezel & center High Peaks -->
+    <linearGradient id="adk-center-gold-foil" gradientUnits="userSpaceOnUse" x1="-130" y1="-130" x2="130" y2="130">
+      <stop offset="0%" stop-color="#A68038" />
+      <stop offset="22%" stop-color="#E7CC86" />
+      <stop offset="48%" stop-color="#B99042" />
+      <stop offset="72%" stop-color="#F2DFA4" />
+      <stop offset="100%" stop-color="#9A732E" />
+    </linearGradient>
+
+    <!-- Deep charcoal twilight sky radial ground inside compass medallion -->
+    <radialGradient id="adk-compass-sky" cx="50%" cy="50%" r="52%">
+      <stop offset="0%" stop-color="#1D1915" />
+      <stop offset="62%" stop-color="#171411" />
+      <stop offset="100%" stop-color="#100E0C" />
+    </radialGradient>
+
+    <!-- Concave dark compass hub well (matches medallionBacking #141210) -->
+    <radialGradient id="adk-hub-well" cx="46%" cy="44%" r="56%">
+      <stop offset="0%" stop-color="#191613" />
+      <stop offset="65%" stop-color="#141210" />
+      <stop offset="100%" stop-color="#0C0B09" />
+    </radialGradient>
+
+    <clipPath id="adk-medallion-sky-clip">
+      <circle cx="0" cy="0" r="118.2" />
+    </clipPath>
+
+    <!-- Single upper-hemisphere 180° High Peaks panorama (rotated 180° for twin bottom range) -->
+    <g id="adk-center-peaks-half">
+      <!-- Faint radial woodcut sky hatching lines above peaks -->
+      <path
+        d="M -55.9 -2.9 L -111.8 -5.9 M -55.7 -5.9 L -116.4 -12.2 M -55.3 -8.8 L -110.6 -17.5 M -54.8 -11.6 L -114.4 -24.3 M -54.1 -14.5 L -108.2 -29 M -53.3 -17.3 L -111.3 -36.2 M -52.3 -20.1 L -104.6 -40.1 M -51.2 -22.8 L -106.9 -47.6 M -49.9 -25.4 L -99.8 -50.8 M -48.5 -28 L -101.3 -58.5 M -47 -30.5 L -93.9 -61 M -45.3 -32.9 L -94.7 -68.8 M -43.5 -35.2 L -87 -70.5 M -41.6 -37.5 L -86.9 -78.3 M -39.6 -39.6 L -79.2 -79.2 M -37.5 -41.6 L -78.3 -86.9 M -35.2 -43.5 L -70.5 -87 M -32.9 -45.3 L -68.8 -94.7 M -30.5 -47 L -61 -93.9 M -28 -48.5 L -58.5 -101.3 M -25.4 -49.9 L -50.8 -99.8 M -22.8 -51.2 L -47.6 -106.9 M -20.1 -52.3 L -40.1 -104.6 M -17.3 -53.3 L -36.2 -111.3 M -14.5 -54.1 L -29 -108.2 M -11.6 -54.8 L -24.3 -114.4 M -8.8 -55.3 L -17.5 -110.6 M -5.9 -55.7 L -12.2 -116.4 M -2.9 -55.9 L -5.9 -111.8 M 0 -56 L 0 -117 M 2.9 -55.9 L 5.9 -111.8 M 5.9 -55.7 L 12.2 -116.4 M 8.8 -55.3 L 17.5 -110.6 M 11.6 -54.8 L 24.3 -114.4 M 14.5 -54.1 L 29 -108.2 M 17.3 -53.3 L 36.2 -111.3 M 20.1 -52.3 L 40.1 -104.6 M 22.8 -51.2 L 47.6 -106.9 M 25.4 -49.9 L 50.8 -99.8 M 28 -48.5 L 58.5 -101.3 M 30.5 -47 L 61 -93.9 M 32.9 -45.3 L 68.8 -94.7 M 35.2 -43.5 L 70.5 -87 M 37.5 -41.6 L 78.3 -86.9 M 39.6 -39.6 L 79.2 -79.2 M 41.6 -37.5 L 86.9 -78.3 M 43.5 -35.2 L 87 -70.5 M 45.3 -32.9 L 94.7 -68.8 M 47 -30.5 L 93.9 -61 M 48.5 -28 L 101.3 -58.5 M 49.9 -25.4 L 99.8 -50.8 M 51.2 -22.8 L 106.9 -47.6 M 52.3 -20.1 L 104.6 -40.1 M 53.3 -17.3 L 111.3 -36.2 M 54.1 -14.5 L 108.2 -29 M 54.8 -11.6 L 114.4 -24.3 M 55.3 -8.8 L 110.6 -17.5 M 55.7 -5.9 L 116.4 -12.2 M 55.9 -2.9 L 111.8 -5.9"
+        fill="none"
+        stroke="#EDE3CB"
+        stroke-width="0.54"
+        opacity="0.12"
+      />
+
+      <!-- Distant background peaks -->
+      <path
+        d="M -68 0 L -82.7 -14.6 L -74.6 -22.8 L -86.5 -46 L -64.6 -50.5 L -64.6 -66.9 L -58.5 -83.6 L -47.3 -101.5 L -24.7 -99 L -9.8 -93.5 L 0 -96 L 9.8 -93.5 L 24.7 -99 L 47.3 -101.5 L 58.5 -83.6 L 64.6 -66.9 L 64.6 -50.5 L 86.5 -46 L 74.6 -22.8 L 82.7 -14.6 L 68 0 L 54 0 L 52.8 -11.2 L 49.3 -22 L 43.7 -31.7 L 36.1 -40.1 L 27 -46.8 L 16.7 -51.4 L 5.6 -53.7 L -5.6 -53.7 L -16.7 -51.4 L -27 -46.8 L -36.1 -40.1 L -43.7 -31.7 L -49.3 -22 L -52.8 -11.2 L -54 0 Z"
+        fill="#1A1713"
+      />
+      <path
+        d="M -68 0 L -82.7 -14.6 L -74.6 -22.8 L -86.5 -46 L -64.6 -50.5 L -64.6 -66.9 L -58.5 -83.6 L -47.3 -101.5 L -24.7 -99 L -9.8 -93.5 L 0 -96 L 9.8 -93.5 L 24.7 -99 L 47.3 -101.5 L 58.5 -83.6 L 64.6 -66.9 L 64.6 -50.5 L 86.5 -46 L 74.6 -22.8 L 82.7 -14.6 L 68 0"
+        fill="none"
+        stroke="url(#adk-center-gold-foil)"
+        stroke-width="0.78"
+        stroke-linejoin="round"
+        opacity="0.62"
+      />
+
+      <!-- Primary open-bay High Peaks range -->
+      <path
+        d="M -64 0 L -79.2 -11.1 L -70.8 -17.7 L -94.6 -38.2 L -71 -41 L -71.2 -51.7 L -53.7 -53.7 L -53 -70.3 L -56.7 -90.7 L -38.9 -83.4 L -36.2 -111.3 L -13.9 -87.9 L 0 -80 L 13.9 -87.9 L 36.2 -111.3 L 38.9 -83.4 L 56.7 -90.7 L 53 -70.3 L 53.7 -53.7 L 71.2 -51.7 L 71 -41 L 94.6 -38.2 L 70.8 -17.7 L 79.2 -11.1 L 64 0 L 53 0 L 51.8 -11 L 48.4 -21.6 L 42.9 -31.2 L 35.5 -39.4 L 26.5 -45.9 L 16.4 -50.4 L 5.5 -52.7 L -5.5 -52.7 L -16.4 -50.4 L -26.5 -45.9 L -35.5 -39.4 L -42.9 -31.2 L -48.4 -21.6 L -51.8 -11 L -53 0 Z"
+        fill="#231E19"
+      />
+      <!-- Sun-lit snow & granite linocut facets on left peak flanks -->
+      <path
+        d="M -93.8 -37.9 L -71.6 -18.7 L -62.8 -23.5 L -66.5 -30.2 Z M -56.3 -90.1 L -52.8 -71.6 L -39.7 -60 L -38.5 -67.8 Z M -35.9 -110.5 L -38.4 -84.7 L -27.4 -77.3 L -23.7 -84.8 Z M 35.9 -110.5 L 15 -88.7 L 23.3 -78.6 L 30.7 -82.5 Z M 56.3 -90.1 L 40.2 -83.9 L 36.5 -62 L 44.1 -64.4 Z M 93.8 -37.9 L 72.3 -40.7 L 61.4 -26.7 L 68.8 -24.5 Z"
+        fill="#EFE4CA"
+        opacity="0.92"
+      />
+      <!-- Fine burin shadow hatching on right mountain slopes -->
+      <path
+        d="M -91 -38.1 L -77 -37.5 M -88.8 -38.6 L -74.9 -37.6 M -86.6 -39 L -72.7 -37.7 M -84.4 -39.3 L -70.6 -37.8 M -82.2 -39.6 L -68.5 -37.8 M -54.2 -88.9 L -43 -80.3 M -52.4 -88.3 L -41.4 -79.6 M -50.7 -87.7 L -39.9 -78.8 M -49.1 -87.1 L -38.4 -78 M -47.4 -86.4 L -36.9 -77.2 M -33.3 -107.9 L -24.1 -96.9 M -31 -105.9 L -22.1 -94.8 M -28.8 -103.8 L -20.2 -92.5 M -26.6 -101.7 L -18.3 -90.3 M -24.5 -99.5 L -16.5 -88 M 36.2 -107.2 L 37.3 -93 M 36.6 -104.6 L 37.4 -90.4 M 37 -102 L 37.6 -87.8 M 37.4 -99.4 L 37.6 -85.3 M 37.7 -96.8 L 37.6 -82.7 M 55.7 -87.5 L 52.9 -73.7 M 55.4 -85.6 L 52.5 -71.9 M 55.2 -83.7 L 52 -70 M 54.8 -81.8 L 51.5 -68.2 M 54.5 -79.9 L 51 -66.4 M 91.2 -35.5 L 80.6 -26.3 M 89.1 -33.3 L 78.4 -24.4 M 87 -31.3 L 76.1 -22.7 M 84.8 -29.3 L 73.8 -20.9 M 82.6 -27.3 L 71.5 -19.3"
+        fill="none"
+        stroke="#EDE3CB"
+        stroke-width="0.68"
+        stroke-linecap="round"
+        opacity="0.52"
+      />
+      <!-- Antique gold-foil ridgeline spines & bold summit skyline -->
+      <path
+        d="M -94.3 -38.1 Q -79.8 -34.7 -63.5 -29.4 M -56.5 -90.5 Q -46.7 -79.3 -36.6 -65.5 M -36.1 -111 Q -29 -97.8 -22.3 -82 M 36.1 -111 Q 34 -96.1 30.2 -79.5 M 56.5 -90.5 Q 50.8 -76.7 42.8 -61.6 M 94.3 -38.1 Q 81.5 -30.5 66.1 -23"
+        fill="none"
+        stroke="url(#adk-center-gold-foil)"
+        stroke-width="1.05"
+        stroke-linecap="round"
+        opacity="0.94"
+      />
+      <path
+        d="M -64 0 L -79.2 -11.1 L -70.8 -17.7 L -94.6 -38.2 L -71 -41 L -71.2 -51.7 L -53.7 -53.7 L -53 -70.3 L -56.7 -90.7 L -38.9 -83.4 L -36.2 -111.3 L -13.9 -87.9 L 0 -80 L 13.9 -87.9 L 36.2 -111.3 L 38.9 -83.4 L 56.7 -90.7 L 53 -70.3 L 53.7 -53.7 L 71.2 -51.7 L 71 -41 L 94.6 -38.2 L 70.8 -17.7 L 79.2 -11.1 L 64 0"
+        fill="none"
+        stroke="url(#adk-center-gold-foil)"
+        stroke-width="1.48"
+        stroke-linejoin="round"
+        stroke-linecap="round"
+      />
+
+      <!-- Foreground timberline foothills & fine gold topographic contour band -->
+      <path
+        d="M -60 0 L -66 -11.6 L -59.6 -20.5 L -65.3 -34.7 L -51.2 -40 L -47.2 -54.3 L -33 -57.2 L -28.3 -73.8 L -12.8 -65.8 L 0 -72 L 12.8 -65.8 L 28.3 -73.8 L 33 -57.2 L 47.2 -54.3 L 51.2 -40 L 65.3 -34.7 L 59.6 -20.5 L 66 -11.6 L 60 0 L 52 0 L 50.9 -10.8 L 47.5 -21.2 L 42.1 -30.6 L 34.8 -38.6 L 26 -45 L 16.1 -49.5 L 5.4 -51.7 L -5.4 -51.7 L -16.1 -49.5 L -26 -45 L -34.8 -38.6 L -42.1 -30.6 L -47.5 -21.2 L -50.9 -10.8 L -52 0 Z"
+        fill="#161310"
+      />
+      <path
+        d="M -61.5 -6.5 L -65.6 -6.9 M -59.4 -11.6 L -63.6 -12.4 M -59.5 -17.1 L -63.5 -18.2 M -58.5 -22.4 L -62.4 -24 M -56.2 -27.4 L -60 -29.3 M -52.8 -31.7 L -56.4 -33.9 M -49.2 -35.7 L -52.6 -38.2 M -46.8 -40.7 L -50 -43.5 M -43.5 -45.1 L -46.5 -48.1 M -39.3 -48.5 L -41.9 -51.8 M -34.3 -50.9 L -36.7 -54.4 M -29.6 -53.4 L -31.6 -57 M -25.3 -56.8 L -27 -60.7 M -20.4 -59.3 L -21.8 -63.3 M -15.1 -60.4 L -16.1 -64.5 M -9.6 -60.4 L -10.2 -64.6 M -4.3 -61.1 L -4.6 -65.3 M 1.1 -62.3 L 1.2 -66.5 M 6.6 -62.4 L 7 -66.5 M 11.9 -61 L 12.7 -65.1 M 16.8 -58.6 L 18 -62.6 M 22 -57.4 L 23.5 -61.3 M 27.4 -56.1 L 29.2 -59.9 M 32.3 -53.7 L 34.4 -57.3 M 36.4 -50.1 L 38.9 -53.5 M 39.8 -45.8 L 42.6 -49 M 44.4 -42.8 L 47.4 -45.8 M 48.6 -39.4 L 51.9 -42 M 51.9 -35 L 55.4 -37.4 M 54 -30 L 57.7 -32 M 55.3 -24.6 L 59.1 -26.3 M 58.5 -20.1 L 62.5 -21.5 M 60.8 -15.2 L 64.8 -16.2 M 61.8 -9.8 L 65.9 -10.4"
+        fill="none"
+        stroke="#1E1A15"
+        stroke-width="1.35"
+        stroke-linecap="round"
+      />
+      <path
+        d="M -60 0 L -66 -11.6 L -59.6 -20.5 L -65.3 -34.7 L -51.2 -40 L -47.2 -54.3 L -33 -57.2 L -28.3 -73.8 L -12.8 -65.8 L 0 -72 L 12.8 -65.8 L 28.3 -73.8 L 33 -57.2 L 47.2 -54.3 L 51.2 -40 L 65.3 -34.7 L 59.6 -20.5 L 66 -11.6 L 60 0"
+        fill="none"
+        stroke="#E4D7B9"
+        stroke-width="0.95"
+        stroke-linejoin="round"
+        opacity="0.78"
+      />
+      <path
+        d="M -60 -4.2 L -60.6 -10.7 L -58.5 -16.8 L -54.4 -22 L -49.8 -26.5 L -46 -31 L -43.4 -36.4 L -41 -42.4 L -37.6 -48.1 L -32.5 -52.1 L -26.2 -53.7 L -19.6 -53.9 L -13.5 -54 L -7.8 -55.3 L -2 -57.8 L 4.2 -60.1 L 10.7 -60.6 L 16.8 -58.4 L 22 -54.3 L 26.4 -49.7 L 31 -46 L 36.4 -43.4 L 42.5 -41.1 L 48.1 -37.6 L 52.1 -32.5 L 53.7 -26.2 L 53.8 -19.6 L 54 -13.5 L 55.4 -7.8"
+        fill="none"
+        stroke="url(#adk-center-gold-foil)"
+        stroke-width="0.82"
+        opacity="0.76"
+      />
+    </g>
+
+    <!-- 90-degree compass bezel ticks & inner horizon graduations (4-way symmetrical) -->
+    <g id="adk-compass-ticks-quad">
+      <path
+        d="M 119.7 10.5 L 123.7 10.8 M 118.4 20.9 L 122.3 21.6 M 113 41.1 L 116.7 42.5 M 108.9 50.8 L 112.6 52.5 M 98.5 68.9 L 101.7 71.2 M 92.1 77.3 L 95.1 79.8 M 77.3 92.1 L 79.8 95.1 M 68.9 98.5 L 71.2 101.7 M 50.8 108.9 L 52.5 112.6 M 41.1 113 L 42.5 116.7 M 20.9 118.4 L 21.6 122.3 M 10.5 119.7 L 10.8 123.7"
+        fill="none"
+        stroke="#221D17"
+        stroke-width="0.95"
+      />
+      <path
+        d="M 114.2 30.6 L 121.3 32.5 M 102.4 59.1 L 108.8 62.8 M 83.6 83.6 L 88.8 88.8 M 59.1 102.4 L 62.8 108.8 M 30.6 114.2 L 32.5 121.3 M 117.6 0 L 126.2 0"
+        fill="none"
+        stroke="#15120F"
+        stroke-width="1.45"
+      />
+      <path
+        d="M 51.5 0 L 55.5 0 M 50.7 8.9 L 54.7 9.6 M 48.4 17.6 L 52.2 19 M 44.6 25.7 L 48.1 27.7 M 39.5 33.1 L 42.5 35.7 M 33.1 39.5 L 35.7 42.5 M 25.8 44.6 L 27.8 48.1 M 17.6 48.4 L 19 52.2 M 8.9 50.7 L 9.6 54.7"
+        fill="none"
+        stroke="url(#adk-center-gold-foil)"
+        stroke-width="0.72"
+        opacity="0.78"
+      />
+    </g>
+
+    <!-- Single-quadrant compass points template (cardinal 0° + intercardinal 45° + rhumb rays 22.5°/67.5°) -->
+    <g id="adk-compass-quad">
+      <!-- Slender antique-gold rhumb sighting spurs at 22.5° and 67.5° -->
+      <g transform="rotate(22.5)">
+        <polygon points="35,0 44,-2.4 76,0 44,2.4" fill="#1C1814" stroke="url(#adk-center-gold-foil)" stroke-width="0.65" />
+        <line x1="35" y1="0" x2="76" y2="0" stroke="url(#adk-center-gold-foil)" stroke-width="0.62" />
+      </g>
+      <g transform="rotate(67.5)">
+        <polygon points="35,0 44,-2.4 76,0 44,2.4" fill="#1C1814" stroke="url(#adk-center-gold-foil)" stroke-width="0.65" />
+        <line x1="35" y1="0" x2="76" y2="0" stroke="url(#adk-center-gold-foil)" stroke-width="0.62" />
+      </g>
+
+      <!-- Secondary intercardinal compass arm (45°) -->
+      <g transform="rotate(45)">
+        <polygon points="35,0 35,-3.6 47,-8.0 105,0" fill="#E4D6B8" stroke="#15120F" stroke-width="0.68" stroke-linejoin="round" />
+        <polygon points="35,0 105,0 47,8.0 35,3.6" fill="#181511" stroke="url(#adk-center-gold-foil)" stroke-width="0.78" stroke-linejoin="round" />
+        <line x1="35" y1="0" x2="105" y2="0" stroke="url(#adk-center-gold-foil)" stroke-width="0.88" />
+        <!-- Bezel intercardinal gold pip -->
+        <polygon points="122.2,0 125.0,-2.1 127.8,0 125.0,2.1" fill="url(#adk-center-gold-foil)" stroke="#141210" stroke-width="0.6" />
+      </g>
+
+      <!-- Primary cardinal compass needle (0°) -->
+      <g>
+        <!-- Warm birch-ivory lit facet + antique gold foil rim -->
+        <polygon points="35,0 35,-4.4 48,-11.5 122.5,0" fill="#F0E4CA" stroke="#141210" stroke-width="0.82" stroke-linejoin="round" />
+        <polyline points="35,-4.4 48,-11.5 122.5,0" fill="none" stroke="url(#adk-center-gold-foil)" stroke-width="1.05" stroke-linejoin="round" />
+        <!-- Engraved charcoal shadow facet with fine burin ticks -->
+        <polygon points="35,0 122.5,0 48,11.5 35,4.4" fill="#181511" stroke="url(#adk-center-gold-foil)" stroke-width="0.98" stroke-linejoin="round" />
+        <path
+          d="M 48 0.8 L 45.4 11.4 M 52.2 0.8 L 49.6 10.8 M 56.4 0.8 L 53.8 10.1 M 60.6 0.8 L 58.0 9.5 M 64.8 0.8 L 62.2 8.8 M 69.0 0.8 L 66.4 8.2 M 73.2 0.8 L 70.6 7.5 M 77.4 0.8 L 74.8 6.9 M 81.6 0.8 L 79.0 6.3 M 85.8 0.8 L 83.2 5.6 M 90.0 0.8 L 87.4 5.0 M 94.2 0.8 L 91.6 4.3"
+          fill="none"
+          stroke="#EDE2C8"
+          stroke-width="0.64"
+          opacity="0.38"
+        />
+        <!-- Center faceted spine rule -->
+        <line x1="35" y1="0" x2="122.5" y2="0" stroke="url(#adk-center-gold-foil)" stroke-width="1.15" />
+        <!-- Cardinal bezel gold diamond finial -->
+        <polygon points="121.0,0 125.0,-3.0 129.0,0 125.0,3.0" fill="url(#adk-center-gold-foil)" stroke="#141210" stroke-width="0.72" />
+      </g>
+    </g>
   </defs>
 
   <!-- ======================================================================= -->
@@ -70,5 +254,51 @@
     <g transform="translate(0.45, 0.55)" stroke="url(#adk-mountain-foil-glint)" opacity="0.54">
       <use href="#adk-high-peaks-both" />
     </g>
+  </g>
+
+  <!-- ======================================================================= -->
+  <!-- CENTER MEDALLION: 180° HIGH PEAKS + SURVEYOR'S COMPASS + SUBTLE HUB     -->
+  <!-- Centered at (424, 632) inside the existing linocut center ring          -->
+  <!-- ======================================================================= -->
+  <g transform="translate(424, 632)">
+    <!-- Solid charcoal sky plate cleanly masking the old plain center disc -->
+    <circle r="122" fill="url(#adk-compass-sky)" />
+
+    <!-- Strictly 180° symmetrical High Peaks ranges encircling the compass -->
+    <g clip-path="url(#adk-medallion-sky-clip)">
+      <use href="#adk-center-peaks-half" />
+      <use href="#adk-center-peaks-half" transform="rotate(180)" />
+    </g>
+
+    <!-- Inner mountain horizon collar & engraved dial plate -->
+    <circle r="54.2" fill="none" stroke="#141210" stroke-width="3.8" />
+    <circle r="52.0" fill="#161310" opacity="0.94" />
+    <circle r="56.2" fill="none" stroke="url(#adk-center-gold-foil)" stroke-width="1.0" opacity="0.88" />
+    <circle r="51.4" fill="none" stroke="#E5D9BD" stroke-width="0.72" opacity="0.62" />
+    <circle r="44.2" fill="none" stroke="url(#adk-center-gold-foil)" stroke-width="0.55" stroke-dasharray="2.0 2.2" opacity="0.52" />
+
+    <!-- Outer engraved surveyor azimuth bezel replacing the plain white ring -->
+    <circle r="129.6" fill="none" stroke="#141210" stroke-width="3.2" />
+    <circle r="125" fill="none" stroke="#EDE2C8" stroke-width="5.2" />
+    <circle r="125" fill="none" stroke="url(#adk-center-gold-foil)" stroke-width="1.15" opacity="0.86" />
+    <circle r="120.2" fill="none" stroke="#171411" stroke-width="2.4" />
+    <circle r="118.4" fill="none" stroke="url(#adk-center-gold-foil)" stroke-width="0.82" opacity="0.74" />
+
+    <!-- 4-way symmetrical compass ticks & horizon graduations -->
+    <use href="#adk-compass-ticks-quad" />
+    <use href="#adk-compass-ticks-quad" transform="rotate(90)" />
+    <use href="#adk-compass-ticks-quad" transform="rotate(180)" />
+    <use href="#adk-compass-ticks-quad" transform="rotate(270)" />
+
+    <!-- 4-way symmetrical surveyor's compass rose arms -->
+    <use href="#adk-compass-quad" />
+    <use href="#adk-compass-quad" transform="rotate(90)" />
+    <use href="#adk-compass-quad" transform="rotate(180)" />
+    <use href="#adk-compass-quad" transform="rotate(270)" />
+
+    <!-- Dark recessed center compass hub (seats the subtle h-[5.8%] RR cipher) -->
+    <circle r="35.6" fill="url(#adk-hub-well)" stroke="#12100E" stroke-width="2.2" />
+    <circle r="35.0" fill="none" stroke="url(#adk-center-gold-foil)" stroke-width="1.08" opacity="0.72" />
+    <circle r="32.2" fill="none" stroke="#EDE2C8" stroke-width="0.55" opacity="0.24" />
   </g>
 </svg>

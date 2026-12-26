@@ -184,8 +184,8 @@ const ALL_BACK_SPECIMENS: Array<{
     deckType: 'adirondack',
     backId: 'adirondack',
     title: 'Snowshoe & Birch',
-    subtitle: 'Adirondack · Standard 52 (In Development) — Charcoal linocut & gold-foil High Peaks ridges',
-    note: 'Strictly 180-degree rotationally symmetrical charcoal linocut framing crossed Adirondack canoe paddles, woven snowshoes, white birch bark, pinecones, and hot-stamped antique gold-foil High Peaks contours around a dark circular seal.',
+    subtitle: 'Adirondack · Standard 52 (In Development) — Charcoal linocut, surveyor’s compass & gold-foil High Peaks',
+    note: 'Strictly 180-degree rotationally symmetrical charcoal linocut framing crossed Adirondack canoe paddles, woven snowshoes, white birch bark, pinecones, and hot-stamped antique gold-foil High Peaks encircling a surveyor’s compass and subtly recessed center seal.',
   },
   {
     deckType: 'thousand-islands',
@@ -207,6 +207,13 @@ const ALL_BACK_SPECIMENS: Array<{
     title: 'Quetzal & Mahogany',
     subtitle: 'La Tigra · Standard 52 (Native) — 180° hardwood trunks, quetzal & pavo real plumes, jaguar leather & Copán jade',
     note: 'Strictly 180-degree rotationally symmetrical Honduran cloud-forest back bound by gnarled ancient mahogany trunks—layering Resplendent Quetzal and Pavo Real eye feathers, scarlet macaw plumes, jaguar-rosette saddle leather, Copán carved limestone and Motagua jadeite clasps, curling cigar smoke, and wax-sealed crossed treaty blades around a dark mahogany medallion.',
+  },
+  {
+    deckType: 'edo',
+    backId: 'edo',
+    title: 'Raden Urushi',
+    subtitle: 'Edo · Standard 52 (In Development) — Mirror obsidian lacquer & inlaid abalone pearl',
+    note: 'Strictly 180-degree rotationally symmetrical museum-grade raden inlay on deep mirror-smooth obsidian lacquer: iridescent opal-silver, seafoam-teal, pale rose-pink, celadon, and violet cut-shell cranes, weeping pines, bamboo, plum blossoms, curling wave foam, and openwork taiko-bashi bridge lacework framing a raised gleaming maki-e gold seal.',
   },
   {
     deckType: 'spanish',
@@ -304,6 +311,7 @@ const ALL_BACK_SPECIMENS: Array<{
 const BACK_SPECIMENS = ALL_BACK_SPECIMENS.filter((b) => !isInDevelopmentDeck(b.deckType));
 
 const IN_DEVELOPMENT_TEASER_BACK_ORDER: ReadonlyArray<CardBackId> = [
+  'edo',
   'thousand-islands',
   'adirondack',
   'tarija',
@@ -644,8 +652,8 @@ function getTarotCourtNote(card: PlayingCard): string {
 }
 
 /**
- * Renders any CardFacePlate or CardBackArt at its exact native 176×248 design proportion
- * and scales cleanly for compact mobile slots or magnified lightbox display.
+ * Renders any CardFacePlate (176×248) or CardBackArt (848:1264 -> 176×262)
+ * at its exact native design proportion without top/bottom cropping.
  */
 const ScaledCardPlate: React.FC<{
   item: ExhibitionItem;
@@ -653,16 +661,25 @@ const ScaledCardPlate: React.FC<{
   responsiveMode?: 'tile' | 'tile-compact' | 'lightbox';
   flipped?: boolean;
 }> = ({ item, scale = 1, responsiveMode, flipped = false }) => {
-  const width = Math.round(176 * scale);
-  const height = Math.round(248 * scale);
+  const isBack = item.kind === 'back';
+  const baseWidth = 176;
+  const baseHeight = isBack ? 262 : 248;
+  const width = Math.round(baseWidth * scale);
+  const height = Math.round(baseHeight * scale);
 
   const outerClass =
     responsiveMode === 'tile'
-      ? 'h-[233px] w-[165px] sm:h-[258px] sm:w-[183px] xl:h-[288px] xl:w-[204px]'
+      ? isBack
+        ? 'h-[246px] w-[165px] sm:h-[272px] sm:w-[183px] xl:h-[304px] xl:w-[204px]'
+        : 'h-[233px] w-[165px] sm:h-[258px] sm:w-[183px] xl:h-[288px] xl:w-[204px]'
       : responsiveMode === 'tile-compact'
-        ? 'h-[213px] w-[151px] sm:h-[218px] sm:w-[155px] xl:h-[228px] xl:w-[162px]'
+        ? isBack
+          ? 'h-[225px] w-[151px] sm:h-[231px] sm:w-[155px] xl:h-[241px] xl:w-[162px]'
+          : 'h-[213px] w-[151px] sm:h-[218px] sm:w-[155px] xl:h-[228px] xl:w-[162px]'
         : responsiveMode === 'lightbox'
-          ? 'h-[293px] w-[208px] sm:h-[387px] sm:w-[275px] lg:h-[446px] lg:w-[317px]'
+          ? isBack
+            ? 'h-[309px] w-[208px] sm:h-[409px] sm:w-[275px] lg:h-[472px] lg:w-[317px]'
+            : 'h-[293px] w-[208px] sm:h-[387px] sm:w-[275px] lg:h-[446px] lg:w-[317px]'
           : '';
 
   const innerScaleClass =
@@ -682,10 +699,10 @@ const ScaledCardPlate: React.FC<{
       <div
         style={
           responsiveMode
-            ? { width: 176, height: 248 }
+            ? { width: baseWidth, height: baseHeight }
             : {
-                width: 176,
-                height: 248,
+                width: baseWidth,
+                height: baseHeight,
                 transform: `scale(${scale})`,
                 transformOrigin: 'top left',
               }
@@ -2536,7 +2553,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                   </button>
                 </div>
 
-                <div className="mt-7 grid grid-cols-1 gap-x-6 gap-y-9 sm:grid-cols-3">
+                <div className="mt-7 grid grid-cols-1 gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-4">
                   {archive.inDevelopmentTeaserBacks.map((item, idx) => (
                     <GalleryCardTile
                       key={item.id}
@@ -2896,7 +2913,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
               </span>
             </div>
 
-            <div className="mt-7 grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-3">
+            <div className="mt-7 grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
               {archive.inDevelopmentTeaserBacks.map((item, idx) => (
                 <GalleryCardTile
                   key={`wing-${item.id}`}

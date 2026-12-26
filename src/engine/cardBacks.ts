@@ -75,7 +75,7 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
     shortName: 'Birch',
     deckOrigin: 'adirondack',
     originLabel: 'Adirondack · Standard 52',
-    subtitle: '180° symmetrical charcoal linocut & fine pen hatching on precious-metal-woven birchwood stock',
+    subtitle: '180° symmetrical charcoal linocut, High Peaks skyline & surveyor’s compass on birchwood stock',
     swatchHex: '#1F1B17',
   },
 
@@ -115,12 +115,12 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
   // Deck 1F: Edo · Standard 52 (Silk-Road by Midnight Lacquer Edition)
   edo: {
     id: 'edo',
-    label: 'Urushi & Asanoha',
+    label: 'Raden Urushi',
     shortName: 'Edo',
     deckOrigin: 'edo',
     originLabel: 'Edo · Standard 52',
-    subtitle: '180° symmetrical matte sumi-black urushi lacquer, maki-e gold asanoha lattice, raden nacre flecks & vermilion seals',
-    swatchHex: '#100E0C',
+    subtitle: '180° symmetrical mirror obsidian lacquer inlaid with iridescent raden cranes, pines, bamboo & raised maki-e gold',
+    swatchHex: '#060606',
   },
 
   // Deck 2: Spanish · Baraja 48

@@ -119,7 +119,7 @@ export const DECK_LORE_META: Record<
 export const BACK_LORE: Record<DeckType, string> = {
   standard: 'Trace either vine far enough and your thumb comes back damp with river ink.',
   adirondack:
-    'Turn the print halfway round: paddle answers paddle, snowshoe mirrors snowshoe, and horizontal birch lenticels hold the quiet winter trail.',
+    'Turn the print halfway round: paddle answers paddle, snowshoe mirrors snowshoe, and mirrored High Peaks ring a surveyor’s compass at the quiet heart of the birchwood trail.',
   'thousand-islands':
     'Turn the river plate halfway round: twin Great Blue Herons mirror above the parabolic suspension span while fine river spray and a carved cedar ship’s wheel hold the St. Lawrence channel true.',
   tarija:
@@ -127,7 +127,7 @@ export const BACK_LORE: Record<DeckType, string> = {
   'la-tigra':
     'Turn the hardwood plate halfway round: gnarled mahogany trunks bind Resplendent Quetzal and Pavo Real feathers, jaguar-rosette saddle leather, Copán jade stelae, curling Honduran cigar smoke, and wax-bound treaty blades of a truce never broken.',
   edo:
-    'Turn the black urushi lacquer plate halfway round: maki-e gold asanoha lattice, shimmering raden mother-of-pearl flecks, rain-slanted cedar eaves, and vermilion hanko seals mirror in quiet 180-degree symmetry around an inlaid kintsugi heart.',
+    'Turn the mirror-black urushi plate halfway round: cut-shell red-crowned cranes, weeping pines, bamboo, curling wave foam, and openwork taiko-bashi bridge lacework gleam in opal-silver, teal, rose, celadon, and violet raden around a raised maki-e gold heart.',
   spanish: 'A mason hid a narrow road in the crimson tiles. Walk it barefoot at dusk.',
   tarot: 'The heavens as charted from the bottom of an unmapped well.',
   thoth: 'Two mirrored sun-dials locked along one axis; turn it half a circle and noon answers noon.',
