@@ -89,8 +89,8 @@ export const CARD_BACK_ART_META: Record<CardBackId, CardBackArtMeta> = {
   adirondack: {
     src: ADIRONDACK_CARD_BACK,
     bgClass: 'bg-[#F6EFE0]',
-    scaleClass: 'scale-[1.03]',
-    thumbScaleClass: 'scale-[1.02]',
+    scaleClass: 'scale-100',
+    thumbScaleClass: 'scale-100',
     fallbackClass: 'from-[#2A2621] to-[#141210]',
     medallionBacking: '#141210',
     medallionSizeClass: 'h-[15%]',
@@ -98,8 +98,8 @@ export const CARD_BACK_ART_META: Record<CardBackId, CardBackArtMeta> = {
   'thousand-islands': {
     src: THOUSAND_ISLANDS_CARD_BACK,
     bgClass: 'bg-[#F4EDE0]',
-    scaleClass: 'scale-[1.03]',
-    thumbScaleClass: 'scale-[1.02]',
+    scaleClass: 'scale-100',
+    thumbScaleClass: 'scale-100',
     fallbackClass: 'from-[#223B50] to-[#11202D]',
     medallionBacking: '#1A2D3E',
     medallionSizeClass: 'h-[15%]',

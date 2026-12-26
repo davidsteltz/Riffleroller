@@ -145,6 +145,40 @@
   <use href="#ti-chart-half" transform="rotate(180 424 632)" />
 
     </g>
+    <!-- Burnished antique gold foil gradient for hot-stamped St. Lawrence waves along top & bottom edges -->
+    <linearGradient id="ti-wave-gold-foil" gradientUnits="userSpaceOnUse" x1="52" y1="12" x2="796" y2="1252">
+      <stop offset="0%" stop-color="#A67F36" />
+      <stop offset="16%" stop-color="#EAD08A" />
+      <stop offset="32%" stop-color="#B88E3F" />
+      <stop offset="48%" stop-color="#F7E5AE" />
+      <stop offset="64%" stop-color="#C29947" />
+      <stop offset="82%" stop-color="#F0D896" />
+      <stop offset="100%" stop-color="#9E762F" />
+    </linearGradient>
+
+    <!-- Specular warm gold foil wave-crest highlight -->
+    <linearGradient id="ti-wave-foil-glint" gradientUnits="userSpaceOnUse" x1="120" y1="0" x2="728" y2="1264">
+      <stop offset="0%" stop-color="#FFF5D4" stop-opacity="0.40" />
+      <stop offset="35%" stop-color="#FFFBEF" stop-opacity="0.82" />
+      <stop offset="65%" stop-color="#F4DD9B" stop-opacity="0.42" />
+      <stop offset="100%" stop-color="#FFF9E6" stop-opacity="0.72" />
+    </linearGradient>
+
+    <!-- Top warm-ivory band St. Lawrence waves & continuous current contour geometry -->
+    <g id="ti-edge-waves-band" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M 46 28.4 Q 68 28.2 82 24.4 C 84 18.76, 85.5 16.96, 91.5 16.96 C 85.5 18.36, 89.5 23.46, 132 25.2 C 150 23.8, 173.5 18.03, 159.5 18.03 C 153.5 19.43, 157.5 24.53, 202 26.3 C 220 22.7, 245.5 15.05, 231.5 15.05 C 225.5 16.45, 229.5 21.55, 276 25.2 C 294 23.8, 321.5 16.01, 307.5 16.01 C 301.5 17.41, 305.5 22.51, 351 26.3 C 369 22.7, 395.5 12.99, 381.5 12.99 C 375.5 14.39, 379.5 19.49, 424 25.2 C 442 23.8, 452.5 14.99, 466.5 14.99 C 472.5 16.39, 468.5 21.49, 497 26.3 C 515 22.7, 526.5 14.01, 540.5 14.01 C 546.5 15.41, 542.5 20.51, 572 25.2 C 590 23.8, 602.5 17.05, 616.5 17.05 C 622.5 18.45, 618.5 23.55, 646 26.3 C 664 22.7, 674.5 16.03, 688.5 16.03 C 694.5 17.43, 690.5 22.53, 716 25.2 C 734 23.8, 742.5 18.96, 756.5 18.96 C 762.5 20.36, 758.5 25.46, 782 26.3 Q 792 28.2 802 28.4" stroke-width="0.95" />
+      <path d="M 113 26.97 Q 132 20.57 151 26.77 M 183 26.44 Q 202 20.04 221 26.24 M 257 25.87 Q 276 19.47 295 25.67 M 332 25.27 Q 351 18.87 370 25.07 M 405 24.68 Q 424 18.28 443 24.48 M 478 24.68 Q 497 18.28 516 24.48 M 553 25.27 Q 572 18.87 591 25.07 M 627 25.87 Q 646 19.47 665 25.67 M 697 26.44 Q 716 20.04 735 26.24" stroke-width="0.70" opacity="0.86" />
+      <path d="M 91.5 16.96 C 86.3 19.16, 90 23.76, 97 22.76 M 100.5 20.16 Q 98 22.36 113 25.76 M 159.5 18.03 C 154.3 20.23, 158 24.83, 165 23.83 M 168.5 21.23 Q 166 23.43 181 26.83 M 231.5 15.05 C 226.3 17.25, 230 21.85, 237 20.85 M 240.5 18.25 Q 238 20.45 253 23.85 M 307.5 16.01 C 302.3 18.21, 306 22.81, 313 21.81 M 316.5 19.21 Q 314 21.41 329 24.81 M 381.5 12.99 C 376.3 15.19, 380 19.79, 387 18.79 M 390.5 16.19 Q 388 18.39 403 21.79 M 466.5 14.99 C 471.7 17.19, 468 21.79, 461 20.79 M 457.5 18.19 Q 460 20.39 445 23.79 M 540.5 14.01 C 545.7 16.21, 542 20.81, 535 19.81 M 531.5 17.21 Q 534 19.41 519 22.81 M 616.5 17.05 C 621.7 19.25, 618 23.85, 611 22.85 M 607.5 20.25 Q 610 22.45 595 25.85 M 688.5 16.03 C 693.7 18.23, 690 22.83, 683 21.83 M 679.5 19.23 Q 682 21.43 667 24.83 M 756.5 18.96 C 761.7 21.16, 758 25.76, 751 24.76 M 747.5 22.16 Q 750 24.36 735 27.76" stroke-width="0.58" opacity="0.82" />
+      <path d="M 52 28.6 C 118 27.0, 178 22.8, 246 24.0 C 314 25.2, 362 20.6, 424 21.0 C 486 21.4, 534 25.2, 602 24.0 C 670 22.8, 730 27.0, 796 28.6" stroke-width="0.66" opacity="0.86" />
+      <path d="M 70 28.7 C 138 27.8, 206 25.2, 274 26.0 C 342 26.8, 384 24.0, 424 24.2 C 464 24.4, 506 26.8, 574 26.0 C 642 25.2, 710 27.8, 778 28.7" stroke-width="0.56" opacity="0.78" />
+      <path d="M 46 28.8 L 802 28.8" stroke-width="0.74" opacity="0.90" />
+    </g>
+
+    <!-- Strictly 180° symmetrical top + bottom wave bands combined prior to directional raking light relief -->
+    <g id="ti-edge-waves-both">
+      <use href="#ti-edge-waves-band" />
+      <use href="#ti-edge-waves-band" transform="rotate(180 424 632)" />
+    </g>
   </defs>
 
   <!-- ======================================================================= -->
@@ -204,6 +238,27 @@
       style="mix-blend-mode:screen"
     >
       <use href="#ti-cartography-master" />
+    </g>
+  </g>
+
+  <!-- ======================================================================= -->
+  <!-- LAYER 3: HOT-STAMPED GOLD FOIL ST. LAWRENCE WAVES (TOP & BOTTOM EDGES)  -->
+  <!-- Matches ADK High Peaks gold-foil relief cleanly in outer warm-ivory rim -->
+  <!-- ======================================================================= -->
+  <g>
+    <!-- Subtle letterpress deboss bite wall (upper-left offset) -->
+    <g transform="translate(-0.42, -0.48)" stroke="#4D3D20" opacity="0.24" style="mix-blend-mode:multiply">
+      <use href="#ti-edge-waves-both" />
+    </g>
+
+    <!-- Primary hot-stamped antique gold foil impression -->
+    <g stroke="url(#ti-wave-gold-foil)" opacity="0.88">
+      <use href="#ti-edge-waves-both" />
+    </g>
+
+    <!-- Crisp beveled metallic catchlight edge (lower-right offset) -->
+    <g transform="translate(0.45, 0.55)" stroke="url(#ti-wave-foil-glint)" opacity="0.54">
+      <use href="#ti-edge-waves-both" />
     </g>
   </g>
 </svg>

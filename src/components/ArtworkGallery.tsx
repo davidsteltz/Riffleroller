@@ -184,22 +184,22 @@ const ALL_BACK_SPECIMENS: Array<{
     deckType: 'adirondack',
     backId: 'adirondack',
     title: 'Snowshoe & Birch',
-    subtitle: 'Adirondack · Standard 52 (Native) — 180° symmetrical charcoal linocut',
-    note: 'Strictly 180-degree rotationally symmetrical black-and-white linocut framing crossed Adirondack canoe paddles, woven ash-and-rawhide snowshoes, horizontal white birch striations, pine cones, and evergreen boughs around a dark circular seal.',
+    subtitle: 'Adirondack · Standard 52 (In Development) — Charcoal linocut & gold-foil High Peaks ridges',
+    note: 'Strictly 180-degree rotationally symmetrical charcoal linocut framing crossed Adirondack canoe paddles, woven snowshoes, white birch bark, pinecones, and hot-stamped antique gold-foil High Peaks contours around a dark circular seal.',
   },
   {
     deckType: 'thousand-islands',
     backId: 'thousand-islands',
     title: 'Heron & Span',
-    subtitle: 'Thousand Islands · Standard 52 (Native) — 180° hydrographic stone lithograph',
-    note: 'Strictly 180-degree rotationally symmetrical river-atlas back framing mirrored great blue herons, oxidized-verdigris suspension trusses, mahogany guide-skiff paddles, pine boughs, and St. Lawrence bathymetric contours around a channel-indigo medallion.',
+    subtitle: 'Thousand Islands · Standard 52 (In Development) — Hydrographic lithograph, embossed charts & gold-foil waves',
+    note: 'Strictly 180-degree rotationally symmetrical river-atlas back framing mirrored great blue herons, oxidized-verdigris suspension trusses, blind-embossed St. Lawrence bathymetric charts, and hot-stamped gold-foil river waves around a channel-indigo medallion.',
   },
   {
     deckType: 'tarija',
     backId: 'tarija',
     title: 'Aguayo & Toqapu',
-    subtitle: 'Tarija · Standard 52 (Native) — 180° alpaca wool, saddle-leather Bolivian stones & threaded filigree',
-    note: 'Strictly 180-degree rotationally symmetrical Bolivian Andean back woven in rich, loved hand-loomed alpaca wool—pairing oatmeal cream, toasted walnut, charcoal espresso, cochineal magenta, burnt tangerine, and olive weft stripes with layered wool-appliqué mountain ranges, soft felted clouds, tasseled alpacas, condors, and chakana medallions bound by fine threaded filigree and Bolivianite ametrine, sodalite, chrysocolla, and garnet-rhodochrosite stones stitched into burnished saddle leather.',
+    subtitle: 'Tarija · Standard 52 (In Development) — Alpaca wool, Bolivian stones & spun-gold filigree',
+    note: 'Strictly 180-degree rotationally symmetrical Bolivian Andean back woven in hand-loomed alpaca wool with embroidered alpacas, Andean peaks, saddle-leather Bolivianite and sodalite cabochons, pale salt-dust shading, and fine spun-gold filigree.',
   },
   {
     deckType: 'la-tigra',
@@ -302,6 +302,16 @@ const ALL_BACK_SPECIMENS: Array<{
 ];
 
 const BACK_SPECIMENS = ALL_BACK_SPECIMENS.filter((b) => !isInDevelopmentDeck(b.deckType));
+
+const IN_DEVELOPMENT_TEASER_BACK_ORDER: ReadonlyArray<CardBackId> = [
+  'thousand-islands',
+  'adirondack',
+  'tarija',
+];
+
+const IN_DEVELOPMENT_TEASER_BACK_SPECIMENS = IN_DEVELOPMENT_TEASER_BACK_ORDER
+  .map((backId) => ALL_BACK_SPECIMENS.find((b) => b.backId === backId))
+  .filter((b): b is (typeof ALL_BACK_SPECIMENS)[number] => Boolean(b));
 
 const ALL_EMBLEM_SPECIMENS: Array<{
   deckType: DeckType;
@@ -870,6 +880,18 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
       title: b.title,
       subtitle: b.subtitle,
       sectionLabel: 'Card Backs & Jokers',
+      note: b.note,
+      lore: b.backId === b.deckType ? getBackLore(b.deckType) : undefined,
+    }));
+
+    const inDevelopmentTeaserBacks: ExhibitionItem[] = IN_DEVELOPMENT_TEASER_BACK_SPECIMENS.map((b) => ({
+      kind: 'back',
+      id: `teaser-back-${b.backId}`,
+      deckType: b.deckType,
+      backId: b.backId,
+      title: b.title,
+      subtitle: b.subtitle,
+      sectionLabel: 'Decks in Development · Reverse Plate Preview',
       note: b.note,
       lore: b.backId === b.deckType ? getBackLore(b.deckType) : undefined,
     }));
@@ -1698,6 +1720,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
 
     return {
       backs,
+      inDevelopmentTeaserBacks,
       jokers,
       heroFan,
       counts,
@@ -2265,7 +2288,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                         Five native edition backs, eleven alternate parlor press variants, and ten bespoke deck-specific Jokers.
                       </p>
                       <p className="font-mono text-[11px] tracking-[0.04em] text-[#9E9484] tabular-nums">
-                        {archive.backs.length} card backs · {archive.jokers.length} Jokers
+                        {archive.backs.length} card backs · {archive.jokers.length} Jokers · {archive.inDevelopmentTeaserBacks.length} preview backs
                       </p>
                     </div>
                     <div
@@ -2481,6 +2504,56 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                     </button>
                   </div>
                 </article>
+              </div>
+            </section>
+
+            {/* Teaser Showcase — Decks in Development (Reverse Plates Only) */}
+            <section
+              id="decks-in-development-teaser"
+              data-testid="decks-in-development-teaser"
+              className="pb-14"
+            >
+              <div className="rounded-2xl border border-[#C89B54]/24 bg-[linear-gradient(155deg,rgba(26,20,14,0.92)_0%,rgba(14,11,9,0.96)_100%)] p-6 sm:p-8 shadow-[0_18px_42px_rgba(0,0,0,0.46)]">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between border-b border-[#C89B54]/14 pb-5">
+                  <div>
+                    <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#CFA962]">
+                      In the Pressroom · Reverse Plates Only
+                    </p>
+                    <h2 className="mt-1 font-display text-2xl sm:text-3xl font-semibold text-[#FAF5E8]">
+                      Decks in Development
+                    </h2>
+                    <p className="mt-1.5 max-w-2xl text-xs sm:text-[13.5px] leading-relaxed text-[#C4BAA8]">
+                      Early card-back proofs for upcoming regional editions currently on the bench—shared here as reverse-plate teasers while court and pip plates are finalized.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => enterWing('backs')}
+                    className="inline-flex shrink-0 items-center gap-1.5 self-start sm:self-auto font-mono text-[11px] uppercase tracking-[0.12em] text-[#E6C580] transition-colors hover:text-[#FAF5E8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] rounded"
+                  >
+                    <span>See All Backs in Wing I</span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                </div>
+
+                <div className="mt-7 grid grid-cols-1 gap-x-6 gap-y-9 sm:grid-cols-3">
+                  {archive.inDevelopmentTeaserBacks.map((item, idx) => (
+                    <GalleryCardTile
+                      key={item.id}
+                      item={item}
+                      onInspect={(it) => openInspect(it, archive.inDevelopmentTeaserBacks)}
+                      plateNumber={`DEV · ${String(idx + 1).padStart(2, '0')}`}
+                      title={item.kind === 'back' ? item.title : ''}
+                      subtitle={item.kind === 'back' ? item.subtitle.split('—')[0].trim() : ''}
+                      inspectLabel={
+                        item.kind === 'back'
+                          ? `Inspect ${item.title} teaser card back (${item.subtitle.split('(')[0].trim()})`
+                          : undefined
+                      }
+                      compact
+                    />
+                  ))}
+                </div>
               </div>
             </section>
 
@@ -2798,6 +2871,48 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                   />
                 );
               })}
+            </div>
+          </div>
+
+          {/* Upcoming Editions Teaser — Decks in Development (Backs Only) */}
+          <div
+            data-testid="wing-backs-in-development"
+            className="mt-14 border-t border-[#C89B54]/22 pt-9"
+          >
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-[#CFA962]">
+                  In the Pressroom · Reverse Plates Only
+                </p>
+                <h3 className="mt-1 font-display text-2xl font-semibold text-[#FAF5E8]">
+                  Decks in Development
+                </h3>
+                <p className="mt-1.5 max-w-2xl text-xs sm:text-sm leading-relaxed text-[#C4BAA8]">
+                  Advance card-back proofs for upcoming editions—faces, Jokers, and table play remain under wraps while press work continues.
+                </p>
+              </div>
+              <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#9E9484] tabular-nums shrink-0">
+                {archive.inDevelopmentTeaserBacks.length} upcoming backs
+              </span>
+            </div>
+
+            <div className="mt-7 grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-3">
+              {archive.inDevelopmentTeaserBacks.map((item, idx) => (
+                <GalleryCardTile
+                  key={`wing-${item.id}`}
+                  item={item}
+                  onInspect={(it) => openInspect(it, archive.inDevelopmentTeaserBacks)}
+                  plateNumber={`DEV · ${String(idx + 1).padStart(2, '0')}`}
+                  title={item.kind === 'back' ? item.title : ''}
+                  subtitle={item.kind === 'back' ? item.subtitle.split('—')[0].trim() : ''}
+                  inspectLabel={
+                    item.kind === 'back'
+                      ? `Inspect ${item.title} teaser card back (${item.subtitle.split('(')[0].trim()})`
+                      : undefined
+                  }
+                  compact
+                />
+              ))}
             </div>
           </div>
         </section>
