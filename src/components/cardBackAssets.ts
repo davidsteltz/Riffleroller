@@ -3,13 +3,13 @@ import type { CardBackId } from '../engine/cardBacks';
 import cardBackFiligree from '../assets/images/standard_filigree_back.svg';
 import cardBackGuilloche from '../assets/images/back_guilloche_banknote.webp';
 import cardBackMarbled from '../assets/images/back_marbled_endpaper.webp';
-import spanishCardBack from '../assets/images/spanish_card_back_1797604536531.webp';
+import spanishCardBack from '../assets/images/spanish_card_back.svg';
 import cardBackAzulejo from '../assets/images/back_azulejo_tile.webp';
 import cardBackCourtyard from '../assets/images/back_courtyard_iron.webp';
 import tarotCardBack from '../assets/images/tarot_card_back_1797436999247.webp';
 import cardBackArmillary from '../assets/images/back_armillary_astrolabe.webp';
 import cardBackBotanical from '../assets/images/back_botanical_knotwork.webp';
-import euchreCardBack from '../assets/images/euchre_card_back_1797604536496.webp';
+import euchreCardBack from '../assets/images/euchre_card_back.svg';
 import cardBackObservatory from '../assets/images/back_observatory_starchart.webp';
 import cardBackDamask from '../assets/images/back_parlor_damask.webp';
 import thothCardBack from '../assets/images/thoth_card_back_engraved.webp';
@@ -140,7 +140,8 @@ export const CARD_BACK_ART_META: Record<CardBackId, CardBackArtMeta> = {
     scaleClass: 'scale-[1.01]',
     thumbScaleClass: 'scale-100',
     fallbackClass: 'from-[#5A111A] to-[#2F070C]',
-    medallionBacking: '#4B0C14',
+    medallionBacking: '#0C0708',
+    medallionSizeClass: 'h-[5.0%]',
   },
   azulejo: {
     src: cardBackAzulejo,
@@ -164,7 +165,8 @@ export const CARD_BACK_ART_META: Record<CardBackId, CardBackArtMeta> = {
     scaleClass: 'scale-[1.01]',
     thumbScaleClass: 'scale-100',
     fallbackClass: 'from-[#361341] to-[#1B0822]',
-    medallionBacking: '#2F103A',
+    medallionBacking: '#100214',
+    medallionSizeClass: 'h-[4.8%]',
   },
   observatory: {
     src: cardBackObservatory,

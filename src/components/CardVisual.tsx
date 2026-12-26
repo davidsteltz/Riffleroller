@@ -275,6 +275,8 @@ export const CardBackArt: React.FC<CardBackProps> = ({
   const isEdoBack = effectiveBackId === 'edo';
   const isTarijaBack = effectiveBackId === 'tarija';
   const isStandardBack = effectiveBackId === 'standard';
+  const isSpanishBack = effectiveBackId === 'spanish';
+  const isEuchreBack = effectiveBackId === 'euchre';
 
   return (
     <div
@@ -306,7 +308,7 @@ export const CardBackArt: React.FC<CardBackProps> = ({
         </div>
       )}
 
-      {/* Centered RR impression (burnished gold leaf on Edo obsidian; chased brass in Tarija Inti core; engraved gold inside French guilloche rosette core) */}
+      {/* Centered RR impression (burnished gold leaf on Edo obsidian; chased brass in Tarija Inti core; engraved gold inside French guilloche, Seville iron grille & Euchre armillary cores) */}
       <div
         className={`pointer-events-none absolute inset-0 flex items-center justify-center ${
           isMonochromeBack
@@ -317,11 +319,19 @@ export const CardBackArt: React.FC<CardBackProps> = ({
                 ? 'brightness-[0.97] saturate-[0.94] contrast-[1.08] drop-shadow-[0_2px_4px_rgba(12,6,2,0.88)] drop-shadow-[0_0_2px_rgba(222,182,98,0.26)]'
                 : isStandardBack
                   ? 'brightness-[1.07] saturate-[0.98] contrast-[1.10] drop-shadow-[0_1.5px_3px_rgba(2,10,6,0.94)] drop-shadow-[0_0_2.5px_rgba(240,210,126,0.34)]'
-                  : ''
+                  : isSpanishBack
+                    ? 'brightness-[1.04] saturate-[0.92] contrast-[1.10] drop-shadow-[0_2px_3.5px_rgba(2,1,1,0.96)] drop-shadow-[0_0_2px_rgba(222,180,94,0.28)]'
+                    : isEuchreBack
+                      ? 'brightness-[1.06] saturate-[0.96] contrast-[1.10] drop-shadow-[0_2px_4px_rgba(10,2,14,0.95)] drop-shadow-[0_0_2.5px_rgba(235,198,110,0.30)]'
+                      : ''
         }`}
       >
         <RRMonogramMark
-          variant={isEdoBack || isTarijaBack || isStandardBack ? 'foil' : 'card-deboss'}
+          variant={
+            isEdoBack || isTarijaBack || isStandardBack || isSpanishBack || isEuchreBack
+              ? 'foil'
+              : 'card-deboss'
+          }
           backingColor={meta.medallionBacking}
           surface={meta.medallionSurface ?? 'dark'}
           className={`${meta.medallionSizeClass ?? 'h-[9%]'} w-auto aspect-square`}
