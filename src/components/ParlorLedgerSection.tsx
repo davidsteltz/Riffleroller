@@ -36,6 +36,7 @@ const DECK_SHORT_LABEL: Record<DeckType, string> = {
   'la-tigra': 'La Tigra · Standard 52',
   edo: 'Edo · Standard 52',
   venetia: 'Venetia · Standard 52',
+  providence: 'Providence · Standard 52',
   spanish: 'Spanish · Baraja 48',
   tarot: 'Pastoral · Tarot 78',
   thoth: 'Deco · Tarot 78',

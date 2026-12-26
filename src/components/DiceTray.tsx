@@ -68,6 +68,7 @@ const DECK_FELT_ECHO: Record<DeckType, { label: string; glow: string }> = {
   'la-tigra': { label: 'La Tigra · Standard 52 · Quetzal Emerald', glow: 'radial-gradient(ellipse at 50% 48%, rgba(22, 97, 67, 0.26) 0%, transparent 72%)' },
   edo: { label: 'Edo · Standard 52 · Sumi & Maki-e Gold', glow: 'radial-gradient(ellipse at 50% 48%, rgba(196, 154, 78, 0.18) 0%, transparent 72%)' },
   venetia: { label: 'Venetia · Standard 52 · Lagoon Verdigris & Oxblood', glow: 'radial-gradient(ellipse at 50% 48%, rgba(58, 102, 92, 0.24) 0%, transparent 72%)' },
+  providence: { label: 'Providence · Standard 52 · Wampum Plum & Storm-Navy', glow: 'radial-gradient(ellipse at 50% 48%, rgba(78, 36, 65, 0.26) 0%, transparent 72%)' },
   euchre: { label: 'Victorian · Euchre 24 · Plum', glow: 'radial-gradient(ellipse at 50% 48%, rgba(92, 34, 80, 0.26) 0%, transparent 72%)' },
   spanish: { label: 'Spanish · Baraja 48 · Crimson', glow: 'radial-gradient(ellipse at 50% 48%, rgba(126, 28, 38, 0.24) 0%, transparent 72%)' },
   tarot: { label: 'Pastoral · Tarot 78 · Astral Indigo', glow: 'radial-gradient(ellipse at 50% 48%, rgba(26, 52, 114, 0.28) 0%, transparent 72%)' },

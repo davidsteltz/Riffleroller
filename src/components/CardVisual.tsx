@@ -282,6 +282,7 @@ export const CardBackArt: React.FC<CardBackProps> = ({
   const isMonochromeBack = effectiveBackId === 'adirondack';
   const isEdoBack = effectiveBackId === 'edo';
   const isVenetiaBack = effectiveBackId === 'venetia';
+  const isProvidenceBack = effectiveBackId === 'providence';
   const isTarijaBack = effectiveBackId === 'tarija';
   const isStandardBack = effectiveBackId === 'standard';
   const isSpanishBack = effectiveBackId === 'spanish';
@@ -298,7 +299,9 @@ export const CardBackArt: React.FC<CardBackProps> = ({
           ? 'border-[#1E1A15]/95'
           : isVenetiaBack
             ? 'border-[#DFCEB0]/92'
-            : 'border-[#EDE4CF]/88'
+            : isProvidenceBack
+              ? 'border-[#EEE4CB]/92'
+              : 'border-[#EDE4CF]/88'
       } ${meta.bgClass} shadow-[0_1.5px_0_rgba(18,13,8,0.52),0_8px_22px_rgba(0,0,0,0.48)] ${className}`}
     >
       {!imgError ? (
@@ -324,7 +327,7 @@ export const CardBackArt: React.FC<CardBackProps> = ({
         </div>
       )}
 
-      {/* Centered RR impression (burnished gold leaf on Edo obsidian; chased brass in Tarija Inti core; engraved gold inside French guilloche, Seville iron grille, Euchre armillary, Pastoral sundial, Astral astrolabe, Deco ziggurat & Venetia mercury-mirror cores) */}
+      {/* Centered RR impression (burnished gold leaf on Edo obsidian; chased brass in Tarija Inti core; engraved gold inside French guilloche, Seville iron grille, Euchre armillary, Pastoral sundial, Astral astrolabe, Deco ziggurat, Venetia mercury-mirror & Providence carousel-oculus cores) */}
       <div
         className={`pointer-events-none absolute inset-0 flex items-center justify-center ${
           isMonochromeBack
@@ -333,26 +336,28 @@ export const CardBackArt: React.FC<CardBackProps> = ({
               ? 'opacity-[0.84] brightness-[0.94] saturate-[0.90] contrast-[1.04] drop-shadow-[0_1px_3px_rgba(205,165,86,0.22)]'
               : isVenetiaBack
                 ? 'brightness-[1.06] saturate-[0.94] contrast-[1.12] drop-shadow-[0_2.5px_5px_rgba(5,4,3,0.96)] drop-shadow-[0_0_2.5px_rgba(232,198,116,0.30)]'
-                : isTarijaBack
-                  ? 'brightness-[0.97] saturate-[0.94] contrast-[1.08] drop-shadow-[0_2px_4px_rgba(12,6,2,0.88)] drop-shadow-[0_0_2px_rgba(222,182,98,0.26)]'
-                  : isStandardBack
-                    ? 'brightness-[1.07] saturate-[0.98] contrast-[1.10] drop-shadow-[0_1.5px_3px_rgba(2,10,6,0.94)] drop-shadow-[0_0_2.5px_rgba(240,210,126,0.34)]'
-                    : isSpanishBack
-                      ? 'brightness-[1.04] saturate-[0.92] contrast-[1.10] drop-shadow-[0_2px_3.5px_rgba(2,1,1,0.96)] drop-shadow-[0_0_2px_rgba(222,180,94,0.28)]'
-                      : isEuchreBack
-                        ? 'brightness-[1.06] saturate-[0.96] contrast-[1.10] drop-shadow-[0_2px_4px_rgba(10,2,14,0.95)] drop-shadow-[0_0_2.5px_rgba(235,198,110,0.30)]'
-                        : isPastoralBack
-                          ? 'brightness-[1.08] saturate-[0.96] contrast-[1.12] drop-shadow-[0_2px_4px_rgba(14,8,4,0.96)] drop-shadow-[0_0_2.5px_rgba(240,210,126,0.34)]'
-                          : isAstralBack
-                            ? 'brightness-[1.09] saturate-[0.98] contrast-[1.12] drop-shadow-[0_2px_4px_rgba(2,5,12,0.96)] drop-shadow-[0_0_2.5px_rgba(244,216,136,0.34)]'
-                            : isDecoBack
-                              ? 'brightness-[1.12] saturate-[0.98] contrast-[1.15] drop-shadow-[0_2.5px_5px_rgba(0,0,0,0.98)] drop-shadow-[0_0_3px_rgba(248,220,135,0.38)]'
-                              : ''
+                : isProvidenceBack
+                  ? 'brightness-[1.09] saturate-[0.96] contrast-[1.14] drop-shadow-[0_2.5px_5px_rgba(4,9,17,0.96)] drop-shadow-[0_0_2.5px_rgba(238,206,128,0.32)]'
+                  : isTarijaBack
+                    ? 'brightness-[0.97] saturate-[0.94] contrast-[1.08] drop-shadow-[0_2px_4px_rgba(12,6,2,0.88)] drop-shadow-[0_0_2px_rgba(222,182,98,0.26)]'
+                    : isStandardBack
+                      ? 'brightness-[1.07] saturate-[0.98] contrast-[1.10] drop-shadow-[0_1.5px_3px_rgba(2,10,6,0.94)] drop-shadow-[0_0_2.5px_rgba(240,210,126,0.34)]'
+                      : isSpanishBack
+                        ? 'brightness-[1.04] saturate-[0.92] contrast-[1.10] drop-shadow-[0_2px_3.5px_rgba(2,1,1,0.96)] drop-shadow-[0_0_2px_rgba(222,180,94,0.28)]'
+                        : isEuchreBack
+                          ? 'brightness-[1.06] saturate-[0.96] contrast-[1.10] drop-shadow-[0_2px_4px_rgba(10,2,14,0.95)] drop-shadow-[0_0_2.5px_rgba(235,198,110,0.30)]'
+                          : isPastoralBack
+                            ? 'brightness-[1.08] saturate-[0.96] contrast-[1.12] drop-shadow-[0_2px_4px_rgba(14,8,4,0.96)] drop-shadow-[0_0_2.5px_rgba(240,210,126,0.34)]'
+                            : isAstralBack
+                              ? 'brightness-[1.09] saturate-[0.98] contrast-[1.12] drop-shadow-[0_2px_4px_rgba(2,5,12,0.96)] drop-shadow-[0_0_2.5px_rgba(244,216,136,0.34)]'
+                              : isDecoBack
+                                ? 'brightness-[1.12] saturate-[0.98] contrast-[1.15] drop-shadow-[0_2.5px_5px_rgba(0,0,0,0.98)] drop-shadow-[0_0_3px_rgba(248,220,135,0.38)]'
+                                : ''
         }`}
       >
         <RRMonogramMark
           variant={
-            isEdoBack || isVenetiaBack || isTarijaBack || isStandardBack || isSpanishBack || isEuchreBack || isPastoralBack || isAstralBack || isDecoBack
+            isEdoBack || isVenetiaBack || isProvidenceBack || isTarijaBack || isStandardBack || isSpanishBack || isEuchreBack || isPastoralBack || isAstralBack || isDecoBack
               ? 'foil'
               : 'card-deboss'
           }
@@ -1386,6 +1391,27 @@ const DECK_JOKER_PLATES: Record<DeckType, Record<'grand' | 'harlequin', JokerPla
       imgClass:
         'h-full w-full object-cover scale-[1.07] [clip-path:inset(1.8%_2%_1.8%_2%_round_3px)] select-none pointer-events-none',
       deckSubtitle: 'THE CANAL COURIER · PLACEHOLDER',
+    },
+  },
+  providence: {
+    grand: {
+      src: jokerGrandArt,
+      ink: '#4E2441',
+      borderColor: 'rgba(78,36,65,0.52)',
+      flourishStroke: '#4A766B',
+      bgColor: '#F8F2DC',
+      imgClass: 'h-full w-full object-contain scale-[1.02] mix-blend-multiply select-none pointer-events-none',
+      deckSubtitle: 'THE BROADSHEET DEVIL · PLACEHOLDER',
+    },
+    harlequin: {
+      src: jokerHarlequinArt,
+      ink: '#2A3840',
+      borderColor: 'rgba(74,118,107,0.56)',
+      flourishStroke: '#B89652',
+      bgColor: '#16191D',
+      imgClass:
+        'h-full w-full object-cover scale-[1.07] [clip-path:inset(1.8%_2%_1.8%_2%_round_3px)] select-none pointer-events-none',
+      deckSubtitle: 'THE WEIR-KEEPER · PLACEHOLDER',
     },
   },
   euchre: {

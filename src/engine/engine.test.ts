@@ -369,6 +369,8 @@ test('tableThemes exposes 6 material-balanced surfaces and authentic default dec
     tarija: 'claret',
     'la-tigra': 'emerald',
     edo: 'smoked',
+    venetia: 'claret',
+    providence: 'midnight',
     spanish: 'leather',
     tarot: 'midnight',
     thoth: 'smoked',
@@ -824,6 +826,43 @@ test('Venetia · Standard 52 registers 52 placeholder cards, Lagoon & Mirror bac
   const { DECK_LORE_META, getBackLore } = await import('../data/lore');
   assert.ok(DECK_LORE_META.venetia);
   assert.ok(getBackLore('venetia'));
+});
+
+test('Providence · Standard 52 registers 52 placeholder cards, Wampum & Cupola back, lore, and stays hidden in development', async () => {
+  const { isInDevelopmentDeck, PUBLIC_DECK_DEFINITIONS } = await import('./decks');
+  assert.equal(isInDevelopmentDeck('providence'), true);
+  assert.equal(PUBLIC_DECK_DEFINITIONS.some((d) => d.id === 'providence'), false);
+
+  const providence = createDeck('providence');
+  assert.equal(providence.length, 52);
+  assert.equal(new Set(providence.map((c) => c.id)).size, 52);
+  assert.ok(providence.every((c) => c.deckType === 'providence'));
+  assert.ok(providence.filter((c) => c.suit === 'Hearts' || c.suit === 'Diamonds').every((c) => c.colorTone === 'crimson'));
+  assert.ok(providence.filter((c) => c.suit === 'Spades' || c.suit === 'Clubs').every((c) => c.colorTone === 'dark'));
+
+  const { DECK_DEFAULT_CARD_BACKS, isValidCardBackId, PUBLIC_CARD_BACK_LIST } = await import('./cardBacks');
+  assert.equal(DECK_DEFAULT_CARD_BACKS.providence, 'providence');
+  assert.equal(isValidCardBackId('providence'), true);
+  assert.equal(PUBLIC_CARD_BACK_LIST.some((b) => b.id === 'providence'), false);
+
+  const { DECK_LORE_META, getBackLore } = await import('../data/lore');
+  assert.ok(DECK_LORE_META.providence);
+  assert.ok(getBackLore('providence'));
+});
+
+test('isChunkLoadError accurately classifies stale dynamic-import errors without false positives', async () => {
+  const { isChunkLoadError } = await import('./lazyWithRetry');
+  assert.equal(
+    isChunkLoadError(new TypeError('Failed to fetch dynamically imported module: /assets/LiveEuchreModal-abc123.js')),
+    true
+  );
+  assert.equal(isChunkLoadError(new Error('Importing a module script failed.')), true);
+  assert.equal(isChunkLoadError(new SyntaxError("Unexpected token '<'")), true);
+  const chunkErr = new Error('Chunk missing');
+  chunkErr.name = 'ChunkLoadError';
+  assert.equal(isChunkLoadError(chunkErr), true);
+  assert.equal(isChunkLoadError(new Error('Cannot read properties of undefined')), false);
+  assert.equal(isChunkLoadError(null), false);
 });
 
 

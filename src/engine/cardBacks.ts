@@ -15,6 +15,7 @@ export type CardBackId =
   | 'la-tigra'
   | 'edo'
   | 'venetia'
+  | 'providence'
   | 'spanish'
   | 'azulejo'
   | 'courtyard'
@@ -133,6 +134,17 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
     originLabel: 'Venetia · Standard 52',
     subtitle: '180° symmetrical Gothic canal arches, Murano millefiori rosettes, velvet oxblood drapes & mercury bezel on aged plaster',
     swatchHex: '#4F171A',
+  },
+
+  // Deck 1H: Providence · Standard 52 (New England Artisan, Gilded Newport & Wampum Heritage)
+  providence: {
+    id: 'providence',
+    label: 'Wampum & Cupola',
+    shortName: 'Providence',
+    deckOrigin: 'providence',
+    originLabel: 'Providence · Standard 52',
+    subtitle: '180° symmetrical storm-navy conservatory arches, tubular quahog wampum, copper-bronze rosettes & ornate top-down gilded carousel ring',
+    swatchHex: '#4E2441',
   },
 
   // Deck 2: Spanish · Baraja 48
@@ -271,6 +283,7 @@ export const CARD_BACK_LIST: CardBackConfig[] = [
   CARD_BACKS['la-tigra'],
   CARD_BACKS.edo,
   CARD_BACKS.venetia,
+  CARD_BACKS.providence,
   CARD_BACKS.spanish,
   CARD_BACKS.azulejo,
   CARD_BACKS.courtyard,
@@ -298,6 +311,7 @@ export const DECK_DEFAULT_CARD_BACKS: Record<DeckType, CardBackId> = {
   'la-tigra': 'la-tigra',
   edo: 'edo',
   venetia: 'venetia',
+  providence: 'providence',
   spanish: 'spanish',
   tarot: 'tarot',
   thoth: 'thoth',

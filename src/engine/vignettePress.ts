@@ -197,6 +197,7 @@ const DECK_JOKER_NAMES: Record<DeckType, { grand: string; harlequin: string }> =
   'la-tigra': { grand: 'El Mono Araña', harlequin: 'El Colibrí Esmeralda' },
   edo: { grand: 'Midnight Watchman', harlequin: 'Rain-Eave Lantern' },
   venetia: { grand: 'The Unmasked Prompter', harlequin: 'The Canal Courier' },
+  providence: { grand: 'The Broadsheet Devil', harlequin: 'The Weir-Keeper' },
   euchre: { grand: 'The Borrowed Bell', harlequin: 'Beneath the Plumwood' },
   spanish: { grand: 'Seventh Gate', harlequin: 'Lantern in the Alley' },
   tarot: { grand: 'Unlisted Trump', harlequin: 'Fallen Stars' },
@@ -231,6 +232,10 @@ const DECK_JOKER_INTRUSIONS: Record<DeckType, { grand: string; harlequin: string
   venetia: {
     grand: 'Velvet curtain cords tremble behind an empty balcony rail as a single broken wax seal lands squarely on the marble.',
     harlequin: 'A hooded oar stroke parts the lagoon mist beneath the trefoil arch, leaving one tarnished brass spyglass on the wet step.',
+  },
+  providence: {
+    grand: 'Lead type clicks once against the iron chase as an unnumbered broadsheet proof dries salt-rimed on the composing stone.',
+    harlequin: 'At slack tide, a cedar float bobs inside the tidewater weir while sea-fret gathers across the cordgrass.',
   },
   euchre: {
     grand: 'The borrowed bell answers a stroke the mantel clock never struck.',
@@ -344,6 +349,7 @@ function pickBroadsideTitle(
     'la-tigra': ['Mist Along El Hatillo', 'Plumes in the Mahogany Canopy', 'Amber Below the Cloud Line'],
     edo: ['Rain on Sumi Cedar', 'Lanterns by the Canal', 'Gold Vein in Black Lacquer'],
     venetia: ['Mist Under the Trefoil Arch', 'The Broken Wax Seal', 'First Light on the Lagoon'],
+    providence: ['Slack Tide at the Weir', 'Sea-Fret Over the Salt Pan', 'Ink on Rag Paper'],
     euchre: ['The Uncounted Trick', 'Plumwood After Twelve', 'A Second Glass'],
     spanish: ['Chalk on the Arch', 'Between Two Gates', 'Lantern Before Bell'],
     tarot: ['An Uncharted Latitude', 'Below the Astral Line', 'The Plate Turned Late'],
