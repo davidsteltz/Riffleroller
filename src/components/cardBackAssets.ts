@@ -112,8 +112,8 @@ export const CARD_BACK_ART_META: Record<CardBackId, CardBackArtMeta> = {
     scaleClass: 'scale-[1.03]',
     thumbScaleClass: 'scale-[1.02]',
     fallbackClass: 'from-[#6C523D] to-[#2D251F]',
-    medallionBacking: '#342B26',
-    medallionSizeClass: 'h-[16%]',
+    medallionBacking: '#18100C',
+    medallionSizeClass: 'h-[10.2%]',
   },
   'la-tigra': {
     src: LA_TIGRA_CARD_BACK,

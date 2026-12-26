@@ -273,6 +273,7 @@ export const CardBackArt: React.FC<CardBackProps> = ({
   const imgError = Boolean(failedBacks[effectiveBackId]);
   const isMonochromeBack = effectiveBackId === 'adirondack';
   const isEdoBack = effectiveBackId === 'edo';
+  const isTarijaBack = effectiveBackId === 'tarija';
 
   return (
     <div
@@ -304,18 +305,20 @@ export const CardBackArt: React.FC<CardBackProps> = ({
         </div>
       )}
 
-      {/* Centered RR impression (subtly burnished antique maki-e gold leaf on Edo obsidian; recessed into Adirondack compass hub) */}
+      {/* Centered RR impression (subtly burnished antique maki-e gold leaf on Edo obsidian; raised chased antique brass filigree in Tarija Inti core) */}
       <div
         className={`pointer-events-none absolute inset-0 flex items-center justify-center ${
           isMonochromeBack
             ? 'opacity-[0.68] saturate-[0.44] brightness-[0.82] contrast-[1.08]'
             : isEdoBack
               ? 'opacity-[0.84] brightness-[0.94] saturate-[0.90] contrast-[1.04] drop-shadow-[0_1px_3px_rgba(205,165,86,0.22)]'
-              : ''
+              : isTarijaBack
+                ? 'brightness-[0.97] saturate-[0.94] contrast-[1.08] drop-shadow-[0_2px_4px_rgba(12,6,2,0.88)] drop-shadow-[0_0_2px_rgba(222,182,98,0.26)]'
+                : ''
         }`}
       >
         <RRMonogramMark
-          variant={isEdoBack ? 'foil' : 'card-deboss'}
+          variant={isEdoBack || isTarijaBack ? 'foil' : 'card-deboss'}
           backingColor={meta.medallionBacking}
           surface={meta.medallionSurface ?? 'dark'}
           className={`${meta.medallionSizeClass ?? 'h-[9%]'} w-auto aspect-square`}

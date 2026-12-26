@@ -9,7 +9,7 @@
     <!-- Protects the flat recessed center seal interior while letting sheen unify wool, leather & cabochon bezels -->
     <mask id="tar-outside-medallion-core">
       <rect width="848" height="1264" fill="#FFFFFF" />
-      <circle cx="424" cy="632" r="106" fill="#000000" />
+      <circle cx="424" cy="632" r="134" fill="#000000" />
     </mask>
 
     <!-- Warm spun-gold thread metallic gradient across each 32x32 filigree cell -->
@@ -85,6 +85,118 @@
     <g id="tar-gold-filigree-half">
       <rect x="69.5" y="71.5" width="709" height="560.5" fill="url(#tar-gold-filigree-weave)" />
     </g>
+
+    <!-- Clipping & shadow helpers for Tarija Inti heirloom center -->
+    <clipPath id="tar-recessed-core-clip">
+      <circle cx="0" cy="0" r="96.5" />
+    </clipPath>
+
+    <filter id="tar-soft-shadow-blur" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="3.4" />
+    </filter>
+
+    <filter id="tar-leather-grain" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.18 0.18" numOctaves="3" seed="73" result="hideNoise" />
+      <feColorMatrix type="matrix" in="hideNoise" values="
+        0.55 0 0 0 0.12
+        0.34 0 0 0 0.06
+        0.20 0 0 0 0.03
+        0 0 0 0.48 0" result="hideTint" />
+      <feBlend in="SourceGraphic" in2="hideTint" mode="soft-light" />
+    </filter>
+
+    <filter id="tar-hammered-patina" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.22 0.22" numOctaves="2" seed="19" result="hammerNoise" />
+      <feColorMatrix type="matrix" in="hammerNoise" values="
+        0.9 0 0 0 0.08
+        0 0.85 0 0 0.06
+        0 0 0.78 0 0.04
+        0 0 0 0.34 0" result="hammerTint" />
+      <feComposite in="hammerTint" in2="SourceGraphic" operator="in" result="clippedHammer" />
+      <feBlend in="SourceGraphic" in2="clippedHammer" mode="soft-light" />
+    </filter>
+
+    <radialGradient id="tar-espresso-core" cx="44%" cy="42%" r="64%">
+      <stop offset="0%" stop-color="#241711" />
+      <stop offset="56%" stop-color="#19100B" />
+      <stop offset="88%" stop-color="#120B08" />
+      <stop offset="100%" stop-color="#0B0604" />
+    </radialGradient>
+
+    <radialGradient id="tar-rr-contact-well" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#0E0805" stop-opacity="0.72" />
+      <stop offset="58%" stop-color="#110A07" stop-opacity="0.48" />
+      <stop offset="84%" stop-color="#150D09" stop-opacity="0.18" />
+      <stop offset="100%" stop-color="#150D09" stop-opacity="0" />
+    </radialGradient>
+
+    <linearGradient id="tar-saddle-leather" x1="-95" y1="-95" x2="95" y2="95" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#613B24" />
+      <stop offset="34%" stop-color="#482917" />
+      <stop offset="70%" stop-color="#331B0E" />
+      <stop offset="100%" stop-color="#221108" />
+    </linearGradient>
+
+    <linearGradient id="tar-leather-bevel" x1="-95" y1="-95" x2="95" y2="95" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#8C5D3D" stop-opacity="0.88" />
+      <stop offset="48%" stop-color="#4A2B18" stop-opacity="0.24" />
+      <stop offset="100%" stop-color="#120703" stop-opacity="0.92" />
+    </linearGradient>
+
+    <linearGradient id="tar-leather-bevel-inv" x1="-70" y1="-70" x2="70" y2="70" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#140804" stop-opacity="0.92" />
+      <stop offset="52%" stop-color="#3D2212" stop-opacity="0.24" />
+      <stop offset="100%" stop-color="#895A3A" stop-opacity="0.78" />
+    </linearGradient>
+
+    <linearGradient id="tar-linen-thread" x1="-3" y1="-1" x2="3" y2="1" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EDE2CB" />
+      <stop offset="52%" stop-color="#D4C09B" />
+      <stop offset="100%" stop-color="#A68E67" />
+    </linearGradient>
+
+    <linearGradient id="tar-brass-bright" x1="0" y1="-92" x2="0" y2="-22" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#B88E3F" />
+      <stop offset="42%" stop-color="#ECD088" />
+      <stop offset="78%" stop-color="#C99E49" />
+      <stop offset="100%" stop-color="#7E5C1E" />
+    </linearGradient>
+
+    <linearGradient id="tar-brass-dark" x1="0" y1="-92" x2="0" y2="-22" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#73531B" />
+      <stop offset="48%" stop-color="#A17B32" />
+      <stop offset="100%" stop-color="#53380E" />
+    </linearGradient>
+
+    <linearGradient id="tar-brass-ring" x1="-68" y1="-68" x2="68" y2="68" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EBD08A" />
+      <stop offset="35%" stop-color="#A98137" />
+      <stop offset="70%" stop-color="#694B1A" />
+      <stop offset="100%" stop-color="#D6B263" />
+    </linearGradient>
+
+    <linearGradient id="tar-oxidized-silver" x1="0" y1="-76" x2="0" y2="-24" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#9BA2AB" />
+      <stop offset="38%" stop-color="#DCE1E6" />
+      <stop offset="72%" stop-color="#7B828B" />
+      <stop offset="100%" stop-color="#484D54" />
+    </linearGradient>
+
+    <!-- Subtle woven diamond (toqapu) micro-texture in muted crimson & ochre near outer rim of recessed core -->
+    <pattern id="tar-toqapu-rim-weave" patternUnits="userSpaceOnUse" x="-7" y="-7" width="14" height="14">
+      <rect width="14" height="14" fill="#170F0C" />
+      <!-- Woven crimson primary diamond -->
+      <path d="M 7 1.2 L 12.8 7 L 7 12.8 L 1.2 7 Z" fill="#7C2227" stroke="#2B110F" stroke-width="0.6" />
+      <!-- Inner ochre diamond eye -->
+      <path d="M 7 4.0 L 10.0 7 L 7 10.0 L 4.0 7 Z" fill="#A47B34" stroke="#362211" stroke-width="0.45" />
+      <circle cx="7" cy="7" r="0.95" fill="#C9B38C" opacity="0.72" />
+      <!-- Corner ochre quarter-diamonds creating continuous interlocking aguayo diamond weave -->
+      <path d="M 0 0 L 2.8 0 L 0 2.8 Z M 14 0 L 11.2 0 L 14 2.8 Z M 0 14 L 2.8 14 L 0 11.2 Z M 14 14 L 11.2 14 L 14 11.2 Z" fill="#926C2C" opacity="0.78" />
+      <!-- Subtle warp/weft wool thread lines -->
+      <path d="M 0 3.5 H 14 M 0 10.5 H 14 M 3.5 0 V 14 M 10.5 0 V 14" stroke="#110906" stroke-width="0.42" opacity="0.56" />
+      <path d="M 0 7 H 1.2 M 12.8 7 H 14 M 7 0 V 1.2 M 7 12.8 V 14" stroke="#C5B08B" stroke-width="0.38" opacity="0.45" />
+    </pattern>
+
   </defs>
 
   <!-- ======================================================================= -->
@@ -116,4 +228,838 @@
     <use href="#tar-gold-filigree-half" />
     <use href="#tar-gold-filigree-half" transform="rotate(180 424 632)" />
   </g>
+
+  <!-- ======================================================================= -->
+  <!-- CENTER HEIRLOOM: TOOLED SADDLE-LEATHER BEZEL & INTI SUNBURST CORE       -->
+  <!-- ======================================================================= -->
+  <g id="tar-center-heirloom-inti" transform="translate(424, 632)">
+<g clip-path="url(#tar-recessed-core-clip)">
+<circle cx="0" cy="0" r="96.5" fill="url(#tar-espresso-core)" />
+<path d="M -94.6 0 A 94.6 94.6 0 1 0 94.6 0 A 94.6 94.6 0 1 0 -94.6 0 Z M -76.8 0 A 76.8 76.8 0 1 1 76.8 0 A 76.8 76.8 0 1 1 -76.8 0 Z" fill="#170F0C" fill-rule="evenodd" />
+<path d="M -94.6 0 A 94.6 94.6 0 1 0 94.6 0 A 94.6 94.6 0 1 0 -94.6 0 Z M -76.8 0 A 76.8 76.8 0 1 1 76.8 0 A 76.8 76.8 0 1 1 -76.8 0 Z" fill="url(#tar-toqapu-rim-weave)" fill-rule="evenodd" opacity="0.86" />
+<circle cx="0" cy="0" r="94.4" fill="none" stroke="#0B0604" stroke-width="1.2" opacity="0.72" />
+<circle cx="0" cy="0" r="76.9" fill="none" stroke="#0B0604" stroke-width="1.1" opacity="0.78" />
+<ellipse cx="76.6" cy="0" rx="1.65" ry="0.95" transform="rotate(28 76.6 0)" fill="#A8833D" stroke="#120B08" stroke-width="0.45" opacity="0.84" />
+<ellipse cx="75.94" cy="10" rx="1.65" ry="0.95" transform="rotate(35.5 75.94 10)" fill="#9AA0A6" stroke="#120B08" stroke-width="0.45" opacity="0.84" />
+<ellipse cx="73.99" cy="19.83" rx="1.65" ry="0.95" transform="rotate(43 73.99 19.83)" fill="#A8833D" stroke="#120B08" stroke-width="0.45" opacity="0.84" />
+<ellipse cx="70.77" cy="29.31" rx="1.65" ry="0.95" transform="rotate(50.5 70.77 29.31)" fill="#9AA0A6" stroke="#120B08" stroke-width="0.45" opacity="0.84" />
+<ellipse cx="66.34" cy="38.3" rx="1.65" ry="0.95" transform="rotate(58 66.34 38.3)" fill="#A8833D" stroke="#120B08" stroke-width="0.45" opacity="0.84" />
+<ellipse cx="60.77" cy="46.63" rx="1.65" ry="0.95" transform="rotate(65.5 60.77 46.63)" fill="#9AA0A6" stroke="#120B08" stroke-width="0.45" opacity="0.84" />
+<ellipse cx="54.16" cy="54.16" rx="1.65" ry="0.95" transform="rotate(73 54.16 54.16)" fill="#A8833D" stroke="#120B08" stroke-width="0.45" opacity="0.84" />
+<ellipse cx="46.63" cy="60.77" rx="1.65" ry="0.95" transform="rotate(80.5 46.63 60.77)" fill="#9AA0A6" stroke="#120B08" stroke-width="0.45" opacity="0.84" />
+<ellipse cx="38.3" cy="66.34" rx="1.65" ry="0.95" transform="rotate(88 38.3 66.34)" fill="#A8833D" stroke="#120B08" stroke-width="0.45" opacity="0.84" />
+<ellipse cx="29.31" cy="70.77" rx="1.65" ry="0.95" transform="rotate(95.5 29.31 70.77)" fill="#9AA0A6" stroke="#120B08" stroke-width="0.45" opacity="0.84" />
+<ellipse cx="19.83" cy="73.99" rx="1.65" ry="0.95" transform="rotate(103 19.83 73.99)" fill="#A8833D" stroke="#120B08" stroke-width="0.45" opacity="0.84" />
+<ellipse cx="10" cy="75.94" rx="1.65" ry="0.95" transform="rotate(110.5 10 75.94)" fill="#9AA0A6" stroke="#120B08" stroke-width="0.45" opacity="0.84" />
+<ellipse cx="0" cy="76.6" rx="1.65" ry="0.95" transform="rotate(118 0 76.6)" fill="#A8833D" stroke="#120B08" stroke-width="0.45" opacity="0.84" />
+<ellipse cx="-10" cy="75.94" rx="1.65" ry="0.95" transform="rotate(125.5 -10 75.94)" fill="#9AA0A6" stroke="#120B08" stroke-width="0.45" opacity="0.84" />
+<ellipse cx="-19.83" cy="73.99" rx="1.65" ry="0.95" transform="rotate(133 -19.83 73.99)" fill="#A8833D" stroke="#120B08" stroke-width="0.45" opacity="0.84" />
+<ellipse cx="-29.31" cy="70.77" rx="1.65" ry="0.95" transform="rotate(140.5 -29.31 70.77)" fill="#9AA0A6" stroke="#120B08" stroke-width="0.45" opacity="0.84" />
+<ellipse cx="-38.3" cy="66.34" rx="1.65" ry="0.95" transform="rotate(148 -38.3 66.34)" fill="#A8833D" stroke="#120B08" stroke-width="0.45" opacity="0.84" />
+<ellipse cx="-46.63" cy="60.77" rx="1.65" ry="0.95" transform="rotate(155.5 -46.63 60.77)" fill="#9AA0A6" stroke="#120B08" stroke-width="0.45" opacity="0.84" />
+<ellipse cx="-54.16" cy="54.16" rx="1.65" ry="0.95" transform="rotate(163 -54.16 54.16)" fill="#A8833D" stroke="#120B08" stroke-width="0.45" opacity="0.84" />
+<ellipse cx="-60.77" cy="46.63" rx="1.65" ry="0.95" transform="rotate(170.5 -60.77 46.63)" fill="#9AA0A6" stroke="#120B08" stroke-width="0.45" opacity="0.84" />
+<ellipse cx="-66.34" cy="38.3" rx="1.65" ry="0.95" transform="rotate(178 -66.34 38.3)" fill="#A8833D" stroke="#120B08" stroke-width="0.45" opacity="0.84" />
+<ellipse cx="-70.77" cy="29.31" rx="1.65" ry="0.95" transform="rotate(185.5 -70.77 29.31)" fill="#9AA0A6" stroke="#120B08" stroke-width="0.45" opacity="0.84" />
+<ellipse cx="-73.99" cy="19.83" rx="1.65" ry="0.95" transform="rotate(193 -73.99 19.83)" fill="#A8833D" stroke="#120B08" stroke-width="0.45" opacity="0.84" />
+<ellipse cx="-75.94" cy="10" rx="1.65" ry="0.95" transform="rotate(200.5 -75.94 10)" fill="#9AA0A6" stroke="#120B08" stroke-width="0.45" opacity="0.84" />
+<ellipse cx="-76.6" cy="0" rx="1.65" ry="0.95" transform="rotate(208 -76.6 0)" fill="#A8833D" stroke="#120B08" stroke-width="0.45" opacity="0.84" />
+<ellipse cx="-75.94" cy="-10" rx="1.65" ry="0.95" transform="rotate(215.5 -75.94 -10)" fill="#9AA0A6" stroke="#120B08" stroke-width="0.45" opacity="0.84" />
+<ellipse cx="-73.99" cy="-19.83" rx="1.65" ry="0.95" transform="rotate(223 -73.99 -19.83)" fill="#A8833D" stroke="#120B08" stroke-width="0.45" opacity="0.84" />
+<ellipse cx="-70.77" cy="-29.31" rx="1.65" ry="0.95" transform="rotate(230.5 -70.77 -29.31)" fill="#9AA0A6" stroke="#120B08" stroke-width="0.45" opacity="0.84" />
+<ellipse cx="-66.34" cy="-38.3" rx="1.65" ry="0.95" transform="rotate(238 -66.34 -38.3)" fill="#A8833D" stroke="#120B08" stroke-width="0.45" opacity="0.84" />
+<ellipse cx="-60.77" cy="-46.63" rx="1.65" ry="0.95" transform="rotate(245.5 -60.77 -46.63)" fill="#9AA0A6" stroke="#120B08" stroke-width="0.45" opacity="0.84" />
+<ellipse cx="-54.16" cy="-54.16" rx="1.65" ry="0.95" transform="rotate(253 -54.16 -54.16)" fill="#A8833D" stroke="#120B08" stroke-width="0.45" opacity="0.84" />
+<ellipse cx="-46.63" cy="-60.77" rx="1.65" ry="0.95" transform="rotate(260.5 -46.63 -60.77)" fill="#9AA0A6" stroke="#120B08" stroke-width="0.45" opacity="0.84" />
+<ellipse cx="-38.3" cy="-66.34" rx="1.65" ry="0.95" transform="rotate(268 -38.3 -66.34)" fill="#A8833D" stroke="#120B08" stroke-width="0.45" opacity="0.84" />
+<ellipse cx="-29.31" cy="-70.77" rx="1.65" ry="0.95" transform="rotate(275.5 -29.31 -70.77)" fill="#9AA0A6" stroke="#120B08" stroke-width="0.45" opacity="0.84" />
+<ellipse cx="-19.83" cy="-73.99" rx="1.65" ry="0.95" transform="rotate(283 -19.83 -73.99)" fill="#A8833D" stroke="#120B08" stroke-width="0.45" opacity="0.84" />
+<ellipse cx="-10" cy="-75.94" rx="1.65" ry="0.95" transform="rotate(290.5 -10 -75.94)" fill="#9AA0A6" stroke="#120B08" stroke-width="0.45" opacity="0.84" />
+<ellipse cx="0" cy="-76.6" rx="1.65" ry="0.95" transform="rotate(298 0 -76.6)" fill="#A8833D" stroke="#120B08" stroke-width="0.45" opacity="0.84" />
+<ellipse cx="10" cy="-75.94" rx="1.65" ry="0.95" transform="rotate(305.5 10 -75.94)" fill="#9AA0A6" stroke="#120B08" stroke-width="0.45" opacity="0.84" />
+<ellipse cx="19.83" cy="-73.99" rx="1.65" ry="0.95" transform="rotate(313 19.83 -73.99)" fill="#A8833D" stroke="#120B08" stroke-width="0.45" opacity="0.84" />
+<ellipse cx="29.31" cy="-70.77" rx="1.65" ry="0.95" transform="rotate(320.5 29.31 -70.77)" fill="#9AA0A6" stroke="#120B08" stroke-width="0.45" opacity="0.84" />
+<ellipse cx="38.3" cy="-66.34" rx="1.65" ry="0.95" transform="rotate(328 38.3 -66.34)" fill="#A8833D" stroke="#120B08" stroke-width="0.45" opacity="0.84" />
+<ellipse cx="46.63" cy="-60.77" rx="1.65" ry="0.95" transform="rotate(335.5 46.63 -60.77)" fill="#9AA0A6" stroke="#120B08" stroke-width="0.45" opacity="0.84" />
+<ellipse cx="54.16" cy="-54.16" rx="1.65" ry="0.95" transform="rotate(343 54.16 -54.16)" fill="#A8833D" stroke="#120B08" stroke-width="0.45" opacity="0.84" />
+<ellipse cx="60.77" cy="-46.63" rx="1.65" ry="0.95" transform="rotate(350.5 60.77 -46.63)" fill="#9AA0A6" stroke="#120B08" stroke-width="0.45" opacity="0.84" />
+<ellipse cx="66.34" cy="-38.3" rx="1.65" ry="0.95" transform="rotate(358 66.34 -38.3)" fill="#A8833D" stroke="#120B08" stroke-width="0.45" opacity="0.84" />
+<ellipse cx="70.77" cy="-29.31" rx="1.65" ry="0.95" transform="rotate(365.5 70.77 -29.31)" fill="#9AA0A6" stroke="#120B08" stroke-width="0.45" opacity="0.84" />
+<ellipse cx="73.99" cy="-19.83" rx="1.65" ry="0.95" transform="rotate(373 73.99 -19.83)" fill="#A8833D" stroke="#120B08" stroke-width="0.45" opacity="0.84" />
+<ellipse cx="75.94" cy="-10" rx="1.65" ry="0.95" transform="rotate(380.5 75.94 -10)" fill="#9AA0A6" stroke="#120B08" stroke-width="0.45" opacity="0.84" />
+<g filter="url(#tar-hammered-patina)">
+<g transform="rotate(11.25)">
+<line x1="0" y1="-26" x2="0" y2="-73.5" stroke="#8D939B" stroke-width="0.65" opacity="0.68" />
+<circle cx="0" cy="-75.5" r="0.85" fill="#B7BDC4" opacity="0.74" />
+</g>
+<g transform="rotate(33.75)">
+<line x1="0" y1="-26" x2="0" y2="-73.5" stroke="#B58D42" stroke-width="0.65" opacity="0.72" />
+<circle cx="0" cy="-75.5" r="0.85" fill="#D9B568" opacity="0.74" />
+</g>
+<g transform="rotate(56.25)">
+<line x1="0" y1="-26" x2="0" y2="-73.5" stroke="#8D939B" stroke-width="0.65" opacity="0.68" />
+<circle cx="0" cy="-75.5" r="0.85" fill="#B7BDC4" opacity="0.74" />
+</g>
+<g transform="rotate(78.75)">
+<line x1="0" y1="-26" x2="0" y2="-73.5" stroke="#B58D42" stroke-width="0.65" opacity="0.72" />
+<circle cx="0" cy="-75.5" r="0.85" fill="#D9B568" opacity="0.74" />
+</g>
+<g transform="rotate(101.25)">
+<line x1="0" y1="-26" x2="0" y2="-73.5" stroke="#8D939B" stroke-width="0.65" opacity="0.68" />
+<circle cx="0" cy="-75.5" r="0.85" fill="#B7BDC4" opacity="0.74" />
+</g>
+<g transform="rotate(123.75)">
+<line x1="0" y1="-26" x2="0" y2="-73.5" stroke="#B58D42" stroke-width="0.65" opacity="0.72" />
+<circle cx="0" cy="-75.5" r="0.85" fill="#D9B568" opacity="0.74" />
+</g>
+<g transform="rotate(146.25)">
+<line x1="0" y1="-26" x2="0" y2="-73.5" stroke="#8D939B" stroke-width="0.65" opacity="0.68" />
+<circle cx="0" cy="-75.5" r="0.85" fill="#B7BDC4" opacity="0.74" />
+</g>
+<g transform="rotate(168.75)">
+<line x1="0" y1="-26" x2="0" y2="-73.5" stroke="#B58D42" stroke-width="0.65" opacity="0.72" />
+<circle cx="0" cy="-75.5" r="0.85" fill="#D9B568" opacity="0.74" />
+</g>
+<g transform="rotate(191.25)">
+<line x1="0" y1="-26" x2="0" y2="-73.5" stroke="#8D939B" stroke-width="0.65" opacity="0.68" />
+<circle cx="0" cy="-75.5" r="0.85" fill="#B7BDC4" opacity="0.74" />
+</g>
+<g transform="rotate(213.75)">
+<line x1="0" y1="-26" x2="0" y2="-73.5" stroke="#B58D42" stroke-width="0.65" opacity="0.72" />
+<circle cx="0" cy="-75.5" r="0.85" fill="#D9B568" opacity="0.74" />
+</g>
+<g transform="rotate(236.25)">
+<line x1="0" y1="-26" x2="0" y2="-73.5" stroke="#8D939B" stroke-width="0.65" opacity="0.68" />
+<circle cx="0" cy="-75.5" r="0.85" fill="#B7BDC4" opacity="0.74" />
+</g>
+<g transform="rotate(258.75)">
+<line x1="0" y1="-26" x2="0" y2="-73.5" stroke="#B58D42" stroke-width="0.65" opacity="0.72" />
+<circle cx="0" cy="-75.5" r="0.85" fill="#D9B568" opacity="0.74" />
+</g>
+<g transform="rotate(281.25)">
+<line x1="0" y1="-26" x2="0" y2="-73.5" stroke="#8D939B" stroke-width="0.65" opacity="0.68" />
+<circle cx="0" cy="-75.5" r="0.85" fill="#B7BDC4" opacity="0.74" />
+</g>
+<g transform="rotate(303.75)">
+<line x1="0" y1="-26" x2="0" y2="-73.5" stroke="#B58D42" stroke-width="0.65" opacity="0.72" />
+<circle cx="0" cy="-75.5" r="0.85" fill="#D9B568" opacity="0.74" />
+</g>
+<g transform="rotate(326.25)">
+<line x1="0" y1="-26" x2="0" y2="-73.5" stroke="#8D939B" stroke-width="0.65" opacity="0.68" />
+<circle cx="0" cy="-75.5" r="0.85" fill="#B7BDC4" opacity="0.74" />
+</g>
+<g transform="rotate(348.75)">
+<line x1="0" y1="-26" x2="0" y2="-73.5" stroke="#B58D42" stroke-width="0.65" opacity="0.72" />
+<circle cx="0" cy="-75.5" r="0.85" fill="#D9B568" opacity="0.74" />
+</g>
+<g transform="rotate(22.5)">
+<path d="M 0 -24 C -3.8 -34, 3.6 -43, -2.6 -54 C -4.6 -61, 1.8 -68, 0 -75.2 C 3.4 -67, -1.8 -60, 2.8 -53 C 5.8 -42, -1.6 -33, 0 -24 Z" fill="url(#tar-oxidized-silver)" stroke="#130D0A" stroke-width="0.58" stroke-linejoin="round" />
+<path d="M 0 -30 C -1.4 -39, 1.4 -48, -0.8 -58 C -1.4 -64, 0.5 -69, 0 -73" fill="none" stroke="#2D3035" stroke-width="0.45" opacity="0.74" />
+</g>
+<g transform="rotate(67.5)">
+<path d="M 0 -24 C -3.8 -34, 3.6 -43, -2.6 -54 C -4.6 -61, 1.8 -68, 0 -75.2 C 3.4 -67, -1.8 -60, 2.8 -53 C 5.8 -42, -1.6 -33, 0 -24 Z" fill="url(#tar-oxidized-silver)" stroke="#130D0A" stroke-width="0.58" stroke-linejoin="round" />
+<path d="M 0 -30 C -1.4 -39, 1.4 -48, -0.8 -58 C -1.4 -64, 0.5 -69, 0 -73" fill="none" stroke="#2D3035" stroke-width="0.45" opacity="0.74" />
+</g>
+<g transform="rotate(112.5)">
+<path d="M 0 -24 C -3.8 -34, 3.6 -43, -2.6 -54 C -4.6 -61, 1.8 -68, 0 -75.2 C 3.4 -67, -1.8 -60, 2.8 -53 C 5.8 -42, -1.6 -33, 0 -24 Z" fill="url(#tar-oxidized-silver)" stroke="#130D0A" stroke-width="0.58" stroke-linejoin="round" />
+<path d="M 0 -30 C -1.4 -39, 1.4 -48, -0.8 -58 C -1.4 -64, 0.5 -69, 0 -73" fill="none" stroke="#2D3035" stroke-width="0.45" opacity="0.74" />
+</g>
+<g transform="rotate(157.5)">
+<path d="M 0 -24 C -3.8 -34, 3.6 -43, -2.6 -54 C -4.6 -61, 1.8 -68, 0 -75.2 C 3.4 -67, -1.8 -60, 2.8 -53 C 5.8 -42, -1.6 -33, 0 -24 Z" fill="url(#tar-oxidized-silver)" stroke="#130D0A" stroke-width="0.58" stroke-linejoin="round" />
+<path d="M 0 -30 C -1.4 -39, 1.4 -48, -0.8 -58 C -1.4 -64, 0.5 -69, 0 -73" fill="none" stroke="#2D3035" stroke-width="0.45" opacity="0.74" />
+</g>
+<g transform="rotate(202.5)">
+<path d="M 0 -24 C -3.8 -34, 3.6 -43, -2.6 -54 C -4.6 -61, 1.8 -68, 0 -75.2 C 3.4 -67, -1.8 -60, 2.8 -53 C 5.8 -42, -1.6 -33, 0 -24 Z" fill="url(#tar-oxidized-silver)" stroke="#130D0A" stroke-width="0.58" stroke-linejoin="round" />
+<path d="M 0 -30 C -1.4 -39, 1.4 -48, -0.8 -58 C -1.4 -64, 0.5 -69, 0 -73" fill="none" stroke="#2D3035" stroke-width="0.45" opacity="0.74" />
+</g>
+<g transform="rotate(247.5)">
+<path d="M 0 -24 C -3.8 -34, 3.6 -43, -2.6 -54 C -4.6 -61, 1.8 -68, 0 -75.2 C 3.4 -67, -1.8 -60, 2.8 -53 C 5.8 -42, -1.6 -33, 0 -24 Z" fill="url(#tar-oxidized-silver)" stroke="#130D0A" stroke-width="0.58" stroke-linejoin="round" />
+<path d="M 0 -30 C -1.4 -39, 1.4 -48, -0.8 -58 C -1.4 -64, 0.5 -69, 0 -73" fill="none" stroke="#2D3035" stroke-width="0.45" opacity="0.74" />
+</g>
+<g transform="rotate(292.5)">
+<path d="M 0 -24 C -3.8 -34, 3.6 -43, -2.6 -54 C -4.6 -61, 1.8 -68, 0 -75.2 C 3.4 -67, -1.8 -60, 2.8 -53 C 5.8 -42, -1.6 -33, 0 -24 Z" fill="url(#tar-oxidized-silver)" stroke="#130D0A" stroke-width="0.58" stroke-linejoin="round" />
+<path d="M 0 -30 C -1.4 -39, 1.4 -48, -0.8 -58 C -1.4 -64, 0.5 -69, 0 -73" fill="none" stroke="#2D3035" stroke-width="0.45" opacity="0.74" />
+</g>
+<g transform="rotate(337.5)">
+<path d="M 0 -24 C -3.8 -34, 3.6 -43, -2.6 -54 C -4.6 -61, 1.8 -68, 0 -75.2 C 3.4 -67, -1.8 -60, 2.8 -53 C 5.8 -42, -1.6 -33, 0 -24 Z" fill="url(#tar-oxidized-silver)" stroke="#130D0A" stroke-width="0.58" stroke-linejoin="round" />
+<path d="M 0 -30 C -1.4 -39, 1.4 -48, -0.8 -58 C -1.4 -64, 0.5 -69, 0 -73" fill="none" stroke="#2D3035" stroke-width="0.45" opacity="0.74" />
+</g>
+<g transform="rotate(45)">
+<path d="M 0 -23 L -4.2 -46 L 0 -76.5 L 4.2 -46 Z" fill="#120B08" opacity="0.7" transform="translate(0.6, 0.8)" />
+<path d="M 0 -23 L -3.9 -46 L 0 -76.0 Z" fill="url(#tar-brass-bright)" stroke="#24160A" stroke-width="0.42" stroke-linejoin="round" />
+<path d="M 0 -23 L 3.9 -46 L 0 -76.0 Z" fill="url(#tar-brass-dark)" stroke="#24160A" stroke-width="0.42" stroke-linejoin="round" />
+<line x1="0" y1="-34" x2="0" y2="-74" stroke="#F8E2A6" stroke-width="0.48" opacity="0.72" />
+</g>
+<g transform="rotate(135)">
+<path d="M 0 -23 L -4.2 -46 L 0 -76.5 L 4.2 -46 Z" fill="#120B08" opacity="0.7" transform="translate(0.6, 0.8)" />
+<path d="M 0 -23 L -3.9 -46 L 0 -76.0 Z" fill="url(#tar-brass-bright)" stroke="#24160A" stroke-width="0.42" stroke-linejoin="round" />
+<path d="M 0 -23 L 3.9 -46 L 0 -76.0 Z" fill="url(#tar-brass-dark)" stroke="#24160A" stroke-width="0.42" stroke-linejoin="round" />
+<line x1="0" y1="-34" x2="0" y2="-74" stroke="#F8E2A6" stroke-width="0.48" opacity="0.72" />
+</g>
+<g transform="rotate(225)">
+<path d="M 0 -23 L -4.2 -46 L 0 -76.5 L 4.2 -46 Z" fill="#120B08" opacity="0.7" transform="translate(0.6, 0.8)" />
+<path d="M 0 -23 L -3.9 -46 L 0 -76.0 Z" fill="url(#tar-brass-bright)" stroke="#24160A" stroke-width="0.42" stroke-linejoin="round" />
+<path d="M 0 -23 L 3.9 -46 L 0 -76.0 Z" fill="url(#tar-brass-dark)" stroke="#24160A" stroke-width="0.42" stroke-linejoin="round" />
+<line x1="0" y1="-34" x2="0" y2="-74" stroke="#F8E2A6" stroke-width="0.48" opacity="0.72" />
+</g>
+<g transform="rotate(315)">
+<path d="M 0 -23 L -4.2 -46 L 0 -76.5 L 4.2 -46 Z" fill="#120B08" opacity="0.7" transform="translate(0.6, 0.8)" />
+<path d="M 0 -23 L -3.9 -46 L 0 -76.0 Z" fill="url(#tar-brass-bright)" stroke="#24160A" stroke-width="0.42" stroke-linejoin="round" />
+<path d="M 0 -23 L 3.9 -46 L 0 -76.0 Z" fill="url(#tar-brass-dark)" stroke="#24160A" stroke-width="0.42" stroke-linejoin="round" />
+<line x1="0" y1="-34" x2="0" y2="-74" stroke="#F8E2A6" stroke-width="0.48" opacity="0.72" />
+</g>
+<g transform="rotate(0)">
+<path d="M 0 -21 L -5.6 -46 L -2.6 -74 L 0 -92.5 L 2.6 -74 L 5.6 -46 Z" fill="#0D0704" opacity="0.72" transform="translate(0.7, 0.9)" />
+<path d="M 0 -21 L -5.1 -46 L -2.3 -74 L 0 -92.0 Z" fill="url(#tar-brass-bright)" stroke="#221409" stroke-width="0.45" stroke-linejoin="round" />
+<path d="M 0 -21 L 5.1 -46 L 2.3 -74 L 0 -92.0 Z" fill="url(#tar-brass-dark)" stroke="#221409" stroke-width="0.45" stroke-linejoin="round" />
+<path d="M -5.4 -48 L -7.4 -72 L -3.5 -52 Z" fill="url(#tar-oxidized-silver)" stroke="#17110E" stroke-width="0.38" opacity="0.88" />
+<path d="M 5.4 -48 L 7.4 -72 L 3.5 -52 Z" fill="url(#tar-oxidized-silver)" stroke="#17110E" stroke-width="0.38" opacity="0.88" />
+<line x1="0" y1="-26" x2="0" y2="-89" stroke="#FAE6AE" stroke-width="0.58" opacity="0.8" />
+<path d="M -2.6 -56 L 2.6 -56 M -1.8 -66 L 1.8 -66 M -1.2 -76 L 1.2 -76" stroke="#2D1B0B" stroke-width="0.48" opacity="0.62" />
+</g>
+<g transform="rotate(90)">
+<path d="M 0 -21 L -5.6 -46 L -2.6 -74 L 0 -92.5 L 2.6 -74 L 5.6 -46 Z" fill="#0D0704" opacity="0.72" transform="translate(0.7, 0.9)" />
+<path d="M 0 -21 L -5.1 -46 L -2.3 -74 L 0 -92.0 Z" fill="url(#tar-brass-bright)" stroke="#221409" stroke-width="0.45" stroke-linejoin="round" />
+<path d="M 0 -21 L 5.1 -46 L 2.3 -74 L 0 -92.0 Z" fill="url(#tar-brass-dark)" stroke="#221409" stroke-width="0.45" stroke-linejoin="round" />
+<path d="M -5.4 -48 L -7.4 -72 L -3.5 -52 Z" fill="url(#tar-oxidized-silver)" stroke="#17110E" stroke-width="0.38" opacity="0.88" />
+<path d="M 5.4 -48 L 7.4 -72 L 3.5 -52 Z" fill="url(#tar-oxidized-silver)" stroke="#17110E" stroke-width="0.38" opacity="0.88" />
+<line x1="0" y1="-26" x2="0" y2="-89" stroke="#FAE6AE" stroke-width="0.58" opacity="0.8" />
+<path d="M -2.6 -56 L 2.6 -56 M -1.8 -66 L 1.8 -66 M -1.2 -76 L 1.2 -76" stroke="#2D1B0B" stroke-width="0.48" opacity="0.62" />
+</g>
+<g transform="rotate(180)">
+<path d="M 0 -21 L -5.6 -46 L -2.6 -74 L 0 -92.5 L 2.6 -74 L 5.6 -46 Z" fill="#0D0704" opacity="0.72" transform="translate(0.7, 0.9)" />
+<path d="M 0 -21 L -5.1 -46 L -2.3 -74 L 0 -92.0 Z" fill="url(#tar-brass-bright)" stroke="#221409" stroke-width="0.45" stroke-linejoin="round" />
+<path d="M 0 -21 L 5.1 -46 L 2.3 -74 L 0 -92.0 Z" fill="url(#tar-brass-dark)" stroke="#221409" stroke-width="0.45" stroke-linejoin="round" />
+<path d="M -5.4 -48 L -7.4 -72 L -3.5 -52 Z" fill="url(#tar-oxidized-silver)" stroke="#17110E" stroke-width="0.38" opacity="0.88" />
+<path d="M 5.4 -48 L 7.4 -72 L 3.5 -52 Z" fill="url(#tar-oxidized-silver)" stroke="#17110E" stroke-width="0.38" opacity="0.88" />
+<line x1="0" y1="-26" x2="0" y2="-89" stroke="#FAE6AE" stroke-width="0.58" opacity="0.8" />
+<path d="M -2.6 -56 L 2.6 -56 M -1.8 -66 L 1.8 -66 M -1.2 -76 L 1.2 -76" stroke="#2D1B0B" stroke-width="0.48" opacity="0.62" />
+</g>
+<g transform="rotate(270)">
+<path d="M 0 -21 L -5.6 -46 L -2.6 -74 L 0 -92.5 L 2.6 -74 L 5.6 -46 Z" fill="#0D0704" opacity="0.72" transform="translate(0.7, 0.9)" />
+<path d="M 0 -21 L -5.1 -46 L -2.3 -74 L 0 -92.0 Z" fill="url(#tar-brass-bright)" stroke="#221409" stroke-width="0.45" stroke-linejoin="round" />
+<path d="M 0 -21 L 5.1 -46 L 2.3 -74 L 0 -92.0 Z" fill="url(#tar-brass-dark)" stroke="#221409" stroke-width="0.45" stroke-linejoin="round" />
+<path d="M -5.4 -48 L -7.4 -72 L -3.5 -52 Z" fill="url(#tar-oxidized-silver)" stroke="#17110E" stroke-width="0.38" opacity="0.88" />
+<path d="M 5.4 -48 L 7.4 -72 L 3.5 -52 Z" fill="url(#tar-oxidized-silver)" stroke="#17110E" stroke-width="0.38" opacity="0.88" />
+<line x1="0" y1="-26" x2="0" y2="-89" stroke="#FAE6AE" stroke-width="0.58" opacity="0.8" />
+<path d="M -2.6 -56 L 2.6 -56 M -1.8 -66 L 1.8 -66 M -1.2 -76 L 1.2 -76" stroke="#2D1B0B" stroke-width="0.48" opacity="0.62" />
+</g>
+<circle cx="61.5" cy="0" r="0.72" fill="#DFBD70" opacity="0.64" />
+<circle cx="64.24" cy="12.78" r="0.72" fill="#A9B0B8" opacity="0.64" />
+<circle cx="56.82" cy="23.54" r="0.72" fill="#DFBD70" opacity="0.64" />
+<circle cx="54.46" cy="36.39" r="0.72" fill="#A9B0B8" opacity="0.64" />
+<circle cx="43.49" cy="43.49" r="0.72" fill="#DFBD70" opacity="0.64" />
+<circle cx="36.39" cy="54.46" r="0.72" fill="#A9B0B8" opacity="0.64" />
+<circle cx="23.54" cy="56.82" r="0.72" fill="#DFBD70" opacity="0.64" />
+<circle cx="12.78" cy="64.24" r="0.72" fill="#A9B0B8" opacity="0.64" />
+<circle cx="0" cy="61.5" r="0.72" fill="#DFBD70" opacity="0.64" />
+<circle cx="-12.78" cy="64.24" r="0.72" fill="#A9B0B8" opacity="0.64" />
+<circle cx="-23.54" cy="56.82" r="0.72" fill="#DFBD70" opacity="0.64" />
+<circle cx="-36.39" cy="54.46" r="0.72" fill="#A9B0B8" opacity="0.64" />
+<circle cx="-43.49" cy="43.49" r="0.72" fill="#DFBD70" opacity="0.64" />
+<circle cx="-54.46" cy="36.39" r="0.72" fill="#A9B0B8" opacity="0.64" />
+<circle cx="-56.82" cy="23.54" r="0.72" fill="#DFBD70" opacity="0.64" />
+<circle cx="-64.24" cy="12.78" r="0.72" fill="#A9B0B8" opacity="0.64" />
+<circle cx="-61.5" cy="0" r="0.72" fill="#DFBD70" opacity="0.64" />
+<circle cx="-64.24" cy="-12.78" r="0.72" fill="#A9B0B8" opacity="0.64" />
+<circle cx="-56.82" cy="-23.54" r="0.72" fill="#DFBD70" opacity="0.64" />
+<circle cx="-54.46" cy="-36.39" r="0.72" fill="#A9B0B8" opacity="0.64" />
+<circle cx="-43.49" cy="-43.49" r="0.72" fill="#DFBD70" opacity="0.64" />
+<circle cx="-36.39" cy="-54.46" r="0.72" fill="#A9B0B8" opacity="0.64" />
+<circle cx="-23.54" cy="-56.82" r="0.72" fill="#DFBD70" opacity="0.64" />
+<circle cx="-12.78" cy="-64.24" r="0.72" fill="#A9B0B8" opacity="0.64" />
+<circle cx="0" cy="-61.5" r="0.72" fill="#DFBD70" opacity="0.64" />
+<circle cx="12.78" cy="-64.24" r="0.72" fill="#A9B0B8" opacity="0.64" />
+<circle cx="23.54" cy="-56.82" r="0.72" fill="#DFBD70" opacity="0.64" />
+<circle cx="36.39" cy="-54.46" r="0.72" fill="#A9B0B8" opacity="0.64" />
+<circle cx="43.49" cy="-43.49" r="0.72" fill="#DFBD70" opacity="0.64" />
+<circle cx="54.46" cy="-36.39" r="0.72" fill="#A9B0B8" opacity="0.64" />
+<circle cx="56.82" cy="-23.54" r="0.72" fill="#DFBD70" opacity="0.64" />
+<circle cx="64.24" cy="-12.78" r="0.72" fill="#A9B0B8" opacity="0.64" />
+</g>
+<circle cx="0" cy="0" r="53.5" fill="none" stroke="#120B07" stroke-width="2.0" opacity="0.85" />
+<circle cx="0" cy="0" r="53.2" fill="none" stroke="url(#tar-brass-bright)" stroke-width="0.85" opacity="0.82" />
+<circle cx="0" cy="0" r="49.8" fill="none" stroke="url(#tar-oxidized-silver)" stroke-width="0.65" opacity="0.72" />
+<circle cx="0" cy="0" r="49.2" fill="url(#tar-rr-contact-well)" />
+<circle cx="0" cy="0" r="97.8" fill="none" stroke="#080301" stroke-width="7.2" opacity="0.76" transform="translate(2.4, 2.8)" filter="url(#tar-soft-shadow-blur)" />
+<circle cx="0" cy="0" r="95.4" fill="none" stroke="#855838" stroke-width="0.85" opacity="0.34" transform="translate(-0.7, -0.7)" />
+</g>
+<circle cx="0" cy="0" r="96.1" fill="none" stroke="#140A05" stroke-width="1.8" />
+<circle cx="0" cy="0" r="95.6" fill="none" stroke="url(#tar-brass-ring)" stroke-width="1.2" opacity="0.92" />
+<g>
+<circle cx="0" cy="0" r="132.6" fill="none" stroke="#140905" stroke-width="2.4" opacity="0.92" />
+<path d="M -132.5 0 A 132.5 132.5 0 1 0 132.5 0 A 132.5 132.5 0 1 0 -132.5 0 Z M -96.5 0 A 96.5 96.5 0 1 1 96.5 0 A 96.5 96.5 0 1 1 -96.5 0 Z" fill="url(#tar-saddle-leather)" fill-rule="evenodd" />
+<path d="M -132.5 0 A 132.5 132.5 0 1 0 132.5 0 A 132.5 132.5 0 1 0 -132.5 0 Z M -96.5 0 A 96.5 96.5 0 1 1 96.5 0 A 96.5 96.5 0 1 1 -96.5 0 Z" fill="#4A2C1A" fill-rule="evenodd" filter="url(#tar-leather-grain)" opacity="0.44" />
+<circle cx="0" cy="0" r="131.6" fill="none" stroke="url(#tar-leather-bevel)" stroke-width="1.5" opacity="0.72" />
+<circle cx="0" cy="0" r="97.2" fill="none" stroke="url(#tar-leather-bevel-inv)" stroke-width="1.4" opacity="0.76" />
+<circle cx="0" cy="0" r="105.6" fill="none" stroke="#1B0C06" stroke-width="1.65" opacity="0.86" />
+<circle cx="0" cy="0" r="104.8" fill="none" stroke="#784D30" stroke-width="0.6" opacity="0.46" />
+<circle cx="0" cy="0" r="122.4" fill="none" stroke="#1B0C06" stroke-width="1.65" opacity="0.86" />
+<circle cx="0" cy="0" r="121.6" fill="none" stroke="#784D30" stroke-width="0.6" opacity="0.46" />
+<g transform="rotate(15) translate(0, -114.0)">
+<path d="M 0 -5.2 L 4.6 0 L 0 5.2 L -4.6 0 Z" fill="#1C0E07" stroke="#71472B" stroke-width="0.5" stroke-opacity="0.58" />
+<path d="M 0 -2.4 L 2.2 0 L 0 2.4 L -2.2 0 Z" fill="#5A3620" stroke="#170B05" stroke-width="0.42" />
+</g>
+<g transform="rotate(30) translate(0, -114.0)">
+<path d="M 0 -5.2 L 4.6 0 L 0 5.2 L -4.6 0 Z" fill="#1C0E07" stroke="#71472B" stroke-width="0.5" stroke-opacity="0.58" />
+<path d="M 0 -2.4 L 2.2 0 L 0 2.4 L -2.2 0 Z" fill="#5A3620" stroke="#170B05" stroke-width="0.42" />
+</g>
+<g transform="rotate(45) translate(0, -114.0)">
+<path d="M 0 -5.6 L 2.2 -3.4 L 3.8 -3.4 L 3.8 -1.8 L 6.0 0 L 3.8 1.8 L 3.8 3.4 L 2.2 3.4 L 0 5.6 L -2.2 3.4 L -3.8 3.4 L -3.8 1.8 L -6.0 0 L -3.8 -1.8 L -3.8 -3.4 L -2.2 -3.4 Z" fill="#1D0E07" stroke="#73482B" stroke-width="0.52" stroke-opacity="0.62" />
+<circle cx="0" cy="0" r="1.35" fill="#7D5234" stroke="#180B05" stroke-width="0.45" />
+</g>
+<g transform="rotate(60) translate(0, -114.0)">
+<path d="M 0 -5.2 L 4.6 0 L 0 5.2 L -4.6 0 Z" fill="#1C0E07" stroke="#71472B" stroke-width="0.5" stroke-opacity="0.58" />
+<path d="M 0 -2.4 L 2.2 0 L 0 2.4 L -2.2 0 Z" fill="#5A3620" stroke="#170B05" stroke-width="0.42" />
+</g>
+<g transform="rotate(75) translate(0, -114.0)">
+<path d="M 0 -5.2 L 4.6 0 L 0 5.2 L -4.6 0 Z" fill="#1C0E07" stroke="#71472B" stroke-width="0.5" stroke-opacity="0.58" />
+<path d="M 0 -2.4 L 2.2 0 L 0 2.4 L -2.2 0 Z" fill="#5A3620" stroke="#170B05" stroke-width="0.42" />
+</g>
+<g transform="rotate(105) translate(0, -114.0)">
+<path d="M 0 -5.2 L 4.6 0 L 0 5.2 L -4.6 0 Z" fill="#1C0E07" stroke="#71472B" stroke-width="0.5" stroke-opacity="0.58" />
+<path d="M 0 -2.4 L 2.2 0 L 0 2.4 L -2.2 0 Z" fill="#5A3620" stroke="#170B05" stroke-width="0.42" />
+</g>
+<g transform="rotate(120) translate(0, -114.0)">
+<path d="M 0 -5.2 L 4.6 0 L 0 5.2 L -4.6 0 Z" fill="#1C0E07" stroke="#71472B" stroke-width="0.5" stroke-opacity="0.58" />
+<path d="M 0 -2.4 L 2.2 0 L 0 2.4 L -2.2 0 Z" fill="#5A3620" stroke="#170B05" stroke-width="0.42" />
+</g>
+<g transform="rotate(135) translate(0, -114.0)">
+<path d="M 0 -5.6 L 2.2 -3.4 L 3.8 -3.4 L 3.8 -1.8 L 6.0 0 L 3.8 1.8 L 3.8 3.4 L 2.2 3.4 L 0 5.6 L -2.2 3.4 L -3.8 3.4 L -3.8 1.8 L -6.0 0 L -3.8 -1.8 L -3.8 -3.4 L -2.2 -3.4 Z" fill="#1D0E07" stroke="#73482B" stroke-width="0.52" stroke-opacity="0.62" />
+<circle cx="0" cy="0" r="1.35" fill="#7D5234" stroke="#180B05" stroke-width="0.45" />
+</g>
+<g transform="rotate(150) translate(0, -114.0)">
+<path d="M 0 -5.2 L 4.6 0 L 0 5.2 L -4.6 0 Z" fill="#1C0E07" stroke="#71472B" stroke-width="0.5" stroke-opacity="0.58" />
+<path d="M 0 -2.4 L 2.2 0 L 0 2.4 L -2.2 0 Z" fill="#5A3620" stroke="#170B05" stroke-width="0.42" />
+</g>
+<g transform="rotate(165) translate(0, -114.0)">
+<path d="M 0 -5.2 L 4.6 0 L 0 5.2 L -4.6 0 Z" fill="#1C0E07" stroke="#71472B" stroke-width="0.5" stroke-opacity="0.58" />
+<path d="M 0 -2.4 L 2.2 0 L 0 2.4 L -2.2 0 Z" fill="#5A3620" stroke="#170B05" stroke-width="0.42" />
+</g>
+<g transform="rotate(195) translate(0, -114.0)">
+<path d="M 0 -5.2 L 4.6 0 L 0 5.2 L -4.6 0 Z" fill="#1C0E07" stroke="#71472B" stroke-width="0.5" stroke-opacity="0.58" />
+<path d="M 0 -2.4 L 2.2 0 L 0 2.4 L -2.2 0 Z" fill="#5A3620" stroke="#170B05" stroke-width="0.42" />
+</g>
+<g transform="rotate(210) translate(0, -114.0)">
+<path d="M 0 -5.2 L 4.6 0 L 0 5.2 L -4.6 0 Z" fill="#1C0E07" stroke="#71472B" stroke-width="0.5" stroke-opacity="0.58" />
+<path d="M 0 -2.4 L 2.2 0 L 0 2.4 L -2.2 0 Z" fill="#5A3620" stroke="#170B05" stroke-width="0.42" />
+</g>
+<g transform="rotate(225) translate(0, -114.0)">
+<path d="M 0 -5.6 L 2.2 -3.4 L 3.8 -3.4 L 3.8 -1.8 L 6.0 0 L 3.8 1.8 L 3.8 3.4 L 2.2 3.4 L 0 5.6 L -2.2 3.4 L -3.8 3.4 L -3.8 1.8 L -6.0 0 L -3.8 -1.8 L -3.8 -3.4 L -2.2 -3.4 Z" fill="#1D0E07" stroke="#73482B" stroke-width="0.52" stroke-opacity="0.62" />
+<circle cx="0" cy="0" r="1.35" fill="#7D5234" stroke="#180B05" stroke-width="0.45" />
+</g>
+<g transform="rotate(240) translate(0, -114.0)">
+<path d="M 0 -5.2 L 4.6 0 L 0 5.2 L -4.6 0 Z" fill="#1C0E07" stroke="#71472B" stroke-width="0.5" stroke-opacity="0.58" />
+<path d="M 0 -2.4 L 2.2 0 L 0 2.4 L -2.2 0 Z" fill="#5A3620" stroke="#170B05" stroke-width="0.42" />
+</g>
+<g transform="rotate(255) translate(0, -114.0)">
+<path d="M 0 -5.2 L 4.6 0 L 0 5.2 L -4.6 0 Z" fill="#1C0E07" stroke="#71472B" stroke-width="0.5" stroke-opacity="0.58" />
+<path d="M 0 -2.4 L 2.2 0 L 0 2.4 L -2.2 0 Z" fill="#5A3620" stroke="#170B05" stroke-width="0.42" />
+</g>
+<g transform="rotate(285) translate(0, -114.0)">
+<path d="M 0 -5.2 L 4.6 0 L 0 5.2 L -4.6 0 Z" fill="#1C0E07" stroke="#71472B" stroke-width="0.5" stroke-opacity="0.58" />
+<path d="M 0 -2.4 L 2.2 0 L 0 2.4 L -2.2 0 Z" fill="#5A3620" stroke="#170B05" stroke-width="0.42" />
+</g>
+<g transform="rotate(300) translate(0, -114.0)">
+<path d="M 0 -5.2 L 4.6 0 L 0 5.2 L -4.6 0 Z" fill="#1C0E07" stroke="#71472B" stroke-width="0.5" stroke-opacity="0.58" />
+<path d="M 0 -2.4 L 2.2 0 L 0 2.4 L -2.2 0 Z" fill="#5A3620" stroke="#170B05" stroke-width="0.42" />
+</g>
+<g transform="rotate(315) translate(0, -114.0)">
+<path d="M 0 -5.6 L 2.2 -3.4 L 3.8 -3.4 L 3.8 -1.8 L 6.0 0 L 3.8 1.8 L 3.8 3.4 L 2.2 3.4 L 0 5.6 L -2.2 3.4 L -3.8 3.4 L -3.8 1.8 L -6.0 0 L -3.8 -1.8 L -3.8 -3.4 L -2.2 -3.4 Z" fill="#1D0E07" stroke="#73482B" stroke-width="0.52" stroke-opacity="0.62" />
+<circle cx="0" cy="0" r="1.35" fill="#7D5234" stroke="#180B05" stroke-width="0.45" />
+</g>
+<g transform="rotate(330) translate(0, -114.0)">
+<path d="M 0 -5.2 L 4.6 0 L 0 5.2 L -4.6 0 Z" fill="#1C0E07" stroke="#71472B" stroke-width="0.5" stroke-opacity="0.58" />
+<path d="M 0 -2.4 L 2.2 0 L 0 2.4 L -2.2 0 Z" fill="#5A3620" stroke="#170B05" stroke-width="0.42" />
+</g>
+<g transform="rotate(345) translate(0, -114.0)">
+<path d="M 0 -5.2 L 4.6 0 L 0 5.2 L -4.6 0 Z" fill="#1C0E07" stroke="#71472B" stroke-width="0.5" stroke-opacity="0.58" />
+<path d="M 0 -2.4 L 2.2 0 L 0 2.4 L -2.2 0 Z" fill="#5A3620" stroke="#170B05" stroke-width="0.42" />
+</g>
+<g transform="rotate(0) translate(0, -114.0)">
+<circle cx="0.6" cy="0.8" r="4.6" fill="#100703" opacity="0.72" />
+<circle cx="0" cy="0" r="4.4" fill="url(#tar-oxidized-silver)" stroke="#1A0E08" stroke-width="0.75" />
+<circle cx="0" cy="0" r="2.65" fill="url(#tar-brass-bright)" stroke="#28180A" stroke-width="0.5" />
+<circle cx="-0.65" cy="-0.65" r="0.85" fill="#FFF0C4" opacity="0.78" />
+</g>
+<g transform="rotate(90) translate(0, -114.0)">
+<circle cx="0.6" cy="0.8" r="4.6" fill="#100703" opacity="0.72" />
+<circle cx="0" cy="0" r="4.4" fill="url(#tar-oxidized-silver)" stroke="#1A0E08" stroke-width="0.75" />
+<circle cx="0" cy="0" r="2.65" fill="url(#tar-brass-bright)" stroke="#28180A" stroke-width="0.5" />
+<circle cx="-0.65" cy="-0.65" r="0.85" fill="#FFF0C4" opacity="0.78" />
+</g>
+<g transform="rotate(180) translate(0, -114.0)">
+<circle cx="0.6" cy="0.8" r="4.6" fill="#100703" opacity="0.72" />
+<circle cx="0" cy="0" r="4.4" fill="url(#tar-oxidized-silver)" stroke="#1A0E08" stroke-width="0.75" />
+<circle cx="0" cy="0" r="2.65" fill="url(#tar-brass-bright)" stroke="#28180A" stroke-width="0.5" />
+<circle cx="-0.65" cy="-0.65" r="0.85" fill="#FFF0C4" opacity="0.78" />
+</g>
+<g transform="rotate(270) translate(0, -114.0)">
+<circle cx="0.6" cy="0.8" r="4.6" fill="#100703" opacity="0.72" />
+<circle cx="0" cy="0" r="4.4" fill="url(#tar-oxidized-silver)" stroke="#1A0E08" stroke-width="0.75" />
+<circle cx="0" cy="0" r="2.65" fill="url(#tar-brass-bright)" stroke="#28180A" stroke-width="0.5" />
+<circle cx="-0.65" cy="-0.65" r="0.85" fill="#FFF0C4" opacity="0.78" />
+</g>
+<g transform="translate(127, 0) rotate(97)">
+<rect x="-3.25" y="-1.13" width="6.5" height="2.25" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.7" y="-0.78" width="5.4" height="1.55" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.73" y1="-0.35" x2="1.73" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(126.07, 15.31) rotate(103.92)">
+<rect x="-3.25" y="-1.13" width="6.5" height="2.25" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.7" y="-0.78" width="5.4" height="1.55" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.73" y1="-0.35" x2="1.73" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(123.31, 30.39) rotate(110.85)">
+<rect x="-3.25" y="-1.13" width="6.5" height="2.25" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.7" y="-0.78" width="5.4" height="1.55" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.73" y1="-0.35" x2="1.73" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(118.75, 45.03) rotate(117.77)">
+<rect x="-3.25" y="-1.13" width="6.5" height="2.25" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.7" y="-0.78" width="5.4" height="1.55" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.73" y1="-0.35" x2="1.73" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(112.45, 59.02) rotate(124.69)">
+<rect x="-3.25" y="-1.13" width="6.5" height="2.25" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.7" y="-0.78" width="5.4" height="1.55" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.73" y1="-0.35" x2="1.73" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(104.52, 72.14) rotate(131.62)">
+<rect x="-3.25" y="-1.13" width="6.5" height="2.25" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.7" y="-0.78" width="5.4" height="1.55" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.73" y1="-0.35" x2="1.73" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(95.06, 84.22) rotate(138.54)">
+<rect x="-3.25" y="-1.13" width="6.5" height="2.25" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.7" y="-0.78" width="5.4" height="1.55" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.73" y1="-0.35" x2="1.73" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(84.22, 95.06) rotate(145.46)">
+<rect x="-3.25" y="-1.13" width="6.5" height="2.25" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.7" y="-0.78" width="5.4" height="1.55" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.73" y1="-0.35" x2="1.73" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(72.14, 104.52) rotate(152.38)">
+<rect x="-3.25" y="-1.13" width="6.5" height="2.25" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.7" y="-0.78" width="5.4" height="1.55" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.73" y1="-0.35" x2="1.73" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(59.02, 112.45) rotate(159.31)">
+<rect x="-3.25" y="-1.13" width="6.5" height="2.25" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.7" y="-0.78" width="5.4" height="1.55" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.73" y1="-0.35" x2="1.73" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(45.03, 118.75) rotate(166.23)">
+<rect x="-3.25" y="-1.13" width="6.5" height="2.25" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.7" y="-0.78" width="5.4" height="1.55" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.73" y1="-0.35" x2="1.73" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(30.39, 123.31) rotate(173.15)">
+<rect x="-3.25" y="-1.13" width="6.5" height="2.25" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.7" y="-0.78" width="5.4" height="1.55" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.73" y1="-0.35" x2="1.73" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(15.31, 126.07) rotate(180.08)">
+<rect x="-3.25" y="-1.13" width="6.5" height="2.25" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.7" y="-0.78" width="5.4" height="1.55" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.73" y1="-0.35" x2="1.73" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(0, 127) rotate(187)">
+<rect x="-3.25" y="-1.13" width="6.5" height="2.25" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.7" y="-0.78" width="5.4" height="1.55" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.73" y1="-0.35" x2="1.73" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(-15.31, 126.07) rotate(193.92)">
+<rect x="-3.25" y="-1.13" width="6.5" height="2.25" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.7" y="-0.78" width="5.4" height="1.55" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.73" y1="-0.35" x2="1.73" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(-30.39, 123.31) rotate(200.85)">
+<rect x="-3.25" y="-1.13" width="6.5" height="2.25" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.7" y="-0.78" width="5.4" height="1.55" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.73" y1="-0.35" x2="1.73" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(-45.03, 118.75) rotate(207.77)">
+<rect x="-3.25" y="-1.13" width="6.5" height="2.25" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.7" y="-0.78" width="5.4" height="1.55" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.73" y1="-0.35" x2="1.73" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(-59.02, 112.45) rotate(214.69)">
+<rect x="-3.25" y="-1.13" width="6.5" height="2.25" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.7" y="-0.78" width="5.4" height="1.55" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.73" y1="-0.35" x2="1.73" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(-72.14, 104.52) rotate(221.62)">
+<rect x="-3.25" y="-1.13" width="6.5" height="2.25" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.7" y="-0.78" width="5.4" height="1.55" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.73" y1="-0.35" x2="1.73" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(-84.22, 95.06) rotate(228.54)">
+<rect x="-3.25" y="-1.13" width="6.5" height="2.25" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.7" y="-0.78" width="5.4" height="1.55" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.73" y1="-0.35" x2="1.73" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(-95.06, 84.22) rotate(235.46)">
+<rect x="-3.25" y="-1.13" width="6.5" height="2.25" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.7" y="-0.78" width="5.4" height="1.55" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.73" y1="-0.35" x2="1.73" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(-104.52, 72.14) rotate(242.38)">
+<rect x="-3.25" y="-1.13" width="6.5" height="2.25" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.7" y="-0.78" width="5.4" height="1.55" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.73" y1="-0.35" x2="1.73" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(-112.45, 59.02) rotate(249.31)">
+<rect x="-3.25" y="-1.13" width="6.5" height="2.25" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.7" y="-0.78" width="5.4" height="1.55" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.73" y1="-0.35" x2="1.73" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(-118.75, 45.03) rotate(256.23)">
+<rect x="-3.25" y="-1.13" width="6.5" height="2.25" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.7" y="-0.78" width="5.4" height="1.55" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.73" y1="-0.35" x2="1.73" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(-123.31, 30.39) rotate(263.15)">
+<rect x="-3.25" y="-1.13" width="6.5" height="2.25" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.7" y="-0.78" width="5.4" height="1.55" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.73" y1="-0.35" x2="1.73" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(-126.07, 15.31) rotate(270.08)">
+<rect x="-3.25" y="-1.13" width="6.5" height="2.25" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.7" y="-0.78" width="5.4" height="1.55" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.73" y1="-0.35" x2="1.73" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(-127, 0) rotate(277)">
+<rect x="-3.25" y="-1.13" width="6.5" height="2.25" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.7" y="-0.78" width="5.4" height="1.55" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.73" y1="-0.35" x2="1.73" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(-126.07, -15.31) rotate(283.92)">
+<rect x="-3.25" y="-1.13" width="6.5" height="2.25" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.7" y="-0.78" width="5.4" height="1.55" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.73" y1="-0.35" x2="1.73" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(-123.31, -30.39) rotate(290.85)">
+<rect x="-3.25" y="-1.13" width="6.5" height="2.25" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.7" y="-0.78" width="5.4" height="1.55" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.73" y1="-0.35" x2="1.73" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(-118.75, -45.03) rotate(297.77)">
+<rect x="-3.25" y="-1.13" width="6.5" height="2.25" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.7" y="-0.78" width="5.4" height="1.55" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.73" y1="-0.35" x2="1.73" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(-112.45, -59.02) rotate(304.69)">
+<rect x="-3.25" y="-1.13" width="6.5" height="2.25" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.7" y="-0.78" width="5.4" height="1.55" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.73" y1="-0.35" x2="1.73" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(-104.52, -72.14) rotate(311.62)">
+<rect x="-3.25" y="-1.13" width="6.5" height="2.25" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.7" y="-0.78" width="5.4" height="1.55" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.73" y1="-0.35" x2="1.73" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(-95.06, -84.22) rotate(318.54)">
+<rect x="-3.25" y="-1.13" width="6.5" height="2.25" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.7" y="-0.78" width="5.4" height="1.55" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.73" y1="-0.35" x2="1.73" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(-84.22, -95.06) rotate(325.46)">
+<rect x="-3.25" y="-1.13" width="6.5" height="2.25" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.7" y="-0.78" width="5.4" height="1.55" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.73" y1="-0.35" x2="1.73" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(-72.14, -104.52) rotate(332.38)">
+<rect x="-3.25" y="-1.13" width="6.5" height="2.25" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.7" y="-0.78" width="5.4" height="1.55" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.73" y1="-0.35" x2="1.73" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(-59.02, -112.45) rotate(339.31)">
+<rect x="-3.25" y="-1.13" width="6.5" height="2.25" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.7" y="-0.78" width="5.4" height="1.55" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.73" y1="-0.35" x2="1.73" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(-45.03, -118.75) rotate(346.23)">
+<rect x="-3.25" y="-1.13" width="6.5" height="2.25" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.7" y="-0.78" width="5.4" height="1.55" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.73" y1="-0.35" x2="1.73" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(-30.39, -123.31) rotate(353.15)">
+<rect x="-3.25" y="-1.13" width="6.5" height="2.25" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.7" y="-0.78" width="5.4" height="1.55" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.73" y1="-0.35" x2="1.73" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(-15.31, -126.07) rotate(360.08)">
+<rect x="-3.25" y="-1.13" width="6.5" height="2.25" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.7" y="-0.78" width="5.4" height="1.55" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.73" y1="-0.35" x2="1.73" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(0, -127) rotate(367)">
+<rect x="-3.25" y="-1.13" width="6.5" height="2.25" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.7" y="-0.78" width="5.4" height="1.55" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.73" y1="-0.35" x2="1.73" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(15.31, -126.07) rotate(373.92)">
+<rect x="-3.25" y="-1.13" width="6.5" height="2.25" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.7" y="-0.78" width="5.4" height="1.55" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.73" y1="-0.35" x2="1.73" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(30.39, -123.31) rotate(380.85)">
+<rect x="-3.25" y="-1.13" width="6.5" height="2.25" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.7" y="-0.78" width="5.4" height="1.55" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.73" y1="-0.35" x2="1.73" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(45.03, -118.75) rotate(387.77)">
+<rect x="-3.25" y="-1.13" width="6.5" height="2.25" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.7" y="-0.78" width="5.4" height="1.55" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.73" y1="-0.35" x2="1.73" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(59.02, -112.45) rotate(394.69)">
+<rect x="-3.25" y="-1.13" width="6.5" height="2.25" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.7" y="-0.78" width="5.4" height="1.55" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.73" y1="-0.35" x2="1.73" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(72.14, -104.52) rotate(401.62)">
+<rect x="-3.25" y="-1.13" width="6.5" height="2.25" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.7" y="-0.78" width="5.4" height="1.55" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.73" y1="-0.35" x2="1.73" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(84.22, -95.06) rotate(408.54)">
+<rect x="-3.25" y="-1.13" width="6.5" height="2.25" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.7" y="-0.78" width="5.4" height="1.55" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.73" y1="-0.35" x2="1.73" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(95.06, -84.22) rotate(415.46)">
+<rect x="-3.25" y="-1.13" width="6.5" height="2.25" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.7" y="-0.78" width="5.4" height="1.55" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.73" y1="-0.35" x2="1.73" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(104.52, -72.14) rotate(422.38)">
+<rect x="-3.25" y="-1.13" width="6.5" height="2.25" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.7" y="-0.78" width="5.4" height="1.55" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.73" y1="-0.35" x2="1.73" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(112.45, -59.02) rotate(429.31)">
+<rect x="-3.25" y="-1.13" width="6.5" height="2.25" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.7" y="-0.78" width="5.4" height="1.55" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.73" y1="-0.35" x2="1.73" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(118.75, -45.03) rotate(436.23)">
+<rect x="-3.25" y="-1.13" width="6.5" height="2.25" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.7" y="-0.78" width="5.4" height="1.55" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.73" y1="-0.35" x2="1.73" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(123.31, -30.39) rotate(443.15)">
+<rect x="-3.25" y="-1.13" width="6.5" height="2.25" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.7" y="-0.78" width="5.4" height="1.55" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.73" y1="-0.35" x2="1.73" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(126.07, -15.31) rotate(450.08)">
+<rect x="-3.25" y="-1.13" width="6.5" height="2.25" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.7" y="-0.78" width="5.4" height="1.55" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.73" y1="-0.35" x2="1.73" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(101.4, 0) rotate(83)">
+<rect x="-3" y="-1.07" width="6" height="2.15" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.45" y="-0.72" width="4.9" height="1.45" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.57" y1="-0.35" x2="1.57" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(100.15, 15.86) rotate(92)">
+<rect x="-3" y="-1.07" width="6" height="2.15" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.45" y="-0.72" width="4.9" height="1.45" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.57" y1="-0.35" x2="1.57" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(96.44, 31.33) rotate(101)">
+<rect x="-3" y="-1.07" width="6" height="2.15" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.45" y="-0.72" width="4.9" height="1.45" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.57" y1="-0.35" x2="1.57" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(90.35, 46.03) rotate(110)">
+<rect x="-3" y="-1.07" width="6" height="2.15" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.45" y="-0.72" width="4.9" height="1.45" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.57" y1="-0.35" x2="1.57" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(82.03, 59.6) rotate(119)">
+<rect x="-3" y="-1.07" width="6" height="2.15" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.45" y="-0.72" width="4.9" height="1.45" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.57" y1="-0.35" x2="1.57" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(71.7, 71.7) rotate(128)">
+<rect x="-3" y="-1.07" width="6" height="2.15" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.45" y="-0.72" width="4.9" height="1.45" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.57" y1="-0.35" x2="1.57" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(59.6, 82.03) rotate(137)">
+<rect x="-3" y="-1.07" width="6" height="2.15" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.45" y="-0.72" width="4.9" height="1.45" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.57" y1="-0.35" x2="1.57" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(46.03, 90.35) rotate(146)">
+<rect x="-3" y="-1.07" width="6" height="2.15" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.45" y="-0.72" width="4.9" height="1.45" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.57" y1="-0.35" x2="1.57" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(31.33, 96.44) rotate(155)">
+<rect x="-3" y="-1.07" width="6" height="2.15" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.45" y="-0.72" width="4.9" height="1.45" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.57" y1="-0.35" x2="1.57" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(15.86, 100.15) rotate(164)">
+<rect x="-3" y="-1.07" width="6" height="2.15" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.45" y="-0.72" width="4.9" height="1.45" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.57" y1="-0.35" x2="1.57" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(0, 101.4) rotate(173)">
+<rect x="-3" y="-1.07" width="6" height="2.15" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.45" y="-0.72" width="4.9" height="1.45" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.57" y1="-0.35" x2="1.57" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(-15.86, 100.15) rotate(182)">
+<rect x="-3" y="-1.07" width="6" height="2.15" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.45" y="-0.72" width="4.9" height="1.45" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.57" y1="-0.35" x2="1.57" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(-31.33, 96.44) rotate(191)">
+<rect x="-3" y="-1.07" width="6" height="2.15" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.45" y="-0.72" width="4.9" height="1.45" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.57" y1="-0.35" x2="1.57" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(-46.03, 90.35) rotate(200)">
+<rect x="-3" y="-1.07" width="6" height="2.15" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.45" y="-0.72" width="4.9" height="1.45" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.57" y1="-0.35" x2="1.57" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(-59.6, 82.03) rotate(209)">
+<rect x="-3" y="-1.07" width="6" height="2.15" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.45" y="-0.72" width="4.9" height="1.45" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.57" y1="-0.35" x2="1.57" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(-71.7, 71.7) rotate(218)">
+<rect x="-3" y="-1.07" width="6" height="2.15" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.45" y="-0.72" width="4.9" height="1.45" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.57" y1="-0.35" x2="1.57" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(-82.03, 59.6) rotate(227)">
+<rect x="-3" y="-1.07" width="6" height="2.15" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.45" y="-0.72" width="4.9" height="1.45" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.57" y1="-0.35" x2="1.57" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(-90.35, 46.03) rotate(236)">
+<rect x="-3" y="-1.07" width="6" height="2.15" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.45" y="-0.72" width="4.9" height="1.45" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.57" y1="-0.35" x2="1.57" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(-96.44, 31.33) rotate(245)">
+<rect x="-3" y="-1.07" width="6" height="2.15" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.45" y="-0.72" width="4.9" height="1.45" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.57" y1="-0.35" x2="1.57" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(-100.15, 15.86) rotate(254)">
+<rect x="-3" y="-1.07" width="6" height="2.15" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.45" y="-0.72" width="4.9" height="1.45" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.57" y1="-0.35" x2="1.57" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(-101.4, 0) rotate(263)">
+<rect x="-3" y="-1.07" width="6" height="2.15" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.45" y="-0.72" width="4.9" height="1.45" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.57" y1="-0.35" x2="1.57" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(-100.15, -15.86) rotate(272)">
+<rect x="-3" y="-1.07" width="6" height="2.15" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.45" y="-0.72" width="4.9" height="1.45" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.57" y1="-0.35" x2="1.57" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(-96.44, -31.33) rotate(281)">
+<rect x="-3" y="-1.07" width="6" height="2.15" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.45" y="-0.72" width="4.9" height="1.45" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.57" y1="-0.35" x2="1.57" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(-90.35, -46.03) rotate(290)">
+<rect x="-3" y="-1.07" width="6" height="2.15" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.45" y="-0.72" width="4.9" height="1.45" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.57" y1="-0.35" x2="1.57" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(-82.03, -59.6) rotate(299)">
+<rect x="-3" y="-1.07" width="6" height="2.15" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.45" y="-0.72" width="4.9" height="1.45" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.57" y1="-0.35" x2="1.57" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(-71.7, -71.7) rotate(308)">
+<rect x="-3" y="-1.07" width="6" height="2.15" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.45" y="-0.72" width="4.9" height="1.45" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.57" y1="-0.35" x2="1.57" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(-59.6, -82.03) rotate(317)">
+<rect x="-3" y="-1.07" width="6" height="2.15" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.45" y="-0.72" width="4.9" height="1.45" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.57" y1="-0.35" x2="1.57" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(-46.03, -90.35) rotate(326)">
+<rect x="-3" y="-1.07" width="6" height="2.15" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.45" y="-0.72" width="4.9" height="1.45" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.57" y1="-0.35" x2="1.57" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(-31.33, -96.44) rotate(335)">
+<rect x="-3" y="-1.07" width="6" height="2.15" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.45" y="-0.72" width="4.9" height="1.45" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.57" y1="-0.35" x2="1.57" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(-15.86, -100.15) rotate(344)">
+<rect x="-3" y="-1.07" width="6" height="2.15" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.45" y="-0.72" width="4.9" height="1.45" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.57" y1="-0.35" x2="1.57" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(0, -101.4) rotate(353)">
+<rect x="-3" y="-1.07" width="6" height="2.15" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.45" y="-0.72" width="4.9" height="1.45" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.57" y1="-0.35" x2="1.57" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(15.86, -100.15) rotate(362)">
+<rect x="-3" y="-1.07" width="6" height="2.15" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.45" y="-0.72" width="4.9" height="1.45" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.57" y1="-0.35" x2="1.57" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(31.33, -96.44) rotate(371)">
+<rect x="-3" y="-1.07" width="6" height="2.15" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.45" y="-0.72" width="4.9" height="1.45" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.57" y1="-0.35" x2="1.57" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(46.03, -90.35) rotate(380)">
+<rect x="-3" y="-1.07" width="6" height="2.15" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.45" y="-0.72" width="4.9" height="1.45" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.57" y1="-0.35" x2="1.57" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(59.6, -82.03) rotate(389)">
+<rect x="-3" y="-1.07" width="6" height="2.15" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.45" y="-0.72" width="4.9" height="1.45" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.57" y1="-0.35" x2="1.57" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(71.7, -71.7) rotate(398)">
+<rect x="-3" y="-1.07" width="6" height="2.15" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.45" y="-0.72" width="4.9" height="1.45" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.57" y1="-0.35" x2="1.57" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(82.03, -59.6) rotate(407)">
+<rect x="-3" y="-1.07" width="6" height="2.15" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.45" y="-0.72" width="4.9" height="1.45" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.57" y1="-0.35" x2="1.57" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(90.35, -46.03) rotate(416)">
+<rect x="-3" y="-1.07" width="6" height="2.15" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.45" y="-0.72" width="4.9" height="1.45" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.57" y1="-0.35" x2="1.57" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(96.44, -31.33) rotate(425)">
+<rect x="-3" y="-1.07" width="6" height="2.15" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.45" y="-0.72" width="4.9" height="1.45" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.57" y1="-0.35" x2="1.57" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+<g transform="translate(100.15, -15.86) rotate(434)">
+<rect x="-3" y="-1.07" width="6" height="2.15" rx="1.1" fill="#130804" opacity="0.86" />
+<rect x="-2.45" y="-0.72" width="4.9" height="1.45" rx="0.85" fill="url(#tar-linen-thread)" />
+<line x1="-1.57" y1="-0.35" x2="1.57" y2="-0.35" stroke="#F8F0DE" stroke-width="0.38" opacity="0.72" />
+</g>
+</g>
+</g>
 </svg>
