@@ -16,6 +16,7 @@ export type CardBackId =
   | 'edo'
   | 'venetia'
   | 'providence'
+  | 'cimarron'
   | 'spanish'
   | 'azulejo'
   | 'courtyard'
@@ -145,6 +146,17 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
     originLabel: 'Providence · Standard 52',
     subtitle: '180° symmetrical storm-navy conservatory arches, tubular quahog wampum, copper-bronze rosettes & ornate top-down gilded carousel ring',
     swatchHex: '#4E2441',
+  },
+
+  // Deck 1I: Cimarron · Standard 52 (Sun-Bleached CO/NM High Desert to Alpine Kaleidoscope)
+  cimarron: {
+    id: 'cimarron',
+    label: 'Tooth & Starfield',
+    shortName: 'Cimarron',
+    deckOrigin: 'cimarron',
+    originLabel: 'Cimarron · Standard 52',
+    subtitle: '180° symmetrical risograph contours inverting sandstone mesas into a peeled-back Milky Way, Tooth of Time, turquoise & bison',
+    swatchHex: '#261D4C',
   },
 
   // Deck 2: Spanish · Baraja 48
@@ -284,6 +296,7 @@ export const CARD_BACK_LIST: CardBackConfig[] = [
   CARD_BACKS.edo,
   CARD_BACKS.venetia,
   CARD_BACKS.providence,
+  CARD_BACKS.cimarron,
   CARD_BACKS.spanish,
   CARD_BACKS.azulejo,
   CARD_BACKS.courtyard,
@@ -312,6 +325,7 @@ export const DECK_DEFAULT_CARD_BACKS: Record<DeckType, CardBackId> = {
   edo: 'edo',
   venetia: 'venetia',
   providence: 'providence',
+  cimarron: 'cimarron',
   spanish: 'spanish',
   tarot: 'tarot',
   thoth: 'thoth',

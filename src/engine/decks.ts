@@ -1,4 +1,4 @@
-export type DeckType = 'standard' | 'adirondack' | 'thousand-islands' | 'tarija' | 'la-tigra' | 'edo' | 'venetia' | 'providence' | 'spanish' | 'tarot' | 'thoth' | 'euchre';
+export type DeckType = 'standard' | 'adirondack' | 'thousand-islands' | 'tarija' | 'la-tigra' | 'edo' | 'venetia' | 'providence' | 'cimarron' | 'spanish' | 'tarot' | 'thoth' | 'euchre';
 
 export const IN_DEVELOPMENT_DECK_IDS: ReadonlySet<DeckType> = new Set<DeckType>([
   'adirondack',
@@ -8,6 +8,7 @@ export const IN_DEVELOPMENT_DECK_IDS: ReadonlySet<DeckType> = new Set<DeckType>(
   'edo',
   'venetia',
   'providence',
+  'cimarron',
 ]);
 
 export function isInDevelopmentDeck(deckType: DeckType): boolean {
@@ -179,7 +180,7 @@ export interface DeckDefinition {
   fullLabel: string;
   cardCount: number;
   subtitle: string;
-  backStyle: 'filigree' | 'adirondack' | 'thousand-islands' | 'tarija' | 'la-tigra' | 'edo' | 'venetia' | 'providence' | 'tarot' | 'thoth' | 'spanish' | 'euchre';
+  backStyle: 'filigree' | 'adirondack' | 'thousand-islands' | 'tarija' | 'la-tigra' | 'edo' | 'venetia' | 'providence' | 'cimarron' | 'tarot' | 'thoth' | 'spanish' | 'euchre';
   supportsReversal: boolean;
 }
 
@@ -262,6 +263,16 @@ export const DECK_DEFINITIONS: DeckDefinition[] = [
     cardCount: 52,
     subtitle: 'Standard 52 · Gilded Newport, broadsheet slate & wampum beadwork',
     backStyle: 'providence',
+    supportsReversal: false,
+  },
+  {
+    id: 'cimarron',
+    label: 'Cimarron',
+    formatSubtitle: 'Standard 52',
+    fullLabel: 'Cimarron · Standard 52',
+    cardCount: 52,
+    subtitle: 'Standard 52 · High-desert to alpine kaleidoscope · Risograph & contour',
+    backStyle: 'cimarron',
     supportsReversal: false,
   },
   {
@@ -674,6 +685,26 @@ export function createDeck(deckType: DeckType, jokerCount = 0): PlayingCard[] {
         cards.push({
           id: `prov-${suit.name.toLowerCase()}-${rank.short.toLowerCase()}`,
           deckType: 'providence',
+          name: `${rank.label} of ${suit.name}`,
+          shortRank: rank.short,
+          suit: suit.name,
+          suitSymbol: suit.symbol,
+          colorTone: isRedSuit ? 'crimson' : 'dark',
+          numericValue: rank.value,
+        });
+      }
+    }
+    return withJokers(cards);
+  }
+
+  if (deckType === 'cimarron') {
+    const cards: PlayingCard[] = [];
+    for (const suit of STANDARD_SUITS) {
+      const isRedSuit = suit.name === 'Hearts' || suit.name === 'Diamonds';
+      for (const rank of STANDARD_RANKS) {
+        cards.push({
+          id: `cim-${suit.name.toLowerCase()}-${rank.short.toLowerCase()}`,
+          deckType: 'cimarron',
           name: `${rank.label} of ${suit.name}`,
           shortRank: rank.short,
           suit: suit.name,

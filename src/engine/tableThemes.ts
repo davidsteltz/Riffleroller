@@ -171,6 +171,7 @@ export const DECK_DEFAULT_THEMES: Record<DeckType, TableThemeId> = {
   edo: 'smoked',
   venetia: 'claret',
   providence: 'midnight',
+  cimarron: 'cognac',
   spanish: 'leather',
   tarot: 'midnight',
   thoth: 'smoked',

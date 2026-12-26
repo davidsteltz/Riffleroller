@@ -230,6 +230,13 @@ const ALL_BACK_SPECIMENS: Array<{
     note: 'Strictly 180-degree rotationally symmetrical broadsheet and beadwork back framed by warm parchment cotton-rag cardstock: rounded tubular purple-and-ivory quahog wampum bands with soft nacre sheen and sinew channels paired with Atlantic storm-navy conservatory arches, weathered copper-bronze corner rosettes, cool oyster-slate fog, brass edge calipers, and an ornate top-down Gilded Age wooden carousel ring—16 pleated plum, navy, and ivory gores, baroque gilt scrollwork, scallop-shell medallions, glowing festoon bulb rings, and turned brass finials—surrounding a recessed deep-navy R oculus.',
   },
   {
+    deckType: 'cimarron',
+    backId: 'cimarron',
+    title: 'Tooth & Starfield',
+    subtitle: 'Cimarron · Standard 52 (In Development) — High-desert contours, Tooth of Time & peeled-back Milky Way',
+    note: 'Strictly 180-degree rotationally symmetrical sun-bleached risograph and topographic contour engraving framed by gypsum bone cardstock: Tooth of Time and Baldy Mountain scree beneath a peeled-back ultraviolet Milky Way, ravens, curling campfire smoke, stepped sandstone mesas inverting into mirage-warped contour rings, Cerrillos turquoise cabochons, sagebrush, aspen leaves, ponderosa pine, and bison rosettes around a speckled enamel azimuth R seal.',
+  },
+  {
     deckType: 'spanish',
     backId: 'spanish',
     title: 'Granada Crimson',
@@ -325,6 +332,7 @@ const ALL_BACK_SPECIMENS: Array<{
 const BACK_SPECIMENS = ALL_BACK_SPECIMENS.filter((b) => !isInDevelopmentDeck(b.deckType));
 
 const IN_DEVELOPMENT_TEASER_BACK_ORDER: ReadonlyArray<CardBackId> = [
+  'cimarron',
   'providence',
   'venetia',
   'edo',
@@ -2581,7 +2589,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                   </button>
                 </div>
 
-                <div className="mt-7 grid grid-cols-1 gap-x-6 gap-y-9 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6">
+                <div className="mt-7 grid grid-cols-1 gap-x-6 gap-y-9 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7">
                   {archive.inDevelopmentTeaserBacks.map((item, idx) => (
                     <GalleryCardTile
                       key={item.id}
@@ -2941,7 +2949,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
               </span>
             </div>
 
-            <div className="mt-7 grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6">
+            <div className="mt-7 grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7">
               {archive.inDevelopmentTeaserBacks.map((item, idx) => (
                 <GalleryCardTile
                   key={`wing-${item.id}`}

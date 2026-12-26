@@ -87,6 +87,15 @@ export const DECK_LORE_META: Record<
       Diamonds: 'Conservatory, Glass & Gild',
     },
   },
+  cimarron: {
+    cycleTitle: 'Cimarron · High Desert to Thin-Air Starfield',
+    suitSubtitles: {
+      Spades: 'Ridges, Scree & Night Sky',
+      Hearts: 'Campfire, Folk & Grit',
+      Clubs: 'Desert, Timber & Bison',
+      Diamonds: 'Mesa, Turquoise & Horizon',
+    },
+  },
   euchre: {
     cycleTitle: 'The Stolen Hour',
     suitSubtitles: {
@@ -150,6 +159,8 @@ export const BACK_LORE: Record<DeckType, string> = {
     'Turn the frescoed plate halfway round: Gothic trefoil arches answer one another across canal mist while velvet oxblood curtains part around Murano millefiori glass, mossy verdigris scrolls, and a sliver of calm Adriatic morning sky.',
   providence:
     'Turn the broadsheet plate halfway round: rounded tubular purple-and-ivory quahog wampum bands meet Atlantic storm-navy conservatory domes, copper-bronze rosettes, and an ornate top-down Gilded Age carousel ring aglow with festoon bulbs around a deep-navy sea-fret oculus.',
+  cimarron:
+    'Turn the risograph plate halfway round: Tooth of Time mirrors beneath a peeled-back ultraviolet Milky Way while sandstone mesas invert into mirage-warped contour rings, Cerrillos turquoise, ravens, sagebrush, and bison.',
   spanish: 'A mason hid a narrow road in the crimson tiles. Walk it barefoot at dusk.',
   tarot: 'The heavens as charted from the bottom of an unmapped well.',
   thoth: 'Two mirrored sun-dials locked along one axis; turn it half a circle and noon answers noon.',
