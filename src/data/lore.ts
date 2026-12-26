@@ -96,6 +96,15 @@ export const DECK_LORE_META: Record<
       Diamonds: 'Mesa, Turquoise & Horizon',
     },
   },
+  masorah: {
+    cycleTitle: 'Masorah · Illuminated Klaf & Carpet Page',
+    suitSubtitles: {
+      Spades: 'Parchment, Ink & Crown',
+      Hearts: 'Menorah, Pomegranate & Light',
+      Clubs: 'Etz Chaim, Cedar & Garden',
+      Diamonds: 'Celestial Wheels, Sefirot & Choshen',
+    },
+  },
   euchre: {
     cycleTitle: 'The Stolen Hour',
     suitSubtitles: {
@@ -161,6 +170,8 @@ export const BACK_LORE: Record<DeckType, string> = {
     'Turn the broadsheet plate halfway round: rounded tubular purple-and-ivory quahog wampum bands meet Atlantic storm-navy conservatory domes, copper-bronze rosettes, and an ornate top-down Gilded Age carousel ring aglow with festoon bulbs around a deep-navy sea-fret oculus.',
   cimarron:
     'Turn the risograph plate halfway round: Tooth of Time mirrors beneath a peeled-back ultraviolet Milky Way while sandstone mesas invert into mirage-warped contour rings, Cerrillos turquoise, ravens, sagebrush, and bison.',
+  masorah:
+    'Turn the klaf vellum plate halfway round: Sephardic carpet-page tessellation, pointed horseshoe arches, split gilded pomegranates, abstract micrographic lacework, and chased Torah silver frame a deep tekhelet lapis seal bearing zero sacred Names.',
   spanish: 'A mason hid a narrow road in the crimson tiles. Walk it barefoot at dusk.',
   tarot: 'The heavens as charted from the bottom of an unmapped well.',
   thoth: 'Two mirrored sun-dials locked along one axis; turn it half a circle and noon answers noon.',

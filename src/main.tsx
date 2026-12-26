@@ -11,7 +11,7 @@ const App = lazyWithRetry(() => import('./App.tsx'));
  * Optional dev-only single-card studio preview target (e.g. 'back:tarija' or 'card:tarija:tar-spades-a').
  * Ignored in production builds (`import.meta.env.DEV === false`) so GitHub Pages always boots Riffleroller normally.
  */
-const DEV_STUDIO_PREVIEW_TARGET: string | null = 'back:cimarron';
+const DEV_STUDIO_PREVIEW_TARGET: string | null = 'back:masorah';
 
 function getInitialPreviewTarget(): string | null {
   const params = new URLSearchParams(window.location.search);

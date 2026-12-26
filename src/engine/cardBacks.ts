@@ -17,6 +17,7 @@ export type CardBackId =
   | 'venetia'
   | 'providence'
   | 'cimarron'
+  | 'masorah'
   | 'spanish'
   | 'azulejo'
   | 'courtyard'
@@ -159,6 +160,17 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
     swatchHex: '#261D4C',
   },
 
+  // Deck 1J: Masorah · Standard 52 (Illuminated Sefer Torah & Sephardic Carpet-Page Edition)
+  masorah: {
+    id: 'masorah',
+    label: 'Carpet & Seal',
+    shortName: 'Masorah',
+    deckOrigin: 'masorah',
+    originLabel: 'Masorah · Standard 52',
+    subtitle: '180° symmetrical Sephardic carpet-page geometry, split pomegranates, micrographic lace & chased silver seal on klaf vellum',
+    swatchHex: '#122A56',
+  },
+
   // Deck 2: Spanish · Baraja 48
   spanish: {
     id: 'spanish',
@@ -297,6 +309,7 @@ export const CARD_BACK_LIST: CardBackConfig[] = [
   CARD_BACKS.venetia,
   CARD_BACKS.providence,
   CARD_BACKS.cimarron,
+  CARD_BACKS.masorah,
   CARD_BACKS.spanish,
   CARD_BACKS.azulejo,
   CARD_BACKS.courtyard,
@@ -326,6 +339,7 @@ export const DECK_DEFAULT_CARD_BACKS: Record<DeckType, CardBackId> = {
   venetia: 'venetia',
   providence: 'providence',
   cimarron: 'cimarron',
+  masorah: 'masorah',
   spanish: 'spanish',
   tarot: 'tarot',
   thoth: 'thoth',

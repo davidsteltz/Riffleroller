@@ -284,6 +284,7 @@ export const CardBackArt: React.FC<CardBackProps> = ({
   const isVenetiaBack = effectiveBackId === 'venetia';
   const isProvidenceBack = effectiveBackId === 'providence';
   const isCimarronBack = effectiveBackId === 'cimarron';
+  const isMasorahBack = effectiveBackId === 'masorah';
   const isTarijaBack = effectiveBackId === 'tarija';
   const isStandardBack = effectiveBackId === 'standard';
   const isSpanishBack = effectiveBackId === 'spanish';
@@ -304,7 +305,9 @@ export const CardBackArt: React.FC<CardBackProps> = ({
               ? 'border-[#EEE4CB]/92'
               : isCimarronBack
                 ? 'border-[#F1EAD7]/92'
-                : 'border-[#EDE4CF]/88'
+                : isMasorahBack
+                  ? 'border-[#F2E5C3]/92'
+                  : 'border-[#EDE4CF]/88'
       } ${meta.bgClass} shadow-[0_1.5px_0_rgba(18,13,8,0.52),0_8px_22px_rgba(0,0,0,0.48)] ${className}`}
     >
       {!imgError ? (
@@ -343,7 +346,9 @@ export const CardBackArt: React.FC<CardBackProps> = ({
                   ? 'brightness-[1.09] saturate-[0.96] contrast-[1.14] drop-shadow-[0_2.5px_5px_rgba(4,9,17,0.96)] drop-shadow-[0_0_2.5px_rgba(238,206,128,0.32)]'
                   : isCimarronBack
                     ? 'brightness-[1.08] saturate-[0.96] contrast-[1.13] drop-shadow-[0_2.5px_5px_rgba(10,7,20,0.96)] drop-shadow-[0_0_2.5px_rgba(234,196,108,0.34)]'
-                    : isTarijaBack
+                    : isMasorahBack
+                      ? 'brightness-[1.09] saturate-[0.98] contrast-[1.14] drop-shadow-[0_2.5px_5px_rgba(3,7,18,0.96)] drop-shadow-[0_0_2.5px_rgba(238,204,122,0.34)]'
+                      : isTarijaBack
                       ? 'brightness-[0.97] saturate-[0.94] contrast-[1.08] drop-shadow-[0_2px_4px_rgba(12,6,2,0.88)] drop-shadow-[0_0_2px_rgba(222,182,98,0.26)]'
                       : isStandardBack
                         ? 'brightness-[1.07] saturate-[0.98] contrast-[1.10] drop-shadow-[0_1.5px_3px_rgba(2,10,6,0.94)] drop-shadow-[0_0_2.5px_rgba(240,210,126,0.34)]'
@@ -362,7 +367,7 @@ export const CardBackArt: React.FC<CardBackProps> = ({
       >
         <RRMonogramMark
           variant={
-            isEdoBack || isVenetiaBack || isProvidenceBack || isCimarronBack || isTarijaBack || isStandardBack || isSpanishBack || isEuchreBack || isPastoralBack || isAstralBack || isDecoBack
+            isEdoBack || isVenetiaBack || isProvidenceBack || isCimarronBack || isMasorahBack || isTarijaBack || isStandardBack || isSpanishBack || isEuchreBack || isPastoralBack || isAstralBack || isDecoBack
               ? 'foil'
               : 'card-deboss'
           }
@@ -1438,6 +1443,27 @@ const DECK_JOKER_PLATES: Record<DeckType, Record<'grand' | 'harlequin', JokerPla
       imgClass:
         'h-full w-full object-cover scale-[1.07] [clip-path:inset(1.8%_2%_1.8%_2%_round_3px)] select-none pointer-events-none',
       deckSubtitle: 'TOOTH OF TIME DRIFTER · PLACEHOLDER',
+    },
+  },
+  masorah: {
+    grand: {
+      src: jokerGrandArt,
+      ink: '#8C232A',
+      borderColor: 'rgba(140,35,42,0.52)',
+      flourishStroke: '#BE9138',
+      bgColor: '#F2E5C3',
+      imgClass: 'h-full w-full object-contain scale-[1.02] mix-blend-multiply select-none pointer-events-none',
+      deckSubtitle: 'THE MASTER SOFER · PLACEHOLDER',
+    },
+    harlequin: {
+      src: jokerHarlequinArt,
+      ink: '#122A56',
+      borderColor: 'rgba(190,145,56,0.56)',
+      flourishStroke: '#A8ACB0',
+      bgColor: '#0B1B3B',
+      imgClass:
+        'h-full w-full object-cover scale-[1.07] [clip-path:inset(1.8%_2%_1.8%_2%_round_3px)] select-none pointer-events-none',
+      deckSubtitle: 'KEEPER OF THE RIMONIM · PLACEHOLDER',
     },
   },
   euchre: {
