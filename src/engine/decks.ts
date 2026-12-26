@@ -1,4 +1,4 @@
-export type DeckType = 'standard' | 'adirondack' | 'thousand-islands' | 'tarija' | 'la-tigra' | 'edo' | 'spanish' | 'tarot' | 'thoth' | 'euchre';
+export type DeckType = 'standard' | 'adirondack' | 'thousand-islands' | 'tarija' | 'la-tigra' | 'edo' | 'venetia' | 'spanish' | 'tarot' | 'thoth' | 'euchre';
 
 export const IN_DEVELOPMENT_DECK_IDS: ReadonlySet<DeckType> = new Set<DeckType>([
   'adirondack',
@@ -6,6 +6,7 @@ export const IN_DEVELOPMENT_DECK_IDS: ReadonlySet<DeckType> = new Set<DeckType>(
   'tarija',
   'la-tigra',
   'edo',
+  'venetia',
 ]);
 
 export function isInDevelopmentDeck(deckType: DeckType): boolean {
@@ -177,7 +178,7 @@ export interface DeckDefinition {
   fullLabel: string;
   cardCount: number;
   subtitle: string;
-  backStyle: 'filigree' | 'adirondack' | 'thousand-islands' | 'tarija' | 'la-tigra' | 'edo' | 'tarot' | 'thoth' | 'spanish' | 'euchre';
+  backStyle: 'filigree' | 'adirondack' | 'thousand-islands' | 'tarija' | 'la-tigra' | 'edo' | 'venetia' | 'tarot' | 'thoth' | 'spanish' | 'euchre';
   supportsReversal: boolean;
 }
 
@@ -240,6 +241,16 @@ export const DECK_DEFINITIONS: DeckDefinition[] = [
     cardCount: 52,
     subtitle: 'Standard 52 · Silk-Road by midnight lacquer · Maki-e & raden',
     backStyle: 'edo',
+    supportsReversal: false,
+  },
+  {
+    id: 'venetia',
+    label: 'Venetia',
+    formatSubtitle: 'Standard 52',
+    fullLabel: 'Venetia · Standard 52',
+    cardCount: 52,
+    subtitle: 'Standard 52 · Candlelit Venetian Lagoon mystery · Etched fresco & oxblood',
+    backStyle: 'venetia',
     supportsReversal: false,
   },
   {
@@ -617,6 +628,26 @@ export function createDeck(deckType: DeckType, jokerCount = 0): PlayingCard[] {
           suit: suit.name,
           suitSymbol: suit.symbol,
           colorTone: isRedSuit ? 'red' : 'dark',
+          numericValue: rank.value,
+        });
+      }
+    }
+    return withJokers(cards);
+  }
+
+  if (deckType === 'venetia') {
+    const cards: PlayingCard[] = [];
+    for (const suit of STANDARD_SUITS) {
+      const isRedSuit = suit.name === 'Hearts' || suit.name === 'Diamonds';
+      for (const rank of STANDARD_RANKS) {
+        cards.push({
+          id: `ven-${suit.name.toLowerCase()}-${rank.short.toLowerCase()}`,
+          deckType: 'venetia',
+          name: `${rank.label} of ${suit.name}`,
+          shortRank: rank.short,
+          suit: suit.name,
+          suitSymbol: suit.symbol,
+          colorTone: isRedSuit ? 'crimson' : 'dark',
           numericValue: rank.value,
         });
       }

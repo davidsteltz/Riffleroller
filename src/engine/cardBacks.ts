@@ -14,6 +14,7 @@ export type CardBackId =
   | 'tarija'
   | 'la-tigra'
   | 'edo'
+  | 'venetia'
   | 'spanish'
   | 'azulejo'
   | 'courtyard'
@@ -123,6 +124,17 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
     swatchHex: '#060606',
   },
 
+  // Deck 1G: Venetia · Standard 52 (Candlelit Venetian Lagoon Mystery Edition)
+  venetia: {
+    id: 'venetia',
+    label: 'Lagoon & Mirror',
+    shortName: 'Venetia',
+    deckOrigin: 'venetia',
+    originLabel: 'Venetia · Standard 52',
+    subtitle: '180° symmetrical Gothic canal arches, Murano millefiori rosettes, velvet oxblood drapes & mercury bezel on aged plaster',
+    swatchHex: '#4F171A',
+  },
+
   // Deck 2: Spanish · Baraja 48
   spanish: {
     id: 'spanish',
@@ -188,7 +200,7 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
     shortName: 'Astral',
     deckOrigin: 'tarot',
     originLabel: 'Pastoral · Tarot 78',
-    subtitle: 'Celestial indigo starfield & gilded compass frame',
+    subtitle: '180° symmetrical celestial indigo starfield, pierced brass astrolabe bezel & raised gold R',
     swatchHex: '#081A38',
   },
   armillary: {
@@ -258,6 +270,7 @@ export const CARD_BACK_LIST: CardBackConfig[] = [
   CARD_BACKS.tarija,
   CARD_BACKS['la-tigra'],
   CARD_BACKS.edo,
+  CARD_BACKS.venetia,
   CARD_BACKS.spanish,
   CARD_BACKS.azulejo,
   CARD_BACKS.courtyard,
@@ -284,6 +297,7 @@ export const DECK_DEFAULT_CARD_BACKS: Record<DeckType, CardBackId> = {
   tarija: 'tarija',
   'la-tigra': 'la-tigra',
   edo: 'edo',
+  venetia: 'venetia',
   spanish: 'spanish',
   tarot: 'tarot',
   thoth: 'thoth',

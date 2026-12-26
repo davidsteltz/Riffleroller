@@ -69,6 +69,15 @@ export const DECK_LORE_META: Record<
       Diamonds: 'Moon, Silk Road & Gold',
     },
   },
+  venetia: {
+    cycleTitle: 'Venetia · Candlelit Lagoon Mystery',
+    suitSubtitles: {
+      Spades: 'Mask, Shadow & Iron',
+      Hearts: 'Curtain, Wax & Clue',
+      Clubs: 'Stone, Tide & Moss',
+      Diamonds: 'Glass, Mirror & Optimism',
+    },
+  },
   euchre: {
     cycleTitle: 'The Stolen Hour',
     suitSubtitles: {
@@ -128,6 +137,8 @@ export const BACK_LORE: Record<DeckType, string> = {
     'Turn the hardwood plate halfway round: gnarled mahogany trunks bind Resplendent Quetzal and Pavo Real feathers, jaguar-rosette saddle leather, Copán jade stelae, curling Honduran cigar smoke, and wax-bound treaty blades of a truce never broken.',
   edo:
     'Turn the mirror-black urushi plate halfway round: cut-shell red-crowned cranes, weeping pines, bamboo, curling wave foam, and openwork taiko-bashi bridge lacework gleam in opal-silver, teal, rose, celadon, and violet raden around a raised maki-e gold heart.',
+  venetia:
+    'Turn the frescoed plate halfway round: Gothic trefoil arches answer one another across canal mist while velvet oxblood curtains part around Murano millefiori glass, mossy verdigris scrolls, and a sliver of calm Adriatic morning sky.',
   spanish: 'A mason hid a narrow road in the crimson tiles. Walk it barefoot at dusk.',
   tarot: 'The heavens as charted from the bottom of an unmapped well.',
   thoth: 'Two mirrored sun-dials locked along one axis; turn it half a circle and noon answers noon.',

@@ -1,12 +1,13 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowRight, FlipHorizontal2, RotateCw } from 'lucide-react';
+import { ArrowRight, ChevronDown, FlipHorizontal2, RotateCw } from 'lucide-react';
 import { createDeck, getDeckDefinition, type DeckType, type PlayingCard } from '../engine/decks';
-import { CARD_BACKS, isValidCardBackId, type CardBackId } from '../engine/cardBacks';
+import { CARD_BACK_LIST, CARD_BACKS, DECK_DEFAULT_CARD_BACKS, isValidCardBackId, type CardBackId } from '../engine/cardBacks';
 import { CardBackArt, CardFacePlate } from './CardVisual';
 
 export interface StudioCardPreviewProps {
   /** Target format: "back:<backId>" or "card:<deckType>:<cardId>" */
   target: string;
+  onSelectTarget?: (nextTarget: string) => void;
   onExitPreview: () => void;
 }
 
@@ -67,12 +68,27 @@ function resolvePreviewTarget(raw: string): ResolvedPreview | null {
 
 export const StudioCardPreview: React.FC<StudioCardPreviewProps> = ({
   target,
+  onSelectTarget,
   onExitPreview,
 }) => {
   const resolved = useMemo(() => resolvePreviewTarget(target), [target]);
   const [rotated, setRotated] = useState(false);
   const [flipped, setFlipped] = useState(false);
   const [sizeMode, setSizeMode] = useState<'studio' | 'table'>('studio');
+
+  const selectedBackId: CardBackId = resolved
+    ? resolved.kind === 'back'
+      ? resolved.backId
+      : DECK_DEFAULT_CARD_BACKS[resolved.deckType]
+    : 'venetia';
+
+  const handleBackChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
+    const nextId = event.target.value;
+    if (!isValidCardBackId(nextId) || !onSelectTarget) return;
+    setFlipped(false);
+    setRotated(false);
+    onSelectTarget(`back:${nextId}`);
+  };
 
   if (!resolved) {
     return (
@@ -101,21 +117,48 @@ export const StudioCardPreview: React.FC<StudioCardPreviewProps> = ({
   return (
     <main className="relative flex min-h-screen w-full flex-col items-center justify-between overflow-hidden bg-[radial-gradient(ellipse_at_50%_42%,#241D17_0%,#14110E_62%,#0B0907_100%)] px-6 py-8 text-[#F5EFE0]">
       {/* Top bar: quiet studio label + one-click exit to full Riffleroller */}
-      <header className="flex w-full max-w-4xl items-center justify-between gap-4">
-        <div className="min-w-0">
+      <header className="flex w-full max-w-4xl flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0 flex-1 basis-[220px]">
           <p className="font-display text-sm sm:text-base font-semibold tracking-tight text-[#FAF5E8] truncate">
             {resolved.title}
           </p>
           <p className="mt-0.5 text-xs text-[#B8AE9D] truncate">{resolved.subtitle}</p>
         </div>
-        <button
-          type="button"
-          onClick={onExitPreview}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[#C89B54]/40 bg-[#1B1612]/90 px-3.5 py-2 text-xs font-medium text-[#E8C988] whitespace-nowrap transition-colors hover:border-[#D9B16A]/70 hover:text-[#FAF5E8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72]"
-        >
-          <span>Open Full App</span>
-          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-        </button>
+
+        <div className="flex shrink-0 items-center gap-2.5">
+          {onSelectTarget && (
+            <div className="relative">
+              <label htmlFor="studio-back-select" className="sr-only">
+                Choose card back to preview
+              </label>
+              <select
+                id="studio-back-select"
+                value={selectedBackId}
+                onChange={handleBackChange}
+                className="appearance-none rounded-lg border border-[#C89B54]/40 bg-[#1B1612]/95 py-2 pl-3 pr-8 text-xs font-medium text-[#F5EFE0] transition-colors hover:border-[#D9B16A]/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] max-w-[220px] truncate cursor-pointer"
+              >
+                {CARD_BACK_LIST.map((back) => (
+                  <option key={back.id} value={back.id} className="bg-[#1B1612] text-[#F5EFE0]">
+                    {back.originLabel} — {back.label}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown
+                className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#CFA962]"
+                aria-hidden="true"
+              />
+            </div>
+          )}
+
+          <button
+            type="button"
+            onClick={onExitPreview}
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[#C89B54]/40 bg-[#1B1612]/90 px-3.5 py-2 text-xs font-medium text-[#E8C988] whitespace-nowrap transition-colors hover:border-[#D9B16A]/70 hover:text-[#FAF5E8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72]"
+          >
+            <span>Open Full App</span>
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+        </div>
       </header>
 
       {/* Center: single card on dark felt bench */}

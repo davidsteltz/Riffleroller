@@ -804,6 +804,28 @@ test('Edo · Standard 52 registers 52 placeholder cards, Urushi & Asanoha back, 
   assert.ok(getBackLore('edo'));
 });
 
+test('Venetia · Standard 52 registers 52 placeholder cards, Lagoon & Mirror back, lore, and stays hidden in development', async () => {
+  const { isInDevelopmentDeck, PUBLIC_DECK_DEFINITIONS } = await import('./decks');
+  assert.equal(isInDevelopmentDeck('venetia'), true);
+  assert.equal(PUBLIC_DECK_DEFINITIONS.some((d) => d.id === 'venetia'), false);
+
+  const venetia = createDeck('venetia');
+  assert.equal(venetia.length, 52);
+  assert.equal(new Set(venetia.map((c) => c.id)).size, 52);
+  assert.ok(venetia.every((c) => c.deckType === 'venetia'));
+  assert.ok(venetia.filter((c) => c.suit === 'Hearts' || c.suit === 'Diamonds').every((c) => c.colorTone === 'crimson'));
+  assert.ok(venetia.filter((c) => c.suit === 'Spades' || c.suit === 'Clubs').every((c) => c.colorTone === 'dark'));
+
+  const { DECK_DEFAULT_CARD_BACKS, isValidCardBackId, PUBLIC_CARD_BACK_LIST } = await import('./cardBacks');
+  assert.equal(DECK_DEFAULT_CARD_BACKS.venetia, 'venetia');
+  assert.equal(isValidCardBackId('venetia'), true);
+  assert.equal(PUBLIC_CARD_BACK_LIST.some((b) => b.id === 'venetia'), false);
+
+  const { DECK_LORE_META, getBackLore } = await import('../data/lore');
+  assert.ok(DECK_LORE_META.venetia);
+  assert.ok(getBackLore('venetia'));
+});
+
 
 
 

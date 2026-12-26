@@ -196,6 +196,7 @@ const DECK_JOKER_NAMES: Record<DeckType, { grand: string; harlequin: string }> =
   tarija: { grand: 'El Diablo Chapaco', harlequin: "La Alpaca T’ika" },
   'la-tigra': { grand: 'El Mono Araña', harlequin: 'El Colibrí Esmeralda' },
   edo: { grand: 'Midnight Watchman', harlequin: 'Rain-Eave Lantern' },
+  venetia: { grand: 'The Unmasked Prompter', harlequin: 'The Canal Courier' },
   euchre: { grand: 'The Borrowed Bell', harlequin: 'Beneath the Plumwood' },
   spanish: { grand: 'Seventh Gate', harlequin: 'Lantern in the Alley' },
   tarot: { grand: 'Unlisted Trump', harlequin: 'Fallen Stars' },
@@ -226,6 +227,10 @@ const DECK_JOKER_INTRUSIONS: Record<DeckType, { grand: string; harlequin: string
   edo: {
     grand: 'A lacquered iron tsuba rings softly beneath rain-dark cedar eaves as the midnight watch passes without footsteps.',
     harlequin: 'A paper chochin lantern sways above black water, catching a fleeting flash of inlaid mother-of-pearl.',
+  },
+  venetia: {
+    grand: 'Velvet curtain cords tremble behind an empty balcony rail as a single broken wax seal lands squarely on the marble.',
+    harlequin: 'A hooded oar stroke parts the lagoon mist beneath the trefoil arch, leaving one tarnished brass spyglass on the wet step.',
   },
   euchre: {
     grand: 'The borrowed bell answers a stroke the mantel clock never struck.',
@@ -338,6 +343,7 @@ function pickBroadsideTitle(
     tarija: ['Erke Over Guadalquivir', 'Snowlight on Illimani', 'Threads of the Aguayo'],
     'la-tigra': ['Mist Along El Hatillo', 'Plumes in the Mahogany Canopy', 'Amber Below the Cloud Line'],
     edo: ['Rain on Sumi Cedar', 'Lanterns by the Canal', 'Gold Vein in Black Lacquer'],
+    venetia: ['Mist Under the Trefoil Arch', 'The Broken Wax Seal', 'First Light on the Lagoon'],
     euchre: ['The Uncounted Trick', 'Plumwood After Twelve', 'A Second Glass'],
     spanish: ['Chalk on the Arch', 'Between Two Gates', 'Lantern Before Bell'],
     tarot: ['An Uncharted Latitude', 'Below the Astral Line', 'The Plate Turned Late'],

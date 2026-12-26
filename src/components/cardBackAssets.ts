@@ -6,6 +6,7 @@ import cardBackMarbled from '../assets/images/back_marbled_endpaper.webp';
 import spanishCardBack from '../assets/images/spanish_card_back.svg';
 import cardBackAzulejo from '../assets/images/back_azulejo_tile.webp';
 import cardBackCourtyard from '../assets/images/back_courtyard_iron.webp';
+import astralCardBack from '../assets/images/astral_card_back.svg';
 import tarotCardBack from '../assets/images/tarot_card_back_1797436999247.webp';
 import cardBackArmillary from '../assets/images/back_armillary_astrolabe.webp';
 import cardBackBotanical from '../assets/images/back_botanical_knotwork.webp';
@@ -23,6 +24,7 @@ import thousandIslandsCardBack from '../assets/images/ti_card_back.svg';
 import tarijaCardBack from '../assets/images/tarija_alpaca_back_v2.svg';
 import laTigraCardBack from '../assets/images/la_tigra_card_back.svg';
 import edoCardBack from '../assets/images/edo_card_back.svg';
+import venetiaCardBack from '../assets/images/venetia_card_back.svg';
 
 export const CARD_BACK_FILIGREE = cardBackFiligree;
 export const ADIRONDACK_CARD_BACK = adirondackCardBack;
@@ -30,9 +32,11 @@ export const THOUSAND_ISLANDS_CARD_BACK = thousandIslandsCardBack;
 export const TARIJA_CARD_BACK = tarijaCardBack;
 export const LA_TIGRA_CARD_BACK = laTigraCardBack;
 export const EDO_CARD_BACK = edoCardBack;
+export const VENETIA_CARD_BACK = venetiaCardBack;
 export const SPANISH_CARD_BACK = spanishCardBack;
 export const PASTORAL_CARD_BACK = pastoralCardBack;
-export const TAROT_CARD_BACK = tarotCardBack;
+export const ASTRAL_CARD_BACK = astralCardBack;
+export const TAROT_CARD_BACK = astralCardBack;
 export const DECO_CARD_BACK = decoCardBack;
 export const THOTH_CARD_BACK = decoCardBack;
 export const EUCHRE_CARD_BACK = euchreCardBack;
@@ -138,6 +142,15 @@ export const CARD_BACK_ART_META: Record<CardBackId, CardBackArtMeta> = {
     medallionBacking: '#050505',
     medallionSizeClass: 'h-[7.2%]',
   },
+  venetia: {
+    src: VENETIA_CARD_BACK,
+    bgClass: 'bg-[#DFCEB0]',
+    scaleClass: 'scale-100',
+    thumbScaleClass: 'scale-100',
+    fallbackClass: 'from-[#4E1618] to-[#1A1C1B]',
+    medallionBacking: '#111211',
+    medallionSizeClass: 'h-[7.6%]',
+  },
   spanish: {
     src: SPANISH_CARD_BACK,
     bgClass: 'bg-[#F6EFE0]',
@@ -194,7 +207,8 @@ export const CARD_BACK_ART_META: Record<CardBackId, CardBackArtMeta> = {
     scaleClass: 'scale-[1.01]',
     thumbScaleClass: 'scale-100',
     fallbackClass: 'from-[#0D244D] to-[#061229]',
-    medallionBacking: '#0D1B30',
+    medallionBacking: '#070E20',
+    medallionSizeClass: 'h-[5.0%]',
   },
   armillary: {
     src: cardBackArmillary,

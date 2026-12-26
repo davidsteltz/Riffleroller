@@ -216,6 +216,13 @@ const ALL_BACK_SPECIMENS: Array<{
     note: 'Strictly 180-degree rotationally symmetrical museum-grade raden inlay on deep mirror-smooth obsidian lacquer: iridescent opal-silver, seafoam-teal, pale rose-pink, celadon, and violet cut-shell cranes, weeping pines, bamboo, plum blossoms, curling wave foam, and openwork taiko-bashi bridge lacework framing a raised gleaming maki-e gold seal.',
   },
   {
+    deckType: 'venetia',
+    backId: 'venetia',
+    title: 'Lagoon & Mirror',
+    subtitle: 'Venetia · Standard 52 (In Development) — Etched canal arches, Murano rosettes & oxblood drapes',
+    note: 'Strictly 180-degree rotationally symmetrical copperplate-engraved and frescoed Venetian mystery back framed by warm aged plaster cardstock and checkered marble corners: mirrored Gothic trefoil canal arches revealing a quiet hint of Adriatic dawn sky, mossy lagoon-verdigris scrollwork, velvet oxblood crimson theater curtains, four Murano millefiori glass rosettes, and an engraved antique-brass mercury-mirror bezel cradling the raised gold R seal.',
+  },
+  {
     deckType: 'spanish',
     backId: 'spanish',
     title: 'Granada Crimson',
@@ -261,8 +268,8 @@ const ALL_BACK_SPECIMENS: Array<{
     deckType: 'tarot',
     backId: 'tarot',
     title: 'Astral Indigo',
-    subtitle: 'Pastoral · Tarot 78 (Native) — Symmetrical compass on midnight indigo',
-    note: 'Strictly rotationally symmetrical celestial compass rose and four lunar crescents on embossed midnight indigo—free of directional lettering for reversals and framed in matching warm-ivory linen stock with the antique gold-foil RR seal.',
+    subtitle: 'Pastoral · Tarot 78 (Native) — Pierced brass astrolabe on midnight indigo',
+    note: 'Strictly 180° rotationally symmetrical celestial compass rose and four lunar crescents on embossed midnight indigo, centered on an engraved, pierced antique-brass astrolabe / planisphere bezel with concentric lathe rings, fine degree ticks, intersecting ecliptic arcs, and four star-rete cardinal markers around a recessed matte midnight-indigo core seating the raised antique-gold RR seal.',
   },
   {
     deckType: 'tarot',
@@ -311,6 +318,7 @@ const ALL_BACK_SPECIMENS: Array<{
 const BACK_SPECIMENS = ALL_BACK_SPECIMENS.filter((b) => !isInDevelopmentDeck(b.deckType));
 
 const IN_DEVELOPMENT_TEASER_BACK_ORDER: ReadonlyArray<CardBackId> = [
+  'venetia',
   'edo',
   'thousand-islands',
   'adirondack',
@@ -1044,31 +1052,34 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
     });
 
     const standardSpotlight: ExhibitionItem[] = [
-      findStd('Spades', 'A'),
-      findStd('Hearts', 'A'),
-      findStd('Clubs', 'A'),
-      findStd('Diamonds', 'A'),
-      findStd('Clubs', '7'),
-      findStd('Hearts', '8'),
-      findStd('Diamonds', '10'),
-    ].map((card) => ({
-      kind: 'card',
-      id: card.id,
-      card,
-      sectionLabel: 'French · Standard 52',
-      caption: card.shortRank === 'A' ? 'Bespoke woodblock Ace plate' : 'Copperplate pip layout over compass-rose watermark',
-      note:
-        card.id === 'std-spades-a'
-          ? 'The centerpiece woodcut Ace of Spades—bearing an engraved watching eye within the bosom of the spade and an interlocking antique-gold RR monogram in the lower shield—sets the ink weight and frame proportions across French · Standard 52.'
-          : card.id === 'std-hearts-a'
-          ? 'Bespoke crimson-vermilion woodblock Ace of Hearts centered on an embossed rose wax seal inside a baroque acanthus wreath.'
-          : card.id === 'std-clubs-a'
-          ? 'Bespoke charcoal-and-gilt woodblock Ace of Clubs crowned with oak leaves, acorns, and a rising botanical shoot.'
-          : card.id === 'std-diamonds-a'
-          ? 'Bespoke carmine-vermilion woodblock Ace of Diamonds cut with radial burin gemstone facets and gilded filigree bevels.'
-          : 'Minor cards pair individually hatched copperplate pips with a subtle oval compass-rose watermark impressed onto warm rag stock.',
-      ...withLore(card),
-    }));
+      backs.find((b) => b.kind === 'back' && b.backId === 'standard') ?? backs[0],
+      ...[
+        findStd('Spades', 'A'),
+        findStd('Hearts', 'A'),
+        findStd('Clubs', 'A'),
+        findStd('Diamonds', 'A'),
+        findStd('Clubs', '7'),
+        findStd('Hearts', '8'),
+        findStd('Diamonds', '10'),
+      ].map((card): ExhibitionItem => ({
+        kind: 'card',
+        id: card.id,
+        card,
+        sectionLabel: 'French · Standard 52',
+        caption: card.shortRank === 'A' ? 'Bespoke woodblock Ace plate' : 'Copperplate pip layout over compass-rose watermark',
+        note:
+          card.id === 'std-spades-a'
+            ? 'The centerpiece woodcut Ace of Spades—bearing an engraved watching eye within the bosom of the spade and an interlocking antique-gold RR monogram in the lower shield—sets the ink weight and frame proportions across French · Standard 52.'
+            : card.id === 'std-hearts-a'
+            ? 'Bespoke crimson-vermilion woodblock Ace of Hearts centered on an embossed rose wax seal inside a baroque acanthus wreath.'
+            : card.id === 'std-clubs-a'
+            ? 'Bespoke charcoal-and-gilt woodblock Ace of Clubs crowned with oak leaves, acorns, and a rising botanical shoot.'
+            : card.id === 'std-diamonds-a'
+            ? 'Bespoke carmine-vermilion woodblock Ace of Diamonds cut with radial burin gemstone facets and gilded filigree bevels.'
+            : 'Minor cards pair individually hatched copperplate pips with a subtle oval compass-rose watermark impressed onto warm rag stock.',
+        ...withLore(card),
+      })),
+    ];
 
     const frenchSuits = ['Spades', 'Hearts', 'Clubs', 'Diamonds'] as const;
     const frenchCourtsBySuit = frenchSuits.map((suit) => ({
@@ -1462,39 +1473,42 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
     }));
 
     const spanishSpotlight: ExhibitionItem[] = [
-      findEsp('Oros', 1),
-      findEsp('Copas', 1),
-      findEsp('Espadas', 1),
-      findEsp('Bastos', 1),
-      findEsp('Oros', 3),
-      findEsp('Espadas', 5),
-    ].map((card) => ({
-      kind: 'card',
-      id: card.id,
-      card,
-      sectionLabel: 'Spanish · Baraja 48 · Highlights',
-      caption:
-        card.suit === 'Oros' && card.numericValue === 1
-          ? 'Six-pointed star solar woodblock Ace'
-          : card.suit === 'Copas' && card.numericValue === 1
-          ? 'Mudéjar arch & chalice woodblock Ace'
-          : card.suit === 'Espadas' && card.numericValue === 1
-          ? 'Crowned Toledo rapier woodblock Ace'
-          : card.suit === 'Bastos' && card.numericValue === 1
-          ? 'Live-oak ironwood club woodblock Ace'
-          : 'Mudéjar rosette watermark',
-      note:
-        card.suit === 'Oros' && card.numericValue === 1
-          ? 'Bespoke Castilian woodblock plate featuring the six-pointed star (hexagram) and meteorite mint-mark inside a crowned sunburst coin, framed by an uninterrupted la pinta border.'
-          : card.numericValue === 1
-          ? `Bespoke hand-colored Iberian woodblock Ace plate framed by the traditional interrupted la pinta border (${
-              card.suit === 'Copas' ? '1 break' : card.suit === 'Espadas' ? '2 breaks' : '3 breaks'
-            }).`
-          : `Framed by the traditional interrupted border line (la pinta — ${
-              card.suit === 'Oros' ? 'zero breaks' : card.suit === 'Copas' ? '1 break' : card.suit === 'Espadas' ? '2 breaks' : '3 breaks'
-            }) with woodcut suit marks and burin-hatched bevels.`,
-      ...withLore(card),
-    }));
+      backs.find((b) => b.kind === 'back' && b.backId === 'spanish') ?? backs[0],
+      ...[
+        findEsp('Oros', 1),
+        findEsp('Copas', 1),
+        findEsp('Espadas', 1),
+        findEsp('Bastos', 1),
+        findEsp('Oros', 3),
+        findEsp('Espadas', 5),
+      ].map((card): ExhibitionItem => ({
+        kind: 'card',
+        id: card.id,
+        card,
+        sectionLabel: 'Spanish · Baraja 48 · Highlights',
+        caption:
+          card.suit === 'Oros' && card.numericValue === 1
+            ? 'Six-pointed star solar woodblock Ace'
+            : card.suit === 'Copas' && card.numericValue === 1
+            ? 'Mudéjar arch & chalice woodblock Ace'
+            : card.suit === 'Espadas' && card.numericValue === 1
+            ? 'Crowned Toledo rapier woodblock Ace'
+            : card.suit === 'Bastos' && card.numericValue === 1
+            ? 'Live-oak ironwood club woodblock Ace'
+            : 'Mudéjar rosette watermark',
+        note:
+          card.suit === 'Oros' && card.numericValue === 1
+            ? 'Bespoke Castilian woodblock plate featuring the six-pointed star (hexagram) and meteorite mint-mark inside a crowned sunburst coin, framed by an uninterrupted la pinta border.'
+            : card.numericValue === 1
+            ? `Bespoke hand-colored Iberian woodblock Ace plate framed by the traditional interrupted la pinta border (${
+                card.suit === 'Copas' ? '1 break' : card.suit === 'Espadas' ? '2 breaks' : '3 breaks'
+              }).`
+            : `Framed by the traditional interrupted border line (la pinta — ${
+                card.suit === 'Oros' ? 'zero breaks' : card.suit === 'Copas' ? '1 break' : card.suit === 'Espadas' ? '2 breaks' : '3 breaks'
+              }) with woodcut suit marks and burin-hatched bevels.`,
+        ...withLore(card),
+      })),
+    ];
 
     const spanishSuits = ['Oros', 'Copas', 'Espadas', 'Bastos'] as const;
     const spanishCourtsBySuit = spanishSuits.map((suit) => ({
@@ -1641,6 +1655,8 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         })),
     }));
 
+    const tarotBack = backs.find((b) => b.kind === 'back' && b.backId === 'tarot') ?? backs[0];
+    const thothBack = backs.find((b) => b.kind === 'back' && b.backId === 'thoth') ?? backs[0];
     const armillaryBack = backs.find((b) => b.kind === 'back' && b.backId === 'armillary') ?? backs[0];
     const heroFan: ExhibitionItem[] = [
       armillaryBack,
@@ -1764,10 +1780,12 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
       spanishSpotlight,
       spanishCourtsBySuit,
       allSpanishBySuit,
+      tarotBack,
       majorArcana,
       tarotCourtsBySuit,
       tarotAces,
       tarotMinorPipsBySuit,
+      thothBack,
       thothMajors,
       thothCourtsBySuit,
       thothAces,
@@ -1822,6 +1840,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
     } else if (activeWing === 'tarot') {
       if (activeTarotDeck === 'tarot') {
         raw = [
+          archive.tarotBack,
           ...archive.majorArcana,
           ...archive.tarotCourtsBySuit.flatMap((g) => g.items),
           ...(showAllTarotMinor
@@ -1830,6 +1849,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         ];
       } else {
         raw = [
+          archive.thothBack,
           ...archive.thothMajors,
           ...archive.thothCourtsBySuit.flatMap((g) => g.items),
           ...(showAllThothMinor
@@ -2944,22 +2964,28 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
             title="French"
             formatSubtitle="Standard 52"
             cycleTitle={DECK_LORE_META.standard.cycleTitle}
-            meta="52 cards · 4 woodblock Aces · 12 unique upright courts"
-            description="Copperplate French pips rest over a subtle oval compass-rose watermark impressed across warm rag paper. All twelve Jacks, Queens, and Kings portray individual upright characters with matching inverted suit indices."
+            meta="52 cards · 4 woodblock Aces · 12 unique upright courts · Emerald Filigree"
+            description="Copperplate French pips rest over a subtle oval compass-rose watermark impressed across warm rag paper. All twelve Jacks, Queens, and Kings portray individual upright characters with matching inverted suit indices, paired with the Emerald Filigree back."
           />
 
           <div className="mt-10">
             <h3 className="font-display text-lg font-medium text-[#EFE6D2]">
-              Aces &amp; Engraved Minor Studies
+              Emerald Filigree Back, Aces &amp; Engraved Minor Studies
             </h3>
-            <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-9 sm:grid-cols-4 lg:grid-cols-7">
+            <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-9 sm:grid-cols-4 xl:grid-cols-8">
               {archive.standardSpotlight.map((item, idx) => (
                 <GalleryCardTile
                   key={item.id}
                   item={item}
                   onInspect={(it) => openInspect(it)}
-                  plateNumber={`S · ${String(idx + 1).padStart(2, '0')}`}
-                  title={item.kind === 'card' ? item.card.name : ''}
+                  plateNumber={idx === 0 ? 'S · BK' : `S · ${String(idx).padStart(2, '0')}`}
+                  title={item.kind === 'back' ? item.title : item.card.name}
+                  subtitle={item.kind === 'back' ? 'French · Standard 52 Back' : undefined}
+                  inspectLabel={
+                    item.kind === 'back'
+                      ? `Inspect ${item.title} card back (French · Standard 52)`
+                      : `Inspect ${item.card.name} (French · Standard 52)`
+                  }
                   compact
                 />
               ))}
@@ -3752,22 +3778,28 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
             title="Spanish"
             formatSubtitle="Baraja 48"
             cycleTitle={DECK_LORE_META.spanish.cycleTitle}
-            meta="48 cards · 4 woodblock Aces · 12 unique courts · Six-pointed Oros"
-            description="Built in the classic Iberian Baraja Española tradition with visible la pinta border markings (uninterrupted Oros, 1 break Copas, 2 Espadas, 3 Bastos), burin-hatched coins, chalices, swords, and oak cudgels over Mudéjar eight-point rosette watermarks. Every Oros coin bears a six-pointed star hexagram."
+            meta="48 cards · 4 woodblock Aces · 12 unique courts · Six-pointed Oros · Crimson Alhambra"
+            description="Built in the classic Iberian Baraja Española tradition with visible la pinta border markings (uninterrupted Oros, 1 break Copas, 2 Espadas, 3 Bastos), burin-hatched coins, chalices, swords, and oak cudgels over Mudéjar eight-point rosette watermarks. Every Oros coin bears a six-pointed star hexagram, paired with the Crimson Alhambra back."
           />
 
           <div className="mt-10">
             <h3 className="font-display text-lg font-medium text-[#EFE6D2]">
-              Suit Aces &amp; Watermark Plates
+              Crimson Alhambra Back, Suit Aces &amp; Watermark Plates
             </h3>
-            <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-9 sm:grid-cols-3 lg:grid-cols-6">
+            <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-9 sm:grid-cols-4 lg:grid-cols-7">
               {archive.spanishSpotlight.map((item, idx) => (
                 <GalleryCardTile
                   key={item.id}
                   item={item}
                   onInspect={(it) => openInspect(it)}
-                  plateNumber={`E · ${String(idx + 1).padStart(2, '0')}`}
-                  title={item.kind === 'card' ? item.card.name : ''}
+                  plateNumber={idx === 0 ? 'E · BK' : `E · ${String(idx).padStart(2, '0')}`}
+                  title={item.kind === 'back' ? item.title : item.card.name}
+                  subtitle={item.kind === 'back' ? 'Spanish · Baraja 48 Back' : undefined}
+                  inspectLabel={
+                    item.kind === 'back'
+                      ? `Inspect ${item.title} card back (Spanish · Baraja 48)`
+                      : `Inspect ${item.card.name} (Spanish · Baraja 48)`
+                  }
                   compact
                 />
               ))}
@@ -3876,11 +3908,44 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
             title="Pastoral"
             formatSubtitle="Tarot 78"
             cycleTitle={DECK_LORE_META.tarot.cycleTitle}
-            meta="22 bespoke Major Arcana · 16 unique courts · 4 woodblock Aces · 36 minor pips"
-            description="Twenty-two individual bespoke woodblock plates compose the Major Arcana across balanced solar and lunar border editions. Beneath them sit sixteen unique Minor Arcana court characters, four bespoke woodblock Aces, and thirty-six engraved minor pip cards framed over celestial astrolabe watermarks."
+            meta="22 bespoke Major Arcana · 16 unique courts · 4 woodblock Aces · 36 minor pips · Astral Indigo"
+            description="Twenty-two individual bespoke woodblock plates compose the Major Arcana across balanced solar and lunar border editions. Beneath them sit sixteen unique Minor Arcana court characters, four bespoke woodblock Aces, and thirty-six engraved minor pip cards framed over celestial astrolabe watermarks, paired with the Astral Indigo back."
           />
 
-          <div className="mt-10">
+          <div className="mt-10 border-t border-[#FAF5E8]/12 pt-7">
+            <h3 className="font-display text-lg font-medium text-[#EFE6D2]">
+              Native Card Back — Astral Indigo
+            </h3>
+            <div className="mt-6 flex flex-col items-start gap-6 sm:flex-row sm:items-center">
+              <div className="w-[162px] shrink-0">
+                <GalleryCardTile
+                  item={archive.tarotBack}
+                  onInspect={(it) => openInspect(it)}
+                  plateNumber="T · BK"
+                  title={archive.tarotBack.kind === 'back' ? archive.tarotBack.title : ''}
+                  subtitle="Pastoral · Tarot 78 Back"
+                  inspectLabel={
+                    archive.tarotBack.kind === 'back'
+                      ? `Inspect ${archive.tarotBack.title} card back (Pastoral · Tarot 78)`
+                      : undefined
+                  }
+                  compact
+                />
+              </div>
+              {archive.tarotBack.kind === 'back' && (
+                <div className="max-w-xl space-y-2">
+                  <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#CFA962]">
+                    {archive.tarotBack.subtitle}
+                  </p>
+                  <p className="text-sm leading-relaxed text-[#C9C0B0]">
+                    {archive.tarotBack.note}
+                  </p>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="mt-14">
             <h3 className="font-display text-lg font-medium text-[#EFE6D2]">
               Major Arcana (0 – XXI)
               <span className="ml-2 font-display italic text-[14px] font-normal text-[#C8A86C]">
@@ -4020,11 +4085,44 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
             title="Deco"
             formatSubtitle="Tarot 78"
             cycleTitle={DECK_LORE_META.thoth.cycleTitle}
-            meta="22 original Majors · 16 courts (Princess–Knight) · 4 Aces · 36 titled pips"
+            meta="22 original Majors · 16 courts (Princess–Knight) · 4 Aces · 36 titled pips · Solar Lithograph"
             description="An original art-deco Tarot 78 edition cast in art-deco geometric lithography from the exact same Riffleroller workshop—warm ivory cardstock, double-hairline antique brass rules, weathered jewel pigments, and a 180° symmetrical Solar Lithograph back."
           />
 
-          <div className="mt-10">
+          <div className="mt-10 border-t border-[#FAF5E8]/12 pt-7">
+            <h3 className="font-display text-lg font-medium text-[#EFE6D2]">
+              Native Card Back — Solar Lithograph
+            </h3>
+            <div className="mt-6 flex flex-col items-start gap-6 sm:flex-row sm:items-center">
+              <div className="w-[162px] shrink-0">
+                <GalleryCardTile
+                  item={archive.thothBack}
+                  onInspect={(it) => openInspect(it)}
+                  plateNumber="D · BK"
+                  title={archive.thothBack.kind === 'back' ? archive.thothBack.title : ''}
+                  subtitle="Deco · Tarot 78 Back"
+                  inspectLabel={
+                    archive.thothBack.kind === 'back'
+                      ? `Inspect ${archive.thothBack.title} card back (Deco · Tarot 78)`
+                      : undefined
+                  }
+                  compact
+                />
+              </div>
+              {archive.thothBack.kind === 'back' && (
+                <div className="max-w-xl space-y-2">
+                  <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#CFA962]">
+                    {archive.thothBack.subtitle}
+                  </p>
+                  <p className="text-sm leading-relaxed text-[#C9C0B0]">
+                    {archive.thothBack.note}
+                  </p>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="mt-14">
             <h3 className="font-display text-lg font-medium text-[#EFE6D2]">
               Major Arcana (0 – XXI)
               <span className="ml-2 font-display italic text-[14px] font-normal text-[#C8A86C]">

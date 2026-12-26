@@ -9,7 +9,7 @@ const App = lazy(() => import('./App.tsx'));
  * Optional dev-only single-card studio preview target (e.g. 'back:tarija' or 'card:tarija:tar-spades-a').
  * Ignored in production builds (`import.meta.env.DEV === false`) so GitHub Pages always boots Riffleroller normally.
  */
-const DEV_STUDIO_PREVIEW_TARGET: string | null = 'back:edo';
+const DEV_STUDIO_PREVIEW_TARGET: string | null = 'back:venetia';
 
 function getInitialPreviewTarget(): string | null {
   const params = new URLSearchParams(window.location.search);
@@ -25,6 +25,12 @@ const RootShell = () => {
     return (
       <StudioCardPreview
         target={previewTarget}
+        onSelectTarget={(nextTarget) => {
+          const url = new URL(window.location.href);
+          url.searchParams.set('preview', nextTarget);
+          window.history.replaceState({}, '', url.toString());
+          setPreviewTarget(nextTarget);
+        }}
         onExitPreview={() => {
           const url = new URL(window.location.href);
           if (url.searchParams.has('preview')) {

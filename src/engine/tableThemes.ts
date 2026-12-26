@@ -169,6 +169,7 @@ export const DECK_DEFAULT_THEMES: Record<DeckType, TableThemeId> = {
   tarija: 'claret',
   'la-tigra': 'emerald',
   edo: 'smoked',
+  venetia: 'claret',
   spanish: 'leather',
   tarot: 'midnight',
   thoth: 'smoked',
