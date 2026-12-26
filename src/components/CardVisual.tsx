@@ -11,6 +11,7 @@ import {
   CardBackPreferenceContext,
   CardBackPreferenceProvider,
   EUCHRE_CARD_BACK,
+  PASTORAL_CARD_BACK,
   SPANISH_CARD_BACK,
   TAROT_CARD_BACK,
   getCardBackAssetSrc,
@@ -239,6 +240,7 @@ export {
   SPANISH_CARD_BACK,
   TAROT_CARD_BACK,
   EUCHRE_CARD_BACK,
+  PASTORAL_CARD_BACK,
   CardBackPreferenceProvider,
   getCardBackAssetSrc,
   getCardBackThumbScaleClass,
@@ -277,6 +279,7 @@ export const CardBackArt: React.FC<CardBackProps> = ({
   const isStandardBack = effectiveBackId === 'standard';
   const isSpanishBack = effectiveBackId === 'spanish';
   const isEuchreBack = effectiveBackId === 'euchre';
+  const isPastoralBack = effectiveBackId === 'botanical' || effectiveBackId === 'tarot';
 
   return (
     <div
@@ -308,7 +311,7 @@ export const CardBackArt: React.FC<CardBackProps> = ({
         </div>
       )}
 
-      {/* Centered RR impression (burnished gold leaf on Edo obsidian; chased brass in Tarija Inti core; engraved gold inside French guilloche, Seville iron grille & Euchre armillary cores) */}
+      {/* Centered RR impression (burnished gold leaf on Edo obsidian; chased brass in Tarija Inti core; engraved gold inside French guilloche, Seville iron grille, Euchre armillary & Pastoral sundial cores) */}
       <div
         className={`pointer-events-none absolute inset-0 flex items-center justify-center ${
           isMonochromeBack
@@ -323,12 +326,14 @@ export const CardBackArt: React.FC<CardBackProps> = ({
                     ? 'brightness-[1.04] saturate-[0.92] contrast-[1.10] drop-shadow-[0_2px_3.5px_rgba(2,1,1,0.96)] drop-shadow-[0_0_2px_rgba(222,180,94,0.28)]'
                     : isEuchreBack
                       ? 'brightness-[1.06] saturate-[0.96] contrast-[1.10] drop-shadow-[0_2px_4px_rgba(10,2,14,0.95)] drop-shadow-[0_0_2.5px_rgba(235,198,110,0.30)]'
-                      : ''
+                      : isPastoralBack
+                        ? 'brightness-[1.08] saturate-[0.96] contrast-[1.12] drop-shadow-[0_2px_4px_rgba(14,8,4,0.96)] drop-shadow-[0_0_2.5px_rgba(240,210,126,0.34)]'
+                        : ''
         }`}
       >
         <RRMonogramMark
           variant={
-            isEdoBack || isTarijaBack || isStandardBack || isSpanishBack || isEuchreBack
+            isEdoBack || isTarijaBack || isStandardBack || isSpanishBack || isEuchreBack || isPastoralBack
               ? 'foil'
               : 'card-deboss'
           }

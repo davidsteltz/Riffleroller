@@ -9,6 +9,7 @@ import cardBackCourtyard from '../assets/images/back_courtyard_iron.webp';
 import tarotCardBack from '../assets/images/tarot_card_back_1797436999247.webp';
 import cardBackArmillary from '../assets/images/back_armillary_astrolabe.webp';
 import cardBackBotanical from '../assets/images/back_botanical_knotwork.webp';
+import pastoralCardBack from '../assets/images/pastoral_card_back.svg';
 import euchreCardBack from '../assets/images/euchre_card_back.svg';
 import cardBackObservatory from '../assets/images/back_observatory_starchart.webp';
 import cardBackDamask from '../assets/images/back_parlor_damask.webp';
@@ -29,7 +30,8 @@ export const TARIJA_CARD_BACK = tarijaCardBack;
 export const LA_TIGRA_CARD_BACK = laTigraCardBack;
 export const EDO_CARD_BACK = edoCardBack;
 export const SPANISH_CARD_BACK = spanishCardBack;
-export const TAROT_CARD_BACK = tarotCardBack;
+export const PASTORAL_CARD_BACK = pastoralCardBack;
+export const TAROT_CARD_BACK = pastoralCardBack;
 export const THOTH_CARD_BACK = thothCardBack;
 export const EUCHRE_CARD_BACK = euchreCardBack;
 
@@ -189,8 +191,9 @@ export const CARD_BACK_ART_META: Record<CardBackId, CardBackArtMeta> = {
     bgClass: 'bg-[#F6EFE0]',
     scaleClass: 'scale-[1.01]',
     thumbScaleClass: 'scale-100',
-    fallbackClass: 'from-[#0D244D] to-[#061229]',
-    medallionBacking: '#0D1B30',
+    fallbackClass: 'from-[#1C160F] to-[#0A0704]',
+    medallionBacking: '#140C07',
+    medallionSizeClass: 'h-[5.2%]',
   },
   armillary: {
     src: cardBackArmillary,
@@ -201,13 +204,13 @@ export const CARD_BACK_ART_META: Record<CardBackId, CardBackArtMeta> = {
     medallionBacking: '#0C1524',
   },
   botanical: {
-    src: cardBackBotanical,
+    src: PASTORAL_CARD_BACK,
     bgClass: 'bg-[#F6EFE0]',
     scaleClass: 'scale-[1.01]',
     thumbScaleClass: 'scale-100',
     fallbackClass: 'from-[#28301D] to-[#14180F]',
-    medallionBacking: '#EFEAD0',
-    medallionSurface: 'paper',
+    medallionBacking: '#140C07',
+    medallionSizeClass: 'h-[5.2%]',
   },
   thoth: {
     src: THOTH_CARD_BACK,

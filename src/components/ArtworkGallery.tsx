@@ -275,8 +275,8 @@ const ALL_BACK_SPECIMENS: Array<{
     deckType: 'tarot',
     backId: 'botanical',
     title: 'Botanical Knotwork',
-    subtitle: 'Pastoral · Tarot 78 (Variant) — Wildflower blossoms & trailing vines',
-    note: 'Mirrored woodblock garlands of olive sprigs, laurel leaves, dainty trailing vines, and muted dusty-rose, periwinkle, and ochre wildflower blossoms woven into an heirloom symmetrical knotwork border.',
+    subtitle: 'Pastoral · Tarot 78 (Variant) — Carved garden-stone sundial & botanical laurel',
+    note: 'Strictly 180° rotationally symmetrical carved antique garden-stone sundial ring entwined with botanical laurel leaves, wild-thorn knotwork, and chiseled limestone relief around a recessed dark-umber core seating the raised antique-gold RR monogram tightly for crisp table-scale pop.',
   },
   {
     deckType: 'thoth',

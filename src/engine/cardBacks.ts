@@ -206,8 +206,8 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
     shortName: 'Botanical',
     deckOrigin: 'tarot',
     originLabel: 'Pastoral · Tarot 78',
-    subtitle: 'Gilded knotwork, dainty vines & muted wildflower blossoms',
-    swatchHex: '#1D2216',
+    subtitle: '180° symmetrical carved garden-stone sundial, entwined laurel & wild-thorn knotwork',
+    swatchHex: '#252F22',
   },
 
   // Deck 5: Deco · Tarot 78
