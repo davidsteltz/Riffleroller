@@ -18,6 +18,7 @@ export type CardBackId =
   | 'providence'
   | 'cimarron'
   | 'masorah'
+  | 'observatory-52'
   | 'spanish'
   | 'azulejo'
   | 'courtyard'
@@ -171,6 +172,17 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
     swatchHex: '#122A56',
   },
 
+  // Deck 1K: Observatory · Standard 52 (Acid-Washed 1960s California Space-Age Edition)
+  'observatory-52': {
+    id: 'observatory-52',
+    label: 'Orbit & Breeze-Block',
+    shortName: 'Observatory',
+    deckOrigin: 'observatory-52',
+    originLabel: 'Observatory · Standard 52',
+    subtitle: '180° symmetrical 1960s California lithograph of breeze-block tiles, interlocking orbits, halftone eclipses & malachite transit dial',
+    swatchHex: '#2C4464',
+  },
+
   // Deck 2: Spanish · Baraja 48
   spanish: {
     id: 'spanish',
@@ -310,6 +322,7 @@ export const CARD_BACK_LIST: CardBackConfig[] = [
   CARD_BACKS.providence,
   CARD_BACKS.cimarron,
   CARD_BACKS.masorah,
+  CARD_BACKS['observatory-52'],
   CARD_BACKS.spanish,
   CARD_BACKS.azulejo,
   CARD_BACKS.courtyard,
@@ -340,6 +353,7 @@ export const DECK_DEFAULT_CARD_BACKS: Record<DeckType, CardBackId> = {
   providence: 'providence',
   cimarron: 'cimarron',
   masorah: 'masorah',
+  'observatory-52': 'observatory-52',
   spanish: 'spanish',
   tarot: 'tarot',
   thoth: 'thoth',

@@ -28,6 +28,7 @@ import venetiaCardBack from '../assets/images/venetia_card_back.svg';
 import providenceCardBack from '../assets/images/providence_card_back.svg';
 import cimarronCardBack from '../assets/images/cimarron_card_back.svg';
 import masorahCardBack from '../assets/images/masorah_card_back.svg';
+import observatory52CardBack from '../assets/images/observatory_card_back.svg';
 
 export const CARD_BACK_FILIGREE = cardBackFiligree;
 export const ADIRONDACK_CARD_BACK = adirondackCardBack;
@@ -39,6 +40,7 @@ export const VENETIA_CARD_BACK = venetiaCardBack;
 export const PROVIDENCE_CARD_BACK = providenceCardBack;
 export const CIMARRON_CARD_BACK = cimarronCardBack;
 export const MASORAH_CARD_BACK = masorahCardBack;
+export const OBSERVATORY_52_CARD_BACK = observatory52CardBack;
 export const SPANISH_CARD_BACK = spanishCardBack;
 export const PASTORAL_CARD_BACK = pastoralCardBack;
 export const ASTRAL_CARD_BACK = astralCardBack;
@@ -183,6 +185,15 @@ export const CARD_BACK_ART_META: Record<CardBackId, CardBackArtMeta> = {
     fallbackClass: 'from-[#142A54] to-[#7E2228]',
     medallionBacking: '#0B1B3B',
     medallionSizeClass: 'h-[7.8%]',
+  },
+  'observatory-52': {
+    src: OBSERVATORY_52_CARD_BACK,
+    bgClass: 'bg-[#F9EACB]',
+    scaleClass: 'scale-100',
+    thumbScaleClass: 'scale-100',
+    fallbackClass: 'from-[#2C4464] to-[#C86D51]',
+    medallionBacking: '#172538',
+    medallionSizeClass: 'h-[8.2%]',
   },
   spanish: {
     src: SPANISH_CARD_BACK,

@@ -200,6 +200,7 @@ const DECK_JOKER_NAMES: Record<DeckType, { grand: string; harlequin: string }> =
   providence: { grand: 'The Broadsheet Devil', harlequin: 'The Weir-Keeper' },
   cimarron: { grand: 'The Ridge Fiddler', harlequin: 'Tooth of Time Drifter' },
   masorah: { grand: 'The Master Sofer', harlequin: 'Keeper of the Rimonim' },
+  'observatory-52': { grand: 'The Trajectory Clerk', harlequin: 'Echoes on the Dish' },
   euchre: { grand: 'The Borrowed Bell', harlequin: 'Beneath the Plumwood' },
   spanish: { grand: 'Seventh Gate', harlequin: 'Lantern in the Alley' },
   tarot: { grand: 'Unlisted Trump', harlequin: 'Fallen Stars' },
@@ -246,6 +247,10 @@ const DECK_JOKER_INTRUSIONS: Record<DeckType, { grand: string; harlequin: string
   masorah: {
     grand: 'Iron-gall ink settles neatly along ruled klaf margins as burnished gold leaf answers the quiet geometry of the carpet page.',
     harlequin: 'Chased Torah silver chimes once softly beside the cedar rollers while pomegranate seeds catch the evening lamp.',
+  },
+  'observatory-52': {
+    grand: 'A punch-card ticker drops clean across the drafting table as an eccentric cobalt ellipse locks on noon azimuth.',
+    harlequin: 'Warm cathode glow rises off the oscilloscope dish while breeze-block shadows turn slowly across dune sand.',
   },
   euchre: {
     grand: 'The borrowed bell answers a stroke the mantel clock never struck.',
@@ -362,6 +367,7 @@ function pickBroadsideTitle(
     providence: ['Slack Tide at the Weir', 'Sea-Fret Over the Salt Pan', 'Ink on Rag Paper'],
     cimarron: ['Tooth of Time After Midnight', 'Cedar Smoke on Baldy Scree', 'Turquoise Under Starlight'],
     masorah: ['Carpet Page on Klaf', 'Lapis & Pomegranate', 'Chased Silver Margin'],
+    'observatory-52': ['Azimuth on Newsprint', 'Halftone Eclipse', 'Breeze-Block Noon'],
     euchre: ['The Uncounted Trick', 'Plumwood After Twelve', 'A Second Glass'],
     spanish: ['Chalk on the Arch', 'Between Two Gates', 'Lantern Before Bell'],
     tarot: ['An Uncharted Latitude', 'Below the Astral Line', 'The Plate Turned Late'],

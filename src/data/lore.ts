@@ -105,6 +105,15 @@ export const DECK_LORE_META: Record<
       Diamonds: 'Celestial Wheels, Sefirot & Choshen',
     },
   },
+  'observatory-52': {
+    cycleTitle: 'Observatory · Desert Space-Age Lithograph',
+    suitSubtitles: {
+      Spades: 'Parabola & Sky',
+      Hearts: 'Beacon & Horizon',
+      Clubs: 'Geology & Botanicals',
+      Diamonds: 'Orbit & Drafting',
+    },
+  },
   euchre: {
     cycleTitle: 'The Stolen Hour',
     suitSubtitles: {
@@ -172,6 +181,8 @@ export const BACK_LORE: Record<DeckType, string> = {
     'Turn the risograph plate halfway round: Tooth of Time mirrors beneath a peeled-back ultraviolet Milky Way while sandstone mesas invert into mirage-warped contour rings, Cerrillos turquoise, ravens, sagebrush, and bison.',
   masorah:
     'Turn the klaf vellum plate halfway round: Sephardic carpet-page tessellation, pointed horseshoe arches, split gilded pomegranates, abstract micrographic lacework, and chased Torah silver frame a deep tekhelet lapis seal bearing zero sacred Names.',
+  'observatory-52':
+    'Turn the sun-faded newsprint plate halfway round: perforated breeze-block tiles, interlocking orbital ellipses, succulent starbursts, and Ben-Day halftone eclipses revolve around a malachite-and-brass transit dial.',
   spanish: 'A mason hid a narrow road in the crimson tiles. Walk it barefoot at dusk.',
   tarot: 'The heavens as charted from the bottom of an unmapped well.',
   thoth: 'Two mirrored sun-dials locked along one axis; turn it half a circle and noon answers noon.',

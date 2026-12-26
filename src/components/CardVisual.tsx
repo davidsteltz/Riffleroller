@@ -285,6 +285,7 @@ export const CardBackArt: React.FC<CardBackProps> = ({
   const isProvidenceBack = effectiveBackId === 'providence';
   const isCimarronBack = effectiveBackId === 'cimarron';
   const isMasorahBack = effectiveBackId === 'masorah';
+  const isObservatory52Back = effectiveBackId === 'observatory-52';
   const isTarijaBack = effectiveBackId === 'tarija';
   const isStandardBack = effectiveBackId === 'standard';
   const isSpanishBack = effectiveBackId === 'spanish';
@@ -307,7 +308,9 @@ export const CardBackArt: React.FC<CardBackProps> = ({
                 ? 'border-[#F1EAD7]/92'
                 : isMasorahBack
                   ? 'border-[#F2E5C3]/92'
-                  : 'border-[#EDE4CF]/88'
+                  : isObservatory52Back
+                    ? 'border-[#F9EACB]/92'
+                    : 'border-[#EDE4CF]/88'
       } ${meta.bgClass} shadow-[0_1.5px_0_rgba(18,13,8,0.52),0_8px_22px_rgba(0,0,0,0.48)] ${className}`}
     >
       {!imgError ? (
@@ -348,7 +351,9 @@ export const CardBackArt: React.FC<CardBackProps> = ({
                     ? 'brightness-[1.08] saturate-[0.96] contrast-[1.13] drop-shadow-[0_2.5px_5px_rgba(10,7,20,0.96)] drop-shadow-[0_0_2.5px_rgba(234,196,108,0.34)]'
                     : isMasorahBack
                       ? 'brightness-[1.09] saturate-[0.98] contrast-[1.14] drop-shadow-[0_2.5px_5px_rgba(3,7,18,0.96)] drop-shadow-[0_0_2.5px_rgba(238,204,122,0.34)]'
-                      : isTarijaBack
+                      : isObservatory52Back
+                        ? 'brightness-[1.09] saturate-[0.96] contrast-[1.13] drop-shadow-[0_2.5px_5px_rgba(8,14,26,0.96)] drop-shadow-[0_0_2.5px_rgba(238,200,116,0.34)]'
+                        : isTarijaBack
                       ? 'brightness-[0.97] saturate-[0.94] contrast-[1.08] drop-shadow-[0_2px_4px_rgba(12,6,2,0.88)] drop-shadow-[0_0_2px_rgba(222,182,98,0.26)]'
                       : isStandardBack
                         ? 'brightness-[1.07] saturate-[0.98] contrast-[1.10] drop-shadow-[0_1.5px_3px_rgba(2,10,6,0.94)] drop-shadow-[0_0_2.5px_rgba(240,210,126,0.34)]'
@@ -367,7 +372,7 @@ export const CardBackArt: React.FC<CardBackProps> = ({
       >
         <RRMonogramMark
           variant={
-            isEdoBack || isVenetiaBack || isProvidenceBack || isCimarronBack || isMasorahBack || isTarijaBack || isStandardBack || isSpanishBack || isEuchreBack || isPastoralBack || isAstralBack || isDecoBack
+            isEdoBack || isVenetiaBack || isProvidenceBack || isCimarronBack || isMasorahBack || isObservatory52Back || isTarijaBack || isStandardBack || isSpanishBack || isEuchreBack || isPastoralBack || isAstralBack || isDecoBack
               ? 'foil'
               : 'card-deboss'
           }
@@ -1464,6 +1469,27 @@ const DECK_JOKER_PLATES: Record<DeckType, Record<'grand' | 'harlequin', JokerPla
       imgClass:
         'h-full w-full object-cover scale-[1.07] [clip-path:inset(1.8%_2%_1.8%_2%_round_3px)] select-none pointer-events-none',
       deckSubtitle: 'KEEPER OF THE RIMONIM · PLACEHOLDER',
+    },
+  },
+  'observatory-52': {
+    grand: {
+      src: jokerGrandArt,
+      ink: '#C85334',
+      borderColor: 'rgba(200,83,52,0.52)',
+      flourishStroke: '#3A8D83',
+      bgColor: '#F9EACB',
+      imgClass: 'h-full w-full object-contain scale-[1.02] mix-blend-multiply select-none pointer-events-none',
+      deckSubtitle: 'THE TRAJECTORY CLERK · PLACEHOLDER',
+    },
+    harlequin: {
+      src: jokerHarlequinArt,
+      ink: '#2C4464',
+      borderColor: 'rgba(58,141,131,0.58)',
+      flourishStroke: '#DFAA3E',
+      bgColor: '#172538',
+      imgClass:
+        'h-full w-full object-cover scale-[1.07] [clip-path:inset(1.8%_2%_1.8%_2%_round_3px)] select-none pointer-events-none',
+      deckSubtitle: 'ECHOES ON THE DISH · PLACEHOLDER',
     },
   },
   euchre: {

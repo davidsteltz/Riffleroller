@@ -244,6 +244,13 @@ const ALL_BACK_SPECIMENS: Array<{
     note: 'Strictly 180-degree rotationally symmetrical illuminated manuscript carpet-page back on warm klaf vellum ivory cardstock with strict halakhic safeguards (zero sacred Divine Names, zero script characters): interlocking tekhelet lapis, pomegranate carmine, cedar-verdigris, and antique gold-leaf geometric star tessellation, four gilded split-pomegranate corner panels, abstract micrographic lacework borders, horseshoe arches with tagin-inspired finials, and a chased tarnished Torah silver bezel cradling a recessed lapis R seal.',
   },
   {
+    deckType: 'observatory-52',
+    backId: 'observatory-52',
+    title: 'Orbit & Breeze-Block',
+    subtitle: 'Observatory · Standard 52 (In Development) — Acid-washed 1960s California lithograph & Ben-Day halftone',
+    note: 'Strictly 180-degree rotationally symmetrical vintage offset lithograph and Ben-Day halftone newsprint back on sun-bleached dune sand cardstock: perforated Palm Springs breeze-block tiles in avocado-olive and terracotta-coral, interlocking eccentric orbital ellipses with mineral dot nodes, cantilevered parabolic arches framing halftone crescent-eclipse starbursts, four succulent sunburst corners over chalk cerulean dots, and a malachite-and-brass transit dial around the deep chalk-cobalt R seal.',
+  },
+  {
     deckType: 'spanish',
     backId: 'spanish',
     title: 'Granada Crimson',
@@ -339,6 +346,7 @@ const ALL_BACK_SPECIMENS: Array<{
 const BACK_SPECIMENS = ALL_BACK_SPECIMENS.filter((b) => !isInDevelopmentDeck(b.deckType));
 
 const IN_DEVELOPMENT_TEASER_BACK_ORDER: ReadonlyArray<CardBackId> = [
+  'observatory-52',
   'masorah',
   'cimarron',
   'providence',
@@ -2597,7 +2605,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                   </button>
                 </div>
 
-                <div className="mt-7 grid grid-cols-1 gap-x-6 gap-y-9 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-4">
+                <div className="mt-7 grid grid-cols-1 gap-x-6 gap-y-9 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3">
                   {archive.inDevelopmentTeaserBacks.map((item, idx) => (
                     <GalleryCardTile
                       key={item.id}
@@ -2957,7 +2965,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
               </span>
             </div>
 
-            <div className="mt-7 grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-4">
+            <div className="mt-7 grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3">
               {archive.inDevelopmentTeaserBacks.map((item, idx) => (
                 <GalleryCardTile
                   key={`wing-${item.id}`}

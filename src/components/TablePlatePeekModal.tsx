@@ -31,6 +31,7 @@ const DECK_TITLES = {
   providence: 'Providence · Standard 52',
   cimarron: 'Cimarron · Standard 52',
   masorah: 'Masorah · Standard 52',
+  'observatory-52': 'Observatory · Standard 52',
   euchre: 'Victorian · Euchre 24',
   spanish: 'Spanish · Baraja 48',
   tarot: 'Pastoral · Tarot 78',

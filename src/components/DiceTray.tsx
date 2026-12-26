@@ -71,6 +71,7 @@ const DECK_FELT_ECHO: Record<DeckType, { label: string; glow: string }> = {
   providence: { label: 'Providence · Standard 52 · Wampum Plum & Storm-Navy', glow: 'radial-gradient(ellipse at 50% 48%, rgba(78, 36, 65, 0.26) 0%, transparent 72%)' },
   cimarron: { label: 'Cimarron · Standard 52 · Cerrillos Turquoise & Ultraviolet', glow: 'radial-gradient(ellipse at 50% 48%, rgba(95, 166, 158, 0.24) 0%, transparent 72%)' },
   masorah: { label: 'Masorah · Standard 52 · Tekhelet Lapis & Gold Leaf', glow: 'radial-gradient(ellipse at 50% 48%, rgba(20, 42, 84, 0.28) 0%, transparent 72%)' },
+  'observatory-52': { label: 'Observatory · Standard 52 · Cobalt & Malachite Halftone', glow: 'radial-gradient(ellipse at 50% 48%, rgba(58, 141, 131, 0.24) 0%, transparent 72%)' },
   euchre: { label: 'Victorian · Euchre 24 · Plum', glow: 'radial-gradient(ellipse at 50% 48%, rgba(92, 34, 80, 0.26) 0%, transparent 72%)' },
   spanish: { label: 'Spanish · Baraja 48 · Crimson', glow: 'radial-gradient(ellipse at 50% 48%, rgba(126, 28, 38, 0.24) 0%, transparent 72%)' },
   tarot: { label: 'Pastoral · Tarot 78 · Astral Indigo', glow: 'radial-gradient(ellipse at 50% 48%, rgba(26, 52, 114, 0.28) 0%, transparent 72%)' },

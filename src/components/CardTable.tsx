@@ -475,7 +475,7 @@ export const CardTable: React.FC<CardTableProps> = ({
     soundEngine.setDeckStock(
       deckType === 'thoth'
         ? 'tarot'
-        : deckType === 'adirondack' || deckType === 'thousand-islands' || deckType === 'tarija' || deckType === 'la-tigra' || deckType === 'edo' || deckType === 'venetia' || deckType === 'providence' || deckType === 'cimarron' || deckType === 'masorah'
+        : deckType === 'adirondack' || deckType === 'thousand-islands' || deckType === 'tarija' || deckType === 'la-tigra' || deckType === 'edo' || deckType === 'venetia' || deckType === 'providence' || deckType === 'cimarron' || deckType === 'masorah' || deckType === 'observatory-52'
           ? 'standard'
           : deckType
     );
@@ -2533,7 +2533,7 @@ export const CardTable: React.FC<CardTableProps> = ({
                 {deckDef.formatSubtitle}
               </p>
               <p className="mt-1 text-xs text-[#DCE6E0]">{deckDef.subtitle}</p>
-              {(deckType === 'standard' || deckType === 'adirondack' || deckType === 'thousand-islands' || deckType === 'tarija' || deckType === 'la-tigra' || deckType === 'edo' || deckType === 'venetia' || deckType === 'providence' || deckType === 'cimarron' || deckType === 'masorah') && onOpenGolf && (
+              {(deckType === 'standard' || deckType === 'adirondack' || deckType === 'thousand-islands' || deckType === 'tarija' || deckType === 'la-tigra' || deckType === 'edo' || deckType === 'venetia' || deckType === 'providence' || deckType === 'cimarron' || deckType === 'masorah' || deckType === 'observatory-52') && onOpenGolf && (
                 <button
                   type="button"
                   onClick={onOpenGolf}

@@ -373,6 +373,7 @@ test('tableThemes exposes 6 material-balanced surfaces and authentic default dec
     providence: 'midnight',
     cimarron: 'cognac',
     masorah: 'midnight',
+    'observatory-52': 'cognac',
     spanish: 'leather',
     tarot: 'midnight',
     thoth: 'smoked',
@@ -894,6 +895,28 @@ test('Masorah · Standard 52 registers 52 placeholder cards, Carpet & Seal back,
   const { DECK_LORE_META, getBackLore } = await import('../data/lore');
   assert.ok(DECK_LORE_META.masorah);
   assert.ok(getBackLore('masorah'));
+});
+
+test('Observatory · Standard 52 registers 52 placeholder cards, Orbit & Breeze-Block back, lore, and stays hidden in development', async () => {
+  const { isInDevelopmentDeck, PUBLIC_DECK_DEFINITIONS } = await import('./decks');
+  assert.equal(isInDevelopmentDeck('observatory-52'), true);
+  assert.equal(PUBLIC_DECK_DEFINITIONS.some((d) => d.id === 'observatory-52'), false);
+
+  const obs = createDeck('observatory-52');
+  assert.equal(obs.length, 52);
+  assert.equal(new Set(obs.map((c) => c.id)).size, 52);
+  assert.ok(obs.every((c) => c.deckType === 'observatory-52'));
+  assert.ok(obs.filter((c) => c.suit === 'Hearts' || c.suit === 'Diamonds').every((c) => c.colorTone === 'crimson'));
+  assert.ok(obs.filter((c) => c.suit === 'Spades' || c.suit === 'Clubs').every((c) => c.colorTone === 'dark'));
+
+  const { DECK_DEFAULT_CARD_BACKS, isValidCardBackId, PUBLIC_CARD_BACK_LIST } = await import('./cardBacks');
+  assert.equal(DECK_DEFAULT_CARD_BACKS['observatory-52'], 'observatory-52');
+  assert.equal(isValidCardBackId('observatory-52'), true);
+  assert.equal(PUBLIC_CARD_BACK_LIST.some((b) => b.id === 'observatory-52'), false);
+
+  const { DECK_LORE_META, getBackLore } = await import('../data/lore');
+  assert.ok(DECK_LORE_META['observatory-52']);
+  assert.ok(getBackLore('observatory-52'));
 });
 
 test('isChunkLoadError accurately classifies stale dynamic-import errors without false positives', async () => {
