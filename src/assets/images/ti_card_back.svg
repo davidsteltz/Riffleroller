@@ -179,6 +179,418 @@
       <use href="#ti-edge-waves-band" />
       <use href="#ti-edge-waves-band" transform="rotate(180 424 632)" />
     </g>
+
+    <!-- Seamless feathered mask covering only the legacy solid navy badge (r <= 111.5) -->
+    <radialGradient id="ti-river-patch-feather" cx="50%" cy="50%" r="50%">
+      <stop offset="93%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#000000" />
+    </radialGradient>
+    <mask id="ti-river-patch-mask">
+      <circle cx="424" cy="632" r="113" fill="url(#ti-river-patch-feather)" />
+    </mask>
+
+    <!-- Exact warm cream paper + whisper-light river channel tone (matches rgb(244,238,225) at r=114) -->
+    <linearGradient id="ti-river-channel-tint" gradientUnits="userSpaceOnUse" x1="424" y1="520" x2="424" y2="744">
+      <stop offset="0%" stop-color="#F4EEE1" />
+      <stop offset="34%" stop-color="#F4EEE1" />
+      <stop offset="50%" stop-color="#EFF0E8" />
+      <stop offset="66%" stop-color="#F4EEE1" />
+      <stop offset="100%" stop-color="#F4EEE1" />
+    </linearGradient>
+
+    <g id="ti-river-hatch-half">
+      <path d="M 318 632 L 334 632 M 352 632 L 368 632 M 480 632 L 496 632 M 514 632 L 530 632" stroke="#657276" stroke-width="0.72" stroke-opacity="0.45" fill="none" stroke-linecap="round" />
+      <path d="M 322 625 L 344 625 M 362 625 L 376 625 M 472 625 L 488 625 M 504 625 L 526 625" stroke="#546268" stroke-width="0.65" stroke-opacity="0.42" fill="none" stroke-linecap="round" />
+      <path d="M 320 618 L 338 618 M 358 618 L 372 618 M 474 618 L 492 618 M 510 618 L 528 618" stroke="#6B777B" stroke-width="0.68" stroke-opacity="0.42" fill="none" stroke-linecap="round" />
+      <path d="M 325 610 L 348 610 M 500 610 L 524 610" stroke="#7D898B" stroke-width="0.62" stroke-opacity="0.36" fill="none" stroke-linecap="round" />
+      <path d="M 324 602 L 346 602 M 365 602 L 380 602 M 468 602 L 484 602 M 502 602 L 524 602" stroke="#5D6A70" stroke-width="0.68" stroke-opacity="0.42" fill="none" stroke-linecap="round" />
+      <path d="M 330 594 L 355 594 M 492 594 L 518 594" stroke="#869193" stroke-width="0.58" stroke-opacity="0.34" fill="none" stroke-linecap="round" />
+      <path d="M 336 585 L 360 585 M 488 585 L 512 585" stroke="#6F7B7F" stroke-width="0.62" stroke-opacity="0.34" fill="none" stroke-linecap="round" />
+      <path d="M 348 575 L 372 575 M 476 575 L 500 575" stroke="#8D9798" stroke-width="0.52" stroke-opacity="0.28" fill="none" stroke-linecap="round" />
+    </g>
+
+    <!-- Weathered dark-walnut & warm-cedar wood tones matched to buoys & river islands -->
+    <radialGradient id="ti-wheel-felloe-wood" cx="424" cy="632" r="98" gradientUnits="userSpaceOnUse">
+      <stop offset="75%" stop-color="#2D1B14" />
+      <stop offset="79%" stop-color="#613726" />
+      <stop offset="85%" stop-color="#8C543B" />
+      <stop offset="91%" stop-color="#683B28" />
+      <stop offset="96%" stop-color="#3C2218" />
+      <stop offset="100%" stop-color="#23140E" />
+    </radialGradient>
+
+    <linearGradient id="ti-spoke-wood-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#261610" />
+      <stop offset="22%" stop-color="#532E20" />
+      <stop offset="48%" stop-color="#9A5D41" />
+      <stop offset="74%" stop-color="#643827" />
+      <stop offset="100%" stop-color="#24140F" />
+    </linearGradient>
+
+    <!-- Antique tarnished brass (muted gold-bronze matching RRMonogramMark's card-deboss cipher) -->
+    <linearGradient id="ti-brass-ferrule-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#4A3615" />
+      <stop offset="28%" stop-color="#96773B" />
+      <stop offset="50%" stop-color="#C8A962" />
+      <stop offset="76%" stop-color="#82652E" />
+      <stop offset="100%" stop-color="#423012" />
+    </linearGradient>
+
+    <radialGradient id="ti-brass-collar-radial" cx="424" cy="632" r="42" gradientUnits="userSpaceOnUse">
+      <stop offset="85%" stop-color="#4C3816" />
+      <stop offset="90%" stop-color="#9B7C40" />
+      <stop offset="93%" stop-color="#C7A963" />
+      <stop offset="96%" stop-color="#765B29" />
+      <stop offset="100%" stop-color="#3D2C10" />
+    </radialGradient>
+
+    <radialGradient id="ti-walnut-hub-grad" cx="424" cy="632" r="44" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#261B13" />
+      <stop offset="78%" stop-color="#211610" />
+      <stop offset="88%" stop-color="#170F0A" />
+      <stop offset="94%" stop-color="#462B1F" />
+      <stop offset="99%" stop-color="#2A1912" />
+      <stop offset="100%" stop-color="#180F0A" />
+    </radialGradient>
+
+    <!-- Single 45-deg carved felloe rim segment + antique brass joiner band -->
+    <g id="ti-wheel-felloe-seg">
+      <path d="M 386.88 542.38 A 97 97 0 0 1 461.12 542.38 L 452.7 562.71 A 75 75 0 0 0 395.3 562.71 Z" fill="url(#ti-wheel-felloe-wood)" stroke="#1E1410" stroke-width="1.45" />
+      <!-- Inner & outer bevel ridge rules -->
+      <path d="M 394 559.57 A 78.4 78.4 0 0 1 454 559.57" fill="none" stroke="#241510" stroke-width="0.65" opacity="0.72" />
+      <path d="M 388.26 545.71 A 93.4 93.4 0 0 1 459.74 545.71" fill="none" stroke="#241510" stroke-width="0.65" opacity="0.72" />
+      <!-- Organic weathered walnut & cedar woodgrain rings -->
+      <path d="M 394.5 557.1 A 80.5 80.5 0 0 1 453.5 557.1" fill="none" stroke="#281611" stroke-width="0.65" opacity="0.70" />
+      <path d="M 398.86 552.27 A 83.6 83.6 0 0 1 454.64 554.22" fill="none" stroke="#B67657" stroke-width="0.52" opacity="0.46" />
+      <path d="M 392.33 551.61 A 86.4 86.4 0 0 1 452.13 550.31" fill="none" stroke="#311B14" stroke-width="0.72" opacity="0.66" />
+      <path d="M 393.49 548.18 A 89.2 89.2 0 0 1 456.69 549.01" fill="none" stroke="#AE6D4E" stroke-width="0.48" opacity="0.42" />
+      <path d="M 391.17 546.48 A 91.6 91.6 0 0 1 452.31 544.88" fill="none" stroke="#281610" stroke-width="0.6" opacity="0.58" />
+      <!-- Fine linocut pen hatching along inner & outer beveled chamfers -->
+      <path d="M 397.66 561.56 L 396.92 557.79 M 391.43 544.89 L 389.55 541.54 M 400.08 560.71 L 399.46 556.91 M 394.41 543.83 L 392.64 540.42 M 402.52 559.93 L 402.03 556.12 M 397.43 542.88 L 395.78 539.41 M 404.98 559.24 L 404.62 555.41 M 400.48 542.02 L 398.95 538.5 M 407.47 558.64 L 407.24 554.8 M 403.55 541.28 L 402.14 537.7 M 409.97 558.12 L 409.87 554.27 M 406.65 540.63 L 405.36 537.01 M 412.5 557.69 L 412.53 553.84 M 409.77 540.09 L 408.61 536.43 M 415.03 557.34 L 415.19 553.49 M 412.91 539.66 L 411.87 535.96 M 417.58 557.07 L 417.87 553.24 M 416.06 539.34 L 415.14 535.61 M 420.13 556.9 L 420.55 553.08 M 419.21 539.12 L 418.43 535.36 M 422.69 556.81 L 423.24 553 M 422.38 539.01 L 421.72 535.23 M 425.25 556.81 L 425.93 553.02 M 425.54 539.01 L 425.01 535.21 M 427.8 556.9 L 428.62 553.13 M 428.71 539.12 L 428.31 535.3 M 430.36 557.07 L 431.3 553.34 M 431.86 539.33 L 431.59 535.5 M 432.9 557.33 L 433.97 553.63 M 435.01 539.65 L 434.87 535.81 M 435.44 557.68 L 436.63 554.02 M 438.15 540.08 L 438.14 536.24 M 437.96 558.11 L 439.28 554.49 M 441.27 540.62 L 441.39 536.78 M 440.47 558.63 L 441.91 555.06 M 444.37 541.26 L 444.62 537.42 M 442.96 559.23 L 444.51 555.71 M 447.44 542 L 447.83 538.18 M 445.42 559.92 L 447.1 556.45 M 450.49 542.85 L 451.01 539.04 M 447.86 560.69 L 449.65 557.28 M 453.51 543.81 L 454.15 540.02 M 450.27 561.54 L 452.18 558.2 M 456.49 544.86 L 457.27 541.1" fill="none" stroke="#1C110D" stroke-width="0.56" opacity="0.68" />
+      <!-- Antique tarnished-brass felloe joiner band at +22.5 deg -->
+      <path d="M 456.16 539.64 A 97.8 97.8 0 0 1 466.57 543.95 L 456.29 565.2 A 74.2 74.2 0 0 0 448.4 561.93 Z" fill="url(#ti-brass-ferrule-grad)" stroke="#1E1410" stroke-width="1.05" />
+      <path d="M 452.4 563.45 L 461.43 541.64" fill="none" stroke="#261A0E" stroke-width="0.75" opacity="0.82" />
+      <circle cx="452.48" cy="557.03" r="1.08" fill="#CEB16C" stroke="#261A0B" stroke-width="0.55" />
+      <circle cx="456.88" cy="558.85" r="1.08" fill="#CEB16C" stroke="#261A0B" stroke-width="0.55" />
+      <circle cx="456.6" cy="546.18" r="1.08" fill="#CEB16C" stroke="#261A0B" stroke-width="0.55" />
+      <circle cx="461.63" cy="548.27" r="1.08" fill="#CEB16C" stroke="#261A0B" stroke-width="0.55" />
+    </g>
+
+    <!-- Single lathe-turned spoke + handle + brass ferrules pointing straight UP (-Y) -->
+    <g id="ti-wheel-spoke">
+      <!-- Brass hub socket ferrule (r=42.2..47.8) -->
+      <path d="M 418.5 589.8 L 419.9 584.2 L 428.1 584.2 L 429.5 589.8 Z" fill="url(#ti-brass-ferrule-grad)" stroke="#1E1410" stroke-width="1.15" />
+      <line x1="419.5" y1="586.5" x2="428.5" y2="586.5" stroke="#261A0C" stroke-width="0.7" />
+
+      <!-- Longer inner carved walnut/cedar baluster shaft -->
+      <path d="
+    M 420.4 584.8
+    C 421.4 581, 418.8 575.5, 418.7 570.5
+    C 418.6 565.5, 421 561.5, 420.8 559.4
+    L 420 558.2
+    L 420 556.4
+    L 428 556.4
+    L 428 558.2
+    L 427.2 559.4
+    C 427 561.5, 429.4 565.5, 429.3 570.5
+    C 429.2 575.5, 426.6 581, 427.6 584.8
+    Z
+  " fill="url(#ti-spoke-wood-grad)" stroke="#1E1410" stroke-width="1.25" stroke-linejoin="round" />
+      <!-- Vertical grain, lathe collar groove & fine lateral pen cross-hatching -->
+      <path d="M 423.3 582.8 C 422.5 575.5, 422.5 567, 423.5 560 M 425.4 582.2 C 426.2 575, 426.2 567, 425.2 560.2" fill="none" stroke="#26140F" stroke-width="0.55" opacity="0.74" />
+      <path d="M 424.3 581.8 L 424.3 560.5" fill="none" stroke="#BD7B5C" stroke-width="0.55" opacity="0.52" />
+      <line x1="420.7" y1="559.4" x2="427.3" y2="559.4" stroke="#1E1410" stroke-width="0.75" />
+      <!-- Fine pen cross-hatching on left walnut shadow belly -->
+      <path d="M 420 576.5 L 422.2 576.5 M 419.2 574.2 L 422 574.2 M 418.8 571.9 L 422 571.9 M 418.8 569.6 L 422 569.6 M 419.1 567.3 L 422 567.3 M 419.8 565 L 422.1 565 M 420.5 562.7 L 422.2 562.7" fill="none" stroke="#1E1410" stroke-width="0.54" opacity="0.78" />
+
+      <!-- Brass outer felloe socket collar (r=96.2..101.4) -->
+      <path d="M 419.3 535.8 L 420.2 530.6 L 427.8 530.6 L 428.7 535.8 Z" fill="url(#ti-brass-ferrule-grad)" stroke="#1E1410" stroke-width="1.1" />
+      <line x1="419.9" y1="533" x2="428.1" y2="533" stroke="#261A0C" stroke-width="0.65" />
+
+      <!-- Outer turned handle grip -->
+      <path d="
+    M 420.9 531
+    C 421.3 528.5, 419 524, 419 519.5
+    C 419.1 515.5, 421.1 513.2, 421.1 511.8
+    C 420.1 510.8, 420.1 509.1, 422.1 508.4
+    L 425.9 508.4
+    C 427.9 509.1, 427.9 510.8, 426.9 511.8
+    C 426.9 513.2, 428.9 515.5, 429 519.5
+    C 429 524, 426.7 528.5, 427.1 531
+    Z
+  " fill="url(#ti-spoke-wood-grad)" stroke="#1E1410" stroke-width="1.25" stroke-linejoin="round" />
+      <!-- Antique brass finial tip -->
+      <ellipse cx="424" cy="507.8" rx="2.0" ry="1.35" fill="url(#ti-brass-ferrule-grad)" stroke="#1E1410" stroke-width="0.9" />
+      <!-- Handle woodgrain, lathe ring & pen hatching -->
+      <line x1="421.1" y1="511.8" x2="426.9" y2="511.8" stroke="#1E1410" stroke-width="0.75" />
+      <path d="M 423.1 529 C 422.3 523.5, 422.3 517.8, 423.2 513.2 M 425.4 528.6 C 426.2 523.5, 426.2 517.8, 425.3 513.5" fill="none" stroke="#28150F" stroke-width="0.52" opacity="0.70" />
+      <path d="M 424.3 528.2 L 424.3 513.4" fill="none" stroke="#BF7E5E" stroke-width="0.58" opacity="0.52" />
+      <path d="M 419.8 523.6 L 422.2 523.6 M 419.2 521.6 L 422.2 521.6 M 419.1 519.6 L 422.2 519.6 M 419.3 517.6 L 422.2 517.6 M 420 515.6 L 422.1 515.6" fill="none" stroke="#1E1410" stroke-width="0.54" opacity="0.78" />
+    </g>
+
+    <!-- Complete 8-spoke wheel silhouette for subtle crisp cast shadow -->
+    <g id="ti-wheel-shadow-shape">
+      <circle cx="424" cy="632" r="86" fill="none" stroke="#000000" stroke-width="22" />
+      <circle cx="424" cy="632" r="43.8" fill="#000000" />
+      <path d="
+        M 424 508 L 424 756
+        M 300 632 L 548 632
+        M 336 544 L 512 720
+        M 512 544 L 336 720
+      " stroke="#000000" stroke-width="8.5" stroke-linecap="round" />
+    </g>
+
+    <!-- Strict inner-plate clip (excludes the entire outer warm-ivory cardstock border) -->
+    <clipPath id="ti-inner-plate-clip">
+      <rect x="42" y="42" width="764" height="1180" rx="4" />
+    </clipPath>
+
+    <!-- Soft pale river-mist shimmer pools (7-9.5% peak opacity over river bays & outer buoy bays; clears bridge & herons) -->
+    <radialGradient id="ti-spray-pool-left" cx="195" cy="576" r="155" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.095" />
+      <stop offset="55%" stop-color="#F2F9F7" stop-opacity="0.055" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="ti-spray-pool-right" cx="653" cy="576" r="155" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.095" />
+      <stop offset="55%" stop-color="#F2F9F7" stop-opacity="0.055" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="ti-spray-pool-corner-l" cx="148" cy="145" r="118" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.075" />
+      <stop offset="65%" stop-color="#F2F9F7" stop-opacity="0.035" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="ti-spray-pool-corner-r" cx="700" cy="145" r="118" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.075" />
+      <stop offset="65%" stop-color="#F2F9F7" stop-opacity="0.035" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+    </radialGradient>
+
+    <g id="ti-spray-half">
+      <circle cx="195" cy="576" r="155" fill="url(#ti-spray-pool-left)" />
+      <circle cx="653" cy="576" r="155" fill="url(#ti-spray-pool-right)" />
+      <circle cx="148" cy="145" r="118" fill="url(#ti-spray-pool-corner-l)" />
+      <circle cx="700" cy="145" r="118" fill="url(#ti-spray-pool-corner-r)" />
+      <path d="M 92 544 C 145 530, 195 548, 260 538 C 282 534, 304 542, 322 538" fill="none" stroke="#FFFFFF" stroke-width="3.4" opacity="0.088" stroke-linecap="round" />
+      <path d="M 86 572 C 138 560, 192 578, 255 568 C 276 565, 294 570, 310 568" fill="none" stroke="#F4FAF9" stroke-width="2.8" opacity="0.092" stroke-linecap="round" />
+      <path d="M 96 602 C 152 590, 206 606, 266 596 C 286 593, 302 598, 314 596" fill="none" stroke="#FFFFFF" stroke-width="2.6" opacity="0.086" stroke-linecap="round" />
+      <path d="M 106 624 C 162 615, 218 628, 282 620" fill="none" stroke="#F6FBF9" stroke-width="2.2" opacity="0.08" stroke-linecap="round" />
+      <path d="M 756 544 C 703 530, 653 548, 588 538 C 566 534, 544 542, 526 538" fill="none" stroke="#FFFFFF" stroke-width="3.4" opacity="0.088" stroke-linecap="round" />
+      <path d="M 762 572 C 710 560, 656 578, 593 568 C 572 565, 554 570, 538 568" fill="none" stroke="#F4FAF9" stroke-width="2.8" opacity="0.092" stroke-linecap="round" />
+      <path d="M 752 602 C 696 590, 642 606, 582 596 C 562 593, 546 598, 534 596" fill="none" stroke="#FFFFFF" stroke-width="2.6" opacity="0.086" stroke-linecap="round" />
+      <path d="M 742 624 C 686 615, 630 628, 566 620" fill="none" stroke="#F6FBF9" stroke-width="2.2" opacity="0.08" stroke-linecap="round" />
+      <path d="M 118 536 L 154 534 M 176 554 L 216 551 M 132 586 L 174 584 M 212 610 L 254 608 M 694 536 L 730 534 M 632 554 L 672 551 M 674 586 L 716 584 M 594 610 L 636 608" fill="none" stroke="#FFFFFF" stroke-width="1.1" opacity="0.098" stroke-linecap="round" />
+      <circle cx="86.2" cy="505.2" r="1.65" fill="#FFFFFF" opacity="0.092" />
+      <circle cx="141.7" cy="518.9" r="0.82" fill="#FFFFFF" opacity="0.091" />
+      <circle cx="211.3" cy="490.2" r="1.37" fill="#FFFFFF" opacity="0.096" />
+      <circle cx="218.6" cy="517.2" r="1.78" fill="#FFFFFF" opacity="0.08" />
+      <circle cx="111.1" cy="503.4" r="1.52" fill="#FFFFFF" opacity="0.076" />
+      <circle cx="150.8" cy="542.2" r="1.95" fill="#FFFFFF" opacity="0.089" />
+      <circle cx="269.7" cy="601.9" r="1.77" fill="#FFFFFF" opacity="0.085" />
+      <circle cx="86.8" cy="546.4" r="1.27" fill="#FFFFFF" opacity="0.085" />
+      <circle cx="83.0" cy="561.9" r="1.34" fill="#FFFFFF" opacity="0.073" />
+      <circle cx="251.9" cy="538.4" r="0.91" fill="#FFFFFF" opacity="0.088" />
+      <circle cx="83.1" cy="537.4" r="1.84" fill="#FFFFFF" opacity="0.099" />
+      <circle cx="130.5" cy="536.8" r="1.74" fill="#FFFFFF" opacity="0.082" />
+      <circle cx="95.4" cy="521.9" r="1.96" fill="#FFFFFF" opacity="0.073" />
+      <circle cx="109.2" cy="603.6" r="1.91" fill="#FFFFFF" opacity="0.072" />
+      <circle cx="239.6" cy="599.0" r="1.13" fill="#FFFFFF" opacity="0.078" />
+      <circle cx="203.7" cy="531.7" r="1.08" fill="#FFFFFF" opacity="0.081" />
+      <circle cx="166.2" cy="563.3" r="1.12" fill="#FFFFFF" opacity="0.09" />
+      <circle cx="93.9" cy="606.3" r="1.28" fill="#FFFFFF" opacity="0.098" />
+      <circle cx="177.8" cy="615.4" r="1.87" fill="#FFFFFF" opacity="0.083" />
+      <circle cx="82.1" cy="600.1" r="1.97" fill="#FFFFFF" opacity="0.079" />
+      <circle cx="201.7" cy="574.3" r="1.29" fill="#FFFFFF" opacity="0.081" />
+      <circle cx="96.8" cy="552.0" r="1.61" fill="#FFFFFF" opacity="0.095" />
+      <circle cx="262.9" cy="589.9" r="1.86" fill="#FFFFFF" opacity="0.077" />
+      <circle cx="194.8" cy="490.5" r="1.05" fill="#FFFFFF" opacity="0.087" />
+      <circle cx="152.7" cy="515.4" r="1.31" fill="#FFFFFF" opacity="0.086" />
+      <circle cx="260.3" cy="520.3" r="0.89" fill="#FFFFFF" opacity="0.097" />
+      <circle cx="214.2" cy="495.7" r="1.14" fill="#FFFFFF" opacity="0.094" />
+      <circle cx="244.1" cy="562.9" r="1.83" fill="#FFFFFF" opacity="0.082" />
+      <circle cx="170.5" cy="499.2" r="1.86" fill="#FFFFFF" opacity="0.09" />
+      <circle cx="174.1" cy="603.4" r="1.63" fill="#FFFFFF" opacity="0.098" />
+      <circle cx="221.8" cy="498.1" r="1.07" fill="#FFFFFF" opacity="0.072" />
+      <circle cx="130.1" cy="590.6" r="1.25" fill="#FFFFFF" opacity="0.086" />
+      <circle cx="186.5" cy="586.2" r="1.98" fill="#FFFFFF" opacity="0.082" />
+      <circle cx="183.2" cy="559.6" r="1.29" fill="#FFFFFF" opacity="0.088" />
+      <circle cx="142.0" cy="608.5" r="1.02" fill="#FFFFFF" opacity="0.078" />
+      <circle cx="106.1" cy="549.8" r="1.42" fill="#FFFFFF" opacity="0.09" />
+      <circle cx="261.1" cy="580.9" r="0.83" fill="#FFFFFF" opacity="0.084" />
+      <circle cx="200.2" cy="603.2" r="1.39" fill="#FFFFFF" opacity="0.077" />
+      <circle cx="229.5" cy="621.9" r="1.24" fill="#FFFFFF" opacity="0.088" />
+      <circle cx="166.8" cy="558.0" r="1.19" fill="#FFFFFF" opacity="0.078" />
+      <circle cx="162.5" cy="537.6" r="1.75" fill="#FFFFFF" opacity="0.094" />
+      <circle cx="245.2" cy="490.7" r="1.65" fill="#FFFFFF" opacity="0.074" />
+      <circle cx="141.7" cy="623.1" r="0.76" fill="#FFFFFF" opacity="0.099" />
+      <circle cx="204.4" cy="527.5" r="1.57" fill="#FFFFFF" opacity="0.087" />
+      <circle cx="99.9" cy="556.0" r="1.41" fill="#FFFFFF" opacity="0.093" />
+      <circle cx="217.6" cy="594.2" r="1.64" fill="#FFFFFF" opacity="0.086" />
+      <circle cx="246.2" cy="498.5" r="1.53" fill="#FFFFFF" opacity="0.074" />
+      <circle cx="164.8" cy="529.4" r="1.12" fill="#FFFFFF" opacity="0.073" />
+      <circle cx="110.6" cy="577.4" r="1.5" fill="#FFFFFF" opacity="0.072" />
+      <circle cx="244.2" cy="561.8" r="1.2" fill="#FFFFFF" opacity="0.089" />
+      <circle cx="241.1" cy="583.9" r="1.29" fill="#FFFFFF" opacity="0.088" />
+      <circle cx="202.8" cy="589.4" r="1.31" fill="#FFFFFF" opacity="0.073" />
+      <circle cx="216.5" cy="606.6" r="1.57" fill="#FFFFFF" opacity="0.089" />
+      <circle cx="259.4" cy="532.8" r="0.76" fill="#FFFFFF" opacity="0.093" />
+      <circle cx="271.0" cy="608.2" r="1.51" fill="#FFFFFF" opacity="0.098" />
+      <circle cx="263.2" cy="625.8" r="1.99" fill="#FFFFFF" opacity="0.073" />
+      <circle cx="195.7" cy="507.5" r="1.94" fill="#FFFFFF" opacity="0.076" />
+      <circle cx="160.9" cy="508.4" r="1.8" fill="#FFFFFF" opacity="0.081" />
+      <circle cx="122.9" cy="625.9" r="1.45" fill="#FFFFFF" opacity="0.094" />
+      <circle cx="235.8" cy="529.3" r="1.66" fill="#FFFFFF" opacity="0.089" />
+      <circle cx="123.2" cy="509.2" r="1.58" fill="#FFFFFF" opacity="0.091" />
+      <circle cx="158.0" cy="572.8" r="0.95" fill="#FFFFFF" opacity="0.097" />
+      <circle cx="150.2" cy="528.2" r="1.15" fill="#FFFFFF" opacity="0.095" />
+      <circle cx="112.1" cy="526.9" r="1.74" fill="#FFFFFF" opacity="0.09" />
+      <circle cx="141.8" cy="575.8" r="1.02" fill="#FFFFFF" opacity="0.099" />
+      <circle cx="159.3" cy="547.6" r="1.64" fill="#FFFFFF" opacity="0.082" />
+      <circle cx="84.8" cy="549.4" r="1.73" fill="#FFFFFF" opacity="0.094" />
+      <circle cx="140.9" cy="551.6" r="1.86" fill="#FFFFFF" opacity="0.079" />
+      <circle cx="727.4" cy="486.2" r="1.48" fill="#FFFFFF" opacity="0.082" />
+      <circle cx="612.8" cy="497.5" r="0.76" fill="#FFFFFF" opacity="0.096" />
+      <circle cx="644.9" cy="494.6" r="0.84" fill="#FFFFFF" opacity="0.091" />
+      <circle cx="708.5" cy="606.5" r="1.54" fill="#FFFFFF" opacity="0.097" />
+      <circle cx="683.8" cy="624.0" r="1.5" fill="#FFFFFF" opacity="0.074" />
+      <circle cx="694.0" cy="526.0" r="1.53" fill="#FFFFFF" opacity="0.098" />
+      <circle cx="763.3" cy="529.6" r="1.77" fill="#FFFFFF" opacity="0.095" />
+      <circle cx="718.6" cy="560.8" r="1.86" fill="#FFFFFF" opacity="0.085" />
+      <circle cx="635.6" cy="495.7" r="1.11" fill="#FFFFFF" opacity="0.098" />
+      <circle cx="645.9" cy="571.5" r="1.37" fill="#FFFFFF" opacity="0.089" />
+      <circle cx="695.3" cy="550.7" r="1.37" fill="#FFFFFF" opacity="0.094" />
+      <circle cx="700.5" cy="513.3" r="0.78" fill="#FFFFFF" opacity="0.08" />
+      <circle cx="639.7" cy="513.9" r="0.93" fill="#FFFFFF" opacity="0.095" />
+      <circle cx="734.9" cy="487.4" r="1.09" fill="#FFFFFF" opacity="0.08" />
+      <circle cx="590.3" cy="548.6" r="1.65" fill="#FFFFFF" opacity="0.087" />
+      <circle cx="612.6" cy="588.4" r="1.09" fill="#FFFFFF" opacity="0.08" />
+      <circle cx="641.3" cy="516.0" r="1.34" fill="#FFFFFF" opacity="0.082" />
+      <circle cx="746.8" cy="547.2" r="1.51" fill="#FFFFFF" opacity="0.074" />
+      <circle cx="756.5" cy="546.4" r="1.46" fill="#FFFFFF" opacity="0.088" />
+      <circle cx="683.1" cy="590.1" r="0.79" fill="#FFFFFF" opacity="0.097" />
+      <circle cx="630.3" cy="553.3" r="1.62" fill="#FFFFFF" opacity="0.081" />
+      <circle cx="718.8" cy="531.3" r="1.32" fill="#FFFFFF" opacity="0.09" />
+      <circle cx="664.4" cy="537.4" r="1.85" fill="#FFFFFF" opacity="0.094" />
+      <circle cx="605.4" cy="507.8" r="0.96" fill="#FFFFFF" opacity="0.079" />
+      <circle cx="604.8" cy="545.3" r="1.57" fill="#FFFFFF" opacity="0.083" />
+      <circle cx="711.7" cy="516.2" r="1.29" fill="#FFFFFF" opacity="0.08" />
+      <circle cx="638.8" cy="564.9" r="1.47" fill="#FFFFFF" opacity="0.095" />
+      <circle cx="654.4" cy="596.3" r="1.17" fill="#FFFFFF" opacity="0.079" />
+      <circle cx="727.6" cy="501.7" r="1.93" fill="#FFFFFF" opacity="0.085" />
+      <circle cx="581.5" cy="528.6" r="0.82" fill="#FFFFFF" opacity="0.078" />
+      <circle cx="671.2" cy="518.2" r="1.98" fill="#FFFFFF" opacity="0.093" />
+      <circle cx="690.5" cy="603.4" r="1.11" fill="#FFFFFF" opacity="0.085" />
+      <circle cx="713.6" cy="601.9" r="1" fill="#FFFFFF" opacity="0.087" />
+      <circle cx="711.9" cy="625.6" r="0.9" fill="#FFFFFF" opacity="0.079" />
+      <circle cx="575.3" cy="496.3" r="0.92" fill="#FFFFFF" opacity="0.087" />
+      <circle cx="699.5" cy="560.0" r="0.97" fill="#FFFFFF" opacity="0.084" />
+      <circle cx="754.5" cy="564.9" r="1.27" fill="#FFFFFF" opacity="0.097" />
+      <circle cx="633.8" cy="547.8" r="0.75" fill="#FFFFFF" opacity="0.079" />
+      <circle cx="719.5" cy="604.0" r="0.86" fill="#FFFFFF" opacity="0.094" />
+      <circle cx="756.6" cy="575.8" r="1.86" fill="#FFFFFF" opacity="0.085" />
+      <circle cx="714.1" cy="581.8" r="1.1" fill="#FFFFFF" opacity="0.074" />
+      <circle cx="717.7" cy="510.0" r="1.91" fill="#FFFFFF" opacity="0.099" />
+      <circle cx="646.3" cy="605.6" r="1.01" fill="#FFFFFF" opacity="0.072" />
+      <circle cx="606.4" cy="493.3" r="1.2" fill="#FFFFFF" opacity="0.099" />
+      <circle cx="668.9" cy="542.6" r="1.32" fill="#FFFFFF" opacity="0.073" />
+      <circle cx="601.5" cy="570.6" r="1.16" fill="#FFFFFF" opacity="0.074" />
+      <circle cx="764.9" cy="572.8" r="1.43" fill="#FFFFFF" opacity="0.088" />
+      <circle cx="587.0" cy="535.9" r="1.81" fill="#FFFFFF" opacity="0.082" />
+      <circle cx="679.7" cy="543.2" r="1.88" fill="#FFFFFF" opacity="0.074" />
+      <circle cx="690.5" cy="569.6" r="0.94" fill="#FFFFFF" opacity="0.085" />
+      <circle cx="586.8" cy="538.7" r="0.84" fill="#FFFFFF" opacity="0.095" />
+      <circle cx="634.1" cy="535.2" r="1.12" fill="#FFFFFF" opacity="0.073" />
+      <circle cx="755.8" cy="538.3" r="1.03" fill="#FFFFFF" opacity="0.073" />
+      <circle cx="585.5" cy="492.4" r="0.93" fill="#FFFFFF" opacity="0.099" />
+      <circle cx="610.1" cy="577.5" r="0.81" fill="#FFFFFF" opacity="0.074" />
+      <circle cx="628.5" cy="579.5" r="1.5" fill="#FFFFFF" opacity="0.092" />
+      <circle cx="626.9" cy="564.1" r="1.89" fill="#FFFFFF" opacity="0.081" />
+      <circle cx="582.5" cy="549.9" r="0.99" fill="#FFFFFF" opacity="0.094" />
+      <circle cx="747.1" cy="600.6" r="1.15" fill="#FFFFFF" opacity="0.093" />
+      <circle cx="744.7" cy="525.0" r="1.94" fill="#FFFFFF" opacity="0.078" />
+      <circle cx="667.2" cy="533.6" r="1.65" fill="#FFFFFF" opacity="0.097" />
+      <circle cx="677.4" cy="548.0" r="1.52" fill="#FFFFFF" opacity="0.078" />
+      <circle cx="672.8" cy="578.1" r="1.52" fill="#FFFFFF" opacity="0.084" />
+      <circle cx="646.6" cy="502.4" r="0.93" fill="#FFFFFF" opacity="0.092" />
+      <circle cx="707.1" cy="600.7" r="1.95" fill="#FFFFFF" opacity="0.083" />
+      <circle cx="721.1" cy="535.9" r="1.39" fill="#FFFFFF" opacity="0.072" />
+      <circle cx="748.3" cy="619.2" r="1.87" fill="#FFFFFF" opacity="0.096" />
+      <circle cx="603.3" cy="570.3" r="1.85" fill="#FFFFFF" opacity="0.09" />
+      <circle cx="571.8" cy="557.0" r="1.74" fill="#FFFFFF" opacity="0.08" />
+      <circle cx="279.3" cy="608.9" r="0.78" fill="#FFFFFF" opacity="0.077" />
+      <circle cx="293.0" cy="583.6" r="1.77" fill="#FFFFFF" opacity="0.099" />
+      <circle cx="300.4" cy="570.9" r="0.85" fill="#FFFFFF" opacity="0.091" />
+      <circle cx="276.4" cy="549.9" r="1.56" fill="#FFFFFF" opacity="0.089" />
+      <circle cx="284.7" cy="617.3" r="1.6" fill="#FFFFFF" opacity="0.082" />
+      <circle cx="285.2" cy="528.2" r="0.84" fill="#FFFFFF" opacity="0.081" />
+      <circle cx="289.8" cy="574.0" r="0.86" fill="#FFFFFF" opacity="0.08" />
+      <circle cx="566.0" cy="539.9" r="0.87" fill="#FFFFFF" opacity="0.099" />
+      <circle cx="207.1" cy="126.8" r="1.27" fill="#FFFFFF" opacity="0.096" />
+      <circle cx="156.1" cy="142.3" r="1.81" fill="#FFFFFF" opacity="0.086" />
+      <circle cx="76.2" cy="110.2" r="0.75" fill="#FFFFFF" opacity="0.077" />
+      <circle cx="161.6" cy="162.0" r="1.71" fill="#FFFFFF" opacity="0.076" />
+      <circle cx="143.5" cy="71.1" r="1.96" fill="#FFFFFF" opacity="0.097" />
+      <circle cx="214.8" cy="122.8" r="1.59" fill="#FFFFFF" opacity="0.091" />
+      <circle cx="218.3" cy="151.3" r="1.93" fill="#FFFFFF" opacity="0.072" />
+      <circle cx="208.6" cy="191.3" r="1.12" fill="#FFFFFF" opacity="0.089" />
+      <circle cx="169.5" cy="146.6" r="0.81" fill="#FFFFFF" opacity="0.076" />
+      <circle cx="179.2" cy="148.0" r="1.03" fill="#FFFFFF" opacity="0.084" />
+      <circle cx="105.9" cy="104.3" r="1.78" fill="#FFFFFF" opacity="0.093" />
+      <circle cx="209.7" cy="200.3" r="1.37" fill="#FFFFFF" opacity="0.078" />
+      <circle cx="91.1" cy="85.8" r="2" fill="#FFFFFF" opacity="0.093" />
+      <circle cx="216.2" cy="116.9" r="1.99" fill="#FFFFFF" opacity="0.093" />
+      <circle cx="86.0" cy="108.8" r="0.77" fill="#FFFFFF" opacity="0.093" />
+      <circle cx="133.2" cy="231.7" r="1.6" fill="#FFFFFF" opacity="0.085" />
+      <circle cx="117.9" cy="99.9" r="1.3" fill="#FFFFFF" opacity="0.099" />
+      <circle cx="152.9" cy="92.1" r="1.48" fill="#FFFFFF" opacity="0.087" />
+      <circle cx="157.9" cy="196.2" r="0.87" fill="#FFFFFF" opacity="0.083" />
+      <circle cx="154.1" cy="159.8" r="1.6" fill="#FFFFFF" opacity="0.1" />
+      <circle cx="225.3" cy="212.3" r="0.87" fill="#FFFFFF" opacity="0.095" />
+      <circle cx="222.7" cy="142.0" r="1.38" fill="#FFFFFF" opacity="0.074" />
+      <circle cx="200.1" cy="131.4" r="1.52" fill="#FFFFFF" opacity="0.082" />
+      <circle cx="188.5" cy="207.1" r="1.57" fill="#FFFFFF" opacity="0.077" />
+      <circle cx="208.4" cy="100.9" r="1.46" fill="#FFFFFF" opacity="0.085" />
+      <circle cx="81.2" cy="181.7" r="0.78" fill="#FFFFFF" opacity="0.09" />
+      <circle cx="197.3" cy="99.4" r="1.95" fill="#FFFFFF" opacity="0.085" />
+      <circle cx="121.0" cy="110.8" r="1.88" fill="#FFFFFF" opacity="0.092" />
+      <circle cx="82.1" cy="122.4" r="1.01" fill="#FFFFFF" opacity="0.098" />
+      <circle cx="71.6" cy="152.9" r="1.9" fill="#FFFFFF" opacity="0.079" />
+      <circle cx="121.5" cy="208.7" r="0.91" fill="#FFFFFF" opacity="0.075" />
+      <circle cx="204.6" cy="146.8" r="1.6" fill="#FFFFFF" opacity="0.074" />
+      <circle cx="686.1" cy="139.8" r="1.83" fill="#FFFFFF" opacity="0.088" />
+      <circle cx="618.7" cy="203.7" r="1.19" fill="#FFFFFF" opacity="0.095" />
+      <circle cx="710.2" cy="163.9" r="1.41" fill="#FFFFFF" opacity="0.094" />
+      <circle cx="627.9" cy="126.4" r="1.98" fill="#FFFFFF" opacity="0.078" />
+      <circle cx="670.0" cy="209.1" r="1.67" fill="#FFFFFF" opacity="0.093" />
+      <circle cx="770.7" cy="191.6" r="1.56" fill="#FFFFFF" opacity="0.075" />
+      <circle cx="624.3" cy="121.4" r="1.83" fill="#FFFFFF" opacity="0.094" />
+      <circle cx="749.1" cy="82.9" r="1.26" fill="#FFFFFF" opacity="0.072" />
+      <circle cx="718.6" cy="82.6" r="0.99" fill="#FFFFFF" opacity="0.078" />
+      <circle cx="694.4" cy="201.4" r="0.87" fill="#FFFFFF" opacity="0.075" />
+      <circle cx="673.2" cy="192.9" r="1.82" fill="#FFFFFF" opacity="0.087" />
+      <circle cx="726.0" cy="113.1" r="1.9" fill="#FFFFFF" opacity="0.099" />
+      <circle cx="709.5" cy="233.9" r="1.44" fill="#FFFFFF" opacity="0.096" />
+      <circle cx="736.5" cy="218.0" r="1.76" fill="#FFFFFF" opacity="0.09" />
+      <circle cx="626.9" cy="117.8" r="0.9" fill="#FFFFFF" opacity="0.084" />
+      <circle cx="750.3" cy="219.1" r="1.61" fill="#FFFFFF" opacity="0.088" />
+      <circle cx="664.5" cy="178.1" r="1.88" fill="#FFFFFF" opacity="0.077" />
+      <circle cx="644.2" cy="136.4" r="1.34" fill="#FFFFFF" opacity="0.096" />
+      <circle cx="686.0" cy="119.1" r="1.93" fill="#FFFFFF" opacity="0.078" />
+      <circle cx="614.1" cy="149.3" r="1.88" fill="#FFFFFF" opacity="0.075" />
+      <circle cx="630.6" cy="172.5" r="1.94" fill="#FFFFFF" opacity="0.094" />
+      <circle cx="657.7" cy="110.5" r="1.02" fill="#FFFFFF" opacity="0.097" />
+      <circle cx="670.9" cy="68.5" r="0.91" fill="#FFFFFF" opacity="0.089" />
+      <circle cx="629.8" cy="85.6" r="1.48" fill="#FFFFFF" opacity="0.099" />
+      <circle cx="734.0" cy="213.2" r="1.73" fill="#FFFFFF" opacity="0.074" />
+      <circle cx="698.9" cy="226.0" r="1.24" fill="#FFFFFF" opacity="0.084" />
+      <circle cx="767.7" cy="173.5" r="1.71" fill="#FFFFFF" opacity="0.095" />
+      <circle cx="645.4" cy="146.7" r="1.2" fill="#FFFFFF" opacity="0.083" />
+      <circle cx="715.3" cy="214.4" r="1.63" fill="#FFFFFF" opacity="0.095" />
+      <circle cx="771.8" cy="172.4" r="1.25" fill="#FFFFFF" opacity="0.077" />
+      <circle cx="717.3" cy="142.5" r="0.85" fill="#FFFFFF" opacity="0.077" />
+      <circle cx="617.9" cy="229.5" r="1.19" fill="#FFFFFF" opacity="0.099" />
+    </g>
   </defs>
 
   <!-- ======================================================================= -->
@@ -192,6 +604,21 @@
     height="1264"
     preserveAspectRatio="none"
   />
+
+
+  <!-- ======================================================================= -->
+  <!-- LAYER 1.5: RESTORED ST. LAWRENCE RIVER & COMPASS RAYS UNDER SHIP WHEEL  -->
+  <!-- ======================================================================= -->
+  <g mask="url(#ti-river-patch-mask)">
+    <circle cx="424" cy="632" r="113" fill="url(#ti-river-channel-tint)" />
+    <path d="M 468 632 l 0.1 0.1 M 374.6 677.3 l 0.1 0.1 M 431.8 542.3 l 0.1 0.1 M 455 672.5 l 0.1 0.1 M 351.1 619.2 l 0.1 0.1 M 505.8 579.9 l 0.1 0.1 M 409 688 l 0.1 0.1 M 386.6 560.2 l 0.1 0.1 M 521.7 667.6 l 0.1 0.1 M 363.9 656.9 l 0.1 0.1 M 461.2 552.2 l 0.1 0.1 M 438.7 678.7 l 0.1 0.1 M 361.6 596 l 0.1 0.1 M 516.7 611.4 l 0.1 0.1 M 391.9 677.9 l 0.1 0.1 M 413.7 553.7 l 0.1 0.1 M 502.1 697.6 l 0.1 0.1 M 361.1 634.7 l 0.1 0.1 M 484.8 571.2 l 0.1 0.1 M 421.9 679 l 0.1 0.1 M 379 578.4 l 0.1 0.1 M 516.2 644.1 l 0.1 0.1 M 379.8 663 l 0.1 0.1 M 440.7 556.8 l 0.1 0.1 M 474 718.6 l 0.1 0.1 M 365.8 613.7 l 0.1 0.1 M 500.1 596.5 l 0.1 0.1 M 406.8 673.6 l 0.1 0.1 M 400.7 568.1 l 0.1 0.1 M 504.7 674 l 0.1 0.1 M 373.8 645.5 l 0.1 0.1 M 464.3 568.7 l 0.1 0.1 M 441 728.5 l 0.1 0.1 M 377.2 596.1 l 0.1 0.1 M 505.7 624.9 l 0.1 0.1 M 353.1 709.4 l 0.1 0.1 M 424 566 l 0.1 0.1 M 484.1 697.6 l 0.1 0.1 M 374.2 627.6 l 0.1 0.1 M 481.9 587.6 l 0.1 0.1 M 407.3 726.5 l 0.1 0.1 M 393.4 583.9 l 0.1 0.1 M 501.3 652.7 l 0.1 0.1 M 332.6 679.6 l 0.1 0.1 M 445.9 571.9 l 0.1 0.1 M 457.3 712.4 l 0.1 0.1 M 380.5 611.7 l 0.1 0.1 M 491.7 610.6 l 0.1 0.1 M 377 713.4 l 0.1 0.1 M 412.1 578.3 l 0.1 0.1 M 487.9 676.7 l 0.1 0.1 M 323.9 645.2 l 0.1 0.1 M 463.9 584.5 l 0.1 0.1 M 427.7 716.9 l 0.1 0.1 M 391.5 599.5 l 0.1 0.1 M 492.9 635 l 0.1 0.1 M 353.5 691.1 l 0.1 0.1 M 430.9 579.5 l 0.1 0.1 M 467.6 694.3 l 0.1 0.1 M 327.3 610.6 l 0.1 0.1 M 476 602 l 0.1 0.1 M 399 711.2 l 0.1 0.1 M 405.4 592.1 l 0.1 0.1 M 485.9 657.6 l 0.1 0.1 M 339.4 662.8 l 0.1 0.1 M 447.5 586.8 l 0.1 0.1 M 443.2 703.5 l 0.1 0.1 M 342.2 579.9 l 0.1 0.1 M 481.1 621.9 l 0.1 0.1 M 374.7 696.3 l 0.1 0.1 M 414.9 528.4 l 0.1 0.1 M 471.9 675.9 l 0.1 0.1 M 336 632 l 0.1 0.1 M 460.1 598.9 l 0.1 0.1 M 417.7 703.7 l 0.1 0.1 M 366.2 556.6 l 0.1 0.1 M 479.1 641.7 l 0.1 0.1 M 357.4 674.4 l 0.1 0.1 M 450.4 533.5 l 0.1 0.1 M 453.1 687.9 l 0.1 0.1 M 343.2 602.6 l 0.1 0.1 M 467.4 614 l 0.1 0.1 M 394.4 695.4 l 0.1 0.1 M 396 543.3 l 0.1 0.1" fill="none" stroke="#7A8280" stroke-width="0.85" stroke-linecap="round" opacity="0.22" />
+    <use href="#ti-river-hatch-half" />
+    <use href="#ti-river-hatch-half" transform="rotate(180 424 632)" />
+    <!-- Secondary 15-deg lithographic rays matched to surrounding JPEG ink weight -->
+    <path d="M 433.92 592.22 L 451.34 522.36 M 444.13 596.28 L 479.47 533.55 M 459.29 611.13 L 521.26 574.48 M 463.71 621.8 L 533.45 603.9 M 463.71 642.2 L 533.45 660.1 M 459.29 652.87 L 521.26 689.52 M 444.13 667.72 L 479.47 730.45 M 433.92 671.78 L 451.34 741.64 M 414.08 671.78 L 396.66 741.64 M 403.87 667.72 L 368.53 730.45 M 388.71 652.87 L 326.74 689.52 M 384.29 642.2 L 314.55 660.1 M 384.29 621.8 L 314.55 603.9 M 388.71 611.13 L 326.74 574.48 M 403.87 596.28 L 368.53 533.55 M 414.08 592.22 L 396.66 522.36" fill="none" stroke="#647073" stroke-width="0.72" opacity="0.62" />
+    <!-- Primary 8 compass/rhumb axes aligned behind the 8 wooden spokes -->
+    <path d="M 424 591 L 424 519.5 M 452.89 602.91 L 503.27 552.17 M 465 631.71 L 536.5 631.21 M 452.89 661.09 L 503.27 711.83 M 424 673 L 424 744.5 M 395.11 661.09 L 344.73 711.83 M 383 632.29 L 311.5 632.79 M 395.11 602.91 L 344.73 552.17" fill="none" stroke="#535F63" stroke-width="0.84" opacity="0.68" />
+  </g>
 
   <!-- ======================================================================= -->
   <!-- LAYER 2: SUBTLE EMBOSSED & METALLIC-FOIL HYDROGRAPHIC CHART OVERLAY     -->
@@ -239,6 +666,65 @@
     >
       <use href="#ti-cartography-master" />
     </g>
+  </g>
+
+
+  <!-- ======================================================================= -->
+  <!-- LAYER 2.5: HEIRLOOM LINOCUT CARVED WOODEN SHIP'S WHEEL (8 SPOKES, 180°)  -->
+  <!-- ======================================================================= -->
+  <g id="ti-ships-wheel">
+    <!-- Subtle physical cast shadow beneath the carved wheel onto the river chart -->
+    <use href="#ti-wheel-shadow-shape" transform="translate(1.4, 1.8)" opacity="0.16" />
+
+    <!-- 8 Felloe rim segments + antique brass joiner bands -->
+    <use href="#ti-wheel-felloe-seg" />
+    <use href="#ti-wheel-felloe-seg" transform="rotate(45 424 632)" />
+    <use href="#ti-wheel-felloe-seg" transform="rotate(90 424 632)" />
+    <use href="#ti-wheel-felloe-seg" transform="rotate(135 424 632)" />
+    <use href="#ti-wheel-felloe-seg" transform="rotate(180 424 632)" />
+    <use href="#ti-wheel-felloe-seg" transform="rotate(225 424 632)" />
+    <use href="#ti-wheel-felloe-seg" transform="rotate(270 424 632)" />
+    <use href="#ti-wheel-felloe-seg" transform="rotate(315 424 632)" />
+
+    <!-- 8 Lathe-turned spokes & protruding handles aligned to compass/rhumb axes -->
+    <use href="#ti-wheel-spoke" />
+    <use href="#ti-wheel-spoke" transform="rotate(45 424 632)" />
+    <use href="#ti-wheel-spoke" transform="rotate(90 424 632)" />
+    <use href="#ti-wheel-spoke" transform="rotate(135 424 632)" />
+    <use href="#ti-wheel-spoke" transform="rotate(180 424 632)" />
+    <use href="#ti-wheel-spoke" transform="rotate(225 424 632)" />
+    <use href="#ti-wheel-spoke" transform="rotate(270 424 632)" />
+    <use href="#ti-wheel-spoke" transform="rotate(315 424 632)" />
+
+    <!-- Central Dark-Walnut Hub & Tarnished-Brass Collar (houses h-[6.4%] inlaid RR seal flush) -->
+    <circle cx="424" cy="632" r="43.8" fill="url(#ti-walnut-hub-grad)" stroke="#19100C" stroke-width="1.55" />
+    <path d="M 424 591.5 L 424 588.5 M 431.03 592.12 L 431.55 589.16 M 437.85 593.94 L 438.88 591.12 M 444.25 596.93 L 445.75 594.33 M 450.03 600.98 L 451.96 598.68 M 455.02 605.97 L 457.32 604.04 M 459.07 611.75 L 461.67 610.25 M 462.06 618.15 L 464.88 617.12 M 463.88 624.97 L 466.84 624.45 M 464.5 632 L 467.5 632 M 463.88 639.03 L 466.84 639.55 M 462.06 645.85 L 464.88 646.88 M 459.07 652.25 L 461.67 653.75 M 455.02 658.03 L 457.32 659.96 M 450.03 663.02 L 451.96 665.32 M 444.25 667.07 L 445.75 669.67 M 437.85 670.06 L 438.88 672.88 M 431.03 671.88 L 431.55 674.84 M 424 672.5 L 424 675.5 M 416.97 671.88 L 416.45 674.84 M 410.15 670.06 L 409.12 672.88 M 403.75 667.07 L 402.25 669.67 M 397.97 663.02 L 396.04 665.32 M 392.98 658.03 L 390.68 659.96 M 388.93 652.25 L 386.33 653.75 M 385.94 645.85 L 383.12 646.88 M 384.12 639.03 L 381.16 639.55 M 383.5 632 L 380.5 632 M 384.12 624.97 L 381.16 624.45 M 385.94 618.15 L 383.12 617.12 M 388.93 611.75 L 386.33 610.25 M 392.98 605.97 L 390.68 604.04 M 397.97 600.98 L 396.04 598.68 M 403.75 596.93 L 402.25 594.33 M 410.15 593.94 L 409.12 591.12 M 416.97 592.12 L 416.45 589.16" fill="none" stroke="#18100B" stroke-width="0.58" opacity="0.74" />
+    <circle cx="424" cy="632" r="40.4" fill="none" stroke="#20150F" stroke-width="1.15" />
+    <circle cx="424" cy="632" r="38.6" fill="none" stroke="url(#ti-brass-collar-radial)" stroke-width="3.6" />
+    <circle cx="424" cy="632" r="36.8" fill="none" stroke="#1A110B" stroke-width="1.05" />
+    <circle cx="438.77" cy="596.34" r="1.05" fill="#CBB06C" stroke="#24190C" stroke-width="0.55" />
+      <circle cx="459.66" cy="617.23" r="1.05" fill="#CBB06C" stroke="#24190C" stroke-width="0.55" />
+      <circle cx="459.66" cy="646.77" r="1.05" fill="#CBB06C" stroke="#24190C" stroke-width="0.55" />
+      <circle cx="438.77" cy="667.66" r="1.05" fill="#CBB06C" stroke="#24190C" stroke-width="0.55" />
+      <circle cx="409.23" cy="667.66" r="1.05" fill="#CBB06C" stroke="#24190C" stroke-width="0.55" />
+      <circle cx="388.34" cy="646.77" r="1.05" fill="#CBB06C" stroke="#24190C" stroke-width="0.55" />
+      <circle cx="388.34" cy="617.23" r="1.05" fill="#CBB06C" stroke="#24190C" stroke-width="0.55" />
+      <circle cx="409.23" cy="596.34" r="1.05" fill="#CBB06C" stroke="#24190C" stroke-width="0.55" />
+
+    <!-- Recessed dark walnut center bed with subtle woodgrain texture underneath inlaid brass RR -->
+    <circle cx="424" cy="632" r="36.3" fill="#261B13" />
+    <path d="M 396 616 Q 416 611 451 620 M 392 628 Q 424 623 455 630 M 394 640 Q 420 635 453 642 M 401 652 Q 428 648 446 654" fill="none" stroke="#160E09" stroke-width="0.85" opacity="0.48" />
+    <circle cx="424" cy="632" r="34.5" fill="none" stroke="#3B291E" stroke-width="0.55" opacity="0.35" />
+  </g>
+
+
+  <!-- ======================================================================= -->
+  <!-- LAYER 4: 180° SYMMETRICAL RIVER SPRAY & PALE MIST-DROPLET SHEEN (6-10%) -->
+  <!-- Clipped strictly to inner plate; spares herons & bridge trusswork      -->
+  <!-- ======================================================================= -->
+  <g clip-path="url(#ti-inner-plate-clip)" pointer-events="none">
+    <use href="#ti-spray-half" />
+    <use href="#ti-spray-half" transform="rotate(180 424 632)" />
   </g>
 
   <!-- ======================================================================= -->

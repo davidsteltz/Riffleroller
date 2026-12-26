@@ -20,12 +20,14 @@ import adirondackCardBack from '../assets/images/adk_card_back.svg';
 import thousandIslandsCardBack from '../assets/images/ti_card_back.svg';
 import tarijaCardBack from '../assets/images/tarija_alpaca_back_v2.svg';
 import laTigraCardBack from '../assets/images/la_tigra_card_back.svg';
+import edoCardBack from '../assets/images/edo_card_back.svg';
 
 export const CARD_BACK_FILIGREE = cardBackFiligree;
 export const ADIRONDACK_CARD_BACK = adirondackCardBack;
 export const THOUSAND_ISLANDS_CARD_BACK = thousandIslandsCardBack;
 export const TARIJA_CARD_BACK = tarijaCardBack;
 export const LA_TIGRA_CARD_BACK = laTigraCardBack;
+export const EDO_CARD_BACK = edoCardBack;
 export const SPANISH_CARD_BACK = spanishCardBack;
 export const TAROT_CARD_BACK = tarotCardBack;
 export const THOTH_CARD_BACK = thothCardBack;
@@ -101,8 +103,8 @@ export const CARD_BACK_ART_META: Record<CardBackId, CardBackArtMeta> = {
     scaleClass: 'scale-100',
     thumbScaleClass: 'scale-100',
     fallbackClass: 'from-[#223B50] to-[#11202D]',
-    medallionBacking: '#1A2D3E',
-    medallionSizeClass: 'h-[15%]',
+    medallionBacking: '#261B13',
+    medallionSizeClass: 'h-[6.4%]',
   },
   tarija: {
     src: TARIJA_CARD_BACK,
@@ -121,6 +123,15 @@ export const CARD_BACK_ART_META: Record<CardBackId, CardBackArtMeta> = {
     fallbackClass: 'from-[#2A1812] to-[#176B4B]',
     medallionBacking: '#1E100B',
     medallionSizeClass: 'h-[15%]',
+  },
+  edo: {
+    src: EDO_CARD_BACK,
+    bgClass: 'bg-[#0B0A09]',
+    scaleClass: 'scale-100',
+    thumbScaleClass: 'scale-100',
+    fallbackClass: 'from-[#181512] to-[#080706]',
+    medallionBacking: '#0D0C0B',
+    medallionSizeClass: 'h-[11%]',
   },
   spanish: {
     src: SPANISH_CARD_BACK,

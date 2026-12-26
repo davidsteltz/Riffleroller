@@ -272,11 +272,14 @@ export const CardBackArt: React.FC<CardBackProps> = ({
   const meta = CARD_BACK_ART_META[effectiveBackId];
   const imgError = Boolean(failedBacks[effectiveBackId]);
   const isMonochromeBack = effectiveBackId === 'adirondack';
+  const isEdoBack = effectiveBackId === 'edo';
 
   return (
     <div
       data-card-back={effectiveBackId}
-      className={`relative overflow-hidden rounded-[12px] border border-[#EDE4CF]/88 ${meta.bgClass} shadow-[0_1.5px_0_rgba(18,13,8,0.52),0_8px_22px_rgba(0,0,0,0.48)] ${className}`}
+      className={`relative overflow-hidden rounded-[12px] border ${
+        isEdoBack ? 'border-[#1E1A15]/95' : 'border-[#EDE4CF]/88'
+      } ${meta.bgClass} shadow-[0_1.5px_0_rgba(18,13,8,0.52),0_8px_22px_rgba(0,0,0,0.48)] ${className}`}
     >
       {!imgError ? (
         <img
@@ -301,10 +304,14 @@ export const CardBackArt: React.FC<CardBackProps> = ({
         </div>
       )}
 
-      {/* Centered recessed letterpress RR impression (retains understated antique-gold warmth on Adirondack) */}
+      {/* Centered recessed letterpress RR impression (subtle low-contrast lacquer seal on Edo; antique-gold warmth on Adirondack) */}
       <div
         className={`pointer-events-none absolute inset-0 flex items-center justify-center ${
-          isMonochromeBack ? 'saturate-[0.84] brightness-[1.08] contrast-[1.04]' : ''
+          isMonochromeBack
+            ? 'saturate-[0.84] brightness-[1.08] contrast-[1.04]'
+            : isEdoBack
+              ? 'opacity-[0.66] brightness-[0.82] saturate-[0.76] contrast-[1.02]'
+              : ''
         }`}
       >
         <RRMonogramMark
@@ -315,9 +322,19 @@ export const CardBackArt: React.FC<CardBackProps> = ({
         />
       </div>
 
-      {/* Subtle linen-stock specular bevel sheen & clean outer cardstock edge catchlight */}
-      <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(135deg,rgba(255,250,235,0.10)_0%,transparent_44%,rgba(22,16,10,0.12)_100%)]" />
-      <div className="pointer-events-none absolute inset-0 rounded-[11px] ring-1 ring-inset ring-[#FFFFFF]/28" />
+      {/* Subtle linen-stock / brushed urushi specular bevel sheen & clean outer cardstock edge catchlight */}
+      <div
+        className={`pointer-events-none absolute inset-0 ${
+          isEdoBack
+            ? 'bg-[linear-gradient(135deg,rgba(232,199,127,0.055)_0%,transparent_44%,rgba(0,0,0,0.22)_100%)]'
+            : 'bg-[linear-gradient(135deg,rgba(255,250,235,0.10)_0%,transparent_44%,rgba(22,16,10,0.12)_100%)]'
+        }`}
+      />
+      <div
+        className={`pointer-events-none absolute inset-0 rounded-[11px] ring-1 ring-inset ${
+          isEdoBack ? 'ring-[#B89452]/18' : 'ring-[#FFFFFF]/28'
+        }`}
+      />
     </div>
   );
 };
@@ -1287,6 +1304,27 @@ const DECK_JOKER_PLATES: Record<DeckType, Record<'grand' | 'harlequin', JokerPla
       bgColor: '#F5EFE0',
       imgClass: 'h-full w-full object-cover scale-[1.04] contrast-[1.04] mix-blend-multiply select-none pointer-events-none',
       deckSubtitle: 'EL COLIBRÍ ESMERALDA · LA TIGRA',
+    },
+  },
+  edo: {
+    grand: {
+      src: jokerGrandArt,
+      ink: '#7C1A20',
+      borderColor: 'rgba(138,34,36,0.48)',
+      flourishStroke: '#9E7835',
+      bgColor: '#F6EFE0',
+      imgClass: 'h-full w-full object-contain scale-[1.02] mix-blend-multiply select-none pointer-events-none',
+      deckSubtitle: 'MIDNIGHT WATCHMAN · PLACEHOLDER',
+    },
+    harlequin: {
+      src: jokerHarlequinArt,
+      ink: '#1A2B4D',
+      borderColor: 'rgba(28,46,84,0.62)',
+      flourishStroke: '#384D76',
+      bgColor: '#0C152B',
+      imgClass:
+        'h-full w-full object-cover scale-[1.07] [clip-path:inset(1.8%_2%_1.8%_2%_round_3px)] select-none pointer-events-none',
+      deckSubtitle: 'RAIN-EAVE LANTERN · PLACEHOLDER',
     },
   },
   euchre: {

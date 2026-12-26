@@ -34,6 +34,7 @@ const DECK_SHORT_LABEL: Record<DeckType, string> = {
   'thousand-islands': 'Thousand Islands · Standard 52',
   tarija: 'Tarija · Standard 52',
   'la-tigra': 'La Tigra · Standard 52',
+  edo: 'Edo · Standard 52',
   spanish: 'Spanish · Baraja 48',
   tarot: 'Pastoral · Tarot 78',
   thoth: 'Deco · Tarot 78',

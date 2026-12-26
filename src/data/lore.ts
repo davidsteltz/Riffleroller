@@ -60,6 +60,15 @@ export const DECK_LORE_META: Record<
       Diamonds: 'Mist, Amber & Gold',
     },
   },
+  edo: {
+    cycleTitle: 'Edo · Silk-Road by Midnight Lacquer',
+    suitSubtitles: {
+      Spades: 'Shadow & Steel',
+      Hearts: 'Lantern & Vermilion',
+      Clubs: 'Bamboo, Silk & Crane',
+      Diamonds: 'Moon, Silk Road & Gold',
+    },
+  },
   euchre: {
     cycleTitle: 'The Stolen Hour',
     suitSubtitles: {
@@ -112,11 +121,13 @@ export const BACK_LORE: Record<DeckType, string> = {
   adirondack:
     'Turn the print halfway round: paddle answers paddle, snowshoe mirrors snowshoe, and horizontal birch lenticels hold the quiet winter trail.',
   'thousand-islands':
-    'Turn the river plate halfway round: twin Great Blue Herons mirror above the parabolic suspension span while St. Lawrence compass rays hold the channel true.',
+    'Turn the river plate halfway round: twin Great Blue Herons mirror above the parabolic suspension span while fine river spray and a carved cedar ship’s wheel hold the St. Lawrence channel true.',
   tarija:
     'Turn the hand-loomed alpaca wool halfway round: snow-dusted Cordillera peaks, soft highland clouds, t’ika-tasseled alpacas, and Bolivianite ametrine, sodalite, chrysocolla, and garnet stones stitched into burnished saddle leather mirror beneath fine threaded filigree.',
   'la-tigra':
     'Turn the hardwood plate halfway round: gnarled mahogany trunks bind Resplendent Quetzal and Pavo Real feathers, jaguar-rosette saddle leather, Copán jade stelae, curling Honduran cigar smoke, and wax-bound treaty blades of a truce never broken.',
+  edo:
+    'Turn the black urushi lacquer plate halfway round: maki-e gold asanoha lattice, shimmering raden mother-of-pearl flecks, rain-slanted cedar eaves, and vermilion hanko seals mirror in quiet 180-degree symmetry around an inlaid kintsugi heart.',
   spanish: 'A mason hid a narrow road in the crimson tiles. Walk it barefoot at dusk.',
   tarot: 'The heavens as charted from the bottom of an unmapped well.',
   thoth: 'Two mirrored sun-dials locked along one axis; turn it half a circle and noon answers noon.',

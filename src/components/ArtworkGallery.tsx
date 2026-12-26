@@ -191,8 +191,8 @@ const ALL_BACK_SPECIMENS: Array<{
     deckType: 'thousand-islands',
     backId: 'thousand-islands',
     title: 'Heron & Span',
-    subtitle: 'Thousand Islands · Standard 52 (In Development) — Hydrographic lithograph, embossed charts & gold-foil waves',
-    note: 'Strictly 180-degree rotationally symmetrical river-atlas back framing mirrored great blue herons, oxidized-verdigris suspension trusses, blind-embossed St. Lawrence bathymetric charts, and hot-stamped gold-foil river waves around a channel-indigo medallion.',
+    subtitle: 'Thousand Islands · Standard 52 (In Development) — Hydrographic lithograph, carved ship’s wheel & gold-foil waves',
+    note: 'Strictly 180-degree rotationally symmetrical river-atlas back framing mirrored great blue herons, oxidized-verdigris suspension trusses, blind-embossed St. Lawrence bathymetric charts, pale river-spray mist sheen, and hot-stamped gold-foil waves around an heirloom walnut-and-cedar ship’s wheel hub.',
   },
   {
     deckType: 'tarija',

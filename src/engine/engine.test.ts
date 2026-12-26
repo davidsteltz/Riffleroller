@@ -368,6 +368,7 @@ test('tableThemes exposes 6 material-balanced surfaces and authentic default dec
     'thousand-islands': 'midnight',
     tarija: 'claret',
     'la-tigra': 'emerald',
+    edo: 'smoked',
     spanish: 'leather',
     tarot: 'midnight',
     thoth: 'smoked',
@@ -782,6 +783,27 @@ test('La Tigra · Standard 52 builds 52 Honduran cloud-forest cards, emerald/red
   assert.equal(label, 'A♥');
   assert.equal(/[\u2800-\u28FF]/.test(label), false);
 });
+
+test('Edo · Standard 52 registers 52 placeholder cards, Urushi & Asanoha back, and stays hidden in development', async () => {
+  const { isInDevelopmentDeck, PUBLIC_DECK_DEFINITIONS } = await import('./decks');
+  assert.equal(isInDevelopmentDeck('edo'), true);
+  assert.equal(PUBLIC_DECK_DEFINITIONS.some((d) => d.id === 'edo'), false);
+
+  const edo = createDeck('edo');
+  assert.equal(edo.length, 52);
+  assert.equal(new Set(edo.map((c) => c.id)).size, 52);
+  assert.ok(edo.every((c) => c.deckType === 'edo'));
+
+  const { DECK_DEFAULT_CARD_BACKS, isValidCardBackId, PUBLIC_CARD_BACK_LIST } = await import('./cardBacks');
+  assert.equal(DECK_DEFAULT_CARD_BACKS.edo, 'edo');
+  assert.equal(isValidCardBackId('edo'), true);
+  assert.equal(PUBLIC_CARD_BACK_LIST.some((b) => b.id === 'edo'), false);
+
+  const { DECK_LORE_META, getBackLore } = await import('../data/lore');
+  assert.ok(DECK_LORE_META.edo);
+  assert.ok(getBackLore('edo'));
+});
+
 
 
 

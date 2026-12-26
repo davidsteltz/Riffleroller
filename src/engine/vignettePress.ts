@@ -195,6 +195,7 @@ const DECK_JOKER_NAMES: Record<DeckType, { grand: string; harlequin: string }> =
   'thousand-islands': { grand: 'Le Passeur du Pont de Glace', harlequin: 'La Loutre des Mille-Îles' },
   tarija: { grand: 'El Diablo Chapaco', harlequin: "La Alpaca T’ika" },
   'la-tigra': { grand: 'El Mono Araña', harlequin: 'El Colibrí Esmeralda' },
+  edo: { grand: 'Midnight Watchman', harlequin: 'Rain-Eave Lantern' },
   euchre: { grand: 'The Borrowed Bell', harlequin: 'Beneath the Plumwood' },
   spanish: { grand: 'Seventh Gate', harlequin: 'Lantern in the Alley' },
   tarot: { grand: 'Unlisted Trump', harlequin: 'Fallen Stars' },
@@ -221,6 +222,10 @@ const DECK_JOKER_INTRUSIONS: Record<DeckType, { grand: string; harlequin: string
   'la-tigra': {
     grand: 'A spider monkey drops from the mossy mahogany canopy, swinging a carved cedar bell through El Hatillo fog.',
     harlequin: 'An emerald hummingbird hovers inside a shaft of cloud-forest rainlight, flashing like struck brass before vanishing.',
+  },
+  edo: {
+    grand: 'A lacquered iron tsuba rings softly beneath rain-dark cedar eaves as the midnight watch passes without footsteps.',
+    harlequin: 'A paper chochin lantern sways above black water, catching a fleeting flash of inlaid mother-of-pearl.',
   },
   euchre: {
     grand: 'The borrowed bell answers a stroke the mantel clock never struck.',
@@ -332,6 +337,7 @@ function pickBroadsideTitle(
     'thousand-islands': ['Soundings off Île Wolfe', 'Channel Dusk at Gananoque', 'Heron Above Pink Granite'],
     tarija: ['Erke Over Guadalquivir', 'Snowlight on Illimani', 'Threads of the Aguayo'],
     'la-tigra': ['Mist Along El Hatillo', 'Plumes in the Mahogany Canopy', 'Amber Below the Cloud Line'],
+    edo: ['Rain on Sumi Cedar', 'Lanterns by the Canal', 'Gold Vein in Black Lacquer'],
     euchre: ['The Uncounted Trick', 'Plumwood After Twelve', 'A Second Glass'],
     spanish: ['Chalk on the Arch', 'Between Two Gates', 'Lantern Before Bell'],
     tarot: ['An Uncharted Latitude', 'Below the Astral Line', 'The Plate Turned Late'],

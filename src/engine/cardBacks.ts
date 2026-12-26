@@ -13,6 +13,7 @@ export type CardBackId =
   | 'thousand-islands'
   | 'tarija'
   | 'la-tigra'
+  | 'edo'
   | 'spanish'
   | 'azulejo'
   | 'courtyard'
@@ -109,6 +110,17 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
     originLabel: 'La Tigra · Standard 52',
     subtitle: '180° symmetrical Quetzal & Pavo Real plumes, jaguar leather, Copán jade, cigar smoke & mahogany trunks',
     swatchHex: '#176B4B',
+  },
+
+  // Deck 1F: Edo · Standard 52 (Silk-Road by Midnight Lacquer Edition)
+  edo: {
+    id: 'edo',
+    label: 'Urushi & Asanoha',
+    shortName: 'Edo',
+    deckOrigin: 'edo',
+    originLabel: 'Edo · Standard 52',
+    subtitle: '180° symmetrical matte sumi-black urushi lacquer, maki-e gold asanoha lattice, raden nacre flecks & vermilion seals',
+    swatchHex: '#100E0C',
   },
 
   // Deck 2: Spanish · Baraja 48
@@ -245,6 +257,7 @@ export const CARD_BACK_LIST: CardBackConfig[] = [
   CARD_BACKS['thousand-islands'],
   CARD_BACKS.tarija,
   CARD_BACKS['la-tigra'],
+  CARD_BACKS.edo,
   CARD_BACKS.spanish,
   CARD_BACKS.azulejo,
   CARD_BACKS.courtyard,
@@ -270,6 +283,7 @@ export const DECK_DEFAULT_CARD_BACKS: Record<DeckType, CardBackId> = {
   'thousand-islands': 'thousand-islands',
   tarija: 'tarija',
   'la-tigra': 'la-tigra',
+  edo: 'edo',
   spanish: 'spanish',
   tarot: 'tarot',
   thoth: 'thoth',

@@ -1,10 +1,11 @@
-export type DeckType = 'standard' | 'adirondack' | 'thousand-islands' | 'tarija' | 'la-tigra' | 'spanish' | 'tarot' | 'thoth' | 'euchre';
+export type DeckType = 'standard' | 'adirondack' | 'thousand-islands' | 'tarija' | 'la-tigra' | 'edo' | 'spanish' | 'tarot' | 'thoth' | 'euchre';
 
 export const IN_DEVELOPMENT_DECK_IDS: ReadonlySet<DeckType> = new Set<DeckType>([
   'adirondack',
   'thousand-islands',
   'tarija',
   'la-tigra',
+  'edo',
 ]);
 
 export function isInDevelopmentDeck(deckType: DeckType): boolean {
@@ -176,7 +177,7 @@ export interface DeckDefinition {
   fullLabel: string;
   cardCount: number;
   subtitle: string;
-  backStyle: 'filigree' | 'adirondack' | 'thousand-islands' | 'tarija' | 'la-tigra' | 'tarot' | 'thoth' | 'spanish' | 'euchre';
+  backStyle: 'filigree' | 'adirondack' | 'thousand-islands' | 'tarija' | 'la-tigra' | 'edo' | 'tarot' | 'thoth' | 'spanish' | 'euchre';
   supportsReversal: boolean;
 }
 
@@ -229,6 +230,16 @@ export const DECK_DEFINITIONS: DeckDefinition[] = [
     cardCount: 52,
     subtitle: 'Standard 52 · Honduran cloud-forest & hardwood lithograph · El Hatillo',
     backStyle: 'la-tigra',
+    supportsReversal: false,
+  },
+  {
+    id: 'edo',
+    label: 'Edo',
+    formatSubtitle: 'Standard 52',
+    fullLabel: 'Edo · Standard 52',
+    cardCount: 52,
+    subtitle: 'Standard 52 · Silk-Road by midnight lacquer · Maki-e & raden',
+    backStyle: 'edo',
     supportsReversal: false,
   },
   {
@@ -586,6 +597,26 @@ export function createDeck(deckType: DeckType, jokerCount = 0): PlayingCard[] {
           suit: suit.name,
           suitSymbol: suit.symbol,
           colorTone: isRedSuit ? 'red' : 'emerald',
+          numericValue: rank.value,
+        });
+      }
+    }
+    return withJokers(cards);
+  }
+
+  if (deckType === 'edo') {
+    const cards: PlayingCard[] = [];
+    for (const suit of STANDARD_SUITS) {
+      const isRedSuit = suit.name === 'Hearts' || suit.name === 'Diamonds';
+      for (const rank of STANDARD_RANKS) {
+        cards.push({
+          id: `edo-${suit.name.toLowerCase()}-${rank.short.toLowerCase()}`,
+          deckType: 'edo',
+          name: `${rank.label} of ${suit.name}`,
+          shortRank: rank.short,
+          suit: suit.name,
+          suitSymbol: suit.symbol,
+          colorTone: isRedSuit ? 'red' : 'dark',
           numericValue: rank.value,
         });
       }
