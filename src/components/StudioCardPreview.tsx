@@ -6,6 +6,7 @@ import { CardBackArt, CardFacePlate } from './CardVisual';
 import { DeckFullLabel } from './DeckTitle';
 import wildMotherhoodBackArt from '../assets/images/wild_motherhood_back_v3.jpg';
 import wilderBackV2Art from '../assets/images/wilder_back_v2_final.jpg';
+import { BAUTA_MAJOR_PLATES, BautaMajorPlate } from './BautaCardTemplate';
 
 export interface StudioCardPreviewProps {
   /** Target format: "back:<backId>" or "card:<deckType>:<cardId>" */
@@ -48,6 +49,13 @@ type ResolvedPreview =
       title: string;
       subtitle: string;
       cards: PlayingCard[];
+    }
+  | {
+      kind: 'bauta-majors';
+      deckType: DeckType;
+      backId: CardBackId;
+      title: string;
+      subtitle: string;
     };
 
 const PIP_RANKS = [2, 3, 4, 5, 6, 7, 8, 9, 10] as const;
@@ -103,6 +111,17 @@ const QUARTET_SPECS: Record<
 
 function resolvePreviewTarget(raw: string): ResolvedPreview | null {
   const trimmed = raw.trim();
+  if (trimmed === 'majors:venetia' || trimmed === 'concept:bauta-majors') {
+    const def = CARD_BACKS.venetia;
+    return {
+      kind: 'bauta-majors',
+      deckType: 'venetia',
+      backId: 'venetia',
+      title: `${def.originLabel} — Major Arcana (0–IX)`,
+      subtitle: '15th-century Italian Renaissance intaglio engraving & gilded fresco · Oxblood velvet, fresco-gold, verdigris bronze & Verona marble',
+    };
+  }
+
   if (trimmed.startsWith('back:')) {
     const id = trimmed.slice('back:'.length);
     if (!isValidCardBackId(id)) return null;
@@ -280,6 +299,8 @@ export const StudioCardPreview: React.FC<StudioCardPreviewProps> = ({
   const [flipped, setFlipped] = useState(false);
   const [sizeMode, setSizeMode] = useState<'studio' | 'table'>('studio');
   const [wilderVersion, setWilderVersion] = useState<'v2' | 'v1'>('v2');
+  const [bautaLetterpress, setBautaLetterpress] = useState(true);
+  const [bautaBatchFilter, setBautaBatchFilter] = useState<'all' | 'batch2' | 'batch1'>('all');
   const [focusedCardId, setFocusedCardId] = useState<string | null>(null);
   const [pipViewMode, setPipViewMode] = useState<'rank' | 'suit' | 'all'>('rank');
   const [selectedPipRank, setSelectedPipRank] = useState<number>(9);
@@ -306,7 +327,7 @@ export const StudioCardPreview: React.FC<StudioCardPreviewProps> = ({
     : 'Spades';
 
   const selectedBackId: CardBackId = resolved
-    ? resolved.kind === 'back' || resolved.kind === 'quartet' || resolved.kind === 'pips'
+    ? resolved.kind === 'back' || resolved.kind === 'quartet' || resolved.kind === 'pips' || resolved.kind === 'bauta-majors'
       ? resolved.backId
       : DECK_DEFAULT_CARD_BACKS[resolved.deckType]
     : 'venetia';
@@ -436,11 +457,23 @@ export const StudioCardPreview: React.FC<StudioCardPreviewProps> = ({
   const cardDimensions =
     sizeMode === 'studio'
       ? 'w-[min(78vw,356px)] aspect-[848/1264]'
-      : 'w-[176px] aspect-[848/1264]';
+      : 'w-[84px] aspect-[848/1264]';
 
   const activeFocusedCard =
     (resolved.kind === 'quartet' || resolved.kind === 'pips') && focusedCardId
       ? resolved.cards.find((c) => c.id === focusedCardId) ?? null
+      : null;
+
+  const visibleBautaMajors =
+    bautaBatchFilter === 'batch2'
+      ? BAUTA_MAJOR_PLATES.filter((c) => c.batch === 2)
+      : bautaBatchFilter === 'batch1'
+      ? BAUTA_MAJOR_PLATES.filter((c) => c.batch === 1)
+      : BAUTA_MAJOR_PLATES;
+
+  const activeBautaFocus =
+    resolved.kind === 'bauta-majors' && focusedCardId
+      ? BAUTA_MAJOR_PLATES.find((c) => c.id === focusedCardId) ?? null
       : null;
 
   const visibleGridCards: PlayingCard[] =
@@ -454,7 +487,9 @@ export const StudioCardPreview: React.FC<StudioCardPreviewProps> = ({
         : resolved.cards.filter((c) => c.suit === activePipSuit)
       : [];
 
-  const isMultiGrid = (resolved.kind === 'quartet' || resolved.kind === 'pips') && !activeFocusedCard;
+  const isMultiGrid =
+    ((resolved.kind === 'quartet' || resolved.kind === 'pips') && !activeFocusedCard) ||
+    (resolved.kind === 'bauta-majors' && !activeBautaFocus);
   const showingBack =
     resolved.kind === 'back'
       ? !flipped
@@ -464,10 +499,12 @@ export const StudioCardPreview: React.FC<StudioCardPreviewProps> = ({
       ? resolved.card
       : resolved.kind === 'quartet' || resolved.kind === 'pips'
       ? activeFocusedCard ?? visibleGridCards[0] ?? resolved.cards[0] ?? null
-      : resolved.sampleCard;
+      : resolved.kind === 'back'
+      ? resolved.sampleCard
+      : null;
 
   return (
-    <main className="relative flex min-h-screen w-full flex-col items-center justify-between overflow-hidden bg-[radial-gradient(ellipse_at_50%_42%,#241D17_0%,#14110E_62%,#0B0907_100%)] px-6 py-8 text-[#F5EFE0]">
+    <main className="relative flex min-h-screen w-full flex-col items-center justify-between overflow-x-hidden bg-[radial-gradient(ellipse_at_50%_42%,#241D17_0%,#14110E_62%,#0B0907_100%)] px-6 py-8 text-[#F5EFE0]">
       {/* Top bar: quiet studio label + one-click exit to full Riffleroller */}
       <header className="flex w-full max-w-6xl flex-wrap items-center justify-between gap-3">
         <div className="min-w-0 flex-1 basis-[220px]">
@@ -477,6 +514,17 @@ export const StudioCardPreview: React.FC<StudioCardPreviewProps> = ({
                 <DeckFullLabel deck={resolved.deckType} tier={CARD_BACKS[resolved.backId]?.tier} />
                 {' — '}
                 {CARD_BACKS[resolved.backId]?.label}
+              </>
+            ) : resolved.kind === 'bauta-majors' ? (
+              <>
+                <DeckFullLabel deck="venetia" tier={CARD_BACKS.venetia.tier} />
+                {activeBautaFocus
+                  ? ` — ${activeBautaFocus.caption}`
+                  : bautaBatchFilter === 'batch2'
+                  ? ' — Major Arcana Batch 2 (III–VIII)'
+                  : bautaBatchFilter === 'batch1'
+                  ? ' — Major Arcana Batch 1 (0, I, II, IX)'
+                  : ' — Major Arcana (0–IX)'}
               </>
             ) : activeFocusedCard ? (
               <>
@@ -663,6 +711,37 @@ export const StudioCardPreview: React.FC<StudioCardPreviewProps> = ({
             </div>
           )}
 
+          {onSelectTarget && resolved.deckType === 'venetia' && (
+            <div
+              role="group"
+              aria-label="Bauta batch"
+              className="inline-flex items-center rounded-lg border border-[#C89B54]/30 bg-[#1B1612]/90 p-0.5"
+            >
+              {(
+                [
+                  { id: 'majors:venetia', label: 'Majors (0–IX)', active: resolved.kind === 'bauta-majors' },
+                  { id: 'back:venetia', label: 'Lagoon & Mirror Back', active: resolved.kind === 'back' },
+                ] as const
+              ).map((batch) => (
+                <button
+                  key={batch.id}
+                  type="button"
+                  onClick={() => {
+                    setFocusedCardId(null);
+                    setFlipped(false);
+                    setRotated(false);
+                    onSelectTarget(batch.id);
+                  }}
+                  className={`rounded-md px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
+                    batch.active ? 'bg-[#C89B54]/24 text-[#FAF5E8]' : 'text-[#B5AA97] hover:text-[#F5EFE0]'
+                  }`}
+                >
+                  {batch.label}
+                </button>
+              ))}
+            </div>
+          )}
+
           {onSelectTarget && (
             <div className="relative">
               <label htmlFor="studio-back-select" className="sr-only">
@@ -700,7 +779,87 @@ export const StudioCardPreview: React.FC<StudioCardPreviewProps> = ({
 
       {/* Center: 4-card quartet bench, 9-card suit run, or single-card close-up */}
       <section className="my-auto flex w-full max-w-6xl flex-col items-center justify-center py-6">
-        {isMultiGrid && (resolved.kind === 'quartet' || resolved.kind === 'pips') ? (
+        {resolved.kind === 'bauta-majors' && !activeBautaFocus ? (
+          <div
+            className={
+              sizeMode === 'table'
+                ? 'flex max-w-4xl flex-wrap items-center justify-center gap-5 rounded-xl border border-[#2C4A3D] bg-[radial-gradient(circle,#1C382B_0%,#0E2018_100%)] px-8 py-6 shadow-[0_20px_50px_rgba(0,0,0,0.62)]'
+                : visibleBautaMajors.length === 4
+                ? 'grid w-full grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4'
+                : visibleBautaMajors.length === 6
+                ? 'grid w-full max-w-5xl grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5'
+                : 'grid w-full max-w-6xl grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5'
+            }
+          >
+            {visibleBautaMajors.map((anchor) => (
+              <button
+                key={anchor.id}
+                type="button"
+                onClick={() => {
+                  setFocusedCardId(anchor.id);
+                  setFlipped(false);
+                }}
+                aria-label={`Inspect ${anchor.caption} close up`}
+                className="group flex shrink-0 flex-col items-center gap-2 rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72]"
+              >
+                <div
+                  className={`relative ${
+                    sizeMode === 'table'
+                      ? 'w-[84px] shrink-0 rounded-[5px]'
+                      : visibleBautaMajors.length >= 6
+                      ? 'w-full max-w-[210px] rounded-[10px]'
+                      : 'w-full max-w-[262px] rounded-[11px]'
+                  } aspect-[848/1264] overflow-hidden bg-[#F3EBD6] shadow-[0_20px_50px_rgba(0,0,0,0.65)] transition-transform duration-300 ease-out group-hover:-translate-y-1`}
+                  style={{ transform: rotated ? 'rotate(180deg)' : 'rotate(0deg)' }}
+                >
+                  {showingBack ? (
+                    <CardBackArt
+                      deckType="venetia"
+                      backId="venetia"
+                      ignorePreference
+                      alt={`${anchor.caption} back`}
+                      className="h-full w-full"
+                    />
+                  ) : (
+                    <BautaMajorPlate
+                      spec={anchor}
+                      compact={sizeMode === 'table'}
+                      showLetterpress={bautaLetterpress}
+                    />
+                  )}
+                </div>
+                {sizeMode === 'studio' && (
+                  <span className="font-display text-xs tracking-wide text-[#D5C9B4] transition-colors group-hover:text-[#FAF5E8]">
+                    {anchor.caption}
+                  </span>
+                )}
+              </button>
+            ))}
+          </div>
+        ) : resolved.kind === 'bauta-majors' && activeBautaFocus ? (
+          <div
+            className={`relative overflow-hidden ${
+              sizeMode === 'table' ? 'rounded-[5px]' : 'rounded-[12px]'
+            } bg-[#F3EBD6] shadow-[0_24px_60px_rgba(0,0,0,0.68)] transition-transform duration-300 ease-out ${cardDimensions}`}
+            style={{ transform: rotated ? 'rotate(180deg)' : 'rotate(0deg)' }}
+          >
+            {showingBack ? (
+              <CardBackArt
+                deckType="venetia"
+                backId="venetia"
+                ignorePreference
+                alt={`${activeBautaFocus.caption} back`}
+                className="h-full w-full"
+              />
+            ) : (
+              <BautaMajorPlate
+                spec={activeBautaFocus}
+                compact={sizeMode === 'table'}
+                showLetterpress={bautaLetterpress}
+              />
+            )}
+          </div>
+        ) : isMultiGrid && (resolved.kind === 'quartet' || resolved.kind === 'pips') ? (
           <div
             className={
               visibleGridCards.length === 2
@@ -787,6 +946,94 @@ export const StudioCardPreview: React.FC<StudioCardPreviewProps> = ({
 
       {/* Bottom: minimal tactile inspection controls */}
       <footer className="flex flex-wrap items-center justify-center gap-3">
+        {resolved.kind === 'bauta-majors' && (
+          <>
+            <div
+              role="group"
+              aria-label="Filter Bauta Major Arcana batch"
+              className="inline-flex items-center rounded-lg border border-[#C89B54]/25 bg-[#191511]/90 p-1"
+            >
+              {(
+                [
+                  { id: 'all', label: 'All 10 (0–IX)' },
+                  { id: 'batch2', label: 'Batch 2 (III–VIII)' },
+                  { id: 'batch1', label: 'Batch 1 (0, I, II, IX)' },
+                ] as const
+              ).map((flt) => (
+                <button
+                  key={flt.id}
+                  type="button"
+                  onClick={() => {
+                    setBautaBatchFilter(flt.id);
+                    setFocusedCardId(null);
+                    setFlipped(false);
+                  }}
+                  className={`rounded-md px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
+                    !activeBautaFocus && bautaBatchFilter === flt.id
+                      ? 'bg-[#C89B54]/22 text-[#FAF5E8]'
+                      : 'text-[#B5AA97] hover:text-[#F5EFE0]'
+                  }`}
+                >
+                  {flt.label}
+                </button>
+              ))}
+            </div>
+
+            <div
+              role="group"
+              aria-label="Choose Bauta Major Arcana card"
+              className="inline-flex items-center rounded-lg border border-[#C89B54]/25 bg-[#191511]/90 p-1"
+            >
+              {BAUTA_MAJOR_PLATES.map((anchor) => (
+                <button
+                  key={anchor.id}
+                  type="button"
+                  onClick={() => {
+                    setFocusedCardId(anchor.id);
+                    setFlipped(false);
+                  }}
+                  className={`rounded-md px-2 py-1.5 text-xs font-medium tabular-nums whitespace-nowrap transition-colors ${
+                    focusedCardId === anchor.id
+                      ? 'bg-[#C89B54]/22 text-[#FAF5E8]'
+                      : 'text-[#B5AA97] hover:text-[#F5EFE0]'
+                  }`}
+                >
+                  {anchor.numeral}
+                </button>
+              ))}
+            </div>
+
+            <div
+              role="group"
+              aria-label="Cartouche lettering"
+              className="inline-flex items-center rounded-lg border border-[#C89B54]/25 bg-[#191511]/90 p-1"
+            >
+              <button
+                type="button"
+                onClick={() => setBautaLetterpress(false)}
+                className={`rounded-md px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
+                  !bautaLetterpress
+                    ? 'bg-[#C89B54]/22 text-[#FAF5E8]'
+                    : 'text-[#B5AA97] hover:text-[#F5EFE0]'
+                }`}
+              >
+                Clean Plate
+              </button>
+              <button
+                type="button"
+                onClick={() => setBautaLetterpress(true)}
+                className={`rounded-md px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
+                  bautaLetterpress
+                    ? 'bg-[#C89B54]/22 text-[#FAF5E8]'
+                    : 'text-[#B5AA97] hover:text-[#F5EFE0]'
+                }`}
+              >
+                Letterpress
+              </button>
+            </div>
+          </>
+        )}
+
         {resolved.kind === 'quartet' && (
           <div
             role="group"
@@ -938,7 +1185,7 @@ export const StudioCardPreview: React.FC<StudioCardPreviewProps> = ({
           </>
         )}
 
-        {!isMultiGrid && (
+        {(!isMultiGrid || resolved.kind === 'bauta-majors') && (
           <div
             role="group"
             aria-label="Preview size"
@@ -964,7 +1211,7 @@ export const StudioCardPreview: React.FC<StudioCardPreviewProps> = ({
                   : 'text-[#B5AA97] hover:text-[#F5EFE0]'
               }`}
             >
-              Table Scale
+              {isMultiGrid ? '~84px Table' : 'Table Scale'}
             </button>
           </div>
         )}
@@ -979,7 +1226,7 @@ export const StudioCardPreview: React.FC<StudioCardPreviewProps> = ({
           <span>{rotated ? '180° Rotated' : 'Rotate 180°'}</span>
         </button>
 
-        {faceCard && (
+        {(faceCard || resolved.kind === 'bauta-majors') && (
           <button
             type="button"
             onClick={() => setFlipped((f) => !f)}

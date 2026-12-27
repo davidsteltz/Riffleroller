@@ -481,7 +481,23 @@ export default function App() {
   );
   const [skipFoyerOnReturn, setSkipFoyerOnReturn] = useState<boolean>(readSkipFoyerPref);
   const [diceMaterial, setDiceMaterial] = useState<DiceMaterialPreset>(readDiceMaterialPref);
-  const [activeDeckType, setActiveDeckType] = useState<DeckType>('standard');
+  const [activeDeckType, setActiveDeckType] = useState<DeckType>(() => {
+    if (typeof window === 'undefined') return 'standard';
+    try {
+      const saved = window.localStorage.getItem('riffleroller-active-deck-v1');
+      if (saved) return resolvePublicDeckType(saved as DeckType);
+    } catch {
+      // Ignore storage read errors
+    }
+    return 'standard';
+  });
+  useEffect(() => {
+    try {
+      window.localStorage.setItem('riffleroller-active-deck-v1', activeDeckType);
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [activeDeckType]);
   const [prefs, setPrefs] = useState<Preferences>(loadPreferences);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [controlsOpen, setControlsOpen] = useState(false);
@@ -2001,10 +2017,11 @@ export default function App() {
           : 'Riffleroller';
   }, [route, activeTheme.pageBg]);
 
-  // Quietly warm all 4 deck backs during browser idle so deck switches feel instant
+  // Quietly warm all 4 deck backs during browser idle when online so deck switches feel instant
   useEffect(() => {
     const backs = [CARD_BACK_FILIGREE, SPANISH_CARD_BACK, TAROT_CARD_BACK, EUCHRE_CARD_BACK];
     const warm = () => {
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
       for (const src of backs) {
         const img = new Image();
         img.decoding = 'async';

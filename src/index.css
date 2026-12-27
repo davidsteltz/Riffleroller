@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Fraunces", "David", "David Libre", "David CLM", "Songti TC", "PMingLiU", "MingLiU", "Noto Serif TC", "STSong", Georgia, serif;
-  --font-sans: "Plus Jakarta Sans", "David", "David Libre", "David CLM", "Songti TC", "PMingLiU", "MingLiU", "Noto Serif TC", "STSong", system-ui, -apple-system, sans-serif;
+  --font-display: "Fraunces Variable", "Fraunces", "David", "David Libre", "David CLM", "Songti TC", "PMingLiU", "MingLiU", "Noto Serif TC", "STSong", Georgia, serif;
+  --font-sans: "Public Sans", "Plus Jakarta Sans", "David", "David Libre", "David CLM", "Songti TC", "PMingLiU", "MingLiU", "Noto Serif TC", "STSong", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", "David", "David Libre", "David CLM", "Songti TC", "PMingLiU", "MingLiU", "Noto Serif TC", "STSong", ui-monospace, SFMono-Regular, monospace;
   --font-hebrew: "David", "David Libre", "David CLM", "Times New Roman", serif;
   --font-cjk: "Songti TC", "PMingLiU", "MingLiU", "Noto Serif TC", "STSong", serif;

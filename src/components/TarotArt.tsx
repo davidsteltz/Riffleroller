@@ -46,6 +46,8 @@ import tarotAceSwordsArt from '../assets/images/tarot_ace_swords_1797925059105.w
 import tarotAcePentaclesArt from '../assets/images/tarot_ace_pentacles_1797925059853.webp';
 import { CourtPortraitFrame } from './CourtPortraitFrame';
 import { useImageLoading } from './ImageLoadingContext';
+import { useOfflineParlor } from '../engine/offlineParlor';
+import { OfflineFallbackPlate } from './OfflineFallbackPlate';
 
 const RECT_EDGE_FEATHER_STYLE: React.CSSProperties = {
   maskImage:
@@ -1361,8 +1363,20 @@ const TarotFoilHairlineOverlay: React.FC<{
 export const TarotIllustration: React.FC<{ card: PlayingCard }> = ({ card }) => {
   const [imgError, setImgError] = useState(false);
   const imageLoading = useImageLoading();
+  const offline = useOfflineParlor();
   const isReversed = Boolean(card.reversed);
   const inverted = isReversed ? 'rotate-180' : '';
+  const offlineBlocked =
+    !offline.isOnline &&
+    (imgError || (offline.prefs.optedIn && !offline.isDeckSavedOffline(card.deckType)));
+
+  if (offlineBlocked) {
+    return (
+      <div className="relative h-full w-full overflow-hidden rounded-[5px] border border-[#9E7835]/55">
+        <OfflineFallbackPlate compact={!card.isMajorArcana} />
+      </div>
+    );
+  }
 
   if (!card.isMajorArcana) {
     const suitMeta = TAROT_SUIT_META[card.suit] ?? TAROT_SUIT_META.Pentacles;

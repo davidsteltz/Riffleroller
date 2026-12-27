@@ -1,4 +1,6 @@
-import React, { useId } from 'react';
+import React, { useId, useState } from 'react';
+import { useOfflineParlor } from '../engine/offlineParlor';
+import { OfflineFallbackPlate } from './OfflineFallbackPlate';
 import foolPlate from '../assets/images/thoth_major_fool_1798187145676.jpg';
 import magusPlate from '../assets/images/thoth_major_01_magus_v2_1798200492847.jpg';
 import priestessPlate from '../assets/images/thoth_major_02_priestess_1798179437635.jpg';
@@ -845,6 +847,16 @@ export const ThothIllustration: React.FC<ThothIllustrationProps> = ({
   isMajorArcana,
   esotericTitle,
 }) => {
+  const [imgError, setImgError] = useState(false);
+  const offline = useOfflineParlor();
+  const offlineBlocked =
+    !offline.isOnline &&
+    (imgError || (offline.prefs.optedIn && !offline.isDeckSavedOffline('thoth')));
+
+  if (offlineBlocked) {
+    return <OfflineFallbackPlate compact={!isMajorArcana} />;
+  }
+
   if (isMajorArcana) {
     const heroPlate = THOTH_MAJOR_PLATES[rankValue];
     if (heroPlate) {
@@ -854,6 +866,8 @@ export const ThothIllustration: React.FC<ThothIllustrationProps> = ({
           <img
             src={heroPlate}
             alt={`Deco Major Arcana ${rankValue}`}
+            referrerPolicy="no-referrer"
+            onError={() => setImgError(true)}
             className={`h-full w-full object-cover object-center ${
               rankValue in MAJOR_SCALE_OVERRIDES
                 ? MAJOR_SCALE_OVERRIDES[rankValue]
@@ -896,6 +910,8 @@ export const ThothIllustration: React.FC<ThothIllustrationProps> = ({
           <img
             src={courtPlate.src}
             alt={courtPlate.alt}
+            referrerPolicy="no-referrer"
+            onError={() => setImgError(true)}
             className={`h-full w-full object-cover object-center ${courtPlate.scaleClass ?? ''}`}
             decoding="async"
           />
@@ -922,6 +938,8 @@ export const ThothIllustration: React.FC<ThothIllustrationProps> = ({
           <img
             src={acePlate.src}
             alt={acePlate.alt}
+            referrerPolicy="no-referrer"
+            onError={() => setImgError(true)}
             className={`h-full w-full object-cover object-center ${acePlate.scaleClass ?? ''}`}
             decoding="async"
           />

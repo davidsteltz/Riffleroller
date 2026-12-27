@@ -1,0 +1,1870 @@
+{
+  "standard": {
+    "shared": [
+      {
+        "sourceFile": "ace_clubs_woodcut_1797923085751.webp",
+        "bytes": 85632
+      },
+      {
+        "sourceFile": "ace_diamonds_woodcut_1797923084409.webp",
+        "bytes": 85732
+      },
+      {
+        "sourceFile": "ace_hearts_woodcut_1797923082636.webp",
+        "bytes": 81670
+      },
+      {
+        "sourceFile": "jack_hearts_woodcut_1797877303039.webp",
+        "bytes": 80996
+      },
+      {
+        "sourceFile": "pastoral_card_back.svg",
+        "bytes": 471180
+      },
+      {
+        "sourceFile": "queen_hearts_woodcut_1797877304086.webp",
+        "bytes": 59772
+      },
+      {
+        "sourceFile": "standard_filigree_back.svg",
+        "bytes": 469888
+      }
+    ],
+    "tableLod": [
+      {
+        "sourceFile": "ace_spades_eye_rr_1797925057235.webp",
+        "lodFile": "ace_spades_eye_rr_1797925057235.webp",
+        "bytes": 23230
+      },
+      {
+        "sourceFile": "back_botanical_knotwork.webp",
+        "lodFile": "back_botanical_knotwork.webp",
+        "bytes": 37276
+      },
+      {
+        "sourceFile": "back_guilloche_banknote.webp",
+        "lodFile": "back_guilloche_banknote.webp",
+        "bytes": 23680
+      },
+      {
+        "sourceFile": "back_marbled_endpaper.webp",
+        "lodFile": "back_marbled_endpaper.webp",
+        "bytes": 27912
+      },
+      {
+        "sourceFile": "back_parlor_damask.webp",
+        "lodFile": "back_parlor_damask.webp",
+        "bytes": 30854
+      },
+      {
+        "sourceFile": "court_jack_woodcut_1797871499963.webp",
+        "lodFile": "court_jack_woodcut_1797871499963.webp",
+        "bytes": 32484
+      },
+      {
+        "sourceFile": "court_queen_woodcut_1797871496684.webp",
+        "lodFile": "court_queen_woodcut_1797871496684.webp",
+        "bytes": 29360
+      },
+      {
+        "sourceFile": "jack_clubs_woodcut_1797877320847.webp",
+        "lodFile": "jack_clubs_woodcut_1797877320847.webp",
+        "bytes": 22830
+      },
+      {
+        "sourceFile": "jack_spades_woodcut_1797877302209.webp",
+        "lodFile": "jack_spades_woodcut_1797877302209.webp",
+        "bytes": 26728
+      },
+      {
+        "sourceFile": "joker_grand_parlor_1797871496628.webp",
+        "lodFile": "joker_grand_parlor_1797871496628.webp",
+        "bytes": 32704
+      },
+      {
+        "sourceFile": "joker_velvet_harlequin_1797871496626.webp",
+        "lodFile": "joker_velvet_harlequin_1797871496626.webp",
+        "bytes": 34704
+      },
+      {
+        "sourceFile": "king_clubs_woodcut_1797877321745.webp",
+        "lodFile": "king_clubs_woodcut_1797877321745.webp",
+        "bytes": 23386
+      },
+      {
+        "sourceFile": "king_diamonds_upright_1797901130660.webp",
+        "lodFile": "king_diamonds_upright_1797901130660.webp",
+        "bytes": 19076
+      },
+      {
+        "sourceFile": "king_hearts_woodcut_1797877305107.webp",
+        "lodFile": "king_hearts_woodcut_1797877305107.webp",
+        "bytes": 24302
+      },
+      {
+        "sourceFile": "king_spades_woodcut_1797877304744.webp",
+        "lodFile": "king_spades_woodcut_1797877304744.webp",
+        "bytes": 32028
+      },
+      {
+        "sourceFile": "queen_clubs_woodcut_1797877319199.webp",
+        "lodFile": "queen_clubs_woodcut_1797877319199.webp",
+        "bytes": 24422
+      },
+      {
+        "sourceFile": "queen_spades_woodcut_1797877302931.webp",
+        "lodFile": "queen_spades_woodcut_1797877302931.webp",
+        "bytes": 29828
+      }
+    ],
+    "hero": [
+      {
+        "sourceFile": "ace_spades_eye_rr_1797925057235.webp",
+        "bytes": 89746
+      },
+      {
+        "sourceFile": "back_botanical_knotwork.webp",
+        "bytes": 310134
+      },
+      {
+        "sourceFile": "back_guilloche_banknote.webp",
+        "bytes": 328668
+      },
+      {
+        "sourceFile": "back_marbled_endpaper.webp",
+        "bytes": 257646
+      },
+      {
+        "sourceFile": "back_parlor_damask.webp",
+        "bytes": 319582
+      },
+      {
+        "sourceFile": "court_jack_woodcut_1797871499963.webp",
+        "bytes": 152276
+      },
+      {
+        "sourceFile": "court_queen_woodcut_1797871496684.webp",
+        "bytes": 141478
+      },
+      {
+        "sourceFile": "jack_clubs_woodcut_1797877320847.webp",
+        "bytes": 91996
+      },
+      {
+        "sourceFile": "jack_spades_woodcut_1797877302209.webp",
+        "bytes": 104372
+      },
+      {
+        "sourceFile": "joker_grand_parlor_1797871496628.webp",
+        "bytes": 133754
+      },
+      {
+        "sourceFile": "joker_velvet_harlequin_1797871496626.webp",
+        "bytes": 194662
+      },
+      {
+        "sourceFile": "king_clubs_woodcut_1797877321745.webp",
+        "bytes": 101320
+      },
+      {
+        "sourceFile": "king_diamonds_upright_1797901130660.webp",
+        "bytes": 112484
+      },
+      {
+        "sourceFile": "king_hearts_woodcut_1797877305107.webp",
+        "bytes": 96910
+      },
+      {
+        "sourceFile": "king_spades_woodcut_1797877304744.webp",
+        "bytes": 127664
+      },
+      {
+        "sourceFile": "queen_clubs_woodcut_1797877319199.webp",
+        "bytes": 95450
+      },
+      {
+        "sourceFile": "queen_spades_woodcut_1797877302931.webp",
+        "bytes": 121462
+      }
+    ]
+  },
+  "wonderland": {
+    "shared": [
+      {
+        "sourceFile": "wonderland_card_back.svg",
+        "bytes": 783086
+      }
+    ],
+    "tableLod": [
+      {
+        "sourceFile": "wnd_ace_clubs_1798341334252.jpg",
+        "lodFile": "wnd_ace_clubs_1798341334252.webp",
+        "bytes": 12406
+      },
+      {
+        "sourceFile": "wnd_ace_diamonds_1798341334609.jpg",
+        "lodFile": "wnd_ace_diamonds_1798341334609.webp",
+        "bytes": 17068
+      },
+      {
+        "sourceFile": "wnd_ace_hearts_1798341330868.jpg",
+        "lodFile": "wnd_ace_hearts_1798341330868.webp",
+        "bytes": 12998
+      },
+      {
+        "sourceFile": "wnd_ace_spades_1798341329136.jpg",
+        "lodFile": "wnd_ace_spades_1798341329136.webp",
+        "bytes": 18000
+      },
+      {
+        "sourceFile": "wnd_jack_clubs_1798342872932.jpg",
+        "lodFile": "wnd_jack_clubs_1798342872932.webp",
+        "bytes": 21002
+      },
+      {
+        "sourceFile": "wnd_jack_diamonds_1798342872576.jpg",
+        "lodFile": "wnd_jack_diamonds_1798342872576.webp",
+        "bytes": 21674
+      },
+      {
+        "sourceFile": "wnd_jack_hearts_1798342871432.jpg",
+        "lodFile": "wnd_jack_hearts_1798342871432.webp",
+        "bytes": 23934
+      },
+      {
+        "sourceFile": "wnd_jack_spades_1798342868343.jpg",
+        "lodFile": "wnd_jack_spades_1798342868343.webp",
+        "bytes": 20568
+      },
+      {
+        "sourceFile": "wnd_joker_clockmaker_1798343085990.jpg",
+        "lodFile": "wnd_joker_clockmaker_1798343085990.webp",
+        "bytes": 26808
+      },
+      {
+        "sourceFile": "wnd_joker_engraver_1798343085969.jpg",
+        "lodFile": "wnd_joker_engraver_1798343085969.webp",
+        "bytes": 29950
+      },
+      {
+        "sourceFile": "wnd_king_clubs_1798341752499.jpg",
+        "lodFile": "wnd_king_clubs_1798341752499.webp",
+        "bytes": 20980
+      },
+      {
+        "sourceFile": "wnd_king_diamonds_v2_1798342404487.jpg",
+        "lodFile": "wnd_king_diamonds_v2_1798342404487.webp",
+        "bytes": 21646
+      },
+      {
+        "sourceFile": "wnd_king_hearts_1798341743942.jpg",
+        "lodFile": "wnd_king_hearts_1798341743942.webp",
+        "bytes": 26326
+      },
+      {
+        "sourceFile": "wnd_king_spades_1798341741015.jpg",
+        "lodFile": "wnd_king_spades_1798341741015.webp",
+        "bytes": 23528
+      },
+      {
+        "sourceFile": "wnd_queen_clubs_1798342620833.jpg",
+        "lodFile": "wnd_queen_clubs_1798342620833.webp",
+        "bytes": 21124
+      },
+      {
+        "sourceFile": "wnd_queen_diamonds_1798342622204.jpg",
+        "lodFile": "wnd_queen_diamonds_1798342622204.webp",
+        "bytes": 19578
+      },
+      {
+        "sourceFile": "wnd_queen_hearts_1798342621088.jpg",
+        "lodFile": "wnd_queen_hearts_1798342621088.webp",
+        "bytes": 25020
+      },
+      {
+        "sourceFile": "wnd_queen_spades_1798342618665.jpg",
+        "lodFile": "wnd_queen_spades_1798342618665.webp",
+        "bytes": 22518
+      }
+    ],
+    "hero": [
+      {
+        "sourceFile": "wnd_ace_clubs_1798341334252.jpg",
+        "bytes": 273073
+      },
+      {
+        "sourceFile": "wnd_ace_diamonds_1798341334609.jpg",
+        "bytes": 332351
+      },
+      {
+        "sourceFile": "wnd_ace_hearts_1798341330868.jpg",
+        "bytes": 236163
+      },
+      {
+        "sourceFile": "wnd_ace_spades_1798341329136.jpg",
+        "bytes": 332350
+      },
+      {
+        "sourceFile": "wnd_jack_clubs_1798342872932.jpg",
+        "bytes": 394499
+      },
+      {
+        "sourceFile": "wnd_jack_diamonds_1798342872576.jpg",
+        "bytes": 374768
+      },
+      {
+        "sourceFile": "wnd_jack_hearts_1798342871432.jpg",
+        "bytes": 425396
+      },
+      {
+        "sourceFile": "wnd_jack_spades_1798342868343.jpg",
+        "bytes": 351912
+      },
+      {
+        "sourceFile": "wnd_joker_clockmaker_1798343085990.jpg",
+        "bytes": 441691
+      },
+      {
+        "sourceFile": "wnd_joker_engraver_1798343085969.jpg",
+        "bytes": 455605
+      },
+      {
+        "sourceFile": "wnd_king_clubs_1798341752499.jpg",
+        "bytes": 392487
+      },
+      {
+        "sourceFile": "wnd_king_diamonds_v2_1798342404487.jpg",
+        "bytes": 384123
+      },
+      {
+        "sourceFile": "wnd_king_hearts_1798341743942.jpg",
+        "bytes": 453357
+      },
+      {
+        "sourceFile": "wnd_king_spades_1798341741015.jpg",
+        "bytes": 402630
+      },
+      {
+        "sourceFile": "wnd_queen_clubs_1798342620833.jpg",
+        "bytes": 399504
+      },
+      {
+        "sourceFile": "wnd_queen_diamonds_1798342622204.jpg",
+        "bytes": 346782
+      },
+      {
+        "sourceFile": "wnd_queen_hearts_1798342621088.jpg",
+        "bytes": 440423
+      },
+      {
+        "sourceFile": "wnd_queen_spades_1798342618665.jpg",
+        "bytes": 369658
+      }
+    ]
+  },
+  "thousand-islands": {
+    "shared": [
+      {
+        "sourceFile": "ti_card_back.svg",
+        "bytes": 1653802
+      }
+    ],
+    "tableLod": [
+      {
+        "sourceFile": "river_rat_ace_clubs_1798369126668.jpg",
+        "lodFile": "river_rat_ace_clubs_1798369126668.webp",
+        "bytes": 10692
+      },
+      {
+        "sourceFile": "river_rat_ace_diamonds_1798369128640.jpg",
+        "lodFile": "river_rat_ace_diamonds_1798369128640.webp",
+        "bytes": 13450
+      },
+      {
+        "sourceFile": "river_rat_ace_hearts_1798369123607.jpg",
+        "lodFile": "river_rat_ace_hearts_1798369123607.webp",
+        "bytes": 12926
+      },
+      {
+        "sourceFile": "river_rat_ace_spades_1798369123138.jpg",
+        "lodFile": "river_rat_ace_spades_1798369123138.webp",
+        "bytes": 11992
+      },
+      {
+        "sourceFile": "river_rat_jack_clubs_v2_1798381671845.jpg",
+        "lodFile": "river_rat_jack_clubs_v2_1798381671845.webp",
+        "bytes": 31256
+      },
+      {
+        "sourceFile": "river_rat_jack_diamonds_1798381654746.jpg",
+        "lodFile": "river_rat_jack_diamonds_1798381654746.webp",
+        "bytes": 26438
+      },
+      {
+        "sourceFile": "river_rat_jack_hearts_1798381656146.jpg",
+        "lodFile": "river_rat_jack_hearts_1798381656146.webp",
+        "bytes": 27310
+      },
+      {
+        "sourceFile": "river_rat_jack_spades_1798381653106.jpg",
+        "lodFile": "river_rat_jack_spades_1798381653106.webp",
+        "bytes": 27568
+      },
+      {
+        "sourceFile": "river_rat_joker_lighthouse_full_1798383199603.jpg",
+        "lodFile": "river_rat_joker_lighthouse_full_1798383199603.webp",
+        "bytes": 21682
+      },
+      {
+        "sourceFile": "river_rat_joker_skiff_full_1798383198597.jpg",
+        "lodFile": "river_rat_joker_skiff_full_1798383198597.webp",
+        "bytes": 25308
+      },
+      {
+        "sourceFile": "river_rat_king_clubs_1798378103520.jpg",
+        "lodFile": "river_rat_king_clubs_1798378103520.webp",
+        "bytes": 35902
+      },
+      {
+        "sourceFile": "river_rat_king_diamonds_1798378104028.jpg",
+        "lodFile": "river_rat_king_diamonds_1798378104028.webp",
+        "bytes": 39494
+      },
+      {
+        "sourceFile": "river_rat_king_hearts_v3_1798385560671.jpg",
+        "lodFile": "river_rat_king_hearts_v3_1798385560671.webp",
+        "bytes": 28106
+      },
+      {
+        "sourceFile": "river_rat_king_spades_1798378099215.jpg",
+        "lodFile": "river_rat_king_spades_1798378099215.webp",
+        "bytes": 29086
+      },
+      {
+        "sourceFile": "river_rat_queen_clubs_v5_flop.jpg",
+        "lodFile": "river_rat_queen_clubs_v5_flop.webp",
+        "bytes": 27582
+      },
+      {
+        "sourceFile": "river_rat_queen_diamonds_1798379076302.jpg",
+        "lodFile": "river_rat_queen_diamonds_1798379076302.webp",
+        "bytes": 39256
+      },
+      {
+        "sourceFile": "river_rat_queen_hearts_v3.jpg",
+        "lodFile": "river_rat_queen_hearts_v3.webp",
+        "bytes": 24988
+      },
+      {
+        "sourceFile": "river_rat_queen_spades_1798379074496.jpg",
+        "lodFile": "river_rat_queen_spades_1798379074496.webp",
+        "bytes": 27306
+      }
+    ],
+    "hero": [
+      {
+        "sourceFile": "river_rat_ace_clubs_1798369126668.jpg",
+        "bytes": 636668
+      },
+      {
+        "sourceFile": "river_rat_ace_diamonds_1798369128640.jpg",
+        "bytes": 792391
+      },
+      {
+        "sourceFile": "river_rat_ace_hearts_1798369123607.jpg",
+        "bytes": 569074
+      },
+      {
+        "sourceFile": "river_rat_ace_spades_1798369123138.jpg",
+        "bytes": 731199
+      },
+      {
+        "sourceFile": "river_rat_jack_clubs_v2_1798381671845.jpg",
+        "bytes": 1233580
+      },
+      {
+        "sourceFile": "river_rat_jack_diamonds_1798381654746.jpg",
+        "bytes": 1171875
+      },
+      {
+        "sourceFile": "river_rat_jack_hearts_1798381656146.jpg",
+        "bytes": 1034610
+      },
+      {
+        "sourceFile": "river_rat_jack_spades_1798381653106.jpg",
+        "bytes": 1135969
+      },
+      {
+        "sourceFile": "river_rat_joker_lighthouse_full_1798383199603.jpg",
+        "bytes": 1125984
+      },
+      {
+        "sourceFile": "river_rat_joker_skiff_full_1798383198597.jpg",
+        "bytes": 1200593
+      },
+      {
+        "sourceFile": "river_rat_king_clubs_1798378103520.jpg",
+        "bytes": 1143493
+      },
+      {
+        "sourceFile": "river_rat_king_diamonds_1798378104028.jpg",
+        "bytes": 1196531
+      },
+      {
+        "sourceFile": "river_rat_king_hearts_v3_1798385560671.jpg",
+        "bytes": 1028036
+      },
+      {
+        "sourceFile": "river_rat_king_spades_1798378099215.jpg",
+        "bytes": 1077312
+      },
+      {
+        "sourceFile": "river_rat_queen_clubs_v5_flop.jpg",
+        "bytes": 575447
+      },
+      {
+        "sourceFile": "river_rat_queen_diamonds_1798379076302.jpg",
+        "bytes": 1222759
+      },
+      {
+        "sourceFile": "river_rat_queen_hearts_v3.jpg",
+        "bytes": 621754
+      },
+      {
+        "sourceFile": "river_rat_queen_spades_1798379074496.jpg",
+        "bytes": 1103424
+      }
+    ]
+  },
+  "spanish": {
+    "shared": [
+      {
+        "sourceFile": "caballo_bastos_woodcut_1797877336750.webp",
+        "bytes": 75246
+      },
+      {
+        "sourceFile": "caballo_copas_woodcut_1797877322021.webp",
+        "bytes": 70790
+      },
+      {
+        "sourceFile": "rey_bastos_woodcut_1797877338138.webp",
+        "bytes": 70038
+      },
+      {
+        "sourceFile": "rey_copas_woodcut_1797877321796.webp",
+        "bytes": 80496
+      },
+      {
+        "sourceFile": "sota_copas_woodcut_1797877320337.webp",
+        "bytes": 65794
+      },
+      {
+        "sourceFile": "sota_espadas_woodcut_1797877336068.webp",
+        "bytes": 65060
+      },
+      {
+        "sourceFile": "spanish_ace_bastos_1797924070324.webp",
+        "bytes": 73462
+      },
+      {
+        "sourceFile": "spanish_ace_espadas_1797924061751.webp",
+        "bytes": 58356
+      },
+      {
+        "sourceFile": "spanish_card_back.svg",
+        "bytes": 411822
+      },
+      {
+        "sourceFile": "spanish_joker_grand_1797926939468.webp",
+        "bytes": 48180
+      },
+      {
+        "sourceFile": "spanish_joker_harlequin_1797926938933.webp",
+        "bytes": 41886
+      }
+    ],
+    "tableLod": [
+      {
+        "sourceFile": "back_azulejo_tile.webp",
+        "lodFile": "back_azulejo_tile.webp",
+        "bytes": 35996
+      },
+      {
+        "sourceFile": "back_courtyard_iron.webp",
+        "lodFile": "back_courtyard_iron.webp",
+        "bytes": 34518
+      },
+      {
+        "sourceFile": "caballo_espadas_woodcut_1797877336123.webp",
+        "lodFile": "caballo_espadas_woodcut_1797877336123.webp",
+        "bytes": 32094
+      },
+      {
+        "sourceFile": "rey_espadas_woodcut_1797877337275.webp",
+        "lodFile": "rey_espadas_woodcut_1797877337275.webp",
+        "bytes": 27728
+      },
+      {
+        "sourceFile": "sota_bastos_woodcut_1797877338498.webp",
+        "lodFile": "sota_bastos_woodcut_1797877338498.webp",
+        "bytes": 23340
+      },
+      {
+        "sourceFile": "spanish_ace_copas_1797924060128.webp",
+        "lodFile": "spanish_ace_copas_1797924060128.webp",
+        "bytes": 18762
+      },
+      {
+        "sourceFile": "spanish_ace_oros_1797924059322.webp",
+        "lodFile": "spanish_ace_oros_1797924059322.webp",
+        "bytes": 26820
+      },
+      {
+        "sourceFile": "spanish_caballo_woodcut_1797871502034.webp",
+        "lodFile": "spanish_caballo_woodcut_1797871502034.webp",
+        "bytes": 42512
+      },
+      {
+        "sourceFile": "spanish_rey_woodcut_1797874138572.webp",
+        "lodFile": "spanish_rey_woodcut_1797874138572.webp",
+        "bytes": 30696
+      },
+      {
+        "sourceFile": "spanish_sota_woodcut_1797874137836.webp",
+        "lodFile": "spanish_sota_woodcut_1797874137836.webp",
+        "bytes": 25830
+      }
+    ],
+    "hero": [
+      {
+        "sourceFile": "back_azulejo_tile.webp",
+        "bytes": 236494
+      },
+      {
+        "sourceFile": "back_courtyard_iron.webp",
+        "bytes": 344630
+      },
+      {
+        "sourceFile": "caballo_espadas_woodcut_1797877336123.webp",
+        "bytes": 121718
+      },
+      {
+        "sourceFile": "rey_espadas_woodcut_1797877337275.webp",
+        "bytes": 111964
+      },
+      {
+        "sourceFile": "sota_bastos_woodcut_1797877338498.webp",
+        "bytes": 100438
+      },
+      {
+        "sourceFile": "spanish_ace_copas_1797924060128.webp",
+        "bytes": 90118
+      },
+      {
+        "sourceFile": "spanish_ace_oros_1797924059322.webp",
+        "bytes": 126754
+      },
+      {
+        "sourceFile": "spanish_caballo_woodcut_1797871502034.webp",
+        "bytes": 223092
+      },
+      {
+        "sourceFile": "spanish_rey_woodcut_1797874138572.webp",
+        "bytes": 146170
+      },
+      {
+        "sourceFile": "spanish_sota_woodcut_1797874137836.webp",
+        "bytes": 103202
+      }
+    ]
+  },
+  "tarija": {
+    "shared": [
+      {
+        "sourceFile": "tarija_alpaca_back_v2.svg",
+        "bytes": 696177
+      }
+    ],
+    "tableLod": [
+      {
+        "sourceFile": "tar_ace_bastos_1798344033903.jpg",
+        "lodFile": "tar_ace_bastos_1798344033903.webp",
+        "bytes": 13678
+      },
+      {
+        "sourceFile": "tar_ace_copas_1798344031643.jpg",
+        "lodFile": "tar_ace_copas_1798344031643.webp",
+        "bytes": 13158
+      },
+      {
+        "sourceFile": "tar_ace_espadas_1798344033253.jpg",
+        "lodFile": "tar_ace_espadas_1798344033253.webp",
+        "bytes": 8366
+      },
+      {
+        "sourceFile": "tar_ace_oros_1798344028902.jpg",
+        "lodFile": "tar_ace_oros_1798344028902.webp",
+        "bytes": 20424
+      },
+      {
+        "sourceFile": "tar_caballo_bastos_v2_1798345106287.jpg",
+        "lodFile": "tar_caballo_bastos_v2_1798345106287.webp",
+        "bytes": 18418
+      },
+      {
+        "sourceFile": "tar_caballo_copas_1798345083455.jpg",
+        "lodFile": "tar_caballo_copas_1798345083455.webp",
+        "bytes": 17794
+      },
+      {
+        "sourceFile": "tar_caballo_espadas_v2_1798345105815.jpg",
+        "lodFile": "tar_caballo_espadas_v2_1798345105815.webp",
+        "bytes": 16126
+      },
+      {
+        "sourceFile": "tar_caballo_oros_v2_1798345105473.jpg",
+        "lodFile": "tar_caballo_oros_v2_1798345105473.webp",
+        "bytes": 16982
+      },
+      {
+        "sourceFile": "tar_joker_alpaca_v2_1798361251647.jpg",
+        "lodFile": "tar_joker_alpaca_v2_1798361251647.webp",
+        "bytes": 26398
+      },
+      {
+        "sourceFile": "tar_joker_diablo_1798359818713.jpg",
+        "lodFile": "tar_joker_diablo_1798359818713.webp",
+        "bytes": 19974
+      },
+      {
+        "sourceFile": "tar_king_bastos_v2_1798344680854.jpg",
+        "lodFile": "tar_king_bastos_v2_1798344680854.webp",
+        "bytes": 24846
+      },
+      {
+        "sourceFile": "tar_king_copas_1798344648497.jpg",
+        "lodFile": "tar_king_copas_1798344648497.webp",
+        "bytes": 23284
+      },
+      {
+        "sourceFile": "tar_king_espadas_1798344650371.jpg",
+        "lodFile": "tar_king_espadas_1798344650371.webp",
+        "bytes": 14738
+      },
+      {
+        "sourceFile": "tar_king_oros_1798344647387.jpg",
+        "lodFile": "tar_king_oros_1798344647387.webp",
+        "bytes": 16626
+      },
+      {
+        "sourceFile": "tar_sota_bastos_1798345357493.jpg",
+        "lodFile": "tar_sota_bastos_1798345357493.webp",
+        "bytes": 24194
+      },
+      {
+        "sourceFile": "tar_sota_copas_1798345354463.jpg",
+        "lodFile": "tar_sota_copas_1798345354463.webp",
+        "bytes": 21974
+      },
+      {
+        "sourceFile": "tar_sota_espadas_1798345356339.jpg",
+        "lodFile": "tar_sota_espadas_1798345356339.webp",
+        "bytes": 12344
+      },
+      {
+        "sourceFile": "tar_sota_oros_1798345353047.jpg",
+        "lodFile": "tar_sota_oros_1798345353047.webp",
+        "bytes": 14966
+      }
+    ],
+    "hero": [
+      {
+        "sourceFile": "tar_ace_bastos_1798344033903.jpg",
+        "bytes": 526169
+      },
+      {
+        "sourceFile": "tar_ace_copas_1798344031643.jpg",
+        "bytes": 508527
+      },
+      {
+        "sourceFile": "tar_ace_espadas_1798344033253.jpg",
+        "bytes": 399357
+      },
+      {
+        "sourceFile": "tar_ace_oros_1798344028902.jpg",
+        "bytes": 681979
+      },
+      {
+        "sourceFile": "tar_caballo_bastos_v2_1798345106287.jpg",
+        "bytes": 800046
+      },
+      {
+        "sourceFile": "tar_caballo_copas_1798345083455.jpg",
+        "bytes": 672354
+      },
+      {
+        "sourceFile": "tar_caballo_espadas_v2_1798345105815.jpg",
+        "bytes": 769808
+      },
+      {
+        "sourceFile": "tar_caballo_oros_v2_1798345105473.jpg",
+        "bytes": 740712
+      },
+      {
+        "sourceFile": "tar_joker_alpaca_v2_1798361251647.jpg",
+        "bytes": 982481
+      },
+      {
+        "sourceFile": "tar_joker_diablo_1798359818713.jpg",
+        "bytes": 825894
+      },
+      {
+        "sourceFile": "tar_king_bastos_v2_1798344680854.jpg",
+        "bytes": 809050
+      },
+      {
+        "sourceFile": "tar_king_copas_1798344648497.jpg",
+        "bytes": 759525
+      },
+      {
+        "sourceFile": "tar_king_espadas_1798344650371.jpg",
+        "bytes": 630039
+      },
+      {
+        "sourceFile": "tar_king_oros_1798344647387.jpg",
+        "bytes": 641448
+      },
+      {
+        "sourceFile": "tar_sota_bastos_1798345357493.jpg",
+        "bytes": 902094
+      },
+      {
+        "sourceFile": "tar_sota_copas_1798345354463.jpg",
+        "bytes": 826067
+      },
+      {
+        "sourceFile": "tar_sota_espadas_1798345356339.jpg",
+        "bytes": 710409
+      },
+      {
+        "sourceFile": "tar_sota_oros_1798345353047.jpg",
+        "bytes": 626117
+      }
+    ]
+  },
+  "euchre": {
+    "shared": [
+      {
+        "sourceFile": "euchre_ace_clubs_1797924010603.webp",
+        "bytes": 39162
+      },
+      {
+        "sourceFile": "euchre_ace_diamonds_1797924012647.webp",
+        "bytes": 50752
+      },
+      {
+        "sourceFile": "euchre_ace_hearts_1797924010079.webp",
+        "bytes": 56612
+      },
+      {
+        "sourceFile": "euchre_ace_spades_1797901131791.webp",
+        "bytes": 86702
+      },
+      {
+        "sourceFile": "euchre_card_back.svg",
+        "bytes": 373457
+      },
+      {
+        "sourceFile": "euchre_joker_grand_1797926937310.webp",
+        "bytes": 38318
+      },
+      {
+        "sourceFile": "euchre_joker_harlequin_1797926937571.webp",
+        "bytes": 42858
+      },
+      {
+        "sourceFile": "euchre_king_spades_1797901133051.webp",
+        "bytes": 66148
+      }
+    ],
+    "tableLod": [
+      {
+        "sourceFile": "euchre_jack_clubs_1797901146769.webp",
+        "lodFile": "euchre_jack_clubs_1797901146769.webp",
+        "bytes": 30544
+      },
+      {
+        "sourceFile": "euchre_jack_diamonds_1797901161411.webp",
+        "lodFile": "euchre_jack_diamonds_1797901161411.webp",
+        "bytes": 23474
+      },
+      {
+        "sourceFile": "euchre_jack_hearts_1797901145904.webp",
+        "lodFile": "euchre_jack_hearts_1797901145904.webp",
+        "bytes": 26900
+      },
+      {
+        "sourceFile": "euchre_jack_spades_1797901131383.webp",
+        "lodFile": "euchre_jack_spades_1797901131383.webp",
+        "bytes": 22292
+      },
+      {
+        "sourceFile": "euchre_king_clubs_1797901148140.webp",
+        "lodFile": "euchre_king_clubs_1797901148140.webp",
+        "bytes": 30122
+      },
+      {
+        "sourceFile": "euchre_king_diamonds_1797901162228.webp",
+        "lodFile": "euchre_king_diamonds_1797901162228.webp",
+        "bytes": 29538
+      },
+      {
+        "sourceFile": "euchre_king_hearts_1797901146403.webp",
+        "lodFile": "euchre_king_hearts_1797901146403.webp",
+        "bytes": 28542
+      },
+      {
+        "sourceFile": "euchre_queen_clubs_1797901148453.webp",
+        "lodFile": "euchre_queen_clubs_1797901148453.webp",
+        "bytes": 21264
+      },
+      {
+        "sourceFile": "euchre_queen_diamonds_1797901162218.webp",
+        "lodFile": "euchre_queen_diamonds_1797901162218.webp",
+        "bytes": 31652
+      },
+      {
+        "sourceFile": "euchre_queen_hearts_1797901147014.webp",
+        "lodFile": "euchre_queen_hearts_1797901147014.webp",
+        "bytes": 31820
+      },
+      {
+        "sourceFile": "euchre_queen_spades_1797901132472.webp",
+        "lodFile": "euchre_queen_spades_1797901132472.webp",
+        "bytes": 25708
+      }
+    ],
+    "hero": [
+      {
+        "sourceFile": "euchre_jack_clubs_1797901146769.webp",
+        "bytes": 147340
+      },
+      {
+        "sourceFile": "euchre_jack_diamonds_1797901161411.webp",
+        "bytes": 110152
+      },
+      {
+        "sourceFile": "euchre_jack_hearts_1797901145904.webp",
+        "bytes": 132740
+      },
+      {
+        "sourceFile": "euchre_jack_spades_1797901131383.webp",
+        "bytes": 109652
+      },
+      {
+        "sourceFile": "euchre_king_clubs_1797901148140.webp",
+        "bytes": 142888
+      },
+      {
+        "sourceFile": "euchre_king_diamonds_1797901162228.webp",
+        "bytes": 150176
+      },
+      {
+        "sourceFile": "euchre_king_hearts_1797901146403.webp",
+        "bytes": 136756
+      },
+      {
+        "sourceFile": "euchre_queen_clubs_1797901148453.webp",
+        "bytes": 115640
+      },
+      {
+        "sourceFile": "euchre_queen_diamonds_1797901162218.webp",
+        "bytes": 157716
+      },
+      {
+        "sourceFile": "euchre_queen_hearts_1797901147014.webp",
+        "bytes": 154490
+      },
+      {
+        "sourceFile": "euchre_queen_spades_1797901132472.webp",
+        "bytes": 141012
+      }
+    ]
+  },
+  "adirondack": {
+    "shared": [
+      {
+        "sourceFile": "adk_card_back.svg",
+        "bytes": 531567
+      }
+    ],
+    "tableLod": [
+      {
+        "sourceFile": "adk_euchre_ace_clubs_1798346053434.jpg",
+        "lodFile": "adk_euchre_ace_clubs_1798346053434.webp",
+        "bytes": 11942
+      },
+      {
+        "sourceFile": "adk_euchre_ace_diamonds_1798346053175.jpg",
+        "lodFile": "adk_euchre_ace_diamonds_1798346053175.webp",
+        "bytes": 13018
+      },
+      {
+        "sourceFile": "adk_euchre_ace_hearts_1798346051954.jpg",
+        "lodFile": "adk_euchre_ace_hearts_1798346051954.webp",
+        "bytes": 14508
+      },
+      {
+        "sourceFile": "adk_euchre_ace_spades_1798346051134.jpg",
+        "lodFile": "adk_euchre_ace_spades_1798346051134.webp",
+        "bytes": 16248
+      },
+      {
+        "sourceFile": "adk_euchre_jack_clubs_1798362061090.jpg",
+        "lodFile": "adk_euchre_jack_clubs_1798362061090.webp",
+        "bytes": 38102
+      },
+      {
+        "sourceFile": "adk_euchre_jack_diamonds_v3_1798362877291.jpg",
+        "lodFile": "adk_euchre_jack_diamonds_v3_1798362877291.webp",
+        "bytes": 44682
+      },
+      {
+        "sourceFile": "adk_euchre_jack_hearts_v2_1798362095331.jpg",
+        "lodFile": "adk_euchre_jack_hearts_v2_1798362095331.webp",
+        "bytes": 30912
+      },
+      {
+        "sourceFile": "adk_euchre_jack_spades_v2_1798362874760.jpg",
+        "lodFile": "adk_euchre_jack_spades_v2_1798362874760.webp",
+        "bytes": 39154
+      },
+      {
+        "sourceFile": "adk_euchre_king_clubs_v2_1798346900000.jpg",
+        "lodFile": "adk_euchre_king_clubs_v2_1798346900000.webp",
+        "bytes": 45528
+      },
+      {
+        "sourceFile": "adk_euchre_king_hearts_v3_1798346882248.jpg",
+        "lodFile": "adk_euchre_king_hearts_v3_1798346882248.webp",
+        "bytes": 27788
+      },
+      {
+        "sourceFile": "adk_euchre_king_spades_v2_1798346882197.jpg",
+        "lodFile": "adk_euchre_king_spades_v2_1798346882197.webp",
+        "bytes": 34188
+      },
+      {
+        "sourceFile": "adk_euchre_queen_clubs_1798347200194.jpg",
+        "lodFile": "adk_euchre_queen_clubs_1798347200194.webp",
+        "bytes": 44670
+      },
+      {
+        "sourceFile": "adk_euchre_queen_diamonds_v3_1798362505884.jpg",
+        "lodFile": "adk_euchre_queen_diamonds_v3_1798362505884.webp",
+        "bytes": 46358
+      },
+      {
+        "sourceFile": "adk_euchre_queen_hearts_v2_1798361786925.jpg",
+        "lodFile": "adk_euchre_queen_hearts_v2_1798361786925.webp",
+        "bytes": 33418
+      },
+      {
+        "sourceFile": "adk_euchre_queen_spades_1798347198221.jpg",
+        "lodFile": "adk_euchre_queen_spades_1798347198221.webp",
+        "bytes": 34190
+      },
+      {
+        "sourceFile": "adk_joker_grand.jpg",
+        "lodFile": "adk_joker_grand.webp",
+        "bytes": 44056
+      },
+      {
+        "sourceFile": "adk_joker_harlequin.jpg",
+        "lodFile": "adk_joker_harlequin.webp",
+        "bytes": 55632
+      },
+      {
+        "sourceFile": "adk_king_diamonds_v3_1798363705532.jpg",
+        "lodFile": "adk_king_diamonds_v3_1798363705532.webp",
+        "bytes": 45562
+      }
+    ],
+    "hero": [
+      {
+        "sourceFile": "adk_euchre_ace_clubs_1798346053434.jpg",
+        "bytes": 849834
+      },
+      {
+        "sourceFile": "adk_euchre_ace_diamonds_1798346053175.jpg",
+        "bytes": 843361
+      },
+      {
+        "sourceFile": "adk_euchre_ace_hearts_1798346051954.jpg",
+        "bytes": 852333
+      },
+      {
+        "sourceFile": "adk_euchre_ace_spades_1798346051134.jpg",
+        "bytes": 928891
+      },
+      {
+        "sourceFile": "adk_euchre_jack_clubs_1798362061090.jpg",
+        "bytes": 981381
+      },
+      {
+        "sourceFile": "adk_euchre_jack_diamonds_v3_1798362877291.jpg",
+        "bytes": 1730537
+      },
+      {
+        "sourceFile": "adk_euchre_jack_hearts_v2_1798362095331.jpg",
+        "bytes": 1132119
+      },
+      {
+        "sourceFile": "adk_euchre_jack_spades_v2_1798362874760.jpg",
+        "bytes": 1059680
+      },
+      {
+        "sourceFile": "adk_euchre_king_clubs_v2_1798346900000.jpg",
+        "bytes": 717063
+      },
+      {
+        "sourceFile": "adk_euchre_king_hearts_v3_1798346882248.jpg",
+        "bytes": 875182
+      },
+      {
+        "sourceFile": "adk_euchre_king_spades_v2_1798346882197.jpg",
+        "bytes": 1002353
+      },
+      {
+        "sourceFile": "adk_euchre_queen_clubs_1798347200194.jpg",
+        "bytes": 1043753
+      },
+      {
+        "sourceFile": "adk_euchre_queen_diamonds_v3_1798362505884.jpg",
+        "bytes": 1485126
+      },
+      {
+        "sourceFile": "adk_euchre_queen_hearts_v2_1798361786925.jpg",
+        "bytes": 1073372
+      },
+      {
+        "sourceFile": "adk_euchre_queen_spades_1798347198221.jpg",
+        "bytes": 1045551
+      },
+      {
+        "sourceFile": "adk_joker_grand.jpg",
+        "bytes": 395368
+      },
+      {
+        "sourceFile": "adk_joker_harlequin.jpg",
+        "bytes": 437614
+      },
+      {
+        "sourceFile": "adk_king_diamonds_v3_1798363705532.jpg",
+        "bytes": 1527714
+      }
+    ]
+  },
+  "tarot": {
+    "shared": [
+      {
+        "sourceFile": "astral_card_back.svg",
+        "bytes": 487903
+      },
+      {
+        "sourceFile": "tarot_ace_cups_1797925059353.webp",
+        "bytes": 79100
+      },
+      {
+        "sourceFile": "tarot_ace_swords_1797925059105.webp",
+        "bytes": 51112
+      },
+      {
+        "sourceFile": "tarot_ace_wands_1797925057942.webp",
+        "bytes": 86928
+      },
+      {
+        "sourceFile": "tarot_joker_harlequin_1797926941765.webp",
+        "bytes": 33580
+      },
+      {
+        "sourceFile": "tarot_king_cups_1797877357109.webp",
+        "bytes": 75574
+      },
+      {
+        "sourceFile": "tarot_king_pentacles_1797877375750.webp",
+        "bytes": 80406
+      },
+      {
+        "sourceFile": "tarot_king_swords_1797877371696.webp",
+        "bytes": 82660
+      },
+      {
+        "sourceFile": "tarot_king_wands_1798070286394.webp",
+        "bytes": 72288
+      },
+      {
+        "sourceFile": "tarot_knight_cups_1797877354713.webp",
+        "bytes": 52168
+      },
+      {
+        "sourceFile": "tarot_knight_pentacles_1797877372092.webp",
+        "bytes": 55588
+      },
+      {
+        "sourceFile": "tarot_major_chariot_1798070814106.webp",
+        "bytes": 55066
+      },
+      {
+        "sourceFile": "tarot_major_death_1798070286970.webp",
+        "bytes": 44344
+      },
+      {
+        "sourceFile": "tarot_major_devil_1798070817808.webp",
+        "bytes": 34248
+      },
+      {
+        "sourceFile": "tarot_major_emperor_1798070716716.webp",
+        "bytes": 40440
+      },
+      {
+        "sourceFile": "tarot_major_empress_1798070715555.webp",
+        "bytes": 34098
+      },
+      {
+        "sourceFile": "tarot_major_fool_1798070285382.webp",
+        "bytes": 23796
+      },
+      {
+        "sourceFile": "tarot_major_hanged_man_1798070819854.webp",
+        "bytes": 16574
+      },
+      {
+        "sourceFile": "tarot_major_hermit_1798070287480.webp",
+        "bytes": 33112
+      },
+      {
+        "sourceFile": "tarot_major_hierophant_1798070717018.webp",
+        "bytes": 26032
+      },
+      {
+        "sourceFile": "tarot_major_judgement_1798071230360.webp",
+        "bytes": 45664
+      },
+      {
+        "sourceFile": "tarot_major_justice_1798070816726.webp",
+        "bytes": 37308
+      },
+      {
+        "sourceFile": "tarot_major_lovers_1798070717480.webp",
+        "bytes": 29578
+      },
+      {
+        "sourceFile": "tarot_major_magician_1798070289064.webp",
+        "bytes": 41348
+      },
+      {
+        "sourceFile": "tarot_major_moon_1798071229497.webp",
+        "bytes": 41798
+      },
+      {
+        "sourceFile": "tarot_major_priestess_1798070286044.webp",
+        "bytes": 32996
+      },
+      {
+        "sourceFile": "tarot_major_star_1798070718418.webp",
+        "bytes": 30568
+      },
+      {
+        "sourceFile": "tarot_major_strength_1798070814606.webp",
+        "bytes": 44334
+      },
+      {
+        "sourceFile": "tarot_major_sun_1798071229747.webp",
+        "bytes": 59552
+      },
+      {
+        "sourceFile": "tarot_major_temperance_1798070718028.webp",
+        "bytes": 34932
+      },
+      {
+        "sourceFile": "tarot_major_tower_1798071227339.webp",
+        "bytes": 26228
+      },
+      {
+        "sourceFile": "tarot_major_wheel_1798070816366.webp",
+        "bytes": 64946
+      },
+      {
+        "sourceFile": "tarot_major_world_1798071229836.webp",
+        "bytes": 50660
+      },
+      {
+        "sourceFile": "tarot_page_cups_1797877354854.webp",
+        "bytes": 82478
+      },
+      {
+        "sourceFile": "tarot_page_pentacles_1797877372427.webp",
+        "bytes": 62776
+      },
+      {
+        "sourceFile": "tarot_page_swords_1797877370026.webp",
+        "bytes": 61750
+      },
+      {
+        "sourceFile": "tarot_page_wands_1797877353861.webp",
+        "bytes": 77682
+      },
+      {
+        "sourceFile": "tarot_queen_cups_1797877356155.webp",
+        "bytes": 83728
+      },
+      {
+        "sourceFile": "tarot_queen_swords_1797877370356.webp",
+        "bytes": 56200
+      },
+      {
+        "sourceFile": "tarot_queen_wands_1797877355553.webp",
+        "bytes": 79332
+      }
+    ],
+    "tableLod": [
+      {
+        "sourceFile": "back_armillary_astrolabe.webp",
+        "lodFile": "back_armillary_astrolabe.webp",
+        "bytes": 29498
+      },
+      {
+        "sourceFile": "back_observatory_starchart.webp",
+        "lodFile": "back_observatory_starchart.webp",
+        "bytes": 32774
+      },
+      {
+        "sourceFile": "tarot_ace_pentacles_1797925059853.webp",
+        "lodFile": "tarot_ace_pentacles_1797925059853.webp",
+        "bytes": 29348
+      },
+      {
+        "sourceFile": "tarot_card_back_1797436999247.webp",
+        "lodFile": "tarot_card_back_1797436999247.webp",
+        "bytes": 37914
+      },
+      {
+        "sourceFile": "tarot_joker_grand_1797926941461.webp",
+        "lodFile": "tarot_joker_grand_1797926941461.webp",
+        "bytes": 20190
+      },
+      {
+        "sourceFile": "tarot_knight_swords_1797877370874.webp",
+        "lodFile": "tarot_knight_swords_1797877370874.webp",
+        "bytes": 45908
+      },
+      {
+        "sourceFile": "tarot_knight_wands_1797877354480.webp",
+        "lodFile": "tarot_knight_wands_1797877354480.webp",
+        "bytes": 25078
+      },
+      {
+        "sourceFile": "tarot_major_lunar_woodcut_1797874142421.webp",
+        "lodFile": "tarot_major_lunar_woodcut_1797874142421.webp",
+        "bytes": 33648
+      },
+      {
+        "sourceFile": "tarot_major_solar_woodcut_1797874141772.webp",
+        "lodFile": "tarot_major_solar_woodcut_1797874141772.webp",
+        "bytes": 32794
+      },
+      {
+        "sourceFile": "tarot_queen_pentacles_1797877373683.webp",
+        "lodFile": "tarot_queen_pentacles_1797877373683.webp",
+        "bytes": 23800
+      }
+    ],
+    "hero": [
+      {
+        "sourceFile": "back_armillary_astrolabe.webp",
+        "bytes": 316844
+      },
+      {
+        "sourceFile": "back_observatory_starchart.webp",
+        "bytes": 302114
+      },
+      {
+        "sourceFile": "tarot_ace_pentacles_1797925059853.webp",
+        "bytes": 127618
+      },
+      {
+        "sourceFile": "tarot_card_back_1797436999247.webp",
+        "bytes": 335152
+      },
+      {
+        "sourceFile": "tarot_joker_grand_1797926941461.webp",
+        "bytes": 90482
+      },
+      {
+        "sourceFile": "tarot_knight_swords_1797877370874.webp",
+        "bytes": 172210
+      },
+      {
+        "sourceFile": "tarot_knight_wands_1797877354480.webp",
+        "bytes": 92376
+      },
+      {
+        "sourceFile": "tarot_major_lunar_woodcut_1797874142421.webp",
+        "bytes": 148970
+      },
+      {
+        "sourceFile": "tarot_major_solar_woodcut_1797874141772.webp",
+        "bytes": 149302
+      },
+      {
+        "sourceFile": "tarot_queen_pentacles_1797877373683.webp",
+        "bytes": 90528
+      }
+    ]
+  },
+  "thoth": {
+    "shared": [
+      {
+        "sourceFile": "deco_card_back.svg",
+        "bytes": 626711
+      }
+    ],
+    "tableLod": [
+      {
+        "sourceFile": "ace_cups_cistern_1798199567024.jpg",
+        "lodFile": "ace_cups_cistern_1798199567024.webp",
+        "bytes": 34810
+      },
+      {
+        "sourceFile": "ace_disks_mint_clean_1798199594527.jpg",
+        "lodFile": "ace_disks_mint_clean_1798199594527.webp",
+        "bytes": 34926
+      },
+      {
+        "sourceFile": "ace_swords_gale_1798199574720.jpg",
+        "lodFile": "ace_swords_gale_1798199574720.webp",
+        "bytes": 28188
+      },
+      {
+        "sourceFile": "ace_wands_kiln_1798199564653.jpg",
+        "lodFile": "ace_wands_kiln_1798199564653.webp",
+        "bytes": 30744
+      },
+      {
+        "sourceFile": "back_alchemical_armillary_v3_1798208952806.jpg",
+        "lodFile": "back_alchemical_armillary_v3_1798208952806.webp",
+        "bytes": 34376
+      },
+      {
+        "sourceFile": "back_draftsmans_ziggurat_det.jpg",
+        "lodFile": "back_draftsmans_ziggurat_det.webp",
+        "bytes": 26940
+      },
+      {
+        "sourceFile": "back_stained_glass_rose_v3_1798208599006.jpg",
+        "lodFile": "back_stained_glass_rose_v3_1798208599006.webp",
+        "bytes": 37242
+      },
+      {
+        "sourceFile": "cups_knight_calder_1798196475544.jpg",
+        "lodFile": "cups_knight_calder_1798196475544.webp",
+        "bytes": 39626
+      },
+      {
+        "sourceFile": "cups_prince_tidewright_1798196474381.jpg",
+        "lodFile": "cups_prince_tidewright_1798196474381.webp",
+        "bytes": 35020
+      },
+      {
+        "sourceFile": "cups_princess_lirien_1798196474048.jpg",
+        "lodFile": "cups_princess_lirien_1798196474048.webp",
+        "bytes": 35212
+      },
+      {
+        "sourceFile": "cups_queen_nerine_1798196475391.jpg",
+        "lodFile": "cups_queen_nerine_1798196475391.webp",
+        "bytes": 33424
+      },
+      {
+        "sourceFile": "disks_knight_garrick_1798199229050.jpg",
+        "lodFile": "disks_knight_garrick_1798199229050.webp",
+        "bytes": 41384
+      },
+      {
+        "sourceFile": "disks_prince_bramwell_1798199224334.jpg",
+        "lodFile": "disks_prince_bramwell_1798199224334.webp",
+        "bytes": 33758
+      },
+      {
+        "sourceFile": "disks_princess_ochre_1798199221594.jpg",
+        "lodFile": "disks_princess_ochre_1798199221594.webp",
+        "bytes": 35752
+      },
+      {
+        "sourceFile": "disks_queen_terracina_1798199229053.jpg",
+        "lodFile": "disks_queen_terracina_1798199229053.webp",
+        "bytes": 35272
+      },
+      {
+        "sourceFile": "swords_knight_aurex_v2_1798223478547.jpg",
+        "lodFile": "swords_knight_aurex_v2_1798223478547.webp",
+        "bytes": 34992
+      },
+      {
+        "sourceFile": "swords_prince_zephyr_1798197415456.jpg",
+        "lodFile": "swords_prince_zephyr_1798197415456.webp",
+        "bytes": 36390
+      },
+      {
+        "sourceFile": "swords_princess_vespera_1798197413734.jpg",
+        "lodFile": "swords_princess_vespera_1798197413734.webp",
+        "bytes": 38382
+      },
+      {
+        "sourceFile": "swords_queen_clarity_1798197418304.jpg",
+        "lodFile": "swords_queen_clarity_1798197418304.webp",
+        "bytes": 34108
+      },
+      {
+        "sourceFile": "thoth_card_back_engraved.webp",
+        "lodFile": "thoth_card_back_engraved.webp",
+        "bytes": 37156
+      },
+      {
+        "sourceFile": "thoth_joker_counterfeit_sun_1798218403867.jpg",
+        "lodFile": "thoth_joker_counterfeit_sun_1798218403867.webp",
+        "bytes": 37720
+      },
+      {
+        "sourceFile": "thoth_joker_meridian_jester_1798218406120.jpg",
+        "lodFile": "thoth_joker_meridian_jester_1798218406120.webp",
+        "bytes": 26416
+      },
+      {
+        "sourceFile": "thoth_major_01_magus_v2_1798200492847.jpg",
+        "lodFile": "thoth_major_01_magus_v2_1798200492847.webp",
+        "bytes": 41530
+      },
+      {
+        "sourceFile": "thoth_major_02_priestess_1798179437635.jpg",
+        "lodFile": "thoth_major_02_priestess_1798179437635.webp",
+        "bytes": 38084
+      },
+      {
+        "sourceFile": "thoth_major_06_lovers_1798179436946.jpg",
+        "lodFile": "thoth_major_06_lovers_1798179436946.webp",
+        "bytes": 46146
+      },
+      {
+        "sourceFile": "thoth_major_13_death_1798179432030.jpg",
+        "lodFile": "thoth_major_13_death_1798179432030.webp",
+        "bytes": 28148
+      },
+      {
+        "sourceFile": "thoth_major_17_star_1798179439454.jpg",
+        "lodFile": "thoth_major_17_star_1798179439454.webp",
+        "bytes": 32706
+      },
+      {
+        "sourceFile": "thoth_major_21_universe_1798179431328.jpg",
+        "lodFile": "thoth_major_21_universe_1798179431328.webp",
+        "bytes": 45300
+      },
+      {
+        "sourceFile": "thoth_major_adjustment_1798187144300.jpg",
+        "lodFile": "thoth_major_adjustment_1798187144300.webp",
+        "bytes": 41490
+      },
+      {
+        "sourceFile": "thoth_major_aeon_1798187147202.jpg",
+        "lodFile": "thoth_major_aeon_1798187147202.webp",
+        "bytes": 30888
+      },
+      {
+        "sourceFile": "thoth_major_art_1798187148254.jpg",
+        "lodFile": "thoth_major_art_1798187148254.webp",
+        "bytes": 39750
+      },
+      {
+        "sourceFile": "thoth_major_chariot_v2_1798200493922.jpg",
+        "lodFile": "thoth_major_chariot_v2_1798200493922.webp",
+        "bytes": 36594
+      },
+      {
+        "sourceFile": "thoth_major_devil_1798185400058.jpg",
+        "lodFile": "thoth_major_devil_1798185400058.webp",
+        "bytes": 34338
+      },
+      {
+        "sourceFile": "thoth_major_emperor_1798185397331.jpg",
+        "lodFile": "thoth_major_emperor_1798185397331.webp",
+        "bytes": 37884
+      },
+      {
+        "sourceFile": "thoth_major_empress_1798185397354.jpg",
+        "lodFile": "thoth_major_empress_1798185397354.webp",
+        "bytes": 41520
+      },
+      {
+        "sourceFile": "thoth_major_fool_1798187145676.jpg",
+        "lodFile": "thoth_major_fool_1798187145676.webp",
+        "bytes": 41952
+      },
+      {
+        "sourceFile": "thoth_major_fortune_v2_1798200497411.jpg",
+        "lodFile": "thoth_major_fortune_v2_1798200497411.webp",
+        "bytes": 39462
+      },
+      {
+        "sourceFile": "thoth_major_hanged_1798186035346.jpg",
+        "lodFile": "thoth_major_hanged_1798186035346.webp",
+        "bytes": 21334
+      },
+      {
+        "sourceFile": "thoth_major_hermit_1798186035963.jpg",
+        "lodFile": "thoth_major_hermit_1798186035963.webp",
+        "bytes": 33468
+      },
+      {
+        "sourceFile": "thoth_major_hierophant_1798186034119.jpg",
+        "lodFile": "thoth_major_hierophant_1798186034119.webp",
+        "bytes": 38608
+      },
+      {
+        "sourceFile": "thoth_major_lust_v2_1798200498414.jpg",
+        "lodFile": "thoth_major_lust_v2_1798200498414.webp",
+        "bytes": 38054
+      },
+      {
+        "sourceFile": "thoth_major_moon_1798185400262.jpg",
+        "lodFile": "thoth_major_moon_1798185400262.webp",
+        "bytes": 24062
+      },
+      {
+        "sourceFile": "thoth_major_sun_1798185399789.jpg",
+        "lodFile": "thoth_major_sun_1798185399789.webp",
+        "bytes": 34708
+      },
+      {
+        "sourceFile": "thoth_major_tower_1798185399235.jpg",
+        "lodFile": "thoth_major_tower_1798185399235.webp",
+        "bytes": 37582
+      },
+      {
+        "sourceFile": "wands_knight_vaelor_1798196063764.jpg",
+        "lodFile": "wands_knight_vaelor_1798196063764.webp",
+        "bytes": 46064
+      },
+      {
+        "sourceFile": "wands_prince_helios_1798196060584.jpg",
+        "lodFile": "wands_prince_helios_1798196060584.webp",
+        "bytes": 43206
+      },
+      {
+        "sourceFile": "wands_princess_cinder_1798196059108.jpg",
+        "lodFile": "wands_princess_cinder_1798196059108.webp",
+        "bytes": 39412
+      },
+      {
+        "sourceFile": "wands_queen_saffra_1798196061615.jpg",
+        "lodFile": "wands_queen_saffra_1798196061615.webp",
+        "bytes": 36630
+      }
+    ],
+    "hero": [
+      {
+        "sourceFile": "ace_cups_cistern_1798199567024.jpg",
+        "bytes": 1379179
+      },
+      {
+        "sourceFile": "ace_disks_mint_clean_1798199594527.jpg",
+        "bytes": 1440911
+      },
+      {
+        "sourceFile": "ace_swords_gale_1798199574720.jpg",
+        "bytes": 1337732
+      },
+      {
+        "sourceFile": "ace_wands_kiln_1798199564653.jpg",
+        "bytes": 1367688
+      },
+      {
+        "sourceFile": "back_alchemical_armillary_v3_1798208952806.jpg",
+        "bytes": 1085591
+      },
+      {
+        "sourceFile": "back_draftsmans_ziggurat_det.jpg",
+        "bytes": 534544
+      },
+      {
+        "sourceFile": "back_stained_glass_rose_v3_1798208599006.jpg",
+        "bytes": 1806689
+      },
+      {
+        "sourceFile": "cups_knight_calder_1798196475544.jpg",
+        "bytes": 1157398
+      },
+      {
+        "sourceFile": "cups_prince_tidewright_1798196474381.jpg",
+        "bytes": 1126159
+      },
+      {
+        "sourceFile": "cups_princess_lirien_1798196474048.jpg",
+        "bytes": 1127249
+      },
+      {
+        "sourceFile": "cups_queen_nerine_1798196475391.jpg",
+        "bytes": 1111945
+      },
+      {
+        "sourceFile": "disks_knight_garrick_1798199229050.jpg",
+        "bytes": 1411185
+      },
+      {
+        "sourceFile": "disks_prince_bramwell_1798199224334.jpg",
+        "bytes": 1306872
+      },
+      {
+        "sourceFile": "disks_princess_ochre_1798199221594.jpg",
+        "bytes": 1317110
+      },
+      {
+        "sourceFile": "disks_queen_terracina_1798199229053.jpg",
+        "bytes": 1320689
+      },
+      {
+        "sourceFile": "swords_knight_aurex_v2_1798223478547.jpg",
+        "bytes": 1275097
+      },
+      {
+        "sourceFile": "swords_prince_zephyr_1798197415456.jpg",
+        "bytes": 1253446
+      },
+      {
+        "sourceFile": "swords_princess_vespera_1798197413734.jpg",
+        "bytes": 1261891
+      },
+      {
+        "sourceFile": "swords_queen_clarity_1798197418304.jpg",
+        "bytes": 1242407
+      },
+      {
+        "sourceFile": "thoth_card_back_engraved.webp",
+        "bytes": 398878
+      },
+      {
+        "sourceFile": "thoth_joker_counterfeit_sun_1798218403867.jpg",
+        "bytes": 1060985
+      },
+      {
+        "sourceFile": "thoth_joker_meridian_jester_1798218406120.jpg",
+        "bytes": 1470252
+      },
+      {
+        "sourceFile": "thoth_major_01_magus_v2_1798200492847.jpg",
+        "bytes": 1163089
+      },
+      {
+        "sourceFile": "thoth_major_02_priestess_1798179437635.jpg",
+        "bytes": 1224649
+      },
+      {
+        "sourceFile": "thoth_major_06_lovers_1798179436946.jpg",
+        "bytes": 1261489
+      },
+      {
+        "sourceFile": "thoth_major_13_death_1798179432030.jpg",
+        "bytes": 1081754
+      },
+      {
+        "sourceFile": "thoth_major_17_star_1798179439454.jpg",
+        "bytes": 1121474
+      },
+      {
+        "sourceFile": "thoth_major_21_universe_1798179431328.jpg",
+        "bytes": 1343684
+      },
+      {
+        "sourceFile": "thoth_major_adjustment_1798187144300.jpg",
+        "bytes": 1327343
+      },
+      {
+        "sourceFile": "thoth_major_aeon_1798187147202.jpg",
+        "bytes": 1265723
+      },
+      {
+        "sourceFile": "thoth_major_art_1798187148254.jpg",
+        "bytes": 1275684
+      },
+      {
+        "sourceFile": "thoth_major_chariot_v2_1798200493922.jpg",
+        "bytes": 1133537
+      },
+      {
+        "sourceFile": "thoth_major_devil_1798185400058.jpg",
+        "bytes": 1277697
+      },
+      {
+        "sourceFile": "thoth_major_emperor_1798185397331.jpg",
+        "bytes": 1285187
+      },
+      {
+        "sourceFile": "thoth_major_empress_1798185397354.jpg",
+        "bytes": 1317990
+      },
+      {
+        "sourceFile": "thoth_major_fool_1798187145676.jpg",
+        "bytes": 1412875
+      },
+      {
+        "sourceFile": "thoth_major_fortune_v2_1798200497411.jpg",
+        "bytes": 1148887
+      },
+      {
+        "sourceFile": "thoth_major_hanged_1798186035346.jpg",
+        "bytes": 1052663
+      },
+      {
+        "sourceFile": "thoth_major_hermit_1798186035963.jpg",
+        "bytes": 1187231
+      },
+      {
+        "sourceFile": "thoth_major_hierophant_1798186034119.jpg",
+        "bytes": 1286490
+      },
+      {
+        "sourceFile": "thoth_major_lust_v2_1798200498414.jpg",
+        "bytes": 1170684
+      },
+      {
+        "sourceFile": "thoth_major_moon_1798185400262.jpg",
+        "bytes": 1088755
+      },
+      {
+        "sourceFile": "thoth_major_sun_1798185399789.jpg",
+        "bytes": 1214255
+      },
+      {
+        "sourceFile": "thoth_major_tower_1798185399235.jpg",
+        "bytes": 1249291
+      },
+      {
+        "sourceFile": "wands_knight_vaelor_1798196063764.jpg",
+        "bytes": 1154402
+      },
+      {
+        "sourceFile": "wands_prince_helios_1798196060584.jpg",
+        "bytes": 1144974
+      },
+      {
+        "sourceFile": "wands_princess_cinder_1798196059108.jpg",
+        "bytes": 1128896
+      },
+      {
+        "sourceFile": "wands_queen_saffra_1798196061615.jpg",
+        "bytes": 1103522
+      }
+    ]
+  }
+}

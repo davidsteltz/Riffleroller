@@ -3,6 +3,8 @@ import { createRoot } from 'react-dom/client';
 import { ErrorBoundary } from './components/ErrorBoundary.tsx';
 import { StudioCardPreview } from './components/StudioCardPreview.tsx';
 import { lazyWithRetry } from './engine/lazyWithRetry.ts';
+import { OfflineParlorProvider } from './engine/offlineParlor.ts';
+import './styles/self-hosted-fonts.css';
 import './index.css';
 
 const App = lazyWithRetry(() => import('./App.tsx'));
@@ -11,7 +13,7 @@ const App = lazyWithRetry(() => import('./App.tsx'));
  * Optional dev-only single-card studio preview target (e.g. 'back:tarija' or 'card:tarija:tar-spades-a').
  * Ignored in production builds (`import.meta.env.DEV === false`) so GitHub Pages always boots Riffleroller normally.
  */
-const DEV_STUDIO_PREVIEW_TARGET: string | null = 'back:venetia';
+const DEV_STUDIO_PREVIEW_TARGET: string | null = null;
 
 function getInitialPreviewTarget(): string | null {
   const params = new URLSearchParams(window.location.search);
@@ -139,4 +141,8 @@ const handleQuietScroll = (event: Event) => {
 
 window.addEventListener('scroll', handleQuietScroll, { capture: true, passive: true });
 
-createRoot(document.getElementById('root')!).render(<RootShell />);
+createRoot(document.getElementById('root')!).render(
+  <OfflineParlorProvider>
+    <RootShell />
+  </OfflineParlorProvider>
+);

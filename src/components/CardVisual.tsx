@@ -4,7 +4,9 @@ import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { isTarotDeck, type DeckType, type PlayingCard } from '../engine/decks';
 import { formatCardAriaLabel, formatCardShortLabel } from '../engine/brailleAccessibility';
 import { EmbossedBrailleMargin } from './EmbossedBrailleMark';
-import { DECK_DEFAULT_CARD_BACKS, type CardBackId } from '../engine/cardBacks';
+import { CARD_BACKS, DECK_DEFAULT_CARD_BACKS, type CardBackId } from '../engine/cardBacks';
+import { useOfflineParlor } from '../engine/offlineParlor';
+import { OfflineFallbackPlate } from './OfflineFallbackPlate';
 import {
   ASTRAL_CARD_BACK,
   CARD_BACK_ART_META,
@@ -386,6 +388,7 @@ export const CardBackArt: React.FC<CardBackProps> = ({
 }) => {
   const [failedBacks, setFailedBacks] = useState<Partial<Record<CardBackId, boolean>>>({});
   const imageLoading = useImageLoading();
+  const offline = useOfflineParlor();
   const pref = useContext(CardBackPreferenceContext);
   const effectiveBackId: CardBackId =
     backId ??
@@ -394,6 +397,10 @@ export const CardBackArt: React.FC<CardBackProps> = ({
       : pref.cardBack);
   const meta = CARD_BACK_ART_META[effectiveBackId];
   const imgError = Boolean(failedBacks[effectiveBackId]);
+  const originDeck = CARD_BACKS[effectiveBackId]?.deckOrigin ?? deckType;
+  const offlineBlocked =
+    !offline.isOnline &&
+    (imgError || (offline.prefs.optedIn && !offline.isDeckSavedOffline(originDeck)));
   const isMonochromeBack = effectiveBackId === 'adirondack';
   const isEdoBack = effectiveBackId === 'edo';
   const isVenetiaBack = effectiveBackId === 'venetia';
@@ -440,7 +447,9 @@ export const CardBackArt: React.FC<CardBackProps> = ({
                             : 'border-[#EDE4CF]/88'
       } ${meta.bgClass} shadow-[0_1.5px_0_rgba(18,13,8,0.52),0_8px_22px_rgba(0,0,0,0.48)] ${className}`}
     >
-      {!imgError ? (
+      {offlineBlocked ? (
+        <OfflineFallbackPlate compact className="rounded-[10px]" />
+      ) : !imgError ? (
         <img
           src={meta.src}
           alt={alt}
@@ -464,58 +473,60 @@ export const CardBackArt: React.FC<CardBackProps> = ({
       )}
 
       {/* Centered RR impression (burnished gold leaf on Edo obsidian; chased brass in Tarija Inti core; engraved gold inside French guilloche, Seville iron grille, Euchre armillary, Pastoral sundial, Astral astrolabe, Deco ziggurat, Venetia mercury-mirror, Providence carousel-oculus & Cimarron Milky Way azimuth cores) */}
-      <div
-        className={`pointer-events-none absolute inset-0 flex items-center justify-center ${
-          isMonochromeBack
-            ? 'opacity-[0.68] saturate-[0.44] brightness-[0.82] contrast-[1.08]'
-            : isEdoBack
-              ? 'opacity-[0.84] brightness-[0.94] saturate-[0.90] contrast-[1.04] drop-shadow-[0_1px_3px_rgba(205,165,86,0.22)]'
-              : isVenetiaBack
-                ? 'brightness-[1.06] saturate-[0.94] contrast-[1.12] drop-shadow-[0_2.5px_5px_rgba(5,4,3,0.96)] drop-shadow-[0_0_2.5px_rgba(232,198,116,0.30)]'
-                : isProvidenceBack
-                  ? 'brightness-[1.09] saturate-[0.96] contrast-[1.14] drop-shadow-[0_2.5px_5px_rgba(4,9,17,0.96)] drop-shadow-[0_0_2.5px_rgba(238,206,128,0.32)]'
-                  : isCimarronBack
-                    ? 'brightness-[1.08] saturate-[0.96] contrast-[1.13] drop-shadow-[0_2.5px_5px_rgba(10,7,20,0.96)] drop-shadow-[0_0_2.5px_rgba(234,196,108,0.34)]'
-                    : isMasorahBack
-                      ? 'brightness-[1.09] saturate-[0.98] contrast-[1.14] drop-shadow-[0_2.5px_5px_rgba(3,7,18,0.96)] drop-shadow-[0_0_2.5px_rgba(238,204,122,0.34)]'
-                      : isObservatory52Back
-                        ? 'brightness-[1.09] saturate-[0.96] contrast-[1.13] drop-shadow-[0_2.5px_5px_rgba(8,14,26,0.96)] drop-shadow-[0_0_2.5px_rgba(238,200,116,0.34)]'
-                        : isGrimmBack
-                          ? 'brightness-[1.09] saturate-[0.96] contrast-[1.14] drop-shadow-[0_2.5px_5px_rgba(5,9,8,0.96)] drop-shadow-[0_0_2.5px_rgba(232,198,118,0.34)]'
-                          : isWonderlandBack
-                            ? 'brightness-[1.10] saturate-[0.98] contrast-[1.14] drop-shadow-[0_2.5px_5px_rgba(3,10,12,0.96)] drop-shadow-[0_0_2.5px_rgba(238,204,122,0.36)]'
-                            : isEncoreBack
-                              ? 'brightness-[1.12] saturate-[0.94] contrast-[1.14] drop-shadow-[0_2.5px_5px_rgba(7,3,18,0.98)] drop-shadow-[0_0_3px_rgba(248,225,156,0.40)]'
-                              : isLaTigraBack
-                                ? 'brightness-[1.09] saturate-[0.98] contrast-[1.14] drop-shadow-[0_2.5px_5px_rgba(4,16,11,0.96)] drop-shadow-[0_0_2.5px_rgba(236,202,120,0.34)]'
-                          : isTarijaBack
-                      ? 'brightness-[0.97] saturate-[0.94] contrast-[1.08] drop-shadow-[0_2px_4px_rgba(12,6,2,0.88)] drop-shadow-[0_0_2px_rgba(222,182,98,0.26)]'
-                      : isStandardBack
-                        ? 'brightness-[1.07] saturate-[0.98] contrast-[1.10] drop-shadow-[0_1.5px_3px_rgba(2,10,6,0.94)] drop-shadow-[0_0_2.5px_rgba(240,210,126,0.34)]'
-                        : isSpanishBack
-                          ? 'brightness-[1.04] saturate-[0.92] contrast-[1.10] drop-shadow-[0_2px_3.5px_rgba(2,1,1,0.96)] drop-shadow-[0_0_2px_rgba(222,180,94,0.28)]'
-                          : isEuchreBack
-                            ? 'brightness-[1.06] saturate-[0.96] contrast-[1.10] drop-shadow-[0_2px_4px_rgba(10,2,14,0.95)] drop-shadow-[0_0_2.5px_rgba(235,198,110,0.30)]'
-                            : isPastoralBack
-                              ? 'brightness-[1.08] saturate-[0.96] contrast-[1.12] drop-shadow-[0_2px_4px_rgba(14,8,4,0.96)] drop-shadow-[0_0_2.5px_rgba(240,210,126,0.34)]'
-                              : isAstralBack
-                                ? 'brightness-[1.09] saturate-[0.98] contrast-[1.12] drop-shadow-[0_2px_4px_rgba(2,5,12,0.96)] drop-shadow-[0_0_2.5px_rgba(244,216,136,0.34)]'
-                                : isDecoBack
-                                  ? 'brightness-[1.12] saturate-[0.98] contrast-[1.15] drop-shadow-[0_2.5px_5px_rgba(0,0,0,0.98)] drop-shadow-[0_0_3px_rgba(248,220,135,0.38)]'
-                                  : ''
-        }`}
-      >
-        <RRMonogramMark
-          variant={
-            isEdoBack || isVenetiaBack || isProvidenceBack || isCimarronBack || isMasorahBack || isObservatory52Back || isGrimmBack || isWonderlandBack || isEncoreBack || isLaTigraBack || isTarijaBack || isStandardBack || isSpanishBack || isEuchreBack || isPastoralBack || isAstralBack || isDecoBack
-              ? 'foil'
-              : 'card-deboss'
-          }
-          backingColor={meta.medallionBacking}
-          surface={meta.medallionSurface ?? 'dark'}
-          className={`${meta.medallionSizeClass ?? 'h-[9%]'} w-auto aspect-square`}
-        />
-      </div>
+      {!offlineBlocked && (
+        <div
+          className={`pointer-events-none absolute inset-0 flex items-center justify-center ${
+            isMonochromeBack
+              ? 'opacity-[0.68] saturate-[0.44] brightness-[0.82] contrast-[1.08]'
+              : isEdoBack
+                ? 'opacity-[0.84] brightness-[0.94] saturate-[0.90] contrast-[1.04] drop-shadow-[0_1px_3px_rgba(205,165,86,0.22)]'
+                : isVenetiaBack
+                  ? 'brightness-[1.06] saturate-[0.94] contrast-[1.12] drop-shadow-[0_2.5px_5px_rgba(5,4,3,0.96)] drop-shadow-[0_0_2.5px_rgba(232,198,116,0.30)]'
+                  : isProvidenceBack
+                    ? 'brightness-[1.09] saturate-[0.96] contrast-[1.14] drop-shadow-[0_2.5px_5px_rgba(4,9,17,0.96)] drop-shadow-[0_0_2.5px_rgba(238,206,128,0.32)]'
+                    : isCimarronBack
+                      ? 'brightness-[1.08] saturate-[0.96] contrast-[1.13] drop-shadow-[0_2.5px_5px_rgba(10,7,20,0.96)] drop-shadow-[0_0_2.5px_rgba(234,196,108,0.34)]'
+                      : isMasorahBack
+                        ? 'brightness-[1.09] saturate-[0.98] contrast-[1.14] drop-shadow-[0_2.5px_5px_rgba(3,7,18,0.96)] drop-shadow-[0_0_2.5px_rgba(238,204,122,0.34)]'
+                        : isObservatory52Back
+                          ? 'brightness-[1.09] saturate-[0.96] contrast-[1.13] drop-shadow-[0_2.5px_5px_rgba(8,14,26,0.96)] drop-shadow-[0_0_2.5px_rgba(238,200,116,0.34)]'
+                          : isGrimmBack
+                            ? 'brightness-[1.09] saturate-[0.96] contrast-[1.14] drop-shadow-[0_2.5px_5px_rgba(5,9,8,0.96)] drop-shadow-[0_0_2.5px_rgba(232,198,118,0.34)]'
+                            : isWonderlandBack
+                              ? 'brightness-[1.10] saturate-[0.98] contrast-[1.14] drop-shadow-[0_2.5px_5px_rgba(3,10,12,0.96)] drop-shadow-[0_0_2.5px_rgba(238,204,122,0.36)]'
+                              : isEncoreBack
+                                ? 'brightness-[1.12] saturate-[0.94] contrast-[1.14] drop-shadow-[0_2.5px_5px_rgba(7,3,18,0.98)] drop-shadow-[0_0_3px_rgba(248,225,156,0.40)]'
+                                : isLaTigraBack
+                                  ? 'brightness-[1.09] saturate-[0.98] contrast-[1.14] drop-shadow-[0_2.5px_5px_rgba(4,16,11,0.96)] drop-shadow-[0_0_2.5px_rgba(236,202,120,0.34)]'
+                            : isTarijaBack
+                        ? 'brightness-[0.97] saturate-[0.94] contrast-[1.08] drop-shadow-[0_2px_4px_rgba(12,6,2,0.88)] drop-shadow-[0_0_2px_rgba(222,182,98,0.26)]'
+                        : isStandardBack
+                          ? 'brightness-[1.07] saturate-[0.98] contrast-[1.10] drop-shadow-[0_1.5px_3px_rgba(2,10,6,0.94)] drop-shadow-[0_0_2.5px_rgba(240,210,126,0.34)]'
+                          : isSpanishBack
+                            ? 'brightness-[1.04] saturate-[0.92] contrast-[1.10] drop-shadow-[0_2px_3.5px_rgba(2,1,1,0.96)] drop-shadow-[0_0_2px_rgba(222,180,94,0.28)]'
+                            : isEuchreBack
+                              ? 'brightness-[1.06] saturate-[0.96] contrast-[1.10] drop-shadow-[0_2px_4px_rgba(10,2,14,0.95)] drop-shadow-[0_0_2.5px_rgba(235,198,110,0.30)]'
+                              : isPastoralBack
+                                ? 'brightness-[1.08] saturate-[0.96] contrast-[1.12] drop-shadow-[0_2px_4px_rgba(14,8,4,0.96)] drop-shadow-[0_0_2.5px_rgba(240,210,126,0.34)]'
+                                : isAstralBack
+                                  ? 'brightness-[1.09] saturate-[0.98] contrast-[1.12] drop-shadow-[0_2px_4px_rgba(2,5,12,0.96)] drop-shadow-[0_0_2.5px_rgba(244,216,136,0.34)]'
+                                  : isDecoBack
+                                    ? 'brightness-[1.12] saturate-[0.98] contrast-[1.15] drop-shadow-[0_2.5px_5px_rgba(0,0,0,0.98)] drop-shadow-[0_0_3px_rgba(248,220,135,0.38)]'
+                                    : ''
+          }`}
+        >
+          <RRMonogramMark
+            variant={
+              isEdoBack || isVenetiaBack || isProvidenceBack || isCimarronBack || isMasorahBack || isObservatory52Back || isGrimmBack || isWonderlandBack || isEncoreBack || isLaTigraBack || isTarijaBack || isStandardBack || isSpanishBack || isEuchreBack || isPastoralBack || isAstralBack || isDecoBack
+                ? 'foil'
+                : 'card-deboss'
+            }
+            backingColor={meta.medallionBacking}
+            surface={meta.medallionSurface ?? 'dark'}
+            className={`${meta.medallionSizeClass ?? 'h-[9%]'} w-auto aspect-square`}
+          />
+        </div>
+      )}
 
       {/* Subtle linen-stock / brushed urushi specular bevel sheen & clean outer cardstock edge catchlight */}
       <div
@@ -2236,12 +2247,24 @@ const DECK_JOKER_PLATES: Record<DeckType, Record<'grand' | 'harlequin', JokerPla
 const JokerCardFace: React.FC<{ card: PlayingCard }> = ({ card }) => {
   const [imgError, setImgError] = useState(false);
   const imageLoading = useImageLoading();
+  const offline = useOfflineParlor();
   const tiJokerWhitePointId = `ti-jkr-wp-${useId().replace(/:/g, '')}`;
   const isHarlequin = card.jokerVariant === 'harlequin';
   const variantKey = isHarlequin ? 'harlequin' : 'grand';
   const plate = DECK_JOKER_PLATES[card.deckType]?.[variantKey] ?? DECK_JOKER_PLATES.standard[variantKey];
   const titleLabel = isHarlequin ? 'HARLEQUIN' : 'GRAND JOKER';
   const roman = card.name.split(' ').pop() ?? 'I';
+  const offlineBlocked =
+    !offline.isOnline &&
+    (imgError || (offline.prefs.optedIn && !offline.isDeckSavedOffline(card.deckType)));
+
+  if (offlineBlocked) {
+    return (
+      <div className="relative h-full w-full overflow-hidden rounded-[7px] border border-[#9E7835]/55">
+        <OfflineFallbackPlate compact label={titleLabel} />
+      </div>
+    );
+  }
 
   if (card.deckType === 'thousand-islands') {
     const renderCornerIndex = (mirrored: boolean) => (
@@ -2493,6 +2516,7 @@ const JokerCardFace: React.FC<{ card: PlayingCard }> = ({ card }) => {
 const CourtMedallion: React.FC<{ card: PlayingCard }> = ({ card }) => {
   const [imgError, setImgError] = useState(false);
   const imageLoading = useImageLoading();
+  const offline = useOfflineParlor();
   const uid = useId().replace(/:/g, '');
   const tiCourtWhitePointId = `ti-court-wp-${uid}`;
   const isEuchre = card.deckType === 'euchre';
@@ -2502,6 +2526,17 @@ const CourtMedallion: React.FC<{ card: PlayingCard }> = ({ card }) => {
   const isLaTigra = card.deckType === 'la-tigra';
   const isWonderland = card.deckType === 'wonderland';
   const { ink, wash, border } = getSuitHex(card);
+  const offlineBlocked =
+    !offline.isOnline &&
+    (imgError || (offline.prefs.optedIn && !offline.isDeckSavedOffline(card.deckType)));
+
+  if (offlineBlocked) {
+    return (
+      <div className="relative h-full w-full overflow-hidden rounded-[4px]">
+        <OfflineFallbackPlate compact />
+      </div>
+    );
+  }
 
   const wndEntry = isWonderland
     ? WONDERLAND_COURT_PORTRAITS[card.suit]?.[card.numericValue] ?? null
@@ -2822,6 +2857,7 @@ const SPANISH_ACE_ART: Record<string, { src: string; className: string; isArchFr
 const AceCenterpiece: React.FC<{ card: PlayingCard }> = ({ card }) => {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const imageLoading = useImageLoading();
+  const offline = useOfflineParlor();
   const uid = useId().replace(/:/g, '');
   const tiWhitePointId = `ti-ace-wp-${uid}`;
   const isEuchre = card.deckType === 'euchre';
@@ -2843,6 +2879,18 @@ const AceCenterpiece: React.FC<{ card: PlayingCard }> = ({ card }) => {
       ? STANDARD_ACE_ART[card.suit] ?? null
       : null;
   const woodcutSrc = euchreSpec ? euchreSpec.src : adkSrc ?? tiSrc ?? tarSrc ?? ltgSrc ?? wndSrc ?? standardSrc;
+  const offlineBlocked =
+    !offline.isOnline &&
+    (Boolean(woodcutSrc && failedSrc === woodcutSrc) ||
+      (offline.prefs.optedIn && !offline.isDeckSavedOffline(card.deckType)));
+
+  if (offlineBlocked) {
+    return (
+      <div className="relative h-full w-full overflow-hidden rounded-[4px]">
+        <OfflineFallbackPlate compact />
+      </div>
+    );
+  }
 
   if (isTarija && !woodcutSrc) {
     return (
@@ -3378,10 +3426,22 @@ const SpanishAceEngravingMat: React.FC<{ suit: string; isArchFramed?: boolean }>
 const SpanishPipField: React.FC<{ suit: string; value: number }> = ({ suit, value }) => {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const imageLoading = useImageLoading();
+  const offline = useOfflineParlor();
 
   if (value === 1) {
     const aceSpec = SPANISH_ACE_ART[suit];
     const palette = SPANISH_ACE_PALETTE[suit] ?? SPANISH_ACE_PALETTE.Oros;
+    if (
+      !offline.isOnline &&
+      (Boolean(aceSpec && failedSrc === aceSpec.src) ||
+        (offline.prefs.optedIn && !offline.isDeckSavedOffline('spanish')))
+    ) {
+      return (
+        <div className="relative h-full w-full overflow-hidden rounded-[4px]">
+          <OfflineFallbackPlate compact />
+        </div>
+      );
+    }
     if (aceSpec && failedSrc !== aceSpec.src) {
       return (
         <div
@@ -3449,11 +3509,23 @@ const SpanishPipField: React.FC<{ suit: string; value: number }> = ({ suit, valu
 const SpanishCourtMedallion: React.FC<{ card: PlayingCard }> = ({ card }) => {
   const [imgError, setImgError] = useState(false);
   const imageLoading = useImageLoading();
+  const offline = useOfflineParlor();
   const { ink, wash, border } = getSuitHex(card);
   const entry =
     SPANISH_COURT_PORTRAITS[card.suit]?.[card.numericValue] ??
     SPANISH_COURT_PORTRAITS.Oros[card.numericValue] ??
     SPANISH_COURT_PORTRAITS.Oros[12];
+  const offlineBlocked =
+    !offline.isOnline &&
+    (imgError || (offline.prefs.optedIn && !offline.isDeckSavedOffline(card.deckType)));
+
+  if (offlineBlocked) {
+    return (
+      <div className="relative h-full w-full overflow-hidden rounded-[4px]">
+        <OfflineFallbackPlate compact />
+      </div>
+    );
+  }
 
   return (
     <CourtPortraitFrame
@@ -3518,6 +3590,11 @@ export const CardFacePlate: React.FC<{
   className?: string;
   jumboIndex?: boolean;
 }> = ({ card, className = '', jumboIndex = false }) => {
+  const offline = useOfflineParlor();
+  const offlineDeckBlocked =
+    !offline.isOnline &&
+    offline.prefs.optedIn &&
+    !offline.isDeckSavedOffline(card.deckType);
   const ink = getSuitInkColor(card);
   const { ink: suitInkHex, border: suitBorder } = getSuitHex(card);
   const isTarot = card.deckType === 'tarot';
@@ -3825,7 +3902,11 @@ export const CardFacePlate: React.FC<{
 
               {/* Artwork or Pip Field */}
               <div className="relative z-10 my-1 flex-1 min-h-0">
-                {card.numericValue >= 10 ? (
+                {offlineDeckBlocked ? (
+                  <div className="relative h-full w-full overflow-hidden rounded-[4px]">
+                    <OfflineFallbackPlate compact />
+                  </div>
+                ) : card.numericValue >= 10 ? (
                   <SpanishCourtMedallion card={card} />
                 ) : (
                   <SpanishPipField suit={card.suit} value={card.numericValue} />
@@ -3965,7 +4046,11 @@ export const CardFacePlate: React.FC<{
                   className="relative mx-[6px] my-[6px] @[200px]:mx-[8px] @[200px]:my-[8px] flex-1 min-h-0 rounded-[5px] border"
                   style={{ borderColor: 'rgba(26,23,20,0.56)' }}
                 >
-                  {card.numericValue === 1 ? (
+                  {offlineDeckBlocked ? (
+                    <div className="relative h-full w-full overflow-hidden rounded-[4px]">
+                      <OfflineFallbackPlate compact />
+                    </div>
+                  ) : card.numericValue === 1 ? (
                     <AceCenterpiece card={card} />
                   ) : card.numericValue >= 11 ? (
                     <CourtMedallion card={card} />
@@ -4011,7 +4096,11 @@ export const CardFacePlate: React.FC<{
                   className={TI_INNER_SLATE_FRAME_CLASS}
                   style={{ borderColor: TI_INNER_SLATE_COLOR }}
                 >
-                  {card.numericValue === 1 ? (
+                  {offlineDeckBlocked ? (
+                    <div className="relative h-full w-full overflow-hidden rounded-[4px]">
+                      <OfflineFallbackPlate compact />
+                    </div>
+                  ) : card.numericValue === 1 ? (
                     <AceCenterpiece card={card} />
                   ) : card.numericValue >= 11 ? (
                     <CourtMedallion card={card} />
@@ -4172,7 +4261,11 @@ export const CardFacePlate: React.FC<{
                   : undefined
               }
             >
-              {card.numericValue === 1 ? (
+              {offlineDeckBlocked ? (
+                <div className="relative h-full w-full overflow-hidden rounded-[4px]">
+                  <OfflineFallbackPlate compact />
+                </div>
+              ) : card.numericValue === 1 ? (
                 <AceCenterpiece card={card} />
               ) : (isTarija ? card.numericValue >= 10 : card.numericValue >= 11) ? (
                 <CourtMedallion card={card} />

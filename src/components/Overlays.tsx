@@ -19,6 +19,7 @@ import {
   UserCheck,
   Volume2,
   VolumeX,
+  WifiOff,
   X,
 } from 'lucide-react';
 import type { ParlorUserIdentity } from '../engine/parlorAuth';
@@ -31,12 +32,14 @@ import { TABLE_THEMES, TABLE_THEME_LIST, type TableThemeId } from '../engine/tab
 import type { ConnectedControllerInfo } from '../hooks/useGamepadInput';
 import { useDialogFocus } from '../hooks/useDialogFocus';
 import { soundEngine } from '../engine/soundEngine';
+import { useOfflineParlor } from '../engine/offlineParlor';
 import { getCardBackThumbSrc, getCardBackThumbScaleClass } from './cardBackAssets';
 import { SurfaceTexture } from './SurfaceTexture';
 import { RRMonogramMark } from './RRMonogramMark';
 import { getCompactAlmanacParts } from './FooterAlmanacDateline';
 import { BidiName } from './BidiName';
 import { DeckFullLabel } from './DeckTitle';
+import { OfflineParlorPanel } from './OfflineParlorPanel';
 import tableFeltTexture from '../assets/images/table_baize_felt_1797437003642.webp';
 
 const DRAWER_WALNUT_GRAIN = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='512' height='128' viewBox='0 0 512 128'%3E%3Cfilter id='wd' x='0' y='0' width='1' height='1'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012 0.15' numOctaves='4' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0.58 0 0 0 0.18  0.34 0 0 0 0.09  0.16 0 0 0 0.04  0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='512' height='128' filter='url(%23wd)'/%3E%3C/svg%3E")`;
@@ -458,6 +461,8 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
 
   useDialogFocus(open && rendered && !isClosing, drawerRef, onClose, true);
 
+  const { isOnline } = useOfflineParlor();
+
   if (!rendered) return null;
 
   const drawerTheme = TABLE_THEMES[tableTheme];
@@ -683,6 +688,15 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
                     {(activeModeMeta || activeSurfaceLabel) && (
                       <span className="text-xs text-[#D6C39A] truncate">
                         {[activeModeMeta, activeSurfaceLabel].filter(Boolean).join(' · ')}
+                      </span>
+                    )}
+                    {!isOnline && (
+                      <span
+                        data-testid="drawer-offline-indicator"
+                        className="inline-flex items-center gap-1 rounded border border-[#D89A58]/50 bg-[#5C3614]/45 px-1.5 py-0.5 font-mono text-[10px] tracking-[0.06em] text-[#F7D7A8]"
+                      >
+                        <WifiOff className="h-3 w-3" aria-hidden="true" />
+                        Offline
                       </span>
                     )}
                   </div>
@@ -1355,6 +1369,8 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
                         {embossedBraille ? 'On' : 'Off'}
                       </button>
                     </div>
+
+                    <OfflineParlorPanel />
                   </div>
                 </div>
               </div>
