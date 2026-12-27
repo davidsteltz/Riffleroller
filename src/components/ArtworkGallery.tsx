@@ -217,42 +217,42 @@ const ALL_BACK_SPECIMENS: Array<{
     backId: 'wonderland',
     title: 'Topiary & Watch',
     subtitle: formatBackSpecimenSubtitle('wonderland', 'Victorian pen-and-ink wood engraving, architectural paradoxes, White Rabbit watchwork & shimmering filigree'),
-    note: 'Strictly 180-degree rotationally symmetrical Victorian artifact rendered as crisp 19th-century John Tenniel-inspired pen-and-ink wood engraving with sparing hand-tinted antique watercolor washes on solid matte warm-ivory parchment cardstock: paradoxical boxwood topiary mazes, impossible staircases merging into vertical hedges across an inverted checkerboard courtyard, gravity-defying amber tea pouring into coiled fern fronds, trellised partially painted white-and-crimson English roses with corner sable paintbrushes, a subtly concealed Cheshire grin nestled in the topiary crown, antique brass keyholes opening onto miniature moonlit worlds, speckled toadstools, and an ornate antique-brass pocket-watch seal with warped calibrations, layered hexagonal horological geometry, reversing escapement teeth, and cheeky White Rabbit easter eggs framing the calm Riffleroller R seal beneath a subtle shimmering veil of gold-and-platinum filigree threading.',
+    note: 'Balanced 180-degree rotationally symmetrical Victorian plate rendered as crisp 19th-century John Tenniel-inspired pen-and-ink wood engraving with sparing hand-tinted antique watercolor washes on solid matte warm-ivory parchment cardstock: paradoxical boxwood topiary mazes, impossible staircases merging into vertical hedges across an inverted checkerboard courtyard, gravity-defying amber tea pouring into coiled fern fronds, trellised partially painted white-and-crimson English roses with corner sable paintbrushes, a subtly concealed Cheshire grin nestled in the topiary crown, antique brass keyholes opening onto miniature moonlit worlds, speckled toadstools, and an ornate antique-brass pocket-watch seal with warped calibrations, layered hexagonal horological geometry, reversing escapement teeth, and cheeky White Rabbit easter eggs framing the calm Riffleroller R seal beneath a subtle shimmering veil of gold-and-platinum filigree threading.',
   },
   {
     deckType: 'thousand-islands',
     backId: 'thousand-islands',
     title: 'Heron & Span',
     subtitle: formatBackSpecimenSubtitle('thousand-islands', 'Hydrographic lithograph, carved ship’s wheel & gold-foil waves'),
-    note: 'Strictly 180-degree rotationally symmetrical river-atlas back framing mirrored great blue herons, oxidized-verdigris suspension trusses, blind-embossed St. Lawrence bathymetric charts, pale river-spray mist sheen, and hot-stamped gold-foil waves around an heirloom walnut-and-cedar ship’s wheel hub.',
+    note: 'Balanced 180-degree rotationally symmetrical river-atlas plate framing mirrored great blue herons, oxidized-verdigris suspension trusses, blind-embossed St. Lawrence bathymetric charts, pale river-spray mist sheen, and hot-stamped gold-foil waves around an heirloom walnut-and-cedar ship’s wheel hub.',
   },
   {
     deckType: 'edo',
     backId: 'edo',
     title: 'Raden Urushi',
     subtitle: formatBackSpecimenSubtitle('edo', 'Mirror obsidian lacquer & inlaid abalone pearl'),
-    note: 'Strictly 180-degree rotationally symmetrical museum-grade raden inlay on deep mirror-smooth obsidian lacquer: iridescent opal-silver, seafoam-teal, pale rose-pink, celadon, and violet cut-shell cranes, weeping pines, bamboo, plum blossoms, curling wave foam, and openwork taiko-bashi bridge lacework framing a raised gleaming maki-e gold seal.',
+    note: 'Balanced 180-degree rotationally symmetrical raden shell inlay on deep mirror-black obsidian lacquer: iridescent opal-silver, seafoam-teal, pale rose-pink, celadon, and violet cut-shell cranes, weeping pines, bamboo, plum blossoms, curling wave foam, and openwork taiko-bashi bridge lacework framing a raised gleaming maki-e gold seal.',
   },
   {
     deckType: 'cimarron',
     backId: 'cimarron',
     title: 'Tooth & Starfield',
     subtitle: formatBackSpecimenSubtitle('cimarron', 'High-desert contours, Tooth of Time & peeled-back Milky Way'),
-    note: 'Strictly 180-degree rotationally symmetrical sun-bleached risograph and topographic contour engraving framed by gypsum bone cardstock: Tooth of Time and Baldy Mountain scree beneath a peeled-back ultraviolet Milky Way, ravens, curling campfire smoke, stepped sandstone mesas inverting into mirage-warped contour rings, Cerrillos turquoise cabochons, sagebrush, aspen leaves, ponderosa pine, and bison rosettes around a speckled enamel azimuth R seal.',
+    note: 'Balanced 180-degree rotationally symmetrical sun-bleached risograph and topographic contour engraving framed by gypsum bone cardstock: Tooth of Time and Baldy Mountain scree beneath a peeled-back ultraviolet Milky Way, ravens, curling campfire smoke, stepped sandstone mesas inverting into mirage-warped contour rings, Cerrillos turquoise cabochons, sagebrush, aspen leaves, ponderosa pine, and bison rosettes around a speckled enamel azimuth R seal.',
   },
   {
     deckType: 'observatory-52',
     backId: 'observatory-52',
     title: 'Orbit & Breeze-Block',
     subtitle: formatBackSpecimenSubtitle('observatory-52', 'Acid-washed 1960s California lithograph & Ben-Day halftone'),
-    note: 'Strictly 180-degree rotationally symmetrical vintage offset lithograph and layered Ben-Day halftone newsprint back on sun-bleached dune sand cardstock: sunlit cast-concrete Palm Springs breeze-block tiles in avocado-olive and terracotta-coral, interlocking eccentric orbital ellipses, Googie desert radar pavilions, California fan palms, Mojave Joshua trees, red-rock mesas, fine sandstone-stippled dune contours, distant saucer and triangular sky anomalies, cantilevered parabolic arches framing halftone crescent-eclipse starbursts, and a malachite-and-brass transit dial around the deep chalk-cobalt R seal.',
+    note: 'Balanced 180-degree rotationally symmetrical vintage offset lithograph and layered Ben-Day halftone newsprint back on sun-bleached dune sand cardstock: sunlit cast-concrete Palm Springs breeze-block tiles in avocado-olive and terracotta-coral, interlocking eccentric orbital ellipses, Googie desert radar pavilions, California fan palms, Mojave Joshua trees, red-rock mesas, fine sandstone-stippled dune contours, distant saucer and triangular sky anomalies, cantilevered parabolic arches framing halftone crescent-eclipse starbursts, and a malachite-and-brass transit dial around the deep chalk-cobalt R seal.',
   },
   {
     deckType: 'encore',
     backId: 'encore',
     title: 'Giwa & Norigae',
     subtitle: formatBackSpecimenSubtitle('encore', 'Contemporary metallic foil-stamped screenprint on matte obsidian cardstock'),
-    note: 'Strictly 180-degree rotationally symmetrical contemporary metallic foil-stamped screenprint on heavy matte deep midnight-obsidian cardstock framed by razor-fine double-ruled electric-orchid and champagne-gold pin-lines: curved traditional Korean palace giwa eaves, restrained dancheong polychrome lotus-bracket trim in royal jade, vermilion, cobalt, and gold, tall arched changhoji lattice side panels, corner braided silk norigae knots and tassels in iridescent rose-magenta, celadon-cyan, and gold, diagonal midnight-indigo spotlight beams, curving gureum clouds, crescent moon arcs, fine twin ceremonial silver blades tucked behind blooming peony and hibiscus crests, sparse champagne-gold starlight flecks, and a sculpted gilded lotus-star and braided norigae-knot bezel with radiating spotlight bevels and cardinal rose-magenta and celadon-cyan inlays around a recessed deep midnight-violet enamel R seal.',
+    note: 'Balanced 180-degree rotationally symmetrical contemporary metallic foil-stamped screenprint on heavy matte deep midnight-obsidian cardstock framed by hairline double-ruled electric-orchid and champagne-gold pin-lines: curved traditional Korean palace giwa eaves, restrained dancheong polychrome lotus-bracket trim in royal jade, vermilion, cobalt, and gold, tall arched changhoji lattice side panels, corner braided silk norigae knots and tassels in iridescent rose-magenta, celadon-cyan, and gold, diagonal midnight-indigo spotlight beams, curving gureum clouds, crescent moon arcs, fine twin ceremonial silver blades tucked behind blooming peony and hibiscus crests, sparse champagne-gold starlight flecks, and a sculpted gilded lotus-star and braided norigae-knot bezel with radiating spotlight bevels and cardinal rose-magenta and celadon-cyan inlays around a recessed deep midnight-violet enamel R seal.',
   },
 
   // --- Baraja 48: House Edition & Alternate Plates ---
@@ -284,14 +284,14 @@ const ALL_BACK_SPECIMENS: Array<{
     backId: 'tarija',
     title: 'Aguayo & Toqapu',
     subtitle: formatBackSpecimenSubtitle('tarija', 'Alpaca wool, Bolivian stones & spun-gold filigree'),
-    note: 'Strictly 180-degree rotationally symmetrical Bolivian Andean back woven in hand-loomed alpaca wool with embroidered alpacas, Andean peaks, saddle-leather Bolivianite and sodalite cabochons, pale salt-dust shading, and fine spun-gold filigree.',
+    note: 'Balanced 180-degree rotationally symmetrical Bolivian Andean plate woven in hand-loomed alpaca wool with embroidered alpacas, Andean peaks, saddle-leather Bolivianite and sodalite cabochons, pale salt-dust shading, and fine spun-gold filigree.',
   },
   {
     deckType: 'la-tigra',
     backId: 'la-tigra',
     title: 'Quetzal & Fern',
     subtitle: formatBackSpecimenSubtitle('la-tigra', 'Botanical woodblock lithograph, jade seal & cerulean sky window'),
-    note: 'Strictly 180-degree rotationally symmetrical Honduran cloud-forest back rendered as a vintage botanical woodblock and copperplate lithograph on warm ivory cotton-rag paper: carved weathered limestone and mossy jade step-fret scrollwork entwined with tree ferns, white and dusty-orchid bromeliads, drifting lithograph mist ribbons, scarlet macaw wing feathers, and iridescent emerald quetzal tail plumes curving around a hammered-bronze heirloom seal with leafy gold embroidery and a slender radial cerulean sky window peeking beyond the fog.',
+    note: 'Balanced 180-degree rotationally symmetrical Honduran cloud-forest plate rendered as a vintage botanical woodblock and copperplate lithograph on warm ivory cotton-rag paper: carved weathered limestone and mossy jade step-fret scrollwork entwined with tree ferns, white and dusty-orchid bromeliads, drifting lithograph mist ribbons, scarlet macaw wing feathers, and iridescent emerald quetzal tail plumes curving around a hammered-bronze heirloom seal with leafy gold embroidery and a slender radial cerulean sky window peeking beyond the fog.',
   },
 
   // --- Euchre 24: House Edition & Alternate Plates ---
@@ -300,7 +300,7 @@ const ALL_BACK_SPECIMENS: Array<{
     backId: 'euchre',
     title: 'Plum Medallion',
     subtitle: formatBackSpecimenSubtitle('euchre', 'Parlor damask on imperial plum'),
-    note: 'Distinct back colorway created exclusively for the bespoke Victoria (Victorian · Euchre 24) edition (9 through Ace), pairing imperial plum with the circular antique gold-foil RR seal.',
+    note: 'Distinct back colorway pressed for the Victoria (Victorian · Euchre 24) edition (9 through Ace), pairing imperial plum with the circular antique gold-foil RR seal.',
   },
   {
     deckType: 'euchre',
@@ -323,14 +323,14 @@ const ALL_BACK_SPECIMENS: Array<{
     backId: 'adirondack',
     title: 'Snowshoe & Birch',
     subtitle: formatBackSpecimenSubtitle('adirondack', 'Charcoal linocut, surveyor’s compass & gold-foil High Peaks'),
-    note: 'Strictly 180-degree rotationally symmetrical charcoal linocut framing crossed Adirondack canoe paddles, woven snowshoes, white birch bark, pinecones, and hot-stamped antique gold-foil High Peaks encircling a surveyor’s compass and subtly recessed center seal.',
+    note: 'Balanced 180-degree rotationally symmetrical charcoal linocut framing crossed Adirondack canoe paddles, woven snowshoes, white birch bark, pinecones, and hot-stamped antique gold-foil High Peaks encircling a surveyor’s compass and subtly recessed center seal.',
   },
   {
     deckType: 'providence',
     backId: 'providence',
     title: 'Wampum & Cupola',
     subtitle: formatBackSpecimenSubtitle('providence', 'Tubular wampum, storm-navy ironwork & ornate carousel ring'),
-    note: 'Strictly 180-degree rotationally symmetrical broadsheet and beadwork back framed by warm parchment cotton-rag cardstock: rounded tubular purple-and-ivory quahog wampum bands with soft nacre sheen and sinew channels paired with Atlantic storm-navy conservatory arches, weathered copper-bronze corner rosettes, cool oyster-slate fog, brass edge calipers, and an ornate top-down Gilded Age wooden carousel ring—16 pleated plum, navy, and ivory gores, baroque gilt scrollwork, scallop-shell medallions, glowing festoon bulb rings, and turned brass finials—surrounding a recessed deep-navy R oculus.',
+    note: 'Balanced 180-degree rotationally symmetrical broadsheet and beadwork plate framed by warm parchment cotton-rag cardstock: rounded tubular purple-and-ivory quahog wampum bands with soft nacre sheen and sinew channels paired with Atlantic storm-navy conservatory arches, weathered copper-bronze corner rosettes, cool oyster-slate fog, brass edge calipers, and an ornate top-down Gilded Age wooden carousel ring—16 pleated plum, navy, and ivory gores, baroque gilt scrollwork, scallop-shell medallions, glowing festoon bulb rings, and turned brass finials—surrounding a recessed deep-navy R oculus.',
   },
 
   // --- Tarot 78: House Edition & Alternate Plates ---
@@ -339,7 +339,7 @@ const ALL_BACK_SPECIMENS: Array<{
     backId: 'tarot',
     title: 'Astral Indigo',
     subtitle: formatBackSpecimenSubtitle('tarot', 'Pierced brass astrolabe on midnight indigo'),
-    note: 'Strictly 180° rotationally symmetrical celestial compass rose and four lunar crescents on embossed midnight indigo, centered on an engraved, pierced antique-brass astrolabe / planisphere bezel with concentric lathe rings, fine degree ticks, intersecting ecliptic arcs, and four star-rete cardinal markers around a recessed matte midnight-indigo core seating the raised antique-gold RR seal.',
+    note: 'Balanced 180° rotationally symmetrical celestial compass rose and four lunar crescents on embossed midnight indigo, centered on an engraved, pierced antique-brass astrolabe / planisphere bezel with concentric lathe rings, fine degree ticks, intersecting ecliptic arcs, and four star-rete cardinal markers around a recessed matte midnight-indigo core seating the raised antique-gold RR seal.',
   },
   {
     deckType: 'tarot',
@@ -353,7 +353,7 @@ const ALL_BACK_SPECIMENS: Array<{
     backId: 'botanical',
     title: 'Botanical Knotwork',
     subtitle: formatBackSpecimenSubtitle('botanical', 'Carved garden-stone sundial & botanical laurel'),
-    note: 'Strictly 180° rotationally symmetrical carved antique garden-stone sundial ring entwined with botanical laurel leaves, wild-thorn knotwork, and chiseled limestone relief around a recessed dark-umber core seating the raised antique-gold RR monogram tightly for crisp table-scale pop.',
+    note: 'Balanced 180° rotationally symmetrical carved antique garden-stone sundial ring entwined with botanical laurel leaves, wild-thorn knotwork, and chiseled limestone relief around a recessed dark-umber core seating the raised antique-gold RR monogram tightly for crisp table-scale pop.',
   },
 
   // --- Tarot 78: Signature Editions & Alternate Plates ---
@@ -362,7 +362,7 @@ const ALL_BACK_SPECIMENS: Array<{
     backId: 'thoth',
     title: 'Solar Lithograph',
     subtitle: formatBackSpecimenSubtitle('thoth', 'Stepped Art Deco ziggurat dial & obsidian enamel'),
-    note: 'Strictly 180° rotationally symmetrical stepped Art Deco ziggurat meridian dial: crisp concentric brass rings, ultra-fine engraved degree ticks, and tiny cardinal chevron notches in brushed antique gold and deep obsidian enamel around a recessed matte-black core seating the raised gold RR monogram.',
+    note: 'Balanced 180° rotationally symmetrical stepped Art Deco ziggurat meridian dial: crisp concentric brass rings, hairline engraved degree ticks, and tiny cardinal chevron notches in brushed antique gold and deep obsidian enamel around a recessed matte-black core seating the raised gold RR monogram.',
   },
   {
     deckType: 'thoth',
@@ -383,28 +383,28 @@ const ALL_BACK_SPECIMENS: Array<{
     backId: 'ziggurat',
     title: "Draftsman's Ziggurat",
     subtitle: formatBackSpecimenSubtitle('ziggurat', 'Four-way symmetrical temples, platinum filigree & hatched depth'),
-    note: 'A hushed study in basalt charcoal, storm sage, petrol indigo, Prussian teal, travertine, brushed platinum, and pale champagne brass—exact four-way symmetrical five-tier crenellated ziggurat facades cradled in laurel sprigs, sideways Escher colonnades, braided stone infinity columns, plumb lines, layered woodblock burin hatching, shimmering platinum geometric chevrons and crown collar, and a faint gold-dust vignette.',
+    note: 'A hushed study in basalt charcoal, storm sage, petrol indigo, Prussian teal, travertine, brushed platinum, and pale champagne brass—aligned four-way symmetrical five-tier crenellated ziggurat facades cradled in laurel sprigs, sideways Escher colonnades, braided stone infinity columns, plumb lines, layered woodblock burin hatching, shimmering platinum geometric chevrons and crown collar, and a faint gold-dust vignette.',
   },
   {
     deckType: 'venetia',
     backId: 'venetia',
     title: 'Lagoon & Mirror',
     subtitle: formatBackSpecimenSubtitle('venetia', 'Etched canal arches, Murano rosettes & oxblood drapes'),
-    note: 'Strictly 180-degree rotationally symmetrical copperplate-engraved and frescoed Venetian mystery back framed by warm aged plaster cardstock and checkered marble corners: mirrored Gothic trefoil canal arches revealing a quiet hint of Adriatic dawn sky, mossy lagoon-verdigris scrollwork, velvet oxblood crimson theater curtains, four Murano millefiori glass rosettes, and an engraved antique-brass mercury-mirror bezel cradling the raised gold R seal.',
+    note: 'Balanced 180-degree rotationally symmetrical copperplate-engraved and frescoed Venetian mystery plate framed by warm aged plaster cardstock and checkered marble corners: mirrored Gothic trefoil canal arches revealing a quiet hint of Adriatic dawn sky, mossy lagoon-verdigris scrollwork, velvet oxblood crimson theater curtains, four Murano millefiori glass rosettes, and an engraved antique-brass mercury-mirror bezel cradling the raised gold R seal.',
   },
   {
     deckType: 'grimm',
     backId: 'grimm',
     title: 'Blackthorn & Clasp',
     subtitle: formatBackSpecimenSubtitle('grimm', '19th-century German woodcut engraving, sculpted iron clasp & platinum-gold filigree'),
-    note: 'Strictly 180-degree rotationally symmetrical classic Black Forest folklore back rendered as crisp 19th-century German woodcut and steel-plate bookplate engraving with sparing antique watercolor washes on solid matte warm-ivory parchment cardstock: interlocking blackthorn and briar-rose branches dotted with deep oxblood wild roses and curled olive oak leaves, soaring ravens, slender spruce spires, crescent moons, hanging tallow-amber lanterns, death’s-head moths, antique iron skeleton keys, a faint etched layer of mysterious folklore and celestial watermark glyphs across the woodcut sky hatching, a sculpted forged-iron Gothic escutcheon lockplate with hammered brass corner rivets and strapwork clasps over a wood-ringed midnight-pine core, and a shimmering surface veil of platinum and gold threaded filigree.',
+    note: 'Balanced 180-degree rotationally symmetrical classic Black Forest folklore plate rendered as crisp 19th-century German woodcut and steel-plate bookplate engraving with sparing antique watercolor washes on solid matte warm-ivory parchment cardstock: interlocking blackthorn and briar-rose branches dotted with deep oxblood wild roses and curled olive oak leaves, soaring ravens, slender spruce spires, crescent moons, hanging tallow-amber lanterns, death’s-head moths, antique iron skeleton keys, a faint etched layer of mysterious folklore and celestial watermark glyphs across the woodcut sky hatching, a sculpted forged-iron Gothic escutcheon lockplate with hammered brass corner rivets and strapwork clasps over a wood-ringed midnight-pine core, and a shimmering surface veil of platinum and gold threaded filigree.',
   },
   {
     deckType: 'masorah',
     backId: 'masorah',
     title: 'Carpet & Seal',
     subtitle: formatBackSpecimenSubtitle('masorah', 'Sephardic carpet-page geometry, pomegranates & silver seal on klaf vellum'),
-    note: 'Strictly 180-degree rotationally symmetrical illuminated manuscript carpet-page back on warm klaf vellum ivory cardstock with strict halakhic safeguards (zero sacred Divine Names, zero script characters): interlocking tekhelet lapis, pomegranate carmine, cedar-verdigris, and antique gold-leaf geometric star tessellation, four gilded split-pomegranate corner panels, abstract micrographic lacework borders, horseshoe arches with tagin-inspired finials, and a chased tarnished Torah silver bezel cradling a recessed lapis R seal.',
+    note: 'Balanced 180-degree rotationally symmetrical illuminated manuscript carpet-page plate on warm klaf vellum ivory cardstock with halakhic safeguards (without sacred Divine Names or script characters): interlocking tekhelet lapis, pomegranate carmine, cedar-verdigris, and antique gold-leaf geometric star tessellation, four gilded split-pomegranate corner panels, abstract micrographic lacework borders, horseshoe arches with tagin-inspired finials, and a chased tarnished Torah silver bezel cradling a recessed lapis R seal.',
   },
 ];
 
@@ -777,7 +777,7 @@ function getFrenchCourtNote(card: PlayingCard): string {
 }
 
 function getEuchreCourtNote(card: PlayingCard): string {
-  return `Bespoke Victorian · Euchre 24 parlor woodcut crafted exclusively for the ${card.name}.`;
+  return `Victorian · Euchre 24 parlor woodcut engraved for the ${card.name}.`;
 }
 
 function getSpanishCourtNote(card: PlayingCard): string {
@@ -1295,16 +1295,16 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         id: card.id,
         card,
         sectionLabel: 'French · Standard 52',
-        caption: card.shortRank === 'A' ? 'Bespoke woodblock Ace plate' : 'Copperplate pip layout over compass-rose watermark',
+        caption: card.shortRank === 'A' ? 'Woodblock Ace plate' : 'Copperplate pip layout over compass-rose watermark',
         note:
           card.id === 'std-spades-a'
             ? 'The centerpiece woodcut Ace of Spades—bearing an engraved watching eye within the bosom of the spade and an interlocking antique-gold RR monogram in the lower shield—sets the ink weight and frame proportions across French · Standard 52.'
             : card.id === 'std-hearts-a'
-            ? 'Bespoke crimson-vermilion woodblock Ace of Hearts centered on an embossed rose wax seal inside a baroque acanthus wreath.'
+            ? 'Hand-cut crimson-vermilion woodblock Ace of Hearts centered on an embossed rose wax seal inside a baroque acanthus wreath.'
             : card.id === 'std-clubs-a'
-            ? 'Bespoke charcoal-and-gilt woodblock Ace of Clubs crowned with oak leaves, acorns, and a rising botanical shoot.'
+            ? 'Hand-cut charcoal-and-gilt woodblock Ace of Clubs crowned with oak leaves, acorns, and a rising botanical shoot.'
             : card.id === 'std-diamonds-a'
-            ? 'Bespoke carmine-vermilion woodblock Ace of Diamonds cut with radial burin gemstone facets and gilded filigree bevels.'
+            ? 'Hand-cut carmine-vermilion woodblock Ace of Diamonds cut with radial burin gemstone facets and gilded filigree bevels.'
             : 'Minor cards pair individually hatched copperplate pips with a subtle oval compass-rose watermark impressed onto warm rag stock.',
         ...withLore(card),
       })),
@@ -1386,7 +1386,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
           card,
           sectionLabel: `Adirondack · Euchre 24 · ${suit} Court`,
           caption: `${card.suit} Court · Linocut & brick-crimson`,
-          note: `Bespoke charcoal & dry-brush India ink plate for ${getCardLore(card.id)?.character ?? card.name}.`,
+          note: `Charcoal & dry-brush India ink plate for ${getCardLore(card.id)?.character ?? card.name}.`,
           ...withLore(card),
         })),
     }));
@@ -1589,7 +1589,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         sectionLabel: 'Chapaco · Baraja 48 · Andean Textile',
         caption:
           card.shortRank === '1'
-            ? `Artisanal Bolivian ${card.name}`
+            ? `Hand-crafted Bolivian ${card.name}`
             : 'Aguayo loom-trim pip study',
         note:
           card.id === 'tar-oros-1'
@@ -1642,7 +1642,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
           note:
             card.numericValue >= 10
               ? `Chapaco & Andean portrait of ${getCardLore(card.id)?.character ?? card.name}.`
-              : 'Rendered on warm-ivory parchment cardstock with double-ruled antique-gold framing, corner L-brackets, and miniature artisanal folk-craft Baraja pips.',
+              : 'Rendered on warm-ivory parchment cardstock with double-ruled antique-gold framing, corner L-brackets, and miniature hand-cut folk-craft Baraja pips.',
           ...withLore(card),
         })),
     }));
@@ -1673,7 +1673,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
           ? `Engraved Wonderland ${card.name}`
           : 'Boxwood & tea-tinted pip study',
         note: card.isJoker
-          ? 'Bespoke pen-and-ink wood-engraved Joker plate cut exclusively for the Wonderland · Standard 52 edition.'
+          ? 'Pen-and-ink wood-engraved Joker plate cut for the Wonderland · Standard 52 edition.'
           : card.shortRank === 'A'
           ? `19th-century Victorian pen-and-ink wood engraving plate for ${card.name}, finished on warm-ivory rag stock.`
           : 'Clean enameled Tenniel-inspired pip layout over an archival Victorian boxwood & keyhole hairline frame.',
@@ -1732,7 +1732,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         kind: 'card',
         id: card.id,
         card,
-        sectionLabel: 'Victorian · Euchre 24 · Bespoke Parlor Edition',
+        sectionLabel: 'Victorian · Euchre 24 · Parlor Edition',
         caption:
           card.id === 'euc-spades-a'
             ? 'Victorian plum-blossom woodblock Ace'
@@ -1745,7 +1745,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
             : 'Parlor pip plate over quatrefoil watermark',
         note:
           card.shortRank === 'A'
-            ? 'Bespoke Victorian woodblock Ace plate cut exclusively for the Victorian · Euchre 24 edition, pairing dense plum-blossom trellis scrollwork with burnished antique brass.'
+            ? 'Victorian woodblock Ace plate cut for the Victorian · Euchre 24 edition, pairing dense plum-blossom trellis scrollwork with burnished antique brass.'
             : 'Distinct Victorian suit glyphs sit over a Victorian quatrefoil damask watermark.',
         ...withLore(card),
       })),
@@ -1779,7 +1779,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
           note:
             card.numericValue >= 11
               ? getEuchreCourtNote(card)
-              : 'Bespoke Victorian plum, burgundy, slate-teal, or antique-brass pip over damask watermark.',
+              : 'Engraved Victorian plum, burgundy, slate-teal, or antique-brass pip over damask watermark.',
           ...withLore(card),
         })),
     }));
@@ -1810,9 +1810,9 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
             : 'Mudéjar rosette watermark',
         note:
           card.suit === 'Oros' && card.numericValue === 1
-            ? 'Bespoke Castilian woodblock plate featuring the six-pointed star (hexagram) and meteorite mint-mark inside a crowned sunburst coin, framed by an uninterrupted la pinta border.'
+            ? 'Castilian woodblock plate featuring the six-pointed star (hexagram) and meteorite mint-mark inside a crowned sunburst coin, framed by an uninterrupted la pinta border.'
             : card.numericValue === 1
-            ? `Bespoke hand-colored Iberian woodblock Ace plate framed by the traditional interrupted la pinta border (${
+            ? `Hand-colored Iberian woodblock Ace plate framed by the traditional interrupted la pinta border (${
                 card.suit === 'Copas' ? '1 break' : card.suit === 'Espadas' ? '2 breaks' : '3 breaks'
               }).`
             : `Framed by the traditional interrupted border line (la pinta — ${
@@ -1861,7 +1861,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         card,
         sectionLabel: 'Pastoral · Tarot 78 · Major Arcana',
         caption: card.uprightMeaning ?? '',
-        note: `Major Arcana ${card.arcanaNumeral} — Bespoke ${
+        note: `Major Arcana ${card.arcanaNumeral} — ${
           LUNAR_MAJOR_INDICES.has(card.numericValue) ? 'lunar' : 'solar'
         }-framed woodblock plate (one of 22 individual archetypal trumps).`,
         ...withLore(card),
@@ -1891,7 +1891,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         card,
         sectionLabel: 'Pastoral · Tarot 78 · Minor Aces',
         caption: 'Esoteric woodblock Ace plate',
-        note: `Bespoke hand-colored woodblock Ace of ${suit} rendered in the 17th-century esoteric engraving tradition of the Pastoral · Tarot 78 edition.`,
+        note: `Hand-colored woodblock Ace of ${suit} rendered in the 17th-century esoteric engraving tradition of the Pastoral · Tarot 78 edition.`,
         ...withLore(card),
       };
     });
@@ -1996,7 +1996,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         card: findEuc('Spades', 'A'),
         sectionLabel: 'Featured Specimen',
         caption: 'Victorian Ace of Spades',
-        note: 'Victorian plum-blossom Ace crafted exclusively for the bespoke Victorian · Euchre 24 edition.',
+        note: 'Victorian plum-blossom Ace cut for the Victorian · Euchre 24 edition.',
         ...withLore(findEuc('Spades', 'A')),
       },
       {
@@ -2580,7 +2580,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
             The Woodblock Gallery
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-[#C9C0B0]">
-            Every playing card back, bespoke court portrait, engraved minor pip, and celestial watermark pressed for the parlor table. Select any plate to magnify, flip front to back, and step through the collection.
+            Every playing card back, custom-cut court portrait, engraved minor pip, and celestial watermark pressed for the parlor table. Select any plate to magnify, flip front to back, and step through the collection.
           </p>
           <blockquote className="mx-auto mt-4 max-w-xl font-display italic text-[13.5px] leading-relaxed text-[#D8BC84]/90">
             “{ARCHIVE_EPIGRAPH}”
@@ -2588,7 +2588,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
           <p className="mt-5 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 font-mono text-[11px] tracking-[0.06em] text-[#B9B0A0] tabular-nums">
             <span className="whitespace-nowrap">{archive.counts.uniqueFaces} unique faces</span>
             <span aria-hidden="true">·</span>
-            <span className="whitespace-nowrap">{archive.counts.bespokeAces} bespoke Aces</span>
+            <span className="whitespace-nowrap">{archive.counts.bespokeAces} woodblock Aces</span>
             <span aria-hidden="true">·</span>
             <span className="whitespace-nowrap">{archive.counts.uniqueCourts} unique courts</span>
             <span aria-hidden="true">·</span>
@@ -2669,7 +2669,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                         Card Backs &amp; Parlor Jokers
                       </h3>
                       <p className="text-xs sm:text-[13.5px] leading-relaxed text-[#C4BAA8]">
-                        Four classic House Editions, seven Alternate Plates, bespoke Signature Editions, and deck-specific Jokers.
+                        Four classic House Editions, seven Alternate Plates, Signature Editions, and deck-specific Jokers.
                       </p>
                       <p className="font-mono text-[11px] tracking-[0.04em] text-[#9E9484] tabular-nums">
                         {archive.backs.length} card backs · {archive.jokers.length} Jokers · {archive.inDevelopmentTeaserBacks.length} preview backs
@@ -2780,7 +2780,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                         Tarot Hall
                       </h3>
                       <p className="text-xs sm:text-[13.5px] leading-relaxed text-[#C4BAA8]">
-                        Two complete 78-card woodblock and art-deco lithograph suites—{getDeckDefinition('tarot').label} (Pastoral) and {getDeckDefinition('thoth').label} (Deco)—with all 44 bespoke Major Arcana and 32 courts.
+                        Two complete 78-card woodblock and art-deco lithograph suites—{getDeckDefinition('tarot').label} (Pastoral) and {getDeckDefinition('thoth').label} (Deco)—with all 44 Major Arcana plates and 32 courts.
                       </p>
                       <p className="font-mono text-[11px] tracking-[0.04em] text-[#9E9484] tabular-nums">
                         2 editions · 156 unique faces · 44 Major Arcana
@@ -3226,7 +3226,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
             title="Card Backs & Parlor Jokers"
             cycleTitle={DECK_LORE_META.jokers.cycleTitle}
             meta={`${archive.backs.length} card backs · ${archive.jokers.length} deck-specific Jokers`}
-            description="Four classic House Editions, seven Alternate Plates, and bespoke Signature Editions distinguish each deck on the baize, paired with bespoke Jokers cut individually for each finished deck’s world."
+            description="Four classic House Editions, seven Alternate Plates, and Signature Editions distinguish each deck on the baize, paired with Jokers cut individually for each finished deck’s world."
           />
 
           <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-4">
@@ -3752,7 +3752,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
 
           <div className="mt-10">
             <h3 className="font-display text-lg font-medium text-[#EFE6D2]">
-              Aguayo &amp; Toqapu Back, Andean Ases &amp; Artisanal Baraja Pips
+              Aguayo &amp; Toqapu Back, Andean Ases &amp; Hand-Cut Baraja Pips
             </h3>
             <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-9 sm:grid-cols-4 lg:grid-cols-7">
               {archive.tarijaSpotlight.map((item, idx) => (
@@ -4172,7 +4172,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
 
           <div className="mt-10">
             <h3 className="font-display text-lg font-medium text-[#EFE6D2]">
-              Plum Medallion Back, Bespoke Aces &amp; Parlor Pips
+              Plum Medallion Back, Woodblock Aces &amp; Parlor Pips
             </h3>
             <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-9 sm:grid-cols-4 lg:grid-cols-7">
               {archive.euchreSpotlight.map((item, idx) => (
@@ -4428,8 +4428,8 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
             chapterNum="Wing III · Room I"
             deckType="tarot"
             cycleTitle={DECK_LORE_META.tarot.cycleTitle}
-            meta="22 bespoke Major Arcana · 16 unique courts · 4 woodblock Aces · 36 minor pips · Astral Indigo"
-            description="Twenty-two individual bespoke woodblock plates compose the Major Arcana across balanced solar and lunar border editions. Beneath them sit sixteen unique Minor Arcana court characters, four bespoke woodblock Aces, and thirty-six engraved minor pip cards framed over celestial astrolabe watermarks, paired with the Astral Indigo back."
+            meta="22 Major Arcana plates · 16 unique courts · 4 woodblock Aces · 36 minor pips · Astral Indigo"
+            description="Twenty-two individual woodblock plates compose the Major Arcana across balanced solar and lunar border editions. Beneath them sit sixteen unique Minor Arcana court characters, four woodblock Aces, and thirty-six engraved minor pip cards framed over celestial astrolabe watermarks, paired with the Astral Indigo back."
           />
 
           <div className="mt-10 border-t border-[#FAF5E8]/12 pt-7">
@@ -4605,7 +4605,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
             deckType="thoth"
             cycleTitle={DECK_LORE_META.thoth.cycleTitle}
             meta="22 original Majors · 16 courts (Princess–Knight) · 4 Aces · 36 titled pips · Solar Lithograph"
-            description="An original art-deco Tarot 78 edition cast in art-deco geometric lithography from the exact same Riffleroller workshop—warm ivory cardstock, double-hairline antique brass rules, weathered jewel pigments, and a 180° symmetrical Solar Lithograph back."
+            description="An original art-deco Tarot 78 edition cast in art-deco geometric lithography from the same Riffleroller pressroom—warm ivory cardstock, double-hairline antique brass rules, weathered jewel pigments, and a 180° symmetrical Solar Lithograph back."
           />
 
           <div className="mt-10 border-t border-[#FAF5E8]/12 pt-7">

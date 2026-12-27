@@ -239,7 +239,7 @@ function resolvePreviewTarget(raw: string): ResolvedPreview | null {
         : `${deckDef.fullLabel} — Number Cards (2–10)`,
       subtitle:
         deckDef.id === 'tarija'
-          ? 'All 32 artisanal Bolivian Baraja pip cards — hammered Inti coins, colonial silver goblets, forged broadswords & carved highland staffs on warm-sand parchment'
+          ? 'All 32 Bolivian Baraja pip cards — hammered Inti coins, colonial silver goblets, forged broadswords & carved highland staffs on warm-sand parchment'
           : deckDef.id === 'adirondack'
           ? 'All 8 clean 9 & 10 woodblock pip cards — sculpted charcoal & oxblood silhouettes with open birch-and-pine framing & carved corner indices'
           : deckDef.id === 'thousand-islands'
@@ -335,8 +335,8 @@ export const StudioCardPreview: React.FC<StudioCardPreviewProps> = ({
             </p>
             <p className="mt-0.5 text-xs text-[#C7D2CB]">
               {wilderVersion === 'v2'
-                ? 'Pale sage-linen inner wash, richer sepia & floral contrast, closed rosebud waist clasps & dotted botanical medallion · Exact 180° symmetry'
-                : 'v1 luminous ivory field baseline · Exact 180° symmetry'}
+                ? 'Pale sage-linen inner wash, richer sepia & floral contrast, closed rosebud waist clasps & dotted botanical medallion · Balanced 180° symmetry'
+                : 'v1 luminous ivory field baseline · Balanced 180° symmetry'}
             </p>
           </div>
           <button
@@ -356,7 +356,7 @@ export const StudioCardPreview: React.FC<StudioCardPreviewProps> = ({
           >
             <img
               src={activeWilderArt}
-              alt={`Wilder (Wild Motherhood) ${wilderVersion} concept playing-card back with exact 180-degree rotational symmetry`}
+              alt={`Wilder (Wild Motherhood) ${wilderVersion} concept playing-card back with balanced 180-degree rotational symmetry`}
               referrerPolicy="no-referrer"
               className="h-full w-full object-cover select-none pointer-events-none"
             />

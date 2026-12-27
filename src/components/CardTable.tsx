@@ -2712,7 +2712,7 @@ export const CardTable: React.FC<CardTableProps> = ({
                   ? 'Strip packets manually off the right hand onto the left pile using Strip Packet, drag vertically, or press Space.'
                   : shuffleStyle === 'wash'
                     ? 'Spread the deck and swirl cards across the felt with your pointer or finger, then Gather & Square — or use Auto Wash.'
-                    : 'Slide the cut marker to choose your exact split card, then press Enter or Cut Deck.'}
+                    : 'Slide the cut marker to choose your split card, then press Enter or Cut Deck.'}
             </p>
             {controllerName && (
               <p className="text-xs">

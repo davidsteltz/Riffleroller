@@ -43,7 +43,7 @@ export const EXHIBITION_WALKS: readonly ExhibitionWalk[] = [
     title: 'Doors, Gates & Thresholds',
     subtitle: 'Rooms that open only when drawn in the wrong order',
     curatorialNote:
-      'In Granada’s six-gated city, in the riveted ceiling beneath the river, and inside the falling stone of the Tower, thresholds never stay strictly shut.',
+      'In Granada’s six-gated city, in the riveted ceiling beneath the river, and inside the falling stone of the Tower, thresholds never stay bolted shut.',
     cardIds: [
       'esp-oros-1',
       'joker-spanish-1',

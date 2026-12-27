@@ -214,7 +214,7 @@ export const CARD_RELATIONSHIPS: readonly CardRelationship[] = [
     fromLabel: 'Counts the chimes so the widow never glances at the mantel',
     toLabel: 'Keeps the drapes drawn until Vale folds her black silk fan',
     scene:
-      'They sit opposite each other with immaculate posture. Mrs. Vale keeps watch on the hallway latch while Mrs. Lark finishes her waltz with an absent shoulder.',
+      'They sit opposite each other with measured posture. Mrs. Vale keeps watch on the hallway latch while Mrs. Lark finishes her waltz with an absent shoulder.',
   },
   {
     id: 'euc-joiner-horologist',
@@ -256,7 +256,7 @@ export const CARD_RELATIONSHIPS: readonly CardRelationship[] = [
     category: 'instrument',
     title: 'Borrowed Transit',
     fromLabel: 'Reads the chalk mark on the sill before slipping next door',
-    toLabel: 'Logs the exact minute the streetlamp dips below the eaves',
+    toLabel: 'Logs the precise minute the streetlamp dips below the eaves',
     scene:
       'Vesper never leaves his brass refractor; Silas never carries a lantern. A single chalk line on the slate ledge tells Silas when the Larks’ roof clears the watchman’s eye.',
   },
@@ -313,7 +313,7 @@ export const CARD_RELATIONSHIPS: readonly CardRelationship[] = [
     category: 'instrument',
     title: 'The Bedrock Pulse',
     fromLabel: 'Counted the tide climbing his ash hatchet shaft below the slate',
-    toLabel: 'Plotted the exact boardroom floorboard where the water answered',
+    toLabel: 'Plotted the precise boardroom floorboard where the water answered',
     scene:
       'Ketu works six fathoms under the lamp line; Amané works above in wool and pressed linen. One knocked signal against the riveted ceiling keeps both watches synchronized.',
   },
@@ -456,7 +456,7 @@ export const CARD_RELATIONSHIPS: readonly CardRelationship[] = [
     category: 'debt',
     title: 'Nine Weighted Tokens',
     fromLabel: 'Sketches toll balances against the east-bank syndicate',
-    toLabel: 'Remembers the exact weight of every coin dropped in the chute',
+    toLabel: 'Remembers the calibrated weight of every coin dropped in the chute',
     scene:
       'Perrin calculates the channel at par; Azar weighs what never struck bottom. On fog-heavy nights the clerk stops tallying and lets the ferryman keep the lamp.',
   },
@@ -656,7 +656,7 @@ export const CARD_RELATIONSHIPS: readonly CardRelationship[] = [
     category: 'instrument',
     title: 'Chalk & Heliograph',
     fromLabel: 'Draws her mare up wherever fresh lime covers a hidden seam',
-    toLabel: 'Angles steel sunlight cleanly onto the exact brick Estrella marked',
+    toLabel: 'Angles steel sunlight cleanly onto the marked brick Estrella chose',
     scene:
       'One rides the dusty rim of the wall; the other holds the rooftops. Between hoofbeat and steel flash, no sealed courier rides uncounted.',
   },
@@ -825,7 +825,7 @@ export const CARD_RELATIONSHIPS: readonly CardRelationship[] = [
     fromLabel: 'Already reached the breakwater before the final signature cooled',
     toLabel: 'Files the fee in ledger ink whether the wind approves or not',
     scene:
-      'Solon hates unrecorded speed; Gale hates slow rulings. Each respects the exact moment the other holds still.',
+      'Solon hates unrecorded speed; Gale hates slow rulings. Each respects the measured moment the other holds still.',
   },
   {
     id: 'tarot-bonded-house',
@@ -845,7 +845,7 @@ export const CARD_RELATIONSHIPS: readonly CardRelationship[] = [
     category: 'instrument',
     title: 'Milled Edge & Solstice',
     fromLabel: 'Reads the milled edge of a coin like a cloud ceiling',
-    toLabel: 'Clears customs on the exact minute of the solstice',
+    toLabel: 'Clears customs on the measured minute of the solstice',
     scene:
       'Ansel assays weight by thumb; Rowan measures timing by horizon. Together they move every crate without chipping a single brass seal.',
   },
@@ -1114,7 +1114,7 @@ export const MARKED_HANDS: readonly MarkedHand[] = [
       {
         cardId: 'std-diamonds-j',
         heading: 'II · The Rain Nib',
-        beat: 'Perrin tucks the stiff iron-gall quill behind his band—the exact nib that deeded away the rain.',
+        beat: 'Perrin tucks the stiff iron-gall quill behind his band—the very nib that deeded away the rain.',
       },
       {
         cardId: 'std-hearts-q',
@@ -1143,7 +1143,7 @@ export const MARKED_HANDS: readonly MarkedHand[] = [
       {
         cardId: 'esp-copas-1',
         heading: 'II · One Poured Glass Wide',
-        beat: 'A quiet mason leaves a single gap in the masonry—exactly wide enough for a cup to pass from palm to palm.',
+        beat: 'A quiet mason leaves a single gap in the masonry—calibrated just wide enough for a cup to pass from palm to palm.',
       },
       {
         cardId: 'esp-espadas-11',

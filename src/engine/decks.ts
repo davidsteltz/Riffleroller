@@ -638,7 +638,7 @@ export const THOTH_MAJOR_ARCANA: Array<{
   { numeral: 'V', name: 'The Hierophant', glyphId: 'taurus', upright: 'Stewarded rite, brass key, enduring vow', reversed: 'Dogma fraying, solitary study' },
   { numeral: 'VI', name: 'The Lovers', glyphId: 'gemini', upright: 'Twin vectors, magnetic union, deliberate pact', reversed: 'Diverging arcs, deferred consent' },
   { numeral: 'VII', name: 'The Chariot', glyphId: 'cancer', upright: 'Armored will, balanced reins, forward vault', reversed: 'Strained axle, halted march' },
-  { numeral: 'VIII', name: 'Adjustment', glyphId: 'libra', upright: 'Exact counterpoise, poised blade, true calibration', reversed: 'Tilted beam, postponed reckoning' },
+  { numeral: 'VIII', name: 'Adjustment', glyphId: 'libra', upright: 'Balanced counterpoise, poised blade, true calibration', reversed: 'Tilted beam, postponed reckoning' },
   { numeral: 'IX', name: 'The Hermit', glyphId: 'virgo', upright: 'Lantern bearing, honed solitude, quiet harvest', reversed: 'Guarded retreat, dimmed beacon' },
   { numeral: 'X', name: 'Fortune', glyphId: 'jupiter', upright: 'Turning meridian, ascending arc, timely grace', reversed: 'Stalled gear, cyclical friction' },
   { numeral: 'XI', name: 'Lust', glyphId: 'leo', upright: 'Solar ardor, untamed joy, fearless vitality', reversed: 'Spent ember, unruly appetite' },

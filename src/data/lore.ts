@@ -207,7 +207,7 @@ export const BACK_LORE: Record<DeckType, string> = {
   cimarron:
     'Turn the risograph plate halfway round: Tooth of Time mirrors beneath a peeled-back ultraviolet Milky Way while sandstone mesas invert into mirage-warped contour rings, Cerrillos turquoise, ravens, sagebrush, and bison.',
   masorah:
-    'Turn the klaf vellum plate halfway round: Sephardic carpet-page tessellation, pointed horseshoe arches, split gilded pomegranates, abstract micrographic lacework, and chased Torah silver frame a deep tekhelet lapis seal bearing zero sacred Names.',
+    'Turn the klaf vellum plate halfway round: Sephardic carpet-page tessellation, pointed horseshoe arches, split gilded pomegranates, abstract micrographic lacework, and chased Torah silver frame a deep tekhelet lapis seal bearing no sacred Names.',
   'observatory-52':
     'Turn the sun-faded newsprint plate halfway round: sunlit cast-concrete breeze-blocks, Googie radar dishes, palms, Joshua trees, halftone sand contours, and quiet sky anomalies revolve around a malachite-and-brass transit dial.',
   grimm:
@@ -297,7 +297,7 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
 
   // Diamonds — The Toll
   'std-diamonds-a': { lore: 'The ferryman pulled a faceted carmine stone from the lining of a dry purse.' },
-  'std-diamonds-2': { lore: 'Split along the grain, the stone held both riverbanks in exact scale.' },
+  'std-diamonds-2': { lore: 'Split along the grain, the stone held both riverbanks in true scale.' },
   'std-diamonds-3': { lore: 'Three syndicates bid for the east bank solely to control the lamp line.' },
   'std-diamonds-4': { lore: 'By sundown four iron gates spanned the dry gravel bed.' },
   'std-diamonds-5': { lore: 'Five silver cents bought standing room where the current used to turn.' },
@@ -306,7 +306,7 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
   'std-diamonds-8': { lore: 'Eight crimson seals held tight until the first heavy drop struck the glass.' },
   'std-diamonds-9': { lore: 'Nine weighted tokens slid down the brass chute and never struck bottom.' },
   'std-diamonds-10': { lore: 'Ten miles downstream, an unnamed clerk bought the channel back at par.' },
-  'std-diamonds-j': { character: 'Perrin', lore: 'The stiff quill tucked behind his band is the exact nib that signed away the rain.' },
+  'std-diamonds-j': { character: 'Perrin', lore: 'The stiff quill tucked behind his band is the very nib that signed away the rain.' },
   'std-diamonds-q': { character: 'Sabine', lore: 'She kept the last red seal pressed inside her lapel until the wax took her pulse.' },
   'std-diamonds-k': { character: 'Azar', lore: 'He still takes toll at the landing. Coin buys passage; a true verse buys silence.' },
 
@@ -359,7 +359,7 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
   'esp-oros-12': { character: 'Don Baltasar', lore: 'He financed the mortar to shut the harbor out. Now he pays double for dispatches.' },
 
   // Copas — One Opening
-  'esp-copas-1': { lore: 'One gap left in the limestone—exactly the width of a poured glass.' },
+  'esp-copas-1': { lore: 'One gap left in the limestone—measured to the width of a poured glass.' },
   'esp-copas-2': { lore: 'Two strangers drank in turn and learned the cut of each other’s voice.' },
   'esp-copas-3': { lore: 'On the third night the cup slid back with a bruised sprig of mint.' },
   'esp-copas-4': { lore: 'Four words scratched under the silver rim: “My table misses you.”' },
@@ -485,7 +485,7 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
   'tarot-pentacles-9': { lore: 'She locked the conservatory gate behind her and poured two fingers neat.' },
   'tarot-pentacles-10': { lore: 'Ten seats around smoked walnut, and the youngest already knows which brick moves.' },
   'tarot-pentacles-p': { character: 'Ansel', lore: 'He reads the milled edge of a coin the way old pilots read cloud ceilings.' },
-  'tarot-pentacles-kn': { character: 'Rowan', lore: 'The slowest courier in the syndicate clears customs on the exact minute of the solstice.' },
+  'tarot-pentacles-kn': { character: 'Rowan', lore: 'The slowest courier in the syndicate clears customs on the measured minute of the solstice.' },
   'tarot-pentacles-q': { character: 'Pomona', lore: 'She keeps brass pruning shears inside her cuff; stray petitions find her desk before noon.' },
   'tarot-pentacles-k': { character: 'Barley', lore: 'His initials stamp every crate leaving the bonded house—even the ones unlisted.' },
 
@@ -500,7 +500,7 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
   'thoth-major-6': { character: 'The Twin Measures', lore: 'Two halves of an astrolabe locked cleanly along a single brass hinge; neither turns alone.' },
   'thoth-major-7': { character: 'The Rail-Captain', lore: 'Holding a plumbline in the storm, he drove the straight carriage past four tilted bridges.' },
   'thoth-major-8': { character: 'The Meridian Arbiter', lore: 'She sets a feather of ochre beside a lead plummet and waits for the room to admit its slant.' },
-  'thoth-major-9': { character: 'The Lantern-Scribe', lore: 'Inside the dark stair he inks one glyph per solstice, trimming the wick down to pure geometry.' },
+  'thoth-major-9': { character: 'The Lantern-Scribe', lore: 'Inside the dark stair he inks one glyph per solstice, trimming the wick down to spare geometry.' },
   'thoth-major-10': { character: 'The Flywheel', lore: 'Three gears turn in counter-motion: brass lifts the debt, slate measures the turn, plum swallows the hour.' },
   'thoth-major-11': { character: 'The Furnace-Tamer', lore: 'She raised the vermilion cup straight to the lion’s glare until heat obeyed her pulse.' },
   'thoth-major-12': { character: 'The Inverted Plumb', lore: 'Hung from the keystone by his ankle, he drew the only true map of the submerged vault.' },
@@ -510,7 +510,7 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
   'thoth-major-16': { character: 'The Split Spire', lore: 'When the noon arc struck the mortar line, every locked shutter flew open toward the clean blue bay.' },
   'thoth-major-17': { character: 'The Water-Calibrator', lore: 'From seven narrow spouts she poured starlight into dry plaster until the cistern began to hum.' },
   'thoth-major-18': { character: 'The Gate of Refraction', lore: 'Beneath the double crescent, two basalt pylons reflect an extra corridor nobody drafted.' },
-  'thoth-major-19': { character: 'The Heliostat', lore: 'Twelve brass petals opened dead square to zenith; for one hour, no table cast a shadow.' },
+  'thoth-major-19': { character: 'The Heliostat', lore: 'Twelve brass petals opened aligned to zenith; for one hour, no table cast a shadow.' },
   'thoth-major-20': { character: 'The Prism Herald', lore: 'Three crossed planes caught the dawn bolt and printed a new calendar straight across the slate floor.' },
   'thoth-major-21': { character: 'The Completed Ring', lore: 'Outer ring inked in indigo, inner square cast in brass—every loose thread returns to the center pin.' },
 
@@ -538,11 +538,11 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
   'thoth-cups-5': { lore: 'Five shallow basins drain into chalk dust before the rain arrives—Disappointment.' },
   'thoth-cups-6': { lore: 'Six glass chimes catch the salt breeze straight from the old pier—Pleasure.' },
   'thoth-cups-7': { lore: 'Seven tinted phials promise ease, though the bottom two cloud with sediment—Debauch.' },
-  'thoth-cups-8': { lore: 'Eight stagnant pools mirror the exact same gray cornice—Indolence.' },
+  'thoth-cups-8': { lore: 'Eight stagnant pools mirror the selfsame gray cornice—Indolence.' },
   'thoth-cups-9': { lore: 'Nine crystal vessels ring cleanly to the rim on a calm terrace—Happiness.' },
   'thoth-cups-10': { lore: 'Ten basins overflow past the stone weir, leaving nothing left to measure—Satiety.' },
   'thoth-cups-pr': { character: 'Lirien', lore: 'She balances a tilted glass across the breakwater without spilling a single bright bead.' },
-  'thoth-cups-pn': { character: 'Tidewright', lore: 'He draws sluice lines by moonlight so calm water flows strictly uphill to the conservatory.' },
+  'thoth-cups-pn': { character: 'Tidewright', lore: 'He draws sluice lines by moonlight so calm water tracks cleanly uphill to the conservatory.' },
   'thoth-cups-q': { character: 'Nerine', lore: 'Through her curved prism, salt fog splits into quiet blueprints no eye could read dry.' },
   'thoth-cups-kn': { character: 'Calder', lore: 'He brings a sealed lapis flask across rough water, opening it only where trust runs deep.' },
 
@@ -568,7 +568,7 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
   'thoth-disks-3': { lore: 'Three plumb weights settle straight over dressed foundation stone—Work.' },
   'thoth-disks-4': { lore: 'Four bolted cornerstones lock the treasury against shifting frost—Power.' },
   'thoth-disks-5': { lore: 'Five cracked dies crowd the bench while the furnace cools—Worry.' },
-  'thoth-disks-6': { lore: 'Six clean rings align dead center under the morning lamp—Success.' },
+  'thoth-disks-6': { lore: 'Six clean rings register true under the morning lamp—Success.' },
   'thoth-disks-7': { lore: 'Seven dull slugs sit unminted in the shadow of the mold—Failure.' },
   'thoth-disks-8': { lore: 'Eight balanced weights guard the quiet storehouse floor—Prudence.' },
   'thoth-disks-9': { lore: 'Nine burnished coins ring together inside the velvet tray—Gain.' },
@@ -576,7 +576,7 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
   'thoth-disks-pr': { character: 'Ochre', lore: 'She plants one faceted brass seed inside the mortar seam and waits for stone to yield.' },
   'thoth-disks-pn': { character: 'Bramwell', lore: 'He checks every girder with a calm wooden mallet, listening for the quiet ring of solid work.' },
   'thoth-disks-q': { character: 'Terracina', lore: 'Her ledger smells of cedar oil and rain-soaked clay; she wastes neither coin nor breath.' },
-  'thoth-disks-kn': { character: 'Garrick', lore: 'He bears the heavy corner seal through winter lanes and lays it dead square on the sill.' },
+  'thoth-disks-kn': { character: 'Garrick', lore: 'He bears the heavy corner seal through winter lanes and lays it true on the sill.' },
 
   // ── Adirondack · Standard 52 (Charcoal & Ink Monochrome Edition) ─────────
   // Verifiable Kanien'kehá:ka (Mohawk) & Western Abenaki historical grounding
@@ -616,7 +616,7 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
   },
   'adk-hearts-q': {
     character: 'Lean-To Hearth-Keeper',
-    lore: 'Built open-fronted against wind and rain, rough-bark Adirondack lean-tos keep the evening lantern light pressed tight against warm cream paper while twilight hemlock ridges fall pure charcoal.',
+    lore: 'Built open-fronted against wind and rain, rough-bark Adirondack lean-tos keep the evening lantern light pressed tight against warm cream paper while twilight hemlock ridges fall deep charcoal.',
   },
   'adk-hearts-k': {
     character: 'Common Loon of Pitawbagw',
@@ -828,7 +828,7 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
 
   // Spades — Cloud Canopy & Hardwood
   'ltg-spades-a': {
-    lore: 'A regal Resplendent Quetzal perches along a mossy mahogany bough of La Tigra, its impossibly long emerald-and-brass twin tail plumes curving symmetrically down through swirling El Hatillo ridge mist.',
+    lore: 'A regal Resplendent Quetzal perches along a mossy mahogany bough of La Tigra, its sweeping emerald-and-brass twin tail plumes curving symmetrically down through swirling El Hatillo ridge mist.',
   },
   'ltg-spades-j': {
     character: 'Mateo Zúniga · Cedar Timberman',
