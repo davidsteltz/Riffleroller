@@ -719,10 +719,12 @@ test('Thousand Islands · Standard 52 builds 52 river-atlas cards, indigo/red su
   assert.equal(/[\u2800-\u28FF]/.test(label), false);
 });
 
-test('Tarija · Baraja 48 is publicly released and builds 48 Chapaco & Andean Baraja cards, native back, lore, and Braille cleanly', async () => {
+test('Chapaco · Baraja 48 is publicly released and builds 48 Chapaco & Andean Baraja cards, native back, lore, and Braille cleanly', async () => {
   const { isInDevelopmentDeck, PUBLIC_DECK_DEFINITIONS } = await import('./decks');
   assert.equal(isInDevelopmentDeck('tarija'), false);
-  assert.equal(PUBLIC_DECK_DEFINITIONS.some((d) => d.id === 'tarija'), true);
+  const chapacoDef = PUBLIC_DECK_DEFINITIONS.find((d) => d.id === 'tarija');
+  assert.equal(chapacoDef?.label, 'Chapaco');
+  assert.equal(chapacoDef?.fullLabel, 'Chapaco · Baraja 48');
 
   const tarija = createDeck('tarija');
   assert.equal(tarija.length, 48);

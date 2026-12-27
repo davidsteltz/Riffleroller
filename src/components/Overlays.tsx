@@ -1206,8 +1206,7 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
                       <div className="flex items-baseline justify-between gap-2">
                         <p className="text-xs font-medium text-[#D8D3C5]">Card Back</p>
                         <span className="text-[11px] text-[#B6B6BC] truncate">
-                          {CARD_BACKS[resolvePublicCardBackId(cardBack)].label} (
-                          {CARD_BACKS[resolvePublicCardBackId(cardBack)].originLabel})
+                          {CARD_BACKS[resolvePublicCardBackId(cardBack)].label} · {CARD_BACKS[resolvePublicCardBackId(cardBack)].originLabel}
                         </span>
                       </div>
                       <div

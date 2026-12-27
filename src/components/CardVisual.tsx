@@ -3408,7 +3408,7 @@ export const CardFacePlate: React.FC<{
                     : isThousandIslands
                     ? `${card.suit} · Mille-Îles`
                     : isTarija
-                    ? `${card.suit} · Tarija`
+                    ? `${card.suit} · Chapaco`
                     : isLaTigra
                     ? `${card.suit} · La Tigra`
                     : isEuchre

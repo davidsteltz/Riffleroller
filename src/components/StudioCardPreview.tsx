@@ -397,7 +397,7 @@ export const StudioCardPreview: React.FC<StudioCardPreviewProps> = ({
           {onSelectTarget && resolved.deckType === 'tarija' && (
             <div
               role="group"
-              aria-label="Tarija batch"
+              aria-label="Chapaco batch"
               className="inline-flex items-center rounded-lg border border-[#C89B54]/30 bg-[#1B1612]/90 p-0.5"
             >
               {(

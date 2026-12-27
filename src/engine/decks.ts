@@ -229,9 +229,9 @@ export const DECK_DEFINITIONS: DeckDefinition[] = [
   },
   {
     id: 'tarija',
-    label: 'Tarija',
+    label: 'Chapaco',
     formatSubtitle: 'Baraja 48',
-    fullLabel: 'Tarija · Baraja 48',
+    fullLabel: 'Chapaco · Baraja 48',
     cardCount: 48,
     subtitle: 'Baraja 48 · Bolivian Andes & Chapaco textile · Oros, Copas, Espadas, Bastos',
     backStyle: 'tarija',

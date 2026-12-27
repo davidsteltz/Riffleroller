@@ -32,7 +32,7 @@ const DECK_SHORT_LABEL: Record<DeckType, string> = {
   standard: 'French · Standard 52',
   adirondack: 'Adirondack · Standard 52',
   'thousand-islands': 'Thousand Islands · Standard 52',
-  tarija: 'Tarija · Standard 52',
+  tarija: 'Chapaco · Baraja 48',
   'la-tigra': 'La Tigra · Standard 52',
   edo: 'Edo · Standard 52',
   venetia: 'Venetia · Standard 52',
