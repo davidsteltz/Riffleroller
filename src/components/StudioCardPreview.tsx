@@ -621,7 +621,7 @@ export const StudioCardPreview: React.FC<StudioCardPreviewProps> = ({
                   setFlipped(false);
                 }}
                 aria-label={`Inspect ${card.name} close up`}
-                className="group flex flex-col items-center gap-2.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] rounded-xl"
+                className="group flex flex-col self-start justify-start items-center gap-2.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] rounded-xl"
               >
                 <div
                   className={`relative w-full ${

@@ -215,7 +215,7 @@ const ALL_BACK_SPECIMENS: Array<{
   {
     deckType: 'wonderland',
     backId: 'wonderland',
-    title: 'Topiary & Pocket-Watch',
+    title: 'Topiary & Watch',
     subtitle: formatBackSpecimenSubtitle('wonderland', 'Victorian pen-and-ink wood engraving, architectural paradoxes, White Rabbit watchwork & shimmering filigree'),
     note: 'Strictly 180-degree rotationally symmetrical Victorian artifact rendered as crisp 19th-century John Tenniel-inspired pen-and-ink wood engraving with sparing hand-tinted antique watercolor washes on solid matte warm-ivory parchment cardstock: paradoxical boxwood topiary mazes, impossible staircases merging into vertical hedges across an inverted checkerboard courtyard, gravity-defying amber tea pouring into coiled fern fronds, trellised partially painted white-and-crimson English roses with corner sable paintbrushes, a subtly concealed Cheshire grin nestled in the topiary crown, antique brass keyholes opening onto miniature moonlit worlds, speckled toadstools, and an ornate antique-brass pocket-watch seal with warped calibrations, layered hexagonal horological geometry, reversing escapement teeth, and cheeky White Rabbit easter eggs framing the calm Riffleroller R seal beneath a subtle shimmering veil of gold-and-platinum filigree threading.',
   },
@@ -305,7 +305,7 @@ const ALL_BACK_SPECIMENS: Array<{
   {
     deckType: 'euchre',
     backId: 'observatory',
-    title: 'Brass Observatory',
+    title: 'Brass Sextant',
     subtitle: formatBackSpecimenSubtitle('observatory', 'White-gold filigree on mineral granite'),
     note: 'Victorian copperplate engraving of mirrored antique-brass sextants, diagonal spyglass refractors, draftsman dividers, and compass roses—chased in delicate white-gold filigree over a concentrically hatched dark slate-granite slab pressed with crushed turquoise and pyrite flecks.',
   },
@@ -374,7 +374,7 @@ const ALL_BACK_SPECIMENS: Array<{
   {
     deckType: 'thoth',
     backId: 'alchemical',
-    title: 'Alchemical Armillary',
+    title: 'Prismatic Hexagram',
     subtitle: formatBackSpecimenSubtitle('alchemical', 'Sacred geometry, prism arcs & woven ribbons'),
     note: 'Draws straight from Art and The Universe with mirrored mineral rainbow arcs, braided coral-and-jade infinity ribbons, interlocking hexagrams, cloud volutes, beaded gold-foil filigree, and hatched plum-aubergine prism facets.',
   },
@@ -414,7 +414,6 @@ const BACK_SPECIMENS = ALL_BACK_SPECIMENS.filter(
 
 const IN_DEVELOPMENT_TEASER_BACK_ORDER: ReadonlyArray<CardBackId> = [
   // Standard 52: Signature Editions
-  'thousand-islands',
   'edo',
   'cimarron',
   'observatory-52',
@@ -1170,14 +1169,14 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
       {
         deckType: 'thousand-islands',
         index: 1,
-        caption: 'Thousand Islands · Standard 52 · Le Passeur du Pont de Glace',
-        note: 'Winter ice-bridge punt runner crossing the frozen St. Lawrence channel between Cape Vincent and Île Wolfe with mail and lantern.',
+        caption: 'River Rat · Thousand Islands · The River Skiff',
+        note: 'Classic double-ended weathered cedar guide skiff angled across teal river ripples with a crossed bamboo rod, cork float, and landing net beneath a steel-arch bridge span.',
       },
       {
         deckType: 'thousand-islands',
         index: 2,
-        caption: 'Thousand Islands · Standard 52 · La Loutre des Mille-Îles',
-        note: 'Northern river otter slipping between pink-granite shoals, red nun buoys, and weathered cedar boathouse pilings.',
+        caption: 'River Rat · Thousand Islands · The Channel Light',
+        note: 'Whitewashed-stone and brick St. Lawrence island lighthouse rising from granite shoal rocks at twilight, casting brass lantern beams over red and green channel buoys.',
       },
       {
         deckType: 'tarija',
@@ -1417,6 +1416,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
 
     const thousandIslandsBack =
       backs.find((b) => b.kind === 'back' && b.backId === 'thousand-islands') ?? backs[0];
+    const thousandIslandsJokers = createDeck('thousand-islands', 2).filter((c) => c.isJoker);
     const thousandIslandsSpotlight: ExhibitionItem[] = [
       thousandIslandsBack,
       ...[
@@ -1425,28 +1425,35 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         findTi('Clubs', 'A'),
         findTi('Diamonds', 'A'),
         findTi('Spades', '7'),
-        findTi('Diamonds', '9'),
+        findTi('Diamonds', '10'),
+        ...thousandIslandsJokers,
       ].map((card): ExhibitionItem => ({
         kind: 'card',
         id: card.id,
         card,
-        sectionLabel: 'Thousand Islands · Standard 52 · River Atlas',
-        caption:
-          card.shortRank === 'A'
-            ? card.suit === 'Hearts' || card.suit === 'Diamonds'
-              ? 'Terracotta-red river-atlas Ace'
-              : 'Channel-indigo river-atlas Ace'
-            : 'Hydrographic chart pip study',
-        note:
-          card.id === 'ti-spades-a'
-            ? 'Verdigris steel suspension trusses arching above Wellesley Island and the Wolfe Island ferry crossing.'
-            : card.id === 'ti-hearts-a'
-            ? 'Crowned Great Blue Heron framed inside a terracotta-red heart amid pink-granite shore, cattails, and northern wild rice.'
-            : card.id === 'ti-clubs-a'
-            ? 'Weathered cedar Victorian boathouse, stone turret, and eastern white pines rising above calm St. Lawrence shoals.'
-            : card.id === 'ti-diamonds-a'
-            ? 'Fleur-de-lis antique-brass compass rose over a Wolfe Island & Lake Ontario gateway hydrographic chart and mahogany skiff.'
-            : 'Channel-indigo Spades & Clubs pair cleanly against terracotta-buoy-red Hearts & Diamonds over faint Wolfe Island bathymetric contours.',
+        sectionLabel: 'River Rat · Thousand Islands, Standard 52',
+        caption: card.isJoker
+          ? card.jokerVariant === 'harlequin'
+            ? 'The Channel Light'
+            : 'The River Skiff'
+          : card.shortRank === 'A'
+          ? card.suit === 'Hearts' || card.suit === 'Diamonds'
+            ? 'Warm rust-ochre river-atlas Ace'
+            : 'River-slate & teal Ace'
+          : 'Compass-tick pip study',
+        note: card.isJoker
+          ? card.jokerVariant === 'harlequin'
+            ? 'Whitewashed St. Lawrence island lighthouse casting twilight lantern beams above red and green channel buoys.'
+            : 'Double-ended weathered cedar Thousand Islands guide skiff with bamboo rod, cork float, and landing net.'
+          : card.id === 'ti-spades-a'
+          ? 'River-slate and antique-brass Spade over the steel-arch Thousand Islands span, swirling currents, carved cedar oar, and crimson maple leaf collar.'
+          : card.id === 'ti-hearts-a'
+          ? 'Warm crimson-amber Heart framed by sugar maple branches, a glowing brass boathouse lantern, coiled hemp mooring line, and cedar shingle craft.'
+          : card.id === 'ti-clubs-a'
+          ? 'Layered engraved maple-leaf Club over Canadian granite shoals, compass ticks, crossed cedar oars, and a hand-carved duck decoy.'
+          : card.id === 'ti-diamonds-a'
+          ? 'Faceted antique-brass and crimson Diamond inset inside a Kingston limestone Martello tower medallion with ferry wake ripples and channel buoys.'
+          : 'Symmetrical flat-vector S52 pips framed inside radial compass-tick corner arcs, brass hairline brackets, and solid warm-ivory cardstock.',
         ...withLore(card),
       })),
     ];
@@ -2008,6 +2015,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         standard.length +
         tarija.length +
         wonderland.length +
+        thousandIslands.length +
         euchre.length +
         adirondack.length +
         spanish.length +
@@ -2018,6 +2026,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         standard.filter((c) => c.shortRank === 'A').length +
         tarija.filter((c) => c.numericValue === 1).length +
         wonderland.filter((c) => c.shortRank === 'A').length +
+        thousandIslands.filter((c) => c.shortRank === 'A').length +
         euchre.filter((c) => c.shortRank === 'A').length +
         adirondack.filter((c) => c.shortRank === 'A').length +
         spanish.filter((c) => c.numericValue === 1).length +
@@ -2027,6 +2036,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         frenchCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
         tarijaCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
         wonderlandCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
+        thousandIslandsCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
         euchreCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
         adirondackCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
         spanishCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
@@ -2058,6 +2068,8 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
     registerCardItems(allTarijaBySuit.flatMap((g) => g.items));
     registerCardItems(wonderlandCourtsBySuit.flatMap((g) => g.items));
     registerCardItems(allWonderlandBySuit.flatMap((g) => g.items));
+    registerCardItems(thousandIslandsCourtsBySuit.flatMap((g) => g.items));
+    registerCardItems(allThousandIslandsBySuit.flatMap((g) => g.items));
     registerCardItems(euchreCourtsBySuit.flatMap((g) => g.items));
     registerCardItems(allEuchreBySuit.flatMap((g) => g.items));
     registerCardItems(adirondackCourtsBySuit.flatMap((g) => g.items));
@@ -2194,6 +2206,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         ...archive.jokers,
         ...archive.standardSpotlight,
         ...archive.wonderlandSpotlight,
+        ...archive.thousandIslandsSpotlight,
         ...archive.euchreSpotlight,
         ...archive.spanishSpotlight,
         ...archive.majorArcana,
@@ -2682,7 +2695,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                   </div>
                   <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#C89B54]/14 pt-4">
                     <span className="font-mono text-[10.5px] text-[#9E9484]">
-                      Emerald Filigree · Azulejo Tilework · Brass Observatory
+                      Emerald Filigree · Azulejo Tilework · Brass Sextant
                     </span>
                     <button
                       type="button"
@@ -3588,18 +3601,18 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         <section className="pb-16">
           <SectionHeader
             id="chapter-thousand-islands"
-            chapterNum="Wing II · Preview Room"
+            chapterNum="Wing II · Room VII"
             deckType="thousand-islands"
             cycleTitle={DECK_LORE_META['thousand-islands'].cycleTitle}
-            meta="52 cards · River-atlas stone lithograph · 4 Aces · 12 courts · 2 Jokers"
-            description="A weathered freshwater river-atlas edition celebrating Les Mille-Îles and the upper St. Lawrence borderlands from Wolfe Island and Cape Vincent through Clayton, Alexandria Bay, Gananoque, and Brockville. Faint bathymetric contours, rhumb lines, and channel soundings underlie channel-indigo Spades and Clubs paired with terracotta-buoy-red Hearts and Diamonds."
+            meta="52 cards · River-atlas woodcut engraving · 4 Aces · 12 courts · 2 Jokers"
+            description="A warm-ivory freshwater river-atlas edition celebrating Les Mille-Îles and the upper St. Lawrence borderlands from Wolfe Island and Cape Vincent through Clayton, Alexandria Bay, Gananoque, and Brockville. Crisp river-slate Spades, verdigris-teal Clubs, crimson-rust Hearts, and amber-ochre Diamonds frame woodcut wildlife courts, radial compass-tick corner arcs, and the Heron & Span back."
           />
 
           <div className="mt-10">
             <h3 className="font-display text-lg font-medium text-[#EFE6D2]">
-              Heron &amp; Span Back, River-Atlas Aces &amp; Hydrographic Chart Pips
+              Heron &amp; Span Back, River-Atlas Aces, Pips &amp; Jokers
             </h3>
-            <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-9 sm:grid-cols-4 lg:grid-cols-7">
+            <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-9 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-9">
               {archive.thousandIslandsSpotlight.map((item, idx) => (
                 <GalleryCardTile
                   key={item.id}
@@ -3607,7 +3620,13 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                   onInspect={(it) => openInspect(it)}
                   plateNumber={idx === 0 ? 'TI · BK' : `TI · ${String(idx).padStart(2, '0')}`}
                   title={item.kind === 'back' ? item.title : item.card.name}
-                  subtitle={item.kind === 'back' ? <DeckFullLabel deck="thousand-islands" tier="Signature Edition" /> : 'River Atlas'}
+                  subtitle={
+                    item.kind === 'back'
+                      ? <DeckFullLabel deck="thousand-islands" tier="Signature Edition" />
+                      : item.card.isJoker
+                      ? item.caption
+                      : 'River Atlas'
+                  }
                   inspectLabel={
                     item.kind === 'back'
                       ? `Inspect ${item.title} card back (${getDeckDefinition('thousand-islands').ariaLabel})`
@@ -3621,7 +3640,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
 
           <div className="mt-14 space-y-12">
             <h3 className="font-display text-lg font-medium text-[#EFE6D2]">
-              Les Mille-Îles Court — Ferrymen, Naturalists, Keepers &amp; River Cartographers
+              Les Mille-Îles Court — Twelve River Wildlife Plates
             </h3>
             <div className="grid grid-cols-1 gap-10 xl:grid-cols-2">
               {archive.thousandIslandsCourtsBySuit.map((group) => (
@@ -4008,12 +4027,12 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
             deckType="wonderland"
             cycleTitle={DECK_LORE_META.wonderland.cycleTitle}
             meta="52 cards · Victorian pen-and-ink wood engraving · 4 Aces · 12 courts · 2 Jokers"
-            description="A 19th-century John Tenniel-inspired pen-and-ink wood engraving edition tinted with sparing English-rose carmine, boxwood sage, and warm brass watercolor washes on solid matte ivory cotton-rag stock—paired with the symmetrical Topiary & Pocket-Watch card back."
+            description="A 19th-century John Tenniel-inspired pen-and-ink wood engraving edition tinted with sparing English-rose carmine, boxwood sage, and warm brass watercolor washes on solid matte ivory cotton-rag stock—paired with the symmetrical Topiary & Watch card back."
           />
 
           <div className="mt-10">
             <h3 className="font-display text-lg font-medium text-[#EFE6D2]">
-              Topiary &amp; Pocket-Watch Back, Engraved Aces, Pips &amp; Jokers
+              Topiary &amp; Watch Back, Engraved Aces, Pips &amp; Jokers
             </h3>
             <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-9 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-9">
               {archive.wonderlandSpotlight.map((item, idx) => (

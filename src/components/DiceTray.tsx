@@ -1450,7 +1450,7 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
           </div>
 
           {/* Calm low-contrast settled tally mark (replaces any leftover deck label) */}
-          {activeDice.length > 0 && (
+          {activeDice.length > 0 && (isYacht || rollCount > 0) && (
             <div
               aria-hidden="true"
               className={`pointer-events-none absolute right-6 bottom-3.5 rounded border border-[#E6C580]/22 bg-black/32 px-2.5 py-0.5 font-mono text-[11px] tracking-[0.12em] text-[#E6C580]/85 tabular-nums backdrop-blur-[2px] transition-opacity duration-200 ${
@@ -1713,9 +1713,9 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
               <div className="flex items-baseline gap-2">
                 <span className="text-xs font-medium text-[#DCE6E0]">Total</span>
                 <span className="font-mono text-3xl font-semibold text-[#FAF7F0] tabular-nums">
-                  {summary.finalTotal}
+                  {rollCount === 0 ? '—' : summary.finalTotal}
                 </span>
-                {(summary.modifier !== 0 || summary.droppedIds.length > 0) && summary.count > 0 && (
+                {rollCount > 0 && (summary.modifier !== 0 || summary.droppedIds.length > 0) && summary.count > 0 && (
                   <span className="font-mono text-xs text-[#E8C882] tabular-nums">
                     ({summary.keptTotal}
                     {summary.modifier > 0 ? ` + ${summary.modifier}` : summary.modifier < 0 ? ` − ${Math.abs(summary.modifier)}` : ''}
@@ -1725,7 +1725,7 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
               </div>
               <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-[#DCE6E0] tabular-nums">
                 <span>{summary.notation}</span>
-                {summary.count > 0 && (
+                {rollCount > 0 && summary.count > 0 && (
                   <>
                     <span aria-hidden="true" className="text-[#C89B54]/60">·</span>
                     <span>High {summary.highest}</span>

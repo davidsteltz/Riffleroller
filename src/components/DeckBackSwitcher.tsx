@@ -162,7 +162,7 @@ const BackTile: React.FC<{
         <DeckBackShortName back={option} />
       </span>
       <span className="w-full truncate text-[9px] leading-tight text-[#B5AEA0]">
-        {isPreviewEdition ? 'Preview Back' : option.label}
+        {option.label}
       </span>
     </button>
   );

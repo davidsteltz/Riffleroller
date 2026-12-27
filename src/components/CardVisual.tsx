@@ -1172,6 +1172,102 @@ const AdirondackCornerIndexCartouche: React.FC<{
  * over solid opaque warm-ivory cardstock (#F4EDE0) so locked Aces, Kings & new Queens remain untouched underneath.
  * Sized ~135–145% of standard indices — noticeably bolder yet sleeker than Barkeater's carved-notch Jumbo edition.
  */
+/** Shared authoritative frame & corner-index geometry tokens across all 54 River Rat cards (Aces, 2–10, Courts, Jokers). */
+const TI_OUTER_FRAME_CLASS =
+  'relative flex h-full w-full flex-col justify-between overflow-hidden rounded-[7px] border border-[#1D3347]/56 bg-[#F4EDE0]';
+const TI_INNER_SLATE_FRAME_CLASS =
+  'relative mx-[6px] my-[6px] @[200px]:mx-[9px] @[200px]:my-[9px] flex-1 min-h-0 overflow-hidden rounded-[5px] border';
+const TI_INNER_SLATE_COLOR = 'rgba(29,51,71,0.54)';
+const TI_INNER_BRASS_COLOR = 'rgba(184,141,72,0.44)';
+const TI_CORNER_ARC_POS_TL = 'top-[4px] left-[4px] @[200px]:top-[7px] @[200px]:left-[7px]';
+const TI_CORNER_ARC_POS_BR = 'bottom-[4px] right-[4px] @[200px]:bottom-[7px] @[200px]:right-[7px]';
+const TI_CORNER_ARC_BOX_CLASS =
+  'h-[34px] w-[34px] @[140px]:h-[52px] @[140px]:w-[52px] @[200px]:h-[64px] @[200px]:w-[64px] @[280px]:h-[78px] @[280px]:w-[78px]';
+
+/** Pure quarter-circle nautical compass-tick arc shared identically across all 54 River Rat cards. */
+const ThousandIslandsCompassArcBackdrop: React.FC = () => (
+  <svg
+    viewBox="0 0 100 100"
+    preserveAspectRatio="xMidYMid meet"
+    aria-hidden="true"
+    className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
+  >
+    {/* Solid ivory cutout extending slightly past top/left frame rules to cleanly mask the inner border */}
+    <path
+      d="M -6,-6 L 100,-6 L 100,2 A 98,98 0 0,1 2,100 L -6,100 Z"
+      fill="#F4EDE0"
+    />
+    {/* Outer slate-indigo chart border arc */}
+    <path
+      d="M 99,0 A 99,99 0 0,1 0,99"
+      fill="none"
+      stroke="#1D3347"
+      strokeWidth="2.1"
+      opacity="0.62"
+      strokeLinecap="round"
+    />
+    {/* Inner antique-brass porthole/compass ring arc */}
+    <path
+      d="M 88,0 A 88,88 0 0,1 0,88"
+      fill="none"
+      stroke="#B88D48"
+      strokeWidth="1.8"
+      opacity="0.86"
+      strokeLinecap="round"
+    />
+    {/* Subtle nautical compass degree ticks nestled between the brass and slate arcs */}
+    {[15, 30, 45, 60, 75].map((deg) => {
+      const rad = (deg * Math.PI) / 180;
+      const r1 = deg === 45 ? 84.5 : 88.5;
+      const r2 = deg === 45 ? 97.5 : 95.5;
+      return (
+        <line
+          key={deg}
+          x1={(Math.cos(rad) * r1).toFixed(2)}
+          y1={(Math.sin(rad) * r1).toFixed(2)}
+          x2={(Math.cos(rad) * r2).toFixed(2)}
+          y2={(Math.sin(rad) * r2).toFixed(2)}
+          stroke={deg === 45 ? '#1D3347' : '#B88D48'}
+          strokeWidth={deg === 45 ? '1.8' : '1.4'}
+          opacity={deg === 45 ? '0.68' : '0.78'}
+          strokeLinecap="round"
+        />
+      );
+    })}
+    {/* Tiny antique-brass pin rivets anchoring each end of the arc against the frame */}
+    <circle cx="93.5" cy="1.5" r="2.2" fill="#B88D48" opacity="0.88" />
+    <circle cx="1.5" cy="93.5" r="2.2" fill="#B88D48" opacity="0.88" />
+  </svg>
+);
+
+/** Single shared inner brass hairline rectangle + mathematically mirrored 180° corner brackets for all 54 River Rat cards. */
+const ThousandIslandsInnerFrameChrome: React.FC = () => (
+  <>
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-[2.5px] z-10 rounded-[3px] border"
+      style={{ borderColor: TI_INNER_BRASS_COLOR }}
+    />
+    <svg
+      viewBox="0 0 18 18"
+      aria-hidden="true"
+      className="pointer-events-none absolute right-[2px] top-[2px] z-10 h-[12px] w-[12px] @[200px]:h-[15px] @[200px]:w-[15px]"
+    >
+      <path d="M 3,2 H 15 V 14" fill="none" stroke="#B88D48" strokeWidth="1.25" opacity="0.7" />
+      <circle cx="15" cy="2" r="1.4" fill="#B88D48" opacity="0.82" />
+    </svg>
+    <svg
+      viewBox="0 0 18 18"
+      aria-hidden="true"
+      className="pointer-events-none absolute bottom-[2px] left-[2px] z-10 h-[12px] w-[12px] @[200px]:h-[15px] @[200px]:w-[15px]"
+      style={{ transform: 'rotate(180deg)', transformOrigin: 'center' }}
+    >
+      <path d="M 3,2 H 15 V 14" fill="none" stroke="#B88D48" strokeWidth="1.25" opacity="0.7" />
+      <circle cx="15" cy="2" r="1.4" fill="#B88D48" opacity="0.82" />
+    </svg>
+  </>
+);
+
 const ThousandIslandsRadialCornerIndex: React.FC<{
   card: PlayingCard;
   activeInk: string;
@@ -1183,69 +1279,14 @@ const ThousandIslandsRadialCornerIndex: React.FC<{
   return (
     <div
       className={`pointer-events-none absolute z-20 select-none ${
-        mirrored
-          ? 'bottom-[4px] right-[4px] @[200px]:bottom-[7px] @[200px]:right-[7px]'
-          : 'top-[4px] left-[4px] @[200px]:top-[7px] @[200px]:left-[7px]'
-      } ${
-        jumboIndex
-          ? 'h-[52px] w-[50px]'
-          : 'h-[34px] w-[32px] @[140px]:h-[52px] @[140px]:w-[50px] @[200px]:h-[64px] @[200px]:w-[62px] @[280px]:h-[80px] @[280px]:w-[76px]'
-      } ${activeInk}`}
-      style={mirrored ? { transform: 'rotate(180deg)' } : undefined}
+        mirrored ? TI_CORNER_ARC_POS_BR : TI_CORNER_ARC_POS_TL
+      } ${jumboIndex ? 'h-[52px] w-[52px]' : TI_CORNER_ARC_BOX_CLASS} ${activeInk}`}
+      style={{
+        transformOrigin: 'center',
+        transform: mirrored ? 'rotate(180deg)' : undefined,
+      }}
     >
-      {/* Solid opaque warm-ivory quarter-circle cutout + double nautical brass/slate compass arc */}
-      <svg
-        viewBox="0 0 100 100"
-        preserveAspectRatio="none"
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
-      >
-        {/* Solid ivory cutout extending slightly past top/left frame rules to cleanly mask the inner border */}
-        <path
-          d="M -6,-6 L 100,-6 L 100,2 A 98,98 0 0,1 2,100 L -6,100 Z"
-          fill="#F4EDE0"
-        />
-        {/* Outer slate-indigo chart border arc */}
-        <path
-          d="M 99,0 A 99,99 0 0,1 0,99"
-          fill="none"
-          stroke="#1D3347"
-          strokeWidth="2.1"
-          opacity="0.62"
-          strokeLinecap="round"
-        />
-        {/* Inner antique-brass porthole/compass ring arc */}
-        <path
-          d="M 88,0 A 88,88 0 0,1 0,88"
-          fill="none"
-          stroke="#B88D48"
-          strokeWidth="1.8"
-          opacity="0.86"
-          strokeLinecap="round"
-        />
-        {/* Subtle nautical compass degree ticks nestled between the brass and slate arcs */}
-        {[15, 30, 45, 60, 75].map((deg) => {
-          const rad = (deg * Math.PI) / 180;
-          const r1 = deg === 45 ? 84.5 : 88.5;
-          const r2 = deg === 45 ? 97.5 : 95.5;
-          return (
-            <line
-              key={deg}
-              x1={(Math.cos(rad) * r1).toFixed(2)}
-              y1={(Math.sin(rad) * r1).toFixed(2)}
-              x2={(Math.cos(rad) * r2).toFixed(2)}
-              y2={(Math.sin(rad) * r2).toFixed(2)}
-              stroke={deg === 45 ? '#1D3347' : '#B88D48'}
-              strokeWidth={deg === 45 ? '1.8' : '1.4'}
-              opacity={deg === 45 ? '0.68' : '0.78'}
-              strokeLinecap="round"
-            />
-          );
-        })}
-        {/* Tiny antique-brass pin rivets anchoring each end of the arc against the frame */}
-        <circle cx="93.5" cy="1.5" r="2.2" fill="#B88D48" opacity="0.88" />
-        <circle cx="1.5" cy="93.5" r="2.2" fill="#B88D48" opacity="0.88" />
-      </svg>
+      <ThousandIslandsCompassArcBackdrop />
 
       {/* Stacked Rank + Suit Pip centered inside the concave quarter-circle quadrant */}
       <div
@@ -2207,75 +2248,23 @@ const JokerCardFace: React.FC<{ card: PlayingCard }> = ({ card }) => {
       <div
         aria-hidden="true"
         className={`pointer-events-none absolute z-20 select-none ${
-          mirrored
-            ? 'bottom-[4px] right-[4px] @[200px]:bottom-[7px] @[200px]:right-[7px]'
-            : 'top-[4px] left-[4px] @[200px]:top-[7px] @[200px]:left-[7px]'
-        } h-[36px] w-[34px] @[140px]:h-[54px] @[140px]:w-[52px] @[200px]:h-[68px] @[200px]:w-[66px] @[280px]:h-[84px] @[280px]:w-[80px]`}
+          mirrored ? TI_CORNER_ARC_POS_BR : TI_CORNER_ARC_POS_TL
+        } ${TI_CORNER_ARC_BOX_CLASS}`}
         style={{
           color: plate.ink,
+          transformOrigin: 'center',
           transform: mirrored ? 'rotate(180deg)' : undefined,
         }}
       >
-        <svg
-          viewBox="0 0 100 100"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
-        >
-          {/* Exact radial quarter-circle warm-ivory cutout matching River Rat Aces, Kings, Queens & Jacks */}
-          <path
-            d="M -6,-6 L 100,-6 L 100,2 A 98,98 0 0,1 2,100 L -6,100 Z"
-            fill="#F4EDE0"
-          />
-          {/* Outer slate-indigo chart border arc */}
-          <path
-            d="M 99,0 A 99,99 0 0,1 0,99"
-            fill="none"
-            stroke="#1D3347"
-            strokeWidth="2.1"
-            opacity="0.62"
-            strokeLinecap="round"
-          />
-          {/* Inner antique-brass porthole/compass ring arc */}
-          <path
-            d="M 88,0 A 88,88 0 0,1 0,88"
-            fill="none"
-            stroke="#B88D48"
-            strokeWidth="1.8"
-            opacity="0.86"
-            strokeLinecap="round"
-          />
-          {/* Subtle nautical compass degree ticks nestled between the brass and slate arcs */}
-          {[15, 30, 45, 60, 75].map((deg) => {
-            const rad = (deg * Math.PI) / 180;
-            const r1 = deg === 45 ? 84.5 : 88.5;
-            const r2 = deg === 45 ? 97.5 : 95.5;
-            return (
-              <line
-                key={deg}
-                x1={(Math.cos(rad) * r1).toFixed(2)}
-                y1={(Math.sin(rad) * r1).toFixed(2)}
-                x2={(Math.cos(rad) * r2).toFixed(2)}
-                y2={(Math.sin(rad) * r2).toFixed(2)}
-                stroke={deg === 45 ? '#1D3347' : '#B88D48'}
-                strokeWidth={deg === 45 ? '1.8' : '1.4'}
-                opacity={deg === 45 ? '0.68' : '0.78'}
-                strokeLinecap="round"
-              />
-            );
-          })}
-          {/* Tiny antique-brass pin rivets anchoring each end of the arc */}
-          <circle cx="93.5" cy="1.5" r="2.2" fill="#B88D48" opacity="0.88" />
-          <circle cx="1.5" cy="93.5" r="2.2" fill="#B88D48" opacity="0.88" />
-        </svg>
+        <ThousandIslandsCompassArcBackdrop />
         {/* Balanced JKR label + 8-point compass-rose star inside the concave quadrant */}
-        <div className="relative z-10 flex flex-col items-center leading-none pl-[2px] pt-[3px] w-[22px] gap-[1px] @[140px]:pl-[4px] @[140px]:pt-[5px] @[140px]:w-[34px] @[140px]:gap-[1.5px] @[200px]:pl-[6px] @[200px]:pt-[7px] @[200px]:w-[44px] @[200px]:gap-[2px] @[280px]:pl-[8px] @[280px]:pt-[9px] @[280px]:w-[54px] @[280px]:gap-[2.5px]">
-          <span className="font-display font-bold tracking-[0.02em] leading-none text-[7.5px] @[140px]:text-[10.5px] @[200px]:text-[13px] @[280px]:text-[16px]">
+        <div className="relative z-10 flex flex-col items-center leading-none pl-[2px] pt-[3px] w-[22px] gap-[1px] @[140px]:pl-[3.5px] @[140px]:pt-[4.5px] @[140px]:w-[32px] @[140px]:gap-[1.5px] @[200px]:pl-[5px] @[200px]:pt-[6px] @[200px]:w-[40px] @[200px]:gap-[2px] @[280px]:pl-[6.5px] @[280px]:pt-[7.5px] @[280px]:w-[49px] @[280px]:gap-[2px]">
+          <span className="font-display font-bold tracking-[0.02em] leading-none text-[7px] @[140px]:text-[10px] @[200px]:text-[12.5px] @[280px]:text-[15px]">
             JKR
           </span>
           <svg
             viewBox="0 0 24 24"
-            className="h-[10px] w-[10px] @[140px]:h-[14px] @[140px]:w-[14px] @[200px]:h-[18px] @[200px]:w-[18px] @[280px]:h-[21px] @[280px]:w-[21px] shrink-0"
+            className="h-[9.5px] w-[9.5px] @[140px]:h-[13.5px] @[140px]:w-[13.5px] @[200px]:h-[17px] @[200px]:w-[17px] @[280px]:h-[20px] @[280px]:w-[20px] shrink-0"
             aria-hidden="true"
           >
             <path
@@ -2294,57 +2283,39 @@ const JokerCardFace: React.FC<{ card: PlayingCard }> = ({ card }) => {
     );
 
     return (
-      <div className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-[7px] border border-[#1D3347]/56 bg-[#F4EDE0]">
+      <div className={TI_OUTER_FRAME_CLASS}>
         <div
-          className="relative mx-[6px] my-[6px] @[200px]:mx-[9px] @[200px]:my-[9px] flex-1 min-h-0 overflow-hidden rounded-[5px] border"
-          style={{ borderColor: 'rgba(29,51,71,0.54)' }}
+          className={TI_INNER_SLATE_FRAME_CLASS}
+          style={{ borderColor: TI_INNER_SLATE_COLOR }}
         >
-          <svg className="pointer-events-none absolute h-0 w-0" aria-hidden="true">
-            <defs>
-              <filter id={tiJokerWhitePointId} colorInterpolationFilters="sRGB">
-                <feComponentTransfer>
-                  <feFuncR type="linear" slope="1.085" intercept="-0.015" />
-                  <feFuncG type="linear" slope="1.118" intercept="-0.015" />
-                  <feFuncB type="linear" slope="1.215" intercept="-0.015" />
-                </feComponentTransfer>
-              </filter>
-            </defs>
-          </svg>
-          {!imgError && plate.src ? (
-            <img
-              src={plate.src}
-              alt={card.name}
-              loading={imageLoading}
-              decoding="async"
-              referrerPolicy="no-referrer"
-              onError={() => setImgError(true)}
-              style={{ filter: `url(#${tiJokerWhitePointId})` }}
-              className={plate.imgClass}
-            />
-          ) : (
-            <ThousandIslandsJokerStudySvg variant={variantKey} />
-          )}
-          <div
-            className="pointer-events-none absolute inset-[2.5px] rounded-[3px] border"
-            style={{ borderColor: 'rgba(184,141,72,0.44)' }}
-          />
-          {/* Delicate antique-brass corner pins on opposite (non-index) top-right & bottom-left frame corners */}
-          <svg
-            viewBox="0 0 18 18"
-            aria-hidden="true"
-            className="pointer-events-none absolute right-[2px] top-[2px] z-10 h-[12px] w-[12px] @[200px]:h-[15px] @[200px]:w-[15px]"
-          >
-            <path d="M 3,2 H 15 V 14" fill="none" stroke="#B88D48" strokeWidth="1.25" opacity="0.7" />
-            <circle cx="15" cy="2" r="1.4" fill="#B88D48" opacity="0.82" />
-          </svg>
-          <svg
-            viewBox="0 0 18 18"
-            aria-hidden="true"
-            className="pointer-events-none absolute bottom-[2px] left-[2px] z-10 h-[12px] w-[12px] @[200px]:h-[15px] @[200px]:w-[15px]"
-          >
-            <path d="M 3,4 V 16 H 15" fill="none" stroke="#B88D48" strokeWidth="1.25" opacity="0.7" />
-            <circle cx="3" cy="16" r="1.4" fill="#B88D48" opacity="0.82" />
-          </svg>
+          <div className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-[4px]">
+            <svg className="pointer-events-none absolute h-0 w-0" aria-hidden="true">
+              <defs>
+                <filter id={tiJokerWhitePointId} colorInterpolationFilters="sRGB">
+                  <feComponentTransfer>
+                    <feFuncR type="linear" slope="1.085" intercept="-0.015" />
+                    <feFuncG type="linear" slope="1.118" intercept="-0.015" />
+                    <feFuncB type="linear" slope="1.215" intercept="-0.015" />
+                  </feComponentTransfer>
+                </filter>
+              </defs>
+            </svg>
+            {!imgError && plate.src ? (
+              <img
+                src={plate.src}
+                alt={card.name}
+                loading={imageLoading}
+                decoding="async"
+                referrerPolicy="no-referrer"
+                onError={() => setImgError(true)}
+                style={{ filter: `url(#${tiJokerWhitePointId})` }}
+                className={plate.imgClass}
+              />
+            ) : (
+              <ThousandIslandsJokerStudySvg variant={variantKey} />
+            )}
+          </div>
+          <ThousandIslandsInnerFrameChrome />
         </div>
 
         {renderCornerIndex(false)}
@@ -2605,10 +2576,6 @@ const CourtMedallion: React.FC<{ card: PlayingCard }> = ({ card }) => {
           onError={() => setImgError(true)}
           style={{ filter: `url(#${tiCourtWhitePointId})` }}
           className={`h-full w-full mix-blend-multiply select-none pointer-events-none ${tiEntry.fitClass}`}
-        />
-        <div
-          className="pointer-events-none absolute inset-[2.5px] rounded-[3px] border"
-          style={{ borderColor: 'rgba(184,141,72,0.44)' }}
         />
       </div>
     );
@@ -2912,7 +2879,7 @@ const AceCenterpiece: React.FC<{ card: PlayingCard }> = ({ card }) => {
             : '[clip-path:inset(7.5%_7%_8.5%_7%)] scale-[1.04] grayscale brightness-[1.15] contrast-[1.30] [mask-image:radial-gradient(ellipse_74%_70%_at_50%_50%,black_76%,transparent_96%)]'
         }`
       : isThousandIslands
-      ? 'h-[106%] w-[106%]'
+      ? 'h-[106%] w-[106%] object-center'
       : `h-[112%] w-[112%] [mask-image:radial-gradient(ellipse_62%_64%_at_50%_50%,black_78%,transparent_100%)] ${
           isRedSuit
             ? 'contrast-[1.18] brightness-[1.09] saturate-[1.08]'
@@ -2943,25 +2910,25 @@ const AceCenterpiece: React.FC<{ card: PlayingCard }> = ({ card }) => {
           onError={() => setFailedSrc(woodcutSrc)}
           style={isThousandIslands ? { filter: `url(#${tiWhitePointId})` } : undefined}
           className={`max-w-none ${
-            isTarija ? 'object-cover mix-blend-normal' : 'object-contain mix-blend-multiply'
+            isTarija ? 'object-cover mix-blend-normal' : 'object-contain object-center mix-blend-multiply'
           } select-none pointer-events-none ${imgClasses}`}
         />
-        <div
-          className="pointer-events-none absolute inset-[2.5px] rounded-[3px] border"
-          style={{
-            borderColor: isTarija
-              ? 'rgba(182,139,55,0.62)'
-              : isWonderland
-              ? 'rgba(182,139,55,0.58)'
-              : isAdirondack
-              ? 'rgba(26,23,20,0.40)'
-              : isThousandIslands
-              ? 'rgba(184,141,72,0.42)'
-              : isEuchre
-              ? 'rgba(176,135,61,0.32)'
-              : 'rgba(176,135,61,0.28)',
-          }}
-        />
+        {!isThousandIslands && (
+          <div
+            className="pointer-events-none absolute inset-[2.5px] rounded-[3px] border"
+            style={{
+              borderColor: isTarija
+                ? 'rgba(182,139,55,0.62)'
+                : isWonderland
+                ? 'rgba(182,139,55,0.58)'
+                : isAdirondack
+                ? 'rgba(26,23,20,0.40)'
+                : isEuchre
+                ? 'rgba(176,135,61,0.32)'
+                : 'rgba(176,135,61,0.28)',
+            }}
+          />
+        )}
       </div>
     );
   }
@@ -4039,10 +4006,10 @@ export const CardFacePlate: React.FC<{
               </>
             ) : isThousandIslands ? (
               <>
-                {/* Unified edge-to-edge River Rat nautical chart inner frame across Aces, Kings, Queens & deck cards */}
+                {/* Unified edge-to-edge River Rat nautical chart inner frame across Aces, 2–10 Pips & Courts */}
                 <div
-                  className="relative mx-[6px] my-[6px] @[200px]:mx-[9px] @[200px]:my-[9px] flex-1 min-h-0 rounded-[5px] border"
-                  style={{ borderColor: 'rgba(29,51,71,0.54)' }}
+                  className={TI_INNER_SLATE_FRAME_CLASS}
+                  style={{ borderColor: TI_INNER_SLATE_COLOR }}
                 >
                   {card.numericValue === 1 ? (
                     <AceCenterpiece card={card} />
@@ -4059,6 +4026,7 @@ export const CardFacePlate: React.FC<{
                           style={{
                             left: `${x}%`,
                             top: `${y}%`,
+                            transformOrigin: 'center',
                             transform: inv ? 'rotate(180deg)' : undefined,
                           }}
                         >
@@ -4076,11 +4044,6 @@ export const CardFacePlate: React.FC<{
                           />
                         </div>
                       ))}
-                      {/* Inner muted brass hairline rectangle matching Aces, Courts & Jokers */}
-                      <div
-                        className="pointer-events-none absolute inset-[2.5px] rounded-[3px] border"
-                        style={{ borderColor: 'rgba(184,141,72,0.44)' }}
-                      />
                       {/* Subtle maple-leaf corner ornament exclusively on 10s (non-index corners, clear of pips) */}
                       {card.numericValue === 10 && (
                         <>
@@ -4091,29 +4054,13 @@ export const CardFacePlate: React.FC<{
                           <ThousandIslandsCornerMapleSprig
                             suit={card.suit}
                             className="pointer-events-none absolute bottom-[8px] left-[8px] h-[9px] w-[9px] @[140px]:bottom-[10px] @[140px]:left-[10px] @[140px]:h-[12px] @[140px]:w-[12px] @[200px]:bottom-[12px] @[200px]:left-[12px] @[200px]:h-[15px] @[200px]:w-[15px]"
-                            style={{ transform: 'rotate(180deg)' }}
+                            style={{ transform: 'rotate(180deg)', transformOrigin: 'center' }}
                           />
                         </>
                       )}
                     </div>
                   ) : null}
-                  {/* Delicate antique-brass corner pins on opposite (non-index) top-right & bottom-left frame corners */}
-                  <svg
-                    viewBox="0 0 18 18"
-                    aria-hidden="true"
-                    className="pointer-events-none absolute right-[2px] top-[2px] z-10 h-[12px] w-[12px] @[200px]:h-[15px] @[200px]:w-[15px]"
-                  >
-                    <path d="M 3,2 H 15 V 14" fill="none" stroke="#B88D48" strokeWidth="1.25" opacity="0.7" />
-                    <circle cx="15" cy="2" r="1.4" fill="#B88D48" opacity="0.82" />
-                  </svg>
-                  <svg
-                    viewBox="0 0 18 18"
-                    aria-hidden="true"
-                    className="pointer-events-none absolute bottom-[2px] left-[2px] z-10 h-[12px] w-[12px] @[200px]:h-[15px] @[200px]:w-[15px]"
-                  >
-                    <path d="M 3,4 V 16 H 15" fill="none" stroke="#B88D48" strokeWidth="1.25" opacity="0.7" />
-                    <circle cx="3" cy="16" r="1.4" fill="#B88D48" opacity="0.82" />
-                  </svg>
+                  <ThousandIslandsInnerFrameChrome />
                 </div>
 
                 {/* Live vector Radial Nautical Cutout Corner-Index Layer (top-left & mirrored bottom-right) */}

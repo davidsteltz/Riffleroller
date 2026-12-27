@@ -50,7 +50,7 @@ test('getCompatibleDecksForTable filters strictly by game format and marks playa
   const golf = getCompatibleDecksForTable('golf');
   assert.deepEqual(
     golf.filter((o) => o.playable).map((o) => o.deck.id),
-    ['standard', 'wonderland']
+    ['standard', 'wonderland', 'thousand-islands']
   );
   assert.ok(golf.every((o) => o.formatCode === 'S52'));
 

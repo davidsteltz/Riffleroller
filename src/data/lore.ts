@@ -695,7 +695,7 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
   },
   'ti-hearts-q': {
     character: 'Muskrat · Weaver of the Sedge',
-    lore: 'Russet-brown muskrats curving along a braided coiled-hemp mooring line amid swirling teal marsh eddies, cattail seedheads, glowing antique brass river lanterns, and warm crimson-amber sugar maples.',
+    lore: 'Russet-brown muskrats curving across a diagonal driftwood stalk amid calm horizontal teal ripples, rounded granite river rocks, clustered cattails, floating water-lily pads, and warm crimson-amber sugar maples.',
   },
   'ti-hearts-k': {
     character: 'Northern River Otter · Keeper of the Eddies',

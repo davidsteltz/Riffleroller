@@ -688,7 +688,14 @@ test('Barkeater · Adirondack, Euchre 24 is publicly released and builds 24 lino
   assert.equal(/[\u2800-\u28FF]/.test(label), false);
 });
 
-test('Thousand Islands · Standard 52 builds 52 river-atlas cards, indigo/red suit tones, native back, lore, and Braille cleanly', async () => {
+test('Thousand Islands · Standard 52 is publicly released and builds 52 river-atlas cards, indigo/red suit tones, native back, lore, and Braille cleanly', async () => {
+  const { isInDevelopmentDeck, PUBLIC_DECK_DEFINITIONS } = await import('./decks');
+  assert.equal(isInDevelopmentDeck('thousand-islands'), false);
+  const tiDef = PUBLIC_DECK_DEFINITIONS.find((d) => d.id === 'thousand-islands');
+  assert.equal(tiDef?.label, 'River Rat');
+  assert.equal(tiDef?.fullLabel, 'River Rat · Thousand Islands, Standard 52');
+  assert.equal(PUBLIC_DECK_DEFINITIONS.some((d) => d.id === 'thousand-islands'), true);
+
   const ti = createDeck('thousand-islands');
   assert.equal(ti.length, 52);
   assert.equal(new Set(ti.map((c) => c.id)).size, 52);
@@ -701,9 +708,20 @@ test('Thousand Islands · Standard 52 builds 52 river-atlas cards, indigo/red su
   assert.ok(redCards.every((c) => c.colorTone === 'red'));
   assert.ok(indigoCards.every((c) => c.colorTone === 'indigo'));
 
-  const { DECK_DEFAULT_CARD_BACKS, isValidCardBackId } = await import('./cardBacks');
+  const {
+    DECK_DEFAULT_CARD_BACKS,
+    isValidCardBackId,
+    STANDARD_CARD_BACK_LIST,
+    PREVIEW_CARD_BACK_LIST,
+    PUBLIC_CARD_BACK_LIST,
+    resolvePublicCardBackId,
+  } = await import('./cardBacks');
   assert.equal(DECK_DEFAULT_CARD_BACKS['thousand-islands'], 'thousand-islands');
   assert.equal(isValidCardBackId('thousand-islands'), true);
+  assert.equal(STANDARD_CARD_BACK_LIST.some((b) => b.id === 'thousand-islands'), true);
+  assert.equal(PREVIEW_CARD_BACK_LIST.some((b) => b.id === 'thousand-islands'), false);
+  assert.equal(PUBLIC_CARD_BACK_LIST.some((b) => b.id === 'thousand-islands'), true);
+  assert.equal(resolvePublicCardBackId('thousand-islands'), 'thousand-islands');
 
   const { DECK_LORE_META, getBackLore, getCardLore } = await import('../data/lore');
   assert.ok(DECK_LORE_META['thousand-islands']);

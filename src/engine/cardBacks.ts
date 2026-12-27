@@ -59,7 +59,7 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
   standard: {
     id: 'standard',
     label: 'Emerald Filigree',
-    shortName: 'Filigree',
+    shortName: 'Lyon',
     deckOrigin: 'standard',
     originLabel: buildOriginLabel('standard', 'House Edition'),
     tier: 'House Edition',
@@ -90,7 +90,7 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
   // --- Standard 52: Signature Editions ---
   wonderland: {
     id: 'wonderland',
-    label: 'Topiary & Pocket-Watch',
+    label: 'Topiary & Watch',
     shortName: 'Carroll',
     deckOrigin: 'wonderland',
     originLabel: buildOriginLabel('wonderland', 'Signature Edition'),
@@ -153,7 +153,7 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
   spanish: {
     id: 'spanish',
     label: 'Crimson Alhambra',
-    shortName: 'Crimson',
+    shortName: 'Majo',
     deckOrigin: 'spanish',
     originLabel: buildOriginLabel('spanish', 'House Edition'),
     tier: 'House Edition',
@@ -206,8 +206,8 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
   // --- Euchre 24: House Edition & Alternate Plates ---
   euchre: {
     id: 'euchre',
-    label: 'Royal Plum',
-    shortName: 'Plum',
+    label: 'Plum Medallion',
+    shortName: 'Victoria',
     deckOrigin: 'euchre',
     originLabel: buildOriginLabel('euchre', 'House Edition'),
     tier: 'House Edition',
@@ -216,8 +216,8 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
   },
   observatory: {
     id: 'observatory',
-    label: 'Brass Observatory',
-    shortName: 'Observatory',
+    label: 'Brass Sextant',
+    shortName: 'Sextant',
     deckOrigin: 'euchre',
     originLabel: buildOriginLabel('euchre', 'Alternate Plate'),
     tier: 'Alternate Plate',
@@ -261,7 +261,7 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
   tarot: {
     id: 'tarot',
     label: 'Astral Indigo',
-    shortName: 'Astral',
+    shortName: 'Virgil',
     deckOrigin: 'tarot',
     originLabel: buildOriginLabel('tarot', 'House Edition'),
     tier: 'House Edition',
@@ -312,8 +312,8 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
   },
   alchemical: {
     id: 'alchemical',
-    label: 'Alchemical Armillary',
-    shortName: 'Armillary',
+    label: 'Prismatic Hexagram',
+    shortName: 'Hexagram',
     deckOrigin: 'thoth',
     originLabel: buildOriginLabel('thoth', 'Alternate Plate'),
     tier: 'Alternate Plate',
@@ -403,7 +403,6 @@ export const CARD_BACK_LIST: CardBackConfig[] = [
 
 export const PREVIEW_EDITION_CARD_BACK_ORDER: ReadonlyArray<CardBackId> = [
   // Standard 52
-  'thousand-islands',
   'edo',
   'cimarron',
   'observatory-52',
