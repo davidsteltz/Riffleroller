@@ -61,6 +61,7 @@ import { CardBackArt, InteractiveCard } from './CardVisual';
 import { ImpactDustLayer } from './ImpactDustLayer';
 import { TableFrame } from './TableFrame';
 import { TablePlatePeekModal } from './TablePlatePeekModal';
+import { DeckExamineFolio } from './DeckExamineFolio';
 import { lazyWithRetry } from '../engine/lazyWithRetry';
 const BroadsidePressModal = lazyWithRetry(() =>
   import('./BroadsidePressModal').then((m) => ({ default: m.BroadsidePressModal }))
@@ -126,6 +127,9 @@ interface CardTableProps {
   tarotReversals: boolean;
   gamepadFrameRef: React.MutableRefObject<GamepadAnalogFrame>;
   controllerName: string | null;
+  initialTableMode?: 'shuffle' | 'examine';
+  initialDeckType?: DeckType;
+  examineSignal?: number;
   onDeckTypeChange?: (deckType: DeckType) => void;
   onOpenGolf?: () => void;
   onOpenEuchre?: () => void;
@@ -155,6 +159,9 @@ export const CardTable: React.FC<CardTableProps> = ({
   tarotReversals,
   gamepadFrameRef,
   controllerName,
+  initialTableMode = 'shuffle',
+  initialDeckType,
+  examineSignal,
   onDeckTypeChange,
   onOpenGolf,
   onOpenEuchre,
@@ -177,12 +184,26 @@ export const CardTable: React.FC<CardTableProps> = ({
       ? rawInitialCardSession
       : null;
 
-  const [deckType, setDeckType] = useState<DeckType>(() => initialCardSession?.deckType ?? 'standard');
+  const [tableMode, setTableMode] = useState<'shuffle' | 'examine'>(
+    initialTableMode ?? 'shuffle'
+  );
+
+  const [deckType, setDeckType] = useState<DeckType>(
+    () => initialDeckType ?? initialCardSession?.deckType ?? 'standard'
+  );
   const [canonicalDeck, setCanonicalDeck] = useState<PlayingCard[]>(() =>
-    initialCardSession ? initialCardSession.canonicalDeck : createDeck('standard')
+    initialDeckType
+      ? createDeck(initialDeckType)
+      : initialCardSession
+        ? initialCardSession.canonicalDeck
+        : createDeck('standard')
   );
   const [deck, setDeck] = useState<PlayingCard[]>(() =>
-    initialCardSession ? initialCardSession.deck : createDeck('standard')
+    initialDeckType
+      ? createDeck(initialDeckType)
+      : initialCardSession
+        ? initialCardSession.deck
+        : createDeck('standard')
   );
   const [drawn, setDrawn] = useState<DrawnCardItem[]>(() =>
     initialCardSession ? initialCardSession.drawn : []
@@ -1384,6 +1405,14 @@ export const CardTable: React.FC<CardTableProps> = ({
     [onDeckTypeChange, stopAnimation]
   );
 
+  useEffect(() => {
+    if (!examineSignal) return;
+    setTableMode('examine');
+    if (initialDeckType && initialDeckType !== deckTypeRef.current) {
+      handleSelectDeck(initialDeckType);
+    }
+  }, [examineSignal, initialDeckType, handleSelectDeck]);
+
   const handleResetDeck = useCallback(() => {
     stopAnimation();
     const fresh = createDeck(deckTypeRef.current, jokerCountRef.current);
@@ -1849,9 +1878,9 @@ export const CardTable: React.FC<CardTableProps> = ({
     return () => window.cancelAnimationFrame(loopId);
   }, [isActive, applyDualThumbProgress, gamepadFrameRef]);
 
-  // Global Keyboard Shortcuts (active Card Table view only)
+  // Global Keyboard Shortcuts (active Card Table Shuffle view only)
   useEffect(() => {
-    if (!isActive) return;
+    if (!isActive || tableMode === 'examine') return;
 
     const isTextInput = (target: EventTarget | null) => {
       if (!(target instanceof HTMLElement)) return false;
@@ -2050,6 +2079,7 @@ export const CardTable: React.FC<CardTableProps> = ({
     };
   }, [
     isActive,
+    tableMode,
     applyDualThumbProgress,
     bridgeManualSession,
     cancelManualSplit,
@@ -2402,6 +2432,43 @@ export const CardTable: React.FC<CardTableProps> = ({
       {/* Slim Deck Selector, Joker Stepper & Quiet Metadata Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#FAF7F0]/10 pb-3">
         <div className="flex flex-wrap items-center gap-2.5">
+          {/* Two-state toggle inside Freestyle: Shuffle | Examine */}
+          <div
+            role="tablist"
+            aria-label="Freestyle table mode"
+            className="rr-seg flex-wrap gap-0.5"
+            style={{ backgroundColor: themeConfig.controlTrayBg }}
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={tableMode === 'shuffle'}
+              data-active={tableMode === 'shuffle' ? 'true' : 'false'}
+              onClick={() => {
+                setTableMode('shuffle');
+                soundEngine.playCardSlide(0, 0.5);
+              }}
+              className="rr-seg-item px-3 py-1.5 text-xs font-medium flex items-center gap-1.5 shrink-0"
+            >
+              <Shuffle className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Shuffle</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={tableMode === 'examine'}
+              data-active={tableMode === 'examine' ? 'true' : 'false'}
+              onClick={() => {
+                setTableMode('examine');
+                soundEngine.playCardSlide(0, 0.5);
+              }}
+              className="rr-seg-item px-3 py-1.5 text-xs font-medium flex items-center gap-1.5 shrink-0"
+            >
+              <Eye className="h-3.5 w-3.5 text-[#E6C580]" aria-hidden="true" />
+              <span>Examine</span>
+            </button>
+          </div>
+
           <div
             role="tablist"
             aria-label="Choose card deck"
@@ -2469,60 +2536,80 @@ export const CardTable: React.FC<CardTableProps> = ({
             </div>
           )}
 
-          {/* Compact Joker Count Stepper */}
-          <div
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#FAF7F0]/14 px-2.5 py-1.5"
-            style={{ backgroundColor: themeConfig.controlTrayBg }}
-            aria-label="Number of Jokers in deck"
-          >
-            <span className="text-[11px] font-medium text-[#E8D5A8]">Jokers</span>
-            <button
-              type="button"
-              aria-label="Remove joker"
-              disabled={jokerCount <= 0}
-              onClick={() => handleChangeJokerCount(jokerCount - 1)}
-              className="flex h-6 w-6 items-center justify-center rounded-md border border-[#FAF7F0]/15 text-xs font-semibold text-[#FAF7F0] hover:border-[#C89B54]/60 hover:bg-[#FAF7F0]/8 disabled:opacity-35 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54]"
+          {/* Compact Joker Count Stepper (Shuffle mode) */}
+          {tableMode === 'shuffle' && (
+            <div
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#FAF7F0]/14 px-2.5 py-1.5"
+              style={{ backgroundColor: themeConfig.controlTrayBg }}
+              aria-label="Number of Jokers in deck"
             >
-              −
-            </button>
-            <span
-              data-testid="joker-count-value"
-              className="min-w-[1.25rem] text-center font-mono text-xs font-semibold tabular-nums text-[#F5DFB0]"
-            >
-              {jokerCount}
-            </span>
-            <button
-              type="button"
-              aria-label="Add joker"
-              disabled={jokerCount >= MAX_JOKERS}
-              onClick={() => handleChangeJokerCount(jokerCount + 1)}
-              className="flex h-6 w-6 items-center justify-center rounded-md border border-[#FAF7F0]/15 text-xs font-semibold text-[#FAF7F0] hover:border-[#C89B54]/60 hover:bg-[#FAF7F0]/8 disabled:opacity-35 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54]"
-            >
-              +
-            </button>
-          </div>
+              <span className="text-[11px] font-medium text-[#E8D5A8]">Jokers</span>
+              <button
+                type="button"
+                aria-label="Remove joker"
+                disabled={jokerCount <= 0}
+                onClick={() => handleChangeJokerCount(jokerCount - 1)}
+                className="flex h-6 w-6 items-center justify-center rounded-md border border-[#FAF7F0]/15 text-xs font-semibold text-[#FAF7F0] hover:border-[#C89B54]/60 hover:bg-[#FAF7F0]/8 disabled:opacity-35 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54]"
+              >
+                −
+              </button>
+              <span
+                data-testid="joker-count-value"
+                className="min-w-[1.25rem] text-center font-mono text-xs font-semibold tabular-nums text-[#F5DFB0]"
+              >
+                {jokerCount}
+              </span>
+              <button
+                type="button"
+                aria-label="Add joker"
+                disabled={jokerCount >= MAX_JOKERS}
+                onClick={() => handleChangeJokerCount(jokerCount + 1)}
+                className="flex h-6 w-6 items-center justify-center rounded-md border border-[#FAF7F0]/15 text-xs font-semibold text-[#FAF7F0] hover:border-[#C89B54]/60 hover:bg-[#FAF7F0]/8 disabled:opacity-35 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54]"
+              >
+                +
+              </button>
+            </div>
+          )}
         </div>
 
         {/* Clean unboxed deck stats (zero pills) */}
-        <div
-          data-testid="deck-status-summary"
-          className="flex flex-wrap items-center gap-2.5 text-xs text-[#DCE6E0] font-mono tabular-nums"
-        >
-          <span>{deck.length} in deck</span>
-          <span aria-hidden="true" className="text-[#C89B54]/60">·</span>
-          <span>{drawn.length} drawn</span>
-          <span aria-hidden="true" className="text-[#C89B54]/60">·</span>
-          <span>
-            {shuffleCount} {shuffleCount === 1 ? 'shuffle' : 'shuffles'}
-          </span>
-          <span aria-hidden="true" className="text-[#C89B54]/60">·</span>
-          <span>{disorderPercent}% mixed</span>
-        </div>
+        {tableMode === 'shuffle' && (
+          <div
+            data-testid="deck-status-summary"
+            className="flex flex-wrap items-center gap-2.5 text-xs text-[#DCE6E0] font-mono tabular-nums"
+          >
+            <span>{deck.length} in deck</span>
+            <span aria-hidden="true" className="text-[#C89B54]/60">·</span>
+            <span>{drawn.length} drawn</span>
+            <span aria-hidden="true" className="text-[#C89B54]/60">·</span>
+            <span>
+              {shuffleCount} {shuffleCount === 1 ? 'shuffle' : 'shuffles'}
+            </span>
+            <span aria-hidden="true" className="text-[#C89B54]/60">·</span>
+            <span>{disorderPercent}% mixed</span>
+          </div>
+        )}
       </div>
 
       {/* Interactive Physical Deck & Tactile Shuffle Stage inside Beveled Walnut Rail */}
-      <TableFrame theme={tableTheme} ariaLabel="Interactive card deck and shuffle table">
-        <div className="flex flex-col items-center justify-between gap-5 lg:flex-row lg:items-center lg:gap-5">
+      <TableFrame
+        theme={tableTheme}
+        ariaLabel={
+          tableMode === 'examine'
+            ? 'Deck folio and tactile examination stage'
+            : 'Interactive card deck and shuffle table'
+        }
+      >
+        {tableMode === 'examine' ? (
+          <DeckExamineFolio
+            isActive={isActive}
+            deckType={deckType}
+            tableTheme={tableTheme}
+            onSwitchToShuffle={() => setTableMode('shuffle')}
+          />
+        ) : (
+          <>
+            <div className="flex flex-col items-center justify-between gap-5 lg:flex-row lg:items-center lg:gap-5">
           {/* Left Context & Shuffle Style Switcher */}
           <div className="w-full max-w-sm lg:w-[244px] xl:w-[262px] shrink-0 space-y-3.5 text-center lg:text-left">
             <div>
@@ -3483,10 +3570,13 @@ export const CardTable: React.FC<CardTableProps> = ({
             />
           </div>
         )}
+          </>
+        )}
       </TableFrame>
 
       {/* Drawn Cards Spread on the Felt with Two Fixed-Height Control Bands */}
-      <section aria-label="Drawn cards on the table" className="space-y-3">
+      {tableMode === 'shuffle' && (
+        <section aria-label="Drawn cards on the table" className="space-y-3">
         {/* Band 1: Global Table Header (Title left; Layout Switcher, Notes, Return all to deck right) */}
         <div
           data-testid="table-spread-header"
@@ -4276,6 +4366,7 @@ export const CardTable: React.FC<CardTableProps> = ({
           </div>
         )}
       </section>
+      )}
 
       {/* Table-to-Archive Plate Peek Modal (non-destructive) */}
       <TablePlatePeekModal

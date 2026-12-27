@@ -1,10 +1,11 @@
-import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
   ChevronLeft,
   ChevronRight,
+  Eye,
   RotateCw,
   ScrollText,
   X,
@@ -17,7 +18,7 @@ import {
   type DeckType,
   type PlayingCard,
 } from '../engine/decks';
-import type { CardBackId } from '../engine/cardBacks';
+import { CARD_BACKS, type CardBackId } from '../engine/cardBacks';
 import {
   AdirondackSuitGlyph,
   CardBackArt,
@@ -62,12 +63,15 @@ const BroadsidePressModal = lazyWithRetry(() =>
   import('./BroadsidePressModal').then((m) => ({ default: m.BroadsidePressModal }))
 );
 
+export const GalleryExamineContext = React.createContext<((deckType: DeckType) => void) | undefined>(undefined);
+
 interface ArtworkGalleryProps {
   parlorIdentity?: ParlorUserIdentity | null;
   onOpenAccount?: () => void;
   onOpenPrivacy?: () => void;
   onChapbookChange?: (count: number) => void;
   onBackToTable: () => void;
+  onInspectDeck?: (deckType: DeckType) => void;
   onReturnToFoyer?: () => void;
   focusBroadsideSignal?: number;
 }
@@ -882,35 +886,61 @@ const GalleryCardTile: React.FC<GalleryCardTileProps> = ({
   subtitle,
   plateNumber,
   compact = false,
-}) => (
-  <figure className="group flex flex-col items-center text-center">
-    <button
-      type="button"
-      onClick={() => onInspect(item)}
-      aria-label={inspectLabel ?? `Inspect ${item.kind === 'back' ? `${item.title} card back` : item.card.name}`}
-      className="relative rounded-[14px] p-1 transition-transform duration-200 ease-out hover:-translate-y-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] focus-visible:ring-offset-4 focus-visible:ring-offset-[#0E0C09] motion-reduce:transition-none"
-    >
-      <div className="transition-shadow duration-200 rounded-[12px] shadow-[0_14px_30px_rgba(0,0,0,0.52)] group-hover:shadow-[0_22px_44px_rgba(0,0,0,0.68),0_0_0_1px_rgba(200,155,84,0.45)]">
-        <ScaledCardPlate item={item} responsiveMode={compact ? 'tile-compact' : 'tile'} />
-      </div>
-    </button>
-    <figcaption className={`mt-3 w-full ${compact ? 'max-w-[162px] xl:max-w-[170px]' : 'max-w-[184px] xl:max-w-[208px]'}`}>
-      {plateNumber && (
-        <span className="block font-mono text-[10px] tracking-[0.14em] text-[#C8A86C] tabular-nums">
-          {plateNumber}
+}) => {
+  const onExamineDeck = useContext(GalleryExamineContext);
+  const backTier = item.kind === 'back' ? CARD_BACKS[item.backId]?.tier : undefined;
+  const inspectableDeckType =
+    item.kind === 'back' &&
+    !isInDevelopmentDeck(item.deckType) &&
+    (backTier === 'House Edition' || backTier === 'Signature Edition')
+      ? item.deckType
+      : null;
+
+  return (
+    <figure className="group flex flex-col items-center text-center">
+      <button
+        type="button"
+        onClick={() => onInspect(item)}
+        aria-label={inspectLabel ?? `Inspect ${item.kind === 'back' ? `${item.title} card back` : item.card.name}`}
+        className="relative rounded-[14px] p-1 transition-transform duration-200 ease-out hover:-translate-y-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] focus-visible:ring-offset-4 focus-visible:ring-offset-[#0E0C09] motion-reduce:transition-none"
+      >
+        <div className="transition-shadow duration-200 rounded-[12px] shadow-[0_14px_30px_rgba(0,0,0,0.52)] group-hover:shadow-[0_22px_44px_rgba(0,0,0,0.68),0_0_0_1px_rgba(200,155,84,0.45)]">
+          <ScaledCardPlate item={item} responsiveMode={compact ? 'tile-compact' : 'tile'} />
+        </div>
+      </button>
+      <figcaption className={`mt-3 w-full flex flex-col items-center ${compact ? 'max-w-[162px] xl:max-w-[170px]' : 'max-w-[184px] xl:max-w-[208px]'}`}>
+        {plateNumber && (
+          <span className="block font-mono text-[10px] tracking-[0.14em] text-[#C8A86C] tabular-nums">
+            {plateNumber}
+          </span>
+        )}
+        <span className="mt-0.5 block font-display text-[15px] font-medium leading-snug text-[#F5EFE2]">
+          {title}
         </span>
-      )}
-      <span className="mt-0.5 block font-display text-[15px] font-medium leading-snug text-[#F5EFE2]">
-        {title}
-      </span>
-      {subtitle && (
-        <span className="mt-0.5 block text-[11px] leading-relaxed text-[#B9B0A0]">
-          {subtitle}
-        </span>
-      )}
-    </figcaption>
-  </figure>
-);
+        {subtitle && (
+          <span className="mt-0.5 block text-[11px] leading-relaxed text-[#B9B0A0]">
+            {subtitle}
+          </span>
+        )}
+        {onExamineDeck && inspectableDeckType && (
+          <button
+            type="button"
+            data-testid={`gallery-inspect-deck-${inspectableDeckType}`}
+            onClick={(e) => {
+              e.stopPropagation();
+              onExamineDeck(inspectableDeckType);
+            }}
+            aria-label={`Inspect ${getDeckDefinition(inspectableDeckType).label} deck in Freestyle Examine`}
+            className="mt-2 inline-flex items-center gap-1 rounded border border-[#C89B54]/30 bg-[#C89B54]/10 px-2.5 py-0.5 font-mono text-[10px] tracking-wide text-[#E6C580] hover:bg-[#C89B54]/22 hover:text-[#FAF7F0] hover:border-[#C89B54]/55 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72]"
+          >
+            <Eye className="h-3 w-3" aria-hidden="true" />
+            <span>Inspect</span>
+          </button>
+        )}
+      </figcaption>
+    </figure>
+  );
+};
 
 const SectionHeader: React.FC<{
   id: string;
@@ -920,35 +950,53 @@ const SectionHeader: React.FC<{
   cycleTitle?: string;
   meta: string;
   description: string;
-}> = ({ id, chapterNum, title, formatSubtitle, cycleTitle, meta, description }) => (
-  <div id={id} className="pt-8 sm:pt-10">
-    <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-      <div className="max-w-2xl">
-        <p className="font-mono text-[11px] tracking-[0.18em] text-[#CFA962] tabular-nums uppercase">
-          {chapterNum} &nbsp;·&nbsp; {meta}
-        </p>
-        <div className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <h2 className="font-display optical-align text-3xl sm:text-4xl font-semibold text-[#FAF5E8]">
-            {title}
-          </h2>
-          {formatSubtitle && (
-            <span className="font-mono text-xs sm:text-[13px] uppercase tracking-[0.14em] text-[#E6BE72]">
-              {formatSubtitle}
-            </span>
-          )}
-        </div>
-        {cycleTitle && (
-          <p className="mt-1 font-display italic text-[16px] sm:text-[17px] text-[#D8BC84]">
-            {cycleTitle}
+  deckType?: DeckType;
+}> = ({ id, chapterNum, title, formatSubtitle, cycleTitle, meta, description, deckType }) => {
+  const onExamineDeck = useContext(GalleryExamineContext);
+  return (
+    <div id={id} className="pt-8 sm:pt-10">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+        <div className="max-w-2xl">
+          <p className="font-mono text-[11px] tracking-[0.18em] text-[#CFA962] tabular-nums uppercase">
+            {chapterNum} &nbsp;·&nbsp; {meta}
           </p>
+          <div className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <h2 className="font-display optical-align text-3xl sm:text-4xl font-semibold text-[#FAF5E8]">
+              {title}
+            </h2>
+            {formatSubtitle && (
+              <span className="font-mono text-xs sm:text-[13px] uppercase tracking-[0.14em] text-[#E6BE72]">
+                {formatSubtitle}
+              </span>
+            )}
+          </div>
+          {cycleTitle && (
+            <p className="mt-1 font-display italic text-[16px] sm:text-[17px] text-[#D8BC84]">
+              {cycleTitle}
+            </p>
+          )}
+          <p className="mt-3 text-sm sm:text-[15px] leading-relaxed text-[#C9C0B0]">
+            {description}
+          </p>
+        </div>
+
+        {deckType && onExamineDeck && !isInDevelopmentDeck(deckType) && (
+          <div className="mt-3 lg:mt-0 shrink-0">
+            <button
+              type="button"
+              onClick={() => onExamineDeck(deckType)}
+              className="rr-btn-secondary min-h-[38px] px-3.5 py-1.5 text-xs inline-flex items-center gap-1.5"
+            >
+              <Eye className="h-3.5 w-3.5 text-[#E6C580]" aria-hidden="true" />
+              <span>Inspect in Folio View</span>
+              <span aria-hidden="true">→</span>
+            </button>
+          </div>
         )}
-        <p className="mt-3 text-sm sm:text-[15px] leading-relaxed text-[#C9C0B0]">
-          {description}
-        </p>
       </div>
     </div>
-  </div>
-);
+  );
+};
 
 export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
   parlorIdentity = null,
@@ -956,6 +1004,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
   onOpenPrivacy,
   onChapbookChange,
   onBackToTable,
+  onInspectDeck,
   onReturnToFoyer,
   focusBroadsideSignal = 0,
 }) => {
@@ -1089,14 +1138,14 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
       {
         deckType: 'tarija',
         index: 1,
-        caption: 'Chapaco · Baraja 48 · El Diablo Chapaco',
-        note: 'Carnaval Chapaco masked dancer with marigold-saffron ribbons, small festival caja drum, and aguayo sash beneath rosada lapacho petals.',
+        caption: 'Chapaco · Baraja 48 · El Diablo (Carnaval Chapaco)',
+        note: 'Ceremonial Andean Carnaval mask crafted from crimson velvet, antique hammered brass horns, woven aguayo trim, turquoise and lapis cabochons, and tucked sprigs of fresh albahaca.',
       },
       {
         deckType: 'tarija',
         index: 2,
         caption: 'Chapaco · Baraja 48 · La Alpaca T’ika',
-        note: 'High-Altiplano white alpaca crowned with cochineal and saffron wool t’ika ear-tassels standing before the three snow-capped peaks of Mount Illimani.',
+        note: 'Heirloom needle-felted raw wool alpaca adorned with ceremonial crimson t’ika ear tassels and a miniature woven aguayo saddle blanket against layered Andean peaks.',
       },
       {
         deckType: 'wonderland',
@@ -1172,9 +1221,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
       },
     ];
     const jokerSpecs = allJokerSpecs.filter(
-      (spec) =>
-        spec.deckType !== 'tarija' &&
-        (spec.deckType === 'wonderland' || !isInDevelopmentDeck(spec.deckType))
+      (spec) => spec.deckType === 'wonderland' || !isInDevelopmentDeck(spec.deckType)
     );
 
     const jokers: ExhibitionItem[] = jokerSpecs.map((spec) => {
@@ -2361,6 +2408,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
       : null;
 
   return (
+    <GalleryExamineContext.Provider value={onInspectDeck}>
     <div
       data-testid="artwork-gallery"
       className="relative min-h-screen bg-[#0D0B09] text-[#F5EFE2]"
@@ -3198,6 +3246,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
             id="chapter-standard"
             chapterNum="Wing II · Room I"
             title="French"
+            deckType="standard"
             formatSubtitle="Standard 52 · House Edition"
             cycleTitle={DECK_LORE_META.standard.cycleTitle}
             meta="52 cards · 4 woodblock Aces · 12 unique upright courts · Emerald Filigree"
@@ -3596,6 +3645,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
             id="chapter-tarija"
             chapterNum="Wing II · Room IV"
             title="Chapaco"
+            deckType="tarija"
             formatSubtitle="Baraja 48 · Signature Edition"
             cycleTitle={DECK_LORE_META.tarija.cycleTitle}
             meta="48 cards · Woven wool textile & woodcut · 4 Ases · 12 courts"
@@ -3878,6 +3928,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
             id="chapter-wonderland"
             chapterNum="Wing II · Room II"
             title="Wonderland"
+            deckType="wonderland"
             formatSubtitle="Standard 52 · Signature Edition"
             cycleTitle={DECK_LORE_META.wonderland.cycleTitle}
             meta="52 cards · Victorian pen-and-ink wood engraving · 4 Aces · 12 courts · 2 Jokers"
@@ -4019,6 +4070,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
             id="chapter-euchre"
             chapterNum="Wing II · Room V"
             title="Victorian"
+            deckType="euchre"
             formatSubtitle="Euchre 24 · House Edition"
             cycleTitle={DECK_LORE_META.euchre.cycleTitle}
             meta="24 cards · 4 woodblock Aces · 12 unique courts · Plum Medallion"
@@ -4153,6 +4205,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
             id="chapter-spanish"
             chapterNum="Wing II · Room III"
             title="Spanish"
+            deckType="spanish"
             formatSubtitle="Baraja 48 · House Edition"
             cycleTitle={DECK_LORE_META.spanish.cycleTitle}
             meta="48 cards · 4 woodblock Aces · 12 unique courts · Six-pointed Oros · Crimson Alhambra"
@@ -4283,6 +4336,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
             id="chapter-tarot"
             chapterNum="Wing III · Room I"
             title="Pastoral"
+            deckType="tarot"
             formatSubtitle="Tarot 78 · House Edition"
             cycleTitle={DECK_LORE_META.tarot.cycleTitle}
             meta="22 bespoke Major Arcana · 16 unique courts · 4 woodblock Aces · 36 minor pips · Astral Indigo"
@@ -4460,6 +4514,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
             id="chapter-thoth"
             chapterNum="Wing III · Room II"
             title="Deco"
+            deckType="thoth"
             formatSubtitle="Tarot 78 · Signature Edition"
             cycleTitle={DECK_LORE_META.thoth.cycleTitle}
             meta="22 original Majors · 16 courts (Princess–Knight) · 4 Aces · 36 titled pips · Solar Lithograph"
@@ -5162,5 +5217,6 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         </Suspense>
       )}
     </div>
+    </GalleryExamineContext.Provider>
   );
 };

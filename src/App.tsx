@@ -557,6 +557,10 @@ export default function App() {
     mode: 'free-roll' | 'yacht';
     nonce: number;
   } | null>(null);
+  const [examineRequest, setExamineRequest] = useState<{
+    deckType: DeckType;
+    nonce: number;
+  } | null>(null);
   const [feltError, setFeltError] = useState(false);
 
   const parlorDrawersRef = useRef<{
@@ -683,6 +687,19 @@ export default function App() {
       window.scrollTo({ top: 0, behavior: 'auto' });
     },
     [liveDominoRoomCode, liveGolfRoomCode, liveRoomCode, liveTrucoRoomCode, mode, rememberRoom, replaceRouteHash]
+  );
+
+  const handleInspectDeckFromGallery = useCallback(
+    (targetDeck: DeckType) => {
+      const resolved = resolvePublicDeckType(targetDeck);
+      setActiveDeckType(resolved);
+      setExamineRequest((prev) => ({
+        deckType: resolved,
+        nonce: (prev?.nonce ?? 0) + 1,
+      }));
+      navigateToTable('cards');
+    },
+    [navigateToTable]
   );
 
   const handleEnterFromFoyer = useCallback(
@@ -1999,6 +2016,7 @@ export default function App() {
               onOpenPrivacy={navigateToPrivacy}
               onChapbookChange={setChapbookCount}
               onBackToTable={() => navigateToTable()}
+              onInspectDeck={handleInspectDeckFromGallery}
               onReturnToFoyer={navigateToFoyer}
               focusBroadsideSignal={broadsideRequestId}
             />
@@ -2131,6 +2149,9 @@ export default function App() {
                   tarotReversals={prefs.tarotReversals}
                   gamepadFrameRef={gamepadFrameRef}
                   controllerName={controllerName}
+                  initialTableMode={examineRequest ? 'examine' : 'shuffle'}
+                  initialDeckType={examineRequest?.deckType}
+                  examineSignal={examineRequest?.nonce}
                   onDeckTypeChange={setActiveDeckType}
                   onOpenGolf={() => navigateToTable('golf')}
                   onOpenEuchre={() => navigateToTable('euchre')}

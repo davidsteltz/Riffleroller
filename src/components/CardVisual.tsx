@@ -142,6 +142,8 @@ import tarSotaOrosArt from '../assets/images/tar_sota_oros_1798345353047.jpg';
 import tarSotaCopasArt from '../assets/images/tar_sota_copas_1798345354463.jpg';
 import tarSotaEspadasArt from '../assets/images/tar_sota_espadas_1798345356339.jpg';
 import tarSotaBastosArt from '../assets/images/tar_sota_bastos_1798345357493.jpg';
+import tarJokerDiabloArt from '../assets/images/tar_joker_diablo_1798359818713.jpg';
+import tarJokerAlpacaArt from '../assets/images/tar_joker_alpaca_1798359818352.jpg';
 import {
   ThousandIslandsChartWatermark,
   ThousandIslandsCourtStudySvg,
@@ -1459,21 +1461,23 @@ const DECK_JOKER_PLATES: Record<DeckType, Record<'grand' | 'harlequin', JokerPla
   },
   tarija: {
     grand: {
-      src: '',
+      src: tarJokerDiabloArt,
       ink: '#A62639',
-      borderColor: 'rgba(166,38,57,0.56)',
+      borderColor: 'rgba(74,47,30,0.52)',
       flourishStroke: '#D49424',
-      bgColor: '#F5EFE1',
-      imgClass: 'h-full w-full object-cover scale-[1.04] contrast-[1.04] mix-blend-multiply select-none pointer-events-none',
+      bgColor: '#F3E9D3',
+      imgClass:
+        'h-full w-full object-cover object-center scale-[1.115] [clip-path:inset(5.2%_5.4%_5.2%_5.4%)] contrast-[1.02] select-none pointer-events-none',
       deckSubtitle: 'EL DIABLO · CARNAVAL CHAPACO',
     },
     harlequin: {
-      src: '',
+      src: tarJokerAlpacaArt,
       ink: '#1D2F53',
-      borderColor: 'rgba(29,47,83,0.56)',
+      borderColor: 'rgba(74,47,30,0.52)',
       flourishStroke: '#2F5E43',
-      bgColor: '#F5EFE1',
-      imgClass: 'h-full w-full object-cover scale-[1.04] contrast-[1.04] mix-blend-multiply select-none pointer-events-none',
+      bgColor: '#F3E9D3',
+      imgClass:
+        'h-full w-full object-contain object-center scale-[1.01] contrast-[1.02] select-none pointer-events-none',
       deckSubtitle: 'LA ALPACA T’IKA · ALTIPLANO',
     },
   },
@@ -1860,6 +1864,28 @@ const JokerCardFace: React.FC<{ card: PlayingCard }> = ({ card }) => {
     );
   }
 
+  if (card.deckType === 'tarija') {
+    return (
+      <div className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-[7px] border border-[#4A2F1E]/55 bg-[#F3E9D3]">
+        {!imgError && plate.src ? (
+          <div className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-[5px] bg-[#F3E9D3]">
+            <img
+              src={plate.src}
+              alt={card.name}
+              loading={imageLoading}
+              decoding="async"
+              referrerPolicy="no-referrer"
+              onError={() => setImgError(true)}
+              className={plate.imgClass}
+            />
+          </div>
+        ) : (
+          <TarijaJokerPlateSvg variant={variantKey} />
+        )}
+      </div>
+    );
+  }
+
   return (
     <div className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-[7px] border border-[#9E7835]/62 bg-[#F6EFE0] px-2 py-1.5">
       <PaperStockTint />
@@ -1885,8 +1911,6 @@ const JokerCardFace: React.FC<{ card: PlayingCard }> = ({ card }) => {
       >
         {card.deckType === 'thousand-islands' && !plate.src ? (
           <ThousandIslandsJokerStudySvg variant={variantKey} />
-        ) : card.deckType === 'tarija' && !plate.src ? (
-          <TarijaJokerPlateSvg variant={variantKey} />
         ) : card.deckType === 'la-tigra' && !plate.src ? (
           <LaTigraJokerPlateSvg variant={variantKey} />
         ) : !imgError && plate.src ? (
