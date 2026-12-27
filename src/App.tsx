@@ -1845,9 +1845,9 @@ export default function App() {
     mode === 'euchre'
       ? 'euchre'
       : mode === 'truco'
-        ? 'spanish'
+        ? (activeDeckType === 'tarija' ? 'tarija' : 'spanish')
         : mode === 'golf'
-          ? 'standard'
+          ? (activeDeckType === 'wonderland' ? 'wonderland' : 'standard')
           : publicActiveDeckType;
   const effectiveTableTheme = resolveTableThemeForDeck(
     effectiveDeckForTable,
@@ -1865,11 +1865,15 @@ export default function App() {
     mode === 'cards'
       ? `Card Table · ${activeDeckDef.fullLabel}`
       : mode === 'golf'
-        ? '9-Card Golf · French (Standard 52)'
+        ? activeDeckType === 'wonderland'
+          ? '9-Card Golf · Wonderland (Standard 52)'
+          : '9-Card Golf · French (Standard 52)'
         : mode === 'euchre'
           ? 'Euchre · 4-Seat'
           : mode === 'truco'
-            ? 'Truco · Spanish 40'
+            ? activeDeckType === 'tarija'
+              ? 'Truco · Chapaco 40'
+              : 'Truco · Spanish 40'
             : mode === 'dominoes'
               ? activeDominoMode === 'mexican-train'
                 ? 'Mexican Train · Dominoes'
@@ -2153,7 +2157,7 @@ export default function App() {
                 <GolfTable
                   isActive={route === 'table' && mode === 'golf'}
                   tableTheme={effectiveTableTheme}
-                  cardEdition="standard"
+                  cardEdition={activeDeckType === 'wonderland' ? 'wonderland' : 'standard'}
                   parlorIdentity={parlorIdentity}
                   liveRoomCode={liveGolfRoomCode}
                   liveRoom={liveGolfRoom}
@@ -2208,6 +2212,7 @@ export default function App() {
                 <TrucoTable
                   isActive={route === 'table' && mode === 'truco'}
                   tableTheme={effectiveTableTheme}
+                  cardEdition={activeDeckType === 'tarija' ? 'tarija' : 'spanish'}
                   parlorIdentity={parlorIdentity}
                   liveRoomCode={liveTrucoRoomCode}
                   liveRoom={liveTrucoRoom}

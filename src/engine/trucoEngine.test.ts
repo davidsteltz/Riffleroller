@@ -34,10 +34,16 @@ function card(suit: string, value: number): PlayingCard {
   };
 }
 
-test('createTrucoDeck drops 8s and 9s for a 40-card Baraja Española', () => {
-  const deck = createTrucoDeck();
-  assert.equal(deck.length, 40);
-  assert.equal(deck.some((c) => c.numericValue === 8 || c.numericValue === 9), false);
+test('createTrucoDeck drops 8s and 9s for a 40-card Baraja Española and Chapaco deck', () => {
+  const spanish = createTrucoDeck('spanish');
+  assert.equal(spanish.length, 40);
+  assert.equal(spanish.some((c) => c.numericValue === 8 || c.numericValue === 9), false);
+  assert.equal(spanish.every((c) => c.deckType === 'spanish'), true);
+
+  const chapaco = createTrucoDeck('tarija');
+  assert.equal(chapaco.length, 40);
+  assert.equal(chapaco.some((c) => c.numericValue === 8 || c.numericValue === 9), false);
+  assert.equal(chapaco.every((c) => c.deckType === 'tarija'), true);
 });
 
 test('Argentine Truco card hierarchy orders Anchos, Sietes, Tres, and Cuatro properly', () => {

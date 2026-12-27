@@ -398,7 +398,6 @@ export const CARD_BACK_LIST: CardBackConfig[] = [
 
 export const PREVIEW_EDITION_CARD_BACK_ORDER: ReadonlyArray<CardBackId> = [
   // Standard 52
-  'wonderland',
   'thousand-islands',
   'edo',
   'cimarron',

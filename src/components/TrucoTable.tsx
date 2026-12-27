@@ -63,6 +63,7 @@ import { ChampionFireworksBanner } from './ChampionFireworksBanner';
 interface TrucoTableProps {
   isActive: boolean;
   tableTheme: TableThemeId;
+  cardEdition?: 'spanish' | 'tarija';
   parlorIdentity?: ParlorUserIdentity | null;
   liveRoomCode?: string | null;
   liveRoom?: LiveTrucoRoomDoc | null;
@@ -220,6 +221,7 @@ const ScaledTrucoFace: React.FC<{
 export const TrucoTable: React.FC<TrucoTableProps> = ({
   isActive,
   tableTheme,
+  cardEdition = 'spanish',
   parlorIdentity,
   liveRoomCode,
   liveRoom,
@@ -270,12 +272,13 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
         format: '1v1',
         targetScore: 30,
         florEnabled: false,
+        deckType: cardEdition,
       }
   );
   const [soloState, setSoloState] = useState<TrucoState>(
     () =>
       initialSavedTrucoRef.current?.state ??
-      createTrucoMatch({ format: '1v1', targetScore: 30, florEnabled: false })
+      createTrucoMatch({ format: '1v1', targetScore: 30, florEnabled: false, deckType: cardEdition })
   );
   const [soloCallouts, setSoloCallouts] = useState<Partial<Record<TrucoSeat, string>>>({});
   const [rulesOpen, setRulesOpen] = useState(false);
@@ -910,7 +913,7 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
                 compact ? 'h-[44px] w-[31px]' : 'h-[54px] w-[38px]'
               }`}
             >
-              <CardBackArt deckType="spanish" className="h-full w-full" />
+              <CardBackArt deckType={state.options.deckType ?? cardEdition} className="h-full w-full" />
             </div>
           ))}
           {count === 0 && <span className="font-mono text-[10px] text-[#A8B0AC]">Empty</span>}
@@ -941,7 +944,7 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
               onClick={onOpenSpanishDeck}
               className="rr-link text-xs"
             >
-              ← Spanish Deck
+              ← {(state.options.deckType ?? cardEdition) === 'tarija' ? 'Chapaco Deck' : 'Spanish Deck'}
             </button>
           )}
         </div>

@@ -240,6 +240,14 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
   'joker-thoth-2': {
     lore: 'Cut entirely from drafting lozenges and a sunburst ruff, he sights the table’s vertical axis through one gleaming brass-dot eye.',
   },
+  'joker-wonderland-1': {
+    character: 'The Engraver',
+    lore: 'A master 19th-century wood engraver burin-carving Victorian curiosities, keyholes, and topiary mazes onto boxwood blocks.',
+  },
+  'joker-wonderland-2': {
+    character: 'The Looking-Glass Clockmaker',
+    lore: 'A meticulous horologist adjusting reversing escapement teeth, pocket-watch springs, and looking-glass calibrations.',
+  },
 
   // ── Standard 52 · The River That Left Its Bed ────────────────────────────
   // Spades — The Bed

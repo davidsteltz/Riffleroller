@@ -16,6 +16,7 @@ export interface TrucoOptions {
   format: TrucoFormat;
   targetScore: 15 | 30;
   florEnabled: boolean;
+  deckType?: 'spanish' | 'tarija';
 }
 
 export interface TrucoTrickPlay {
@@ -173,9 +174,9 @@ export function getNextTrucoSeat(seat: TrucoSeat, format: TrucoFormat): TrucoSea
   return order[(idx + 1) % order.length];
 }
 
-/** Classic 40-card Baraja Española (drops 8s & 9s). */
-export function createTrucoDeck(): PlayingCard[] {
-  return createDeck('spanish').filter((c) => c.numericValue !== 8 && c.numericValue !== 9);
+/** Classic 40-card Baraja Española or Chapaco (drops 8s & 9s). */
+export function createTrucoDeck(deckType: 'spanish' | 'tarija' = 'spanish'): PlayingCard[] {
+  return createDeck(deckType).filter((c) => c.numericValue !== 8 && c.numericValue !== 9);
 }
 
 export function shuffleCards<T>(items: readonly T[], rng: () => number = Math.random): T[] {
@@ -411,7 +412,7 @@ export function dealTrucoHand(
   const seats = getTrucoSeats(format);
   const dealer = rotateDealer ? getNextTrucoSeat(prev.dealer, format) : prev.dealer;
   const mano = getNextTrucoSeat(dealer, format);
-  const deck = shuffleCards(createTrucoDeck(), rng);
+  const deck = shuffleCards(createTrucoDeck(prev.options.deckType ?? 'spanish'), rng);
   const hands = makeEmptyHands();
   const dealtHands = makeEmptyHands();
   let cursor = 0;

@@ -962,10 +962,13 @@ test('Grimm · Standard 52 registers 52 placeholder cards, exposes Blackthorn & 
   assert.ok(getBackLore('grimm'));
 });
 
-test('Wonderland · Standard 52 registers 52 placeholder cards, exposes Topiary & Pocket-Watch back for parlor play, and keeps deck hidden in development', async () => {
+test('Wonderland · Standard 52 is publicly released and builds 52 cards, exposes Topiary & Pocket-Watch back for parlor play, and includes bespoke Jokers', async () => {
   const { isInDevelopmentDeck, PUBLIC_DECK_DEFINITIONS } = await import('./decks');
-  assert.equal(isInDevelopmentDeck('wonderland'), true);
-  assert.equal(PUBLIC_DECK_DEFINITIONS.some((d) => d.id === 'wonderland'), false);
+  assert.equal(isInDevelopmentDeck('wonderland'), false);
+  const wonderlandDef = PUBLIC_DECK_DEFINITIONS.find((d) => d.id === 'wonderland');
+  assert.equal(wonderlandDef?.label, 'Wonderland');
+  assert.equal(wonderlandDef?.fullLabel, 'Wonderland · Standard 52');
+  assert.equal(PUBLIC_DECK_DEFINITIONS.some((d) => d.id === 'wonderland'), true);
 
   const wonderland = createDeck('wonderland');
   assert.equal(wonderland.length, 52);
@@ -974,15 +977,18 @@ test('Wonderland · Standard 52 registers 52 placeholder cards, exposes Topiary 
   assert.ok(wonderland.filter((c) => c.suit === 'Hearts' || c.suit === 'Diamonds').every((c) => c.colorTone === 'crimson'));
   assert.ok(wonderland.filter((c) => c.suit === 'Spades' || c.suit === 'Clubs').every((c) => c.colorTone === 'dark'));
 
-  const { DECK_DEFAULT_CARD_BACKS, isValidCardBackId, PUBLIC_CARD_BACK_LIST, resolvePublicCardBackId } = await import('./cardBacks');
+  const { DECK_DEFAULT_CARD_BACKS, isValidCardBackId, STANDARD_CARD_BACK_LIST, PUBLIC_CARD_BACK_LIST, resolvePublicCardBackId } = await import('./cardBacks');
   assert.equal(DECK_DEFAULT_CARD_BACKS.wonderland, 'wonderland');
   assert.equal(isValidCardBackId('wonderland'), true);
+  assert.equal(STANDARD_CARD_BACK_LIST.some((b) => b.id === 'wonderland'), true);
   assert.equal(PUBLIC_CARD_BACK_LIST.some((b) => b.id === 'wonderland'), true);
   assert.equal(resolvePublicCardBackId('wonderland'), 'wonderland');
 
-  const { DECK_LORE_META, getBackLore } = await import('../data/lore');
+  const { DECK_LORE_META, getBackLore, getCardLore } = await import('../data/lore');
   assert.ok(DECK_LORE_META.wonderland);
   assert.ok(getBackLore('wonderland'));
+  assert.equal(getCardLore('joker-wonderland-1')?.character, 'The Engraver');
+  assert.equal(getCardLore('joker-wonderland-2')?.character, 'The Looking-Glass Clockmaker');
 });
 
 test('Midnight Encore · Standard 52 registers 52 placeholder cards, stays preview-only until approved, and preserves lore and back metadata', async () => {

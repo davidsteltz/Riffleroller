@@ -2533,7 +2533,7 @@ export const CardTable: React.FC<CardTableProps> = ({
                 {deckDef.formatSubtitle}
               </p>
               <p className="mt-1 text-xs text-[#DCE6E0]">{deckDef.subtitle}</p>
-              {(deckType === 'standard' || deckType === 'adirondack' || deckType === 'thousand-islands' || deckType === 'tarija' || deckType === 'la-tigra' || deckType === 'edo' || deckType === 'venetia' || deckType === 'providence' || deckType === 'cimarron' || deckType === 'masorah' || deckType === 'observatory-52' || deckType === 'grimm' || deckType === 'wonderland' || deckType === 'encore') && onOpenGolf && (
+              {(deckType === 'standard' || deckType === 'wonderland' || deckType === 'adirondack' || deckType === 'thousand-islands' || deckType === 'la-tigra' || deckType === 'edo' || deckType === 'venetia' || deckType === 'providence' || deckType === 'cimarron' || deckType === 'masorah' || deckType === 'observatory-52' || deckType === 'grimm' || deckType === 'encore') && onOpenGolf && (
                 <button
                   type="button"
                   onClick={onOpenGolf}
@@ -2551,7 +2551,7 @@ export const CardTable: React.FC<CardTableProps> = ({
                   Play 4-Seat Euchre →
                 </button>
               )}
-              {deckType === 'spanish' && onOpenTruco && (
+              {(deckType === 'spanish' || deckType === 'tarija') && onOpenTruco && (
                 <button
                   type="button"
                   onClick={onOpenTruco}

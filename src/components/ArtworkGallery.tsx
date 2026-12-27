@@ -134,7 +134,7 @@ const ALL_PLAYING_DECK_ROOMS: ReadonlyArray<{
 ];
 
 const PLAYING_DECK_ROOMS = ALL_PLAYING_DECK_ROOMS.filter(
-  (room) => room.id === 'wonderland' || !isInDevelopmentDeck(room.id)
+  (room) => !isInDevelopmentDeck(room.id)
 );
 
 const TAROT_DECK_ROOMS: ReadonlyArray<{
@@ -385,7 +385,7 @@ const ALL_BACK_SPECIMENS: Array<{
 ];
 
 const BACK_SPECIMENS = ALL_BACK_SPECIMENS.filter(
-  (b) => b.deckType === 'wonderland' || !isInDevelopmentDeck(b.deckType)
+  (b) => !isInDevelopmentDeck(b.deckType)
 );
 
 const IN_DEVELOPMENT_TEASER_BACK_ORDER: ReadonlyArray<CardBackId> = [
