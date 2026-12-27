@@ -677,12 +677,12 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
     lore: 'Standing at the varnished mahogany helm between Cape Vincent and Marysville, the young Wolfe Island ferryman reads channel soundings through early morning mist while braided hawsers hum astern.',
   },
   'ti-spades-q': {
-    character: 'Céline Desmarais · Truss Draftswoman',
-    lore: 'Over copperplate blueprints of the International Span at Gananoque, she weighs parabolic cable sag and winter ice load with oxidized brass calipers and steady ink.',
+    character: 'Double-Crested Cormorant · Sentinel of the Spar',
+    lore: 'Dark slate-green cormorants drying symmetrical wings atop a diagonal weathered cedar dock spar, set over swirling St. Lawrence teal ripples, distant island silhouettes, and crimson autumn maple leaves.',
   },
   'ti-spades-k': {
-    character: 'Capitaine Henri Lavoie · Pilot of Cataraqui',
-    lore: 'Seasoned in every eddy from Kingston’s old Cataraqui shore through the Brockville Narrows, he threads Seaway freighters and timber rafts cleanly past submerged pink-granite ledges.',
+    character: 'Great Blue Heron · Monarch of the Channel',
+    lore: 'Regal slate-blue and cream profiles poised across a carved cedar skiff oar, watching swirling St. Lawrence channel currents, marsh reeds, distant steel-arch bridge spans, and crimson autumn maple canopies.',
   },
 
   // Hearts (Cœur) — River Rat Heritage
@@ -694,12 +694,12 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
     lore: 'Poling a flat-bottomed punt along the sedge coves of Howe Island at first light, he logs painted turtles, circling osprey, and wild-rice beds on damp rag paper.',
   },
   'ti-hearts-q': {
-    character: 'Mireille Tremblay · Heron-Ward of Grindstone',
-    lore: 'Along the sheltered bays of Île aux Pierres à Meules (Grindstone Island), she keeps quiet watch over the slate-blue heron rookeries where driftwood gathers along granite shelves.',
+    character: 'Muskrat · Weaver of the Sedge',
+    lore: 'Russet-brown muskrats curving along a braided coiled-hemp mooring line amid swirling teal marsh eddies, cattail seedheads, glowing antique brass river lanterns, and warm crimson-amber sugar maples.',
   },
   'ti-hearts-k': {
-    character: 'Laurent Bouchard · Keeper of the Shallows',
-    lore: 'He knows every freshwater muskellunge drift and heron roost between Alexandria Bay and Wolfe Island’s southern bays, reading water depth solely by the shift from shale green to channel indigo.',
+    character: 'Northern River Otter · Keeper of the Eddies',
+    lore: 'Chestnut-brown otters curving in double-ended harmony along a braided hemp mooring rope, framed by swirling St. Lawrence teal eddies, weathered cedar dock pilings, glowing brass river lanterns, and crimson-amber sugar maples.',
   },
 
   // Clubs (Trèfle) — Shoals & Maple
@@ -711,12 +711,12 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
     lore: 'At dusk he walks the arched timber footbridges and cedar slips of Clayton’s granite islets, trimming brass oil wicks so late skiffs find the leeward channel safely.',
   },
   'ti-clubs-q': {
-    character: 'Solange Moreau · Steward of the Stone Turret',
-    lore: 'From a shingled verandah overhanging sheer pink granite, she keeps cedar shutters latched against autumn squalls while eastern white pines bend over the narrows.',
+    character: 'Canada Goose · Sovereign of the Bay',
+    lore: 'Stately Canada geese with crisp ivory cheek markings poised beside a carved aged-cedar skiff oar over calm river ripples, etched water lily pads, shoal granite, and warm amber-slate maple leaves.',
   },
   'ti-clubs-k': {
-    character: 'Gaspard Roy · Timber-Wright of Wellesley',
-    lore: 'With cedar mallets and iron pins he builds cribbed docks and peaked boathouse trusses engineered to hold square through fifty spring St. Lawrence ice breakups.',
+    character: 'Common Snapping Turtle · Sovereign of the Shallows',
+    lore: 'Stately armored olive-slate snapping turtles framed over mossy Canadian granite shallows, smooth river stones, copperplate lily pads, an aged cedar skiff oar, and warm amber-and-slate maple leaves.',
   },
 
   // Diamonds (Carreau) — Canadian Limestone & Martello
@@ -728,12 +728,12 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
     lore: 'He planes double-ended St. Lawrence skiffs and varnished mahogany runabouts whose balanced sheer tracks dead straight under hand-carved guide paddles without a rudder.',
   },
   'ti-diamonds-q': {
-    character: 'Delphine Vasseur · River Cartographer',
-    lore: 'Walking brass dividers from Tibbetts Point to Rock Island Light, she inks bathymetric soundings, rhumb lines, and hidden shoal contours onto matte cotton-rag charts.',
+    character: 'Lake Sturgeon · Ancient of the Channel',
+    lore: 'Armored St. Lawrence lake sturgeons with sculpted dorsal scutes and delicate barbels gliding past a weathered driftwood bar, Kingston limestone shoal stones, red and green buoys, ferry wake lines, and silver-crimson maples.',
   },
   'ti-diamonds-k': {
-    character: 'Armand Couture · Channel Master of Cape Vincent',
-    lore: 'Where the great lake narrows past Wolfe Island’s shoals, he commands mahogany launches and braided ferry hawsers—charting every fresh river bend by brass compass and lead line.',
+    character: 'Muskellunge · Apex of the St. Lawrence',
+    lore: 'Mottled slate-teal and antique-brass St. Lawrence muskellunge gliding across a weathered driftwood bar amid carved channel currents, Kingston limestone shoal stones, red and green navigation buoys, and silver-crimson maples.',
   },
 
   // ── Tarija · Baraja 48 (Bolivian Andes & Chapaco Textile Edition) ─────────
