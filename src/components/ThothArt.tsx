@@ -127,82 +127,82 @@ export const THOTH_COURT_PLATES: Record<string, { src: string; scaleClass?: stri
   'Wands-11': {
     src: wandsPrincessPlate,
     scaleClass: 'scale-[1.12]',
-    alt: 'Deco Princess of Wands — Cinder',
+    alt: 'Meridian Princess of Wands — Cinder',
   },
   'Wands-12': {
     src: wandsPrincePlate,
     scaleClass: 'scale-[1.12]',
-    alt: 'Deco Prince of Wands — Helios',
+    alt: 'Meridian Prince of Wands — Helios',
   },
   'Wands-13': {
     src: wandsQueenPlate,
     scaleClass: '',
-    alt: 'Deco Queen of Wands — Saffra',
+    alt: 'Meridian Queen of Wands — Saffra',
   },
   'Wands-14': {
     src: wandsKnightPlate,
     scaleClass: '',
-    alt: 'Deco Knight of Wands — Vaelor',
+    alt: 'Meridian Knight of Wands — Vaelor',
   },
   'Cups-11': {
     src: cupsPrincessPlate,
     scaleClass: 'scale-[1.11]',
-    alt: 'Deco Princess of Cups — Lirien',
+    alt: 'Meridian Princess of Cups — Lirien',
   },
   'Cups-12': {
     src: cupsPrincePlate,
     scaleClass: '',
-    alt: 'Deco Prince of Cups — Tidewright',
+    alt: 'Meridian Prince of Cups — Tidewright',
   },
   'Cups-13': {
     src: cupsQueenPlate,
     scaleClass: '',
-    alt: 'Deco Queen of Cups — Nerine',
+    alt: 'Meridian Queen of Cups — Nerine',
   },
   'Cups-14': {
     src: cupsKnightPlate,
     scaleClass: '',
-    alt: 'Deco Knight of Cups — Calder',
+    alt: 'Meridian Knight of Cups — Calder',
   },
   'Swords-11': {
     src: swordsPrincessPlate,
     scaleClass: '',
-    alt: 'Deco Princess of Swords — Vespera',
+    alt: 'Meridian Princess of Swords — Vespera',
   },
   'Swords-12': {
     src: swordsPrincePlate,
     scaleClass: '',
-    alt: 'Deco Prince of Swords — Zephyr',
+    alt: 'Meridian Prince of Swords — Zephyr',
   },
   'Swords-13': {
     src: swordsQueenPlate,
     scaleClass: '',
-    alt: 'Deco Queen of Swords — Clarity',
+    alt: 'Meridian Queen of Swords — Clarity',
   },
   'Swords-14': {
     src: swordsKnightPlate,
     scaleClass: '',
-    alt: 'Deco Knight of Swords — Aurex',
+    alt: 'Meridian Knight of Swords — Aurex',
   },
   'Disks-11': {
     src: disksPrincessPlate,
     scaleClass: '',
-    alt: 'Deco Princess of Disks — Ochre',
+    alt: 'Meridian Princess of Disks — Ochre',
   },
   'Disks-12': {
     src: disksPrincePlate,
     scaleClass: '',
-    alt: 'Deco Prince of Disks — Bramwell',
+    alt: 'Meridian Prince of Disks — Bramwell',
   },
   'Disks-13': {
     src: disksQueenPlate,
     scaleClass: '',
-    alt: 'Deco Queen of Disks — Terracina',
+    alt: 'Meridian Queen of Disks — Terracina',
   },
   'Disks-14': {
     src: disksKnightPlate,
     scaleClass: 'scale-[1.11]',
-    alt: 'Deco Knight of Disks — Garrick',
+    alt: 'Meridian Knight of Disks — Garrick',
   },
 };
 
@@ -210,22 +210,22 @@ export const THOTH_ACE_PLATES: Record<string, { src: string; scaleClass?: string
   Wands: {
     src: aceWandsPlate,
     scaleClass: '',
-    alt: 'Deco Ace of Wands — The Kiln of Mirrors',
+    alt: 'Meridian Ace of Wands — The Kiln of Mirrors',
   },
   Cups: {
     src: aceCupsPlate,
     scaleClass: '',
-    alt: 'Deco Ace of Cups — The Cistern of Indigo',
+    alt: 'Meridian Ace of Cups — The Cistern of Indigo',
   },
   Swords: {
     src: aceSwordsPlate,
     scaleClass: '',
-    alt: 'Deco Ace of Swords — The Draftsman’s Gale',
+    alt: 'Meridian Ace of Swords — The Draftsman’s Gale',
   },
   Disks: {
     src: aceDisksPlate,
     scaleClass: '',
-    alt: 'Deco Ace of Disks — The Mint of Angles',
+    alt: 'Meridian Ace of Disks — The Mint of Angles',
   },
 };
 
@@ -865,7 +865,7 @@ export const ThothIllustration: React.FC<ThothIllustrationProps> = ({
         <div className="relative h-full w-full overflow-hidden">
           <img
             src={heroPlate}
-            alt={`Deco Major Arcana ${rankValue}`}
+            alt={`Meridian Major Arcana ${rankValue}`}
             referrerPolicy="no-referrer"
             onError={() => setImgError(true)}
             className={`h-full w-full object-cover object-center ${

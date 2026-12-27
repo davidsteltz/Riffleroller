@@ -117,7 +117,7 @@ function resolvePreviewTarget(raw: string): ResolvedPreview | null {
       kind: 'bauta-majors',
       deckType: 'venetia',
       backId: 'venetia',
-      title: `${def.originLabel} — Major Arcana (0–IX)`,
+      title: `${def.originLabel} — Major Arcana (0–XXI)`,
       subtitle: '15th-century Italian Renaissance intaglio engraving & gilded fresco · Oxblood velvet, fresco-gold, verdigris bronze & Verona marble',
     };
   }
@@ -300,7 +300,7 @@ export const StudioCardPreview: React.FC<StudioCardPreviewProps> = ({
   const [sizeMode, setSizeMode] = useState<'studio' | 'table'>('studio');
   const [wilderVersion, setWilderVersion] = useState<'v2' | 'v1'>('v2');
   const [bautaLetterpress, setBautaLetterpress] = useState(true);
-  const [bautaBatchFilter, setBautaBatchFilter] = useState<'all' | 'batch2' | 'batch1'>('all');
+  const [bautaBatchFilter, setBautaBatchFilter] = useState<'all' | 'batch4' | 'batch3' | 'batch2' | 'batch1'>('all');
   const [focusedCardId, setFocusedCardId] = useState<string | null>(null);
   const [pipViewMode, setPipViewMode] = useState<'rank' | 'suit' | 'all'>('rank');
   const [selectedPipRank, setSelectedPipRank] = useState<number>(9);
@@ -465,7 +465,11 @@ export const StudioCardPreview: React.FC<StudioCardPreviewProps> = ({
       : null;
 
   const visibleBautaMajors =
-    bautaBatchFilter === 'batch2'
+    bautaBatchFilter === 'batch4'
+      ? BAUTA_MAJOR_PLATES.filter((c) => c.batch === 4)
+      : bautaBatchFilter === 'batch3'
+      ? BAUTA_MAJOR_PLATES.filter((c) => c.batch === 3)
+      : bautaBatchFilter === 'batch2'
       ? BAUTA_MAJOR_PLATES.filter((c) => c.batch === 2)
       : bautaBatchFilter === 'batch1'
       ? BAUTA_MAJOR_PLATES.filter((c) => c.batch === 1)
@@ -520,11 +524,15 @@ export const StudioCardPreview: React.FC<StudioCardPreviewProps> = ({
                 <DeckFullLabel deck="venetia" tier={CARD_BACKS.venetia.tier} />
                 {activeBautaFocus
                   ? ` — ${activeBautaFocus.caption}`
+                  : bautaBatchFilter === 'batch4'
+                  ? ' — Major Arcana Batch 4 (XVI–XXI)'
+                  : bautaBatchFilter === 'batch3'
+                  ? ' — Major Arcana Batch 3 (X–XV)'
                   : bautaBatchFilter === 'batch2'
                   ? ' — Major Arcana Batch 2 (III–VIII)'
                   : bautaBatchFilter === 'batch1'
                   ? ' — Major Arcana Batch 1 (0, I, II, IX)'
-                  : ' — Major Arcana (0–IX)'}
+                  : ' — Major Arcana (0–XXI)'}
               </>
             ) : activeFocusedCard ? (
               <>
@@ -719,7 +727,7 @@ export const StudioCardPreview: React.FC<StudioCardPreviewProps> = ({
             >
               {(
                 [
-                  { id: 'majors:venetia', label: 'Majors (0–IX)', active: resolved.kind === 'bauta-majors' },
+                  { id: 'majors:venetia', label: 'Majors (0–XXI)', active: resolved.kind === 'bauta-majors' },
                   { id: 'back:venetia', label: 'Lagoon & Mirror Back', active: resolved.kind === 'back' },
                 ] as const
               ).map((batch) => (
@@ -788,7 +796,7 @@ export const StudioCardPreview: React.FC<StudioCardPreviewProps> = ({
                 ? 'grid w-full grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4'
                 : visibleBautaMajors.length === 6
                 ? 'grid w-full max-w-5xl grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5'
-                : 'grid w-full max-w-6xl grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5'
+                : 'grid w-full max-w-5xl grid-cols-2 gap-4 sm:grid-cols-4 sm:gap-5'
             }
           >
             {visibleBautaMajors.map((anchor) => (
@@ -951,11 +959,13 @@ export const StudioCardPreview: React.FC<StudioCardPreviewProps> = ({
             <div
               role="group"
               aria-label="Filter Bauta Major Arcana batch"
-              className="inline-flex items-center rounded-lg border border-[#C89B54]/25 bg-[#191511]/90 p-1"
+              className="inline-flex max-w-full flex-wrap items-center justify-center rounded-lg border border-[#C89B54]/25 bg-[#191511]/90 p-1"
             >
               {(
                 [
-                  { id: 'all', label: 'All 10 (0–IX)' },
+                  { id: 'all', label: 'All 22 (0–XXI)' },
+                  { id: 'batch4', label: 'Batch 4 (XVI–XXI)' },
+                  { id: 'batch3', label: 'Batch 3 (X–XV)' },
                   { id: 'batch2', label: 'Batch 2 (III–VIII)' },
                   { id: 'batch1', label: 'Batch 1 (0, I, II, IX)' },
                 ] as const
@@ -982,7 +992,7 @@ export const StudioCardPreview: React.FC<StudioCardPreviewProps> = ({
             <div
               role="group"
               aria-label="Choose Bauta Major Arcana card"
-              className="inline-flex items-center rounded-lg border border-[#C89B54]/25 bg-[#191511]/90 p-1"
+              className="inline-flex max-w-full flex-wrap items-center justify-center rounded-lg border border-[#C89B54]/25 bg-[#191511]/90 p-1"
             >
               {BAUTA_MAJOR_PLATES.map((anchor) => (
                 <button

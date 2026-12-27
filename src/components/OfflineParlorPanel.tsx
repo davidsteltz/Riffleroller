@@ -265,6 +265,7 @@ export const OfflineParlorPanel: React.FC = () => {
                   <label
                     key={deckType}
                     data-testid={`offline-deck-option-${deckType}`}
+                    title={`${def.ariaLabel} — ${def.subtitle}`}
                     className={`flex cursor-pointer items-center justify-between gap-1.5 rounded border px-2 py-1 text-[11px] transition-colors ${
                       checked
                         ? 'border-[#C89B54]/60 bg-[#C89B54]/14 text-[#FAF7F0]'

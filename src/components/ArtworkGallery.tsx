@@ -163,8 +163,8 @@ const TAROT_DECK_ROOMS: ReadonlyArray<{
   subtitle: string;
   badge: string;
 }> = [
-  buildGalleryDeckRoom('tarot', 'Solar & Lunar'),
-  buildGalleryDeckRoom('thoth', 'Geometric Lithograph'),
+  buildGalleryDeckRoom('tarot', 'Solar & Lunar Woodblock'),
+  buildGalleryDeckRoom('thoth', 'Brass Meridian Drafting'),
 ];
 
 const CURATION_ROOMS: ReadonlyArray<{
@@ -361,22 +361,22 @@ const ALL_BACK_SPECIMENS: Array<{
     deckType: 'thoth',
     backId: 'thoth',
     title: 'Solar Lithograph',
-    subtitle: formatBackSpecimenSubtitle('thoth', 'Stepped Art Deco ziggurat dial & obsidian enamel'),
-    note: 'Balanced 180° rotationally symmetrical stepped Art Deco ziggurat meridian dial: crisp concentric brass rings, hairline engraved degree ticks, and tiny cardinal chevron notches in brushed antique gold and deep obsidian enamel around a recessed matte-black core seating the raised gold RR monogram.',
+    subtitle: formatBackSpecimenSubtitle('thoth', 'Stepped brass meridian dial & obsidian enamel'),
+    note: 'Balanced 180° rotationally symmetrical stepped brass meridian dial: crisp concentric brass rings, hairline engraved degree ticks, and tiny cardinal chevron notches in brushed antique gold and deep obsidian enamel around a recessed matte-black core seating the raised gold RR monogram.',
   },
   {
     deckType: 'thoth',
     backId: 'rose',
     title: 'Stained-Glass Rose',
     subtitle: formatBackSpecimenSubtitle('rose', 'Faceted tracery, block hatching & gold filigree'),
-    note: 'Gothic meets 1930s art-deco rose-window geometry pulling ruby-vermilion, royal lapis, sea-jade teal, and ochre directly from the four Ferriss (Deco) Aces—enriched with inner woodblock hatch shading and embossed pale white-gold foil filigree over deep ink-black stock.',
+    note: 'Gothic meets 1930s architectural rose-window geometry pulling ruby-vermilion, royal lapis, sea-jade teal, and ochre directly from the four Ferriss (Meridian) Aces—enriched with inner woodblock hatch shading and embossed pale white-gold foil filigree over deep ink-black stock.',
   },
   {
     deckType: 'thoth',
     backId: 'alchemical',
     title: 'Prismatic Hexagram',
-    subtitle: formatBackSpecimenSubtitle('alchemical', 'Sacred geometry, prism arcs & woven ribbons'),
-    note: 'Draws straight from Art and The Universe with mirrored mineral rainbow arcs, braided coral-and-jade infinity ribbons, interlocking hexagrams, cloud volutes, beaded gold-foil filigree, and hatched plum-aubergine prism facets.',
+    subtitle: formatBackSpecimenSubtitle('alchemical', 'Meridian geometry, prism arcs & woven ribbons'),
+    note: 'Draws straight from The Brass Meridian cycle with mirrored mineral rainbow arcs, braided coral-and-jade infinity ribbons, interlocking hexagrams, cloud volutes, beaded gold-foil filigree, and hatched plum-aubergine prism facets.',
   },
   {
     deckType: 'thoth',
@@ -389,21 +389,21 @@ const ALL_BACK_SPECIMENS: Array<{
     deckType: 'venetia',
     backId: 'venetia',
     title: 'Lagoon & Mirror',
-    subtitle: formatBackSpecimenSubtitle('venetia', 'Etched canal arches, Murano rosettes & oxblood drapes'),
-    note: 'Balanced 180-degree rotationally symmetrical copperplate-engraved and frescoed Venetian mystery plate framed by warm aged plaster cardstock and checkered marble corners: mirrored Gothic trefoil canal arches revealing a quiet hint of Adriatic dawn sky, mossy lagoon-verdigris scrollwork, velvet oxblood crimson theater curtains, four Murano millefiori glass rosettes, and an engraved antique-brass mercury-mirror bezel cradling the raised gold R seal.',
+    subtitle: formatBackSpecimenSubtitle('venetia', 'Etched 15th-century Venetian arches, Murano rosettes & oxblood drapes'),
+    note: 'Balanced 180-degree rotationally symmetrical 15th-century Venetian tarocchi plate framed by warm aged plaster cardstock and checkered marble corners: mirrored Gothic trefoil canal arches revealing a quiet hint of Adriatic dawn sky, mossy lagoon-verdigris scrollwork, velvet oxblood crimson theater curtains, four Murano millefiori glass rosettes, and an engraved antique-brass mercury-mirror bezel cradling the raised gold R seal.',
   },
   {
     deckType: 'grimm',
     backId: 'grimm',
     title: 'Blackthorn & Clasp',
-    subtitle: formatBackSpecimenSubtitle('grimm', '19th-century German woodcut engraving, sculpted iron clasp & platinum-gold filigree'),
-    note: 'Balanced 180-degree rotationally symmetrical classic Black Forest folklore plate rendered as crisp 19th-century German woodcut and steel-plate bookplate engraving with sparing antique watercolor washes on solid matte warm-ivory parchment cardstock: interlocking blackthorn and briar-rose branches dotted with deep oxblood wild roses and curled olive oak leaves, soaring ravens, slender spruce spires, crescent moons, hanging tallow-amber lanterns, death’s-head moths, antique iron skeleton keys, a faint etched layer of mysterious folklore and celestial watermark glyphs across the woodcut sky hatching, a sculpted forged-iron Gothic escutcheon lockplate with hammered brass corner rivets and strapwork clasps over a wood-ringed midnight-pine core, and a shimmering surface veil of platinum and gold threaded filigree.',
+    subtitle: formatBackSpecimenSubtitle('grimm', '19th-century manuscript folklore woodcut, sculpted iron clasp & platinum-gold filigree'),
+    note: 'Balanced 180-degree rotationally symmetrical 19th-century manuscript folklore plate rendered as crisp German woodcut and steel-plate bookplate engraving with sparing antique watercolor washes on solid matte warm-ivory parchment cardstock: interlocking blackthorn and briar-rose branches dotted with deep oxblood wild roses and curled olive oak leaves, soaring ravens, slender spruce spires, crescent moons, hanging tallow-amber lanterns, death’s-head moths, antique iron skeleton keys, a faint etched layer of folklore watermark marks across the woodcut sky hatching, a sculpted forged-iron Gothic escutcheon lockplate with hammered brass corner rivets and strapwork clasps over a wood-ringed midnight-pine core, and a shimmering surface veil of platinum and gold threaded filigree.',
   },
   {
     deckType: 'masorah',
     backId: 'masorah',
     title: 'Carpet & Seal',
-    subtitle: formatBackSpecimenSubtitle('masorah', 'Sephardic carpet-page geometry, pomegranates & silver seal on klaf vellum'),
+    subtitle: formatBackSpecimenSubtitle('masorah', 'Masoretic carpet-page craft, pomegranates & silver seal on klaf vellum'),
     note: 'Balanced 180-degree rotationally symmetrical illuminated manuscript carpet-page plate on warm klaf vellum ivory cardstock with halakhic safeguards (without sacred Divine Names or script characters): interlocking tekhelet lapis, pomegranate carmine, cedar-verdigris, and antique gold-leaf geometric star tessellation, four gilded split-pomegranate corner panels, abstract micrographic lacework borders, horseshoe arches with tagin-inspired finials, and a chased tarnished Torah silver bezel cradling a recessed lapis R seal.',
   },
 ];
@@ -704,7 +704,7 @@ const ALL_EMBLEM_SPECIMENS: Array<{
   // --- Tarot 78 ---
   {
     deckType: 'tarot',
-    group: 'Pastoral · Tarot 78',
+    group: 'Arcadian · Tarot 78',
     suit: 'Wands',
     label: 'Wands',
     detail: 'Flame-tipped hazel staff',
@@ -712,7 +712,7 @@ const ALL_EMBLEM_SPECIMENS: Array<{
   },
   {
     deckType: 'tarot',
-    group: 'Pastoral · Tarot 78',
+    group: 'Arcadian · Tarot 78',
     suit: 'Cups',
     label: 'Cups',
     detail: 'Engraved lunar goblet',
@@ -720,7 +720,7 @@ const ALL_EMBLEM_SPECIMENS: Array<{
   },
   {
     deckType: 'tarot',
-    group: 'Pastoral · Tarot 78',
+    group: 'Arcadian · Tarot 78',
     suit: 'Swords',
     label: 'Swords',
     detail: 'Cruciform celestial steel',
@@ -728,7 +728,7 @@ const ALL_EMBLEM_SPECIMENS: Array<{
   },
   {
     deckType: 'tarot',
-    group: 'Pastoral · Tarot 78',
+    group: 'Arcadian · Tarot 78',
     suit: 'Pentacles',
     label: 'Pentacles',
     detail: 'Emerald & gold disc',
@@ -736,7 +736,7 @@ const ALL_EMBLEM_SPECIMENS: Array<{
   },
   {
     deckType: 'thoth',
-    group: 'Deco · Tarot 78',
+    group: 'Meridian · Tarot 78',
     suit: 'Wands',
     label: 'Wands',
     detail: 'Stepped flame brazier & brass wings',
@@ -744,7 +744,7 @@ const ALL_EMBLEM_SPECIMENS: Array<{
   },
   {
     deckType: 'thoth',
-    group: 'Deco · Tarot 78',
+    group: 'Meridian · Tarot 78',
     suit: 'Cups',
     label: 'Cups',
     detail: 'Fluted lapis & brass chalice',
@@ -752,7 +752,7 @@ const ALL_EMBLEM_SPECIMENS: Array<{
   },
   {
     deckType: 'thoth',
-    group: 'Deco · Tarot 78',
+    group: 'Meridian · Tarot 78',
     suit: 'Swords',
     label: 'Swords',
     detail: 'Beveled gale blade & quillon',
@@ -760,7 +760,7 @@ const ALL_EMBLEM_SPECIMENS: Array<{
   },
   {
     deckType: 'thoth',
-    group: 'Deco · Tarot 78',
+    group: 'Meridian · Tarot 78',
     suit: 'Disks',
     label: 'Disks',
     detail: 'Milled plum & ziggurat coin',
@@ -791,13 +791,13 @@ function getSpanishCourtNote(card: PlayingCard): string {
       : 3;
   const pintaLabel =
     breaks === 0
-      ? 'uninterrupted border line (la pinta — zero breaks)'
+      ? 'uninterrupted border line (la pinta — unbroken)'
       : `interrupted border line (la pinta — ${breaks} ${breaks === 1 ? 'break' : 'breaks'})`;
   return `Individual Spanish · Baraja 48 portrait for ${card.name}. Notice the ${pintaLabel} marking the ${card.suit} suit at a glance during fanned play.`;
 }
 
 function getTarotCourtNote(card: PlayingCard): string {
-  return `Unique Pastoral · Tarot 78 Minor Arcana court plate for the ${card.name}, rendered on warm rag stock in matching woodcut ink alongside the celestial astrolabe minor suits.`;
+  return `Unique Arcadian · Tarot 78 Minor Arcana court plate for the ${card.name}, rendered on warm rag stock in matching woodcut ink alongside the celestial astrolabe minor suits.`;
 }
 
 /**
@@ -1241,26 +1241,26 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
       {
         deckType: 'tarot',
         index: 1,
-        caption: 'Pastoral · Tarot 78 · Unlisted Trump',
-        note: 'Esoteric astral-indigo jester inside brass astrolabe rings with pocket bell and sun-moon staff.',
+        caption: 'Arcadian · Tarot 78 · Unlisted Trump',
+        note: 'Arcadian astral-indigo jester inside brass astrolabe rings with pocket bell and sun-moon staff.',
       },
       {
         deckType: 'tarot',
         index: 2,
-        caption: 'Pastoral · Tarot 78 · Fallen Stars',
+        caption: 'Arcadian · Tarot 78 · Fallen Stars',
         note: 'Lunar harlequin kneeling beside a folded linen cloth to gather fallen five-pointed stars by lamplight.',
       },
       {
         deckType: 'thoth',
         index: 1,
-        caption: 'Deco · Tarot 78 · The Counterfeit Sun',
+        caption: 'Meridian · Tarot 78 · The Counterfeit Sun',
         note: 'A grinning sunburst cut directly from the Solar Lithograph back—twin bell-tipped rays and a pleated collar waking the card back itself to life.',
       },
       {
         deckType: 'thoth',
         index: 2,
-        caption: 'Deco · Tarot 78 · The Meridian Jester',
-        note: 'A constructivist Art-Deco harlequin built solely of diamond lozenges and chevrons, crowned by a radial sunburst ruff with a gleaming brass dot for an eye.',
+        caption: 'Meridian · Tarot 78 · The Meridian Jester',
+        note: 'A constructivist architectural harlequin built solely of diamond lozenges and chevrons, crowned by a radial sunburst ruff with a gleaming brass dot for an eye.',
       },
     ];
     const jokerSpecs = allJokerSpecs.filter(
@@ -1859,7 +1859,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         kind: 'card',
         id: card.id,
         card,
-        sectionLabel: 'Pastoral · Tarot 78 · Major Arcana',
+        sectionLabel: 'Arcadian · Tarot 78 · Major Arcana',
         caption: card.uprightMeaning ?? '',
         note: `Major Arcana ${card.arcanaNumeral} — ${
           LUNAR_MAJOR_INDICES.has(card.numericValue) ? 'lunar' : 'solar'
@@ -1876,7 +1876,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
           kind: 'card',
           id: card.id,
           card,
-          sectionLabel: `Pastoral · Tarot 78 · ${suit} Court`,
+          sectionLabel: `Arcadian · Tarot 78 · ${suit} Court`,
           caption: `${suit} Court`,
           note: getTarotCourtNote(card),
           ...withLore(card),
@@ -1889,9 +1889,9 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         kind: 'card',
         id: card.id,
         card,
-        sectionLabel: 'Pastoral · Tarot 78 · Minor Aces',
-        caption: 'Esoteric woodblock Ace plate',
-        note: `Hand-colored woodblock Ace of ${suit} rendered in the 17th-century esoteric engraving tradition of the Pastoral · Tarot 78 edition.`,
+        sectionLabel: 'Arcadian · Tarot 78 · Minor Aces',
+        caption: 'Woodblock Ace plate',
+        note: `Hand-colored woodblock Ace of ${suit} rendered in the Arcadian woodcut tradition of Virgil · Arcadian, Tarot 78 on warm rag paper.`,
         ...withLore(card),
       };
     });
@@ -1904,7 +1904,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
           kind: 'card',
           id: card.id,
           card,
-          sectionLabel: `Pastoral · Tarot 78 · ${suit}`,
+          sectionLabel: `Arcadian · Tarot 78 · ${suit}`,
           caption: `Minor Arcana · ${suit}`,
           note: `Engraved ${suit} pip plate rendered on unified rag paper with beveled vector shading and astrolabe watermark.`,
           ...withLore(card),
@@ -1917,9 +1917,9 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         kind: 'card',
         id: card.id,
         card,
-        sectionLabel: 'Deco · Tarot 78 · Major Arcana',
+        sectionLabel: 'Meridian · Tarot 78 · Major Arcana',
         caption: `${card.arcanaNumeral} · ${card.name}`,
-        note: `Art-deco geometric lithograph trump from The Brass Meridian cycle with antique-brass double-hairline framing and esoteric margin glyph.`,
+        note: `Architectural meridian trump from The Brass Meridian cycle with hairline antique-brass framing and margin astrolabe mark.`,
         ...withLore(card),
       }));
 
@@ -1932,7 +1932,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
           kind: 'card',
           id: card.id,
           card,
-          sectionLabel: `Deco · Tarot 78 · ${suit} Court`,
+          sectionLabel: `Meridian · Tarot 78 · ${suit} Court`,
           caption: `${suit} Court`,
           note: `Sculpted modernist court plate for the ${card.name} featuring crisp elemental iconography and weathered jewel pigments.`,
           ...withLore(card),
@@ -1945,9 +1945,9 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         kind: 'card',
         id: card.id,
         card,
-        sectionLabel: 'Deco · Tarot 78 · Minor Aces',
-        caption: 'Monumental geometric Ace',
-        note: `Architectural lithograph Ace of ${suit} framed on warm ivory cardstock with antique-brass double hairlines.`,
+        sectionLabel: 'Meridian · Tarot 78 · Minor Aces',
+        caption: 'Monumental drafting Ace',
+        note: `Architectural meridian Ace of ${suit} framed on warm ivory cardstock with antique-brass double hairlines.`,
         ...withLore(card),
       };
     });
@@ -1960,9 +1960,9 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
           kind: 'card',
           id: card.id,
           card,
-          sectionLabel: `Deco · Tarot 78 · ${suit}`,
+          sectionLabel: `Meridian · Tarot 78 · ${suit}`,
           caption: card.esotericTitle ? `${card.esotericTitle} · ${suit}` : `Minor Arcana · ${suit}`,
-          note: `Rhythmic geometric ${suit} pip plate paired with its traditional terse title (${card.esotericTitle ?? 'Root'}) in parlor serif typography.`,
+          note: `Rhythmic drafted ${suit} pip plate paired with its traditional terse title (${card.esotericTitle ?? 'Root'}) in parlor serif typography.`,
           ...withLore(card),
         })),
     }));
@@ -2005,7 +2005,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         card: findTarot('Major Arcana', 'XIX'),
         sectionLabel: 'Featured Specimen',
         caption: 'XIX · The Sun',
-        note: 'Solar woodcut trump from Pastoral · Tarot 78.',
+        note: 'Solar woodcut trump from Arcadian · Tarot 78.',
         ...withLore(findTarot('Major Arcana', 'XIX')),
       },
     ];
@@ -2780,7 +2780,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                         Tarot Hall
                       </h3>
                       <p className="text-xs sm:text-[13.5px] leading-relaxed text-[#C4BAA8]">
-                        Two complete 78-card woodblock and art-deco lithograph suites—{getDeckDefinition('tarot').label} (Pastoral) and {getDeckDefinition('thoth').label} (Deco)—with all 44 Major Arcana plates and 32 courts.
+                        Two complete 78-card Arcadian woodblock and architectural meridian suites—{getDeckDefinition('tarot').label} (Arcadian) and {getDeckDefinition('thoth').label} (Meridian)—with all 44 Major Arcana plates and 32 courts.
                       </p>
                       <p className="font-mono text-[11px] tracking-[0.04em] text-[#9E9484] tabular-nums">
                         2 editions · 156 unique faces · 44 Major Arcana
@@ -4420,7 +4420,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         </section>
         )}
 
-        {/* WING III · ROOM A: Pastoral · Tarot 78 */}
+        {/* WING III · ROOM A: Arcadian · Tarot 78 */}
         {activeWing === 'tarot' && activeTarotDeck === 'tarot' && (
         <section className="pb-16">
           <SectionHeader
@@ -4429,7 +4429,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
             deckType="tarot"
             cycleTitle={DECK_LORE_META.tarot.cycleTitle}
             meta="22 Major Arcana plates · 16 unique courts · 4 woodblock Aces · 36 minor pips · Astral Indigo"
-            description="Twenty-two individual woodblock plates compose the Major Arcana across balanced solar and lunar border editions. Beneath them sit sixteen unique Minor Arcana court characters, four woodblock Aces, and thirty-six engraved minor pip cards framed over celestial astrolabe watermarks, paired with the Astral Indigo back."
+            description="Twenty-two individual woodblock plates inspired by Virgil’s Eclogues compose the Major Arcana across balanced solar and lunar border editions. Beneath them sit sixteen unique Minor Arcana court characters, four woodblock Aces, and thirty-six engraved minor pip cards framed over celestial astrolabe watermarks, paired with the Astral Indigo back."
           />
 
           <div className="mt-10 border-t border-[#FAF5E8]/12 pt-7">
@@ -4489,7 +4489,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
 
           <div className="mt-16 space-y-12">
             <h3 className="font-display text-lg font-medium text-[#EFE6D2]">
-              The Pastoral Court — Sixteen Unique Figures
+              The Arcadian Court — Sixteen Unique Figures
             </h3>
             <div className="space-y-10">
               {archive.tarotCourtsBySuit.map((group) => (
@@ -4596,7 +4596,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         </section>
         )}
 
-        {/* WING III · ROOM B: Deco · Tarot 78 */}
+        {/* WING III · ROOM B: Meridian · Tarot 78 */}
         {activeWing === 'tarot' && activeTarotDeck === 'thoth' && (
         <section className="pb-16">
           <SectionHeader
@@ -4605,7 +4605,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
             deckType="thoth"
             cycleTitle={DECK_LORE_META.thoth.cycleTitle}
             meta="22 original Majors · 16 courts (Princess–Knight) · 4 Aces · 36 titled pips · Solar Lithograph"
-            description="An original art-deco Tarot 78 edition cast in art-deco geometric lithography from the same Riffleroller pressroom—warm ivory cardstock, double-hairline antique brass rules, weathered jewel pigments, and a 180° symmetrical Solar Lithograph back."
+            description="An original Tarot 78 edition cast in architectural meridian drafting from the same Riffleroller pressroom—warm ivory cardstock, fine hairline antique-brass rules, weathered jewel pigments, and a 180° symmetrical Solar Lithograph back."
           />
 
           <div className="mt-10 border-t border-[#FAF5E8]/12 pt-7">
@@ -4722,7 +4722,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                   onInspect={(it) => openInspect(it)}
                   plateNumber={`TH · A${idx + 1}`}
                   title={item.kind === 'card' ? item.card.name : ''}
-                  subtitle="Lithograph Ace"
+                  subtitle="Meridian Ace"
                 />
               ))}
             </div>
@@ -4734,7 +4734,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                 aria-expanded={showAllThothMinor}
                 className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-[#C89B54]/45 bg-[#C89B54]/10 px-5 py-2 text-xs sm:text-sm font-medium text-[#F3D89A] hover:bg-[#C89B54]/20 transition-colors"
               >
-                {showAllThothMinor ? 'Hide Deco Minor Pips' : 'Show All 40 Deco Pips'}
+                {showAllThothMinor ? 'Hide Meridian Minor Pips' : 'Show All 40 Meridian Pips'}
               </button>
               {showAllThothMinor && (
                 <div className="mt-10 space-y-12">
@@ -4759,7 +4759,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                             }
                             title={item.kind === 'card' ? item.card.name : ''}
                             subtitle={item.kind === 'card' ? item.card.esotericTitle : undefined}
-                            inspectLabel={item.kind === 'card' ? `Inspect ${item.card.name} (Deco minor grid)` : undefined}
+                            inspectLabel={item.kind === 'card' ? `Inspect ${item.card.name} (Meridian minor grid)` : undefined}
                             compact
                           />
                         ))}
@@ -4782,7 +4782,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
             title="Curator’s Walks"
             cycleTitle="Four Thematic Rooms Across All Editions"
             meta="4 cross-edition walks · 24 featured plates"
-            description="Step outside any single deck to follow recurring obsessions across Lyon (French), Victoria (Victorian), Majo (Spanish), Virgil (Pastoral), and Ferriss (Deco)—eyes that return your gaze, unmapped doors, uncollected debts, and the wild keepers after closing."
+            description="Step outside any single deck to follow recurring obsessions across Lyon (French), Victoria (Victorian), Majo (Spanish), Virgil (Arcadian), and Ferriss (Meridian)—eyes that return your gaze, unmapped doors, uncollected debts, and the wild keepers after closing."
           />
 
           <div className="mt-8 space-y-6">
@@ -4872,7 +4872,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
             title="Parlor Ledger & Marked Hands"
             cycleTitle="Shared Debts, Vows & Curated Sequences"
             meta="78 ties across all editions · 5 Marked Hands"
-            description="Every court figure across Lyon (French · Standard 52), Majo (Spanish · Baraja 48), Virgil (Pastoral · Tarot 78), Ferriss (Deco · Tarot 78), and Victoria (Victorian · Euchre 24) carries quiet business with others at the table. Trace their mutual ties across the watchmaker’s ledger, open the interactive Constellation thread map, or flip through curated Marked Hands beat by beat."
+            description="Every court figure across Lyon (French · Standard 52), Majo (Spanish · Baraja 48), Virgil (Arcadian · Tarot 78), Ferriss (Meridian · Tarot 78), and Victoria (Victorian · Euchre 24) carries quiet business with others at the table. Trace their mutual ties across the watchmaker’s ledger, open the interactive Constellation thread map, or flip through curated Marked Hands beat by beat."
           />
 
           <ParlorLedgerSection

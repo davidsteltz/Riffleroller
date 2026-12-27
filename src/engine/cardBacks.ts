@@ -145,7 +145,7 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
     deckOrigin: 'encore',
     originLabel: buildOriginLabel('encore', 'Signature Edition'),
     tier: 'Signature Edition',
-    subtitle: '180° symmetrical Korean royal najeonchilgi lacquerware & astronomical artifact: mineral-painted dancheong giwa eaves, carved changhoji lattice with mother-of-pearl clouds, woven maedeup silk tassels, flowing Eunhasu celestial river & constellations, engraved twin swords behind pearl peony-hibiscus crests, ceremonial gilt-bronze mirror seal & subtle iridescent hairline occult-glamour foil marks',
+    subtitle: '180° symmetrical Korean royal najeonchilgi lacquerware & astronomical artifact: mineral-painted dancheong giwa eaves, carved changhoji lattice with mother-of-pearl clouds, woven maedeup silk tassels, flowing Eunhasu celestial river & constellations, engraved twin swords behind pearl peony-hibiscus crests, ceremonial gilt-bronze mirror seal & subtle iridescent hairline foil marks',
     swatchHex: '#130B2B',
   },
 
@@ -265,7 +265,7 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
     deckOrigin: 'tarot',
     originLabel: buildOriginLabel('tarot', 'House Edition'),
     tier: 'House Edition',
-    subtitle: '180° symmetrical celestial indigo starfield, pierced brass astrolabe bezel & raised gold R',
+    subtitle: '180° symmetrical Arcadian indigo starfield, pierced brass astrolabe bezel & raised gold R',
     swatchHex: '#081A38',
   },
   armillary: {
@@ -297,7 +297,7 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
     deckOrigin: 'thoth',
     originLabel: buildOriginLabel('thoth', 'Signature Edition'),
     tier: 'Signature Edition',
-    subtitle: '180° symmetrical stepped Art Deco ziggurat dial, brass meridian rings & obsidian chevrons',
+    subtitle: '180° symmetrical stepped brass meridian dial, architectural ziggurat rings & obsidian chevrons',
     swatchHex: '#0B0C0E',
   },
   rose: {
@@ -317,7 +317,7 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
     deckOrigin: 'thoth',
     originLabel: buildOriginLabel('thoth', 'Alternate Plate'),
     tier: 'Alternate Plate',
-    subtitle: 'Abstract hexagrams, mineral prism arcs, braided ribbons & alchemical glyphs on plum',
+    subtitle: 'Meridian hexagrams, mineral prism arcs, braided ribbons & elemental marks on plum',
     swatchHex: '#271A31',
   },
   ziggurat: {
@@ -327,7 +327,7 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
     deckOrigin: 'thoth',
     originLabel: buildOriginLabel('thoth', 'Alternate Plate'),
     tier: 'Alternate Plate',
-    subtitle: 'Mirrored five-tier ziggurat temples, laurels, Escher colonnades & coded ticks',
+    subtitle: 'Mirrored five-tier ziggurat temples, laurels, colonnades & fine degree ticks',
     swatchHex: '#232F2D',
   },
   venetia: {
@@ -337,7 +337,7 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
     deckOrigin: 'venetia',
     originLabel: buildOriginLabel('venetia', 'Signature Edition'),
     tier: 'Signature Edition',
-    subtitle: '180° symmetrical Gothic canal arches, Murano millefiori rosettes, velvet oxblood drapes & mercury bezel on aged plaster',
+    subtitle: '180° symmetrical 15th-century Venetian canal arches, Murano millefiori rosettes, oxblood velvet drapes & mercury bezel on aged plaster',
     swatchHex: '#4F171A',
   },
   grimm: {
@@ -347,7 +347,7 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
     deckOrigin: 'grimm',
     originLabel: buildOriginLabel('grimm', 'Signature Edition'),
     tier: 'Signature Edition',
-    subtitle: '180° symmetrical 19th-century German woodcut engraving of blackthorn arches, oxblood roses, ravens, lanterns, moths, skeleton keys, faint sky glyphs, sculpted Gothic iron clasp & shimmering platinum-gold filigree',
+    subtitle: '180° symmetrical 19th-century manuscript folklore woodcut of blackthorn arches, oxblood roses, ravens, lanterns, moths, skeleton keys, sculpted Gothic iron clasp & platinum-gold filigree',
     swatchHex: '#172621',
   },
   masorah: {
@@ -357,7 +357,7 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
     deckOrigin: 'masorah',
     originLabel: buildOriginLabel('masorah', 'Signature Edition'),
     tier: 'Signature Edition',
-    subtitle: '180° symmetrical Sephardic carpet-page geometry, split pomegranates, micrographic lace & chased silver seal on klaf vellum',
+    subtitle: '180° symmetrical Masoretic carpet-page craft, split pomegranates, micrographic lace & chased silver seal on klaf vellum',
     swatchHex: '#122A56',
   },
 };

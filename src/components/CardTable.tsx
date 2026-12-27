@@ -1380,7 +1380,7 @@ export const CardTable: React.FC<CardTableProps> = ({
     [onLogEvent, stopAnimation]
   );
 
-  /** Switch between French (Standard 52), Spanish (Baraja 48), Pastoral (Tarot 78), Deco (Tarot 78), Victorian (Euchre 24) */
+  /** Switch between French (Standard 52), Spanish (Baraja 48), Arcadian (Tarot 78), Meridian (Tarot 78), Victorian (Euchre 24) */
   const handleSelectDeck = useCallback(
     (nextType: DeckType) => {
       stopAnimation();

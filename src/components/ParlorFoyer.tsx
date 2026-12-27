@@ -85,7 +85,7 @@ const TABLE_DOORWAYS: TableDoorway[] = [
     title: 'Card Table',
     subtitle: 'Tarot, Golf, Euchre & Truco',
     shortDescription: 'Custom-cut parlor decks for Tarot, Golf, Euchre, and Truco.',
-    fullDescription: `Shuffle edition parlor decks, cast ${getDeckDefinition('tarot').label} (Pastoral) or ${getDeckDefinition('thoth').label} (Deco) Tarot spreads, or play solo and live 9-Card Golf, Euchre, and Truco on green baize.`,
+    fullDescription: `Shuffle edition parlor decks, arrange ${getDeckDefinition('tarot').label} (${getDeckDefinition('tarot').originName}) or ${getDeckDefinition('thoth').label} (${getDeckDefinition('thoth').originName}) Tarot 78 spreads, or play solo and live 9-Card Golf, Euchre, and Truco on green baize.`,
     actionLabel: 'Take a Seat',
     shortcut: '1',
     subLinks: [

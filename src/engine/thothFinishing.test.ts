@@ -9,7 +9,7 @@ import {
   getThothFoilConfig,
 } from './thothFinishing';
 
-test('getThothFoilConfig returns valid unified finishing parameters across all 78 Deco cards', () => {
+test('getThothFoilConfig returns valid unified finishing parameters across all 78 Meridian cards', () => {
   const deck = createDeck('thoth');
   assert.equal(deck.length, 78);
 

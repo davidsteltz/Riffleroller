@@ -70,7 +70,7 @@ export const DECK_LORE_META: Record<
     },
   },
   venetia: {
-    cycleTitle: 'Venetia · Candlelit Lagoon Mystery',
+    cycleTitle: 'Venetia · 15th-Century Venetian Tarocchi',
     suitSubtitles: {
       Spades: 'Mask, Shadow & Iron',
       Hearts: 'Curtain, Wax & Clue',
@@ -97,7 +97,7 @@ export const DECK_LORE_META: Record<
     },
   },
   masorah: {
-    cycleTitle: 'Masorah · Illuminated Klaf & Carpet Page',
+    cycleTitle: 'Masorah · Carpet-Page & Klaf Craft',
     suitSubtitles: {
       Spades: 'Parchment, Ink & Crown',
       Hearts: 'Menorah, Pomegranate & Light',
@@ -115,7 +115,7 @@ export const DECK_LORE_META: Record<
     },
   },
   grimm: {
-    cycleTitle: 'Grimm · Black Forest Woodcut',
+    cycleTitle: 'Folklore · Black Forest Woodcut & Manuscript',
     suitSubtitles: {
       Spades: 'Iron & Thorns',
       Hearts: 'Oxblood & Tallow',
@@ -491,7 +491,7 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
 
   // ── Thoth 78 · The Brass Meridian ────────────────────────────────────────
   // Major Arcana — The Diagonal Axis
-  'thoth-major-0': { character: 'The Solar Wanderer', lore: 'He stepped through the zero ring carrying nothing heavier than a chalk plumb and an unlit prism.' },
+  'thoth-major-0': { character: 'The Solar Wanderer', lore: 'He stepped through the open ring carrying nothing heavier than a chalk plumb and an unlit prism.' },
   'thoth-major-1': { character: 'The Wire-Turner', lore: 'With four brass tuning rods and a mirror tilted against noon, he taught silence to keep beat.' },
   'thoth-major-2': { character: 'Keeper of the Loom', lore: 'Behind the lapis curtain she weaves yesterday’s margin notes directly into tomorrow’s warp.' },
   'thoth-major-3': { character: 'The Orchard Architect', lore: 'Every terraced wall she laid doubles as a sundial that ripens figs out of season.' },

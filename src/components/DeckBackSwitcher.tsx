@@ -488,6 +488,7 @@ export const DeckBackSwitcherDrawer: React.FC<DeckBackSwitcherDrawerProps> = ({
                                 aria-disabled={disabled}
                                 aria-pressed={isSelected}
                                 data-testid={`deck-option-${opt.deck.id}`}
+                                title={`${opt.deck.ariaLabel} — ${opt.deck.subtitle}`}
                                 onClick={() => handleDeckClick(opt.deck.id, opt.playable)}
                                 className={`flex w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54] ${
                                   isSelected

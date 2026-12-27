@@ -76,7 +76,7 @@ test('Euchre 24 (Victoria & Barkeater) folio adapts cleanly to 24-card deck (9-A
   }
 });
 
-test('Tarot 78 (Pastoral & Deco) folio groups Back -> Major Arcana -> Aces -> Courts -> Jokers -> Pips', () => {
+test('Tarot 78 (Arcadian & Meridian) folio groups Back -> Major Arcana -> Aces -> Courts -> Jokers -> Pips', () => {
   for (const deckType of ['tarot', 'thoth'] as const) {
     const items = buildCanonicalFolioItems(deckType, CARD_BACKS[deckType]);
     const chips = getFolioGroupChips(items);

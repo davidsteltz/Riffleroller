@@ -1161,7 +1161,7 @@ export const MARKED_HANDS: readonly MarkedHand[] = [
     id: 'hand-tarot-observatory',
     deckType: 'tarot',
     title: 'After the Observatory Dome',
-    subtitle: 'Pastoral · Tarot 78 · Four-Card Night Spread',
+    subtitle: 'Arcadian · Tarot 78 · Four-Card Night Spread',
     epigraph: 'Once the copper dome split, the back bar had the clearest view of the bay.',
     beats: [
       {

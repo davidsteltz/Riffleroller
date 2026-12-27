@@ -1065,7 +1065,7 @@ test('Locked 18-deck persona roster enforces canonical names, ASCII slugs, Hebre
     standard: { label: 'Lyon', slug: 'lyon', originName: 'French', formatSubtitle: 'Standard 52', editionTier: 'House Edition' },
     spanish: { label: 'Majo', slug: 'majo', originName: 'Spanish', formatSubtitle: 'Baraja 48', editionTier: 'House Edition' },
     euchre: { label: 'Victoria', slug: 'victoria', originName: 'Victorian', formatSubtitle: 'Euchre 24', editionTier: 'House Edition' },
-    tarot: { label: 'Virgil', slug: 'virgil', originName: 'Pastoral', formatSubtitle: 'Tarot 78', editionTier: 'House Edition' },
+    tarot: { label: 'Virgil', slug: 'virgil', originName: 'Arcadian', formatSubtitle: 'Tarot 78', editionTier: 'House Edition' },
     wonderland: { label: 'Carroll', slug: 'carroll', originName: 'Wonderland', formatSubtitle: 'Standard 52', editionTier: 'Signature Edition' },
     edo: { label: 'Kōrin', slug: 'korin', originName: 'Edo', formatSubtitle: 'Standard 52', editionTier: 'Signature Edition' },
     cimarron: { label: 'Cimarron', slug: 'cimarron', originName: 'Cimarron', formatSubtitle: 'Standard 52', editionTier: 'Signature Edition' },
@@ -1077,9 +1077,9 @@ test('Locked 18-deck persona roster enforces canonical names, ASCII slugs, Hebre
     adirondack: { label: 'Barkeater', slug: 'barkeater', originName: 'Adirondack', formatSubtitle: 'Euchre 24', editionTier: 'Signature Edition' },
     providence: { label: 'Looff', slug: 'looff', originName: 'Providence', formatSubtitle: 'Euchre 24', editionTier: 'Signature Edition' },
     venetia: { label: 'Bauta', slug: 'bauta', originName: 'Venetia', formatSubtitle: 'Tarot 78', editionTier: 'Signature Edition' },
-    grimm: { label: 'Grimm', slug: 'grimm', originName: 'Grimm', formatSubtitle: 'Tarot 78', editionTier: 'Signature Edition' },
+    grimm: { label: 'Grimm', slug: 'grimm', originName: 'Folklore', formatSubtitle: 'Tarot 78', editionTier: 'Signature Edition' },
     masorah: { label: 'דוד', slug: 'david', originName: 'Masorah', formatSubtitle: 'Tarot 78', editionTier: 'Signature Edition' },
-    thoth: { label: 'Ferriss', slug: 'ferriss', originName: 'Deco', formatSubtitle: 'Tarot 78', editionTier: 'Signature Edition' },
+    thoth: { label: 'Ferriss', slug: 'ferriss', originName: 'Meridian', formatSubtitle: 'Tarot 78', editionTier: 'Signature Edition' },
   };
 
   assert.equal(Object.keys(expectedRoster).length, 18);
@@ -1123,6 +1123,42 @@ test('Locked 18-deck persona roster enforces canonical names, ASCII slugs, Hebre
       back.originLabel.startsWith(owner.fullLabel),
       `Card back ${back.id} originLabel "${back.originLabel}" should derive from "${owner.fullLabel}"`
     );
+  }
+});
+
+test('Tarot 78 decks share aligned world-and-tradition subtitles and grounded printshop lore', async () => {
+  const { getDeckDefinition } = await import('./decks');
+  const { CARD_BACK_LIST } = await import('./cardBacks');
+  const { DECK_LORE_META } = await import('../data/lore');
+
+  const tarotIds = ['tarot', 'thoth', 'venetia', 'grimm', 'masorah'] as const;
+  const expectedPairs: Record<(typeof tarotIds)[number], { label: string; originName: string; slug: string }> = {
+    tarot: { label: 'Virgil', originName: 'Arcadian', slug: 'virgil' },
+    thoth: { label: 'Ferriss', originName: 'Meridian', slug: 'ferriss' },
+    venetia: { label: 'Bauta', originName: 'Venetia', slug: 'bauta' },
+    grimm: { label: 'Grimm', originName: 'Folklore', slug: 'grimm' },
+    masorah: { label: 'דוד', originName: 'Masorah', slug: 'david' },
+  };
+
+  const forbidden = /\b(esoteric|occult|horoscope|fortune-telling|geometric lithograph|flawless)\b/i;
+
+  for (const id of tarotIds) {
+    const def = getDeckDefinition(id);
+    const exp = expectedPairs[id];
+    assert.equal(def.label, exp.label);
+    assert.equal(def.originName, exp.originName);
+    assert.equal(def.slug, exp.slug);
+    assert.equal(def.formatSubtitle, 'Tarot 78');
+    assert.ok(!forbidden.test(def.subtitle), `Unexpected forbidden phrasing in ${id} subtitle: ${def.subtitle}`);
+    assert.ok(!forbidden.test(def.fullLabel), `Unexpected forbidden phrasing in ${id} fullLabel: ${def.fullLabel}`);
+
+    const meta = DECK_LORE_META[id];
+    assert.ok(meta.cycleTitle.length > 0);
+    assert.ok(!forbidden.test(meta.cycleTitle), `Unexpected forbidden phrasing in ${id} cycleTitle: ${meta.cycleTitle}`);
+  }
+
+  for (const back of CARD_BACK_LIST) {
+    assert.ok(!forbidden.test(back.subtitle), `Unexpected forbidden phrasing in back ${back.id}: ${back.subtitle}`);
   }
 });
 

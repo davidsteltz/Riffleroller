@@ -9,12 +9,24 @@ import bautaLoversArt from '../assets/images/bauta_major_06_lovers_1798392544776
 import bautaChariotArt from '../assets/images/bauta_major_07_chariot_1798392543809.jpg';
 import bautaStrengthArt from '../assets/images/bauta_major_08_strength_1798392545102.jpg';
 import bautaHermitArt from '../assets/images/bauta_major_09_hermit_1798390494400.jpg';
+import bautaWheelArt from '../assets/images/bauta_major_10_wheel_1798406021724.jpg';
+import bautaJusticeArt from '../assets/images/bauta_major_11_justice_1798406022000.jpg';
+import bautaHangedManArt from '../assets/images/bauta_major_12_hanged_man_1798406022675.jpg';
+import bautaDeathArt from '../assets/images/bauta_major_13_death_clean_1798406077339.jpg';
+import bautaTemperanceArt from '../assets/images/bauta_major_14_temperance_1798406026002.jpg';
+import bautaDevilArt from '../assets/images/bauta_major_15_devil_1798406024726.jpg';
+import bautaTowerArt from '../assets/images/bauta_major_16_tower_1798406602460.jpg';
+import bautaStarArt from '../assets/images/bauta_major_17_star_1798406605400.jpg';
+import bautaMoonArt from '../assets/images/bauta_major_18_moon_1798406604514.jpg';
+import bautaSunArt from '../assets/images/bauta_major_19_sun_1798406606962.jpg';
+import bautaJudgementArt from '../assets/images/bauta_major_20_judgement_1798406608410.jpg';
+import bautaWorldArt from '../assets/images/bauta_major_21_world_1798406607587.jpg';
 import { useOfflineParlor } from '../engine/offlineParlor';
 import { OfflineFallbackPlate } from './OfflineFallbackPlate';
 
 export interface BautaAnchorCardSpec {
   id: string;
-  batch: 1 | 2;
+  batch: 1 | 2 | 3 | 4;
   numeral: string;
   title: string;
   caption: string;
@@ -38,6 +50,8 @@ export interface BautaAnchorCardSpec {
   healMode: 'sky' | 'magician-arch' | 'hermit-sky' | 'extend-bottom-floor' | 'none';
   /** Optional vertical lift in source px (848×1264) to give foreground relics clearance above the bottom ribbon */
   artLiftPx?: number;
+  /** Optional source floor row Y (defaults to 1136) for extending lower stone/marble paving cleanly */
+  floorSourceY?: number;
 }
 
 export const BAUTA_MAJOR_PLATES: ReadonlyArray<BautaAnchorCardSpec> = [
@@ -182,6 +196,128 @@ export const BAUTA_MAJOR_PLATES: ReadonlyArray<BautaAnchorCardSpec> = [
     },
     healMode: 'hermit-sky',
   },
+  {
+    id: 'bauta-major-10',
+    batch: 3,
+    numeral: 'X',
+    title: 'WHEEL OF FORTUNE',
+    caption: 'X — Wheel of Fortune',
+    src: bautaWheelArt,
+    artBounds: { left: 76, right: 772, top: 103, bottom: 1190 },
+    healMode: 'none',
+  },
+  {
+    id: 'bauta-major-11',
+    batch: 3,
+    numeral: 'XI',
+    title: 'JUSTICE',
+    caption: 'XI — Justice',
+    src: bautaJusticeArt,
+    artBounds: { left: 76, right: 772, top: 103, bottom: 1190 },
+    healMode: 'none',
+  },
+  {
+    id: 'bauta-major-12',
+    batch: 3,
+    numeral: 'XII',
+    title: 'THE HANGED MAN',
+    caption: 'XII — The Hanged Man',
+    src: bautaHangedManArt,
+    artBounds: { left: 76, right: 772, top: 103, bottom: 1190 },
+    healMode: 'none',
+  },
+  {
+    id: 'bauta-major-13',
+    batch: 3,
+    numeral: 'XIII',
+    title: 'DEATH',
+    caption: 'XIII — Death',
+    src: bautaDeathArt,
+    artBounds: { left: 76, right: 772, top: 103, bottom: 1190 },
+    healMode: 'none',
+  },
+  {
+    id: 'bauta-major-14',
+    batch: 3,
+    numeral: 'XIV',
+    title: 'TEMPERANCE',
+    caption: 'XIV — Temperance',
+    src: bautaTemperanceArt,
+    artBounds: { left: 76, right: 772, top: 103, bottom: 1190 },
+    healMode: 'extend-bottom-floor',
+    artLiftPx: 44,
+    floorSourceY: 1178,
+  },
+  {
+    id: 'bauta-major-15',
+    batch: 3,
+    numeral: 'XV',
+    title: 'THE DEVIL',
+    caption: 'XV — The Devil',
+    src: bautaDevilArt,
+    artBounds: { left: 76, right: 772, top: 48, bottom: 1190 },
+    healMode: 'none',
+  },
+  {
+    id: 'bauta-major-16',
+    batch: 4,
+    numeral: 'XVI',
+    title: 'THE TOWER',
+    caption: 'XVI — The Tower',
+    src: bautaTowerArt,
+    artBounds: { left: 76, right: 772, top: 103, bottom: 1190 },
+    healMode: 'none',
+  },
+  {
+    id: 'bauta-major-17',
+    batch: 4,
+    numeral: 'XVII',
+    title: 'THE STAR',
+    caption: 'XVII — The Star',
+    src: bautaStarArt,
+    artBounds: { left: 76, right: 772, top: 103, bottom: 1190 },
+    healMode: 'none',
+  },
+  {
+    id: 'bauta-major-18',
+    batch: 4,
+    numeral: 'XVIII',
+    title: 'THE MOON',
+    caption: 'XVIII — The Moon',
+    src: bautaMoonArt,
+    artBounds: { left: 76, right: 772, top: 103, bottom: 1190 },
+    healMode: 'none',
+  },
+  {
+    id: 'bauta-major-19',
+    batch: 4,
+    numeral: 'XIX',
+    title: 'THE SUN',
+    caption: 'XIX — The Sun',
+    src: bautaSunArt,
+    artBounds: { left: 76, right: 772, top: 103, bottom: 1190 },
+    healMode: 'none',
+  },
+  {
+    id: 'bauta-major-20',
+    batch: 4,
+    numeral: 'XX',
+    title: 'JUDGEMENT',
+    caption: 'XX — Judgement',
+    src: bautaJudgementArt,
+    artBounds: { left: 76, right: 772, top: 103, bottom: 1190 },
+    healMode: 'none',
+  },
+  {
+    id: 'bauta-major-21',
+    batch: 4,
+    numeral: 'XXI',
+    title: 'THE WORLD',
+    caption: 'XXI — The World',
+    src: bautaWorldArt,
+    artBounds: { left: 76, right: 772, top: 103, bottom: 1190 },
+    healMode: 'none',
+  },
 ];
 
 /** Backwards-compatible export for Batch 1 callers */
@@ -233,7 +369,7 @@ function loadCleanedBautaPlate(spec: BautaAnchorCardSpec): Promise<string> {
           const lift = spec.artLiftPx ?? 0;
           const xMin = Math.max(0, spec.artBounds.left - 8);
           const xMax = Math.min(w - 1, spec.artBounds.right + 8);
-          const sourceFloorY = 1136;
+          const sourceFloorY = spec.floorSourceY ?? 1136;
           const targetBottom = Math.min(h - 1, spec.artBounds.bottom + 8);
 
           if (lift > 0) {
@@ -253,9 +389,11 @@ function loadCleanedBautaPlate(spec: BautaAnchorCardSpec): Promise<string> {
             }
             // Repeat the bottom marble floor band downward cleanly across the gained clearance zone
             const span = Math.max(1, targetBottom - effectiveFloorY);
+            const bandDepth = spec.floorSourceY ? 12 : 16;
+            const minSampleY = spec.floorSourceY ? sourceFloorY - 12 : 1118;
             for (let y = effectiveFloorY + 1; y <= targetBottom; y++) {
               const dy = y - effectiveFloorY;
-              const sy = Math.max(1118, sourceFloorY - Math.round((dy * 16) / span));
+              const sy = Math.max(minSampleY, sourceFloorY - Math.round((dy * bandDepth) / span));
               const splay = 1 + dy * 0.0011;
               const shade = Math.max(0.88, 1 - dy * 0.0014);
               for (let x = xMin; x <= xMax; x++) {
@@ -650,13 +788,24 @@ function getRibbonTitleTypographyClass(title: string): string {
   }
   if (title.length >= 16) {
     // Handles 16-char wide titles like WHEEL OF FORTUNE cleanly with even margins
-    return 'text-[clamp(4.8px,3.25cqi,15.5px)] tracking-[0.065em]';
+    return 'text-[clamp(4.4px,2.95cqi,14.5px)] tracking-[0.055em]';
   }
   if (title.length >= 14) {
     // Handles 14-char wide titles like THE HIEROPHANT cleanly inside the ribbon margins
     return 'text-[clamp(5px,3.45cqi,16.5px)] tracking-[0.075em]';
   }
   return 'text-[clamp(5.6px,3.95cqi,18.5px)] tracking-[0.11em]';
+}
+
+function getCartoucheNumeralTypographyClass(numeral: string): string {
+  if (numeral.length >= 5) {
+    // Keeps wide 5-char numerals like XVIII centered cleanly inside the slim top oval even at ~84px table scale
+    return 'text-[clamp(4.2px,5.0cqi,19px)] tracking-[0.05em]';
+  }
+  if (numeral.length >= 4) {
+    return 'text-[clamp(4.8px,5.4cqi,20.5px)] tracking-[0.08em]';
+  }
+  return 'text-[clamp(5.2px,5.8cqi,22px)] tracking-[0.11em]';
 }
 
 interface BautaMajorPlateProps {
@@ -716,7 +865,9 @@ export const BautaMajorPlate: React.FC<BautaMajorPlateProps> = ({
         <>
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute left-1/2 -translate-x-1/2 -translate-y-1/2 font-display font-bold text-[#3A260C] leading-none select-none tabular-nums text-[6.5px] @[140px]:text-[11px] @[220px]:text-[16px] @[310px]:text-[22px] tracking-[0.12em]"
+            className={`pointer-events-none absolute left-1/2 -translate-x-1/2 -translate-y-1/2 font-display font-bold text-[#3A260C] leading-none select-none tabular-nums ${getCartoucheNumeralTypographyClass(
+              spec.numeral
+            )}`}
             style={{ top: '6.5%' }}
           >
             {spec.numeral}
