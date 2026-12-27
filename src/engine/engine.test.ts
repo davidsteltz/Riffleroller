@@ -376,6 +376,7 @@ test('tableThemes exposes 6 material-balanced surfaces and authentic default dec
     'observatory-52': 'cognac',
     grimm: 'smoked',
     wonderland: 'emerald',
+    encore: 'midnight',
     spanish: 'leather',
     tarot: 'midnight',
     thoth: 'smoked',
@@ -971,6 +972,29 @@ test('Wonderland · Standard 52 registers 52 placeholder cards, exposes Topiary 
   const { DECK_LORE_META, getBackLore } = await import('../data/lore');
   assert.ok(DECK_LORE_META.wonderland);
   assert.ok(getBackLore('wonderland'));
+});
+
+test('Midnight Encore · Standard 52 registers 52 placeholder cards, stays preview-only until approved, and preserves lore and back metadata', async () => {
+  const { isInDevelopmentDeck, PUBLIC_DECK_DEFINITIONS } = await import('./decks');
+  assert.equal(isInDevelopmentDeck('encore'), true);
+  assert.equal(PUBLIC_DECK_DEFINITIONS.some((d) => d.id === 'encore'), false);
+
+  const encore = createDeck('encore');
+  assert.equal(encore.length, 52);
+  assert.equal(new Set(encore.map((c) => c.id)).size, 52);
+  assert.ok(encore.every((c) => c.deckType === 'encore'));
+  assert.ok(encore.filter((c) => c.suit === 'Hearts' || c.suit === 'Diamonds').every((c) => c.colorTone === 'crimson'));
+  assert.ok(encore.filter((c) => c.suit === 'Spades' || c.suit === 'Clubs').every((c) => c.colorTone === 'dark'));
+
+  const { DECK_DEFAULT_CARD_BACKS, isValidCardBackId, PUBLIC_CARD_BACK_LIST, resolvePublicCardBackId } = await import('./cardBacks');
+  assert.equal(DECK_DEFAULT_CARD_BACKS.encore, 'encore');
+  assert.equal(isValidCardBackId('encore'), true);
+  assert.equal(PUBLIC_CARD_BACK_LIST.some((b) => b.id === 'encore'), false);
+  assert.equal(resolvePublicCardBackId('encore'), 'standard');
+
+  const { DECK_LORE_META, getBackLore } = await import('../data/lore');
+  assert.ok(DECK_LORE_META.encore);
+  assert.ok(getBackLore('encore'));
 });
 
 test('isChunkLoadError accurately classifies stale dynamic-import errors without false positives', async () => {

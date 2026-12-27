@@ -31,6 +31,7 @@ import masorahCardBack from '../assets/images/masorah_card_back.svg';
 import observatory52CardBack from '../assets/images/observatory_card_back.svg';
 import grimmCardBack from '../assets/images/grimm_card_back.svg';
 import wonderlandCardBack from '../assets/images/wonderland_card_back.svg';
+import encoreCardBack from '../assets/images/encore_card_back.svg';
 import thumbStandard from '../assets/images/thumbs/thumb_standard.webp';
 import thumbSpanish from '../assets/images/thumbs/thumb_spanish.webp';
 import thumbEuchre from '../assets/images/thumbs/thumb_euchre.webp';
@@ -49,6 +50,7 @@ import thumbMasorah from '../assets/images/thumbs/thumb_masorah.webp';
 import thumbObservatory52 from '../assets/images/thumbs/thumb_observatory-52.webp';
 import thumbGrimm from '../assets/images/thumbs/thumb_grimm.webp';
 import thumbWonderland from '../assets/images/thumbs/thumb_wonderland.webp';
+import thumbEncore from '../assets/images/thumbs/thumb_encore.webp';
 
 export const CARD_BACK_FILIGREE = cardBackFiligree;
 export const ADIRONDACK_CARD_BACK = adirondackCardBack;
@@ -63,6 +65,7 @@ export const MASORAH_CARD_BACK = masorahCardBack;
 export const OBSERVATORY_52_CARD_BACK = observatory52CardBack;
 export const GRIMM_CARD_BACK = grimmCardBack;
 export const WONDERLAND_CARD_BACK = wonderlandCardBack;
+export const ENCORE_CARD_BACK = encoreCardBack;
 export const SPANISH_CARD_BACK = spanishCardBack;
 export const PASTORAL_CARD_BACK = pastoralCardBack;
 export const ASTRAL_CARD_BACK = astralCardBack;
@@ -235,6 +238,15 @@ export const CARD_BACK_ART_META: Record<CardBackId, CardBackArtMeta> = {
     medallionBacking: '#081A1E',
     medallionSizeClass: 'h-[7.8%]',
   },
+  encore: {
+    src: ENCORE_CARD_BACK,
+    bgClass: 'bg-[#0F1326]',
+    scaleClass: 'scale-100',
+    thumbScaleClass: 'scale-100',
+    fallbackClass: 'from-[#221447] to-[#0D1124]',
+    medallionBacking: '#170C33',
+    medallionSizeClass: 'h-[8.8%]',
+  },
   spanish: {
     src: SPANISH_CARD_BACK,
     bgClass: 'bg-[#F6EFE0]',
@@ -368,6 +380,7 @@ const CARD_BACK_THUMB_SRC: Partial<Record<CardBackId, string>> = {
   'observatory-52': thumbObservatory52,
   grimm: thumbGrimm,
   wonderland: thumbWonderland,
+  encore: thumbEncore,
 };
 
 export function getCardBackAssetSrc(backId: CardBackId): string {

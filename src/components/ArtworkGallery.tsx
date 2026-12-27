@@ -265,6 +265,13 @@ const ALL_BACK_SPECIMENS: Array<{
     note: 'Strictly 180-degree rotationally symmetrical Victorian artifact rendered as crisp 19th-century John Tenniel-inspired pen-and-ink wood engraving with sparing hand-tinted antique watercolor washes on solid matte warm-ivory parchment cardstock: paradoxical boxwood topiary mazes, impossible staircases merging into vertical hedges across an inverted checkerboard courtyard, gravity-defying amber tea pouring into coiled fern fronds, trellised partially painted white-and-crimson English roses with corner sable paintbrushes, a subtly concealed Cheshire grin nestled in the topiary crown, antique brass keyholes opening onto miniature moonlit worlds, speckled toadstools, and an ornate antique-brass pocket-watch seal with warped calibrations, layered hexagonal horological geometry, reversing escapement teeth, and cheeky White Rabbit easter eggs framing the calm Riffleroller R seal beneath a subtle shimmering veil of gold-and-platinum filigree threading.',
   },
   {
+    deckType: 'encore',
+    backId: 'encore',
+    title: 'Giwa & Norigae',
+    subtitle: 'Midnight Encore · Standard 52 (In Development) — Contemporary metallic foil-stamped screenprint on matte obsidian cardstock',
+    note: 'Strictly 180-degree rotationally symmetrical contemporary metallic foil-stamped screenprint on heavy matte deep midnight-obsidian cardstock framed by razor-fine double-ruled electric-orchid and champagne-gold pin-lines: curved traditional Korean palace giwa eaves, restrained dancheong polychrome lotus-bracket trim in royal jade, vermilion, cobalt, and gold, tall arched changhoji lattice side panels, corner braided silk norigae knots and tassels in iridescent rose-magenta, celadon-cyan, and gold, diagonal midnight-indigo spotlight beams, curving gureum clouds, crescent moon arcs, fine twin ceremonial silver blades tucked behind blooming peony and hibiscus crests, sparse champagne-gold starlight flecks, and a sculpted gilded lotus-star and braided norigae-knot bezel with radiating spotlight bevels and cardinal rose-magenta and celadon-cyan inlays around a recessed deep midnight-violet enamel R seal.',
+  },
+  {
     deckType: 'spanish',
     backId: 'spanish',
     title: 'Granada Crimson',

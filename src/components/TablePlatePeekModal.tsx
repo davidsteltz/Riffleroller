@@ -34,6 +34,7 @@ const DECK_TITLES = {
   'observatory-52': 'Observatory · Standard 52',
   grimm: 'Grimm · Standard 52',
   wonderland: 'Wonderland · Standard 52',
+  encore: 'Midnight Encore · Standard 52',
   euchre: 'Victorian · Euchre 24',
   spanish: 'Spanish · Baraja 48',
   tarot: 'Pastoral · Tarot 78',

@@ -1,4 +1,4 @@
-export type DeckType = 'standard' | 'adirondack' | 'thousand-islands' | 'tarija' | 'la-tigra' | 'edo' | 'venetia' | 'providence' | 'cimarron' | 'masorah' | 'observatory-52' | 'grimm' | 'wonderland' | 'spanish' | 'tarot' | 'thoth' | 'euchre';
+export type DeckType = 'standard' | 'adirondack' | 'thousand-islands' | 'tarija' | 'la-tigra' | 'edo' | 'venetia' | 'providence' | 'cimarron' | 'masorah' | 'observatory-52' | 'grimm' | 'wonderland' | 'encore' | 'spanish' | 'tarot' | 'thoth' | 'euchre';
 
 export const IN_DEVELOPMENT_DECK_IDS: ReadonlySet<DeckType> = new Set<DeckType>([
   'adirondack',
@@ -13,6 +13,7 @@ export const IN_DEVELOPMENT_DECK_IDS: ReadonlySet<DeckType> = new Set<DeckType>(
   'observatory-52',
   'grimm',
   'wonderland',
+  'encore',
 ]);
 
 export function isInDevelopmentDeck(deckType: DeckType): boolean {
@@ -184,7 +185,7 @@ export interface DeckDefinition {
   fullLabel: string;
   cardCount: number;
   subtitle: string;
-  backStyle: 'filigree' | 'adirondack' | 'thousand-islands' | 'tarija' | 'la-tigra' | 'edo' | 'venetia' | 'providence' | 'cimarron' | 'masorah' | 'observatory-52' | 'grimm' | 'wonderland' | 'tarot' | 'thoth' | 'spanish' | 'euchre';
+  backStyle: 'filigree' | 'adirondack' | 'thousand-islands' | 'tarija' | 'la-tigra' | 'edo' | 'venetia' | 'providence' | 'cimarron' | 'masorah' | 'observatory-52' | 'grimm' | 'wonderland' | 'encore' | 'tarot' | 'thoth' | 'spanish' | 'euchre';
   supportsReversal: boolean;
 }
 
@@ -317,6 +318,16 @@ export const DECK_DEFINITIONS: DeckDefinition[] = [
     cardCount: 52,
     subtitle: 'Standard 52 · Victorian pen-and-ink wood engraving, topiary hedges & pocket-watch seal',
     backStyle: 'wonderland',
+    supportsReversal: false,
+  },
+  {
+    id: 'encore',
+    label: 'Midnight Encore',
+    formatSubtitle: 'Standard 52',
+    fullLabel: 'Midnight Encore · Standard 52',
+    cardCount: 52,
+    subtitle: 'Standard 52 · Metallic foil-stamped screenprint, Korean giwa eaves, norigae & lotus-star seal',
+    backStyle: 'encore',
     supportsReversal: false,
   },
   {
@@ -829,6 +840,26 @@ export function createDeck(deckType: DeckType, jokerCount = 0): PlayingCard[] {
         cards.push({
           id: `wnd-${suit.name.toLowerCase()}-${rank.short.toLowerCase()}`,
           deckType: 'wonderland',
+          name: `${rank.label} of ${suit.name}`,
+          shortRank: rank.short,
+          suit: suit.name,
+          suitSymbol: suit.symbol,
+          colorTone: isRedSuit ? 'crimson' : 'dark',
+          numericValue: rank.value,
+        });
+      }
+    }
+    return withJokers(cards);
+  }
+
+  if (deckType === 'encore') {
+    const cards: PlayingCard[] = [];
+    for (const suit of STANDARD_SUITS) {
+      const isRedSuit = suit.name === 'Hearts' || suit.name === 'Diamonds';
+      for (const rank of STANDARD_RANKS) {
+        cards.push({
+          id: `enc-${suit.name.toLowerCase()}-${rank.short.toLowerCase()}`,
+          deckType: 'encore',
           name: `${rank.label} of ${suit.name}`,
           shortRank: rank.short,
           suit: suit.name,

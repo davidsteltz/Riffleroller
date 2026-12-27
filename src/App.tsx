@@ -108,6 +108,7 @@ import {
 import type { DiceMaterialPreset } from './components/DieVisual';
 import { SurfaceTexture } from './components/SurfaceTexture';
 import { RifflerollerWordmark } from './components/RifflerollerWordmark';
+import { RRVectorMonogram } from './components/RRMonogramMark';
 import { ParlorFoyer, type FoyerDestination } from './components/ParlorFoyer';
 import { FoyerAtmosphere } from './components/FoyerAtmosphere';
 import { ParlorAmbientLight } from './components/ParlorAmbientLight';
@@ -172,7 +173,7 @@ const PrivacyPolicy = lazyWithRetry(() =>
 function GalleryLoadingFallback() {
   return (
     <div
-      className="flex min-h-screen flex-col items-center justify-center bg-[#0D0B09] px-6 text-center text-[#E8DFCB]"
+      className="flex min-h-screen flex-col items-center justify-center bg-[#081510] px-6 text-center text-[#E8DFCB]"
       role="status"
       aria-live="polite"
     >
@@ -192,8 +193,8 @@ function TableLoadingFallback({ label }: { label: string }) {
       role="status"
       aria-live="polite"
     >
-      <p className="font-display italic text-xl text-[#F4D898]">Riffleroller</p>
-      <div className="my-2.5 h-px w-16 bg-[#C89B54]/40" aria-hidden="true" />
+      <RRVectorMonogram tone="foil" className="h-11 w-auto opacity-90" />
+      <div className="my-3 h-px w-14 bg-[#C89B54]/40" aria-hidden="true" />
       <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#C8C0B0]">
         Preparing {label}…
       </p>

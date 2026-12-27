@@ -288,6 +288,7 @@ export const CardBackArt: React.FC<CardBackProps> = ({
   const isObservatory52Back = effectiveBackId === 'observatory-52';
   const isGrimmBack = effectiveBackId === 'grimm';
   const isWonderlandBack = effectiveBackId === 'wonderland';
+  const isEncoreBack = effectiveBackId === 'encore';
   const isLaTigraBack = effectiveBackId === 'la-tigra';
   const isTarijaBack = effectiveBackId === 'tarija';
   const isStandardBack = effectiveBackId === 'standard';
@@ -303,23 +304,25 @@ export const CardBackArt: React.FC<CardBackProps> = ({
       className={`relative overflow-hidden rounded-[12px] border ${
         isEdoBack
           ? 'border-[#1E1A15]/95'
-          : isVenetiaBack
-            ? 'border-[#DFCEB0]/92'
-            : isProvidenceBack
-              ? 'border-[#EEE4CB]/92'
-              : isCimarronBack
-                ? 'border-[#F1EAD7]/92'
-                : isMasorahBack
-                  ? 'border-[#F2E5C3]/92'
-                  : isObservatory52Back
-                    ? 'border-[#F9EACB]/92'
-                    : isGrimmBack
-                      ? 'border-[#F6F0DA]/92'
-                      : isWonderlandBack
-                        ? 'border-[#F5EED8]/92'
-                        : isLaTigraBack
-                          ? 'border-[#F6F0DF]/92'
-                          : 'border-[#EDE4CF]/88'
+          : isEncoreBack
+            ? 'border-[#1B172B]/95'
+            : isVenetiaBack
+              ? 'border-[#DFCEB0]/92'
+              : isProvidenceBack
+                ? 'border-[#EEE4CB]/92'
+                : isCimarronBack
+                  ? 'border-[#F1EAD7]/92'
+                  : isMasorahBack
+                    ? 'border-[#F2E5C3]/92'
+                    : isObservatory52Back
+                      ? 'border-[#F9EACB]/92'
+                      : isGrimmBack
+                        ? 'border-[#F6F0DA]/92'
+                        : isWonderlandBack
+                          ? 'border-[#F5EED8]/92'
+                          : isLaTigraBack
+                            ? 'border-[#F6F0DF]/92'
+                            : 'border-[#EDE4CF]/88'
       } ${meta.bgClass} shadow-[0_1.5px_0_rgba(18,13,8,0.52),0_8px_22px_rgba(0,0,0,0.48)] ${className}`}
     >
       {!imgError ? (
@@ -366,8 +369,10 @@ export const CardBackArt: React.FC<CardBackProps> = ({
                           ? 'brightness-[1.09] saturate-[0.96] contrast-[1.14] drop-shadow-[0_2.5px_5px_rgba(5,9,8,0.96)] drop-shadow-[0_0_2.5px_rgba(232,198,118,0.34)]'
                           : isWonderlandBack
                             ? 'brightness-[1.10] saturate-[0.98] contrast-[1.14] drop-shadow-[0_2.5px_5px_rgba(3,10,12,0.96)] drop-shadow-[0_0_2.5px_rgba(238,204,122,0.36)]'
-                            : isLaTigraBack
-                              ? 'brightness-[1.09] saturate-[0.98] contrast-[1.14] drop-shadow-[0_2.5px_5px_rgba(4,16,11,0.96)] drop-shadow-[0_0_2.5px_rgba(236,202,120,0.34)]'
+                            : isEncoreBack
+                              ? 'brightness-[1.12] saturate-[0.94] contrast-[1.14] drop-shadow-[0_2.5px_5px_rgba(7,3,18,0.98)] drop-shadow-[0_0_3px_rgba(248,225,156,0.40)]'
+                              : isLaTigraBack
+                                ? 'brightness-[1.09] saturate-[0.98] contrast-[1.14] drop-shadow-[0_2.5px_5px_rgba(4,16,11,0.96)] drop-shadow-[0_0_2.5px_rgba(236,202,120,0.34)]'
                           : isTarijaBack
                       ? 'brightness-[0.97] saturate-[0.94] contrast-[1.08] drop-shadow-[0_2px_4px_rgba(12,6,2,0.88)] drop-shadow-[0_0_2px_rgba(222,182,98,0.26)]'
                       : isStandardBack
@@ -387,7 +392,7 @@ export const CardBackArt: React.FC<CardBackProps> = ({
       >
         <RRMonogramMark
           variant={
-            isEdoBack || isVenetiaBack || isProvidenceBack || isCimarronBack || isMasorahBack || isObservatory52Back || isGrimmBack || isWonderlandBack || isLaTigraBack || isTarijaBack || isStandardBack || isSpanishBack || isEuchreBack || isPastoralBack || isAstralBack || isDecoBack
+            isEdoBack || isVenetiaBack || isProvidenceBack || isCimarronBack || isMasorahBack || isObservatory52Back || isGrimmBack || isWonderlandBack || isEncoreBack || isLaTigraBack || isTarijaBack || isStandardBack || isSpanishBack || isEuchreBack || isPastoralBack || isAstralBack || isDecoBack
               ? 'foil'
               : 'card-deboss'
           }
@@ -402,12 +407,18 @@ export const CardBackArt: React.FC<CardBackProps> = ({
         className={`pointer-events-none absolute inset-0 ${
           isEdoBack
             ? 'bg-[linear-gradient(135deg,rgba(232,199,127,0.055)_0%,transparent_44%,rgba(0,0,0,0.22)_100%)]'
-            : 'bg-[linear-gradient(135deg,rgba(255,250,235,0.10)_0%,transparent_44%,rgba(22,16,10,0.12)_100%)]'
+            : isEncoreBack
+              ? 'bg-[linear-gradient(135deg,rgba(248,226,176,0.045)_0%,transparent_42%,rgba(6,4,14,0.18)_100%)]'
+              : 'bg-[linear-gradient(135deg,rgba(255,250,235,0.10)_0%,transparent_44%,rgba(22,16,10,0.12)_100%)]'
         }`}
       />
       <div
         className={`pointer-events-none absolute inset-0 rounded-[11px] ring-1 ring-inset ${
-          isEdoBack ? 'ring-[#B89452]/18' : 'ring-[#FFFFFF]/28'
+          isEdoBack
+            ? 'ring-[#B89452]/18'
+            : isEncoreBack
+              ? 'ring-[#E2C282]/16'
+              : 'ring-[#FFFFFF]/28'
         }`}
       />
     </div>
@@ -1547,6 +1558,27 @@ const DECK_JOKER_PLATES: Record<DeckType, Record<'grand' | 'harlequin', JokerPla
       imgClass:
         'h-full w-full object-cover scale-[1.07] [clip-path:inset(1.8%_2%_1.8%_2%_round_3px)] select-none pointer-events-none',
       deckSubtitle: 'THE CRIMSON GARDENER · PLACEHOLDER',
+    },
+  },
+  encore: {
+    grand: {
+      src: jokerGrandArt,
+      ink: '#D92999',
+      borderColor: 'rgba(217,41,153,0.52)',
+      flourishStroke: '#E2C07E',
+      bgColor: '#0F1326',
+      imgClass: 'h-full w-full object-contain scale-[1.02] select-none pointer-events-none',
+      deckSubtitle: 'THE SPOTLIGHT BLADE · PLACEHOLDER',
+    },
+    harlequin: {
+      src: jokerHarlequinArt,
+      ink: '#2AC7BE',
+      borderColor: 'rgba(42,199,190,0.58)',
+      flourishStroke: '#E2C07E',
+      bgColor: '#160D33',
+      imgClass:
+        'h-full w-full object-cover scale-[1.07] [clip-path:inset(1.8%_2%_1.8%_2%_round_3px)] select-none pointer-events-none',
+      deckSubtitle: 'THE SILK NORIGAE · PLACEHOLDER',
     },
   },
   euchre: {

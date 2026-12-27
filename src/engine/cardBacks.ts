@@ -21,6 +21,7 @@ export type CardBackId =
   | 'observatory-52'
   | 'grimm'
   | 'wonderland'
+  | 'encore'
   | 'spanish'
   | 'azulejo'
   | 'courtyard'
@@ -207,6 +208,17 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
     swatchHex: '#0E282E',
   },
 
+  // Deck 1N: Midnight Encore · Standard 52 (Korean Royal Najeonchilgi Lacquerware & Celestial Astronomer Edition)
+  encore: {
+    id: 'encore',
+    label: 'Giwa & Norigae',
+    shortName: 'Encore',
+    deckOrigin: 'encore',
+    originLabel: 'Midnight Encore · Standard 52',
+    subtitle: '180° symmetrical Korean royal najeonchilgi lacquerware & astronomical artifact: mineral-painted dancheong giwa eaves, carved changhoji lattice with mother-of-pearl clouds, woven maedeup silk tassels, flowing Eunhasu celestial river & constellations, engraved twin swords behind pearl peony-hibiscus crests, ceremonial gilt-bronze mirror seal & subtle iridescent hairline occult-glamour foil marks',
+    swatchHex: '#130B2B',
+  },
+
   // Deck 2: Spanish · Baraja 48
   spanish: {
     id: 'spanish',
@@ -349,6 +361,7 @@ export const CARD_BACK_LIST: CardBackConfig[] = [
   CARD_BACKS['observatory-52'],
   CARD_BACKS.grimm,
   CARD_BACKS.wonderland,
+  CARD_BACKS.encore,
   CARD_BACKS.spanish,
   CARD_BACKS.azulejo,
   CARD_BACKS.courtyard,
@@ -410,6 +423,7 @@ export const DECK_DEFAULT_CARD_BACKS: Record<DeckType, CardBackId> = {
   'observatory-52': 'observatory-52',
   grimm: 'grimm',
   wonderland: 'wonderland',
+  encore: 'encore',
   spanish: 'spanish',
   tarot: 'tarot',
   thoth: 'thoth',
@@ -421,7 +435,7 @@ export function isValidCardBackId(value: unknown): value is CardBackId {
 }
 
 export function resolvePublicCardBackId(cardBack: CardBackId): CardBackId {
-  return isValidCardBackId(cardBack) ? cardBack : 'standard';
+  return PUBLIC_CARD_BACK_LIST.some((b) => b.id === cardBack) ? cardBack : 'standard';
 }
 
 export function resolveCardBackForDeck(
