@@ -106,15 +106,15 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
     swatchHex: '#A62639',
   },
 
-  // Deck 1E: La Tigra · Standard 52 (Honduran Cloud-Forest & Hardwood Lithograph Edition)
+  // Deck 1E: La Tigra · Standard 52 (Honduran Cloud-Forest Botanical Lithograph Edition)
   'la-tigra': {
     id: 'la-tigra',
-    label: 'Quetzal & Mahogany',
+    label: 'Quetzal & Fern',
     shortName: 'La Tigra',
     deckOrigin: 'la-tigra',
     originLabel: 'La Tigra · Standard 52',
-    subtitle: '180° symmetrical Quetzal & Pavo Real plumes, jaguar leather, Copán jade, cigar smoke & mahogany trunks',
-    swatchHex: '#176B4B',
+    subtitle: '180° symmetrical botanical lithograph of limestone step-fretwork, tree ferns, macaw & quetzal plumes, leafy gold embroidery & cerulean sky window',
+    swatchHex: '#0B2A1F',
   },
 
   // Deck 1F: Edo · Standard 52 (Silk-Road by Midnight Lacquer Edition)

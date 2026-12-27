@@ -204,9 +204,9 @@ const ALL_BACK_SPECIMENS: Array<{
   {
     deckType: 'la-tigra',
     backId: 'la-tigra',
-    title: 'Quetzal & Mahogany',
-    subtitle: 'La Tigra · Standard 52 (Native) — 180° hardwood trunks, quetzal & pavo real plumes, jaguar leather & Copán jade',
-    note: 'Strictly 180-degree rotationally symmetrical Honduran cloud-forest back bound by gnarled ancient mahogany trunks—layering Resplendent Quetzal and Pavo Real eye feathers, scarlet macaw plumes, jaguar-rosette saddle leather, Copán carved limestone and Motagua jadeite clasps, curling cigar smoke, and wax-sealed crossed treaty blades around a dark mahogany medallion.',
+    title: 'Quetzal & Fern',
+    subtitle: 'La Tigra · Standard 52 (In Development) — Botanical woodblock lithograph, jade seal & cerulean sky window',
+    note: 'Strictly 180-degree rotationally symmetrical Honduran cloud-forest back rendered as a vintage botanical woodblock and copperplate lithograph on warm ivory cotton-rag paper: carved weathered limestone and mossy jade step-fret scrollwork entwined with tree ferns, white and dusty-orchid bromeliads, drifting lithograph mist ribbons, scarlet macaw wing feathers, and iridescent emerald quetzal tail plumes curving around a hammered-bronze heirloom seal with leafy gold embroidery and a slender radial cerulean sky window peeking beyond the fog.',
   },
   {
     deckType: 'edo',
@@ -346,6 +346,7 @@ const ALL_BACK_SPECIMENS: Array<{
 const BACK_SPECIMENS = ALL_BACK_SPECIMENS.filter((b) => !isInDevelopmentDeck(b.deckType));
 
 const IN_DEVELOPMENT_TEASER_BACK_ORDER: ReadonlyArray<CardBackId> = [
+  'la-tigra',
   'observatory-52',
   'masorah',
   'cimarron',

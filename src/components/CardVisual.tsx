@@ -286,6 +286,7 @@ export const CardBackArt: React.FC<CardBackProps> = ({
   const isCimarronBack = effectiveBackId === 'cimarron';
   const isMasorahBack = effectiveBackId === 'masorah';
   const isObservatory52Back = effectiveBackId === 'observatory-52';
+  const isLaTigraBack = effectiveBackId === 'la-tigra';
   const isTarijaBack = effectiveBackId === 'tarija';
   const isStandardBack = effectiveBackId === 'standard';
   const isSpanishBack = effectiveBackId === 'spanish';
@@ -310,7 +311,9 @@ export const CardBackArt: React.FC<CardBackProps> = ({
                   ? 'border-[#F2E5C3]/92'
                   : isObservatory52Back
                     ? 'border-[#F9EACB]/92'
-                    : 'border-[#EDE4CF]/88'
+                    : isLaTigraBack
+                      ? 'border-[#F6F0DF]/92'
+                      : 'border-[#EDE4CF]/88'
       } ${meta.bgClass} shadow-[0_1.5px_0_rgba(18,13,8,0.52),0_8px_22px_rgba(0,0,0,0.48)] ${className}`}
     >
       {!imgError ? (
@@ -353,7 +356,9 @@ export const CardBackArt: React.FC<CardBackProps> = ({
                       ? 'brightness-[1.09] saturate-[0.98] contrast-[1.14] drop-shadow-[0_2.5px_5px_rgba(3,7,18,0.96)] drop-shadow-[0_0_2.5px_rgba(238,204,122,0.34)]'
                       : isObservatory52Back
                         ? 'brightness-[1.09] saturate-[0.96] contrast-[1.13] drop-shadow-[0_2.5px_5px_rgba(8,14,26,0.96)] drop-shadow-[0_0_2.5px_rgba(238,200,116,0.34)]'
-                        : isTarijaBack
+                        : isLaTigraBack
+                          ? 'brightness-[1.09] saturate-[0.98] contrast-[1.14] drop-shadow-[0_2.5px_5px_rgba(4,16,11,0.96)] drop-shadow-[0_0_2.5px_rgba(236,202,120,0.34)]'
+                          : isTarijaBack
                       ? 'brightness-[0.97] saturate-[0.94] contrast-[1.08] drop-shadow-[0_2px_4px_rgba(12,6,2,0.88)] drop-shadow-[0_0_2px_rgba(222,182,98,0.26)]'
                       : isStandardBack
                         ? 'brightness-[1.07] saturate-[0.98] contrast-[1.10] drop-shadow-[0_1.5px_3px_rgba(2,10,6,0.94)] drop-shadow-[0_0_2.5px_rgba(240,210,126,0.34)]'
@@ -372,7 +377,7 @@ export const CardBackArt: React.FC<CardBackProps> = ({
       >
         <RRMonogramMark
           variant={
-            isEdoBack || isVenetiaBack || isProvidenceBack || isCimarronBack || isMasorahBack || isObservatory52Back || isTarijaBack || isStandardBack || isSpanishBack || isEuchreBack || isPastoralBack || isAstralBack || isDecoBack
+            isEdoBack || isVenetiaBack || isProvidenceBack || isCimarronBack || isMasorahBack || isObservatory52Back || isLaTigraBack || isTarijaBack || isStandardBack || isSpanishBack || isEuchreBack || isPastoralBack || isAstralBack || isDecoBack
               ? 'foil'
               : 'card-deboss'
           }

@@ -170,7 +170,7 @@ export const BACK_LORE: Record<DeckType, string> = {
   tarija:
     'Turn the hand-loomed alpaca wool halfway round: snow-dusted Cordillera peaks, soft highland clouds, t’ika-tasseled alpacas, and Bolivianite ametrine, sodalite, chrysocolla, and garnet stones stitched into burnished saddle leather mirror beneath fine threaded filigree.',
   'la-tigra':
-    'Turn the hardwood plate halfway round: gnarled mahogany trunks bind Resplendent Quetzal and Pavo Real feathers, jaguar-rosette saddle leather, Copán jade stelae, curling Honduran cigar smoke, and wax-bound treaty blades of a truce never broken.',
+    'Turn the botanical lithograph halfway round: carved limestone and mossy jade step-fretwork cradle tree ferns, bromeliads, drifting mist ribbons, scarlet macaw wings, and quetzal tail plumes around a leafy gold-embroidered seal where a thin ring of cerulean sky peeks beyond the fog.',
   edo:
     'Turn the mirror-black urushi plate halfway round: cut-shell red-crowned cranes, weeping pines, bamboo, curling wave foam, and openwork taiko-bashi bridge lacework gleam in opal-silver, teal, rose, celadon, and violet raden around a raised maki-e gold heart.',
   venetia:

@@ -134,12 +134,12 @@ export const CARD_BACK_ART_META: Record<CardBackId, CardBackArtMeta> = {
   },
   'la-tigra': {
     src: LA_TIGRA_CARD_BACK,
-    bgClass: 'bg-[#F5EFE0]',
-    scaleClass: 'scale-[1.01]',
+    bgClass: 'bg-[#F6F0DF]',
+    scaleClass: 'scale-100',
     thumbScaleClass: 'scale-100',
-    fallbackClass: 'from-[#2A1812] to-[#176B4B]',
-    medallionBacking: '#1E100B',
-    medallionSizeClass: 'h-[15%]',
+    fallbackClass: 'from-[#174736] to-[#0B2A1F]',
+    medallionBacking: '#0B2A1F',
+    medallionSizeClass: 'h-[7.8%]',
   },
   edo: {
     src: EDO_CARD_BACK,
