@@ -191,6 +191,8 @@ function resolvePreviewTarget(raw: string): ResolvedPreview | null {
           ? 'Reversible 180° double-ended copperplate wildlife queens — Double-Crested Cormorant, Muskrat, Lake Sturgeon & Canada Goose'
           : deckDef.id === 'thousand-islands' && groupKey === 'jacks'
           ? 'Reversible 180° double-ended copperplate wildlife jacks — Common Tern, Wood Duck, Painted Turtle & Yellow Perch'
+          : deckDef.id === 'thousand-islands' && groupKey === 'jokers'
+          ? 'The River Skiff (Daylight) & The Channel Light (Twilight) — woodcut engravings on warm-ivory cardstock'
           : spec.subtitle;
       return {
         kind: 'quartet',
@@ -238,6 +240,8 @@ function resolvePreviewTarget(raw: string): ResolvedPreview | null {
           ? 'All 32 artisanal Bolivian Baraja pip cards — hammered Inti coins, colonial silver goblets, forged broadswords & carved highland staffs on warm-sand parchment'
           : deckDef.id === 'adirondack'
           ? 'All 8 clean 9 & 10 woodblock pip cards — sculpted charcoal & oxblood silhouettes with open birch-and-pine framing & carved corner indices'
+          : deckDef.id === 'thousand-islands'
+          ? 'All 36 crisp vector River Rat pip cards (2–10) — flat slate, buoy-red, terracotta & verdigris pips with radial compass-tick arcs on open warm-ivory cardstock'
           : 'All 36 engraved pip cards on matte warm-ivory cotton-rag cardstock with classic 180° countable layouts & whisper-quiet double-ruled inner frames',
       cards,
     };
@@ -535,6 +539,8 @@ export const StudioCardPreview: React.FC<StudioCardPreviewProps> = ({
                   { id: 'kings:thousand-islands', label: 'Kings', active: resolved.kind === 'quartet' && resolved.groupKey === 'kings' },
                   { id: 'queens:thousand-islands', label: 'Queens', active: resolved.kind === 'quartet' && resolved.groupKey === 'queens' },
                   { id: 'jacks:thousand-islands', label: 'Jacks', active: resolved.kind === 'quartet' && resolved.groupKey === 'jacks' },
+                  { id: 'jokers:thousand-islands', label: 'Jokers', active: resolved.kind === 'quartet' && resolved.groupKey === 'jokers' },
+                  { id: 'pips:thousand-islands', label: 'Pips 2–10', active: resolved.kind === 'pips' },
                   { id: 'back:thousand-islands', label: 'Heron & Span Back', active: resolved.kind === 'back' },
                 ] as const
               ).map((batch) => (

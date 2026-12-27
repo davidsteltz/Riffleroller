@@ -192,7 +192,7 @@ export function getBeatRoles(count: number): BeatRole[] {
 const DECK_JOKER_NAMES: Record<DeckType, { grand: string; harlequin: string }> = {
   standard: { grand: 'Grand Joker', harlequin: 'Harlequin Joker' },
   adirondack: { grand: 'Ratirón:taks (Barkeater)', harlequin: 'Ahkwesáhsne Partridge' },
-  'thousand-islands': { grand: 'Le Passeur du Pont de Glace', harlequin: 'La Loutre des Mille-Îles' },
+  'thousand-islands': { grand: 'The River Skiff', harlequin: 'The Channel Light' },
   tarija: { grand: 'El Diablo Chapaco', harlequin: "La Alpaca T’ika" },
   'la-tigra': { grand: 'El Mono Araña', harlequin: 'El Colibrí Esmeralda' },
   edo: { grand: 'Midnight Watchman', harlequin: 'Rain-Eave Lantern' },

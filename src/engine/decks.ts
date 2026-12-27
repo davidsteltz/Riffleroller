@@ -65,12 +65,25 @@ export function createJokerCard(deckType: DeckType, index: number): PlayingCard 
   const safeIdx = Math.max(1, Math.min(MAX_JOKERS, Math.trunc(index)));
   const variant: 'grand' | 'harlequin' = safeIdx % 2 === 1 ? 'grand' : 'harlequin';
   const numeral = ROMAN_JOKERS[safeIdx - 1] ?? String(safeIdx);
+  const isRiverRat = deckType === 'thousand-islands';
+  const name = isRiverRat
+    ? variant === 'grand'
+      ? 'The River Skiff'
+      : 'The Channel Light'
+    : `${variant === 'grand' ? 'Grand Joker' : 'Harlequin Joker'} ${numeral}`;
+  const suit = isRiverRat
+    ? variant === 'grand'
+      ? 'Skiff'
+      : 'Light'
+    : variant === 'grand'
+    ? 'Grand'
+    : 'Harlequin';
   return {
     id: `joker-${deckType}-${safeIdx}`,
     deckType,
-    name: `${variant === 'grand' ? 'Grand Joker' : 'Harlequin Joker'} ${numeral}`,
+    name,
     shortRank: 'JKR',
-    suit: variant === 'grand' ? 'Grand' : 'Harlequin',
+    suit,
     suitSymbol: variant === 'grand' ? '✦' : '☽',
     colorTone: variant === 'grand' ? 'crimson' : 'indigo',
     numericValue: 0,

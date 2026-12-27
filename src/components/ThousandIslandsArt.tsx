@@ -19,9 +19,9 @@ export const ThousandIslandsSuitGlyph: React.FC<{ suit: string; className?: stri
       <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
         <defs>
           <radialGradient id={gradId} cx="34%" cy="28%" r="74%">
-            <stop offset="0%" stopColor="#C85D44" />
-            <stop offset="54%" stopColor="#A53F2D" />
-            <stop offset="100%" stopColor="#6E2418" />
+            <stop offset="0%" stopColor="#B8443C" />
+            <stop offset="54%" stopColor="#8E2724" />
+            <stop offset="100%" stopColor="#5D1816" />
           </radialGradient>
         </defs>
         <path
@@ -67,12 +67,12 @@ export const ThousandIslandsSuitGlyph: React.FC<{ suit: string; className?: stri
       <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
         <defs>
           <linearGradient id={gradL} x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#CE6A48" />
-            <stop offset="100%" stopColor="#9C3C2A" />
+            <stop offset="0%" stopColor="#DC7C3C" />
+            <stop offset="100%" stopColor="#B85322" />
           </linearGradient>
           <linearGradient id={gradR} x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#893121" />
-            <stop offset="100%" stopColor="#5D1E13" />
+            <stop offset="0%" stopColor="#A0451B" />
+            <stop offset="100%" stopColor="#6E2D10" />
           </linearGradient>
         </defs>
         <path
@@ -170,6 +170,137 @@ export const ThousandIslandsSuitGlyph: React.FC<{ suit: string; className?: stri
       <path d="M18.2 9.4 C15.2 12.6 10.2 18 9.7 22.2" fill="none" stroke="#B6CAD8" strokeWidth="0.95" strokeLinecap="round" opacity="0.58" />
       <path d="M20 10.4 L20 26.4" stroke="#D5B26E" strokeWidth="1" opacity="0.72" strokeLinecap="round" />
       <circle cx="20" cy="20.8" r="1.95" fill="#C49A4A" stroke="#0D1924" strokeWidth="0.6" />
+    </svg>
+  );
+};
+
+/**
+ * High-contrast flat vector suit silhouettes for River Rat (Thousand Islands) 2–10 pip cards.
+ * Uses solid locked River Rat suit inks plus a single ultra-fine inner woodcut highlight line
+ * so every pip stays razor-sharp from Inspector close-up down to ~80px table scale.
+ */
+export const ThousandIslandsPipGlyph: React.FC<{ suit: string; className?: string }> = ({
+  suit,
+  className = 'h-6 w-6',
+}) => {
+  if (suit === 'Hearts') {
+    return (
+      <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
+        <path
+          d="M20 35.2 C20 35.2 6.2 26 6.2 15.5 C6.2 10.5 9.9 7.1 14.6 7.1 C17.4 7.1 19.3 8.6 20 10.7 C20.7 8.6 22.6 7.1 25.4 7.1 C30.1 7.1 33.8 10.5 33.8 15.5 C33.8 26 20 35.2 20 35.2 Z"
+          fill="#8E2724"
+        />
+        <path
+          d="M12.2 11.4 C10 12.6 9.6 15.2 10.3 17.8"
+          fill="none"
+          stroke="#ECCAC4"
+          strokeWidth="1.25"
+          strokeLinecap="round"
+          opacity="0.48"
+        />
+      </svg>
+    );
+  }
+
+  if (suit === 'Diamonds') {
+    return (
+      <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
+        <path
+          d="M20 3.8 C23.7 11.4 28.7 16.4 35.4 20 C28.7 23.6 23.7 28.6 20 36.2 C16.3 28.6 11.3 23.6 4.6 20 C11.3 16.4 16.3 11.4 20 3.8 Z"
+          fill="#B85322"
+        />
+        <path
+          d="M18.2 10.4 C15.8 14.4 13.1 17.2 9.4 19.3"
+          fill="none"
+          stroke="#F7E3CD"
+          strokeWidth="1.2"
+          strokeLinecap="round"
+          opacity="0.52"
+        />
+      </svg>
+    );
+  }
+
+  if (suit === 'Clubs') {
+    return (
+      <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
+        <path
+          d="M20 5.8 C15.6 5.8 12.6 9.2 13.4 13.6 C13.6 14.7 14.1 15.7 14.8 16.5 C10.6 15.1 6 18 6 22.5 C6 26.8 9.8 29.5 13.8 28.4 C15.8 27.8 17.4 26.5 18.2 24.7 C18.1 29.4 16.4 33 13.2 35.1 H26.8 C23.6 33 21.9 29.4 21.8 24.7 C22.6 26.5 24.2 27.8 26.2 28.4 C30.2 29.5 34 26.8 34 22.5 C34 18 29.4 15.1 25.2 16.5 C25.9 15.7 26.4 14.7 26.6 13.6 C27.4 9.2 24.4 5.8 20 5.8 Z"
+          fill="#1F4240"
+        />
+        <path
+          d="M16.5 10.2 C15.3 11.2 15 12.9 15.3 14.4"
+          fill="none"
+          stroke="#B5D4CE"
+          strokeWidth="1.1"
+          strokeLinecap="round"
+          opacity="0.45"
+        />
+      </svg>
+    );
+  }
+
+  // Spades — Deep river-slate / navy-charcoal with fine woodcut rim highlight
+  return (
+    <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
+      <path
+        d="M20 4.4 C20 4.4 7 15.5 7 22.8 C7 27.4 10.6 30.2 14.3 30.2 C16.4 30.2 18.1 29 18.8 27.2 C18.7 30.8 16.8 33.4 13.5 35.6 H26.5 C23.2 33.4 21.3 30.8 21.2 27.2 C21.9 29 23.6 30.2 25.7 30.2 C29.4 30.2 33 27.4 33 22.8 C33 15.5 20 4.4 20 4.4 Z"
+        fill="#1D3347"
+      />
+      <path
+        d="M18.1 9.8 C15 12.9 10.4 17.8 9.8 22.1"
+        fill="none"
+        stroke="#B4C8D6"
+        strokeWidth="1.15"
+        strokeLinecap="round"
+        opacity="0.45"
+      />
+    </svg>
+  );
+};
+
+/** Ultra-subtle warm-ivory cotton-rag paper grain texture for River Rat pip cards (no charts, arches, or swirls). */
+export const ThousandIslandsPaperGrain: React.FC = () => {
+  const uid = useId().replace(/:/g, '');
+  const filterId = `ti-grain-${uid}`;
+  return (
+    <svg
+      className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.04]"
+      aria-hidden="true"
+    >
+      <filter id={filterId}>
+        <feTurbulence type="fractalNoise" baseFrequency="0.92" numOctaves="2" stitchTiles="stitch" />
+        <feColorMatrix type="saturate" values="0" />
+      </filter>
+      <rect width="100%" height="100%" filter={`url(#${filterId})`} />
+    </svg>
+  );
+};
+
+/** Delicate minimalist maple-leaf corner sprig reserved strictly for River Rat 10s (non-index corners). */
+export const ThousandIslandsCornerMapleSprig: React.FC<{
+  suit: string;
+  className?: string;
+  style?: React.CSSProperties;
+}> = ({
+  suit,
+  className = 'h-3 w-3',
+  style,
+}) => {
+  const fill =
+    suit === 'Hearts'
+      ? '#8E2724'
+      : suit === 'Diamonds'
+      ? '#B85322'
+      : suit === 'Clubs'
+      ? '#1F4240'
+      : '#1D3347';
+  return (
+    <svg viewBox="0 0 24 24" className={className} style={style} aria-hidden="true" opacity="0.34">
+      <path
+        d="M12 2 L13.8 6.8 L16.2 5.4 L15.4 9.2 L19.8 8.2 L18.4 10.8 L21.2 12.2 L16.2 15.2 L17.2 17.6 L12.8 16.8 L12.6 22 H11.4 L11.2 16.8 L6.8 17.6 L7.8 15.2 L2.8 12.2 L5.6 10.8 L4.2 8.2 L8.6 9.2 L7.8 5.4 L10.2 6.8 Z"
+        fill={fill}
+      />
     </svg>
   );
 };

@@ -660,12 +660,12 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
   // ── Thousand Islands · Standard 52 (Freshwater River-Atlas Lithograph) ───
   // French suit heritage meeting Les Mille-Îles / Fleuve Saint-Laurent / Manitowanna
   'joker-thousand-islands-1': {
-    character: 'Le Passeur du Pont de Glace',
-    lore: 'When winter locks the Lake Ontario gateway between Cape Vincent and Île Wolfe, ice-bridge runners haul cedar punts fitted with iron sled shoes across the pressure cracks—carrying letters when ferries sleep.',
+    character: 'The River Skiff',
+    lore: 'A classic double-ended weathered cedar Thousand Islands guide skiff angled across teal river ripples, paired with a crossed bamboo fishing rod, cork float, and woven landing net beneath a distant steel-arch bridge span and granite shoals.',
   },
   'joker-thousand-islands-2': {
-    character: 'La Loutre des Mille-Îles',
-    lore: 'Northern river otters slip between pink-granite shoals and cedar boathouse pilings from Gananoque to Alexandria Bay, surfacing beside red nun buoys with freshwater perch and quiet mischief.',
+    character: 'The Channel Light',
+    lore: 'A weathered whitewashed-stone and brick St. Lawrence island lighthouse rising from rounded granite shoal rocks at twilight, casting radiating brass lantern beams above an amber horizon ribbon and red and green channel buoys.',
   },
 
   // Spades (Pique) — The Channel & Bridge

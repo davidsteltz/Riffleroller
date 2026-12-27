@@ -708,8 +708,8 @@ test('Thousand Islands · Standard 52 builds 52 river-atlas cards, indigo/red su
   const { DECK_LORE_META, getBackLore, getCardLore } = await import('../data/lore');
   assert.ok(DECK_LORE_META['thousand-islands']);
   assert.ok(getBackLore('thousand-islands'));
-  assert.equal(getCardLore('joker-thousand-islands-1')?.character, 'Le Passeur du Pont de Glace');
-  assert.equal(getCardLore('joker-thousand-islands-2')?.character, 'La Loutre des Mille-Îles');
+  assert.equal(getCardLore('joker-thousand-islands-1')?.character, 'The River Skiff');
+  assert.equal(getCardLore('joker-thousand-islands-2')?.character, 'The Channel Light');
 
   const featuredCards = ti.filter((c) => c.shortRank === 'A' || c.numericValue >= 11);
   assert.equal(featuredCards.length, 16);

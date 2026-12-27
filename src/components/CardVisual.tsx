@@ -107,17 +107,19 @@ import tiAceHeartsArt from '../assets/images/river_rat_ace_hearts_1798369123607.
 import tiAceClubsArt from '../assets/images/river_rat_ace_clubs_1798369126668.jpg';
 import tiAceDiamondsArt from '../assets/images/river_rat_ace_diamonds_1798369128640.jpg';
 import tiKingSpadesArt from '../assets/images/river_rat_king_spades_1798378099215.jpg';
-import tiKingHeartsArt from '../assets/images/river_rat_king_hearts_1798378102819.jpg';
+import tiKingHeartsArt from '../assets/images/river_rat_king_hearts_v2_1798384372120.jpg';
 import tiKingDiamondsArt from '../assets/images/river_rat_king_diamonds_1798378104028.jpg';
 import tiKingClubsArt from '../assets/images/river_rat_king_clubs_1798378103520.jpg';
 import tiQueenSpadesArt from '../assets/images/river_rat_queen_spades_1798379074496.jpg';
-import tiQueenHeartsArt from '../assets/images/river_rat_queen_hearts_1798379074835.jpg';
+import tiQueenHeartsArt from '../assets/images/river_rat_queen_hearts_v3.jpg';
 import tiQueenDiamondsArt from '../assets/images/river_rat_queen_diamonds_1798379076302.jpg';
-import tiQueenClubsArt from '../assets/images/river_rat_queen_clubs_1798379078615.jpg';
+import tiQueenClubsArt from '../assets/images/river_rat_queen_clubs_v5_flop.jpg';
 import tiJackSpadesArt from '../assets/images/river_rat_jack_spades_1798381653106.jpg';
 import tiJackHeartsArt from '../assets/images/river_rat_jack_hearts_1798381656146.jpg';
 import tiJackDiamondsArt from '../assets/images/river_rat_jack_diamonds_1798381654746.jpg';
 import tiJackClubsArt from '../assets/images/river_rat_jack_clubs_v2_1798381671845.jpg';
+import tiJokerSkiffArt from '../assets/images/river_rat_joker_skiff_full_1798383198597.jpg';
+import tiJokerLighthouseArt from '../assets/images/river_rat_joker_lighthouse_full_1798383199603.jpg';
 import wndAceSpadesArt from '../assets/images/wnd_ace_spades_1798341329136.jpg';
 import wndAceHeartsArt from '../assets/images/wnd_ace_hearts_1798341330868.jpg';
 import wndAceClubsArt from '../assets/images/wnd_ace_clubs_1798341334252.jpg';
@@ -156,8 +158,11 @@ import tarJokerDiabloArt from '../assets/images/tar_joker_diablo_1798359818713.j
 import tarJokerAlpacaArt from '../assets/images/tar_joker_alpaca_v2_1798361251647.jpg';
 import {
   ThousandIslandsChartWatermark,
+  ThousandIslandsCornerMapleSprig,
   ThousandIslandsCourtStudySvg,
   ThousandIslandsJokerStudySvg,
+  ThousandIslandsPaperGrain,
+  ThousandIslandsPipGlyph,
   ThousandIslandsSuitGlyph,
 } from './ThousandIslandsArt';
 import {
@@ -1179,13 +1184,14 @@ const ThousandIslandsRadialCornerIndex: React.FC<{
     <div
       className={`pointer-events-none absolute z-20 select-none ${
         mirrored
-          ? 'bottom-[4px] right-[4px] @[200px]:bottom-[7px] @[200px]:right-[7px] rotate-180'
+          ? 'bottom-[4px] right-[4px] @[200px]:bottom-[7px] @[200px]:right-[7px]'
           : 'top-[4px] left-[4px] @[200px]:top-[7px] @[200px]:left-[7px]'
       } ${
         jumboIndex
           ? 'h-[52px] w-[50px]'
           : 'h-[34px] w-[32px] @[140px]:h-[52px] @[140px]:w-[50px] @[200px]:h-[64px] @[200px]:w-[62px] @[280px]:h-[80px] @[280px]:w-[76px]'
       } ${activeInk}`}
+      style={mirrored ? { transform: 'rotate(180deg)' } : undefined}
     >
       {/* Solid opaque warm-ivory quarter-circle cutout + double nautical brass/slate compass arc */}
       <svg
@@ -1250,7 +1256,7 @@ const ThousandIslandsRadialCornerIndex: React.FC<{
         }`}
       >
         <span
-          className={`font-display font-bold tabular-nums leading-none ${
+          className={`font-display font-bold tabular-nums leading-none flex flex-col items-center ${
             isTwoDigit ? 'tracking-[-0.10em]' : 'tracking-[-0.03em]'
           } ${
             jumboIndex
@@ -1263,6 +1269,12 @@ const ThousandIslandsRadialCornerIndex: React.FC<{
           }`}
         >
           {card.shortRank}
+          {(card.shortRank === '6' || card.shortRank === '9') && (
+            <span
+              aria-hidden="true"
+              className="mt-[1px] mb-[3px] @[200px]:mb-[4px] block h-[1.25px] @[200px]:h-[1.5px] w-[54%] rounded-full bg-current opacity-80"
+            />
+          )}
         </span>
         <ThousandIslandsSuitGlyph
           suit={card.suit}
@@ -1710,6 +1722,82 @@ const ADK_PIP_LAYOUTS: Record<number, Array<[number, number, boolean]>> = {
   ],
 };
 
+/** Classic symmetrical S52 pip grids tuned with generous clearance from River Rat radial corner arcs. */
+const TI_PIP_LAYOUTS: Record<number, Array<[number, number, boolean]>> = {
+  2: [
+    [50, 21, false],
+    [50, 79, true],
+  ],
+  3: [
+    [50, 21, false],
+    [50, 50, false],
+    [50, 79, true],
+  ],
+  4: [
+    [29, 22, false],
+    [71, 22, false],
+    [29, 78, true],
+    [71, 78, true],
+  ],
+  5: [
+    [29, 22, false],
+    [71, 22, false],
+    [50, 50, false],
+    [29, 78, true],
+    [71, 78, true],
+  ],
+  6: [
+    [29, 22, false],
+    [71, 22, false],
+    [29, 50, false],
+    [71, 50, false],
+    [29, 78, true],
+    [71, 78, true],
+  ],
+  7: [
+    [29, 21, false],
+    [71, 21, false],
+    [50, 35.5, false],
+    [29, 50, false],
+    [71, 50, false],
+    [29, 79, true],
+    [71, 79, true],
+  ],
+  8: [
+    [29, 21, false],
+    [71, 21, false],
+    [50, 35.5, false],
+    [29, 50, false],
+    [71, 50, false],
+    [50, 64.5, true],
+    [29, 79, true],
+    [71, 79, true],
+  ],
+  9: [
+    [29, 21.5, false],
+    [71, 21.5, false],
+    [29, 40.5, false],
+    [71, 40.5, false],
+    [50, 50, false],
+    [29, 59.5, true],
+    [71, 59.5, true],
+    [29, 78.5, true],
+    [71, 78.5, true],
+  ],
+  10: [
+    [29, 20.5, false],
+    [71, 20.5, false],
+    [50, 30.25, false],
+    [29, 40, false],
+    [71, 40, false],
+    [29, 60, true],
+    [71, 60, true],
+    [50, 69.75, true],
+    [29, 79.5, true],
+    [71, 79.5, true],
+  ],
+};
+
 /**
  * Heirloom woodcut Joker card face framed inside the SAME warm ivory paper stock margin
  * as the rest of the deck, with engraved printed indices and a dedicated bottom nameplate ribbon.
@@ -1766,22 +1854,22 @@ const DECK_JOKER_PLATES: Record<DeckType, Record<'grand' | 'harlequin', JokerPla
   },
   'thousand-islands': {
     grand: {
-      src: '',
+      src: tiJokerSkiffArt,
       ink: '#1D3347',
-      borderColor: 'rgba(29,51,71,0.56)',
+      borderColor: 'rgba(29,51,71,0.54)',
       flourishStroke: '#3D6B62',
       bgColor: '#F4EDE0',
-      imgClass: 'h-full w-full object-cover scale-[1.06] contrast-[1.04] mix-blend-multiply select-none pointer-events-none',
-      deckSubtitle: 'LE PASSEUR · PONT DE GLACE',
+      imgClass: 'h-full w-full object-cover object-center scale-[1.11] mix-blend-multiply select-none pointer-events-none',
+      deckSubtitle: 'THE RIVER SKIFF',
     },
     harlequin: {
-      src: '',
+      src: tiJokerLighthouseArt,
       ink: '#9E3C2A',
-      borderColor: 'rgba(158,60,42,0.52)',
+      borderColor: 'rgba(29,51,71,0.54)',
       flourishStroke: '#B88D48',
       bgColor: '#F4EDE0',
-      imgClass: 'h-full w-full object-cover scale-[1.06] contrast-[1.04] mix-blend-multiply select-none pointer-events-none',
-      deckSubtitle: 'LA LOUTRE · LES MILLE-ÎLES',
+      imgClass: 'h-full w-full object-cover object-center scale-[1.11] mix-blend-multiply select-none pointer-events-none',
+      deckSubtitle: 'THE CHANNEL LIGHT',
     },
   },
   tarija: {
@@ -2107,11 +2195,163 @@ const DECK_JOKER_PLATES: Record<DeckType, Record<'grand' | 'harlequin', JokerPla
 const JokerCardFace: React.FC<{ card: PlayingCard }> = ({ card }) => {
   const [imgError, setImgError] = useState(false);
   const imageLoading = useImageLoading();
+  const tiJokerWhitePointId = `ti-jkr-wp-${useId().replace(/:/g, '')}`;
   const isHarlequin = card.jokerVariant === 'harlequin';
   const variantKey = isHarlequin ? 'harlequin' : 'grand';
   const plate = DECK_JOKER_PLATES[card.deckType]?.[variantKey] ?? DECK_JOKER_PLATES.standard[variantKey];
   const titleLabel = isHarlequin ? 'HARLEQUIN' : 'GRAND JOKER';
   const roman = card.name.split(' ').pop() ?? 'I';
+
+  if (card.deckType === 'thousand-islands') {
+    const renderCornerIndex = (mirrored: boolean) => (
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute z-20 select-none ${
+          mirrored
+            ? 'bottom-[4px] right-[4px] @[200px]:bottom-[7px] @[200px]:right-[7px]'
+            : 'top-[4px] left-[4px] @[200px]:top-[7px] @[200px]:left-[7px]'
+        } h-[36px] w-[34px] @[140px]:h-[54px] @[140px]:w-[52px] @[200px]:h-[68px] @[200px]:w-[66px] @[280px]:h-[84px] @[280px]:w-[80px]`}
+        style={{
+          color: plate.ink,
+          transform: mirrored ? 'rotate(180deg)' : undefined,
+        }}
+      >
+        <svg
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
+        >
+          {/* Exact radial quarter-circle warm-ivory cutout matching River Rat Aces, Kings, Queens & Jacks */}
+          <path
+            d="M -6,-6 L 100,-6 L 100,2 A 98,98 0 0,1 2,100 L -6,100 Z"
+            fill="#F4EDE0"
+          />
+          {/* Outer slate-indigo chart border arc */}
+          <path
+            d="M 99,0 A 99,99 0 0,1 0,99"
+            fill="none"
+            stroke="#1D3347"
+            strokeWidth="2.1"
+            opacity="0.62"
+            strokeLinecap="round"
+          />
+          {/* Inner antique-brass porthole/compass ring arc */}
+          <path
+            d="M 88,0 A 88,88 0 0,1 0,88"
+            fill="none"
+            stroke="#B88D48"
+            strokeWidth="1.8"
+            opacity="0.86"
+            strokeLinecap="round"
+          />
+          {/* Subtle nautical compass degree ticks nestled between the brass and slate arcs */}
+          {[15, 30, 45, 60, 75].map((deg) => {
+            const rad = (deg * Math.PI) / 180;
+            const r1 = deg === 45 ? 84.5 : 88.5;
+            const r2 = deg === 45 ? 97.5 : 95.5;
+            return (
+              <line
+                key={deg}
+                x1={(Math.cos(rad) * r1).toFixed(2)}
+                y1={(Math.sin(rad) * r1).toFixed(2)}
+                x2={(Math.cos(rad) * r2).toFixed(2)}
+                y2={(Math.sin(rad) * r2).toFixed(2)}
+                stroke={deg === 45 ? '#1D3347' : '#B88D48'}
+                strokeWidth={deg === 45 ? '1.8' : '1.4'}
+                opacity={deg === 45 ? '0.68' : '0.78'}
+                strokeLinecap="round"
+              />
+            );
+          })}
+          {/* Tiny antique-brass pin rivets anchoring each end of the arc */}
+          <circle cx="93.5" cy="1.5" r="2.2" fill="#B88D48" opacity="0.88" />
+          <circle cx="1.5" cy="93.5" r="2.2" fill="#B88D48" opacity="0.88" />
+        </svg>
+        {/* Balanced JKR label + 8-point compass-rose star inside the concave quadrant */}
+        <div className="relative z-10 flex flex-col items-center leading-none pl-[2px] pt-[3px] w-[22px] gap-[1px] @[140px]:pl-[4px] @[140px]:pt-[5px] @[140px]:w-[34px] @[140px]:gap-[1.5px] @[200px]:pl-[6px] @[200px]:pt-[7px] @[200px]:w-[44px] @[200px]:gap-[2px] @[280px]:pl-[8px] @[280px]:pt-[9px] @[280px]:w-[54px] @[280px]:gap-[2.5px]">
+          <span className="font-display font-bold tracking-[0.02em] leading-none text-[7.5px] @[140px]:text-[10.5px] @[200px]:text-[13px] @[280px]:text-[16px]">
+            JKR
+          </span>
+          <svg
+            viewBox="0 0 24 24"
+            className="h-[10px] w-[10px] @[140px]:h-[14px] @[140px]:w-[14px] @[200px]:h-[18px] @[200px]:w-[18px] @[280px]:h-[21px] @[280px]:w-[21px] shrink-0"
+            aria-hidden="true"
+          >
+            <path
+              d="M12 2 L14.2 9.8 L22 12 L14.2 14.2 L12 22 L9.8 14.2 L2 12 L9.8 9.8 Z"
+              fill={plate.ink}
+            />
+            <path
+              d="M12 5.2 L13.4 10.6 L18.8 12 L13.4 13.4 L12 18.8 L10.6 13.4 L5.2 12 L10.6 10.6 Z"
+              fill={isHarlequin ? '#B88D48' : '#3D6B62'}
+              transform="rotate(45 12 12)"
+            />
+            <circle cx="12" cy="12" r="2.1" fill="#F4EDE0" stroke="#B88D48" strokeWidth="1" />
+          </svg>
+        </div>
+      </div>
+    );
+
+    return (
+      <div className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-[7px] border border-[#1D3347]/56 bg-[#F4EDE0]">
+        <div
+          className="relative mx-[6px] my-[6px] @[200px]:mx-[9px] @[200px]:my-[9px] flex-1 min-h-0 overflow-hidden rounded-[5px] border"
+          style={{ borderColor: 'rgba(29,51,71,0.54)' }}
+        >
+          <svg className="pointer-events-none absolute h-0 w-0" aria-hidden="true">
+            <defs>
+              <filter id={tiJokerWhitePointId} colorInterpolationFilters="sRGB">
+                <feComponentTransfer>
+                  <feFuncR type="linear" slope="1.085" intercept="-0.015" />
+                  <feFuncG type="linear" slope="1.118" intercept="-0.015" />
+                  <feFuncB type="linear" slope="1.215" intercept="-0.015" />
+                </feComponentTransfer>
+              </filter>
+            </defs>
+          </svg>
+          {!imgError && plate.src ? (
+            <img
+              src={plate.src}
+              alt={card.name}
+              loading={imageLoading}
+              decoding="async"
+              referrerPolicy="no-referrer"
+              onError={() => setImgError(true)}
+              style={{ filter: `url(#${tiJokerWhitePointId})` }}
+              className={plate.imgClass}
+            />
+          ) : (
+            <ThousandIslandsJokerStudySvg variant={variantKey} />
+          )}
+          <div
+            className="pointer-events-none absolute inset-[2.5px] rounded-[3px] border"
+            style={{ borderColor: 'rgba(184,141,72,0.44)' }}
+          />
+          {/* Delicate antique-brass corner pins on opposite (non-index) top-right & bottom-left frame corners */}
+          <svg
+            viewBox="0 0 18 18"
+            aria-hidden="true"
+            className="pointer-events-none absolute right-[2px] top-[2px] z-10 h-[12px] w-[12px] @[200px]:h-[15px] @[200px]:w-[15px]"
+          >
+            <path d="M 3,2 H 15 V 14" fill="none" stroke="#B88D48" strokeWidth="1.25" opacity="0.7" />
+            <circle cx="15" cy="2" r="1.4" fill="#B88D48" opacity="0.82" />
+          </svg>
+          <svg
+            viewBox="0 0 18 18"
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-[2px] left-[2px] z-10 h-[12px] w-[12px] @[200px]:h-[15px] @[200px]:w-[15px]"
+          >
+            <path d="M 3,4 V 16 H 15" fill="none" stroke="#B88D48" strokeWidth="1.25" opacity="0.7" />
+            <circle cx="3" cy="16" r="1.4" fill="#B88D48" opacity="0.82" />
+          </svg>
+        </div>
+
+        {renderCornerIndex(false)}
+        {renderCornerIndex(true)}
+      </div>
+    );
+  }
 
   if (card.deckType === 'wonderland') {
     const jokerLetters = ['J', 'O', 'K', 'E', 'R'];
@@ -2234,9 +2474,7 @@ const JokerCardFace: React.FC<{ card: PlayingCard }> = ({ card }) => {
           backgroundColor: plate.bgColor,
         }}
       >
-        {card.deckType === 'thousand-islands' && !plate.src ? (
-          <ThousandIslandsJokerStudySvg variant={variantKey} />
-        ) : card.deckType === 'la-tigra' && !plate.src ? (
+        {card.deckType === 'la-tigra' && !plate.src ? (
           <LaTigraJokerPlateSvg variant={variantKey} />
         ) : !imgError && plate.src ? (
           <img
@@ -3357,7 +3595,13 @@ export const CardFacePlate: React.FC<{
       ? 'text-[#185C4B]'
       : 'text-[#4E1E6B]';
   const tiInkClass =
-    card.suit === 'Hearts' || card.suit === 'Diamonds' ? 'text-[#9E3C2A]' : 'text-[#1D3347]';
+    card.suit === 'Hearts'
+      ? 'text-[#8E2724]'
+      : card.suit === 'Diamonds'
+      ? 'text-[#B85322]'
+      : card.suit === 'Clubs'
+      ? 'text-[#1F4240]'
+      : 'text-[#1D3347]';
   const wonderlandInkClass =
     card.suit === 'Hearts' || card.suit === 'Diamonds' ? 'text-[#8C1D24]' : 'text-[#1D1A16]';
   const tarijaInkClass =
@@ -3402,8 +3646,12 @@ export const CardFacePlate: React.FC<{
       ? '#8C1D24'
       : '#1D1A16'
     : isThousandIslands
-    ? card.suit === 'Hearts' || card.suit === 'Diamonds'
-      ? '#9E3C2A'
+    ? card.suit === 'Hearts'
+      ? '#8E2724'
+      : card.suit === 'Diamonds'
+      ? '#B85322'
+      : card.suit === 'Clubs'
+      ? '#1F4240'
       : '#1D3347'
     : isTarija
     ? card.suit === 'Oros'
@@ -3801,27 +4049,52 @@ export const CardFacePlate: React.FC<{
                   ) : card.numericValue >= 11 ? (
                     <CourtMedallion card={card} />
                   ) : pipCoords ? (
-                    <div className="relative h-full w-full overflow-hidden rounded-[4px]">
-                      <ThousandIslandsChartWatermark suit={card.suit} />
-                      {pipCoords.map(([x, y, inv], idx) => (
+                    <div className="relative h-full w-full overflow-hidden rounded-[4px] bg-[#F4EDE0]">
+                      <ThousandIslandsPaperGrain />
+                      {(TI_PIP_LAYOUTS[card.numericValue] ?? pipCoords).map(([x, y, inv], idx) => (
                         <div
                           key={idx}
                           aria-hidden="true"
-                          className={`absolute -translate-x-1/2 -translate-y-1/2 ${
-                            inv ? 'rotate-180' : ''
-                          }`}
-                          style={{ left: `${x}%`, top: `${y}%` }}
+                          className="absolute -translate-x-1/2 -translate-y-1/2"
+                          style={{
+                            left: `${x}%`,
+                            top: `${y}%`,
+                            transform: inv ? 'rotate(180deg)' : undefined,
+                          }}
                         >
-                          <ThousandIslandsSuitGlyph
+                          <ThousandIslandsPipGlyph
                             suit={card.suit}
                             className={
-                              card.numericValue >= 8
-                                ? 'h-[21px] w-[21px] sm:h-[24px] sm:w-[24px] @[200px]:h-[30px] @[200px]:w-[30px]'
-                                : 'h-[25px] w-[25px] sm:h-[30px] sm:w-[30px] @[200px]:h-[36px] @[200px]:w-[36px]'
+                              card.numericValue >= 9
+                                ? 'h-[18px] w-[18px] @[140px]:h-[29px] @[140px]:w-[29px] @[200px]:h-[40px] @[200px]:w-[40px] @[280px]:h-[49px] @[280px]:w-[49px]'
+                                : card.numericValue >= 7
+                                ? 'h-[19px] w-[19px] @[140px]:h-[32px] @[140px]:w-[32px] @[200px]:h-[43px] @[200px]:w-[43px] @[280px]:h-[54px] @[280px]:w-[54px]'
+                                : card.numericValue >= 4
+                                ? 'h-[21px] w-[21px] @[140px]:h-[36px] @[140px]:w-[36px] @[200px]:h-[50px] @[200px]:w-[50px] @[280px]:h-[64px] @[280px]:w-[64px]'
+                                : 'h-[25px] w-[25px] @[140px]:h-[42px] @[140px]:w-[42px] @[200px]:h-[56px] @[200px]:w-[56px] @[280px]:h-[72px] @[280px]:w-[72px]'
                             }
                           />
                         </div>
                       ))}
+                      {/* Inner muted brass hairline rectangle matching Aces, Courts & Jokers */}
+                      <div
+                        className="pointer-events-none absolute inset-[2.5px] rounded-[3px] border"
+                        style={{ borderColor: 'rgba(184,141,72,0.44)' }}
+                      />
+                      {/* Subtle maple-leaf corner ornament exclusively on 10s (non-index corners, clear of pips) */}
+                      {card.numericValue === 10 && (
+                        <>
+                          <ThousandIslandsCornerMapleSprig
+                            suit={card.suit}
+                            className="pointer-events-none absolute right-[8px] top-[8px] h-[9px] w-[9px] @[140px]:right-[10px] @[140px]:top-[10px] @[140px]:h-[12px] @[140px]:w-[12px] @[200px]:right-[12px] @[200px]:top-[12px] @[200px]:h-[15px] @[200px]:w-[15px]"
+                          />
+                          <ThousandIslandsCornerMapleSprig
+                            suit={card.suit}
+                            className="pointer-events-none absolute bottom-[8px] left-[8px] h-[9px] w-[9px] @[140px]:bottom-[10px] @[140px]:left-[10px] @[140px]:h-[12px] @[140px]:w-[12px] @[200px]:bottom-[12px] @[200px]:left-[12px] @[200px]:h-[15px] @[200px]:w-[15px]"
+                            style={{ transform: 'rotate(180deg)' }}
+                          />
+                        </>
+                      )}
                     </div>
                   ) : null}
                   {/* Delicate antique-brass corner pins on opposite (non-index) top-right & bottom-left frame corners */}
