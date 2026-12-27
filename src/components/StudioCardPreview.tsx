@@ -26,6 +26,14 @@ type ResolvedPreview =
       deckType: DeckType;
       title: string;
       subtitle: string;
+    }
+  | {
+      kind: 'aces';
+      deckType: DeckType;
+      backId: CardBackId;
+      title: string;
+      subtitle: string;
+      aces: PlayingCard[];
     };
 
 function resolvePreviewTarget(raw: string): ResolvedPreview | null {
@@ -42,6 +50,26 @@ function resolvePreviewTarget(raw: string): ResolvedPreview | null {
       title: `${def.originLabel} — ${def.label}`,
       subtitle: def.subtitle,
       sampleCard: deck.find((c) => c.shortRank === 'A') ?? deck[0] ?? null,
+    };
+  }
+
+  if (trimmed.startsWith('aces:')) {
+    const deckType = trimmed.slice('aces:'.length) as DeckType;
+    const deckDef = getDeckDefinition(deckType);
+    const deck = createDeck(deckDef.id, 0);
+    const suitOrder = ['Spades', 'Hearts', 'Diamonds', 'Clubs'];
+    const aces = suitOrder
+      .map((suit) => deck.find((c) => c.shortRank === 'A' && c.suit === suit))
+      .filter((c): c is PlayingCard => Boolean(c));
+    if (aces.length === 0) return null;
+    const backId = DECK_DEFAULT_CARD_BACKS[deckDef.id];
+    return {
+      kind: 'aces',
+      deckType: deckDef.id,
+      backId,
+      title: `${deckDef.fullLabel} — The Four Aces`,
+      subtitle: 'Victorian pen-and-ink wood engraving with hand-tinted antique watercolor washes on matte warm-ivory cotton-rag cardstock',
+      aces,
     };
   }
 
@@ -75,9 +103,10 @@ export const StudioCardPreview: React.FC<StudioCardPreviewProps> = ({
   const [rotated, setRotated] = useState(false);
   const [flipped, setFlipped] = useState(false);
   const [sizeMode, setSizeMode] = useState<'studio' | 'table'>('studio');
+  const [focusedAceId, setFocusedAceId] = useState<string | null>(null);
 
   const selectedBackId: CardBackId = resolved
-    ? resolved.kind === 'back'
+    ? resolved.kind === 'back' || resolved.kind === 'aces'
       ? resolved.backId
       : DECK_DEFAULT_CARD_BACKS[resolved.deckType]
     : 'venetia';
@@ -87,6 +116,7 @@ export const StudioCardPreview: React.FC<StudioCardPreviewProps> = ({
     if (!isValidCardBackId(nextId) || !onSelectTarget) return;
     setFlipped(false);
     setRotated(false);
+    setFocusedAceId(null);
     onSelectTarget(`back:${nextId}`);
   };
 
@@ -111,16 +141,32 @@ export const StudioCardPreview: React.FC<StudioCardPreviewProps> = ({
       ? 'w-[min(78vw,356px)] aspect-[848/1264]'
       : 'w-[176px] aspect-[848/1264]';
 
-  const showingBack = resolved.kind === 'back' ? !flipped : flipped;
-  const faceCard = resolved.kind === 'card' ? resolved.card : resolved.sampleCard;
+  const activeFocusedAce =
+    resolved.kind === 'aces' && focusedAceId
+      ? resolved.aces.find((c) => c.id === focusedAceId) ?? null
+      : null;
+
+  const isQuartetGrid = resolved.kind === 'aces' && !activeFocusedAce;
+  const showingBack =
+    resolved.kind === 'back'
+      ? !flipped
+      : resolved.kind === 'aces'
+      ? flipped
+      : flipped;
+  const faceCard =
+    resolved.kind === 'card'
+      ? resolved.card
+      : resolved.kind === 'aces'
+      ? activeFocusedAce ?? resolved.aces[0] ?? null
+      : resolved.sampleCard;
 
   return (
     <main className="relative flex min-h-screen w-full flex-col items-center justify-between overflow-hidden bg-[radial-gradient(ellipse_at_50%_42%,#241D17_0%,#14110E_62%,#0B0907_100%)] px-6 py-8 text-[#F5EFE0]">
       {/* Top bar: quiet studio label + one-click exit to full Riffleroller */}
-      <header className="flex w-full max-w-4xl flex-wrap items-center justify-between gap-3">
+      <header className="flex w-full max-w-6xl flex-wrap items-center justify-between gap-3">
         <div className="min-w-0 flex-1 basis-[220px]">
           <p className="font-display text-sm sm:text-base font-semibold tracking-tight text-[#FAF5E8] truncate">
-            {resolved.title}
+            {activeFocusedAce ? `${resolved.title} · ${activeFocusedAce.name}` : resolved.title}
           </p>
           <p className="mt-0.5 text-xs text-[#B8AE9D] truncate">{resolved.subtitle}</p>
         </div>
@@ -161,59 +207,141 @@ export const StudioCardPreview: React.FC<StudioCardPreviewProps> = ({
         </div>
       </header>
 
-      {/* Center: single card on dark felt bench */}
-      <section className="my-auto flex flex-col items-center justify-center py-6">
-        <div
-          className={`relative transition-transform duration-300 ease-out ${cardDimensions}`}
-          style={{ transform: rotated ? 'rotate(180deg)' : 'rotate(0deg)' }}
-        >
-          {showingBack ? (
-            <CardBackArt
-              deckType={resolved.deckType}
-              backId={resolved.kind === 'back' ? resolved.backId : undefined}
-              ignorePreference
-              alt={resolved.title}
-              className="h-full w-full shadow-[0_24px_60px_rgba(0,0,0,0.68)]"
-            />
-          ) : faceCard ? (
-            <CardFacePlate
-              card={faceCard}
-              className="h-full w-full shadow-[0_24px_60px_rgba(0,0,0,0.68)]"
-            />
-          ) : null}
-        </div>
+      {/* Center: 4-Ace quartet bench or single-card close-up */}
+      <section className="my-auto flex w-full max-w-6xl flex-col items-center justify-center py-6">
+        {isQuartetGrid && resolved.kind === 'aces' ? (
+          <div className="grid w-full grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
+            {resolved.aces.map((ace) => (
+              <button
+                key={ace.id}
+                type="button"
+                onClick={() => {
+                  setFocusedAceId(ace.id);
+                  setFlipped(false);
+                }}
+                aria-label={`Inspect ${ace.name} close up`}
+                className="group flex flex-col items-center gap-2.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] rounded-xl"
+              >
+                <div
+                  className="relative w-full max-w-[262px] aspect-[848/1264] transition-transform duration-300 ease-out group-hover:-translate-y-1"
+                  style={{ transform: rotated ? 'rotate(180deg)' : 'rotate(0deg)' }}
+                >
+                  {showingBack ? (
+                    <CardBackArt
+                      deckType={resolved.deckType}
+                      backId={resolved.backId}
+                      ignorePreference
+                      alt={`${ace.name} back`}
+                      className="h-full w-full shadow-[0_20px_50px_rgba(0,0,0,0.65)]"
+                    />
+                  ) : (
+                    <CardFacePlate
+                      card={ace}
+                      className="h-full w-full shadow-[0_20px_50px_rgba(0,0,0,0.65)]"
+                    />
+                  )}
+                </div>
+                <span className="font-display text-xs tracking-wide text-[#D5C9B4] group-hover:text-[#FAF5E8] transition-colors">
+                  {ace.name}
+                </span>
+              </button>
+            ))}
+          </div>
+        ) : (
+          <div
+            className={`relative transition-transform duration-300 ease-out ${cardDimensions}`}
+            style={{ transform: rotated ? 'rotate(180deg)' : 'rotate(0deg)' }}
+          >
+            {showingBack ? (
+              <CardBackArt
+                deckType={resolved.deckType}
+                backId={resolved.kind === 'back' || resolved.kind === 'aces' ? resolved.backId : undefined}
+                ignorePreference
+                alt={resolved.title}
+                className="h-full w-full shadow-[0_24px_60px_rgba(0,0,0,0.68)]"
+              />
+            ) : faceCard ? (
+              <CardFacePlate
+                card={faceCard}
+                className="h-full w-full shadow-[0_24px_60px_rgba(0,0,0,0.68)]"
+              />
+            ) : null}
+          </div>
+        )}
       </section>
 
       {/* Bottom: minimal tactile inspection controls */}
       <footer className="flex flex-wrap items-center justify-center gap-3">
-        <div
-          role="group"
-          aria-label="Preview size"
-          className="inline-flex items-center rounded-lg border border-[#C89B54]/25 bg-[#191511]/90 p-1"
-        >
-          <button
-            type="button"
-            onClick={() => setSizeMode('studio')}
-            className={`rounded-md px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
-              sizeMode === 'studio'
-                ? 'bg-[#C89B54]/22 text-[#FAF5E8]'
-                : 'text-[#B5AA97] hover:text-[#F5EFE0]'
-            }`}
+        {resolved.kind === 'aces' && (
+          <div
+            role="group"
+            aria-label="Choose Ace"
+            className="inline-flex items-center rounded-lg border border-[#C89B54]/25 bg-[#191511]/90 p-1"
           >
-            Close-Up
-          </button>
-          <button
-            type="button"
-            onClick={() => setSizeMode('table')}
-            className={`rounded-md px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
-              sizeMode === 'table'
-                ? 'bg-[#C89B54]/22 text-[#FAF5E8]'
-                : 'text-[#B5AA97] hover:text-[#F5EFE0]'
-            }`}
+            <button
+              type="button"
+              onClick={() => {
+                setFocusedAceId(null);
+                setFlipped(false);
+              }}
+              className={`rounded-md px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
+                !focusedAceId
+                  ? 'bg-[#C89B54]/22 text-[#FAF5E8]'
+                  : 'text-[#B5AA97] hover:text-[#F5EFE0]'
+              }`}
+            >
+              All 4 Aces
+            </button>
+            {resolved.aces.map((ace) => (
+              <button
+                key={ace.id}
+                type="button"
+                onClick={() => {
+                  setFocusedAceId(ace.id);
+                  setFlipped(false);
+                }}
+                className={`rounded-md px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
+                  focusedAceId === ace.id
+                    ? 'bg-[#C89B54]/22 text-[#FAF5E8]'
+                    : 'text-[#B5AA97] hover:text-[#F5EFE0]'
+                }`}
+              >
+                A{ace.suitSymbol}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {!isQuartetGrid && (
+          <div
+            role="group"
+            aria-label="Preview size"
+            className="inline-flex items-center rounded-lg border border-[#C89B54]/25 bg-[#191511]/90 p-1"
           >
-            Table Scale
-          </button>
-        </div>
+            <button
+              type="button"
+              onClick={() => setSizeMode('studio')}
+              className={`rounded-md px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
+                sizeMode === 'studio'
+                  ? 'bg-[#C89B54]/22 text-[#FAF5E8]'
+                  : 'text-[#B5AA97] hover:text-[#F5EFE0]'
+              }`}
+            >
+              Close-Up
+            </button>
+            <button
+              type="button"
+              onClick={() => setSizeMode('table')}
+              className={`rounded-md px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
+                sizeMode === 'table'
+                  ? 'bg-[#C89B54]/22 text-[#FAF5E8]'
+                  : 'text-[#B5AA97] hover:text-[#F5EFE0]'
+              }`}
+            >
+              Table Scale
+            </button>
+          </div>
+        )}
 
         <button
           type="button"
@@ -233,7 +361,7 @@ export const StudioCardPreview: React.FC<StudioCardPreviewProps> = ({
             className="inline-flex items-center gap-1.5 rounded-lg border border-[#C89B54]/30 bg-[#191511]/90 px-3.5 py-2 text-xs font-medium text-[#E5DAC6] whitespace-nowrap transition-colors hover:border-[#C89B54]/55 hover:text-[#FAF5E8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72]"
           >
             <FlipHorizontal2 className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{showingBack ? 'Peek Deck Face' : 'Show Card Back'}</span>
+            <span>{showingBack ? 'Show Card Face' : 'Show Card Back'}</span>
           </button>
         )}
       </footer>

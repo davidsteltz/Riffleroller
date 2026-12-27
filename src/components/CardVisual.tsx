@@ -107,6 +107,10 @@ import tiAceHeartsArt from '../assets/images/ti_ace_hearts.jpg';
 import tiAceClubsArt from '../assets/images/ti_ace_clubs.jpg';
 import tiAceDiamondsArt from '../assets/images/ti_ace_diamonds.jpg';
 import tiJackSpadesArt from '../assets/images/ti_jack_spades.jpg';
+import wndAceSpadesArt from '../assets/images/wnd_ace_spades_1798341329136.jpg';
+import wndAceHeartsArt from '../assets/images/wnd_ace_hearts_1798341330868.jpg';
+import wndAceClubsArt from '../assets/images/wnd_ace_clubs_1798341334252.jpg';
+import wndAceDiamondsArt from '../assets/images/wnd_ace_diamonds_1798341334609.jpg';
 import {
   ThousandIslandsChartWatermark,
   ThousandIslandsCourtStudySvg,
@@ -1925,6 +1929,13 @@ const TARIJA_ACE_ART: Partial<Record<string, string>> = {};
 
 const LA_TIGRA_ACE_ART: Partial<Record<string, string>> = {};
 
+const WONDERLAND_ACE_ART: Record<string, string> = {
+  Spades: wndAceSpadesArt,
+  Hearts: wndAceHeartsArt,
+  Clubs: wndAceClubsArt,
+  Diamonds: wndAceDiamondsArt,
+};
+
 const EUCHRE_ACE_ART: Record<string, { src: string; className: string }> = {
   Spades: {
     src: euchreAceSpadesArt,
@@ -1981,6 +1992,7 @@ const AceCenterpiece: React.FC<{ card: PlayingCard }> = ({ card }) => {
   const isThousandIslands = card.deckType === 'thousand-islands';
   const isTarija = card.deckType === 'tarija';
   const isLaTigra = card.deckType === 'la-tigra';
+  const isWonderland = card.deckType === 'wonderland';
   const { wash } = getSuitHex(card);
 
   const euchreSpec = isEuchre ? EUCHRE_ACE_ART[card.suit] ?? null : null;
@@ -1988,8 +2000,12 @@ const AceCenterpiece: React.FC<{ card: PlayingCard }> = ({ card }) => {
   const tiSrc = isThousandIslands ? THOUSAND_ISLANDS_ACE_ART[card.suit] ?? null : null;
   const tarSrc = isTarija ? TARIJA_ACE_ART[card.suit] ?? null : null;
   const ltgSrc = isLaTigra ? LA_TIGRA_ACE_ART[card.suit] ?? null : null;
-  const standardSrc = !isEuchre && !isAdirondack && !isThousandIslands && !isTarija && !isLaTigra ? STANDARD_ACE_ART[card.suit] ?? null : null;
-  const woodcutSrc = euchreSpec ? euchreSpec.src : adkSrc ?? tiSrc ?? tarSrc ?? ltgSrc ?? standardSrc;
+  const wndSrc = isWonderland ? WONDERLAND_ACE_ART[card.suit] ?? null : null;
+  const standardSrc =
+    !isEuchre && !isAdirondack && !isThousandIslands && !isTarija && !isLaTigra && !isWonderland
+      ? STANDARD_ACE_ART[card.suit] ?? null
+      : null;
+  const woodcutSrc = euchreSpec ? euchreSpec.src : adkSrc ?? tiSrc ?? tarSrc ?? ltgSrc ?? wndSrc ?? standardSrc;
 
   if (isTarija && !woodcutSrc) {
     return (
@@ -2011,6 +2027,8 @@ const AceCenterpiece: React.FC<{ card: PlayingCard }> = ({ card }) => {
     const isRedSuit = card.suit === 'Hearts' || card.suit === 'Diamonds';
     const imgClasses = euchreSpec
       ? euchreSpec.className
+      : isWonderland
+      ? 'h-[104%] w-[104%] contrast-[1.03] saturate-[0.98]'
       : isAdirondack
       ? 'h-[106%] w-[106%] grayscale contrast-[1.08] brightness-[1.02] [mask-image:radial-gradient(ellipse_74%_78%_at_50%_50%,black_84%,transparent_100%)]'
       : isThousandIslands
@@ -2035,7 +2053,9 @@ const AceCenterpiece: React.FC<{ card: PlayingCard }> = ({ card }) => {
         <div
           className="pointer-events-none absolute inset-[2.5px] rounded-[3px] border"
           style={{
-            borderColor: isAdirondack
+            borderColor: isWonderland
+              ? 'rgba(182,139,55,0.58)'
+              : isAdirondack
               ? 'rgba(26,23,20,0.34)'
               : isThousandIslands
               ? 'rgba(184,141,72,0.42)'
@@ -2643,6 +2663,7 @@ export const CardFacePlate: React.FC<{
   const isThousandIslands = card.deckType === 'thousand-islands';
   const isTarija = card.deckType === 'tarija';
   const isLaTigra = card.deckType === 'la-tigra';
+  const isWonderland = card.deckType === 'wonderland';
   const isJoker = Boolean(card.isJoker);
 
   const spanishBreaks =
@@ -2665,6 +2686,8 @@ export const CardFacePlate: React.FC<{
       : 'text-[#4E1E6B]';
   const tiInkClass =
     card.suit === 'Hearts' || card.suit === 'Diamonds' ? 'text-[#9E3C2A]' : 'text-[#1D3347]';
+  const wonderlandInkClass =
+    card.suit === 'Hearts' || card.suit === 'Diamonds' ? 'text-[#8C1D24]' : 'text-[#1D1A16]';
   const tarijaInkClass =
     card.suit === 'Hearts'
       ? 'text-[#A62639]'
@@ -2683,6 +2706,8 @@ export const CardFacePlate: React.FC<{
       : 'text-[#2A1812]';
   const activeInk = isAdirondack
     ? 'text-[#1A1714]'
+    : isWonderland
+    ? wonderlandInkClass
     : isThousandIslands
     ? tiInkClass
     : isTarija
@@ -2694,6 +2719,10 @@ export const CardFacePlate: React.FC<{
     : ink;
   const activeInkHex = isAdirondack
     ? '#1A1714'
+    : isWonderland
+    ? card.suit === 'Hearts' || card.suit === 'Diamonds'
+      ? '#8C1D24'
+      : '#1D1A16'
     : isThousandIslands
     ? card.suit === 'Hearts' || card.suit === 'Diamonds'
       ? '#9E3C2A'
@@ -2987,9 +3016,19 @@ export const CardFacePlate: React.FC<{
           /* Standard 52, Adirondack 52, Thousand Islands 52, Tarija 52, La Tigra 52 & Bespoke Euchre 24 */
           <div
             className={`relative flex h-full w-full flex-col justify-between overflow-hidden rounded-[7px] border ${
-              isLaTigra ? 'bg-[#F5EFE0]' : isTarija ? 'bg-[#F5EFE1]' : isThousandIslands ? 'bg-[#F4EDE0]' : 'bg-[#F6EFE0]'
+              isWonderland
+                ? 'bg-[#F5EED8] ring-1 ring-inset ring-[#B68B37]/42'
+                : isLaTigra
+                ? 'bg-[#F5EFE0]'
+                : isTarija
+                ? 'bg-[#F5EFE1]'
+                : isThousandIslands
+                ? 'bg-[#F4EDE0]'
+                : 'bg-[#F6EFE0]'
             } ${
-              isAdirondack
+              isWonderland
+                ? 'border-[#2B251F]/62'
+                : isAdirondack
                 ? 'border-[#1A1714]/65'
                 : isThousandIslands
                 ? 'border-[#1D3347]/56'
@@ -3005,7 +3044,9 @@ export const CardFacePlate: React.FC<{
             <PaperStockTint />
             <OrnateCornerFlourishes
               stroke={
-                isAdirondack
+                isWonderland
+                  ? '#B68B37'
+                  : isAdirondack
                   ? '#1A1714'
                   : isTarija
                   ? '#D49424'
@@ -3017,7 +3058,7 @@ export const CardFacePlate: React.FC<{
                   ? '#5B2B6A'
                   : '#9E7835'
               }
-              opacity={isAdirondack ? 0.52 : isTarija ? 0.64 : isLaTigra ? 0.62 : isThousandIslands ? 0.6 : isEuchre ? 0.56 : 0.45}
+              opacity={isWonderland ? 0.56 : isAdirondack ? 0.52 : isTarija ? 0.64 : isLaTigra ? 0.62 : isThousandIslands ? 0.6 : isEuchre ? 0.56 : 0.45}
             />
 
             {/* Top-Left Engraved Index (compact classic, container-scaled desktop, or side-by-side jumbo index for gameplay) */}
@@ -3089,7 +3130,9 @@ export const CardFacePlate: React.FC<{
               style={
                 card.numericValue <= 10
                   ? {
-                      borderColor: isAdirondack
+                      borderColor: isWonderland
+                        ? 'rgba(43,37,31,0.48)'
+                        : isAdirondack
                         ? 'rgba(26,23,20,0.44)'
                         : isThousandIslands || isTarija || isLaTigra
                         ? suitBorder
