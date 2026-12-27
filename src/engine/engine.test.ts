@@ -640,7 +640,13 @@ test('deck acoustic stock profiles differentiate Tarot heavy rag, Euchre brisk l
   assert.ok(spanish.thumpGainMult > euchre.thumpGainMult, 'Spanish card stock should have slightly heavier body than Euchre');
 });
 
-test('Adirondack · Euchre 24 builds 24 linocut cards (9-A), red/dark suit tones, native back, lore, and Braille cleanly', async () => {
+test('Barkeater · Adirondack, Euchre 24 is publicly released and builds 24 linocut cards (9-A), red/dark suit tones, native back, lore, and Braille cleanly', async () => {
+  const { isInDevelopmentDeck, PUBLIC_DECK_DEFINITIONS } = await import('./decks');
+  assert.equal(isInDevelopmentDeck('adirondack'), false);
+  const barkeaterDef = PUBLIC_DECK_DEFINITIONS.find((d) => d.id === 'adirondack');
+  assert.equal(barkeaterDef?.label, 'Barkeater');
+  assert.equal(barkeaterDef?.fullLabel, 'Barkeater · Adirondack, Euchre 24');
+
   const adk = createDeck('adirondack');
   assert.equal(adk.length, 24);
   assert.equal(new Set(adk.map((c) => c.id)).size, 24);
@@ -654,9 +660,11 @@ test('Adirondack · Euchre 24 builds 24 linocut cards (9-A), red/dark suit tones
   const suits = new Set(adk.map((c) => c.suit));
   assert.deepEqual(suits, new Set(['Spades', 'Hearts', 'Clubs', 'Diamonds']));
 
-  const { DECK_DEFAULT_CARD_BACKS, isValidCardBackId } = await import('./cardBacks');
+  const { DECK_DEFAULT_CARD_BACKS, isValidCardBackId, STANDARD_CARD_BACK_LIST, PREVIEW_CARD_BACK_LIST } = await import('./cardBacks');
   assert.equal(DECK_DEFAULT_CARD_BACKS.adirondack, 'adirondack');
   assert.equal(isValidCardBackId('adirondack'), true);
+  assert.equal(STANDARD_CARD_BACK_LIST.some((b) => b.id === 'adirondack'), true);
+  assert.equal(PREVIEW_CARD_BACK_LIST.some((b) => b.id === 'adirondack'), false);
 
   const { DECK_LORE_META, getBackLore, getCardLore } = await import('../data/lore');
   assert.ok(DECK_LORE_META.adirondack);
@@ -724,7 +732,7 @@ test('Chapaco · Baraja 48 is publicly released and builds 48 Chapaco & Andean B
   assert.equal(isInDevelopmentDeck('tarija'), false);
   const chapacoDef = PUBLIC_DECK_DEFINITIONS.find((d) => d.id === 'tarija');
   assert.equal(chapacoDef?.label, 'Chapaco');
-  assert.equal(chapacoDef?.fullLabel, 'Chapaco · Baraja 48');
+  assert.equal(chapacoDef?.fullLabel, 'Chapaco · Tarija, Baraja 48');
 
   const tarija = createDeck('tarija');
   assert.equal(tarija.length, 48);
@@ -966,8 +974,8 @@ test('Wonderland · Standard 52 is publicly released and builds 52 cards, expose
   const { isInDevelopmentDeck, PUBLIC_DECK_DEFINITIONS } = await import('./decks');
   assert.equal(isInDevelopmentDeck('wonderland'), false);
   const wonderlandDef = PUBLIC_DECK_DEFINITIONS.find((d) => d.id === 'wonderland');
-  assert.equal(wonderlandDef?.label, 'Wonderland');
-  assert.equal(wonderlandDef?.fullLabel, 'Wonderland · Standard 52');
+  assert.equal(wonderlandDef?.label, 'Carroll');
+  assert.equal(wonderlandDef?.fullLabel, 'Carroll · Wonderland, Standard 52');
   assert.equal(PUBLIC_DECK_DEFINITIONS.some((d) => d.id === 'wonderland'), true);
 
   const wonderland = createDeck('wonderland');
@@ -1028,6 +1036,78 @@ test('isChunkLoadError accurately classifies stale dynamic-import errors without
   assert.equal(isChunkLoadError(new Error('Cannot read properties of undefined')), false);
   assert.equal(isChunkLoadError(null), false);
 });
+
+test('Locked 18-deck persona roster enforces canonical names, ASCII slugs, Hebrew bidi metadata, and Single Source of Truth card-back origin labels', async () => {
+  const { DECK_DEFINITIONS, getDeckBySlug, getDeckDefinition } = await import('./decks');
+  const { CARD_BACK_LIST } = await import('./cardBacks');
+
+  assert.equal(DECK_DEFINITIONS.length, 18);
+
+  const expectedRoster: Record<string, { label: string; slug: string; originName: string; formatSubtitle: string; editionTier: string }> = {
+    standard: { label: 'Lyon', slug: 'lyon', originName: 'French', formatSubtitle: 'Standard 52', editionTier: 'House Edition' },
+    spanish: { label: 'Majo', slug: 'majo', originName: 'Spanish', formatSubtitle: 'Baraja 48', editionTier: 'House Edition' },
+    euchre: { label: 'Victoria', slug: 'victoria', originName: 'Victorian', formatSubtitle: 'Euchre 24', editionTier: 'House Edition' },
+    tarot: { label: 'Virgil', slug: 'virgil', originName: 'Pastoral', formatSubtitle: 'Tarot 78', editionTier: 'House Edition' },
+    wonderland: { label: 'Carroll', slug: 'carroll', originName: 'Wonderland', formatSubtitle: 'Standard 52', editionTier: 'Signature Edition' },
+    edo: { label: 'Kōrin', slug: 'korin', originName: 'Edo', formatSubtitle: 'Standard 52', editionTier: 'Signature Edition' },
+    cimarron: { label: 'Cimarron', slug: 'cimarron', originName: 'Cimarron', formatSubtitle: 'Standard 52', editionTier: 'Signature Edition' },
+    'observatory-52': { label: 'Hale', slug: 'hale', originName: 'Observatory', formatSubtitle: 'Standard 52', editionTier: 'Signature Edition' },
+    'thousand-islands': { label: 'River Rat', slug: 'river-rat', originName: 'Thousand Islands', formatSubtitle: 'Standard 52', editionTier: 'Signature Edition' },
+    encore: { label: 'Dokkaebi', slug: 'dokkaebi', originName: 'Midnight Encore', formatSubtitle: 'Standard 52', editionTier: 'Signature Edition' },
+    tarija: { label: 'Chapaco', slug: 'chapaco', originName: 'Tarija', formatSubtitle: 'Baraja 48', editionTier: 'Signature Edition' },
+    'la-tigra': { label: 'Catracho', slug: 'catracho', originName: 'La Tigra', formatSubtitle: 'Baraja 48', editionTier: 'Signature Edition' },
+    adirondack: { label: 'Barkeater', slug: 'barkeater', originName: 'Adirondack', formatSubtitle: 'Euchre 24', editionTier: 'Signature Edition' },
+    providence: { label: 'Looff', slug: 'looff', originName: 'Providence', formatSubtitle: 'Euchre 24', editionTier: 'Signature Edition' },
+    venetia: { label: 'Bauta', slug: 'bauta', originName: 'Venetia', formatSubtitle: 'Tarot 78', editionTier: 'Signature Edition' },
+    grimm: { label: 'Grimm', slug: 'grimm', originName: 'Grimm', formatSubtitle: 'Tarot 78', editionTier: 'Signature Edition' },
+    masorah: { label: 'דוד', slug: 'david', originName: 'Masorah', formatSubtitle: 'Tarot 78', editionTier: 'Signature Edition' },
+    thoth: { label: 'Ferriss', slug: 'ferriss', originName: 'Deco', formatSubtitle: 'Tarot 78', editionTier: 'Signature Edition' },
+  };
+
+  assert.equal(Object.keys(expectedRoster).length, 18);
+
+  const slugs = new Set<string>();
+  for (const def of DECK_DEFINITIONS) {
+    const exp = expectedRoster[def.id];
+    assert.ok(exp, `Unexpected deck id ${def.id}`);
+    assert.equal(def.label, exp.label);
+    assert.equal(def.slug, exp.slug);
+    assert.equal(def.originName, exp.originName);
+    assert.equal(def.formatSubtitle, exp.formatSubtitle);
+    assert.equal(def.editionTier, exp.editionTier);
+    assert.match(def.slug, /^[a-z0-9-]+$/, `Slug ${def.slug} must be ASCII`);
+    slugs.add(def.slug);
+    assert.equal(getDeckBySlug(def.slug)?.id, def.id);
+    assert.equal(getDeckBySlug(def.id)?.id, def.id);
+  }
+  assert.equal(slugs.size, 18);
+
+  // Hebrew typography & discoverability guarantees for דוד (Masorah)
+  const masorah = getDeckDefinition('masorah');
+  assert.equal(masorah.slug, 'david');
+  assert.equal(masorah.label, 'דוד');
+  assert.equal(masorah.transliteration, 'David');
+  assert.equal(masorah.lang, 'he');
+  assert.equal(masorah.dir, 'rtl');
+  assert.ok(masorah.ariaLabel.includes('David'));
+  assert.ok(masorah.contextSubtitle.includes('David'));
+
+  // Macron ASCII slug guarantee for Kōrin (Edo)
+  const edo = getDeckDefinition('edo');
+  assert.equal(edo.slug, 'korin');
+  assert.equal(edo.label, 'Kōrin');
+  assert.equal(edo.transliteration, 'Korin');
+
+  // Single Source of Truth parity across all 29 card backs
+  for (const back of CARD_BACK_LIST) {
+    const owner = getDeckDefinition(back.deckOrigin);
+    assert.ok(
+      back.originLabel.startsWith(owner.fullLabel),
+      `Card back ${back.id} originLabel "${back.originLabel}" should derive from "${owner.fullLabel}"`
+    );
+  }
+});
+
 
 
 

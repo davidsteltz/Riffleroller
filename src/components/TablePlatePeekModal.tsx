@@ -9,6 +9,7 @@ import {
 } from '../data/relationships';
 import { getTarotCardReading } from '../engine/tarotMeanings';
 import { CardBackArt, CardFacePlate } from './CardVisual';
+import { DeckFullLabel } from './DeckTitle';
 import { useDialogFocus } from '../hooks/useDialogFocus';
 
 interface TablePlatePeekModalProps {
@@ -19,27 +20,6 @@ interface TablePlatePeekModalProps {
   onSelectCard?: (card: PlayingCard) => void;
   onClose: () => void;
 }
-
-const DECK_TITLES = {
-  standard: 'French · Standard 52',
-  adirondack: 'Adirondack · Standard 52',
-  'thousand-islands': 'Thousand Islands · Standard 52',
-  tarija: 'Chapaco · Baraja 48',
-  'la-tigra': 'La Tigra · Standard 52',
-  edo: 'Edo · Standard 52',
-  venetia: 'Venetia · Standard 52',
-  providence: 'Providence · Standard 52',
-  cimarron: 'Cimarron · Standard 52',
-  masorah: 'Masorah · Standard 52',
-  'observatory-52': 'Observatory · Standard 52',
-  grimm: 'Grimm · Standard 52',
-  wonderland: 'Wonderland · Standard 52',
-  encore: 'Midnight Encore · Standard 52',
-  euchre: 'Victorian · Euchre 24',
-  spanish: 'Spanish · Baraja 48',
-  tarot: 'Pastoral · Tarot 78',
-  thoth: 'Deco · Tarot 78',
-} as const;
 
 export const TablePlatePeekModal: React.FC<TablePlatePeekModalProps> = ({
   card,
@@ -217,7 +197,7 @@ export const TablePlatePeekModal: React.FC<TablePlatePeekModalProps> = ({
           )}
 
           <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-[#CFA962]">
-            {DECK_TITLES[inspectCard.deckType]}
+            <DeckFullLabel deck={inspectCard.deckType} />
             <span aria-hidden="true" className="mx-1.5 text-[#C89B54]/50">·</span>
             {cycleMeta.cycleTitle}
           </p>

@@ -88,25 +88,24 @@ import adkAceSpadesArt from '../assets/images/adk_euchre_ace_spades_179834605113
 import adkAceHeartsArt from '../assets/images/adk_euchre_ace_hearts_1798346051954.jpg';
 import adkAceClubsArt from '../assets/images/adk_euchre_ace_clubs_1798346053434.jpg';
 import adkAceDiamondsArt from '../assets/images/adk_euchre_ace_diamonds_1798346053175.jpg';
-import adkJackSpadesArt from '../assets/images/adk_jack_spades.jpg';
+import adkJackSpadesArt from '../assets/images/adk_euchre_jack_spades_v2_1798362874760.jpg';
 import adkQueenSpadesArt from '../assets/images/adk_euchre_queen_spades_1798347198221.jpg';
 import adkKingSpadesArt from '../assets/images/adk_euchre_king_spades_v2_1798346882197.jpg';
-import adkJackHeartsArt from '../assets/images/adk_jack_hearts.jpg';
-import adkQueenHeartsArt from '../assets/images/adk_euchre_queen_hearts_1798347499974.jpg';
+import adkJackHeartsArt from '../assets/images/adk_euchre_jack_hearts_v2_1798362095331.jpg';
+import adkQueenHeartsArt from '../assets/images/adk_euchre_queen_hearts_v2_1798361786925.jpg';
 import adkKingHeartsArt from '../assets/images/adk_euchre_king_hearts_v3_1798346882248.jpg';
-import adkJackClubsArt from '../assets/images/adk_jack_clubs.jpg';
+import adkJackClubsArt from '../assets/images/adk_euchre_jack_clubs_1798362061090.jpg';
 import adkQueenClubsArt from '../assets/images/adk_euchre_queen_clubs_1798347200194.jpg';
 import adkKingClubsArt from '../assets/images/adk_euchre_king_clubs_v2_1798346900000.jpg';
-import adkJackDiamondsArt from '../assets/images/adk_jack_diamonds.jpg';
-import adkQueenDiamondsArt from '../assets/images/adk_queen_diamonds.jpg';
-import adkKingDiamondsArt from '../assets/images/adk_euchre_king_diamonds_v2_1798346882253.jpg';
-import { AdirondackQueenPlateSvg } from './AdirondackQueenPlatesSvg';
+import adkJackDiamondsArt from '../assets/images/adk_euchre_jack_diamonds_v3_1798362877291.jpg';
+import adkQueenDiamondsArt from '../assets/images/adk_euchre_queen_diamonds_v3_1798362505884.jpg';
+import adkKingDiamondsArt from '../assets/images/adk_king_diamonds_v3_1798363705532.jpg';
 import adkJokerGrandArt from '../assets/images/adk_joker_grand.jpg';
 import adkJokerHarlequinArt from '../assets/images/adk_joker_harlequin.jpg';
-import tiAceSpadesArt from '../assets/images/ti_ace_spades.jpg';
-import tiAceHeartsArt from '../assets/images/ti_ace_hearts.jpg';
-import tiAceClubsArt from '../assets/images/ti_ace_clubs.jpg';
-import tiAceDiamondsArt from '../assets/images/ti_ace_diamonds.jpg';
+import tiAceSpadesArt from '../assets/images/river_rat_ace_spades_1798369123138.jpg';
+import tiAceHeartsArt from '../assets/images/river_rat_ace_hearts_1798369123607.jpg';
+import tiAceClubsArt from '../assets/images/river_rat_ace_clubs_1798369126668.jpg';
+import tiAceDiamondsArt from '../assets/images/river_rat_ace_diamonds_1798369128640.jpg';
 import tiJackSpadesArt from '../assets/images/ti_jack_spades.jpg';
 import wndAceSpadesArt from '../assets/images/wnd_ace_spades_1798341329136.jpg';
 import wndAceHeartsArt from '../assets/images/wnd_ace_hearts_1798341330868.jpg';
@@ -200,23 +199,23 @@ const FRENCH_COURT_PORTRAITS: Record<string, Record<number, CourtPortraitEntry>>
 
 const ADIRONDACK_COURT_PORTRAITS: Record<string, Record<number, CourtPortraitEntry>> = {
   Spades: {
-    11: { src: adkJackSpadesArt, fitClass: 'object-cover object-top scale-[1.06] contrast-[1.04] grayscale' },
-    12: { src: adkQueenSpadesArt, fitClass: 'object-cover object-center scale-[1.03] [clip-path:inset(1%_1.2%_1%_1.2%)] contrast-[1.03]' },
+    11: { src: adkJackSpadesArt, fitClass: 'object-cover object-center scale-[1.03] [clip-path:inset(1%_1.2%_1%_1.2%)] contrast-[1.03]' },
+    12: { src: adkQueenSpadesArt, fitClass: 'object-cover object-center scale-[1.11] contrast-[1.03]' },
     13: { src: adkKingSpadesArt, fitClass: 'object-cover object-center scale-[1.03] [clip-path:inset(1%_1.2%_1%_1.2%)] contrast-[1.03]' },
   },
   Hearts: {
-    11: { src: adkJackHeartsArt, hasBakedFrame: true, fitClass: 'object-cover object-top scale-[1.12] contrast-[1.04] grayscale' },
+    11: { src: adkJackHeartsArt, fitClass: 'object-cover object-center scale-[1.03] [clip-path:inset(1%_1.2%_1%_1.2%)] contrast-[1.03]' },
     12: { src: adkQueenHeartsArt, fitClass: 'object-cover object-center scale-[1.03] [clip-path:inset(1%_1.2%_1%_1.2%)] contrast-[1.03]' },
     13: { src: adkKingHeartsArt, fitClass: 'object-cover object-center scale-[1.03] [clip-path:inset(1%_1.2%_1%_1.2%)] contrast-[1.03]' },
   },
   Clubs: {
-    11: { src: adkJackClubsArt, hasBakedFrame: true, fitClass: 'object-cover object-center scale-[1.10] contrast-[1.04] grayscale' },
+    11: { src: adkJackClubsArt, fitClass: 'object-cover object-center scale-[1.03] [clip-path:inset(1%_1.2%_1%_1.2%)] contrast-[1.03]' },
     12: { src: adkQueenClubsArt, fitClass: 'object-cover object-center scale-[1.03] [clip-path:inset(1%_1.2%_1%_1.2%)] contrast-[1.03]' },
     13: { src: adkKingClubsArt, fitClass: 'object-cover object-center scale-[1.03] [clip-path:inset(1%_1.2%_1%_1.2%)] contrast-[1.03]' },
   },
   Diamonds: {
-    11: { src: adkJackDiamondsArt, hasBakedFrame: true, fitClass: 'object-cover object-top scale-[1.12] contrast-[1.04] grayscale' },
-    12: { src: adkQueenDiamondsArt, hasBakedFrame: true, fitClass: 'object-cover object-top scale-[1.08] contrast-[1.04] grayscale' },
+    11: { src: adkJackDiamondsArt, fitClass: 'object-cover object-center scale-[1.03] [clip-path:inset(1%_1.2%_1%_1.2%)] contrast-[1.03]' },
+    12: { src: adkQueenDiamondsArt, fitClass: 'object-cover object-center scale-[1.03] [clip-path:inset(1%_1.2%_1%_1.2%)] contrast-[1.03]' },
     13: { src: adkKingDiamondsArt, fitClass: 'object-cover object-center scale-[1.03] [clip-path:inset(1%_1.2%_1%_1.2%)] contrast-[1.03]' },
   },
 };
@@ -632,32 +631,6 @@ const OrnateCornerFlourishes: React.FC<{ stroke?: string; opacity?: number }> = 
   </svg>
 );
 
-/** Double-ruled charcoal pin-line corner register & fine linocut crosshatch ticks for Adirondack · Euchre 24 */
-const AdirondackCornerTicks: React.FC = () => (
-  <>
-    <div
-      aria-hidden="true"
-      className="pointer-events-none absolute inset-[2.5px] rounded-[5px] border border-[#1A1714]/40"
-    />
-    <svg
-      viewBox="0 0 120 180"
-      preserveAspectRatio="none"
-      className="pointer-events-none absolute inset-0 h-full w-full"
-      aria-hidden="true"
-    >
-      <g fill="none" stroke="#1A1714" strokeWidth="0.62" opacity="0.46" strokeLinecap="round">
-        {/* Top-left subtle linocut crosshatch corner ticks */}
-        <path d="M2.5 6.4 V2.6 H6.2 M3.8 2.6 L2.5 3.9 M5.2 2.6 L2.5 5.3 M3.8 1.9 V3.3 M1.9 3.9 H3.3" />
-        {/* Top-right subtle linocut crosshatch corner ticks */}
-        <path d="M117.5 6.4 V2.6 H113.8 M116.2 2.6 L117.5 3.9 M114.8 2.6 L117.5 5.3 M116.2 1.9 V3.3 M118.1 3.9 H116.7" />
-        {/* Bottom-left subtle linocut crosshatch corner ticks */}
-        <path d="M2.5 173.6 V177.4 H6.2 M3.8 177.4 L2.5 176.1 M5.2 177.4 L2.5 174.7 M3.8 178.1 V176.7 M1.9 176.1 H3.3" />
-        {/* Bottom-right subtle linocut crosshatch corner ticks */}
-        <path d="M117.5 173.6 V177.4 H113.8 M116.2 177.4 L117.5 176.1 M114.8 177.4 L117.5 174.7 M116.2 178.1 V176.7 M118.1 176.1 H116.7" />
-      </g>
-    </svg>
-  </>
-);
 
 /** Bespoke Victorian parlor suit glyphs exclusively for the Euchre 24 edition.
  *  Uses an engraved 4-color copperplate palette (Carmine Hearts, Terracotta Diamonds,
@@ -873,109 +846,290 @@ export const EuchreSuitGlyph: React.FC<{
 /**
  * Linocut & woodblock suit glyphs for Adirondack · Euchre 24:
  * - Spades & Clubs: deep charcoal-black ink (#1A1714) with crisp birch/granite gouge highlights
- * - Hearts & Diamonds: muted rustic Adirondack brick-crimson (#9E2A22) with charcoal woodcut outline & subtle bevel hatching
+/**
+ * High-contrast sculpted woodblock/enamel suit glyphs exclusively for Barkeater (Adirondack · Euchre 24).
+ * - Spades & Clubs: deep solid charcoal-black (#161310) with zero internal crosshatching clutter
+ * - Hearts & Diamonds: deep Adirondack oxblood crimson (#8E2019) with crisp charcoal contour & zero hatching clutter
+ * Designed for unmistakable instant legibility at ~80px table scale and heirloom tactile polish up close.
  */
-export const AdirondackSuitGlyph: React.FC<{ suit: string; className?: string }> = ({
-  suit,
-  className = 'h-5 w-5',
-}) => {
+export const AdirondackSuitGlyph: React.FC<{
+  suit: string;
+  className?: string;
+  compact?: boolean;
+}> = ({ suit, className = 'h-5 w-5', compact = false }) => {
+  const uid = useId().replace(/:/g, '');
+
   if (suit === 'Hearts') {
+    const gradId = `adk-h-${uid}`;
     return (
       <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
+        <defs>
+          <linearGradient id={gradId} x1="18%" y1="8%" x2="84%" y2="94%">
+            <stop offset="0%" stopColor="#A62A21" />
+            <stop offset="52%" stopColor="#8E2019" />
+            <stop offset="100%" stopColor="#6D1610" />
+          </linearGradient>
+        </defs>
         <path
-          d="M20 35 C20 35 6 26 6 15.5 C6 10.5 9.8 7 14.5 7 C17.3 7 19.3 8.5 20 10.6 C20.7 8.5 22.7 7 25.5 7 C30.2 7 34 10.5 34 15.5 C34 26 20 35 20 35 Z"
-          fill="#9E2A22"
+          d="M20 35.4 C20 35.4 5.8 26 5.8 15.4 C5.8 10.3 9.7 6.8 14.5 6.8 C17.3 6.8 19.3 8.4 20 10.6 C20.7 8.4 22.7 6.8 25.5 6.8 C30.3 6.8 34.2 10.3 34.2 15.4 C34.2 26 20 35.4 20 35.4 Z"
+          fill={compact ? '#8E2019' : `url(#${gradId})`}
           stroke="#1A1714"
-          strokeWidth="1.75"
+          strokeWidth={compact ? '1.35' : '1.45'}
           strokeLinejoin="round"
         />
-        {/* Crisp woodcut ink highlight & lower-right pen hatching */}
-        <path
-          d="M11.6 11.4 C9.6 12.6 9.1 15 9.6 17.6"
-          fill="none"
-          stroke="#F5EFE0"
-          strokeWidth="1.15"
-          strokeLinecap="round"
-          opacity="0.72"
-        />
-        <path
-          d="M28.6 11.8 L31.2 14.6 M27 15.6 L31.4 20 M24.8 19.6 L29.6 24.2 M22.4 23.6 L26.8 27.8 M20.2 27.4 L24 30.8"
-          fill="none"
-          stroke="#1A1714"
-          strokeWidth="0.9"
-          strokeLinecap="round"
-          opacity="0.48"
-        />
+        {!compact && (
+          <path
+            d="M11.6 10.6 C9.6 11.9 9 14.2 9.4 16.6"
+            fill="none"
+            stroke="#F5EFE0"
+            strokeWidth="1.25"
+            strokeLinecap="round"
+            opacity="0.34"
+          />
+        )}
       </svg>
     );
   }
   if (suit === 'Diamonds') {
+    const gradId = `adk-d-${uid}`;
     return (
       <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
+        <defs>
+          <linearGradient id={gradId} x1="16%" y1="6%" x2="86%" y2="94%">
+            <stop offset="0%" stopColor="#A62A21" />
+            <stop offset="52%" stopColor="#8E2019" />
+            <stop offset="100%" stopColor="#6B1510" />
+          </linearGradient>
+        </defs>
         <path
-          d="M20 3.5 C23.8 11.4 28.8 16.4 35.5 20 C28.8 23.6 23.8 28.6 20 36.5 C16.2 28.6 11.2 23.6 4.5 20 C11.2 16.4 16.2 11.4 20 3.5 Z"
-          fill="#9E2A22"
+          d="M20 3.4 C23.7 11.4 28.7 16.4 35.4 20 C28.7 23.6 23.7 28.6 20 36.6 C16.3 28.6 11.3 23.6 4.6 20 C11.3 16.4 16.3 11.4 20 3.4 Z"
+          fill={compact ? '#8E2019' : `url(#${gradId})`}
           stroke="#1A1714"
-          strokeWidth="1.75"
+          strokeWidth={compact ? '1.35' : '1.45'}
           strokeLinejoin="round"
         />
-        {/* Subtle darker right-side woodcut facet */}
-        <path
-          d="M20 4.5 C23.6 11.8 28.4 16.6 34.5 20 C28.4 23.4 23.6 28.2 20 35.5 Z"
-          fill="#7D1E17"
-          opacity="0.42"
-        />
-        {/* Fine cream woodcut inner bezel line */}
-        <path
-          d="M20 8.8 C22.6 14 25.9 17.4 30.2 20 C25.9 22.6 22.6 26 20 31.2 C17.4 26 14.1 22.6 9.8 20 C14.1 17.4 17.4 14 20 8.8 Z"
-          fill="none"
-          stroke="#F5EFE0"
-          strokeWidth="1.05"
-          strokeLinejoin="round"
-          opacity="0.72"
-        />
+        {!compact && (
+          <path
+            d="M18.6 8.4 C16.1 13.3 12.9 16.6 8.8 19.2"
+            fill="none"
+            stroke="#F5EFE0"
+            strokeWidth="1.15"
+            strokeLinecap="round"
+            opacity="0.32"
+          />
+        )}
       </svg>
     );
   }
   if (suit === 'Clubs') {
+    const gradId = `adk-c-${uid}`;
     return (
       <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
+        <defs>
+          <linearGradient id={gradId} x1="18%" y1="6%" x2="86%" y2="94%">
+            <stop offset="0%" stopColor="#2A2622" />
+            <stop offset="52%" stopColor="#161310" />
+            <stop offset="100%" stopColor="#0E0C0A" />
+          </linearGradient>
+        </defs>
         <path
-          d="M20 5.5 C15.4 5.5 12.3 9 13.2 13.5 C13.4 14.6 13.9 15.6 14.6 16.4 C10.3 15 5.5 17.9 5.5 22.5 C5.5 27 9.5 29.8 13.6 28.6 C15.7 28 17.4 26.6 18.2 24.8 C18.1 29.5 16.3 33.2 13.1 35.2 H26.9 C23.7 33.2 21.9 29.5 21.8 24.8 C22.6 26.6 24.3 28 26.4 28.6 C30.5 29.8 34.5 27 34.5 22.5 C34.5 17.9 29.7 15 25.4 16.4 C26.1 15.6 26.6 14.6 26.8 13.5 C27.7 9 24.6 5.5 20 5.5 Z"
-          fill="#1A1714"
-          stroke="#12100E"
-          strokeWidth="0.9"
+          d="M20 5.2 C15.3 5.2 12.1 8.8 13.1 13.4 C13.3 14.5 13.8 15.5 14.5 16.3 C10.2 14.9 5.3 17.8 5.3 22.5 C5.3 27.1 9.4 29.9 13.6 28.7 C15.7 28.1 17.4 26.7 18.2 24.9 C18.1 29.6 16.3 33.3 13 35.4 H27 C23.7 33.3 21.9 29.6 21.8 24.9 C22.6 26.7 24.3 28.1 26.4 28.7 C30.6 29.9 34.7 27.1 34.7 22.5 C34.7 17.8 29.8 14.9 25.5 16.3 C26.2 15.5 26.7 14.5 26.9 13.4 C27.9 8.8 24.7 5.2 20 5.2 Z"
+          fill={compact ? '#161310' : `url(#${gradId})`}
+          stroke="#0E0C0A"
+          strokeWidth={compact ? '0.85' : '0.95'}
           strokeLinejoin="round"
         />
-        {/* Carved cream-paper birch-bark lenticel striations */}
-        <path
-          d="M15.8 10.6 H19.2 M21 13.1 H24.4 M9.4 21.2 H13.8 M11.6 24.6 H14.8 M26.2 21.5 H30.4 M27.5 24.9 H31.2 M18.4 30.8 H21.6"
-          stroke="#F5EFE0"
-          strokeWidth="0.85"
-          strokeLinecap="round"
-          opacity="0.72"
-        />
+        {!compact && (
+          <path
+            d="M16.8 10.2 C17 8.4 18.3 7.5 19.9 7.5 M9.1 21.4 C9.3 19.6 10.6 18.6 12.2 18.6"
+            fill="none"
+            stroke="#F5EFE0"
+            strokeWidth="1.05"
+            strokeLinecap="round"
+            opacity="0.26"
+          />
+        )}
       </svg>
     );
   }
-  // Spades — deep charcoal-black with crisp winter-peak gouge slashes
+  // Spades — sculpted charcoal-black woodblock silhouette with zero noisy internal slashes
+  const gradId = `adk-s-${uid}`;
   return (
     <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
+      <defs>
+        <linearGradient id={gradId} x1="16%" y1="6%" x2="86%" y2="94%">
+          <stop offset="0%" stopColor="#2A2622" />
+          <stop offset="52%" stopColor="#161310" />
+          <stop offset="100%" stopColor="#0E0C0A" />
+        </linearGradient>
+      </defs>
       <path
-        d="M20 4 C20 4 33.8 15.6 33.8 23.2 C33.8 27.8 30.2 30.6 26.3 30.6 C23.9 30.6 22.1 29.3 21.1 27.6 C21.8 31.4 23.6 34 26.6 36.2 H13.4 C16.4 34 18.2 31.4 18.9 27.6 C17.9 29.3 16.1 30.6 13.7 30.6 C9.8 30.6 6.2 27.8 6.2 23.2 C6.2 15.6 20 4 20 4 Z"
-        fill="#1A1714"
-        stroke="#12100E"
-        strokeWidth="0.9"
+        d="M20 3.8 C20 3.8 34 15.5 34 23.2 C34 27.9 30.3 30.8 26.3 30.8 C23.9 30.8 22.1 29.5 21.1 27.7 C21.8 31.5 23.6 34.2 26.7 36.4 H13.3 C16.4 34.2 18.2 31.5 18.9 27.7 C17.9 29.5 16.1 30.8 13.7 30.8 C9.7 30.8 6 27.9 6 23.2 C6 15.5 20 3.8 20 3.8 Z"
+        fill={compact ? '#161310' : `url(#${gradId})`}
+        stroke="#0E0C0A"
+        strokeWidth={compact ? '0.85' : '0.95'}
         strokeLinejoin="round"
       />
-      <path
-        d="M19.2 9.4 L14.5 16.6 M16.8 16.8 L11.4 23.6 M13.8 24.2 L10.8 26.8 M20.2 28.4 L17.6 33.8"
-        stroke="#F5EFE0"
-        strokeWidth="0.9"
-        strokeLinecap="round"
-        opacity="0.68"
-      />
+      {!compact && (
+        <path
+          d="M17.8 9.8 C14.6 13.4 10.2 18.1 9.6 22.2"
+          fill="none"
+          stroke="#F5EFE0"
+          strokeWidth="1.1"
+          strokeLinecap="round"
+          opacity="0.26"
+        />
+      )}
     </svg>
+  );
+};
+
+/**
+ * Clean charcoal-linocut framing for Barkeater (Adirondack · Euchre 24) 9 & 10 pip cards.
+ * Keeps the central pip field completely open and instantly countable while tucking subtle
+ * white-birch bark lenticels and carved pine sprig accents into the non-indexed corners.
+ */
+const AdirondackPipFrame: React.FC<{ suit: string }> = ({ suit }) => {
+  const isRed = suit === 'Hearts' || suit === 'Diamonds';
+  const accentStroke = isRed ? '#8E2019' : '#1A1714';
+
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[#F5EFE0]">
+      {/* Matching 2.5px inset charcoal hairline locked to ADK Aces, Kings, Queens & Jacks */}
+      <div
+        className="absolute inset-[2.5px] rounded-[3px] border"
+        style={{ borderColor: 'rgba(26,23,20,0.40)' }}
+      />
+
+      {/* Whisper-quiet 180° symmetrical birch-bark & pine corner sprigs strictly in open top-right / bottom-left corners */}
+      <svg
+        viewBox="0 0 120 180"
+        preserveAspectRatio="none"
+        className="absolute inset-0 h-full w-full"
+      >
+        {/* Top-Right delicate carved birch curl & pine needle sprig (clear of center pip field) */}
+        <g fill="none" stroke="#1A1714" strokeLinecap="round" strokeLinejoin="round">
+          <path
+            d="M96 4.4 C103.5 4.6 111.5 5.2 115.4 10.8 C115.6 15.2 115.6 20 115.4 24.5"
+            strokeWidth="0.7"
+            opacity="0.34"
+          />
+          <path
+            d="M114.6 6.2 L106.5 11.4 M114.6 6.2 L109.8 14.8 M114.6 6.2 L103.2 8.2 M114.6 6.2 L112.4 17.6"
+            strokeWidth="0.65"
+            opacity="0.40"
+          />
+          <path
+            d="M101 5.6 H105.5 M107.8 7.1 H111.2 M113.2 13.8 V17.2"
+            stroke={accentStroke}
+            strokeWidth="0.6"
+            opacity="0.44"
+          />
+        </g>
+
+        {/* Bottom-Left exact 180° mirrored birch curl & pine needle sprig */}
+        <g fill="none" stroke="#1A1714" strokeLinecap="round" strokeLinejoin="round">
+          <path
+            d="M24 175.6 C16.5 175.4 8.5 174.8 4.6 169.2 C4.4 164.8 4.4 160 4.6 155.5"
+            strokeWidth="0.7"
+            opacity="0.34"
+          />
+          <path
+            d="M5.4 173.8 L13.5 168.6 M5.4 173.8 L10.2 165.2 M5.4 173.8 L16.8 171.8 M5.4 173.8 L7.6 162.4"
+            strokeWidth="0.65"
+            opacity="0.40"
+          />
+          <path
+            d="M19 174.4 H14.5 M12.2 172.9 H8.8 M6.8 166.2 V162.8"
+            stroke={accentStroke}
+            strokeWidth="0.6"
+            opacity="0.44"
+          />
+        </g>
+
+        {/* Subtle perimeter birch-bark lenticel ticks along outer vertical & horizontal midpoints */}
+        <g stroke="#1A1714" strokeWidth="0.55" opacity="0.24" strokeLinecap="round">
+          <path d="M52 2.4 H68 M56 4.1 H64" />
+          <path d="M52 177.6 H68 M56 175.9 H64" />
+          <path d="M2.2 84 V96 M4 87.5 V92.5" />
+          <path d="M117.8 84 V96 M116 87.5 V92.5" />
+        </g>
+      </svg>
+    </div>
+  );
+};
+
+/**
+ * Per-deck live vector Carved Corner-Index Cartouche overlay exclusively for Barkeater (Adirondack · Euchre 24).
+ * Never baked into raster art—renders crisp charcoal/oxblood numerals & sculpted suit pips seated inside
+ * a solid opaque warm-ivory carved linocut collar that cleanly notches into the inner double-ruled frame.
+ */
+const AdirondackCornerIndexCartouche: React.FC<{
+  card: PlayingCard;
+  activeInk: string;
+  jumboIndex?: boolean;
+  mirrored?: boolean;
+}> = ({ card, activeInk, jumboIndex = false, mirrored = false }) => {
+  const isTwoDigit = card.shortRank.length >= 2;
+
+  return (
+    <div
+      className={`pointer-events-none absolute z-20 flex flex-col items-center rounded-br-[10px] @[200px]:rounded-br-[13px] border-r border-b bg-[#F5EFE0] leading-none shadow-[2.5px_2.5px_0_0_#F5EFE0] ${
+        mirrored
+          ? 'bottom-[5px] right-[5px] @[200px]:bottom-[7px] @[200px]:right-[7px] rotate-180'
+          : 'top-[5px] left-[5px] @[200px]:top-[7px] @[200px]:left-[7px]'
+      } ${
+        jumboIndex
+          ? isTwoDigit
+            ? 'px-[3.5px] pt-[2px] pb-[4px] gap-[1px]'
+            : 'px-[5px] pt-[2px] pb-[4px] gap-[1px]'
+          : isTwoDigit
+          ? 'px-[3px] pt-[1.5px] pb-[4px] @[200px]:px-[4.5px] @[200px]:pt-[2px] @[200px]:pb-[5px] gap-[1px] @[200px]:gap-[2px]'
+          : 'px-[4px] pt-[1.5px] pb-[4px] @[200px]:px-[6px] @[200px]:pt-[2px] @[200px]:pb-[5px] gap-[1px] @[200px]:gap-[2px]'
+      } ${activeInk}`}
+      style={{ borderColor: 'rgba(26,23,20,0.58)' }}
+    >
+      {/* Subtle carved woodblock inner-notch double-rule echo along the cartouche corner */}
+      <svg
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+        className="pointer-events-none absolute right-[2px] bottom-[2px] h-[10px] w-[10px] @[200px]:h-[12px] @[200px]:w-[12px]"
+      >
+        <path
+          d="M23 4 V13 C23 18.5 18.5 23 13 23 H4"
+          fill="none"
+          stroke="#1A1714"
+          strokeWidth="1.2"
+          opacity="0.34"
+          strokeLinecap="round"
+        />
+      </svg>
+
+      <span
+        className={`font-display font-bold tabular-nums leading-none ${
+          isTwoDigit ? 'tracking-[-0.10em]' : 'tracking-tight'
+        } ${
+          jumboIndex
+            ? isTwoDigit
+              ? 'text-[23px]'
+              : 'text-[27px]'
+            : isTwoDigit
+            ? 'text-[19px] sm:text-[21px] @[200px]:text-[28px] @[280px]:text-[32px]'
+            : 'text-[22px] sm:text-[24px] @[200px]:text-[32px] @[280px]:text-[36px]'
+        }`}
+      >
+        {card.shortRank}
+      </span>
+      <AdirondackSuitGlyph
+        suit={card.suit}
+        compact
+        className={
+          jumboIndex
+            ? 'h-[19px] w-[19px] shrink-0'
+            : 'h-[15px] w-[15px] sm:h-[17px] sm:w-[17px] @[200px]:h-[21px] @[200px]:w-[21px] @[280px]:h-[24px] @[280px]:w-[24px] shrink-0'
+        }
+      />
+    </div>
   );
 };
 
@@ -1382,6 +1536,33 @@ const PIP_LAYOUTS: Record<number, Array<[number, number, boolean]>> = {
     [50, 72, true],
     [28, 83, true],
     [72, 83, true],
+  ],
+};
+
+/** Balanced 9 & 10 pip geometry tuned for Barkeater's full-card inner frame & carved corner index cartouches */
+const ADK_PIP_LAYOUTS: Record<number, Array<[number, number, boolean]>> = {
+  9: [
+    [32, 20, false],
+    [68, 20, false],
+    [32, 40, false],
+    [68, 40, false],
+    [50, 50, false],
+    [32, 60, true],
+    [68, 60, true],
+    [32, 80, true],
+    [68, 80, true],
+  ],
+  10: [
+    [32, 19, false],
+    [68, 19, false],
+    [50, 29.5, false],
+    [32, 40, false],
+    [68, 40, false],
+    [32, 60, true],
+    [68, 60, true],
+    [50, 70.5, true],
+    [32, 81, true],
+    [68, 81, true],
   ],
 };
 
@@ -1990,20 +2171,8 @@ const CourtMedallion: React.FC<{ card: PlayingCard }> = ({ card }) => {
     );
   }
 
-  if (isAdirondack && card.numericValue === 12 && card.suit === 'Diamonds') {
-    return (
-      <div className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-[4px] bg-[#F5EFE0]">
-        <AdirondackQueenPlateSvg suit={card.suit} />
-        <div
-          className="pointer-events-none absolute inset-[2.5px] rounded-[3px] border"
-          style={{ borderColor: 'rgba(26,23,20,0.40)' }}
-        />
-      </div>
-    );
-  }
-
   const adkKingEntry =
-    isAdirondack && (card.numericValue === 13 || card.numericValue === 12)
+    isAdirondack && card.numericValue >= 11
       ? ADIRONDACK_COURT_PORTRAITS[card.suit]?.[card.numericValue] ?? null
       : null;
   if (adkKingEntry && !imgError) {
@@ -2271,6 +2440,8 @@ const SPANISH_ACE_ART: Record<string, { src: string; className: string; isArchFr
 const AceCenterpiece: React.FC<{ card: PlayingCard }> = ({ card }) => {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const imageLoading = useImageLoading();
+  const uid = useId().replace(/:/g, '');
+  const tiWhitePointId = `ti-ace-wp-${uid}`;
   const isEuchre = card.deckType === 'euchre';
   const isAdirondack = card.deckType === 'adirondack';
   const isThousandIslands = card.deckType === 'thousand-islands';
@@ -2316,9 +2487,17 @@ const AceCenterpiece: React.FC<{ card: PlayingCard }> = ({ card }) => {
       : isWonderland
       ? 'h-[104%] w-[104%] contrast-[1.03] saturate-[0.98]'
       : isAdirondack
-      ? 'h-[112%] w-[112%] [clip-path:inset(7.5%_7%_8.5%_7%)] brightness-[1.10] contrast-[1.18] [mask-image:radial-gradient(ellipse_80%_82%_at_50%_50%,black_86%,transparent_100%)]'
+      ? `h-[112%] w-[112%] ${
+          card.suit === 'Hearts'
+            ? '[clip-path:inset(7.5%_7%_10.8%_7%)] scale-[1.02] brightness-[1.16] contrast-[1.32] saturate-[1.08] [mask-image:radial-gradient(ellipse_74%_72%_at_50%_50%,black_78%,transparent_96%)]'
+            : card.suit === 'Diamonds'
+            ? '[clip-path:inset(7.5%_7%_8.5%_7%)] scale-[1.04] -translate-y-[1%] brightness-[1.16] contrast-[1.30] saturate-[1.06] [mask-image:radial-gradient(ellipse_74%_72%_at_50%_50%,black_78%,transparent_96%)]'
+            : card.suit === 'Clubs'
+            ? '[clip-path:inset(7.5%_7%_8.5%_7%)] scale-[1.05] grayscale brightness-[1.15] contrast-[1.30] [mask-image:radial-gradient(ellipse_74%_70%_at_50%_50%,black_76%,transparent_96%)]'
+            : '[clip-path:inset(7.5%_7%_8.5%_7%)] scale-[1.04] grayscale brightness-[1.15] contrast-[1.30] [mask-image:radial-gradient(ellipse_74%_70%_at_50%_50%,black_76%,transparent_96%)]'
+        }`
       : isThousandIslands
-      ? 'h-[106%] w-[106%] contrast-[1.06] brightness-[1.02] [mask-image:radial-gradient(ellipse_76%_80%_at_50%_50%,black_84%,transparent_100%)]'
+      ? 'h-[106%] w-[106%]'
       : `h-[112%] w-[112%] [mask-image:radial-gradient(ellipse_62%_64%_at_50%_50%,black_78%,transparent_100%)] ${
           isRedSuit
             ? 'contrast-[1.18] brightness-[1.09] saturate-[1.08]'
@@ -2327,6 +2506,19 @@ const AceCenterpiece: React.FC<{ card: PlayingCard }> = ({ card }) => {
 
     return (
       <div className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-[4px]">
+        {isThousandIslands && (
+          <svg className="pointer-events-none absolute h-0 w-0" aria-hidden="true">
+            <defs>
+              <filter id={tiWhitePointId} colorInterpolationFilters="sRGB">
+                <feComponentTransfer>
+                  <feFuncR type="linear" slope="1.085" intercept="-0.015" />
+                  <feFuncG type="linear" slope="1.118" intercept="-0.015" />
+                  <feFuncB type="linear" slope="1.215" intercept="-0.015" />
+                </feComponentTransfer>
+              </filter>
+            </defs>
+          </svg>
+        )}
         <img
           src={woodcutSrc}
           alt={card.name}
@@ -2334,6 +2526,7 @@ const AceCenterpiece: React.FC<{ card: PlayingCard }> = ({ card }) => {
           decoding="async"
           referrerPolicy="no-referrer"
           onError={() => setFailedSrc(woodcutSrc)}
+          style={isThousandIslands ? { filter: `url(#${tiWhitePointId})` } : undefined}
           className={`max-w-none ${
             isTarija ? 'object-cover mix-blend-normal' : 'object-contain mix-blend-multiply'
           } select-none pointer-events-none ${imgClasses}`}
@@ -2962,7 +3155,7 @@ export const CardFacePlate: React.FC<{
   const spanishCourtTitle =
     card.numericValue === 10 ? 'SOTA' : card.numericValue === 11 ? 'CABALLO' : card.numericValue === 12 ? 'REY' : null;
   const frenchCourtTitle =
-    isWonderland || isTarija || (isAdirondack && (card.numericValue === 13 || card.numericValue === 12))
+    isWonderland || isTarija || (isAdirondack && card.numericValue >= 11)
       ? null
       : card.numericValue === 11
       ? 'JACK'
@@ -2973,6 +3166,7 @@ export const CardFacePlate: React.FC<{
       : null;
 
   const pipCoords = !isTarot && !isThoth && !isSpanish && !isJoker ? PIP_LAYOUTS[card.numericValue] : undefined;
+  const adkPipCoords = isAdirondack && !isJoker ? ADK_PIP_LAYOUTS[card.numericValue] ?? pipCoords : undefined;
 
   const euchreInkClass =
     card.suit === 'Hearts'
@@ -3352,9 +3546,7 @@ export const CardFacePlate: React.FC<{
             }`}
           >
             {!isAdirondack && <PaperStockTint />}
-            {isAdirondack ? (
-              <AdirondackCornerTicks />
-            ) : (
+            {!isAdirondack && (
               <OrnateCornerFlourishes
                 stroke={
                   isWonderland
@@ -3373,8 +3565,56 @@ export const CardFacePlate: React.FC<{
               />
             )}
 
-            {/* Top-Left Engraved Index (compact classic, container-scaled desktop, or side-by-side jumbo index for gameplay) */}
-            <div className={`relative z-10 flex items-center justify-between px-1.5 @[200px]:px-2 pt-1 @[200px]:pt-1.5 leading-none ${activeInk}`}>
+            {isAdirondack ? (
+              <>
+                {/* Unified edge-to-edge Barkeater inner linocut frame across Aces, Courts & 9-10 Pips */}
+                <div
+                  className="relative mx-[6px] my-[6px] @[200px]:mx-[8px] @[200px]:my-[8px] flex-1 min-h-0 rounded-[5px] border"
+                  style={{ borderColor: 'rgba(26,23,20,0.56)' }}
+                >
+                  {card.numericValue === 1 ? (
+                    <AceCenterpiece card={card} />
+                  ) : card.numericValue >= 11 ? (
+                    <CourtMedallion card={card} />
+                  ) : adkPipCoords ? (
+                    <div className="relative h-full w-full overflow-hidden rounded-[4px]">
+                      <AdirondackPipFrame suit={card.suit} />
+                      {adkPipCoords.map(([x, y, inv], idx) => (
+                        <div
+                          key={idx}
+                          aria-hidden="true"
+                          className={`absolute -translate-x-1/2 -translate-y-1/2 ${
+                            inv ? 'rotate-180' : ''
+                          }`}
+                          style={{ left: `${x}%`, top: `${y}%` }}
+                        >
+                          <AdirondackSuitGlyph
+                            suit={card.suit}
+                            className="h-[22px] w-[22px] sm:h-[25px] sm:w-[25px] @[200px]:h-[34px] @[200px]:w-[34px] @[280px]:h-[45px] @[280px]:w-[45px]"
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  ) : null}
+                </div>
+
+                {/* Per-Deck Carved Corner-Index Cartouche Layer (live vector overlay, never baked into raster art) */}
+                <AdirondackCornerIndexCartouche
+                  card={card}
+                  activeInk={activeInk}
+                  jumboIndex={jumboIndex}
+                />
+                <AdirondackCornerIndexCartouche
+                  card={card}
+                  activeInk={activeInk}
+                  jumboIndex={jumboIndex}
+                  mirrored
+                />
+              </>
+            ) : (
+              <>
+                {/* Top-Left Engraved Index (compact classic, container-scaled desktop, or side-by-side jumbo index for gameplay) */}
+                <div className={`relative z-10 flex items-center justify-between px-1.5 @[200px]:px-2 pt-1 @[200px]:pt-1.5 leading-none ${activeInk}`}>
               {jumboIndex ? (
                 <div className="flex items-center gap-[3px] pb-0.5">
                   <span className="font-display text-[26px] font-bold tracking-[-0.04em] leading-none tabular-nums">
@@ -3696,6 +3936,8 @@ export const CardFacePlate: React.FC<{
                   )}
                 </div>
               </div>
+            )}
+              </>
             )}
           </div>
         )}

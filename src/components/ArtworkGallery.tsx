@@ -34,6 +34,7 @@ import {
 import { LUNAR_MAJOR_INDICES, TarotSuitEmblem } from './TarotArt';
 import { ThothSuitGlyph } from './ThothArt';
 import { BidiName } from './BidiName';
+import { DeckFullLabel, DeckPersonaName } from './DeckTitle';
 import {
   ARCHIVE_EPIGRAPH,
   DECK_LORE_META,
@@ -118,6 +119,16 @@ const GALLERY_WINGS: ReadonlyArray<{
   { id: 'curations', numeral: 'IV', label: 'Curations', shortLabel: 'Curations', fullTitle: 'Wing IV · Curations & Ledger' },
 ];
 
+function buildGalleryDeckRoom<T extends DeckType>(id: T, badge: string) {
+  const def = getDeckDefinition(id);
+  return {
+    id,
+    title: def.label,
+    subtitle: `${def.contextSubtitle} · ${def.editionTier}`,
+    badge,
+  };
+}
+
 const ALL_PLAYING_DECK_ROOMS: ReadonlyArray<{
   id: PlayingDeckRoomId;
   title: string;
@@ -125,16 +136,16 @@ const ALL_PLAYING_DECK_ROOMS: ReadonlyArray<{
   badge: string;
 }> = [
   // Standard 52 (House Edition first, then Signature Editions)
-  { id: 'standard', title: 'French', subtitle: 'Standard 52 · House Edition', badge: '52 plates' },
-  { id: 'wonderland', title: 'Wonderland', subtitle: 'Standard 52 · Signature Edition', badge: 'Victorian Ink' },
-  { id: 'thousand-islands', title: 'Thousand Islands', subtitle: 'Standard 52 · Signature Edition', badge: 'River Atlas' },
+  buildGalleryDeckRoom('standard', '52 plates'),
+  buildGalleryDeckRoom('wonderland', 'Victorian Ink'),
+  buildGalleryDeckRoom('thousand-islands', 'River Atlas'),
   // Baraja 48 (House Edition first, then Signature Editions)
-  { id: 'spanish', title: 'Spanish', subtitle: 'Baraja 48 · House Edition', badge: '48 plates' },
-  { id: 'tarija', title: 'Chapaco', subtitle: 'Baraja 48 · Signature Edition', badge: 'Andean Textile' },
-  { id: 'la-tigra', title: 'La Tigra', subtitle: 'Baraja 48 · Signature Edition', badge: 'Cloud Forest' },
+  buildGalleryDeckRoom('spanish', '48 plates'),
+  buildGalleryDeckRoom('tarija', 'Andean Textile'),
+  buildGalleryDeckRoom('la-tigra', 'Cloud Forest'),
   // Euchre 24 (House Edition first, then Signature Editions)
-  { id: 'euchre', title: 'Victorian', subtitle: 'Euchre 24 · House Edition', badge: '24 plates' },
-  { id: 'adirondack', title: 'Adirondack', subtitle: 'Euchre 24 · Signature Edition', badge: 'Monochrome' },
+  buildGalleryDeckRoom('euchre', '24 plates'),
+  buildGalleryDeckRoom('adirondack', 'Charcoal Linocut'),
 ];
 
 const PLAYING_DECK_ROOMS = ALL_PLAYING_DECK_ROOMS.filter(
@@ -147,8 +158,8 @@ const TAROT_DECK_ROOMS: ReadonlyArray<{
   subtitle: string;
   badge: string;
 }> = [
-  { id: 'tarot', title: 'Pastoral', subtitle: 'Tarot 78 · House Edition', badge: 'Solar & Lunar' },
-  { id: 'thoth', title: 'Deco', subtitle: 'Tarot 78 · Signature Edition', badge: 'Geometric Lithograph' },
+  buildGalleryDeckRoom('tarot', 'Solar & Lunar'),
+  buildGalleryDeckRoom('thoth', 'Geometric Lithograph'),
 ];
 
 const CURATION_ROOMS: ReadonlyArray<{
@@ -160,6 +171,10 @@ const CURATION_ROOMS: ReadonlyArray<{
   { id: 'ledger', title: 'Parlor Ledger', subtitle: '78 Ties & 5 Marked Hands' },
   { id: 'emblems', title: 'Macro Emblems', subtitle: 'Engraved Suit Glyphs' },
 ];
+
+function formatBackSpecimenSubtitle(backId: CardBackId, motif: string): string {
+  return `${CARD_BACKS[backId].originLabel} — ${motif}`;
+}
 
 const ALL_BACK_SPECIMENS: Array<{
   deckType: DeckType;
@@ -173,21 +188,21 @@ const ALL_BACK_SPECIMENS: Array<{
     deckType: 'standard',
     backId: 'standard',
     title: 'Emerald Filigree',
-    subtitle: 'French · Standard 52 (House Edition) — Botanical goldwork on baize green',
+    subtitle: formatBackSpecimenSubtitle('standard', 'Botanical goldwork on baize green'),
     note: 'Symmetrical parlor woodblock pattern stamped with the compact circular antique gold-foil RR seal matching the Ace of Spades cipher, framed by a double-bevel gilt hairline.',
   },
   {
     deckType: 'standard',
     backId: 'guilloche',
     title: 'Guilloché Banknote',
-    subtitle: 'French · Standard 52 (Alternate Plate) — Watermarked rag stock & gold foil',
+    subtitle: formatBackSpecimenSubtitle('guilloche', 'Watermarked rag stock & gold foil'),
     note: 'Intricate 19th-century banknote rose-engine guilloché rosettes printed in deep Prussian blue over watermarked cotton stock, finished with translucent treasury seals and hot-stamped antique gold foil.',
   },
   {
     deckType: 'standard',
     backId: 'marbled',
     title: 'Marbled Endpaper',
-    subtitle: 'French · Standard 52 (Alternate Plate) — Peacock mineral flecks & antique brass',
+    subtitle: formatBackSpecimenSubtitle('marbled', 'Peacock mineral flecks & antique brass'),
     note: 'Symmetrical hand-marbled bookbinder peacock endpaper with organic combed swirls of forest sage, deep peacock-blue and emerald mineral flecks, warm ivory, and fine antique-brass veining.',
   },
 
@@ -196,42 +211,42 @@ const ALL_BACK_SPECIMENS: Array<{
     deckType: 'wonderland',
     backId: 'wonderland',
     title: 'Topiary & Pocket-Watch',
-    subtitle: 'Wonderland · Standard 52 (Signature Edition) — Victorian pen-and-ink wood engraving, architectural paradoxes, White Rabbit watchwork & shimmering filigree',
+    subtitle: formatBackSpecimenSubtitle('wonderland', 'Victorian pen-and-ink wood engraving, architectural paradoxes, White Rabbit watchwork & shimmering filigree'),
     note: 'Strictly 180-degree rotationally symmetrical Victorian artifact rendered as crisp 19th-century John Tenniel-inspired pen-and-ink wood engraving with sparing hand-tinted antique watercolor washes on solid matte warm-ivory parchment cardstock: paradoxical boxwood topiary mazes, impossible staircases merging into vertical hedges across an inverted checkerboard courtyard, gravity-defying amber tea pouring into coiled fern fronds, trellised partially painted white-and-crimson English roses with corner sable paintbrushes, a subtly concealed Cheshire grin nestled in the topiary crown, antique brass keyholes opening onto miniature moonlit worlds, speckled toadstools, and an ornate antique-brass pocket-watch seal with warped calibrations, layered hexagonal horological geometry, reversing escapement teeth, and cheeky White Rabbit easter eggs framing the calm Riffleroller R seal beneath a subtle shimmering veil of gold-and-platinum filigree threading.',
   },
   {
     deckType: 'thousand-islands',
     backId: 'thousand-islands',
     title: 'Heron & Span',
-    subtitle: 'Thousand Islands · Standard 52 (Signature Edition) — Hydrographic lithograph, carved ship’s wheel & gold-foil waves',
+    subtitle: formatBackSpecimenSubtitle('thousand-islands', 'Hydrographic lithograph, carved ship’s wheel & gold-foil waves'),
     note: 'Strictly 180-degree rotationally symmetrical river-atlas back framing mirrored great blue herons, oxidized-verdigris suspension trusses, blind-embossed St. Lawrence bathymetric charts, pale river-spray mist sheen, and hot-stamped gold-foil waves around an heirloom walnut-and-cedar ship’s wheel hub.',
   },
   {
     deckType: 'edo',
     backId: 'edo',
     title: 'Raden Urushi',
-    subtitle: 'Edo · Standard 52 (Signature Edition) — Mirror obsidian lacquer & inlaid abalone pearl',
+    subtitle: formatBackSpecimenSubtitle('edo', 'Mirror obsidian lacquer & inlaid abalone pearl'),
     note: 'Strictly 180-degree rotationally symmetrical museum-grade raden inlay on deep mirror-smooth obsidian lacquer: iridescent opal-silver, seafoam-teal, pale rose-pink, celadon, and violet cut-shell cranes, weeping pines, bamboo, plum blossoms, curling wave foam, and openwork taiko-bashi bridge lacework framing a raised gleaming maki-e gold seal.',
   },
   {
     deckType: 'cimarron',
     backId: 'cimarron',
     title: 'Tooth & Starfield',
-    subtitle: 'Cimarron · Standard 52 (Signature Edition) — High-desert contours, Tooth of Time & peeled-back Milky Way',
+    subtitle: formatBackSpecimenSubtitle('cimarron', 'High-desert contours, Tooth of Time & peeled-back Milky Way'),
     note: 'Strictly 180-degree rotationally symmetrical sun-bleached risograph and topographic contour engraving framed by gypsum bone cardstock: Tooth of Time and Baldy Mountain scree beneath a peeled-back ultraviolet Milky Way, ravens, curling campfire smoke, stepped sandstone mesas inverting into mirage-warped contour rings, Cerrillos turquoise cabochons, sagebrush, aspen leaves, ponderosa pine, and bison rosettes around a speckled enamel azimuth R seal.',
   },
   {
     deckType: 'observatory-52',
     backId: 'observatory-52',
     title: 'Orbit & Breeze-Block',
-    subtitle: 'Observatory · Standard 52 (Signature Edition) — Acid-washed 1960s California lithograph & Ben-Day halftone',
+    subtitle: formatBackSpecimenSubtitle('observatory-52', 'Acid-washed 1960s California lithograph & Ben-Day halftone'),
     note: 'Strictly 180-degree rotationally symmetrical vintage offset lithograph and layered Ben-Day halftone newsprint back on sun-bleached dune sand cardstock: sunlit cast-concrete Palm Springs breeze-block tiles in avocado-olive and terracotta-coral, interlocking eccentric orbital ellipses, Googie desert radar pavilions, California fan palms, Mojave Joshua trees, red-rock mesas, fine sandstone-stippled dune contours, distant saucer and triangular sky anomalies, cantilevered parabolic arches framing halftone crescent-eclipse starbursts, and a malachite-and-brass transit dial around the deep chalk-cobalt R seal.',
   },
   {
     deckType: 'encore',
     backId: 'encore',
     title: 'Giwa & Norigae',
-    subtitle: 'Midnight Encore · Standard 52 (Signature Edition) — Contemporary metallic foil-stamped screenprint on matte obsidian cardstock',
+    subtitle: formatBackSpecimenSubtitle('encore', 'Contemporary metallic foil-stamped screenprint on matte obsidian cardstock'),
     note: 'Strictly 180-degree rotationally symmetrical contemporary metallic foil-stamped screenprint on heavy matte deep midnight-obsidian cardstock framed by razor-fine double-ruled electric-orchid and champagne-gold pin-lines: curved traditional Korean palace giwa eaves, restrained dancheong polychrome lotus-bracket trim in royal jade, vermilion, cobalt, and gold, tall arched changhoji lattice side panels, corner braided silk norigae knots and tassels in iridescent rose-magenta, celadon-cyan, and gold, diagonal midnight-indigo spotlight beams, curving gureum clouds, crescent moon arcs, fine twin ceremonial silver blades tucked behind blooming peony and hibiscus crests, sparse champagne-gold starlight flecks, and a sculpted gilded lotus-star and braided norigae-knot bezel with radiating spotlight bevels and cardinal rose-magenta and celadon-cyan inlays around a recessed deep midnight-violet enamel R seal.',
   },
 
@@ -240,21 +255,21 @@ const ALL_BACK_SPECIMENS: Array<{
     deckType: 'spanish',
     backId: 'spanish',
     title: 'Granada Crimson',
-    subtitle: 'Spanish · Baraja 48 (House Edition) — Mudéjar lattice on deep carmine',
-    note: 'Pairs with the Spanish · Baraja 48 plates, echoing Andalusian tilework and stamped with the compact circular antique gold-foil RR seal.',
+    subtitle: formatBackSpecimenSubtitle('spanish', 'Mudéjar lattice on deep carmine'),
+    note: 'Pairs with the Majo (Spanish · Baraja 48) plates, echoing Andalusian tilework and stamped with the compact circular antique gold-foil RR seal.',
   },
   {
     deckType: 'spanish',
     backId: 'azulejo',
     title: 'Azulejo Tilework',
-    subtitle: 'Spanish · Baraja 48 (Alternate Plate) — Kiln-glazed cobalt & ochre ceramics',
+    subtitle: formatBackSpecimenSubtitle('azulejo', 'Kiln-glazed cobalt & ochre ceramics'),
     note: 'Repeating eight-pointed star rosettes and Moorish diamond tracery in cobalt blue, burnt ochre, and aged cream ivory, finished with symmetrical kiln-glaze sheen, ceramic bevel light, and fine craquelure.',
   },
   {
     deckType: 'spanish',
     backId: 'courtyard',
     title: 'Courtyard Iron',
-    subtitle: 'Spanish · Baraja 48 (Alternate Plate) — Shimmering bronze grille on terracotta',
+    subtitle: formatBackSpecimenSubtitle('courtyard', 'Shimmering bronze grille on terracotta'),
     note: 'Symmetrical Andalusian wrought-iron scroll lattice forged in dark iron with luminous burnished-bronze highlights set cleanly against a warm, sun-baked earthy terracotta stucco ground.',
   },
 
@@ -263,14 +278,14 @@ const ALL_BACK_SPECIMENS: Array<{
     deckType: 'tarija',
     backId: 'tarija',
     title: 'Aguayo & Toqapu',
-    subtitle: 'Tarija · Baraja 48 (Signature Edition) — Alpaca wool, Bolivian stones & spun-gold filigree',
+    subtitle: formatBackSpecimenSubtitle('tarija', 'Alpaca wool, Bolivian stones & spun-gold filigree'),
     note: 'Strictly 180-degree rotationally symmetrical Bolivian Andean back woven in hand-loomed alpaca wool with embroidered alpacas, Andean peaks, saddle-leather Bolivianite and sodalite cabochons, pale salt-dust shading, and fine spun-gold filigree.',
   },
   {
     deckType: 'la-tigra',
     backId: 'la-tigra',
     title: 'Quetzal & Fern',
-    subtitle: 'La Tigra · Baraja 48 (Signature Edition) — Botanical woodblock lithograph, jade seal & cerulean sky window',
+    subtitle: formatBackSpecimenSubtitle('la-tigra', 'Botanical woodblock lithograph, jade seal & cerulean sky window'),
     note: 'Strictly 180-degree rotationally symmetrical Honduran cloud-forest back rendered as a vintage botanical woodblock and copperplate lithograph on warm ivory cotton-rag paper: carved weathered limestone and mossy jade step-fret scrollwork entwined with tree ferns, white and dusty-orchid bromeliads, drifting lithograph mist ribbons, scarlet macaw wing feathers, and iridescent emerald quetzal tail plumes curving around a hammered-bronze heirloom seal with leafy gold embroidery and a slender radial cerulean sky window peeking beyond the fog.',
   },
 
@@ -279,21 +294,21 @@ const ALL_BACK_SPECIMENS: Array<{
     deckType: 'euchre',
     backId: 'euchre',
     title: 'Plum Medallion',
-    subtitle: 'Victorian · Euchre 24 (House Edition) — Parlor damask on imperial plum',
-    note: 'Distinct back colorway created exclusively for the bespoke Victorian · Euchre 24 edition (9 through Ace), pairing imperial plum with the circular antique gold-foil RR seal.',
+    subtitle: formatBackSpecimenSubtitle('euchre', 'Parlor damask on imperial plum'),
+    note: 'Distinct back colorway created exclusively for the bespoke Victoria (Victorian · Euchre 24) edition (9 through Ace), pairing imperial plum with the circular antique gold-foil RR seal.',
   },
   {
     deckType: 'euchre',
     backId: 'observatory',
     title: 'Brass Observatory',
-    subtitle: 'Victorian · Euchre 24 (Alternate Plate) — White-gold filigree on mineral granite',
+    subtitle: formatBackSpecimenSubtitle('observatory', 'White-gold filigree on mineral granite'),
     note: 'Victorian copperplate engraving of mirrored antique-brass sextants, diagonal spyglass refractors, draftsman dividers, and compass roses—chased in delicate white-gold filigree over a concentrically hatched dark slate-granite slab pressed with crushed turquoise and pyrite flecks.',
   },
   {
     deckType: 'euchre',
     backId: 'damask',
     title: 'Parlor Damask',
-    subtitle: 'Victorian · Euchre 24 (Alternate Plate) — Plum-charcoal & four-seat compasses',
+    subtitle: formatBackSpecimenSubtitle('damask', 'Plum-charcoal & four-seat compasses'),
     note: 'Woven heritage parlor brocade in muted plum-charcoal and antique gold incorporating four symmetrical compass-rose flourishes oriented toward the North, South, East, and West seats.',
   },
 
@@ -302,14 +317,14 @@ const ALL_BACK_SPECIMENS: Array<{
     deckType: 'adirondack',
     backId: 'adirondack',
     title: 'Snowshoe & Birch',
-    subtitle: 'Adirondack · Euchre 24 (Signature Edition) — Charcoal linocut, surveyor’s compass & gold-foil High Peaks',
+    subtitle: formatBackSpecimenSubtitle('adirondack', 'Charcoal linocut, surveyor’s compass & gold-foil High Peaks'),
     note: 'Strictly 180-degree rotationally symmetrical charcoal linocut framing crossed Adirondack canoe paddles, woven snowshoes, white birch bark, pinecones, and hot-stamped antique gold-foil High Peaks encircling a surveyor’s compass and subtly recessed center seal.',
   },
   {
     deckType: 'providence',
     backId: 'providence',
     title: 'Wampum & Cupola',
-    subtitle: 'Providence · Euchre 24 (Signature Edition) — Tubular wampum, storm-navy ironwork & ornate carousel ring',
+    subtitle: formatBackSpecimenSubtitle('providence', 'Tubular wampum, storm-navy ironwork & ornate carousel ring'),
     note: 'Strictly 180-degree rotationally symmetrical broadsheet and beadwork back framed by warm parchment cotton-rag cardstock: rounded tubular purple-and-ivory quahog wampum bands with soft nacre sheen and sinew channels paired with Atlantic storm-navy conservatory arches, weathered copper-bronze corner rosettes, cool oyster-slate fog, brass edge calipers, and an ornate top-down Gilded Age wooden carousel ring—16 pleated plum, navy, and ivory gores, baroque gilt scrollwork, scallop-shell medallions, glowing festoon bulb rings, and turned brass finials—surrounding a recessed deep-navy R oculus.',
   },
 
@@ -318,21 +333,21 @@ const ALL_BACK_SPECIMENS: Array<{
     deckType: 'tarot',
     backId: 'tarot',
     title: 'Astral Indigo',
-    subtitle: 'Pastoral · Tarot 78 (House Edition) — Pierced brass astrolabe on midnight indigo',
+    subtitle: formatBackSpecimenSubtitle('tarot', 'Pierced brass astrolabe on midnight indigo'),
     note: 'Strictly 180° rotationally symmetrical celestial compass rose and four lunar crescents on embossed midnight indigo, centered on an engraved, pierced antique-brass astrolabe / planisphere bezel with concentric lathe rings, fine degree ticks, intersecting ecliptic arcs, and four star-rete cardinal markers around a recessed matte midnight-indigo core seating the raised antique-gold RR seal.',
   },
   {
     deckType: 'tarot',
     backId: 'armillary',
     title: 'Armillary Astrolabe',
-    subtitle: 'Pastoral · Tarot 78 (Alternate Plate) — Hot-stamped gold foil on midnight linen',
+    subtitle: formatBackSpecimenSubtitle('armillary', 'Hot-stamped gold foil on midnight linen'),
     note: 'Rotationally symmetrical armillary sphere stamped in hammered antique gold foil with graduated zodiacal rings, mirrored solar rays, and lunar crescents over embossed midnight celestial linen.',
   },
   {
     deckType: 'tarot',
     backId: 'botanical',
     title: 'Botanical Knotwork',
-    subtitle: 'Pastoral · Tarot 78 (Alternate Plate) — Carved garden-stone sundial & botanical laurel',
+    subtitle: formatBackSpecimenSubtitle('botanical', 'Carved garden-stone sundial & botanical laurel'),
     note: 'Strictly 180° rotationally symmetrical carved antique garden-stone sundial ring entwined with botanical laurel leaves, wild-thorn knotwork, and chiseled limestone relief around a recessed dark-umber core seating the raised antique-gold RR monogram tightly for crisp table-scale pop.',
   },
 
@@ -341,49 +356,49 @@ const ALL_BACK_SPECIMENS: Array<{
     deckType: 'thoth',
     backId: 'thoth',
     title: 'Solar Lithograph',
-    subtitle: 'Deco · Tarot 78 (Signature Edition) — Stepped Art Deco ziggurat dial & obsidian enamel',
+    subtitle: formatBackSpecimenSubtitle('thoth', 'Stepped Art Deco ziggurat dial & obsidian enamel'),
     note: 'Strictly 180° rotationally symmetrical stepped Art Deco ziggurat meridian dial: crisp concentric brass rings, ultra-fine engraved degree ticks, and tiny cardinal chevron notches in brushed antique gold and deep obsidian enamel around a recessed matte-black core seating the raised gold RR monogram.',
   },
   {
     deckType: 'thoth',
     backId: 'rose',
     title: 'Stained-Glass Rose',
-    subtitle: 'Deco · Tarot 78 (Alternate Plate) — Faceted tracery, block hatching & gold filigree',
-    note: 'Gothic meets 1930s art-deco rose-window geometry pulling ruby-vermilion, royal lapis, sea-jade teal, and ochre directly from the four Deco Aces—enriched with inner woodblock hatch shading and embossed pale white-gold foil filigree over deep ink-black stock.',
+    subtitle: formatBackSpecimenSubtitle('rose', 'Faceted tracery, block hatching & gold filigree'),
+    note: 'Gothic meets 1930s art-deco rose-window geometry pulling ruby-vermilion, royal lapis, sea-jade teal, and ochre directly from the four Ferriss (Deco) Aces—enriched with inner woodblock hatch shading and embossed pale white-gold foil filigree over deep ink-black stock.',
   },
   {
     deckType: 'thoth',
     backId: 'alchemical',
     title: 'Alchemical Armillary',
-    subtitle: 'Deco · Tarot 78 (Alternate Plate) — Sacred geometry, prism arcs & woven ribbons',
+    subtitle: formatBackSpecimenSubtitle('alchemical', 'Sacred geometry, prism arcs & woven ribbons'),
     note: 'Draws straight from Art and The Universe with mirrored mineral rainbow arcs, braided coral-and-jade infinity ribbons, interlocking hexagrams, cloud volutes, beaded gold-foil filigree, and hatched plum-aubergine prism facets.',
   },
   {
     deckType: 'thoth',
     backId: 'ziggurat',
     title: "Draftsman's Ziggurat",
-    subtitle: 'Deco · Tarot 78 (Alternate Plate) — Four-way symmetrical temples, platinum filigree & hatched depth',
+    subtitle: formatBackSpecimenSubtitle('ziggurat', 'Four-way symmetrical temples, platinum filigree & hatched depth'),
     note: 'A hushed study in basalt charcoal, storm sage, petrol indigo, Prussian teal, travertine, brushed platinum, and pale champagne brass—exact four-way symmetrical five-tier crenellated ziggurat facades cradled in laurel sprigs, sideways Escher colonnades, braided stone infinity columns, plumb lines, layered woodblock burin hatching, shimmering platinum geometric chevrons and crown collar, and a faint gold-dust vignette.',
   },
   {
     deckType: 'venetia',
     backId: 'venetia',
     title: 'Lagoon & Mirror',
-    subtitle: 'Venetia · Tarot 78 (Signature Edition) — Etched canal arches, Murano rosettes & oxblood drapes',
+    subtitle: formatBackSpecimenSubtitle('venetia', 'Etched canal arches, Murano rosettes & oxblood drapes'),
     note: 'Strictly 180-degree rotationally symmetrical copperplate-engraved and frescoed Venetian mystery back framed by warm aged plaster cardstock and checkered marble corners: mirrored Gothic trefoil canal arches revealing a quiet hint of Adriatic dawn sky, mossy lagoon-verdigris scrollwork, velvet oxblood crimson theater curtains, four Murano millefiori glass rosettes, and an engraved antique-brass mercury-mirror bezel cradling the raised gold R seal.',
   },
   {
     deckType: 'grimm',
     backId: 'grimm',
     title: 'Blackthorn & Clasp',
-    subtitle: 'Grimm · Tarot 78 (Signature Edition) — 19th-century German woodcut engraving, sculpted iron clasp & platinum-gold filigree',
+    subtitle: formatBackSpecimenSubtitle('grimm', '19th-century German woodcut engraving, sculpted iron clasp & platinum-gold filigree'),
     note: 'Strictly 180-degree rotationally symmetrical classic Black Forest folklore back rendered as crisp 19th-century German woodcut and steel-plate bookplate engraving with sparing antique watercolor washes on solid matte warm-ivory parchment cardstock: interlocking blackthorn and briar-rose branches dotted with deep oxblood wild roses and curled olive oak leaves, soaring ravens, slender spruce spires, crescent moons, hanging tallow-amber lanterns, death’s-head moths, antique iron skeleton keys, a faint etched layer of mysterious folklore and celestial watermark glyphs across the woodcut sky hatching, a sculpted forged-iron Gothic escutcheon lockplate with hammered brass corner rivets and strapwork clasps over a wood-ringed midnight-pine core, and a shimmering surface veil of platinum and gold threaded filigree.',
   },
   {
     deckType: 'masorah',
     backId: 'masorah',
     title: 'Carpet & Seal',
-    subtitle: 'Masorah · Tarot 78 (Signature Edition) — Sephardic carpet-page geometry, pomegranates & silver seal on klaf vellum',
+    subtitle: formatBackSpecimenSubtitle('masorah', 'Sephardic carpet-page geometry, pomegranates & silver seal on klaf vellum'),
     note: 'Strictly 180-degree rotationally symmetrical illuminated manuscript carpet-page back on warm klaf vellum ivory cardstock with strict halakhic safeguards (zero sacred Divine Names, zero script characters): interlocking tekhelet lapis, pomegranate carmine, cedar-verdigris, and antique gold-leaf geometric star tessellation, four gilded split-pomegranate corner panels, abstract micrographic lacework borders, horseshoe arches with tagin-inspired finials, and a chased tarnished Torah silver bezel cradling a recessed lapis R seal.',
   },
 ];
@@ -400,8 +415,7 @@ const IN_DEVELOPMENT_TEASER_BACK_ORDER: ReadonlyArray<CardBackId> = [
   'observatory-52',
   // Baraja 48: Signature Edition
   'la-tigra',
-  // Euchre 24: Signature Editions
-  'adirondack',
+  // Euchre 24: Signature Edition
   'providence',
   // Tarot 78: Signature Editions
   'venetia',
@@ -871,9 +885,9 @@ const ScaledCardPlate: React.FC<{
 interface GalleryCardTileProps {
   item: ExhibitionItem;
   onInspect: (item: ExhibitionItem) => void;
-  title: string;
+  title: React.ReactNode;
   inspectLabel?: string;
-  subtitle?: string;
+  subtitle?: React.ReactNode;
   plateNumber?: string;
   compact?: boolean;
 }
@@ -930,7 +944,7 @@ const GalleryCardTile: React.FC<GalleryCardTileProps> = ({
               e.stopPropagation();
               onExamineDeck(inspectableDeckType);
             }}
-            aria-label={`Inspect ${getDeckDefinition(inspectableDeckType).label} deck in Freestyle Examine`}
+            aria-label={`Inspect ${getDeckDefinition(inspectableDeckType).ariaLabel} deck in Freestyle Examine`}
             className="mt-2 inline-flex items-center gap-1 rounded border border-[#C89B54]/30 bg-[#C89B54]/10 px-2.5 py-0.5 font-mono text-[10px] tracking-wide text-[#E6C580] hover:bg-[#C89B54]/22 hover:text-[#FAF7F0] hover:border-[#C89B54]/55 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72]"
           >
             <Eye className="h-3 w-3" aria-hidden="true" />
@@ -945,7 +959,7 @@ const GalleryCardTile: React.FC<GalleryCardTileProps> = ({
 const SectionHeader: React.FC<{
   id: string;
   chapterNum: string;
-  title: string;
+  title?: string;
   formatSubtitle?: string;
   cycleTitle?: string;
   meta: string;
@@ -953,6 +967,9 @@ const SectionHeader: React.FC<{
   deckType?: DeckType;
 }> = ({ id, chapterNum, title, formatSubtitle, cycleTitle, meta, description, deckType }) => {
   const onExamineDeck = useContext(GalleryExamineContext);
+  const deckDef = deckType ? getDeckDefinition(deckType) : null;
+  const resolvedFormatSubtitle =
+    formatSubtitle ?? (deckDef ? `${deckDef.contextSubtitle} · ${deckDef.editionTier}` : undefined);
   return (
     <div id={id} className="pt-8 sm:pt-10">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
@@ -962,11 +979,11 @@ const SectionHeader: React.FC<{
           </p>
           <div className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
             <h2 className="font-display optical-align text-3xl sm:text-4xl font-semibold text-[#FAF5E8]">
-              {title}
+              {deckDef ? <DeckPersonaName deck={deckDef} /> : title}
             </h2>
-            {formatSubtitle && (
+            {resolvedFormatSubtitle && (
               <span className="font-mono text-xs sm:text-[13px] uppercase tracking-[0.14em] text-[#E6BE72]">
-                {formatSubtitle}
+                {resolvedFormatSubtitle}
               </span>
             )}
           </div>
@@ -1114,13 +1131,13 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
       {
         deckType: 'adirondack',
         index: 1,
-        caption: 'Adirondack · Standard 52 · Ratirón:taks (Barkeater)',
+        caption: 'Barkeater · Adirondack, Euchre 24 · Ratirón:taks',
         note: 'Charcoal & ink winter emblem honoring the Kanien’kehá:ka root ratirón:taks (“they eat trees,” first recorded in 1635 as “Adirondakx”).',
       },
       {
         deckType: 'adirondack',
         index: 2,
-        caption: 'Adirondack · Standard 52 · Partridge of Ahkwesáhsne',
+        caption: 'Barkeater · Adirondack, Euchre 24 · Partridge of Ahkwesáhsne',
         note: 'Ruffed grouse mid-drum upon a snow-dusted birch log, nodding to Ahkwesáhsne (“Land Where the Partridge Drums”).',
       },
       {
@@ -1965,6 +1982,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         tarija.length +
         wonderland.length +
         euchre.length +
+        adirondack.length +
         spanish.length +
         tarot.length +
         thoth.length +
@@ -1974,6 +1992,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         tarija.filter((c) => c.numericValue === 1).length +
         wonderland.filter((c) => c.shortRank === 'A').length +
         euchre.filter((c) => c.shortRank === 'A').length +
+        adirondack.filter((c) => c.shortRank === 'A').length +
         spanish.filter((c) => c.numericValue === 1).length +
         tarotAces.length +
         thothAces.length,
@@ -1982,6 +2001,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         tarijaCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
         wonderlandCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
         euchreCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
+        adirondackCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
         spanishCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
         tarotCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
         thothCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0),
@@ -2013,6 +2033,8 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
     registerCardItems(allWonderlandBySuit.flatMap((g) => g.items));
     registerCardItems(euchreCourtsBySuit.flatMap((g) => g.items));
     registerCardItems(allEuchreBySuit.flatMap((g) => g.items));
+    registerCardItems(adirondackCourtsBySuit.flatMap((g) => g.items));
+    registerCardItems(allAdirondackBySuit.flatMap((g) => g.items));
     registerCardItems(spanishCourtsBySuit.flatMap((g) => g.items));
     registerCardItems(allSpanishBySuit.flatMap((g) => g.items));
     registerCardItems(majorArcana);
@@ -2717,7 +2739,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                         Tarot Hall
                       </h3>
                       <p className="text-xs sm:text-[13.5px] leading-relaxed text-[#C4BAA8]">
-                        Two complete 78-card woodblock and art-deco lithograph suites—Pastoral and Deco—with all 44 bespoke Major Arcana and 32 courts.
+                        Two complete 78-card woodblock and art-deco lithograph suites—{getDeckDefinition('tarot').label} (Pastoral) and {getDeckDefinition('thoth').label} (Deco)—with all 44 bespoke Major Arcana and 32 courts.
                       </p>
                       <p className="font-mono text-[11px] tracking-[0.04em] text-[#9E9484] tabular-nums">
                         2 editions · 156 unique faces · 44 Major Arcana
@@ -2865,10 +2887,20 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                       onInspect={(it) => openInspect(it, archive.inDevelopmentTeaserBacks)}
                       plateNumber={`DEV · ${String(idx + 1).padStart(2, '0')}`}
                       title={item.kind === 'back' ? item.title : ''}
-                      subtitle={item.kind === 'back' ? item.subtitle.split('—')[0].trim() : ''}
+                      subtitle={
+                        item.kind === 'back' ? (
+                          <DeckFullLabel
+                            deck={item.deckType}
+                            tier={CARD_BACKS[item.backId]?.tier}
+                            nameClassName="font-display font-medium text-[#EFE6D2]"
+                          />
+                        ) : (
+                          ''
+                        )
+                      }
                       inspectLabel={
                         item.kind === 'back'
-                          ? `Inspect ${item.title} teaser card back (${item.subtitle.split('(')[0].trim()})`
+                          ? `Inspect ${item.title} teaser card back (${getDeckDefinition(item.deckType).ariaLabel})`
                           : undefined
                       }
                       compact
@@ -3164,7 +3196,22 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                 onInspect={openInspect}
                 plateNumber={`B · ${String(idx + 1).padStart(2, '0')}`}
                 title={item.kind === 'back' ? item.title : ''}
-                subtitle={item.kind === 'back' ? item.subtitle.split('—')[0].trim() : ''}
+                subtitle={
+                  item.kind === 'back' ? (
+                    <DeckFullLabel
+                      deck={item.deckType}
+                      tier={CARD_BACKS[item.backId]?.tier}
+                      nameClassName="font-display font-medium text-[#EFE6D2]"
+                    />
+                  ) : (
+                    ''
+                  )
+                }
+                inspectLabel={
+                  item.kind === 'back'
+                    ? `Inspect ${item.title} card back (${getDeckDefinition(item.deckType).ariaLabel})`
+                    : undefined
+                }
                 compact
               />
             ))}
@@ -3175,23 +3222,23 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
               Deck-Specific Parlor Jokers — Two Per Edition
             </h3>
             <div className="grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-4 lg:grid-cols-4">
-              {archive.jokers.map((item, idx) => {
-                const deckName =
-                  item.kind === 'card'
-                    ? getDeckDefinition(item.card.deckType).fullLabel
-                    : '';
-                return (
-                  <GalleryCardTile
-                    key={item.id}
-                    item={item}
-                    onInspect={openInspect}
-                    plateNumber={`J · ${String(idx + 1).padStart(2, '0')}`}
-                    title={item.kind === 'card' ? item.card.name : ''}
-                    subtitle={deckName}
-                    compact
-                  />
-                );
-              })}
+              {archive.jokers.map((item, idx) => (
+                <GalleryCardTile
+                  key={item.id}
+                  item={item}
+                  onInspect={openInspect}
+                  plateNumber={`J · ${String(idx + 1).padStart(2, '0')}`}
+                  title={item.kind === 'card' ? item.card.name : ''}
+                  subtitle={
+                    item.kind === 'card' ? (
+                      <DeckFullLabel deck={item.card.deckType} nameClassName="font-display font-medium text-[#EFE6D2]" />
+                    ) : (
+                      ''
+                    )
+                  }
+                  compact
+                />
+              ))}
             </div>
           </div>
 
@@ -3225,10 +3272,20 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                   onInspect={(it) => openInspect(it, archive.inDevelopmentTeaserBacks)}
                   plateNumber={`DEV · ${String(idx + 1).padStart(2, '0')}`}
                   title={item.kind === 'back' ? item.title : ''}
-                  subtitle={item.kind === 'back' ? item.subtitle.split('—')[0].trim() : ''}
+                  subtitle={
+                    item.kind === 'back' ? (
+                      <DeckFullLabel
+                        deck={item.deckType}
+                        tier={CARD_BACKS[item.backId]?.tier}
+                        nameClassName="font-display font-medium text-[#EFE6D2]"
+                      />
+                    ) : (
+                      ''
+                    )
+                  }
                   inspectLabel={
                     item.kind === 'back'
-                      ? `Inspect ${item.title} teaser card back (${item.subtitle.split('(')[0].trim()})`
+                      ? `Inspect ${item.title} teaser card back (${getDeckDefinition(item.deckType).ariaLabel})`
                       : undefined
                   }
                   compact
@@ -3245,9 +3302,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
           <SectionHeader
             id="chapter-standard"
             chapterNum="Wing II · Room I"
-            title="French"
             deckType="standard"
-            formatSubtitle="Standard 52 · House Edition"
             cycleTitle={DECK_LORE_META.standard.cycleTitle}
             meta="52 cards · 4 woodblock Aces · 12 unique upright courts · Emerald Filigree"
             description="Copperplate French pips rest over a subtle oval compass-rose watermark impressed across warm rag paper. All twelve Jacks, Queens, and Kings portray individual upright characters with matching inverted suit indices, paired with the Emerald Filigree back."
@@ -3265,11 +3320,11 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                   onInspect={(it) => openInspect(it)}
                   plateNumber={idx === 0 ? 'S · BK' : `S · ${String(idx).padStart(2, '0')}`}
                   title={item.kind === 'back' ? item.title : item.card.name}
-                  subtitle={item.kind === 'back' ? 'French · Standard 52 (House Edition)' : undefined}
+                  subtitle={item.kind === 'back' ? <DeckFullLabel deck="standard" tier="House Edition" /> : undefined}
                   inspectLabel={
                     item.kind === 'back'
-                      ? `Inspect ${item.title} card back (French · Standard 52)`
-                      : `Inspect ${item.card.name} (French · Standard 52)`
+                      ? `Inspect ${item.title} card back (${getDeckDefinition('standard').ariaLabel})`
+                      : `Inspect ${item.card.name} (${getDeckDefinition('standard').ariaLabel})`
                   }
                   compact
                 />
@@ -3370,22 +3425,21 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         </section>
         )}
 
-        {/* WING II · ROOM B: Adirondack · Standard 52 (Charcoal & Ink Monochrome Edition) */}
+        {/* WING II · ROOM VI: Barkeater · Adirondack, Euchre 24 (Charcoal Linocut & Brick-Crimson Edition) */}
         {activeWing === 'playing' && activePlayingDeck === 'adirondack' && (
         <section className="pb-16">
           <SectionHeader
             id="chapter-adirondack"
-            chapterNum="Wing II · Preview Room"
-            title="Adirondack"
-            formatSubtitle="Euchre 24 · Signature Edition"
+            chapterNum="Wing II · Room VI"
+            deckType="adirondack"
             cycleTitle={DECK_LORE_META.adirondack.cycleTitle}
-            meta="24 cards · Monochrome charcoal & ink · 4 Aces · 12 courts · 2 Jokers"
-            description="A strictly black-and-white charcoal, dry-brush India ink, and scraperboard edition celebrating the High Peaks, northern timber, and verifiable Kanien’kehá:ka and Western Abenaki history behind the name Adirondack (ratirón:taks). Solid charcoal Spades and Clubs contrast against hollow, double-ruled Hearts and Diamonds for effortless monochrome play."
+            meta="24 cards · Charcoal linocut & brick-crimson · 4 Aces · 12 courts · 8 pips"
+            description="A charcoal linocut and muted brick-crimson woodcut edition celebrating the Adirondack High Peaks, northern timber, and verifiable Kanien’kehá:ka and Western Abenaki history behind the name Adirondack (ratirón:taks). Paired with the Snowshoe & Birch card back."
           />
 
           <div className="mt-10">
             <h3 className="font-display text-lg font-medium text-[#EFE6D2]">
-              Snowshoe &amp; Birch Back, Monumental Aces &amp; Open-Ink Pip Studies
+              Snowshoe &amp; Birch Back, Monumental Aces &amp; Carved Pip Studies
             </h3>
             <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-9 sm:grid-cols-4 lg:grid-cols-7">
               {archive.adirondackSpotlight.map((item, idx) => (
@@ -3395,11 +3449,11 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                   onInspect={(it) => openInspect(it)}
                   plateNumber={idx === 0 ? 'ADK · BK' : `ADK · ${String(idx).padStart(2, '0')}`}
                   title={item.kind === 'back' ? item.title : item.card.name}
-                  subtitle={item.kind === 'back' ? 'Adirondack · Euchre 24 (Signature Edition)' : 'Charcoal & Ink'}
+                  subtitle={item.kind === 'back' ? <DeckFullLabel deck="adirondack" tier="Signature Edition" /> : 'Charcoal Linocut'}
                   inspectLabel={
                     item.kind === 'back'
-                      ? `Inspect ${item.title} card back (Adirondack · Euchre 24)`
-                      : `Inspect ${item.card.name} (Adirondack · Euchre 24)`
+                      ? `Inspect ${item.title} card back (${getDeckDefinition('adirondack').ariaLabel})`
+                      : `Inspect ${item.card.name} (${getDeckDefinition('adirondack').ariaLabel})`
                   }
                   compact
                 />
@@ -3441,7 +3495,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                           subtitle={item.kind === 'card' ? item.character : undefined}
                           inspectLabel={
                             item.kind === 'card'
-                              ? `Inspect ${item.card.name}${item.character ? ` — ${item.character}` : ''} (Adirondack)`
+                              ? `Inspect ${item.card.name}${item.character ? ` — ${item.character}` : ''} (${getDeckDefinition('adirondack').ariaLabel})`
                               : undefined
                           }
                           compact
@@ -3461,7 +3515,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
               aria-expanded={showAllAdirondack}
               className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-[#C89B54]/45 bg-[#C89B54]/10 px-5 py-2 text-xs sm:text-sm font-medium text-[#F3D89A] hover:bg-[#C89B54]/20 transition-colors"
             >
-              {showAllAdirondack ? 'Hide Full 52-Card Plate' : 'Show All 52 Adirondack Cards'}
+              {showAllAdirondack ? 'Hide Full 24-Card Plate' : 'Show All 24 Barkeater Cards'}
             </button>
             {showAllAdirondack && (
               <div className="mt-10 space-y-12">
@@ -3472,7 +3526,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                         <AdirondackSuitGlyph suit={group.suit} className="h-4.5 w-4.5" />
                       </span>
                       <h4 className="font-display text-base font-medium text-[#F5EFE2]">
-                        All 13 {group.suit}
+                        All 6 {group.suit}
                       </h4>
                     </div>
                     <div className="grid grid-cols-2 gap-x-3 gap-y-7 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-7">
@@ -3507,8 +3561,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
           <SectionHeader
             id="chapter-thousand-islands"
             chapterNum="Wing II · Preview Room"
-            title="Thousand Islands"
-            formatSubtitle="Standard 52 · Signature Edition"
+            deckType="thousand-islands"
             cycleTitle={DECK_LORE_META['thousand-islands'].cycleTitle}
             meta="52 cards · River-atlas stone lithograph · 4 Aces · 12 courts · 2 Jokers"
             description="A weathered freshwater river-atlas edition celebrating Les Mille-Îles and the upper St. Lawrence borderlands from Wolfe Island and Cape Vincent through Clayton, Alexandria Bay, Gananoque, and Brockville. Faint bathymetric contours, rhumb lines, and channel soundings underlie channel-indigo Spades and Clubs paired with terracotta-buoy-red Hearts and Diamonds."
@@ -3526,11 +3579,11 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                   onInspect={(it) => openInspect(it)}
                   plateNumber={idx === 0 ? 'TI · BK' : `TI · ${String(idx).padStart(2, '0')}`}
                   title={item.kind === 'back' ? item.title : item.card.name}
-                  subtitle={item.kind === 'back' ? 'Thousand Islands · Standard 52 (Signature Edition)' : 'River Atlas'}
+                  subtitle={item.kind === 'back' ? <DeckFullLabel deck="thousand-islands" tier="Signature Edition" /> : 'River Atlas'}
                   inspectLabel={
                     item.kind === 'back'
-                      ? `Inspect ${item.title} card back (Thousand Islands · Standard 52)`
-                      : `Inspect ${item.card.name} (Thousand Islands · Standard 52)`
+                      ? `Inspect ${item.title} card back (${getDeckDefinition('thousand-islands').ariaLabel})`
+                      : `Inspect ${item.card.name} (${getDeckDefinition('thousand-islands').ariaLabel})`
                   }
                   compact
                 />
@@ -3644,9 +3697,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
           <SectionHeader
             id="chapter-tarija"
             chapterNum="Wing II · Room IV"
-            title="Chapaco"
             deckType="tarija"
-            formatSubtitle="Baraja 48 · Signature Edition"
             cycleTitle={DECK_LORE_META.tarija.cycleTitle}
             meta="48 cards · Woven wool textile & woodcut · 4 Ases · 12 courts"
             description="A handcrafted natural-dye textile and woodcut edition uniting southern Bolivia’s Tarija valley (La Chura Tarija — Chunchos de San Roque, Carnaval Chapaco, erke, caja, comadres baskets, high-altitude vineyards, and rosy lapacho blossoms) with high-Altiplano Cordillera Real icons including Mount Illimani, llamas and alpacas adorned with t’ika wool tassels, condor wings, and stepped chakana geometry."
@@ -3664,11 +3715,11 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                   onInspect={(it) => openInspect(it)}
                   plateNumber={idx === 0 ? 'CHP · BK' : `CHP · ${String(idx).padStart(2, '0')}`}
                   title={item.kind === 'back' ? item.title : item.card.name}
-                  subtitle={item.kind === 'back' ? 'Tarija · Baraja 48 (Signature Edition)' : 'Andean Textile'}
+                  subtitle={item.kind === 'back' ? <DeckFullLabel deck="tarija" tier="Signature Edition" /> : 'Andean Textile'}
                   inspectLabel={
                     item.kind === 'back'
-                      ? `Inspect ${item.title} card back (Chapaco · Baraja 48)`
-                      : `Inspect ${item.card.name} (Chapaco · Baraja 48)`
+                      ? `Inspect ${item.title} card back (${getDeckDefinition('tarija').ariaLabel})`
+                      : `Inspect ${item.card.name} (${getDeckDefinition('tarija').ariaLabel})`
                   }
                   compact
                 />
@@ -3786,8 +3837,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
           <SectionHeader
             id="chapter-la-tigra"
             chapterNum="Wing II · Preview Room"
-            title="La Tigra"
-            formatSubtitle="Baraja 48 · Signature Edition"
+            deckType="la-tigra"
             cycleTitle={DECK_LORE_META['la-tigra'].cycleTitle}
             meta="48 cards · Hardwood engraving & cloud-forest lithograph · 4 Ases · 12 courts"
             description="A handcrafted hardwood-engraving and botanical cloud-forest lithograph edition celebrating Honduras’s La Tigra de El Hatillo — pairing dense mahogany, rosewood, cedar, and lignum vitae woodgrain textures with Resplendent Quetzals, Scarlet Macaws (guacamayas rojas), highland jaguars (balam), mossy Copán limestone relief accents, hanging wild orchids, and drifting mountain mist."
@@ -3805,11 +3855,11 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                   onInspect={(it) => openInspect(it)}
                   plateNumber={idx === 0 ? 'LTG · BK' : `LTG · ${String(idx).padStart(2, '0')}`}
                   title={item.kind === 'back' ? item.title : item.card.name}
-                  subtitle={item.kind === 'back' ? 'La Tigra · Baraja 48 (Signature Edition)' : 'Cloud-Forest Plate'}
+                  subtitle={item.kind === 'back' ? <DeckFullLabel deck="la-tigra" tier="Signature Edition" /> : 'Cloud-Forest Plate'}
                   inspectLabel={
                     item.kind === 'back'
-                      ? `Inspect ${item.title} card back (La Tigra · Baraja 48)`
-                      : `Inspect ${item.card.name} (La Tigra · Baraja 48)`
+                      ? `Inspect ${item.title} card back (${getDeckDefinition('la-tigra').ariaLabel})`
+                      : `Inspect ${item.card.name} (${getDeckDefinition('la-tigra').ariaLabel})`
                   }
                   compact
                 />
@@ -3927,9 +3977,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
           <SectionHeader
             id="chapter-wonderland"
             chapterNum="Wing II · Room II"
-            title="Wonderland"
             deckType="wonderland"
-            formatSubtitle="Standard 52 · Signature Edition"
             cycleTitle={DECK_LORE_META.wonderland.cycleTitle}
             meta="52 cards · Victorian pen-and-ink wood engraving · 4 Aces · 12 courts · 2 Jokers"
             description="A 19th-century John Tenniel-inspired pen-and-ink wood engraving edition tinted with sparing English-rose carmine, boxwood sage, and warm brass watercolor washes on solid matte ivory cotton-rag stock—paired with the symmetrical Topiary & Pocket-Watch card back."
@@ -3949,15 +3997,15 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                   title={item.kind === 'back' ? item.title : item.card.name}
                   subtitle={
                     item.kind === 'back'
-                      ? 'Wonderland · Standard 52 (Signature Edition)'
+                      ? <DeckFullLabel deck="wonderland" tier="Signature Edition" />
                       : item.card.isJoker
                       ? item.caption
                       : 'Victorian Pen & Ink'
                   }
                   inspectLabel={
                     item.kind === 'back'
-                      ? `Inspect ${item.title} card back (Wonderland · Standard 52)`
-                      : `Inspect ${item.card.name} (Wonderland · Standard 52)`
+                      ? `Inspect ${item.title} card back (${getDeckDefinition('wonderland').ariaLabel})`
+                      : `Inspect ${item.card.name} (${getDeckDefinition('wonderland').ariaLabel})`
                   }
                   compact
                 />
@@ -4069,12 +4117,10 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
           <SectionHeader
             id="chapter-euchre"
             chapterNum="Wing II · Room V"
-            title="Victorian"
             deckType="euchre"
-            formatSubtitle="Euchre 24 · House Edition"
             cycleTitle={DECK_LORE_META.euchre.cycleTitle}
             meta="24 cards · 4 woodblock Aces · 12 unique courts · Plum Medallion"
-            description="Every face in the Victorian · Euchre 24 short deck (9 through Ace) is drawn exclusively for this edition. Plum, burgundy, slate-teal, and antique-brass glyphs sit over a quatrefoil damask watermark, paired with the Plum Medallion back."
+            description="Every face in the Victoria (Victorian · Euchre 24) short deck (9 through Ace) is drawn exclusively for this edition. Plum, burgundy, slate-teal, and antique-brass glyphs sit over a quatrefoil damask watermark, paired with the Plum Medallion back."
           />
 
           <div className="mt-10">
@@ -4089,11 +4135,11 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                   onInspect={(it) => openInspect(it)}
                   plateNumber={idx === 0 ? 'EU · BK' : `EU · ${String(idx).padStart(2, '0')}`}
                   title={item.kind === 'back' ? item.title : item.card.name}
-                  subtitle={item.kind === 'back' ? 'Victorian · Euchre 24 (House Edition)' : 'Victorian · Euchre 24'}
+                  subtitle={item.kind === 'back' ? <DeckFullLabel deck="euchre" tier="House Edition" /> : getDeckDefinition('euchre').contextSubtitle}
                   inspectLabel={
                     item.kind === 'back'
-                      ? `Inspect ${item.title} card back (Victorian · Euchre 24)`
-                      : `Inspect ${item.card.name} (Victorian · Euchre 24)`
+                      ? `Inspect ${item.title} card back (${getDeckDefinition('euchre').ariaLabel})`
+                      : `Inspect ${item.card.name} (${getDeckDefinition('euchre').ariaLabel})`
                   }
                   compact
                 />
@@ -4204,9 +4250,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
           <SectionHeader
             id="chapter-spanish"
             chapterNum="Wing II · Room III"
-            title="Spanish"
             deckType="spanish"
-            formatSubtitle="Baraja 48 · House Edition"
             cycleTitle={DECK_LORE_META.spanish.cycleTitle}
             meta="48 cards · 4 woodblock Aces · 12 unique courts · Six-pointed Oros · Crimson Alhambra"
             description="Built in the classic Iberian Baraja Española tradition with visible la pinta border markings (uninterrupted Oros, 1 break Copas, 2 Espadas, 3 Bastos), burin-hatched coins, chalices, swords, and oak cudgels over Mudéjar eight-point rosette watermarks. Every Oros coin bears a six-pointed star hexagram, paired with the Crimson Alhambra back."
@@ -4224,11 +4268,11 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                   onInspect={(it) => openInspect(it)}
                   plateNumber={idx === 0 ? 'E · BK' : `E · ${String(idx).padStart(2, '0')}`}
                   title={item.kind === 'back' ? item.title : item.card.name}
-                  subtitle={item.kind === 'back' ? 'Spanish · Baraja 48 (House Edition)' : undefined}
+                  subtitle={item.kind === 'back' ? <DeckFullLabel deck="spanish" tier="House Edition" /> : undefined}
                   inspectLabel={
                     item.kind === 'back'
-                      ? `Inspect ${item.title} card back (Spanish · Baraja 48)`
-                      : `Inspect ${item.card.name} (Spanish · Baraja 48)`
+                      ? `Inspect ${item.title} card back (${getDeckDefinition('spanish').ariaLabel})`
+                      : `Inspect ${item.card.name} (${getDeckDefinition('spanish').ariaLabel})`
                   }
                   compact
                 />
@@ -4335,9 +4379,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
           <SectionHeader
             id="chapter-tarot"
             chapterNum="Wing III · Room I"
-            title="Pastoral"
             deckType="tarot"
-            formatSubtitle="Tarot 78 · House Edition"
             cycleTitle={DECK_LORE_META.tarot.cycleTitle}
             meta="22 bespoke Major Arcana · 16 unique courts · 4 woodblock Aces · 36 minor pips · Astral Indigo"
             description="Twenty-two individual bespoke woodblock plates compose the Major Arcana across balanced solar and lunar border editions. Beneath them sit sixteen unique Minor Arcana court characters, four bespoke woodblock Aces, and thirty-six engraved minor pip cards framed over celestial astrolabe watermarks, paired with the Astral Indigo back."
@@ -4354,10 +4396,10 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                   onInspect={(it) => openInspect(it)}
                   plateNumber="T · BK"
                   title={archive.tarotBack.kind === 'back' ? archive.tarotBack.title : ''}
-                  subtitle="Pastoral · Tarot 78 (House Edition)"
+                  subtitle={<DeckFullLabel deck="tarot" tier="House Edition" />}
                   inspectLabel={
                     archive.tarotBack.kind === 'back'
-                      ? `Inspect ${archive.tarotBack.title} card back (Pastoral · Tarot 78)`
+                      ? `Inspect ${archive.tarotBack.title} card back (${getDeckDefinition('tarot').ariaLabel})`
                       : undefined
                   }
                   compact
@@ -4513,9 +4555,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
           <SectionHeader
             id="chapter-thoth"
             chapterNum="Wing III · Room II"
-            title="Deco"
             deckType="thoth"
-            formatSubtitle="Tarot 78 · Signature Edition"
             cycleTitle={DECK_LORE_META.thoth.cycleTitle}
             meta="22 original Majors · 16 courts (Princess–Knight) · 4 Aces · 36 titled pips · Solar Lithograph"
             description="An original art-deco Tarot 78 edition cast in art-deco geometric lithography from the exact same Riffleroller workshop—warm ivory cardstock, double-hairline antique brass rules, weathered jewel pigments, and a 180° symmetrical Solar Lithograph back."
@@ -4532,10 +4572,10 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                   onInspect={(it) => openInspect(it)}
                   plateNumber="D · BK"
                   title={archive.thothBack.kind === 'back' ? archive.thothBack.title : ''}
-                  subtitle="Deco · Tarot 78 (Signature Edition)"
+                  subtitle={<DeckFullLabel deck="thoth" tier="Signature Edition" />}
                   inspectLabel={
                     archive.thothBack.kind === 'back'
-                      ? `Inspect ${archive.thothBack.title} card back (Deco · Tarot 78)`
+                      ? `Inspect ${archive.thothBack.title} card back (${getDeckDefinition('thoth').ariaLabel})`
                       : undefined
                   }
                   compact
@@ -4695,7 +4735,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
             title="Curator’s Walks"
             cycleTitle="Four Thematic Rooms Across All Editions"
             meta="4 cross-edition walks · 24 featured plates"
-            description="Step outside any single deck to follow recurring obsessions across French, Victorian, Spanish, Pastoral, and Deco—eyes that return your gaze, unmapped doors, uncollected debts, and the wild keepers after closing."
+            description="Step outside any single deck to follow recurring obsessions across Lyon (French), Victoria (Victorian), Majo (Spanish), Virgil (Pastoral), and Ferriss (Deco)—eyes that return your gaze, unmapped doors, uncollected debts, and the wild keepers after closing."
           />
 
           <div className="mt-8 space-y-6">
@@ -4785,7 +4825,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
             title="Parlor Ledger & Marked Hands"
             cycleTitle="Shared Debts, Vows & Curated Sequences"
             meta="78 ties across all editions · 5 Marked Hands"
-            description="Every court figure across French (Standard 52), Spanish (Baraja 48), Pastoral (Tarot 78), Deco (Tarot 78), and Victorian (Euchre 24) carries quiet business with others at the table. Trace their mutual ties across the watchmaker’s ledger, open the interactive Constellation thread map, or flip through curated Marked Hands beat by beat."
+            description="Every court figure across Lyon (French · Standard 52), Majo (Spanish · Baraja 48), Virgil (Pastoral · Tarot 78), Ferriss (Deco · Tarot 78), and Victoria (Victorian · Euchre 24) carries quiet business with others at the table. Trace their mutual ties across the watchmaker’s ledger, open the interactive Constellation thread map, or flip through curated Marked Hands beat by beat."
           />
 
           <ParlorLedgerSection
@@ -5002,7 +5042,20 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
               </h2>
 
               <p className="mt-2 text-sm text-[#D4CBB9]">
-                {activeItem.kind === 'back' ? activeItem.subtitle : activeItem.caption}
+                {activeItem.kind === 'back' ? (
+                  <>
+                    <DeckFullLabel
+                      deck={activeItem.deckType}
+                      tier={CARD_BACKS[activeItem.backId]?.tier}
+                      nameClassName="font-display font-medium text-[#FAF5E8]"
+                    />
+                    {activeItem.subtitle.includes('—') ? (
+                      <span> — {activeItem.subtitle.split('—').slice(1).join('—').trim()}</span>
+                    ) : null}
+                  </>
+                ) : (
+                  activeItem.caption
+                )}
               </p>
 
               {activeItem.lore && (
@@ -5017,7 +5070,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                     Edition
                   </dt>
                   <dd className="mt-0.5 font-medium text-[#F5EFE2]">
-                    {getDeckDefinition(activeItem.kind === 'back' ? activeItem.deckType : activeItem.card.deckType).fullLabel}
+                    <DeckFullLabel deck={activeItem.kind === 'back' ? activeItem.deckType : activeItem.card.deckType} />
                   </dd>
                 </div>
                 {activeItem.kind === 'card' && (

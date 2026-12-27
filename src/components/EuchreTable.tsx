@@ -63,6 +63,7 @@ import { ChampionFireworksBanner } from './ChampionFireworksBanner';
 interface EuchreTableProps {
   isActive: boolean;
   tableTheme: TableThemeId;
+  cardEdition?: 'euchre' | 'adirondack';
   parlorIdentity?: ParlorUserIdentity | null;
   liveRoomCode?: string | null;
   liveRoom?: LiveEuchreRoomDoc | null;
@@ -118,13 +119,26 @@ function useEuchreViewportTier(): EuchreViewportTier {
   return tier;
 }
 
+function skinEuchreCard(card: PlayingCard, edition: 'euchre' | 'adirondack'): PlayingCard {
+  if (edition !== 'adirondack') return card;
+  const isRedSuit = card.suit === 'Hearts' || card.suit === 'Diamonds';
+  return {
+    ...card,
+    id: card.id.startsWith('euc-') ? `adk-${card.id.slice(4)}` : card.id,
+    deckType: 'adirondack',
+    colorTone: isRedSuit ? 'red' : 'dark',
+  };
+}
+
 const ScaledEuchreFace: React.FC<{
   card: PlayingCard;
   scale: number;
+  edition?: 'euchre' | 'adirondack';
   className?: string;
-}> = ({ card, scale, className = '' }) => {
+}> = ({ card, scale, edition = 'euchre', className = '' }) => {
   const width = Math.round(176 * scale);
   const height = Math.round(248 * scale);
+  const renderedCard = skinEuchreCard(card, edition);
 
   return (
     <div
@@ -139,7 +153,7 @@ const ScaledEuchreFace: React.FC<{
           transform: `scale(${scale})`,
         }}
       >
-        <CardFacePlate card={card} jumboIndex className="h-[248px] w-[176px]" />
+        <CardFacePlate card={renderedCard} jumboIndex className="h-[248px] w-[176px]" />
       </div>
     </div>
   );
@@ -147,9 +161,10 @@ const ScaledEuchreFace: React.FC<{
 
 const MiniOpponentFan: React.FC<{
   count: number;
+  deckType?: 'euchre' | 'adirondack';
   orientation?: 'horizontal' | 'vertical';
   dimmed?: boolean;
-}> = ({ count, orientation = 'horizontal', dimmed = false }) => {
+}> = ({ count, deckType = 'euchre', orientation = 'horizontal', dimmed = false }) => {
   if (count <= 0) {
     return (
       <div
@@ -180,7 +195,7 @@ const MiniOpponentFan: React.FC<{
               transform: `translateY(${Math.abs(offset) * 1.4}px) rotate(${offset * 4.5}deg)`,
             }}
           >
-            <CardBackArt deckType="euchre" className="h-full w-full shadow-[0_6px_12px_rgba(0,0,0,0.45)]" />
+            <CardBackArt deckType={deckType} className="h-full w-full shadow-[0_6px_12px_rgba(0,0,0,0.45)]" />
           </div>
         );
       })}
@@ -191,6 +206,7 @@ const MiniOpponentFan: React.FC<{
 export const EuchreTable: React.FC<EuchreTableProps> = ({
   isActive,
   tableTheme,
+  cardEdition = 'euchre',
   parlorIdentity = null,
   liveRoomCode = null,
   liveRoom = null,
@@ -1671,6 +1687,7 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
       >
         <MiniOpponentFan
           count={getSeatCardCount(seat)}
+          deckType={cardEdition}
           orientation={compact ? 'vertical' : 'horizontal'}
           dimmed={isSittingOut}
         />
@@ -1739,7 +1756,7 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
                   : 'shadow-[0_10px_20px_rgba(0,0,0,0.48)]'
               }`}
             >
-              <ScaledEuchreFace card={played} scale={trickScale} />
+              <ScaledEuchreFace card={played} scale={trickScale} edition={cardEdition} />
             </div>
           </div>
         ) : (
@@ -2035,7 +2052,7 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
                         }}
                       >
                         <div className="absolute inset-0 translate-x-1 translate-y-1 rounded-[10px] border border-[#C5B08B]/60 bg-[#E6DCC6]" />
-                        <CardBackArt deckType="euchre" className="relative h-full w-full shadow-[0_10px_20px_rgba(0,0,0,0.45)]" />
+                        <CardBackArt deckType={cardEdition} className="relative h-full w-full shadow-[0_10px_20px_rgba(0,0,0,0.45)]" />
                       </div>
                       <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#B9C8C0]">
                         Kitty ({isLiveMode && liveRoom ? liveRoom.publicState.kittyCount : state.kitty.length})
@@ -2044,7 +2061,7 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
 
                     <div className="flex flex-col items-center gap-1.5">
                       <div className="card-deal-in rounded-[10px] ring-1 ring-[#D4AB60]/55 shadow-[0_14px_26px_rgba(0,0,0,0.52)]">
-                        <ScaledEuchreFace card={state.upcard} scale={upcardScale} />
+                        <ScaledEuchreFace card={state.upcard} scale={upcardScale} edition={cardEdition} />
                       </div>
                       <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#F4D898]">
                         Turn-Up · {state.upcard.suit}
@@ -2407,7 +2424,7 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
                                     : 'cursor-grab'
                           }`}
                         >
-                          <ScaledEuchreFace card={card} scale={handScale} />
+                          <ScaledEuchreFace card={card} scale={handScale} edition={cardEdition} />
                         </button>
                         {(rightBower || leftBower) && (
                           <span

@@ -27,6 +27,14 @@
     font-weight: 500;
   }
 
+  .font-hebrew-deck {
+    font-family: var(--font-hebrew);
+    unicode-bidi: isolate;
+    font-size: 1.1em;
+    line-height: 1.05;
+    letter-spacing: 0;
+  }
+
   .font-cjk {
     font-family: var(--font-cjk);
     font-size: 1.08em;

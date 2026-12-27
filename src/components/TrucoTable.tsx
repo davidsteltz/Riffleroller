@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BookOpen, Check, Copy, DoorOpen, RotateCcw, Sparkles, Trophy, Users, X } from 'lucide-react';
-import type { PlayingCard } from '../engine/decks';
+import { getDeckDefinition, type PlayingCard } from '../engine/decks';
 import { formatCardAriaLabel } from '../engine/brailleAccessibility';
 import { computeCardLandingJitter } from '../engine/tactileEffects';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
@@ -944,7 +944,7 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
               onClick={onOpenSpanishDeck}
               className="rr-link text-xs"
             >
-              ← {(state.options.deckType ?? cardEdition) === 'tarija' ? 'Chapaco Deck' : 'Spanish Deck'}
+              ← {getDeckDefinition((state.options.deckType ?? cardEdition) === 'tarija' ? 'tarija' : 'spanish').label} Deck
             </button>
           )}
         </div>

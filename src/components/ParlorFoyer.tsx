@@ -13,6 +13,7 @@ import { FooterAlmanacDateline, FooterImprint } from './FooterAlmanacDateline';
 import type { ParlorUserIdentity } from '../engine/parlorAuth';
 import type { GamepadAnalogFrame } from '../hooks/useGamepadInput';
 import { BidiName } from './BidiName';
+import { getDeckDefinition } from '../engine/decks';
 
 export type FoyerDestination = 'gallery' | 'cards' | 'dominoes' | 'dice';
 
@@ -83,13 +84,13 @@ const TABLE_DOORWAYS: TableDoorway[] = [
     numeral: 'I',
     title: 'Card Table',
     subtitle: 'Tarot, Golf, Euchre & Truco',
-    shortDescription: 'Six bespoke decks for Tarot, Golf, Euchre, and Truco.',
-    fullDescription: 'Shuffle six bespoke decks, cast Pastoral or Deco Tarot spreads, or play solo and live 9-Card Golf, Euchre, and Truco on green baize.',
+    shortDescription: 'Bespoke parlor decks for Tarot, Golf, Euchre, and Truco.',
+    fullDescription: `Shuffle bespoke parlor decks, cast ${getDeckDefinition('tarot').label} (Pastoral) or ${getDeckDefinition('thoth').label} (Deco) Tarot spreads, or play solo and live 9-Card Golf, Euchre, and Truco on green baize.`,
     actionLabel: 'Take a Seat',
     shortcut: '1',
     subLinks: [
-      { id: 'tarot', label: 'Pastoral Tarot' },
-      { id: 'thoth', label: 'Deco Tarot' },
+      { id: 'tarot', label: `${getDeckDefinition('tarot').label} Tarot` },
+      { id: 'thoth', label: `${getDeckDefinition('thoth').label} Tarot` },
       { id: 'golf', label: '9-Card Golf' },
       { id: 'euchre', label: 'Euchre' },
       { id: 'truco', label: 'Truco' },

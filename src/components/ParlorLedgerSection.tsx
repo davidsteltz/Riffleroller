@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowUpRight, Eye, RotateCcw } from 'lucide-react';
-import type { DeckType, PlayingCard } from '../engine/decks';
+import { getDeckDefinition, type DeckType, type PlayingCard } from '../engine/decks';
 import { getCardLore } from '../data/lore';
 import {
   MARKED_HANDS,
@@ -11,6 +11,7 @@ import {
   type RelationshipCategory,
 } from '../data/relationships';
 import { CardBackArt, CardFacePlate } from './CardVisual';
+import { DeckFullLabel } from './DeckTitle';
 import { LedgerConstellation } from './LedgerConstellation';
 
 interface ParlorLedgerSectionProps {
@@ -18,35 +19,15 @@ interface ParlorLedgerSectionProps {
   onInspectCardId: (cardId: string) => void;
 }
 
+const LEDGER_DECK_ORDER: ReadonlyArray<DeckType> = ['euchre', 'standard', 'spanish', 'tarot', 'thoth'];
+
 const DECK_TABS: Array<{ id: DeckType | 'all'; label: string; subtitle?: string }> = [
-  { id: 'euchre', label: 'Victorian', subtitle: 'Euchre 24' },
-  { id: 'standard', label: 'French', subtitle: 'Standard 52' },
-  { id: 'spanish', label: 'Spanish', subtitle: 'Baraja 48' },
-  { id: 'tarot', label: 'Pastoral', subtitle: 'Tarot 78' },
-  { id: 'thoth', label: 'Deco', subtitle: 'Tarot 78' },
+  ...LEDGER_DECK_ORDER.map((id) => {
+    const def = getDeckDefinition(id);
+    return { id, label: def.label, subtitle: def.contextSubtitle };
+  }),
   { id: 'all', label: 'All Editions' },
 ];
-
-const DECK_SHORT_LABEL: Record<DeckType, string> = {
-  euchre: 'Victorian · Euchre 24',
-  standard: 'French · Standard 52',
-  adirondack: 'Adirondack · Standard 52',
-  'thousand-islands': 'Thousand Islands · Standard 52',
-  tarija: 'Chapaco · Baraja 48',
-  'la-tigra': 'La Tigra · Standard 52',
-  edo: 'Edo · Standard 52',
-  venetia: 'Venetia · Standard 52',
-  providence: 'Providence · Standard 52',
-  cimarron: 'Cimarron · Standard 52',
-  masorah: 'Masorah · Standard 52',
-  'observatory-52': 'Observatory · Standard 52',
-  grimm: 'Grimm · Standard 52',
-  wonderland: 'Wonderland · Standard 52',
-  encore: 'Midnight Encore · Standard 52',
-  spanish: 'Spanish · Baraja 48',
-  tarot: 'Pastoral · Tarot 78',
-  thoth: 'Deco · Tarot 78',
-};
 
 const MiniCardPlate: React.FC<{
   card: PlayingCard;
@@ -336,7 +317,7 @@ export const ParlorLedgerSection: React.FC<ParlorLedgerSectionProps> = ({
                             ·
                           </span>
                           <span className="text-[#8E8575]">
-                            {DECK_SHORT_LABEL[rel.deckType]}
+                            <DeckFullLabel deck={rel.deckType} />
                           </span>
                         </>
                       )}
@@ -357,7 +338,7 @@ export const ParlorLedgerSection: React.FC<ParlorLedgerSectionProps> = ({
                   <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#FAF5E8]/10 pb-3.5">
                     <div>
                       <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-[#CFA962]">
-                        {DECK_SHORT_LABEL[activeRelationship.deckType]}
+                        <DeckFullLabel deck={activeRelationship.deckType} />
                         <span aria-hidden="true" className="mx-1.5 text-[#C89B54]/50">
                           ·
                         </span>
@@ -524,7 +505,7 @@ export const ParlorLedgerSection: React.FC<ParlorLedgerSectionProps> = ({
               >
                 <span className="font-display text-sm font-medium">{hand.title}</span>
                 <span className="ml-2 font-mono text-[10px] uppercase tracking-[0.1em] text-[#8E8575]">
-                  {DECK_SHORT_LABEL[hand.deckType]}
+                  <DeckFullLabel deck={hand.deckType} />
                 </span>
                 {active && (
                   <span

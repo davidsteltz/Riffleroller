@@ -57,21 +57,23 @@ test('Baraja 48 (Spanish & Chapaco) folio respects Baraja ranks and includes bot
   }
 });
 
-test('Euchre 24 (Victorian) folio adapts cleanly to 24-card deck (9-A + Back + Jokers)', () => {
-  const items = buildCanonicalFolioItems('euchre', CARD_BACKS.euchre);
-  const chips = getFolioGroupChips(items);
-  // 1 back + 4 aces + 12 courts + 2 jokers + 8 pips (9s & 10s) = 27
-  assert.equal(items.length, 27);
-  assert.deepEqual(
-    chips.map((c) => [c.id, c.count]),
-    [
-      ['back', 1],
-      ['aces', 4],
-      ['courts', 12],
-      ['jokers', 2],
-      ['pips', 8],
-    ]
-  );
+test('Euchre 24 (Victoria & Barkeater) folio adapts cleanly to 24-card deck (9-A + Back + Jokers)', () => {
+  for (const deckType of ['euchre', 'adirondack'] as const) {
+    const items = buildCanonicalFolioItems(deckType, CARD_BACKS[deckType]);
+    const chips = getFolioGroupChips(items);
+    // 1 back + 4 aces + 12 courts + 2 jokers + 8 pips (9s & 10s) = 27
+    assert.equal(items.length, 27);
+    assert.deepEqual(
+      chips.map((c) => [c.id, c.count]),
+      [
+        ['back', 1],
+        ['aces', 4],
+        ['courts', 12],
+        ['jokers', 2],
+        ['pips', 8],
+      ]
+    );
+  }
 });
 
 test('Tarot 78 (Pastoral & Deco) folio groups Back -> Major Arcana -> Aces -> Courts -> Jokers -> Pips', () => {

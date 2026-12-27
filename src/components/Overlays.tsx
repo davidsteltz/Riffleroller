@@ -38,6 +38,8 @@ import { SurfaceTexture } from './SurfaceTexture';
 import { RRMonogramMark } from './RRMonogramMark';
 import { getCompactAlmanacParts } from './FooterAlmanacDateline';
 import { BidiName } from './BidiName';
+import { getDeckDefinition } from '../engine/decks';
+import { DeckBackShortName, DeckFullLabel } from './DeckTitle';
 import tableFeltTexture from '../assets/images/table_baize_felt_1797437003642.webp';
 
 const DRAWER_WALNUT_GRAIN = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='512' height='128' viewBox='0 0 512 128'%3E%3Cfilter id='wd' x='0' y='0' width='1' height='1'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012 0.15' numOctaves='4' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0.58 0 0 0 0.18  0.34 0 0 0 0.09  0.16 0 0 0 0.04  0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='512' height='128' filter='url(%23wd)'/%3E%3C/svg%3E")`;
@@ -1206,7 +1208,11 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
                       <div className="flex items-baseline justify-between gap-2">
                         <p className="text-xs font-medium text-[#D8D3C5]">Card Back</p>
                         <span className="text-[11px] text-[#B6B6BC] truncate">
-                          {CARD_BACKS[resolvePublicCardBackId(cardBack)].label} · {CARD_BACKS[resolvePublicCardBackId(cardBack)].originLabel}
+                          {CARD_BACKS[resolvePublicCardBackId(cardBack)].label} ·{' '}
+                          <DeckFullLabel
+                            deck={CARD_BACKS[resolvePublicCardBackId(cardBack)].deckOrigin}
+                            tier={CARD_BACKS[resolvePublicCardBackId(cardBack)].tier}
+                          />
                         </span>
                       </div>
                       <div
@@ -1223,9 +1229,9 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
                                 type="button"
                                 role="radio"
                                 aria-checked={active}
-                                aria-label={`${option.label} card back (${option.originLabel})`}
+                                aria-label={`${option.label} card back (${getDeckDefinition(option.deckOrigin).ariaLabel})`}
                                 data-testid={`card-back-option-${option.id}`}
-                                title={`${option.label} (${option.originLabel}) — ${option.subtitle}`}
+                                title={`${option.label} (${getDeckDefinition(option.deckOrigin).ariaLabel}) — ${option.subtitle}`}
                                 onClick={() => onSelectCardBack(option.id)}
                                 className={`flex min-w-0 flex-col items-center gap-0.5 rounded-lg border px-0.5 py-1 text-center transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54] ${
                                   active
@@ -1248,7 +1254,7 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
                                   />
                                 </span>
                                 <span className="w-full truncate text-[9.5px] font-semibold leading-tight">
-                                  {option.shortName}
+                                  <DeckBackShortName back={option} />
                                 </span>
                               </button>
                             );
@@ -1273,9 +1279,9 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
                                   type="button"
                                   role="radio"
                                   aria-checked={active}
-                                  aria-label={`${option.label} preview card back (${option.originLabel})`}
+                                  aria-label={`${option.label} preview card back (${getDeckDefinition(option.deckOrigin).ariaLabel})`}
                                   data-testid={`card-back-option-${option.id}`}
-                                  title={`${option.label} (${option.originLabel} · pairs with active faces) — ${option.subtitle}`}
+                                  title={`${option.label} (${getDeckDefinition(option.deckOrigin).ariaLabel} · pairs with active faces) — ${option.subtitle}`}
                                   onClick={() => onSelectCardBack(option.id)}
                                   className={`flex min-w-0 flex-col items-center gap-0.5 rounded-lg border px-0.5 py-1 text-center transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54] ${
                                     active
@@ -1298,7 +1304,7 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
                                     />
                                   </span>
                                   <span className="w-full truncate text-[9.5px] font-semibold leading-tight">
-                                    {option.shortName}
+                                    <DeckBackShortName back={option} />
                                   </span>
                                 </button>
                               );

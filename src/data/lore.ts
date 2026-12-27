@@ -594,8 +594,8 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
     lore: 'Western Abenaki speakers call the white granite and quartz-lit peaks Wawôbadenik—“at the white mountains.” (By contrast, “Tahawus” as “cloud-splitter” for Mount Marcy arose largely in 19th-century survey romanticism rather than documented Indigenous naming.)',
   },
   'adk-spades-j': {
-    character: 'The Snowshoe Courier',
-    lore: 'Ash-frame rawhide snowshoes spread winter weight over four feet of crust. Long before surveyors mapped the 46 peaks, Northeastern hunters and couriers moved quietly along frozen stream beds and hemlock ridges.',
+    character: 'Black Bear Cub (Ohkwá:ri)',
+    lore: 'Clinging to peeling white-birch limbs amid dark white-pine boughs, yearling black bear cubs shadow the hemlock passes and high ridges of the Adirondack interior.',
   },
   'adk-spades-q': {
     character: 'Ridge-Keeper & Raven',
@@ -611,8 +611,8 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
     lore: 'A brick-crimson woodblock heart framed by curled birch-bark scrolls and balsam pinecones—evoking loon calls echoing across quiet lakes at dusk.',
   },
   'adk-hearts-j': {
-    character: 'Mitchell Sabattis (1821–1906)',
-    lore: 'Legendary Western Abenaki guide and Long Lake pioneer, son of Capt. Peter Sabattis (veteran of the Revolutionary War and War of 1812). Renowned for tracking skill, community stewardship, and key innovations in the lightweight Adirondack guideboat.',
+    character: 'Black-Capped Chickadee',
+    lore: 'Perched briskly along frosted white-birch twigs beside winter pinecones and crimson winterberries, the black-capped chickadee brings bright company to quiet snowbound lean-tos.',
   },
   'adk-hearts-q': {
     character: 'Lean-To Hearth-Keeper',
@@ -628,8 +628,8 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
     lore: 'Sculpted white-pine needle boughs and three crosshatched pinecones rise from a woven rawhide snowshoe base in deep charcoal linocut.',
   },
   'adk-clubs-j': {
-    character: 'Beaver of Sacandaga',
-    lore: 'Sacandaga recalls Kanien’kehá:ka descriptions of “waving grass” or drowned meadows. Beaver dams continuously reshape those flat marsh valleys, raising cold ponds beneath dark spruce reflections.',
+    character: 'Canada Jay (Whiskey Jack)',
+    lore: 'Fearless, snow-fluffed boreal companions of high black-spruce bogs and birch timberlines, Canada jays cache winter provisions tucked beneath resinous bark scales and spruce needles.',
   },
   'adk-clubs-q': {
     character: 'Black-Ash Basketmaker',
@@ -645,8 +645,8 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
     lore: 'A brick-crimson carved diamond set inside a surveyor’s antique-brass compass bezel above Saranac lake ripples and delicate spruce tips.',
   },
   'adk-diamonds-j': {
-    character: 'Fly-Tier of the Ausable',
-    lore: 'Through long February thaws beside frosted windowpanes, anglers wind silk thread and hackle feathers onto steel hooks in preparation for spring runoff down the Ausable gorges.',
+    character: 'Belted Kingfisher of the Ausable',
+    lore: 'Crested in slate-blue and warm ochre-rust above cold rippling brook runs and mossy boulders, the belted kingfisher watches clear Adirondack rapids from weathered driftwood perches.',
   },
   'adk-diamonds-q': {
     character: 'Watcher of Ahkwesáhsne Rapids',
@@ -668,9 +668,9 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
     lore: 'Northern river otters slip between pink-granite shoals and cedar boathouse pilings from Gananoque to Alexandria Bay, surfacing beside red nun buoys with freshwater perch and quiet mischief.',
   },
 
-  // Spades (Pique) — Spans & Crossings
+  // Spades (Pique) — The Channel & Bridge
   'ti-spades-a': {
-    lore: 'Riveted steel suspension trusses arch in oxidized verdigris above Wellesley Island and Hill Island, binding the American and Canadian spans across deep St. Lawrence channel indigo.',
+    lore: 'A sculpted river-slate and antique brass Spade cut over the steel-arch Thousand Islands span, swirling St. Lawrence channel currents, a carved cedar skiff oar, and a crimson maple leaf collar.',
   },
   'ti-spades-j': {
     character: 'Étienne Bélanger · Ferryman of Île Wolfe',
@@ -685,9 +685,9 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
     lore: 'Seasoned in every eddy from Kingston’s old Cataraqui shore through the Brockville Narrows, he threads Seaway freighters and timber rafts cleanly past submerged pink-granite ledges.',
   },
 
-  // Hearts (Cœur) — The Great Blue Heron & Marsh
+  // Hearts (Cœur) — River Rat Heritage
   'ti-hearts-a': {
-    lore: 'In Mohawk tradition the archipelago is Manitowanna—“Garden of the Great Spirit.” Here the Great Blue Heron reigns motionless among cattails, wild rice, and pink-granite shallows.',
+    lore: 'A warm crimson-amber Heart framed by intertwined sugar maple branches, a glowing antique brass boathouse lantern, coiled hemp mooring line, and weathered cedar shingle craft along the narrows.',
   },
   'ti-hearts-j': {
     character: 'Mathieu Gagnon · Marsh Naturalist',
@@ -702,9 +702,9 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
     lore: 'He knows every freshwater muskellunge drift and heron roost between Alexandria Bay and Wolfe Island’s southern bays, reading water depth solely by the shift from shale green to channel indigo.',
   },
 
-  // Clubs (Trèfle) — Granite, Pines & Boathouses
+  // Clubs (Trèfle) — Shoals & Maple
   'ti-clubs-a': {
-    lore: 'An aged-cedar Victorian boathouse and stone island turret anchored onto pink-granite shoals, framed by windswept eastern white pines and a single glowing dock lantern.',
+    lore: 'A dark river-slate Club formed of layered engraved maple leaves over Canadian granite island shoals, subtle nautical compass ticks, crossed cedar skiff oars, and a hand-carved wooden duck decoy.',
   },
   'ti-clubs-j': {
     character: 'Olivier Paquette · Lantern-Keeper of Clayton',
@@ -719,9 +719,9 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
     lore: 'With cedar mallets and iron pins he builds cribbed docks and peaked boathouse trusses engineered to hold square through fifty spring St. Lawrence ice breakups.',
   },
 
-  // Diamonds (Carreau) — Channel, Charts & Rivercraft
+  // Diamonds (Carreau) — Canadian Limestone & Martello
   'ti-diamonds-a': {
-    lore: 'A fleur-de-lis antique brass compass rose laid across the hydrographic chart of Île Wolfe, Grindstone, and Wellesley—measuring the freshwater gateway where Lake Ontario becomes the St. Lawrence.',
+    lore: 'A faceted antique-brass and crimson Diamond inset inside a weathered Kingston limestone Martello tower medallion, flanked by Wolfe Island ferry wake ripples, red and green channel buoys, and silver maple leaves.',
   },
   'ti-diamonds-j': {
     character: 'Benoît Lefebvre · Skiff Builder of Clayton',

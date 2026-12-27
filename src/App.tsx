@@ -1860,7 +1860,7 @@ export default function App() {
   const publicActiveDeckType = resolvePublicDeckType(activeDeckType);
   const effectiveDeckForTable: DeckType =
     mode === 'euchre'
-      ? 'euchre'
+      ? (activeDeckType === 'adirondack' ? 'adirondack' : 'euchre')
       : mode === 'truco'
         ? (activeDeckType === 'tarija' ? 'tarija' : 'spanish')
         : mode === 'golf'
@@ -1882,15 +1882,11 @@ export default function App() {
     mode === 'cards'
       ? `Card Table · ${activeDeckDef.fullLabel}`
       : mode === 'golf'
-        ? activeDeckType === 'wonderland'
-          ? '9-Card Golf · Wonderland (Standard 52)'
-          : '9-Card Golf · French (Standard 52)'
+        ? `9-Card Golf · ${getDeckDefinition(activeDeckType === 'wonderland' ? 'wonderland' : 'standard').fullLabel}`
         : mode === 'euchre'
-          ? 'Euchre · 4-Seat'
+          ? `Euchre · ${getDeckDefinition(activeDeckType === 'adirondack' ? 'adirondack' : 'euchre').label} 24`
           : mode === 'truco'
-            ? activeDeckType === 'tarija'
-              ? 'Truco · Chapaco 40'
-              : 'Truco · Spanish 40'
+            ? `Truco · ${getDeckDefinition(activeDeckType === 'tarija' ? 'tarija' : 'spanish').label} 40`
             : mode === 'dominoes'
               ? activeDominoMode === 'mexican-train'
                 ? 'Mexican Train · Dominoes'
@@ -2206,6 +2202,7 @@ export default function App() {
                 <EuchreTable
                   isActive={route === 'table' && mode === 'euchre'}
                   tableTheme={effectiveTableTheme}
+                  cardEdition={activeDeckType === 'adirondack' ? 'adirondack' : 'euchre'}
                   parlorIdentity={parlorIdentity}
                   liveRoomCode={liveRoomCode}
                   liveRoom={liveRoom}

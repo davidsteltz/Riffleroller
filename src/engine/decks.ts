@@ -1,7 +1,6 @@
 export type DeckType = 'standard' | 'adirondack' | 'thousand-islands' | 'tarija' | 'la-tigra' | 'edo' | 'venetia' | 'providence' | 'cimarron' | 'masorah' | 'observatory-52' | 'grimm' | 'wonderland' | 'encore' | 'spanish' | 'tarot' | 'thoth' | 'euchre';
 
 export const IN_DEVELOPMENT_DECK_IDS: ReadonlySet<DeckType> = new Set<DeckType>([
-  'adirondack',
   'thousand-islands',
   'la-tigra',
   'edo',
@@ -184,11 +183,32 @@ export function syncJokerCount<T extends { card: PlayingCard }>(
   return { nextDeck, nextDrawn, nextCanonical, delta };
 }
 
+export type DeckEditionTier = 'House Edition' | 'Signature Edition';
+
 export interface DeckDefinition {
   id: DeckType;
+  /** ASCII URL / catalog slug (e.g. 'lyon', 'korin', 'david', 'river-rat') */
+  slug: string;
+  /** Primary persona display name (e.g. 'Lyon', 'Kōrin', 'דוד', 'Barkeater') */
   label: string;
+  /** Origin / artistic tradition label (e.g. 'French', 'Edo', 'Masorah', 'La Tigra') */
+  originName: string;
+  /** Format / card-count family (e.g. 'Standard 52', 'Baraja 48', 'Euchre 24', 'Tarot 78') */
   formatSubtitle: string;
+  /** Secondary context line pairing origin and deck format (includes 'David' for Hebrew דוד) */
+  contextSubtitle: string;
+  /** Canonical combined label (e.g. 'Catracho · La Tigra, Baraja 48', with Unicode RLI/PDI isolation for דוד) */
   fullLabel: string;
+  /** Plain-English accessible label for screen readers & ARIA attributes */
+  ariaLabel: string;
+  /** Optional ASCII transliteration for search metadata & discoverability (e.g. 'David', 'Korin') */
+  transliteration?: string;
+  /** Optional BCP-47 script tag ('he' for דוד) */
+  lang?: string;
+  /** Optional explicit text direction ('rtl' for דוד) */
+  dir?: 'rtl' | 'ltr';
+  /** Edition tier classification */
+  editionTier: DeckEditionTier;
   cardCount: number;
   subtitle: string;
   backStyle: 'filigree' | 'adirondack' | 'thousand-islands' | 'tarija' | 'la-tigra' | 'edo' | 'venetia' | 'providence' | 'cimarron' | 'masorah' | 'observatory-52' | 'grimm' | 'wonderland' | 'encore' | 'tarot' | 'thoth' | 'spanish' | 'euchre';
@@ -199,71 +219,107 @@ export const DECK_DEFINITIONS: DeckDefinition[] = [
   // --- Standard 52 (House Edition first, then Signature Editions) ---
   {
     id: 'standard',
-    label: 'French',
+    slug: 'lyon',
+    label: 'Lyon',
+    originName: 'French',
     formatSubtitle: 'Standard 52',
-    fullLabel: 'French · Standard 52',
+    contextSubtitle: 'French · Standard 52',
+    fullLabel: 'Lyon · French, Standard 52',
+    ariaLabel: 'Lyon — French, Standard 52',
+    editionTier: 'House Edition',
     cardCount: 52,
-    subtitle: 'Standard 52 · French suits · A through K',
+    subtitle: 'Parlor woodcut suits · A through K',
     backStyle: 'filigree',
     supportsReversal: false,
   },
   {
     id: 'wonderland',
-    label: 'Wonderland',
+    slug: 'carroll',
+    label: 'Carroll',
+    originName: 'Wonderland',
     formatSubtitle: 'Standard 52',
-    fullLabel: 'Wonderland · Standard 52',
+    contextSubtitle: 'Wonderland · Standard 52',
+    fullLabel: 'Carroll · Wonderland, Standard 52',
+    ariaLabel: 'Carroll — Wonderland, Standard 52',
+    editionTier: 'Signature Edition',
     cardCount: 52,
-    subtitle: 'Standard 52 · Victorian pen-and-ink wood engraving, topiary hedges & pocket-watch seal',
+    subtitle: 'Victorian pen-and-ink wood engraving, topiary hedges & pocket-watch seal',
     backStyle: 'wonderland',
     supportsReversal: false,
   },
   {
-    id: 'thousand-islands',
-    label: 'Thousand Islands',
-    formatSubtitle: 'Standard 52',
-    fullLabel: 'Thousand Islands · Standard 52',
-    cardCount: 52,
-    subtitle: 'Standard 52 · Freshwater river-atlas lithograph · Les Mille-Îles',
-    backStyle: 'thousand-islands',
-    supportsReversal: false,
-  },
-  {
     id: 'edo',
-    label: 'Edo',
+    slug: 'korin',
+    label: 'Kōrin',
+    transliteration: 'Korin',
+    originName: 'Edo',
     formatSubtitle: 'Standard 52',
-    fullLabel: 'Edo · Standard 52',
+    contextSubtitle: 'Edo · Standard 52',
+    fullLabel: 'Kōrin · Edo, Standard 52',
+    ariaLabel: 'Kōrin — Edo, Standard 52',
+    editionTier: 'Signature Edition',
     cardCount: 52,
-    subtitle: 'Standard 52 · Silk-Road by midnight lacquer · Maki-e & raden',
+    subtitle: 'Silk-Road by midnight lacquer · Maki-e & raden',
     backStyle: 'edo',
     supportsReversal: false,
   },
   {
     id: 'cimarron',
+    slug: 'cimarron',
     label: 'Cimarron',
+    originName: 'Cimarron',
     formatSubtitle: 'Standard 52',
+    contextSubtitle: 'Cimarron · Standard 52',
     fullLabel: 'Cimarron · Standard 52',
+    ariaLabel: 'Cimarron — Standard 52',
+    editionTier: 'Signature Edition',
     cardCount: 52,
-    subtitle: 'Standard 52 · High-desert to alpine kaleidoscope · Risograph & contour',
+    subtitle: 'High-desert to alpine kaleidoscope · Risograph & contour',
     backStyle: 'cimarron',
     supportsReversal: false,
   },
   {
     id: 'observatory-52',
-    label: 'Observatory',
+    slug: 'hale',
+    label: 'Hale',
+    originName: 'Observatory',
     formatSubtitle: 'Standard 52',
-    fullLabel: 'Observatory · Standard 52',
+    contextSubtitle: 'Observatory · Standard 52',
+    fullLabel: 'Hale · Observatory, Standard 52',
+    ariaLabel: 'Hale — Observatory, Standard 52',
+    editionTier: 'Signature Edition',
     cardCount: 52,
-    subtitle: 'Standard 52 · Acid-washed 1960s California Space-Age lithograph & halftone',
+    subtitle: 'Acid-washed 1960s California Space-Age lithograph & halftone',
     backStyle: 'observatory-52',
     supportsReversal: false,
   },
   {
-    id: 'encore',
-    label: 'Midnight Encore',
+    id: 'thousand-islands',
+    slug: 'river-rat',
+    label: 'River Rat',
+    originName: 'Thousand Islands',
     formatSubtitle: 'Standard 52',
-    fullLabel: 'Midnight Encore · Standard 52',
+    contextSubtitle: 'Thousand Islands · Standard 52',
+    fullLabel: 'River Rat · Thousand Islands, Standard 52',
+    ariaLabel: 'River Rat — Thousand Islands, Standard 52',
+    editionTier: 'Signature Edition',
     cardCount: 52,
-    subtitle: 'Standard 52 · Metallic foil-stamped screenprint, Korean giwa eaves, norigae & lotus-star seal',
+    subtitle: 'Freshwater river-atlas lithograph · Les Mille-Îles',
+    backStyle: 'thousand-islands',
+    supportsReversal: false,
+  },
+  {
+    id: 'encore',
+    slug: 'dokkaebi',
+    label: 'Dokkaebi',
+    originName: 'Midnight Encore',
+    formatSubtitle: 'Standard 52',
+    contextSubtitle: 'Midnight Encore · Standard 52',
+    fullLabel: 'Dokkaebi · Midnight Encore, Standard 52',
+    ariaLabel: 'Dokkaebi — Midnight Encore, Standard 52',
+    editionTier: 'Signature Edition',
+    cardCount: 52,
+    subtitle: 'Metallic foil-stamped screenprint, Korean giwa eaves, norigae & lotus-star seal',
     backStyle: 'encore',
     supportsReversal: false,
   },
@@ -271,31 +327,46 @@ export const DECK_DEFINITIONS: DeckDefinition[] = [
   // --- Baraja 48 (House Edition first, then Signature Editions) ---
   {
     id: 'spanish',
-    label: 'Spanish',
+    slug: 'majo',
+    label: 'Majo',
+    originName: 'Spanish',
     formatSubtitle: 'Baraja 48',
-    fullLabel: 'Spanish · Baraja 48',
+    contextSubtitle: 'Spanish · Baraja 48',
+    fullLabel: 'Majo · Spanish, Baraja 48',
+    ariaLabel: 'Majo — Spanish, Baraja 48',
+    editionTier: 'House Edition',
     cardCount: 48,
-    subtitle: 'Baraja 48 · Oros, Copas, Espadas, Bastos',
+    subtitle: 'Oros, Copas, Espadas, Bastos',
     backStyle: 'spanish',
     supportsReversal: false,
   },
   {
     id: 'tarija',
+    slug: 'chapaco',
     label: 'Chapaco',
+    originName: 'Tarija',
     formatSubtitle: 'Baraja 48',
-    fullLabel: 'Chapaco · Baraja 48',
+    contextSubtitle: 'Tarija · Baraja 48',
+    fullLabel: 'Chapaco · Tarija, Baraja 48',
+    ariaLabel: 'Chapaco — Tarija, Baraja 48',
+    editionTier: 'Signature Edition',
     cardCount: 48,
-    subtitle: 'Baraja 48 · Bolivian Andes & Chapaco textile · Oros, Copas, Espadas, Bastos',
+    subtitle: 'Bolivian Andes & Chapaco textile · Oros, Copas, Espadas, Bastos',
     backStyle: 'tarija',
     supportsReversal: false,
   },
   {
     id: 'la-tigra',
-    label: 'La Tigra',
+    slug: 'catracho',
+    label: 'Catracho',
+    originName: 'La Tigra',
     formatSubtitle: 'Baraja 48',
-    fullLabel: 'La Tigra · Baraja 48',
+    contextSubtitle: 'La Tigra · Baraja 48',
+    fullLabel: 'Catracho · La Tigra, Baraja 48',
+    ariaLabel: 'Catracho — La Tigra, Baraja 48',
+    editionTier: 'Signature Edition',
     cardCount: 48,
-    subtitle: 'Baraja 48 · Honduran cloud-forest & hardwood lithograph · El Hatillo',
+    subtitle: 'Honduran cloud-forest & hardwood lithograph · El Hatillo',
     backStyle: 'la-tigra',
     supportsReversal: false,
   },
@@ -303,31 +374,46 @@ export const DECK_DEFINITIONS: DeckDefinition[] = [
   // --- Euchre 24 (House Edition first, then Signature Editions) ---
   {
     id: 'euchre',
-    label: 'Victorian',
+    slug: 'victoria',
+    label: 'Victoria',
+    originName: 'Victorian',
     formatSubtitle: 'Euchre 24',
-    fullLabel: 'Victorian · Euchre 24',
+    contextSubtitle: 'Victorian · Euchre 24',
+    fullLabel: 'Victoria · Victorian, Euchre 24',
+    ariaLabel: 'Victoria — Victorian, Euchre 24',
+    editionTier: 'House Edition',
     cardCount: 24,
-    subtitle: 'Euchre 24 · Short trick-taking deck · 9 through A',
+    subtitle: 'Short trick-taking deck · 9 through A',
     backStyle: 'euchre',
     supportsReversal: false,
   },
   {
     id: 'adirondack',
-    label: 'Adirondack',
+    slug: 'barkeater',
+    label: 'Barkeater',
+    originName: 'Adirondack',
     formatSubtitle: 'Euchre 24',
-    fullLabel: 'Adirondack · Euchre 24',
+    contextSubtitle: 'Adirondack · Euchre 24',
+    fullLabel: 'Barkeater · Adirondack, Euchre 24',
+    ariaLabel: 'Barkeater — Adirondack, Euchre 24',
+    editionTier: 'Signature Edition',
     cardCount: 24,
-    subtitle: 'Euchre 24 · Charcoal linocut & brick-crimson · 9 through A',
+    subtitle: 'Charcoal linocut & brick-crimson · 9 through A',
     backStyle: 'adirondack',
     supportsReversal: false,
   },
   {
     id: 'providence',
-    label: 'Providence',
+    slug: 'looff',
+    label: 'Looff',
+    originName: 'Providence',
     formatSubtitle: 'Euchre 24',
-    fullLabel: 'Providence · Euchre 24',
+    contextSubtitle: 'Providence · Euchre 24',
+    fullLabel: 'Looff · Providence, Euchre 24',
+    ariaLabel: 'Looff — Providence, Euchre 24',
+    editionTier: 'Signature Edition',
     cardCount: 24,
-    subtitle: 'Euchre 24 · Gilded Newport, broadsheet slate & wampum beadwork',
+    subtitle: 'Gilded Newport, broadsheet slate & wampum beadwork',
     backStyle: 'providence',
     supportsReversal: false,
   },
@@ -335,51 +421,79 @@ export const DECK_DEFINITIONS: DeckDefinition[] = [
   // --- Tarot 78 (House Edition first, then Signature Editions) ---
   {
     id: 'tarot',
-    label: 'Pastoral',
+    slug: 'virgil',
+    label: 'Virgil',
+    originName: 'Pastoral',
     formatSubtitle: 'Tarot 78',
-    fullLabel: 'Pastoral · Tarot 78',
+    contextSubtitle: 'Pastoral · Tarot 78',
+    fullLabel: 'Virgil · Pastoral, Tarot 78',
+    ariaLabel: 'Virgil — Pastoral, Tarot 78',
+    editionTier: 'House Edition',
     cardCount: 78,
-    subtitle: 'Tarot 78 · Woodblock 22 Majors & 56 Minors',
+    subtitle: 'Woodblock 22 Majors & 56 Minors',
     backStyle: 'tarot',
     supportsReversal: true,
   },
   {
     id: 'thoth',
-    label: 'Deco',
+    slug: 'ferriss',
+    label: 'Ferriss',
+    originName: 'Deco',
     formatSubtitle: 'Tarot 78',
-    fullLabel: 'Deco · Tarot 78',
+    contextSubtitle: 'Deco · Tarot 78',
+    fullLabel: 'Ferriss · Deco, Tarot 78',
+    ariaLabel: 'Ferriss — Deco, Tarot 78',
+    editionTier: 'Signature Edition',
     cardCount: 78,
-    subtitle: 'Tarot 78 · Geometric lithograph 22 Majors & 56 Minors',
+    subtitle: 'Geometric lithograph 22 Majors & 56 Minors',
     backStyle: 'thoth',
     supportsReversal: true,
   },
   {
     id: 'venetia',
-    label: 'Venetia',
+    slug: 'bauta',
+    label: 'Bauta',
+    originName: 'Venetia',
     formatSubtitle: 'Tarot 78',
-    fullLabel: 'Venetia · Tarot 78',
+    contextSubtitle: 'Venetia · Tarot 78',
+    fullLabel: 'Bauta · Venetia, Tarot 78',
+    ariaLabel: 'Bauta — Venetia, Tarot 78',
+    editionTier: 'Signature Edition',
     cardCount: 78,
-    subtitle: 'Tarot 78 · Candlelit Venetian Lagoon mystery · Etched fresco & oxblood',
+    subtitle: 'Candlelit Venetian Lagoon mystery · Etched fresco & oxblood',
     backStyle: 'venetia',
     supportsReversal: false,
   },
   {
     id: 'grimm',
+    slug: 'grimm',
     label: 'Grimm',
+    originName: 'Grimm',
     formatSubtitle: 'Tarot 78',
+    contextSubtitle: 'Grimm · Tarot 78',
     fullLabel: 'Grimm · Tarot 78',
+    ariaLabel: 'Grimm — Tarot 78',
+    editionTier: 'Signature Edition',
     cardCount: 78,
-    subtitle: 'Tarot 78 · 19th-century Black Forest woodcut engraving & oxblood briar-rose',
+    subtitle: '19th-century Black Forest woodcut engraving & oxblood briar-rose',
     backStyle: 'grimm',
     supportsReversal: false,
   },
   {
     id: 'masorah',
-    label: 'Masorah',
+    slug: 'david',
+    label: 'דוד',
+    transliteration: 'David',
+    lang: 'he',
+    dir: 'rtl',
+    originName: 'Masorah',
     formatSubtitle: 'Tarot 78',
-    fullLabel: 'Masorah · Tarot 78',
+    contextSubtitle: 'David · Masorah · Tarot 78',
+    fullLabel: '\u2067דוד\u2069 (David) · Masorah, Tarot 78',
+    ariaLabel: 'David — Masorah, Tarot 78',
+    editionTier: 'Signature Edition',
     cardCount: 78,
-    subtitle: 'Tarot 78 · Illuminated klaf parchment & Sephardic carpet-page geometry',
+    subtitle: 'Illuminated klaf parchment & Sephardic carpet-page geometry',
     backStyle: 'masorah',
     supportsReversal: false,
   },
@@ -388,6 +502,15 @@ export const DECK_DEFINITIONS: DeckDefinition[] = [
 export const PUBLIC_DECK_DEFINITIONS: DeckDefinition[] = DECK_DEFINITIONS.filter(
   (def) => !isInDevelopmentDeck(def.id)
 );
+
+/**
+ * Resolves a DeckDefinition by its ASCII persona slug (e.g. 'lyon', 'korin', 'david', 'river-rat')
+ * or legacy registry DeckType id (e.g. 'standard', 'edo', 'masorah', 'thousand-islands').
+ */
+export function getDeckBySlug(slugOrId: string): DeckDefinition | undefined {
+  const normalized = slugOrId.trim().toLowerCase();
+  return DECK_DEFINITIONS.find((d) => d.slug === normalized || d.id === normalized);
+}
 
 const STANDARD_SUITS: Array<{ name: string; symbol: string; tone: CardColorTone }> = [
   { name: 'Spades', symbol: '♠', tone: 'dark' },

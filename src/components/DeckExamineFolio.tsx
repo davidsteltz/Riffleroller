@@ -33,6 +33,7 @@ import { CardBackArt, CardFacePlate } from './CardVisual';
 import { getCardLore } from '../data/lore';
 import { getRelationshipsForCard } from '../data/relationships';
 import { TABLE_THEMES, type TableThemeId } from '../engine/tableThemes';
+import { DeckBackShortName, DeckPersonaName } from './DeckTitle';
 
 interface DeckExamineFolioProps {
   isActive: boolean;
@@ -203,7 +204,7 @@ export const DeckExamineFolio: React.FC<DeckExamineFolioProps> = ({
     const nextBack = CARD_BACKS[DECK_DEFAULT_CARD_BACKS[deckType] ?? 'standard'] ?? CARD_BACKS.standard;
     const nextItems = buildCanonicalFolioItems(deckType, nextBack);
     setAnnouncement(
-      `${nextDeckDef.label} folio loaded. Plate 1 of ${nextItems.length}: ${nextItems[0]?.title ?? nextBack.label}.`
+      `${nextDeckDef.ariaLabel} folio loaded. Plate 1 of ${nextItems.length}: ${nextItems[0]?.title ?? nextBack.label}.`
     );
   }, [deckType]);
 
@@ -537,7 +538,12 @@ export const DeckExamineFolio: React.FC<DeckExamineFolioProps> = ({
                 style={{ backgroundColor: back.swatchHex }}
                 aria-hidden="true"
               />
-              <span className="truncate text-[11.5px]">{back.label}</span>
+              <span className="min-w-0 truncate text-[11.5px]">
+                {back.label}
+                <span className="ml-1.5 text-[10px] text-[#A89F91] font-normal">
+                  · <DeckPersonaName deck={back.deckOrigin} />
+                </span>
+              </span>
             </span>
             <span className="font-mono text-[9px] uppercase tracking-wider text-[#A89F91] shrink-0">
               {back.tier === 'House Edition'
@@ -562,6 +568,7 @@ export const DeckExamineFolio: React.FC<DeckExamineFolioProps> = ({
                 type="button"
                 role="option"
                 aria-selected={active}
+                aria-label={`${back.label} — ${getDeckDefinition(back.deckOrigin).ariaLabel}`}
                 onClick={() => handleSelectBackPlate(back)}
                 className={`w-full flex items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left text-xs transition-colors ${
                   active
@@ -575,7 +582,12 @@ export const DeckExamineFolio: React.FC<DeckExamineFolioProps> = ({
                     style={{ backgroundColor: back.swatchHex }}
                     aria-hidden="true"
                   />
-                  <span className="truncate text-[11.5px]">{back.label}</span>
+                  <span className="min-w-0 truncate text-[11.5px]">
+                    {back.label}
+                    <span className="ml-1.5 text-[10px] text-[#A89F91] font-normal">
+                      · <DeckPersonaName deck={back.deckOrigin} />
+                    </span>
+                  </span>
                 </span>
                 <span className="font-mono text-[9px] uppercase tracking-wider text-[#9A9080] shrink-0">
                   Preview
@@ -604,11 +616,11 @@ export const DeckExamineFolio: React.FC<DeckExamineFolioProps> = ({
       <div className="w-full flex flex-col gap-3 pb-3.5 border-b border-[#FAF7F0]/12 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-wrap items-baseline justify-center lg:justify-start gap-x-2.5 gap-y-1">
           <h1 className="font-display optical-align text-xl sm:text-2xl font-semibold text-[#FAF7F0]">
-            {deckDef.label}
+            <DeckPersonaName deck={deckDef} />
           </h1>
           <span aria-hidden="true" className="text-[#C89B54]/50">·</span>
           <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#E6BE72]">
-            {deckDef.formatSubtitle}
+            {deckDef.contextSubtitle}
           </span>
           <span aria-hidden="true" className="text-[#C89B54]/50">·</span>
           <span className="font-mono text-[11px] text-[#D8CEBC]">Folio View</span>
@@ -1005,7 +1017,9 @@ export const DeckExamineFolio: React.FC<DeckExamineFolioProps> = ({
                       style={{ backgroundColor: activeBackConfig.swatchHex }}
                       aria-hidden="true"
                     />
-                    <span className="truncate max-w-[110px]">{activeBackConfig.shortName}</span>
+                    <span className="truncate max-w-[110px]">
+                      <DeckBackShortName back={activeBackConfig} />
+                    </span>
                     <ChevronDown className="h-3.5 w-3.5 text-[#E6C580]" aria-hidden="true" />
                   </button>
                   {loupeBackSwitcherOpen && renderBackSwitcherPopover(true)}

@@ -58,6 +58,7 @@ import { loadCardSession, saveCardSession } from '../engine/sessionStorage';
 import { TABLE_THEMES, type TableThemeId } from '../engine/tableThemes';
 import type { GamepadAnalogFrame } from '../hooks/useGamepadInput';
 import { CardBackArt, InteractiveCard } from './CardVisual';
+import { DeckPersonaName } from './DeckTitle';
 import { ImpactDustLayer } from './ImpactDustLayer';
 import { TableFrame } from './TableFrame';
 import { TablePlatePeekModal } from './TablePlatePeekModal';
@@ -496,9 +497,11 @@ export const CardTable: React.FC<CardTableProps> = ({
     soundEngine.setDeckStock(
       deckType === 'thoth'
         ? 'tarot'
-        : deckType === 'adirondack' || deckType === 'thousand-islands' || deckType === 'tarija' || deckType === 'la-tigra' || deckType === 'edo' || deckType === 'venetia' || deckType === 'providence' || deckType === 'cimarron' || deckType === 'masorah' || deckType === 'observatory-52' || deckType === 'grimm' || deckType === 'wonderland' || deckType === 'encore'
-          ? 'standard'
-          : deckType
+        : deckType === 'adirondack'
+          ? 'euchre'
+          : deckType === 'thousand-islands' || deckType === 'tarija' || deckType === 'la-tigra' || deckType === 'edo' || deckType === 'venetia' || deckType === 'providence' || deckType === 'cimarron' || deckType === 'masorah' || deckType === 'observatory-52' || deckType === 'grimm' || deckType === 'wonderland' || deckType === 'encore'
+            ? 'standard'
+            : deckType
     );
   }, [deckType]);
 
@@ -2484,15 +2487,19 @@ export const CardTable: React.FC<CardTableProps> = ({
                   role="tab"
                   aria-selected={active}
                   data-active={active ? 'true' : 'false'}
-                  aria-label={`${def.label} — ${def.formatSubtitle}`}
+                  aria-label={def.ariaLabel}
                   onClick={(e) => {
                     if (e.detail > 0) e.currentTarget.blur();
                     handleSelectDeck(def.id);
                   }}
-                  className="rr-seg-item flex-col !gap-0 px-2.5 sm:px-3 py-1 text-center shrink-0 leading-tight"
+                  className="rr-seg-item flex-col !gap-0 px-2 sm:px-2.5 py-1 text-center shrink-0 leading-tight"
                 >
-                  <span className="text-[11.5px] sm:text-xs font-medium">{def.label}</span>
-                  <span className="font-mono text-[9px] tracking-[0.04em] opacity-75">{def.formatSubtitle}</span>
+                  <span className="text-[11.5px] sm:text-xs font-medium">
+                    <DeckPersonaName deck={def} />
+                  </span>
+                  <span className="font-mono text-[8.5px] tracking-[0.03em] opacity-75">
+                    {def.contextSubtitle}
+                  </span>
                 </button>
               );
             })}
@@ -2614,13 +2621,13 @@ export const CardTable: React.FC<CardTableProps> = ({
           <div className="w-full max-w-sm lg:w-[244px] xl:w-[262px] shrink-0 space-y-3.5 text-center lg:text-left">
             <div>
               <h1 className="font-display optical-align text-2xl sm:text-[1.65rem] font-semibold text-[#FAF7F0]">
-                {deckDef.label}
+                <DeckPersonaName deck={deckDef} />
               </h1>
               <p className="mt-0.5 font-mono text-[11px] uppercase tracking-[0.14em] text-[#E6BE72]">
-                {deckDef.formatSubtitle}
+                {deckDef.contextSubtitle}
               </p>
               <p className="mt-1 text-xs text-[#DCE6E0]">{deckDef.subtitle}</p>
-              {(deckType === 'standard' || deckType === 'wonderland' || deckType === 'adirondack' || deckType === 'thousand-islands' || deckType === 'la-tigra' || deckType === 'edo' || deckType === 'venetia' || deckType === 'providence' || deckType === 'cimarron' || deckType === 'masorah' || deckType === 'observatory-52' || deckType === 'grimm' || deckType === 'encore') && onOpenGolf && (
+              {(deckType === 'standard' || deckType === 'wonderland' || deckType === 'thousand-islands' || deckType === 'la-tigra' || deckType === 'edo' || deckType === 'venetia' || deckType === 'providence' || deckType === 'cimarron' || deckType === 'masorah' || deckType === 'observatory-52' || deckType === 'grimm' || deckType === 'encore') && onOpenGolf && (
                 <button
                   type="button"
                   onClick={onOpenGolf}
@@ -2629,7 +2636,7 @@ export const CardTable: React.FC<CardTableProps> = ({
                   Play 9-Card Golf →
                 </button>
               )}
-              {deckType === 'euchre' && onOpenEuchre && (
+              {(deckType === 'euchre' || deckType === 'adirondack') && onOpenEuchre && (
                 <button
                   type="button"
                   onClick={onOpenEuchre}
@@ -2744,7 +2751,7 @@ export const CardTable: React.FC<CardTableProps> = ({
                   onClick={handleResetDeck}
                   className="rounded-lg bg-[#C89B54] px-4 py-2 text-xs font-semibold text-[#111915] hover:bg-[#D7AC67] transition-colors whitespace-nowrap"
                 >
-                  Restack {deckDef.label} ({deckDef.formatSubtitle})
+                  Restack <DeckPersonaName deck={deckDef} /> ({deckDef.contextSubtitle})
                 </button>
               </div>
             ) : (

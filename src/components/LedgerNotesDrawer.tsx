@@ -1,13 +1,14 @@
 import React, { useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { BookOpen, Plus, Trash2, X } from 'lucide-react';
-import type { DeckType, PlayingCard } from '../engine/decks';
+import { getDeckDefinition, type DeckType, type PlayingCard } from '../engine/decks';
 import { TABLE_THEMES, type TableThemeId } from '../engine/tableThemes';
 import { getCardLore } from '../data/lore';
 import type { ActiveTableTiesResult } from '../data/relationships';
 import { useDialogFocus } from '../hooks/useDialogFocus';
 import { SurfaceTexture } from './SurfaceTexture';
 import { RRMonogramMark } from './RRMonogramMark';
+import { DeckFullLabel } from './DeckTitle';
 import tableFeltTexture from '../assets/images/table_baize_felt_1797437003642.webp';
 
 const WALNUT_GRAIN_VERTICAL = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='512' viewBox='0 0 128 512'%3E%3Cfilter id='wlv' x='0' y='0' width='1' height='1'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.15 0.012' numOctaves='4' seed='19' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0.58 0 0 0 0.18  0.34 0 0 0 0.09  0.16 0 0 0 0.04  0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='128' height='512' filter='url(%23wlv)'/%3E%3C/svg%3E")`;
@@ -56,27 +57,6 @@ export function saveLedgerNotes(notes: LedgerNoteEntry[]): void {
     // Ignore storage quota errors
   }
 }
-
-const DECK_LABELS: Record<DeckType, string> = {
-  standard: 'French · Standard 52',
-  adirondack: 'Adirondack · Euchre 24',
-  'thousand-islands': 'Thousand Islands · Standard 52',
-  tarija: 'Chapaco · Baraja 48',
-  'la-tigra': 'La Tigra · Standard 52',
-  edo: 'Edo · Standard 52',
-  venetia: 'Venetia · Standard 52',
-  providence: 'Providence · Standard 52',
-  cimarron: 'Cimarron · Standard 52',
-  masorah: 'Masorah · Standard 52',
-  'observatory-52': 'Observatory · Standard 52',
-  grimm: 'Grimm · Standard 52',
-  wonderland: 'Wonderland · Standard 52',
-  encore: 'Midnight Encore · Standard 52',
-  euchre: 'Victorian · Euchre 24',
-  spanish: 'Spanish · Baraja 48',
-  tarot: 'Pastoral · Tarot 78',
-  thoth: 'Deco · Tarot 78',
-};
 
 interface LedgerNotesDrawerProps {
   open: boolean;
@@ -145,7 +125,7 @@ export const LedgerNotesDrawer: React.FC<LedgerNotesDrawerProps> = ({
     const entry: LedgerNoteEntry = {
       id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
       createdAt,
-      deckLabel: DECK_LABELS[deckType],
+      deckLabel: getDeckDefinition(deckType).fullLabel,
       spreadSummary: includeSpread ? currentSummary : 'Parlor note',
       body: trimmed || 'Spread recorded without commentary.',
     };
@@ -272,7 +252,7 @@ export const LedgerNotesDrawer: React.FC<LedgerNotesDrawerProps> = ({
                     <span>Stamp face-up spread ({faceUpCards.length})</span>
                   </label>
                   <span className="font-mono text-[10px] tracking-[0.12em] text-[#E6C580] tabular-nums">
-                    {DECK_LABELS[deckType]}
+                    <DeckFullLabel deck={deckType} />
                   </span>
                 </div>
 

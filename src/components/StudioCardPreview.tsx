@@ -3,6 +3,7 @@ import { ArrowRight, ChevronDown, FlipHorizontal2, RotateCw } from 'lucide-react
 import { createDeck, getDeckDefinition, isBarajaDeck, type DeckType, type PlayingCard } from '../engine/decks';
 import { CARD_BACK_LIST, CARD_BACKS, DECK_DEFAULT_CARD_BACKS, isValidCardBackId, type CardBackId } from '../engine/cardBacks';
 import { CardBackArt, CardFacePlate } from './CardVisual';
+import { DeckFullLabel } from './DeckTitle';
 
 export interface StudioCardPreviewProps {
   /** Target format: "back:<backId>" or "card:<deckType>:<cardId>" */
@@ -172,6 +173,8 @@ function resolvePreviewTarget(raw: string): ResolvedPreview | null {
           ? 'Reversible 180° double-ended charcoal linocut & brick-crimson woodcut monarchs — Black Bear, Common Loon, Bald Eagle & Great Horned Owl'
           : deckDef.id === 'adirondack' && groupKey === 'queens'
           ? 'Reversible 180° double-ended charcoal linocut & brick-crimson woodcut queens — Common Raven, Northern Cardinal, Osprey & Barred Owl'
+          : deckDef.id === 'adirondack' && groupKey === 'jacks'
+          ? 'Reversible 180° double-ended charcoal linocut & woodcut jacks — Black Bear Cub, Black-Capped Chickadee, Belted Kingfisher & Canada Jay'
           : deckDef.id === 'tarija' && groupKey === 'aces'
           ? 'Bolivian aguayo wool embroidery, stitched saddle-leather, hammered antique brass/silver & cabochon gems on matte warm-ivory cardstock'
           : deckDef.id === 'tarija' && groupKey === 'kings'
@@ -180,6 +183,8 @@ function resolvePreviewTarget(raw: string): ResolvedPreview | null {
           ? 'Reversible 180° double-ended Bolivian folk-craft Caballos — aguayo saddlecloths, tooled saddle-leather tack, hammered brass/silver & cabochons'
           : deckDef.id === 'tarija' && groupKey === 'jacks'
           ? 'Reversible 180° double-ended Bolivian folk-craft Sotas — aguayo lliclla weaves, tupu clasps, hammered brass/silver & chapaco blooms'
+          : deckDef.id === 'thousand-islands' && groupKey === 'aces'
+          ? 'Engraved nautical copperplate & woodblock Aces — St. Lawrence channel teal, Kingston limestone, warm cedar, brass & maple foliage on matte warm-ivory cardstock'
           : spec.subtitle;
       return {
         kind: 'quartet',
@@ -219,10 +224,14 @@ function resolvePreviewTarget(raw: string): ResolvedPreview | null {
       backId,
       title: isBaraja
         ? `${deckDef.fullLabel} — Number Cards (2–9)`
+        : deckDef.id === 'adirondack'
+        ? `${deckDef.fullLabel} — Number Cards (9–10)`
         : `${deckDef.fullLabel} — Number Cards (2–10)`,
       subtitle:
         deckDef.id === 'tarija'
           ? 'All 32 artisanal Bolivian Baraja pip cards — hammered Inti coins, colonial silver goblets, forged broadswords & carved highland staffs on warm-sand parchment'
+          : deckDef.id === 'adirondack'
+          ? 'All 8 clean 9 & 10 woodblock pip cards — sculpted charcoal & oxblood silhouettes with open birch-and-pine framing & carved corner indices'
           : 'All 36 engraved pip cards on matte warm-ivory cotton-rag cardstock with classic 180° countable layouts & whisper-quiet double-ruled inner frames',
       cards,
     };
@@ -259,12 +268,22 @@ export const StudioCardPreview: React.FC<StudioCardPreviewProps> = ({
   const [flipped, setFlipped] = useState(false);
   const [sizeMode, setSizeMode] = useState<'studio' | 'table'>('studio');
   const [focusedCardId, setFocusedCardId] = useState<string | null>(null);
-  const [pipViewMode, setPipViewMode] = useState<'rank' | 'suit'>('rank');
+  const [pipViewMode, setPipViewMode] = useState<'rank' | 'suit' | 'all'>('rank');
   const [selectedPipRank, setSelectedPipRank] = useState<number>(9);
   const [selectedPipSuit, setSelectedPipSuit] = useState<string>('Oros');
 
   const isBarajaTarget = resolved ? isBarajaDeck(resolved.deckType) : false;
-  const activePipRank = isBarajaTarget ? Math.min(selectedPipRank, 9) : selectedPipRank;
+  const availablePipRanks = useMemo(() => {
+    if (!resolved || resolved.kind !== 'pips') {
+      return isBarajaTarget ? [...BARAJA_PIP_RANKS] : [...PIP_RANKS];
+    }
+    const ranks = Array.from(new Set(resolved.cards.map((c) => c.numericValue))).sort((a, b) => a - b);
+    return ranks.length > 0 ? ranks : isBarajaTarget ? [...BARAJA_PIP_RANKS] : [...PIP_RANKS];
+  }, [resolved, isBarajaTarget]);
+  const isEuchrePipTarget = availablePipRanks.length <= 2 && availablePipRanks[0] === 9;
+  const activePipRank = availablePipRanks.includes(selectedPipRank)
+    ? selectedPipRank
+    : availablePipRanks[0] ?? 9;
   const activePipSuit = isBarajaTarget
     ? BARAJA_PIP_SUITS.includes(selectedPipSuit as 'Oros' | 'Copas' | 'Espadas' | 'Bastos')
       ? selectedPipSuit
@@ -318,7 +337,9 @@ export const StudioCardPreview: React.FC<StudioCardPreviewProps> = ({
     resolved.kind === 'quartet'
       ? resolved.cards
       : resolved.kind === 'pips'
-      ? pipViewMode === 'rank'
+      ? pipViewMode === 'all' && isEuchrePipTarget
+        ? resolved.cards
+        : pipViewMode === 'rank'
         ? resolved.cards.filter((c) => c.numericValue === activePipRank)
         : resolved.cards.filter((c) => c.suit === activePipSuit)
       : [];
@@ -341,13 +362,35 @@ export const StudioCardPreview: React.FC<StudioCardPreviewProps> = ({
       <header className="flex w-full max-w-6xl flex-wrap items-center justify-between gap-3">
         <div className="min-w-0 flex-1 basis-[220px]">
           <p className="font-display text-sm sm:text-base font-semibold tracking-tight text-[#FAF5E8] truncate">
-            {activeFocusedCard
-              ? `${resolved.title} · ${activeFocusedCard.name}`
-              : resolved.kind === 'pips'
-              ? pipViewMode === 'rank'
-                ? `${resolved.title} · All Four ${activePipRank}s`
-                : `${resolved.title} · ${activePipSuit} (${isBarajaTarget ? '2–9' : '2–10'})`
-              : resolved.title}
+            {resolved.kind === 'back' ? (
+              <>
+                <DeckFullLabel deck={resolved.deckType} tier={CARD_BACKS[resolved.backId]?.tier} />
+                {' — '}
+                {CARD_BACKS[resolved.backId]?.label}
+              </>
+            ) : activeFocusedCard ? (
+              <>
+                <DeckFullLabel deck={resolved.deckType} />
+                {` — ${resolved.title.split(' — ').slice(1).join(' — ')} · ${activeFocusedCard.name}`}
+              </>
+            ) : resolved.kind === 'pips' ? (
+              <>
+                <DeckFullLabel deck={resolved.deckType} />
+                {' — '}
+                {resolved.title.split(' — ').slice(1).join(' — ')}
+                {pipViewMode === 'all' && isEuchrePipTarget
+                  ? ' · All 8 Cards'
+                  : pipViewMode === 'rank'
+                  ? ` · All Four ${activePipRank}s`
+                  : ` · ${activePipSuit} (${isBarajaTarget ? '2–9' : isEuchrePipTarget ? '9–10' : '2–10'})`}
+              </>
+            ) : (
+              <>
+                <DeckFullLabel deck={resolved.deckType} />
+                {' — '}
+                {resolved.title.split(' — ').slice(1).join(' — ')}
+              </>
+            )}
           </p>
           <p className="mt-0.5 text-xs text-[#B8AE9D] truncate">{resolved.subtitle}</p>
         </div>
@@ -446,9 +489,13 @@ export const StudioCardPreview: React.FC<StudioCardPreviewProps> = ({
                   { id: 'kings', label: 'Kings' },
                   { id: 'queens', label: 'Queens' },
                   { id: 'jacks', label: 'Jacks' },
+                  { id: 'pips', label: '9–10' },
                 ] as const
               ).map((batch) => {
-                const isActive = resolved.kind === 'quartet' && resolved.groupKey === batch.id;
+                const isActive =
+                  batch.id === 'pips'
+                    ? resolved.kind === 'pips'
+                    : resolved.kind === 'quartet' && resolved.groupKey === batch.id;
                 return (
                   <button
                     key={batch.id}
@@ -467,6 +514,37 @@ export const StudioCardPreview: React.FC<StudioCardPreviewProps> = ({
                   </button>
                 );
               })}
+            </div>
+          )}
+
+          {onSelectTarget && resolved.deckType === 'thousand-islands' && (
+            <div
+              role="group"
+              aria-label="River Rat batch"
+              className="inline-flex items-center rounded-lg border border-[#C89B54]/30 bg-[#1B1612]/90 p-0.5"
+            >
+              {(
+                [
+                  { id: 'aces:thousand-islands', label: 'Aces', active: resolved.kind === 'quartet' && resolved.groupKey === 'aces' },
+                  { id: 'back:thousand-islands', label: 'Heron & Span Back', active: resolved.kind === 'back' },
+                ] as const
+              ).map((batch) => (
+                <button
+                  key={batch.id}
+                  type="button"
+                  onClick={() => {
+                    setFocusedCardId(null);
+                    setFlipped(false);
+                    setRotated(false);
+                    onSelectTarget(batch.id);
+                  }}
+                  className={`rounded-md px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
+                    batch.active ? 'bg-[#C89B54]/24 text-[#FAF5E8]' : 'text-[#B5AA97] hover:text-[#F5EFE0]'
+                  }`}
+                >
+                  {batch.label}
+                </button>
+              ))}
             </div>
           )}
 
@@ -647,7 +725,24 @@ export const StudioCardPreview: React.FC<StudioCardPreviewProps> = ({
               aria-label="Inspect pip rank"
               className="inline-flex items-center rounded-lg border border-[#C89B54]/25 bg-[#191511]/90 p-1"
             >
-              {(isBarajaTarget ? BARAJA_PIP_RANKS : PIP_RANKS).map((rank) => {
+              {isEuchrePipTarget && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFocusedCardId(null);
+                    setFlipped(false);
+                    setPipViewMode('all');
+                  }}
+                  className={`rounded-md px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
+                    !focusedCardId && pipViewMode === 'all'
+                      ? 'bg-[#C89B54]/22 text-[#FAF5E8]'
+                      : 'text-[#B5AA97] hover:text-[#F5EFE0]'
+                  }`}
+                >
+                  All 8 (9–10)
+                </button>
+              )}
+              {availablePipRanks.map((rank) => {
                 const isActive = !focusedCardId && pipViewMode === 'rank' && activePipRank === rank;
                 return (
                   <button
@@ -701,12 +796,13 @@ export const StudioCardPreview: React.FC<StudioCardPreviewProps> = ({
                     );
                   })
                 : PIP_SUITS.map(({ suit, symbol }) => {
+                    const rangeLabel = isEuchrePipTarget ? '9–10' : '2–10';
                     const isActive = !focusedCardId && pipViewMode === 'suit' && activePipSuit === suit;
                     return (
                       <button
                         key={suit}
                         type="button"
-                        aria-label={`All ${suit} 2–10`}
+                        aria-label={`All ${suit} ${rangeLabel}`}
                         onClick={() => {
                           setFocusedCardId(null);
                           setFlipped(false);
@@ -719,7 +815,7 @@ export const StudioCardPreview: React.FC<StudioCardPreviewProps> = ({
                             : 'text-[#B5AA97] hover:text-[#F5EFE0]'
                         }`}
                       >
-                        {symbol} 2–10
+                        {symbol} {rangeLabel}
                       </button>
                     );
                   })}
