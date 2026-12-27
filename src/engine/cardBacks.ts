@@ -19,6 +19,8 @@ export type CardBackId =
   | 'cimarron'
   | 'masorah'
   | 'observatory-52'
+  | 'grimm'
+  | 'wonderland'
   | 'spanish'
   | 'azulejo'
   | 'courtyard'
@@ -183,6 +185,28 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
     swatchHex: '#2C4464',
   },
 
+  // Deck 1L: Grimm · Standard 52 (Classic Black Forest Woodcut Engraving Edition)
+  grimm: {
+    id: 'grimm',
+    label: 'Blackthorn & Clasp',
+    shortName: 'Grimm',
+    deckOrigin: 'grimm',
+    originLabel: 'Grimm · Standard 52',
+    subtitle: '180° symmetrical 19th-century German woodcut engraving of blackthorn arches, oxblood roses, ravens, lanterns, moths, skeleton keys, faint sky glyphs, sculpted Gothic iron clasp & shimmering platinum-gold filigree',
+    swatchHex: '#172621',
+  },
+
+  // Deck 1M: Wonderland · Standard 52 (Classic Victorian Pen-and-Ink Wood Engraving Edition)
+  wonderland: {
+    id: 'wonderland',
+    label: 'Topiary & Pocket-Watch',
+    shortName: 'Wonderland',
+    deckOrigin: 'wonderland',
+    originLabel: 'Wonderland · Standard 52',
+    subtitle: '180° symmetrical Victorian pen-and-ink wood engraving of paradoxical boxwood mazes, impossible staircases, gravity-defying tea, half-painted white roses, concealed Cheshire grin, keyhole worlds, intricate White Rabbit horological watchwork & subtle shimmering filigree threading',
+    swatchHex: '#0E282E',
+  },
+
   // Deck 2: Spanish · Baraja 48
   spanish: {
     id: 'spanish',
@@ -323,6 +347,8 @@ export const CARD_BACK_LIST: CardBackConfig[] = [
   CARD_BACKS.cimarron,
   CARD_BACKS.masorah,
   CARD_BACKS['observatory-52'],
+  CARD_BACKS.grimm,
+  CARD_BACKS.wonderland,
   CARD_BACKS.spanish,
   CARD_BACKS.azulejo,
   CARD_BACKS.courtyard,
@@ -354,6 +380,8 @@ export const DECK_DEFAULT_CARD_BACKS: Record<DeckType, CardBackId> = {
   cimarron: 'cimarron',
   masorah: 'masorah',
   'observatory-52': 'observatory-52',
+  grimm: 'grimm',
+  wonderland: 'wonderland',
   spanish: 'spanish',
   tarot: 'tarot',
   thoth: 'thoth',

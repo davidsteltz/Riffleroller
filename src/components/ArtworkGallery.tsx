@@ -251,6 +251,20 @@ const ALL_BACK_SPECIMENS: Array<{
     note: 'Strictly 180-degree rotationally symmetrical vintage offset lithograph and layered Ben-Day halftone newsprint back on sun-bleached dune sand cardstock: sunlit cast-concrete Palm Springs breeze-block tiles in avocado-olive and terracotta-coral, interlocking eccentric orbital ellipses, Googie desert radar pavilions, California fan palms, Mojave Joshua trees, red-rock mesas, fine sandstone-stippled dune contours, distant saucer and triangular sky anomalies, cantilevered parabolic arches framing halftone crescent-eclipse starbursts, and a malachite-and-brass transit dial around the deep chalk-cobalt R seal.',
   },
   {
+    deckType: 'grimm',
+    backId: 'grimm',
+    title: 'Blackthorn & Clasp',
+    subtitle: 'Grimm · Standard 52 (In Development) — 19th-century German woodcut engraving, sculpted iron clasp & platinum-gold filigree',
+    note: 'Strictly 180-degree rotationally symmetrical classic Black Forest folklore back rendered as crisp 19th-century German woodcut and steel-plate bookplate engraving with sparing antique watercolor washes on solid matte warm-ivory parchment cardstock: interlocking blackthorn and briar-rose branches dotted with deep oxblood wild roses and curled olive oak leaves, soaring ravens, slender spruce spires, crescent moons, hanging tallow-amber lanterns, death’s-head moths, antique iron skeleton keys, a faint etched layer of mysterious folklore and celestial watermark glyphs across the woodcut sky hatching, a sculpted forged-iron Gothic escutcheon lockplate with hammered brass corner rivets and strapwork clasps over a wood-ringed midnight-pine core, and a shimmering surface veil of platinum and gold threaded filigree.',
+  },
+  {
+    deckType: 'wonderland',
+    backId: 'wonderland',
+    title: 'Topiary & Pocket-Watch',
+    subtitle: 'Wonderland · Standard 52 (In Development) — Victorian pen-and-ink wood engraving, architectural paradoxes, White Rabbit watchwork & shimmering filigree',
+    note: 'Strictly 180-degree rotationally symmetrical Victorian artifact rendered as crisp 19th-century John Tenniel-inspired pen-and-ink wood engraving with sparing hand-tinted antique watercolor washes on solid matte warm-ivory parchment cardstock: paradoxical boxwood topiary mazes, impossible staircases merging into vertical hedges across an inverted checkerboard courtyard, gravity-defying amber tea pouring into coiled fern fronds, trellised partially painted white-and-crimson English roses with corner sable paintbrushes, a subtly concealed Cheshire grin nestled in the topiary crown, antique brass keyholes opening onto miniature moonlit worlds, speckled toadstools, and an ornate antique-brass pocket-watch seal with warped calibrations, layered hexagonal horological geometry, reversing escapement teeth, and cheeky White Rabbit easter eggs framing the calm Riffleroller R seal beneath a subtle shimmering veil of gold-and-platinum filigree threading.',
+  },
+  {
     deckType: 'spanish',
     backId: 'spanish',
     title: 'Granada Crimson',
@@ -346,6 +360,8 @@ const ALL_BACK_SPECIMENS: Array<{
 const BACK_SPECIMENS = ALL_BACK_SPECIMENS.filter((b) => !isInDevelopmentDeck(b.deckType));
 
 const IN_DEVELOPMENT_TEASER_BACK_ORDER: ReadonlyArray<CardBackId> = [
+  'wonderland',
+  'grimm',
   'la-tigra',
   'observatory-52',
   'masorah',

@@ -40,6 +40,8 @@ const DECK_SHORT_LABEL: Record<DeckType, string> = {
   cimarron: 'Cimarron · Standard 52',
   masorah: 'Masorah · Standard 52',
   'observatory-52': 'Observatory · Standard 52',
+  grimm: 'Grimm · Standard 52',
+  wonderland: 'Wonderland · Standard 52',
   spanish: 'Spanish · Baraja 48',
   tarot: 'Pastoral · Tarot 78',
   thoth: 'Deco · Tarot 78',

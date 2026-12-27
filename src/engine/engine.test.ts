@@ -374,6 +374,8 @@ test('tableThemes exposes 6 material-balanced surfaces and authentic default dec
     cimarron: 'cognac',
     masorah: 'midnight',
     'observatory-52': 'cognac',
+    grimm: 'smoked',
+    wonderland: 'emerald',
     spanish: 'leather',
     tarot: 'midnight',
     thoth: 'smoked',
@@ -917,6 +919,50 @@ test('Observatory · Standard 52 registers 52 placeholder cards, Orbit & Breeze-
   const { DECK_LORE_META, getBackLore } = await import('../data/lore');
   assert.ok(DECK_LORE_META['observatory-52']);
   assert.ok(getBackLore('observatory-52'));
+});
+
+test('Grimm · Standard 52 registers 52 placeholder cards, Blackthorn & Clasp back, lore, and stays hidden in development', async () => {
+  const { isInDevelopmentDeck, PUBLIC_DECK_DEFINITIONS } = await import('./decks');
+  assert.equal(isInDevelopmentDeck('grimm'), true);
+  assert.equal(PUBLIC_DECK_DEFINITIONS.some((d) => d.id === 'grimm'), false);
+
+  const grimm = createDeck('grimm');
+  assert.equal(grimm.length, 52);
+  assert.equal(new Set(grimm.map((c) => c.id)).size, 52);
+  assert.ok(grimm.every((c) => c.deckType === 'grimm'));
+  assert.ok(grimm.filter((c) => c.suit === 'Hearts' || c.suit === 'Diamonds').every((c) => c.colorTone === 'crimson'));
+  assert.ok(grimm.filter((c) => c.suit === 'Spades' || c.suit === 'Clubs').every((c) => c.colorTone === 'dark'));
+
+  const { DECK_DEFAULT_CARD_BACKS, isValidCardBackId, PUBLIC_CARD_BACK_LIST } = await import('./cardBacks');
+  assert.equal(DECK_DEFAULT_CARD_BACKS.grimm, 'grimm');
+  assert.equal(isValidCardBackId('grimm'), true);
+  assert.equal(PUBLIC_CARD_BACK_LIST.some((b) => b.id === 'grimm'), false);
+
+  const { DECK_LORE_META, getBackLore } = await import('../data/lore');
+  assert.ok(DECK_LORE_META.grimm);
+  assert.ok(getBackLore('grimm'));
+});
+
+test('Wonderland · Standard 52 registers 52 placeholder cards, Topiary & Pocket-Watch back, lore, and stays hidden in development', async () => {
+  const { isInDevelopmentDeck, PUBLIC_DECK_DEFINITIONS } = await import('./decks');
+  assert.equal(isInDevelopmentDeck('wonderland'), true);
+  assert.equal(PUBLIC_DECK_DEFINITIONS.some((d) => d.id === 'wonderland'), false);
+
+  const wonderland = createDeck('wonderland');
+  assert.equal(wonderland.length, 52);
+  assert.equal(new Set(wonderland.map((c) => c.id)).size, 52);
+  assert.ok(wonderland.every((c) => c.deckType === 'wonderland'));
+  assert.ok(wonderland.filter((c) => c.suit === 'Hearts' || c.suit === 'Diamonds').every((c) => c.colorTone === 'crimson'));
+  assert.ok(wonderland.filter((c) => c.suit === 'Spades' || c.suit === 'Clubs').every((c) => c.colorTone === 'dark'));
+
+  const { DECK_DEFAULT_CARD_BACKS, isValidCardBackId, PUBLIC_CARD_BACK_LIST } = await import('./cardBacks');
+  assert.equal(DECK_DEFAULT_CARD_BACKS.wonderland, 'wonderland');
+  assert.equal(isValidCardBackId('wonderland'), true);
+  assert.equal(PUBLIC_CARD_BACK_LIST.some((b) => b.id === 'wonderland'), false);
+
+  const { DECK_LORE_META, getBackLore } = await import('../data/lore');
+  assert.ok(DECK_LORE_META.wonderland);
+  assert.ok(getBackLore('wonderland'));
 });
 
 test('isChunkLoadError accurately classifies stale dynamic-import errors without false positives', async () => {

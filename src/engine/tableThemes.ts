@@ -174,6 +174,8 @@ export const DECK_DEFAULT_THEMES: Record<DeckType, TableThemeId> = {
   cimarron: 'cognac',
   masorah: 'midnight',
   'observatory-52': 'cognac',
+  grimm: 'smoked',
+  wonderland: 'emerald',
   spanish: 'leather',
   tarot: 'midnight',
   thoth: 'smoked',

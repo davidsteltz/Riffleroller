@@ -201,6 +201,8 @@ const DECK_JOKER_NAMES: Record<DeckType, { grand: string; harlequin: string }> =
   cimarron: { grand: 'The Ridge Fiddler', harlequin: 'Tooth of Time Drifter' },
   masorah: { grand: 'The Master Sofer', harlequin: 'Keeper of the Rimonim' },
   'observatory-52': { grand: 'The Trajectory Clerk', harlequin: 'Echoes on the Dish' },
+  grimm: { grand: 'The Lantern Keeper', harlequin: 'The Hollow Key' },
+  wonderland: { grand: 'The Brass Watchman', harlequin: 'The Crimson Gardener' },
   euchre: { grand: 'The Borrowed Bell', harlequin: 'Beneath the Plumwood' },
   spanish: { grand: 'Seventh Gate', harlequin: 'Lantern in the Alley' },
   tarot: { grand: 'Unlisted Trump', harlequin: 'Fallen Stars' },
@@ -251,6 +253,14 @@ const DECK_JOKER_INTRUSIONS: Record<DeckType, { grand: string; harlequin: string
   'observatory-52': {
     grand: 'A punch-card ticker drops clean across the drafting table as an eccentric cobalt ellipse locks on noon azimuth.',
     harlequin: 'Warm cathode glow rises off the oscilloscope dish while breeze-block shadows turn slowly across dune sand.',
+  },
+  grimm: {
+    grand: 'A tallow lantern sways beneath dark spruce spires as iron briar thorns close cleanly around the last open gate.',
+    harlequin: 'An antique skeleton key turns softly inside the book clasp while a single raven lifts across the moonlit slate.',
+  },
+  wonderland: {
+    grand: 'An antique brass pocket watch ticks backward beneath clipped boxwood arches while porcelain tea cools beside the hedge.',
+    harlequin: 'A slender sable brush touches wet carmine paint to a half-finished English rose just before footsteps cross the lawn.',
   },
   euchre: {
     grand: 'The borrowed bell answers a stroke the mantel clock never struck.',
@@ -368,6 +378,8 @@ function pickBroadsideTitle(
     cimarron: ['Tooth of Time After Midnight', 'Cedar Smoke on Baldy Scree', 'Turquoise Under Starlight'],
     masorah: ['Carpet Page on Klaf', 'Lapis & Pomegranate', 'Chased Silver Margin'],
     'observatory-52': ['Azimuth on Newsprint', 'Halftone Eclipse', 'Breeze-Block Noon'],
+    grimm: ['Blackthorn & Tallow', 'Keys Under the Root', 'Clasp of the Folio'],
+    wonderland: ['Topiary & Checkered Lawn', 'Half-Painted Rose', 'Behind the Brass Keyhole'],
     euchre: ['The Uncounted Trick', 'Plumwood After Twelve', 'A Second Glass'],
     spanish: ['Chalk on the Arch', 'Between Two Gates', 'Lantern Before Bell'],
     tarot: ['An Uncharted Latitude', 'Below the Astral Line', 'The Plate Turned Late'],

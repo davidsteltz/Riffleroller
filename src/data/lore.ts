@@ -114,6 +114,24 @@ export const DECK_LORE_META: Record<
       Diamonds: 'Orbit & Drafting',
     },
   },
+  grimm: {
+    cycleTitle: 'Grimm · Black Forest Woodcut',
+    suitSubtitles: {
+      Spades: 'Iron & Thorns',
+      Hearts: 'Oxblood & Tallow',
+      Clubs: 'Spruce & Oak',
+      Diamonds: 'Keys & Moon',
+    },
+  },
+  wonderland: {
+    cycleTitle: 'Wonderland · Victorian Pen & Ink',
+    suitSubtitles: {
+      Spades: 'Keyholes & Ink',
+      Hearts: 'Crimson Roses & Tea',
+      Clubs: 'Boxwood & Ferns',
+      Diamonds: 'Pocket-Watch & Checks',
+    },
+  },
   euchre: {
     cycleTitle: 'The Stolen Hour',
     suitSubtitles: {
@@ -183,6 +201,10 @@ export const BACK_LORE: Record<DeckType, string> = {
     'Turn the klaf vellum plate halfway round: Sephardic carpet-page tessellation, pointed horseshoe arches, split gilded pomegranates, abstract micrographic lacework, and chased Torah silver frame a deep tekhelet lapis seal bearing zero sacred Names.',
   'observatory-52':
     'Turn the sun-faded newsprint plate halfway round: sunlit cast-concrete breeze-blocks, Googie radar dishes, palms, Joshua trees, halftone sand contours, and quiet sky anomalies revolve around a malachite-and-brass transit dial.',
+  grimm:
+    'Turn the woodcut bookplate halfway round: gnarled blackthorn brambles, oxblood wild roses, curled oak leaves, soaring ravens, spruce spires, tallow lanterns, death’s-head moths, and iron skeleton keys shimmer beneath platinum-and-gold filigree and faint celestial sky glyphs around a sculpted forged-iron Gothic lockplate.',
+  wonderland:
+    'Turn the pen-and-ink wood engraving halfway round: paradoxical topiary mazes, impossible staircases ascending into boxwood walls, gravity-defying streams of amber tea, half-painted white roses, a concealed Cheshire grin, and miniature moonlit worlds inside brass keyholes shimmer beneath delicate gold-and-platinum filigree around an intricate pocket-watch movement hiding the White Rabbit’s own curiosities—with the Riffleroller seal as the sole fixed point in a world of unreliable things.',
   spanish: 'A mason hid a narrow road in the crimson tiles. Walk it barefoot at dusk.',
   tarot: 'The heavens as charted from the bottom of an unmapped well.',
   thoth: 'Two mirrored sun-dials locked along one axis; turn it half a circle and noon answers noon.',

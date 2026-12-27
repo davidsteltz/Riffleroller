@@ -1,4 +1,4 @@
-export type DeckType = 'standard' | 'adirondack' | 'thousand-islands' | 'tarija' | 'la-tigra' | 'edo' | 'venetia' | 'providence' | 'cimarron' | 'masorah' | 'observatory-52' | 'spanish' | 'tarot' | 'thoth' | 'euchre';
+export type DeckType = 'standard' | 'adirondack' | 'thousand-islands' | 'tarija' | 'la-tigra' | 'edo' | 'venetia' | 'providence' | 'cimarron' | 'masorah' | 'observatory-52' | 'grimm' | 'wonderland' | 'spanish' | 'tarot' | 'thoth' | 'euchre';
 
 export const IN_DEVELOPMENT_DECK_IDS: ReadonlySet<DeckType> = new Set<DeckType>([
   'adirondack',
@@ -11,6 +11,8 @@ export const IN_DEVELOPMENT_DECK_IDS: ReadonlySet<DeckType> = new Set<DeckType>(
   'cimarron',
   'masorah',
   'observatory-52',
+  'grimm',
+  'wonderland',
 ]);
 
 export function isInDevelopmentDeck(deckType: DeckType): boolean {
@@ -182,7 +184,7 @@ export interface DeckDefinition {
   fullLabel: string;
   cardCount: number;
   subtitle: string;
-  backStyle: 'filigree' | 'adirondack' | 'thousand-islands' | 'tarija' | 'la-tigra' | 'edo' | 'venetia' | 'providence' | 'cimarron' | 'masorah' | 'observatory-52' | 'tarot' | 'thoth' | 'spanish' | 'euchre';
+  backStyle: 'filigree' | 'adirondack' | 'thousand-islands' | 'tarija' | 'la-tigra' | 'edo' | 'venetia' | 'providence' | 'cimarron' | 'masorah' | 'observatory-52' | 'grimm' | 'wonderland' | 'tarot' | 'thoth' | 'spanish' | 'euchre';
   supportsReversal: boolean;
 }
 
@@ -295,6 +297,26 @@ export const DECK_DEFINITIONS: DeckDefinition[] = [
     cardCount: 52,
     subtitle: 'Standard 52 · Acid-washed 1960s California Space-Age lithograph & halftone',
     backStyle: 'observatory-52',
+    supportsReversal: false,
+  },
+  {
+    id: 'grimm',
+    label: 'Grimm',
+    formatSubtitle: 'Standard 52',
+    fullLabel: 'Grimm · Standard 52',
+    cardCount: 52,
+    subtitle: 'Standard 52 · 19th-century Black Forest woodcut engraving & oxblood briar-rose',
+    backStyle: 'grimm',
+    supportsReversal: false,
+  },
+  {
+    id: 'wonderland',
+    label: 'Wonderland',
+    formatSubtitle: 'Standard 52',
+    fullLabel: 'Wonderland · Standard 52',
+    cardCount: 52,
+    subtitle: 'Standard 52 · Victorian pen-and-ink wood engraving, topiary hedges & pocket-watch seal',
+    backStyle: 'wonderland',
     supportsReversal: false,
   },
   {
@@ -767,6 +789,46 @@ export function createDeck(deckType: DeckType, jokerCount = 0): PlayingCard[] {
         cards.push({
           id: `obs-${suit.name.toLowerCase()}-${rank.short.toLowerCase()}`,
           deckType: 'observatory-52',
+          name: `${rank.label} of ${suit.name}`,
+          shortRank: rank.short,
+          suit: suit.name,
+          suitSymbol: suit.symbol,
+          colorTone: isRedSuit ? 'crimson' : 'dark',
+          numericValue: rank.value,
+        });
+      }
+    }
+    return withJokers(cards);
+  }
+
+  if (deckType === 'grimm') {
+    const cards: PlayingCard[] = [];
+    for (const suit of STANDARD_SUITS) {
+      const isRedSuit = suit.name === 'Hearts' || suit.name === 'Diamonds';
+      for (const rank of STANDARD_RANKS) {
+        cards.push({
+          id: `grm-${suit.name.toLowerCase()}-${rank.short.toLowerCase()}`,
+          deckType: 'grimm',
+          name: `${rank.label} of ${suit.name}`,
+          shortRank: rank.short,
+          suit: suit.name,
+          suitSymbol: suit.symbol,
+          colorTone: isRedSuit ? 'crimson' : 'dark',
+          numericValue: rank.value,
+        });
+      }
+    }
+    return withJokers(cards);
+  }
+
+  if (deckType === 'wonderland') {
+    const cards: PlayingCard[] = [];
+    for (const suit of STANDARD_SUITS) {
+      const isRedSuit = suit.name === 'Hearts' || suit.name === 'Diamonds';
+      for (const rank of STANDARD_RANKS) {
+        cards.push({
+          id: `wnd-${suit.name.toLowerCase()}-${rank.short.toLowerCase()}`,
+          deckType: 'wonderland',
           name: `${rank.label} of ${suit.name}`,
           shortRank: rank.short,
           suit: suit.name,

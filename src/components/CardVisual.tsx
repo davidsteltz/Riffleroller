@@ -286,6 +286,8 @@ export const CardBackArt: React.FC<CardBackProps> = ({
   const isCimarronBack = effectiveBackId === 'cimarron';
   const isMasorahBack = effectiveBackId === 'masorah';
   const isObservatory52Back = effectiveBackId === 'observatory-52';
+  const isGrimmBack = effectiveBackId === 'grimm';
+  const isWonderlandBack = effectiveBackId === 'wonderland';
   const isLaTigraBack = effectiveBackId === 'la-tigra';
   const isTarijaBack = effectiveBackId === 'tarija';
   const isStandardBack = effectiveBackId === 'standard';
@@ -311,9 +313,13 @@ export const CardBackArt: React.FC<CardBackProps> = ({
                   ? 'border-[#F2E5C3]/92'
                   : isObservatory52Back
                     ? 'border-[#F9EACB]/92'
-                    : isLaTigraBack
-                      ? 'border-[#F6F0DF]/92'
-                      : 'border-[#EDE4CF]/88'
+                    : isGrimmBack
+                      ? 'border-[#F6F0DA]/92'
+                      : isWonderlandBack
+                        ? 'border-[#F5EED8]/92'
+                        : isLaTigraBack
+                          ? 'border-[#F6F0DF]/92'
+                          : 'border-[#EDE4CF]/88'
       } ${meta.bgClass} shadow-[0_1.5px_0_rgba(18,13,8,0.52),0_8px_22px_rgba(0,0,0,0.48)] ${className}`}
     >
       {!imgError ? (
@@ -356,8 +362,12 @@ export const CardBackArt: React.FC<CardBackProps> = ({
                       ? 'brightness-[1.09] saturate-[0.98] contrast-[1.14] drop-shadow-[0_2.5px_5px_rgba(3,7,18,0.96)] drop-shadow-[0_0_2.5px_rgba(238,204,122,0.34)]'
                       : isObservatory52Back
                         ? 'brightness-[1.09] saturate-[0.96] contrast-[1.13] drop-shadow-[0_2.5px_5px_rgba(8,14,26,0.96)] drop-shadow-[0_0_2.5px_rgba(238,200,116,0.34)]'
-                        : isLaTigraBack
-                          ? 'brightness-[1.09] saturate-[0.98] contrast-[1.14] drop-shadow-[0_2.5px_5px_rgba(4,16,11,0.96)] drop-shadow-[0_0_2.5px_rgba(236,202,120,0.34)]'
+                        : isGrimmBack
+                          ? 'brightness-[1.09] saturate-[0.96] contrast-[1.14] drop-shadow-[0_2.5px_5px_rgba(5,9,8,0.96)] drop-shadow-[0_0_2.5px_rgba(232,198,118,0.34)]'
+                          : isWonderlandBack
+                            ? 'brightness-[1.10] saturate-[0.98] contrast-[1.14] drop-shadow-[0_2.5px_5px_rgba(3,10,12,0.96)] drop-shadow-[0_0_2.5px_rgba(238,204,122,0.36)]'
+                            : isLaTigraBack
+                              ? 'brightness-[1.09] saturate-[0.98] contrast-[1.14] drop-shadow-[0_2.5px_5px_rgba(4,16,11,0.96)] drop-shadow-[0_0_2.5px_rgba(236,202,120,0.34)]'
                           : isTarijaBack
                       ? 'brightness-[0.97] saturate-[0.94] contrast-[1.08] drop-shadow-[0_2px_4px_rgba(12,6,2,0.88)] drop-shadow-[0_0_2px_rgba(222,182,98,0.26)]'
                       : isStandardBack
@@ -377,7 +387,7 @@ export const CardBackArt: React.FC<CardBackProps> = ({
       >
         <RRMonogramMark
           variant={
-            isEdoBack || isVenetiaBack || isProvidenceBack || isCimarronBack || isMasorahBack || isObservatory52Back || isLaTigraBack || isTarijaBack || isStandardBack || isSpanishBack || isEuchreBack || isPastoralBack || isAstralBack || isDecoBack
+            isEdoBack || isVenetiaBack || isProvidenceBack || isCimarronBack || isMasorahBack || isObservatory52Back || isGrimmBack || isWonderlandBack || isLaTigraBack || isTarijaBack || isStandardBack || isSpanishBack || isEuchreBack || isPastoralBack || isAstralBack || isDecoBack
               ? 'foil'
               : 'card-deboss'
           }
@@ -1495,6 +1505,48 @@ const DECK_JOKER_PLATES: Record<DeckType, Record<'grand' | 'harlequin', JokerPla
       imgClass:
         'h-full w-full object-cover scale-[1.07] [clip-path:inset(1.8%_2%_1.8%_2%_round_3px)] select-none pointer-events-none',
       deckSubtitle: 'ECHOES ON THE DISH · PLACEHOLDER',
+    },
+  },
+  grimm: {
+    grand: {
+      src: jokerGrandArt,
+      ink: '#7A1E24',
+      borderColor: 'rgba(122,30,36,0.52)',
+      flourishStroke: '#3D4632',
+      bgColor: '#F6F0DA',
+      imgClass: 'h-full w-full object-contain scale-[1.02] mix-blend-multiply select-none pointer-events-none',
+      deckSubtitle: 'THE LANTERN KEEPER · PLACEHOLDER',
+    },
+    harlequin: {
+      src: jokerHarlequinArt,
+      ink: '#1E201D',
+      borderColor: 'rgba(159,131,71,0.58)',
+      flourishStroke: '#B99446',
+      bgColor: '#0E1715',
+      imgClass:
+        'h-full w-full object-cover scale-[1.07] [clip-path:inset(1.8%_2%_1.8%_2%_round_3px)] select-none pointer-events-none',
+      deckSubtitle: 'THE HOLLOW KEY · PLACEHOLDER',
+    },
+  },
+  wonderland: {
+    grand: {
+      src: jokerGrandArt,
+      ink: '#892028',
+      borderColor: 'rgba(137,32,40,0.52)',
+      flourishStroke: '#2E5438',
+      bgColor: '#F5EED8',
+      imgClass: 'h-full w-full object-contain scale-[1.02] mix-blend-multiply select-none pointer-events-none',
+      deckSubtitle: 'THE BRASS WATCHMAN · PLACEHOLDER',
+    },
+    harlequin: {
+      src: jokerHarlequinArt,
+      ink: '#0E282E',
+      borderColor: 'rgba(182,139,55,0.58)',
+      flourishStroke: '#CE9E46',
+      bgColor: '#081A1E',
+      imgClass:
+        'h-full w-full object-cover scale-[1.07] [clip-path:inset(1.8%_2%_1.8%_2%_round_3px)] select-none pointer-events-none',
+      deckSubtitle: 'THE CRIMSON GARDENER · PLACEHOLDER',
     },
   },
   euchre: {
