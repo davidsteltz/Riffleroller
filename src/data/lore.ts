@@ -673,8 +673,8 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
     lore: 'A sculpted river-slate and antique brass Spade cut over the steel-arch Thousand Islands span, swirling St. Lawrence channel currents, a carved cedar skiff oar, and a crimson maple leaf collar.',
   },
   'ti-spades-j': {
-    character: 'Étienne Bélanger · Ferryman of Île Wolfe',
-    lore: 'Standing at the varnished mahogany helm between Cape Vincent and Marysville, the young Wolfe Island ferryman reads channel soundings through early morning mist while braided hawsers hum astern.',
+    character: 'Common Tern · Herald of the Span',
+    lore: 'Forked-tail white and slate-blue common terns with coral-red bills banking across a diagonal weathered cedar dock spar above rippling St. Lawrence channel water, distant steel-arch bridge spans, and crimson-amber maple leaves.',
   },
   'ti-spades-q': {
     character: 'Double-Crested Cormorant · Sentinel of the Spar',
@@ -690,8 +690,8 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
     lore: 'A warm crimson-amber Heart framed by intertwined sugar maple branches, a glowing antique brass boathouse lantern, coiled hemp mooring line, and weathered cedar shingle craft along the narrows.',
   },
   'ti-hearts-j': {
-    character: 'Mathieu Gagnon · Marsh Naturalist',
-    lore: 'Poling a flat-bottomed punt along the sedge coves of Howe Island at first light, he logs painted turtles, circling osprey, and wild-rice beds on damp rag paper.',
+    character: 'Wood Duck · Prince of the Reeds',
+    lore: 'Crested wood duck drakes in muted heritage teal, copper-russet, cream, and oxblood accents gliding through calm marsh reeds and horizontal river ripples across a braided hemp mooring rope, framed by crimson-amber sugar maples.',
   },
   'ti-hearts-q': {
     character: 'Muskrat · Weaver of the Sedge',
@@ -707,8 +707,8 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
     lore: 'A dark river-slate Club formed of layered engraved maple leaves over Canadian granite island shoals, subtle nautical compass ticks, crossed cedar skiff oars, and a hand-carved wooden duck decoy.',
   },
   'ti-clubs-j': {
-    character: 'Olivier Paquette · Lantern-Keeper of Clayton',
-    lore: 'At dusk he walks the arched timber footbridges and cedar slips of Clayton’s granite islets, trimming brass oil wicks so late skiffs find the leeward channel safely.',
+    character: 'Yellow Perch · Banner of the Shallows',
+    lore: 'Boldly striped olive-amber and slate yellow perch curving across a diagonal carved cedar skiff oar amid etched water lily pads, smooth Kingston limestone river pebbles, and warm amber-slate maple leaves.',
   },
   'ti-clubs-q': {
     character: 'Canada Goose · Sovereign of the Bay',
@@ -724,8 +724,8 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
     lore: 'A faceted antique-brass and crimson Diamond inset inside a weathered Kingston limestone Martello tower medallion, flanked by Wolfe Island ferry wake ripples, red and green channel buoys, and silver maple leaves.',
   },
   'ti-diamonds-j': {
-    character: 'Benoît Lefebvre · Skiff Builder of Clayton',
-    lore: 'He planes double-ended St. Lawrence skiffs and varnished mahogany runabouts whose balanced sheer tracks dead straight under hand-carved guide paddles without a rudder.',
+    character: 'Painted Turtle · Sentinel of the Shoal',
+    lore: 'Sleek dark-olive painted turtles marked with crimson-and-gold shell rims basking along a weathered driftwood bar amid Kingston limestone shoal stones, subtle red and green navigation buoys, carved teal currents, and silver-crimson maples.',
   },
   'ti-diamonds-q': {
     character: 'Lake Sturgeon · Ancient of the Channel',

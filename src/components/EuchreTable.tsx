@@ -59,11 +59,18 @@ import { CardBackArt, CardFacePlate, EuchreSuitGlyph } from './CardVisual';
 import { EuchreSummaryPlaque } from './EuchreSummaryPlaque';
 import { TableFrame } from './TableFrame';
 import { ChampionFireworksBanner } from './ChampionFireworksBanner';
+import { DeckBackHudPill } from './DeckBackSwitcher';
+import type { CardBackId } from '../engine/cardBacks';
 
 interface EuchreTableProps {
   isActive: boolean;
   tableTheme: TableThemeId;
   cardEdition?: 'euchre' | 'adirondack';
+  activeCardBack?: CardBackId;
+  deckBackOpen?: boolean;
+  onOpenDeckBackSwitcher?: (tab?: 'decks' | 'backs') => void;
+  resetDealSignal?: number;
+  onHandInProgressChange?: (inProgress: boolean) => void;
   parlorIdentity?: ParlorUserIdentity | null;
   liveRoomCode?: string | null;
   liveRoom?: LiveEuchreRoomDoc | null;
@@ -207,6 +214,11 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
   isActive,
   tableTheme,
   cardEdition = 'euchre',
+  activeCardBack = 'euchre',
+  deckBackOpen = false,
+  onOpenDeckBackSwitcher,
+  resetDealSignal = 0,
+  onHandInProgressChange,
   parlorIdentity = null,
   liveRoomCode = null,
   liveRoom = null,
@@ -1307,6 +1319,33 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
     setSoloState((prev) => createEuchreMatch({ options: prev.options }));
   }, [isLiveMode, isRoomHost, liveRoom, myUid]);
 
+  const lastResetDealSignalRef = useRef<number>(resetDealSignal);
+  useEffect(() => {
+    if (resetDealSignal === lastResetDealSignalRef.current) return;
+    lastResetDealSignalRef.current = resetDealSignal;
+    if (!isLiveMode) {
+      handleNewMatch();
+    }
+  }, [handleNewMatch, isLiveMode, resetDealSignal]);
+
+  const isHandInProgress =
+    !isLiveMode &&
+    soloState.phase !== 'hand_complete' &&
+    soloState.phase !== 'match_complete' &&
+    !(
+      soloState.phase === 'bidding_r1' &&
+      soloState.biddingPassCount === 0 &&
+      soloState.handNumber === 1 &&
+      soloState.scores.us === 0 &&
+      soloState.scores.them === 0
+    );
+
+  useEffect(() => {
+    if (isActive) {
+      onHandInProgressChange?.(isHandInProgress);
+    }
+  }, [isActive, isHandInProgress, onHandInProgressChange]);
+
   const handleToggleStickTheDealer = useCallback(() => {
     if (isLiveMode && liveRoom) {
       if (!isRoomHost) return;
@@ -1830,6 +1869,14 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {onOpenDeckBackSwitcher && (
+            <DeckBackHudPill
+              deckType={cardEdition}
+              cardBack={activeCardBack}
+              isOpen={deckBackOpen}
+              onClick={() => onOpenDeckBackSwitcher('decks')}
+            />
+          )}
           {onOpenLiveLobby && (
             <button
               type="button"
@@ -2014,9 +2061,18 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
             </div>
 
             {/* Center Trick & Bidding Arena */}
+            {(() => {
+              const showSummaryPlaque =
+                (state.phase === 'hand_complete' || state.phase === 'match_complete') &&
+                Boolean(state.lastHandSummary);
+              return (
             <div
               ref={trickArenaRef}
-              className={`relative order-3 col-span-2 flex min-h-[258px] sm:min-h-[340px] lg:min-h-[404px] xl:min-h-[448px] flex-col items-center justify-center rounded-2xl border px-3 py-4 sm:px-5 sm:py-5 transition-all md:order-2 md:col-span-1 ${
+              className={`relative order-3 col-span-2 flex min-h-[258px] sm:min-h-[340px] lg:min-h-[404px] xl:min-h-[448px] flex-col items-center justify-center rounded-2xl transition-all md:order-2 md:col-span-1 ${
+                showSummaryPlaque
+                  ? 'border-0 px-0 py-2'
+                  : 'border px-3 py-4 sm:px-5 sm:py-5'
+              } ${
                 trickDropHover
                   ? 'ring-2 ring-[#F4D898] shadow-[inset_0_0_34px_rgba(244,216,152,0.2)]'
                   : draggingCardId && isBottomPlayingTurn && legalPlayIds.has(draggingCardId)
@@ -2024,8 +2080,12 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
                     : ''
               }`}
               style={{
-                backgroundColor: themeConfig.arenaInnerBg,
-                borderColor: trickDropHover ? '#F4D898' : themeConfig.accentBorder,
+                backgroundColor: showSummaryPlaque ? 'transparent' : themeConfig.arenaInnerBg,
+                borderColor: showSummaryPlaque
+                  ? 'transparent'
+                  : trickDropHover
+                    ? '#F4D898'
+                    : themeConfig.accentBorder,
               }}
             >
               {draggingCardId && isBottomPlayingTurn && legalPlayIds.has(draggingCardId) && (
@@ -2231,6 +2291,7 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
                 state.lastHandSummary && (
                   <EuchreSummaryPlaque
                     matchId={state.matchId}
+                    tableTheme={tableTheme}
                     phase={state.phase}
                     summary={state.lastHandSummary}
                     myTeam={myTeam}
@@ -2249,6 +2310,8 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
                   />
                 )}
             </div>
+              );
+            })()}
           </div>
 
           {/* Bottom (You) Hand & Turn Prompt */}

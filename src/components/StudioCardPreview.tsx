@@ -189,6 +189,8 @@ function resolvePreviewTarget(raw: string): ResolvedPreview | null {
           ? 'Reversible 180° double-ended copperplate wildlife monarchs — Great Blue Heron, Northern River Otter, Muskellunge & Common Snapping Turtle'
           : deckDef.id === 'thousand-islands' && groupKey === 'queens'
           ? 'Reversible 180° double-ended copperplate wildlife queens — Double-Crested Cormorant, Muskrat, Lake Sturgeon & Canada Goose'
+          : deckDef.id === 'thousand-islands' && groupKey === 'jacks'
+          ? 'Reversible 180° double-ended copperplate wildlife jacks — Common Tern, Wood Duck, Painted Turtle & Yellow Perch'
           : spec.subtitle;
       return {
         kind: 'quartet',
@@ -532,6 +534,7 @@ export const StudioCardPreview: React.FC<StudioCardPreviewProps> = ({
                   { id: 'aces:thousand-islands', label: 'Aces', active: resolved.kind === 'quartet' && resolved.groupKey === 'aces' },
                   { id: 'kings:thousand-islands', label: 'Kings', active: resolved.kind === 'quartet' && resolved.groupKey === 'kings' },
                   { id: 'queens:thousand-islands', label: 'Queens', active: resolved.kind === 'quartet' && resolved.groupKey === 'queens' },
+                  { id: 'jacks:thousand-islands', label: 'Jacks', active: resolved.kind === 'quartet' && resolved.groupKey === 'jacks' },
                   { id: 'back:thousand-islands', label: 'Heron & Span Back', active: resolved.kind === 'back' },
                 ] as const
               ).map((batch) => (

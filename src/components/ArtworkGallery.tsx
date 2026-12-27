@@ -6,6 +6,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Eye,
+  Play,
   RotateCw,
   ScrollText,
   X,
@@ -64,7 +65,10 @@ const BroadsidePressModal = lazyWithRetry(() =>
   import('./BroadsidePressModal').then((m) => ({ default: m.BroadsidePressModal }))
 );
 
+import { getPlayTargetForDeck } from '../engine/deckSwitchModel';
+
 export const GalleryExamineContext = React.createContext<((deckType: DeckType) => void) | undefined>(undefined);
+export const GalleryPlayContext = React.createContext<((deckType: DeckType) => void) | undefined>(undefined);
 
 interface ArtworkGalleryProps {
   parlorIdentity?: ParlorUserIdentity | null;
@@ -73,6 +77,7 @@ interface ArtworkGalleryProps {
   onChapbookChange?: (count: number) => void;
   onBackToTable: () => void;
   onInspectDeck?: (deckType: DeckType) => void;
+  onPlayDeck?: (deckType: DeckType) => void;
   onReturnToFoyer?: () => void;
   focusBroadsideSignal?: number;
 }
@@ -902,6 +907,7 @@ const GalleryCardTile: React.FC<GalleryCardTileProps> = ({
   compact = false,
 }) => {
   const onExamineDeck = useContext(GalleryExamineContext);
+  const onPlayDeck = useContext(GalleryPlayContext);
   const backTier = item.kind === 'back' ? CARD_BACKS[item.backId]?.tier : undefined;
   const inspectableDeckType =
     item.kind === 'back' &&
@@ -936,20 +942,40 @@ const GalleryCardTile: React.FC<GalleryCardTileProps> = ({
             {subtitle}
           </span>
         )}
-        {onExamineDeck && inspectableDeckType && (
-          <button
-            type="button"
-            data-testid={`gallery-inspect-deck-${inspectableDeckType}`}
-            onClick={(e) => {
-              e.stopPropagation();
-              onExamineDeck(inspectableDeckType);
-            }}
-            aria-label={`Inspect ${getDeckDefinition(inspectableDeckType).ariaLabel} deck in Freestyle Examine`}
-            className="mt-2 inline-flex items-center gap-1 rounded border border-[#C89B54]/30 bg-[#C89B54]/10 px-2.5 py-0.5 font-mono text-[10px] tracking-wide text-[#E6C580] hover:bg-[#C89B54]/22 hover:text-[#FAF7F0] hover:border-[#C89B54]/55 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72]"
-          >
-            <Eye className="h-3 w-3" aria-hidden="true" />
-            <span>Inspect</span>
-          </button>
+        {(onExamineDeck || onPlayDeck) && inspectableDeckType && (
+          <div className="mt-2 flex flex-wrap items-center justify-center gap-1.5">
+            {onExamineDeck && (
+              <button
+                type="button"
+                data-testid={`gallery-inspect-deck-${inspectableDeckType}`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onExamineDeck(inspectableDeckType);
+                }}
+                aria-label={`Inspect ${getDeckDefinition(inspectableDeckType).ariaLabel} deck in Freestyle Examine`}
+                className="inline-flex items-center gap-1 rounded border border-[#C89B54]/30 bg-[#C89B54]/10 px-2.5 py-0.5 font-mono text-[10px] tracking-wide text-[#E6C580] hover:bg-[#C89B54]/22 hover:text-[#FAF7F0] hover:border-[#C89B54]/55 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72]"
+              >
+                <Eye className="h-3 w-3" aria-hidden="true" />
+                <span>Inspect</span>
+              </button>
+            )}
+            {onPlayDeck && (
+              <button
+                type="button"
+                data-testid={`gallery-play-deck-${inspectableDeckType}`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onPlayDeck(inspectableDeckType);
+                }}
+                aria-label={`Play ${getDeckDefinition(inspectableDeckType).ariaLabel} in ${getPlayTargetForDeck(inspectableDeckType).label}`}
+                title={`Jump to ${getPlayTargetForDeck(inspectableDeckType).label} with this deck`}
+                className="inline-flex items-center gap-1 rounded border border-[#D4AB60]/45 bg-[#C89B54]/18 px-2.5 py-0.5 font-mono text-[10px] tracking-wide text-[#F6E2B0] hover:bg-[#C89B54]/30 hover:text-[#FAF7F0] hover:border-[#E2BA6F]/70 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72]"
+              >
+                <Play className="h-2.5 w-2.5 fill-current" aria-hidden="true" />
+                <span>Play</span>
+              </button>
+            )}
+          </div>
         )}
       </figcaption>
     </figure>
@@ -1022,6 +1048,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
   onChapbookChange,
   onBackToTable,
   onInspectDeck,
+  onPlayDeck,
   onReturnToFoyer,
   focusBroadsideSignal = 0,
 }) => {
@@ -2431,6 +2458,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
 
   return (
     <GalleryExamineContext.Provider value={onInspectDeck}>
+    <GalleryPlayContext.Provider value={onPlayDeck}>
     <div
       data-testid="artwork-gallery"
       className="relative min-h-screen bg-[#0D0B09] text-[#F5EFE2]"
@@ -5270,6 +5298,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         </Suspense>
       )}
     </div>
+    </GalleryPlayContext.Provider>
     </GalleryExamineContext.Provider>
   );
 };

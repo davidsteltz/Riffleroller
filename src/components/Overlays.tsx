@@ -24,8 +24,6 @@ import {
 import type { ParlorUserIdentity } from '../engine/parlorAuth';
 import {
   CARD_BACKS,
-  PREVIEW_CARD_BACK_LIST,
-  STANDARD_CARD_BACK_LIST,
   resolvePublicCardBackId,
   type CardBackId,
 } from '../engine/cardBacks';
@@ -38,8 +36,7 @@ import { SurfaceTexture } from './SurfaceTexture';
 import { RRMonogramMark } from './RRMonogramMark';
 import { getCompactAlmanacParts } from './FooterAlmanacDateline';
 import { BidiName } from './BidiName';
-import { getDeckDefinition } from '../engine/decks';
-import { DeckBackShortName, DeckFullLabel } from './DeckTitle';
+import { DeckFullLabel } from './DeckTitle';
 import tableFeltTexture from '../assets/images/table_baize_felt_1797437003642.webp';
 
 const DRAWER_WALNUT_GRAIN = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='512' height='128' viewBox='0 0 512 128'%3E%3Cfilter id='wd' x='0' y='0' width='1' height='1'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012 0.15' numOctaves='4' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0.58 0 0 0 0.18  0.34 0 0 0 0.09  0.16 0 0 0 0.04  0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='512' height='128' filter='url(%23wd)'/%3E%3C/svg%3E")`;
@@ -341,7 +338,8 @@ interface ParlorMenuDrawerProps {
   onOpenPrivacy?: () => void;
   onSelectTableTheme: (theme: TableThemeId) => void;
   onToggleMatchDeckTheme: () => void;
-  onSelectCardBack: (back: CardBackId) => void;
+  onOpenDeckBackSwitcher?: (tab?: 'decks' | 'backs') => void;
+  onSelectCardBack?: (back: CardBackId) => void;
   onToggleMatchDeckCardBack: () => void;
   onToggleSound: () => void;
   onSoundVolumeChange: (v: number) => void;
@@ -388,7 +386,7 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
   onOpenPrivacy,
   onSelectTableTheme,
   onToggleMatchDeckTheme,
-  onSelectCardBack,
+  onOpenDeckBackSwitcher,
   onToggleMatchDeckCardBack,
   onToggleSound,
   onSoundVolumeChange,
@@ -1203,114 +1201,50 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
                       </div>
                     </div>
 
-                    {/* Personal Card Back Finish (16 parlor designs + 12 edition preview backs paired with active table/game faces) */}
-                    <div className="space-y-1.5 border-t border-[#FAF7F0]/10 pt-2.5">
-                      <div className="flex items-baseline justify-between gap-2">
-                        <p className="text-xs font-medium text-[#D8D3C5]">Card Back</p>
-                        <span className="text-[11px] text-[#B6B6BC] truncate">
-                          {CARD_BACKS[resolvePublicCardBackId(cardBack)].label} ·{' '}
-                          <DeckFullLabel
-                            deck={CARD_BACKS[resolvePublicCardBackId(cardBack)].deckOrigin}
-                            tier={CARD_BACKS[resolvePublicCardBackId(cardBack)].tier}
-                          />
-                        </span>
-                      </div>
-                      <div
-                        className="max-h-56 space-y-2 overflow-y-auto pr-0.5"
-                        role="radiogroup"
-                        aria-label="Choose card back"
-                      >
-                        <div className="grid grid-cols-4 gap-1 sm:grid-cols-6">
-                          {STANDARD_CARD_BACK_LIST.map((option) => {
-                            const active = option.id === resolvePublicCardBackId(cardBack);
-                            return (
-                              <button
-                                key={option.id}
-                                type="button"
-                                role="radio"
-                                aria-checked={active}
-                                aria-label={`${option.label} card back (${getDeckDefinition(option.deckOrigin).ariaLabel})`}
-                                data-testid={`card-back-option-${option.id}`}
-                                title={`${option.label} (${getDeckDefinition(option.deckOrigin).ariaLabel}) — ${option.subtitle}`}
-                                onClick={() => onSelectCardBack(option.id)}
-                                className={`flex min-w-0 flex-col items-center gap-0.5 rounded-lg border px-0.5 py-1 text-center transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54] ${
-                                  active
-                                    ? 'border-[#C89B54] bg-[#C89B54]/18 text-[#FAF7F0]'
-                                    : 'border-[#FAF7F0]/12 bg-[#FAF7F0]/[0.05] text-[#DDDAD4] hover:border-[#FAF7F0]/25 hover:text-[#FAF7F0]'
-                                }`}
-                              >
-                                <span
-                                  className="relative block aspect-[5/7] w-6 overflow-hidden rounded-[3px] border border-[#EDE4CF]/80 shadow-sm"
-                                  style={{ backgroundColor: option.swatchHex }}
-                                  aria-hidden="true"
-                                >
-                                  <img
-                                    src={getCardBackThumbSrc(option.id)}
-                                    alt=""
-                                    loading="lazy"
-                                    decoding="async"
-                                    referrerPolicy="no-referrer"
-                                    className={`h-full w-full ${getCardBackThumbScaleClass(option.id)} object-cover select-none pointer-events-none`}
-                                  />
-                                </span>
-                                <span className="w-full truncate text-[9.5px] font-semibold leading-tight">
-                                  <DeckBackShortName back={option} />
-                                </span>
-                              </button>
-                            );
-                          })}
-                        </div>
-
-                        <div className="space-y-1 border-t border-[#FAF7F0]/10 pt-1.5">
-                          <div className="flex items-baseline justify-between gap-2">
-                            <p className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#CFA962]">
-                              Edition Previews
+                    {/* Card Back Finish — relocated into the unified Deck & Back switcher */}
+                    <div className="space-y-2 border-t border-[#FAF7F0]/10 pt-2.5">
+                      <div className="flex items-center justify-between gap-2.5">
+                        <div className="flex min-w-0 items-center gap-2.5">
+                          <span
+                            className="relative block aspect-[5/7] w-6 shrink-0 overflow-hidden rounded-[3px] border border-[#EDE4CF]/80 shadow-sm"
+                            style={{ backgroundColor: CARD_BACKS[resolvePublicCardBackId(cardBack)].swatchHex }}
+                            aria-hidden="true"
+                          >
+                            <img
+                              src={getCardBackThumbSrc(resolvePublicCardBackId(cardBack))}
+                              alt=""
+                              loading="lazy"
+                              decoding="async"
+                              referrerPolicy="no-referrer"
+                              className={`h-full w-full ${getCardBackThumbScaleClass(resolvePublicCardBackId(cardBack))} object-cover select-none pointer-events-none`}
+                            />
+                          </span>
+                          <div className="min-w-0">
+                            <p className="text-xs font-medium text-[#D8D3C5] leading-tight">
+                              Deck &amp; Back
                             </p>
-                            <span className="text-[10px] text-[#A89E8B]">
-                              Uses active deck faces
-                            </span>
-                          </div>
-                          <div className="grid grid-cols-4 gap-1 sm:grid-cols-6">
-                            {PREVIEW_CARD_BACK_LIST.map((option) => {
-                              const active = option.id === resolvePublicCardBackId(cardBack);
-                              return (
-                                <button
-                                  key={option.id}
-                                  type="button"
-                                  role="radio"
-                                  aria-checked={active}
-                                  aria-label={`${option.label} preview card back (${getDeckDefinition(option.deckOrigin).ariaLabel})`}
-                                  data-testid={`card-back-option-${option.id}`}
-                                  title={`${option.label} (${getDeckDefinition(option.deckOrigin).ariaLabel} · pairs with active faces) — ${option.subtitle}`}
-                                  onClick={() => onSelectCardBack(option.id)}
-                                  className={`flex min-w-0 flex-col items-center gap-0.5 rounded-lg border px-0.5 py-1 text-center transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54] ${
-                                    active
-                                      ? 'border-[#C89B54] bg-[#C89B54]/18 text-[#FAF7F0]'
-                                      : 'border-[#FAF7F0]/12 bg-[#FAF7F0]/[0.05] text-[#DDDAD4] hover:border-[#FAF7F0]/25 hover:text-[#FAF7F0]'
-                                  }`}
-                                >
-                                  <span
-                                    className="relative block aspect-[5/7] w-6 overflow-hidden rounded-[3px] border border-[#EDE4CF]/80 shadow-sm"
-                                    style={{ backgroundColor: option.swatchHex }}
-                                    aria-hidden="true"
-                                  >
-                                    <img
-                                      src={getCardBackThumbSrc(option.id)}
-                                      alt=""
-                                      loading="lazy"
-                                      decoding="async"
-                                      referrerPolicy="no-referrer"
-                                      className={`h-full w-full ${getCardBackThumbScaleClass(option.id)} object-cover select-none pointer-events-none`}
-                                    />
-                                  </span>
-                                  <span className="w-full truncate text-[9.5px] font-semibold leading-tight">
-                                    <DeckBackShortName back={option} />
-                                  </span>
-                                </button>
-                              );
-                            })}
+                            <p className="truncate text-[11px] text-[#B6B6BC]">
+                              {CARD_BACKS[resolvePublicCardBackId(cardBack)].label} ·{' '}
+                              <DeckFullLabel
+                                deck={CARD_BACKS[resolvePublicCardBackId(cardBack)].deckOrigin}
+                                tier={CARD_BACKS[resolvePublicCardBackId(cardBack)].tier}
+                              />
+                            </p>
                           </div>
                         </div>
+                        {onOpenDeckBackSwitcher && (
+                          <button
+                            type="button"
+                            data-testid="menu-open-deck-back-btn"
+                            onClick={() => {
+                              onClose();
+                              onOpenDeckBackSwitcher('backs');
+                            }}
+                            className="shrink-0 rounded-lg border border-[#C89B54]/40 bg-[#C89B54]/14 px-2.5 py-1 text-[11px] font-medium text-[#F4D898] hover:border-[#D4AB60] hover:bg-[#C89B54]/24 hover:text-[#FAF7F0] transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54]"
+                          >
+                            Change…
+                          </button>
+                        )}
                       </div>
                       <div className="flex items-center justify-between gap-2 pt-0.5">
                         <p className="text-xs font-medium text-[#D8D3C5] leading-tight">
@@ -1323,7 +1257,7 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
                           data-testid="match-card-back-switch"
                           title="Use each deck's native back (personal view)"
                           onClick={onToggleMatchDeckCardBack}
-                          className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54] ${
+                          className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54] ${
                             matchDeckCardBack
                               ? 'border-[#C89B54] bg-[#C89B54]/80'
                               : 'border-[#FAF7F0]/20 bg-[#FAF7F0]/10'
@@ -1332,7 +1266,7 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
                           <span className="sr-only">Match back to deck</span>
                           <span
                             aria-hidden="true"
-                            className={`inline-block h-3.5 w-3.5 rounded-full bg-[#FAF7F0] shadow transition-transform ${
+                            className={`inline-block h-3.5 w-3.5 rounded-full bg-[#FAF7F0] shadow transition-transform motion-reduce:transition-none ${
                               matchDeckCardBack ? 'translate-x-4' : 'translate-x-0.5'
                             }`}
                           />

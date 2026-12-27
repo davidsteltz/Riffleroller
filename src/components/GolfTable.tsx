@@ -74,11 +74,18 @@ import { CardBackArt, CardFacePlate } from './CardVisual';
 import { TableFrame } from './TableFrame';
 import { GolfLedger } from './GolfLedger';
 import { ChampionFireworksBanner } from './ChampionFireworksBanner';
+import { DeckBackHudPill } from './DeckBackSwitcher';
+import type { CardBackId } from '../engine/cardBacks';
 
 interface GolfTableProps {
   isActive: boolean;
   tableTheme: TableThemeId;
   cardEdition?: 'standard' | 'adirondack' | 'thousand-islands' | 'tarija' | 'la-tigra' | 'edo' | 'venetia' | 'providence' | 'cimarron' | 'masorah' | 'observatory-52' | 'grimm' | 'wonderland' | 'encore';
+  activeCardBack?: CardBackId;
+  deckBackOpen?: boolean;
+  onOpenDeckBackSwitcher?: (tab?: 'decks' | 'backs') => void;
+  resetDealSignal?: number;
+  onHandInProgressChange?: (inProgress: boolean) => void;
   parlorIdentity?: ParlorUserIdentity | null;
   liveRoomCode?: string | null;
   liveRoom?: LiveGolfRoomDoc | null;
@@ -111,6 +118,11 @@ export const GolfTable: React.FC<GolfTableProps> = ({
   isActive,
   tableTheme,
   cardEdition = 'standard',
+  activeCardBack = 'standard',
+  deckBackOpen = false,
+  onOpenDeckBackSwitcher,
+  resetDealSignal = 0,
+  onHandInProgressChange,
   parlorIdentity,
   liveRoomCode = null,
   liveRoom = null,
@@ -612,6 +624,34 @@ export const GolfTable: React.FC<GolfTableProps> = ({
     [isLive]
   );
 
+  const lastResetDealSignalRef = useRef<number>(resetDealSignal);
+  useEffect(() => {
+    if (resetDealSignal === lastResetDealSignalRef.current) return;
+    lastResetDealSignalRef.current = resetDealSignal;
+    if (!isLive) {
+      soundEngine.playCardDeal(0);
+      hapticsEngine.pulseCardTap();
+      setChampionBannerDismissed(false);
+      setSoloState((prev) =>
+        createGolfMatch(prev.options, buildSoloGolfRoster(prev.options.botCount, 'You'))
+      );
+    }
+  }, [isLive, resetDealSignal]);
+
+  const isHandInProgress =
+    !isLive &&
+    soloState.phase !== 'hole_complete' &&
+    soloState.phase !== 'match_complete' &&
+    (soloState.holeNumber > 1 ||
+      soloState.phase !== 'opening_flip' ||
+      soloState.players.some((p) => p.grid.some((c) => c.faceUp)));
+
+  useEffect(() => {
+    if (isActive) {
+      onHandInProgressChange?.(isHandInProgress);
+    }
+  }, [isActive, isHandInProgress, onHandInProgressChange]);
+
   const canDrawStock =
     !isLobbyWaiting && isViewerTurn && gameState.phase === 'turn_choose' && stockCount > 0;
   const canTakeDiscard =
@@ -1099,6 +1139,14 @@ export const GolfTable: React.FC<GolfTableProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {onOpenDeckBackSwitcher && (
+            <DeckBackHudPill
+              deckType={cardEdition}
+              cardBack={activeCardBack}
+              isOpen={deckBackOpen}
+              onClick={() => onOpenDeckBackSwitcher('decks')}
+            />
+          )}
           {/* Solo / Live Table control */}
           {onOpenLiveLobby && (
             <button

@@ -25,6 +25,14 @@ import {
   resolvePublicDeckType,
   type DeckType,
 } from './engine/decks';
+import {
+  DeckBackSwitcherDrawer,
+  type DeckBackSwitcherTab,
+} from './components/DeckBackSwitcher';
+import {
+  getPlayTargetForDeck,
+  type TableDeckContext,
+} from './engine/deckSwitchModel';
 import type { EuchreSeat } from './engine/euchreEngine';
 import type { TrucoSeat } from './engine/trucoEngine';
 import type { DominoScoringMode, DominoTileSpec } from './engine/dominoEngine';
@@ -478,6 +486,17 @@ export default function App() {
   const [historyOpen, setHistoryOpen] = useState(false);
   const [controlsOpen, setControlsOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [deckBackOpen, setDeckBackOpen] = useState(false);
+  const [deckBackInitialTab, setDeckBackInitialTab] = useState<DeckBackSwitcherTab>('decks');
+  const [cardTableMode, setCardTableMode] = useState<'shuffle' | 'examine'>('shuffle');
+  const [deckSwitchRequest, setDeckSwitchRequest] = useState<{
+    deckType: DeckType;
+    nonce: number;
+  } | null>(null);
+  const [euchreResetNonce, setEuchreResetNonce] = useState(0);
+  const [trucoResetNonce, setTrucoResetNonce] = useState(0);
+  const [golfResetNonce, setGolfResetNonce] = useState(0);
+  const [activeHandInProgress, setActiveHandInProgress] = useState(false);
   const [dailyBroadsideOpen, setDailyBroadsideOpen] = useState<boolean>(
     initialLocation.focusBroadside
   );
@@ -700,6 +719,50 @@ export default function App() {
       navigateToTable('cards');
     },
     [navigateToTable]
+  );
+
+  const handlePlayDeckFromGallery = useCallback(
+    (targetDeck: DeckType) => {
+      const resolved = resolvePublicDeckType(targetDeck);
+      const target = getPlayTargetForDeck(resolved);
+      setActiveDeckType(target.deckType);
+      setDeckBackOpen(false);
+      if (target.tableMode === 'cards') {
+        setExamineRequest(null);
+        setDeckSwitchRequest((prev) => ({
+          deckType: target.deckType,
+          nonce: (prev?.nonce ?? 0) + 1,
+        }));
+      }
+      navigateToTable(target.tableMode);
+    },
+    [navigateToTable]
+  );
+
+  const handleOpenDeckBackSwitcher = useCallback((tab: DeckBackSwitcherTab = 'decks') => {
+    setHistoryOpen(false);
+    setControlsOpen(false);
+    setMenuOpen(false);
+    setDeckBackInitialTab(tab);
+    setDeckBackOpen(true);
+  }, []);
+
+  const handleSelectDeckFromSwitcher = useCallback(
+    (nextDeck: DeckType, options?: { resetDeal: boolean }) => {
+      const resolved = resolvePublicDeckType(nextDeck);
+      setActiveDeckType(resolved);
+      if (mode === 'cards') {
+        setDeckSwitchRequest((prev) => ({
+          deckType: resolved,
+          nonce: (prev?.nonce ?? 0) + 1,
+        }));
+      } else if (options?.resetDeal) {
+        if (mode === 'euchre') setEuchreResetNonce((n) => n + 1);
+        else if (mode === 'truco') setTrucoResetNonce((n) => n + 1);
+        else if (mode === 'golf') setGolfResetNonce((n) => n + 1);
+      }
+    },
+    [mode]
   );
 
   const handleEnterFromFoyer = useCallback(
@@ -2013,6 +2076,7 @@ export default function App() {
               onChapbookChange={setChapbookCount}
               onBackToTable={() => navigateToTable()}
               onInspectDeck={handleInspectDeckFromGallery}
+              onPlayDeck={handlePlayDeckFromGallery}
               onReturnToFoyer={navigateToFoyer}
               focusBroadsideSignal={broadsideRequestId}
             />
@@ -2148,6 +2212,11 @@ export default function App() {
                   initialTableMode={examineRequest ? 'examine' : 'shuffle'}
                   initialDeckType={examineRequest?.deckType}
                   examineSignal={examineRequest?.nonce}
+                  deckSwitchRequest={deckSwitchRequest}
+                  activeCardBack={effectiveCardBack}
+                  deckBackOpen={deckBackOpen}
+                  onOpenDeckBackSwitcher={handleOpenDeckBackSwitcher}
+                  onTableModeChange={setCardTableMode}
                   onDeckTypeChange={setActiveDeckType}
                   onOpenGolf={() => navigateToTable('golf')}
                   onOpenEuchre={() => navigateToTable('euchre')}
@@ -2175,6 +2244,11 @@ export default function App() {
                   isActive={route === 'table' && mode === 'golf'}
                   tableTheme={effectiveTableTheme}
                   cardEdition={activeDeckType === 'wonderland' ? 'wonderland' : 'standard'}
+                  activeCardBack={effectiveCardBack}
+                  deckBackOpen={deckBackOpen}
+                  onOpenDeckBackSwitcher={handleOpenDeckBackSwitcher}
+                  resetDealSignal={golfResetNonce}
+                  onHandInProgressChange={setActiveHandInProgress}
                   parlorIdentity={parlorIdentity}
                   liveRoomCode={liveGolfRoomCode}
                   liveRoom={liveGolfRoom}
@@ -2203,6 +2277,11 @@ export default function App() {
                   isActive={route === 'table' && mode === 'euchre'}
                   tableTheme={effectiveTableTheme}
                   cardEdition={activeDeckType === 'adirondack' ? 'adirondack' : 'euchre'}
+                  activeCardBack={effectiveCardBack}
+                  deckBackOpen={deckBackOpen}
+                  onOpenDeckBackSwitcher={handleOpenDeckBackSwitcher}
+                  resetDealSignal={euchreResetNonce}
+                  onHandInProgressChange={setActiveHandInProgress}
                   parlorIdentity={parlorIdentity}
                   liveRoomCode={liveRoomCode}
                   liveRoom={liveRoom}
@@ -2231,6 +2310,11 @@ export default function App() {
                   isActive={route === 'table' && mode === 'truco'}
                   tableTheme={effectiveTableTheme}
                   cardEdition={activeDeckType === 'tarija' ? 'tarija' : 'spanish'}
+                  activeCardBack={effectiveCardBack}
+                  deckBackOpen={deckBackOpen}
+                  onOpenDeckBackSwitcher={handleOpenDeckBackSwitcher}
+                  resetDealSignal={trucoResetNonce}
+                  onHandInProgressChange={setActiveHandInProgress}
                   parlorIdentity={parlorIdentity}
                   liveRoomCode={liveTrucoRoomCode}
                   liveRoom={liveTrucoRoom}
@@ -2402,6 +2486,7 @@ export default function App() {
             tableTheme: p.matchDeckTheme ? effectiveTableTheme : p.tableTheme,
           }))
         }
+        onOpenDeckBackSwitcher={handleOpenDeckBackSwitcher}
         onSelectCardBack={(back) =>
           setPrefs((p) => ({ ...p, cardBack: back, matchDeckCardBack: false }))
         }
@@ -2421,6 +2506,44 @@ export default function App() {
         }
         onToggleTarotReversals={() => setPrefs((p) => ({ ...p, tarotReversals: !p.tarotReversals }))}
         onClose={() => setMenuOpen(false)}
+      />
+
+      <DeckBackSwitcherDrawer
+        open={deckBackOpen}
+        initialTab={deckBackInitialTab}
+        tableContext={
+          (mode === 'euchre'
+            ? 'euchre'
+            : mode === 'truco'
+              ? 'truco'
+              : mode === 'golf'
+                ? 'golf'
+                : cardTableMode === 'examine'
+                  ? 'freestyle'
+                  : 'cards') as TableDeckContext
+        }
+        activeDeckType={effectiveDeckForTable}
+        cardBack={effectiveCardBack}
+        matchDeckCardBack={prefs.matchDeckCardBack}
+        tableTheme={effectiveTableTheme}
+        handInProgress={mode === 'cards' ? false : activeHandInProgress}
+        isLiveLocked={
+          (mode === 'euchre' && Boolean(liveRoomCode)) ||
+          (mode === 'truco' && Boolean(liveTrucoRoomCode)) ||
+          (mode === 'golf' && Boolean(liveGolfRoomCode))
+        }
+        onSelectDeck={handleSelectDeckFromSwitcher}
+        onSelectCardBack={(back) =>
+          setPrefs((p) => ({ ...p, cardBack: back, matchDeckCardBack: false }))
+        }
+        onToggleMatchDeckCardBack={() =>
+          setPrefs((p) => ({
+            ...p,
+            matchDeckCardBack: !p.matchDeckCardBack,
+            cardBack: p.matchDeckCardBack ? effectiveCardBack : p.cardBack,
+          }))
+        }
+        onClose={() => setDeckBackOpen(false)}
       />
 
       <HistoryDrawer

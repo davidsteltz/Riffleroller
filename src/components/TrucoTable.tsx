@@ -59,11 +59,18 @@ import { loadTrucoSession, saveTrucoSession } from '../engine/sessionStorage';
 import { CardBackArt, CardFacePlate } from './CardVisual';
 import { TableFrame } from './TableFrame';
 import { ChampionFireworksBanner } from './ChampionFireworksBanner';
+import { DeckBackHudPill } from './DeckBackSwitcher';
+import type { CardBackId } from '../engine/cardBacks';
 
 interface TrucoTableProps {
   isActive: boolean;
   tableTheme: TableThemeId;
   cardEdition?: 'spanish' | 'tarija';
+  activeCardBack?: CardBackId;
+  deckBackOpen?: boolean;
+  onOpenDeckBackSwitcher?: (tab?: 'decks' | 'backs') => void;
+  resetDealSignal?: number;
+  onHandInProgressChange?: (inProgress: boolean) => void;
   parlorIdentity?: ParlorUserIdentity | null;
   liveRoomCode?: string | null;
   liveRoom?: LiveTrucoRoomDoc | null;
@@ -222,6 +229,11 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
   isActive,
   tableTheme,
   cardEdition = 'spanish',
+  activeCardBack = 'spanish',
+  deckBackOpen = false,
+  onOpenDeckBackSwitcher,
+  resetDealSignal = 0,
+  onHandInProgressChange,
   parlorIdentity,
   liveRoomCode,
   liveRoom,
@@ -608,12 +620,50 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
     [actionBusy, flashSoloCallout, isLive, liveRoomCode, myLiveSeat, onLogEvent, soloOptions, soloState]
   );
 
-  const handleApplySoloOption = (patch: Partial<TrucoOptions>) => {
+  const handleApplySoloOption = useCallback((patch: Partial<TrucoOptions>) => {
     const nextOpts = { ...soloOptions, ...patch };
     setSoloOptions(nextOpts);
     setSoloState(createTrucoMatch(nextOpts));
     setSoloCallouts({});
-  };
+  }, [soloOptions]);
+
+  const lastResetDealSignalRef = useRef<number>(resetDealSignal);
+  useEffect(() => {
+    if (resetDealSignal === lastResetDealSignalRef.current) return;
+    lastResetDealSignalRef.current = resetDealSignal;
+    if (!isLive) {
+      handleApplySoloOption({ deckType: cardEdition });
+    }
+  }, [cardEdition, handleApplySoloOption, isLive, resetDealSignal]);
+
+  // Keep solo deck art updated immediately when cardEdition changes without requiring a reset
+  useEffect(() => {
+    if (isLive) return;
+    setSoloOptions((prev) => (prev.deckType === cardEdition ? prev : { ...prev, deckType: cardEdition }));
+    setSoloState((prev) =>
+      prev.options.deckType === cardEdition
+        ? prev
+        : { ...prev, options: { ...prev.options, deckType: cardEdition } }
+    );
+  }, [cardEdition, isLive]);
+
+  const isHandInProgress =
+    !isLive &&
+    soloState.phase !== 'hand_complete' &&
+    soloState.phase !== 'match_complete' &&
+    (soloState.currentTrick.length > 0 ||
+      soloState.completedTricks.length > 0 ||
+      Boolean(soloState.envido) ||
+      soloState.trucoLevel > 0 ||
+      soloState.handNumber > 1 ||
+      soloState.scores.us > 0 ||
+      soloState.scores.them > 0);
+
+  useEffect(() => {
+    if (isActive) {
+      onHandInProgressChange?.(isHandInProgress);
+    }
+  }, [isActive, isHandInProgress, onHandInProgressChange]);
 
   const myEnvidoCount = useMemo(
     () => calculateEnvidoScore(state.dealtHands[perspectiveSeat] ?? []),
@@ -950,6 +1000,14 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {onOpenDeckBackSwitcher && (
+            <DeckBackHudPill
+              deckType={(state.options.deckType ?? cardEdition) === 'tarija' ? 'tarija' : 'spanish'}
+              cardBack={activeCardBack}
+              isOpen={deckBackOpen}
+              onClick={() => onOpenDeckBackSwitcher('decks')}
+            />
+          )}
           {!isLive && (
             <>
               <div className="rr-seg gap-0.5 bg-black/35">

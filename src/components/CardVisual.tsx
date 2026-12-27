@@ -114,7 +114,10 @@ import tiQueenSpadesArt from '../assets/images/river_rat_queen_spades_1798379074
 import tiQueenHeartsArt from '../assets/images/river_rat_queen_hearts_1798379074835.jpg';
 import tiQueenDiamondsArt from '../assets/images/river_rat_queen_diamonds_1798379076302.jpg';
 import tiQueenClubsArt from '../assets/images/river_rat_queen_clubs_1798379078615.jpg';
-import tiJackSpadesArt from '../assets/images/ti_jack_spades.jpg';
+import tiJackSpadesArt from '../assets/images/river_rat_jack_spades_1798381653106.jpg';
+import tiJackHeartsArt from '../assets/images/river_rat_jack_hearts_1798381656146.jpg';
+import tiJackDiamondsArt from '../assets/images/river_rat_jack_diamonds_1798381654746.jpg';
+import tiJackClubsArt from '../assets/images/river_rat_jack_clubs_v2_1798381671845.jpg';
 import wndAceSpadesArt from '../assets/images/wnd_ace_spades_1798341329136.jpg';
 import wndAceHeartsArt from '../assets/images/wnd_ace_hearts_1798341330868.jpg';
 import wndAceClubsArt from '../assets/images/wnd_ace_clubs_1798341334252.jpg';
@@ -230,19 +233,22 @@ const ADIRONDACK_COURT_PORTRAITS: Record<string, Record<number, CourtPortraitEnt
 
 const THOUSAND_ISLANDS_COURT_PORTRAITS: Record<string, Partial<Record<number, CourtPortraitEntry>>> = {
   Spades: {
-    11: { src: tiJackSpadesArt, hasBakedFrame: true, fitClass: 'object-cover object-top scale-[1.1] contrast-[1.04]' },
+    11: { src: tiJackSpadesArt, fitClass: 'object-cover object-center scale-[1.08]' },
     12: { src: tiQueenSpadesArt, fitClass: 'object-cover object-center scale-[1.08]' },
     13: { src: tiKingSpadesArt, fitClass: 'object-cover object-center scale-[1.08]' },
   },
   Hearts: {
+    11: { src: tiJackHeartsArt, fitClass: 'object-cover object-center scale-[1.08]' },
     12: { src: tiQueenHeartsArt, fitClass: 'object-cover object-center scale-[1.08]' },
     13: { src: tiKingHeartsArt, fitClass: 'object-cover object-center scale-[1.08]' },
   },
   Diamonds: {
+    11: { src: tiJackDiamondsArt, fitClass: 'object-cover object-center scale-[1.09]' },
     12: { src: tiQueenDiamondsArt, fitClass: 'object-cover object-center scale-[1.09]' },
     13: { src: tiKingDiamondsArt, fitClass: 'object-cover object-center scale-[1.09]' },
   },
   Clubs: {
+    11: { src: tiJackClubsArt, fitClass: 'object-cover object-center scale-[1.09]' },
     12: { src: tiQueenClubsArt, fitClass: 'object-cover object-center scale-[1.11]' },
     13: { src: tiKingClubsArt, fitClass: 'object-cover object-center scale-[1.11]' },
   },
@@ -2338,7 +2344,7 @@ const CourtMedallion: React.FC<{ card: PlayingCard }> = ({ card }) => {
   const tiEntry = isThousandIslands
     ? THOUSAND_ISLANDS_COURT_PORTRAITS[card.suit]?.[card.numericValue] ?? null
     : null;
-  if (isThousandIslands && tiEntry && (card.numericValue === 13 || card.numericValue === 12) && !imgError) {
+  if (isThousandIslands && tiEntry && card.numericValue >= 11 && !imgError) {
     return (
       <div className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-[4px]">
         <svg className="pointer-events-none absolute h-0 w-0" aria-hidden="true">
@@ -3329,7 +3335,7 @@ export const CardFacePlate: React.FC<{
     isWonderland ||
     isTarija ||
     (isAdirondack && card.numericValue >= 11) ||
-    (isThousandIslands && (card.numericValue === 13 || card.numericValue === 12))
+    (isThousandIslands && card.numericValue >= 11)
       ? null
       : card.numericValue === 11
       ? 'JACK'

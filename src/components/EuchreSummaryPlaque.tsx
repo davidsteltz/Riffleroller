@@ -9,9 +9,11 @@ import type {
 } from '../engine/euchreEngine';
 import { EuchreSuitGlyph } from './CardVisual';
 import { BidiName } from './BidiName';
+import { TABLE_THEMES, type TableThemeId } from '../engine/tableThemes';
 
 interface EuchreSummaryPlaqueProps {
   matchId: string;
+  tableTheme?: TableThemeId;
   phase: 'hand_complete' | 'match_complete';
   summary: EuchreHandSummary;
   myTeam: EuchreTeam;
@@ -47,6 +49,7 @@ const OUTCOME_RULE_NOTE: Record<HandOutcomeKind, string> = {
 
 export const EuchreSummaryPlaque: React.FC<EuchreSummaryPlaqueProps> = ({
   matchId,
+  tableTheme = 'emerald',
   phase,
   summary,
   myTeam,
@@ -63,6 +66,7 @@ export const EuchreSummaryPlaque: React.FC<EuchreSummaryPlaqueProps> = ({
   hostName,
   onAdvance,
 }) => {
+  const themeConfig = TABLE_THEMES[tableTheme];
   const isMatchEnd = phase === 'match_complete';
   const awardedTeam = summary.awardedTeam;
   const deltaMy = awardedTeam === myTeam ? summary.pointsAwarded : 0;
@@ -97,7 +101,11 @@ export const EuchreSummaryPlaque: React.FC<EuchreSummaryPlaqueProps> = ({
   return (
     <div
       key={replayKey}
-      className="euchre-plaque-in flex w-full max-w-[490px] flex-col items-center gap-3.5 rounded-2xl border border-[#C89B54]/35 bg-[#091611]/74 px-4 py-4 sm:px-6 sm:py-5 text-center shadow-[0_18px_42px_rgba(0,0,0,0.52)] backdrop-blur-md"
+      className="euchre-plaque-in flex w-full max-w-[490px] flex-col items-center gap-3.5 rounded-2xl border px-4 py-4 sm:px-6 sm:py-5 text-center shadow-[0_18px_44px_rgba(0,0,0,0.58),inset_0_1px_0_rgba(255,244,218,0.06)] backdrop-blur-md"
+      style={{
+        backgroundColor: themeConfig.controlTrayBg,
+        borderColor: themeConfig.accentBorder,
+      }}
       data-testid="euchre-hand-summary"
     >
       {/* Emblem & Heading */}
@@ -105,7 +113,7 @@ export const EuchreSummaryPlaque: React.FC<EuchreSummaryPlaqueProps> = ({
         <div className="flex items-center gap-2">
           {isMatchEnd ? (
             <Award
-              className={`h-5 w-5 ${isWinnerUs ? 'text-[#F2C974]' : 'text-[#C6D2CC]'}`}
+              className={`h-5 w-5 ${isWinnerUs ? 'text-[#F2C974]' : 'text-[#CFC9BC]'}`}
               aria-hidden="true"
             />
           ) : summary.trump ? (
@@ -132,11 +140,11 @@ export const EuchreSummaryPlaque: React.FC<EuchreSummaryPlaqueProps> = ({
 
       {/* Plain-English Explanation */}
       <div
-        className="euchre-stagger max-w-md space-y-1 text-xs sm:text-[13px] leading-relaxed text-[#DCE6E0]"
+        className="euchre-stagger max-w-md space-y-1 text-xs sm:text-[13px] leading-relaxed text-[#E4DFD4]"
         style={{ '--stagger-delay': '90ms' } as React.CSSProperties}
       >
         <p>{summary.detail}</p>
-        <p className="font-mono text-[10.5px] tracking-[0.04em] text-[#B9C8C0]">
+        <p className="font-mono text-[10.5px] tracking-[0.04em] text-[#C4BEB0]">
           {OUTCOME_RULE_NOTE[summary.outcome]}
           {summary.trump && makerSeatName && makerTeamLabel
             ? ` · Called by ${makerSeatName}${summary.alone ? ' (alone)' : ''}`
@@ -153,7 +161,7 @@ export const EuchreSummaryPlaque: React.FC<EuchreSummaryPlaqueProps> = ({
           className={`flex flex-col items-center gap-1 rounded-xl px-2 py-2 ${
             (isMatchEnd ? matchWinner === myTeam : awardedTeam === myTeam)
               ? 'bg-[#C89B54]/12 ring-1 ring-[#C89B54]/35'
-              : 'bg-white/[0.02]'
+              : 'bg-black/20 ring-1 ring-[#FAF7F0]/8'
           }`}
         >
           <span className="max-w-full truncate text-[11px] font-medium text-[#E8DFCB]">
@@ -161,12 +169,12 @@ export const EuchreSummaryPlaque: React.FC<EuchreSummaryPlaqueProps> = ({
           </span>
           <div className="flex items-baseline gap-1.5 font-mono tabular-nums">
             {deltaMy > 0 && (
-              <span className="text-[11px] text-[#B9C8C0]/75">{prevMy} →</span>
+              <span className="text-[11px] text-[#C4BEB0]/80">{prevMy} →</span>
             )}
             <span className="text-xl sm:text-2xl font-semibold text-[#F4D898]">
               {scores[myTeam]}
             </span>
-            <span className="text-[11px] text-[#B9C8C0]">/{targetScore}</span>
+            <span className="text-[11px] text-[#C4BEB0]">/{targetScore}</span>
           </div>
           <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
             <div
@@ -187,25 +195,25 @@ export const EuchreSummaryPlaque: React.FC<EuchreSummaryPlaqueProps> = ({
         <div
           className={`flex flex-col items-center gap-1 rounded-xl px-2 py-2 ${
             (isMatchEnd ? matchWinner === oppTeam : awardedTeam === oppTeam)
-              ? 'bg-[#9CB4A8]/12 ring-1 ring-[#B9C8C0]/35'
-              : 'bg-white/[0.02]'
+              ? 'bg-[#FAF7F0]/[0.08] ring-1 ring-[#FAF7F0]/28'
+              : 'bg-black/20 ring-1 ring-[#FAF7F0]/8'
           }`}
         >
-          <span className="max-w-full truncate text-[11px] font-medium text-[#D6DFDA]">
+          <span className="max-w-full truncate text-[11px] font-medium text-[#DFD9CC]">
             {oppTeamLabel}
           </span>
           <div className="flex items-baseline gap-1.5 font-mono tabular-nums">
             {deltaOpp > 0 && (
-              <span className="text-[11px] text-[#B9C8C0]/75">{prevOpp} →</span>
+              <span className="text-[11px] text-[#C4BEB0]/80">{prevOpp} →</span>
             )}
             <span className="text-xl sm:text-2xl font-semibold text-[#FAF7F0]">
               {scores[oppTeam]}
             </span>
-            <span className="text-[11px] text-[#B9C8C0]">/{targetScore}</span>
+            <span className="text-[11px] text-[#C4BEB0]">/{targetScore}</span>
           </div>
           <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
             <div
-              className="h-full rounded-full bg-[#B9C8C0] transition-all duration-700 ease-out"
+              className="h-full rounded-full bg-[#C8C2B6] transition-all duration-700 ease-out"
               style={{ width: `${oppBarPct}%` }}
             />
           </div>
@@ -226,7 +234,7 @@ export const EuchreSummaryPlaque: React.FC<EuchreSummaryPlaqueProps> = ({
           className="euchre-stagger w-full space-y-1.5"
           style={{ '--stagger-delay': '240ms' } as React.CSSProperties}
         >
-          <div className="flex items-center justify-between text-[10.5px] font-mono uppercase tracking-[0.12em] text-[#B9C8C0]">
+          <div className="flex items-center justify-between text-[10.5px] font-mono uppercase tracking-[0.12em] text-[#C4BEB0]">
             <span>{isMatchEnd ? 'Final Hand Tricks' : 'Tricks This Hand'}</span>
             <span className="tabular-nums text-[#E8DFCB]">
               {myTricks} – {oppTricks}
@@ -253,7 +261,7 @@ export const EuchreSummaryPlaque: React.FC<EuchreSummaryPlaqueProps> = ({
                       className={`euchre-trick-pip-in flex flex-col items-center justify-center rounded-lg border px-1 py-1.5 ${
                         wonByUs
                           ? 'border-[#C89B54]/55 bg-[#C89B54]/18 text-[#F4D898]'
-                          : 'border-[#B9C8C0]/30 bg-[#FAF7F0]/7 text-[#DCE6E0]'
+                          : 'border-[#FAF7F0]/18 bg-black/22 text-[#E4DFD4]'
                       }`}
                       style={{ '--stagger-delay': `${240 + idx * 55}ms` } as React.CSSProperties}
                     >
@@ -289,7 +297,7 @@ export const EuchreSummaryPlaque: React.FC<EuchreSummaryPlaqueProps> = ({
                       className={`euchre-trick-pip-in flex flex-col items-center justify-center rounded-lg border px-1 py-2 ${
                         wonByUs
                           ? 'border-[#C89B54]/55 bg-[#C89B54]/18 text-[#F4D898]'
-                          : 'border-[#B9C8C0]/30 bg-[#FAF7F0]/7 text-[#DCE6E0]'
+                          : 'border-[#FAF7F0]/18 bg-black/22 text-[#E4DFD4]'
                       }`}
                       style={{ '--stagger-delay': `${240 + idx * 55}ms` } as React.CSSProperties}
                     >
@@ -322,10 +330,10 @@ export const EuchreSummaryPlaque: React.FC<EuchreSummaryPlaqueProps> = ({
               return (
                 <div
                   key={h.handNumber}
-                  className="flex items-center justify-between gap-2 text-[11px] font-mono tabular-nums text-[#DCE6E0]"
+                  className="flex items-center justify-between gap-2 text-[11px] font-mono tabular-nums text-[#E4DFD4]"
                 >
                   <div className="flex min-w-0 items-center gap-1.5">
-                    <span className="text-[#B9C8C0]">H{h.handNumber}</span>
+                    <span className="text-[#C4BEB0]">H{h.handNumber}</span>
                     {h.trump && (
                       <EuchreSuitGlyph suit={h.trump} onDarkFelt className="h-3 w-3 shrink-0" />
                     )}
@@ -335,17 +343,17 @@ export const EuchreSummaryPlaque: React.FC<EuchreSummaryPlaqueProps> = ({
                   </div>
                   <div className="flex shrink-0 items-center gap-2">
                     {!isMisdeal && (
-                      <span className="text-[#B9C8C0]">
+                      <span className="text-[#C4BEB0]">
                         {h.tricksWon[myTeam]}–{h.tricksWon[oppTeam]}
                       </span>
                     )}
                     <span
                       className={
                         isMisdeal
-                          ? 'text-[#B9C8C0]'
+                          ? 'text-[#C4BEB0]'
                           : wonByUs
                             ? 'font-semibold text-[#F4D898]'
-                            : 'text-[#DCE6E0]'
+                            : 'text-[#E4DFD4]'
                       }
                     >
                       {isMisdeal

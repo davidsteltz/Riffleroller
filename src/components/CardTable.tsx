@@ -2,7 +2,6 @@ import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } fr
 import { BookOpen, ChevronDown, ChevronLeft, ChevronRight, Eye, Layers, RotateCcw, Scissors, ScrollText, Shuffle, Sparkles } from 'lucide-react';
 import {
   MAX_JOKERS,
-  PUBLIC_DECK_DEFINITIONS,
   countJokers,
   createDeck,
   getDeckDefinition,
@@ -58,6 +57,8 @@ import { loadCardSession, saveCardSession } from '../engine/sessionStorage';
 import { TABLE_THEMES, type TableThemeId } from '../engine/tableThemes';
 import type { GamepadAnalogFrame } from '../hooks/useGamepadInput';
 import { CardBackArt, InteractiveCard } from './CardVisual';
+import { DeckBackHudPill } from './DeckBackSwitcher';
+import type { CardBackId } from '../engine/cardBacks';
 import { DeckPersonaName } from './DeckTitle';
 import { ImpactDustLayer } from './ImpactDustLayer';
 import { TableFrame } from './TableFrame';
@@ -131,6 +132,11 @@ interface CardTableProps {
   initialTableMode?: 'shuffle' | 'examine';
   initialDeckType?: DeckType;
   examineSignal?: number;
+  deckSwitchRequest?: { deckType: DeckType; nonce: number } | null;
+  activeCardBack?: CardBackId;
+  deckBackOpen?: boolean;
+  onOpenDeckBackSwitcher?: (tab?: 'decks' | 'backs') => void;
+  onTableModeChange?: (tableMode: 'shuffle' | 'examine') => void;
   onDeckTypeChange?: (deckType: DeckType) => void;
   onOpenGolf?: () => void;
   onOpenEuchre?: () => void;
@@ -163,6 +169,11 @@ export const CardTable: React.FC<CardTableProps> = ({
   initialTableMode = 'shuffle',
   initialDeckType,
   examineSignal,
+  deckSwitchRequest = null,
+  activeCardBack = 'standard',
+  deckBackOpen = false,
+  onOpenDeckBackSwitcher,
+  onTableModeChange,
   onDeckTypeChange,
   onOpenGolf,
   onOpenEuchre,
@@ -1416,6 +1427,21 @@ export const CardTable: React.FC<CardTableProps> = ({
     }
   }, [examineSignal, initialDeckType, handleSelectDeck]);
 
+  const lastDeckSwitchNonceRef = useRef<number>(0);
+  useEffect(() => {
+    if (!deckSwitchRequest || deckSwitchRequest.nonce === lastDeckSwitchNonceRef.current) return;
+    lastDeckSwitchNonceRef.current = deckSwitchRequest.nonce;
+    if (deckSwitchRequest.deckType !== deckTypeRef.current) {
+      handleSelectDeck(deckSwitchRequest.deckType);
+    }
+  }, [deckSwitchRequest, handleSelectDeck]);
+
+  useEffect(() => {
+    if (isActive) {
+      onTableModeChange?.(tableMode);
+    }
+  }, [isActive, onTableModeChange, tableMode]);
+
   const handleResetDeck = useCallback(() => {
     stopAnimation();
     const fresh = createDeck(deckTypeRef.current, jokerCountRef.current);
@@ -2472,38 +2498,14 @@ export const CardTable: React.FC<CardTableProps> = ({
             </button>
           </div>
 
-          <div
-            role="tablist"
-            aria-label="Choose card deck"
-            className="rr-seg flex-wrap gap-0.5"
-            style={{ backgroundColor: themeConfig.controlTrayBg }}
-          >
-            {PUBLIC_DECK_DEFINITIONS.map((def) => {
-              const active = def.id === deckType;
-              return (
-                <button
-                  key={def.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  data-active={active ? 'true' : 'false'}
-                  aria-label={def.ariaLabel}
-                  onClick={(e) => {
-                    if (e.detail > 0) e.currentTarget.blur();
-                    handleSelectDeck(def.id);
-                  }}
-                  className="rr-seg-item flex-col !gap-0 px-2 sm:px-2.5 py-1 text-center shrink-0 leading-tight"
-                >
-                  <span className="text-[11.5px] sm:text-xs font-medium">
-                    <DeckPersonaName deck={def} />
-                  </span>
-                  <span className="font-mono text-[8.5px] tracking-[0.03em] opacity-75">
-                    {def.contextSubtitle}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+          {onOpenDeckBackSwitcher && (
+            <DeckBackHudPill
+              deckType={deckType}
+              cardBack={activeCardBack}
+              isOpen={deckBackOpen}
+              onClick={() => onOpenDeckBackSwitcher('decks')}
+            />
+          )}
 
           {/* Direct Card Table Game Launcher (9-Card Golf, Euchre, Truco) */}
           {(onOpenGolf || onOpenEuchre || onOpenTruco) && (
