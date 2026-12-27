@@ -4,6 +4,8 @@ import { createDeck, getDeckDefinition, isBarajaDeck, type DeckType, type Playin
 import { CARD_BACK_LIST, CARD_BACKS, DECK_DEFAULT_CARD_BACKS, isValidCardBackId, type CardBackId } from '../engine/cardBacks';
 import { CardBackArt, CardFacePlate } from './CardVisual';
 import { DeckFullLabel } from './DeckTitle';
+import wildMotherhoodBackArt from '../assets/images/wild_motherhood_back_v3.jpg';
+import wilderBackV2Art from '../assets/images/wilder_back_v2_final.jpg';
 
 export interface StudioCardPreviewProps {
   /** Target format: "back:<backId>" or "card:<deckType>:<cardId>" */
@@ -277,6 +279,7 @@ export const StudioCardPreview: React.FC<StudioCardPreviewProps> = ({
   const [rotated, setRotated] = useState(false);
   const [flipped, setFlipped] = useState(false);
   const [sizeMode, setSizeMode] = useState<'studio' | 'table'>('studio');
+  const [wilderVersion, setWilderVersion] = useState<'v2' | 'v1'>('v2');
   const [focusedCardId, setFocusedCardId] = useState<string | null>(null);
   const [pipViewMode, setPipViewMode] = useState<'rank' | 'suit' | 'all'>('rank');
   const [selectedPipRank, setSelectedPipRank] = useState<number>(9);
@@ -316,6 +319,103 @@ export const StudioCardPreview: React.FC<StudioCardPreviewProps> = ({
     setFocusedCardId(null);
     onSelectTarget(`back:${nextId}`);
   };
+
+  if (target.trim() === 'concept:wild-motherhood') {
+    const activeWilderArt = wilderVersion === 'v2' ? wilderBackV2Art : wildMotherhoodBackArt;
+    const dims =
+      sizeMode === 'studio'
+        ? 'w-[min(78vw,356px)] aspect-[3/4]'
+        : 'w-[84px] aspect-[3/4]';
+    return (
+      <main className="relative flex min-h-screen w-full flex-col items-center justify-between overflow-hidden bg-[radial-gradient(ellipse_at_50%_42%,#132B21_0%,#0B1A14_62%,#07110D_100%)] px-6 py-8 text-[#F5EFE0]">
+        <header className="flex w-full max-w-5xl flex-wrap items-center justify-between gap-3">
+          <div className="min-w-0 flex-1 basis-[220px]">
+            <p className="font-display text-sm sm:text-base font-semibold tracking-tight text-[#FAF5E8]">
+              Wilder — Standard 52 · Concept Card Back ({wilderVersion.toUpperCase()})
+            </p>
+            <p className="mt-0.5 text-xs text-[#C7D2CB]">
+              {wilderVersion === 'v2'
+                ? 'Pale sage-linen inner wash, richer sepia & floral contrast, closed rosebud waist clasps & dotted botanical medallion · Exact 180° symmetry'
+                : 'v1 luminous ivory field baseline · Exact 180° symmetry'}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onExitPreview}
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[#C89B54]/40 bg-[#C89B54]/10 px-3.5 py-2 text-xs font-medium text-[#EED59F] transition-colors hover:bg-[#C89B54]/20"
+          >
+            <span>Open Full App</span>
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+        </header>
+
+        <section className="my-8 flex flex-1 items-center justify-center">
+          <div
+            className={`relative overflow-hidden ${sizeMode === 'studio' ? 'rounded-[12px]' : 'rounded-[5px]'} border border-[#F5F1E6]/92 bg-[#FCFBF3] shadow-[0_24px_60px_rgba(0,0,0,0.62)] transition-transform duration-300 ease-out ${dims}`}
+            style={{ transform: rotated ? 'rotate(180deg)' : 'rotate(0deg)' }}
+          >
+            <img
+              src={activeWilderArt}
+              alt={`Wilder (Wild Motherhood) ${wilderVersion} concept playing-card back with exact 180-degree rotational symmetry`}
+              referrerPolicy="no-referrer"
+              className="h-full w-full object-cover select-none pointer-events-none"
+            />
+          </div>
+        </section>
+
+        <footer className="flex flex-wrap items-center justify-center gap-3">
+          <div
+            role="group"
+            aria-label="Concept version"
+            className="inline-flex items-center rounded-lg border border-[#C89B54]/25 bg-[#0D1E17]/90 p-1"
+          >
+            {(['v2', 'v1'] as const).map((ver) => (
+              <button
+                key={ver}
+                type="button"
+                onClick={() => setWilderVersion(ver)}
+                className={`rounded-md px-3 py-1.5 text-xs font-medium uppercase transition-colors ${
+                  wilderVersion === ver
+                    ? 'bg-[#C89B54]/25 text-[#FAF5E8]'
+                    : 'text-[#B4C0B9] hover:text-[#F5EFE0]'
+                }`}
+              >
+                {ver}
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            onClick={() => setRotated((v) => !v)}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#C89B54]/30 bg-[#0D1E17]/90 px-3.5 py-2 text-xs font-medium text-[#F5EFE0] transition-colors hover:border-[#C89B54]/60"
+          >
+            <RotateCw className="h-3.5 w-3.5 text-[#D8B46C]" aria-hidden="true" />
+            <span>{rotated ? 'Reset 0°' : 'Rotate 180°'}</span>
+          </button>
+          <div
+            role="group"
+            aria-label="Preview scale"
+            className="inline-flex items-center rounded-lg border border-[#C89B54]/25 bg-[#0D1E17]/90 p-1"
+          >
+            {(['studio', 'table'] as const).map((mode) => (
+              <button
+                key={mode}
+                type="button"
+                onClick={() => setSizeMode(mode)}
+                className={`rounded-md px-3 py-1.5 text-xs font-medium capitalize transition-colors ${
+                  sizeMode === mode
+                    ? 'bg-[#C89B54]/25 text-[#FAF5E8]'
+                    : 'text-[#B4C0B9] hover:text-[#F5EFE0]'
+                }`}
+              >
+                {mode === 'studio' ? 'Studio' : '~84px Table'}
+              </button>
+            ))}
+          </div>
+        </footer>
+      </main>
+    );
+  }
 
   if (!resolved) {
     return (
