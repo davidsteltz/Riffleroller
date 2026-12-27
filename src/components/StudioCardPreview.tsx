@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowRight, ChevronDown, FlipHorizontal2, RotateCw } from 'lucide-react';
-import { createDeck, getDeckDefinition, type DeckType, type PlayingCard } from '../engine/decks';
+import { createDeck, getDeckDefinition, isBarajaDeck, type DeckType, type PlayingCard } from '../engine/decks';
 import { CARD_BACK_LIST, CARD_BACKS, DECK_DEFAULT_CARD_BACKS, isValidCardBackId, type CardBackId } from '../engine/cardBacks';
 import { CardBackArt, CardFacePlate } from './CardVisual';
 
@@ -28,13 +28,75 @@ type ResolvedPreview =
       subtitle: string;
     }
   | {
-      kind: 'aces';
+      kind: 'quartet';
+      groupKey: 'aces' | 'kings' | 'queens' | 'jacks' | 'jokers';
+      shortRank: 'A' | 'K' | 'Q' | 'J' | 'JKR';
+      groupLabel: string;
       deckType: DeckType;
       backId: CardBackId;
       title: string;
       subtitle: string;
-      aces: PlayingCard[];
+      cards: PlayingCard[];
+    }
+  | {
+      kind: 'pips';
+      deckType: DeckType;
+      backId: CardBackId;
+      title: string;
+      subtitle: string;
+      cards: PlayingCard[];
     };
+
+const PIP_RANKS = [2, 3, 4, 5, 6, 7, 8, 9, 10] as const;
+const BARAJA_PIP_RANKS = [2, 3, 4, 5, 6, 7, 8, 9] as const;
+const PIP_SUITS: ReadonlyArray<{ suit: 'Spades' | 'Hearts' | 'Diamonds' | 'Clubs'; symbol: string }> = [
+  { suit: 'Spades', symbol: '♠' },
+  { suit: 'Hearts', symbol: '♥' },
+  { suit: 'Diamonds', symbol: '♦' },
+  { suit: 'Clubs', symbol: '♣' },
+];
+const BARAJA_PIP_SUITS: ReadonlyArray<'Oros' | 'Copas' | 'Espadas' | 'Bastos'> = [
+  'Oros',
+  'Copas',
+  'Espadas',
+  'Bastos',
+];
+
+const QUARTET_SPECS: Record<
+  'aces' | 'kings' | 'queens' | 'jacks' | 'jokers',
+  { shortRank: 'A' | 'K' | 'Q' | 'J' | 'JKR'; titleSuffix: string; groupLabel: string; subtitle: string }
+> = {
+  aces: {
+    shortRank: 'A',
+    titleSuffix: 'The Four Aces',
+    groupLabel: 'All 4 Aces',
+    subtitle: 'Victorian pen-and-ink wood engraving with hand-tinted antique watercolor washes on matte warm-ivory cotton-rag cardstock',
+  },
+  kings: {
+    shortRank: 'K',
+    titleSuffix: 'The Four Kings',
+    groupLabel: 'All 4 Kings',
+    subtitle: 'Reversible 180° double-ended Victorian wood-engraved monarchs with sparing watercolor washes on warm-ivory parchment cardstock',
+  },
+  queens: {
+    shortRank: 'Q',
+    titleSuffix: 'The Four Queens',
+    groupLabel: 'All 4 Queens',
+    subtitle: 'Reversible 180° double-ended Victorian wood-engraved courts on matte warm-ivory cotton-rag cardstock',
+  },
+  jacks: {
+    shortRank: 'J',
+    titleSuffix: 'The Four Jacks',
+    groupLabel: 'All 4 Jacks',
+    subtitle: 'Reversible 180° double-ended Victorian wood-engraved courts on matte warm-ivory cotton-rag cardstock',
+  },
+  jokers: {
+    shortRank: 'JKR',
+    titleSuffix: 'The Two Jokers',
+    groupLabel: 'Both Jokers',
+    subtitle: 'The Engraver & The Looking-Glass Clockmaker — Victorian artisan wood engravings on matte warm-ivory parchment cardstock',
+  },
+};
 
 function resolvePreviewTarget(raw: string): ResolvedPreview | null {
   const trimmed = raw.trim();
@@ -53,23 +115,116 @@ function resolvePreviewTarget(raw: string): ResolvedPreview | null {
     };
   }
 
-  if (trimmed.startsWith('aces:')) {
-    const deckType = trimmed.slice('aces:'.length) as DeckType;
+  for (const groupKey of ['aces', 'kings', 'queens', 'jacks', 'jokers'] as const) {
+    const prefix = `${groupKey}:`;
+    if (trimmed.startsWith(prefix)) {
+      const deckType = trimmed.slice(prefix.length) as DeckType;
+      const deckDef = getDeckDefinition(deckType);
+      const isBaraja = isBarajaDeck(deckDef.id);
+      const deck = createDeck(deckDef.id, groupKey === 'jokers' ? 2 : 0);
+      const spec = QUARTET_SPECS[groupKey];
+      const suitOrder = isBaraja
+        ? ['Oros', 'Copas', 'Espadas', 'Bastos']
+        : ['Spades', 'Hearts', 'Diamonds', 'Clubs'];
+      const barajaGroupValue: Partial<Record<typeof groupKey, number>> = {
+        aces: 1,
+        kings: 12,
+        queens: 11,
+        jacks: 10,
+      };
+      const barajaTargetRank = isBaraja ? barajaGroupValue[groupKey] : undefined;
+      const cards =
+        groupKey === 'jokers'
+          ? deck.filter((c) => c.isJoker)
+          : barajaTargetRank !== undefined
+          ? suitOrder
+              .map((suit) => deck.find((c) => c.numericValue === barajaTargetRank && c.suit === suit))
+              .filter((c): c is PlayingCard => Boolean(c))
+          : suitOrder
+              .map((suit) => deck.find((c) => c.shortRank === spec.shortRank && c.suit === suit))
+              .filter((c): c is PlayingCard => Boolean(c));
+      if (cards.length === 0) return null;
+      const backId = DECK_DEFAULT_CARD_BACKS[deckDef.id];
+      const resolvedTitleSuffix =
+        isBaraja && groupKey === 'kings'
+          ? 'The Four Reyes'
+          : isBaraja && groupKey === 'queens'
+          ? 'The Four Caballos'
+          : isBaraja && groupKey === 'jacks'
+          ? 'The Four Sotas'
+          : isBaraja && groupKey === 'aces'
+          ? 'The Four Ases'
+          : spec.titleSuffix;
+      const resolvedGroupLabel =
+        isBaraja && groupKey === 'kings'
+          ? 'All 4 Reyes'
+          : isBaraja && groupKey === 'queens'
+          ? 'All 4 Caballos'
+          : isBaraja && groupKey === 'jacks'
+          ? 'All 4 Sotas'
+          : isBaraja && groupKey === 'aces'
+          ? 'All 4 Ases'
+          : spec.groupLabel;
+      const resolvedSubtitle =
+        deckDef.id === 'adirondack' && groupKey === 'aces'
+          ? 'Charcoal linocut & muted brick-crimson woodcut engravings on matte warm birch-cream cotton-rag cardstock'
+          : deckDef.id === 'adirondack' && groupKey === 'kings'
+          ? 'Reversible 180° double-ended charcoal linocut & brick-crimson woodcut monarchs — Black Bear, Common Loon, Bald Eagle & Great Horned Owl'
+          : deckDef.id === 'adirondack' && groupKey === 'queens'
+          ? 'Reversible 180° double-ended charcoal linocut & brick-crimson woodcut queens — Common Raven, Northern Cardinal, Osprey & Barred Owl'
+          : deckDef.id === 'tarija' && groupKey === 'aces'
+          ? 'Bolivian aguayo wool embroidery, stitched saddle-leather, hammered antique brass/silver & cabochon gems on matte warm-ivory cardstock'
+          : deckDef.id === 'tarija' && groupKey === 'kings'
+          ? 'Reversible 180° double-ended Bolivian folk-craft Reyes — aguayo wool embroidery, stitched saddle-leather, hammered brass/silver & cabochons'
+          : deckDef.id === 'tarija' && groupKey === 'queens'
+          ? 'Reversible 180° double-ended Bolivian folk-craft Caballos — aguayo saddlecloths, tooled saddle-leather tack, hammered brass/silver & cabochons'
+          : deckDef.id === 'tarija' && groupKey === 'jacks'
+          ? 'Reversible 180° double-ended Bolivian folk-craft Sotas — aguayo lliclla weaves, tupu clasps, hammered brass/silver & chapaco blooms'
+          : spec.subtitle;
+      return {
+        kind: 'quartet',
+        groupKey,
+        shortRank: spec.shortRank,
+        groupLabel: resolvedGroupLabel,
+        deckType: deckDef.id,
+        backId,
+        title: `${deckDef.fullLabel} — ${resolvedTitleSuffix}`,
+        subtitle: resolvedSubtitle,
+        cards,
+      };
+    }
+  }
+
+  if (trimmed.startsWith('pips:')) {
+    const deckType = trimmed.slice('pips:'.length) as DeckType;
     const deckDef = getDeckDefinition(deckType);
+    const isBaraja = isBarajaDeck(deckDef.id);
+    const maxPipRank = isBaraja ? 9 : 10;
     const deck = createDeck(deckDef.id, 0);
-    const suitOrder = ['Spades', 'Hearts', 'Diamonds', 'Clubs'];
-    const aces = suitOrder
-      .map((suit) => deck.find((c) => c.shortRank === 'A' && c.suit === suit))
-      .filter((c): c is PlayingCard => Boolean(c));
-    if (aces.length === 0) return null;
+    const suitOrder = isBaraja
+      ? ['Oros', 'Copas', 'Espadas', 'Bastos']
+      : ['Spades', 'Hearts', 'Diamonds', 'Clubs'];
+    const cards = deck
+      .filter((c) => !c.isJoker && c.numericValue >= 2 && c.numericValue <= maxPipRank)
+      .sort((a, b) => {
+        const rankDiff = a.numericValue - b.numericValue;
+        if (rankDiff !== 0) return rankDiff;
+        return suitOrder.indexOf(a.suit) - suitOrder.indexOf(b.suit);
+      });
+    if (cards.length === 0) return null;
     const backId = DECK_DEFAULT_CARD_BACKS[deckDef.id];
     return {
-      kind: 'aces',
+      kind: 'pips',
       deckType: deckDef.id,
       backId,
-      title: `${deckDef.fullLabel} — The Four Aces`,
-      subtitle: 'Victorian pen-and-ink wood engraving with hand-tinted antique watercolor washes on matte warm-ivory cotton-rag cardstock',
-      aces,
+      title: isBaraja
+        ? `${deckDef.fullLabel} — Number Cards (2–9)`
+        : `${deckDef.fullLabel} — Number Cards (2–10)`,
+      subtitle:
+        deckDef.id === 'tarija'
+          ? 'All 32 artisanal Bolivian Baraja pip cards — hammered Inti coins, colonial silver goblets, forged broadswords & carved highland staffs on warm-sand parchment'
+          : 'All 36 engraved pip cards on matte warm-ivory cotton-rag cardstock with classic 180° countable layouts & whisper-quiet double-ruled inner frames',
+      cards,
     };
   }
 
@@ -103,10 +258,23 @@ export const StudioCardPreview: React.FC<StudioCardPreviewProps> = ({
   const [rotated, setRotated] = useState(false);
   const [flipped, setFlipped] = useState(false);
   const [sizeMode, setSizeMode] = useState<'studio' | 'table'>('studio');
-  const [focusedAceId, setFocusedAceId] = useState<string | null>(null);
+  const [focusedCardId, setFocusedCardId] = useState<string | null>(null);
+  const [pipViewMode, setPipViewMode] = useState<'rank' | 'suit'>('rank');
+  const [selectedPipRank, setSelectedPipRank] = useState<number>(9);
+  const [selectedPipSuit, setSelectedPipSuit] = useState<string>('Oros');
+
+  const isBarajaTarget = resolved ? isBarajaDeck(resolved.deckType) : false;
+  const activePipRank = isBarajaTarget ? Math.min(selectedPipRank, 9) : selectedPipRank;
+  const activePipSuit = isBarajaTarget
+    ? BARAJA_PIP_SUITS.includes(selectedPipSuit as 'Oros' | 'Copas' | 'Espadas' | 'Bastos')
+      ? selectedPipSuit
+      : 'Oros'
+    : PIP_SUITS.some((s) => s.suit === selectedPipSuit)
+    ? selectedPipSuit
+    : 'Spades';
 
   const selectedBackId: CardBackId = resolved
-    ? resolved.kind === 'back' || resolved.kind === 'aces'
+    ? resolved.kind === 'back' || resolved.kind === 'quartet' || resolved.kind === 'pips'
       ? resolved.backId
       : DECK_DEFAULT_CARD_BACKS[resolved.deckType]
     : 'venetia';
@@ -116,7 +284,7 @@ export const StudioCardPreview: React.FC<StudioCardPreviewProps> = ({
     if (!isValidCardBackId(nextId) || !onSelectTarget) return;
     setFlipped(false);
     setRotated(false);
-    setFocusedAceId(null);
+    setFocusedCardId(null);
     onSelectTarget(`back:${nextId}`);
   };
 
@@ -141,23 +309,30 @@ export const StudioCardPreview: React.FC<StudioCardPreviewProps> = ({
       ? 'w-[min(78vw,356px)] aspect-[848/1264]'
       : 'w-[176px] aspect-[848/1264]';
 
-  const activeFocusedAce =
-    resolved.kind === 'aces' && focusedAceId
-      ? resolved.aces.find((c) => c.id === focusedAceId) ?? null
+  const activeFocusedCard =
+    (resolved.kind === 'quartet' || resolved.kind === 'pips') && focusedCardId
+      ? resolved.cards.find((c) => c.id === focusedCardId) ?? null
       : null;
 
-  const isQuartetGrid = resolved.kind === 'aces' && !activeFocusedAce;
+  const visibleGridCards: PlayingCard[] =
+    resolved.kind === 'quartet'
+      ? resolved.cards
+      : resolved.kind === 'pips'
+      ? pipViewMode === 'rank'
+        ? resolved.cards.filter((c) => c.numericValue === activePipRank)
+        : resolved.cards.filter((c) => c.suit === activePipSuit)
+      : [];
+
+  const isMultiGrid = (resolved.kind === 'quartet' || resolved.kind === 'pips') && !activeFocusedCard;
   const showingBack =
     resolved.kind === 'back'
       ? !flipped
-      : resolved.kind === 'aces'
-      ? flipped
       : flipped;
   const faceCard =
     resolved.kind === 'card'
       ? resolved.card
-      : resolved.kind === 'aces'
-      ? activeFocusedAce ?? resolved.aces[0] ?? null
+      : resolved.kind === 'quartet' || resolved.kind === 'pips'
+      ? activeFocusedCard ?? visibleGridCards[0] ?? resolved.cards[0] ?? null
       : resolved.sampleCard;
 
   return (
@@ -166,12 +341,135 @@ export const StudioCardPreview: React.FC<StudioCardPreviewProps> = ({
       <header className="flex w-full max-w-6xl flex-wrap items-center justify-between gap-3">
         <div className="min-w-0 flex-1 basis-[220px]">
           <p className="font-display text-sm sm:text-base font-semibold tracking-tight text-[#FAF5E8] truncate">
-            {activeFocusedAce ? `${resolved.title} · ${activeFocusedAce.name}` : resolved.title}
+            {activeFocusedCard
+              ? `${resolved.title} · ${activeFocusedCard.name}`
+              : resolved.kind === 'pips'
+              ? pipViewMode === 'rank'
+                ? `${resolved.title} · All Four ${activePipRank}s`
+                : `${resolved.title} · ${activePipSuit} (${isBarajaTarget ? '2–9' : '2–10'})`
+              : resolved.title}
           </p>
           <p className="mt-0.5 text-xs text-[#B8AE9D] truncate">{resolved.subtitle}</p>
         </div>
 
         <div className="flex shrink-0 items-center gap-2.5">
+          {onSelectTarget && resolved.deckType === 'wonderland' && (
+            <div
+              role="group"
+              aria-label="Wonderland batch"
+              className="inline-flex items-center rounded-lg border border-[#C89B54]/30 bg-[#1B1612]/90 p-0.5"
+            >
+              {(
+                [
+                  { id: 'aces', label: 'Aces' },
+                  { id: 'kings', label: 'Kings' },
+                  { id: 'queens', label: 'Queens' },
+                  { id: 'jacks', label: 'Jacks' },
+                  { id: 'jokers', label: 'Jokers' },
+                  { id: 'pips', label: '2–10' },
+                ] as const
+              ).map((batch) => {
+                const isActive =
+                  batch.id === 'pips'
+                    ? resolved.kind === 'pips'
+                    : resolved.kind === 'quartet' && resolved.groupKey === batch.id;
+                return (
+                  <button
+                    key={batch.id}
+                    type="button"
+                    onClick={() => {
+                      setFocusedCardId(null);
+                      setFlipped(false);
+                      setRotated(false);
+                      onSelectTarget(`${batch.id}:wonderland`);
+                    }}
+                    className={`rounded-md px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
+                      isActive ? 'bg-[#C89B54]/24 text-[#FAF5E8]' : 'text-[#B5AA97] hover:text-[#F5EFE0]'
+                    }`}
+                  >
+                    {batch.label}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          {onSelectTarget && resolved.deckType === 'tarija' && (
+            <div
+              role="group"
+              aria-label="Tarija batch"
+              className="inline-flex items-center rounded-lg border border-[#C89B54]/30 bg-[#1B1612]/90 p-0.5"
+            >
+              {(
+                [
+                  { id: 'aces', label: 'Ases' },
+                  { id: 'kings', label: 'Reyes' },
+                  { id: 'queens', label: 'Caballos' },
+                  { id: 'jacks', label: 'Sotas' },
+                  { id: 'pips', label: '2–9' },
+                ] as const
+              ).map((batch) => {
+                const isActive =
+                  batch.id === 'pips'
+                    ? resolved.kind === 'pips'
+                    : resolved.kind === 'quartet' && resolved.groupKey === batch.id;
+                return (
+                  <button
+                    key={batch.id}
+                    type="button"
+                    onClick={() => {
+                      setFocusedCardId(null);
+                      setFlipped(false);
+                      setRotated(false);
+                      onSelectTarget(`${batch.id}:tarija`);
+                    }}
+                    className={`rounded-md px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
+                      isActive ? 'bg-[#C89B54]/24 text-[#FAF5E8]' : 'text-[#B5AA97] hover:text-[#F5EFE0]'
+                    }`}
+                  >
+                    {batch.label}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          {onSelectTarget && resolved.deckType === 'adirondack' && (
+            <div
+              role="group"
+              aria-label="Adirondack batch"
+              className="inline-flex items-center rounded-lg border border-[#C89B54]/30 bg-[#1B1612]/90 p-0.5"
+            >
+              {(
+                [
+                  { id: 'aces', label: 'Aces' },
+                  { id: 'kings', label: 'Kings' },
+                  { id: 'queens', label: 'Queens' },
+                  { id: 'jacks', label: 'Jacks' },
+                ] as const
+              ).map((batch) => {
+                const isActive = resolved.kind === 'quartet' && resolved.groupKey === batch.id;
+                return (
+                  <button
+                    key={batch.id}
+                    type="button"
+                    onClick={() => {
+                      setFocusedCardId(null);
+                      setFlipped(false);
+                      setRotated(false);
+                      onSelectTarget(`${batch.id}:adirondack`);
+                    }}
+                    className={`rounded-md px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
+                      isActive ? 'bg-[#C89B54]/24 text-[#FAF5E8]' : 'text-[#B5AA97] hover:text-[#F5EFE0]'
+                    }`}
+                  >
+                    {batch.label}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
           {onSelectTarget && (
             <div className="relative">
               <label htmlFor="studio-back-select" className="sr-only">
@@ -207,23 +505,39 @@ export const StudioCardPreview: React.FC<StudioCardPreviewProps> = ({
         </div>
       </header>
 
-      {/* Center: 4-Ace quartet bench or single-card close-up */}
+      {/* Center: 4-card quartet bench, 9-card suit run, or single-card close-up */}
       <section className="my-auto flex w-full max-w-6xl flex-col items-center justify-center py-6">
-        {isQuartetGrid && resolved.kind === 'aces' ? (
-          <div className="grid w-full grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
-            {resolved.aces.map((ace) => (
+        {isMultiGrid && (resolved.kind === 'quartet' || resolved.kind === 'pips') ? (
+          <div
+            className={
+              visibleGridCards.length === 2
+                ? 'grid w-full max-w-2xl grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-8'
+                : visibleGridCards.length === 8
+                ? 'grid w-full max-w-5xl grid-cols-2 gap-4 sm:grid-cols-4 sm:gap-5'
+                : visibleGridCards.length > 4
+                ? 'grid w-full max-w-5xl grid-cols-3 gap-4 sm:gap-5 lg:grid-cols-5'
+                : 'grid w-full grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4'
+            }
+          >
+            {visibleGridCards.map((card) => (
               <button
-                key={ace.id}
+                key={card.id}
                 type="button"
                 onClick={() => {
-                  setFocusedAceId(ace.id);
+                  setFocusedCardId(card.id);
                   setFlipped(false);
                 }}
-                aria-label={`Inspect ${ace.name} close up`}
+                aria-label={`Inspect ${card.name} close up`}
                 className="group flex flex-col items-center gap-2.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] rounded-xl"
               >
                 <div
-                  className="relative w-full max-w-[262px] aspect-[848/1264] transition-transform duration-300 ease-out group-hover:-translate-y-1"
+                  className={`relative w-full ${
+                    visibleGridCards.length === 2
+                      ? 'max-w-[300px]'
+                      : visibleGridCards.length > 4
+                      ? 'max-w-[196px]'
+                      : 'max-w-[262px]'
+                  } aspect-[848/1264] transition-transform duration-300 ease-out group-hover:-translate-y-1`}
                   style={{ transform: rotated ? 'rotate(180deg)' : 'rotate(0deg)' }}
                 >
                   {showingBack ? (
@@ -231,18 +545,22 @@ export const StudioCardPreview: React.FC<StudioCardPreviewProps> = ({
                       deckType={resolved.deckType}
                       backId={resolved.backId}
                       ignorePreference
-                      alt={`${ace.name} back`}
+                      alt={`${card.name} back`}
                       className="h-full w-full shadow-[0_20px_50px_rgba(0,0,0,0.65)]"
                     />
                   ) : (
                     <CardFacePlate
-                      card={ace}
+                      card={card}
                       className="h-full w-full shadow-[0_20px_50px_rgba(0,0,0,0.65)]"
                     />
                   )}
                 </div>
                 <span className="font-display text-xs tracking-wide text-[#D5C9B4] group-hover:text-[#FAF5E8] transition-colors">
-                  {ace.name}
+                  {resolved.deckType === 'wonderland' && card.isJoker
+                    ? card.jokerVariant === 'harlequin'
+                      ? 'Joker II — The Looking-Glass Clockmaker'
+                      : 'Joker I — The Engraver'
+                    : card.name}
                 </span>
               </button>
             ))}
@@ -255,7 +573,11 @@ export const StudioCardPreview: React.FC<StudioCardPreviewProps> = ({
             {showingBack ? (
               <CardBackArt
                 deckType={resolved.deckType}
-                backId={resolved.kind === 'back' || resolved.kind === 'aces' ? resolved.backId : undefined}
+                backId={
+                  resolved.kind === 'back' || resolved.kind === 'quartet' || resolved.kind === 'pips'
+                    ? resolved.backId
+                    : undefined
+                }
                 ignorePreference
                 alt={resolved.title}
                 className="h-full w-full shadow-[0_24px_60px_rgba(0,0,0,0.68)]"
@@ -272,47 +594,140 @@ export const StudioCardPreview: React.FC<StudioCardPreviewProps> = ({
 
       {/* Bottom: minimal tactile inspection controls */}
       <footer className="flex flex-wrap items-center justify-center gap-3">
-        {resolved.kind === 'aces' && (
+        {resolved.kind === 'quartet' && (
           <div
             role="group"
-            aria-label="Choose Ace"
+            aria-label={`Choose ${resolved.shortRank}`}
             className="inline-flex items-center rounded-lg border border-[#C89B54]/25 bg-[#191511]/90 p-1"
           >
             <button
               type="button"
               onClick={() => {
-                setFocusedAceId(null);
+                setFocusedCardId(null);
                 setFlipped(false);
               }}
               className={`rounded-md px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
-                !focusedAceId
+                !focusedCardId
                   ? 'bg-[#C89B54]/22 text-[#FAF5E8]'
                   : 'text-[#B5AA97] hover:text-[#F5EFE0]'
               }`}
             >
-              All 4 Aces
+              {resolved.groupLabel}
             </button>
-            {resolved.aces.map((ace) => (
+            {resolved.cards.map((card) => (
               <button
-                key={ace.id}
+                key={card.id}
                 type="button"
                 onClick={() => {
-                  setFocusedAceId(ace.id);
+                  setFocusedCardId(card.id);
                   setFlipped(false);
                 }}
                 className={`rounded-md px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
-                  focusedAceId === ace.id
+                  focusedCardId === card.id
                     ? 'bg-[#C89B54]/22 text-[#FAF5E8]'
                     : 'text-[#B5AA97] hover:text-[#F5EFE0]'
                 }`}
               >
-                A{ace.suitSymbol}
+                {resolved.groupKey === 'jokers'
+                  ? card.jokerVariant === 'harlequin'
+                    ? 'Joker II'
+                    : 'Joker I'
+                  : isBarajaDeck(resolved.deckType)
+                  ? `${card.shortRank} ${card.suit}`
+                  : `${resolved.shortRank}${card.suitSymbol}`}
               </button>
             ))}
           </div>
         )}
 
-        {!isQuartetGrid && (
+        {resolved.kind === 'pips' && (
+          <>
+            <div
+              role="group"
+              aria-label="Inspect pip rank"
+              className="inline-flex items-center rounded-lg border border-[#C89B54]/25 bg-[#191511]/90 p-1"
+            >
+              {(isBarajaTarget ? BARAJA_PIP_RANKS : PIP_RANKS).map((rank) => {
+                const isActive = !focusedCardId && pipViewMode === 'rank' && activePipRank === rank;
+                return (
+                  <button
+                    key={rank}
+                    type="button"
+                    onClick={() => {
+                      setFocusedCardId(null);
+                      setFlipped(false);
+                      setPipViewMode('rank');
+                      setSelectedPipRank(rank);
+                    }}
+                    className={`rounded-md px-2.5 py-1.5 text-xs font-medium tabular-nums transition-colors ${
+                      isActive
+                        ? 'bg-[#C89B54]/22 text-[#FAF5E8]'
+                        : 'text-[#B5AA97] hover:text-[#F5EFE0]'
+                    }`}
+                  >
+                    {rank}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div
+              role="group"
+              aria-label="Inspect full suit run"
+              className="inline-flex items-center rounded-lg border border-[#C89B54]/25 bg-[#191511]/90 p-1"
+            >
+              {isBarajaTarget
+                ? BARAJA_PIP_SUITS.map((suit) => {
+                    const isActive = !focusedCardId && pipViewMode === 'suit' && activePipSuit === suit;
+                    return (
+                      <button
+                        key={suit}
+                        type="button"
+                        aria-label={`All ${suit} 2–9`}
+                        onClick={() => {
+                          setFocusedCardId(null);
+                          setFlipped(false);
+                          setPipViewMode('suit');
+                          setSelectedPipSuit(suit);
+                        }}
+                        className={`rounded-md px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
+                          isActive
+                            ? 'bg-[#C89B54]/22 text-[#FAF5E8]'
+                            : 'text-[#B5AA97] hover:text-[#F5EFE0]'
+                        }`}
+                      >
+                        {suit} 2–9
+                      </button>
+                    );
+                  })
+                : PIP_SUITS.map(({ suit, symbol }) => {
+                    const isActive = !focusedCardId && pipViewMode === 'suit' && activePipSuit === suit;
+                    return (
+                      <button
+                        key={suit}
+                        type="button"
+                        aria-label={`All ${suit} 2–10`}
+                        onClick={() => {
+                          setFocusedCardId(null);
+                          setFlipped(false);
+                          setPipViewMode('suit');
+                          setSelectedPipSuit(suit);
+                        }}
+                        className={`rounded-md px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
+                          isActive
+                            ? 'bg-[#C89B54]/22 text-[#FAF5E8]'
+                            : 'text-[#B5AA97] hover:text-[#F5EFE0]'
+                        }`}
+                      >
+                        {symbol} 2–10
+                      </button>
+                    );
+                  })}
+            </div>
+          </>
+        )}
+
+        {!isMultiGrid && (
           <div
             role="group"
             aria-label="Preview size"

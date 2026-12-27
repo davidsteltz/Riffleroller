@@ -640,11 +640,16 @@ test('deck acoustic stock profiles differentiate Tarot heavy rag, Euchre brisk l
   assert.ok(spanish.thumpGainMult > euchre.thumpGainMult, 'Spanish card stock should have slightly heavier body than Euchre');
 });
 
-test('Adirondack · Standard 52 builds 52 monochrome cards, resolves native back, lore, and Braille cleanly', async () => {
+test('Adirondack · Euchre 24 builds 24 linocut cards (9-A), red/dark suit tones, native back, lore, and Braille cleanly', async () => {
   const adk = createDeck('adirondack');
-  assert.equal(adk.length, 52);
-  assert.equal(new Set(adk.map((c) => c.id)).size, 52);
-  assert.ok(adk.every((c) => c.deckType === 'adirondack' && c.colorTone === 'dark'));
+  assert.equal(adk.length, 24);
+  assert.equal(new Set(adk.map((c) => c.id)).size, 24);
+  assert.ok(adk.every((c) => c.deckType === 'adirondack'));
+  assert.ok(adk.filter((c) => c.suit === 'Hearts' || c.suit === 'Diamonds').every((c) => c.colorTone === 'red'));
+  assert.ok(adk.filter((c) => c.suit === 'Spades' || c.suit === 'Clubs').every((c) => c.colorTone === 'dark'));
+
+  const ranks = new Set(adk.map((c) => c.shortRank));
+  assert.deepEqual(ranks, new Set(['9', '10', 'J', 'Q', 'K', 'A']));
 
   const suits = new Set(adk.map((c) => c.suit));
   assert.deepEqual(suits, new Set(['Spades', 'Hearts', 'Clubs', 'Diamonds']));
@@ -714,22 +719,27 @@ test('Thousand Islands · Standard 52 builds 52 river-atlas cards, indigo/red su
   assert.equal(/[\u2800-\u28FF]/.test(label), false);
 });
 
-test('Tarija · Standard 52 builds 52 Chapaco & Andean cards, indigo/red suit tones, native back, lore, and Braille cleanly', async () => {
+test('Tarija · Baraja 48 is publicly released and builds 48 Chapaco & Andean Baraja cards, native back, lore, and Braille cleanly', async () => {
+  const { isInDevelopmentDeck, PUBLIC_DECK_DEFINITIONS } = await import('./decks');
+  assert.equal(isInDevelopmentDeck('tarija'), false);
+  assert.equal(PUBLIC_DECK_DEFINITIONS.some((d) => d.id === 'tarija'), true);
+
   const tarija = createDeck('tarija');
-  assert.equal(tarija.length, 52);
-  assert.equal(new Set(tarija.map((c) => c.id)).size, 52);
+  assert.equal(tarija.length, 48);
+  assert.equal(new Set(tarija.map((c) => c.id)).size, 48);
   assert.ok(tarija.every((c) => c.deckType === 'tarija'));
 
-  const redCards = tarija.filter((c) => c.suit === 'Hearts' || c.suit === 'Diamonds');
-  const indigoCards = tarija.filter((c) => c.suit === 'Spades' || c.suit === 'Clubs');
-  assert.equal(redCards.length, 26);
-  assert.equal(indigoCards.length, 26);
-  assert.ok(redCards.every((c) => c.colorTone === 'red'));
-  assert.ok(indigoCards.every((c) => c.colorTone === 'indigo'));
+  const suits = new Set(tarija.map((c) => c.suit));
+  assert.deepEqual(suits, new Set(['Oros', 'Copas', 'Espadas', 'Bastos']));
+  assert.equal(tarija.find((c) => c.id === 'tar-oros-1')?.name, 'As de Oros');
+  assert.equal(tarija.find((c) => c.id === 'tar-copas-1')?.name, 'As de Copas');
+  assert.equal(tarija.find((c) => c.id === 'tar-espadas-1')?.name, 'As de Espadas');
+  assert.equal(tarija.find((c) => c.id === 'tar-bastos-1')?.name, 'As de Bastos');
 
-  const { DECK_DEFAULT_CARD_BACKS, isValidCardBackId } = await import('./cardBacks');
+  const { DECK_DEFAULT_CARD_BACKS, isValidCardBackId, STANDARD_CARD_BACK_LIST } = await import('./cardBacks');
   assert.equal(DECK_DEFAULT_CARD_BACKS.tarija, 'tarija');
   assert.equal(isValidCardBackId('tarija'), true);
+  assert.equal(STANDARD_CARD_BACK_LIST.some((b) => b.id === 'tarija'), true);
 
   const { DECK_LORE_META, getBackLore, getCardLore } = await import('../data/lore');
   assert.ok(DECK_LORE_META.tarija);
@@ -737,19 +747,18 @@ test('Tarija · Standard 52 builds 52 Chapaco & Andean cards, indigo/red suit to
   assert.equal(getCardLore('joker-tarija-1')?.character, 'El Diablo Chapaco · Carnaval Mask');
   assert.equal(getCardLore('joker-tarija-2')?.character, 'La Alpaca T’ika · Tassel Bearer');
 
-  const featuredCards = tarija.filter((c) => c.shortRank === 'A' || c.numericValue >= 11);
+  const featuredCards = tarija.filter((c) => c.numericValue === 1 || c.numericValue >= 10);
   assert.equal(featuredCards.length, 16);
   for (const card of featuredCards) {
     assert.ok(getCardLore(card.id), `Missing bespoke lore for ${card.id}`);
   }
 
   const { encodeCardBrailleCells, formatCardAriaLabel } = await import('./brailleAccessibility');
-  const queenHearts = tarija.find((c) => c.id === 'tar-hearts-q')!;
-  const braille = encodeCardBrailleCells(queenHearts);
-  assert.equal(braille.cells.length, 2);
-  assert.equal(braille.code.toLowerCase(), 'qh');
-  const label = formatCardAriaLabel({ card: queenHearts, faceUp: true });
-  assert.equal(label, 'Q♥');
+  const reyCopas = tarija.find((c) => c.id === 'tar-copas-12')!;
+  const braille = encodeCardBrailleCells(reyCopas);
+  assert.equal(braille.code.toLowerCase(), '12c');
+  const label = formatCardAriaLabel({ card: reyCopas, faceUp: true });
+  assert.equal(label, '12 Copas');
   assert.equal(/[\u2800-\u28FF]/.test(label), false);
 });
 

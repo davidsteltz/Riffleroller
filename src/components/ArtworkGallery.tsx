@@ -1176,29 +1176,29 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         findAdk('Hearts', 'A'),
         findAdk('Clubs', 'A'),
         findAdk('Diamonds', 'A'),
-        findAdk('Hearts', '8'),
+        findAdk('Spades', '9'),
         findAdk('Diamonds', '9'),
       ].map((card): ExhibitionItem => ({
         kind: 'card',
         id: card.id,
         card,
-        sectionLabel: 'Adirondack · Standard 52 · Monochrome',
+        sectionLabel: 'Adirondack · Euchre 24 · Linocut & Brick-Crimson',
         caption:
           card.shortRank === 'A'
             ? card.suit === 'Hearts' || card.suit === 'Diamonds'
-              ? 'Hollow double-ruled charcoal Ace'
-              : 'Solid filled charcoal Ace'
-            : 'Hollow crosshatched pip study',
+              ? 'Brick-crimson woodcut Ace'
+              : 'Charcoal linocut Ace'
+            : 'Euchre pip study',
         note:
           card.id === 'adk-spades-a'
-            ? 'Solid velvet-lampblack spade framing Wawôbadenik’s snow-heavy white pines and swirling stippled snowfall.'
+            ? 'Charcoal-linocut pine-and-birch crest Spade framed by crossed canoe paddles, packbasket lattice, and a High Peaks silhouette.'
             : card.id === 'adk-hearts-a'
-            ? 'Hollow double-ruled crosshatched heart enclosing a common loon at dawn on rippled cold lake water.'
+            ? 'Brick-crimson carved woodblock Heart framed by curled birch-bark bands, balsam pinecones, and fine radiating pen hatching.'
             : card.id === 'adk-clubs-a'
-            ? 'Solid lampblack club etched internally with white birch-bark lenticels, hemlock bark fissures, and fiddlehead ferns.'
+            ? 'Sculpted pine-needle boughs and three hatched pinecones rising from a woven snowshoe-lattice base.'
             : card.id === 'adk-diamonds-a'
-            ? 'Hollow double-ruled crosshatched diamond pierced by a leaping brook trout amid frost crystals.'
-            : 'Open crosshatched Hearts & Diamonds contrast clearly against solid charcoal Spades & Clubs for pure monochrome readability.',
+            ? 'Brick-crimson woodcut Diamond nested inside an antique brass & charcoal surveyor compass-rose bezel over lake ripples.'
+            : 'Charcoal Spades & Clubs paired with muted Adirondack brick-crimson Hearts & Diamonds on birch-cream cardstock.',
         ...withLore(card),
       })),
     ];
@@ -1211,8 +1211,8 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
           kind: 'card',
           id: card.id,
           card,
-          sectionLabel: `Adirondack · Standard 52 · ${suit} Court`,
-          caption: `${card.suit} Court · Monochrome charcoal`,
+          sectionLabel: `Adirondack · Euchre 24 · ${suit} Court`,
+          caption: `${card.suit} Court · Linocut & brick-crimson`,
           note: `Bespoke charcoal & dry-brush India ink plate for ${getCardLore(card.id)?.character ?? card.name}.`,
           ...withLore(card),
         })),
@@ -1226,17 +1226,17 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
           kind: 'card',
           id: card.id,
           card,
-          sectionLabel: `Adirondack · Standard 52 · ${suit}`,
+          sectionLabel: `Adirondack · Euchre 24 · ${suit}`,
           caption:
             card.numericValue >= 11
               ? `${suit} Court`
               : card.suit === 'Hearts' || card.suit === 'Diamonds'
-              ? 'Hollow open-ink pip plate'
-              : 'Solid charcoal pip plate',
+              ? 'Brick-crimson woodcut pip plate'
+              : 'Charcoal linocut pip plate',
           note:
             card.numericValue >= 11
-              ? `Monochrome woodcut portrait of ${getCardLore(card.id)?.character ?? card.name}.`
-              : 'Struck in deep lampblack ink over birch-bark lenticel and mountain-ridge watermarks.',
+              ? `Linocut portrait of ${getCardLore(card.id)?.character ?? card.name}.`
+              : 'Struck in deep charcoal ink and Adirondack barn-red over birch-cream cotton-rag cardstock.',
           ...withLore(card),
         })),
     }));
@@ -1391,49 +1391,48 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
 
     const tarijaBack =
       backs.find((b) => b.kind === 'back' && b.backId === 'tarija') ?? backs[0];
+    const tarijaBarajaSuits = ['Oros', 'Copas', 'Espadas', 'Bastos'] as const;
     const tarijaSpotlight: ExhibitionItem[] = [
       tarijaBack,
       ...[
-        findTar('Spades', 'A'),
-        findTar('Hearts', 'A'),
-        findTar('Clubs', 'A'),
-        findTar('Diamonds', 'A'),
-        findTar('Hearts', '7'),
-        findTar('Diamonds', '9'),
+        findTar('Oros', '1'),
+        findTar('Copas', '1'),
+        findTar('Espadas', '1'),
+        findTar('Bastos', '1'),
+        findTar('Copas', '7'),
+        findTar('Oros', '9'),
       ].map((card): ExhibitionItem => ({
         kind: 'card',
         id: card.id,
         card,
-        sectionLabel: 'Tarija · Standard 52 · Andean Textile',
+        sectionLabel: 'Tarija · Baraja 48 · Andean Textile',
         caption:
-          card.shortRank === 'A'
-            ? card.suit === 'Hearts' || card.suit === 'Diamonds'
-              ? 'Cochineal & terracotta Andean Ace'
-              : 'Indigo & cactus-moss Andean Ace'
+          card.shortRank === '1'
+            ? `Artisanal Bolivian ${card.name}`
             : 'Aguayo loom-trim pip study',
         note:
-          card.id === 'tar-spades-a'
-            ? 'Mount Illimani’s three glaciated Cordillera Real summits framed beneath a soaring Andean condor and stepped indigo-charcoal spade.'
-            : card.id === 'tar-hearts-a'
-            ? 'Cochineal-crimson heart uniting a feathered Chuncho of San Roque headdress, curving Chapaco erke horn, and braided comadres basket.'
-            : card.id === 'tar-clubs-a'
-            ? 'High-altitude Tarija vineyard terraces, rosy lapacho blossoms, and a wool-laden pushka drop spindle anchored in cactus-moss trefoil ink.'
-            : card.id === 'tar-diamonds-a'
-            ? 'Golden marigold Inti sun-medallion and stepped Southern Cross chakana woven inside a terracotta-and-cochineal toqapu diamond.'
-            : 'Indigo-and-moss Spades and Clubs pair crisply against cochineal-and-terracotta Hearts and Diamonds over woven wool tooth and aguayo banding.',
+          card.id === 'tar-oros-1'
+            ? 'Hammered antique-brass Andean Inti sunburst coin encircled by stitched saddle-leather, four Bolivian cabochons, and embroidered golden condor rays.'
+            : card.id === 'tar-copas-1'
+            ? 'Colonial hammered-silver and brass ceremonial goblet draped with embroidered Tarija valley grapevines and magenta aguayo streamers atop a woven chakana base.'
+            : card.id === 'tar-espadas-1'
+            ? 'Upright forged-steel broadsword with engraved brass guard and saddle-leather hilt framed by snow-capped Cordillera peaks, soaring condors, and woven wool banners.'
+            : card.id === 'tar-bastos-1'
+            ? 'Carved Andean highland hardwood staff sprouting emerald valley leaves, crimson t’ika wool tassels, and wildflowers rising from a saddle-leather chakana medallion.'
+            : 'High-contrast antique gold, cochineal crimson, deep indigo, and valley emerald Baraja pips paired with woven Bolivian aguayo borders.',
         ...withLore(card),
       })),
     ];
 
-    const tarijaCourtsBySuit = frenchSuits.map((suit) => ({
+    const tarijaCourtsBySuit = tarijaBarajaSuits.map((suit) => ({
       suit,
       items: tarija
-        .filter((c) => c.suit === suit && c.numericValue >= 11)
+        .filter((c) => c.suit === suit && c.numericValue >= 10)
         .map((card): ExhibitionItem => ({
           kind: 'card',
           id: card.id,
           card,
-          sectionLabel: `Tarija · Standard 52 · ${suit} Court`,
+          sectionLabel: `Tarija · Baraja 48 · ${suit} Court`,
           caption: `${card.suit} Court · Bolivian Andes & Tarija`,
           note: `Woven-textile & woodcut court plate for ${getCardLore(card.id)?.character ?? card.name}.`,
           ...withLore(card),
@@ -3455,7 +3454,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                 <div key={group.suit} className="border-t border-[#FAF5E8]/12 pt-5">
                   <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2.5">
-                      <span className="inline-flex h-6 w-6 items-center justify-center rounded-[4px] bg-[#F5EFE1] p-0.5 shrink-0">
+                      <span className="inline-flex h-6 w-6 items-center justify-center rounded-[4px] bg-[#F3E8D0] p-0.5 shrink-0">
                         <TarijaSuitGlyph suit={group.suit} className="h-4.5 w-4.5" />
                       </span>
                       <h4 className="font-display text-base font-medium text-[#F5EFE2]">
@@ -3467,13 +3466,13 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                       </h4>
                     </div>
                     <span className="font-mono text-[11px] text-[#A9A091] shrink-0">
-                      {group.suit === 'Hearts'
-                        ? 'Cochineal crimson · J · Q · K'
-                        : group.suit === 'Diamonds'
-                        ? 'Saffron-terracotta · J · Q · K'
-                        : group.suit === 'Clubs'
-                        ? 'Cactus moss & ink · J · Q · K'
-                        : 'Deep Andean indigo · J · Q · K'}
+                      {group.suit === 'Oros'
+                        ? 'Antique Inti gold · 10 · 11 · 12'
+                        : group.suit === 'Copas'
+                        ? 'Cochineal crimson · 10 · 11 · 12'
+                        : group.suit === 'Espadas'
+                        ? 'Deep Andean indigo · 10 · 11 · 12'
+                        : 'Highland emerald · 10 · 11 · 12'}
                     </span>
                   </div>
                   <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 sm:gap-4">
@@ -3482,7 +3481,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                         <GalleryCardTile
                           item={item}
                           onInspect={(it) => openInspect(it)}
-                          title={item.kind === 'card' ? item.card.name.replace(` of ${group.suit}`, '') : ''}
+                          title={item.kind === 'card' ? item.card.name.replace(` de ${group.suit}`, '') : ''}
                           subtitle={item.kind === 'card' ? item.character : undefined}
                           inspectLabel={
                             item.kind === 'card'

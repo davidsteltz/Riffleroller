@@ -45,10 +45,10 @@ export const DECK_LORE_META: Record<
   tarija: {
     cycleTitle: 'La Chura Tarija · Aguayo & Cordillera',
     suitSubtitles: {
-      Spades: 'High Peaks & Camelids',
-      Hearts: 'Tarija Festivals & Music',
-      Clubs: 'Valley Harvest & Flora',
-      Diamonds: 'Sun, Stars & Silver',
+      Oros: 'Inti Sun, Coins & Silver',
+      Copas: 'Tarija Vineyards & Festivals',
+      Espadas: 'High Peaks & Condors',
+      Bastos: 'Valley Harvest & Highland Flora',
     },
   },
   'la-tigra': {
@@ -595,12 +595,12 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
   },
   'adk-spades-k': {
     character: 'Ohkwá:ri (Black Bear)',
-    lore: 'Kanien’kehá:ka word Ohkwá:ri honors the Bear Clan. Eastern black bears range from hemlock hollows up into krummholz alpine spruce, retiring beneath root-tangles when the first hard squall seals the pass.',
+    lore: 'Kanien’kehá:ka word Ohkwá:ri honors the Bear Clan. Framed by crossed ash canoe paddles, packbasket weave, and a carved spruce-and-birch collar ruff, eastern black bears roam hemlock hollows and high passes.',
   },
 
   // Hearts — Lakes, Hearth & Wildlife
   'adk-hearts-a': {
-    lore: 'A hollow, double-ruled heart holding a common loon at dawn. On quiet lakes south of Pitawbagw (Western Abenaki: “the waters between”—Lake Champlain), loon calls carry straight across black glass water.',
+    lore: 'A brick-crimson woodblock heart framed by curled birch-bark scrolls and balsam pinecones—evoking loon calls echoing across quiet lakes at dusk.',
   },
   'adk-hearts-j': {
     character: 'Mitchell Sabattis (1821–1906)',
@@ -611,13 +611,13 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
     lore: 'Built open-fronted against wind and rain, rough-bark Adirondack lean-tos keep the evening lantern light pressed tight against warm cream paper while twilight hemlock ridges fall pure charcoal.',
   },
   'adk-hearts-k': {
-    character: 'Stag of Pitawbagw',
-    lore: 'Before summer boats stir the cedar coves, white-tailed bucks wade knee-deep along the northern shore of Pitawbagw (“the waters between” Abenaki and Kanien’kehá:ka homelands).',
+    character: 'Common Loon of Pitawbagw',
+    lore: 'Checkered black-and-white plumage and a sharp crimson eye mark the common loon drifting across Pitawbagw (“the waters between” Abenaki and Kanien’kehá:ka homelands), framed by curled birch scrolls and balsam cones.',
   },
 
   // Clubs — Timber & Birch
   'adk-clubs-a': {
-    lore: 'Paper birch lenticels cut directly across solid lampblack ink. Its peeling outer bark lit trails, lined vessels, and served as winter kindling across both Haudenosaunee and Algonquian country.',
+    lore: 'Sculpted white-pine needle boughs and three crosshatched pinecones rise from a woven rawhide snowshoe base in deep charcoal linocut.',
   },
   'adk-clubs-j': {
     character: 'Beaver of Sacandaga',
@@ -628,13 +628,13 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
     lore: 'Northeastern Haudenosaunee and Abenaki basketmakers pound felled black-ash logs along annual growth rings to peel ribbon-thin splints—a living craft tied directly to healthy shaded wetlands and birch-lined woods.',
   },
   'adk-clubs-k': {
-    character: 'Barred Owl of Hemlock Hollow',
-    lore: 'Perched motionless above shelf fungi and tangled roots, Strix varia marks old-growth hemlock ravines. Concentric woodcut feather rings echo the horizontal grain of the birches behind it.',
+    character: 'Great Horned Owl of Timber Hollow',
+    lore: 'Solemn ear tufts and densely crosshatched winter plumage anchor old-growth pine ravines, framed tightly inside sweeping pine-needle boughs, hanging cones, and woven snowshoe latticework.',
   },
 
   // Diamonds — Rivers, Ice & Angling
   'adk-diamonds-a': {
-    lore: 'Native Adirondack brook trout (Salvelinus fontinalis) hold cold, oxygen-rich headwaters feeding rivers like Saranac (Western Abenaki: zalônák:tégw, “staghorn sumac cone river”; Kanien’kehá:ka: Tsi ietsénhtha, “where one scoops water”).',
+    lore: 'A brick-crimson carved diamond set inside a surveyor’s antique-brass compass bezel above Saranac lake ripples and delicate spruce tips.',
   },
   'adk-diamonds-j': {
     character: 'Fly-Tier of the Ausable',
@@ -645,8 +645,8 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
     lore: 'Where river mist lifts past rounded glacial boulders, great blue herons stalk shallow gravel bars beneath the northern watershed bordering Ahkwesáhsne.',
   },
   'adk-diamonds-k': {
-    character: 'Surveyor of Kayaderosseras',
-    lore: 'Kayaderosseras derives from Kanien’kehá:ka roots meaning “country of the lake of the crooked stream.” Armed with pocket compass and hemlock staff, 19th-century winter surveyors walked frozen meanders under hanging ice.',
+    character: 'Bald Eagle of the High Peaks',
+    lore: 'Crisply layered wing feathers crest a brass surveyor’s compass-rose arc and jagged High Peaks ridge, keeping watch over ice-bound lakes and open river bends.',
   },
 
   // ── Thousand Islands · Standard 52 (Freshwater River-Atlas Lithograph) ───
@@ -728,7 +728,7 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
     lore: 'Where the great lake narrows past Wolfe Island’s shoals, he commands mahogany launches and braided ferry hawsers—charting every fresh river bend by brass compass and lead line.',
   },
 
-  // ── Tarija · Standard 52 (Bolivian Andes & Chapaco Textile Edition) ───────
+  // ── Tarija · Baraja 48 (Bolivian Andes & Chapaco Textile Edition) ─────────
   // Honoring southern-valley La Chura Tarija alongside the high Cordillera Real
   'joker-tarija-1': {
     character: 'El Diablo Chapaco · Carnaval Mask',
@@ -739,72 +739,72 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
     lore: 'Across the high Bolivian Altiplano, herders adorn prized llamas and alpacas with hand-dyed cochineal and saffron wool ear-tassels (t’ika)—celebrating kinship between herd, mountain, and weaver.',
   },
 
-  // Spades — High Peaks & Camelids (Cordillera Real & Altiplano)
-  'tar-spades-a': {
-    lore: 'Mount Illimani’s three snow-crowned peaks rise 6,438 meters above the Cordillera Real while an Andean condor glides on cold thermals above stepped loom borders and stone apacheta cairns.',
+  // Oros — Inti Sun, Coins & Silver (Andean Sky & Craft)
+  'tar-oros-1': {
+    lore: 'A hammered antique-brass Andean Inti sunburst medallion sits encircled by stitched saddle-leather, four matched Bolivian cabochons (lapis, turquoise, crimson, amber), and embroidered golden mountain-condor rays.',
   },
-  'tar-spades-j': {
-    character: 'Tupac Mamani · Altiplano Camelid Herder',
-    lore: 'Leading llamas and alpacas adorned with bright cochineal and marigold ear-tassels (t’ika), he lays a smooth stone upon each high-pass apacheta cairn before the evening frost settles.',
+  'tar-oros-10': {
+    character: 'Inti Huanca · Silversmith of the Topo',
+    lore: 'By the steady amber flame of a carved clay lamp, he hammers crescent silver topo shawl pins and punches fine solar stars into bright highland metal.',
   },
-  'tar-spades-q': {
-    character: 'Killa Quispe · Master Aguayo Weaver',
-    lore: 'Counting warp threads in natural indigo, cochineal, and moss dye on her backstrap loom, she weaves stepped mountain ridges and camelid trails into heirloom wool cloth.',
+  'tar-oros-11': {
+    character: 'Nayra Choque · Keeper of the Toqapu Loom',
+    lore: 'Tracing centuries-old stepped geometric toqapu squares, she translates terraced mountain shadows and solstice bearings into tightly woven crimson-and-saffron borders.',
   },
-  'tar-spades-k': {
-    character: 'Anselmo Condori · Guide of Illimani',
-    lore: 'With braided wool rope and weathered cedar staff, he reads every cloud veil crossing Illimani’s three glaciers and knows where granite scree turns to wind-carved snow.',
+  'tar-oros-12': {
+    character: 'Pachakuti Apaza · Watcher of the Southern Cross',
+    lore: 'From terraced highland ridges beneath crystalline winter skies, he charts the turning of the Southern Cross (Chakana) to mark planting seasons and frost.',
   },
 
-  // Hearts — Tarija Festivals & Music (La Chura Tarija)
-  'tar-hearts-a': {
-    lore: 'The feathered turbante headdress of Tarija’s Chunchos of San Roque rises above sweeping curved erke horns, comadres florals, and woven festival ribbons in cochineal and saffron.',
+  // Copas — Tarija Vineyards & Festivals (La Chura Tarija)
+  'tar-copas-1': {
+    lore: 'A colonial hammered-silver and antique-brass ceremonial goblet draped in embroidered Tarija valley grape vines, deep-plum clusters, and magenta aguayo streamers rises from a woven stepped chakana pedestal.',
   },
-  'tar-hearts-j': {
+  'tar-copas-10': {
     character: 'Mateo Aramayo · Chuncho of San Roque',
     lore: 'Dancing in Tarija’s Fiesta Grande de San Roque, he wears a tall feathered headdress and braided streamers, marking every step with wooden clapper and sweet caña flute.',
   },
-  'tar-hearts-q': {
+  'tar-copas-11': {
     character: 'Valeria Castellanos · Comadre of Carnaval Chapaco',
     lore: 'In embroidered shawl and tilted chapaca hat, she carries a ribboned comadres basket brimming with peaches, sweet basil, and valley blooms through Tarija’s sun-warmed plazas.',
   },
-  'tar-hearts-k': {
+  'tar-copas-12': {
     character: 'Don Lisandro Vaca · Master of Erke & Caja',
     lore: 'Balancing a sweeping cow-horn-and-cane erke across his shoulder while keeping steady pulse on the hide caja hand drum, he calls the entire Guadalquivir valley into Carnaval song.',
   },
 
-  // Clubs — Valley Harvest & Flora (Tarija Vineyards & Highlands)
-  'tar-clubs-a': {
-    lore: 'High-altitude Tarija grapevines and rosy lapacho blossoms twine around a carved cedar drop-spindle (pushka) wound with natural-dyed cochineal, marigold, and deep indigo yarn skeins.',
+  // Espadas — High Peaks & Condors (Cordillera Real & Altiplano)
+  'tar-espadas-1': {
+    lore: 'An upright forged-steel colonial and Andean broadsword with engraved brass guard and saddle-leather hilt rises between needle-felted snow-capped Cordillera peaks, soaring embroidered condors, and woven wool banners.',
   },
-  'tar-clubs-j': {
+  'tar-espadas-10': {
+    character: 'Tupac Mamani · Altiplano Camelid Herder',
+    lore: 'Leading llamas and alpacas adorned with bright cochineal and marigold ear-tassels (t’ika), he lays a smooth stone upon each high-pass apacheta cairn before the evening frost settles.',
+  },
+  'tar-espadas-11': {
+    character: 'Killa Quispe · Master Aguayo Weaver',
+    lore: 'Counting warp threads in natural indigo, cochineal, and moss dye on her backstrap loom, she weaves stepped mountain ridges and camelid trails into heirloom wool cloth.',
+  },
+  'tar-espadas-12': {
+    character: 'Anselmo Condori · Guide of Illimani',
+    lore: 'With braided wool rope and weathered cedar staff, he reads every cloud veil crossing Illimani’s three glaciers and knows where granite scree turns to wind-carved snow.',
+  },
+
+  // Bastos — Valley Harvest & Highland Flora (Tarija Vineyards & Highlands)
+  'tar-bastos-1': {
+    lore: 'A carved Andean highland hardwood staff bound in hammered brass bands sprouts emerald valley leaves, crimson t’ika wool tassels, and stitched highland wildflowers above a saddle-leather chakana medallion.',
+  },
+  'tar-bastos-10': {
     character: 'Sebastián Orozco · Vineyard Cooper of Uriondo',
     lore: 'Tending sunlit rows of high-altitude Moscatel vines in the Tarija valley above 1,800 meters, he seals terracotta tinajas at dusk while cool mountain air settles across the arbors.',
   },
-  'tar-clubs-q': {
+  'tar-bastos-11': {
     character: 'Rosario Lema · Spinner of Lapacho Valley',
     lore: 'Beneath spring canopies of rosy lapacho blossoms and blooming valley cacti, she twirls raw alpaca fleece on a carved wooden pushka into fine, even warp thread.',
   },
-  'tar-clubs-k': {
+  'tar-bastos-12': {
     character: 'Don Evaristo Méndez · Keeper of the Golden Maize',
     lore: 'Beside weathered adobe arches and stacked terracotta vessels in San Lorenzo, he braids golden valley maize and sorts natural-dyed skeins cured in mountain sunlight.',
-  },
-
-  // Diamonds — Sun, Stars & Silver (Andean Sky & Craft)
-  'tar-diamonds-a': {
-    lore: 'A radiant Andean sun (Inti) and the Southern Cross starfield (Chakana) shine at the heart of cochineal-and-indigo aguayo diamond geometry framed by hammered silver topo pins.',
-  },
-  'tar-diamonds-j': {
-    character: 'Inti Huanca · Silversmith of the Topo',
-    lore: 'By the steady amber flame of a carved clay lamp, he hammers crescent silver topo shawl pins and punches fine solar stars into bright highland metal.',
-  },
-  'tar-diamonds-q': {
-    character: 'Nayra Choque · Keeper of the Toqapu Loom',
-    lore: 'Tracing centuries-old stepped geometric toqapu squares, she translates terraced mountain shadows and solstice bearings into tightly woven crimson-and-saffron borders.',
-  },
-  'tar-diamonds-k': {
-    character: 'Pachakuti Apaza · Watcher of the Southern Cross',
-    lore: 'From terraced highland ridges beneath crystalline winter skies, he charts the turning of the Southern Cross (Chakana) to mark planting seasons and frost.',
   },
 
   // ── La Tigra · Standard 52 (Honduran Cloud-Forest & Hardwood Lithograph) ─

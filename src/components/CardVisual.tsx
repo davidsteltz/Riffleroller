@@ -84,22 +84,23 @@ import { ThothEsotericGlyph, ThothIllustration, ThothSuitGlyph } from './ThothAr
 import { CourtPortraitFrame } from './CourtPortraitFrame';
 import { EuchreAceEmblem, SpanishAceEmblem } from './AceWoodblockEmblems';
 import { useImageLoading } from './ImageLoadingContext';
-import adkAceSpadesArt from '../assets/images/adk_ace_spades.jpg';
-import adkAceHeartsArt from '../assets/images/adk_ace_hearts.jpg';
-import adkAceClubsArt from '../assets/images/adk_ace_clubs.jpg';
-import adkAceDiamondsArt from '../assets/images/adk_ace_diamonds.jpg';
+import adkAceSpadesArt from '../assets/images/adk_euchre_ace_spades_1798346051134.jpg';
+import adkAceHeartsArt from '../assets/images/adk_euchre_ace_hearts_1798346051954.jpg';
+import adkAceClubsArt from '../assets/images/adk_euchre_ace_clubs_1798346053434.jpg';
+import adkAceDiamondsArt from '../assets/images/adk_euchre_ace_diamonds_1798346053175.jpg';
 import adkJackSpadesArt from '../assets/images/adk_jack_spades.jpg';
-import adkQueenSpadesArt from '../assets/images/adk_queen_spades.jpg';
-import adkKingSpadesArt from '../assets/images/adk_king_spades.jpg';
+import adkQueenSpadesArt from '../assets/images/adk_euchre_queen_spades_1798347198221.jpg';
+import adkKingSpadesArt from '../assets/images/adk_euchre_king_spades_v2_1798346882197.jpg';
 import adkJackHeartsArt from '../assets/images/adk_jack_hearts.jpg';
-import adkQueenHeartsArt from '../assets/images/adk_queen_hearts.jpg';
-import adkKingHeartsArt from '../assets/images/adk_king_hearts.jpg';
+import adkQueenHeartsArt from '../assets/images/adk_euchre_queen_hearts_1798347499974.jpg';
+import adkKingHeartsArt from '../assets/images/adk_euchre_king_hearts_v3_1798346882248.jpg';
 import adkJackClubsArt from '../assets/images/adk_jack_clubs.jpg';
-import adkQueenClubsArt from '../assets/images/adk_queen_clubs.jpg';
-import adkKingClubsArt from '../assets/images/adk_king_clubs.jpg';
+import adkQueenClubsArt from '../assets/images/adk_euchre_queen_clubs_1798347200194.jpg';
+import adkKingClubsArt from '../assets/images/adk_euchre_king_clubs_v2_1798346900000.jpg';
 import adkJackDiamondsArt from '../assets/images/adk_jack_diamonds.jpg';
 import adkQueenDiamondsArt from '../assets/images/adk_queen_diamonds.jpg';
-import adkKingDiamondsArt from '../assets/images/adk_king_diamonds.jpg';
+import adkKingDiamondsArt from '../assets/images/adk_euchre_king_diamonds_v2_1798346882253.jpg';
+import { AdirondackQueenPlateSvg } from './AdirondackQueenPlatesSvg';
 import adkJokerGrandArt from '../assets/images/adk_joker_grand.jpg';
 import adkJokerHarlequinArt from '../assets/images/adk_joker_harlequin.jpg';
 import tiAceSpadesArt from '../assets/images/ti_ace_spades.jpg';
@@ -111,6 +112,36 @@ import wndAceSpadesArt from '../assets/images/wnd_ace_spades_1798341329136.jpg';
 import wndAceHeartsArt from '../assets/images/wnd_ace_hearts_1798341330868.jpg';
 import wndAceClubsArt from '../assets/images/wnd_ace_clubs_1798341334252.jpg';
 import wndAceDiamondsArt from '../assets/images/wnd_ace_diamonds_1798341334609.jpg';
+import wndKingSpadesArt from '../assets/images/wnd_king_spades_1798341741015.jpg';
+import wndKingHeartsArt from '../assets/images/wnd_king_hearts_1798341743942.jpg';
+import wndKingClubsArt from '../assets/images/wnd_king_clubs_1798341752499.jpg';
+import wndKingDiamondsArt from '../assets/images/wnd_king_diamonds_v2_1798342404487.jpg';
+import wndQueenSpadesArt from '../assets/images/wnd_queen_spades_1798342618665.jpg';
+import wndQueenHeartsArt from '../assets/images/wnd_queen_hearts_1798342621088.jpg';
+import wndQueenClubsArt from '../assets/images/wnd_queen_clubs_1798342620833.jpg';
+import wndQueenDiamondsArt from '../assets/images/wnd_queen_diamonds_1798342622204.jpg';
+import wndJackSpadesArt from '../assets/images/wnd_jack_spades_1798342868343.jpg';
+import wndJackHeartsArt from '../assets/images/wnd_jack_hearts_1798342871432.jpg';
+import wndJackClubsArt from '../assets/images/wnd_jack_clubs_1798342872932.jpg';
+import wndJackDiamondsArt from '../assets/images/wnd_jack_diamonds_1798342872576.jpg';
+import wndJokerEngraverArt from '../assets/images/wnd_joker_engraver_1798343085969.jpg';
+import wndJokerClockmakerArt from '../assets/images/wnd_joker_clockmaker_1798343085990.jpg';
+import tarAceOrosArt from '../assets/images/tar_ace_oros_1798344028902.jpg';
+import tarAceCopasArt from '../assets/images/tar_ace_copas_1798344031643.jpg';
+import tarAceEspadasArt from '../assets/images/tar_ace_espadas_1798344033253.jpg';
+import tarAceBastosArt from '../assets/images/tar_ace_bastos_1798344033903.jpg';
+import tarKingOrosArt from '../assets/images/tar_king_oros_1798344647387.jpg';
+import tarKingCopasArt from '../assets/images/tar_king_copas_1798344648497.jpg';
+import tarKingEspadasArt from '../assets/images/tar_king_espadas_1798344650371.jpg';
+import tarKingBastosArt from '../assets/images/tar_king_bastos_v2_1798344680854.jpg';
+import tarCaballoOrosArt from '../assets/images/tar_caballo_oros_v2_1798345105473.jpg';
+import tarCaballoCopasArt from '../assets/images/tar_caballo_copas_1798345083455.jpg';
+import tarCaballoEspadasArt from '../assets/images/tar_caballo_espadas_v2_1798345105815.jpg';
+import tarCaballoBastosArt from '../assets/images/tar_caballo_bastos_v2_1798345106287.jpg';
+import tarSotaOrosArt from '../assets/images/tar_sota_oros_1798345353047.jpg';
+import tarSotaCopasArt from '../assets/images/tar_sota_copas_1798345354463.jpg';
+import tarSotaEspadasArt from '../assets/images/tar_sota_espadas_1798345356339.jpg';
+import tarSotaBastosArt from '../assets/images/tar_sota_bastos_1798345357493.jpg';
 import {
   ThousandIslandsChartWatermark,
   ThousandIslandsCourtStudySvg,
@@ -122,6 +153,7 @@ import {
   TarijaCourtPlateSvg,
   TarijaJokerPlateSvg,
   TarijaLoomWatermark,
+  TarijaPipFrame,
   TarijaSuitGlyph,
 } from './TarijaArt';
 import {
@@ -131,8 +163,9 @@ import {
   LaTigraJokerPlateSvg,
   LaTigraSuitGlyph,
 } from './LaTigraArt';
+import { WonderlandPipFrame, WonderlandSuitGlyph } from './WonderlandArt';
 
-export { ThousandIslandsSuitGlyph, TarijaSuitGlyph, LaTigraSuitGlyph };
+export { ThousandIslandsSuitGlyph, TarijaSuitGlyph, LaTigraSuitGlyph, WonderlandSuitGlyph };
 
 interface CourtPortraitEntry {
   src: string;
@@ -166,23 +199,23 @@ const FRENCH_COURT_PORTRAITS: Record<string, Record<number, CourtPortraitEntry>>
 const ADIRONDACK_COURT_PORTRAITS: Record<string, Record<number, CourtPortraitEntry>> = {
   Spades: {
     11: { src: adkJackSpadesArt, fitClass: 'object-cover object-top scale-[1.06] contrast-[1.04] grayscale' },
-    12: { src: adkQueenSpadesArt, fitClass: 'object-cover object-top scale-[1.06] contrast-[1.04] grayscale' },
-    13: { src: adkKingSpadesArt, hasBakedFrame: true, fitClass: 'object-cover object-center scale-[1.12] contrast-[1.04] grayscale' },
+    12: { src: adkQueenSpadesArt, fitClass: 'object-cover object-center scale-[1.03] [clip-path:inset(1%_1.2%_1%_1.2%)] contrast-[1.03]' },
+    13: { src: adkKingSpadesArt, fitClass: 'object-cover object-center scale-[1.03] [clip-path:inset(1%_1.2%_1%_1.2%)] contrast-[1.03]' },
   },
   Hearts: {
     11: { src: adkJackHeartsArt, hasBakedFrame: true, fitClass: 'object-cover object-top scale-[1.12] contrast-[1.04] grayscale' },
-    12: { src: adkQueenHeartsArt, hasBakedFrame: true, fitClass: 'object-cover object-center scale-[1.10] contrast-[1.04] grayscale' },
-    13: { src: adkKingHeartsArt, hasBakedFrame: true, fitClass: 'object-cover object-center scale-[1.12] contrast-[1.04] grayscale' },
+    12: { src: adkQueenHeartsArt, fitClass: 'object-cover object-center scale-[1.03] [clip-path:inset(1%_1.2%_1%_1.2%)] contrast-[1.03]' },
+    13: { src: adkKingHeartsArt, fitClass: 'object-cover object-center scale-[1.03] [clip-path:inset(1%_1.2%_1%_1.2%)] contrast-[1.03]' },
   },
   Clubs: {
     11: { src: adkJackClubsArt, hasBakedFrame: true, fitClass: 'object-cover object-center scale-[1.10] contrast-[1.04] grayscale' },
-    12: { src: adkQueenClubsArt, hasBakedFrame: true, fitClass: 'object-cover object-top scale-[1.12] contrast-[1.04] grayscale' },
-    13: { src: adkKingClubsArt, hasBakedFrame: true, fitClass: 'object-cover object-center scale-[1.12] contrast-[1.04] grayscale' },
+    12: { src: adkQueenClubsArt, fitClass: 'object-cover object-center scale-[1.03] [clip-path:inset(1%_1.2%_1%_1.2%)] contrast-[1.03]' },
+    13: { src: adkKingClubsArt, fitClass: 'object-cover object-center scale-[1.03] [clip-path:inset(1%_1.2%_1%_1.2%)] contrast-[1.03]' },
   },
   Diamonds: {
     11: { src: adkJackDiamondsArt, hasBakedFrame: true, fitClass: 'object-cover object-top scale-[1.12] contrast-[1.04] grayscale' },
     12: { src: adkQueenDiamondsArt, hasBakedFrame: true, fitClass: 'object-cover object-top scale-[1.08] contrast-[1.04] grayscale' },
-    13: { src: adkKingDiamondsArt, hasBakedFrame: true, fitClass: 'object-cover object-top scale-[1.12] contrast-[1.04] grayscale' },
+    13: { src: adkKingDiamondsArt, fitClass: 'object-cover object-center scale-[1.03] [clip-path:inset(1%_1.2%_1%_1.2%)] contrast-[1.03]' },
   },
 };
 
@@ -192,9 +225,53 @@ const THOUSAND_ISLANDS_COURT_PORTRAITS: Record<string, Partial<Record<number, Co
   },
 };
 
-const TARIJA_COURT_PORTRAITS: Record<string, Partial<Record<number, CourtPortraitEntry>>> = {};
+const TARIJA_COURT_PORTRAITS: Record<string, Partial<Record<number, CourtPortraitEntry>>> = {
+  Oros: {
+    10: { src: tarSotaOrosArt, fitClass: 'object-cover object-center scale-[1.02] [clip-path:inset(1.2%_1.4%_1.2%_1.4%)] contrast-[1.02]' },
+    11: { src: tarCaballoOrosArt, fitClass: 'object-cover object-center scale-[1.02] [clip-path:inset(1.2%_1.4%_1.2%_1.4%)] contrast-[1.02]' },
+    12: { src: tarKingOrosArt, fitClass: 'object-cover object-center scale-[1.02] [clip-path:inset(1.2%_1.4%_1.2%_1.4%)] contrast-[1.02]' },
+  },
+  Copas: {
+    10: { src: tarSotaCopasArt, fitClass: 'object-cover object-center scale-[1.02] [clip-path:inset(1.2%_1.4%_1.2%_1.4%)] contrast-[1.02]' },
+    11: { src: tarCaballoCopasArt, fitClass: 'object-cover object-center scale-[1.02] [clip-path:inset(1.2%_1.4%_1.2%_1.4%)] contrast-[1.02]' },
+    12: { src: tarKingCopasArt, fitClass: 'object-cover object-center scale-[1.02] [clip-path:inset(1.2%_1.4%_1.2%_1.4%)] contrast-[1.02]' },
+  },
+  Espadas: {
+    10: { src: tarSotaEspadasArt, fitClass: 'object-cover object-center scale-[1.02] [clip-path:inset(1.2%_1.4%_1.2%_1.4%)] contrast-[1.02]' },
+    11: { src: tarCaballoEspadasArt, fitClass: 'object-cover object-center scale-[1.02] [clip-path:inset(1.2%_1.4%_1.2%_1.4%)] contrast-[1.02]' },
+    12: { src: tarKingEspadasArt, fitClass: 'object-cover object-center scale-[1.02] [clip-path:inset(1.2%_1.4%_1.2%_1.4%)] contrast-[1.02]' },
+  },
+  Bastos: {
+    10: { src: tarSotaBastosArt, fitClass: 'object-cover object-center scale-[1.02] [clip-path:inset(1.2%_1.4%_1.2%_1.4%)] contrast-[1.02]' },
+    11: { src: tarCaballoBastosArt, fitClass: 'object-cover object-center scale-[1.02] [clip-path:inset(1.2%_1.4%_1.2%_1.4%)] contrast-[1.02]' },
+    12: { src: tarKingBastosArt, fitClass: 'object-cover object-center scale-[1.02] [clip-path:inset(1.2%_1.4%_1.2%_1.4%)] contrast-[1.02]' },
+  },
+};
 
 const LA_TIGRA_COURT_PORTRAITS: Record<string, Partial<Record<number, CourtPortraitEntry>>> = {};
+
+const WONDERLAND_COURT_PORTRAITS: Record<string, Partial<Record<number, CourtPortraitEntry>>> = {
+  Spades: {
+    11: { src: wndJackSpadesArt, fitClass: 'object-contain scale-[1.01] contrast-[1.03] saturate-[0.98]' },
+    12: { src: wndQueenSpadesArt, fitClass: 'object-contain scale-[1.01] contrast-[1.03] saturate-[0.98]' },
+    13: { src: wndKingSpadesArt, fitClass: 'object-contain scale-[1.01] contrast-[1.03] saturate-[0.98]' },
+  },
+  Hearts: {
+    11: { src: wndJackHeartsArt, fitClass: 'object-contain scale-[1.01] contrast-[1.03] saturate-[0.98]' },
+    12: { src: wndQueenHeartsArt, fitClass: 'object-contain scale-[1.01] contrast-[1.03] saturate-[0.98]' },
+    13: { src: wndKingHeartsArt, fitClass: 'object-contain scale-[1.01] contrast-[1.03] saturate-[0.98]' },
+  },
+  Diamonds: {
+    11: { src: wndJackDiamondsArt, fitClass: 'object-contain scale-[1.01] contrast-[1.03] saturate-[0.98]' },
+    12: { src: wndQueenDiamondsArt, fitClass: 'object-contain scale-[1.01] contrast-[1.03] saturate-[0.98]' },
+    13: { src: wndKingDiamondsArt, fitClass: 'object-contain scale-[1.01] contrast-[1.03] saturate-[0.98]' },
+  },
+  Clubs: {
+    11: { src: wndJackClubsArt, fitClass: 'object-contain scale-[1.01] contrast-[1.03] saturate-[0.98]' },
+    12: { src: wndQueenClubsArt, fitClass: 'object-contain scale-[1.01] contrast-[1.03] saturate-[0.98]' },
+    13: { src: wndKingClubsArt, fitClass: 'object-contain scale-[1.01] contrast-[1.03] saturate-[0.98]' },
+  },
+};
 
 const EUCHRE_COURT_PORTRAITS: Record<string, Record<number, CourtPortraitEntry>> = {
   Spades: {
@@ -448,13 +525,20 @@ function getSuitInkColor(card: PlayingCard): string {
 
 function getSuitHex(card: PlayingCard): { ink: string; accent: string; wash: string; border: string } {
   if (card.deckType === 'adirondack') {
-    const isOpen = card.suit === 'Hearts' || card.suit === 'Diamonds';
-    return {
-      ink: '#1A1714',
-      accent: '#3A342E',
-      wash: isOpen ? 'rgba(26,23,20,0.035)' : 'rgba(26,23,20,0.07)',
-      border: isOpen ? 'rgba(26,23,20,0.44)' : 'rgba(26,23,20,0.58)',
-    };
+    const isRed = card.suit === 'Hearts' || card.suit === 'Diamonds';
+    return isRed
+      ? {
+          ink: '#9E2A22',
+          accent: '#B68B3C',
+          wash: 'rgba(158,42,34,0.08)',
+          border: 'rgba(26,23,20,0.48)',
+        }
+      : {
+          ink: '#1A1714',
+          accent: '#3A342E',
+          wash: 'rgba(26,23,20,0.07)',
+          border: 'rgba(26,23,20,0.58)',
+        };
   }
   if (card.deckType === 'thousand-islands') {
     const isRed = card.suit === 'Hearts' || card.suit === 'Diamonds';
@@ -544,6 +628,33 @@ const OrnateCornerFlourishes: React.FC<{ stroke?: string; opacity?: number }> = 
       <path d="M117.5 171 V176.5 Q117.5 177.5 116.5 177.5 H111" />
     </g>
   </svg>
+);
+
+/** Double-ruled charcoal pin-line corner register & fine linocut crosshatch ticks for Adirondack · Euchre 24 */
+const AdirondackCornerTicks: React.FC = () => (
+  <>
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-[2.5px] rounded-[5px] border border-[#1A1714]/40"
+    />
+    <svg
+      viewBox="0 0 120 180"
+      preserveAspectRatio="none"
+      className="pointer-events-none absolute inset-0 h-full w-full"
+      aria-hidden="true"
+    >
+      <g fill="none" stroke="#1A1714" strokeWidth="0.62" opacity="0.46" strokeLinecap="round">
+        {/* Top-left subtle linocut crosshatch corner ticks */}
+        <path d="M2.5 6.4 V2.6 H6.2 M3.8 2.6 L2.5 3.9 M5.2 2.6 L2.5 5.3 M3.8 1.9 V3.3 M1.9 3.9 H3.3" />
+        {/* Top-right subtle linocut crosshatch corner ticks */}
+        <path d="M117.5 6.4 V2.6 H113.8 M116.2 2.6 L117.5 3.9 M114.8 2.6 L117.5 5.3 M116.2 1.9 V3.3 M118.1 3.9 H116.7" />
+        {/* Bottom-left subtle linocut crosshatch corner ticks */}
+        <path d="M2.5 173.6 V177.4 H6.2 M3.8 177.4 L2.5 176.1 M5.2 177.4 L2.5 174.7 M3.8 178.1 V176.7 M1.9 176.1 H3.3" />
+        {/* Bottom-right subtle linocut crosshatch corner ticks */}
+        <path d="M117.5 173.6 V177.4 H113.8 M116.2 177.4 L117.5 176.1 M114.8 177.4 L117.5 174.7 M116.2 178.1 V176.7 M118.1 176.1 H116.7" />
+      </g>
+    </svg>
+  </>
 );
 
 /** Bespoke Victorian parlor suit glyphs exclusively for the Euchre 24 edition.
@@ -758,77 +869,68 @@ export const EuchreSuitGlyph: React.FC<{
 };
 
 /**
- * Strictly monochrome charcoal & ink suit glyphs for Adirondack · Standard 52:
- * - Spades & Clubs: solid filled velvet lampblack ink with crisp woodcut/birch highlight marks
- * - Hearts & Diamonds: hollow, double-ruled, finely crosshatched open ink for effortless B&W playability
+ * Linocut & woodblock suit glyphs for Adirondack · Euchre 24:
+ * - Spades & Clubs: deep charcoal-black ink (#1A1714) with crisp birch/granite gouge highlights
+ * - Hearts & Diamonds: muted rustic Adirondack brick-crimson (#9E2A22) with charcoal woodcut outline & subtle bevel hatching
  */
 export const AdirondackSuitGlyph: React.FC<{ suit: string; className?: string }> = ({
   suit,
   className = 'h-5 w-5',
 }) => {
-  const uid = useId().replace(/:/g, '');
   if (suit === 'Hearts') {
-    const hatchId = `adk-h-${uid}`;
     return (
       <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
-        <defs>
-          <pattern id={hatchId} width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-            <line x1="0" y1="0" x2="0" y2="4" stroke="#1A1714" strokeWidth="0.9" opacity="0.48" />
-          </pattern>
-        </defs>
         <path
           d="M20 35 C20 35 6 26 6 15.5 C6 10.5 9.8 7 14.5 7 C17.3 7 19.3 8.5 20 10.6 C20.7 8.5 22.7 7 25.5 7 C30.2 7 34 10.5 34 15.5 C34 26 20 35 20 35 Z"
-          fill="#F6EFE0"
+          fill="#9E2A22"
           stroke="#1A1714"
-          strokeWidth="2.35"
+          strokeWidth="1.75"
           strokeLinejoin="round"
         />
+        {/* Crisp woodcut ink highlight & lower-right pen hatching */}
         <path
-          d="M20 31.2 C20 31.2 9.4 23.8 9.4 15.6 C9.4 12.1 11.7 9.9 14.6 9.9 C17 9.9 18.7 11.3 20 13.8 C21.3 11.3 23 9.9 25.4 9.9 C28.3 9.9 30.6 12.1 30.6 15.6 C30.6 23.8 20 31.2 20 31.2 Z"
-          fill={`url(#${hatchId})`}
-          stroke="#1A1714"
+          d="M11.6 11.4 C9.6 12.6 9.1 15 9.6 17.6"
+          fill="none"
+          stroke="#F5EFE0"
           strokeWidth="1.15"
-          strokeLinejoin="round"
+          strokeLinecap="round"
+          opacity="0.72"
         />
         <path
-          d="M20 27.6 C20 27.6 12.4 21.8 12.4 15.7 C12.4 13.7 13.5 12.5 15 12.5 C16.8 12.5 18.3 13.6 20 16.1 C21.7 13.6 23.2 12.5 25 12.5 C26.5 12.5 27.6 13.7 27.6 15.7 C27.6 21.8 20 27.6 20 27.6 Z"
-          fill="#F6EFE0"
+          d="M28.6 11.8 L31.2 14.6 M27 15.6 L31.4 20 M24.8 19.6 L29.6 24.2 M22.4 23.6 L26.8 27.8 M20.2 27.4 L24 30.8"
+          fill="none"
           stroke="#1A1714"
-          strokeWidth="0.65"
-          opacity="0.92"
+          strokeWidth="0.9"
+          strokeLinecap="round"
+          opacity="0.48"
         />
       </svg>
     );
   }
   if (suit === 'Diamonds') {
-    const hatchId = `adk-d-${uid}`;
     return (
       <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
-        <defs>
-          <pattern id={hatchId} width="3.8" height="3.8" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
-            <line x1="0" y1="0" x2="0" y2="3.8" stroke="#1A1714" strokeWidth="0.95" opacity="0.52" />
-            <line x1="0" y1="0" x2="3.8" y2="0" stroke="#1A1714" strokeWidth="0.5" opacity="0.34" />
-          </pattern>
-        </defs>
         <path
           d="M20 3.5 C23.8 11.4 28.8 16.4 35.5 20 C28.8 23.6 23.8 28.6 20 36.5 C16.2 28.6 11.2 23.6 4.5 20 C11.2 16.4 16.2 11.4 20 3.5 Z"
-          fill="#F6EFE0"
+          fill="#9E2A22"
           stroke="#1A1714"
-          strokeWidth="2.35"
+          strokeWidth="1.75"
           strokeLinejoin="round"
         />
+        {/* Subtle darker right-side woodcut facet */}
         <path
-          d="M20 8.5 C22.8 14 26.2 17.4 30.8 20 C26.2 22.6 22.8 26 20 31.5 C17.2 26 13.8 22.6 9.2 20 C13.8 17.4 17.2 14 20 8.5 Z"
-          fill={`url(#${hatchId})`}
-          stroke="#1A1714"
-          strokeWidth="1.15"
-          strokeLinejoin="round"
+          d="M20 4.5 C23.6 11.8 28.4 16.6 34.5 20 C28.4 23.4 23.6 28.2 20 35.5 Z"
+          fill="#7D1E17"
+          opacity="0.42"
         />
+        {/* Fine cream woodcut inner bezel line */}
         <path
-          d="M20 13.2 C21.8 16.4 23.8 18.4 26.4 20 C23.8 21.6 21.8 23.6 20 26.8 C18.2 23.6 16.2 21.6 13.6 20 C16.2 18.4 18.2 16.4 20 13.2 Z"
-          fill="#F6EFE0"
-          stroke="#1A1714"
-          strokeWidth="0.7"
+          d="M20 8.8 C22.6 14 25.9 17.4 30.2 20 C25.9 22.6 22.6 26 20 31.2 C17.4 26 14.1 22.6 9.8 20 C14.1 17.4 17.4 14 20 8.8 Z"
+          fill="none"
+          stroke="#F5EFE0"
+          strokeWidth="1.05"
+          strokeLinejoin="round"
+          opacity="0.72"
         />
       </svg>
     );
@@ -843,10 +945,10 @@ export const AdirondackSuitGlyph: React.FC<{ suit: string; className?: string }>
           strokeWidth="0.9"
           strokeLinejoin="round"
         />
-        {/* Carved paper-white birch-bark lenticel striations */}
+        {/* Carved cream-paper birch-bark lenticel striations */}
         <path
           d="M15.8 10.6 H19.2 M21 13.1 H24.4 M9.4 21.2 H13.8 M11.6 24.6 H14.8 M26.2 21.5 H30.4 M27.5 24.9 H31.2 M18.4 30.8 H21.6"
-          stroke="#F6EFE0"
+          stroke="#F5EFE0"
           strokeWidth="0.85"
           strokeLinecap="round"
           opacity="0.72"
@@ -854,7 +956,7 @@ export const AdirondackSuitGlyph: React.FC<{ suit: string; className?: string }>
       </svg>
     );
   }
-  // Spades — solid velvet charcoal-black with crisp granite ridge hatching
+  // Spades — deep charcoal-black with crisp winter-peak gouge slashes
   return (
     <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
       <path
@@ -864,10 +966,9 @@ export const AdirondackSuitGlyph: React.FC<{ suit: string; className?: string }>
         strokeWidth="0.9"
         strokeLinejoin="round"
       />
-      {/* Crisp white scraperboard winter-peak highlight slashes */}
       <path
         d="M19.2 9.4 L14.5 16.6 M16.8 16.8 L11.4 23.6 M13.8 24.2 L10.8 26.8 M20.2 28.4 L17.6 33.8"
-        stroke="#F6EFE0"
+        stroke="#F5EFE0"
         strokeWidth="0.9"
         strokeLinecap="round"
         opacity="0.68"
@@ -1545,23 +1646,22 @@ const DECK_JOKER_PLATES: Record<DeckType, Record<'grand' | 'harlequin', JokerPla
   },
   wonderland: {
     grand: {
-      src: jokerGrandArt,
-      ink: '#892028',
-      borderColor: 'rgba(137,32,40,0.52)',
-      flourishStroke: '#2E5438',
+      src: wndJokerEngraverArt,
+      ink: '#1D1A16',
+      borderColor: 'rgba(43,37,31,0.48)',
+      flourishStroke: '#B68B37',
       bgColor: '#F5EED8',
-      imgClass: 'h-full w-full object-contain scale-[1.02] mix-blend-multiply select-none pointer-events-none',
-      deckSubtitle: 'THE BRASS WATCHMAN · PLACEHOLDER',
+      imgClass: 'h-full w-full object-contain scale-[1.02] contrast-[1.03] saturate-[0.98] mix-blend-multiply select-none pointer-events-none',
+      deckSubtitle: 'THE ENGRAVER',
     },
     harlequin: {
-      src: jokerHarlequinArt,
-      ink: '#0E282E',
-      borderColor: 'rgba(182,139,55,0.58)',
-      flourishStroke: '#CE9E46',
-      bgColor: '#081A1E',
-      imgClass:
-        'h-full w-full object-cover scale-[1.07] [clip-path:inset(1.8%_2%_1.8%_2%_round_3px)] select-none pointer-events-none',
-      deckSubtitle: 'THE CRIMSON GARDENER · PLACEHOLDER',
+      src: wndJokerClockmakerArt,
+      ink: '#8C1D24',
+      borderColor: 'rgba(43,37,31,0.48)',
+      flourishStroke: '#B68B37',
+      bgColor: '#F5EED8',
+      imgClass: 'h-full w-full object-contain scale-[1.02] contrast-[1.03] saturate-[0.98] mix-blend-multiply select-none pointer-events-none',
+      deckSubtitle: 'THE LOOKING-GLASS CLOCKMAKER',
     },
   },
   encore: {
@@ -1684,6 +1784,82 @@ const JokerCardFace: React.FC<{ card: PlayingCard }> = ({ card }) => {
   const titleLabel = isHarlequin ? 'HARLEQUIN' : 'GRAND JOKER';
   const roman = card.name.split(' ').pop() ?? 'I';
 
+  if (card.deckType === 'wonderland') {
+    const jokerLetters = ['J', 'O', 'K', 'E', 'R'];
+    return (
+      <div className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-[7px] border border-[#2B251F]/62 bg-[#F5EED8] ring-1 ring-inset ring-[#B68B37]/42">
+        <PaperStockTint />
+        <OrnateCornerFlourishes stroke="#B68B37" opacity={0.56} />
+
+        {/* Top-left subtle vertical antique-serif JOKER index + brass star */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute left-[4px] @[200px]:left-[6px] top-[6px] @[200px]:top-[8px] z-20 flex w-[14px] @[200px]:w-[18px] flex-col items-center leading-none"
+          style={{ color: plate.ink }}
+        >
+          {jokerLetters.map((letter) => (
+            <span
+              key={letter}
+              className="font-display text-[8.5px] sm:text-[9px] @[200px]:text-[11px] font-bold leading-[1.08]"
+            >
+              {letter}
+            </span>
+          ))}
+          <span className="mt-[2px] text-[8px] @[200px]:text-[10px] leading-none text-[#B68B37]">
+            ✦
+          </span>
+        </div>
+
+        {/* Bottom-right 180-degree mirrored vertical JOKER index + brass star */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute right-[4px] @[200px]:right-[6px] bottom-[6px] @[200px]:bottom-[8px] z-20 flex w-[14px] @[200px]:w-[18px] rotate-180 flex-col items-center leading-none"
+          style={{ color: plate.ink }}
+        >
+          {jokerLetters.map((letter) => (
+            <span
+              key={letter}
+              className="font-display text-[8.5px] sm:text-[9px] @[200px]:text-[11px] font-bold leading-[1.08]"
+            >
+              {letter}
+            </span>
+          ))}
+          <span className="mt-[2px] text-[8px] @[200px]:text-[10px] leading-none text-[#B68B37]">
+            ✦
+          </span>
+        </div>
+
+        {/* Double-ruled charcoal & antique-gold inner frame matching Wonderland Aces & Courts */}
+        <div
+          className="relative mx-[21px] sm:mx-[23px] @[200px]:mx-[28px] my-[10px] @[200px]:my-[12px] flex-1 min-h-0 overflow-hidden rounded-[5px] border"
+          style={{ borderColor: 'rgba(43,37,31,0.48)' }}
+        >
+          {!imgError && plate.src ? (
+            <img
+              src={plate.src}
+              alt={card.name}
+              loading={imageLoading}
+              decoding="async"
+              referrerPolicy="no-referrer"
+              onError={() => setImgError(true)}
+              className={plate.imgClass}
+            />
+          ) : (
+            <div className="flex h-full w-full items-center justify-center">
+              <span className="font-display text-3xl font-bold" style={{ color: plate.ink }}>
+                ✦
+              </span>
+            </div>
+          )}
+          <div
+            className="pointer-events-none absolute inset-[2.5px] rounded-[3px] border"
+            style={{ borderColor: 'rgba(182,139,55,0.58)' }}
+          />
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-[7px] border border-[#9E7835]/62 bg-[#F6EFE0] px-2 py-1.5">
       <PaperStockTint />
@@ -1764,7 +1940,67 @@ const CourtMedallion: React.FC<{ card: PlayingCard }> = ({ card }) => {
   const isThousandIslands = card.deckType === 'thousand-islands';
   const isTarija = card.deckType === 'tarija';
   const isLaTigra = card.deckType === 'la-tigra';
+  const isWonderland = card.deckType === 'wonderland';
   const { ink, wash, border } = getSuitHex(card);
+
+  const wndEntry = isWonderland
+    ? WONDERLAND_COURT_PORTRAITS[card.suit]?.[card.numericValue] ?? null
+    : null;
+  if (isWonderland && wndEntry && !imgError) {
+    return (
+      <div className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-[4px]">
+        <img
+          src={wndEntry.src}
+          alt={card.name}
+          loading={imageLoading}
+          decoding="async"
+          referrerPolicy="no-referrer"
+          onError={() => setImgError(true)}
+          className={`h-full w-full mix-blend-multiply select-none pointer-events-none ${wndEntry.fitClass}`}
+        />
+        <div
+          className="pointer-events-none absolute inset-[2.5px] rounded-[3px] border"
+          style={{ borderColor: 'rgba(182,139,55,0.58)' }}
+        />
+      </div>
+    );
+  }
+
+  if (isAdirondack && card.numericValue === 12 && card.suit === 'Diamonds') {
+    return (
+      <div className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-[4px] bg-[#F5EFE0]">
+        <AdirondackQueenPlateSvg suit={card.suit} />
+        <div
+          className="pointer-events-none absolute inset-[2.5px] rounded-[3px] border"
+          style={{ borderColor: 'rgba(26,23,20,0.40)' }}
+        />
+      </div>
+    );
+  }
+
+  const adkKingEntry =
+    isAdirondack && (card.numericValue === 13 || card.numericValue === 12)
+      ? ADIRONDACK_COURT_PORTRAITS[card.suit]?.[card.numericValue] ?? null
+      : null;
+  if (adkKingEntry && !imgError) {
+    return (
+      <div className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-[4px] bg-[#F5EFE0]">
+        <img
+          src={adkKingEntry.src}
+          alt={card.name}
+          loading={imageLoading}
+          decoding="async"
+          referrerPolicy="no-referrer"
+          onError={() => setImgError(true)}
+          className={`h-full w-full mix-blend-normal select-none pointer-events-none ${adkKingEntry.fitClass}`}
+        />
+        <div
+          className="pointer-events-none absolute inset-[2.5px] rounded-[3px] border"
+          style={{ borderColor: 'rgba(26,23,20,0.40)' }}
+        />
+      </div>
+    );
+  }
 
   const tiEntry = isThousandIslands
     ? THOUSAND_ISLANDS_COURT_PORTRAITS[card.suit]?.[card.numericValue] ?? null
@@ -1772,6 +2008,25 @@ const CourtMedallion: React.FC<{ card: PlayingCard }> = ({ card }) => {
   const tarEntry = isTarija
     ? TARIJA_COURT_PORTRAITS[card.suit]?.[card.numericValue] ?? null
     : null;
+  if (isTarija && tarEntry && !imgError) {
+    return (
+      <div className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-[4px] bg-[#F2E5C9]">
+        <img
+          src={tarEntry.src}
+          alt={card.name}
+          loading={imageLoading}
+          decoding="async"
+          referrerPolicy="no-referrer"
+          onError={() => setImgError(true)}
+          className={`h-full w-full mix-blend-normal select-none pointer-events-none ${tarEntry.fitClass}`}
+        />
+        <div
+          className="pointer-events-none absolute inset-[2.5px] rounded-[3px] border"
+          style={{ borderColor: 'rgba(182,139,55,0.62)' }}
+        />
+      </div>
+    );
+  }
   const ltgEntry = isLaTigra
     ? LA_TIGRA_COURT_PORTRAITS[card.suit]?.[card.numericValue] ?? null
     : null;
@@ -1925,7 +2180,12 @@ const THOUSAND_ISLANDS_ACE_ART: Record<string, string> = {
   Diamonds: tiAceDiamondsArt,
 };
 
-const TARIJA_ACE_ART: Partial<Record<string, string>> = {};
+const TARIJA_ACE_ART: Record<string, string> = {
+  Oros: tarAceOrosArt,
+  Copas: tarAceCopasArt,
+  Espadas: tarAceEspadasArt,
+  Bastos: tarAceBastosArt,
+};
 
 const LA_TIGRA_ACE_ART: Partial<Record<string, string>> = {};
 
@@ -2027,10 +2287,12 @@ const AceCenterpiece: React.FC<{ card: PlayingCard }> = ({ card }) => {
     const isRedSuit = card.suit === 'Hearts' || card.suit === 'Diamonds';
     const imgClasses = euchreSpec
       ? euchreSpec.className
+      : isTarija
+      ? 'h-[104%] w-[104%] [clip-path:inset(1.8%_2%_1.8%_2%)] contrast-[1.02]'
       : isWonderland
       ? 'h-[104%] w-[104%] contrast-[1.03] saturate-[0.98]'
       : isAdirondack
-      ? 'h-[106%] w-[106%] grayscale contrast-[1.08] brightness-[1.02] [mask-image:radial-gradient(ellipse_74%_78%_at_50%_50%,black_84%,transparent_100%)]'
+      ? 'h-[112%] w-[112%] [clip-path:inset(7.5%_7%_8.5%_7%)] brightness-[1.10] contrast-[1.18] [mask-image:radial-gradient(ellipse_80%_82%_at_50%_50%,black_86%,transparent_100%)]'
       : isThousandIslands
       ? 'h-[106%] w-[106%] contrast-[1.06] brightness-[1.02] [mask-image:radial-gradient(ellipse_76%_80%_at_50%_50%,black_84%,transparent_100%)]'
       : `h-[112%] w-[112%] [mask-image:radial-gradient(ellipse_62%_64%_at_50%_50%,black_78%,transparent_100%)] ${
@@ -2048,15 +2310,19 @@ const AceCenterpiece: React.FC<{ card: PlayingCard }> = ({ card }) => {
           decoding="async"
           referrerPolicy="no-referrer"
           onError={() => setFailedSrc(woodcutSrc)}
-          className={`max-w-none object-contain mix-blend-multiply select-none pointer-events-none ${imgClasses}`}
+          className={`max-w-none ${
+            isTarija ? 'object-cover mix-blend-normal' : 'object-contain mix-blend-multiply'
+          } select-none pointer-events-none ${imgClasses}`}
         />
         <div
           className="pointer-events-none absolute inset-[2.5px] rounded-[3px] border"
           style={{
-            borderColor: isWonderland
+            borderColor: isTarija
+              ? 'rgba(182,139,55,0.62)'
+              : isWonderland
               ? 'rgba(182,139,55,0.58)'
               : isAdirondack
-              ? 'rgba(26,23,20,0.34)'
+              ? 'rgba(26,23,20,0.40)'
               : isThousandIslands
               ? 'rgba(184,141,72,0.42)'
               : isEuchre
@@ -2672,7 +2938,15 @@ export const CardFacePlate: React.FC<{
   const spanishCourtTitle =
     card.numericValue === 10 ? 'SOTA' : card.numericValue === 11 ? 'CABALLO' : card.numericValue === 12 ? 'REY' : null;
   const frenchCourtTitle =
-    card.numericValue === 11 ? 'JACK' : card.numericValue === 12 ? 'QUEEN' : card.numericValue === 13 ? 'KING' : null;
+    isWonderland || isTarija || (isAdirondack && (card.numericValue === 13 || card.numericValue === 12))
+      ? null
+      : card.numericValue === 11
+      ? 'JACK'
+      : card.numericValue === 12
+      ? 'QUEEN'
+      : card.numericValue === 13
+      ? 'KING'
+      : null;
 
   const pipCoords = !isTarot && !isThoth && !isSpanish && !isJoker ? PIP_LAYOUTS[card.numericValue] : undefined;
 
@@ -2689,13 +2963,15 @@ export const CardFacePlate: React.FC<{
   const wonderlandInkClass =
     card.suit === 'Hearts' || card.suit === 'Diamonds' ? 'text-[#8C1D24]' : 'text-[#1D1A16]';
   const tarijaInkClass =
-    card.suit === 'Hearts'
-      ? 'text-[#A62639]'
-      : card.suit === 'Diamonds'
-      ? 'text-[#B84A2E]'
-      : card.suit === 'Clubs'
-      ? 'text-[#244B37]'
-      : 'text-[#1D2F53]';
+    card.suit === 'Oros'
+      ? 'text-[#8A5D12]'
+      : card.suit === 'Copas' || card.suit === 'Hearts'
+      ? 'text-[#9B1E32]'
+      : card.suit === 'Espadas' || card.suit === 'Spades'
+      ? 'text-[#1B355E]'
+      : card.suit === 'Bastos' || card.suit === 'Clubs'
+      ? 'text-[#1B563C]'
+      : 'text-[#3B2416]';
   const laTigraInkClass =
     card.suit === 'Hearts'
       ? 'text-[#C42C22]'
@@ -2704,8 +2980,10 @@ export const CardFacePlate: React.FC<{
       : card.suit === 'Clubs'
       ? 'text-[#166143]'
       : 'text-[#2A1812]';
+  const adirondackInkClass =
+    card.suit === 'Hearts' || card.suit === 'Diamonds' ? 'text-[#9E2A22]' : 'text-[#1A1714]';
   const activeInk = isAdirondack
-    ? 'text-[#1A1714]'
+    ? adirondackInkClass
     : isWonderland
     ? wonderlandInkClass
     : isThousandIslands
@@ -2718,7 +2996,9 @@ export const CardFacePlate: React.FC<{
     ? euchreInkClass
     : ink;
   const activeInkHex = isAdirondack
-    ? '#1A1714'
+    ? card.suit === 'Hearts' || card.suit === 'Diamonds'
+      ? '#9E2A22'
+      : '#1A1714'
     : isWonderland
     ? card.suit === 'Hearts' || card.suit === 'Diamonds'
       ? '#8C1D24'
@@ -2728,13 +3008,15 @@ export const CardFacePlate: React.FC<{
       ? '#9E3C2A'
       : '#1D3347'
     : isTarija
-    ? card.suit === 'Hearts'
-      ? '#A62639'
-      : card.suit === 'Diamonds'
-      ? '#B84A2E'
-      : card.suit === 'Clubs'
-      ? '#244B37'
-      : '#1D2F53'
+    ? card.suit === 'Oros'
+      ? '#8A5D12'
+      : card.suit === 'Copas' || card.suit === 'Hearts'
+      ? '#9B1E32'
+      : card.suit === 'Espadas' || card.suit === 'Spades'
+      ? '#1B355E'
+      : card.suit === 'Bastos' || card.suit === 'Clubs'
+      ? '#1B563C'
+      : '#3B2416'
     : isLaTigra
     ? card.suit === 'Hearts'
       ? '#C42C22'
@@ -2755,7 +3037,9 @@ export const CardFacePlate: React.FC<{
 
   return (
     <div
-      className={`@container relative overflow-hidden rounded-[12px] border border-[#C9B794] bg-[#F6EFE0] shadow-[0_12px_28px_rgba(0,0,0,0.46)] ${className}`}
+      className={`@container relative overflow-hidden rounded-[12px] border border-[#C9B794] ${
+        isAdirondack ? 'bg-[#F5EFE0]' : 'bg-[#F6EFE0]'
+      } shadow-[0_12px_28px_rgba(0,0,0,0.46)] ${className}`}
     >
       <div className="flex h-full w-full flex-col justify-between p-[7px] @[200px]:p-[9px]">
         {isJoker ? (
@@ -3013,15 +3297,17 @@ export const CardFacePlate: React.FC<{
             )}
           </div>
         ) : (
-          /* Standard 52, Adirondack 52, Thousand Islands 52, Tarija 52, La Tigra 52 & Bespoke Euchre 24 */
+          /* Standard 52, Adirondack Euchre 24, Thousand Islands 52, Tarija Baraja 48, La Tigra 52 & Bespoke Euchre 24 */
           <div
             className={`relative flex h-full w-full flex-col justify-between overflow-hidden rounded-[7px] border ${
               isWonderland
                 ? 'bg-[#F5EED8] ring-1 ring-inset ring-[#B68B37]/42'
+                : isAdirondack
+                ? 'bg-[#F5EFE0]'
                 : isLaTigra
                 ? 'bg-[#F5EFE0]'
                 : isTarija
-                ? 'bg-[#F5EFE1]'
+                ? 'bg-[#F5EEDB] ring-1 ring-inset ring-[#B68B37]/40'
                 : isThousandIslands
                 ? 'bg-[#F4EDE0]'
                 : 'bg-[#F6EFE0]'
@@ -3029,11 +3315,11 @@ export const CardFacePlate: React.FC<{
               isWonderland
                 ? 'border-[#2B251F]/62'
                 : isAdirondack
-                ? 'border-[#1A1714]/65'
+                ? 'border-[#1A1714]/68'
                 : isThousandIslands
                 ? 'border-[#1D3347]/56'
                 : isTarija
-                ? 'border-[#A62639]/54'
+                ? 'border-[#4A2F1E]/62'
                 : isLaTigra
                 ? 'border-[#2A1812]/58'
                 : isEuchre
@@ -3041,25 +3327,27 @@ export const CardFacePlate: React.FC<{
                 : 'border-[#9E7835]/52'
             }`}
           >
-            <PaperStockTint />
-            <OrnateCornerFlourishes
-              stroke={
-                isWonderland
-                  ? '#B68B37'
-                  : isAdirondack
-                  ? '#1A1714'
-                  : isTarija
-                  ? '#D49424'
-                  : isLaTigra
-                  ? '#C49234'
-                  : isThousandIslands
-                  ? '#B88D48'
-                  : isEuchre
-                  ? '#5B2B6A'
-                  : '#9E7835'
-              }
-              opacity={isWonderland ? 0.56 : isAdirondack ? 0.52 : isTarija ? 0.64 : isLaTigra ? 0.62 : isThousandIslands ? 0.6 : isEuchre ? 0.56 : 0.45}
-            />
+            {!isAdirondack && <PaperStockTint />}
+            {isAdirondack ? (
+              <AdirondackCornerTicks />
+            ) : (
+              <OrnateCornerFlourishes
+                stroke={
+                  isWonderland
+                    ? '#B68B37'
+                    : isTarija
+                    ? '#9A722A'
+                    : isLaTigra
+                    ? '#C49234'
+                    : isThousandIslands
+                    ? '#B88D48'
+                    : isEuchre
+                    ? '#5B2B6A'
+                    : '#9E7835'
+                }
+                opacity={isWonderland ? 0.56 : isTarija ? 0.58 : isLaTigra ? 0.62 : isThousandIslands ? 0.6 : isEuchre ? 0.56 : 0.45}
+              />
+            )}
 
             {/* Top-Left Engraved Index (compact classic, container-scaled desktop, or side-by-side jumbo index for gameplay) */}
             <div className={`relative z-10 flex items-center justify-between px-1.5 @[200px]:px-2 pt-1 @[200px]:pt-1.5 leading-none ${activeInk}`}>
@@ -3068,12 +3356,14 @@ export const CardFacePlate: React.FC<{
                   <span className="font-display text-[26px] font-bold tracking-[-0.04em] leading-none tabular-nums">
                     {card.shortRank}
                   </span>
-                  {isAdirondack ? (
+                  {isWonderland ? (
+                    <WonderlandSuitGlyph suit={card.suit} compact className="h-[22px] w-[22px] shrink-0" />
+                  ) : isAdirondack ? (
                     <AdirondackSuitGlyph suit={card.suit} className="h-[22px] w-[22px] shrink-0" />
                   ) : isThousandIslands ? (
                     <ThousandIslandsSuitGlyph suit={card.suit} className="h-[22px] w-[22px] shrink-0" />
                   ) : isTarija ? (
-                    <TarijaSuitGlyph suit={card.suit} className="h-[22px] w-[22px] shrink-0" />
+                    <TarijaSuitGlyph suit={card.suit} compact className="h-[22px] w-[22px] shrink-0" />
                   ) : isLaTigra ? (
                     <LaTigraSuitGlyph suit={card.suit} className="h-[22px] w-[22px] shrink-0" />
                   ) : isEuchre ? (
@@ -3084,15 +3374,21 @@ export const CardFacePlate: React.FC<{
                 </div>
               ) : (
                 <div className="flex flex-col items-center gap-[1px] @[200px]:gap-[2px]">
-                  <span className="font-display text-[15.5px] sm:text-[16.5px] @[200px]:text-[20px] font-bold tracking-tight tabular-nums">
+                  <span
+                    className={`font-display text-[15.5px] sm:text-[16.5px] @[200px]:text-[20px] font-bold tabular-nums ${
+                      card.shortRank.length >= 2 ? 'tracking-[-0.09em]' : 'tracking-tight'
+                    }`}
+                  >
                     {card.shortRank}
                   </span>
-                  {isAdirondack ? (
+                  {isWonderland ? (
+                    <WonderlandSuitGlyph suit={card.suit} compact className="h-3 w-3 sm:h-3.5 sm:w-3.5 @[200px]:h-[17px] @[200px]:w-[17px]" />
+                  ) : isAdirondack ? (
                     <AdirondackSuitGlyph suit={card.suit} className="h-3 w-3 sm:h-3.5 sm:w-3.5 @[200px]:h-[17px] @[200px]:w-[17px]" />
                   ) : isThousandIslands ? (
                     <ThousandIslandsSuitGlyph suit={card.suit} className="h-3 w-3 sm:h-3.5 sm:w-3.5 @[200px]:h-[17px] @[200px]:w-[17px]" />
                   ) : isTarija ? (
-                    <TarijaSuitGlyph suit={card.suit} className="h-3 w-3 sm:h-3.5 sm:w-3.5 @[200px]:h-[17px] @[200px]:w-[17px]" />
+                    <TarijaSuitGlyph suit={card.suit} compact className="h-3 w-3 sm:h-3.5 sm:w-3.5 @[200px]:h-[17px] @[200px]:w-[17px]" />
                   ) : isLaTigra ? (
                     <LaTigraSuitGlyph suit={card.suit} className="h-3 w-3 sm:h-3.5 sm:w-3.5 @[200px]:h-[17px] @[200px]:w-[17px]" />
                   ) : isEuchre ? (
@@ -3125,16 +3421,18 @@ export const CardFacePlate: React.FC<{
             {/* Center Artwork Field */}
             <div
               className={`relative ${jumboIndex ? 'mx-[12px]' : 'mx-[21px] sm:mx-[23px] @[200px]:mx-[28px]'} my-[2px] flex-1 min-h-0 ${
-                card.numericValue <= 10 ? 'rounded-[5px] border' : ''
+                card.numericValue <= 10 || isWonderland || isTarija || (isAdirondack && (card.numericValue === 13 || card.numericValue === 12)) ? 'rounded-[5px] border' : ''
               }`}
               style={
-                card.numericValue <= 10
+                card.numericValue <= 10 || isWonderland || isTarija || (isAdirondack && (card.numericValue === 13 || card.numericValue === 12))
                   ? {
-                      borderColor: isWonderland
+                      borderColor: isTarija
+                        ? 'rgba(74,47,30,0.56)'
+                        : isWonderland
                         ? 'rgba(43,37,31,0.48)'
                         : isAdirondack
-                        ? 'rgba(26,23,20,0.44)'
-                        : isThousandIslands || isTarija || isLaTigra
+                        ? 'rgba(26,23,20,0.56)'
+                        : isThousandIslands || isLaTigra
                         ? suitBorder
                         : isEuchre
                         ? card.numericValue === 1
@@ -3147,26 +3445,30 @@ export const CardFacePlate: React.FC<{
             >
               {card.numericValue === 1 ? (
                 <AceCenterpiece card={card} />
-              ) : card.numericValue >= 11 ? (
+              ) : (isTarija ? card.numericValue >= 10 : card.numericValue >= 11) ? (
                 <CourtMedallion card={card} />
               ) : pipCoords ? (
                 <div className="relative h-full w-full overflow-hidden rounded-[4px]">
-                  <MinorCardWatermark
-                    variant={
-                      isAdirondack
-                        ? 'adirondack'
-                        : isThousandIslands
-                        ? 'thousand-islands'
-                        : isTarija
-                        ? 'tarija'
-                        : isLaTigra
-                        ? 'la-tigra'
-                        : isEuchre
-                        ? 'euchre'
-                        : 'french'
-                    }
-                    suit={card.suit}
-                  />
+                  {isWonderland ? (
+                    <WonderlandPipFrame suit={card.suit} />
+                  ) : isTarija ? (
+                    <TarijaPipFrame suit={card.suit} />
+                  ) : (
+                    <MinorCardWatermark
+                      variant={
+                        isAdirondack
+                          ? 'adirondack'
+                          : isThousandIslands
+                          ? 'thousand-islands'
+                          : isLaTigra
+                          ? 'la-tigra'
+                          : isEuchre
+                          ? 'euchre'
+                          : 'french'
+                      }
+                      suit={card.suit}
+                    />
+                  )}
                   {pipCoords.map(([x, y, inv], idx) => (
                     <div
                       key={idx}
@@ -3176,7 +3478,16 @@ export const CardFacePlate: React.FC<{
                       }`}
                       style={{ left: `${x}%`, top: `${y}%` }}
                     >
-                      {isAdirondack ? (
+                      {isWonderland ? (
+                        <WonderlandSuitGlyph
+                          suit={card.suit}
+                          className={
+                            card.numericValue >= 8
+                              ? 'h-[21px] w-[21px] sm:h-[24px] sm:w-[24px] @[200px]:h-[33px] @[200px]:w-[33px] @[280px]:h-[47px] @[280px]:w-[47px]'
+                              : 'h-[25px] w-[25px] sm:h-[29px] sm:w-[29px] @[200px]:h-[40px] @[200px]:w-[40px] @[280px]:h-[55px] @[280px]:w-[55px]'
+                          }
+                        />
+                      ) : isAdirondack ? (
                         <AdirondackSuitGlyph
                           suit={card.suit}
                           className={
@@ -3199,8 +3510,8 @@ export const CardFacePlate: React.FC<{
                           suit={card.suit}
                           className={
                             card.numericValue >= 8
-                              ? 'h-[21px] w-[21px] sm:h-[24px] sm:w-[24px] @[200px]:h-[30px] @[200px]:w-[30px]'
-                              : 'h-[25px] w-[25px] sm:h-[30px] sm:w-[30px] @[200px]:h-[36px] @[200px]:w-[36px]'
+                              ? 'h-[22px] w-[22px] sm:h-[25px] sm:w-[25px] @[200px]:h-[34px] @[200px]:w-[34px] @[280px]:h-[48px] @[280px]:w-[48px]'
+                              : 'h-[26px] w-[26px] sm:h-[30px] sm:w-[30px] @[200px]:h-[41px] @[200px]:w-[41px] @[280px]:h-[56px] @[280px]:w-[56px]'
                           }
                         />
                       ) : isLaTigra ? (
@@ -3288,6 +3599,7 @@ export const CardFacePlate: React.FC<{
                   ) : isTarija ? (
                     <TarijaSuitGlyph
                       suit={card.suit}
+                      compact
                       className={jumboIndex ? 'h-[15px] w-[15px] shrink-0' : 'h-2.5 w-2.5 sm:h-3 sm:w-3 @[200px]:h-[15px] @[200px]:w-[15px]'}
                     />
                   ) : isLaTigra ? (
@@ -3312,13 +3624,21 @@ export const CardFacePlate: React.FC<{
               <div className={`relative z-10 flex items-end justify-end px-1.5 @[200px]:px-2 pb-1 @[200px]:pb-1.5 leading-none ${activeInk}`}>
                 <div className={`flex rotate-180 items-center ${jumboIndex ? 'gap-[3px]' : 'flex-col gap-[1px] @[200px]:gap-[2px]'}`}>
                   <span
-                    className={`font-display font-bold tracking-tight tabular-nums leading-none ${
+                    className={`font-display font-bold tabular-nums leading-none ${
+                      card.shortRank.length >= 2 ? 'tracking-[-0.09em]' : 'tracking-tight'
+                    } ${
                       jumboIndex ? 'text-[22px]' : 'text-[15.5px] sm:text-[16.5px] @[200px]:text-[20px]'
                     }`}
                   >
                     {card.shortRank}
                   </span>
-                  {isAdirondack ? (
+                  {isWonderland ? (
+                    <WonderlandSuitGlyph
+                      suit={card.suit}
+                      compact
+                      className={jumboIndex ? 'h-[18px] w-[18px] shrink-0' : 'h-3 w-3 sm:h-3.5 sm:w-3.5 @[200px]:h-[17px] @[200px]:w-[17px]'}
+                    />
+                  ) : isAdirondack ? (
                     <AdirondackSuitGlyph
                       suit={card.suit}
                       className={jumboIndex ? 'h-[18px] w-[18px] shrink-0' : 'h-3 w-3 sm:h-3.5 sm:w-3.5 @[200px]:h-[17px] @[200px]:w-[17px]'}
@@ -3331,6 +3651,7 @@ export const CardFacePlate: React.FC<{
                   ) : isTarija ? (
                     <TarijaSuitGlyph
                       suit={card.suit}
+                      compact
                       className={jumboIndex ? 'h-[18px] w-[18px] shrink-0' : 'h-3 w-3 sm:h-3.5 sm:w-3.5 @[200px]:h-[17px] @[200px]:w-[17px]'}
                     />
                   ) : isLaTigra ? (

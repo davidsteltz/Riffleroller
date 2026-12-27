@@ -1,143 +1,341 @@
 import React, { useId } from 'react';
 
 /**
- * Bespoke natural-dye Andean & Chapaco textile French suit glyphs for Tarija · Standard 52.
- * - Spades & Clubs: Deep indigo-charcoal (#1D2F53) & cactus-moss obsidian (#243E32) with saffron stitch accents.
- * - Hearts & Diamonds: Cochineal crimson (#A62639) & saffron-terracotta (#B84A2E) for crisp red-vs-black playability.
+ * Bespoke artisanal Bolivian Baraja 48 suit pips & compact corner icons for Tarija · Baraja 48:
+ * - Oros: Hammered antique-brass Andean Inti sunburst coin with saddle-leather collar & cardinal jewels
+ * - Copas: Hammered colonial-silver ceremonial goblet (full pip) / crisp crimson-trimmed corner icon, studded with crimson & turquoise jewels
+ * - Espadas: Upright forged-steel broadsword with engraved antique-brass crossguard, lapis stone & saddle-leather grip
+ * - Bastos: Carved highland wooden staff sprouting emerald valley leaves, antique-brass bands & crimson t'ika wool ties
  */
-export const TarijaSuitGlyph: React.FC<{ suit: string; className?: string }> = ({
-  suit,
-  className = 'h-5 w-5',
-}) => {
+export const TarijaSuitGlyph: React.FC<{
+  suit: string;
+  className?: string;
+  compact?: boolean;
+}> = ({ suit, className = 'h-5 w-5', compact = false }) => {
   const uid = useId().replace(/:/g, '');
 
-  if (suit === 'Hearts') {
-    const gradId = `tar-h-${uid}`;
+  if (suit === 'Oros' || suit === 'Diamonds') {
+    const coinId = `tar-o-${uid}`;
+    const rayId = `tar-o-r-${uid}`;
     return (
       <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
         <defs>
-          <radialGradient id={gradId} cx="35%" cy="28%" r="74%">
-            <stop offset="0%" stopColor="#CC3B4E" />
-            <stop offset="56%" stopColor="#A62639" />
-            <stop offset="100%" stopColor="#6B1624" />
+          <radialGradient id={coinId} cx="34%" cy="28%" r="72%">
+            <stop offset="0%" stopColor="#F8DF93" />
+            <stop offset="48%" stopColor="#CE9730" />
+            <stop offset="86%" stopColor="#946214" />
+            <stop offset="100%" stopColor="#6B440A" />
           </radialGradient>
-        </defs>
-        <path
-          d="M20 35.2 C20 35.2 6.2 26 6.2 15.5 C6.2 10.5 9.9 7.1 14.6 7.1 C17.4 7.1 19.3 8.6 20 10.7 C20.7 8.6 22.6 7.1 25.4 7.1 C30.1 7.1 33.8 10.5 33.8 15.5 C33.8 26 20 35.2 20 35.2 Z"
-          fill={`url(#${gradId})`}
-          stroke="#491019"
-          strokeWidth="1.45"
-          strokeLinejoin="round"
-        />
-        {/* Woven aguayo weft stitch across heart */}
-        <path
-          d="M9.6 15.6 L13 13.6 L16.5 15.6 L20 13.6 L23.5 15.6 L27 13.6 L30.4 15.6"
-          fill="none"
-          stroke="#EDD08C"
-          strokeWidth="0.95"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          opacity="0.72"
-        />
-        <polygon points="20,17.2 23.2,20.4 20,23.6 16.8,20.4" fill="#D49424" stroke="#491019" strokeWidth="0.6" />
-        <circle cx="20" cy="20.4" r="1.15" fill="#F5EFE1" />
-      </svg>
-    );
-  }
-
-  if (suit === 'Diamonds') {
-    const gradL = `tar-dl-${uid}`;
-    const gradR = `tar-dr-${uid}`;
-    return (
-      <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
-        <defs>
-          <linearGradient id={gradL} x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#D6623E" />
-            <stop offset="58%" stopColor="#B84A2E" />
-            <stop offset="100%" stopColor="#8F2233" />
-          </linearGradient>
-          <linearGradient id={gradR} x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#A62639" />
-            <stop offset="100%" stopColor="#651621" />
+          <linearGradient id={rayId} x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#D6A23E" />
+            <stop offset="100%" stopColor="#7C5111" />
           </linearGradient>
         </defs>
-        <path
-          d="M20 3.8 L35.2 20 L20 36.2 L4.8 20 Z"
-          fill={`url(#${gradL})`}
-          stroke="#4F1419"
-          strokeWidth="1.45"
-          strokeLinejoin="round"
-        />
-        <path d="M20 3.8 L35.2 20 L20 36.2 Z" fill={`url(#${gradR})`} opacity="0.52" />
-        {/* Stepped toqapu diamond inlay */}
-        <path
-          d="M20 10.6 L23.5 14.1 L27 14.1 L27 17.6 L30.5 20 L27 22.4 L27 25.9 L23.5 25.9 L20 29.4 L16.5 25.9 L13 25.9 L13 22.4 L9.5 20 L13 17.6 L13 14.1 L16.5 14.1 Z"
-          fill="none"
-          stroke="#EDD08C"
-          strokeWidth="0.95"
-          opacity="0.86"
-        />
-        <polygon points="20,16 24,20 20,24 16,20" fill="#D49424" stroke="#4F1419" strokeWidth="0.55" />
-        <circle cx="20" cy="20" r="1.2" fill="#F5EFE1" />
+        {/* Inti sunburst rays: 12 crisp alternating rays at full pip scale, bold 8-ray sunburst at corner index scale */}
+        {compact ? (
+          <path
+            d="M20 2.6 L22.5 8.2 L28.6 5.4 L27.6 11.4 L34.6 11.4 L31.2 16.5 L37.4 20 L31.2 23.5 L34.6 28.6 L27.6 28.6 L28.6 34.6 L22.5 31.8 L20 37.4 L17.5 31.8 L11.4 34.6 L12.4 28.6 L5.4 28.6 L8.8 23.5 L2.6 20 L8.8 16.5 L5.4 11.4 L12.4 11.4 L11.4 5.4 L17.5 8.2 Z"
+            fill="#8E5F15"
+            stroke="#4A2F1E"
+            strokeWidth="1.1"
+            strokeLinejoin="round"
+          />
+        ) : (
+          <g stroke="#4A2F1E" strokeWidth="0.9" strokeLinejoin="round">
+            <path
+              d="M20 1.8 L22 7.8 L27.2 3.8 L26.5 9.8 L32.8 7.8 L29.7 13.4 L36.4 14 L31.8 18 L38.2 20 L31.8 22 L36.4 26 L29.7 26.6 L32.8 32.2 L26.5 30.2 L27.2 36.2 L22 32.2 L20 38.2 L18 32.2 L12.8 36.2 L13.5 30.2 L7.2 32.2 L10.3 26.6 L3.6 26 L8.2 22 L1.8 20 L8.2 18 L3.6 14 L10.3 13.4 L7.2 7.8 L13.5 9.8 L12.8 3.8 L18 7.8 Z"
+              fill={`url(#${rayId})`}
+            />
+          </g>
+        )}
+        {/* Tooled dark saddle-leather ring collar */}
+        <circle cx="20" cy="20" r={compact ? 12.2 : 12} fill="#4A2F1E" stroke="#2D1B10" strokeWidth="0.7" />
+        {!compact && (
+          <circle
+            cx="20"
+            cy="20"
+            r="10.9"
+            fill="none"
+            stroke="#9B7549"
+            strokeWidth="0.45"
+            strokeDasharray="1.1 1.1"
+            opacity="0.72"
+          />
+        )}
+        {/* Hammered antique-brass Inti coin disk */}
+        <circle cx="20" cy="20" r="9.6" fill={`url(#${coinId})`} stroke="#4A2F1E" strokeWidth="0.95" />
+        <circle cx="20" cy="20" r="6.3" fill="none" stroke="#5A390C" strokeWidth="0.85" strokeDasharray="1.8 1.2" />
+        {!compact && (
+          <>
+            {/* Cardinal tiny cabochon ticks (lapis, amber, turquoise, crimson) echoing As de Oros */}
+            <circle cx="20" cy="9.2" r="1.15" fill="#23488C" stroke="#2D1B10" strokeWidth="0.4" />
+            <circle cx="30.8" cy="20" r="1.15" fill="#C47D1A" stroke="#2D1B10" strokeWidth="0.4" />
+            <circle cx="20" cy="30.8" r="1.15" fill="#238E86" stroke="#2D1B10" strokeWidth="0.4" />
+            <circle cx="9.2" cy="20" r="1.15" fill="#A62238" stroke="#2D1B10" strokeWidth="0.4" />
+            {/* Embossed Inti solar face highlight arc */}
+            <path d="M14.5 16.5 A6.2 6.2 0 0 1 22.8 14.3" fill="none" stroke="#FFF1BE" strokeWidth="0.8" strokeLinecap="round" opacity="0.65" />
+          </>
+        )}
+        <polygon points="20,15.4 24.6,20 20,24.6 15.4,20" fill="#F6E1A1" stroke="#5A390C" strokeWidth="0.7" />
+        <circle cx="20" cy="20" r="1.5" fill="#9B1E32" />
       </svg>
     );
   }
 
-  if (suit === 'Clubs') {
-    const gradId = `tar-c-${uid}`;
+  if (suit === 'Copas' || suit === 'Hearts') {
+    const bowlId = `tar-cp-b-${uid}`;
+    const metalId = `tar-cp-m-${uid}`;
+    const goldId = `tar-cp-g-${uid}`;
     return (
       <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
         <defs>
-          <radialGradient id={gradId} cx="35%" cy="28%" r="76%">
-            <stop offset="0%" stopColor="#3B7253" />
-            <stop offset="56%" stopColor="#244B37" />
-            <stop offset="100%" stopColor="#142322" />
-          </radialGradient>
+          <linearGradient id={bowlId} x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#6E1120" />
+            <stop offset="36%" stopColor="#C42B42" />
+            <stop offset="72%" stopColor="#9B1E32" />
+            <stop offset="100%" stopColor="#520C17" />
+          </linearGradient>
+          <linearGradient id={metalId} x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#858E97" />
+            <stop offset="30%" stopColor="#F0F3F6" />
+            <stop offset="62%" stopColor="#B8C1C9" />
+            <stop offset="100%" stopColor="#5C646E" />
+          </linearGradient>
+          <linearGradient id={goldId} x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#8E6420" />
+            <stop offset="40%" stopColor="#F1D589" />
+            <stop offset="100%" stopColor="#6D4B14" />
+          </linearGradient>
         </defs>
-        <path
-          d="M20 5.8 C15.6 5.8 12.6 9.2 13.4 13.6 C13.6 14.7 14.1 15.7 14.8 16.5 C10.6 15.1 6 18 6 22.5 C6 26.8 9.8 29.5 13.8 28.4 C15.8 27.8 17.4 26.5 18.2 24.7 C18.1 29.4 16.4 33 13.2 35.1 H26.8 C23.6 33 21.9 29.4 21.8 24.7 C22.6 26.5 24.2 27.8 26.2 28.4 C30.2 29.5 34 26.8 34 22.5 C34 18 29.4 15.1 25.2 16.5 C25.9 15.7 26.4 14.7 26.6 13.6 C27.4 9.2 24.4 5.8 20 5.8 Z"
-          fill={`url(#${gradId})`}
-          stroke="#131E1A"
-          strokeWidth="1.35"
-          strokeLinejoin="round"
-        />
-        {/* Woodblock leaf-vein & yarn-stitch highlights */}
-        <path d="M16.6 10.6 C15.5 11.4 15 12.9 15.4 14.2" fill="none" stroke="#C5DEC9" strokeWidth="0.95" strokeLinecap="round" opacity="0.56" />
-        <path d="M9.6 19.3 C8.3 20.2 8 21.8 8.4 23.1" fill="none" stroke="#C5DEC9" strokeWidth="0.9" strokeLinecap="round" opacity="0.5" />
-        <polygon points="20,16.8 23,19.8 20,22.8 17,19.8" fill="#D49424" stroke="#131E1A" strokeWidth="0.65" />
+        {compact ? (
+          <>
+            {/* Compact corner chalice: crisp crimson & gold silhouette */}
+            <path
+              d="M9.6 7.8 H30.4 C30.2 18.6 25.4 24.2 20 24.8 C14.6 24.2 9.8 18.6 9.6 7.8 Z"
+              fill={`url(#${bowlId})`}
+              stroke="#430C15"
+              strokeWidth="1.65"
+              strokeLinejoin="round"
+            />
+            <rect x="8.6" y="6.2" width="22.8" height="3.2" rx="1.2" fill={`url(#${goldId})`} stroke="#430C15" strokeWidth="1.15" />
+            <circle cx="20" cy="14.8" r="2.25" fill="#2A958E" stroke="#F4DFA4" strokeWidth="0.7" />
+            <rect x="17.8" y="24.2" width="4.4" height="7.6" fill={`url(#${goldId})`} stroke="#430C15" strokeWidth="1.25" />
+            <ellipse cx="20" cy="27.4" rx="3.9" ry="1.8" fill={`url(#${goldId})`} stroke="#430C15" strokeWidth="1.1" />
+            <path d="M11.6 34.4 H28.4 L25.2 31 H14.8 Z" fill={`url(#${goldId})`} stroke="#430C15" strokeWidth="1.45" strokeLinejoin="round" />
+          </>
+        ) : (
+          <>
+            {/* Full card pip: hammered colonial-silver goblet with antique-gold bands & crimson/turquoise jewels */}
+            <path
+              d="M9.6 8.2 H30.4 C30.1 18.9 25.3 24.2 20 24.8 C14.7 24.2 9.9 18.9 9.6 8.2 Z"
+              fill={`url(#${metalId})`}
+              stroke="#3B2B24"
+              strokeWidth="1.35"
+              strokeLinejoin="round"
+            />
+            {/* Engraved silver vine filigree arc & left highlight */}
+            <path
+              d="M12.2 11.8 C12.4 17 14.6 20.6 17.5 22.3"
+              fill="none"
+              stroke="#FFFFFF"
+              strokeWidth="1"
+              strokeLinecap="round"
+              opacity="0.65"
+            />
+            <path
+              d="M12.5 18.5 Q16.2 20.8 20 19 Q23.8 20.8 27.5 18.5"
+              fill="none"
+              stroke="#4D5660"
+              strokeWidth="0.75"
+              opacity="0.58"
+            />
+            {/* Golden cup lip interior & embossed brass rim band */}
+            <ellipse cx="20" cy="6.6" rx="11.2" ry="2.2" fill={`url(#${goldId})`} stroke="#3B2B24" strokeWidth="1.05" />
+            <rect x="8.8" y="6.8" width="22.4" height="2.8" rx="1" fill={`url(#${goldId})`} stroke="#3B2B24" strokeWidth="1.05" />
+            {/* Crimson & turquoise cabochon jewels across cup rim & bowl */}
+            <circle cx="20" cy="14.5" r="2.35" fill="#A61D33" stroke="#D9B15E" strokeWidth="0.75" />
+            <circle cx="14.4" cy="13.5" r="1.5" fill="#23938B" stroke="#3B2B24" strokeWidth="0.55" />
+            <circle cx="25.6" cy="13.5" r="1.5" fill="#23938B" stroke="#3B2B24" strokeWidth="0.55" />
+            {/* Fluted silver & brass stem + crimson-studded knop */}
+            <rect x="17.8" y="24.5" width="4.4" height="7.4" fill={`url(#${metalId})`} stroke="#3B2B24" strokeWidth="1.15" />
+            <ellipse cx="20" cy="27.8" rx="4.2" ry="1.95" fill={`url(#${goldId})`} stroke="#3B2B24" strokeWidth="1" />
+            <circle cx="20" cy="27.8" r="1.2" fill="#A61D33" />
+            {/* Hammered silver & brass stepped foot */}
+            <path
+              d="M11.4 35.2 H28.6 L25.2 31.2 H14.8 Z"
+              fill={`url(#${metalId})`}
+              stroke="#3B2B24"
+              strokeWidth="1.25"
+              strokeLinejoin="round"
+            />
+            <rect x="11.2" y="34" width="17.6" height="1.8" rx="0.7" fill={`url(#${goldId})`} stroke="#3B2B24" strokeWidth="0.8" />
+            <circle cx="20" cy="33.1" r="1.15" fill="#23938B" stroke="#3B2B24" strokeWidth="0.45" />
+          </>
+        )}
       </svg>
     );
   }
 
-  // Spades — Deep Andean indigo-charcoal with stepped peak ridge & saffron loom center
-  const gradL = `tar-sl-${uid}`;
+  if (suit === 'Espadas' || suit === 'Spades') {
+    const bladeL = `tar-es-l-${uid}`;
+    const bladeR = `tar-es-r-${uid}`;
+    return (
+      <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
+        <defs>
+          <linearGradient id={bladeL} x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor={compact ? '#9EB3CF' : '#EFF3F8'} />
+            <stop offset="100%" stopColor={compact ? '#28477A' : '#A6B4C7'} />
+          </linearGradient>
+          <linearGradient id={bladeR} x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor={compact ? '#1B355E' : '#586982'} />
+            <stop offset="100%" stopColor={compact ? '#0E1D38' : '#243959'} />
+          </linearGradient>
+        </defs>
+        {/* Double-edged upright broadsword blade */}
+        <polygon points="20,2.8 24.5,9.6 23.4,25.2 20,25.2" fill={`url(#${bladeR})`} />
+        <polygon points="20,2.8 15.5,9.6 16.6,25.2 20,25.2" fill={`url(#${bladeL})`} />
+        <polygon
+          points="20,2.8 24.5,9.6 23.4,25.2 16.6,25.2 15.5,9.6"
+          fill="none"
+          stroke="#10213D"
+          strokeWidth={compact ? '1.45' : '1.25'}
+          strokeLinejoin="round"
+        />
+        <line x1="20" y1="6" x2="20" y2="24.2" stroke="#FFFFFF" strokeWidth={compact ? '0.9' : '1'} opacity="0.82" />
+        {/* Engraved antique-brass crossguard with lapis stone */}
+        <path
+          d="M9.2 25.4 C12.4 24.2 16 24.4 20 24.4 C24 24.4 27.6 24.2 30.8 25.4 C29.9 27.5 27.2 28.2 20 27.8 C12.8 28.2 10.1 27.5 9.2 25.4 Z"
+          fill="#CE9B39"
+          stroke="#3E2813"
+          strokeWidth="1.2"
+          strokeLinejoin="round"
+        />
+        <circle cx="20" cy="26.1" r="1.8" fill="#23488C" stroke="#F4DE9E" strokeWidth="0.6" />
+        {/* Stitched dark saddle-leather grip & brass pommel */}
+        <rect x="17.9" y="27.8" width="4.2" height="6.3" rx="1" fill="#4A2F1E" stroke="#24150C" strokeWidth="1.1" />
+        {!compact && (
+          <path d="M18 29.8 L22 29.3 M18 32 L22 31.5" stroke="#8E6743" strokeWidth="0.65" opacity="0.8" />
+        )}
+        <circle cx="20" cy="35.8" r="2.35" fill="#CE9B39" stroke="#3E2813" strokeWidth="1.15" />
+      </svg>
+    );
+  }
+
+  // Bastos (or Clubs fallback) — Carved Andean highland wood staff sprouting emerald valley leaves & crimson t'ika ties
+  const woodId = `tar-ba-w-${uid}`;
   return (
     <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
       <defs>
-        <linearGradient id={gradL} x1="0%" y1="0%" x2="100%" y2="85%">
-          <stop offset="0%" stopColor="#324B78" />
-          <stop offset="56%" stopColor="#1D2F53" />
-          <stop offset="100%" stopColor="#111824" />
+        <linearGradient id={woodId} x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stopColor="#94623B" />
+          <stop offset="52%" stopColor="#5C381D" />
+          <stop offset="100%" stopColor="#3B2210" />
         </linearGradient>
       </defs>
+      {/* Sprouting emerald highland valley leaves */}
       <path
-        d="M20 4.4 C20 4.4 7 15.5 7 22.8 C7 27.4 10.6 30.2 14.3 30.2 C16.4 30.2 18.1 29 18.8 27.2 C18.7 30.8 16.8 33.4 13.5 35.6 H26.5 C23.2 33.4 21.3 30.8 21.2 27.2 C21.9 29 23.6 30.2 25.7 30.2 C29.4 30.2 33 27.4 33 22.8 C33 15.5 20 4.4 20 4.4 Z"
-        fill={`url(#${gradL})`}
-        stroke="#0F141E"
-        strokeWidth="1.35"
+        d="M17.2 14.5 C11.4 13.8 7.8 10.4 7.6 6.8 C11.6 6.6 15.6 9.4 17.6 13.4 Z"
+        fill="#1F6344"
+        stroke="#113826"
+        strokeWidth="1.1"
         strokeLinejoin="round"
       />
-      {/* Faint Illimani three-peak woodcut silhouette etched inside spade */}
       <path
-        d="M11.6 24.4 L15.5 18.6 L17.6 20.6 L20 15.4 L22.5 20.4 L24.8 18.8 L28.4 24.4"
-        fill="none"
-        stroke="#D49424"
-        strokeWidth="0.95"
+        d="M22.8 14.5 C28.6 13.8 32.2 10.4 32.4 6.8 C28.4 6.6 24.4 9.4 22.4 13.4 Z"
+        fill="#277953"
+        stroke="#113826"
+        strokeWidth="1.1"
         strokeLinejoin="round"
-        opacity="0.72"
       />
-      <circle cx="20" cy="23.4" r="1.45" fill="#F5EFE1" opacity="0.88" />
+      <path
+        d="M17 22.2 C11.8 22.2 8.4 19.6 8.2 16.4 C11.8 16.2 15.4 18.2 17.2 21.2 Z"
+        fill="#277953"
+        stroke="#113826"
+        strokeWidth="1.05"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M23 22.2 C28.2 22.2 31.6 19.6 31.8 16.4 C28.2 16.2 24.6 18.2 22.8 21.2 Z"
+        fill="#1F6344"
+        stroke="#113826"
+        strokeWidth="1.05"
+        strokeLinejoin="round"
+      />
+      {!compact && (
+        <>
+          <path d="M9.6 8.4 L15.4 12.2 M30.4 8.4 L24.6 12.2 M10 17.8 L15.2 20.2 M30 17.8 L24.8 20.2" stroke="#85C7A4" strokeWidth="0.55" opacity="0.6" strokeLinecap="round" />
+          {/* Tiny fluttering crimson t'ika ribbon tails behind the staff */}
+          <path d="M17.2 19.8 L13.4 25.4 L15.4 26 L18 20.8 Z" fill="#A62238" stroke="#4A0D18" strokeWidth="0.7" strokeLinejoin="round" />
+          <path d="M22.8 19.8 L26.6 25.4 L24.6 26 L22 20.8 Z" fill="#8C1A2D" stroke="#4A0D18" strokeWidth="0.7" strokeLinejoin="round" />
+        </>
+      )}
+      {/* Carved hardwood staff shaft */}
+      <path
+        d="M16.8 6.4 C16.8 5.2 23.2 5.2 23.2 6.4 L22.5 34.8 C22.5 36 17.5 36 17.5 34.8 Z"
+        fill={`url(#${woodId})`}
+        stroke="#2E1A0D"
+        strokeWidth="1.4"
+        strokeLinejoin="round"
+      />
+      {!compact && (
+        <path d="M18 14 H22 M18.1 24.5 H21.9 M18.2 27.5 H21.8" stroke="#2E1A0D" strokeWidth="0.75" opacity="0.65" />
+      )}
+      {/* Hammered antique-brass ferrule bands & crimson t'ika tie */}
+      <rect x="16.5" y="9.2" width="7" height="2.4" rx="0.6" fill="#C99636" stroke="#3E2813" strokeWidth="0.9" />
+      <rect x="16.8" y="18.2" width="6.4" height="2.9" rx="0.6" fill="#A62238" stroke="#4A0D18" strokeWidth="0.95" />
+      <rect x="17.2" y="29.6" width="5.6" height="2.4" rx="0.6" fill="#C99636" stroke="#3E2813" strokeWidth="0.9" />
+      {!compact && (
+        <circle cx="20" cy="19.65" r="1.25" fill="#D9435A" stroke="#4A0D18" strokeWidth="0.45" />
+      )}
     </svg>
+  );
+};
+
+/**
+ * Clean warm-sand inner parchment panel & double-ruled antique-gold hairline frame
+ * for Tarija · Baraja 48 number cards (2–9), matching the locked Ases, Sotas, Caballos & Reyes
+ * with zero background clutter so every pip count reads instantaneously at table scale.
+ */
+export const TarijaPipFrame: React.FC<{ suit: string }> = ({ suit }) => {
+  const tickStroke =
+    suit === 'Copas'
+      ? '#9B1E32'
+      : suit === 'Espadas'
+      ? '#1B355E'
+      : suit === 'Bastos'
+      ? '#1B563C'
+      : '#8A5D12';
+
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[#F2E5C9]">
+      {/* Matching 2.5px inset antique-gold inner hairline */}
+      <div
+        className="absolute inset-[2.5px] rounded-[3px] border"
+        style={{ borderColor: 'rgba(182,139,55,0.62)' }}
+      />
+
+      {/* Strictly subtle 180-degree perimeter chakana corner diamonds & side ticks along the border rail */}
+      <svg
+        viewBox="0 0 120 180"
+        preserveAspectRatio="none"
+        className="absolute inset-0 h-full w-full"
+      >
+        {/* Whisper-quiet midpoint loom hairline ticks strictly hugging top/bottom & side border rails */}
+        <g stroke={tickStroke} strokeWidth="0.5" opacity="0.22" strokeLinecap="round">
+          <path d="M51 2.2 V4.4 M55.5 2.2 V4.4 M60 1.8 V5.0 M64.5 2.2 V4.4 M69 2.2 V4.4" />
+          <path d="M51 175.6 V177.8 M55.5 175.6 V177.8 M60 175.0 V178.2 M64.5 175.6 V177.8 M69 175.6 V177.8" />
+          <path d="M1.8 84 H4.2 M1.8 90 H5.0 M1.8 96 H4.2 M115.8 84 H118.2 M115.0 90 H118.2 M115.8 96 H118.2" />
+        </g>
+
+        {/* Four tiny etched antique-gold stepped corner diamonds tucked cleanly inside the inner rule */}
+        <g fill="#B68B37" opacity="0.46">
+          <path d="M6.8 5.2 L8.3 6.7 L6.8 8.2 L5.3 6.7 Z" />
+          <path d="M113.2 5.2 L114.7 6.7 L113.2 8.2 L111.7 6.7 Z" />
+          <path d="M6.8 171.8 L8.3 173.3 L6.8 174.8 L5.3 173.3 Z" />
+          <path d="M113.2 171.8 L114.7 173.3 L113.2 174.8 L111.7 173.3 Z" />
+        </g>
+      </svg>
+    </div>
   );
 };
 

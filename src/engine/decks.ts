@@ -3,7 +3,6 @@ export type DeckType = 'standard' | 'adirondack' | 'thousand-islands' | 'tarija'
 export const IN_DEVELOPMENT_DECK_IDS: ReadonlySet<DeckType> = new Set<DeckType>([
   'adirondack',
   'thousand-islands',
-  'tarija',
   'la-tigra',
   'edo',
   'venetia',
@@ -26,6 +25,14 @@ export function resolvePublicDeckType(deckType: DeckType): DeckType {
 
 export function isTarotDeck(deckType: DeckType): boolean {
   return deckType === 'tarot' || deckType === 'thoth';
+}
+
+export function isBarajaDeck(deckType: DeckType): boolean {
+  return deckType === 'spanish' || deckType === 'tarija';
+}
+
+export function isEuchreDeck(deckType: DeckType): boolean {
+  return deckType === 'euchre' || deckType === 'adirondack';
 }
 
 export type CardColorTone = 'dark' | 'red' | 'gold' | 'emerald' | 'indigo' | 'crimson';
@@ -203,10 +210,10 @@ export const DECK_DEFINITIONS: DeckDefinition[] = [
   {
     id: 'adirondack',
     label: 'Adirondack',
-    formatSubtitle: 'Standard 52',
-    fullLabel: 'Adirondack · Standard 52',
-    cardCount: 52,
-    subtitle: 'Standard 52 · Charcoal & ink monochrome · High Peaks & woods',
+    formatSubtitle: 'Euchre 24',
+    fullLabel: 'Adirondack · Euchre 24',
+    cardCount: 24,
+    subtitle: 'Euchre 24 · Charcoal linocut & brick-crimson · 9 through A',
     backStyle: 'adirondack',
     supportsReversal: false,
   },
@@ -223,10 +230,10 @@ export const DECK_DEFINITIONS: DeckDefinition[] = [
   {
     id: 'tarija',
     label: 'Tarija',
-    formatSubtitle: 'Standard 52',
-    fullLabel: 'Tarija · Standard 52',
-    cardCount: 52,
-    subtitle: 'Standard 52 · Bolivian Andes & Chapaco textile · Aguayo & woodcut',
+    formatSubtitle: 'Baraja 48',
+    fullLabel: 'Tarija · Baraja 48',
+    cardCount: 48,
+    subtitle: 'Baraja 48 · Bolivian Andes & Chapaco textile · Oros, Copas, Espadas, Bastos',
     backStyle: 'tarija',
     supportsReversal: false,
   },
@@ -614,9 +621,11 @@ export function createDeck(deckType: DeckType, jokerCount = 0): PlayingCard[] {
   }
 
   if (deckType === 'adirondack') {
+    const euchreRanks = STANDARD_RANKS.filter((r) => r.value === 1 || r.value >= 9);
     const cards: PlayingCard[] = [];
     for (const suit of STANDARD_SUITS) {
-      for (const rank of STANDARD_RANKS) {
+      const isRedSuit = suit.name === 'Hearts' || suit.name === 'Diamonds';
+      for (const rank of euchreRanks) {
         cards.push({
           id: `adk-${suit.name.toLowerCase()}-${rank.short.toLowerCase()}`,
           deckType: 'adirondack',
@@ -624,7 +633,7 @@ export function createDeck(deckType: DeckType, jokerCount = 0): PlayingCard[] {
           shortRank: rank.short,
           suit: suit.name,
           suitSymbol: suit.symbol,
-          colorTone: 'dark',
+          colorTone: isRedSuit ? 'red' : 'dark',
           numericValue: rank.value,
         });
       }
@@ -654,17 +663,16 @@ export function createDeck(deckType: DeckType, jokerCount = 0): PlayingCard[] {
 
   if (deckType === 'tarija') {
     const cards: PlayingCard[] = [];
-    for (const suit of STANDARD_SUITS) {
-      const isRedSuit = suit.name === 'Hearts' || suit.name === 'Diamonds';
-      for (const rank of STANDARD_RANKS) {
+    for (const suit of SPANISH_SUITS) {
+      for (const rank of SPANISH_RANKS) {
         cards.push({
-          id: `tar-${suit.name.toLowerCase()}-${rank.short.toLowerCase()}`,
+          id: `tar-${suit.name.toLowerCase()}-${rank.value}`,
           deckType: 'tarija',
-          name: `${rank.label} of ${suit.name}`,
+          name: `${rank.label} de ${suit.name}`,
           shortRank: rank.short,
           suit: suit.name,
           suitSymbol: suit.symbol,
-          colorTone: isRedSuit ? 'red' : 'indigo',
+          colorTone: suit.tone,
           numericValue: rank.value,
         });
       }

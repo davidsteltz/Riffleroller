@@ -76,13 +76,13 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
     swatchHex: '#35534B',
   },
 
-  // Deck 1B: Adirondack · Standard 52 (Charcoal & Ink Monochrome)
+  // Deck 1B: Adirondack · Euchre 24 (Charcoal Linocut & Brick-Crimson)
   adirondack: {
     id: 'adirondack',
     label: 'Snowshoe & Birch',
     shortName: 'Birch',
     deckOrigin: 'adirondack',
-    originLabel: 'Adirondack · Standard 52',
+    originLabel: 'Adirondack · Euchre 24',
     subtitle: '180° symmetrical charcoal linocut, High Peaks skyline & surveyor’s compass on birchwood stock',
     swatchHex: '#1F1B17',
   },
@@ -98,13 +98,13 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
     swatchHex: '#1D3347',
   },
 
-  // Deck 1D: Tarija · Standard 52 (Bolivian Andes & Chapaco Textile Edition)
+  // Deck 1D: Tarija · Baraja 48 (Bolivian Andes & Chapaco Textile Edition)
   tarija: {
     id: 'tarija',
     label: 'Aguayo & Toqapu',
     shortName: 'Aguayo',
     deckOrigin: 'tarija',
-    originLabel: 'Tarija · Standard 52',
+    originLabel: 'Tarija · Baraja 48',
     subtitle: '180° symmetrical hand-loomed alpaca wool, Andean peaks, saddle-leather Bolivian stones & threaded filigree',
     swatchHex: '#A62639',
   },
@@ -387,7 +387,6 @@ export const PREVIEW_EDITION_CARD_BACK_ORDER: ReadonlyArray<CardBackId> = [
   'providence',
   'venetia',
   'edo',
-  'tarija',
   'thousand-islands',
   'adirondack',
 ];

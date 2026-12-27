@@ -59,9 +59,9 @@ export function saveLedgerNotes(notes: LedgerNoteEntry[]): void {
 
 const DECK_LABELS: Record<DeckType, string> = {
   standard: 'French · Standard 52',
-  adirondack: 'Adirondack · Standard 52',
+  adirondack: 'Adirondack · Euchre 24',
   'thousand-islands': 'Thousand Islands · Standard 52',
-  tarija: 'Tarija · Standard 52',
+  tarija: 'Tarija · Baraja 48',
   'la-tigra': 'La Tigra · Standard 52',
   edo: 'Edo · Standard 52',
   venetia: 'Venetia · Standard 52',

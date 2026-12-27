@@ -62,9 +62,9 @@ function loadDiceTrayMode(): DiceTrayMode {
 
 const DECK_FELT_ECHO: Record<DeckType, { label: string; glow: string }> = {
   standard: { label: 'French · Standard 52 · Emerald', glow: 'radial-gradient(ellipse at 50% 48%, rgba(28, 102, 74, 0.22) 0%, transparent 72%)' },
-  adirondack: { label: 'Adirondack · Standard 52 · Charcoal', glow: 'radial-gradient(ellipse at 50% 48%, rgba(168, 162, 148, 0.16) 0%, transparent 72%)' },
+  adirondack: { label: 'Adirondack · Euchre 24 · Charcoal & Brick', glow: 'radial-gradient(ellipse at 50% 48%, rgba(168, 162, 148, 0.16) 0%, transparent 72%)' },
   'thousand-islands': { label: 'Thousand Islands · Standard 52 · Indigo', glow: 'radial-gradient(ellipse at 50% 48%, rgba(34, 68, 92, 0.24) 0%, transparent 72%)' },
-  tarija: { label: 'Tarija · Standard 52 · Cochineal', glow: 'radial-gradient(ellipse at 50% 48%, rgba(166, 38, 57, 0.24) 0%, transparent 72%)' },
+  tarija: { label: 'Tarija · Baraja 48 · Cochineal', glow: 'radial-gradient(ellipse at 50% 48%, rgba(166, 38, 57, 0.24) 0%, transparent 72%)' },
   'la-tigra': { label: 'La Tigra · Standard 52 · Quetzal Emerald', glow: 'radial-gradient(ellipse at 50% 48%, rgba(22, 97, 67, 0.26) 0%, transparent 72%)' },
   edo: { label: 'Edo · Standard 52 · Sumi & Maki-e Gold', glow: 'radial-gradient(ellipse at 50% 48%, rgba(196, 154, 78, 0.18) 0%, transparent 72%)' },
   venetia: { label: 'Venetia · Standard 52 · Lagoon Verdigris & Oxblood', glow: 'radial-gradient(ellipse at 50% 48%, rgba(58, 102, 92, 0.24) 0%, transparent 72%)' },

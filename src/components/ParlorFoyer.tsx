@@ -83,8 +83,8 @@ const TABLE_DOORWAYS: TableDoorway[] = [
     numeral: 'I',
     title: 'Card Table',
     subtitle: 'Tarot, Golf, Euchre & Truco',
-    shortDescription: 'Five bespoke decks for Tarot, Golf, Euchre, and Truco.',
-    fullDescription: 'Shuffle five bespoke decks, cast Pastoral or Deco Tarot spreads, or play solo and live 9-Card Golf, Euchre, and Truco on green baize.',
+    shortDescription: 'Six bespoke decks for Tarot, Golf, Euchre, and Truco.',
+    fullDescription: 'Shuffle six bespoke decks, cast Pastoral or Deco Tarot spreads, or play solo and live 9-Card Golf, Euchre, and Truco on green baize.',
     actionLabel: 'Take a Seat',
     shortcut: '1',
     subLinks: [

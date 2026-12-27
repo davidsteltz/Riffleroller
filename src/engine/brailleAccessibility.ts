@@ -1,4 +1,4 @@
-import { isTarotDeck, type PlayingCard } from './decks';
+import { isBarajaDeck, isTarotDeck, type PlayingCard } from './decks';
 
 /**
  * Standard ISO/UEB 2x3 Braille dot positions:
@@ -104,7 +104,7 @@ export function encodeUebToken(raw: string): BrailleCell[] {
 
 function getCardSuitInitial(card: PlayingCard): string {
   const s = card.suit.toLowerCase();
-  if (card.deckType === 'spanish') {
+  if (isBarajaDeck(card.deckType)) {
     if (s.startsWith('o')) return 'o';
     if (s.startsWith('c')) return 'c';
     if (s.startsWith('e')) return 'e';
@@ -173,7 +173,7 @@ export function encodeCardBrailleCells(card: PlayingCard): EncodedBrailleLabel {
     };
   }
 
-  if (card.deckType === 'spanish') {
+  if (isBarajaDeck(card.deckType)) {
     const rankToken = String(card.numericValue || card.shortRank);
     const suitToken = getCardSuitInitial(card);
     return {
@@ -206,7 +206,7 @@ export function formatCardShortLabel(card: PlayingCard): string {
     }
     return card.name;
   }
-  if (card.deckType === 'spanish') {
+  if (isBarajaDeck(card.deckType)) {
     return `${card.shortRank} ${card.suit}`;
   }
   // Standard & Euchre: compact "K♥", "Q♦", "10♠", "9♣"

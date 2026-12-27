@@ -1244,13 +1244,12 @@ export function isCourtCard(card: PlayingCard): boolean {
     card.deckType === 'standard' ||
     card.deckType === 'adirondack' ||
     card.deckType === 'thousand-islands' ||
-    card.deckType === 'tarija' ||
     card.deckType === 'la-tigra' ||
     card.deckType === 'euchre'
   ) {
     return card.numericValue >= 11 && card.numericValue <= 13;
   }
-  if (card.deckType === 'spanish') {
+  if (card.deckType === 'spanish' || card.deckType === 'tarija') {
     return card.numericValue >= 10 && card.numericValue <= 12;
   }
   if (isTarotDeck(card.deckType)) {

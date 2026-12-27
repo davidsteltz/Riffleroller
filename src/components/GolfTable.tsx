@@ -130,7 +130,8 @@ export const GolfTable: React.FC<GolfTableProps> = ({
     (card: PlayingCard): PlayingCard => {
       if (card.deckType !== 'standard') return card;
       if (cardEdition === 'adirondack') {
-        return { ...card, deckType: 'adirondack', colorTone: 'dark' };
+        const isRedSuit = card.suit === 'Hearts' || card.suit === 'Diamonds';
+        return { ...card, deckType: 'adirondack', colorTone: isRedSuit ? 'red' : 'dark' };
       }
       if (cardEdition === 'thousand-islands') {
         const isRedSuit = card.suit === 'Hearts' || card.suit === 'Diamonds';
