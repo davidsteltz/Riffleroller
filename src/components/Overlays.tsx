@@ -24,7 +24,8 @@ import {
 import type { ParlorUserIdentity } from '../engine/parlorAuth';
 import {
   CARD_BACKS,
-  PUBLIC_CARD_BACK_LIST,
+  PREVIEW_CARD_BACK_LIST,
+  STANDARD_CARD_BACK_LIST,
   resolvePublicCardBackId,
   type CardBackId,
 } from '../engine/cardBacks';
@@ -32,7 +33,7 @@ import { TABLE_THEMES, TABLE_THEME_LIST, type TableThemeId } from '../engine/tab
 import type { ConnectedControllerInfo } from '../hooks/useGamepadInput';
 import { useDialogFocus } from '../hooks/useDialogFocus';
 import { soundEngine } from '../engine/soundEngine';
-import { getCardBackAssetSrc, getCardBackThumbScaleClass } from './cardBackAssets';
+import { getCardBackThumbSrc, getCardBackThumbScaleClass } from './cardBackAssets';
 import { SurfaceTexture } from './SurfaceTexture';
 import { RRMonogramMark } from './RRMonogramMark';
 import { getCompactAlmanacParts } from './FooterAlmanacDateline';
@@ -1200,7 +1201,7 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
                       </div>
                     </div>
 
-                    {/* Personal Card Back Finish (16 designs: 5 native + 11 bespoke variants) */}
+                    {/* Personal Card Back Finish (16 parlor designs + 12 edition preview backs paired with active table/game faces) */}
                     <div className="space-y-1.5 border-t border-[#FAF7F0]/10 pt-2.5">
                       <div className="flex items-baseline justify-between gap-2">
                         <p className="text-xs font-medium text-[#D8D3C5]">Card Back</p>
@@ -1210,48 +1211,101 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
                         </span>
                       </div>
                       <div
-                        className="grid grid-cols-4 gap-1 sm:grid-cols-6"
+                        className="max-h-56 space-y-2 overflow-y-auto pr-0.5"
                         role="radiogroup"
                         aria-label="Choose card back"
                       >
-                        {PUBLIC_CARD_BACK_LIST.map((option) => {
-                          const active = option.id === resolvePublicCardBackId(cardBack);
-                          return (
-                            <button
-                              key={option.id}
-                              type="button"
-                              role="radio"
-                              aria-checked={active}
-                              aria-label={`${option.label} card back (${option.originLabel})`}
-                              data-testid={`card-back-option-${option.id}`}
-                              title={`${option.label} (${option.originLabel}) — ${option.subtitle}`}
-                              onClick={() => onSelectCardBack(option.id)}
-                              className={`flex min-w-0 flex-col items-center gap-0.5 rounded-lg border px-0.5 py-1 text-center transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54] ${
-                                active
-                                  ? 'border-[#C89B54] bg-[#C89B54]/18 text-[#FAF7F0]'
-                                  : 'border-[#FAF7F0]/12 bg-[#FAF7F0]/[0.05] text-[#DDDAD4] hover:border-[#FAF7F0]/25 hover:text-[#FAF7F0]'
-                              }`}
-                            >
-                              <span
-                                className="relative block aspect-[5/7] w-6 overflow-hidden rounded-[3px] border border-[#EDE4CF]/80 shadow-sm"
-                                style={{ backgroundColor: option.swatchHex }}
-                                aria-hidden="true"
+                        <div className="grid grid-cols-4 gap-1 sm:grid-cols-6">
+                          {STANDARD_CARD_BACK_LIST.map((option) => {
+                            const active = option.id === resolvePublicCardBackId(cardBack);
+                            return (
+                              <button
+                                key={option.id}
+                                type="button"
+                                role="radio"
+                                aria-checked={active}
+                                aria-label={`${option.label} card back (${option.originLabel})`}
+                                data-testid={`card-back-option-${option.id}`}
+                                title={`${option.label} (${option.originLabel}) — ${option.subtitle}`}
+                                onClick={() => onSelectCardBack(option.id)}
+                                className={`flex min-w-0 flex-col items-center gap-0.5 rounded-lg border px-0.5 py-1 text-center transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54] ${
+                                  active
+                                    ? 'border-[#C89B54] bg-[#C89B54]/18 text-[#FAF7F0]'
+                                    : 'border-[#FAF7F0]/12 bg-[#FAF7F0]/[0.05] text-[#DDDAD4] hover:border-[#FAF7F0]/25 hover:text-[#FAF7F0]'
+                                }`}
                               >
-                                <img
-                                  src={getCardBackAssetSrc(option.id)}
-                                  alt=""
-                                  loading="lazy"
-                                  decoding="async"
-                                  referrerPolicy="no-referrer"
-                                  className={`h-full w-full ${getCardBackThumbScaleClass(option.id)} object-cover select-none pointer-events-none`}
-                                />
-                              </span>
-                              <span className="w-full truncate text-[9.5px] font-semibold leading-tight">
-                                {option.shortName}
-                              </span>
-                            </button>
-                          );
-                        })}
+                                <span
+                                  className="relative block aspect-[5/7] w-6 overflow-hidden rounded-[3px] border border-[#EDE4CF]/80 shadow-sm"
+                                  style={{ backgroundColor: option.swatchHex }}
+                                  aria-hidden="true"
+                                >
+                                  <img
+                                    src={getCardBackThumbSrc(option.id)}
+                                    alt=""
+                                    loading="lazy"
+                                    decoding="async"
+                                    referrerPolicy="no-referrer"
+                                    className={`h-full w-full ${getCardBackThumbScaleClass(option.id)} object-cover select-none pointer-events-none`}
+                                  />
+                                </span>
+                                <span className="w-full truncate text-[9.5px] font-semibold leading-tight">
+                                  {option.shortName}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+
+                        <div className="space-y-1 border-t border-[#FAF7F0]/10 pt-1.5">
+                          <div className="flex items-baseline justify-between gap-2">
+                            <p className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#CFA962]">
+                              Edition Previews
+                            </p>
+                            <span className="text-[10px] text-[#A89E8B]">
+                              Uses active deck faces
+                            </span>
+                          </div>
+                          <div className="grid grid-cols-4 gap-1 sm:grid-cols-6">
+                            {PREVIEW_CARD_BACK_LIST.map((option) => {
+                              const active = option.id === resolvePublicCardBackId(cardBack);
+                              return (
+                                <button
+                                  key={option.id}
+                                  type="button"
+                                  role="radio"
+                                  aria-checked={active}
+                                  aria-label={`${option.label} preview card back (${option.originLabel})`}
+                                  data-testid={`card-back-option-${option.id}`}
+                                  title={`${option.label} (${option.originLabel} · pairs with active faces) — ${option.subtitle}`}
+                                  onClick={() => onSelectCardBack(option.id)}
+                                  className={`flex min-w-0 flex-col items-center gap-0.5 rounded-lg border px-0.5 py-1 text-center transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54] ${
+                                    active
+                                      ? 'border-[#C89B54] bg-[#C89B54]/18 text-[#FAF7F0]'
+                                      : 'border-[#FAF7F0]/12 bg-[#FAF7F0]/[0.05] text-[#DDDAD4] hover:border-[#FAF7F0]/25 hover:text-[#FAF7F0]'
+                                  }`}
+                                >
+                                  <span
+                                    className="relative block aspect-[5/7] w-6 overflow-hidden rounded-[3px] border border-[#EDE4CF]/80 shadow-sm"
+                                    style={{ backgroundColor: option.swatchHex }}
+                                    aria-hidden="true"
+                                  >
+                                    <img
+                                      src={getCardBackThumbSrc(option.id)}
+                                      alt=""
+                                      loading="lazy"
+                                      decoding="async"
+                                      referrerPolicy="no-referrer"
+                                      className={`h-full w-full ${getCardBackThumbScaleClass(option.id)} object-cover select-none pointer-events-none`}
+                                    />
+                                  </span>
+                                  <span className="w-full truncate text-[9.5px] font-semibold leading-tight">
+                                    {option.shortName}
+                                  </span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
                       </div>
                       <div className="flex items-center justify-between gap-2 pt-0.5">
                         <p className="text-xs font-medium text-[#D8D3C5] leading-tight">

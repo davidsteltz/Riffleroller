@@ -364,9 +364,37 @@ export const CARD_BACK_LIST: CardBackConfig[] = [
   CARD_BACKS.ziggurat,
 ];
 
-export const PUBLIC_CARD_BACK_LIST: CardBackConfig[] = CARD_BACK_LIST.filter(
+export const PREVIEW_EDITION_CARD_BACK_ORDER: ReadonlyArray<CardBackId> = [
+  'wonderland',
+  'grimm',
+  'la-tigra',
+  'observatory-52',
+  'masorah',
+  'cimarron',
+  'providence',
+  'venetia',
+  'edo',
+  'tarija',
+  'thousand-islands',
+  'adirondack',
+];
+
+export function isPreviewEditionCardBack(cardBack: CardBackId): boolean {
+  return isInDevelopmentDeck(CARD_BACKS[cardBack].deckOrigin);
+}
+
+export const STANDARD_CARD_BACK_LIST: CardBackConfig[] = CARD_BACK_LIST.filter(
   (back) => !isInDevelopmentDeck(back.deckOrigin)
 );
+
+export const PREVIEW_CARD_BACK_LIST: CardBackConfig[] = PREVIEW_EDITION_CARD_BACK_ORDER.map(
+  (id) => CARD_BACKS[id]
+);
+
+export const PUBLIC_CARD_BACK_LIST: CardBackConfig[] = [
+  ...STANDARD_CARD_BACK_LIST,
+  ...PREVIEW_CARD_BACK_LIST,
+];
 
 export const DECK_DEFAULT_CARD_BACKS: Record<DeckType, CardBackId> = {
   standard: 'standard',
@@ -393,7 +421,7 @@ export function isValidCardBackId(value: unknown): value is CardBackId {
 }
 
 export function resolvePublicCardBackId(cardBack: CardBackId): CardBackId {
-  return isInDevelopmentDeck(CARD_BACKS[cardBack].deckOrigin) ? 'standard' : cardBack;
+  return isValidCardBackId(cardBack) ? cardBack : 'standard';
 }
 
 export function resolveCardBackForDeck(

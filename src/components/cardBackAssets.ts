@@ -31,6 +31,24 @@ import masorahCardBack from '../assets/images/masorah_card_back.svg';
 import observatory52CardBack from '../assets/images/observatory_card_back.svg';
 import grimmCardBack from '../assets/images/grimm_card_back.svg';
 import wonderlandCardBack from '../assets/images/wonderland_card_back.svg';
+import thumbStandard from '../assets/images/thumbs/thumb_standard.webp';
+import thumbSpanish from '../assets/images/thumbs/thumb_spanish.webp';
+import thumbEuchre from '../assets/images/thumbs/thumb_euchre.webp';
+import thumbTarot from '../assets/images/thumbs/thumb_tarot.webp';
+import thumbBotanical from '../assets/images/thumbs/thumb_botanical.webp';
+import thumbThoth from '../assets/images/thumbs/thumb_thoth.webp';
+import thumbAdirondack from '../assets/images/thumbs/thumb_adirondack.webp';
+import thumbThousandIslands from '../assets/images/thumbs/thumb_thousand-islands.webp';
+import thumbTarija from '../assets/images/thumbs/thumb_tarija.webp';
+import thumbLaTigra from '../assets/images/thumbs/thumb_la-tigra.webp';
+import thumbEdo from '../assets/images/thumbs/thumb_edo.webp';
+import thumbVenetia from '../assets/images/thumbs/thumb_venetia.webp';
+import thumbProvidence from '../assets/images/thumbs/thumb_providence.webp';
+import thumbCimarron from '../assets/images/thumbs/thumb_cimarron.webp';
+import thumbMasorah from '../assets/images/thumbs/thumb_masorah.webp';
+import thumbObservatory52 from '../assets/images/thumbs/thumb_observatory-52.webp';
+import thumbGrimm from '../assets/images/thumbs/thumb_grimm.webp';
+import thumbWonderland from '../assets/images/thumbs/thumb_wonderland.webp';
 
 export const CARD_BACK_FILIGREE = cardBackFiligree;
 export const ADIRONDACK_CARD_BACK = adirondackCardBack;
@@ -331,8 +349,33 @@ export const CARD_BACK_ART_META: Record<CardBackId, CardBackArtMeta> = {
   },
 };
 
+const CARD_BACK_THUMB_SRC: Partial<Record<CardBackId, string>> = {
+  standard: thumbStandard,
+  spanish: thumbSpanish,
+  euchre: thumbEuchre,
+  tarot: thumbTarot,
+  botanical: thumbBotanical,
+  thoth: thumbThoth,
+  adirondack: thumbAdirondack,
+  'thousand-islands': thumbThousandIslands,
+  tarija: thumbTarija,
+  'la-tigra': thumbLaTigra,
+  edo: thumbEdo,
+  venetia: thumbVenetia,
+  providence: thumbProvidence,
+  cimarron: thumbCimarron,
+  masorah: thumbMasorah,
+  'observatory-52': thumbObservatory52,
+  grimm: thumbGrimm,
+  wonderland: thumbWonderland,
+};
+
 export function getCardBackAssetSrc(backId: CardBackId): string {
   return CARD_BACK_ART_META[backId].src;
+}
+
+export function getCardBackThumbSrc(backId: CardBackId): string {
+  return CARD_BACK_THUMB_SRC[backId] ?? CARD_BACK_ART_META[backId].src;
 }
 
 export function getCardBackThumbScaleClass(backId: CardBackId): string {

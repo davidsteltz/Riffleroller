@@ -791,7 +791,7 @@ test('La Tigra · Standard 52 builds 52 Honduran cloud-forest cards, emerald/red
   assert.equal(/[\u2800-\u28FF]/.test(label), false);
 });
 
-test('Edo · Standard 52 registers 52 placeholder cards, Urushi & Asanoha back, and stays hidden in development', async () => {
+test('Edo · Standard 52 registers 52 placeholder cards, exposes Urushi back for parlor play, and keeps deck hidden in development', async () => {
   const { isInDevelopmentDeck, PUBLIC_DECK_DEFINITIONS } = await import('./decks');
   assert.equal(isInDevelopmentDeck('edo'), true);
   assert.equal(PUBLIC_DECK_DEFINITIONS.some((d) => d.id === 'edo'), false);
@@ -801,17 +801,18 @@ test('Edo · Standard 52 registers 52 placeholder cards, Urushi & Asanoha back, 
   assert.equal(new Set(edo.map((c) => c.id)).size, 52);
   assert.ok(edo.every((c) => c.deckType === 'edo'));
 
-  const { DECK_DEFAULT_CARD_BACKS, isValidCardBackId, PUBLIC_CARD_BACK_LIST } = await import('./cardBacks');
+  const { DECK_DEFAULT_CARD_BACKS, isValidCardBackId, PUBLIC_CARD_BACK_LIST, resolvePublicCardBackId } = await import('./cardBacks');
   assert.equal(DECK_DEFAULT_CARD_BACKS.edo, 'edo');
   assert.equal(isValidCardBackId('edo'), true);
-  assert.equal(PUBLIC_CARD_BACK_LIST.some((b) => b.id === 'edo'), false);
+  assert.equal(PUBLIC_CARD_BACK_LIST.some((b) => b.id === 'edo'), true);
+  assert.equal(resolvePublicCardBackId('edo'), 'edo');
 
   const { DECK_LORE_META, getBackLore } = await import('../data/lore');
   assert.ok(DECK_LORE_META.edo);
   assert.ok(getBackLore('edo'));
 });
 
-test('Venetia · Standard 52 registers 52 placeholder cards, Lagoon & Mirror back, lore, and stays hidden in development', async () => {
+test('Venetia · Standard 52 registers 52 placeholder cards, exposes Lagoon & Mirror back for parlor play, and keeps deck hidden in development', async () => {
   const { isInDevelopmentDeck, PUBLIC_DECK_DEFINITIONS } = await import('./decks');
   assert.equal(isInDevelopmentDeck('venetia'), true);
   assert.equal(PUBLIC_DECK_DEFINITIONS.some((d) => d.id === 'venetia'), false);
@@ -823,17 +824,18 @@ test('Venetia · Standard 52 registers 52 placeholder cards, Lagoon & Mirror bac
   assert.ok(venetia.filter((c) => c.suit === 'Hearts' || c.suit === 'Diamonds').every((c) => c.colorTone === 'crimson'));
   assert.ok(venetia.filter((c) => c.suit === 'Spades' || c.suit === 'Clubs').every((c) => c.colorTone === 'dark'));
 
-  const { DECK_DEFAULT_CARD_BACKS, isValidCardBackId, PUBLIC_CARD_BACK_LIST } = await import('./cardBacks');
+  const { DECK_DEFAULT_CARD_BACKS, isValidCardBackId, PUBLIC_CARD_BACK_LIST, resolvePublicCardBackId } = await import('./cardBacks');
   assert.equal(DECK_DEFAULT_CARD_BACKS.venetia, 'venetia');
   assert.equal(isValidCardBackId('venetia'), true);
-  assert.equal(PUBLIC_CARD_BACK_LIST.some((b) => b.id === 'venetia'), false);
+  assert.equal(PUBLIC_CARD_BACK_LIST.some((b) => b.id === 'venetia'), true);
+  assert.equal(resolvePublicCardBackId('venetia'), 'venetia');
 
   const { DECK_LORE_META, getBackLore } = await import('../data/lore');
   assert.ok(DECK_LORE_META.venetia);
   assert.ok(getBackLore('venetia'));
 });
 
-test('Providence · Standard 52 registers 52 placeholder cards, Wampum & Cupola back, lore, and stays hidden in development', async () => {
+test('Providence · Standard 52 registers 52 placeholder cards, exposes Wampum & Cupola back for parlor play, and keeps deck hidden in development', async () => {
   const { isInDevelopmentDeck, PUBLIC_DECK_DEFINITIONS } = await import('./decks');
   assert.equal(isInDevelopmentDeck('providence'), true);
   assert.equal(PUBLIC_DECK_DEFINITIONS.some((d) => d.id === 'providence'), false);
@@ -845,17 +847,18 @@ test('Providence · Standard 52 registers 52 placeholder cards, Wampum & Cupola 
   assert.ok(providence.filter((c) => c.suit === 'Hearts' || c.suit === 'Diamonds').every((c) => c.colorTone === 'crimson'));
   assert.ok(providence.filter((c) => c.suit === 'Spades' || c.suit === 'Clubs').every((c) => c.colorTone === 'dark'));
 
-  const { DECK_DEFAULT_CARD_BACKS, isValidCardBackId, PUBLIC_CARD_BACK_LIST } = await import('./cardBacks');
+  const { DECK_DEFAULT_CARD_BACKS, isValidCardBackId, PUBLIC_CARD_BACK_LIST, resolvePublicCardBackId } = await import('./cardBacks');
   assert.equal(DECK_DEFAULT_CARD_BACKS.providence, 'providence');
   assert.equal(isValidCardBackId('providence'), true);
-  assert.equal(PUBLIC_CARD_BACK_LIST.some((b) => b.id === 'providence'), false);
+  assert.equal(PUBLIC_CARD_BACK_LIST.some((b) => b.id === 'providence'), true);
+  assert.equal(resolvePublicCardBackId('providence'), 'providence');
 
   const { DECK_LORE_META, getBackLore } = await import('../data/lore');
   assert.ok(DECK_LORE_META.providence);
   assert.ok(getBackLore('providence'));
 });
 
-test('Cimarron · Standard 52 registers 52 placeholder cards, Tooth & Starfield back, lore, and stays hidden in development', async () => {
+test('Cimarron · Standard 52 registers 52 placeholder cards, exposes Tooth & Starfield back for parlor play, and keeps deck hidden in development', async () => {
   const { isInDevelopmentDeck, PUBLIC_DECK_DEFINITIONS } = await import('./decks');
   assert.equal(isInDevelopmentDeck('cimarron'), true);
   assert.equal(PUBLIC_DECK_DEFINITIONS.some((d) => d.id === 'cimarron'), false);
@@ -867,17 +870,18 @@ test('Cimarron · Standard 52 registers 52 placeholder cards, Tooth & Starfield 
   assert.ok(cimarron.filter((c) => c.suit === 'Hearts' || c.suit === 'Diamonds').every((c) => c.colorTone === 'crimson'));
   assert.ok(cimarron.filter((c) => c.suit === 'Spades' || c.suit === 'Clubs').every((c) => c.colorTone === 'dark'));
 
-  const { DECK_DEFAULT_CARD_BACKS, isValidCardBackId, PUBLIC_CARD_BACK_LIST } = await import('./cardBacks');
+  const { DECK_DEFAULT_CARD_BACKS, isValidCardBackId, PUBLIC_CARD_BACK_LIST, resolvePublicCardBackId } = await import('./cardBacks');
   assert.equal(DECK_DEFAULT_CARD_BACKS.cimarron, 'cimarron');
   assert.equal(isValidCardBackId('cimarron'), true);
-  assert.equal(PUBLIC_CARD_BACK_LIST.some((b) => b.id === 'cimarron'), false);
+  assert.equal(PUBLIC_CARD_BACK_LIST.some((b) => b.id === 'cimarron'), true);
+  assert.equal(resolvePublicCardBackId('cimarron'), 'cimarron');
 
   const { DECK_LORE_META, getBackLore } = await import('../data/lore');
   assert.ok(DECK_LORE_META.cimarron);
   assert.ok(getBackLore('cimarron'));
 });
 
-test('Masorah · Standard 52 registers 52 placeholder cards, Carpet & Seal back, lore, and stays hidden in development', async () => {
+test('Masorah · Standard 52 registers 52 placeholder cards, exposes Carpet & Seal back for parlor play, and keeps deck hidden in development', async () => {
   const { isInDevelopmentDeck, PUBLIC_DECK_DEFINITIONS } = await import('./decks');
   assert.equal(isInDevelopmentDeck('masorah'), true);
   assert.equal(PUBLIC_DECK_DEFINITIONS.some((d) => d.id === 'masorah'), false);
@@ -889,17 +893,18 @@ test('Masorah · Standard 52 registers 52 placeholder cards, Carpet & Seal back,
   assert.ok(masorah.filter((c) => c.suit === 'Hearts' || c.suit === 'Diamonds').every((c) => c.colorTone === 'crimson'));
   assert.ok(masorah.filter((c) => c.suit === 'Spades' || c.suit === 'Clubs').every((c) => c.colorTone === 'dark'));
 
-  const { DECK_DEFAULT_CARD_BACKS, isValidCardBackId, PUBLIC_CARD_BACK_LIST } = await import('./cardBacks');
+  const { DECK_DEFAULT_CARD_BACKS, isValidCardBackId, PUBLIC_CARD_BACK_LIST, resolvePublicCardBackId } = await import('./cardBacks');
   assert.equal(DECK_DEFAULT_CARD_BACKS.masorah, 'masorah');
   assert.equal(isValidCardBackId('masorah'), true);
-  assert.equal(PUBLIC_CARD_BACK_LIST.some((b) => b.id === 'masorah'), false);
+  assert.equal(PUBLIC_CARD_BACK_LIST.some((b) => b.id === 'masorah'), true);
+  assert.equal(resolvePublicCardBackId('masorah'), 'masorah');
 
   const { DECK_LORE_META, getBackLore } = await import('../data/lore');
   assert.ok(DECK_LORE_META.masorah);
   assert.ok(getBackLore('masorah'));
 });
 
-test('Observatory · Standard 52 registers 52 placeholder cards, Orbit & Breeze-Block back, lore, and stays hidden in development', async () => {
+test('Observatory · Standard 52 registers 52 placeholder cards, exposes Orbit & Breeze-Block back for parlor play, and keeps deck hidden in development', async () => {
   const { isInDevelopmentDeck, PUBLIC_DECK_DEFINITIONS } = await import('./decks');
   assert.equal(isInDevelopmentDeck('observatory-52'), true);
   assert.equal(PUBLIC_DECK_DEFINITIONS.some((d) => d.id === 'observatory-52'), false);
@@ -911,17 +916,18 @@ test('Observatory · Standard 52 registers 52 placeholder cards, Orbit & Breeze-
   assert.ok(obs.filter((c) => c.suit === 'Hearts' || c.suit === 'Diamonds').every((c) => c.colorTone === 'crimson'));
   assert.ok(obs.filter((c) => c.suit === 'Spades' || c.suit === 'Clubs').every((c) => c.colorTone === 'dark'));
 
-  const { DECK_DEFAULT_CARD_BACKS, isValidCardBackId, PUBLIC_CARD_BACK_LIST } = await import('./cardBacks');
+  const { DECK_DEFAULT_CARD_BACKS, isValidCardBackId, PUBLIC_CARD_BACK_LIST, resolvePublicCardBackId } = await import('./cardBacks');
   assert.equal(DECK_DEFAULT_CARD_BACKS['observatory-52'], 'observatory-52');
   assert.equal(isValidCardBackId('observatory-52'), true);
-  assert.equal(PUBLIC_CARD_BACK_LIST.some((b) => b.id === 'observatory-52'), false);
+  assert.equal(PUBLIC_CARD_BACK_LIST.some((b) => b.id === 'observatory-52'), true);
+  assert.equal(resolvePublicCardBackId('observatory-52'), 'observatory-52');
 
   const { DECK_LORE_META, getBackLore } = await import('../data/lore');
   assert.ok(DECK_LORE_META['observatory-52']);
   assert.ok(getBackLore('observatory-52'));
 });
 
-test('Grimm · Standard 52 registers 52 placeholder cards, Blackthorn & Clasp back, lore, and stays hidden in development', async () => {
+test('Grimm · Standard 52 registers 52 placeholder cards, exposes Blackthorn & Clasp back for parlor play, and keeps deck hidden in development', async () => {
   const { isInDevelopmentDeck, PUBLIC_DECK_DEFINITIONS } = await import('./decks');
   assert.equal(isInDevelopmentDeck('grimm'), true);
   assert.equal(PUBLIC_DECK_DEFINITIONS.some((d) => d.id === 'grimm'), false);
@@ -933,17 +939,18 @@ test('Grimm · Standard 52 registers 52 placeholder cards, Blackthorn & Clasp ba
   assert.ok(grimm.filter((c) => c.suit === 'Hearts' || c.suit === 'Diamonds').every((c) => c.colorTone === 'crimson'));
   assert.ok(grimm.filter((c) => c.suit === 'Spades' || c.suit === 'Clubs').every((c) => c.colorTone === 'dark'));
 
-  const { DECK_DEFAULT_CARD_BACKS, isValidCardBackId, PUBLIC_CARD_BACK_LIST } = await import('./cardBacks');
+  const { DECK_DEFAULT_CARD_BACKS, isValidCardBackId, PUBLIC_CARD_BACK_LIST, resolvePublicCardBackId } = await import('./cardBacks');
   assert.equal(DECK_DEFAULT_CARD_BACKS.grimm, 'grimm');
   assert.equal(isValidCardBackId('grimm'), true);
-  assert.equal(PUBLIC_CARD_BACK_LIST.some((b) => b.id === 'grimm'), false);
+  assert.equal(PUBLIC_CARD_BACK_LIST.some((b) => b.id === 'grimm'), true);
+  assert.equal(resolvePublicCardBackId('grimm'), 'grimm');
 
   const { DECK_LORE_META, getBackLore } = await import('../data/lore');
   assert.ok(DECK_LORE_META.grimm);
   assert.ok(getBackLore('grimm'));
 });
 
-test('Wonderland · Standard 52 registers 52 placeholder cards, Topiary & Pocket-Watch back, lore, and stays hidden in development', async () => {
+test('Wonderland · Standard 52 registers 52 placeholder cards, exposes Topiary & Pocket-Watch back for parlor play, and keeps deck hidden in development', async () => {
   const { isInDevelopmentDeck, PUBLIC_DECK_DEFINITIONS } = await import('./decks');
   assert.equal(isInDevelopmentDeck('wonderland'), true);
   assert.equal(PUBLIC_DECK_DEFINITIONS.some((d) => d.id === 'wonderland'), false);
@@ -955,10 +962,11 @@ test('Wonderland · Standard 52 registers 52 placeholder cards, Topiary & Pocket
   assert.ok(wonderland.filter((c) => c.suit === 'Hearts' || c.suit === 'Diamonds').every((c) => c.colorTone === 'crimson'));
   assert.ok(wonderland.filter((c) => c.suit === 'Spades' || c.suit === 'Clubs').every((c) => c.colorTone === 'dark'));
 
-  const { DECK_DEFAULT_CARD_BACKS, isValidCardBackId, PUBLIC_CARD_BACK_LIST } = await import('./cardBacks');
+  const { DECK_DEFAULT_CARD_BACKS, isValidCardBackId, PUBLIC_CARD_BACK_LIST, resolvePublicCardBackId } = await import('./cardBacks');
   assert.equal(DECK_DEFAULT_CARD_BACKS.wonderland, 'wonderland');
   assert.equal(isValidCardBackId('wonderland'), true);
-  assert.equal(PUBLIC_CARD_BACK_LIST.some((b) => b.id === 'wonderland'), false);
+  assert.equal(PUBLIC_CARD_BACK_LIST.some((b) => b.id === 'wonderland'), true);
+  assert.equal(resolvePublicCardBackId('wonderland'), 'wonderland');
 
   const { DECK_LORE_META, getBackLore } = await import('../data/lore');
   assert.ok(DECK_LORE_META.wonderland);

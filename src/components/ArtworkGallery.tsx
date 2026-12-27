@@ -2609,7 +2609,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                       Decks in Development
                     </h2>
                     <p className="mt-1.5 max-w-2xl text-xs sm:text-[13.5px] leading-relaxed text-[#C4BAA8]">
-                      Early card-back proofs for upcoming regional editions currently on the bench—shared here as reverse-plate teasers while court and pip plates are finalized.
+                      Early card-back proofs for upcoming editions currently on the bench—now selectable at any parlor table paired with your active deck or game faces while custom court and pip plates are finalized.
                     </p>
                   </div>
                   <button
@@ -2974,7 +2974,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                   Decks in Development
                 </h3>
                 <p className="mt-1.5 max-w-2xl text-xs sm:text-sm leading-relaxed text-[#C4BAA8]">
-                  Advance card-back proofs for upcoming editions—faces, Jokers, and table play remain under wraps while press work continues.
+                  Advance card-back proofs for upcoming editions—now playable at any parlor table paired with your active deck or game faces, while custom faces and Jokers remain in press.
                 </p>
               </div>
               <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#9E9484] tabular-nums shrink-0">
