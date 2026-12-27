@@ -143,7 +143,7 @@ import tarSotaCopasArt from '../assets/images/tar_sota_copas_1798345354463.jpg';
 import tarSotaEspadasArt from '../assets/images/tar_sota_espadas_1798345356339.jpg';
 import tarSotaBastosArt from '../assets/images/tar_sota_bastos_1798345357493.jpg';
 import tarJokerDiabloArt from '../assets/images/tar_joker_diablo_1798359818713.jpg';
-import tarJokerAlpacaArt from '../assets/images/tar_joker_alpaca_1798359818352.jpg';
+import tarJokerAlpacaArt from '../assets/images/tar_joker_alpaca_v2_1798361251647.jpg';
 import {
   ThousandIslandsChartWatermark,
   ThousandIslandsCourtStudySvg,
@@ -1467,7 +1467,7 @@ const DECK_JOKER_PLATES: Record<DeckType, Record<'grand' | 'harlequin', JokerPla
       flourishStroke: '#D49424',
       bgColor: '#F3E9D3',
       imgClass:
-        'h-full w-full object-cover object-center scale-[1.115] [clip-path:inset(5.2%_5.4%_5.2%_5.4%)] contrast-[1.02] select-none pointer-events-none',
+        'h-full w-full object-contain object-center scale-[1.125] [clip-path:inset(5.4%_5.6%_5.4%_5.6%)] contrast-[1.02] select-none pointer-events-none',
       deckSubtitle: 'EL DIABLO · CARNAVAL CHAPACO',
     },
     harlequin: {
@@ -1477,7 +1477,7 @@ const DECK_JOKER_PLATES: Record<DeckType, Record<'grand' | 'harlequin', JokerPla
       flourishStroke: '#2F5E43',
       bgColor: '#F3E9D3',
       imgClass:
-        'h-full w-full object-contain object-center scale-[1.01] contrast-[1.02] select-none pointer-events-none',
+        'h-full w-full object-contain object-center scale-[1.05] contrast-[1.02] select-none pointer-events-none',
       deckSubtitle: 'LA ALPACA T’IKA · ALTIPLANO',
     },
   },
