@@ -107,7 +107,7 @@ import tiAceHeartsArt from '../assets/images/river_rat_ace_hearts_1798369123607.
 import tiAceClubsArt from '../assets/images/river_rat_ace_clubs_1798369126668.jpg';
 import tiAceDiamondsArt from '../assets/images/river_rat_ace_diamonds_1798369128640.jpg';
 import tiKingSpadesArt from '../assets/images/river_rat_king_spades_1798378099215.jpg';
-import tiKingHeartsArt from '../assets/images/river_rat_king_hearts_v2_1798384372120.jpg';
+import tiKingHeartsArt from '../assets/images/river_rat_king_hearts_v3_1798385560671.jpg';
 import tiKingDiamondsArt from '../assets/images/river_rat_king_diamonds_1798378104028.jpg';
 import tiKingClubsArt from '../assets/images/river_rat_king_clubs_1798378103520.jpg';
 import tiQueenSpadesArt from '../assets/images/river_rat_queen_spades_1798379074496.jpg';
