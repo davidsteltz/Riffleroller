@@ -212,6 +212,7 @@ interface DieVisualProps {
   shakeEnergy?: number;
   rollGeneration?: number;
   dropped?: boolean;
+  unrolled?: boolean;
   onToggleHold: () => void;
   onReroll?: () => void;
 }
@@ -225,6 +226,7 @@ export const DieVisual: React.FC<DieVisualProps> = ({
   shakeEnergy = 0,
   rollGeneration = 0,
   dropped = false,
+  unrolled = false,
   onToggleHold,
   onReroll,
 }) => {
@@ -262,11 +264,16 @@ export const DieVisual: React.FC<DieVisualProps> = ({
       : FINISH_PALETTES[materialPreset];
 
   const reducedMotion = usePrefersReducedMotion();
+  const isUnrolled = unrolled && !transientValue;
   const activeValue = transientValue ?? die.value;
-  const isMaxCrit = !transientValue && die.sides >= 8 && activeValue === die.sides;
-  const displayValue = die.sides === 100 ? String(activeValue).padStart(2, '0') : String(activeValue);
+  const isMaxCrit = !isUnrolled && !transientValue && die.sides >= 8 && activeValue === die.sides;
+  const displayValue = isUnrolled
+    ? '—'
+    : die.sides === 100
+      ? String(activeValue).padStart(2, '0')
+      : String(activeValue);
   const needsOrientationBar =
-    die.sides >= 10 && die.sides !== 100 && (activeValue === 6 || activeValue === 9);
+    !isUnrolled && die.sides >= 10 && die.sides !== 100 && (activeValue === 6 || activeValue === 9);
   const isAirborne = (isShaking || isRolling) && !die.held;
 
   const numeralY = die.sides === 4 ? 52 : displayValue.length >= 4 ? 44.5 : 46;
@@ -523,8 +530,27 @@ export const DieVisual: React.FC<DieVisualProps> = ({
               strokeLinecap="round"
               opacity="0.65"
             />
-            {/* Carved concave pips (with interlocking RR house seal + engraved '1' on the ace face) */}
-            {activeValue === 1 ? (
+            {/* Carved concave pips (resting dash before first roll; interlocking RR house seal + engraved '1' on the ace face) */}
+            {isUnrolled ? (
+              <g pointerEvents="none" opacity="0.68">
+                <rect
+                  x="30.5"
+                  y="37.7"
+                  width="19"
+                  height="4.6"
+                  rx="2.3"
+                  fill={palette.inkCut}
+                />
+                <rect
+                  x="30.5"
+                  y="38.2"
+                  width="19"
+                  height="4.4"
+                  rx="2.2"
+                  fill={palette.ink}
+                />
+              </g>
+            ) : activeValue === 1 ? (
               <g>
                 {/* Recessed medallion groove + lower-right catchlight */}
                 <circle cx="40.4" cy="36.8" r="12.9" fill={palette.rim} opacity="0.34" />
@@ -904,7 +930,13 @@ export const DieVisual: React.FC<DieVisualProps> = ({
       onKeyDown={handleButtonKeyDown}
       title={onReroll ? 'Click to hold · Double-click or press R to reroll' : 'Click to hold'}
       aria-pressed={die.held}
-      aria-label={formatDieAriaLabel({ sides: die.sides, value: die.value, held: die.held, dropped })}
+      aria-label={formatDieAriaLabel({
+        sides: die.sides,
+        value: die.value,
+        held: die.held,
+        dropped,
+        unrolled: isUnrolled,
+      })}
       className={`group relative flex h-[86px] w-[80px] touch-pan-y flex-col items-center justify-center rounded-xl transition-[transform,opacity] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D2E22] ${
         die.held ? 'scale-[1.04]' : 'hover:scale-105'
       } ${dropped ? 'opacity-45' : ''}`}
@@ -1168,7 +1200,7 @@ export const DieVisual: React.FC<DieVisualProps> = ({
         {die.held && <Lock className="h-2.5 w-2.5 text-[#E6BE72]" aria-hidden="true" />}
         <span className={dropped ? 'line-through text-[#C8CFCB]' : ''}>
           d{die.sides}
-          {die.sides === 6 && activeValue === 1 && !isShaking && !isRolling ? ' · 1' : ''}
+          {!isUnrolled && die.sides === 6 && activeValue === 1 && !isShaking && !isRolling ? ' · 1' : ''}
         </span>
         {die.held && <span className="text-[#E6BE72]">Held</span>}
         {!die.held && dropped && <span className="text-[10px] text-[#DCE6E0]">Drop</span>}

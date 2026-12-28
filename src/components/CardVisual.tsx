@@ -86,7 +86,7 @@ import { TarotIllustration } from './TarotArt';
 import { ThothEsotericGlyph, ThothIllustration, ThothSuitGlyph } from './ThothArt';
 import { CourtPortraitFrame } from './CourtPortraitFrame';
 import { EuchreAceEmblem, SpanishAceEmblem } from './AceWoodblockEmblems';
-import { useImageRenderHints } from './ImageLoadingContext';
+import { CardFaceHiddenContext, useCardFaceHidden, useImageRenderHints } from './ImageLoadingContext';
 import adkAceSpadesArt from '../assets/images/adk_euchre_ace_spades_1798346051134.jpg';
 import adkAceHeartsArt from '../assets/images/adk_euchre_ace_hearts_1798346051954.jpg';
 import adkAceClubsArt from '../assets/images/adk_euchre_ace_clubs_1798346053434.jpg';
@@ -701,7 +701,7 @@ const OrnateCornerFlourishes: React.FC<{ stroke?: string; opacity?: number }> = 
 
 /** Bespoke Victorian parlor suit glyphs exclusively for the Euchre 24 edition.
  *  Uses an engraved 4-color copperplate palette (Carmine Hearts, Terracotta Diamonds,
- *  Verdigris Clubs, Royal Plum Spades) with burin hatching and restrained antique-gilt accents. */
+ *  Verdigris Clubs, Plum Medallion Spades) with burin hatching and restrained antique-gilt accents. */
 export const EuchreSuitGlyph: React.FC<{
   suit: string;
   className?: string;
@@ -2417,6 +2417,7 @@ const DECK_JOKER_PLATES: Record<DeckType, Record<'grand' | 'harlequin', JokerPla
 const JokerCardFace: React.FC<{ card: PlayingCard }> = ({ card }) => {
   const [imgError, setImgError] = useState(false);
   const imageHints = useImageRenderHints();
+  const faceHidden = useCardFaceHidden();
   const offline = useOfflineParlor();
   const tiJokerWhitePointId = `ti-jkr-wp-${useId().replace(/:/g, '')}`;
   const isHarlequin = card.jokerVariant === 'harlequin';
@@ -2496,7 +2497,8 @@ const JokerCardFace: React.FC<{ card: PlayingCard }> = ({ card }) => {
             {!imgError && plate.src ? (
               <img
                 src={plate.src}
-                alt={card.name}
+                alt={faceHidden ? '' : card.name}
+                aria-hidden={faceHidden || undefined}
                 loading={imageHints.loading}
                 decoding={imageHints.decoding}
                 fetchPriority={imageHints.fetchPriority}
@@ -2571,7 +2573,8 @@ const JokerCardFace: React.FC<{ card: PlayingCard }> = ({ card }) => {
           {!imgError && plate.src ? (
             <img
               src={plate.src}
-              alt={card.name}
+              alt={faceHidden ? '' : card.name}
+              aria-hidden={faceHidden || undefined}
               loading={imageHints.loading}
               decoding={imageHints.decoding}
               fetchPriority={imageHints.fetchPriority}
@@ -2602,7 +2605,8 @@ const JokerCardFace: React.FC<{ card: PlayingCard }> = ({ card }) => {
           <div className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-[5px] bg-[#F3E9D3]">
             <img
               src={plate.src}
-              alt={card.name}
+              alt={faceHidden ? '' : card.name}
+              aria-hidden={faceHidden || undefined}
               loading={imageHints.loading}
               decoding={imageHints.decoding}
               fetchPriority={imageHints.fetchPriority}
@@ -2646,7 +2650,8 @@ const JokerCardFace: React.FC<{ card: PlayingCard }> = ({ card }) => {
         ) : !imgError && plate.src ? (
           <img
             src={plate.src}
-            alt={card.name}
+            alt={faceHidden ? '' : card.name}
+            aria-hidden={faceHidden || undefined}
             loading={imageHints.loading}
             decoding={imageHints.decoding}
             fetchPriority={imageHints.fetchPriority}
@@ -2690,6 +2695,7 @@ const JokerCardFace: React.FC<{ card: PlayingCard }> = ({ card }) => {
 const CourtMedallion: React.FC<{ card: PlayingCard }> = ({ card }) => {
   const [imgError, setImgError] = useState(false);
   const imageHints = useImageRenderHints();
+  const faceHidden = useCardFaceHidden();
   const offline = useOfflineParlor();
   const uid = useId().replace(/:/g, '');
   const tiCourtWhitePointId = `ti-court-wp-${uid}`;
@@ -2720,7 +2726,8 @@ const CourtMedallion: React.FC<{ card: PlayingCard }> = ({ card }) => {
       <div className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-[4px]">
         <img
           src={wndEntry.src}
-          alt={card.name}
+          alt={faceHidden ? '' : card.name}
+          aria-hidden={faceHidden || undefined}
           loading={imageHints.loading}
           decoding={imageHints.decoding}
           fetchPriority={imageHints.fetchPriority}
@@ -2745,7 +2752,8 @@ const CourtMedallion: React.FC<{ card: PlayingCard }> = ({ card }) => {
       <div className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-[4px] bg-[#F5EFE0]">
         <img
           src={adkKingEntry.src}
-          alt={card.name}
+          alt={faceHidden ? '' : card.name}
+          aria-hidden={faceHidden || undefined}
           loading={imageHints.loading}
           decoding={imageHints.decoding}
           fetchPriority={imageHints.fetchPriority}
@@ -2780,7 +2788,8 @@ const CourtMedallion: React.FC<{ card: PlayingCard }> = ({ card }) => {
         </svg>
         <img
           src={tiEntry.src}
-          alt={card.name}
+          alt={faceHidden ? '' : card.name}
+          aria-hidden={faceHidden || undefined}
           loading={imageHints.loading}
           decoding={imageHints.decoding}
           fetchPriority={imageHints.fetchPriority}
@@ -2800,7 +2809,8 @@ const CourtMedallion: React.FC<{ card: PlayingCard }> = ({ card }) => {
       <div className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-[4px] bg-[#F2E5C9]">
         <img
           src={tarEntry.src}
-          alt={card.name}
+          alt={faceHidden ? '' : card.name}
+          aria-hidden={faceHidden || undefined}
           loading={imageHints.loading}
           decoding={imageHints.decoding}
           fetchPriority={imageHints.fetchPriority}
@@ -2919,7 +2929,8 @@ const CourtMedallion: React.FC<{ card: PlayingCard }> = ({ card }) => {
       ) : entry && !imgError ? (
         <img
           src={entry.src}
-          alt={card.name}
+          alt={faceHidden ? '' : card.name}
+          aria-hidden={faceHidden || undefined}
           loading={imageHints.loading}
           decoding={imageHints.decoding}
           fetchPriority={imageHints.fetchPriority}
@@ -3036,6 +3047,7 @@ const SPANISH_ACE_ART: Record<string, { src: string; className: string; isArchFr
 const AceCenterpiece: React.FC<{ card: PlayingCard }> = ({ card }) => {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const imageHints = useImageRenderHints();
+  const faceHidden = useCardFaceHidden();
   const offline = useOfflineParlor();
   const uid = useId().replace(/:/g, '');
   const tiWhitePointId = `ti-ace-wp-${uid}`;
@@ -3130,7 +3142,8 @@ const AceCenterpiece: React.FC<{ card: PlayingCard }> = ({ card }) => {
         )}
         <img
           src={woodcutSrc}
-          alt={card.name}
+          alt={faceHidden ? '' : card.name}
+          aria-hidden={faceHidden || undefined}
           loading={imageHints.loading}
           decoding={imageHints.decoding}
           fetchPriority={imageHints.fetchPriority}
@@ -3606,6 +3619,7 @@ const SpanishAceEngravingMat: React.FC<{ suit: string; isArchFramed?: boolean }>
 const SpanishPipField: React.FC<{ suit: string; value: number }> = ({ suit, value }) => {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const imageHints = useImageRenderHints();
+  const faceHidden = useCardFaceHidden();
   const offline = useOfflineParlor();
 
   if (value === 1) {
@@ -3634,7 +3648,8 @@ const SpanishPipField: React.FC<{ suit: string; value: number }> = ({ suit, valu
           <MinorCardWatermark variant="spanish" suit={suit} isAce />
           <img
             src={aceSpec.src}
-            alt={`As de ${suit}`}
+            alt={faceHidden ? '' : `As de ${suit}`}
+            aria-hidden={faceHidden || undefined}
             loading={imageHints.loading}
             decoding={imageHints.decoding}
             fetchPriority={imageHints.fetchPriority}
@@ -3690,6 +3705,7 @@ const SpanishPipField: React.FC<{ suit: string; value: number }> = ({ suit, valu
 const SpanishCourtMedallion: React.FC<{ card: PlayingCard }> = ({ card }) => {
   const [imgError, setImgError] = useState(false);
   const imageHints = useImageRenderHints();
+  const faceHidden = useCardFaceHidden();
   const offline = useOfflineParlor();
   const { ink, wash, border } = getSuitHex(card);
   const entry =
@@ -3728,7 +3744,8 @@ const SpanishCourtMedallion: React.FC<{ card: PlayingCard }> = ({ card }) => {
       {!imgError ? (
         <img
           src={entry.src}
-          alt={card.name}
+          alt={faceHidden ? '' : card.name}
+          aria-hidden={faceHidden || undefined}
           loading={imageHints.loading}
           decoding={imageHints.decoding}
           fetchPriority={imageHints.fetchPriority}
@@ -3771,7 +3788,8 @@ export const CardFacePlate: React.FC<{
   card: PlayingCard;
   className?: string;
   jumboIndex?: boolean;
-}> = ({ card, className = '', jumboIndex = false }) => {
+  faceDown?: boolean;
+}> = ({ card, className = '', jumboIndex = false, faceDown = false }) => {
   const offline = useOfflineParlor();
   const offlineDeckBlocked =
     !offline.isOnline &&
@@ -3910,7 +3928,9 @@ export const CardFacePlate: React.FC<{
     : suitInkHex;
 
   return (
+    <CardFaceHiddenContext.Provider value={faceDown}>
     <div
+      aria-hidden={faceDown || undefined}
       className={`@container relative overflow-hidden rounded-[12px] border border-[#C9B794] ${
         isAdirondack ? 'bg-[#F5EFE0]' : 'bg-[#F6EFE0]'
       } shadow-[0_12px_28px_rgba(0,0,0,0.46)] ${className}`}
@@ -4696,6 +4716,7 @@ export const CardFacePlate: React.FC<{
         className="absolute bottom-[0.5px] @[200px]:bottom-[1.5px] left-[10px] z-30"
       />
     </div>
+    </CardFaceHiddenContext.Provider>
   );
 };
 
@@ -4783,12 +4804,20 @@ export const InteractiveCard: React.FC<InteractiveCardProps> = ({
           <CardFacePlate
             card={card}
             jumboIndex={jumboIndex}
+            faceDown={!faceUp}
             className="backface-hidden absolute inset-0 h-full w-full"
           />
 
           {/* Back Face */}
-          <div className="backface-hidden rotate-y-180 absolute inset-0">
-            <CardBackArt deckType={card.deckType} className="h-full w-full" />
+          <div
+            aria-hidden={faceUp || undefined}
+            className="backface-hidden rotate-y-180 absolute inset-0"
+          >
+            <CardBackArt
+              deckType={card.deckType}
+              alt={faceUp ? '' : 'Face-down card'}
+              className="h-full w-full"
+            />
           </div>
 
           {!reducedMotion && flipSheenKey > 0 && (

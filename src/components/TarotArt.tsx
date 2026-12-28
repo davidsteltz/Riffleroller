@@ -45,7 +45,7 @@ import tarotAceCupsArt from '../assets/images/tarot_ace_cups_1797925059353.webp'
 import tarotAceSwordsArt from '../assets/images/tarot_ace_swords_1797925059105.webp';
 import tarotAcePentaclesArt from '../assets/images/tarot_ace_pentacles_1797925059853.webp';
 import { CourtPortraitFrame } from './CourtPortraitFrame';
-import { useImageRenderHints } from './ImageLoadingContext';
+import { useCardFaceHidden, useImageRenderHints } from './ImageLoadingContext';
 import { useOfflineParlor } from '../engine/offlineParlor';
 import { OfflineFallbackPlate } from './OfflineFallbackPlate';
 
@@ -1363,6 +1363,7 @@ const TarotFoilHairlineOverlay: React.FC<{
 export const TarotIllustration: React.FC<{ card: PlayingCard }> = ({ card }) => {
   const [imgError, setImgError] = useState(false);
   const imageHints = useImageRenderHints();
+  const faceHidden = useCardFaceHidden();
   const offline = useOfflineParlor();
   const isReversed = Boolean(card.reversed);
   const inverted = isReversed ? 'rotate-180' : '';
@@ -1416,7 +1417,8 @@ export const TarotIllustration: React.FC<{ card: PlayingCard }> = ({ card }) => 
           {!imgError ? (
             <img
               src={courtArt.src}
-              alt={card.name}
+              alt={faceHidden ? '' : card.name}
+              aria-hidden={faceHidden || undefined}
               loading={imageHints.loading}
               decoding={imageHints.decoding}
               fetchPriority={imageHints.fetchPriority}
@@ -1451,7 +1453,8 @@ export const TarotIllustration: React.FC<{ card: PlayingCard }> = ({ card }) => 
               <TarotMinorWatermark suit={card.suit} isAce />
               <img
                 src={aceArt.src}
-                alt={card.name}
+                alt={faceHidden ? '' : card.name}
+                aria-hidden={faceHidden || undefined}
                 loading={imageHints.loading}
                 decoding={imageHints.decoding}
                 fetchPriority={imageHints.fetchPriority}
@@ -1553,7 +1556,8 @@ export const TarotIllustration: React.FC<{ card: PlayingCard }> = ({ card }) => 
         {!imgError && (
           <img
             src={plateSrc}
-            alt={card.name}
+            alt={faceHidden ? '' : card.name}
+            aria-hidden={faceHidden || undefined}
             loading={imageHints.loading}
             decoding={imageHints.decoding}
             fetchPriority={imageHints.fetchPriority}

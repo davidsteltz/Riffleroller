@@ -1064,7 +1064,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                           className="h-full w-full !rounded-[5px]"
                         />
                       ) : (
-                        <CardBackArt deckType={cardEdition} backId={activeCardBack} className="h-full w-full !rounded-[5px]" />
+                        <CardBackArt deckType={cardEdition} backId={activeCardBack} alt="Face-down card" className="h-full w-full !rounded-[5px]" />
                       )}
                     </div>
                   );
@@ -1815,7 +1815,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                             className="h-full w-full !rounded-[8px]"
                           />
                         ) : (
-                          <CardBackArt deckType={cardEdition} backId={activeCardBack} className="h-full w-full !rounded-[8px]" />
+                          <CardBackArt deckType={cardEdition} backId={activeCardBack} alt="Face-down card" className="h-full w-full !rounded-[8px]" />
                         )}
                       </div>
                       <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#D8CFAF]">
@@ -2001,6 +2001,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                                         <CardFacePlate
                                           card={presentedSlotCard}
                                           jumboIndex
+                                          faceDown={!faceUp}
                                           className="h-full w-full !rounded-[11px]"
                                         />
                                       )}
@@ -2014,6 +2015,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                                       <CardBackArt
                                         deckType={cardEdition}
                                         backId={activeCardBack}
+                                        alt={faceUp ? '' : 'Face-down card'}
                                         className="h-full w-full !rounded-[11px]"
                                       />
                                     </div>

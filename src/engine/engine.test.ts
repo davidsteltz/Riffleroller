@@ -546,6 +546,15 @@ test('Jokers sync cleanly across deck + drawn and insertCardsIntoDeck handles to
   assert.equal(countJokers(cleared.nextDrawn.map((d) => d.card)), 0);
   assert.equal(cleared.nextCanonical.length, 52);
 
+  // Per-deck authentic tabletop Joker cap
+  const { getMaxJokersForDeck } = await import('./decks');
+  assert.equal(getMaxJokersForDeck('standard'), 2);
+  assert.equal(getMaxJokersForDeck('thoth'), 2);
+  assert.equal(getMaxJokersForDeck('tarot'), 2);
+  assert.equal(getMaxJokersForDeck('euchre'), 2);
+  assert.equal(getMaxJokersForDeck('tarija'), 2);
+  assert.equal(createDeck('thoth', getMaxJokersForDeck('thoth')).length, 80);
+
   // insertCardsIntoDeck positions
   const small = createDeck('euchre').slice(0, 6);
   const returning = [createDeck('euchre')[10], createDeck('euchre')[11]];

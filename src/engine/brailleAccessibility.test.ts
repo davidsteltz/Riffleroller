@@ -79,6 +79,8 @@ test('front-loaded accessible labels stay concise and never contain Unicode Brai
   assert.equal(formatDominoAriaLabel({ a: 3, b: 3 }), '3|3 · double');
   assert.equal(formatDieAriaLabel({ sides: 6, value: 1, held: true }), 'd6: 1 · held');
   assert.equal(formatDieAriaLabel({ sides: 20, value: 19 }), 'd20: 19');
+  assert.equal(formatDieAriaLabel({ sides: 6, value: 5, unrolled: true }), 'd6 · unrolled');
+  assert.equal(formatDieAriaLabel({ sides: 20, value: 1, unrolled: true }), 'd20 · unrolled');
   assert.equal(
     formatYachtRowAriaLabel({ label: 'Full House', scored: false, canPreview: true, preview: 25 }),
     'Full House · open · 25 pts'

@@ -1,4 +1,5 @@
 import React, { useId, useState } from 'react';
+import { useCardFaceHidden } from './ImageLoadingContext';
 import { useOfflineParlor } from '../engine/offlineParlor';
 import { OfflineFallbackPlate } from './OfflineFallbackPlate';
 import foolPlate from '../assets/images/thoth_major_fool_1798187145676.jpg';
@@ -848,6 +849,7 @@ export const ThothIllustration: React.FC<ThothIllustrationProps> = ({
   esotericTitle,
 }) => {
   const [imgError, setImgError] = useState(false);
+  const faceHidden = useCardFaceHidden();
   const offline = useOfflineParlor();
   const offlineBlocked =
     !offline.isOnline &&
@@ -865,7 +867,8 @@ export const ThothIllustration: React.FC<ThothIllustrationProps> = ({
         <div className="relative h-full w-full overflow-hidden">
           <img
             src={heroPlate}
-            alt={`Meridian Major Arcana ${rankValue}`}
+            alt={faceHidden ? '' : `Meridian Major Arcana ${rankValue}`}
+            aria-hidden={faceHidden || undefined}
             referrerPolicy="no-referrer"
             onError={() => setImgError(true)}
             className={`h-full w-full object-cover object-center ${
@@ -909,7 +912,8 @@ export const ThothIllustration: React.FC<ThothIllustrationProps> = ({
         <div className="relative h-full w-full overflow-hidden">
           <img
             src={courtPlate.src}
-            alt={courtPlate.alt}
+            alt={faceHidden ? '' : courtPlate.alt}
+            aria-hidden={faceHidden || undefined}
             referrerPolicy="no-referrer"
             onError={() => setImgError(true)}
             className={`h-full w-full object-cover object-center ${courtPlate.scaleClass ?? ''}`}
@@ -937,7 +941,8 @@ export const ThothIllustration: React.FC<ThothIllustrationProps> = ({
         <div className="relative h-full w-full overflow-hidden">
           <img
             src={acePlate.src}
-            alt={acePlate.alt}
+            alt={faceHidden ? '' : acePlate.alt}
+            aria-hidden={faceHidden || undefined}
             referrerPolicy="no-referrer"
             onError={() => setImgError(true)}
             className={`h-full w-full object-cover object-center ${acePlate.scaleClass ?? ''}`}

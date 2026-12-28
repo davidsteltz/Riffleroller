@@ -10,7 +10,7 @@ export interface ExhibitionWalk {
 
 /**
  * Curated cross-edition gallery walks inside The Woodblock Archive.
- * Every cardId references an existing canonical plate across the four editions.
+ * Every cardId references an existing canonical plate across the four featured house editions.
  */
 export const EXHIBITION_WALKS: readonly ExhibitionWalk[] = [
   {
@@ -19,7 +19,7 @@ export const EXHIBITION_WALKS: readonly ExhibitionWalk[] = [
     title: 'Cards That Watch You Back',
     subtitle: 'Six plates where the engraved figure notices the reader',
     curatorialNote:
-      'Most playing cards politely turn away from the table. Across four decks, six plates break that bargain—an eye inside the spade, a moon that stares through water, a lantern held directly toward your sleeve.',
+      'Most playing cards politely turn away from the table. Across four featured editions, six plates break that bargain—an eye inside the spade, a moon that stares through water, a lantern held directly toward your sleeve.',
     cardIds: [
       'std-spades-a',
       'std-spades-q',

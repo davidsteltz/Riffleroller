@@ -64,6 +64,15 @@ export interface PlayingCard {
 export const MAX_JOKERS = 12;
 export type CardReturnPosition = 'top' | 'middle' | 'bottom';
 
+/**
+ * Returns the authentic maximum number of Jokers selectable for a deck on the tabletop.
+ * Every edition ships with 2 bespoke Jokers (Grand + Harlequin), keeping deck totals grounded
+ * (e.g. Standard 52 → max 54, Baraja 48 → max 50, Euchre 24 → max 26, Tarot 78 → max 80).
+ */
+export function getMaxJokersForDeck(_deckType: DeckType): number {
+  return 2;
+}
+
 const ROMAN_JOKERS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
 
 export function createJokerCard(deckType: DeckType, index: number): PlayingCard {

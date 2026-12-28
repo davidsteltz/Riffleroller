@@ -161,7 +161,7 @@ export const TablePlatePeekModal: React.FC<TablePlatePeekModalProps> = ({
           >
             <div className="relative h-[248px] w-[176px] origin-top-left scale-[1.3] sm:scale-[1.56] lg:scale-[1.75] pointer-events-none select-none">
               {flipped ? (
-                <CardBackArt deckType={inspectCard.deckType} className="h-full w-full" />
+                <CardBackArt deckType={inspectCard.deckType} alt="Face-down card" className="h-full w-full" />
               ) : (
                 <CardFacePlate card={inspectCard} className="h-full w-full" />
               )}

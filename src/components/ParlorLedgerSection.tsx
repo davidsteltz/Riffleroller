@@ -53,7 +53,7 @@ const MiniCardPlate: React.FC<{
         {faceUp ? (
           <CardFacePlate card={card} className="h-full w-full" />
         ) : (
-          <CardBackArt deckType={card.deckType} className="h-full w-full" />
+          <CardBackArt deckType={card.deckType} alt="Face-down card" className="h-full w-full" />
         )}
       </div>
     </div>

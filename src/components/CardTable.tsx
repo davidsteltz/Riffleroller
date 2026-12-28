@@ -1,10 +1,10 @@
 import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BookOpen, ChevronDown, ChevronLeft, ChevronRight, Eye, Layers, RotateCcw, Scissors, ScrollText, Shuffle, Sparkles } from 'lucide-react';
 import {
-  MAX_JOKERS,
   countJokers,
   createDeck,
   getDeckDefinition,
+  getMaxJokersForDeck,
   insertCardsIntoDeck,
   isTarotDeck,
   resolvePublicDeckType,
@@ -670,6 +670,7 @@ export const CardTable: React.FC<CardTableProps> = ({
   });
 
   const deckDef = useMemo(() => getDeckDefinition(deckType), [deckType]);
+  const maxJokers = useMemo(() => getMaxJokersForDeck(deckType), [deckType]);
   const jokerCount = useMemo(() => countJokers(canonicalDeck), [canonicalDeck]);
   const jokerCountRef = useRef(jokerCount);
   jokerCountRef.current = jokerCount;
@@ -1326,10 +1327,11 @@ export const CardTable: React.FC<CardTableProps> = ({
     }, 780);
   }, [onLogEvent, scheduleTimeout, stopAnimation]);
 
-  /** Add or remove custom Jokers (0..MAX_JOKERS) while conserving deck invariants */
+  /** Add or remove custom Jokers (0..getMaxJokersForDeck(deckType)) while conserving deck invariants */
   const handleChangeJokerCount = useCallback(
     (nextTarget: number) => {
-      const clamped = Math.max(0, Math.min(MAX_JOKERS, Math.trunc(nextTarget)));
+      const deckMax = getMaxJokersForDeck(deckTypeRef.current);
+      const clamped = Math.max(0, Math.min(deckMax, Math.trunc(nextTarget)));
       if (clamped === jokerCountRef.current) return;
       stopAnimation();
       setOverhandSession(null);
@@ -1384,7 +1386,7 @@ export const CardTable: React.FC<CardTableProps> = ({
   const handleSelectDeck = useCallback(
     (nextType: DeckType) => {
       stopAnimation();
-      const preservedJokers = jokerCountRef.current;
+      const preservedJokers = Math.min(jokerCountRef.current, getMaxJokersForDeck(nextType));
       const fresh = createDeck(nextType, preservedJokers);
       setDeckType(nextType);
       onDeckTypeChange?.(nextType);
@@ -2571,7 +2573,8 @@ export const CardTable: React.FC<CardTableProps> = ({
               <button
                 type="button"
                 aria-label="Add joker"
-                disabled={jokerCount >= MAX_JOKERS}
+                disabled={jokerCount >= maxJokers}
+                title={jokerCount >= maxJokers ? `Maximum ${maxJokers} Jokers for ${deckDef.formatSubtitle}` : 'Add a Joker'}
                 onClick={() => handleChangeJokerCount(jokerCount + 1)}
                 className="flex h-6 w-6 items-center justify-center rounded-md border border-[#FAF7F0]/15 text-xs font-semibold text-[#FAF7F0] hover:border-[#C89B54]/60 hover:bg-[#FAF7F0]/8 disabled:opacity-35 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54]"
               >

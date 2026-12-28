@@ -974,10 +974,15 @@ const ScaledCardPlate: React.FC<{
           >
             <CardFacePlate
               card={item.card}
+              faceDown={flipped}
               className="backface-hidden absolute inset-0 h-full w-full"
             />
-            <div className="backface-hidden rotate-y-180 absolute inset-0">
-              <CardBackArt deckType={item.card.deckType} className="h-full w-full" />
+            <div aria-hidden={!flipped || undefined} className="backface-hidden rotate-y-180 absolute inset-0">
+              <CardBackArt
+                deckType={item.card.deckType}
+                alt={flipped ? 'Face-down card' : ''}
+                className="h-full w-full"
+              />
             </div>
           </div>
         )}

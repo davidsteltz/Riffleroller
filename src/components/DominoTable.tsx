@@ -1677,7 +1677,8 @@ export const DominoTable: React.FC<DominoTableProps> = ({
       <div className="sr-only" aria-live="polite" aria-atomic="true">
         {`${activeSeatMeta.label} · ${activeRack.length} bones${chainAnalysis.endValues.length > 0 ? ` · open ${chainAnalysis.endValues.join(', ')}` : ''}`}
       </div>
-      {/* Editorial Top Setup & Status Bar — Unboxed & Zero Pills */}
+      {/* Editorial Top Setup & Status Bar — hidden during active Mexican Train matches (accessible via Freeform Sandbox) */}
+      {!showMtRulesBoard && (
       <div className="flex flex-col gap-2.5 border-b border-[#FAF7F0]/10 pb-2.5 lg:flex-row lg:items-end lg:justify-between">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           {/* Set selector */}
@@ -1820,6 +1821,7 @@ export const DominoTable: React.FC<DominoTableProps> = ({
           </div>
         )}
       </div>
+      )}
 
       {/* Inline confirm banner when switching sets with tiles already in play */}
       {pendingSetConfirm && (

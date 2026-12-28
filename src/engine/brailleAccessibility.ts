@@ -357,9 +357,10 @@ export function formatDieAriaLabel(params: {
   value: number;
   held?: boolean;
   dropped?: boolean;
+  unrolled?: boolean;
 }): string {
-  const { sides, value, held = false, dropped = false } = params;
-  const parts: string[] = [`d${sides}: ${value}`];
+  const { sides, value, held = false, dropped = false, unrolled = false } = params;
+  const parts: string[] = [unrolled ? `d${sides} · unrolled` : `d${sides}: ${value}`];
   if (held) parts.push('held');
   if (dropped) parts.push('dropped');
   return sanitizeAccessibleText(parts.join(' · '));

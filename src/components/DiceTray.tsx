@@ -208,6 +208,8 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
   const [isRolling, setIsRolling] = useState(false);
   const [shakeEnergy, setShakeEnergy] = useState(0); // 0..1
   const [rollCount, setRollCount] = useState(() => initialSession?.rollCount ?? 0);
+  const rollCountRef = useRef(rollCount);
+  rollCountRef.current = rollCount;
   const [modifier, setModifier] = useState(() => initialSession?.modifier ?? 0);
   const [rollRule, setRollRule] = useState<DiceRollRule>(() => initialSession?.rollRule ?? 'sum');
   const [announcement, setAnnouncement] = useState('Dice tray ready.');
@@ -778,6 +780,7 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
   const handleApplyPreset = useCallback((sidesList: DieSides[], label: string) => {
     const next = createDiceFromSides(sidesList);
     setDice(next);
+    setRollCount(0);
     setShakeEnergy(0);
     setIsShaking(false);
     soundEngine.playDiceRattle(0.5, materialRef.current);
@@ -805,6 +808,12 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
           return { ...d, held: nextHeld };
         })
       );
+      return;
+    }
+
+    if (rollCountRef.current === 0) {
+      setAnnouncement('Cast the dice first before holding.');
+      hapticsEngine.pulseCardTap();
       return;
     }
 
@@ -1547,6 +1556,7 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
                     shakeEnergy={shakeEnergy}
                     rollGeneration={rollCount}
                     dropped={droppedSet.has(die.id)}
+                    unrolled={!isShaking && !isRolling && (isYacht ? yachtState.rollsUsed === 0 : rollCount === 0)}
                     onToggleHold={() => handleToggleHold(die.id)}
                     onReroll={isYacht ? undefined : () => handleRerollSingleDie(die.id)}
                   />
