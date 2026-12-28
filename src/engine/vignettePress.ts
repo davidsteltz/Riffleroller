@@ -195,6 +195,7 @@ const DECK_JOKER_NAMES: Record<DeckType, { grand: string; harlequin: string }> =
   'thousand-islands': { grand: 'The River Skiff', harlequin: 'The Channel Light' },
   tarija: { grand: 'El Diablo Chapaco', harlequin: "La Alpaca T’ika" },
   'la-tigra': { grand: 'El Mono Araña', harlequin: 'El Colibrí Esmeralda' },
+  mizan: { grand: 'The Brass Astrolabe', harlequin: 'The Alidade Arm' },
   edo: { grand: 'Midnight Watchman', harlequin: 'Rain-Eave Lantern' },
   venetia: { grand: 'The Unmasked Prompter', harlequin: 'The Canal Courier' },
   providence: { grand: 'The Broadsheet Devil', harlequin: 'The Weir-Keeper' },
@@ -233,6 +234,10 @@ const DECK_JOKER_INTRUSIONS: Record<DeckType, { grand: string; harlequin: string
   'la-tigra': {
     grand: 'A spider monkey drops from the mossy mahogany canopy, swinging a carved cedar bell through El Hatillo fog.',
     harlequin: 'An emerald hummingbird hovers inside a shaft of cloud-forest rainlight, flashing like struck brass before vanishing.',
+  },
+  mizan: {
+    grand: 'A pierced smoked-bronze astrolabe plate clicks into true noon alignment over chalk-white plaster and lapis tiles.',
+    harlequin: 'The dry-point girih compass scribes one steady twelfth arc across bone-ivory cotton rag.',
   },
   edo: {
     grand: 'A lacquered iron tsuba rings softly beneath rain-dark cedar eaves as the midnight watch passes without footsteps.',
@@ -392,6 +397,7 @@ function pickBroadsideTitle(
     'thousand-islands': ['Soundings off Île Wolfe', 'Channel Dusk at Gananoque', 'Heron Above Pink Granite'],
     tarija: ['Erke Over Guadalquivir', 'Snowlight on Illimani', 'Threads of the Aguayo'],
     'la-tigra': ['Mist Along El Hatillo', 'Plumes in the Mahogany Canopy', 'Amber Below the Cloud Line'],
+    mizan: ['Girih Over Lapis', 'Where Chance Meets Measure', 'The Architecture of Wisdom'],
     edo: ['Rain on Sumi Cedar', 'Lanterns by the Canal', 'Gold Vein in Black Lacquer'],
     venetia: ['Mist Under the Trefoil Arch', 'The Broken Wax Seal', 'First Light on the Lagoon'],
     providence: ['Slack Tide at the Weir', 'Sea-Fret Over the Salt Pan', 'Ink on Rag Paper'],

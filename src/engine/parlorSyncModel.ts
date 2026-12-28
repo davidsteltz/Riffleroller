@@ -19,7 +19,7 @@ export const VALID_DICE_MATERIALS: readonly DiceMaterialPreset[] = [
   'obsidian',
 ] as const;
 
-const VALID_DECK_TYPES: readonly DeckType[] = ['standard', 'adirondack', 'thousand-islands', 'tarija', 'la-tigra', 'edo', 'venetia', 'providence', 'cimarron', 'masorah', 'observatory-52', 'grimm', 'wonderland', 'encore', 'euchre', 'spanish', 'tarot', 'thoth'] as const;
+const VALID_DECK_TYPES: readonly DeckType[] = ['standard', 'adirondack', 'thousand-islands', 'tarija', 'la-tigra', 'mizan', 'edo', 'venetia', 'providence', 'cimarron', 'masorah', 'observatory-52', 'grimm', 'wonderland', 'encore', 'wilder', 'ben-day', 'quiet-hours', 'euchre', 'spanish', 'tarot', 'thoth'] as const;
 const VALID_TONE_IDS: readonly WitnessToneId[] = [
   'hushed',
   'dry',

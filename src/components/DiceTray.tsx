@@ -66,6 +66,7 @@ const DECK_FELT_ECHO: Record<DeckType, { label: string; glow: string }> = {
   'thousand-islands': { label: 'Thousand Islands · Standard 52 · Indigo', glow: 'radial-gradient(ellipse at 50% 48%, rgba(34, 68, 92, 0.24) 0%, transparent 72%)' },
   tarija: { label: 'Chapaco · Baraja 48 · Cochineal', glow: 'radial-gradient(ellipse at 50% 48%, rgba(166, 38, 57, 0.24) 0%, transparent 72%)' },
   'la-tigra': { label: 'La Tigra · Standard 52 · Quetzal Emerald', glow: 'radial-gradient(ellipse at 50% 48%, rgba(22, 97, 67, 0.26) 0%, transparent 72%)' },
+  mizan: { label: 'Mīzān · Baraja 48 · Persian Turquoise & Lapis', glow: 'radial-gradient(ellipse at 50% 48%, rgba(43, 91, 110, 0.26) 0%, transparent 72%)' },
   edo: { label: 'Edo · Standard 52 · Sumi & Maki-e Gold', glow: 'radial-gradient(ellipse at 50% 48%, rgba(196, 154, 78, 0.18) 0%, transparent 72%)' },
   venetia: { label: 'Venetia · Tarot 78 · Lagoon Verdigris & Oxblood', glow: 'radial-gradient(ellipse at 50% 48%, rgba(58, 102, 92, 0.24) 0%, transparent 72%)' },
   providence: { label: 'Providence · Euchre 24 · Wampum Plum & Storm-Navy', glow: 'radial-gradient(ellipse at 50% 48%, rgba(78, 36, 65, 0.26) 0%, transparent 72%)' },

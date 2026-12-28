@@ -373,6 +373,7 @@ test('tableThemes exposes 6 material-balanced surfaces and authentic default dec
     providence: 'midnight',
     cimarron: 'cognac',
     masorah: 'midnight',
+    mizan: 'midnight',
     'observatory-52': 'cognac',
     grimm: 'smoked',
     wonderland: 'emerald',
@@ -882,7 +883,7 @@ test('Venetia · Tarot 78 (Bauta) registers 78 Tarot cards, exposes Lagoon & Mir
   assert.ok(getCardLore('bauta-king-wands'));
 });
 
-test('Providence · Standard 52 registers 52 placeholder cards, exposes Wampum & Cupola back for parlor play, and keeps deck hidden in development', async () => {
+test('Providence · Standard 52 registers 52 placeholder cards, exposes Wampum & Carousel back for parlor play, and keeps deck hidden in development', async () => {
   const { isInDevelopmentDeck, PUBLIC_DECK_DEFINITIONS } = await import('./decks');
   assert.equal(isInDevelopmentDeck('providence'), true);
   assert.equal(PUBLIC_DECK_DEFINITIONS.some((d) => d.id === 'providence'), false);
@@ -951,7 +952,7 @@ test('Masorah · Standard 52 registers 52 placeholder cards, exposes Carpet & Se
   assert.ok(getBackLore('masorah'));
 });
 
-test('Observatory · Standard 52 registers 52 placeholder cards, exposes Orbit & Breeze-Block back for parlor play, and keeps deck hidden in development', async () => {
+test('Observatory · Standard 52 registers 52 placeholder cards, exposes Orbit & Breezeblock back for parlor play, and keeps deck hidden in development', async () => {
   const { isInDevelopmentDeck, PUBLIC_DECK_DEFINITIONS } = await import('./decks');
   assert.equal(isInDevelopmentDeck('observatory-52'), true);
   assert.equal(PUBLIC_DECK_DEFINITIONS.some((d) => d.id === 'observatory-52'), false);
@@ -1064,11 +1065,11 @@ test('isChunkLoadError accurately classifies stale dynamic-import errors without
   assert.equal(isChunkLoadError(null), false);
 });
 
-test('Locked 21-deck persona roster enforces canonical names, ASCII slugs, Hebrew bidi metadata, and Single Source of Truth card-back origin labels', async () => {
+test('Locked 22-deck persona roster enforces canonical names, ASCII slugs, Hebrew & Arabic bidi metadata, and Single Source of Truth card-back origin labels', async () => {
   const { DECK_DEFINITIONS, getDeckBySlug, getDeckDefinition } = await import('./decks');
   const { CARD_BACK_LIST } = await import('./cardBacks');
 
-  assert.equal(DECK_DEFINITIONS.length, 21);
+  assert.equal(DECK_DEFINITIONS.length, 22);
 
   const expectedRoster: Record<string, { label: string; slug: string; originName: string; formatSubtitle: string; editionTier: string }> = {
     standard: { label: 'Lyon', slug: 'lyon', originName: 'French', formatSubtitle: 'Standard 52', editionTier: 'House Edition' },
@@ -1086,6 +1087,7 @@ test('Locked 21-deck persona roster enforces canonical names, ASCII slugs, Hebre
     'quiet-hours': { label: 'Quiet Hours', slug: 'quiet-hours', originName: 'Quiet Hours', formatSubtitle: 'Standard 52', editionTier: 'Signature Edition' },
     tarija: { label: 'Chapaco', slug: 'chapaco', originName: 'Tarija', formatSubtitle: 'Baraja 48', editionTier: 'Signature Edition' },
     'la-tigra': { label: 'Catracho', slug: 'catracho', originName: 'La Tigra', formatSubtitle: 'Baraja 48', editionTier: 'Signature Edition' },
+    mizan: { label: 'Mīzān', slug: 'mizan', originName: 'Abbasid Baghdad', formatSubtitle: 'Baraja 48', editionTier: 'Signature Edition' },
     adirondack: { label: 'Barkeater', slug: 'barkeater', originName: 'Adirondack', formatSubtitle: 'Euchre 24', editionTier: 'Signature Edition' },
     providence: { label: 'Looff', slug: 'looff', originName: 'Providence', formatSubtitle: 'Euchre 24', editionTier: 'Signature Edition' },
     venetia: { label: 'Bauta', slug: 'bauta', originName: 'Venetia', formatSubtitle: 'Tarot 78', editionTier: 'Signature Edition' },
@@ -1094,7 +1096,7 @@ test('Locked 21-deck persona roster enforces canonical names, ASCII slugs, Hebre
     thoth: { label: 'Ferriss', slug: 'ferriss', originName: 'Meridian', formatSubtitle: 'Tarot 78', editionTier: 'Signature Edition' },
   };
 
-  assert.equal(Object.keys(expectedRoster).length, 21);
+  assert.equal(Object.keys(expectedRoster).length, 22);
 
   const slugs = new Set<string>();
   for (const def of DECK_DEFINITIONS) {
@@ -1110,7 +1112,7 @@ test('Locked 21-deck persona roster enforces canonical names, ASCII slugs, Hebre
     assert.equal(getDeckBySlug(def.slug)?.id, def.id);
     assert.equal(getDeckBySlug(def.id)?.id, def.id);
   }
-  assert.equal(slugs.size, 21);
+  assert.equal(slugs.size, 22);
 
   // Hebrew typography & discoverability guarantees for דוד (Masorah)
   const masorah = getDeckDefinition('masorah');
@@ -1122,13 +1124,24 @@ test('Locked 21-deck persona roster enforces canonical names, ASCII slugs, Hebre
   assert.ok(masorah.ariaLabel.includes('David'));
   assert.ok(masorah.contextSubtitle.includes('David'));
 
+  // Arabic typography & discoverability guarantees for Mīzān (ميزان)
+  const mizan = getDeckDefinition('mizan');
+  assert.equal(mizan.slug, 'mizan');
+  assert.equal(mizan.label, 'Mīzān');
+  assert.equal(mizan.nativeLabel, 'ميزان');
+  assert.equal(mizan.transliteration, 'Mizan');
+  assert.equal(mizan.lang, 'ar');
+  assert.equal(mizan.dir, 'rtl');
+  assert.ok(mizan.ariaLabel.includes('Mīzān'));
+  assert.ok(mizan.contextSubtitle.includes('Abbasid Baghdad'));
+
   // Macron ASCII slug guarantee for Kōrin (Edo)
   const edo = getDeckDefinition('edo');
   assert.equal(edo.slug, 'korin');
   assert.equal(edo.label, 'Kōrin');
   assert.equal(edo.transliteration, 'Korin');
 
-  // Single Source of Truth parity across all 29 card backs
+  // Single Source of Truth parity across all card backs
   for (const back of CARD_BACK_LIST) {
     const owner = getDeckDefinition(back.deckOrigin);
     assert.ok(
@@ -1206,6 +1219,48 @@ test('Ben-Day and Quiet Hours join the dev shelf cleanly as Standard 52 preview 
   }
 });
 
+test('Card back renames and Mīzān (ميزان) Baraja 48 dev-shelf registration hold cleanly', async () => {
+  const { createDeck, isBarajaDeck, isInDevelopmentDeck, PUBLIC_DECK_DEFINITIONS } = await import('./decks');
+  const {
+    CARD_BACKS,
+    DECK_DEFAULT_CARD_BACKS,
+    isValidCardBackId,
+    PREVIEW_EDITION_CARD_BACK_ORDER,
+    PUBLIC_CARD_BACK_LIST,
+  } = await import('./cardBacks');
+  const { DECK_LORE_META, getBackLore, getCardLore } = await import('../data/lore');
+
+  // Requested card-back renames
+  assert.equal(CARD_BACKS.edo.label, 'Lacquer & Pearl');
+  assert.equal(CARD_BACKS['quiet-hours'].label, 'Lumenfruit & Vine');
+  assert.equal(CARD_BACKS['observatory-52'].label, 'Orbit & Breezeblock');
+  assert.equal(CARD_BACKS['ben-day'].label, 'Halftone & Heroes');
+  assert.equal(CARD_BACKS.providence.label, 'Wampum & Carousel');
+  assert.equal(DECK_LORE_META['quiet-hours'].cycleTitle, 'Quiet Hours · Lumenfruit & Vine');
+  assert.equal(DECK_LORE_META['ben-day'].cycleTitle, 'Ben-Day · Halftone & Heroes');
+
+  // Mīzān dev-shelf & Baraja 48 guarantees
+  assert.equal(isInDevelopmentDeck('mizan'), true);
+  assert.equal(isBarajaDeck('mizan'), true);
+  assert.equal(PUBLIC_DECK_DEFINITIONS.some((d) => d.id === 'mizan'), false);
+
+  const mizanDeck = createDeck('mizan');
+  assert.equal(mizanDeck.length, 48);
+  assert.equal(new Set(mizanDeck.map((c) => c.id)).size, 48);
+  assert.ok(mizanDeck.every((c) => c.deckType === 'mizan' && c.id.startsWith('miz-')));
+  assert.deepEqual(new Set(mizanDeck.map((c) => c.suit)), new Set(['Oros', 'Copas', 'Espadas', 'Bastos']));
+
+  assert.equal(DECK_DEFAULT_CARD_BACKS.mizan, 'mizan');
+  assert.equal(isValidCardBackId('mizan'), true);
+  assert.equal(CARD_BACKS.mizan.label, 'Mīzān');
+  assert.equal(CARD_BACKS.mizan.shortName, 'ميزان');
+  assert.equal(PREVIEW_EDITION_CARD_BACK_ORDER.includes('mizan'), true);
+  assert.equal(PUBLIC_CARD_BACK_LIST.some((b) => b.id === 'mizan'), true);
+
+  assert.equal(DECK_LORE_META.mizan.cycleTitle, 'The architecture of wisdom.');
+  assert.match(getBackLore('mizan'), /where chance meets measure/i);
+  assert.ok(getCardLore('miz-espadas-1')?.lore.includes('Where chance meets measure'));
+});
 
 
 

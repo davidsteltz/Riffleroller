@@ -422,6 +422,8 @@ export const CardBackArt: React.FC<CardBackProps> = ({
   const isDecoBack = effectiveBackId === 'thoth';
   const isBenDayBack = effectiveBackId === 'ben-day';
   const isQuietHoursBack = effectiveBackId === 'quiet-hours';
+  const isMizanBack = effectiveBackId === 'mizan';
+  const isWilderBack = effectiveBackId === 'wilder';
 
   return (
     <div
@@ -449,9 +451,11 @@ export const CardBackArt: React.FC<CardBackProps> = ({
                             ? 'border-[#F2EBD9]/95'
                             : isQuietHoursBack
                               ? 'border-[#F6F1E4]/95'
-                              : isLaTigraBack
-                                ? 'border-[#F6F0DF]/92'
-                                : 'border-[#EDE4CF]/88'
+                              : isMizanBack
+                                ? 'border-[#EFE6D2]/94'
+                                : isLaTigraBack
+                                  ? 'border-[#F6F0DF]/92'
+                                  : 'border-[#EDE4CF]/88'
       } ${meta.bgClass} shadow-[0_1.5px_0_rgba(18,13,8,0.52),0_8px_22px_rgba(0,0,0,0.48)] ${className}`}
     >
       {offlineBlocked ? (
@@ -479,8 +483,8 @@ export const CardBackArt: React.FC<CardBackProps> = ({
         </div>
       )}
 
-      {/* Centered RR impression (omitted on Ben-Day which carries its own embossed gold R seal, and Quiet Hours to preserve its glowing lantern center) */}
-      {!offlineBlocked && !isBenDayBack && !isQuietHoursBack && (
+      {/* Centered RR impression (omitted on Ben-Day, Quiet Hours, Wilder, Mīzān, and Lacquer & Pearl/Edo which carry their own integrated seals or aniconic centers) */}
+      {!offlineBlocked && !isBenDayBack && !isQuietHoursBack && !isMizanBack && !isWilderBack && !isEdoBack && (
         <div
           className={`pointer-events-none absolute inset-0 flex items-center justify-center ${
             isMonochromeBack
@@ -2222,6 +2226,27 @@ const DECK_JOKER_PLATES: Record<DeckType, Record<'grand' | 'harlequin', JokerPla
       imgClass:
         'h-full w-full object-cover scale-[1.07] [clip-path:inset(1.8%_2%_1.8%_2%_round_3px)] select-none pointer-events-none',
       deckSubtitle: 'THE NIGHT VINE · PLACEHOLDER',
+    },
+  },
+  mizan: {
+    grand: {
+      src: jokerGrandArt,
+      ink: '#2B5B6E',
+      borderColor: 'rgba(116,86,49,0.52)',
+      flourishStroke: '#2B5B6E',
+      bgColor: '#EFE6D2',
+      imgClass: 'h-full w-full object-contain scale-[1.02] mix-blend-multiply select-none pointer-events-none',
+      deckSubtitle: 'THE BRASS ASTROLABE · PLACEHOLDER',
+    },
+    harlequin: {
+      src: jokerHarlequinArt,
+      ink: '#182E59',
+      borderColor: 'rgba(43,91,110,0.58)',
+      flourishStroke: '#7A542E',
+      bgColor: '#142342',
+      imgClass:
+        'h-full w-full object-cover scale-[1.07] [clip-path:inset(1.8%_2%_1.8%_2%_round_3px)] select-none pointer-events-none',
+      deckSubtitle: 'THE ALIDADE ARM · PLACEHOLDER',
     },
   },
   euchre: {

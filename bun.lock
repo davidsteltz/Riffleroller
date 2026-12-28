@@ -7,6 +7,7 @@
       "dependencies": {
         "@firebase/eslint-plugin-security-rules": "^0.0.2",
         "@fontsource-variable/fraunces": "^6.0.1",
+        "@fontsource/amiri": "^6.0.0",
         "@fontsource/david-libre": "^6.0.1",
         "@fontsource/jetbrains-mono": "^6.0.1",
         "@fontsource/plus-jakarta-sans": "^6.0.1",
@@ -200,6 +201,8 @@
     "@firebase/webchannel-wrapper": ["@firebase/webchannel-wrapper@1.0.7", "", {}, "sha512-phBFwieDLvkZGYN9CE9ZFNEIoBVksprzsnCzQejCmCHtgwCXReeuRpoEGN9C4EbhONztv8NRV1tau6Rb9pONwQ=="],
 
     "@fontsource-variable/fraunces": ["@fontsource-variable/fraunces@6.0.1", "", {}, "sha512-pJIQNJ5Wkg0HlNkhGlqeSHkOKeHlJPhYE9kDREBEk2+WXuKY4npe7rAE4WpollFdsx25KcuEdba3Fi+r8TCZVw=="],
+
+    "@fontsource/amiri": ["@fontsource/amiri@6.0.0", "", {}, "sha512-LY447gskiKr+aOMyewjcTxNZ+5/7O89lCmjr3cCs5+3sa7QRre8nhumtCdziHVlZwdqGWR/1gqedd2eiIe3XWw=="],
 
     "@fontsource/david-libre": ["@fontsource/david-libre@6.0.1", "", {}, "sha512-8YJDkJVAMGdSFO4EJ02Qjkx8Mu/yvAD+zie/AQ762J6InoFzTuhrEDQiYvzC2FUe6mbirVjMejqWfZg/Vwe3MA=="],
 

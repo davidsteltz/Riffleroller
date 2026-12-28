@@ -232,7 +232,7 @@ const ALL_BACK_SPECIMENS: Array<{
   {
     deckType: 'edo',
     backId: 'edo',
-    title: 'Raden Urushi',
+    title: 'Lacquer & Pearl',
     subtitle: formatBackSpecimenSubtitle('edo', 'Mirror obsidian lacquer & inlaid abalone pearl'),
     note: 'Balanced 180-degree rotationally symmetrical raden shell inlay on deep mirror-black obsidian lacquer: iridescent opal-silver, seafoam-teal, pale rose-pink, celadon, and violet cut-shell cranes, weeping pines, bamboo, plum blossoms, curling wave foam, and openwork taiko-bashi bridge lacework framing a raised gleaming maki-e gold seal.',
   },
@@ -246,7 +246,7 @@ const ALL_BACK_SPECIMENS: Array<{
   {
     deckType: 'observatory-52',
     backId: 'observatory-52',
-    title: 'Orbit & Breeze-Block',
+    title: 'Orbit & Breezeblock',
     subtitle: formatBackSpecimenSubtitle('observatory-52', 'Acid-washed 1960s California lithograph & Ben-Day halftone'),
     note: 'Balanced 180-degree rotationally symmetrical vintage offset lithograph and layered Ben-Day halftone newsprint back on sun-bleached dune sand cardstock: sunlit cast-concrete Palm Springs breeze-block tiles in avocado-olive and terracotta-coral, interlocking eccentric orbital ellipses, Googie desert radar pavilions, California fan palms, Mojave Joshua trees, red-rock mesas, fine sandstone-stippled dune contours, distant saucer and triangular sky anomalies, cantilevered parabolic arches framing halftone crescent-eclipse starbursts, and a malachite-and-brass transit dial around the deep chalk-cobalt R seal.',
   },
@@ -331,7 +331,7 @@ const ALL_BACK_SPECIMENS: Array<{
   {
     deckType: 'providence',
     backId: 'providence',
-    title: 'Wampum & Cupola',
+    title: 'Wampum & Carousel',
     subtitle: formatBackSpecimenSubtitle('providence', 'Tubular wampum, storm-navy ironwork & ornate carousel ring'),
     note: 'Balanced 180-degree rotationally symmetrical broadsheet and beadwork plate framed by warm parchment cotton-rag cardstock: rounded tubular purple-and-ivory quahog wampum bands with soft nacre sheen and sinew channels paired with Atlantic storm-navy conservatory arches, weathered copper-bronze corner rosettes, cool oyster-slate fog, brass edge calipers, and an ornate top-down Gilded Age wooden carousel ring—16 pleated plum, navy, and ivory gores, baroque gilt scrollwork, scallop-shell medallions, glowing festoon bulb rings, and turned brass finials—surrounding a recessed deep-navy R oculus.',
   },
@@ -419,16 +419,23 @@ const ALL_BACK_SPECIMENS: Array<{
   {
     deckType: 'ben-day',
     backId: 'ben-day',
-    title: 'Halftone & Winged R',
+    title: 'Halftone & Heroes',
     subtitle: formatBackSpecimenSubtitle('ben-day', '180° symmetrical halftone comic dot columns & winged gold R hexagram'),
     note: 'Balanced 180-degree rotationally symmetrical halftone plate on warm newsprint cream cardstock: mirrored magenta-and-cyan Ben-Day dot columns, ascending cape-clad silhouettes, unfurled scrolls, floating playing cards, and a central gold-foil winged hexagram cradling the embossed R seal.',
   },
   {
     deckType: 'quiet-hours',
     backId: 'quiet-hours',
-    title: 'Lantern & Vine',
+    title: 'Lumenfruit & Vine',
     subtitle: formatBackSpecimenSubtitle('quiet-hours', '180° symmetrical midnight navy scrollwork & glowing amber lantern blossom'),
     note: 'Balanced 180-degree rotationally symmetrical nocturnal plate on warm ivory cardstock: deep navy ground woven with curling gilt vines, muted slate-blue blossoms, pinprick starlight, and a warm glowing amber lantern bud radiating softly at the heart.',
+  },
+  {
+    deckType: 'mizan',
+    backId: 'mizan',
+    title: 'Mīzān',
+    subtitle: formatBackSpecimenSubtitle('mizan', '180° symmetrical Abbasid girih strapwork & smoked-bronze astrolabe shamsa rosette'),
+    note: 'Strictly aniconic 180-degree rotationally symmetrical plate born of Abbasid Baghdad ("The architecture of wisdom" · "Where chance meets measure", sister deck paired with Dāvid): whisper-fine dry-point hairline girih strapwork, stepped muqarnas scalloped arches, and a pierced 12-pointed smoked-bronze astrolabe shamsa rosette across sun-bleached chalk-white plaster, dusty Persian turquoise, oiled camel-saddle leather brown, midnight lapis, and open bone-ivory cotton-rag margins.',
   },
 ];
 
@@ -444,8 +451,9 @@ const IN_DEVELOPMENT_TEASER_BACK_ORDER: ReadonlyArray<CardBackId> = [
   'wilder',
   'ben-day',
   'quiet-hours',
-  // Baraja 48: Signature Edition
+  // Baraja 48: Signature Editions
   'la-tigra',
+  'mizan',
   // Euchre 24: Signature Edition
   'providence',
   // Tarot 78: Signature Editions

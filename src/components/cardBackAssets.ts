@@ -23,7 +23,6 @@ import adirondackCardBack from '../assets/images/adk_card_back.svg';
 import thousandIslandsCardBack from '../assets/images/ti_card_back.svg';
 import tarijaCardBack from '../assets/images/tarija_alpaca_back_v2.svg';
 import laTigraCardBack from '../assets/images/la_tigra_card_back.svg';
-import edoCardBack from '../assets/images/edo_card_back.svg';
 import venetiaCardBack from '../assets/images/venetia_card_back.svg';
 import providenceCardBack from '../assets/images/providence_card_back.svg';
 import cimarronCardBack from '../assets/images/cimarron_card_back.svg';
@@ -43,7 +42,6 @@ import thumbAdirondack from '../assets/images/thumbs/thumb_adirondack.webp';
 import thumbThousandIslands from '../assets/images/thumbs/thumb_thousand-islands.webp';
 import thumbTarija from '../assets/images/thumbs/thumb_tarija.webp';
 import thumbLaTigra from '../assets/images/thumbs/thumb_la-tigra.webp';
-import thumbEdo from '../assets/images/thumbs/thumb_edo.webp';
 import thumbVenetia from '../assets/images/thumbs/thumb_venetia.webp';
 import thumbProvidence from '../assets/images/thumbs/thumb_providence.webp';
 import thumbCimarron from '../assets/images/thumbs/thumb_cimarron.webp';
@@ -58,7 +56,7 @@ export const ADIRONDACK_CARD_BACK = adirondackCardBack;
 export const THOUSAND_ISLANDS_CARD_BACK = thousandIslandsCardBack;
 export const TARIJA_CARD_BACK = tarijaCardBack;
 export const LA_TIGRA_CARD_BACK = laTigraCardBack;
-export const EDO_CARD_BACK = edoCardBack;
+export const EDO_CARD_BACK = '/assets/aistudio/Card_Back_afb34b71.png';
 export const VENETIA_CARD_BACK = venetiaCardBack;
 export const PROVIDENCE_CARD_BACK = providenceCardBack;
 export const CIMARRON_CARD_BACK = cimarronCardBack;
@@ -70,6 +68,7 @@ export const ENCORE_CARD_BACK = encoreCardBack;
 export const WILDER_CARD_BACK = wilderCardBack;
 export const BEN_DAY_CARD_BACK = '/assets/aistudio/Card_Back_3f9d7ce4.jpg';
 export const QUIET_HOURS_CARD_BACK = '/assets/aistudio/Quiet_Hours_Card_Back_1ddfe1d0.jpeg';
+export const MIZAN_CARD_BACK = '/assets/aistudio/Card_Back_33b3448b.png';
 export const SPANISH_CARD_BACK = spanishCardBack;
 export const PASTORAL_CARD_BACK = pastoralCardBack;
 export const ASTRAL_CARD_BACK = astralCardBack;
@@ -169,6 +168,16 @@ export const CARD_BACK_ART_META: Record<CardBackId, CardBackArtMeta> = {
     fallbackClass: 'from-[#174736] to-[#0B2A1F]',
     medallionBacking: '#0B2A1F',
     medallionSizeClass: 'h-[7.8%]',
+  },
+  mizan: {
+    src: MIZAN_CARD_BACK,
+    bgClass: 'bg-[#EFE6D2]',
+    scaleClass: 'scale-[1.01]',
+    thumbScaleClass: 'scale-[1.01]',
+    fallbackClass: 'from-[#2B5B6E] to-[#13223D]',
+    medallionBacking: '#362718',
+    medallionSurface: 'paper',
+    medallionSizeClass: 'h-[7.6%]',
   },
   edo: {
     src: EDO_CARD_BACK,
@@ -403,7 +412,7 @@ const CARD_BACK_THUMB_SRC: Partial<Record<CardBackId, string>> = {
   'thousand-islands': thumbThousandIslands,
   tarija: thumbTarija,
   'la-tigra': thumbLaTigra,
-  edo: thumbEdo,
+  edo: EDO_CARD_BACK,
   venetia: thumbVenetia,
   providence: thumbProvidence,
   cimarron: thumbCimarron,
@@ -415,6 +424,7 @@ const CARD_BACK_THUMB_SRC: Partial<Record<CardBackId, string>> = {
   wilder: wilderCardBack,
   'ben-day': BEN_DAY_CARD_BACK,
   'quiet-hours': QUIET_HOURS_CARD_BACK,
+  mizan: MIZAN_CARD_BACK,
 };
 
 export function getCardBackAssetSrc(backId: CardBackId): string {

@@ -37,6 +37,26 @@ export const DeckPersonaName: React.FC<{
     );
   }
 
+  if (def.lang === 'ar' && def.nativeLabel) {
+    return (
+      <>
+        <span className={className || undefined}>{def.label}</span>{' '}
+        <span className="inline-flex items-baseline">
+          <span>(</span>
+          <span
+            dir="rtl"
+            lang="ar"
+            style={{ unicodeBidi: 'isolate', fontFamily: 'var(--font-arabic)' }}
+            className="font-arabic-deck inline-block font-normal"
+          >
+            {def.nativeLabel}
+          </span>
+          <span>)</span>
+        </span>
+      </>
+    );
+  }
+
   return className ? <span className={className}>{def.label}</span> : <>{def.label}</>;
 };
 
@@ -84,6 +104,19 @@ export const DeckBackShortName: React.FC<{
         lang="he"
         style={{ unicodeBidi: 'isolate', fontFamily: 'var(--font-hebrew)' }}
         className={`font-hebrew-deck inline-block ${className}`.trim()}
+      >
+        {back.shortName}
+      </span>
+    );
+  }
+
+  if (back.deckOrigin === 'mizan' && back.shortName === 'ميزان') {
+    return (
+      <span
+        dir="rtl"
+        lang="ar"
+        style={{ unicodeBidi: 'isolate', fontFamily: 'var(--font-arabic)' }}
+        className={`font-arabic-deck inline-block font-normal ${className}`.trim()}
       >
         {back.shortName}
       </span>

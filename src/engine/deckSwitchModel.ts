@@ -181,6 +181,9 @@ export function getDeckSubtitleText(def: DeckDefinition): string {
   if (def.lang === 'he' && def.transliteration) {
     return `(${def.transliteration}) · ${def.originName}, ${def.formatSubtitle}`;
   }
+  if (def.lang === 'ar' && def.nativeLabel) {
+    return `(${def.nativeLabel}) · ${def.originName}, ${def.formatSubtitle}`;
+  }
   if (def.label === def.originName) {
     return def.formatSubtitle;
   }

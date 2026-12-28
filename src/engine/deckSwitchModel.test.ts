@@ -19,6 +19,7 @@ test('getDeckFormatCode maps every registered deck to S52, B48, E24, or T78', ()
   assert.equal(getDeckFormatCode('spanish'), 'B48');
   assert.equal(getDeckFormatCode('tarija'), 'B48');
   assert.equal(getDeckFormatCode('la-tigra'), 'B48');
+  assert.equal(getDeckFormatCode('mizan'), 'B48');
   assert.equal(getDeckFormatCode('euchre'), 'E24');
   assert.equal(getDeckFormatCode('adirondack'), 'E24');
   assert.equal(getDeckFormatCode('providence'), 'E24');
@@ -41,11 +42,12 @@ test('getCompatibleDecksForTable filters strictly by game format and marks playa
   const truco = getCompatibleDecksForTable('truco');
   assert.deepEqual(
     truco.map((o) => o.deck.id),
-    ['spanish', 'tarija', 'la-tigra']
+    ['spanish', 'tarija', 'la-tigra', 'mizan']
   );
   assert.equal(truco[0].playable, true);
   assert.equal(truco[1].playable, true);
   assert.equal(truco[2].inDevelopment, true);
+  assert.equal(truco[3].inDevelopment, true);
 
   const golf = getCompatibleDecksForTable('golf');
   assert.deepEqual(

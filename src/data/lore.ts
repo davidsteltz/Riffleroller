@@ -60,6 +60,15 @@ export const DECK_LORE_META: Record<
       Diamonds: 'Mist, Amber & Gold',
     },
   },
+  mizan: {
+    cycleTitle: 'The architecture of wisdom.',
+    suitSubtitles: {
+      Oros: 'Dinars · Coins of Prosperity',
+      Copas: 'Goblets · Vessels of Abundance',
+      Espadas: 'Scimitars · Blades of Strength',
+      Bastos: 'Polo-Sticks · Fellowship & Order',
+    },
+  },
   edo: {
     cycleTitle: 'Edo · Silk-Road by Midnight Lacquer',
     suitSubtitles: {
@@ -152,7 +161,7 @@ export const DECK_LORE_META: Record<
     },
   },
   'ben-day': {
-    cycleTitle: 'Ben-Day · Halftone & Winged R',
+    cycleTitle: 'Ben-Day · Halftone & Heroes',
     suitSubtitles: {
       Spades: 'Skyward Silhouette & Stairs',
       Hearts: 'Magenta Screen & Scrolls',
@@ -161,7 +170,7 @@ export const DECK_LORE_META: Record<
     },
   },
   'quiet-hours': {
-    cycleTitle: 'Quiet Hours · Lantern & Vine',
+    cycleTitle: 'Quiet Hours · Lumenfruit & Vine',
     suitSubtitles: {
       Spades: 'Midnight Indigo & Stillness',
       Hearts: 'Amber Blossom & Hearthglow',
@@ -226,6 +235,8 @@ export const BACK_LORE: Record<DeckType, string> = {
     'Turn the hand-loomed alpaca wool halfway round: snow-dusted Cordillera peaks, soft highland clouds, t’ika-tasseled alpacas, and Bolivianite ametrine, sodalite, chrysocolla, and garnet stones stitched into burnished saddle leather mirror beneath fine threaded filigree.',
   'la-tigra':
     'Turn the botanical lithograph halfway round: carved limestone and mossy jade step-fretwork cradle tree ferns, bromeliads, drifting mist ribbons, scarlet macaw wings, and quetzal tail plumes around a leafy gold-embroidered seal where a thin ring of cerulean sky peeks beyond the fog.',
+  mizan:
+    'Turn the Abbasid Baghdad plate halfway round: strictly aniconic dry-point girih strapwork, stepped muqarnas scalloped arches, chalk-white plaster, dusty Persian turquoise, oiled camel-saddle brown, and midnight lapis revolve calmly around a pierced 12-pointed smoked-bronze astrolabe shamsa rosette on bone-ivory cotton-rag margins—sister deck to Dāvid, where chance meets measure.',
   edo:
     'Turn the mirror-black urushi plate halfway round: cut-shell red-crowned cranes, weeping pines, bamboo, curling wave foam, and openwork taiko-bashi bridge lacework gleam in opal-silver, teal, rose, celadon, and violet raden around a raised maki-e gold heart.',
   venetia:
@@ -979,6 +990,19 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
   'bauta-knight-pentacles': { character: 'Merchant of Murano', lore: 'Holding reins steady upon terraced farmland while an antique bronze coin gleams in his palm.' },
   'bauta-queen-pentacles': { character: 'Patroness of Silk', lore: 'Nestled inside an orchard bower of crimson pomegranates, balancing a compass-star coin.' },
   'bauta-king-pentacles': { character: 'Master of the Mint', lore: 'Crowned in gilded velvet vines beside carved stone bulls, guarding a minted compass ducat.' },
+
+  // ── Mīzān (ميزان) · Abbasid Baghdad, Baraja 48 ──────────────────────────
+  'joker-mizan-1': {
+    character: 'The Brass Astrolabe',
+    lore: 'Where chance meets measure: twelve pierced bronze points hold the courtyard’s hidden proportions steady without image or letter.',
+  },
+  'joker-mizan-2': {
+    character: 'The Alidade Arm',
+    lore: 'Turned smoothly over chalk-white plaster and weathered lapis, the dry-point sighting rule traces fellowship and balance across every quarter.',
+  },
+  'miz-espadas-1': {
+    lore: 'Where chance meets measure: wrought steel and carved stone trace the architecture of wisdom across Abbasid Baghdad.',
+  },
 };
 
 export function getCardLore(cardId: string): CardLoreEntry | undefined {

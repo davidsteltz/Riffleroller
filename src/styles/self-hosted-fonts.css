@@ -1,4 +1,4 @@
-/* Self-hosted typography bundle so Fraunces, Public Sans, JetBrains Mono, and David (Hebrew U+0590-05FF) register with zero network requests. */
+/* Self-hosted typography bundle so Fraunces, Public Sans, JetBrains Mono, David (Hebrew U+0590-05FF), and Amiri (Arabic U+0600-06FF) register with zero network requests. */
 @import "@fontsource-variable/fraunces/full.css";
 @import "@fontsource-variable/fraunces/full-italic.css";
 @import "@fontsource/public-sans/400.css";
@@ -15,6 +15,8 @@
 @import "@fontsource/david-libre/hebrew-400.css";
 @import "@fontsource/david-libre/hebrew-500.css";
 @import "@fontsource/david-libre/hebrew-700.css";
+@import "@fontsource/amiri/arabic-400.css";
+@import "@fontsource/amiri/arabic-700.css";
 
 /* Expose standard 'Fraunces' family alias alongside 'Fraunces Variable' for variable axes */
 @font-face {

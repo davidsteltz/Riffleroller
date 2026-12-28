@@ -1,7 +1,8 @@
-export type DeckType = 'standard' | 'adirondack' | 'thousand-islands' | 'tarija' | 'la-tigra' | 'edo' | 'venetia' | 'providence' | 'cimarron' | 'masorah' | 'observatory-52' | 'grimm' | 'wonderland' | 'encore' | 'wilder' | 'ben-day' | 'quiet-hours' | 'spanish' | 'tarot' | 'thoth' | 'euchre';
+export type DeckType = 'standard' | 'adirondack' | 'thousand-islands' | 'tarija' | 'la-tigra' | 'mizan' | 'edo' | 'venetia' | 'providence' | 'cimarron' | 'masorah' | 'observatory-52' | 'grimm' | 'wonderland' | 'encore' | 'wilder' | 'ben-day' | 'quiet-hours' | 'spanish' | 'tarot' | 'thoth' | 'euchre';
 
 export const IN_DEVELOPMENT_DECK_IDS: ReadonlySet<DeckType> = new Set<DeckType>([
   'la-tigra',
+  'mizan',
   'edo',
   'providence',
   'cimarron',
@@ -27,7 +28,7 @@ export function isTarotDeck(deckType: DeckType): boolean {
 }
 
 export function isBarajaDeck(deckType: DeckType): boolean {
-  return deckType === 'spanish' || deckType === 'tarija';
+  return deckType === 'spanish' || deckType === 'tarija' || deckType === 'mizan';
 }
 
 export function isEuchreDeck(deckType: DeckType): boolean {
@@ -215,17 +216,19 @@ export interface DeckDefinition {
   fullLabel: string;
   /** Plain-English accessible label for screen readers & ARIA attributes */
   ariaLabel: string;
-  /** Optional ASCII transliteration for search metadata & discoverability (e.g. 'David', 'Korin') */
+  /** Optional native script display label (e.g. 'ميزان' for Mīzān) */
+  nativeLabel?: string;
+  /** Optional ASCII transliteration for search metadata & discoverability (e.g. 'David', 'Korin', 'Mizan') */
   transliteration?: string;
-  /** Optional BCP-47 script tag ('he' for דוד) */
+  /** Optional BCP-47 script tag ('he' for דוד, 'ar' for ميزان) */
   lang?: string;
-  /** Optional explicit text direction ('rtl' for דוד) */
+  /** Optional explicit text direction ('rtl' for Hebrew/Arabic) */
   dir?: 'rtl' | 'ltr';
   /** Edition tier classification */
   editionTier: DeckEditionTier;
   cardCount: number;
   subtitle: string;
-  backStyle: 'filigree' | 'adirondack' | 'thousand-islands' | 'tarija' | 'la-tigra' | 'edo' | 'venetia' | 'providence' | 'cimarron' | 'masorah' | 'observatory-52' | 'grimm' | 'wonderland' | 'encore' | 'wilder' | 'ben-day' | 'quiet-hours' | 'tarot' | 'thoth' | 'spanish' | 'euchre';
+  backStyle: 'filigree' | 'adirondack' | 'thousand-islands' | 'tarija' | 'la-tigra' | 'mizan' | 'edo' | 'venetia' | 'providence' | 'cimarron' | 'masorah' | 'observatory-52' | 'grimm' | 'wonderland' | 'encore' | 'wilder' | 'ben-day' | 'quiet-hours' | 'tarot' | 'thoth' | 'spanish' | 'euchre';
   supportsReversal: boolean;
 }
 
@@ -427,6 +430,25 @@ export const DECK_DEFINITIONS: DeckDefinition[] = [
     cardCount: 48,
     subtitle: 'Honduran cloud-forest & hardwood lithograph · El Hatillo',
     backStyle: 'la-tigra',
+    supportsReversal: false,
+  },
+  {
+    id: 'mizan',
+    slug: 'mizan',
+    label: 'Mīzān',
+    nativeLabel: 'ميزان',
+    transliteration: 'Mizan',
+    lang: 'ar',
+    dir: 'rtl',
+    originName: 'Abbasid Baghdad',
+    formatSubtitle: 'Baraja 48',
+    contextSubtitle: 'Mīzān · Abbasid Baghdad · Baraja 48',
+    fullLabel: 'Mīzān (\u2067ميزان\u2069) · Abbasid Baghdad, Baraja 48',
+    ariaLabel: 'Mīzān (Mizan) — Abbasid Baghdad, Baraja 48',
+    editionTier: 'Signature Edition',
+    cardCount: 48,
+    subtitle: 'The architecture of wisdom · Where chance meets measure',
+    backStyle: 'mizan',
     supportsReversal: false,
   },
 
@@ -856,6 +878,25 @@ export function createDeck(deckType: DeckType, jokerCount = 0): PlayingCard[] {
         cards.push({
           id: `tar-${suit.name.toLowerCase()}-${rank.value}`,
           deckType: 'tarija',
+          name: `${rank.label} de ${suit.name}`,
+          shortRank: rank.short,
+          suit: suit.name,
+          suitSymbol: suit.symbol,
+          colorTone: suit.tone,
+          numericValue: rank.value,
+        });
+      }
+    }
+    return withJokers(cards);
+  }
+
+  if (deckType === 'mizan') {
+    const cards: PlayingCard[] = [];
+    for (const suit of SPANISH_SUITS) {
+      for (const rank of SPANISH_RANKS) {
+        cards.push({
+          id: `miz-${suit.name.toLowerCase()}-${rank.value}`,
+          deckType: 'mizan',
           name: `${rank.label} de ${suit.name}`,
           shortRank: rank.short,
           suit: suit.name,

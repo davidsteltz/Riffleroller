@@ -13,6 +13,7 @@ export type CardBackId =
   | 'thousand-islands'
   | 'tarija'
   | 'la-tigra'
+  | 'mizan'
   | 'edo'
   | 'venetia'
   | 'providence'
@@ -113,7 +114,7 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
   },
   edo: {
     id: 'edo',
-    label: 'Raden Urushi',
+    label: 'Lacquer & Pearl',
     shortName: 'Kōrin',
     deckOrigin: 'edo',
     originLabel: buildOriginLabel('edo', 'Signature Edition'),
@@ -133,7 +134,7 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
   },
   'observatory-52': {
     id: 'observatory-52',
-    label: 'Orbit & Breeze-Block',
+    label: 'Orbit & Breezeblock',
     shortName: 'Hale',
     deckOrigin: 'observatory-52',
     originLabel: buildOriginLabel('observatory-52', 'Signature Edition'),
@@ -163,7 +164,7 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
   },
   'ben-day': {
     id: 'ben-day',
-    label: 'Halftone & Winged R',
+    label: 'Halftone & Heroes',
     shortName: 'Ben-Day',
     deckOrigin: 'ben-day',
     originLabel: buildOriginLabel('ben-day', 'Signature Edition'),
@@ -173,7 +174,7 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
   },
   'quiet-hours': {
     id: 'quiet-hours',
-    label: 'Lantern & Vine',
+    label: 'Lumenfruit & Vine',
     shortName: 'Quiet Hours',
     deckOrigin: 'quiet-hours',
     originLabel: buildOriginLabel('quiet-hours', 'Signature Edition'),
@@ -235,6 +236,16 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
     subtitle: '180° symmetrical botanical lithograph of limestone step-fretwork, tree ferns, macaw & quetzal plumes, leafy gold embroidery & cerulean sky window',
     swatchHex: '#0B2A1F',
   },
+  mizan: {
+    id: 'mizan',
+    label: 'Mīzān',
+    shortName: 'ميزان',
+    deckOrigin: 'mizan',
+    originLabel: buildOriginLabel('mizan', 'Signature Edition'),
+    tier: 'Signature Edition',
+    subtitle: '180° symmetrical Abbasid girih strapwork, stepped muqarnas arches & pierced 12-pointed smoked-bronze astrolabe shamsa rosette on bone-ivory cotton-rag margins',
+    swatchHex: '#2B5B6E',
+  },
 
   // --- Euchre 24: House Edition & Alternate Plates ---
   euchre: {
@@ -281,7 +292,7 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
   },
   providence: {
     id: 'providence',
-    label: 'Wampum & Cupola',
+    label: 'Wampum & Carousel',
     shortName: 'Looff',
     deckOrigin: 'providence',
     originLabel: buildOriginLabel('providence', 'Signature Edition'),
@@ -416,6 +427,7 @@ export const CARD_BACK_LIST: CardBackConfig[] = [
   CARD_BACKS.courtyard,
   CARD_BACKS.tarija,
   CARD_BACKS['la-tigra'],
+  CARD_BACKS.mizan,
 
   // Euchre 24: House Edition, Alternate Plates, Signature Editions
   CARD_BACKS.euchre,
@@ -447,10 +459,10 @@ export const PREVIEW_EDITION_CARD_BACK_ORDER: ReadonlyArray<CardBackId> = [
   'quiet-hours',
   // Baraja 48
   'la-tigra',
+  'mizan',
   // Euchre 24
   'providence',
   // Tarot 78
-  'venetia',
   'grimm',
   'masorah',
 ];
@@ -478,6 +490,7 @@ export const DECK_DEFAULT_CARD_BACKS: Record<DeckType, CardBackId> = {
   'thousand-islands': 'thousand-islands',
   tarija: 'tarija',
   'la-tigra': 'la-tigra',
+  mizan: 'mizan',
   edo: 'edo',
   venetia: 'venetia',
   providence: 'providence',

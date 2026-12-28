@@ -13,6 +13,7 @@
   "dependencies": {
     "@firebase/eslint-plugin-security-rules": "^0.0.2",
     "@fontsource-variable/fraunces": "^6.0.1",
+    "@fontsource/amiri": "^6.0.0",
     "@fontsource/david-libre": "^6.0.1",
     "@fontsource/jetbrains-mono": "^6.0.1",
     "@fontsource/plus-jakarta-sans": "^6.0.1",
