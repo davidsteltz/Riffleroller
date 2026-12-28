@@ -1,4 +1,4 @@
-export type DeckType = 'standard' | 'adirondack' | 'thousand-islands' | 'tarija' | 'la-tigra' | 'mizan' | 'edo' | 'venetia' | 'providence' | 'cimarron' | 'masorah' | 'observatory-52' | 'grimm' | 'wonderland' | 'encore' | 'wilder' | 'ben-day' | 'quiet-hours' | 'spanish' | 'tarot' | 'thoth' | 'euchre';
+export type DeckType = 'standard' | 'adirondack' | 'thousand-islands' | 'tarija' | 'la-tigra' | 'mizan' | 'edo' | 'venetia' | 'providence' | 'cimarron' | 'masorah' | 'observatory-52' | 'grimm' | 'wonderland' | 'encore' | 'wilder' | 'ben-day' | 'quiet-hours' | 'audubon' | 'spanish' | 'tarot' | 'thoth' | 'euchre';
 
 export const IN_DEVELOPMENT_DECK_IDS: ReadonlySet<DeckType> = new Set<DeckType>([
   'la-tigra',
@@ -13,6 +13,7 @@ export const IN_DEVELOPMENT_DECK_IDS: ReadonlySet<DeckType> = new Set<DeckType>(
   'wilder',
   'ben-day',
   'quiet-hours',
+  'audubon',
 ]);
 
 export function isInDevelopmentDeck(deckType: DeckType): boolean {
@@ -228,7 +229,7 @@ export interface DeckDefinition {
   editionTier: DeckEditionTier;
   cardCount: number;
   subtitle: string;
-  backStyle: 'filigree' | 'adirondack' | 'thousand-islands' | 'tarija' | 'la-tigra' | 'mizan' | 'edo' | 'venetia' | 'providence' | 'cimarron' | 'masorah' | 'observatory-52' | 'grimm' | 'wonderland' | 'encore' | 'wilder' | 'ben-day' | 'quiet-hours' | 'tarot' | 'thoth' | 'spanish' | 'euchre';
+  backStyle: 'filigree' | 'adirondack' | 'thousand-islands' | 'tarija' | 'la-tigra' | 'mizan' | 'edo' | 'venetia' | 'providence' | 'cimarron' | 'masorah' | 'observatory-52' | 'grimm' | 'wonderland' | 'encore' | 'wilder' | 'ben-day' | 'quiet-hours' | 'audubon' | 'tarot' | 'thoth' | 'spanish' | 'euchre';
   supportsReversal: boolean;
 }
 
@@ -383,6 +384,21 @@ export const DECK_DEFINITIONS: DeckDefinition[] = [
     cardCount: 52,
     subtitle: 'Midnight navy vine scrollwork, tiny starlight & glowing amber lantern blossom',
     backStyle: 'quiet-hours',
+    supportsReversal: false,
+  },
+  {
+    id: 'audubon',
+    slug: 'audubon',
+    label: 'Audubon',
+    originName: 'Audubon',
+    formatSubtitle: 'Standard 52',
+    contextSubtitle: 'Audubon · Standard 52',
+    fullLabel: 'Audubon · Standard 52',
+    ariaLabel: 'Audubon — Standard 52',
+    editionTier: 'Signature Edition',
+    cardCount: 52,
+    subtitle: 'Hand-tinted copperplate trumpeter swans, magnolia blossoms & marshland fauna',
+    backStyle: 'audubon',
     supportsReversal: false,
   },
 
@@ -1184,6 +1200,26 @@ export function createDeck(deckType: DeckType, jokerCount = 0): PlayingCard[] {
         cards.push({
           id: `qhr-${suit.name.toLowerCase()}-${rank.short.toLowerCase()}`,
           deckType: 'quiet-hours',
+          name: `${rank.label} of ${suit.name}`,
+          shortRank: rank.short,
+          suit: suit.name,
+          suitSymbol: suit.symbol,
+          colorTone: isRedSuit ? 'crimson' : 'dark',
+          numericValue: rank.value,
+        });
+      }
+    }
+    return withJokers(cards);
+  }
+
+  if (deckType === 'audubon') {
+    const cards: PlayingCard[] = [];
+    for (const suit of STANDARD_SUITS) {
+      const isRedSuit = suit.name === 'Hearts' || suit.name === 'Diamonds';
+      for (const rank of STANDARD_RANKS) {
+        cards.push({
+          id: `aud-${suit.name.toLowerCase()}-${rank.short.toLowerCase()}`,
+          deckType: 'audubon',
           name: `${rank.label} of ${suit.name}`,
           shortRank: rank.short,
           suit: suit.name,

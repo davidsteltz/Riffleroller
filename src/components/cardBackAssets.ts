@@ -24,13 +24,11 @@ import thousandIslandsCardBack from '../assets/images/ti_card_back.svg';
 import tarijaCardBack from '../assets/images/tarija_alpaca_back_v2.svg';
 import laTigraCardBack from '../assets/images/la_tigra_card_back.svg';
 import venetiaCardBack from '../assets/images/venetia_card_back.svg';
-import providenceCardBack from '../assets/images/providence_card_back.svg';
 import cimarronCardBack from '../assets/images/cimarron_card_back.svg';
 import masorahCardBack from '../assets/images/masorah_card_back.svg';
 import observatory52CardBack from '../assets/images/observatory_card_back.svg';
 import grimmCardBack from '../assets/images/grimm_card_back.svg';
 import wonderlandCardBack from '../assets/images/wonderland_card_back.svg';
-import encoreCardBack from '../assets/images/encore_card_back.svg';
 import wilderCardBack from '../assets/images/wilder_back_v2_final.jpg';
 import thumbStandard from '../assets/images/thumbs/thumb_standard.webp';
 import thumbSpanish from '../assets/images/thumbs/thumb_spanish.webp';
@@ -43,13 +41,11 @@ import thumbThousandIslands from '../assets/images/thumbs/thumb_thousand-islands
 import thumbTarija from '../assets/images/thumbs/thumb_tarija.webp';
 import thumbLaTigra from '../assets/images/thumbs/thumb_la-tigra.webp';
 import thumbVenetia from '../assets/images/thumbs/thumb_venetia.webp';
-import thumbProvidence from '../assets/images/thumbs/thumb_providence.webp';
 import thumbCimarron from '../assets/images/thumbs/thumb_cimarron.webp';
 import thumbMasorah from '../assets/images/thumbs/thumb_masorah.webp';
 import thumbObservatory52 from '../assets/images/thumbs/thumb_observatory-52.webp';
 import thumbGrimm from '../assets/images/thumbs/thumb_grimm.webp';
 import thumbWonderland from '../assets/images/thumbs/thumb_wonderland.webp';
-import thumbEncore from '../assets/images/thumbs/thumb_encore.webp';
 
 export const CARD_BACK_FILIGREE = cardBackFiligree;
 export const ADIRONDACK_CARD_BACK = adirondackCardBack;
@@ -58,16 +54,17 @@ export const TARIJA_CARD_BACK = tarijaCardBack;
 export const LA_TIGRA_CARD_BACK = laTigraCardBack;
 export const EDO_CARD_BACK = '/assets/aistudio/Card_Back_afb34b71.png';
 export const VENETIA_CARD_BACK = venetiaCardBack;
-export const PROVIDENCE_CARD_BACK = providenceCardBack;
+export const PROVIDENCE_CARD_BACK = '/assets/aistudio/Card_Back_0ed1c878.png';
 export const CIMARRON_CARD_BACK = cimarronCardBack;
 export const MASORAH_CARD_BACK = masorahCardBack;
 export const OBSERVATORY_52_CARD_BACK = observatory52CardBack;
 export const GRIMM_CARD_BACK = grimmCardBack;
 export const WONDERLAND_CARD_BACK = wonderlandCardBack;
-export const ENCORE_CARD_BACK = encoreCardBack;
+export const ENCORE_CARD_BACK = '/assets/aistudio/Card_Back_84674634.png';
 export const WILDER_CARD_BACK = wilderCardBack;
 export const BEN_DAY_CARD_BACK = '/assets/aistudio/Card_Back_3f9d7ce4.jpg';
 export const QUIET_HOURS_CARD_BACK = '/assets/aistudio/Quiet_Hours_Card_Back_1ddfe1d0.jpeg';
+export const AUDUBON_CARD_BACK = '/assets/aistudio/Card_Back_049f5b66.png';
 export const MIZAN_CARD_BACK = '/assets/aistudio/Card_Back_33b3448b.png';
 export const SPANISH_CARD_BACK = spanishCardBack;
 export const PASTORAL_CARD_BACK = pastoralCardBack;
@@ -200,8 +197,8 @@ export const CARD_BACK_ART_META: Record<CardBackId, CardBackArtMeta> = {
   providence: {
     src: PROVIDENCE_CARD_BACK,
     bgClass: 'bg-[#F1E8D1]',
-    scaleClass: 'scale-100',
-    thumbScaleClass: 'scale-100',
+    scaleClass: 'scale-[1.015]',
+    thumbScaleClass: 'scale-[1.015]',
     fallbackClass: 'from-[#4E2441] to-[#0C1829]',
     medallionBacking: '#0B1728',
     medallionSizeClass: 'h-[7.2%]',
@@ -285,6 +282,16 @@ export const CARD_BACK_ART_META: Record<CardBackId, CardBackArtMeta> = {
     thumbScaleClass: 'scale-[1.015]',
     fallbackClass: 'from-[#18283B] to-[#0C1520]',
     medallionBacking: '#132132',
+    medallionSizeClass: 'h-[7.8%]',
+  },
+  audubon: {
+    src: AUDUBON_CARD_BACK,
+    bgClass: 'bg-[#F5EFE0]',
+    scaleClass: 'scale-100',
+    thumbScaleClass: 'scale-100',
+    fallbackClass: 'from-[#3B563D] to-[#1E2E22]',
+    medallionBacking: '#2E4731',
+    medallionSurface: 'paper',
     medallionSizeClass: 'h-[7.8%]',
   },
   spanish: {
@@ -414,16 +421,17 @@ const CARD_BACK_THUMB_SRC: Partial<Record<CardBackId, string>> = {
   'la-tigra': thumbLaTigra,
   edo: EDO_CARD_BACK,
   venetia: thumbVenetia,
-  providence: thumbProvidence,
+  providence: PROVIDENCE_CARD_BACK,
   cimarron: thumbCimarron,
   masorah: thumbMasorah,
   'observatory-52': thumbObservatory52,
   grimm: thumbGrimm,
   wonderland: thumbWonderland,
-  encore: thumbEncore,
+  encore: ENCORE_CARD_BACK,
   wilder: wilderCardBack,
   'ben-day': BEN_DAY_CARD_BACK,
   'quiet-hours': QUIET_HOURS_CARD_BACK,
+  audubon: AUDUBON_CARD_BACK,
   mizan: MIZAN_CARD_BACK,
 };
 

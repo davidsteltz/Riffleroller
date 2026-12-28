@@ -80,7 +80,7 @@ test('getGroupedCardBacks partitions PUBLIC_CARD_BACK_LIST without leaking priva
   assert.ok(alternatePlates.every((b) => b.tier === 'Alternate Plate'));
   assert.equal(
     baseBacks.some((b) => b.id === 'encore'),
-    false
+    true
   );
   assert.equal(
     alternatePlates.some((b) => b.id === 'encore'),

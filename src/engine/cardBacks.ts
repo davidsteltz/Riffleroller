@@ -26,6 +26,7 @@ export type CardBackId =
   | 'wilder'
   | 'ben-day'
   | 'quiet-hours'
+  | 'audubon'
   | 'spanish'
   | 'azulejo'
   | 'courtyard'
@@ -149,7 +150,7 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
     deckOrigin: 'encore',
     originLabel: buildOriginLabel('encore', 'Signature Edition'),
     tier: 'Signature Edition',
-    subtitle: '180° symmetrical Korean royal najeonchilgi lacquerware & astronomical artifact: mineral-painted dancheong giwa eaves, carved changhoji lattice with mother-of-pearl clouds, woven maedeup silk tassels, flowing Eunhasu celestial river & constellations, engraved twin swords behind pearl peony-hibiscus crests, ceremonial gilt-bronze mirror seal & subtle iridescent hairline foil marks',
+    subtitle: '180° symmetrical Korean giwa eaves, dancheong, dokkaebi mask, white tiger & magpie with plum blossoms, twin ceremonial daggers, silk norigae tassels, luminous waveform horizon & pearlescent lotus medallion',
     swatchHex: '#130B2B',
   },
   wilder: {
@@ -181,6 +182,16 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
     tier: 'Signature Edition',
     subtitle: '180° symmetrical midnight navy botanical vine scrollwork, subtle starlight & glowing amber lantern blossom',
     swatchHex: '#18283B',
+  },
+  audubon: {
+    id: 'audubon',
+    label: 'Swan & Magnolia',
+    shortName: 'Audubon',
+    deckOrigin: 'audubon',
+    originLabel: buildOriginLabel('audubon', 'Signature Edition'),
+    tier: 'Signature Edition',
+    subtitle: '180° symmetrical naturalist copperplate & watercolor: trumpeter swans, magnolia blossoms, cattails, sparrows & fanned plumage on laid parchment',
+    swatchHex: '#3B563D',
   },
 
   // --- Baraja 48: House Edition & Alternate Plates ---
@@ -420,6 +431,7 @@ export const CARD_BACK_LIST: CardBackConfig[] = [
   CARD_BACKS.wilder,
   CARD_BACKS['ben-day'],
   CARD_BACKS['quiet-hours'],
+  CARD_BACKS.audubon,
 
   // Baraja 48: House Edition, Alternate Plates, Signature Editions
   CARD_BACKS.spanish,
@@ -454,9 +466,11 @@ export const PREVIEW_EDITION_CARD_BACK_ORDER: ReadonlyArray<CardBackId> = [
   'edo',
   'cimarron',
   'observatory-52',
+  'encore',
   'wilder',
   'ben-day',
   'quiet-hours',
+  'audubon',
   // Baraja 48
   'la-tigra',
   'mizan',
@@ -503,6 +517,7 @@ export const DECK_DEFAULT_CARD_BACKS: Record<DeckType, CardBackId> = {
   wilder: 'wilder',
   'ben-day': 'ben-day',
   'quiet-hours': 'quiet-hours',
+  audubon: 'audubon',
   spanish: 'spanish',
   tarot: 'tarot',
   thoth: 'thoth',

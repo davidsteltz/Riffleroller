@@ -254,8 +254,8 @@ const ALL_BACK_SPECIMENS: Array<{
     deckType: 'encore',
     backId: 'encore',
     title: 'Giwa & Norigae',
-    subtitle: formatBackSpecimenSubtitle('encore', 'Contemporary metallic foil-stamped screenprint on matte obsidian cardstock'),
-    note: 'Balanced 180-degree rotationally symmetrical contemporary metallic foil-stamped screenprint on heavy matte deep midnight-obsidian cardstock framed by hairline double-ruled electric-orchid and champagne-gold pin-lines: curved traditional Korean palace giwa eaves, restrained dancheong polychrome lotus-bracket trim in royal jade, vermilion, cobalt, and gold, tall arched changhoji lattice side panels, corner braided silk norigae knots and tassels in iridescent rose-magenta, celadon-cyan, and gold, diagonal midnight-indigo spotlight beams, curving gureum clouds, crescent moon arcs, fine twin ceremonial silver blades tucked behind blooming peony and hibiscus crests, sparse champagne-gold starlight flecks, and a sculpted gilded lotus-star and braided norigae-knot bezel with radiating spotlight bevels and cardinal rose-magenta and celadon-cyan inlays around a recessed deep midnight-violet enamel R seal.',
+    subtitle: formatBackSpecimenSubtitle('encore', '180° symmetrical dancheong giwa, white tiger, magpie & pearlescent lotus on obsidian'),
+    note: 'Balanced 180-degree rotationally symmetrical nocturnal plate on deep midnight-plum obsidian stock: curved giwa roof tiles and dancheong lotus brackets cradling a guardian dokkaebi mask, fierce white tiger (baekho), flying Korean magpie (kkachi) amid plum blossoms, glowing crescent moons, braided magenta-and-cyan norigae silk knots and tassels, twin ceremonial daggers, and an iridescent soundwave horizon radiating through a central pearlescent lotus medallion.',
   },
 
   // --- Baraja 48: House Edition & Alternate Plates ---
@@ -333,7 +333,7 @@ const ALL_BACK_SPECIMENS: Array<{
     backId: 'providence',
     title: 'Wampum & Carousel',
     subtitle: formatBackSpecimenSubtitle('providence', 'Tubular wampum, storm-navy ironwork & ornate carousel ring'),
-    note: 'Balanced 180-degree rotationally symmetrical broadsheet and beadwork plate framed by warm parchment cotton-rag cardstock: rounded tubular purple-and-ivory quahog wampum bands with soft nacre sheen and sinew channels paired with Atlantic storm-navy conservatory arches, weathered copper-bronze corner rosettes, cool oyster-slate fog, brass edge calipers, and an ornate top-down Gilded Age wooden carousel ring—16 pleated plum, navy, and ivory gores, baroque gilt scrollwork, scallop-shell medallions, glowing festoon bulb rings, and turned brass finials—surrounding a recessed deep-navy R oculus.',
+    note: 'Balanced 180-degree rotationally symmetrical broadsheet and beadwork plate framed by warm parchment cotton-rag cardstock: rounded tubular purple-and-ivory quahog wampum bands with soft nacre sheen and sinew channels paired with Atlantic storm-navy conservatory arches, weathered copper-bronze corner rosettes, cool oyster-slate fog, brass edge calipers, and an ornate top-down Gilded Age wooden carousel ring—16 pleated plum, navy, and ivory gores, baroque gilt scrollwork, scallop-shell medallions, glowing festoon bulb rings, and turned brass finials—surrounding a recessed deep-navy RR oculus.',
   },
 
   // --- Tarot 78: House Edition & Alternate Plates ---
@@ -437,6 +437,13 @@ const ALL_BACK_SPECIMENS: Array<{
     subtitle: formatBackSpecimenSubtitle('mizan', '180° symmetrical Abbasid girih strapwork & smoked-bronze astrolabe shamsa rosette'),
     note: 'Strictly aniconic 180-degree rotationally symmetrical plate born of Abbasid Baghdad ("The architecture of wisdom" · "Where chance meets measure", sister deck paired with Dāvid): whisper-fine dry-point hairline girih strapwork, stepped muqarnas scalloped arches, and a pierced 12-pointed smoked-bronze astrolabe shamsa rosette across sun-bleached chalk-white plaster, dusty Persian turquoise, oiled camel-saddle leather brown, midnight lapis, and open bone-ivory cotton-rag margins.',
   },
+  {
+    deckType: 'audubon',
+    backId: 'audubon',
+    title: 'Swan & Magnolia',
+    subtitle: formatBackSpecimenSubtitle('audubon', '180° symmetrical naturalist copperplate & watercolor: trumpeter swans, magnolia blossoms & marshland fauna'),
+    note: 'Balanced 180-degree rotationally symmetrical naturalist plate etched and tinted on laid cream parchment with fine survey grid lines: twin trumpeter swans mirrored across quiet marsh water, cattails, ferns, golden grasses, sparrows perched on pine-cone boughs, fanned wild-turkey corner plumage, compass stars, and a luminous central white magnolia blossom.',
+  },
 ];
 
 const BACK_SPECIMENS = ALL_BACK_SPECIMENS.filter(
@@ -448,9 +455,11 @@ const IN_DEVELOPMENT_TEASER_BACK_ORDER: ReadonlyArray<CardBackId> = [
   'edo',
   'cimarron',
   'observatory-52',
+  'encore',
   'wilder',
   'ben-day',
   'quiet-hours',
+  'audubon',
   // Baraja 48: Signature Editions
   'la-tigra',
   'mizan',

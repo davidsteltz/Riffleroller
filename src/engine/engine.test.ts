@@ -381,6 +381,7 @@ test('tableThemes exposes 6 material-balanced surfaces and authentic default dec
     wilder: 'emerald',
     'ben-day': 'smoked',
     'quiet-hours': 'midnight',
+    audubon: 'emerald',
     spanish: 'leather',
     tarot: 'midnight',
     thoth: 'smoked',
@@ -1027,7 +1028,7 @@ test('Wonderland · Standard 52 is publicly released and builds 52 cards, expose
   assert.equal(getCardLore('joker-wonderland-2')?.character, 'The Looking-Glass Clockmaker');
 });
 
-test('Midnight Encore · Standard 52 registers 52 placeholder cards, stays preview-only until approved, and preserves lore and back metadata', async () => {
+test('Midnight Encore · Standard 52 registers 52 placeholder cards, exposes Giwa & Norigae back for parlor play, and keeps deck hidden in development', async () => {
   const { isInDevelopmentDeck, PUBLIC_DECK_DEFINITIONS } = await import('./decks');
   assert.equal(isInDevelopmentDeck('encore'), true);
   assert.equal(PUBLIC_DECK_DEFINITIONS.some((d) => d.id === 'encore'), false);
@@ -1042,8 +1043,8 @@ test('Midnight Encore · Standard 52 registers 52 placeholder cards, stays previ
   const { DECK_DEFAULT_CARD_BACKS, isValidCardBackId, PUBLIC_CARD_BACK_LIST, resolvePublicCardBackId } = await import('./cardBacks');
   assert.equal(DECK_DEFAULT_CARD_BACKS.encore, 'encore');
   assert.equal(isValidCardBackId('encore'), true);
-  assert.equal(PUBLIC_CARD_BACK_LIST.some((b) => b.id === 'encore'), false);
-  assert.equal(resolvePublicCardBackId('encore'), 'standard');
+  assert.equal(PUBLIC_CARD_BACK_LIST.some((b) => b.id === 'encore'), true);
+  assert.equal(resolvePublicCardBackId('encore'), 'encore');
 
   const { DECK_LORE_META, getBackLore } = await import('../data/lore');
   assert.ok(DECK_LORE_META.encore);
@@ -1065,11 +1066,11 @@ test('isChunkLoadError accurately classifies stale dynamic-import errors without
   assert.equal(isChunkLoadError(null), false);
 });
 
-test('Locked 22-deck persona roster enforces canonical names, ASCII slugs, Hebrew & Arabic bidi metadata, and Single Source of Truth card-back origin labels', async () => {
+test('Deck persona roster enforces canonical names, ASCII slugs, Hebrew & Arabic bidi metadata, and Single Source of Truth card-back origin labels', async () => {
   const { DECK_DEFINITIONS, getDeckBySlug, getDeckDefinition } = await import('./decks');
   const { CARD_BACK_LIST } = await import('./cardBacks');
 
-  assert.equal(DECK_DEFINITIONS.length, 22);
+  assert.equal(DECK_DEFINITIONS.length, 23);
 
   const expectedRoster: Record<string, { label: string; slug: string; originName: string; formatSubtitle: string; editionTier: string }> = {
     standard: { label: 'Lyon', slug: 'lyon', originName: 'French', formatSubtitle: 'Standard 52', editionTier: 'House Edition' },
@@ -1085,6 +1086,7 @@ test('Locked 22-deck persona roster enforces canonical names, ASCII slugs, Hebre
     wilder: { label: 'Wilder', slug: 'wilder', originName: 'Wilder', formatSubtitle: 'Standard 52', editionTier: 'Signature Edition' },
     'ben-day': { label: 'Ben-Day', slug: 'ben-day', originName: 'Ben-Day', formatSubtitle: 'Standard 52', editionTier: 'Signature Edition' },
     'quiet-hours': { label: 'Quiet Hours', slug: 'quiet-hours', originName: 'Quiet Hours', formatSubtitle: 'Standard 52', editionTier: 'Signature Edition' },
+    audubon: { label: 'Audubon', slug: 'audubon', originName: 'Audubon', formatSubtitle: 'Standard 52', editionTier: 'Signature Edition' },
     tarija: { label: 'Chapaco', slug: 'chapaco', originName: 'Tarija', formatSubtitle: 'Baraja 48', editionTier: 'Signature Edition' },
     'la-tigra': { label: 'Catracho', slug: 'catracho', originName: 'La Tigra', formatSubtitle: 'Baraja 48', editionTier: 'Signature Edition' },
     mizan: { label: 'Mīzān', slug: 'mizan', originName: 'Abbasid Baghdad', formatSubtitle: 'Baraja 48', editionTier: 'Signature Edition' },
@@ -1096,7 +1098,7 @@ test('Locked 22-deck persona roster enforces canonical names, ASCII slugs, Hebre
     thoth: { label: 'Ferriss', slug: 'ferriss', originName: 'Meridian', formatSubtitle: 'Tarot 78', editionTier: 'Signature Edition' },
   };
 
-  assert.equal(Object.keys(expectedRoster).length, 22);
+  assert.equal(Object.keys(expectedRoster).length, 23);
 
   const slugs = new Set<string>();
   for (const def of DECK_DEFINITIONS) {
@@ -1112,7 +1114,7 @@ test('Locked 22-deck persona roster enforces canonical names, ASCII slugs, Hebre
     assert.equal(getDeckBySlug(def.slug)?.id, def.id);
     assert.equal(getDeckBySlug(def.id)?.id, def.id);
   }
-  assert.equal(slugs.size, 22);
+  assert.equal(slugs.size, 23);
 
   // Hebrew typography & discoverability guarantees for דוד (Masorah)
   const masorah = getDeckDefinition('masorah');
@@ -1187,7 +1189,7 @@ test('Tarot 78 decks share aligned world-and-tradition subtitles and grounded pr
   }
 });
 
-test('Ben-Day and Quiet Hours join the dev shelf cleanly as Standard 52 preview backs', async () => {
+test('Ben-Day, Quiet Hours, and Audubon join the dev shelf cleanly as Standard 52 preview backs', async () => {
   const { createDeck, isInDevelopmentDeck, PUBLIC_DECK_DEFINITIONS } = await import('./decks');
   const {
     DECK_DEFAULT_CARD_BACKS,
@@ -1200,6 +1202,7 @@ test('Ben-Day and Quiet Hours join the dev shelf cleanly as Standard 52 preview 
   for (const [id, prefix] of [
     ['ben-day', 'bnd-'],
     ['quiet-hours', 'qhr-'],
+    ['audubon', 'aud-'],
   ] as const) {
     assert.equal(isInDevelopmentDeck(id), true);
     assert.equal(PUBLIC_DECK_DEFINITIONS.some((d) => d.id === id), false);

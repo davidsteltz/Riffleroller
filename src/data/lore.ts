@@ -178,6 +178,15 @@ export const DECK_LORE_META: Record<
       Diamonds: 'Starlight & Small Flowers',
     },
   },
+  audubon: {
+    cycleTitle: 'Audubon · Swan & Magnolia',
+    suitSubtitles: {
+      Spades: 'Slate Marsh & Trumpeter Wing',
+      Hearts: 'White Magnolia & Pine Cone',
+      Clubs: 'Cattail Reeds & Maidenhair',
+      Diamonds: 'Sparrow Song & Chart Lines',
+    },
+  },
   euchre: {
     cycleTitle: 'The Stolen Hour',
     suitSubtitles: {
@@ -254,13 +263,15 @@ export const BACK_LORE: Record<DeckType, string> = {
   wonderland:
     'Turn the pen-and-ink wood engraving halfway round: paradoxical topiary mazes, impossible staircases ascending into boxwood walls, gravity-defying streams of amber tea, half-painted white roses, a concealed Cheshire grin, and miniature moonlit worlds inside brass keyholes shimmer beneath delicate gold-and-platinum filigree around an intricate pocket-watch movement hiding the White Rabbit’s own curiosities—with the Riffleroller seal as the sole fixed point in a world of unreliable things.',
   encore:
-    'Turn the nocturnal najeonchilgi lacquer plate halfway round: curved giwa palace eaves, mineral-painted dancheong lotus brackets, carved changhoji lattice screens with inlaid mother-of-pearl clouds, individually spun rose-plum and celadon-jade maedeup silk tassels, a flowing Eunhasu celestial river of gureum clouds, golden constellations, lunar radiance, and star-engraved ceremonial blades behind iridescent peony and hibiscus crests mirror around a chased gilt-bronze astronomical mirror seal—while razor-thin violet, dusty-magenta, and celadon hairline marks glint secretly across the matte-obsidian shadows and deep violet well beneath the monogram.',
+    'Turn the nocturnal plate halfway round: curved giwa eaves and dancheong brackets crown a guardian dokkaebi mask, white tiger, and flying magpie among plum blossoms and drifting clouds, while twin ceremonial daggers, braided magenta-and-cyan norigae tassels, and an iridescent soundwave horizon answer one another across a pearlescent lotus heart.',
   wilder:
     'Turn the woodland plate halfway round: nesting thrushes, sleeping fawns in deep moss, briar roses, blackberry brambles, and wild acorn boughs mirror around a warm antique-bronze woodland seal.',
   'ben-day':
     'Turn the halftone plate halfway round: twin ascending figures rise between magenta-and-cyan Ben-Day dot columns, paper scrolls, and floating suits around a winged gold hexagram seal.',
   'quiet-hours':
     'Turn the midnight plate halfway round: curling gilt vines, slate blossoms, and tiny pinprick stars gather quietly around a warm glowing lantern bud set against deep navy.',
+  audubon:
+    'Turn the naturalist plate halfway round: twin trumpeter swans glide across ruled marsh water while sparrows, pine cones, cattails, and fanned corner plumage answer one another around a blooming white magnolia on laid cream parchment.',
   spanish: 'A mason hid a narrow road in the crimson tiles. Walk it barefoot at dusk.',
   tarot: 'The heavens as charted from the bottom of an unmapped well.',
   thoth: 'Two mirrored sun-dials locked along one axis; turn it half a circle and noon answers noon.',

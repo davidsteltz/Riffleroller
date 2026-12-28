@@ -208,6 +208,7 @@ const DECK_JOKER_NAMES: Record<DeckType, { grand: string; harlequin: string }> =
   wilder: { grand: 'The Fawn of Bramble', harlequin: 'The Forest Piper' },
   'ben-day': { grand: 'The Winged Sentinel', harlequin: 'The Halftone Courier' },
   'quiet-hours': { grand: 'The Lantern Keeper', harlequin: 'The Night Vine' },
+  audubon: { grand: 'The Marsh Naturalist', harlequin: 'The Plumage Keeper' },
   euchre: { grand: 'The Borrowed Bell', harlequin: 'Beneath the Plumwood' },
   spanish: { grand: 'Seventh Gate', harlequin: 'Lantern in the Alley' },
   tarot: { grand: 'Unlisted Trump', harlequin: 'Fallen Stars' },
@@ -286,6 +287,10 @@ const DECK_JOKER_INTRUSIONS: Record<DeckType, { grand: string; harlequin: string
   'quiet-hours': {
     grand: 'A warm amber lantern bud brightens inside curling gold vines long after the rest of the parlor has gone dark.',
     harlequin: 'Blue-teal blossoms stir along the navy border as a single pinprick star crosses the outer rule.',
+  },
+  audubon: {
+    grand: 'A trumpeter swan lifts off slate marsh water, scattering pale water droplets across hand-ruled chart lines.',
+    harlequin: 'A sparrow alights on a pine cone bough as fanned wild plumage settles softly beside a blooming white magnolia.',
   },
   euchre: {
     grand: 'The borrowed bell answers a stroke the mantel clock never struck.',
@@ -410,6 +415,7 @@ function pickBroadsideTitle(
     wilder: ['Fawn in the Blackberry Bramble', 'Wild Rose at Dusk', 'The Woodland Clearing'],
     'ben-day': ['Magenta & Cyan Columns', 'The Winged Hexagram', 'Stairs in Halftone'],
     'quiet-hours': ['Lantern After Closing', 'Navy Vines & Starlight', 'The Amber Bud'],
+    audubon: ['Swans on Marsh Water', 'White Magnolia & Pine', 'Sparrows on the Chart'],
     euchre: ['The Uncounted Trick', 'Plumwood After Twelve', 'A Second Glass'],
     spanish: ['Chalk on the Arch', 'Between Two Gates', 'Lantern Before Bell'],
     tarot: ['An Uncharted Latitude', 'Below the Astral Line', 'The Plate Turned Late'],
