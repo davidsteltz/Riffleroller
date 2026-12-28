@@ -886,7 +886,7 @@ test('Venetia · Tarot 78 (Bauta) registers 78 Tarot cards, exposes Lagoon & Mir
   assert.ok(getCardLore('bauta-king-wands'));
 });
 
-test('Providence · Standard 52 registers 52 placeholder cards, exposes Wampum & Carousel back for parlor play, and keeps deck hidden in development', async () => {
+test('Providence · Standard 52 registers 52 placeholder cards, exposes Carousel & Wampum back for parlor play, and keeps deck hidden in development', async () => {
   const { isInDevelopmentDeck, PUBLIC_DECK_DEFINITIONS } = await import('./decks');
   assert.equal(isInDevelopmentDeck('providence'), true);
   assert.equal(PUBLIC_DECK_DEFINITIONS.some((d) => d.id === 'providence'), false);
@@ -978,7 +978,7 @@ test('Observatory · Standard 52 registers 52 placeholder cards, exposes Orbit &
   assert.ok(getBackLore('observatory-52'));
 });
 
-test('Grimm · Standard 52 registers 52 placeholder cards, exposes Blackthorn & Clasp back for parlor play, and keeps deck hidden in development', async () => {
+test('Grimm · Standard 52 registers 52 placeholder cards, exposes Raven & Briar back for parlor play, and keeps deck hidden in development', async () => {
   const { isInDevelopmentDeck, PUBLIC_DECK_DEFINITIONS } = await import('./decks');
   assert.equal(isInDevelopmentDeck('grimm'), true);
   assert.equal(PUBLIC_DECK_DEFINITIONS.some((d) => d.id === 'grimm'), false);
@@ -1086,7 +1086,7 @@ test('Deck persona roster enforces canonical names, ASCII slugs, Hebrew & Arabic
     'thousand-islands': { label: 'River Rat', slug: 'river-rat', originName: 'Thousand Islands', formatSubtitle: 'Standard 52', editionTier: 'Signature Edition' },
     encore: { label: 'Dokkaebi', slug: 'dokkaebi', originName: 'Midnight Encore', formatSubtitle: 'Standard 52', editionTier: 'Signature Edition' },
     wilder: { label: 'Wilder', slug: 'wilder', originName: 'Wilder', formatSubtitle: 'Standard 52', editionTier: 'Signature Edition' },
-    'ben-day': { label: 'Ben-Day', slug: 'ben-day', originName: 'Ben-Day', formatSubtitle: 'Standard 52', editionTier: 'Signature Edition' },
+    'ben-day': { label: 'Ben-Day', slug: 'ben-day', originName: 'Ben-Day', formatSubtitle: 'Tarot 78', editionTier: 'Signature Edition' },
     'quiet-hours': { label: 'Quiet Hours', slug: 'quiet-hours', originName: 'Quiet Hours', formatSubtitle: 'Standard 52', editionTier: 'Signature Edition' },
     audubon: { label: 'Audubon', slug: 'audubon', originName: 'Audubon', formatSubtitle: 'Standard 52', editionTier: 'Signature Edition' },
     amenhotep: { label: 'Amenhotep', slug: 'amenhotep', originName: 'Amenhotep', formatSubtitle: 'Standard 52', editionTier: 'Signature Edition' },
@@ -1162,13 +1162,14 @@ test('Tarot 78 decks share aligned world-and-tradition subtitles and grounded pr
   const { CARD_BACK_LIST } = await import('./cardBacks');
   const { DECK_LORE_META } = await import('../data/lore');
 
-  const tarotIds = ['tarot', 'thoth', 'venetia', 'grimm', 'masorah'] as const;
+  const tarotIds = ['tarot', 'thoth', 'venetia', 'grimm', 'masorah', 'ben-day'] as const;
   const expectedPairs: Record<(typeof tarotIds)[number], { label: string; originName: string; slug: string }> = {
     tarot: { label: 'Virgil', originName: 'Arcadian', slug: 'virgil' },
     thoth: { label: 'Ferriss', originName: 'Meridian', slug: 'ferriss' },
     venetia: { label: 'Bauta', originName: 'Venetia', slug: 'bauta' },
     grimm: { label: 'Grimm', originName: 'Folklore', slug: 'grimm' },
     masorah: { label: 'דוד', originName: 'Masorah', slug: 'david' },
+    'ben-day': { label: 'Ben-Day', originName: 'Ben-Day', slug: 'ben-day' },
   };
 
   const forbidden = /\b(esoteric|occult|horoscope|fortune-telling|geometric lithograph|flawless)\b/i;
@@ -1193,8 +1194,8 @@ test('Tarot 78 decks share aligned world-and-tradition subtitles and grounded pr
   }
 });
 
-test('Ben-Day, Quiet Hours, Audubon, Amenhotep, and Urnes join the dev shelf cleanly as Standard 52 preview backs', async () => {
-  const { createDeck, isInDevelopmentDeck, PUBLIC_DECK_DEFINITIONS } = await import('./decks');
+test('Ben-Day (Tarot 78), Quiet Hours, Audubon, Amenhotep, and Urnes join the dev shelf cleanly as preview backs', async () => {
+  const { createDeck, getDeckDefinition, isInDevelopmentDeck, PUBLIC_DECK_DEFINITIONS } = await import('./decks');
   const {
     DECK_DEFAULT_CARD_BACKS,
     isValidCardBackId,
@@ -1202,6 +1203,9 @@ test('Ben-Day, Quiet Hours, Audubon, Amenhotep, and Urnes join the dev shelf cle
     PUBLIC_CARD_BACK_LIST,
   } = await import('./cardBacks');
   const { DECK_LORE_META, getBackLore } = await import('../data/lore');
+
+  assert.equal(getDeckDefinition('ben-day').formatSubtitle, 'Tarot 78');
+  assert.equal(getDeckDefinition('ben-day').cardCount, 78);
 
   for (const [id, prefix] of [
     ['ben-day', 'bnd-'],
@@ -1243,10 +1247,12 @@ test('Card back renames and Mīzān (ميزان) Baraja 48 dev-shelf registratio
   assert.equal(CARD_BACKS.edo.label, 'Lacquer & Pearl');
   assert.equal(CARD_BACKS['quiet-hours'].label, 'Lumenfruit & Vine');
   assert.equal(CARD_BACKS['observatory-52'].label, 'Orbit & Breezeblock');
-  assert.equal(CARD_BACKS['ben-day'].label, 'Halftone & Heroes');
-  assert.equal(CARD_BACKS.providence.label, 'Wampum & Carousel');
+  assert.equal(CARD_BACKS['ben-day'].label, 'Heroes & Halftone');
+  assert.equal(CARD_BACKS.providence.label, 'Carousel & Wampum');
+  assert.equal(CARD_BACKS.grimm.label, 'Raven & Briar');
+  assert.equal(CARD_BACKS.wonderland.label, 'Watch & Topiary');
   assert.equal(DECK_LORE_META['quiet-hours'].cycleTitle, 'Quiet Hours · Lumenfruit & Vine');
-  assert.equal(DECK_LORE_META['ben-day'].cycleTitle, 'Ben-Day · Halftone & Heroes');
+  assert.equal(DECK_LORE_META['ben-day'].cycleTitle, 'Ben-Day · Heroes & Halftone');
 
   // Mīzān dev-shelf & Baraja 48 guarantees
   assert.equal(isInDevelopmentDeck('mizan'), true);
@@ -1261,7 +1267,7 @@ test('Card back renames and Mīzān (ميزان) Baraja 48 dev-shelf registratio
 
   assert.equal(DECK_DEFAULT_CARD_BACKS.mizan, 'mizan');
   assert.equal(isValidCardBackId('mizan'), true);
-  assert.equal(CARD_BACKS.mizan.label, 'Mīzān');
+  assert.equal(CARD_BACKS.mizan.label, 'Shamsa & Girih');
   assert.equal(CARD_BACKS.mizan.shortName, 'ميزان');
   assert.equal(PREVIEW_EDITION_CARD_BACK_ORDER.includes('mizan'), true);
   assert.equal(PUBLIC_CARD_BACK_LIST.some((b) => b.id === 'mizan'), true);

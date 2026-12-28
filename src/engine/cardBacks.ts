@@ -97,7 +97,7 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
   // --- Standard 52: Signature Editions ---
   wonderland: {
     id: 'wonderland',
-    label: 'Topiary & Watch',
+    label: 'Watch & Topiary',
     shortName: 'Carroll',
     deckOrigin: 'wonderland',
     originLabel: buildOriginLabel('wonderland', 'Signature Edition'),
@@ -164,16 +164,6 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
     tier: 'Signature Edition',
     subtitle: '180° symmetrical woodland fauna & botanical engraving: nesting birds, sleeping fawn, brambles & briar roses · Wild Motherhood',
     swatchHex: '#253523',
-  },
-  'ben-day': {
-    id: 'ben-day',
-    label: 'Halftone & Heroes',
-    shortName: 'Ben-Day',
-    deckOrigin: 'ben-day',
-    originLabel: buildOriginLabel('ben-day', 'Signature Edition'),
-    tier: 'Signature Edition',
-    subtitle: '180° symmetrical halftone comic dot columns, ascending heroes & winged gold R hexagram on warm newsprint stock',
-    swatchHex: '#B63B6C',
   },
   'quiet-hours': {
     id: 'quiet-hours',
@@ -271,7 +261,7 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
   },
   mizan: {
     id: 'mizan',
-    label: 'Mīzān',
+    label: 'Shamsa & Girih',
     shortName: 'ميزان',
     deckOrigin: 'mizan',
     originLabel: buildOriginLabel('mizan', 'Signature Edition'),
@@ -325,7 +315,7 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
   },
   providence: {
     id: 'providence',
-    label: 'Wampum & Carousel',
+    label: 'Carousel & Wampum',
     shortName: 'Looff',
     deckOrigin: 'providence',
     originLabel: buildOriginLabel('providence', 'Signature Edition'),
@@ -419,7 +409,7 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
   },
   grimm: {
     id: 'grimm',
-    label: 'Blackthorn & Clasp',
+    label: 'Raven & Briar',
     shortName: 'Grimm',
     deckOrigin: 'grimm',
     originLabel: buildOriginLabel('grimm', 'Signature Edition'),
@@ -437,6 +427,16 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
     subtitle: '180° symmetrical Masoretic carpet-page craft, split pomegranates, micrographic lace & chased silver seal on klaf vellum',
     swatchHex: '#122A56',
   },
+  'ben-day': {
+    id: 'ben-day',
+    label: 'Heroes & Halftone',
+    shortName: 'Ben-Day',
+    deckOrigin: 'ben-day',
+    originLabel: buildOriginLabel('ben-day', 'Signature Edition'),
+    tier: 'Signature Edition',
+    subtitle: '180° symmetrical halftone comic dot columns, ascending heroes & winged gold R hexagram on warm newsprint stock',
+    swatchHex: '#B63B6C',
+  },
 };
 
 export const CARD_BACK_LIST: CardBackConfig[] = [
@@ -451,7 +451,6 @@ export const CARD_BACK_LIST: CardBackConfig[] = [
   CARD_BACKS['observatory-52'],
   CARD_BACKS.encore,
   CARD_BACKS.wilder,
-  CARD_BACKS['ben-day'],
   CARD_BACKS['quiet-hours'],
   CARD_BACKS.audubon,
   CARD_BACKS.amenhotep,
@@ -483,6 +482,7 @@ export const CARD_BACK_LIST: CardBackConfig[] = [
   CARD_BACKS.venetia,
   CARD_BACKS.grimm,
   CARD_BACKS.masorah,
+  CARD_BACKS['ben-day'],
 ];
 
 export const PREVIEW_EDITION_CARD_BACK_ORDER: ReadonlyArray<CardBackId> = [
@@ -492,7 +492,6 @@ export const PREVIEW_EDITION_CARD_BACK_ORDER: ReadonlyArray<CardBackId> = [
   'observatory-52',
   'encore',
   'wilder',
-  'ben-day',
   'quiet-hours',
   'audubon',
   'amenhotep',
@@ -505,6 +504,7 @@ export const PREVIEW_EDITION_CARD_BACK_ORDER: ReadonlyArray<CardBackId> = [
   // Tarot 78
   'grimm',
   'masorah',
+  'ben-day',
 ];
 
 export function isPreviewEditionCardBack(cardBack: CardBackId): boolean {

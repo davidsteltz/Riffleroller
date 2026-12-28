@@ -161,7 +161,7 @@ export const DECK_LORE_META: Record<
     },
   },
   'ben-day': {
-    cycleTitle: 'Ben-Day · Halftone & Heroes',
+    cycleTitle: 'Ben-Day · Heroes & Halftone',
     suitSubtitles: {
       Spades: 'Skyward Silhouette & Stairs',
       Hearts: 'Magenta Screen & Scrolls',

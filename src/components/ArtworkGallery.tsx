@@ -218,7 +218,7 @@ const ALL_BACK_SPECIMENS: Array<{
   {
     deckType: 'wonderland',
     backId: 'wonderland',
-    title: 'Topiary & Watch',
+    title: 'Watch & Topiary',
     subtitle: formatBackSpecimenSubtitle('wonderland', 'Victorian pen-and-ink wood engraving, architectural paradoxes, White Rabbit watchwork & shimmering filigree'),
     note: 'Balanced 180-degree rotationally symmetrical Victorian plate rendered as crisp 19th-century John Tenniel-inspired pen-and-ink wood engraving with sparing hand-tinted antique watercolor washes on solid matte warm-ivory parchment cardstock: paradoxical boxwood topiary mazes, impossible staircases merging into vertical hedges across an inverted checkerboard courtyard, gravity-defying amber tea pouring into coiled fern fronds, trellised partially painted white-and-crimson English roses with corner sable paintbrushes, a subtly concealed Cheshire grin nestled in the topiary crown, antique brass keyholes opening onto miniature moonlit worlds, speckled toadstools, and an ornate antique-brass pocket-watch seal with warped calibrations, layered hexagonal horological geometry, reversing escapement teeth, and cheeky White Rabbit easter eggs framing the calm Riffleroller R seal beneath a subtle shimmering veil of gold-and-platinum filigree threading.',
   },
@@ -331,7 +331,7 @@ const ALL_BACK_SPECIMENS: Array<{
   {
     deckType: 'providence',
     backId: 'providence',
-    title: 'Wampum & Carousel',
+    title: 'Carousel & Wampum',
     subtitle: formatBackSpecimenSubtitle('providence', 'Tubular wampum, storm-navy ironwork & ornate carousel ring'),
     note: 'Balanced 180-degree rotationally symmetrical broadsheet and beadwork plate framed by warm parchment cotton-rag cardstock: rounded tubular purple-and-ivory quahog wampum bands with soft nacre sheen and sinew channels paired with Atlantic storm-navy conservatory arches, weathered copper-bronze corner rosettes, cool oyster-slate fog, brass edge calipers, and an ornate top-down Gilded Age wooden carousel ring—16 pleated plum, navy, and ivory gores, baroque gilt scrollwork, scallop-shell medallions, glowing festoon bulb rings, and turned brass finials—surrounding a recessed deep-navy RR oculus.',
   },
@@ -398,7 +398,7 @@ const ALL_BACK_SPECIMENS: Array<{
   {
     deckType: 'grimm',
     backId: 'grimm',
-    title: 'Blackthorn & Clasp',
+    title: 'Raven & Briar',
     subtitle: formatBackSpecimenSubtitle('grimm', '19th-century manuscript folklore woodcut, sculpted iron clasp & platinum-gold filigree'),
     note: 'Balanced 180-degree rotationally symmetrical 19th-century manuscript folklore plate rendered as crisp German woodcut and steel-plate bookplate engraving with sparing antique watercolor washes on solid matte warm-ivory parchment cardstock: interlocking blackthorn and briar-rose branches dotted with deep oxblood wild roses and curled olive oak leaves, soaring ravens, slender spruce spires, crescent moons, hanging tallow-amber lanterns, death’s-head moths, antique iron skeleton keys, a faint etched layer of folklore watermark marks across the woodcut sky hatching, a sculpted forged-iron Gothic escutcheon lockplate with hammered brass corner rivets and strapwork clasps over a wood-ringed midnight-pine core, and a shimmering surface veil of platinum and gold threaded filigree.',
   },
@@ -419,7 +419,7 @@ const ALL_BACK_SPECIMENS: Array<{
   {
     deckType: 'ben-day',
     backId: 'ben-day',
-    title: 'Halftone & Heroes',
+    title: 'Heroes & Halftone',
     subtitle: formatBackSpecimenSubtitle('ben-day', '180° symmetrical halftone comic dot columns & winged gold R hexagram'),
     note: 'Balanced 180-degree rotationally symmetrical halftone plate on warm newsprint cream cardstock: mirrored magenta-and-cyan Ben-Day dot columns, ascending cape-clad silhouettes, unfurled scrolls, floating playing cards, and a central gold-foil winged hexagram cradling the embossed R seal.',
   },
@@ -433,7 +433,7 @@ const ALL_BACK_SPECIMENS: Array<{
   {
     deckType: 'mizan',
     backId: 'mizan',
-    title: 'Mīzān',
+    title: 'Shamsa & Girih',
     subtitle: formatBackSpecimenSubtitle('mizan', '180° symmetrical Abbasid girih strapwork & smoked-bronze astrolabe shamsa rosette'),
     note: 'Strictly aniconic 180-degree rotationally symmetrical plate born of Abbasid Baghdad ("The architecture of wisdom" · "Where chance meets measure", sister deck paired with Dāvid): whisper-fine dry-point hairline girih strapwork, stepped muqarnas scalloped arches, and a pierced 12-pointed smoked-bronze astrolabe shamsa rosette across sun-bleached chalk-white plaster, dusty Persian turquoise, oiled camel-saddle leather brown, midnight lapis, and open bone-ivory cotton-rag margins.',
   },
@@ -471,7 +471,6 @@ const IN_DEVELOPMENT_TEASER_BACK_ORDER: ReadonlyArray<CardBackId> = [
   'observatory-52',
   'encore',
   'wilder',
-  'ben-day',
   'quiet-hours',
   'audubon',
   'amenhotep',
@@ -484,6 +483,7 @@ const IN_DEVELOPMENT_TEASER_BACK_ORDER: ReadonlyArray<CardBackId> = [
   // Tarot 78: Signature Editions
   'grimm',
   'masorah',
+  'ben-day',
 ];
 
 const IN_DEVELOPMENT_TEASER_BACK_SPECIMENS = IN_DEVELOPMENT_TEASER_BACK_ORDER
@@ -4214,12 +4214,12 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
             deckType="wonderland"
             cycleTitle={DECK_LORE_META.wonderland.cycleTitle}
             meta="52 cards · Victorian pen-and-ink wood engraving · 4 Aces · 12 courts · 2 Jokers"
-            description="A 19th-century John Tenniel-inspired pen-and-ink wood engraving edition tinted with sparing English-rose carmine, boxwood sage, and warm brass watercolor washes on solid matte ivory cotton-rag stock—paired with the symmetrical Topiary & Watch card back."
+            description="A 19th-century John Tenniel-inspired pen-and-ink wood engraving edition tinted with sparing English-rose carmine, boxwood sage, and warm brass watercolor washes on solid matte ivory cotton-rag stock—paired with the symmetrical Watch & Topiary card back."
           />
 
           <div className="mt-10">
             <h3 className="font-display text-lg font-medium text-[#EFE6D2]">
-              Topiary &amp; Watch Back, Engraved Aces, Pips &amp; Jokers
+              Watch &amp; Topiary Back, Engraved Aces, Pips &amp; Jokers
             </h3>
             <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-9 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-9">
               {archive.wonderlandSpotlight.map((item, idx) => (
