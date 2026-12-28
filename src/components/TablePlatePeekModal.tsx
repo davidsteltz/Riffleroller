@@ -289,7 +289,7 @@ export const TablePlatePeekModal: React.FC<TablePlatePeekModalProps> = ({
                   const counterpartLore = getCardLore(tie.counterpartId);
                   const counterpartName =
                     counterpartLore?.character ?? counterpartCard?.name ?? tie.counterpartId;
-                  const onTableNow = faceUpCardIds.has(tie.counterpartId);
+                  const onTableNow = resolvedFaceUpCardIds.has(tie.counterpartId);
                   const isExpanded = expandedTieId === tie.relationship.id;
                   return (
                     <li key={tie.relationship.id} className="py-2.5">

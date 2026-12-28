@@ -24,6 +24,8 @@ import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { formatCardAriaLabel, formatCardShortLabel } from '../engine/brailleAccessibility';
 import type { PlayingCard } from '../engine/decks';
 import { TablePlatePeekModal } from './TablePlatePeekModal';
+import { QuickInspectLoupe } from './QuickInspectLoupe';
+import { useQuickInspectLoupe } from '../hooks/useQuickInspectLoupe';
 import { ImpactDustLayer } from './ImpactDustLayer';
 import { BidiName } from './BidiName';
 import {
@@ -188,6 +190,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
   const [rulesOpen, setRulesOpen] = useState(false);
   const [ledgerOpen, setLedgerOpen] = useState(false);
   const [inspectCard, setInspectCard] = useState<PlayingCard | null>(null);
+  const quickLoupe = useQuickInspectLoupe();
   const [mobileOpponentsExpanded, setMobileOpponentsExpanded] = useState(false);
   const [focusCursor, setFocusCursor] = useState<FocusTarget>(0);
   const [busyLive, setBusyLive] = useState(false);
@@ -620,6 +623,8 @@ export const GolfTable: React.FC<GolfTableProps> = ({
 
   const handleSlotActivate = useCallback(
     (slotIndex: number) => {
+      if (quickLoupe.consumeSuppressedClick()) return;
+      quickLoupe.dismissLoupe('card_action');
       if (!isSlotInteractive(slotIndex)) return;
       if (viewerNeedsOpeningFlip) {
         void runAction('opening_flip', slotIndex);
@@ -629,7 +634,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
         void runAction('flip', slotIndex);
       }
     },
-    [canFlipAfterDiscard, canSwapGrid, isSlotInteractive, runAction, viewerNeedsOpeningFlip]
+    [canFlipAfterDiscard, canSwapGrid, isSlotInteractive, quickLoupe, runAction, viewerNeedsOpeningFlip]
   );
 
   const focusDomTarget = useCallback((target: FocusTarget) => {
@@ -697,6 +702,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
       }
 
       if (e.key === 'Escape') {
+        if (quickLoupe.isLoupeOpen || inspectCard) return;
         if (rulesOpen) {
           e.preventDefault();
           setRulesOpen(false);
@@ -780,10 +786,12 @@ export const GolfTable: React.FC<GolfTableProps> = ({
     focusDomTarget,
     gameState.phase,
     handleSlotActivate,
+    inspectCard,
     isActive,
     isLive,
     isLiveHost,
     isSlotInteractive,
+    quickLoupe.isLoupeOpen,
     rulesOpen,
     runAction,
   ]);
@@ -1001,14 +1009,28 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                 {colIndices.map((slotIdx) => {
                   const slot = opp.grid[slotIdx];
                   const faceUp = Boolean(slot?.faceUp);
+                  const presentedOppCard = faceUp && slot ? presentGolfCard(slot.card) : null;
+                  const oppNote =
+                    faceUp && slot
+                      ? `${opp.name} · ${getGolfCardPointLabel(slot.card, gameState.options)} pts`
+                      : undefined;
+                  const oppInspectProps = quickLoupe.bindCardInspect(presentedOppCard, {
+                    contextNote: oppNote,
+                    sourceId: `golf-opp-${opp.id}-${slotIdx}`,
+                  });
                   return (
                     <div
                       key={slotIdx}
-                      className="relative h-[52px] w-[37px] sm:h-[58px] sm:w-[42px] overflow-hidden rounded-[5px] shadow-[0_2px_6px_rgba(0,0,0,0.45)]"
+                      data-testid={`golf-opp-slot-${opp.id}-${slotIdx}`}
+                      {...oppInspectProps}
+                      style={presentedOppCard ? { WebkitTouchCallout: 'none' } : undefined}
+                      className={`relative h-[52px] w-[37px] sm:h-[58px] sm:w-[42px] overflow-hidden rounded-[5px] shadow-[0_2px_6px_rgba(0,0,0,0.45)] ${
+                        presentedOppCard ? 'cursor-zoom-in select-none' : ''
+                      }`}
                     >
-                      {faceUp && slot ? (
+                      {presentedOppCard ? (
                         <CardFacePlate
-                          card={presentGolfCard(slot.card)}
+                          card={presentedOppCard}
                           jumboIndex
                           className="h-full w-full !rounded-[5px]"
                         />
@@ -1112,7 +1134,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
         containerTestId="golf-hud"
         summaryTestId="golf-status-bar"
         alertTone={golfFinalRoundActive}
-        disableEscapeCollapse={rulesOpen}
+        disableEscapeCollapse={rulesOpen || quickLoupe.isLoupeOpen || Boolean(inspectCard)}
         collapsedSummary={
           <div className="flex min-w-0 items-center gap-x-2 overflow-hidden">
             <span className="shrink-0 font-sans text-xs sm:text-[13px] font-semibold text-[#E8C987] tabular-nums">
@@ -1446,7 +1468,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
 
       {/* Main Baize & Walnut Table */}
       <TableFrame theme={tableTheme} ariaLabel="9-Card Golf tabletop">
-        <div className="flex flex-col gap-3.5">
+        <div className="flex flex-col gap-2.5">
           {/* Match Champion Celebration Banner */}
           <ChampionFireworksBanner
             visible={gameState.phase === 'match_complete' && matchWinners.length > 0 && !championBannerDismissed}
@@ -1542,16 +1564,16 @@ export const GolfTable: React.FC<GolfTableProps> = ({
             }`}
           >
             {/* Active Stage: Stock/Discard/Held Column + Viewer's Large 3x3 Grid */}
-            <div className="flex flex-col items-center justify-center gap-5 lg:flex-row lg:items-center lg:gap-8 py-1">
+            <div className="flex flex-col items-center justify-center gap-3.5 md:flex-row md:items-center md:gap-5 lg:gap-7 py-0.5">
               {/* Fixed-Geometry Stock / Held / Discard Station */}
               <div
                 aria-label="Stock and Discard piles"
-                className="flex flex-row lg:flex-col items-center justify-center gap-3 sm:gap-4 shrink-0"
+                className="flex flex-row md:flex-col items-center justify-center gap-2.5 sm:gap-3 shrink-0"
               >
                 {/* Stock & Discard Row */}
-                <div className="flex items-start gap-3 sm:gap-4">
+                <div className="flex items-start gap-2.5 sm:gap-3">
                   {/* Stock Pile */}
-                  <div className="flex flex-col items-center gap-1.5">
+                  <div className="flex flex-col items-center gap-1">
                     <button
                       ref={stockBtnRef}
                       type="button"
@@ -1560,7 +1582,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                       onClick={() => void runAction('draw_stock')}
                       onFocus={() => setFocusCursor(-1)}
                       aria-label={`Stock · ${stockCount} left`}
-                      className={`group relative h-[112px] w-[80px] sm:h-[132px] sm:w-[94px] rounded-[10px] transition-[transform,box-shadow] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D2E22] ${
+                      className={`group relative h-[100px] w-[72px] sm:h-[116px] sm:w-[82px] rounded-[10px] transition-[transform,box-shadow] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D2E22] ${
                         canDrawStock
                           ? 'cursor-pointer ring-2 ring-[#E6C57A]/80 shadow-[0_8px_22px_rgba(0,0,0,0.52),0_0_20px_rgba(200,155,84,0.28)] hover:-translate-y-1'
                           : 'cursor-default opacity-80 shadow-[0_6px_16px_rgba(0,0,0,0.45)]'
@@ -1589,77 +1611,92 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                   {/* Discard Pile */}
                   <div className="relative flex flex-col items-center gap-1.5">
                     <ImpactDustLayer motes={discardDustMotes} reducedMotion={reducedMotion} />
-                    <button
-                      ref={discardBtnRef}
-                      type="button"
-                      data-testid="golf-discard-pile"
-                      disabled={!canTakeDiscard}
-                      onClick={() => void runAction('take_discard')}
-                      onFocus={() => setFocusCursor(-2)}
-                      aria-label={
-                        topDiscard
-                          ? `${formatCardShortLabel(topDiscard)} · discard · ${getGolfCardPointLabel(topDiscard, gameState.options)} pts`
-                          : 'Discard · empty'
-                      }
-                      style={
-                        topDiscard
-                          ? (() => {
-                              const j = computeCardLandingJitter(topDiscard.id, {
-                                reducedMotion,
-                                strength: 0.9,
-                              });
-                              return {
-                                transform: `translate3d(${j.xPx}px, ${j.yPx}px, 0) rotate(${j.rotateDeg}deg)`,
-                              };
-                            })()
-                          : undefined
-                      }
-                      onContextMenu={(e) => {
-                        if (topDiscard) {
-                          e.preventDefault();
-                          setInspectCard(topDiscard);
-                        }
-                      }}
-                      onDoubleClick={(e) => {
-                        if (topDiscard) {
-                          e.preventDefault();
-                          setInspectCard(topDiscard);
-                        }
-                      }}
-                      className={`group relative h-[112px] w-[80px] sm:h-[132px] sm:w-[94px] rounded-[10px] transition-[transform,box-shadow] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D2E22] ${
-                        canTakeDiscard
-                          ? 'cursor-pointer ring-2 ring-[#E6C57A]/80 shadow-[0_8px_22px_rgba(0,0,0,0.52),0_0_20px_rgba(200,155,84,0.28)] hover:-translate-y-1'
-                          : 'cursor-default shadow-[0_6px_16px_rgba(0,0,0,0.45)]'
-                      }`}
-                    >
-                      {topDiscard ? (
-                        <>
-                          <CardFacePlate
-                            key={topDiscard.id}
-                            card={presentGolfCard(topDiscard)}
-                            jumboIndex
-                            className={`${reducedMotion ? '' : 'card-deal-in '}h-full w-full !rounded-[10px]`}
-                          />
+                    {(() => {
+                      const presentedDiscard = topDiscard ? presentGolfCard(topDiscard) : null;
+                      const discardNote = topDiscard
+                        ? `Discard Pile · ${getGolfCardPointLabel(topDiscard, gameState.options)} pts`
+                        : undefined;
+                      const discardInspectProps = quickLoupe.bindCardInspect(presentedDiscard, {
+                        contextNote: discardNote,
+                        sourceId: topDiscard ? `golf-discard-${topDiscard.id}` : undefined,
+                      });
+                      return (
+                        <div
+                          {...discardInspectProps}
+                          style={{ WebkitTouchCallout: 'none' }}
+                          className={`group relative select-none ${presentedDiscard && !canTakeDiscard ? 'cursor-zoom-in' : ''}`}
+                        >
                           <button
+                            ref={discardBtnRef}
                             type="button"
-                            data-testid={`golf-discard-loupe-btn-${topDiscard.id}`}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setInspectCard(topDiscard);
+                            data-testid="golf-discard-pile"
+                            disabled={!canTakeDiscard}
+                            onClick={() => {
+                              if (quickLoupe.consumeSuppressedClick()) return;
+                              quickLoupe.dismissLoupe('card_action');
+                              void runAction('take_discard');
                             }}
-                            aria-label={`Inspect ${topDiscard.name} in loupe`}
-                            className="absolute top-1.5 right-1.5 z-30 flex h-6 w-6 items-center justify-center rounded-full border border-[#D4AB60]/85 bg-[#0B0B0D]/90 text-[#F6E2AE] opacity-0 transition-opacity hover:scale-110 group-hover:opacity-100 focus-visible:opacity-100 shadow-md cursor-pointer"
-                            title="Quick-Inspect Loupe"
+                            onFocus={() => setFocusCursor(-2)}
+                            aria-label={
+                              topDiscard
+                                ? `${formatCardShortLabel(topDiscard)} · discard · ${getGolfCardPointLabel(topDiscard, gameState.options)} pts`
+                                : 'Discard · empty'
+                            }
+                            style={
+                              topDiscard
+                                ? (() => {
+                                    const j = computeCardLandingJitter(topDiscard.id, {
+                                      reducedMotion,
+                                      strength: 0.9,
+                                    });
+                                    return {
+                                      transform: `translate3d(${j.xPx}px, ${j.yPx}px, 0) rotate(${j.rotateDeg}deg)`,
+                                    };
+                                  })()
+                                : undefined
+                            }
+                            className={`relative h-[100px] w-[72px] sm:h-[116px] sm:w-[82px] rounded-[10px] transition-[transform,box-shadow] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D2E22] disabled:pointer-events-none ${
+                              canTakeDiscard
+                                ? 'cursor-pointer ring-2 ring-[#E6C57A]/80 shadow-[0_8px_22px_rgba(0,0,0,0.52),0_0_20px_rgba(200,155,84,0.28)] hover:-translate-y-1'
+                                : 'cursor-default shadow-[0_6px_16px_rgba(0,0,0,0.45)]'
+                            }`}
                           >
-                            <Search className="h-3 w-3" aria-hidden="true" />
+                            {presentedDiscard && topDiscard ? (
+                              <CardFacePlate
+                                key={topDiscard.id}
+                                card={presentedDiscard}
+                                jumboIndex
+                                className={`${reducedMotion ? '' : 'card-deal-in '}h-full w-full !rounded-[10px]`}
+                              />
+                            ) : (
+                              <div className="flex h-full w-full items-center justify-center rounded-[10px] border border-dashed border-[#C89B54]/35 bg-black/25 font-mono text-[10px] uppercase tracking-[0.12em] text-[#B8C4BC]">
+                                Discard
+                              </div>
+                            )}
                           </button>
-                        </>
-                      ) : (
-                        <div className="flex h-full w-full items-center justify-center rounded-[10px] border border-dashed border-[#C89B54]/35 bg-black/25 font-mono text-[10px] uppercase tracking-[0.12em] text-[#B8C4BC]">
-                          Discard
+                          {presentedDiscard && topDiscard && (
+                            <button
+                              type="button"
+                              data-loupe-trigger-btn="true"
+                              data-testid={`golf-discard-loupe-btn-${topDiscard.id}`}
+                              onPointerDown={(e) => e.stopPropagation()}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                quickLoupe.openPinned(presentedDiscard, {
+                                  contextNote: discardNote,
+                                  sourceId: `golf-discard-${topDiscard.id}`,
+                                });
+                              }}
+                              aria-label={`Inspect ${topDiscard.name} in loupe`}
+                              className="absolute top-1.5 right-1.5 z-30 flex h-6 w-6 items-center justify-center rounded-full border border-[#D4AB60]/85 bg-[#0B0B0D]/90 text-[#F6E2AE] opacity-0 transition-opacity hover:scale-110 group-hover:opacity-100 focus-visible:opacity-100 shadow-md cursor-pointer"
+                              title="Quick-Inspect Loupe"
+                            >
+                              <Search className="h-3 w-3" aria-hidden="true" />
+                            </button>
+                          )}
                         </div>
-                      )}
-                    </button>
+                      );
+                    })()}
                     <span className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#DED6C4] tabular-nums">
                       Discard · {discardCount}
                     </span>
@@ -1669,44 +1706,49 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                 {/* Fixed-Height Drawn Card Staging Bay (never shifts layout when drawing/discarding) */}
                 <div
                   data-testid="golf-drawn-slot"
-                  className="flex min-h-[158px] w-[144px] sm:min-h-[184px] sm:w-[204px] flex-col items-center justify-center gap-2 rounded-xl border border-[#C89B54]/24 bg-black/25 px-3 py-2.5"
+                  className="flex min-h-[124px] w-[134px] sm:min-h-[144px] sm:w-[178px] flex-col items-center justify-center gap-1.5 rounded-xl border border-[#C89B54]/24 bg-black/25 px-2.5 py-2"
                 >
                   {gameState.drawnCard && isViewerTurn ? (
                     <>
-                      <div
-                        onContextMenu={(e) => {
-                          if (gameState.drawnCard) {
-                            e.preventDefault();
-                            setInspectCard(gameState.drawnCard);
-                          }
-                        }}
-                        onDoubleClick={(e) => {
-                          if (gameState.drawnCard) {
-                            e.preventDefault();
-                            setInspectCard(gameState.drawnCard);
-                          }
-                        }}
-                        className="group relative h-[108px] w-[78px] sm:h-[124px] sm:w-[88px] rounded-[9px] ring-2 ring-[#F0CE84] shadow-[0_12px_26px_rgba(0,0,0,0.58)] transition-transform duration-200 cursor-pointer"
-                      >
-                        <CardFacePlate
-                          card={presentGolfCard(gameState.drawnCard)}
-                          jumboIndex
-                          className="h-full w-full !rounded-[9px]"
-                        />
-                        <button
-                          type="button"
-                          data-testid={`golf-drawn-loupe-btn-${gameState.drawnCard.id}`}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            if (gameState.drawnCard) setInspectCard(gameState.drawnCard);
-                          }}
-                          aria-label={`Inspect ${gameState.drawnCard.name} in loupe`}
-                          className="absolute top-1 right-1 z-30 flex h-5 w-5 items-center justify-center rounded-full border border-[#D4AB60]/85 bg-[#0B0B0D]/90 text-[#F6E2AE] opacity-0 transition-opacity hover:scale-110 group-hover:opacity-100 focus-visible:opacity-100 shadow-md cursor-pointer"
-                          title="Quick-Inspect Loupe"
-                        >
-                          <Search className="h-2.5 w-2.5" aria-hidden="true" />
-                        </button>
-                      </div>
+                      {(() => {
+                        const presentedDrawn = presentGolfCard(gameState.drawnCard);
+                        const drawnNote = `In Hand · ${getGolfCardPointLabel(gameState.drawnCard, gameState.options)} pts`;
+                        const drawnInspectProps = quickLoupe.bindCardInspect(presentedDrawn, {
+                          contextNote: drawnNote,
+                          sourceId: `golf-drawn-${gameState.drawnCard.id}`,
+                        });
+                        return (
+                          <div
+                            {...drawnInspectProps}
+                            style={{ WebkitTouchCallout: 'none' }}
+                            className="group relative h-[108px] w-[78px] sm:h-[124px] sm:w-[88px] select-none rounded-[9px] ring-2 ring-[#F0CE84] shadow-[0_12px_26px_rgba(0,0,0,0.58)] transition-transform duration-200 cursor-zoom-in"
+                          >
+                            <CardFacePlate
+                              card={presentedDrawn}
+                              jumboIndex
+                              className="h-full w-full !rounded-[9px]"
+                            />
+                            <button
+                              type="button"
+                              data-loupe-trigger-btn="true"
+                              data-testid={`golf-drawn-loupe-btn-${gameState.drawnCard.id}`}
+                              onPointerDown={(e) => e.stopPropagation()}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                quickLoupe.openPinned(presentedDrawn, {
+                                  contextNote: drawnNote,
+                                  sourceId: `golf-drawn-${gameState.drawnCard!.id}`,
+                                });
+                              }}
+                              aria-label={`Inspect ${gameState.drawnCard.name} in loupe`}
+                              className="absolute top-1 right-1 z-30 flex h-5 w-5 items-center justify-center rounded-full border border-[#D4AB60]/85 bg-[#0B0B0D]/90 text-[#F6E2AE] opacity-0 transition-opacity hover:scale-110 group-hover:opacity-100 focus-visible:opacity-100 shadow-md cursor-pointer"
+                              title="Quick-Inspect Loupe"
+                            >
+                              <Search className="h-2.5 w-2.5" aria-hidden="true" />
+                            </button>
+                          </div>
+                        );
+                      })()}
                       <div className="flex items-center gap-1.5">
                         <span className="font-mono text-[10.5px] font-semibold text-[#F0D18E] tabular-nums">
                           {getGolfCardPointLabel(gameState.drawnCard, gameState.options)} pts
@@ -1822,7 +1864,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                   </div>
 
                   {/* 3 Vertical Columns — Enables Unified Antique-Brass Hairline Column Cancellation Glow */}
-                  <div className="grid grid-cols-3 gap-2.5 sm:gap-3.5">
+                  <div className="grid grid-cols-3 gap-2 sm:gap-3">
                     {GOLF_COLUMNS.map((colIndices, colIdx) => {
                       const cancelled = viewerEval.cancelledColumns[colIdx];
                       const colScore = viewerEval.columnScores[colIdx];
@@ -1833,7 +1875,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                           key={colIdx}
                           data-golf-column={colIdx}
                           data-cancelled={cancelled ? 'true' : 'false'}
-                          className={`relative flex flex-col items-center gap-2 sm:gap-2.5 rounded-xl p-1.5 sm:p-2 transition-all duration-300 ${
+                          className={`relative flex flex-col items-center gap-1.5 sm:gap-2 rounded-xl p-1 sm:p-1.5 transition-all duration-300 ${
                             cancelled
                               ? `ring-1 ring-[#E8C57B]/85 bg-gradient-to-b from-[#C89B54]/18 via-[#C89B54]/10 to-[#C89B54]/16 shadow-[0_0_24px_rgba(218,176,94,0.34),inset_0_0_0_1px_rgba(248,225,168,0.22)] ${
                                   flashing ? 'scale-[1.02]' : ''
@@ -1867,112 +1909,123 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                                 })
                               : `Facedown · R${gridRow + 1} C${gridCol + 1}`;
 
+                            const presentedSlotCard = faceUp && slot ? presentGolfCard(slot.card) : null;
+                            const slotContextNote =
+                              faceUp && slot
+                                ? `Column ${colIdx + 1} · ${getGolfCardPointLabel(slot.card, gameState.options)} pts`
+                                : undefined;
+                            const slotInspectProps = quickLoupe.bindCardInspect(presentedSlotCard, {
+                              contextNote: slotContextNote,
+                              sourceId: `golf-slot-${slotIdx}`,
+                            });
+
                             return (
-                              <button
+                              <div
                                 key={`${gameState.holeNumber}-${slotIdx}`}
-                                ref={(el) => {
-                                  slotBtnRefs.current[slotIdx] = el;
-                                }}
-                                type="button"
-                                data-testid={`golf-slot-${slotIdx}`}
-                                data-face-up={faceUp ? 'true' : 'false'}
-                                data-interactive={interactive ? 'true' : 'false'}
-                                disabled={!interactive}
-                                aria-label={slotLabel}
-                                onFocus={() => setFocusCursor(slotIdx as FocusTarget)}
-                                onClick={() => handleSlotActivate(slotIdx)}
-                                onContextMenu={(e) => {
-                                  if (faceUp && slot) {
-                                    e.preventDefault();
-                                    setInspectCard(slot.card);
-                                  }
-                                }}
-                                onDoubleClick={(e) => {
-                                  if (faceUp && slot) {
-                                    e.preventDefault();
-                                    setInspectCard(slot.card);
-                                  }
-                                }}
-                                style={
-                                  reducedMotion
-                                    ? undefined
-                                    : {
-                                        animationDelay: `${getCardDealTiming(slotIdx, 9, reducedMotion).delayMs}ms`,
-                                      }
-                                }
-                                className={`${reducedMotion ? '' : 'card-deal-in '}perspective-1200 group relative h-[132px] w-[94px] sm:h-[160px] sm:w-[114px] lg:h-[174px] lg:w-[124px] rounded-[11px] text-left transition-[transform,box-shadow] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D2E22] ${
-                                  highlightSwap
-                                    ? 'cursor-pointer ring-2 ring-[#E8C57B]/80 shadow-[0_8px_22px_rgba(0,0,0,0.48),0_0_16px_rgba(218,176,94,0.22)] hover:-translate-y-1.5'
-                                    : highlightFlip
-                                      ? 'cursor-pointer ring-2 ring-[#E8C57B]/75 shadow-[0_8px_20px_rgba(0,0,0,0.46),0_0_14px_rgba(218,176,94,0.2)] hover:-translate-y-1.5'
-                                      : 'cursor-default shadow-[0_6px_16px_rgba(0,0,0,0.42)]'
-                                }`}
+                                {...slotInspectProps}
+                                style={presentedSlotCard ? { WebkitTouchCallout: 'none' } : undefined}
+                                className={`group relative select-none ${presentedSlotCard && !interactive ? 'cursor-zoom-in' : ''}`}
                               >
-                                <div
-                                  className={`preserve-3d relative h-full w-full transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-                                    faceUp ? '' : 'rotate-y-180'
+                                <button
+                                  ref={(el) => {
+                                    slotBtnRefs.current[slotIdx] = el;
+                                  }}
+                                  type="button"
+                                  data-testid={`golf-slot-${slotIdx}`}
+                                  data-face-up={faceUp ? 'true' : 'false'}
+                                  data-interactive={interactive ? 'true' : 'false'}
+                                  disabled={!interactive}
+                                  aria-label={slotLabel}
+                                  onFocus={() => setFocusCursor(slotIdx as FocusTarget)}
+                                  onClick={() => handleSlotActivate(slotIdx)}
+                                  style={
+                                    reducedMotion
+                                      ? undefined
+                                      : {
+                                          animationDelay: `${getCardDealTiming(slotIdx, 9, reducedMotion).delayMs}ms`,
+                                        }
+                                  }
+                                  className={`${reducedMotion ? '' : 'card-deal-in '}perspective-1200 relative h-[116px] w-[83px] sm:h-[132px] sm:w-[94px] xl:h-[146px] xl:w-[104px] rounded-[11px] text-left transition-[transform,box-shadow] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D2E22] disabled:pointer-events-none ${
+                                    highlightSwap
+                                      ? 'cursor-pointer ring-2 ring-[#E8C57B]/80 shadow-[0_8px_22px_rgba(0,0,0,0.48),0_0_16px_rgba(218,176,94,0.22)] hover:-translate-y-1.5'
+                                      : highlightFlip
+                                        ? 'cursor-pointer ring-2 ring-[#E8C57B]/75 shadow-[0_8px_20px_rgba(0,0,0,0.46),0_0_14px_rgba(218,176,94,0.2)] hover:-translate-y-1.5'
+                                        : 'cursor-default shadow-[0_6px_16px_rgba(0,0,0,0.42)]'
                                   }`}
                                 >
-                                  {/* Face-Up Woodblock/Ivory Plate (mounted only when faceUp to prevent screen-reader peeking) */}
                                   <div
-                                    aria-hidden={!faceUp}
-                                    className="backface-hidden absolute inset-0 h-full w-full"
+                                    className={`preserve-3d relative h-full w-full transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                                      faceUp ? '' : 'rotate-y-180'
+                                    }`}
                                   >
-                                    {faceUp && slot && (
-                                      <>
+                                    {/* Face-Up Woodblock/Ivory Plate (mounted only when faceUp to prevent screen-reader peeking) */}
+                                    <div
+                                      aria-hidden={!faceUp}
+                                      className="backface-hidden absolute inset-0 h-full w-full"
+                                    >
+                                      {presentedSlotCard && (
                                         <CardFacePlate
-                                          card={presentGolfCard(slot.card)}
+                                          card={presentedSlotCard}
                                           jumboIndex
                                           className="h-full w-full !rounded-[11px]"
                                         />
-                                        <button
-                                          type="button"
-                                          data-testid={`golf-slot-loupe-btn-${slotIdx}`}
-                                          onClick={(e) => {
-                                            e.stopPropagation();
-                                            setInspectCard(slot.card);
-                                          }}
-                                          aria-label={`Inspect ${slot.card.name} in loupe`}
-                                          className="absolute top-1.5 right-1.5 z-30 flex h-6 w-6 items-center justify-center rounded-full border border-[#D4AB60]/85 bg-[#0B0B0D]/90 text-[#F6E2AE] opacity-0 transition-opacity hover:scale-110 group-hover:opacity-100 focus-visible:opacity-100 shadow-md cursor-pointer"
-                                          title="Quick-Inspect Loupe"
-                                        >
-                                          <Search className="h-3 w-3" aria-hidden="true" />
-                                        </button>
-                                      </>
+                                      )}
+                                    </div>
+
+                                    {/* Face-Down Card Back */}
+                                    <div
+                                      aria-hidden={faceUp}
+                                      className="backface-hidden rotate-y-180 absolute inset-0"
+                                    >
+                                      <CardBackArt
+                                        deckType={cardEdition}
+                                        backId={activeCardBack}
+                                        className="h-full w-full !rounded-[11px]"
+                                      />
+                                    </div>
+
+                                    {!reducedMotion && faceUp && slot && (
+                                      <div
+                                        key={`sheen-${slot.card.id}`}
+                                        aria-hidden="true"
+                                        className="card-flip-sheen pointer-events-none absolute inset-0 z-20 rounded-[11px]"
+                                      />
                                     )}
                                   </div>
 
-                                  {/* Face-Down Card Back */}
-                                  <div
-                                    aria-hidden={faceUp}
-                                    className="backface-hidden rotate-y-180 absolute inset-0"
-                                  >
-                                    <CardBackArt
-                                      deckType={cardEdition}
-                                      backId={activeCardBack}
-                                      className="h-full w-full !rounded-[11px]"
-                                    />
-                                  </div>
-
-                                  {!reducedMotion && faceUp && slot && (
-                                    <div
-                                      key={`sheen-${slot.card.id}`}
+                                  {/* Subtle slot index hint on hover/focus when targetable */}
+                                  {interactive && (
+                                    <span
                                       aria-hidden="true"
-                                      className="card-flip-sheen pointer-events-none absolute inset-0 z-20 rounded-[11px]"
-                                    />
+                                      className="pointer-events-none absolute right-1.5 bottom-1.5 z-20 rounded bg-[#14110D]/80 px-1 py-0.5 font-mono text-[9px] font-semibold text-[#F0D18E] opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+                                    >
+                                      {slotIdx + 1}
+                                    </span>
                                   )}
-                                </div>
+                                </button>
 
-                                {/* Subtle slot index hint on hover/focus when targetable */}
-                                {interactive && (
-                                  <span
-                                    aria-hidden="true"
-                                    className="pointer-events-none absolute right-1.5 bottom-1.5 z-20 rounded bg-[#14110D]/80 px-1 py-0.5 font-mono text-[9px] font-semibold text-[#F0D18E] opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+                                {/* Sibling Discreet Quick-Inspect Loupe Trigger (valid HTML, works even when slot is non-interactive) */}
+                                {presentedSlotCard && slot && (
+                                  <button
+                                    type="button"
+                                    data-loupe-trigger-btn="true"
+                                    data-testid={`golf-slot-loupe-btn-${slotIdx}`}
+                                    onPointerDown={(e) => e.stopPropagation()}
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      quickLoupe.openPinned(presentedSlotCard, {
+                                        contextNote: slotContextNote,
+                                        sourceId: `golf-slot-${slotIdx}`,
+                                      });
+                                    }}
+                                    aria-label={`Inspect ${slot.card.name} in loupe`}
+                                    className="absolute top-1.5 right-1.5 z-30 flex h-6 w-6 items-center justify-center rounded-full border border-[#D4AB60]/85 bg-[#0B0B0D]/90 text-[#F6E2AE] opacity-0 transition-opacity hover:scale-110 group-hover:opacity-100 focus-visible:opacity-100 shadow-md cursor-pointer"
+                                    title="Quick-Inspect Loupe"
                                   >
-                                    {slotIdx + 1}
-                                  </span>
+                                    <Search className="h-3 w-3" aria-hidden="true" />
+                                  </button>
                                 )}
-                              </button>
+                              </div>
                             );
                           })}
 
@@ -2012,7 +2065,14 @@ export const GolfTable: React.FC<GolfTableProps> = ({
         </div>
       </TableFrame>
 
-      {/* Shared Quick-Inspect Loupe Modal */}
+      {/* Shared Quick-Inspect Loupe */}
+      <QuickInspectLoupe
+        item={quickLoupe.loupeItem}
+        onDismiss={quickLoupe.dismissLoupe}
+        onOpenFullDossier={(card) => setInspectCard(card)}
+      />
+
+      {/* Optional Full Lore & Ledger Dossier */}
       <TablePlatePeekModal
         card={inspectCard}
         onClose={() => setInspectCard(null)}

@@ -12,14 +12,15 @@ export function useMeasuredWidth(
   useEffect(() => {
     const el = ref.current;
     const update = () => {
+      const fallback = getFallback();
       if (ref.current) {
         const rectWidth = Math.round(ref.current.getBoundingClientRect().width);
         if (rectWidth > 0) {
-          setWidth(rectWidth);
+          setWidth(Math.min(rectWidth, typeof window !== 'undefined' ? window.innerWidth : rectWidth));
           return;
         }
       }
-      setWidth(getFallback());
+      setWidth(fallback);
     };
 
     update();
@@ -28,7 +29,8 @@ export function useMeasuredWidth(
       const observer = new ResizeObserver((entries) => {
         const entry = entries[0];
         if (entry && entry.contentRect.width > 0) {
-          setWidth(Math.round(entry.contentRect.width));
+          const measured = Math.round(entry.contentRect.width);
+          setWidth(Math.min(measured, typeof window !== 'undefined' ? window.innerWidth : measured));
         }
       });
       observer.observe(el);

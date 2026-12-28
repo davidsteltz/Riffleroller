@@ -2,6 +2,8 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { BookOpen, Check, Copy, DoorOpen, RotateCcw, Search, Sparkles, Trophy, Users, X } from 'lucide-react';
 import { getDeckDefinition, type PlayingCard } from '../engine/decks';
 import { TablePlatePeekModal } from './TablePlatePeekModal';
+import { QuickInspectLoupe } from './QuickInspectLoupe';
+import { useQuickInspectLoupe } from '../hooks/useQuickInspectLoupe';
 import { formatCardAriaLabel } from '../engine/brailleAccessibility';
 import { computeCardLandingJitter } from '../engine/tactileEffects';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
@@ -201,7 +203,11 @@ function useTrucoViewportTier(): TrucoViewportTier {
     const sync = () => setTier(getTrucoViewportTier());
     sync();
     mqs.forEach((mq) => mq.addEventListener('change', sync));
-    return () => mqs.forEach((mq) => mq.removeEventListener('change', sync));
+    window.addEventListener('resize', sync);
+    return () => {
+      mqs.forEach((mq) => mq.removeEventListener('change', sync));
+      window.removeEventListener('resize', sync);
+    };
   }, []);
 
   return tier;
@@ -297,6 +303,14 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
   const [rulesOpen, setRulesOpen] = useState(false);
   const [hudExpanded, setHudExpanded] = useState(false);
   const [inspectCard, setInspectCard] = useState<PlayingCard | null>(null);
+  const quickLoupe = useQuickInspectLoupe();
+  const quickLoupeRef = useRef(quickLoupe);
+  quickLoupeRef.current = quickLoupe;
+  const skinTrucoCard = useCallback(
+    (card: PlayingCard): PlayingCard =>
+      cardEdition && card.deckType !== cardEdition ? { ...card, deckType: cardEdition } : card,
+    [cardEdition]
+  );
   const [copiedCode, setCopiedCode] = useState(false);
   const [customHandOrder, setCustomHandOrder] = useState<string[]>(
     () => initialSavedTrucoRef.current?.customHandOrder ?? []
@@ -819,6 +833,13 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
       if (e.button !== 0 && e.pointerType === 'mouse') return;
       dragCleanupRef.current?.();
 
+      // Dismiss any active hover loupe and arm stationary long-press loupe
+      quickLoupeRef.current.dismissLoupe('card_action');
+      quickLoupeRef.current.startLongPress(e, skinTrucoCard(card), {
+        contextNote: getTrucoCardLabel(card),
+        sourceId: `truco-hand-${card.id}`,
+      });
+
       const drag = {
         cardId: card.id,
         pointerId: e.pointerId,
@@ -848,6 +869,7 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
           if (Math.hypot(dx, dy) < 8) return;
           drag.moved = true;
           suppressCardClickRef.current = true;
+          quickLoupeRef.current.cancelPendingInspect();
           endPeek();
           setDragCardId(drag.cardId);
           hapticsEngine.pulseCardTap();
@@ -900,7 +922,7 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
       window.addEventListener('pointerup', onUp);
       window.addEventListener('pointercancel', onCancel);
     },
-    [endPeek]
+    [endPeek, skinTrucoCard]
   );
 
   // Keep gamepad cursor clamped to hand size
@@ -995,7 +1017,7 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
     const bubble = callouts[seat];
     return (
       <div
-        className={`relative flex flex-col items-center gap-1.5 rounded-xl border px-3 py-2 transition-colors ${
+        className={`relative flex flex-col items-center gap-1 rounded-xl border px-2.5 py-1.5 transition-colors ${
           activeTurn
             ? 'border-[#D4AB60]/75 bg-[#C89B54]/14'
             : 'border-[#FAF7F0]/12 bg-black/28'
@@ -1079,7 +1101,7 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
         liveRoomCode={isLive ? liveRoomCode : null}
         toggleTestId="truco-hud-toggle-btn"
         containerTestId="truco-hud"
-        disableEscapeCollapse={rulesOpen}
+        disableEscapeCollapse={rulesOpen || quickLoupe.isLoupeOpen || Boolean(inspectCard)}
         collapsedSummary={
           <div className="flex min-w-0 items-center gap-x-2 overflow-hidden">
             <span className="shrink-0 font-sans text-xs sm:text-[13px] font-medium text-[#E8ECEE] tabular-nums">
@@ -1279,7 +1301,7 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
       )}
 
       <TableFrame theme={tableTheme} ariaLabel="Argentine Truco card table">
-        <div className="relative flex flex-col gap-4">
+        <div className="relative flex flex-col gap-2.5">
           {/* Live Status Line */}
           <p className="text-center font-display italic text-sm text-[#EFE6D2]/95">
             {livePhase === 'envido_reveal'
@@ -1288,10 +1310,10 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
           </p>
 
           {/* Table Seat Layout & Central Trick Area */}
-          <div className="flex flex-col items-center gap-4 py-1">
+          <div className="flex flex-col items-center gap-2.5 py-0.5">
             {seatByPos.top && renderOpponentSeat(seatByPos.top)}
 
-            <div className="grid w-full grid-cols-1 items-center gap-3 md:grid-cols-[140px_1fr_140px]">
+            <div className="grid w-full grid-cols-1 items-center gap-2.5 md:grid-cols-[116px_1fr_116px] lg:grid-cols-[136px_1fr_136px]">
               <div className="hidden md:flex justify-center">
                 {seatByPos.left && renderOpponentSeat(seatByPos.left, true)}
               </div>
@@ -1301,7 +1323,7 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
                 ref={bazaStageRef}
                 data-truco-baza-zone="true"
                 data-testid="truco-trick-stage"
-                className={`relative flex min-h-[208px] sm:min-h-[252px] lg:min-h-[294px] xl:min-h-[324px] w-full flex-col items-center justify-center gap-3 rounded-2xl border px-3 py-4 sm:px-5 sm:py-5 transition-colors ${
+                className={`relative flex min-h-[160px] sm:min-h-[188px] lg:min-h-[214px] xl:min-h-[228px] w-full flex-col items-center justify-center gap-2.5 rounded-2xl border px-3 py-2.5 sm:px-5 sm:py-3 transition-colors ${
                   trickDropHover
                     ? 'border-[#F4D898] bg-[#C89B54]/20 ring-2 ring-[#F4D898]/85 shadow-[inset_0_0_28px_rgba(244,216,152,0.18)]'
                     : dragCardId && isMyTurn
@@ -1374,6 +1396,15 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
                         compact: viewportTier === 'mobile',
                         seatBiasDeg,
                       });
+                      const skinnedPlayCard = skinTrucoCard(play.card);
+                      const playContextNote =
+                        visual.role === 'winner'
+                          ? `${getSeatLabel(play.seat)} · Baza Winner`
+                          : `${getSeatLabel(play.seat)} · ${getTrucoCardLabel(play.card)}`;
+                      const playInspectProps = quickLoupe.bindCardInspect(skinnedPlayCard, {
+                        contextNote: playContextNote,
+                        sourceId: `truco-trick-${play.card.id}`,
+                      });
                       return (
                         <div
                           key={`${play.seat}-${play.card.id}`}
@@ -1401,15 +1432,9 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
                             }}
                           >
                             <div
-                              onContextMenu={(e) => {
-                                e.preventDefault();
-                                setInspectCard(play.card);
-                              }}
-                              onDoubleClick={(e) => {
-                                e.preventDefault();
-                                setInspectCard(play.card);
-                              }}
-                              className={`relative rounded-[10px] transition-[box-shadow,filter] duration-200 motion-reduce:transition-none ${
+                              {...playInspectProps}
+                              style={{ WebkitTouchCallout: 'none' }}
+                              className={`relative select-none rounded-[10px] transition-[box-shadow,filter] duration-200 motion-reduce:transition-none ${
                                 visual.role === 'winner'
                                   ? 'ring-2 ring-[#F4D898] shadow-[0_18px_36px_rgba(0,0,0,0.62),0_0_24px_rgba(244,216,152,0.44)]'
                                   : visual.role === 'non_winner'
@@ -1432,10 +1457,15 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
                               {/* Discreet Quick-Inspect Loupe trigger button */}
                               <button
                                 type="button"
+                                data-loupe-trigger-btn="true"
                                 data-testid={`trick-loupe-btn-${play.card.id}`}
+                                onPointerDown={(e) => e.stopPropagation()}
                                 onClick={(e) => {
                                   e.stopPropagation();
-                                  setInspectCard(play.card);
+                                  quickLoupe.openPinned(skinnedPlayCard, {
+                                    contextNote: playContextNote,
+                                    sourceId: `truco-trick-${play.card.id}`,
+                                  });
                                 }}
                                 aria-label={`Inspect ${play.card.name} in loupe`}
                                 className="absolute top-1.5 right-1.5 z-30 flex h-6 w-6 items-center justify-center rounded-full border border-[#D4AB60]/85 bg-[#0B0B0D]/90 text-[#F6E2AE] opacity-0 transition-opacity hover:scale-110 group-hover:opacity-100 focus-visible:opacity-100 shadow-md cursor-pointer"
@@ -1626,6 +1656,9 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
                 const isPeeking = Boolean(fanCard?.isActive) && !isDraggingThis;
                 const pan = orderedHand.length > 1 ? ((idx / (orderedHand.length - 1)) * 2 - 1) * 0.35 : 0;
 
+                const skinnedHandCard = skinTrucoCard(card);
+                const handCardLabel = getTrucoCardLabel(card);
+
                 return (
                   <div
                     key={card.id}
@@ -1663,15 +1696,28 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
                           playable: isMyTurn && !actionBusy,
                           selected: isPeeking,
                         })}
-                        title={getTrucoCardLabel(card)}
+                        title={handCardLabel}
                         onPointerDown={(e) => handleCardPointerDown(e, card)}
+                        onPointerEnter={(e) =>
+                          quickLoupe.scheduleHoverPause(e, skinnedHandCard, {
+                            contextNote: handCardLabel,
+                            sourceId: `truco-hand-${card.id}`,
+                          })
+                        }
+                        onPointerLeave={(e) => quickLoupe.handleHoverLeave(e)}
                         onContextMenu={(e) => {
                           e.preventDefault();
-                          setInspectCard(card);
+                          quickLoupe.openPinned(skinnedHandCard, {
+                            contextNote: handCardLabel,
+                            sourceId: `truco-hand-${card.id}`,
+                          });
                         }}
                         onDoubleClick={(e) => {
                           e.preventDefault();
-                          setInspectCard(card);
+                          quickLoupe.openPinned(skinnedHandCard, {
+                            contextNote: handCardLabel,
+                            sourceId: `truco-hand-${card.id}`,
+                          });
                         }}
                         onFocus={() => {
                           setPeekCardId(card.id);
@@ -1683,7 +1729,8 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
                           }
                         }}
                         onClick={() => {
-                          if (suppressCardClickRef.current) return;
+                          if (suppressCardClickRef.current || quickLoupe.consumeSuppressedClick()) return;
+                          quickLoupe.dismissLoupe('card_action');
                           if (peekConsumedRef.current) {
                             peekConsumedRef.current = false;
                             return;
@@ -1727,10 +1774,15 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
                       {isPeeking && (
                         <button
                           type="button"
+                          data-loupe-trigger-btn="true"
                           data-testid={`hand-loupe-btn-${card.id}`}
+                          onPointerDown={(e) => e.stopPropagation()}
                           onClick={(e) => {
                             e.stopPropagation();
-                            setInspectCard(card);
+                            quickLoupe.openPinned(skinnedHandCard, {
+                              contextNote: handCardLabel,
+                              sourceId: `truco-hand-${card.id}`,
+                            });
                           }}
                           aria-label={`Inspect ${card.name} in loupe`}
                           className="absolute top-1.5 right-1.5 z-50 flex h-7 w-7 items-center justify-center rounded-full border border-[#D4AB60]/85 bg-[#0B0B0D]/92 text-[#F6E2AE] shadow-lg transition-transform hover:scale-105 hover:bg-[#1E1C18] cursor-pointer"
@@ -1872,7 +1924,14 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
         onDismiss={() => setChampionBannerOpen(false)}
       />
 
-      {/* Shared Quick-Inspect Loupe Modal */}
+      {/* Shared Quick-Inspect Loupe */}
+      <QuickInspectLoupe
+        item={quickLoupe.loupeItem}
+        onDismiss={quickLoupe.dismissLoupe}
+        onOpenFullDossier={(card) => setInspectCard(card)}
+      />
+
+      {/* Optional Full Lore & Ledger Dossier */}
       <TablePlatePeekModal
         card={inspectCard}
         onClose={() => setInspectCard(null)}

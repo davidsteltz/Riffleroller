@@ -96,7 +96,7 @@ export const TableFrame: React.FC<TableFrameProps> = ({
   return (
     <section
       aria-label={ariaLabel}
-      className={`walnut-rail relative overflow-hidden rounded-[26px] p-[13px] sm:p-[18px] ${className}`}
+      className={`walnut-rail relative overflow-hidden rounded-[26px] p-[10px] sm:p-[14px] ${className}`}
     >
       {/* 1. Flowing Horizontal Walnut Grain (Top & Bottom Rails) */}
       <div
@@ -172,7 +172,7 @@ export const TableFrame: React.FC<TableFrameProps> = ({
         >
           {/* 6. Recessed Felt Playing Surface */}
           <div
-            className="relative overflow-hidden rounded-[15.25px] px-3 py-3.5 sm:px-6 sm:py-5 shadow-[inset_0_8px_28px_rgba(0,0,0,0.62),inset_0_1px_0_rgba(255,244,218,0.08)]"
+            className="relative overflow-hidden rounded-[15.25px] px-3 py-2.5 sm:px-5 sm:py-3.5 shadow-[inset_0_8px_28px_rgba(0,0,0,0.62),inset_0_1px_0_rgba(255,244,218,0.08)]"
             style={{ backgroundColor: themeConfig.pageBg }}
           >
             {/* Macro baize wool photograph tuned to active theme */}

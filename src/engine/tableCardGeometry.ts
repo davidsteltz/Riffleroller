@@ -354,25 +354,25 @@ export function computeHeroFanLayout(input: ComputeHeroFanInput): HeroFanLayout 
   if (variant === 'truco') {
     baseScale =
       viewportTier === 'wide'
-        ? 1.10
+        ? 0.94
         : viewportTier === 'desktop'
-          ? 1.00
+          ? 0.86
           : viewportTier === 'tablet'
-            ? 0.86
-            : 0.68;
+            ? 0.76
+            : 0.62;
   } else {
     baseScale =
       viewportTier === 'wide'
-        ? 0.96
+        ? 0.84
         : viewportTier === 'desktop'
-          ? 0.88
+          ? 0.78
           : viewportTier === 'tablet'
-            ? 0.76
+            ? 0.68
             : cardCount >= 6
-              ? 0.52
+              ? 0.50
               : cardCount === 5
-                ? 0.55
-                : 0.60;
+                ? 0.54
+                : 0.58;
   }
 
   // Smooth fan angle step (degrees per card away from center)

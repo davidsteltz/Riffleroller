@@ -2,6 +2,8 @@ import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useSta
 import { BookOpen, Check, Copy, DoorOpen, RotateCcw, Search, Users, X } from 'lucide-react';
 import type { PlayingCard } from '../engine/decks';
 import { TablePlatePeekModal } from './TablePlatePeekModal';
+import { QuickInspectLoupe } from './QuickInspectLoupe';
+import { useQuickInspectLoupe } from '../hooks/useQuickInspectLoupe';
 import { formatCardAriaLabel } from '../engine/brailleAccessibility';
 import { computeCardLandingJitter } from '../engine/tactileEffects';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
@@ -129,7 +131,11 @@ function useEuchreViewportTier(): EuchreViewportTier {
     const sync = () => setTier(getEuchreViewportTier());
     sync();
     mqs.forEach((mq) => mq.addEventListener('change', sync));
-    return () => mqs.forEach((mq) => mq.removeEventListener('change', sync));
+    window.addEventListener('resize', sync);
+    return () => {
+      mqs.forEach((mq) => mq.removeEventListener('change', sync));
+      window.removeEventListener('resize', sync);
+    };
   }, []);
 
   return tier;
@@ -195,7 +201,7 @@ const MiniOpponentFan: React.FC<{
   return (
     <div
       className={`relative flex items-center justify-center ${
-        orientation === 'vertical' ? 'h-[62px]' : 'h-[58px]'
+        orientation === 'vertical' ? 'h-[42px] sm:h-[58px]' : 'h-[40px] sm:h-[54px]'
       } ${dimmed ? 'opacity-30' : ''}`}
       aria-hidden="true"
     >
@@ -205,9 +211,9 @@ const MiniOpponentFan: React.FC<{
         return (
           <div
             key={idx}
-            className="h-[54px] w-[38px] shrink-0 transition-transform duration-200"
+            className="h-[38px] w-[27px] sm:h-[50px] sm:w-[35px] shrink-0 transition-transform duration-200"
             style={{
-              marginLeft: idx === 0 ? 0 : -16,
+              marginLeft: idx === 0 ? 0 : -14,
               transform: `translateY(${Math.abs(offset) * 1.4}px) rotate(${offset * 4.5}deg)`,
             }}
           >
@@ -258,6 +264,9 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
   const [championBannerOpen, setChampionBannerOpen] = useState(false);
   const [hudExpanded, setHudExpanded] = useState(false);
   const [inspectCard, setInspectCard] = useState<PlayingCard | null>(null);
+  const quickLoupe = useQuickInspectLoupe();
+  const quickLoupeRef = useRef(quickLoupe);
+  quickLoupeRef.current = quickLoupe;
 
   const lastLoggedHandRef = useRef<string | null>(null);
   const lastHostStepKeyRef = useRef<string | null>(null);
@@ -673,6 +682,24 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
       suppressCardClickRef.current = false;
       setKeyboardFocusActive(false);
 
+      // Dismiss active hover preview and arm stationary long-press loupe (cancels cleanly on drag)
+      quickLoupeRef.current.dismissLoupe('card_action');
+      const pressedCard = bottomHandRef.current.find((c) => c.id === cardId);
+      if (pressedCard) {
+        const skinnedPressed = skinEuchreCard(pressedCard, cardEdition);
+        const holdNote = isRightBower(pressedCard, state.trump)
+          ? 'Right Bower · Highest Trump'
+          : isLeftBower(pressedCard, state.trump)
+            ? `Left Bower · ${state.trump} Trump`
+            : state.trump && getEffectiveSuit(pressedCard, state.trump) === state.trump
+              ? `${state.trump} Trump`
+              : undefined;
+        quickLoupeRef.current.startLongPress(e, skinnedPressed, {
+          contextNote: holdNote,
+          sourceId: `euchre-hand-${pressedCard.id}`,
+        });
+      }
+
       const slotEl = handSlotRefs.current.get(cardId);
       const slotRect = slotEl?.getBoundingClientRect();
       const grabOffsetX = slotRect ? e.clientX - (slotRect.left + slotRect.width / 2) : 0;
@@ -720,6 +747,7 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
             window.clearTimeout(peekTimerRef.current);
             peekTimerRef.current = null;
           }
+          quickLoupeRef.current.cancelPendingInspect();
           setPeekCardId(null);
           hd.moved = true;
           suppressCardClickRef.current = true;
@@ -840,7 +868,7 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
         handDragCleanupRef.current = null;
       };
     },
-    [moveHandCard, syncDraggedCardVisual]
+    [cardEdition, moveHandCard, state.trump, syncDraggedCardVisual]
   );
 
   // Clear peek/keyboard focus cleanly when the phase or hand changes
@@ -1702,12 +1730,12 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
 
   const upcardScale =
     viewportTier === 'wide'
-      ? 1.00
+      ? 0.76
       : viewportTier === 'desktop'
-        ? 0.90
+        ? 0.72
         : viewportTier === 'tablet'
-          ? 0.74
-          : 0.58;
+          ? 0.62
+          : 0.50;
 
   const isBottomPlayingTurn =
     isMyTurn &&
@@ -1822,6 +1850,21 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
         })
       : null;
 
+    const skinnedPlayed = played ? skinEuchreCard(played, cardEdition) : null;
+    const playedContextNote = played
+      ? isWinner
+        ? `${getSeatLabel(seat, true)} · Trick Winner`
+        : isRightBower(played, state.trump)
+          ? `${getSeatLabel(seat, true)} · Right Bower`
+          : isLeftBower(played, state.trump)
+            ? `${getSeatLabel(seat, true)} · Left Bower`
+            : `${getSeatLabel(seat, true)} played`
+      : undefined;
+    const playedInspectProps = quickLoupe.bindCardInspect(skinnedPlayed, {
+      contextNote: playedContextNote,
+      sourceId: played ? `euchre-trick-${played.id}` : undefined,
+    });
+
     return (
       <div
         className={`group absolute flex flex-col items-center ${positionClass}`}
@@ -1830,7 +1873,7 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
           zIndex: visual ? visual.zIndex : 5,
         }}
       >
-        {played && visual ? (
+        {played && visual && skinnedPlayed ? (
           <div
             data-testid={`euchre-trick-card-${seat}`}
             data-trick-role={visual.role}
@@ -1841,15 +1884,14 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
             }}
           >
             <div
-              onContextMenu={(e) => {
-                e.preventDefault();
-                setInspectCard(played);
+              {...playedInspectProps}
+              onClick={(e) => {
+                if (quickLoupe.consumeSuppressedClick()) {
+                  e.stopPropagation();
+                }
               }}
-              onDoubleClick={(e) => {
-                e.preventDefault();
-                setInspectCard(played);
-              }}
-              className={`relative rounded-[9px] transition-[box-shadow,filter] duration-200 motion-reduce:transition-none ${
+              style={{ WebkitTouchCallout: 'none' }}
+              className={`relative select-none rounded-[9px] transition-[box-shadow,filter] duration-200 motion-reduce:transition-none ${
                 visual.role === 'winner'
                   ? 'ring-2 ring-[#F2C974] shadow-[0_18px_36px_rgba(0,0,0,0.62),0_0_24px_rgba(242,201,116,0.44)]'
                   : visual.role === 'non_winner'
@@ -1866,10 +1908,15 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
               {/* Quick-Inspect Loupe trigger button on played trick cards */}
               <button
                 type="button"
+                data-loupe-trigger-btn="true"
                 data-testid={`euchre-trick-loupe-btn-${played.id}`}
+                onPointerDown={(e) => e.stopPropagation()}
                 onClick={(e) => {
                   e.stopPropagation();
-                  setInspectCard(played);
+                  quickLoupe.openPinned(skinnedPlayed, {
+                    contextNote: playedContextNote,
+                    sourceId: `euchre-trick-${played.id}`,
+                  });
                 }}
                 aria-label={`Inspect ${played.name} in loupe`}
                 className="absolute top-1.5 right-1.5 z-30 flex h-6 w-6 items-center justify-center rounded-full border border-[#D4AB60]/85 bg-[#0B0B0D]/90 text-[#F6E2AE] opacity-0 transition-opacity hover:scale-110 group-hover:opacity-100 focus-visible:opacity-100 shadow-md cursor-pointer"
@@ -1938,7 +1985,7 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
         toggleTestId="euchre-hud-toggle"
         containerTestId="euchre-hud"
         summaryTestId="euchre-scoreboard"
-        disableEscapeCollapse={rulesOpen}
+        disableEscapeCollapse={rulesOpen || quickLoupe.isLoupeOpen || Boolean(inspectCard)}
         collapsedSummary={
           <div className="flex min-w-0 items-center gap-x-2 overflow-hidden">
             <span className="shrink-0 font-sans text-xs sm:text-[13px] font-medium text-[#E8ECEE] tabular-nums">
@@ -2143,14 +2190,14 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
             </div>
           </div>
         ) : (
-        <div className="flex flex-col justify-between gap-4 sm:gap-5">
+        <div className="flex flex-col justify-between gap-2 sm:gap-2.5">
           {/* Top Partner Seat */}
           <div className="flex justify-center">
             {renderSeatPlate(topSeat, 'top')}
           </div>
 
           {/* Middle Tier: Left Opponent — Center Felt Arena — Right Opponent */}
-          <div className="grid grid-cols-2 items-center gap-3 md:grid-cols-[136px_1fr_136px] md:gap-4">
+          <div className="grid grid-cols-2 items-center gap-2 md:grid-cols-[112px_1fr_112px] lg:grid-cols-[132px_1fr_132px] md:gap-3">
             <div className="order-1 flex justify-center md:order-1">
               {renderSeatPlate(leftSeat, 'left', true)}
             </div>
@@ -2167,10 +2214,10 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
               return (
             <div
               ref={trickArenaRef}
-              className={`relative order-3 col-span-2 flex min-h-[248px] sm:min-h-[312px] lg:min-h-[348px] xl:min-h-[372px] flex-col items-center justify-center rounded-2xl transition-all md:order-2 md:col-span-1 ${
+              className={`relative order-3 col-span-2 flex min-h-[192px] sm:min-h-[224px] lg:min-h-[256px] xl:min-h-[272px] flex-col items-center justify-center rounded-2xl transition-all md:order-2 md:col-span-1 ${
                 showSummaryPlaque
-                  ? 'border-0 px-0 py-2'
-                  : 'border px-3 py-3 sm:px-5 sm:py-4'
+                  ? 'border-0 px-0 py-1.5'
+                  : 'border px-2.5 py-2.5 sm:px-4 sm:py-3'
               } ${
                 trickDropHover
                   ? 'ring-2 ring-[#F4D898] shadow-[inset_0_0_34px_rgba(244,216,152,0.2)]'
@@ -2200,8 +2247,8 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
               )}
               {/* 1. Round 1 Bidding: Kitty + Turn-Up Card */}
               {state.phase === 'bidding_r1' && state.upcard && (
-                <div className="flex flex-col items-center gap-4 text-center">
-                  <div className="flex items-center justify-center gap-4 sm:gap-6">
+                <div className="flex flex-col items-center gap-2.5 text-center">
+                  <div className="flex items-center justify-center gap-3 sm:gap-5">
                     <div className="hidden sm:flex flex-col items-center gap-1.5" aria-hidden="true">
                       <div
                         className="relative"
@@ -2219,9 +2266,43 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
                     </div>
 
                     <div className="flex flex-col items-center gap-1.5">
-                      <div className="card-deal-in rounded-[10px] ring-1 ring-[#D4AB60]/55 shadow-[0_14px_26px_rgba(0,0,0,0.52)]">
-                        <ScaledEuchreFace card={state.upcard} scale={upcardScale} edition={cardEdition} />
-                      </div>
+                      {(() => {
+                        const upcard = state.upcard;
+                        const skinnedUpcard = skinEuchreCard(upcard, cardEdition);
+                        const upcardNote = `Turn-Up · ${upcard.suit}`;
+                        const upcardInspect = quickLoupe.bindCardInspect(skinnedUpcard, {
+                          contextNote: upcardNote,
+                          sourceId: `euchre-upcard-${upcard.id}`,
+                        });
+                        return (
+                          <div
+                            {...upcardInspect}
+                            data-testid="euchre-upcard"
+                            style={{ WebkitTouchCallout: 'none' }}
+                            className="group relative select-none card-deal-in rounded-[10px] ring-1 ring-[#D4AB60]/55 shadow-[0_14px_26px_rgba(0,0,0,0.52)]"
+                          >
+                            <ScaledEuchreFace card={upcard} scale={upcardScale} edition={cardEdition} />
+                            <button
+                              type="button"
+                              data-loupe-trigger-btn="true"
+                              data-testid="euchre-upcard-loupe-btn"
+                              onPointerDown={(e) => e.stopPropagation()}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                quickLoupe.openPinned(skinnedUpcard, {
+                                  contextNote: upcardNote,
+                                  sourceId: `euchre-upcard-${upcard.id}`,
+                                });
+                              }}
+                              aria-label={`Inspect ${upcard.name} in loupe`}
+                              className="absolute top-1.5 right-1.5 z-30 flex h-6 w-6 items-center justify-center rounded-full border border-[#D4AB60]/85 bg-[#0B0B0D]/90 text-[#F6E2AE] opacity-0 transition-opacity hover:scale-110 group-hover:opacity-100 focus-visible:opacity-100 shadow-md cursor-pointer"
+                              title="Quick-Inspect Loupe"
+                            >
+                              <Search className="h-3 w-3" aria-hidden="true" />
+                            </button>
+                          </div>
+                        );
+                      })()}
                       <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#F4D898]">
                         Turn-Up · {state.upcard.suit}
                       </span>
@@ -2544,6 +2625,15 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
 
                   const pan = bottomHand.length > 1 ? ((idx / (bottomHand.length - 1)) * 2 - 1) * 0.35 : 0;
 
+                  const skinnedHandCard = skinEuchreCard(card, cardEdition);
+                  const handContextNote = rightBower
+                    ? 'Right Bower · Highest Trump'
+                    : leftBower
+                      ? `Left Bower · ${state.trump} Trump`
+                      : isTrumpCard
+                        ? `${state.trump} Trump`
+                        : undefined;
+
                   return (
                     <div
                       key={card.id}
@@ -2581,13 +2671,26 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
                           type="button"
                           aria-disabled={isDisabled}
                           onPointerDown={(e) => handleCardPointerDown(e, card.id)}
+                          onPointerEnter={(e) =>
+                            quickLoupe.scheduleHoverPause(e, skinnedHandCard, {
+                              contextNote: handContextNote,
+                              sourceId: `euchre-hand-${card.id}`,
+                            })
+                          }
+                          onPointerLeave={(e) => quickLoupe.handleHoverLeave(e)}
                           onContextMenu={(e) => {
                             e.preventDefault();
-                            setInspectCard(card);
+                            quickLoupe.openPinned(skinnedHandCard, {
+                              contextNote: handContextNote,
+                              sourceId: `euchre-hand-${card.id}`,
+                            });
                           }}
                           onDoubleClick={(e) => {
                             e.preventDefault();
-                            setInspectCard(card);
+                            quickLoupe.openPinned(skinnedHandCard, {
+                              contextNote: handContextNote,
+                              sourceId: `euchre-hand-${card.id}`,
+                            });
                           }}
                           onFocus={() => {
                             setSelectedHandIndex(idx);
@@ -2600,7 +2703,8 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
                             }
                           }}
                           onClick={() => {
-                            if (suppressCardClickRef.current) return;
+                            if (suppressCardClickRef.current || quickLoupe.consumeSuppressedClick()) return;
+                            quickLoupe.dismissLoupe('card_action');
                             const isAlreadyPeeked =
                               peekCardId === card.id || (keyboardFocusActive && selectedHandIndex === idx);
                             // On touch/non-hover, first tap lifts and parts neighbors without immediately playing
@@ -2652,10 +2756,15 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
                         {isPeeking && (
                           <button
                             type="button"
+                            data-loupe-trigger-btn="true"
                             data-testid={`euchre-hand-loupe-btn-${card.id}`}
+                            onPointerDown={(e) => e.stopPropagation()}
                             onClick={(e) => {
                               e.stopPropagation();
-                              setInspectCard(card);
+                              quickLoupe.openPinned(skinnedHandCard, {
+                                contextNote: handContextNote,
+                                sourceId: `euchre-hand-${card.id}`,
+                              });
                             }}
                             aria-label={`Inspect ${card.name} in loupe`}
                             className="absolute top-1.5 right-1.5 z-50 flex h-7 w-7 items-center justify-center rounded-full border border-[#D4AB60]/85 bg-[#0B0B0D]/92 text-[#F6E2AE] shadow-lg transition-transform hover:scale-105 hover:bg-[#1E1C18] cursor-pointer"
@@ -2800,7 +2909,14 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
         onDismiss={() => setChampionBannerOpen(false)}
       />
 
-      {/* Shared Quick-Inspect Loupe Modal */}
+      {/* Shared Quick-Inspect Loupe */}
+      <QuickInspectLoupe
+        item={quickLoupe.loupeItem}
+        onDismiss={quickLoupe.dismissLoupe}
+        onOpenFullDossier={(card) => setInspectCard(card)}
+      />
+
+      {/* Optional Full Lore & Ledger Dossier */}
       <TablePlatePeekModal
         card={inspectCard}
         onClose={() => setInspectCard(null)}
