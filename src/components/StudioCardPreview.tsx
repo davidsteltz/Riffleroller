@@ -7,6 +7,13 @@ import { DeckFullLabel } from './DeckTitle';
 import wildMotherhoodBackArt from '../assets/images/wild_motherhood_back_v3.jpg';
 import wilderBackV2Art from '../assets/images/wilder_back_v2_final.jpg';
 import { BAUTA_ACE_PLATES, BAUTA_ALL_PLATES, BAUTA_KING_PLATES, BAUTA_KNIGHT_PLATES, BAUTA_MAJOR_PLATES, BAUTA_PAGE_PLATES, BAUTA_PIP_ANCHOR_PLATES, BAUTA_QUEEN_PLATES, BautaMajorPlate } from './BautaCardTemplate';
+import {
+  CardLayerVisibilityContext,
+  DEFAULT_LAYER_VISIBILITY,
+  FIVE_LAYER_META,
+  type LayerNumber,
+  type LayerVisibilityMap,
+} from './LooffCardPlate';
 
 export interface StudioCardPreviewProps {
   /** Target format: "back:<backId>" or "card:<deckType>:<cardId>" */
@@ -45,6 +52,14 @@ type ResolvedPreview =
   | {
       kind: 'pips';
       deckType: DeckType;
+      backId: CardBackId;
+      title: string;
+      subtitle: string;
+      cards: PlayingCard[];
+    }
+  | {
+      kind: 'looff-all';
+      deckType: 'providence';
       backId: CardBackId;
       title: string;
       subtitle: string;
@@ -199,6 +214,33 @@ function resolvePreviewTarget(raw: string): ResolvedPreview | null {
     };
   }
 
+  if (trimmed === 'all:providence' || trimmed === 'concept:looff-all') {
+    const def = CARD_BACKS.providence;
+    const deck = createDeck('providence', 2);
+    const suitOrder = ['Spades', 'Hearts', 'Diamonds', 'Clubs'];
+    const aces = suitOrder.map((s) => deck.find((c) => c.shortRank === 'A' && c.suit === s)).filter((c): c is PlayingCard => Boolean(c));
+    const kings = suitOrder.map((s) => deck.find((c) => c.shortRank === 'K' && c.suit === s)).filter((c): c is PlayingCard => Boolean(c));
+    const queens = suitOrder.map((s) => deck.find((c) => c.shortRank === 'Q' && c.suit === s)).filter((c): c is PlayingCard => Boolean(c));
+    const jacks = suitOrder.map((s) => deck.find((c) => c.shortRank === 'J' && c.suit === s)).filter((c): c is PlayingCard => Boolean(c));
+    const jokers = deck.filter((c) => c.isJoker);
+    const pips: PlayingCard[] = [];
+    for (let r = 10; r >= 2; r--) {
+      for (const s of suitOrder) {
+        const found = deck.find((c) => !c.isJoker && c.numericValue === r && c.suit === s);
+        if (found) pips.push(found);
+      }
+    }
+    const cards = [...aces, ...kings, ...queens, ...jacks, ...jokers, ...pips];
+    return {
+      kind: 'looff-all',
+      deckType: 'providence',
+      backId: 'providence',
+      title: `${def.originLabel} — Complete 54-Card Deck`,
+      subtitle: '18 illustrated plates (Aces, Monarchs & Jokers) & 36 wampum-beaded number cards (2–10) in the 5-Layer Framework',
+      cards,
+    };
+  }
+
   if (trimmed.startsWith('back:')) {
     const id = trimmed.slice('back:'.length);
     if (!isValidCardBackId(id)) return null;
@@ -291,6 +333,16 @@ function resolvePreviewTarget(raw: string): ResolvedPreview | null {
           ? 'Reversible 180° double-ended copperplate wildlife jacks — Common Tern, Wood Duck, Painted Turtle & Yellow Perch'
           : deckDef.id === 'thousand-islands' && groupKey === 'jokers'
           ? 'The River Skiff (Daylight) & The Channel Light (Twilight) — woodcut engravings on warm-ivory cardstock'
+          : deckDef.id === 'providence' && groupKey === 'aces'
+          ? 'Gilded carousel-and-wampum Aces — bronze corner rosettes, plum-and-ivory beadwork & Rhode Island suit emblems on warm-ivory cardstock'
+          : deckDef.id === 'providence' && groupKey === 'kings'
+          ? 'Full-length Looff court portraits — Harbor Master (Spades), WaterFire Torchbearer (Hearts), Master Carousel Carver (Diamonds) & Conservatory Botanist (Clubs) in unified wampum-beaded frames'
+          : deckDef.id === 'providence' && groupKey === 'queens'
+          ? 'Full-length Looff court portraits — Lace-Parasol Patroness (Spades), WaterFire Brazier-Keeper (Hearts), Carousel Matron (Diamonds) & Conservatory Keeper (Clubs) in unified wampum-beaded frames'
+          : deckDef.id === 'providence' && groupKey === 'jacks'
+          ? 'Full-length Looff court portraits — Gondolier (Spades), Conservatory Gardener (Clubs), Carousel Carver (Diamonds) & WaterFire Lantern-Bearer (Hearts) in unified wampum-beaded frames'
+          : deckDef.id === 'providence' && groupKey === 'jokers'
+          ? 'The Brass Ring Horse (compass-star medallion) & The Band Organ (crescent-and-star medallion with twin gulls) in unified wampum-beaded frames'
           : spec.subtitle;
       return {
         kind: 'quartet',
@@ -340,6 +392,8 @@ function resolvePreviewTarget(raw: string): ResolvedPreview | null {
           ? 'All 8 clean 9 & 10 woodblock pip cards — sculpted charcoal & oxblood silhouettes with open birch-and-pine framing & carved corner indices'
           : deckDef.id === 'thousand-islands'
           ? 'All 36 crisp vector River Rat pip cards (2–10) — flat slate, buoy-red, terracotta & verdigris pips with radial compass-tick arcs on open warm-ivory cardstock'
+          : deckDef.id === 'providence'
+          ? 'All 36 Looff 5-Layer pip cards (2–10) — wampum-claret & storm-navy suit vectors inside notched bronze-and-beaded frames on warm-ivory cardstock'
           : 'All 36 engraved pip cards on matte warm-ivory cotton-rag cardstock with classic 180° countable layouts & whisper-quiet double-ruled inner frames',
       cards,
     };
@@ -383,6 +437,13 @@ export const StudioCardPreview: React.FC<StudioCardPreviewProps> = ({
   const [pipViewMode, setPipViewMode] = useState<'rank' | 'suit' | 'all'>('rank');
   const [selectedPipRank, setSelectedPipRank] = useState<number>(9);
   const [selectedPipSuit, setSelectedPipSuit] = useState<string>('Oros');
+  const [looffFilter, setLooffFilter] = useState<'all' | 'plates' | 'pips'>('all');
+  const [layerVisibility, setLayerVisibility] = useState<LayerVisibilityMap>(DEFAULT_LAYER_VISIBILITY);
+
+  const toggleLayer = (layerId: LayerNumber) => {
+    setLayerVisibility((prev) => ({ ...prev, [layerId]: !prev[layerId] }));
+  };
+  const allLayersVisible = FIVE_LAYER_META.every((m) => layerVisibility[m.id]);
 
   useEffect(() => {
     if (!focusedCardId) return;
@@ -420,6 +481,7 @@ export const StudioCardPreview: React.FC<StudioCardPreviewProps> = ({
     ? resolved.kind === 'back' ||
       resolved.kind === 'quartet' ||
       resolved.kind === 'pips' ||
+      resolved.kind === 'looff-all' ||
       resolved.kind === 'bauta-majors' ||
       resolved.kind === 'bauta-aces' ||
       resolved.kind === 'bauta-pages' ||
@@ -559,7 +621,7 @@ export const StudioCardPreview: React.FC<StudioCardPreviewProps> = ({
       : 'w-[84px] aspect-[848/1264]';
 
   const activeFocusedCard =
-    (resolved.kind === 'quartet' || resolved.kind === 'pips') && focusedCardId
+    (resolved.kind === 'quartet' || resolved.kind === 'pips' || resolved.kind === 'looff-all') && focusedCardId
       ? resolved.cards.find((c) => c.id === focusedCardId) ?? null
       : null;
 
@@ -626,7 +688,13 @@ export const StudioCardPreview: React.FC<StudioCardPreviewProps> = ({
       : null;
 
   const visibleGridCards: PlayingCard[] =
-    resolved.kind === 'quartet'
+    resolved.kind === 'looff-all'
+      ? looffFilter === 'plates'
+        ? resolved.cards.filter((c) => c.isJoker || c.numericValue === 1 || c.numericValue >= 11)
+        : looffFilter === 'pips'
+        ? resolved.cards.filter((c) => !c.isJoker && c.numericValue >= 2 && c.numericValue <= 10)
+        : resolved.cards
+      : resolved.kind === 'quartet'
       ? resolved.cards
       : resolved.kind === 'pips'
       ? pipViewMode === 'all' && isEuchrePipTarget
@@ -637,7 +705,7 @@ export const StudioCardPreview: React.FC<StudioCardPreviewProps> = ({
       : [];
 
   const isMultiGrid =
-    ((resolved.kind === 'quartet' || resolved.kind === 'pips') && !activeFocusedCard) ||
+    ((resolved.kind === 'quartet' || resolved.kind === 'pips' || resolved.kind === 'looff-all') && !activeFocusedCard) ||
     (isBauta && !activeBautaFocus);
   const showingBack =
     resolved.kind === 'back'
@@ -646,7 +714,7 @@ export const StudioCardPreview: React.FC<StudioCardPreviewProps> = ({
   const faceCard =
     resolved.kind === 'card'
       ? resolved.card
-      : resolved.kind === 'quartet' || resolved.kind === 'pips'
+      : resolved.kind === 'quartet' || resolved.kind === 'pips' || resolved.kind === 'looff-all'
       ? activeFocusedCard ?? visibleGridCards[0] ?? resolved.cards[0] ?? null
       : resolved.kind === 'back'
       ? resolved.sampleCard
@@ -694,6 +762,19 @@ export const StudioCardPreview: React.FC<StudioCardPreviewProps> = ({
                   : effectiveBautaBatch === 'batch1'
                   ? ' — Major Arcana Batch 1 (0, I, II, IX)'
                   : ' — Major Arcana (0–XXI)'}
+              </>
+            ) : resolved.kind === 'looff-all' ? (
+              <>
+                <DeckFullLabel deck={resolved.deckType} />
+                {' — '}
+                {resolved.title.split(' — ').slice(1).join(' — ')}
+                {activeFocusedCard
+                  ? ` · ${activeFocusedCard.name}`
+                  : looffFilter === 'plates'
+                  ? ' · 18 Illustrated Plates'
+                  : looffFilter === 'pips'
+                  ? ' · 36 Number Cards (2–10)'
+                  : ' · All 54 Cards'}
               </>
             ) : activeFocusedCard ? (
               <>
@@ -844,6 +925,43 @@ export const StudioCardPreview: React.FC<StudioCardPreviewProps> = ({
             </div>
           )}
 
+          {onSelectTarget && resolved.deckType === 'providence' && (
+            <div
+              role="group"
+              aria-label="Looff batch"
+              className="inline-flex items-center rounded-lg border border-[#C89B54]/30 bg-[#1B1612]/90 p-0.5"
+            >
+              {(
+                [
+                  { id: 'all:providence', label: 'All 54', active: resolved.kind === 'looff-all' },
+                  { id: 'aces:providence', label: 'Aces', active: resolved.kind === 'quartet' && resolved.groupKey === 'aces' },
+                  { id: 'kings:providence', label: 'Kings', active: resolved.kind === 'quartet' && resolved.groupKey === 'kings' },
+                  { id: 'queens:providence', label: 'Queens', active: resolved.kind === 'quartet' && resolved.groupKey === 'queens' },
+                  { id: 'jacks:providence', label: 'Jacks', active: resolved.kind === 'quartet' && resolved.groupKey === 'jacks' },
+                  { id: 'jokers:providence', label: 'Jokers', active: resolved.kind === 'quartet' && resolved.groupKey === 'jokers' },
+                  { id: 'pips:providence', label: 'Pips 2–10', active: resolved.kind === 'pips' },
+                  { id: 'back:providence', label: 'Carousel & Wampum', active: resolved.kind === 'back' },
+                ] as const
+              ).map((batch) => (
+                <button
+                  key={batch.id}
+                  type="button"
+                  onClick={() => {
+                    setFocusedCardId(null);
+                    setFlipped(false);
+                    setRotated(false);
+                    onSelectTarget(batch.id);
+                  }}
+                  className={`rounded-md px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
+                    batch.active ? 'bg-[#C89B54]/24 text-[#FAF5E8]' : 'text-[#B5AA97] hover:text-[#F5EFE0]'
+                  }`}
+                >
+                  {batch.label}
+                </button>
+              ))}
+            </div>
+          )}
+
           {onSelectTarget && resolved.deckType === 'thousand-islands' && (
             <div
               role="group"
@@ -972,6 +1090,7 @@ export const StudioCardPreview: React.FC<StudioCardPreviewProps> = ({
       </header>
 
       {/* Center: 4-card quartet bench, 9-card suit run, or single-card close-up */}
+      <CardLayerVisibilityContext.Provider value={layerVisibility}>
       <section className="my-auto flex w-full max-w-6xl flex-col items-center justify-center py-6">
         {isBauta && !activeBautaFocus ? (
           sizeMode === 'fan' ? (
@@ -1159,13 +1278,15 @@ export const StudioCardPreview: React.FC<StudioCardPreviewProps> = ({
               Back to Deck View (Esc)
             </button>
           </div>
-        ) : isMultiGrid && (resolved.kind === 'quartet' || resolved.kind === 'pips') ? (
+        ) : isMultiGrid && (resolved.kind === 'quartet' || resolved.kind === 'pips' || resolved.kind === 'looff-all') ? (
           <div
             className={
               visibleGridCards.length === 2
                 ? 'grid w-full max-w-2xl grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-8'
                 : visibleGridCards.length === 8
                 ? 'grid w-full max-w-5xl grid-cols-2 gap-4 sm:grid-cols-4 sm:gap-5'
+                : visibleGridCards.length > 9
+                ? 'grid w-full max-w-6xl grid-cols-2 gap-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-6'
                 : visibleGridCards.length > 4
                 ? 'grid w-full max-w-5xl grid-cols-3 gap-4 sm:gap-5 lg:grid-cols-5'
                 : 'grid w-full grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4'
@@ -1186,6 +1307,8 @@ export const StudioCardPreview: React.FC<StudioCardPreviewProps> = ({
                   className={`relative w-full ${
                     visibleGridCards.length === 2
                       ? 'max-w-[300px]'
+                      : visibleGridCards.length > 9
+                      ? 'max-w-[172px]'
                       : visibleGridCards.length > 4
                       ? 'max-w-[196px]'
                       : 'max-w-[262px]'
@@ -1243,6 +1366,7 @@ export const StudioCardPreview: React.FC<StudioCardPreviewProps> = ({
           </div>
         )}
       </section>
+      </CardLayerVisibilityContext.Provider>
 
       {/* Bottom: minimal tactile inspection controls */}
       <footer className="flex flex-wrap items-center justify-center gap-3">
@@ -1604,6 +1728,33 @@ export const StudioCardPreview: React.FC<StudioCardPreviewProps> = ({
           </div>
         )}
 
+        {resolved.kind === 'looff-all' && !activeFocusedCard && (
+          <div
+            role="group"
+            aria-label="Filter Looff cards"
+            className="inline-flex items-center rounded-lg border border-[#C89B54]/25 bg-[#191511]/90 p-1"
+          >
+            {[
+              { id: 'all', label: 'All 54 Cards' },
+              { id: 'plates', label: '18 Plates' },
+              { id: 'pips', label: '36 Pips (2–10)' },
+            ].map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                onClick={() => setLooffFilter(f.id as 'all' | 'plates' | 'pips')}
+                className={`rounded-md px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
+                  looffFilter === f.id
+                    ? 'bg-[#C89B54]/22 text-[#FAF5E8]'
+                    : 'text-[#B5AA97] hover:text-[#F5EFE0]'
+                }`}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+        )}
+
         <button
           type="button"
           onClick={() => setRotated((r) => !r)}
@@ -1624,6 +1775,42 @@ export const StudioCardPreview: React.FC<StudioCardPreviewProps> = ({
             <FlipHorizontal2 className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{showingBack ? 'Show Card Face' : 'Show Card Back'}</span>
           </button>
+        )}
+        {resolved.deckType === 'providence' && !showingBack && (
+          <div
+            role="group"
+            aria-label="5-Layer Framework visibility"
+            className="inline-flex max-w-full flex-wrap items-center justify-center gap-0.5 rounded-lg border border-[#C89B54]/30 bg-[#191511]/90 p-1"
+          >
+            {FIVE_LAYER_META.map((layer) => {
+              const active = layerVisibility[layer.id];
+              return (
+                <button
+                  key={layer.id}
+                  type="button"
+                  title={layer.label}
+                  aria-pressed={active}
+                  onClick={() => toggleLayer(layer.id)}
+                  className={`rounded-md px-2 py-1 text-[11px] font-medium whitespace-nowrap transition-colors ${
+                    active
+                      ? 'bg-[#C89B54]/24 text-[#FAF5E8]'
+                      : 'text-[#8F8575] line-through hover:text-[#D5C9B4]'
+                  }`}
+                >
+                  {layer.shortLabel}
+                </button>
+              );
+            })}
+            {!allLayersVisible && (
+              <button
+                type="button"
+                onClick={() => setLayerVisibility(DEFAULT_LAYER_VISIBILITY)}
+                className="rounded-md px-2 py-1 text-[11px] font-medium text-[#E6C580] hover:text-[#FAF5E8]"
+              >
+                All On
+              </button>
+            )}
+          </div>
         )}
       </footer>
     </main>

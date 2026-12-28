@@ -895,10 +895,13 @@ test('Venetia · Tarot 78 (Bauta) registers 78 Tarot cards, exposes Lagoon & Mir
   assert.ok(getCardLore('bauta-king-wands'));
 });
 
-test('Providence · Standard 52 registers 52 placeholder cards, exposes Carousel & Wampum back for parlor play, and keeps deck hidden in development', async () => {
+test('Providence · Euchre 24 / Standard 52 (Looff) is publicly released and builds 52 cards, exposes Carousel & Wampum back for parlor play, and includes bespoke 5-layer plates', async () => {
   const { isInDevelopmentDeck, PUBLIC_DECK_DEFINITIONS } = await import('./decks');
-  assert.equal(isInDevelopmentDeck('providence'), true);
-  assert.equal(PUBLIC_DECK_DEFINITIONS.some((d) => d.id === 'providence'), false);
+  assert.equal(isInDevelopmentDeck('providence'), false);
+  const provDef = PUBLIC_DECK_DEFINITIONS.find((d) => d.id === 'providence');
+  assert.ok(provDef);
+  assert.equal(provDef.label, 'Looff');
+  assert.equal(PUBLIC_DECK_DEFINITIONS.some((d) => d.id === 'providence'), true);
 
   const providence = createDeck('providence');
   assert.equal(providence.length, 52);

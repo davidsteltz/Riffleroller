@@ -37,8 +37,8 @@ test('getCompatibleDecksForTable filters strictly by game format and marks playa
   );
   assert.equal(euchre[0].playable, true);
   assert.equal(euchre[1].playable, true);
-  assert.equal(euchre[2].playable, false);
-  assert.equal(euchre[2].inDevelopment, true);
+  assert.equal(euchre[2].playable, true);
+  assert.equal(euchre[2].inDevelopment, false);
 
   const truco = getCompatibleDecksForTable('truco');
   assert.deepEqual(
@@ -98,7 +98,8 @@ test('getGroupedCardBacks partitions PUBLIC_CARD_BACK_LIST without leaking priva
 test('resolveDeckForTable safely enforces compatibility and released status', () => {
   assert.equal(resolveDeckForTable('euchre', 'adirondack'), 'adirondack');
   assert.equal(resolveDeckForTable('euchre', 'standard'), 'euchre');
-  assert.equal(resolveDeckForTable('euchre', 'providence'), 'euchre');
+  assert.equal(resolveDeckForTable('euchre', 'providence'), 'providence');
+  assert.equal(resolveDeckForTable('euchre', 'cimarron'), 'euchre');
   assert.equal(resolveDeckForTable('truco', 'tarija'), 'tarija');
   assert.equal(resolveDeckForTable('truco', 'la-tigra'), 'spanish');
   assert.equal(resolveDeckForTable('truco', 'tarot'), 'spanish');

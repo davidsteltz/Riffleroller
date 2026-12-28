@@ -8,6 +8,7 @@ import { CARD_BACKS, DECK_DEFAULT_CARD_BACKS, type CardBackId } from '../engine/
 import { useOfflineParlor } from '../engine/offlineParlor';
 import { OfflineFallbackPlate } from './OfflineFallbackPlate';
 import { BautaMajorPlate, findBautaPlateForPlayingCard } from './BautaCardTemplate';
+import { LooffCardPlate, getLooffRasterPlate } from './LooffCardPlate';
 import {
   TAROT_78_CARD_FORMAT,
   getTarotSealTokens,
@@ -3886,6 +3887,7 @@ export const CardFacePlate: React.FC<{
   const isWonderland = card.deckType === 'wonderland';
   const isJoker = Boolean(card.isJoker);
   const bautaSpec = isVenetia && !isJoker ? findBautaPlateForPlayingCard(card) : undefined;
+  const looffPlateSrc = getLooffRasterPlate(card);
 
   const spanishBreaks =
     card.suit === 'Oros' ? 0 : card.suit === 'Copas' ? 1 : card.suit === 'Espadas' ? 2 : 3;
@@ -4030,6 +4032,12 @@ export const CardFacePlate: React.FC<{
             <BautaMajorPlate spec={bautaSpec} showLetterpress />
           </div>
         </Tarot78CardShell>
+      ) : card.deckType === 'providence' ? (
+        <LooffCardPlate
+          card={card}
+          plateSrc={looffPlateSrc}
+          jumboIndex={jumboIndex}
+        />
       ) : isTarot78Shell ? (
         <Tarot78CardShell deckType={card.deckType}>
           <div className="flex h-full w-full flex-col justify-between px-[7px] @[200px]:px-[9px]">
