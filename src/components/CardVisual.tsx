@@ -7,6 +7,7 @@ import { EmbossedBrailleMargin } from './EmbossedBrailleMark';
 import { CARD_BACKS, DECK_DEFAULT_CARD_BACKS, type CardBackId } from '../engine/cardBacks';
 import { useOfflineParlor } from '../engine/offlineParlor';
 import { OfflineFallbackPlate } from './OfflineFallbackPlate';
+import { BautaMajorPlate, findBautaPlateForPlayingCard } from './BautaCardTemplate';
 import {
   ASTRAL_CARD_BACK,
   CARD_BACK_ART_META,
@@ -2001,7 +2002,7 @@ const DECK_JOKER_PLATES: Record<DeckType, Record<'grand' | 'harlequin', JokerPla
       flourishStroke: '#3B645A',
       bgColor: '#DFCEB0',
       imgClass: 'h-full w-full object-contain scale-[1.02] mix-blend-multiply select-none pointer-events-none',
-      deckSubtitle: 'THE UNMASKED PROMPTER · PLACEHOLDER',
+      deckSubtitle: 'THE UNMASKED PROMPTER',
     },
     harlequin: {
       src: jokerHarlequinArt,
@@ -2011,7 +2012,7 @@ const DECK_JOKER_PLATES: Record<DeckType, Record<'grand' | 'harlequin', JokerPla
       bgColor: '#141717',
       imgClass:
         'h-full w-full object-cover scale-[1.07] [clip-path:inset(1.8%_2%_1.8%_2%_round_3px)] select-none pointer-events-none',
-      deckSubtitle: 'THE CANAL COURIER · PLACEHOLDER',
+      deckSubtitle: 'THE CANAL COURIER',
     },
   },
   providence: {
@@ -3668,6 +3669,7 @@ export const CardFacePlate: React.FC<{
   const { ink: suitInkHex, border: suitBorder } = getSuitHex(card);
   const isTarot = card.deckType === 'tarot';
   const isThoth = card.deckType === 'thoth';
+  const isVenetia = card.deckType === 'venetia';
   const isSpanish = card.deckType === 'spanish';
   const isEuchre = card.deckType === 'euchre';
   const isAdirondack = card.deckType === 'adirondack';
@@ -3676,6 +3678,7 @@ export const CardFacePlate: React.FC<{
   const isLaTigra = card.deckType === 'la-tigra';
   const isWonderland = card.deckType === 'wonderland';
   const isJoker = Boolean(card.isJoker);
+  const bautaSpec = isVenetia && !isJoker ? findBautaPlateForPlayingCard(card) : undefined;
 
   const spanishBreaks =
     card.suit === 'Oros' ? 0 : card.suit === 'Copas' ? 1 : card.suit === 'Espadas' ? 2 : 3;
@@ -3696,7 +3699,7 @@ export const CardFacePlate: React.FC<{
       ? 'KING'
       : null;
 
-  const pipCoords = !isTarot && !isThoth && !isSpanish && !isJoker ? PIP_LAYOUTS[card.numericValue] : undefined;
+  const pipCoords = !isTarot && !isThoth && !isVenetia && !isSpanish && !isJoker ? PIP_LAYOUTS[card.numericValue] : undefined;
   const adkPipCoords = isAdirondack && !isJoker ? ADK_PIP_LAYOUTS[card.numericValue] ?? pipCoords : undefined;
 
   const euchreInkClass =
@@ -3800,6 +3803,11 @@ export const CardFacePlate: React.FC<{
         isAdirondack ? 'bg-[#F5EFE0]' : 'bg-[#F6EFE0]'
       } shadow-[0_12px_28px_rgba(0,0,0,0.46)] ${className}`}
     >
+      {bautaSpec ? (
+        <div className={card.reversed ? 'relative h-full w-full rotate-180' : 'relative h-full w-full'}>
+          <BautaMajorPlate spec={bautaSpec} showLetterpress />
+        </div>
+      ) : (
       <div className="flex h-full w-full flex-col justify-between p-[7px] @[200px]:p-[9px]">
         {isJoker ? (
           <JokerCardFace card={card} />
@@ -4569,6 +4577,7 @@ export const CardFacePlate: React.FC<{
           </div>
         )}
       </div>
+      )}
       {/* Optional blind-embossed letterpress visual Braille in outer warm-ivory bottom-left margin (strictly aria-hidden) */}
       <EmbossedBrailleMargin
         card={card}

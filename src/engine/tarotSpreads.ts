@@ -1,4 +1,4 @@
-import type { DeckType } from './decks';
+import { isTarotDeck, type DeckType } from './decks';
 
 export type PatternSpreadId =
   | 'three-card'
@@ -354,7 +354,7 @@ export function getDefaultLabelsForSpread(
   deckType: DeckType = 'tarot'
 ): string[] {
   const def = TAROT_SPREADS[spreadId];
-  if (spreadId === 'three-card' && deckType !== 'tarot' && deckType !== 'thoth') {
+  if (spreadId === 'three-card' && !isTarotDeck(deckType)) {
     return ['Card I', 'Card II', 'Card III'];
   }
   return def.slots.map((s) => s.defaultLabel);

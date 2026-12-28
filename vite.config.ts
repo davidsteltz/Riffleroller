@@ -32,6 +32,7 @@ const DECK_LABELS: Record<string, DeckLabelMeta> = {
   adirondack: {label: 'Barkeater', subtitle: 'Euchre 24 · Signature Edition'},
   tarot: {label: 'Virgil', subtitle: 'Tarot 78 · House Edition'},
   thoth: {label: 'Ferriss', subtitle: 'Tarot 78 · Signature Edition'},
+  venetia: {label: 'Bauta', subtitle: 'Tarot 78 · Signature Edition'},
 };
 
 function stripExt(name: string): string {

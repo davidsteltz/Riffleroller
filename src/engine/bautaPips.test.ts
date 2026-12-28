@@ -11,6 +11,8 @@ import {
   BAUTA_PIP_SUITS,
   getPipCoordinates,
 } from './bautaPips';
+import { createDeck, isTarotDeck } from './decks';
+import { getTarotCardReading } from './tarotMeanings';
 
 test('BAUTA_PIP_PLATES generates exactly 36 Minor Arcana pip cards (2–10 across 4 suits)', () => {
   assert.equal(BAUTA_PIP_PLATES.length, 36);
@@ -175,4 +177,25 @@ test('All 42 illustrated Bauta artwork files exist, are distinct, and form a com
     42,
     'All 42 illustrated Bauta artwork plates must be byte-distinct (no duplicate MD5 hashes)'
   );
+});
+
+test('createDeck("venetia") builds all 78 Bauta cards matching plate IDs and Tarot readings', () => {
+  assert.equal(isTarotDeck('venetia'), true);
+  const deck = createDeck('venetia', 0);
+  assert.equal(deck.length, 78);
+  assert.equal(new Set(deck.map((c) => c.id)).size, 78);
+
+  const deckWithJokers = createDeck('venetia', 2);
+  assert.equal(deckWithJokers.length, 80);
+  assert.equal(deckWithJokers.filter((c) => c.isJoker).length, 2);
+
+  for (const pip of BAUTA_PIP_PLATES) {
+    assert.ok(deck.some((c) => c.id === pip.id), `Expected pip ID ${pip.id} in createDeck('venetia')`);
+  }
+
+  for (const card of deck) {
+    const reading = getTarotCardReading(card);
+    assert.ok(reading, `Expected Tarot reading for ${card.id}`);
+    assert.ok(reading.meaning.length > 0);
+  }
 });

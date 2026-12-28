@@ -44,6 +44,7 @@ import bautaKingPentaclesArt from '../assets/images/bauta_king_pentacles_coins_1
 import { useOfflineParlor } from '../engine/offlineParlor';
 import { OfflineFallbackPlate } from './OfflineFallbackPlate';
 import { BAUTA_PIP_PLATES, type BautaPipSpec } from '../engine/bautaPips';
+import type { PlayingCard } from '../engine/decks';
 import { BautaPipComposition } from './BautaPipPlates';
 
 export interface BautaAnchorCardSpec {
@@ -609,6 +610,39 @@ export const BAUTA_ALL_PLATES: ReadonlyArray<BautaAnchorCardSpec> = [
 
 /** Backwards-compatible export for Batch 1 callers */
 export const BAUTA_ANCHOR_MAJORS = BAUTA_MAJOR_PLATES;
+
+const BAUTA_PLATE_BY_ID = new Map<string, BautaAnchorCardSpec>(
+  BAUTA_ALL_PLATES.map((plate) => [plate.id, plate])
+);
+
+export function findBautaPlateForPlayingCard(card: PlayingCard): BautaAnchorCardSpec | undefined {
+  if (card.deckType !== 'venetia' || card.isJoker) return undefined;
+  const direct = BAUTA_PLATE_BY_ID.get(card.id);
+  if (direct) return direct;
+
+  if (card.isMajorArcana) {
+    return BAUTA_PLATE_BY_ID.get(`bauta-major-${card.numericValue}`);
+  }
+  const suitSlug = card.suit.toLowerCase();
+  if (card.numericValue === 1) {
+    return BAUTA_PLATE_BY_ID.get(`bauta-ace-${suitSlug}`);
+  }
+  if (card.numericValue >= 11 && card.numericValue <= 14) {
+    const courtSlug =
+      card.numericValue === 11
+        ? 'page'
+        : card.numericValue === 12
+          ? 'knight'
+          : card.numericValue === 13
+            ? 'queen'
+            : 'king';
+    return BAUTA_PLATE_BY_ID.get(`bauta-${courtSlug}-${suitSlug}`);
+  }
+  if (card.numericValue >= 2 && card.numericValue <= 10) {
+    return BAUTA_PLATE_BY_ID.get(`bauta-${suitSlug}-${card.numericValue}`);
+  }
+  return undefined;
+}
 
 const cleanPlateCache = new Map<string, string>();
 const cleanPlatePending = new Map<string, Promise<string>>();

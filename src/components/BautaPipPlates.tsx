@@ -1503,3 +1503,71 @@ export const BautaPipComposition: React.FC<BautaPipPlateProps> = ({
     </svg>
   );
 };
+
+/**
+ * Standalone 15th-century Venetian suit glyph with scoped metallic/pigment gradient defs
+ * for Gallery suit headers and Wing IV Macro Emblem cards.
+ */
+export const BautaSuitGlyph: React.FC<{ suit: BautaPipSuit; className?: string }> = ({
+  suit,
+  className = 'h-5 w-5',
+}) => {
+  const uid = useId().replace(/:/g, '');
+  const idPrefix = `bauta-glyph-${uid}`;
+  return (
+    <svg
+      viewBox="-28 -28 56 56"
+      aria-hidden="true"
+      className={className}
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <defs>
+        <radialGradient id={`${idPrefix}-gold-radial`} cx="38%" cy="34%" r="68%">
+          <stop offset="0%" stopColor="#F4E3B0" />
+          <stop offset="38%" stopColor="#D6B56A" />
+          <stop offset="76%" stopColor="#A9823A" />
+          <stop offset="100%" stopColor="#6D4E1D" />
+        </radialGradient>
+        <linearGradient id={`${idPrefix}-gold-leaf`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#F1DFA8" />
+          <stop offset="58%" stopColor="#CFA95D" />
+          <stop offset="100%" stopColor="#896626" />
+        </linearGradient>
+        <radialGradient id={`${idPrefix}-verdigris-body`} cx="36%" cy="30%" r="70%">
+          <stop offset="0%" stopColor="#77A396" />
+          <stop offset="44%" stopColor="#416F63" />
+          <stop offset="82%" stopColor="#25473E" />
+          <stop offset="100%" stopColor="#162D27" />
+        </radialGradient>
+        <linearGradient id={`${idPrefix}-verdigris-base`} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#1D3730" />
+          <stop offset="30%" stopColor="#4D7C6F" />
+          <stop offset="70%" stopColor="#325B50" />
+          <stop offset="100%" stopColor="#162B25" />
+        </linearGradient>
+        <linearGradient id={`${idPrefix}-steel-lit`} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#EFE8D7" />
+          <stop offset="65%" stopColor="#D4CFC1" />
+          <stop offset="100%" stopColor="#B8B7AE" />
+        </linearGradient>
+        <linearGradient id={`${idPrefix}-steel-blade`} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#A5B4B6" />
+          <stop offset="52%" stopColor="#6E8285" />
+          <stop offset="100%" stopColor="#415154" />
+        </linearGradient>
+        <linearGradient id={`${idPrefix}-wand-wood`} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#39210E" />
+          <stop offset="32%" stopColor="#83572F" />
+          <stop offset="68%" stopColor="#5A371A" />
+          <stop offset="100%" stopColor="#281508" />
+        </linearGradient>
+        <linearGradient id={`${idPrefix}-olive-leaf`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#7D9160" />
+          <stop offset="58%" stopColor="#4B6033" />
+          <stop offset="100%" stopColor="#2B391C" />
+        </linearGradient>
+      </defs>
+      <BautaMiniSuitGlyph suit={suit} idPrefix={idPrefix} />
+    </svg>
+  );
+};

@@ -828,8 +828,8 @@ export default function App() {
           navigateToTable('euchre');
         } else if (subMode === 'truco') {
           navigateToTable('truco');
-        } else if (subMode === 'tarot' || subMode === 'thoth') {
-          const targetDeck = subMode === 'thoth' ? 'thoth' : 'tarot';
+        } else if (subMode === 'tarot' || subMode === 'thoth' || subMode === 'venetia') {
+          const targetDeck = subMode;
           try {
             const current = loadCardSession();
             saveCardSession({

@@ -3,7 +3,6 @@ export type DeckType = 'standard' | 'adirondack' | 'thousand-islands' | 'tarija'
 export const IN_DEVELOPMENT_DECK_IDS: ReadonlySet<DeckType> = new Set<DeckType>([
   'la-tigra',
   'edo',
-  'venetia',
   'providence',
   'cimarron',
   'masorah',
@@ -24,7 +23,7 @@ export function resolvePublicDeckType(deckType: DeckType): DeckType {
 }
 
 export function isTarotDeck(deckType: DeckType): boolean {
-  return deckType === 'tarot' || deckType === 'thoth';
+  return deckType === 'tarot' || deckType === 'thoth' || deckType === 'venetia';
 }
 
 export function isBarajaDeck(deckType: DeckType): boolean {
@@ -911,21 +910,48 @@ export function createDeck(deckType: DeckType, jokerCount = 0): PlayingCard[] {
 
   if (deckType === 'venetia') {
     const cards: PlayingCard[] = [];
-    for (const suit of STANDARD_SUITS) {
-      const isRedSuit = suit.name === 'Hearts' || suit.name === 'Diamonds';
-      for (const rank of STANDARD_RANKS) {
+    MAJOR_ARCANA.forEach((arc, index) => {
+      cards.push({
+        id: `bauta-major-${index}`,
+        deckType: 'venetia',
+        name: arc.name,
+        shortRank: arc.numeral,
+        suit: 'Major Arcana',
+        suitSymbol: '✧',
+        colorTone: 'gold',
+        numericValue: index,
+        isMajorArcana: true,
+        arcanaNumeral: arc.numeral,
+        uprightMeaning: arc.upright,
+        reversedMeaning: arc.reversed,
+        reversed: false,
+      });
+    });
+
+    for (const suit of TAROT_MINOR_SUITS) {
+      for (const rank of TAROT_MINOR_RANKS) {
+        const suitSlug = suit.name.toLowerCase();
+        const id =
+          rank.short === 'A'
+            ? `bauta-ace-${suitSlug}`
+            : rank.value >= 11
+              ? `bauta-${rank.label.toLowerCase()}-${suitSlug}`
+              : `bauta-${suitSlug}-${rank.value}`;
         cards.push({
-          id: `ven-${suit.name.toLowerCase()}-${rank.short.toLowerCase()}`,
+          id,
           deckType: 'venetia',
           name: `${rank.label} of ${suit.name}`,
           shortRank: rank.short,
           suit: suit.name,
           suitSymbol: suit.symbol,
-          colorTone: isRedSuit ? 'crimson' : 'dark',
+          colorTone: suit.tone,
           numericValue: rank.value,
+          isMajorArcana: false,
+          reversed: false,
         });
       }
     }
+
     return withJokers(cards);
   }
 

@@ -1866,5 +1866,58 @@
         "bytes": 1103522
       }
     ]
+  },
+  "venetia": {
+    "shared": [
+      {
+        "sourceFile": "venetia_card_back.svg",
+        "bytes": 465484
+      }
+    ],
+    "tableLod": [],
+    "hero": [
+      { "sourceFile": "bauta_major_00_fool_1798390491637.jpg", "bytes": 884270 },
+      { "sourceFile": "bauta_major_01_magician_1798390494775.jpg", "bytes": 951649 },
+      { "sourceFile": "bauta_major_02_priestess_1798390496175.jpg", "bytes": 1006947 },
+      { "sourceFile": "bauta_major_03_empress_1798392539003.jpg", "bytes": 959827 },
+      { "sourceFile": "bauta_major_04_emperor_1798392538829.jpg", "bytes": 995420 },
+      { "sourceFile": "bauta_major_05_hierophant_1798392540029.jpg", "bytes": 935615 },
+      { "sourceFile": "bauta_major_06_lovers_1798392544776.jpg", "bytes": 989889 },
+      { "sourceFile": "bauta_major_07_chariot_1798392543809.jpg", "bytes": 983114 },
+      { "sourceFile": "bauta_major_08_strength_1798392545102.jpg", "bytes": 1007820 },
+      { "sourceFile": "bauta_major_09_hermit_1798390494400.jpg", "bytes": 993553 },
+      { "sourceFile": "bauta_major_10_wheel_1798406021724.jpg", "bytes": 1067885 },
+      { "sourceFile": "bauta_major_11_justice_1798406022000.jpg", "bytes": 1065459 },
+      { "sourceFile": "bauta_major_12_hanged_man_1798406022675.jpg", "bytes": 988392 },
+      { "sourceFile": "bauta_major_13_death_clean_1798406077339.jpg", "bytes": 1069456 },
+      { "sourceFile": "bauta_temperance_polish_1798408611969.jpg", "bytes": 1159448 },
+      { "sourceFile": "bauta_major_15_devil_1798406024726.jpg", "bytes": 1060306 },
+      { "sourceFile": "bauta_major_16_tower_1798406602460.jpg", "bytes": 1164633 },
+      { "sourceFile": "bauta_major_17_star_1798406605400.jpg", "bytes": 1176863 },
+      { "sourceFile": "bauta_major_18_moon_1798406604514.jpg", "bytes": 1116846 },
+      { "sourceFile": "bauta_major_19_sun_1798406606962.jpg", "bytes": 1192701 },
+      { "sourceFile": "bauta_major_20_judgement_1798406608410.jpg", "bytes": 1188995 },
+      { "sourceFile": "bauta_world_card_1798408597846.jpg", "bytes": 1209761 },
+      { "sourceFile": "bauta_ace_wands_clean_1798409023028.jpg", "bytes": 953573 },
+      { "sourceFile": "bauta_ace_cups_1798409055730.jpg", "bytes": 1037023 },
+      { "sourceFile": "bauta_ace_swords_1798409073468.jpg", "bytes": 978924 },
+      { "sourceFile": "bauta_ace_pentacles_1798409093248.jpg", "bytes": 1130475 },
+      { "sourceFile": "bauta_page_wands_1798410048482.jpg", "bytes": 1003458 },
+      { "sourceFile": "bauta_page_cups_1798410064368.jpg", "bytes": 1074213 },
+      { "sourceFile": "bauta_page_swords_1798410079586.jpg", "bytes": 1083616 },
+      { "sourceFile": "bauta_page_pentacles_clean_1798410109633.jpg", "bytes": 1216040 },
+      { "sourceFile": "bauta_knight_wands_1798412178655.jpg", "bytes": 1432896 },
+      { "sourceFile": "bauta_knight_cups_1798412160029.jpg", "bytes": 1488429 },
+      { "sourceFile": "bauta_knight_swords_1798412170371.jpg", "bytes": 1539547 },
+      { "sourceFile": "bauta_knight_pentacles_1798412173889.jpg", "bytes": 1514994 },
+      { "sourceFile": "bauta_queen_wands_1798412184414.jpg", "bytes": 1477621 },
+      { "sourceFile": "bauta_queen_cups_1798412187471.jpg", "bytes": 1370210 },
+      { "sourceFile": "bauta_queen_swords_1798412189768.jpg", "bytes": 1441287 },
+      { "sourceFile": "bauta_queen_pentacles_1798412192412.jpg", "bytes": 1737456 },
+      { "sourceFile": "bauta_king_wands_6f2043a5.jpeg", "bytes": 3994075 },
+      { "sourceFile": "bauta_king_cups_531eba7f.jpeg", "bytes": 3761516 },
+      { "sourceFile": "bauta_king_swords_b5611f3c.jpeg", "bytes": 3868550 },
+      { "sourceFile": "bauta_king_pentacles_coins_1798468516652.jpg", "bytes": 1387271 }
+    ]
   }
 }

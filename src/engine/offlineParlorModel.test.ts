@@ -132,15 +132,15 @@ test('computeOfflineStatus reflects opt-in, download, update-available, and read
 test('scope change detection, deck readiness, and preference normalization', () => {
   const normalized = normalizeOfflinePreferences({
     optedIn: true,
-    selectedDecks: ['standard', 'venetia', 'standard', 'thoth'],
+    selectedDecks: ['standard', 'edo', 'venetia', 'standard', 'thoth'],
     tier: 'full-folio',
     savedVersion: 'v1',
     savedDecks: ['standard'],
     savedTier: 'table-ready',
   });
 
-  // Unreleased preview decks (venetia) and duplicates are filtered cleanly
-  assert.deepEqual(normalized.selectedDecks, ['standard', 'thoth']);
+  // Unreleased preview decks (edo) and duplicates are filtered cleanly while released decks (venetia) remain
+  assert.deepEqual(normalized.selectedDecks, ['standard', 'venetia', 'thoth']);
   assert.equal(normalized.tier, 'full-folio');
   assert.equal(hasPendingScopeChanges(normalized), true);
   assert.equal(isDeckReadyOffline(normalized, 'standard'), true);

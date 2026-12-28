@@ -12,6 +12,7 @@ test('Thoth 78 deck follows Hermetic structure, courts, pip titles, and unique I
   assert.equal(new Set(thoth.map((c) => c.id)).size, 78);
   assert.equal(isTarotDeck('thoth'), true);
   assert.equal(isTarotDeck('tarot'), true);
+  assert.equal(isTarotDeck('venetia'), true);
   assert.equal(isTarotDeck('standard'), false);
 
   const majors = thoth.filter((c) => c.isMajorArcana);

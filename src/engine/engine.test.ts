@@ -853,17 +853,21 @@ test('Edo · Standard 52 registers 52 placeholder cards, exposes Urushi back for
   assert.ok(getBackLore('edo'));
 });
 
-test('Venetia · Standard 52 registers 52 placeholder cards, exposes Lagoon & Mirror back for parlor play, and keeps deck hidden in development', async () => {
-  const { isInDevelopmentDeck, PUBLIC_DECK_DEFINITIONS } = await import('./decks');
-  assert.equal(isInDevelopmentDeck('venetia'), true);
-  assert.equal(PUBLIC_DECK_DEFINITIONS.some((d) => d.id === 'venetia'), false);
+test('Venetia · Tarot 78 (Bauta) registers 78 Tarot cards, exposes Lagoon & Mirror back, and is live in public catalogs', async () => {
+  const { isInDevelopmentDeck, isTarotDeck, PUBLIC_DECK_DEFINITIONS } = await import('./decks');
+  assert.equal(isInDevelopmentDeck('venetia'), false);
+  assert.equal(isTarotDeck('venetia'), true);
+  assert.equal(PUBLIC_DECK_DEFINITIONS.some((d) => d.id === 'venetia'), true);
 
   const venetia = createDeck('venetia');
-  assert.equal(venetia.length, 52);
-  assert.equal(new Set(venetia.map((c) => c.id)).size, 52);
+  assert.equal(venetia.length, 78);
+  assert.equal(new Set(venetia.map((c) => c.id)).size, 78);
   assert.ok(venetia.every((c) => c.deckType === 'venetia'));
-  assert.ok(venetia.filter((c) => c.suit === 'Hearts' || c.suit === 'Diamonds').every((c) => c.colorTone === 'crimson'));
-  assert.ok(venetia.filter((c) => c.suit === 'Spades' || c.suit === 'Clubs').every((c) => c.colorTone === 'dark'));
+  assert.equal(venetia.filter((c) => c.isMajorArcana).length, 22);
+  assert.equal(venetia.filter((c) => !c.isMajorArcana).length, 56);
+  assert.ok(venetia.some((c) => c.id === 'bauta-major-2'));
+  assert.ok(venetia.some((c) => c.id === 'bauta-king-pentacles'));
+  assert.ok(venetia.some((c) => c.id === 'bauta-swords-7'));
 
   const { DECK_DEFAULT_CARD_BACKS, isValidCardBackId, PUBLIC_CARD_BACK_LIST, resolvePublicCardBackId } = await import('./cardBacks');
   assert.equal(DECK_DEFAULT_CARD_BACKS.venetia, 'venetia');
@@ -871,9 +875,11 @@ test('Venetia · Standard 52 registers 52 placeholder cards, exposes Lagoon & Mi
   assert.equal(PUBLIC_CARD_BACK_LIST.some((b) => b.id === 'venetia'), true);
   assert.equal(resolvePublicCardBackId('venetia'), 'venetia');
 
-  const { DECK_LORE_META, getBackLore } = await import('../data/lore');
+  const { DECK_LORE_META, getBackLore, getCardLore } = await import('../data/lore');
   assert.ok(DECK_LORE_META.venetia);
   assert.ok(getBackLore('venetia'));
+  assert.ok(getCardLore('bauta-major-0'));
+  assert.ok(getCardLore('bauta-king-wands'));
 });
 
 test('Providence · Standard 52 registers 52 placeholder cards, exposes Wampum & Cupola back for parlor play, and keeps deck hidden in development', async () => {

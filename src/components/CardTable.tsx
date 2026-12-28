@@ -506,11 +506,11 @@ export const CardTable: React.FC<CardTableProps> = ({
   // Sync deck stock acoustic patina whenever deck edition changes
   useEffect(() => {
     soundEngine.setDeckStock(
-      deckType === 'tarot' || deckType === 'thoth'
+      deckType === 'tarot' || deckType === 'thoth' || deckType === 'venetia'
         ? 'tarot'
         : deckType === 'euchre' || deckType === 'adirondack'
           ? 'euchre'
-          : deckType === 'spanish'
+          : deckType === 'spanish' || deckType === 'tarija'
             ? 'spanish'
             : 'standard'
     );
@@ -2629,7 +2629,7 @@ export const CardTable: React.FC<CardTableProps> = ({
                 {deckDef.contextSubtitle}
               </p>
               <p className="mt-1 text-xs text-[#DCE6E0]">{deckDef.subtitle}</p>
-              {(deckType === 'standard' || deckType === 'wonderland' || deckType === 'thousand-islands' || deckType === 'la-tigra' || deckType === 'edo' || deckType === 'venetia' || deckType === 'providence' || deckType === 'cimarron' || deckType === 'masorah' || deckType === 'observatory-52' || deckType === 'grimm' || deckType === 'encore') && onOpenGolf && (
+              {(deckType === 'standard' || deckType === 'wonderland' || deckType === 'thousand-islands' || deckType === 'la-tigra' || deckType === 'edo' || deckType === 'providence' || deckType === 'cimarron' || deckType === 'masorah' || deckType === 'observatory-52' || deckType === 'grimm' || deckType === 'encore') && onOpenGolf && (
                 <button
                   type="button"
                   onClick={onOpenGolf}

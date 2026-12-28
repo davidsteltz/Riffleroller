@@ -34,6 +34,7 @@ import {
 } from './CardVisual';
 import { LUNAR_MAJOR_INDICES, TarotSuitEmblem } from './TarotArt';
 import { ThothSuitGlyph } from './ThothArt';
+import { BautaSuitGlyph } from './BautaPipPlates';
 import { BidiName } from './BidiName';
 import { DeckFullLabel, DeckPersonaName } from './DeckTitle';
 import {
@@ -107,7 +108,7 @@ type ExhibitionItem =
 
 type GalleryWingId = 'lobby' | 'backs' | 'playing' | 'tarot' | 'curations';
 type PlayingDeckRoomId = 'standard' | 'adirondack' | 'thousand-islands' | 'tarija' | 'la-tigra' | 'wonderland' | 'euchre' | 'spanish';
-type TarotDeckRoomId = 'tarot' | 'thoth';
+type TarotDeckRoomId = 'tarot' | 'thoth' | 'venetia';
 type CurationRoomId = 'walks' | 'ledger' | 'emblems';
 
 const GALLERY_WINGS: ReadonlyArray<{
@@ -165,6 +166,7 @@ const TAROT_DECK_ROOMS: ReadonlyArray<{
 }> = [
   buildGalleryDeckRoom('tarot', 'Solar & Lunar Woodblock'),
   buildGalleryDeckRoom('thoth', 'Brass Meridian Drafting'),
+  buildGalleryDeckRoom('venetia', '15th-Century Tarocchi'),
 ];
 
 const CURATION_ROOMS: ReadonlyArray<{
@@ -447,7 +449,6 @@ const IN_DEVELOPMENT_TEASER_BACK_ORDER: ReadonlyArray<CardBackId> = [
   // Euchre 24: Signature Edition
   'providence',
   // Tarot 78: Signature Editions
-  'venetia',
   'grimm',
   'masorah',
 ];
@@ -791,6 +792,38 @@ const ALL_EMBLEM_SPECIMENS: Array<{
     detail: 'Milled plum & ziggurat coin',
     render: (cls) => <ThothSuitGlyph suit="Disks" className={cls} />,
   },
+  {
+    deckType: 'venetia',
+    group: 'Bauta · Tarot 78',
+    suit: 'Wands',
+    label: 'Wands',
+    detail: 'Turned walnut & olive laurel baton',
+    render: (cls) => <BautaSuitGlyph suit="Wands" className={cls} />,
+  },
+  {
+    deckType: 'venetia',
+    group: 'Bauta · Tarot 78',
+    suit: 'Cups',
+    label: 'Cups',
+    detail: 'Verdigris & gilt-rim Venetian chalice',
+    render: (cls) => <BautaSuitGlyph suit="Cups" className={cls} />,
+  },
+  {
+    deckType: 'venetia',
+    group: 'Bauta · Tarot 78',
+    suit: 'Swords',
+    label: 'Swords',
+    detail: 'Curved Italian steel & oxblood grip',
+    render: (cls) => <BautaSuitGlyph suit="Swords" className={cls} />,
+  },
+  {
+    deckType: 'venetia',
+    group: 'Bauta · Tarot 78',
+    suit: 'Pentacles',
+    label: 'Pentacles',
+    detail: 'Compass-star Venetian ducat',
+    render: (cls) => <BautaSuitGlyph suit="Pentacles" className={cls} />,
+  },
 ];
 
 const EMBLEM_SPECIMENS = ALL_EMBLEM_SPECIMENS.filter(
@@ -1091,6 +1124,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
   const [showAllSpanish, setShowAllSpanish] = useState(false);
   const [showAllTarotMinor, setShowAllTarotMinor] = useState(false);
   const [showAllThothMinor, setShowAllThothMinor] = useState(false);
+  const [showAllVenetiaMinor, setShowAllVenetiaMinor] = useState(false);
   const [activeItem, setActiveItem] = useState<ExhibitionItem | null>(null);
   const [customSequence, setCustomSequence] = useState<ExhibitionItem[] | null>(null);
   const [lightboxFlipped, setLightboxFlipped] = useState(false);
@@ -1109,6 +1143,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
     const spanish = createDeck('spanish', 0);
     const tarot = createDeck('tarot', 0);
     const thoth = createDeck('thoth', 0);
+    const venetia = createDeck('venetia', 0);
 
     const findStd = (suit: string, shortRank: string) =>
       standard.find((c) => c.suit === suit && c.shortRank === shortRank)!;
@@ -1286,6 +1321,18 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         index: 2,
         caption: 'Meridian · Tarot 78 · The Meridian Jester',
         note: 'A constructivist architectural harlequin built solely of diamond lozenges and chevrons, crowned by a radial sunburst ruff with a gleaming brass dot for an eye.',
+      },
+      {
+        deckType: 'venetia',
+        index: 1,
+        caption: 'Bauta · Tarot 78 · The Unmasked Prompter',
+        note: 'Venetian lagoon theater prompter holding a gilded domino bauta mask beside arched terracotta brickwork and oxblood stage drapery.',
+      },
+      {
+        deckType: 'venetia',
+        index: 2,
+        caption: 'Bauta · Tarot 78 · The Canal Courier',
+        note: 'Verona-marble and verdigris harlequin carrying wax-sealed folded broadsides beneath Murano lantern light along the water steps.',
       },
     ];
     const jokerSpecs = allJokerSpecs.filter(
@@ -1992,8 +2039,68 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         })),
     }));
 
+    const venetiaMajors: ExhibitionItem[] = venetia
+      .filter((c) => c.isMajorArcana)
+      .map((card) => ({
+        kind: 'card',
+        id: card.id,
+        card,
+        sectionLabel: 'Bauta · Tarot 78 · Major Arcana',
+        caption: `${card.arcanaNumeral} · ${card.name}`,
+        note: `15th-century Venetian Renaissance tarocchi intaglio plate for ${card.arcanaNumeral} — ${card.name}, set in the locked Florentine double-gilt cartouche and bottom ribbon frame.`,
+        ...withLore(card),
+      }));
+
+    const venetiaSuits = ['Wands', 'Cups', 'Swords', 'Pentacles'] as const;
+    const venetiaCourtsBySuit = venetiaSuits.map((suit) => ({
+      suit,
+      items: venetia
+        .filter((c) => !c.isMajorArcana && c.suit === suit && c.numericValue >= 11)
+        .map((card): ExhibitionItem => ({
+          kind: 'card',
+          id: card.id,
+          card,
+          sectionLabel: `Bauta · Tarot 78 · ${suit} Court`,
+          caption: `${suit} Court`,
+          note: `Venetian intaglio court portrait for the ${card.name}, uniting oxblood silk drapery, Verdigris pigment, and warm laid-parchment relief.`,
+          ...withLore(card),
+        })),
+    }));
+
+    const venetiaAces: ExhibitionItem[] = venetiaSuits.map((suit) => {
+      const card = venetia.find((c) => c.suit === suit && c.shortRank === 'A')!;
+      return {
+        kind: 'card',
+        id: card.id,
+        card,
+        sectionLabel: 'Bauta · Tarot 78 · Minor Aces',
+        caption: 'Renaissance intaglio Ace',
+        note: `Bespoke 15th-century Venetian engraved Ace of ${suit} rendered in iron-gall ink, antique gold leaf, and warm parchment plate borders.`,
+        ...withLore(card),
+      };
+    });
+
+    const venetiaMinorPipsBySuit = venetiaSuits.map((suit) => ({
+      suit,
+      items: venetia
+        .filter((c) => !c.isMajorArcana && c.suit === suit && c.numericValue <= 10)
+        .map((card): ExhibitionItem => ({
+          kind: 'card',
+          id: card.id,
+          card,
+          sectionLabel: `Bauta · Tarot 78 · ${suit}`,
+          caption: `Minor Arcana · ${suit}`,
+          note:
+            card.numericValue === 1
+              ? `Engraved Ace of ${suit} from the Bauta Venetian tarocchi press.`
+              : `Symmetrical 15th-century tarocchi ${suit} pip plate with antique gold leaf, laid-paper hatching, and matching corner indices.`,
+          ...withLore(card),
+        })),
+    }));
+
     const tarotBack = backs.find((b) => b.kind === 'back' && b.backId === 'tarot') ?? backs[0];
     const thothBack = backs.find((b) => b.kind === 'back' && b.backId === 'thoth') ?? backs[0];
+    const venetiaBack = backs.find((b) => b.kind === 'back' && b.backId === 'venetia') ?? backs[0];
     const armillaryBack = backs.find((b) => b.kind === 'back' && b.backId === 'armillary') ?? backs[0];
     const heroFan: ExhibitionItem[] = [
       armillaryBack,
@@ -2046,6 +2153,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         spanish.length +
         tarot.length +
         thoth.length +
+        venetia.length +
         jokers.length,
       bespokeAces:
         standard.filter((c) => c.shortRank === 'A').length +
@@ -2056,7 +2164,8 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         adirondack.filter((c) => c.shortRank === 'A').length +
         spanish.filter((c) => c.numericValue === 1).length +
         tarotAces.length +
-        thothAces.length,
+        thothAces.length +
+        venetiaAces.length,
       uniqueCourts:
         frenchCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
         tarijaCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
@@ -2066,8 +2175,9 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         adirondackCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
         spanishCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
         tarotCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
-        thothCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0),
-      majorArcana: majorArcana.length + thothMajors.length,
+        thothCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
+        venetiaCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0),
+      majorArcana: majorArcana.length + thothMajors.length + venetiaMajors.length,
       backs: backs.length,
       jokers: jokers.length,
     };
@@ -2107,6 +2217,9 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
     registerCardItems(thothMajors);
     registerCardItems(thothCourtsBySuit.flatMap((g) => g.items));
     registerCardItems(thothMinorPipsBySuit.flatMap((g) => g.items));
+    registerCardItems(venetiaMajors);
+    registerCardItems(venetiaCourtsBySuit.flatMap((g) => g.items));
+    registerCardItems(venetiaMinorPipsBySuit.flatMap((g) => g.items));
 
     return {
       backs,
@@ -2150,6 +2263,11 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
       thothCourtsBySuit,
       thothAces,
       thothMinorPipsBySuit,
+      venetiaBack,
+      venetiaMajors,
+      venetiaCourtsBySuit,
+      venetiaAces,
+      venetiaMinorPipsBySuit,
     };
   }, []);
 
@@ -2214,7 +2332,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
             ? archive.tarotMinorPipsBySuit.flatMap((g) => g.items)
             : archive.tarotAces),
         ];
-      } else {
+      } else if (activeTarotDeck === 'thoth') {
         raw = [
           archive.thothBack,
           ...archive.thothMajors,
@@ -2222,6 +2340,15 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
           ...(showAllThothMinor
             ? archive.thothMinorPipsBySuit.flatMap((g) => g.items)
             : archive.thothAces),
+        ];
+      } else {
+        raw = [
+          archive.venetiaBack,
+          ...archive.venetiaMajors,
+          ...archive.venetiaCourtsBySuit.flatMap((g) => g.items),
+          ...(showAllVenetiaMinor
+            ? archive.venetiaMinorPipsBySuit.flatMap((g) => g.items)
+            : archive.venetiaAces),
         ];
       }
     } else {
@@ -2236,6 +2363,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         ...archive.spanishSpotlight,
         ...archive.majorArcana,
         ...archive.thothMajors,
+        ...archive.venetiaMajors,
       ];
     }
     const seen = new Set<string>();
@@ -2259,6 +2387,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
     showAllSpanish,
     showAllTarotMinor,
     showAllThothMinor,
+    showAllVenetiaMinor,
   ]);
 
   const sequence = customSequence ?? defaultSequence;
@@ -2308,7 +2437,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
       tarot: [
         pickCard('tarot-major-17'),
         pickCard('thoth-major-19'),
-        pickCard('tarot-major-18'),
+        pickCard('bauta-major-2'),
       ].filter((x): x is ExhibitionItem => Boolean(x)),
       curations: [
         pickCard('euc-hearts-q'),
@@ -2805,10 +2934,10 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                         Tarot Hall
                       </h3>
                       <p className="text-xs sm:text-[13.5px] leading-relaxed text-[#C4BAA8]">
-                        Two complete 78-card Arcadian woodblock and architectural meridian suites—{getDeckDefinition('tarot').label} (Arcadian) and {getDeckDefinition('thoth').label} (Meridian)—with all 44 Major Arcana plates and 32 courts.
+                        Three complete 78-card tarot editions—{getDeckDefinition('tarot').label} (Arcadian), {getDeckDefinition('thoth').label} (Meridian), and {getDeckDefinition('venetia').label} (15th-Century Venetian Tarocchi)—with 66 Major Arcana plates and 48 bespoke courts.
                       </p>
                       <p className="font-mono text-[11px] tracking-[0.04em] text-[#9E9484] tabular-nums">
-                        2 editions · 156 unique faces · 44 Major Arcana
+                        3 editions · 234 unique faces · 66 Major Arcana
                       </p>
                     </div>
                     <div
@@ -4798,6 +4927,183 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         </section>
         )}
 
+        {/* WING III · ROOM C: Bauta · Venetia, Tarot 78 */}
+        {activeWing === 'tarot' && activeTarotDeck === 'venetia' && (
+        <section className="pb-16">
+          <SectionHeader
+            id="chapter-venetia"
+            chapterNum="Wing III · Room III"
+            deckType="venetia"
+            cycleTitle={DECK_LORE_META.venetia.cycleTitle}
+            meta="22 Majors · 16 courts (Page–King) · 4 Aces · 36 Venetian pips · Lagoon & Mirror"
+            description="A complete 78-card 15th-century Italian Renaissance tarocchi deck pressed in aged iron-gall sepia ink, muted antique gold leaf, Venetian oxblood crimson, and lagoon verdigris slate—pairing 42 bespoke intaglio plates with 36 symmetrically drafted tarocchi pip plates and the Lagoon & Mirror reverse."
+          />
+
+          <div className="mt-10 border-t border-[#FAF5E8]/12 pt-7">
+            <h3 className="font-display text-lg font-medium text-[#EFE6D2]">
+              Signature Edition Card Back — Lagoon &amp; Mirror
+            </h3>
+            <div className="mt-6 flex flex-col items-start gap-6 sm:flex-row sm:items-center">
+              <div className="w-[162px] shrink-0">
+                <GalleryCardTile
+                  item={archive.venetiaBack}
+                  onInspect={(it) => openInspect(it)}
+                  plateNumber="D · BK"
+                  title={archive.venetiaBack.kind === 'back' ? archive.venetiaBack.title : ''}
+                  subtitle={<DeckFullLabel deck="venetia" tier="Signature Edition" />}
+                  inspectLabel={
+                    archive.venetiaBack.kind === 'back'
+                      ? `Inspect ${archive.venetiaBack.title} card back (${getDeckDefinition('venetia').ariaLabel})`
+                      : undefined
+                  }
+                  compact
+                />
+              </div>
+              {archive.venetiaBack.kind === 'back' && (
+                <div className="max-w-xl space-y-2">
+                  <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#CFA962]">
+                    {archive.venetiaBack.subtitle}
+                  </p>
+                  <p className="text-sm leading-relaxed text-[#C9C0B0]">
+                    {archive.venetiaBack.note}
+                  </p>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="mt-14">
+            <h3 className="font-display text-lg font-medium text-[#EFE6D2]">
+              Major Arcana (0 – XXI)
+              <span className="ml-2 font-display italic text-[14px] font-normal text-[#C8A86C]">
+                — {DECK_LORE_META.venetia.suitSubtitles['Major Arcana']}
+              </span>
+            </h3>
+            <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+              {archive.venetiaMajors.map((item) => (
+                <GalleryCardTile
+                  key={item.id}
+                  item={item}
+                  onInspect={(it) => openInspect(it)}
+                  plateNumber={item.kind === 'card' ? item.card.arcanaNumeral : undefined}
+                  title={item.kind === 'card' ? item.card.name : ''}
+                  subtitle={item.kind === 'card' ? item.card.uprightMeaning : undefined}
+                  compact
+                />
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-16 space-y-12">
+            <h3 className="font-display text-lg font-medium text-[#EFE6D2]">
+              The Venetian Court — Page, Knight, Queen &amp; King
+            </h3>
+            <div className="space-y-10">
+              {archive.venetiaCourtsBySuit.map((group) => (
+                <div
+                  key={group.suit}
+                  className="border-t border-[#FAF5E8]/12 pt-5"
+                >
+                  <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2.5">
+                      <BautaSuitGlyph suit={group.suit} className="h-5 w-5 shrink-0" />
+                      <h4 className="font-display text-base font-medium text-[#F5EFE2]">
+                        {group.suit}
+                        <span className="font-display italic text-[13px] font-normal text-[#C8A86C]">
+                          {' — '}
+                          {DECK_LORE_META.venetia.suitSubtitles[group.suit]}
+                        </span>
+                      </h4>
+                    </div>
+                    <span className="font-mono text-[11px] text-[#A9A091] shrink-0">
+                      Page · Knight · Queen · King
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-x-2 gap-y-8 sm:grid-cols-4 sm:gap-4">
+                    {group.items.map((item) => (
+                      <GalleryCardTile
+                        key={item.id}
+                        item={item}
+                        onInspect={(it) => openInspect(it)}
+                        title={item.kind === 'card' ? item.card.name.replace(` of ${group.suit}`, '') : ''}
+                        subtitle={item.kind === 'card' ? item.character : undefined}
+                        inspectLabel={
+                          item.kind === 'card'
+                            ? `Inspect ${item.card.name}${item.character ? ` — ${item.character}` : ''}`
+                            : undefined
+                        }
+                        compact
+                      />
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-16">
+            <h3 className="font-display text-lg font-medium text-[#EFE6D2]">
+              Minor Arcana Aces &amp; Venetian Pips
+            </h3>
+            <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-9 sm:grid-cols-4">
+              {archive.venetiaAces.map((item, idx) => (
+                <GalleryCardTile
+                  key={item.id}
+                  item={item}
+                  onInspect={(it) => openInspect(it)}
+                  plateNumber={`BA · A${idx + 1}`}
+                  title={item.kind === 'card' ? item.card.name : ''}
+                  subtitle="Intaglio Ace"
+                />
+              ))}
+            </div>
+
+            <div className="mt-10 border-t border-[#FAF5E8]/10 pt-7">
+              <button
+                type="button"
+                onClick={() => setShowAllVenetiaMinor((v) => !v)}
+                aria-expanded={showAllVenetiaMinor}
+                className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-[#C89B54]/45 bg-[#C89B54]/10 px-5 py-2 text-xs sm:text-sm font-medium text-[#F3D89A] hover:bg-[#C89B54]/20 transition-colors"
+              >
+                {showAllVenetiaMinor ? 'Hide Venetian Minor Pips' : 'Show All 40 Venetian Pips'}
+              </button>
+              {showAllVenetiaMinor && (
+                <div className="mt-10 space-y-12">
+                  {archive.venetiaMinorPipsBySuit.map((group) => (
+                    <div key={group.suit}>
+                      <div className="mb-5 flex items-center gap-2.5 border-b border-[#FAF5E8]/10 pb-2">
+                        <BautaSuitGlyph suit={group.suit} className="h-5 w-5" />
+                        <h4 className="font-display text-base font-medium text-[#F5EFE2]">
+                          {group.suit} (Ace – 10)
+                        </h4>
+                      </div>
+                      <div className="grid grid-cols-2 gap-x-3 gap-y-7 sm:grid-cols-5">
+                        {group.items.map((item) => (
+                          <GalleryCardTile
+                            key={`venetia-full-${item.id}`}
+                            item={item}
+                            onInspect={(it) =>
+                              openInspect(
+                                it,
+                                archive.venetiaMinorPipsBySuit.flatMap((g) => g.items)
+                              )
+                            }
+                            title={item.kind === 'card' ? item.card.name : ''}
+                            subtitle={item.kind === 'card' ? `${item.card.shortRank} · ${group.suit}` : undefined}
+                            inspectLabel={item.kind === 'card' ? `Inspect ${item.card.name} (Venetian minor grid)` : undefined}
+                            compact
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+        )}
+
         {/* WING IV · ROOM A: Curator's Walks (Cross-Edition Exhibitions) */}
         {activeWing === 'curations' && activeCurationRoom === 'walks' && (
         <section className="pb-16" data-testid="curators-walks-section">
@@ -4915,7 +5221,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
             chapterNum="Wing IV · Room III"
             title="Macro Emblem Study"
             meta={`${EMBLEM_SPECIMENS.length} engraved suit glyphs`}
-            description="Every minor icon across all six deck editions scaled up on warm rag-paper specimen plates to reveal its copperplate gradients, monochrome charcoal hatchwork, vector burin lines, geometric enamel facets, and brass highlights."
+            description="Every minor icon across our released deck editions scaled up on warm rag-paper specimen plates to reveal its copperplate gradients, monochrome charcoal hatchwork, vector burin lines, geometric enamel facets, and Renaissance gold highlights."
           />
 
           <div className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-4">
