@@ -13,23 +13,46 @@ import bautaWheelArt from '../assets/images/bauta_major_10_wheel_1798406021724.j
 import bautaJusticeArt from '../assets/images/bauta_major_11_justice_1798406022000.jpg';
 import bautaHangedManArt from '../assets/images/bauta_major_12_hanged_man_1798406022675.jpg';
 import bautaDeathArt from '../assets/images/bauta_major_13_death_clean_1798406077339.jpg';
-import bautaTemperanceArt from '../assets/images/bauta_major_14_temperance_1798406026002.jpg';
+import bautaTemperanceArt from '../assets/images/bauta_temperance_polish_1798408611969.jpg';
 import bautaDevilArt from '../assets/images/bauta_major_15_devil_1798406024726.jpg';
 import bautaTowerArt from '../assets/images/bauta_major_16_tower_1798406602460.jpg';
 import bautaStarArt from '../assets/images/bauta_major_17_star_1798406605400.jpg';
 import bautaMoonArt from '../assets/images/bauta_major_18_moon_1798406604514.jpg';
 import bautaSunArt from '../assets/images/bauta_major_19_sun_1798406606962.jpg';
 import bautaJudgementArt from '../assets/images/bauta_major_20_judgement_1798406608410.jpg';
-import bautaWorldArt from '../assets/images/bauta_major_21_world_1798406607587.jpg';
+import bautaWorldArt from '../assets/images/bauta_world_card_1798408597846.jpg';
+import bautaAceWandsArt from '../assets/images/bauta_ace_wands_clean_1798409023028.jpg';
+import bautaAceCupsArt from '../assets/images/bauta_ace_cups_1798409055730.jpg';
+import bautaAceSwordsArt from '../assets/images/bauta_ace_swords_1798409073468.jpg';
+import bautaAcePentaclesArt from '../assets/images/bauta_ace_pentacles_1798409093248.jpg';
+import bautaPageWandsArt from '../assets/images/bauta_page_wands_1798410048482.jpg';
+import bautaPageCupsArt from '../assets/images/bauta_page_cups_1798410064368.jpg';
+import bautaPageSwordsArt from '../assets/images/bauta_page_swords_1798410079586.jpg';
+import bautaPagePentaclesArt from '../assets/images/bauta_page_pentacles_clean_1798410109633.jpg';
+import bautaKnightWandsArt from '../assets/images/bauta_knight_wands_1798412178655.jpg';
+import bautaKnightCupsArt from '../assets/images/bauta_knight_cups_1798412160029.jpg';
+import bautaKnightSwordsArt from '../assets/images/bauta_knight_swords_1798412170371.jpg';
+import bautaKnightPentaclesArt from '../assets/images/bauta_knight_pentacles_1798412173889.jpg';
+import bautaQueenWandsArt from '../assets/images/bauta_queen_wands_1798412184414.jpg';
+import bautaQueenCupsArt from '../assets/images/bauta_queen_cups_1798412187471.jpg';
+import bautaQueenSwordsArt from '../assets/images/bauta_queen_swords_1798412189768.jpg';
+import bautaQueenPentaclesArt from '../assets/images/bauta_queen_pentacles_1798412192412.jpg';
+import bautaKingWandsArt from '../assets/images/bauta_king_wands_6f2043a5.jpeg';
+import bautaKingCupsArt from '../assets/images/bauta_king_cups_531eba7f.jpeg';
+import bautaKingSwordsArt from '../assets/images/bauta_king_swords_b5611f3c.jpeg';
+import bautaKingPentaclesArt from '../assets/images/bauta_king_pentacles_6f2043a5.jpeg';
 import { useOfflineParlor } from '../engine/offlineParlor';
 import { OfflineFallbackPlate } from './OfflineFallbackPlate';
+import { BAUTA_PIP_PLATES, type BautaPipSpec } from '../engine/bautaPips';
+import { BautaPipComposition } from './BautaPipPlates';
 
 export interface BautaAnchorCardSpec {
   id: string;
-  batch: 1 | 2 | 3 | 4;
+  batch: 1 | 2 | 3 | 4 | 'aces' | 'pages' | 'knights' | 'queens' | 'kings' | 'pips';
   numeral: string;
   title: string;
   caption: string;
+  suit?: 'Wands' | 'Cups' | 'Swords' | 'Pentacles';
   src: string;
   artBounds: {
     left: number;
@@ -52,6 +75,10 @@ export interface BautaAnchorCardSpec {
   artLiftPx?: number;
   /** Optional source floor row Y (defaults to 1136) for extending lower stone/marble paving cleanly */
   floorSourceY?: number;
+  /** Optional focal positioning override for borderless full-bleed art */
+  objectPosition?: string;
+  /** Attached pip layout specification for Minor Arcana pips (2–10) */
+  pipSpec?: BautaPipSpec;
 }
 
 export const BAUTA_MAJOR_PLATES: ReadonlyArray<BautaAnchorCardSpec> = [
@@ -320,6 +347,266 @@ export const BAUTA_MAJOR_PLATES: ReadonlyArray<BautaAnchorCardSpec> = [
   },
 ];
 
+export const BAUTA_ACE_PLATES: ReadonlyArray<BautaAnchorCardSpec> = [
+  {
+    id: 'bauta-ace-wands',
+    batch: 'aces',
+    numeral: 'A',
+    title: 'ACE OF WANDS',
+    caption: 'Ace of Wands',
+    suit: 'Wands',
+    src: bautaAceWandsArt,
+    artBounds: { left: 76, right: 772, top: 103, bottom: 1190 },
+    healMode: 'none',
+  },
+  {
+    id: 'bauta-ace-cups',
+    batch: 'aces',
+    numeral: 'A',
+    title: 'ACE OF CUPS',
+    caption: 'Ace of Cups',
+    suit: 'Cups',
+    src: bautaAceCupsArt,
+    artBounds: { left: 76, right: 772, top: 103, bottom: 1190 },
+    healMode: 'none',
+  },
+  {
+    id: 'bauta-ace-swords',
+    batch: 'aces',
+    numeral: 'A',
+    title: 'ACE OF SWORDS',
+    caption: 'Ace of Swords',
+    suit: 'Swords',
+    src: bautaAceSwordsArt,
+    artBounds: { left: 76, right: 772, top: 103, bottom: 1190 },
+    healMode: 'none',
+  },
+  {
+    id: 'bauta-ace-pentacles',
+    batch: 'aces',
+    numeral: 'A',
+    title: 'ACE OF PENTACLES',
+    caption: 'Ace of Pentacles',
+    suit: 'Pentacles',
+    src: bautaAcePentaclesArt,
+    artBounds: { left: 76, right: 772, top: 103, bottom: 1190 },
+    healMode: 'none',
+  },
+];
+
+export const BAUTA_PAGE_PLATES: ReadonlyArray<BautaAnchorCardSpec> = [
+  {
+    id: 'bauta-page-wands',
+    batch: 'pages',
+    numeral: 'P',
+    title: 'PAGE OF WANDS',
+    caption: 'Page of Wands',
+    suit: 'Wands',
+    src: bautaPageWandsArt,
+    artBounds: { left: 76, right: 772, top: 103, bottom: 1190 },
+    healMode: 'none',
+  },
+  {
+    id: 'bauta-page-cups',
+    batch: 'pages',
+    numeral: 'P',
+    title: 'PAGE OF CUPS',
+    caption: 'Page of Cups',
+    suit: 'Cups',
+    src: bautaPageCupsArt,
+    artBounds: { left: 76, right: 772, top: 103, bottom: 1190 },
+    healMode: 'none',
+  },
+  {
+    id: 'bauta-page-swords',
+    batch: 'pages',
+    numeral: 'P',
+    title: 'PAGE OF SWORDS',
+    caption: 'Page of Swords',
+    suit: 'Swords',
+    src: bautaPageSwordsArt,
+    artBounds: { left: 76, right: 772, top: 103, bottom: 1190 },
+    healMode: 'none',
+  },
+  {
+    id: 'bauta-page-pentacles',
+    batch: 'pages',
+    numeral: 'P',
+    title: 'PAGE OF PENTACLES',
+    caption: 'Page of Pentacles',
+    suit: 'Pentacles',
+    src: bautaPagePentaclesArt,
+    artBounds: { left: 76, right: 772, top: 103, bottom: 1190 },
+    healMode: 'none',
+  },
+];
+
+export const BAUTA_KNIGHT_PLATES: ReadonlyArray<BautaAnchorCardSpec> = [
+  {
+    id: 'bauta-knight-wands',
+    batch: 'knights',
+    numeral: 'Kn',
+    title: 'KNIGHT OF WANDS',
+    caption: 'Knight of Wands',
+    suit: 'Wands',
+    src: bautaKnightWandsArt,
+    artBounds: { left: 50, right: 798, top: 48, bottom: 1216 },
+    healMode: 'none',
+  },
+  {
+    id: 'bauta-knight-cups',
+    batch: 'knights',
+    numeral: 'Kn',
+    title: 'KNIGHT OF CUPS',
+    caption: 'Knight of Cups',
+    suit: 'Cups',
+    src: bautaKnightCupsArt,
+    artBounds: { left: 50, right: 798, top: 48, bottom: 1216 },
+    healMode: 'none',
+  },
+  {
+    id: 'bauta-knight-swords',
+    batch: 'knights',
+    numeral: 'Kn',
+    title: 'KNIGHT OF SWORDS',
+    caption: 'Knight of Swords',
+    suit: 'Swords',
+    src: bautaKnightSwordsArt,
+    artBounds: { left: 50, right: 798, top: 48, bottom: 1216 },
+    healMode: 'none',
+  },
+  {
+    id: 'bauta-knight-pentacles',
+    batch: 'knights',
+    numeral: 'Kn',
+    title: 'KNIGHT OF PENTACLES',
+    caption: 'Knight of Pentacles',
+    suit: 'Pentacles',
+    src: bautaKnightPentaclesArt,
+    artBounds: { left: 50, right: 798, top: 48, bottom: 1216 },
+    healMode: 'none',
+  },
+];
+
+export const BAUTA_QUEEN_PLATES: ReadonlyArray<BautaAnchorCardSpec> = [
+  {
+    id: 'bauta-queen-wands',
+    batch: 'queens',
+    numeral: 'Q',
+    title: 'QUEEN OF WANDS',
+    caption: 'Queen of Wands',
+    suit: 'Wands',
+    src: bautaQueenWandsArt,
+    artBounds: { left: 50, right: 798, top: 48, bottom: 1216 },
+    healMode: 'none',
+  },
+  {
+    id: 'bauta-queen-cups',
+    batch: 'queens',
+    numeral: 'Q',
+    title: 'QUEEN OF CUPS',
+    caption: 'Queen of Cups',
+    suit: 'Cups',
+    src: bautaQueenCupsArt,
+    artBounds: { left: 50, right: 798, top: 48, bottom: 1216 },
+    healMode: 'none',
+  },
+  {
+    id: 'bauta-queen-swords',
+    batch: 'queens',
+    numeral: 'Q',
+    title: 'QUEEN OF SWORDS',
+    caption: 'Queen of Swords',
+    suit: 'Swords',
+    src: bautaQueenSwordsArt,
+    artBounds: { left: 50, right: 798, top: 48, bottom: 1216 },
+    healMode: 'none',
+  },
+  {
+    id: 'bauta-queen-pentacles',
+    batch: 'queens',
+    numeral: 'Q',
+    title: 'QUEEN OF PENTACLES',
+    caption: 'Queen of Pentacles',
+    suit: 'Pentacles',
+    src: bautaQueenPentaclesArt,
+    artBounds: { left: 50, right: 798, top: 48, bottom: 1216 },
+    healMode: 'none',
+  },
+];
+
+export const BAUTA_KING_PLATES: ReadonlyArray<BautaAnchorCardSpec> = [
+  {
+    id: 'bauta-king-wands',
+    batch: 'kings',
+    numeral: 'K',
+    title: 'KING OF WANDS',
+    caption: 'King of Wands',
+    suit: 'Wands',
+    src: bautaKingWandsArt,
+    artBounds: { left: 50, right: 798, top: 48, bottom: 1216 },
+    healMode: 'none',
+  },
+  {
+    id: 'bauta-king-cups',
+    batch: 'kings',
+    numeral: 'K',
+    title: 'KING OF CUPS',
+    caption: 'King of Cups',
+    suit: 'Cups',
+    src: bautaKingCupsArt,
+    artBounds: { left: 50, right: 798, top: 48, bottom: 1216 },
+    healMode: 'none',
+  },
+  {
+    id: 'bauta-king-swords',
+    batch: 'kings',
+    numeral: 'K',
+    title: 'KING OF SWORDS',
+    caption: 'King of Swords',
+    suit: 'Swords',
+    src: bautaKingSwordsArt,
+    artBounds: { left: 50, right: 798, top: 48, bottom: 1216 },
+    healMode: 'none',
+  },
+  {
+    id: 'bauta-king-pentacles',
+    batch: 'kings',
+    numeral: 'K',
+    title: 'KING OF PENTACLES',
+    caption: 'King of Pentacles',
+    suit: 'Pentacles',
+    src: bautaKingPentaclesArt,
+    artBounds: { left: 50, right: 798, top: 48, bottom: 1216 },
+    healMode: 'none',
+  },
+];
+
+export const BAUTA_PIP_ANCHOR_PLATES: ReadonlyArray<BautaAnchorCardSpec> = BAUTA_PIP_PLATES.map(
+  (pip) => ({
+    id: pip.id,
+    batch: 'pips' as const,
+    numeral: pip.numeral,
+    title: pip.title,
+    caption: pip.caption,
+    suit: pip.suit,
+    src: '',
+    artBounds: { left: 50, right: 798, top: 48, bottom: 1216 },
+    healMode: 'none' as const,
+    pipSpec: pip,
+  })
+);
+
+export const BAUTA_ALL_PLATES: ReadonlyArray<BautaAnchorCardSpec> = [
+  ...BAUTA_MAJOR_PLATES,
+  ...BAUTA_ACE_PLATES,
+  ...BAUTA_PAGE_PLATES,
+  ...BAUTA_KNIGHT_PLATES,
+  ...BAUTA_QUEEN_PLATES,
+  ...BAUTA_KING_PLATES,
+  ...BAUTA_PIP_ANCHOR_PLATES,
+];
+
 /** Backwards-compatible export for Batch 1 callers */
 export const BAUTA_ANCHOR_MAJORS = BAUTA_MAJOR_PLATES;
 
@@ -335,8 +622,8 @@ const cleanPlatePending = new Map<string, Promise<string>>();
  *   lion tail, Empress hem) lift cleanly clear of the bottom ribbon banner.
  */
 function loadCleanedBautaPlate(spec: BautaAnchorCardSpec): Promise<string> {
-  if (spec.healMode === 'none') {
-    return Promise.resolve(spec.src);
+  if (spec.healMode === 'none' || !spec.src) {
+    return Promise.resolve(spec.src || '');
   }
 
   const cached = cleanPlateCache.get(spec.id);
@@ -782,17 +1069,21 @@ export const BautaTemplateOverlay: React.FC<BautaTemplateOverlayProps> = ({ comp
 };
 
 function getRibbonTitleTypographyClass(title: string): string {
+  if (title.length >= 19) {
+    // Handles 19-char wide titles like KNIGHT OF PENTACLES cleanly inside the ribbon margins
+    return 'text-[clamp(4.1px,2.7cqi,13.2px)] tracking-[0.04em]';
+  }
   if (title.length >= 17) {
-    // Handles wide titles like THE HIGH PRIESTESS inside the inner ribbon gold frame
-    return 'text-[clamp(4.6px,3.1cqi,15px)] tracking-[0.06em]';
+    // Handles 17-18 char wide titles like KING OF PENTACLES, QUEEN OF PENTACLES, THE HIGH PRIESTESS with matched balanced side padding
+    return 'text-[clamp(4.3px,2.85cqi,14.0px)] tracking-[0.05em]';
   }
   if (title.length >= 16) {
-    // Handles 16-char wide titles like WHEEL OF FORTUNE cleanly with even margins
-    return 'text-[clamp(4.4px,2.95cqi,14.5px)] tracking-[0.055em]';
+    // Handles 16-char wide titles like WHEEL OF FORTUNE or KNIGHT OF SWORDS cleanly
+    return 'text-[clamp(4.6px,3.1cqi,15.2px)] tracking-[0.065em]';
   }
   if (title.length >= 14) {
-    // Handles 14-char wide titles like THE HIEROPHANT cleanly inside the ribbon margins
-    return 'text-[clamp(5px,3.45cqi,16.5px)] tracking-[0.075em]';
+    // Handles 14-15 char titles like KNIGHT OF WANDS, QUEEN OF SWORDS, THE HIEROPHANT
+    return 'text-[clamp(4.9px,3.35cqi,16.2px)] tracking-[0.075em]';
   }
   return 'text-[clamp(5.6px,3.95cqi,18.5px)] tracking-[0.11em]';
 }
@@ -846,17 +1137,22 @@ export const BautaMajorPlate: React.FC<BautaMajorPlateProps> = ({
   return (
     <div className="@container relative h-full w-full overflow-hidden bg-[#F3EBD6]">
       {!offlineBlocked ? (
-        <img
-          src={plateSrc}
-          alt={`Bauta Tarot 78 — ${spec.caption}, 15th-century Venetian Renaissance intaglio engraving`}
-          referrerPolicy="no-referrer"
-          onError={() => setImgError(true)}
-          className="pointer-events-none h-full w-full select-none object-cover"
-          style={{
-            transform: `translate(${dxPct.toFixed(2)}%, ${dyPct.toFixed(2)}%) scale(${scale.toFixed(4)})`,
-            transformOrigin: 'center center',
-          }}
-        />
+        spec.batch === 'pips' && spec.pipSpec ? (
+          <BautaPipComposition card={spec.pipSpec} compact={compact} />
+        ) : (
+          <img
+            src={plateSrc}
+            alt={`Bauta Tarot 78 — ${spec.caption}, 15th-century Venetian Renaissance intaglio engraving`}
+            referrerPolicy="no-referrer"
+            onError={() => setImgError(true)}
+            className="pointer-events-none h-full w-full select-none object-cover"
+            style={{
+              transform: `translate(${dxPct.toFixed(2)}%, ${dyPct.toFixed(2)}%) scale(${scale.toFixed(4)})`,
+              transformOrigin: 'center center',
+              objectPosition: spec.objectPosition,
+            }}
+          />
+        )
       ) : (
         <OfflineFallbackPlate compact={compact} label={spec.caption} />
       )}
