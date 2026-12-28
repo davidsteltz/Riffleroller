@@ -178,6 +178,8 @@ export const DECK_DEFAULT_THEMES: Record<DeckType, TableThemeId> = {
   wonderland: 'emerald',
   encore: 'midnight',
   wilder: 'emerald',
+  'ben-day': 'smoked',
+  'quiet-hours': 'midnight',
   spanish: 'leather',
   tarot: 'midnight',
   thoth: 'smoked',

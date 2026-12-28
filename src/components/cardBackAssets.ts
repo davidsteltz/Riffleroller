@@ -68,6 +68,8 @@ export const GRIMM_CARD_BACK = grimmCardBack;
 export const WONDERLAND_CARD_BACK = wonderlandCardBack;
 export const ENCORE_CARD_BACK = encoreCardBack;
 export const WILDER_CARD_BACK = wilderCardBack;
+export const BEN_DAY_CARD_BACK = '/assets/aistudio/Card_Back_3f9d7ce4.jpg';
+export const QUIET_HOURS_CARD_BACK = '/assets/aistudio/Quiet_Hours_Card_Back_1ddfe1d0.jpeg';
 export const SPANISH_CARD_BACK = spanishCardBack;
 export const PASTORAL_CARD_BACK = pastoralCardBack;
 export const ASTRAL_CARD_BACK = astralCardBack;
@@ -258,6 +260,24 @@ export const CARD_BACK_ART_META: Record<CardBackId, CardBackArtMeta> = {
     medallionBacking: '#1B261A',
     medallionSizeClass: 'h-[7.8%]',
   },
+  'ben-day': {
+    src: BEN_DAY_CARD_BACK,
+    bgClass: 'bg-[#F2EBD9]',
+    scaleClass: 'scale-100',
+    thumbScaleClass: 'scale-100',
+    fallbackClass: 'from-[#B63B6C] to-[#1C2438]',
+    medallionBacking: '#192030',
+    medallionSizeClass: 'h-[7.8%]',
+  },
+  'quiet-hours': {
+    src: QUIET_HOURS_CARD_BACK,
+    bgClass: 'bg-[#F6F1E4]',
+    scaleClass: 'scale-[1.015]',
+    thumbScaleClass: 'scale-[1.015]',
+    fallbackClass: 'from-[#18283B] to-[#0C1520]',
+    medallionBacking: '#132132',
+    medallionSizeClass: 'h-[7.8%]',
+  },
   spanish: {
     src: SPANISH_CARD_BACK,
     bgClass: 'bg-[#F6EFE0]',
@@ -393,6 +413,8 @@ const CARD_BACK_THUMB_SRC: Partial<Record<CardBackId, string>> = {
   wonderland: thumbWonderland,
   encore: thumbEncore,
   wilder: wilderCardBack,
+  'ben-day': BEN_DAY_CARD_BACK,
+  'quiet-hours': QUIET_HOURS_CARD_BACK,
 };
 
 export function getCardBackAssetSrc(backId: CardBackId): string {

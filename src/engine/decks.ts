@@ -1,4 +1,4 @@
-export type DeckType = 'standard' | 'adirondack' | 'thousand-islands' | 'tarija' | 'la-tigra' | 'edo' | 'venetia' | 'providence' | 'cimarron' | 'masorah' | 'observatory-52' | 'grimm' | 'wonderland' | 'encore' | 'wilder' | 'spanish' | 'tarot' | 'thoth' | 'euchre';
+export type DeckType = 'standard' | 'adirondack' | 'thousand-islands' | 'tarija' | 'la-tigra' | 'edo' | 'venetia' | 'providence' | 'cimarron' | 'masorah' | 'observatory-52' | 'grimm' | 'wonderland' | 'encore' | 'wilder' | 'ben-day' | 'quiet-hours' | 'spanish' | 'tarot' | 'thoth' | 'euchre';
 
 export const IN_DEVELOPMENT_DECK_IDS: ReadonlySet<DeckType> = new Set<DeckType>([
   'la-tigra',
@@ -11,6 +11,8 @@ export const IN_DEVELOPMENT_DECK_IDS: ReadonlySet<DeckType> = new Set<DeckType>(
   'grimm',
   'encore',
   'wilder',
+  'ben-day',
+  'quiet-hours',
 ]);
 
 export function isInDevelopmentDeck(deckType: DeckType): boolean {
@@ -224,7 +226,7 @@ export interface DeckDefinition {
   editionTier: DeckEditionTier;
   cardCount: number;
   subtitle: string;
-  backStyle: 'filigree' | 'adirondack' | 'thousand-islands' | 'tarija' | 'la-tigra' | 'edo' | 'venetia' | 'providence' | 'cimarron' | 'masorah' | 'observatory-52' | 'grimm' | 'wonderland' | 'encore' | 'wilder' | 'tarot' | 'thoth' | 'spanish' | 'euchre';
+  backStyle: 'filigree' | 'adirondack' | 'thousand-islands' | 'tarija' | 'la-tigra' | 'edo' | 'venetia' | 'providence' | 'cimarron' | 'masorah' | 'observatory-52' | 'grimm' | 'wonderland' | 'encore' | 'wilder' | 'ben-day' | 'quiet-hours' | 'tarot' | 'thoth' | 'spanish' | 'euchre';
   supportsReversal: boolean;
 }
 
@@ -349,6 +351,36 @@ export const DECK_DEFINITIONS: DeckDefinition[] = [
     cardCount: 52,
     subtitle: '180° symmetrical woodland fauna & botanical engraving · Wild Motherhood',
     backStyle: 'wilder',
+    supportsReversal: false,
+  },
+  {
+    id: 'ben-day',
+    slug: 'ben-day',
+    label: 'Ben-Day',
+    originName: 'Ben-Day',
+    formatSubtitle: 'Standard 52',
+    contextSubtitle: 'Ben-Day · Standard 52',
+    fullLabel: 'Ben-Day · Standard 52',
+    ariaLabel: 'Ben-Day — Standard 52',
+    editionTier: 'Signature Edition',
+    cardCount: 52,
+    subtitle: 'Halftone comic dots, magenta-and-cyan columns & winged gold R seal',
+    backStyle: 'ben-day',
+    supportsReversal: false,
+  },
+  {
+    id: 'quiet-hours',
+    slug: 'quiet-hours',
+    label: 'Quiet Hours',
+    originName: 'Quiet Hours',
+    formatSubtitle: 'Standard 52',
+    contextSubtitle: 'Quiet Hours · Standard 52',
+    fullLabel: 'Quiet Hours · Standard 52',
+    ariaLabel: 'Quiet Hours — Standard 52',
+    editionTier: 'Signature Edition',
+    cardCount: 52,
+    subtitle: 'Midnight navy vine scrollwork, tiny starlight & glowing amber lantern blossom',
+    backStyle: 'quiet-hours',
     supportsReversal: false,
   },
 
@@ -1045,6 +1077,46 @@ export function createDeck(deckType: DeckType, jokerCount = 0): PlayingCard[] {
         cards.push({
           id: `wld-${suit.name.toLowerCase()}-${rank.short.toLowerCase()}`,
           deckType: 'wilder',
+          name: `${rank.label} of ${suit.name}`,
+          shortRank: rank.short,
+          suit: suit.name,
+          suitSymbol: suit.symbol,
+          colorTone: isRedSuit ? 'crimson' : 'dark',
+          numericValue: rank.value,
+        });
+      }
+    }
+    return withJokers(cards);
+  }
+
+  if (deckType === 'ben-day') {
+    const cards: PlayingCard[] = [];
+    for (const suit of STANDARD_SUITS) {
+      const isRedSuit = suit.name === 'Hearts' || suit.name === 'Diamonds';
+      for (const rank of STANDARD_RANKS) {
+        cards.push({
+          id: `bnd-${suit.name.toLowerCase()}-${rank.short.toLowerCase()}`,
+          deckType: 'ben-day',
+          name: `${rank.label} of ${suit.name}`,
+          shortRank: rank.short,
+          suit: suit.name,
+          suitSymbol: suit.symbol,
+          colorTone: isRedSuit ? 'crimson' : 'dark',
+          numericValue: rank.value,
+        });
+      }
+    }
+    return withJokers(cards);
+  }
+
+  if (deckType === 'quiet-hours') {
+    const cards: PlayingCard[] = [];
+    for (const suit of STANDARD_SUITS) {
+      const isRedSuit = suit.name === 'Hearts' || suit.name === 'Diamonds';
+      for (const rank of STANDARD_RANKS) {
+        cards.push({
+          id: `qhr-${suit.name.toLowerCase()}-${rank.short.toLowerCase()}`,
+          deckType: 'quiet-hours',
           name: `${rank.label} of ${suit.name}`,
           shortRank: rank.short,
           suit: suit.name,

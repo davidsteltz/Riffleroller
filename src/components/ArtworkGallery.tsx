@@ -414,6 +414,20 @@ const ALL_BACK_SPECIMENS: Array<{
     subtitle: formatBackSpecimenSubtitle('wilder', '180° symmetrical woodland fauna & botanical engraving · Wild Motherhood'),
     note: 'Balanced 180-degree rotationally symmetrical woodland engraving in forest green, warm cream, and antique bronze: a central sleeping fawn cradled in wild blackberry brambles, nesting songbirds, blooming briar roses, acorn branches, and delicate botanical scrollwork.',
   },
+  {
+    deckType: 'ben-day',
+    backId: 'ben-day',
+    title: 'Halftone & Winged R',
+    subtitle: formatBackSpecimenSubtitle('ben-day', '180° symmetrical halftone comic dot columns & winged gold R hexagram'),
+    note: 'Balanced 180-degree rotationally symmetrical halftone plate on warm newsprint cream cardstock: mirrored magenta-and-cyan Ben-Day dot columns, ascending cape-clad silhouettes, unfurled scrolls, floating playing cards, and a central gold-foil winged hexagram cradling the embossed R seal.',
+  },
+  {
+    deckType: 'quiet-hours',
+    backId: 'quiet-hours',
+    title: 'Lantern & Vine',
+    subtitle: formatBackSpecimenSubtitle('quiet-hours', '180° symmetrical midnight navy scrollwork & glowing amber lantern blossom'),
+    note: 'Balanced 180-degree rotationally symmetrical nocturnal plate on warm ivory cardstock: deep navy ground woven with curling gilt vines, muted slate-blue blossoms, pinprick starlight, and a warm glowing amber lantern bud radiating softly at the heart.',
+  },
 ];
 
 const BACK_SPECIMENS = ALL_BACK_SPECIMENS.filter(
@@ -426,6 +440,8 @@ const IN_DEVELOPMENT_TEASER_BACK_ORDER: ReadonlyArray<CardBackId> = [
   'cimarron',
   'observatory-52',
   'wilder',
+  'ben-day',
+  'quiet-hours',
   // Baraja 48: Signature Edition
   'la-tigra',
   // Euchre 24: Signature Edition

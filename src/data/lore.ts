@@ -150,6 +150,24 @@ export const DECK_LORE_META: Record<
       Diamonds: 'Sleeping Fawns & Wild Blackberry',
     },
   },
+  'ben-day': {
+    cycleTitle: 'Ben-Day · Halftone & Winged R',
+    suitSubtitles: {
+      Spades: 'Skyward Silhouette & Stairs',
+      Hearts: 'Magenta Screen & Scrolls',
+      Clubs: 'Cyan Columns & Stars',
+      Diamonds: 'Winged Medallion & Gold Ink',
+    },
+  },
+  'quiet-hours': {
+    cycleTitle: 'Quiet Hours · Lantern & Vine',
+    suitSubtitles: {
+      Spades: 'Midnight Indigo & Stillness',
+      Hearts: 'Amber Blossom & Hearthglow',
+      Clubs: 'Botanical Scrollwork & Leaf',
+      Diamonds: 'Starlight & Small Flowers',
+    },
+  },
   euchre: {
     cycleTitle: 'The Stolen Hour',
     suitSubtitles: {
@@ -227,6 +245,10 @@ export const BACK_LORE: Record<DeckType, string> = {
     'Turn the nocturnal najeonchilgi lacquer plate halfway round: curved giwa palace eaves, mineral-painted dancheong lotus brackets, carved changhoji lattice screens with inlaid mother-of-pearl clouds, individually spun rose-plum and celadon-jade maedeup silk tassels, a flowing Eunhasu celestial river of gureum clouds, golden constellations, lunar radiance, and star-engraved ceremonial blades behind iridescent peony and hibiscus crests mirror around a chased gilt-bronze astronomical mirror seal—while razor-thin violet, dusty-magenta, and celadon hairline marks glint secretly across the matte-obsidian shadows and deep violet well beneath the monogram.',
   wilder:
     'Turn the woodland plate halfway round: nesting thrushes, sleeping fawns in deep moss, briar roses, blackberry brambles, and wild acorn boughs mirror around a warm antique-bronze woodland seal.',
+  'ben-day':
+    'Turn the halftone plate halfway round: twin ascending figures rise between magenta-and-cyan Ben-Day dot columns, paper scrolls, and floating suits around a winged gold hexagram seal.',
+  'quiet-hours':
+    'Turn the midnight plate halfway round: curling gilt vines, slate blossoms, and tiny pinprick stars gather quietly around a warm glowing lantern bud set against deep navy.',
   spanish: 'A mason hid a narrow road in the crimson tiles. Walk it barefoot at dusk.',
   tarot: 'The heavens as charted from the bottom of an unmapped well.',
   thoth: 'Two mirrored sun-dials locked along one axis; turn it half a circle and noon answers noon.',

@@ -419,6 +419,8 @@ export const CardBackArt: React.FC<CardBackProps> = ({
   const isPastoralBack = effectiveBackId === 'botanical';
   const isAstralBack = effectiveBackId === 'tarot';
   const isDecoBack = effectiveBackId === 'thoth';
+  const isBenDayBack = effectiveBackId === 'ben-day';
+  const isQuietHoursBack = effectiveBackId === 'quiet-hours';
 
   return (
     <div
@@ -442,9 +444,13 @@ export const CardBackArt: React.FC<CardBackProps> = ({
                         ? 'border-[#F6F0DA]/92'
                         : isWonderlandBack
                           ? 'border-[#F5EED8]/92'
-                          : isLaTigraBack
-                            ? 'border-[#F6F0DF]/92'
-                            : 'border-[#EDE4CF]/88'
+                          : isBenDayBack
+                            ? 'border-[#F2EBD9]/95'
+                            : isQuietHoursBack
+                              ? 'border-[#F6F1E4]/95'
+                              : isLaTigraBack
+                                ? 'border-[#F6F0DF]/92'
+                                : 'border-[#EDE4CF]/88'
       } ${meta.bgClass} shadow-[0_1.5px_0_rgba(18,13,8,0.52),0_8px_22px_rgba(0,0,0,0.48)] ${className}`}
     >
       {offlineBlocked ? (
@@ -472,8 +478,8 @@ export const CardBackArt: React.FC<CardBackProps> = ({
         </div>
       )}
 
-      {/* Centered RR impression (burnished gold leaf on Edo obsidian; chased brass in Tarija Inti core; engraved gold inside French guilloche, Seville iron grille, Euchre armillary, Pastoral sundial, Astral astrolabe, Deco ziggurat, Venetia mercury-mirror, Providence carousel-oculus & Cimarron Milky Way azimuth cores) */}
-      {!offlineBlocked && (
+      {/* Centered RR impression (omitted on Ben-Day which carries its own embossed gold R seal, and Quiet Hours to preserve its glowing lantern center) */}
+      {!offlineBlocked && !isBenDayBack && !isQuietHoursBack && (
         <div
           className={`pointer-events-none absolute inset-0 flex items-center justify-center ${
             isMonochromeBack
@@ -2173,6 +2179,48 @@ const DECK_JOKER_PLATES: Record<DeckType, Record<'grand' | 'harlequin', JokerPla
       imgClass:
         'h-full w-full object-cover scale-[1.07] [clip-path:inset(1.8%_2%_1.8%_2%_round_3px)] select-none pointer-events-none',
       deckSubtitle: 'THE FOREST PIPER · PLACEHOLDER',
+    },
+  },
+  'ben-day': {
+    grand: {
+      src: jokerGrandArt,
+      ink: '#B63B6C',
+      borderColor: 'rgba(182,59,108,0.55)',
+      flourishStroke: '#D8B256',
+      bgColor: '#F2EBD9',
+      imgClass: 'h-full w-full object-contain scale-[1.02] mix-blend-multiply select-none pointer-events-none',
+      deckSubtitle: 'THE WINGED SENTINEL · PLACEHOLDER',
+    },
+    harlequin: {
+      src: jokerHarlequinArt,
+      ink: '#2E93B8',
+      borderColor: 'rgba(46,147,184,0.58)',
+      flourishStroke: '#D8B256',
+      bgColor: '#192030',
+      imgClass:
+        'h-full w-full object-cover scale-[1.07] [clip-path:inset(1.8%_2%_1.8%_2%_round_3px)] select-none pointer-events-none',
+      deckSubtitle: 'THE HALFTONE COURIER · PLACEHOLDER',
+    },
+  },
+  'quiet-hours': {
+    grand: {
+      src: jokerGrandArt,
+      ink: '#18283B',
+      borderColor: 'rgba(201,168,94,0.55)',
+      flourishStroke: '#C9A85E',
+      bgColor: '#F6F1E4',
+      imgClass: 'h-full w-full object-contain scale-[1.02] mix-blend-multiply select-none pointer-events-none',
+      deckSubtitle: 'THE LANTERN KEEPER · PLACEHOLDER',
+    },
+    harlequin: {
+      src: jokerHarlequinArt,
+      ink: '#C9A85E',
+      borderColor: 'rgba(102,158,170,0.58)',
+      flourishStroke: '#C9A85E',
+      bgColor: '#132132',
+      imgClass:
+        'h-full w-full object-cover scale-[1.07] [clip-path:inset(1.8%_2%_1.8%_2%_round_3px)] select-none pointer-events-none',
+      deckSubtitle: 'THE NIGHT VINE · PLACEHOLDER',
     },
   },
   euchre: {

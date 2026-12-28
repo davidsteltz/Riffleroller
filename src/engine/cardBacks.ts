@@ -23,6 +23,8 @@ export type CardBackId =
   | 'wonderland'
   | 'encore'
   | 'wilder'
+  | 'ben-day'
+  | 'quiet-hours'
   | 'spanish'
   | 'azulejo'
   | 'courtyard'
@@ -158,6 +160,26 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
     tier: 'Signature Edition',
     subtitle: '180° symmetrical woodland fauna & botanical engraving: nesting birds, sleeping fawn, brambles & briar roses · Wild Motherhood',
     swatchHex: '#253523',
+  },
+  'ben-day': {
+    id: 'ben-day',
+    label: 'Halftone & Winged R',
+    shortName: 'Ben-Day',
+    deckOrigin: 'ben-day',
+    originLabel: buildOriginLabel('ben-day', 'Signature Edition'),
+    tier: 'Signature Edition',
+    subtitle: '180° symmetrical halftone comic dot columns, ascending heroes & winged gold R hexagram on warm newsprint stock',
+    swatchHex: '#B63B6C',
+  },
+  'quiet-hours': {
+    id: 'quiet-hours',
+    label: 'Lantern & Vine',
+    shortName: 'Quiet Hours',
+    deckOrigin: 'quiet-hours',
+    originLabel: buildOriginLabel('quiet-hours', 'Signature Edition'),
+    tier: 'Signature Edition',
+    subtitle: '180° symmetrical midnight navy botanical vine scrollwork, subtle starlight & glowing amber lantern blossom',
+    swatchHex: '#18283B',
   },
 
   // --- Baraja 48: House Edition & Alternate Plates ---
@@ -385,6 +407,8 @@ export const CARD_BACK_LIST: CardBackConfig[] = [
   CARD_BACKS['observatory-52'],
   CARD_BACKS.encore,
   CARD_BACKS.wilder,
+  CARD_BACKS['ben-day'],
+  CARD_BACKS['quiet-hours'],
 
   // Baraja 48: House Edition, Alternate Plates, Signature Editions
   CARD_BACKS.spanish,
@@ -419,6 +443,8 @@ export const PREVIEW_EDITION_CARD_BACK_ORDER: ReadonlyArray<CardBackId> = [
   'cimarron',
   'observatory-52',
   'wilder',
+  'ben-day',
+  'quiet-hours',
   // Baraja 48
   'la-tigra',
   // Euchre 24
@@ -462,6 +488,8 @@ export const DECK_DEFAULT_CARD_BACKS: Record<DeckType, CardBackId> = {
   wonderland: 'wonderland',
   encore: 'encore',
   wilder: 'wilder',
+  'ben-day': 'ben-day',
+  'quiet-hours': 'quiet-hours',
   spanish: 'spanish',
   tarot: 'tarot',
   thoth: 'thoth',

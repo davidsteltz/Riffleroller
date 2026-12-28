@@ -205,6 +205,8 @@ const DECK_JOKER_NAMES: Record<DeckType, { grand: string; harlequin: string }> =
   wonderland: { grand: 'The Brass Watchman', harlequin: 'The Crimson Gardener' },
   encore: { grand: 'The Spotlight Blade', harlequin: 'The Silk Norigae' },
   wilder: { grand: 'The Fawn of Bramble', harlequin: 'The Forest Piper' },
+  'ben-day': { grand: 'The Winged Sentinel', harlequin: 'The Halftone Courier' },
+  'quiet-hours': { grand: 'The Lantern Keeper', harlequin: 'The Night Vine' },
   euchre: { grand: 'The Borrowed Bell', harlequin: 'Beneath the Plumwood' },
   spanish: { grand: 'Seventh Gate', harlequin: 'Lantern in the Alley' },
   tarot: { grand: 'Unlisted Trump', harlequin: 'Fallen Stars' },
@@ -271,6 +273,14 @@ const DECK_JOKER_INTRUSIONS: Record<DeckType, { grand: string; harlequin: string
   wilder: {
     grand: 'A sleeping fawn curls motionless among mossy blackberry brambles as woodland thrushes call across the clearing.',
     harlequin: 'A carved elderberry reed pipe sounds twice through damp ferns, answering a breeze that carries wild rose scent.',
+  },
+  'ben-day': {
+    grand: 'A winged brass seal catches the studio lamp as tiny halftone dots shift across magenta and cyan columns.',
+    harlequin: 'Two parchment scrolls unfurl beside a mirrored staircase while four suit cards drift out of sequence.',
+  },
+  'quiet-hours': {
+    grand: 'A warm amber lantern bud brightens inside curling gold vines long after the rest of the parlor has gone dark.',
+    harlequin: 'Blue-teal blossoms stir along the navy border as a single pinprick star crosses the outer rule.',
   },
   euchre: {
     grand: 'The borrowed bell answers a stroke the mantel clock never struck.',
@@ -392,6 +402,8 @@ function pickBroadsideTitle(
     wonderland: ['Topiary & Checkered Lawn', 'Half-Painted Rose', 'Behind the Brass Keyhole'],
     encore: ['Spotlights Under Giwa Eaves', 'Peony & Twin Silver Blades', 'Norigae at Midnight'],
     wilder: ['Fawn in the Blackberry Bramble', 'Wild Rose at Dusk', 'The Woodland Clearing'],
+    'ben-day': ['Magenta & Cyan Columns', 'The Winged Hexagram', 'Stairs in Halftone'],
+    'quiet-hours': ['Lantern After Closing', 'Navy Vines & Starlight', 'The Amber Bud'],
     euchre: ['The Uncounted Trick', 'Plumwood After Twelve', 'A Second Glass'],
     spanish: ['Chalk on the Arch', 'Between Two Gates', 'Lantern Before Bell'],
     tarot: ['An Uncharted Latitude', 'Below the Astral Line', 'The Plate Turned Late'],
