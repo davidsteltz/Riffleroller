@@ -7,6 +7,7 @@ import { useQuickInspectLoupe } from '../hooks/useQuickInspectLoupe';
 import { formatCardAriaLabel } from '../engine/brailleAccessibility';
 import { computeCardLandingJitter } from '../engine/tactileEffects';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
+import { resolveConfirmToPlayTap } from '../engine/travelErgonomics';
 import { BidiName } from './BidiName';
 import {
   EUCHRE_SEAT_META,
@@ -81,6 +82,7 @@ interface EuchreTableProps {
   deckBackOpen?: boolean;
   onOpenDeckBackSwitcher?: (tab?: 'decks' | 'backs') => void;
   resetDealSignal?: number;
+  confirmToPlay?: boolean;
   onHandInProgressChange?: (inProgress: boolean) => void;
   parlorIdentity?: ParlorUserIdentity | null;
   liveRoomCode?: string | null;
@@ -233,6 +235,7 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
   deckBackOpen = false,
   onOpenDeckBackSwitcher,
   resetDealSignal = 0,
+  confirmToPlay = false,
   onHandInProgressChange,
   parlorIdentity = null,
   liveRoomCode = null,
@@ -261,6 +264,7 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
   const [draggingCardId, setDraggingCardId] = useState<string | null>(null);
   const [trickDropHover, setTrickDropHover] = useState(false);
   const [peekCardId, setPeekCardId] = useState<string | null>(null);
+  const [armedCardId, setArmedCardId] = useState<string | null>(null);
   const [championBannerOpen, setChampionBannerOpen] = useState(false);
   const [hudExpanded, setHudExpanded] = useState(false);
   const [inspectCard, setInspectCard] = useState<PlayingCard | null>(null);
@@ -1672,17 +1676,23 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
     state.upcard,
   ]);
 
-  // Dismiss touch/click peek cleanly when tapping outside the hero hand fan
+  // Clear tap-safety arming whenever phase, turn, trick, hand, or setting changes
   useEffect(() => {
-    if (!peekCardId) return;
+    setArmedCardId(null);
+  }, [state.phase, state.turnSeat, state.handNumber, state.currentTrick.length, confirmToPlay]);
+
+  // Dismiss touch/click peek and tap-safety arm cleanly when tapping outside the hero hand fan
+  useEffect(() => {
+    if (!peekCardId && !armedCardId) return;
     const handleOutsidePointerDown = (e: PointerEvent) => {
       if (handContainerRef.current && !handContainerRef.current.contains(e.target as Node)) {
         setPeekCardId(null);
+        setArmedCardId(null);
       }
     };
     window.addEventListener('pointerdown', handleOutsidePointerDown, { passive: true });
     return () => window.removeEventListener('pointerdown', handleOutsidePointerDown);
-  }, [peekCardId]);
+  }, [armedCardId, peekCardId]);
 
   const trickPlayMetaBySeat = useMemo(() => {
     const map: Partial<Record<EuchreSeat, { card: PlayingCard; playOrder: number }>> = {};
@@ -1704,15 +1714,16 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
 
   const activeFanIndex = useMemo(() => {
     if (draggingHandIndex >= 0) return null;
-    if (peekCardId) {
-      const idx = bottomHand.findIndex((c) => c.id === peekCardId);
+    const focusedCardId = peekCardId ?? armedCardId;
+    if (focusedCardId) {
+      const idx = bottomHand.findIndex((c) => c.id === focusedCardId);
       if (idx >= 0) return idx;
     }
     if (keyboardFocusActive && selectedHandIndex >= 0 && selectedHandIndex < bottomHand.length) {
       return selectedHandIndex;
     }
     return null;
-  }, [bottomHand, draggingHandIndex, keyboardFocusActive, peekCardId, selectedHandIndex]);
+  }, [armedCardId, bottomHand, draggingHandIndex, keyboardFocusActive, peekCardId, selectedHandIndex]);
 
   const heroFanLayout = useMemo(
     () =>
@@ -1891,7 +1902,7 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
                 }
               }}
               style={{ WebkitTouchCallout: 'none' }}
-              className={`relative select-none rounded-[9px] transition-[box-shadow,filter] duration-200 motion-reduce:transition-none ${
+              className={`relative touch-none select-none rounded-[9px] transition-[box-shadow,filter] duration-200 motion-reduce:transition-none ${
                 visual.role === 'winner'
                   ? 'ring-2 ring-[#F2C974] shadow-[0_18px_36px_rgba(0,0,0,0.62),0_0_24px_rgba(242,201,116,0.44)]'
                   : visual.role === 'non_winner'
@@ -2586,7 +2597,8 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
                   const isDisabled = !isBottomPlayingTurn || !isLegal;
                   const isDragging = draggingCardId === card.id;
                   const fanCard = heroFanLayout.cards[idx];
-                  const isPeeking = Boolean(fanCard?.isActive) && !isDragging;
+                  const isArmed = confirmToPlay && armedCardId === card.id && !isDisabled;
+                  const isPeeking = (Boolean(fanCard?.isActive) || isArmed) && !isDragging;
                   const isElevated = isDragging || isPeeking;
                   const isKeyboardFocused =
                     keyboardFocusActive && isBottomPlayingTurn && isLegal && idx === selectedHandIndex;
@@ -2686,6 +2698,7 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
                             });
                           }}
                           onDoubleClick={(e) => {
+                            if (confirmToPlay && !isDisabled) return;
                             e.preventDefault();
                             quickLoupe.openPinned(skinnedHandCard, {
                               contextNote: handContextNote,
@@ -2707,14 +2720,21 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
                             quickLoupe.dismissLoupe('card_action');
                             const isAlreadyPeeked =
                               peekCardId === card.id || (keyboardFocusActive && selectedHandIndex === idx);
-                            // On touch/non-hover, first tap lifts and parts neighbors without immediately playing
-                            if (!isAlreadyPeeked) {
+                            const tap = resolveConfirmToPlayTap({
+                              confirmToPlay,
+                              targetId: card.id,
+                              armedTargetId: armedCardId,
+                              alreadyPeeked: isAlreadyPeeked,
+                              canCommit: !isDisabled,
+                            });
+                            setArmedCardId(tap.nextArmedTargetId);
+                            if (tap.action === 'arm' || tap.action === 'peek_only') {
                               setSelectedHandIndex(idx);
                               setPeekCardId(card.id);
-                              soundEngine.playCardSlide(pan, 0.42);
+                              soundEngine.playCardSlide(pan, tap.action === 'arm' ? 0.45 : 0.42);
                               return;
                             }
-                            if (isDisabled) {
+                            if (tap.action === 'dismiss') {
                               setPeekCardId(null);
                               return;
                             }
@@ -2724,25 +2744,28 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
                           style={{ WebkitTouchCallout: 'none' }}
                           title={actionTitle}
                           aria-label={brailleAriaLabel}
-                          aria-pressed={isPeeking}
+                          aria-pressed={isPeeking || isArmed}
                           data-testid={`euchre-hand-card-${idx}`}
                           data-peeking={isPeeking ? 'true' : 'false'}
+                          data-armed={isArmed ? 'true' : 'false'}
                           className={`group relative touch-none select-none rounded-[10px] transition-[filter,box-shadow] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6C580] ${
                             isDragging
                               ? 'cursor-grabbing shadow-[0_22px_36px_rgba(0,0,0,0.62)] ring-2 ring-[#F2C974]'
-                              : isPeeking
-                                ? isDisabled
-                                  ? 'cursor-default brightness-[0.88] saturate-[0.85] shadow-[0_18px_32px_rgba(0,0,0,0.62)] ring-2 ring-[#D4AB60]/85'
-                                  : 'cursor-pointer shadow-[0_20px_38px_rgba(0,0,0,0.68)] ring-2 ring-[#F2C974] brightness-100 saturate-100'
-                                : isBottomPlayingTurn
-                                  ? isLegal
-                                    ? `cursor-pointer shadow-[0_10px_22px_rgba(0,0,0,0.48)] ${
-                                        isTrumpCard ? 'ring-1 ring-[#D4AB60]/70' : 'ring-1 ring-[#FAF7F0]/14'
-                                      }`
-                                    : 'cursor-default brightness-[0.68] saturate-[0.62] shadow-[0_8px_16px_rgba(0,0,0,0.38)] ring-1 ring-[#FAF7F0]/10'
-                                  : isTrumpCard
-                                    ? 'cursor-grab ring-1 ring-[#D4AB60]/45 shadow-[0_10px_22px_rgba(0,0,0,0.46)]'
-                                    : 'cursor-grab ring-1 ring-[#FAF7F0]/12 shadow-[0_10px_22px_rgba(0,0,0,0.46)]'
+                              : isArmed
+                                ? 'cursor-pointer shadow-[0_22px_40px_rgba(0,0,0,0.74),0_0_20px_rgba(242,201,116,0.34)] ring-2 ring-[#F6D78E] brightness-100 saturate-100'
+                                : isPeeking
+                                  ? isDisabled
+                                    ? 'cursor-default brightness-[0.88] saturate-[0.85] shadow-[0_18px_32px_rgba(0,0,0,0.62)] ring-2 ring-[#D4AB60]/85'
+                                    : 'cursor-pointer shadow-[0_20px_38px_rgba(0,0,0,0.68)] ring-2 ring-[#F2C974] brightness-100 saturate-100'
+                                  : isBottomPlayingTurn
+                                    ? isLegal
+                                      ? `cursor-pointer shadow-[0_10px_22px_rgba(0,0,0,0.48)] ${
+                                          isTrumpCard ? 'ring-1 ring-[#D4AB60]/70' : 'ring-1 ring-[#FAF7F0]/14'
+                                        }`
+                                      : 'cursor-default brightness-[0.68] saturate-[0.62] shadow-[0_8px_16px_rgba(0,0,0,0.38)] ring-1 ring-[#FAF7F0]/10'
+                                    : isTrumpCard
+                                      ? 'cursor-grab ring-1 ring-[#D4AB60]/45 shadow-[0_10px_22px_rgba(0,0,0,0.46)]'
+                                      : 'cursor-grab ring-1 ring-[#FAF7F0]/12 shadow-[0_10px_22px_rgba(0,0,0,0.46)]'
                           }`}
                         >
                           <ScaledEuchreFace
@@ -2751,6 +2774,15 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
                             edition={cardEdition}
                           />
                         </button>
+
+                        {isArmed && (
+                          <span
+                            aria-hidden="true"
+                            className="pointer-events-none absolute -top-6 left-1/2 z-50 -translate-x-1/2 whitespace-nowrap rounded-md border border-[#E6C580]/80 bg-[#0B0D10]/95 px-2 py-0.5 text-center font-sans text-[9.5px] font-semibold uppercase tracking-[0.11em] text-[#F6E2AE] shadow-[0_6px_16px_rgba(0,0,0,0.65)]"
+                          >
+                            {state.phase === 'dealer_discard' ? 'Tap again · Discard' : 'Tap again · Play'}
+                          </span>
+                        )}
 
                         {/* Discreet Loupe Trigger nestled inside top-right corner so it never overlaps controls above */}
                         {isPeeking && (

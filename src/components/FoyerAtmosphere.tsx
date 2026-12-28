@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 
 export type AtmosphereRoom = 'foyer' | 'gallery' | 'table';
 
@@ -111,11 +112,16 @@ const ROOM_OPACITY: Record<AtmosphereRoom, number> = {
  */
 export const FoyerAtmosphere: React.FC<FoyerAtmosphereProps> = ({ room = 'foyer' }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const reducedMotion = usePrefersReducedMotion();
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (reducedMotion) {
+      const clearCtx = canvas.getContext('2d', { alpha: true });
+      clearCtx?.clearRect(0, 0, canvas.width, canvas.height);
+      return;
+    }
 
     const ctx = canvas.getContext('2d', { alpha: true });
     if (!ctx) return;
@@ -207,7 +213,7 @@ export const FoyerAtmosphere: React.FC<FoyerAtmosphereProps> = ({ room = 'foyer'
       window.cancelAnimationFrame(rafId);
       window.removeEventListener('resize', resize);
     };
-  }, []);
+  }, [reducedMotion]);
 
   const isGallery = room === 'gallery';
 

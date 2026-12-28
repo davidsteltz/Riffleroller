@@ -129,7 +129,25 @@ import {
   saveCardSession,
   loadDominoSession,
   saveDominoSession,
+  loadEuchreSession,
+  loadTrucoSession,
+  loadGolfSession,
+  loadMexicanTrainSession,
+  loadClassicDominoSession,
+  loadDiceSession,
 } from './engine/sessionStorage';
+import {
+  buildResumeTableSnapshot,
+  loadResumeMeta,
+  saveResumeMeta,
+  type ResumeTableSnapshot,
+} from './engine/resumeTableModel';
+import {
+  DEFAULT_TRAVEL_SOUND_ENABLED,
+  isValidContrastMode,
+  type ContrastMode,
+} from './engine/travelErgonomics';
+import { setUserReducedMotionPreference } from './hooks/usePrefersReducedMotion';
 import { createDeck } from './engine/decks';
 import { lazyWithRetry } from './engine/lazyWithRetry';
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -224,10 +242,13 @@ interface Preferences {
   matchDeckTheme: boolean;
   cardBack: CardBackId;
   matchDeckCardBack: boolean;
+  reducedMotion: boolean;
+  confirmToPlay: boolean;
+  contrastMode: ContrastMode;
 }
 
 const DEFAULT_PREFS: Preferences = {
-  soundEnabled: true,
+  soundEnabled: DEFAULT_TRAVEL_SOUND_ENABLED,
   soundVolume: 0.75,
   hapticsEnabled: true,
   hapticIntensity: 0.85,
@@ -237,6 +258,9 @@ const DEFAULT_PREFS: Preferences = {
   matchDeckTheme: true,
   cardBack: 'standard',
   matchDeckCardBack: true,
+  reducedMotion: false,
+  confirmToPlay: false,
+  contrastMode: 'standard',
 };
 
 function readStoredArrayCount(key: string): number {
@@ -258,7 +282,7 @@ function clampUnit(value: unknown, fallback: number, min = 0, max = 1): number {
 function loadPreferences(): Preferences {
   try {
     const raw = window.localStorage.getItem('riffle-and-roll-prefs');
-    if (!raw || raw.length > 2048) return DEFAULT_PREFS;
+    if (!raw || raw.length > 4096) return DEFAULT_PREFS;
     const parsed: unknown = JSON.parse(raw);
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
       return DEFAULT_PREFS;
@@ -285,6 +309,17 @@ function loadPreferences(): Preferences {
         typeof rec.matchDeckCardBack === 'boolean'
           ? rec.matchDeckCardBack
           : DEFAULT_PREFS.matchDeckCardBack,
+      reducedMotion:
+        typeof rec.reducedMotion === 'boolean'
+          ? rec.reducedMotion
+          : DEFAULT_PREFS.reducedMotion,
+      confirmToPlay:
+        typeof rec.confirmToPlay === 'boolean'
+          ? rec.confirmToPlay
+          : DEFAULT_PREFS.confirmToPlay,
+      contrastMode: isValidContrastMode(rec.contrastMode)
+        ? rec.contrastMode
+        : DEFAULT_PREFS.contrastMode,
     };
   } catch {
     return DEFAULT_PREFS;
@@ -843,6 +878,43 @@ export default function App() {
     [navigateToGallery, navigateToTable]
   );
 
+  const handleResumeFromFoyer = useCallback(
+    (snapshot: ResumeTableSnapshot) => {
+      // Restore saved felt, Deck & Back pairing, and submode before entering the table
+      const savedMeta = loadResumeMeta();
+      if (savedMeta) {
+        setActiveDeckType(resolvePublicDeckType(savedMeta.deckType));
+        setPrefs((prev) => ({
+          ...prev,
+          tableTheme: savedMeta.tableTheme,
+          matchDeckTheme: savedMeta.matchDeckTheme,
+          cardBack: resolvePublicCardBackId(savedMeta.cardBack),
+          matchDeckCardBack: savedMeta.matchDeckCardBack,
+        }));
+      } else {
+        setActiveDeckType(resolvePublicDeckType(snapshot.deckType));
+      }
+
+      if (snapshot.mode === 'dominoes' && snapshot.subMode) {
+        const dominoSub = snapshot.subMode === 'sandbox' ? 'freeform' : snapshot.subMode;
+        if (
+          dominoSub === 'freeform' ||
+          dominoSub === 'draw' ||
+          dominoSub === 'block' ||
+          dominoSub === 'all-fives' ||
+          dominoSub === 'mexican-train'
+        ) {
+          setDominoModeRequest((prev) => ({ mode: dominoSub, nonce: (prev?.nonce ?? 0) + 1 }));
+        }
+      } else if (snapshot.mode === 'dice' && snapshot.subMode === 'yacht') {
+        setDiceModeRequest((prev) => ({ mode: 'yacht', nonce: (prev?.nonce ?? 0) + 1 }));
+      }
+
+      navigateToTable(snapshot.mode);
+    },
+    [navigateToTable]
+  );
+
   const handleSelectMenuTable = useCallback(
     (table: ParlorMenuTableId) => {
       if (table === 'cards') {
@@ -940,6 +1012,9 @@ export default function App() {
           matchDeckTheme: hydrated.preferences.matchDeckTheme,
           cardBack: resolvePublicCardBackId(hydrated.preferences.cardBack),
           matchDeckCardBack: hydrated.preferences.matchDeckCardBack,
+          reducedMotion: hydrated.preferences.reducedMotion,
+          confirmToPlay: hydrated.preferences.confirmToPlay,
+          contrastMode: hydrated.preferences.contrastMode,
         }));
         setDiceMaterial(hydrated.preferences.diceMaterial);
         setSkipFoyerOnReturn(hydrated.preferences.skipFoyerOnReturn);
@@ -1877,10 +1952,14 @@ export default function App() {
     }
   }, [route]);
 
-  // Sync audio & haptics engine preferences and persist in localStorage
+  // Sync audio, haptics, reduced-motion, and cabin contrast registers + persist in localStorage
   useEffect(() => {
     soundEngine.configure(prefs.soundEnabled, prefs.soundVolume);
     hapticsEngine.configure(prefs.hapticsEnabled, prefs.hapticIntensity);
+    setUserReducedMotionPreference(prefs.reducedMotion);
+    if (typeof document !== 'undefined') {
+      document.documentElement.dataset.contrast = prefs.contrastMode;
+    }
     try {
       window.localStorage.setItem('riffle-and-roll-prefs', JSON.stringify(prefs));
     } catch {
@@ -1991,13 +2070,84 @@ export default function App() {
     soundEngine.setSurface(activeTheme.material);
   }, [activeTheme.material]);
 
-  // Sync mobile browser chrome tint & document title to the active room
+  // Persist last active live table metadata (game, felt, Deck & Back pairing) for Foyer one-tap Resume
+  useEffect(() => {
+    if (route !== 'table') return;
+    saveResumeMeta({
+      mode,
+      tableTheme: prefs.tableTheme,
+      matchDeckTheme: prefs.matchDeckTheme,
+      deckType: effectiveDeckForTable,
+      cardBack: resolvePublicCardBackId(prefs.cardBack),
+      matchDeckCardBack: prefs.matchDeckCardBack,
+      dominoSubMode: activeDominoMode,
+      diceSubMode: activeDiceMode,
+      updatedAt: Date.now(),
+    });
+  }, [
+    route,
+    mode,
+    prefs.tableTheme,
+    prefs.matchDeckTheme,
+    prefs.cardBack,
+    prefs.matchDeckCardBack,
+    effectiveDeckForTable,
+    activeDominoMode,
+    activeDiceMode,
+  ]);
+
+  // Compute Foyer one-tap resume snapshot directly from saved metadata + Section-9-coordinated mid-hand sessions
+  const [foyerResumeSnapshot, setFoyerResumeSnapshot] = useState<ResumeTableSnapshot | null>(null);
+  useEffect(() => {
+    if (route !== 'foyer') return;
+    let storedLastRoom: string | null = null;
+    try {
+      storedLastRoom = window.localStorage.getItem(LAST_ROOM_KEY);
+    } catch {
+      storedLastRoom = null;
+    }
+    const meta = loadResumeMeta();
+    const dominoSub = meta?.dominoSubMode;
+    const classicDominoSession =
+      dominoSub === 'draw' || dominoSub === 'block' || dominoSub === 'all-fives'
+        ? loadClassicDominoSession(dominoSub)
+        : null;
+
+    setFoyerResumeSnapshot(
+      buildResumeTableSnapshot({
+        lastRoom: storedLastRoom,
+        meta,
+        fallbackTableTheme: prefs.tableTheme,
+        fallbackMatchDeckTheme: prefs.matchDeckTheme,
+        fallbackDeckType: publicActiveDeckType,
+        fallbackCardBack: resolvePublicCardBackId(prefs.cardBack),
+        fallbackMatchDeckCardBack: prefs.matchDeckCardBack,
+        euchreSession: loadEuchreSession(),
+        trucoSession: loadTrucoSession(),
+        golfSession: loadGolfSession(),
+        cardSession: loadCardSession(),
+        mexicanTrainSession: loadMexicanTrainSession(),
+        classicDominoSession,
+        dominoSession: loadDominoSession(),
+        diceSession: loadDiceSession(),
+      })
+    );
+  }, [
+    route,
+    prefs.tableTheme,
+    prefs.matchDeckTheme,
+    prefs.cardBack,
+    prefs.matchDeckCardBack,
+    publicActiveDeckType,
+  ]);
+
+  // Sync mobile browser chrome tint & document title to the active room (Smoked Velvet default on launch/Foyer)
   useEffect(() => {
     const color =
       route === 'gallery'
         ? '#0D0B09'
         : route === 'foyer' || route === 'privacy'
-          ? '#081510'
+          ? '#111418'
           : activeTheme.pageBg;
     let meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
     if (!meta) {
@@ -2063,6 +2213,8 @@ export default function App() {
           skipFoyerOnReturn={skipFoyerOnReturn}
           onToggleSkipFoyer={toggleSkipFoyer}
           onEnterRoom={handleEnterFromFoyer}
+          resumeSnapshot={foyerResumeSnapshot}
+          onResumeTable={handleResumeFromFoyer}
           onOpenTodayBroadside={openTodayBroadside}
           onOpenControls={() => setControlsOpen(true)}
           parlorIdentity={parlorIdentity}
@@ -2259,6 +2411,7 @@ export default function App() {
                   tableTheme={effectiveTableTheme}
                   cardEdition={effectiveDeckForTable as any}
                   activeCardBack={effectiveCardBack}
+                  confirmToPlay={prefs.confirmToPlay}
                   deckBackOpen={deckBackOpen}
                   onOpenDeckBackSwitcher={handleOpenDeckBackSwitcher}
                   resetDealSignal={golfResetNonce}
@@ -2292,6 +2445,7 @@ export default function App() {
                   tableTheme={effectiveTableTheme}
                   cardEdition={activeDeckType === 'adirondack' ? 'adirondack' : 'euchre'}
                   activeCardBack={effectiveCardBack}
+                  confirmToPlay={prefs.confirmToPlay}
                   deckBackOpen={deckBackOpen}
                   onOpenDeckBackSwitcher={handleOpenDeckBackSwitcher}
                   resetDealSignal={euchreResetNonce}
@@ -2325,6 +2479,7 @@ export default function App() {
                   tableTheme={effectiveTableTheme}
                   cardEdition={effectiveDeckForTable === 'tarija' ? 'tarija' : 'spanish'}
                   activeCardBack={effectiveCardBack}
+                  confirmToPlay={prefs.confirmToPlay}
                   deckBackOpen={deckBackOpen}
                   onOpenDeckBackSwitcher={handleOpenDeckBackSwitcher}
                   resetDealSignal={trucoResetNonce}
@@ -2453,6 +2608,9 @@ export default function App() {
         hapticIntensity={prefs.hapticIntensity}
         embossedBraille={prefs.embossedBraille}
         tarotReversals={prefs.tarotReversals}
+        reducedMotion={prefs.reducedMotion}
+        confirmToPlay={prefs.confirmToPlay}
+        contrastMode={prefs.contrastMode}
         isTarotActive={mode === 'cards' && isTarotDeck(activeDeckType)}
         onSelectTable={handleSelectMenuTable}
         onSelectGame={handleSelectMenuGame}
@@ -2519,6 +2677,18 @@ export default function App() {
           setPrefs((p) => ({ ...p, embossedBraille: !p.embossedBraille }))
         }
         onToggleTarotReversals={() => setPrefs((p) => ({ ...p, tarotReversals: !p.tarotReversals }))}
+        onToggleReducedMotion={() =>
+          setPrefs((p) => ({ ...p, reducedMotion: !p.reducedMotion }))
+        }
+        onToggleConfirmToPlay={() =>
+          setPrefs((p) => ({ ...p, confirmToPlay: !p.confirmToPlay }))
+        }
+        onToggleContrastMode={() =>
+          setPrefs((p) => ({
+            ...p,
+            contrastMode: p.contrastMode === 'high' ? 'standard' : 'high',
+          }))
+        }
         onClose={() => setMenuOpen(false)}
       />
 

@@ -21,6 +21,7 @@ import {
   type ImpactDustMote,
 } from '../engine/tactileEffects';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
+import { resolveGolfSlotConfirmTap } from '../engine/travelErgonomics';
 import { formatCardAriaLabel, formatCardShortLabel } from '../engine/brailleAccessibility';
 import type { PlayingCard } from '../engine/decks';
 import { TablePlatePeekModal } from './TablePlatePeekModal';
@@ -91,6 +92,7 @@ interface GolfTableProps {
   deckBackOpen?: boolean;
   onOpenDeckBackSwitcher?: (tab?: 'decks' | 'backs') => void;
   resetDealSignal?: number;
+  confirmToPlay?: boolean;
   onHandInProgressChange?: (inProgress: boolean) => void;
   parlorIdentity?: ParlorUserIdentity | null;
   liveRoomCode?: string | null;
@@ -128,6 +130,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
   deckBackOpen = false,
   onOpenDeckBackSwitcher,
   resetDealSignal = 0,
+  confirmToPlay = false,
   onHandInProgressChange,
   parlorIdentity,
   liveRoomCode = null,
@@ -192,6 +195,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
   const [inspectCard, setInspectCard] = useState<PlayingCard | null>(null);
   const quickLoupe = useQuickInspectLoupe();
   const [mobileOpponentsExpanded, setMobileOpponentsExpanded] = useState(false);
+  const [armedSlotIdx, setArmedSlotIdx] = useState<number | null>(null);
   const [focusCursor, setFocusCursor] = useState<FocusTarget>(0);
   const [busyLive, setBusyLive] = useState(false);
   const [liveErrorNote, setLiveErrorNote] = useState<string | null>(null);
@@ -621,11 +625,27 @@ export const GolfTable: React.FC<GolfTableProps> = ({
     [canFlipAfterDiscard, canSwapGrid, isLobbyWaiting, viewerNeedsOpeningFlip, viewerPlayer]
   );
 
+  // Clear tap-safety arming whenever phase, hole, turn, drawn source, or toggle changes
+  useEffect(() => {
+    setArmedSlotIdx(null);
+  }, [gameState.phase, gameState.holeNumber, gameState.turnIndex, gameState.drawnSource, confirmToPlay]);
+
   const handleSlotActivate = useCallback(
     (slotIndex: number) => {
       if (quickLoupe.consumeSuppressedClick()) return;
       quickLoupe.dismissLoupe('card_action');
-      if (!isSlotInteractive(slotIndex)) return;
+      const tap = resolveGolfSlotConfirmTap({
+        confirmToPlay,
+        slotIdx: slotIndex,
+        armedSlotIdx,
+        canInteract: isSlotInteractive(slotIndex),
+      });
+      setArmedSlotIdx(tap.nextArmedSlotIdx);
+      if (tap.action === 'arm') {
+        soundEngine.playCardSlide(0, 0.42);
+        return;
+      }
+      if (!tap.shouldCommit) return;
       if (viewerNeedsOpeningFlip) {
         void runAction('opening_flip', slotIndex);
       } else if (canSwapGrid) {
@@ -634,7 +654,16 @@ export const GolfTable: React.FC<GolfTableProps> = ({
         void runAction('flip', slotIndex);
       }
     },
-    [canFlipAfterDiscard, canSwapGrid, isSlotInteractive, quickLoupe, runAction, viewerNeedsOpeningFlip]
+    [
+      armedSlotIdx,
+      canFlipAfterDiscard,
+      canSwapGrid,
+      confirmToPlay,
+      isSlotInteractive,
+      quickLoupe,
+      runAction,
+      viewerNeedsOpeningFlip,
+    ]
   );
 
   const focusDomTarget = useCallback((target: FocusTarget) => {
@@ -1910,6 +1939,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                               : `Facedown · R${gridRow + 1} C${gridCol + 1}`;
 
                             const presentedSlotCard = faceUp && slot ? presentGolfCard(slot.card) : null;
+                            const isArmedSlot = confirmToPlay && armedSlotIdx === slotIdx && interactive;
                             const slotContextNote =
                               faceUp && slot
                                 ? `Column ${colIdx + 1} · ${getGolfCardPointLabel(slot.card, gameState.options)} pts`
@@ -1917,6 +1947,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                             const slotInspectProps = quickLoupe.bindCardInspect(presentedSlotCard, {
                               contextNote: slotContextNote,
                               sourceId: `golf-slot-${slotIdx}`,
+                              enableDoubleClick: !(confirmToPlay && interactive),
                             });
 
                             return (
@@ -1924,7 +1955,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                                 key={`${gameState.holeNumber}-${slotIdx}`}
                                 {...slotInspectProps}
                                 style={presentedSlotCard ? { WebkitTouchCallout: 'none' } : undefined}
-                                className={`group relative select-none ${presentedSlotCard && !interactive ? 'cursor-zoom-in' : ''}`}
+                                className={`group relative select-none ${presentedSlotCard ? 'touch-none ' : ''}${presentedSlotCard && !interactive ? 'cursor-zoom-in' : ''}`}
                               >
                                 <button
                                   ref={(el) => {
@@ -1934,6 +1965,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                                   data-testid={`golf-slot-${slotIdx}`}
                                   data-face-up={faceUp ? 'true' : 'false'}
                                   data-interactive={interactive ? 'true' : 'false'}
+                                  data-armed={isArmedSlot ? 'true' : 'false'}
                                   disabled={!interactive}
                                   aria-label={slotLabel}
                                   onFocus={() => setFocusCursor(slotIdx as FocusTarget)}
@@ -1946,11 +1978,13 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                                         }
                                   }
                                   className={`${reducedMotion ? '' : 'card-deal-in '}perspective-1200 relative h-[116px] w-[83px] sm:h-[132px] sm:w-[94px] xl:h-[146px] xl:w-[104px] rounded-[11px] text-left transition-[transform,box-shadow] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D2E22] disabled:pointer-events-none ${
-                                    highlightSwap
-                                      ? 'cursor-pointer ring-2 ring-[#E8C57B]/80 shadow-[0_8px_22px_rgba(0,0,0,0.48),0_0_16px_rgba(218,176,94,0.22)] hover:-translate-y-1.5'
-                                      : highlightFlip
-                                        ? 'cursor-pointer ring-2 ring-[#E8C57B]/75 shadow-[0_8px_20px_rgba(0,0,0,0.46),0_0_14px_rgba(218,176,94,0.2)] hover:-translate-y-1.5'
-                                        : 'cursor-default shadow-[0_6px_16px_rgba(0,0,0,0.42)]'
+                                    isArmedSlot
+                                      ? 'cursor-pointer -translate-y-1.5 ring-2 ring-[#F6D78E] shadow-[0_14px_28px_rgba(0,0,0,0.6),0_0_20px_rgba(242,201,116,0.34)]'
+                                      : highlightSwap
+                                        ? 'cursor-pointer ring-2 ring-[#E8C57B]/80 shadow-[0_8px_22px_rgba(0,0,0,0.48),0_0_16px_rgba(218,176,94,0.22)] hover:-translate-y-1.5'
+                                        : highlightFlip
+                                          ? 'cursor-pointer ring-2 ring-[#E8C57B]/75 shadow-[0_8px_20px_rgba(0,0,0,0.46),0_0_14px_rgba(218,176,94,0.2)] hover:-translate-y-1.5'
+                                          : 'cursor-default shadow-[0_6px_16px_rgba(0,0,0,0.42)]'
                                   }`}
                                 >
                                   <div
@@ -1994,15 +2028,24 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                                   </div>
 
                                   {/* Subtle slot index hint on hover/focus when targetable */}
-                                  {interactive && (
+                                  {!isArmedSlot && interactive ? (
                                     <span
                                       aria-hidden="true"
                                       className="pointer-events-none absolute right-1.5 bottom-1.5 z-20 rounded bg-[#14110D]/80 px-1 py-0.5 font-mono text-[9px] font-semibold text-[#F0D18E] opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
                                     >
                                       {slotIdx + 1}
                                     </span>
-                                  )}
+                                  ) : null}
                                 </button>
+
+                                {isArmedSlot && (
+                                  <span
+                                    aria-hidden="true"
+                                    className="pointer-events-none absolute -top-2.5 left-1/2 z-30 -translate-x-1/2 whitespace-nowrap rounded-md border border-[#E6C580]/80 bg-[#0B0D10]/95 px-2 py-0.5 text-center font-sans text-[9px] font-semibold uppercase tracking-[0.11em] text-[#F6E2AE] shadow-[0_6px_14px_rgba(0,0,0,0.65)]"
+                                  >
+                                    Tap again
+                                  </span>
+                                )}
 
                                 {/* Sibling Discreet Quick-Inspect Loupe Trigger (valid HTML, works even when slot is non-interactive) */}
                                 {presentedSlotCard && slot && (

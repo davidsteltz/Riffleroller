@@ -53,6 +53,9 @@ describe('parlorSyncModel', () => {
       tarotReversals: false,
       diceMaterial: 'brass',
       skipFoyerOnReturn: true,
+      reducedMotion: true,
+      confirmToPlay: true,
+      contrastMode: 'high',
       extraJunk: 'should-strip',
     });
 
@@ -67,10 +70,15 @@ describe('parlorSyncModel', () => {
     assert.equal(clean.tarotReversals, false);
     assert.equal(clean.diceMaterial, 'brass');
     assert.equal(clean.skipFoyerOnReturn, true);
+    assert.equal(clean.reducedMotion, true);
+    assert.equal(clean.confirmToPlay, true);
+    assert.equal(clean.contrastMode, 'high');
     assert.equal('extraJunk' in clean, false);
 
-    const invalidBack = sanitizeSyncedPreferences({ cardBack: 'velvet-neon' });
+    const invalidBack = sanitizeSyncedPreferences({ cardBack: 'velvet-neon', contrastMode: 'bright' });
     assert.equal(invalidBack.cardBack, DEFAULT_SYNCED_PREFERENCES.cardBack);
+    assert.equal(invalidBack.contrastMode, 'standard');
+    assert.equal(DEFAULT_SYNCED_PREFERENCES.soundEnabled, false);
   });
 
   it('compares synced preferences cleanly', () => {
@@ -80,6 +88,9 @@ describe('parlorSyncModel', () => {
     assert.equal(areSyncedPreferencesEqual(a, { ...b, diceMaterial: 'obsidian' }), false);
     assert.equal(areSyncedPreferencesEqual(a, { ...b, cardBack: 'euchre' }), false);
     assert.equal(areSyncedPreferencesEqual(a, { ...b, matchDeckCardBack: false }), false);
+    assert.equal(areSyncedPreferencesEqual(a, { ...b, reducedMotion: true }), false);
+    assert.equal(areSyncedPreferencesEqual(a, { ...b, confirmToPlay: true }), false);
+    assert.equal(areSyncedPreferencesEqual(a, { ...b, contrastMode: 'high' }), false);
   });
 
   it('merges ledger notes without losing pre-login local notes and caps at 50', () => {

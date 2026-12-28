@@ -3,6 +3,11 @@ import { isValidCardBackId, type CardBackId } from './cardBacks';
 import { isValidTableThemeId, type TableThemeId } from './tableThemes';
 import type { SavedChapbookEntry, WitnessToneId } from './vignettePress';
 import type { DiceMaterialPreset } from '../components/DieVisual';
+import {
+  DEFAULT_TRAVEL_SOUND_ENABLED,
+  isValidContrastMode,
+  type ContrastMode,
+} from './travelErgonomics';
 
 export const MAX_LEDGER_NOTES = 50;
 export const MAX_CHAPBOOK_ENTRIES = 36;
@@ -36,6 +41,9 @@ export interface SyncedParlorPreferences {
   tarotReversals: boolean;
   diceMaterial: DiceMaterialPreset;
   skipFoyerOnReturn: boolean;
+  reducedMotion: boolean;
+  confirmToPlay: boolean;
+  contrastMode: ContrastMode;
 }
 
 export const DEFAULT_SYNCED_PREFERENCES: SyncedParlorPreferences = {
@@ -43,13 +51,16 @@ export const DEFAULT_SYNCED_PREFERENCES: SyncedParlorPreferences = {
   matchDeckTheme: true,
   cardBack: 'standard',
   matchDeckCardBack: true,
-  soundEnabled: true,
+  soundEnabled: DEFAULT_TRAVEL_SOUND_ENABLED,
   soundVolume: 0.75,
   hapticsEnabled: true,
   hapticIntensity: 0.85,
   tarotReversals: true,
   diceMaterial: 'mixed',
   skipFoyerOnReturn: false,
+  reducedMotion: false,
+  confirmToPlay: false,
+  contrastMode: 'standard',
 };
 
 export interface SyncedLedgerNoteEntry {
@@ -99,6 +110,13 @@ export function sanitizeSyncedPreferences(
       typeof rec.skipFoyerOnReturn === 'boolean'
         ? rec.skipFoyerOnReturn
         : fallback.skipFoyerOnReturn,
+    reducedMotion:
+      typeof rec.reducedMotion === 'boolean' ? rec.reducedMotion : fallback.reducedMotion,
+    confirmToPlay:
+      typeof rec.confirmToPlay === 'boolean' ? rec.confirmToPlay : fallback.confirmToPlay,
+    contrastMode: isValidContrastMode(rec.contrastMode)
+      ? rec.contrastMode
+      : fallback.contrastMode,
   };
 }
 
@@ -117,7 +135,10 @@ export function areSyncedPreferencesEqual(
     Math.abs(a.hapticIntensity - b.hapticIntensity) < 0.0001 &&
     a.tarotReversals === b.tarotReversals &&
     a.diceMaterial === b.diceMaterial &&
-    a.skipFoyerOnReturn === b.skipFoyerOnReturn
+    a.skipFoyerOnReturn === b.skipFoyerOnReturn &&
+    a.reducedMotion === b.reducedMotion &&
+    a.confirmToPlay === b.confirmToPlay &&
+    a.contrastMode === b.contrastMode
   );
 }
 

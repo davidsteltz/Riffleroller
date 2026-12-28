@@ -14,6 +14,7 @@ import type { ParlorUserIdentity } from '../engine/parlorAuth';
 import type { GamepadAnalogFrame } from '../hooks/useGamepadInput';
 import { BidiName } from './BidiName';
 import { getDeckDefinition } from '../engine/decks';
+import type { ResumeTableSnapshot } from '../engine/resumeTableModel';
 
 export type FoyerDestination = 'gallery' | 'cards' | 'dominoes' | 'dice';
 
@@ -39,6 +40,8 @@ interface ParlorFoyerProps {
   skipFoyerOnReturn?: boolean;
   onToggleSkipFoyer?: () => void;
   onEnterRoom: (room: FoyerDestination, subMode?: string) => void;
+  resumeSnapshot?: ResumeTableSnapshot | null;
+  onResumeTable?: (snapshot: ResumeTableSnapshot) => void;
   onOpenTodayBroadside: () => void;
   onOpenControls: () => void;
   parlorIdentity?: ParlorUserIdentity | null;
@@ -149,6 +152,8 @@ const ALL_DESTINATIONS: FoyerDestination[] = ['cards', 'dominoes', 'dice', 'gall
 
 export const ParlorFoyer: React.FC<ParlorFoyerProps> = ({
   onEnterRoom,
+  resumeSnapshot = null,
+  onResumeTable,
   onOpenTodayBroadside,
   onOpenControls,
   parlorIdentity = null,
@@ -163,26 +168,6 @@ export const ParlorFoyer: React.FC<ParlorFoyerProps> = ({
   const selectedIndexRef = useRef<number | null>(null);
   selectedIndexRef.current = selectedIndex;
   const cardRefs = useRef<Array<HTMLButtonElement | null>>([null, null, null, null]);
-
-  // Read saved last room for the returning-user footer resume link
-  const [savedLastRoom, setSavedLastRoom] = useState<{ id: FoyerDestination; label: string } | null>(null);
-  useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem('riffleroller-last-room');
-      if (saved === 'cards' || saved === 'euchre' || saved === 'truco') {
-        const label = saved === 'euchre' ? 'Euchre Table' : saved === 'truco' ? 'Truco Table' : 'Card Table';
-        setSavedLastRoom({ id: 'cards', label });
-      } else if (saved === 'dominoes') {
-        setSavedLastRoom({ id: 'dominoes', label: 'Domino Table' });
-      } else if (saved === 'dice') {
-        setSavedLastRoom({ id: 'dice', label: 'Dice Table' });
-      } else if (saved === 'gallery') {
-        setSavedLastRoom({ id: 'gallery', label: 'Gallery Hall' });
-      }
-    } catch {
-      // Ignore localStorage errors
-    }
-  }, []);
 
   const playEntranceCue = useCallback((room: FoyerDestination) => {
     if (room === 'dice') {
@@ -201,6 +186,16 @@ export const ParlorFoyer: React.FC<ParlorFoyerProps> = ({
     },
     [onEnterRoom, playEntranceCue]
   );
+
+  const handleResume = useCallback(() => {
+    if (!resumeSnapshot) return;
+    playEntranceCue(resumeSnapshot.foyerRoom);
+    if (onResumeTable) {
+      onResumeTable(resumeSnapshot);
+    } else {
+      onEnterRoom(resumeSnapshot.foyerRoom, resumeSnapshot.subMode);
+    }
+  }, [onEnterRoom, onResumeTable, playEntranceCue, resumeSnapshot]);
 
   const stepSelection = useCallback((delta: -1 | 1, moveFocus: boolean) => {
     setSelectedIndex((prev) => {
@@ -248,6 +243,9 @@ export const ParlorFoyer: React.FC<ParlorFoyerProps> = ({
       } else if (e.key === '4') {
         e.preventDefault();
         handleChoose('gallery');
+      } else if ((e.key === 'r' || e.key === 'R') && resumeSnapshot) {
+        e.preventDefault();
+        handleResume();
       } else if (e.key === 'ArrowRight') {
         e.preventDefault();
         stepSelection(1, true);
@@ -274,7 +272,7 @@ export const ParlorFoyer: React.FC<ParlorFoyerProps> = ({
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [controlsOpen, handleChoose, stepSelection]);
+  }, [controlsOpen, handleChoose, handleResume, resumeSnapshot, stepSelection]);
 
   // Register gamepad actions (D-pad / LB / RB to choose doorway, A / Cross to enter)
   useEffect(() => {
@@ -384,10 +382,58 @@ export const ParlorFoyer: React.FC<ParlorFoyerProps> = ({
           </p>
         </header>
 
+        {/* One-Tap Returning-Shuffler "Resume [Game] · Hand X" Hairline Shortcut */}
+        {resumeSnapshot && (
+          <div className="mt-6 w-full max-w-[640px]">
+            <button
+              type="button"
+              data-testid="foyer-resume-table-btn"
+              onClick={handleResume}
+              className="group flex w-full min-h-[54px] items-center justify-between gap-3.5 rounded-xl border border-[#C89B54]/35 bg-[#0C1915]/88 px-4 py-2.5 text-left shadow-[0_10px_28px_rgba(0,0,0,0.42)] transition-[transform,border-color,background-color,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:border-[#E6C580]/75 hover:bg-[#11221C]/95 hover:shadow-[0_14px_34px_rgba(0,0,0,0.56)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72]"
+            >
+              <div className="flex min-w-0 items-center gap-3">
+                <span
+                  aria-hidden="true"
+                  className="h-3.5 w-3.5 shrink-0 rounded-full border border-[#FAF7F0]/45 shadow-inner"
+                  style={{ backgroundColor: resumeSnapshot.feltSwatchHex }}
+                />
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                    <span className="font-sans text-sm sm:text-[14.5px] font-semibold tracking-[0.005em] text-[#FAF5E8] group-hover:text-[#FFFBF0]">
+                      {resumeSnapshot.primaryLabel}
+                    </span>
+                    {resumeSnapshot.detailLabel && (
+                      <span className="font-mono text-[11px] text-[#DEC082] tabular-nums">
+                        {resumeSnapshot.detailLabel}
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-0.5 truncate font-mono text-[10.5px] tracking-[0.04em] text-[#AFA591]">
+                    {resumeSnapshot.pairingSummary}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex shrink-0 items-center gap-2.5">
+                <kbd
+                  aria-label="Keyboard shortcut R"
+                  className="hidden sm:inline-flex items-center justify-center font-mono text-[9px] min-w-[19px] h-[19px] px-1 rounded-[3px] border border-[#C89B54]/28 bg-[#07110E]/80 text-[#C89B54]/70 group-hover:border-[#E6C580]/75 group-hover:text-[#F4D99B] transition-colors"
+                >
+                  R
+                </kbd>
+                <ArrowRight
+                  className="h-4 w-4 text-[#C89B54] transition-transform duration-200 group-hover:translate-x-1 group-hover:text-[#F4D898]"
+                  aria-hidden="true"
+                />
+              </div>
+            </button>
+          </div>
+        )}
+
         {/* Primary Play Destination: The Three Playable Tables */}
         <nav
           aria-label="Choose a playable table"
-          className="mt-8 sm:mt-9 grid w-full grid-cols-1 gap-4 sm:gap-5 md:grid-cols-3"
+          className={`${resumeSnapshot ? 'mt-5 sm:mt-6' : 'mt-8 sm:mt-9'} grid w-full grid-cols-1 gap-4 sm:gap-5 md:grid-cols-3`}
         >
           {TABLE_DOORWAYS.map((room, idx) => {
             const isSelected = selectedIndex === idx;
@@ -450,7 +496,7 @@ export const ParlorFoyer: React.FC<ParlorFoyerProps> = ({
                 {room.subLinks && (
                   <div
                     aria-label={`${room.title} direct modes`}
-                    className="mt-3 flex flex-wrap items-center gap-1.5 pt-2 border-t border-[#FAF7F0]/0 transition-all duration-200 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:pointer-events-auto group-data-[selected=true]:opacity-100 group-data-[selected=true]:pointer-events-auto group-hover:border-[#FAF7F0]/10 group-data-[selected=true]:border-[#FAF7F0]/10"
+                    className="mt-3 flex flex-wrap items-center gap-1.5 pt-2 border-t border-[#FAF7F0]/10 transition-opacity duration-200 opacity-85 group-hover:opacity-100 group-focus-within:opacity-100 group-data-[selected=true]:opacity-100"
                   >
                     <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#9A8F7A] mr-0.5 select-none">
                       Jump:
@@ -558,25 +604,12 @@ export const ParlorFoyer: React.FC<ParlorFoyerProps> = ({
       {/* Decluttered Bottom Footer Bar */}
       <footer className="relative z-10 mx-auto w-full max-w-[1240px] px-4 pb-4 pt-2 sm:px-8 sm:pb-6">
         <div className="flex flex-col items-center gap-y-2.5 border-t border-[#FAF7F0]/10 pt-3.5 text-xs text-[#AEA89B] md:flex-row md:justify-between md:gap-x-5">
-          {/* Left Slot: Single Quiet Resume Link (renders strictly for returning users with a saved room) */}
+          {/* Left Slot: Quiet Table Status */}
           <div className="min-h-[26px] flex items-center justify-center md:justify-start">
-            {savedLastRoom ? (
-              <button
-                type="button"
-                onClick={() => handleChoose(savedLastRoom.id)}
-                className="group/resume inline-flex items-center gap-1.5 text-xs text-[#CFA962] hover:text-[#F4D99B] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#E6C580] rounded px-1 -ml-1"
-              >
-                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#8F7F68]">
-                  Resume:
-                </span>
-                <span className="font-display font-medium text-[#FAF5E8] underline underline-offset-4 decoration-[#C89B54]/40 group-hover/resume:text-[#FFFBF0] group-hover/resume:decoration-[#E6C580]">
-                  {savedLastRoom.label}
-                </span>
-                <ArrowRight
-                  className="h-3 w-3 text-[#C89B54] transition-transform group-hover/resume:translate-x-0.5 group-hover/resume:text-[#F4D898]"
-                  aria-hidden="true"
-                />
-              </button>
+            {resumeSnapshot ? (
+              <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#9B8F7A]">
+                Table saved locally · {resumeSnapshot.feltLabel}
+              </span>
             ) : (
               <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#7A7160]">
                 Select a table to begin

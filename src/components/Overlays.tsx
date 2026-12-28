@@ -40,6 +40,12 @@ import { getCompactAlmanacParts } from './FooterAlmanacDateline';
 import { BidiName } from './BidiName';
 import { DeckFullLabel } from './DeckTitle';
 import { OfflineParlorPanel } from './OfflineParlorPanel';
+import { InstallParlorAction } from './InstallParlorAction';
+import {
+  formatSoundCalibrationLabel,
+  type ContrastMode,
+} from '../engine/travelErgonomics';
+import { isOsReducedMotionPreferred } from '../hooks/usePrefersReducedMotion';
 import tableFeltTexture from '../assets/images/table_baize_felt_1797437003642.webp';
 
 const DRAWER_WALNUT_GRAIN = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='512' height='128' viewBox='0 0 512 128'%3E%3Cfilter id='wd' x='0' y='0' width='1' height='1'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012 0.15' numOctaves='4' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0.58 0 0 0 0.18  0.34 0 0 0 0.09  0.16 0 0 0 0.04  0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='512' height='128' filter='url(%23wd)'/%3E%3C/svg%3E")`;
@@ -326,6 +332,9 @@ interface ParlorMenuDrawerProps {
   hapticIntensity: number;
   embossedBraille: boolean;
   tarotReversals: boolean;
+  reducedMotion: boolean;
+  confirmToPlay: boolean;
+  contrastMode: ContrastMode;
   isTarotActive?: boolean;
   onSelectTable: (table: ParlorMenuTableId) => void;
   onSelectGame: (game: ParlorMenuGameId) => void;
@@ -350,6 +359,9 @@ interface ParlorMenuDrawerProps {
   onHapticIntensityChange: (v: number) => void;
   onToggleEmbossedBraille: () => void;
   onToggleTarotReversals: () => void;
+  onToggleReducedMotion: () => void;
+  onToggleConfirmToPlay: () => void;
+  onToggleContrastMode: () => void;
   onClose: () => void;
 }
 
@@ -374,6 +386,9 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
   hapticIntensity,
   embossedBraille,
   tarotReversals,
+  reducedMotion,
+  confirmToPlay,
+  contrastMode,
   isTarotActive = false,
   onSelectTable,
   onSelectGame,
@@ -397,6 +412,9 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
   onHapticIntensityChange,
   onToggleEmbossedBraille,
   onToggleTarotReversals,
+  onToggleReducedMotion,
+  onToggleConfirmToPlay,
+  onToggleContrastMode,
   onClose,
 }) => {
   const drawerRef = useRef<HTMLDivElement | null>(null);
@@ -1288,7 +1306,7 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
                       </div>
                     </div>
 
-                    {/* Tabletop Sound & Controller Haptics side-by-side */}
+                    {/* Global Mute / Sound Calibration & Controller Haptics */}
                     <div className="grid grid-cols-1 gap-2.5 border-t border-[#FAF7F0]/10 pt-2.5 min-[420px]:grid-cols-2">
                       <div className="min-w-0 space-y-1.5">
                         <div className="flex items-center justify-between gap-1.5">
@@ -1296,13 +1314,19 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
                             htmlFor="sound-volume-slider"
                             className="truncate text-xs font-medium text-[#D8D3C5]"
                           >
-                            Tabletop Sound
+                            Parlor Audio
                           </label>
                           <button
                             type="button"
+                            data-testid="toggle-global-sound"
                             onClick={onToggleSound}
                             aria-pressed={soundEnabled}
-                            className="inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium bg-[#FAF7F0]/10 text-[#FAF7F0] hover:bg-[#FAF7F0]/15 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54]"
+                            title={formatSoundCalibrationLabel(soundEnabled, soundVolume)}
+                            className={`inline-flex shrink-0 items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54] ${
+                              soundEnabled
+                                ? 'border-[#C89B54]/60 bg-[#C89B54]/20 text-[#F7E3B4]'
+                                : 'border-[#FAF7F0]/14 bg-[#FAF7F0]/8 text-[#D8D3C5] hover:bg-[#FAF7F0]/14'
+                            }`}
                           >
                             {soundEnabled ? (
                               <Volume2 className="h-3 w-3" aria-hidden="true" />
@@ -1322,6 +1346,11 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
                           disabled={!soundEnabled}
                           className="tactile-slider w-full disabled:opacity-40"
                         />
+                        <p className="truncate font-mono text-[9.5px] text-[#9E988C]">
+                          {soundEnabled
+                            ? `Riffle foley & ambient · ${Math.round(soundVolume * 100)}%`
+                            : 'Muted for public transit'}
+                        </p>
                       </div>
 
                       <div className="min-w-0 space-y-1.5">
@@ -1336,7 +1365,7 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
                             type="button"
                             onClick={onToggleHaptics}
                             aria-pressed={hapticsEnabled}
-                            className="shrink-0 rounded-md px-2 py-0.5 text-[11px] font-medium bg-[#FAF7F0]/10 text-[#FAF7F0] hover:bg-[#FAF7F0]/15 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54]"
+                            className="shrink-0 rounded-md border border-[#FAF7F0]/14 px-2 py-0.5 text-[11px] font-medium bg-[#FAF7F0]/8 text-[#FAF7F0] hover:bg-[#FAF7F0]/15 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54]"
                           >
                             {hapticsEnabled ? 'On' : 'Off'}
                           </button>
@@ -1351,25 +1380,128 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
                           disabled={!hapticsEnabled}
                           className="tactile-slider w-full disabled:opacity-40"
                         />
+                        <p className="truncate font-mono text-[9.5px] text-[#9E988C]">
+                          {hapticsEnabled ? `Tactile pulse · ${Math.round(hapticIntensity * 100)}%` : 'Vibration off'}
+                        </p>
                       </div>
                     </div>
 
-                    {/* Optional Blind-Embossed Visual Braille Card Margin Toggle */}
-                    <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-[#FAF7F0]/10 pt-2.5">
-                      <span className="truncate text-xs font-medium text-[#D8D3C5]">
-                        Embossed Braille
-                      </span>
-                      <button
-                        type="button"
-                        data-testid="toggle-embossed-braille"
-                        onClick={onToggleEmbossedBraille}
-                        aria-pressed={embossedBraille}
-                        className="shrink-0 rounded-md px-2 py-0.5 text-[11px] font-medium bg-[#FAF7F0]/10 text-[#FAF7F0] hover:bg-[#FAF7F0]/15 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54]"
-                      >
-                        {embossedBraille ? 'On' : 'Off'}
-                      </button>
+                    {/* Travel & Cabin Ergonomics: Contrast, Reduced Motion, Confirm to Play, Embossed Braille */}
+                    <div className="mt-2.5 space-y-2 border-t border-[#FAF7F0]/10 pt-2.5">
+                      <p className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#A89E8B]">
+                        Travel &amp; Cabin Ergonomics
+                      </p>
+
+                      {/* Cabin High-Contrast Register */}
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="truncate text-xs font-medium text-[#D8D3C5] leading-tight">
+                            Cabin Contrast
+                          </p>
+                          <p className="truncate text-[10px] text-[#9E988C] leading-tight">
+                            Crisper trim in dim light
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          role="switch"
+                          aria-checked={contrastMode === 'high'}
+                          data-testid="toggle-contrast-mode"
+                          onClick={onToggleContrastMode}
+                          className={`shrink-0 rounded-md border px-2 py-0.5 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54] ${
+                            contrastMode === 'high'
+                              ? 'border-[#E6C580]/75 bg-[#C89B54]/24 text-[#FAF0D7]'
+                              : 'border-[#FAF7F0]/16 bg-[#FAF7F0]/8 text-[#D8D3C5] hover:bg-[#FAF7F0]/14'
+                          }`}
+                        >
+                          {contrastMode === 'high' ? 'High' : 'Standard'}
+                        </button>
+                      </div>
+
+                      {/* Reduced Motion / Battery Saver */}
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="truncate text-xs font-medium text-[#D8D3C5] leading-tight">
+                            Reduced Motion
+                          </p>
+                          <p className="truncate text-[10px] text-[#9E988C] leading-tight">
+                            {isOsReducedMotionPreferred() && !reducedMotion
+                              ? 'OS reduced motion active'
+                              : 'Snappier deals · lower battery draw'}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          role="switch"
+                          aria-checked={reducedMotion}
+                          data-testid="toggle-reduced-motion"
+                          onClick={onToggleReducedMotion}
+                          className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54] ${
+                            reducedMotion
+                              ? 'border-[#C89B54] bg-[#C89B54]/80'
+                              : 'border-[#FAF7F0]/20 bg-[#FAF7F0]/10'
+                          }`}
+                        >
+                          <span className="sr-only">Reduced Motion</span>
+                          <span
+                            aria-hidden="true"
+                            className={`inline-block h-3.5 w-3.5 rounded-full bg-[#FAF7F0] shadow transition-transform ${
+                              reducedMotion ? 'translate-x-4' : 'translate-x-0.5'
+                            }`}
+                          />
+                        </button>
+                      </div>
+
+                      {/* Double-Tap / Confirm to Play Tap-Safety Guard */}
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="truncate text-xs font-medium text-[#D8D3C5] leading-tight">
+                            Confirm to Play
+                          </p>
+                          <p className="truncate text-[10px] text-[#9E988C] leading-tight">
+                            Double-tap cards to avoid brushes
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          role="switch"
+                          aria-checked={confirmToPlay}
+                          data-testid="toggle-confirm-to-play"
+                          onClick={onToggleConfirmToPlay}
+                          className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54] ${
+                            confirmToPlay
+                              ? 'border-[#C89B54] bg-[#C89B54]/80'
+                              : 'border-[#FAF7F0]/20 bg-[#FAF7F0]/10'
+                          }`}
+                        >
+                          <span className="sr-only">Confirm to Play</span>
+                          <span
+                            aria-hidden="true"
+                            className={`inline-block h-3.5 w-3.5 rounded-full bg-[#FAF7F0] shadow transition-transform ${
+                              confirmToPlay ? 'translate-x-4' : 'translate-x-0.5'
+                            }`}
+                          />
+                        </button>
+                      </div>
+
+                      {/* Optional Blind-Embossed Visual Braille Card Margin Toggle */}
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="truncate text-xs font-medium text-[#D8D3C5]">
+                          Embossed Braille
+                        </span>
+                        <button
+                          type="button"
+                          data-testid="toggle-embossed-braille"
+                          onClick={onToggleEmbossedBraille}
+                          aria-pressed={embossedBraille}
+                          className="shrink-0 rounded-md border border-[#FAF7F0]/14 px-2 py-0.5 text-[11px] font-medium bg-[#FAF7F0]/8 text-[#FAF7F0] hover:bg-[#FAF7F0]/15 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54]"
+                        >
+                          {embossedBraille ? 'On' : 'Off'}
+                        </button>
+                      </div>
                     </div>
 
+                    <InstallParlorAction />
                     <OfflineParlorPanel />
                   </div>
                 </div>

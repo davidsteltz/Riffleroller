@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import type { AtmosphereRoom } from './FoyerAtmosphere';
+import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 
 interface ParlorAmbientLightProps {
   room?: AtmosphereRoom;
@@ -35,6 +36,7 @@ const SPECULAR_STOPS: Record<AtmosphereRoom, string> = {
 export const ParlorAmbientLight: React.FC<ParlorAmbientLightProps> = ({ room = 'table' }) => {
   const diffuseRef = useRef<HTMLDivElement | null>(null);
   const specularRef = useRef<HTMLDivElement | null>(null);
+  const reducedMotion = usePrefersReducedMotion();
 
   useEffect(() => {
     const diffuse = diffuseRef.current;
@@ -59,8 +61,8 @@ export const ParlorAmbientLight: React.FC<ParlorAmbientLightProps> = ({ room = '
       specular.style.transform = `translate3d(${sX.toFixed(2)}vw, ${sY.toFixed(2)}vh, 0) rotate(${sRot.toFixed(2)}deg)`;
     };
 
-    // Static serene daylight angle when reduced motion is requested
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    // Static serene daylight angle when reduced motion (OS or battery-saver toggle) is active
+    if (reducedMotion) {
       applyTransform(0, 0, 0);
       return;
     }
@@ -143,7 +145,7 @@ export const ParlorAmbientLight: React.FC<ParlorAmbientLightProps> = ({ room = '
         window.cancelAnimationFrame(rafId);
       }
     };
-  }, []);
+  }, [reducedMotion]);
 
   // Fragment avoids creating an isolated stacking context so mix-blend-mode blends straight onto cards & surfaces
   return (

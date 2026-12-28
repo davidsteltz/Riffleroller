@@ -140,10 +140,11 @@ export const QuickInspectLoupe: React.FC<QuickInspectLoupeProps> = ({
             <p className="truncate font-sans text-sm font-semibold leading-tight text-[#F6F2E9]">
               {item.card.name}
             </p>
-            {item.contextNote ? (
+            {item.contextNote &&
+            item.contextNote.trim().toLowerCase() !== item.card.name.trim().toLowerCase() ? (
               <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 font-sans text-[11px] leading-snug text-[#B8C2C8]">
                 <span className="font-medium text-[#E6C580]">{item.contextNote}</span>
-                <span className="hidden sm:inline text-[#8A949B]" aria-hidden="true">·</span>
+                <span className="text-[#8A949B]" aria-hidden="true">·</span>
                 <span className="text-[#AEB8BE]">{dismissHint}</span>
               </div>
             ) : (

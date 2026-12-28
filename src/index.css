@@ -1569,7 +1569,10 @@ html[data-desktop-fullscreen="true"] .rr-top-header {
   .impact-dust-mote,
   .felt-compression-pulse,
   .domino-puff-ring,
-  .domino-puff-mote {
+  .domino-puff-mote,
+  .foyer-mist-a,
+  .foyer-mist-b,
+  .foyer-mist-c {
     display: none !important;
   }
 
@@ -1579,3 +1582,76 @@ html[data-desktop-fullscreen="true"] .rr-top-header {
     animation: none !important;
   }
 }
+
+/* User Battery-Saver / Reduced Motion toggle — snappier deals & calibrated low-draw transitions (scoped away from SVG shapes) */
+html[data-reduced-motion="true"] {
+  scroll-behavior: auto;
+}
+
+html[data-reduced-motion="true"] :where([class*="animate-"], .card-deal-in, .card-flip-sheen, .foyer-doorway) {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+}
+
+html[data-reduced-motion="true"] :where([class*="transition"], button, a) {
+  transition-duration: 60ms !important;
+}
+
+html[data-reduced-motion="true"] .card-flip-sheen::after,
+html[data-reduced-motion="true"] .deco-foil-catchlight,
+html[data-reduced-motion="true"] .die-settle-glint,
+html[data-reduced-motion="true"] .die-crit-glint,
+html[data-reduced-motion="true"] .impact-dust-mote,
+html[data-reduced-motion="true"] .felt-compression-pulse,
+html[data-reduced-motion="true"] .domino-puff-ring,
+html[data-reduced-motion="true"] .domino-puff-mote,
+html[data-reduced-motion="true"] .foyer-mist-a,
+html[data-reduced-motion="true"] .foyer-mist-b,
+html[data-reduced-motion="true"] .foyer-mist-c {
+  display: none !important;
+}
+
+html[data-reduced-motion="true"] .deco-foil-specular {
+  opacity: 0.16 !important;
+  transform: none !important;
+  animation: none !important;
+}
+
+/* Cabin-Friendly High Contrast Register — crisper hairline trims, readable brass indices, solid opaque cards preserved */
+html[data-contrast="high"] {
+  --rr-hairline-boost: 1;
+}
+
+html[data-contrast="high"] .rr-btn-secondary {
+  border-color: rgba(230, 197, 128, 0.68);
+  background-color: rgba(250, 247, 240, 0.1);
+  color: #fffcf5;
+}
+
+html[data-contrast="high"] .rr-btn-ghost {
+  border-color: rgba(250, 247, 240, 0.36);
+  color: #faf7f0;
+}
+
+html[data-contrast="high"] .rr-link-subtle {
+  color: #f4efe3;
+  text-decoration-color: rgba(230, 197, 128, 0.62);
+}
+
+html[data-contrast="high"] [data-testid="live-table-hud"] {
+  border-color: rgba(236, 206, 138, 0.56);
+  background-color: rgba(12, 14, 18, 0.96);
+}
+
+html[data-contrast="high"] [data-testid="quick-inspect-card-frame"] {
+  box-shadow:
+    0 28px 72px rgba(0, 0, 0, 0.92),
+    0 0 0 2px rgba(244, 216, 152, 0.9),
+    0 0 34px rgba(230, 197, 128, 0.28);
+}
+
+html[data-contrast="high"] :is(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2.5px solid #f7df9d;
+  outline-offset: 2px;
+}
+

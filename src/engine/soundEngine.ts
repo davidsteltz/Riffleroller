@@ -288,7 +288,7 @@ class TactileSoundEngine {
   /** 1-second native-rate 2-channel crisp transient micro-velvet noise */
   private crispNoiseBuffer: AudioBuffer | null = null;
 
-  private enabled = true;
+  private enabled = false;
   private volume = 0.75;
   private surface: TableAcousticSurface = 'baize';
   private deckStock: DeckAcousticStock = 'standard';

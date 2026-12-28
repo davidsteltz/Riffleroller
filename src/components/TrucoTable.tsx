@@ -7,6 +7,7 @@ import { useQuickInspectLoupe } from '../hooks/useQuickInspectLoupe';
 import { formatCardAriaLabel } from '../engine/brailleAccessibility';
 import { computeCardLandingJitter } from '../engine/tactileEffects';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
+import { resolveConfirmToPlayTap } from '../engine/travelErgonomics';
 import { BidiName } from './BidiName';
 import {
   ENVIDO_CALL_LABELS,
@@ -81,6 +82,7 @@ interface TrucoTableProps {
   deckBackOpen?: boolean;
   onOpenDeckBackSwitcher?: (tab?: 'decks' | 'backs') => void;
   resetDealSignal?: number;
+  confirmToPlay?: boolean;
   onHandInProgressChange?: (inProgress: boolean) => void;
   parlorIdentity?: ParlorUserIdentity | null;
   liveRoomCode?: string | null;
@@ -250,6 +252,7 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
   deckBackOpen = false,
   onOpenDeckBackSwitcher,
   resetDealSignal = 0,
+  confirmToPlay = false,
   onHandInProgressChange,
   parlorIdentity,
   liveRoomCode,
@@ -324,6 +327,7 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
   const [dragGhostPos, setDragGhostPos] = useState<{ x: number; y: number; card: TrucoState['hands']['south'][number] } | null>(null);
   const [trickDropHover, setTrickDropHover] = useState(false);
   const [peekCardId, setPeekCardId] = useState<string | null>(null);
+  const [armedCardId, setArmedCardId] = useState<string | null>(null);
   const [gamepadCardIdx, setGamepadCardIdx] = useState<number>(0);
   const [actionBusy, setActionBusy] = useState(false);
   const [championBannerOpen, setChampionBannerOpen] = useState(false);
@@ -428,17 +432,23 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
     return out;
   }, [customHandOrder, rawHand]);
 
-  // Dismiss touch/click peek cleanly when tapping outside the hero hand fan
+  // Clear tap-safety arming whenever phase, turn, hand, trick, or toggle changes
   useEffect(() => {
-    if (!peekCardId) return;
+    setArmedCardId(null);
+  }, [state.phase, state.turnSeat, state.handNumber, state.currentTrick.length, confirmToPlay]);
+
+  // Dismiss touch/click peek and tap-safety arm cleanly when tapping outside the hero hand fan
+  useEffect(() => {
+    if (!peekCardId && !armedCardId) return;
     const handleOutsidePointerDown = (e: PointerEvent) => {
       if (handContainerRef.current && !handContainerRef.current.contains(e.target as Node)) {
         setPeekCardId(null);
+        setArmedCardId(null);
       }
     };
     window.addEventListener('pointerdown', handleOutsidePointerDown, { passive: true });
     return () => window.removeEventListener('pointerdown', handleOutsidePointerDown);
-  }, [peekCardId]);
+  }, [armedCardId, peekCardId]);
 
   const trucoTrickLayout = useMemo(
     () => getTrucoTrickStageLayout(viewportTier, bazaStageWidth, format === '2v2' ? 4 : 2),
@@ -451,10 +461,11 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
   );
 
   const activeFanIndex = useMemo(() => {
-    if (draggingHandIndex >= 0 || !peekCardId) return null;
-    const idx = orderedHand.findIndex((c) => c.id === peekCardId);
+    const focusedId = peekCardId ?? armedCardId;
+    if (draggingHandIndex >= 0 || !focusedId) return null;
+    const idx = orderedHand.findIndex((c) => c.id === focusedId);
     return idx >= 0 ? idx : null;
-  }, [orderedHand, draggingHandIndex, peekCardId]);
+  }, [armedCardId, orderedHand, draggingHandIndex, peekCardId]);
 
   const heroFanLayout = useMemo(
     () =>
@@ -1434,7 +1445,7 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
                             <div
                               {...playInspectProps}
                               style={{ WebkitTouchCallout: 'none' }}
-                              className={`relative select-none rounded-[10px] transition-[box-shadow,filter] duration-200 motion-reduce:transition-none ${
+                              className={`relative touch-none select-none rounded-[10px] transition-[box-shadow,filter] duration-200 motion-reduce:transition-none ${
                                 visual.role === 'winner'
                                   ? 'ring-2 ring-[#F4D898] shadow-[0_18px_36px_rgba(0,0,0,0.62),0_0_24px_rgba(244,216,152,0.44)]'
                                   : visual.role === 'non_winner'
@@ -1653,7 +1664,9 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
               {orderedHand.map((card, idx) => {
                 const fanCard = heroFanLayout.cards[idx];
                 const isDraggingThis = dragCardId === card.id;
-                const isPeeking = Boolean(fanCard?.isActive) && !isDraggingThis;
+                const canPlayCard = isMyTurn && !actionBusy;
+                const isArmed = confirmToPlay && armedCardId === card.id && canPlayCard;
+                const isPeeking = (Boolean(fanCard?.isActive) || isArmed) && !isDraggingThis;
                 const pan = orderedHand.length > 1 ? ((idx / (orderedHand.length - 1)) * 2 - 1) * 0.35 : 0;
 
                 const skinnedHandCard = skinTrucoCard(card);
@@ -1687,14 +1700,15 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
                         data-truco-card-id={card.id}
                         data-testid={`truco-hand-card-${idx}`}
                         data-peeking={isPeeking ? 'true' : 'false'}
+                        data-armed={isArmed ? 'true' : 'false'}
                         type="button"
-                        aria-disabled={!isMyTurn || actionBusy}
-                        aria-pressed={isPeeking}
+                        aria-disabled={!canPlayCard}
+                        aria-pressed={isPeeking || isArmed}
                         aria-label={formatCardAriaLabel({
                           card,
                           faceUp: true,
-                          playable: isMyTurn && !actionBusy,
-                          selected: isPeeking,
+                          playable: canPlayCard,
+                          selected: isPeeking || isArmed,
                         })}
                         title={handCardLabel}
                         onPointerDown={(e) => handleCardPointerDown(e, card)}
@@ -1713,6 +1727,7 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
                           });
                         }}
                         onDoubleClick={(e) => {
+                          if (confirmToPlay && canPlayCard) return;
                           e.preventDefault();
                           quickLoupe.openPinned(skinnedHandCard, {
                             contextNote: handCardLabel,
@@ -1735,19 +1750,25 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
                             peekConsumedRef.current = false;
                             return;
                           }
-                          // Tap-to-peek beat on touch/mobile: first tap lifts card and parts neighbors
-                          if (peekCardId !== card.id) {
+                          const tap = resolveConfirmToPlayTap({
+                            confirmToPlay,
+                            targetId: card.id,
+                            armedTargetId: armedCardId,
+                            alreadyPeeked: peekCardId === card.id,
+                            canCommit: canPlayCard,
+                          });
+                          setArmedCardId(tap.nextArmedTargetId);
+                          if (tap.action === 'arm' || tap.action === 'peek_only') {
                             setPeekCardId(card.id);
-                            soundEngine.playCardSlide(pan, 0.42);
+                            soundEngine.playCardSlide(pan, tap.action === 'arm' ? 0.45 : 0.42);
                             return;
                           }
-                          // Second tap plays the lifted card when it's your turn; otherwise dismisses peek
-                          if (isMyTurn && !actionBusy) {
+                          if (tap.action === 'dismiss') {
                             setPeekCardId(null);
-                            void dispatchAction({ kind: 'play', cardId: card.id });
-                          } else {
-                            setPeekCardId(null);
+                            return;
                           }
+                          setPeekCardId(null);
+                          void dispatchAction({ kind: 'play', cardId: card.id });
                         }}
                         style={{
                           touchAction: 'none',
@@ -1756,13 +1777,15 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
                         className={`relative shrink-0 select-none overflow-hidden rounded-[11px] shadow-[0_14px_28px_rgba(0,0,0,0.52)] transition-[filter,box-shadow] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F4D898] ${
                           isDraggingThis
                             ? 'opacity-35 cursor-grabbing'
-                            : isPeeking
-                              ? isMyTurn && !actionBusy
-                                ? 'cursor-pointer ring-2 ring-[#F4D898] shadow-[0_20px_42px_rgba(0,0,0,0.68)]'
-                                : 'cursor-default ring-2 ring-[#D4AB60]/85 shadow-[0_18px_34px_rgba(0,0,0,0.62)]'
-                              : isMyTurn
-                                ? 'cursor-pointer ring-1 ring-[#D4AB60]/50'
-                                : 'brightness-[0.9] ring-1 ring-[#FAF7F0]/18 cursor-grab active:cursor-grabbing'
+                            : isArmed
+                              ? 'cursor-pointer ring-2 ring-[#F6D78E] shadow-[0_22px_44px_rgba(0,0,0,0.74),0_0_20px_rgba(244,216,152,0.34)]'
+                              : isPeeking
+                                ? canPlayCard
+                                  ? 'cursor-pointer ring-2 ring-[#F4D898] shadow-[0_20px_42px_rgba(0,0,0,0.68)]'
+                                  : 'cursor-default ring-2 ring-[#D4AB60]/85 shadow-[0_18px_34px_rgba(0,0,0,0.62)]'
+                                : isMyTurn
+                                  ? 'cursor-pointer ring-1 ring-[#D4AB60]/50'
+                                  : 'brightness-[0.9] ring-1 ring-[#FAF7F0]/18 cursor-grab active:cursor-grabbing'
                         }`}
                       >
                         <ScaledTrucoFace
@@ -1771,6 +1794,14 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
                           edition={cardEdition}
                         />
                       </button>
+                      {isArmed && (
+                        <span
+                          aria-hidden="true"
+                          className="pointer-events-none absolute -top-6 left-1/2 z-50 -translate-x-1/2 whitespace-nowrap rounded-md border border-[#E6C580]/80 bg-[#0B0D10]/95 px-2 py-0.5 text-center font-sans text-[9.5px] font-semibold uppercase tracking-[0.11em] text-[#F6E2AE] shadow-[0_6px_16px_rgba(0,0,0,0.65)]"
+                        >
+                          Tap again · Play
+                        </span>
+                      )}
                       {isPeeking && (
                         <button
                           type="button"
@@ -1798,8 +1829,10 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
             </div>
             <p className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#C6C0B4] text-center">
               {isMyTurn
-                ? 'Tap to peek · Tap again or drag to felt to play · Double-tap / right-click to inspect'
-                : 'Tap to peek · Double-tap / right-click to inspect'}
+                ? confirmToPlay
+                  ? 'Tap to arm · Tap again or drag to felt to play · Hold to peek'
+                  : 'Tap to peek · Tap again or drag to felt to play · Hold to peek'
+                : 'Tap to peek · Hold or right-click to inspect'}
             </p>
           </div>
 
