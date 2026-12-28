@@ -204,6 +204,7 @@ const DECK_JOKER_NAMES: Record<DeckType, { grand: string; harlequin: string }> =
   grimm: { grand: 'The Lantern Keeper', harlequin: 'The Hollow Key' },
   wonderland: { grand: 'The Brass Watchman', harlequin: 'The Crimson Gardener' },
   encore: { grand: 'The Spotlight Blade', harlequin: 'The Silk Norigae' },
+  wilder: { grand: 'The Fawn of Bramble', harlequin: 'The Forest Piper' },
   euchre: { grand: 'The Borrowed Bell', harlequin: 'Beneath the Plumwood' },
   spanish: { grand: 'Seventh Gate', harlequin: 'Lantern in the Alley' },
   tarot: { grand: 'Unlisted Trump', harlequin: 'Fallen Stars' },
@@ -266,6 +267,10 @@ const DECK_JOKER_INTRUSIONS: Record<DeckType, { grand: string; harlequin: string
   encore: {
     grand: 'Twin silver stage-blades chime behind blooming peonies as twin indigo spotlights cross beneath curved palace eaves.',
     harlequin: 'An iridescent braided norigae tassel sways past changhoji latticework just as the midnight curtain parts for one final chorus.',
+  },
+  wilder: {
+    grand: 'A sleeping fawn curls motionless among mossy blackberry brambles as woodland thrushes call across the clearing.',
+    harlequin: 'A carved elderberry reed pipe sounds twice through damp ferns, answering a breeze that carries wild rose scent.',
   },
   euchre: {
     grand: 'The borrowed bell answers a stroke the mantel clock never struck.',
@@ -386,6 +391,7 @@ function pickBroadsideTitle(
     grimm: ['Blackthorn & Tallow', 'Keys Under the Root', 'Clasp of the Folio'],
     wonderland: ['Topiary & Checkered Lawn', 'Half-Painted Rose', 'Behind the Brass Keyhole'],
     encore: ['Spotlights Under Giwa Eaves', 'Peony & Twin Silver Blades', 'Norigae at Midnight'],
+    wilder: ['Fawn in the Blackberry Bramble', 'Wild Rose at Dusk', 'The Woodland Clearing'],
     euchre: ['The Uncounted Trick', 'Plumwood After Twelve', 'A Second Glass'],
     spanish: ['Chalk on the Arch', 'Between Two Gates', 'Lantern Before Bell'],
     tarot: ['An Uncharted Latitude', 'Below the Astral Line', 'The Plate Turned Late'],

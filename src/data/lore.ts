@@ -141,6 +141,15 @@ export const DECK_LORE_META: Record<
       Diamonds: 'Eunhasu & Maedeup',
     },
   },
+  wilder: {
+    cycleTitle: 'Wild Motherhood · Fauna & Bramble',
+    suitSubtitles: {
+      Spades: 'Deep Thickets & Ancient Oaks',
+      Hearts: 'Briar Roses & Nesting Songbirds',
+      Clubs: 'Mossy Glades & Running Brooks',
+      Diamonds: 'Sleeping Fawns & Wild Blackberry',
+    },
+  },
   euchre: {
     cycleTitle: 'The Stolen Hour',
     suitSubtitles: {
@@ -216,6 +225,8 @@ export const BACK_LORE: Record<DeckType, string> = {
     'Turn the pen-and-ink wood engraving halfway round: paradoxical topiary mazes, impossible staircases ascending into boxwood walls, gravity-defying streams of amber tea, half-painted white roses, a concealed Cheshire grin, and miniature moonlit worlds inside brass keyholes shimmer beneath delicate gold-and-platinum filigree around an intricate pocket-watch movement hiding the White Rabbit’s own curiosities—with the Riffleroller seal as the sole fixed point in a world of unreliable things.',
   encore:
     'Turn the nocturnal najeonchilgi lacquer plate halfway round: curved giwa palace eaves, mineral-painted dancheong lotus brackets, carved changhoji lattice screens with inlaid mother-of-pearl clouds, individually spun rose-plum and celadon-jade maedeup silk tassels, a flowing Eunhasu celestial river of gureum clouds, golden constellations, lunar radiance, and star-engraved ceremonial blades behind iridescent peony and hibiscus crests mirror around a chased gilt-bronze astronomical mirror seal—while razor-thin violet, dusty-magenta, and celadon hairline marks glint secretly across the matte-obsidian shadows and deep violet well beneath the monogram.',
+  wilder:
+    'Turn the woodland plate halfway round: nesting thrushes, sleeping fawns in deep moss, briar roses, blackberry brambles, and wild acorn boughs mirror around a warm antique-bronze woodland seal.',
   spanish: 'A mason hid a narrow road in the crimson tiles. Walk it barefoot at dusk.',
   tarot: 'The heavens as charted from the bottom of an unmapped well.',
   thoth: 'Two mirrored sun-dials locked along one axis; turn it half a circle and noon answers noon.',

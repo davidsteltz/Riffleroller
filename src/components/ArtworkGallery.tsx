@@ -178,7 +178,8 @@ const CURATION_ROOMS: ReadonlyArray<{
 ];
 
 function formatBackSpecimenSubtitle(backId: CardBackId, motif: string): string {
-  return `${CARD_BACKS[backId].originLabel} — ${motif}`;
+  const origin = CARD_BACKS?.[backId]?.originLabel;
+  return origin ? `${origin} — ${motif}` : motif;
 }
 
 const ALL_BACK_SPECIMENS: Array<{
@@ -406,6 +407,13 @@ const ALL_BACK_SPECIMENS: Array<{
     subtitle: formatBackSpecimenSubtitle('masorah', 'Masoretic carpet-page craft, pomegranates & silver seal on klaf vellum'),
     note: 'Balanced 180-degree rotationally symmetrical illuminated manuscript carpet-page plate on warm klaf vellum ivory cardstock with halakhic safeguards (without sacred Divine Names or script characters): interlocking tekhelet lapis, pomegranate carmine, cedar-verdigris, and antique gold-leaf geometric star tessellation, four gilded split-pomegranate corner panels, abstract micrographic lacework borders, horseshoe arches with tagin-inspired finials, and a chased tarnished Torah silver bezel cradling a recessed lapis R seal.',
   },
+  {
+    deckType: 'wilder',
+    backId: 'wilder',
+    title: 'Fauna & Bramble',
+    subtitle: formatBackSpecimenSubtitle('wilder', '180° symmetrical woodland fauna & botanical engraving · Wild Motherhood'),
+    note: 'Balanced 180-degree rotationally symmetrical woodland engraving in forest green, warm cream, and antique bronze: a central sleeping fawn cradled in wild blackberry brambles, nesting songbirds, blooming briar roses, acorn branches, and delicate botanical scrollwork.',
+  },
 ];
 
 const BACK_SPECIMENS = ALL_BACK_SPECIMENS.filter(
@@ -417,6 +425,7 @@ const IN_DEVELOPMENT_TEASER_BACK_ORDER: ReadonlyArray<CardBackId> = [
   'edo',
   'cimarron',
   'observatory-52',
+  'wilder',
   // Baraja 48: Signature Edition
   'la-tigra',
   // Euchre 24: Signature Edition

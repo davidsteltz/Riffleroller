@@ -7,6 +7,7 @@ import {
   DoorOpen,
   Layers,
   RotateCcw,
+  Search,
   SlidersHorizontal,
   Sparkles,
   Trophy,
@@ -22,6 +23,7 @@ import {
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { formatCardAriaLabel, formatCardShortLabel } from '../engine/brailleAccessibility';
 import type { PlayingCard } from '../engine/decks';
+import { TablePlatePeekModal } from './TablePlatePeekModal';
 import { ImpactDustLayer } from './ImpactDustLayer';
 import { BidiName } from './BidiName';
 import {
@@ -71,6 +73,8 @@ import {
   saveGolfSession,
 } from '../engine/sessionStorage';
 import { CardBackArt, CardFacePlate } from './CardVisual';
+import { GameplayTableHud, HudControlButton, HudDot } from './GameplayTableHud';
+import { getGolfHudSummary } from '../engine/gameplayHudModel';
 import { TableFrame } from './TableFrame';
 import { GolfLedger } from './GolfLedger';
 import { ChampionFireworksBanner } from './ChampionFireworksBanner';
@@ -140,108 +144,31 @@ export const GolfTable: React.FC<GolfTableProps> = ({
   const themeConfig = TABLE_THEMES[tableTheme];
   const presentGolfCard = useCallback(
     (card: PlayingCard): PlayingCard => {
-      if (card.deckType !== 'standard') return card;
-      if (cardEdition === 'adirondack') {
-        const isRedSuit = card.suit === 'Hearts' || card.suit === 'Diamonds';
-        return { ...card, deckType: 'adirondack', colorTone: isRedSuit ? 'red' : 'dark' };
+      const isRedSuit = card.suit === 'Hearts' || card.suit === 'Diamonds';
+      if (!cardEdition || cardEdition === 'standard') {
+        return card.deckType === 'standard'
+          ? card
+          : { ...card, deckType: 'standard', colorTone: isRedSuit ? 'red' : 'dark' };
       }
-      if (cardEdition === 'thousand-islands') {
-        const isRedSuit = card.suit === 'Hearts' || card.suit === 'Diamonds';
-        return {
-          ...card,
-          deckType: 'thousand-islands',
-          colorTone: isRedSuit ? 'red' : 'indigo',
-        };
-      }
-      if (cardEdition === 'tarija') {
-        const isRedSuit = card.suit === 'Hearts' || card.suit === 'Diamonds';
-        return {
-          ...card,
-          deckType: 'tarija',
-          colorTone: isRedSuit ? 'red' : 'indigo',
-        };
-      }
-      if (cardEdition === 'la-tigra') {
-        const isRedSuit = card.suit === 'Hearts' || card.suit === 'Diamonds';
-        return {
-          ...card,
-          deckType: 'la-tigra',
-          colorTone: isRedSuit ? 'red' : 'emerald',
-        };
-      }
-      if (cardEdition === 'edo') {
-        const isRedSuit = card.suit === 'Hearts' || card.suit === 'Diamonds';
-        return {
-          ...card,
-          deckType: 'edo',
-          colorTone: isRedSuit ? 'red' : 'dark',
-        };
-      }
-      if (cardEdition === 'venetia') {
-        const isRedSuit = card.suit === 'Hearts' || card.suit === 'Diamonds';
-        return {
-          ...card,
-          deckType: 'venetia',
-          colorTone: isRedSuit ? 'crimson' : 'dark',
-        };
-      }
-      if (cardEdition === 'providence') {
-        const isRedSuit = card.suit === 'Hearts' || card.suit === 'Diamonds';
-        return {
-          ...card,
-          deckType: 'providence',
-          colorTone: isRedSuit ? 'crimson' : 'dark',
-        };
-      }
-      if (cardEdition === 'cimarron') {
-        const isRedSuit = card.suit === 'Hearts' || card.suit === 'Diamonds';
-        return {
-          ...card,
-          deckType: 'cimarron',
-          colorTone: isRedSuit ? 'crimson' : 'dark',
-        };
-      }
-      if (cardEdition === 'masorah') {
-        const isRedSuit = card.suit === 'Hearts' || card.suit === 'Diamonds';
-        return {
-          ...card,
-          deckType: 'masorah',
-          colorTone: isRedSuit ? 'crimson' : 'dark',
-        };
-      }
-      if (cardEdition === 'observatory-52') {
-        const isRedSuit = card.suit === 'Hearts' || card.suit === 'Diamonds';
-        return {
-          ...card,
-          deckType: 'observatory-52',
-          colorTone: isRedSuit ? 'crimson' : 'dark',
-        };
-      }
-      if (cardEdition === 'grimm') {
-        const isRedSuit = card.suit === 'Hearts' || card.suit === 'Diamonds';
-        return {
-          ...card,
-          deckType: 'grimm',
-          colorTone: isRedSuit ? 'crimson' : 'dark',
-        };
-      }
-      if (cardEdition === 'wonderland') {
-        const isRedSuit = card.suit === 'Hearts' || card.suit === 'Diamonds';
-        return {
-          ...card,
-          deckType: 'wonderland',
-          colorTone: isRedSuit ? 'crimson' : 'dark',
-        };
-      }
-      if (cardEdition === 'encore') {
-        const isRedSuit = card.suit === 'Hearts' || card.suit === 'Diamonds';
-        return {
-          ...card,
-          deckType: 'encore',
-          colorTone: isRedSuit ? 'crimson' : 'dark',
-        };
-      }
-      return card;
+      return {
+        ...card,
+        deckType: cardEdition,
+        colorTone:
+          cardEdition === 'thousand-islands' || cardEdition === 'tarija'
+            ? (isRedSuit ? 'red' : 'indigo')
+            : cardEdition === 'la-tigra'
+              ? (isRedSuit ? 'red' : 'emerald')
+              : cardEdition === 'cimarron' ||
+                  cardEdition === 'masorah' ||
+                  cardEdition === 'observatory-52' ||
+                  cardEdition === 'grimm' ||
+                  cardEdition === 'wonderland' ||
+                  cardEdition === 'encore' ||
+                  cardEdition === 'venetia' ||
+                  cardEdition === 'providence'
+                ? (isRedSuit ? 'crimson' : 'dark')
+                : (isRedSuit ? 'red' : 'dark'),
+      };
     },
     [cardEdition]
   );
@@ -257,8 +184,10 @@ export const GolfTable: React.FC<GolfTableProps> = ({
     return createGolfMatch(initialOptions, buildSoloGolfRoster(initialOptions.botCount));
   });
 
+  const [hudExpanded, setHudExpanded] = useState(false);
   const [rulesOpen, setRulesOpen] = useState(false);
   const [ledgerOpen, setLedgerOpen] = useState(false);
+  const [inspectCard, setInspectCard] = useState<PlayingCard | null>(null);
   const [mobileOpponentsExpanded, setMobileOpponentsExpanded] = useState(false);
   const [focusCursor, setFocusCursor] = useState<FocusTarget>(0);
   const [busyLive, setBusyLive] = useState(false);
@@ -1084,7 +1013,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                           className="h-full w-full !rounded-[5px]"
                         />
                       ) : (
-                        <CardBackArt deckType={cardEdition} className="h-full w-full !rounded-[5px]" />
+                        <CardBackArt deckType={cardEdition} backId={activeCardBack} className="h-full w-full !rounded-[5px]" />
                       )}
                     </div>
                   );
@@ -1097,8 +1026,71 @@ export const GolfTable: React.FC<GolfTableProps> = ({
     );
   };
 
+  const viewerScoreDisplay = viewerPlayer?.holeScores.length
+    ? viewerPlayer.totalScore
+    : viewerEval.visibleScore;
+  const golfFinalRoundActive = Boolean(
+    gameState.finalRoundTriggeredBy &&
+      gameState.phase !== 'hole_complete' &&
+      gameState.phase !== 'match_complete'
+  );
+  const golfLeader = useMemo(() => {
+    if (gameState.players.length === 0) return null;
+    const ranked = gameState.players.map((p) => {
+      const score = p.holeScores.length
+        ? p.totalScore
+        : evaluateGolfGrid(p.grid, gameState.options).visibleScore;
+      return { name: p.name, score };
+    });
+    ranked.sort((a, b) => a.score - b.score);
+    return ranked[0] ?? null;
+  }, [gameState.options, gameState.players]);
+
+  const golfHudSummary = getGolfHudSummary({
+    holeNumber: gameState.holeNumber,
+    totalHoles: gameState.options.totalHoles,
+    phase: gameState.phase,
+    viewerScore: viewerScoreDisplay,
+    viewerHasCompletedHoles: Boolean(viewerPlayer?.holeScores.length),
+    leaderName: golfLeader?.name ?? null,
+    leaderScore: golfLeader?.score ?? null,
+    finalRoundTriggered: golfFinalRoundActive,
+    deckCount: gameState.deckCount,
+    isLobbyWaiting: Boolean(isLobbyWaiting),
+  });
+
+  const urgentGolfPhaseAction =
+    isLobbyWaiting && isLiveHost && onStartLiveRoom ? (
+      <HudControlButton
+        variant="primary"
+        data-testid="golf-live-start-btn"
+        disabled={(liveRoom?.players.length ?? 0) < 2}
+        onClick={() => void onStartLiveRoom()}
+      >
+        Deal Hole 1
+      </HudControlButton>
+    ) : gameState.phase === 'hole_complete' && canAdvanceHole ? (
+      <HudControlButton
+        variant="primary"
+        data-testid="golf-next-hole-btn"
+        onClick={() => void runAction('next_hole')}
+      >
+        <span>Next Hole</span>
+        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+      </HudControlButton>
+    ) : gameState.phase === 'match_complete' && canStartNewMatch ? (
+      <HudControlButton
+        variant="primary"
+        data-testid="golf-play-again-btn"
+        onClick={() => void runAction('new_match')}
+      >
+        <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+        <span>Play Again</span>
+      </HudControlButton>
+    ) : null;
+
   return (
-    <div className="flex flex-col gap-3.5 sm:gap-4" data-testid="golf-table">
+    <div className="flex flex-col gap-3 sm:gap-3.5" data-testid="golf-table">
       {/* Screen reader status */}
       {isActive && (
         <div className="sr-only" aria-live="polite" aria-atomic="true">
@@ -1106,296 +1098,341 @@ export const GolfTable: React.FC<GolfTableProps> = ({
         </div>
       )}
 
-      {/* Top Mode & Controls Strip (matching CardTable / TrucoTable / EuchreTable) */}
-      <div className="relative flex flex-wrap items-center justify-between gap-2.5 border-b border-[#FAF7F0]/10 pb-2.5">
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div className="flex items-baseline gap-2.5">
-            <h1 className="font-display optical-align text-xl sm:text-2xl font-semibold text-[#FAF7F0]">
-              9-Card Golf
-            </h1>
-            <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#C8BFA8] tabular-nums">
-              Hole {gameState.holeNumber}/{gameState.options.totalHoles}
+      {/* Compact Collapsible Edge HUD */}
+      <GameplayTableHud
+        expanded={hudExpanded}
+        onExpandedChange={(next) => {
+          setHudExpanded(next);
+          if (!next) setRulesOpen(false);
+        }}
+        ariaLabel="9-Card Golf table HUD"
+        gameLabel="9-Card Golf"
+        liveRoomCode={isLive && liveRoom ? liveRoom.roomCode : null}
+        toggleTestId="golf-hud-toggle"
+        containerTestId="golf-hud"
+        summaryTestId="golf-status-bar"
+        alertTone={golfFinalRoundActive}
+        disableEscapeCollapse={rulesOpen}
+        collapsedSummary={
+          <div className="flex min-w-0 items-center gap-x-2 overflow-hidden">
+            <span className="shrink-0 font-sans text-xs sm:text-[13px] font-semibold text-[#E8C987] tabular-nums">
+              {golfHudSummary.holeStatus}
+            </span>
+            <HudDot />
+            <span className="shrink-0 font-sans text-xs sm:text-[13px] font-medium text-[#EFF2F4] tabular-nums">
+              {golfHudSummary.scoreStatus}
+            </span>
+            <HudDot className="hidden sm:inline" />
+            <span
+              className={`hidden sm:inline truncate text-xs ${
+                golfFinalRoundActive
+                  ? 'font-medium text-[#F3B079]'
+                  : isViewerTurn || viewerNeedsOpeningFlip
+                    ? 'font-medium text-[#E9EEF1]'
+                    : 'text-[#B2BCC3]'
+              }`}
+            >
+              {turnInstruction.replace(/^Hole\s+\d+\s+of\s+\d+\s*·\s*/i, '')}
+            </span>
+          </div>
+        }
+        inlineAction={urgentGolfPhaseAction}
+        metrics={golfHudSummary.metrics}
+        expandedStatus={
+          <div className="flex flex-col gap-2">
+            <p className="font-sans text-xs text-[#D5DDE2]">{turnInstruction}</p>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#C6D0D6] tabular-nums">
+              {gameState.players.map((player) => {
+                const ev = evaluateGolfGrid(player.grid, gameState.options);
+                const score = player.holeScores.length ? player.totalScore : ev.visibleScore;
+                const isTurn =
+                  !isLobbyWaiting &&
+                  gameState.phase !== 'opening_flip' &&
+                  gameState.phase !== 'hole_complete' &&
+                  gameState.phase !== 'match_complete' &&
+                  activePlayer?.id === player.id;
+                return (
+                  <span key={player.id} className="inline-flex items-center gap-1.5">
+                    <BidiName
+                      name={player.name}
+                      className={isTurn ? 'font-semibold text-[#E8C987]' : 'font-medium text-[#E5E9EC]'}
+                    />
+                    <span className="text-[#9FAAB1]">{score}</span>
+                  </span>
+                );
+              })}
+            </div>
+          </div>
+        }
+        expandedControls={
+          <>
+            <div className="flex flex-wrap items-center gap-2">
+              {onOpenDeckBackSwitcher && (
+                <DeckBackHudPill
+                  deckType={cardEdition}
+                  cardBack={activeCardBack}
+                  isOpen={deckBackOpen}
+                  onClick={() => onOpenDeckBackSwitcher('decks')}
+                />
+              )}
+
+              {/* House Rules Popover Trigger (Solo) */}
+              {!isLive && (
+                <div className="sm:relative">
+                  <HudControlButton
+                    variant={rulesOpen ? 'active' : 'default'}
+                    data-testid="golf-rules-btn"
+                    aria-expanded={rulesOpen}
+                    onClick={() => {
+                      setDraftOptions(soloState.options);
+                      setRulesOpen((o) => !o);
+                    }}
+                  >
+                    <SlidersHorizontal className="h-3.5 w-3.5 text-[#E6C580]" aria-hidden="true" />
+                    <span>House Rules</span>
+                  </HudControlButton>
+
+                  {rulesOpen && (
+                    <div
+                      data-testid="golf-rules-popover"
+                      role="dialog"
+                      aria-label="9-Card Golf House Rules"
+                      className="scrollbar-quiet absolute left-0 right-0 top-full z-40 mx-auto mt-2 max-h-[75dvh] w-full max-w-[348px] overflow-y-auto rounded-xl border border-[#C89B54]/40 bg-[#101416]/[0.97] p-4 text-[#F5F1E6] shadow-[0_20px_50px_rgba(0,0,0,0.72)] sm:left-0 sm:right-auto sm:mx-0 sm:w-[328px] sm:max-w-none"
+                    >
+                      <div className="flex items-center justify-between border-b border-[#FAF7F0]/10 pb-2">
+                        <h2 className="font-sans text-sm font-semibold text-[#FAF7F0]">
+                          House Rules &amp; Table
+                        </h2>
+                        <span className="font-sans text-[11px] font-medium text-[#C89B54]">
+                          Solo
+                        </span>
+                      </div>
+
+                      <div className="mt-3 space-y-3 text-xs">
+                        {/* Opponents */}
+                        <div>
+                          <p className="mb-1.5 font-sans text-[11px] font-medium text-[#AEB8BF]">
+                            Parlor Bots
+                          </p>
+                          <div className="rr-seg w-full grid grid-cols-3" style={{ backgroundColor: themeConfig.controlTrayBg }}>
+                            {([1, 2, 3] as GolfBotCount[]).map((cnt) => (
+                              <button
+                                key={cnt}
+                                type="button"
+                                data-active={draftOptions.botCount === cnt ? 'true' : 'false'}
+                                onClick={() => setDraftOptions((o) => ({ ...o, botCount: cnt }))}
+                                className="rr-seg-item py-1.5 text-xs font-medium"
+                              >
+                                {cnt} {cnt === 1 ? 'Bot' : 'Bots'}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+
+                        {/* Course length */}
+                        <div>
+                          <p className="mb-1.5 font-sans text-[11px] font-medium text-[#AEB8BF]">
+                            Course Length
+                          </p>
+                          <div className="rr-seg w-full grid grid-cols-3" style={{ backgroundColor: themeConfig.controlTrayBg }}>
+                            {([3, 9, 18] as GolfTotalHoles[]).map((holes) => (
+                              <button
+                                key={holes}
+                                type="button"
+                                data-active={draftOptions.totalHoles === holes ? 'true' : 'false'}
+                                onClick={() => setDraftOptions((o) => ({ ...o, totalHoles: holes }))}
+                                className="rr-seg-item py-1.5 text-xs font-medium"
+                              >
+                                {holes} Holes
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+
+                        {/* 2s scoring toggle */}
+                        <div className="flex items-center justify-between gap-2">
+                          <div>
+                            <p className="font-medium text-[#FAF7F0]">Twos (2s)</p>
+                            <p className="text-[11px] text-[#AEB8BF]">Bonus −2 or face value 2</p>
+                          </div>
+                          <div className="rr-seg" style={{ backgroundColor: themeConfig.controlTrayBg }}>
+                            <button
+                              type="button"
+                              data-testid="golf-rule-twos-minus"
+                              data-active={draftOptions.twosMinusTwo ? 'true' : 'false'}
+                              onClick={() => setDraftOptions((o) => ({ ...o, twosMinusTwo: true }))}
+                              className="rr-seg-item px-2.5 py-1 text-[11px] font-medium"
+                            >
+                              −2
+                            </button>
+                            <button
+                              type="button"
+                              data-testid="golf-rule-twos-face"
+                              data-active={!draftOptions.twosMinusTwo ? 'true' : 'false'}
+                              onClick={() => setDraftOptions((o) => ({ ...o, twosMinusTwo: false }))}
+                              className="rr-seg-item px-2.5 py-1 text-[11px] font-medium"
+                            >
+                              +2
+                            </button>
+                          </div>
+                        </div>
+
+                        {/* Jokers toggle */}
+                        <div className="flex items-center justify-between gap-2">
+                          <div>
+                            <p className="font-medium text-[#FAF7F0]">Jokers (−2 pts)</p>
+                            <p className="text-[11px] text-[#AEB8BF]">2 Jokers per deck</p>
+                          </div>
+                          <div className="rr-seg" style={{ backgroundColor: themeConfig.controlTrayBg }}>
+                            <button
+                              type="button"
+                              data-testid="golf-rule-jokers-off"
+                              data-active={!draftOptions.includeJokers ? 'true' : 'false'}
+                              onClick={() => setDraftOptions((o) => ({ ...o, includeJokers: false }))}
+                              className="rr-seg-item px-2.5 py-1 text-[11px] font-medium"
+                            >
+                              Off
+                            </button>
+                            <button
+                              type="button"
+                              data-testid="golf-rule-jokers-on"
+                              data-active={draftOptions.includeJokers ? 'true' : 'false'}
+                              onClick={() => setDraftOptions((o) => ({ ...o, includeJokers: true }))}
+                              className="rr-seg-item px-2.5 py-1 text-[11px] font-medium"
+                            >
+                              On
+                            </button>
+                          </div>
+                        </div>
+
+                        {/* On Discard rule segmented control */}
+                        <div>
+                          <p className="mb-1.5 font-sans text-[11px] font-medium text-[#AEB8BF]">
+                            On Discard
+                          </p>
+                          <div
+                            role="group"
+                            aria-label="On Discard rule"
+                            className="rr-seg w-full grid grid-cols-3"
+                            style={{ backgroundColor: themeConfig.controlTrayBg }}
+                          >
+                            {GOLF_ON_DISCARD_OPTIONS.map((opt) => (
+                              <button
+                                key={opt.id}
+                                type="button"
+                                data-testid={`golf-rule-ondiscard-${opt.id}`}
+                                data-active={draftOptions.onDiscard === opt.id ? 'true' : 'false'}
+                                onClick={() => {
+                                  saveGolfOnDiscardPref(opt.id);
+                                  setDraftOptions((o) => ({ ...o, onDiscard: opt.id }));
+                                }}
+                                className="rr-seg-item py-1.5 text-[11px] font-medium whitespace-nowrap"
+                              >
+                                {opt.label}
+                              </button>
+                            ))}
+                          </div>
+                          <p
+                            data-testid="golf-rule-ondiscard-caption"
+                            className="mt-1 text-[11px] leading-snug text-[#AEB8BF]"
+                          >
+                            {getGolfOnDiscardMeta(draftOptions.onDiscard).description}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="mt-4 flex items-center justify-end gap-2 border-t border-[#FAF7F0]/10 pt-3">
+                        <HudControlButton onClick={() => setRulesOpen(false)}>
+                          Cancel
+                        </HudControlButton>
+                        <HudControlButton
+                          variant="primary"
+                          data-testid="golf-rules-apply"
+                          onClick={() => handleApplySoloOptions(draftOptions)}
+                        >
+                          Apply &amp; Deal
+                        </HudControlButton>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Scorecard Toggle */}
+              <HudControlButton
+                variant={ledgerOpen ? 'active' : 'default'}
+                data-testid="golf-ledger-toggle"
+                aria-expanded={ledgerOpen}
+                onClick={() => setLedgerOpen((o) => !o)}
+              >
+                <ClipboardList className="h-3.5 w-3.5 text-[#E6C580]" aria-hidden="true" />
+                <span>Scorecard</span>
+                <span className="font-semibold text-[#E8C987] tabular-nums">
+                  {viewerScoreDisplay}
+                </span>
+              </HudControlButton>
+
+              {/* New Match */}
+              {canStartNewMatch && (
+                <HudControlButton
+                  data-testid="golf-new-match-btn"
+                  onClick={() => void runAction('new_match')}
+                  title="Deal a fresh match"
+                >
+                  <RotateCcw className="h-3.5 w-3.5 text-[#C7D0D6]" aria-hidden="true" />
+                  <span>New Match</span>
+                </HudControlButton>
+              )}
+
+              {onOpenFreeShuffle && (
+                <HudControlButton variant="subtle" onClick={onOpenFreeShuffle}>
+                  <Layers className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Card Table</span>
+                </HudControlButton>
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {onOpenLiveLobby && (
+                <HudControlButton
+                  variant={isLive ? 'active' : 'primary'}
+                  data-testid="golf-live-btn"
+                  onClick={onOpenLiveLobby}
+                >
+                  <Users className="h-3.5 w-3.5 text-[#E6C580]" aria-hidden="true" />
+                  <span>{isLive && liveRoom ? `Live · ${liveRoom.roomCode}` : 'Live Table'}</span>
+                </HudControlButton>
+              )}
+
+              {isLive && onLeaveLiveRoom && (
+                <HudControlButton
+                  variant="danger"
+                  onClick={onLeaveLiveRoom}
+                  title="Leave live Golf room"
+                >
+                  <DoorOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Leave</span>
+                </HudControlButton>
+              )}
+            </div>
+          </>
+        }
+        expandedFooter={
+          <div className="flex flex-wrap items-center justify-between gap-2 tabular-nums">
+            <span data-testid="golf-rules-summary-strip">
+              Rules: 2s = {gameState.options.twosMinusTwo ? '−2' : '+2'} ·{' '}
+              {getGolfOnDiscardMeta(onDiscardRule).shortLabel}
+              {gameState.options.includeJokers ? ' · Jokers −2' : ''}
             </span>
             {gameState.deckCount > 1 && (
-              <span
-                data-testid="golf-deck-count"
-                className="font-mono text-[10.5px] uppercase tracking-[0.1em] text-[#E6C580] border-l border-[#FAF7F0]/16 pl-2.5 tabular-nums"
-              >
-                {gameState.deckCount} Decks · {gameState.deckCount * (gameState.options.includeJokers ? 54 : 52)} Cards
+              <span data-testid="golf-deck-count" className="text-[#E6C580]">
+                {gameState.deckCount} Decks ·{' '}
+                {gameState.deckCount * (gameState.options.includeJokers ? 54 : 52)} Cards
               </span>
             )}
           </div>
-
-          {onOpenFreeShuffle && (
-            <button
-              type="button"
-              onClick={onOpenFreeShuffle}
-              className="rr-link-subtle text-xs"
-            >
-              <Layers className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Card Table</span>
-            </button>
-          )}
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          {onOpenDeckBackSwitcher && (
-            <DeckBackHudPill
-              deckType={cardEdition}
-              cardBack={activeCardBack}
-              isOpen={deckBackOpen}
-              onClick={() => onOpenDeckBackSwitcher('decks')}
-            />
-          )}
-          {/* Solo / Live Table control */}
-          {onOpenLiveLobby && (
-            <button
-              type="button"
-              data-testid="golf-live-btn"
-              onClick={onOpenLiveLobby}
-              className={`rr-btn-secondary px-3 py-1.5 text-xs ${
-                isLive ? '!border-[#D4AB60] !bg-[#C89B54]/20 !text-[#FAF7F0]' : ''
-              }`}
-            >
-              <Users className="h-3.5 w-3.5 text-[#E6C580]" aria-hidden="true" />
-              <span>{isLive && liveRoom ? `Live · ${liveRoom.roomCode}` : 'Live Table'}</span>
-            </button>
-          )}
-
-          {isLive && onLeaveLiveRoom && (
-            <button
-              type="button"
-              onClick={onLeaveLiveRoom}
-              className="rr-btn-secondary px-2.5 py-1.5 text-xs text-[#E8C8B8] hover:!border-[#D98874]"
-              title="Leave live Golf room"
-            >
-              <DoorOpen className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="hidden sm:inline">Leave</span>
-            </button>
-          )}
-
-          {/* House Rules Popover Trigger (Solo) */}
-          {!isLive && (
-            <div className="sm:relative">
-              <button
-                type="button"
-                data-testid="golf-rules-btn"
-                aria-expanded={rulesOpen}
-                onClick={() => {
-                  setDraftOptions(soloState.options);
-                  setRulesOpen((o) => !o);
-                }}
-                className={`rr-btn-secondary px-3 py-1.5 text-xs ${
-                  rulesOpen ? '!border-[#D4AB60] !bg-[#C89B54]/18 !text-[#FAF7F0]' : ''
-                }`}
-              >
-                <SlidersHorizontal className="h-3.5 w-3.5 text-[#E6C580]" aria-hidden="true" />
-                <span>House Rules</span>
-              </button>
-
-              {rulesOpen && (
-                <div
-                  data-testid="golf-rules-popover"
-                  role="dialog"
-                  aria-label="9-Card Golf House Rules"
-                  className="scrollbar-quiet absolute left-0 right-0 top-full z-40 mx-auto mt-2 max-h-[75dvh] w-full max-w-[348px] overflow-y-auto rounded-xl border border-[#C89B54]/40 bg-[#0E1814]/96 p-4 text-[#F5F1E6] shadow-[0_20px_50px_rgba(0,0,0,0.72)] sm:left-auto sm:right-0 sm:mx-0 sm:w-[328px] sm:max-w-none"
-                >
-                  <div className="flex items-center justify-between border-b border-[#FAF7F0]/10 pb-2">
-                    <h2 className="font-display text-base font-semibold text-[#FAF7F0]">
-                      House Rules &amp; Table
-                    </h2>
-                    <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#C89B54]">
-                      Solo
-                    </span>
-                  </div>
-
-                  <div className="mt-3 space-y-3 text-xs">
-                    {/* Opponents */}
-                    <div>
-                      <p className="mb-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-[#C4BFB2]">
-                        Parlor Bots
-                      </p>
-                      <div className="rr-seg w-full grid grid-cols-3" style={{ backgroundColor: themeConfig.controlTrayBg }}>
-                        {([1, 2, 3] as GolfBotCount[]).map((cnt) => (
-                          <button
-                            key={cnt}
-                            type="button"
-                            data-active={draftOptions.botCount === cnt ? 'true' : 'false'}
-                            onClick={() => setDraftOptions((o) => ({ ...o, botCount: cnt }))}
-                            className="rr-seg-item py-1.5 text-xs font-medium"
-                          >
-                            {cnt} {cnt === 1 ? 'Bot' : 'Bots'}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* Course length */}
-                    <div>
-                      <p className="mb-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-[#C4BFB2]">
-                        Course Length
-                      </p>
-                      <div className="rr-seg w-full grid grid-cols-3" style={{ backgroundColor: themeConfig.controlTrayBg }}>
-                        {([3, 9, 18] as GolfTotalHoles[]).map((holes) => (
-                          <button
-                            key={holes}
-                            type="button"
-                            data-active={draftOptions.totalHoles === holes ? 'true' : 'false'}
-                            onClick={() => setDraftOptions((o) => ({ ...o, totalHoles: holes }))}
-                            className="rr-seg-item py-1.5 text-xs font-medium"
-                          >
-                            {holes} Holes
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* 2s scoring toggle */}
-                    <div className="flex items-center justify-between gap-2">
-                      <div>
-                        <p className="font-medium text-[#FAF7F0]">Twos (2s)</p>
-                        <p className="text-[11px] text-[#B8C4BC]">Bonus −2 or face value 2</p>
-                      </div>
-                      <div className="rr-seg" style={{ backgroundColor: themeConfig.controlTrayBg }}>
-                        <button
-                          type="button"
-                          data-testid="golf-rule-twos-minus"
-                          data-active={draftOptions.twosMinusTwo ? 'true' : 'false'}
-                          onClick={() => setDraftOptions((o) => ({ ...o, twosMinusTwo: true }))}
-                          className="rr-seg-item px-2.5 py-1 text-[11px] font-medium"
-                        >
-                          −2
-                        </button>
-                        <button
-                          type="button"
-                          data-testid="golf-rule-twos-face"
-                          data-active={!draftOptions.twosMinusTwo ? 'true' : 'false'}
-                          onClick={() => setDraftOptions((o) => ({ ...o, twosMinusTwo: false }))}
-                          className="rr-seg-item px-2.5 py-1 text-[11px] font-medium"
-                        >
-                          +2
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* Jokers toggle */}
-                    <div className="flex items-center justify-between gap-2">
-                      <div>
-                        <p className="font-medium text-[#FAF7F0]">Jokers (−2 pts)</p>
-                        <p className="text-[11px] text-[#B8C4BC]">2 Jokers per deck</p>
-                      </div>
-                      <div className="rr-seg" style={{ backgroundColor: themeConfig.controlTrayBg }}>
-                        <button
-                          type="button"
-                          data-testid="golf-rule-jokers-off"
-                          data-active={!draftOptions.includeJokers ? 'true' : 'false'}
-                          onClick={() => setDraftOptions((o) => ({ ...o, includeJokers: false }))}
-                          className="rr-seg-item px-2.5 py-1 text-[11px] font-medium"
-                        >
-                          Off
-                        </button>
-                        <button
-                          type="button"
-                          data-testid="golf-rule-jokers-on"
-                          data-active={draftOptions.includeJokers ? 'true' : 'false'}
-                          onClick={() => setDraftOptions((o) => ({ ...o, includeJokers: true }))}
-                          className="rr-seg-item px-2.5 py-1 text-[11px] font-medium"
-                        >
-                          On
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* On Discard rule segmented control */}
-                    <div>
-                      <p className="mb-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-[#C4BFB2]">
-                        On Discard
-                      </p>
-                      <div
-                        role="group"
-                        aria-label="On Discard rule"
-                        className="rr-seg w-full grid grid-cols-3"
-                        style={{ backgroundColor: themeConfig.controlTrayBg }}
-                      >
-                        {GOLF_ON_DISCARD_OPTIONS.map((opt) => (
-                          <button
-                            key={opt.id}
-                            type="button"
-                            data-testid={`golf-rule-ondiscard-${opt.id}`}
-                            data-active={draftOptions.onDiscard === opt.id ? 'true' : 'false'}
-                            onClick={() => {
-                              saveGolfOnDiscardPref(opt.id);
-                              setDraftOptions((o) => ({ ...o, onDiscard: opt.id }));
-                            }}
-                            className="rr-seg-item py-1.5 text-[11px] font-medium whitespace-nowrap"
-                          >
-                            {opt.label}
-                          </button>
-                        ))}
-                      </div>
-                      <p
-                        data-testid="golf-rule-ondiscard-caption"
-                        className="mt-1 text-[11px] leading-snug text-[#B8C4BC]"
-                      >
-                        {getGolfOnDiscardMeta(draftOptions.onDiscard).description}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="mt-4 flex items-center justify-end gap-2 border-t border-[#FAF7F0]/10 pt-3">
-                    <button
-                      type="button"
-                      onClick={() => setRulesOpen(false)}
-                      className="rr-btn-secondary px-3 py-1.5 text-xs"
-                    >
-                      Cancel
-                    </button>
-                    <button
-                      type="button"
-                      data-testid="golf-rules-apply"
-                      onClick={() => handleApplySoloOptions(draftOptions)}
-                      className="rr-btn-primary px-3 py-1.5 text-xs"
-                    >
-                      Apply &amp; Deal
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* Scorecard Toggle */}
-          <button
-            type="button"
-            data-testid="golf-ledger-toggle"
-            aria-expanded={ledgerOpen}
-            onClick={() => setLedgerOpen((o) => !o)}
-            className={`rr-btn-secondary px-3 py-1.5 text-xs ${
-              ledgerOpen ? '!border-[#D4AB60] !bg-[#C89B54]/20 !text-[#FAF7F0]' : ''
-            }`}
-          >
-            <ClipboardList className="h-3.5 w-3.5 text-[#E6C580]" aria-hidden="true" />
-            <span>Scorecard</span>
-            <span className="font-mono text-[11px] text-[#F0D18E] tabular-nums">
-              {viewerPlayer?.holeScores.length ? viewerPlayer.totalScore : viewerEval.visibleScore}
-            </span>
-          </button>
-
-          {/* New Match */}
-          {canStartNewMatch && (
-            <button
-              type="button"
-              data-testid="golf-new-match-btn"
-              onClick={() => void runAction('new_match')}
-              className="rr-btn-secondary px-2.5 py-1.5 text-xs"
-              title="Deal a fresh match"
-            >
-              <RotateCcw className="h-3.5 w-3.5 text-[#E6C580]" aria-hidden="true" />
-              <span className="hidden sm:inline">New Match</span>
-            </button>
-          )}
-        </div>
-      </div>
+        }
+      />
 
       {/* Sync / Error notice */}
       {(liveSyncError || liveErrorNote) && (
@@ -1410,77 +1447,6 @@ export const GolfTable: React.FC<GolfTableProps> = ({
       {/* Main Baize & Walnut Table */}
       <TableFrame theme={tableTheme} ariaLabel="9-Card Golf tabletop">
         <div className="flex flex-col gap-3.5">
-          {/* Fixed-Height Turn & Phase Status Band (prevents any vertical layout jump) */}
-          <div
-            data-testid="golf-status-bar"
-            className="flex min-h-[44px] flex-wrap items-center justify-between gap-2 rounded-lg border border-[#C89B54]/24 bg-black/32 px-3.5 py-2"
-          >
-            <div className="flex min-w-0 items-center gap-2.5">
-              <span
-                className={`h-2 w-2 shrink-0 rounded-full ${
-                  gameState.finalRoundTriggeredBy &&
-                  gameState.phase !== 'hole_complete' &&
-                  gameState.phase !== 'match_complete'
-                    ? 'bg-[#E58A54] shadow-[0_0_8px_#E58A54]'
-                    : isViewerTurn || viewerNeedsOpeningFlip
-                      ? 'bg-[#F0CC7A] shadow-[0_0_8px_#F0CC7A]'
-                      : 'bg-[#FAF7F0]/35'
-                }`}
-                aria-hidden="true"
-              />
-              <p className="truncate text-xs sm:text-[13px] font-medium text-[#FAF7F0]">
-                {turnInstruction}
-              </p>
-            </div>
-
-            <div className="flex shrink-0 items-center gap-2">
-              {isLobbyWaiting && isLiveHost && onStartLiveRoom && (
-                <button
-                  type="button"
-                  data-testid="golf-live-start-btn"
-                  disabled={(liveRoom?.players.length ?? 0) < 2}
-                  onClick={() => void onStartLiveRoom()}
-                  className="rr-btn-primary px-3 py-1 text-xs disabled:opacity-45"
-                >
-                  Deal Hole 1
-                </button>
-              )}
-
-              {gameState.phase === 'hole_complete' && canAdvanceHole && (
-                <button
-                  type="button"
-                  data-testid="golf-next-hole-btn"
-                  onClick={() => void runAction('next_hole')}
-                  className="rr-btn-primary px-3 py-1 text-xs"
-                >
-                  <span>Next Hole</span>
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
-              )}
-
-              {gameState.phase === 'match_complete' && canStartNewMatch && (
-                <button
-                  type="button"
-                  data-testid="golf-play-again-btn"
-                  onClick={() => void runAction('new_match')}
-                  className="rr-btn-primary px-3 py-1 text-xs"
-                >
-                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Play Again</span>
-                </button>
-              )}
-
-              <span
-                data-testid="golf-rules-summary-strip"
-                className="hidden md:inline font-mono text-[10.5px] uppercase tracking-[0.1em] text-[#D8CFAF] tabular-nums"
-              >
-                2s = {gameState.options.twosMinusTwo ? '−2' : '+2'} ·{' '}
-                {getGolfOnDiscardMeta(onDiscardRule).shortLabel}
-                {gameState.options.includeJokers ? ' · JKR −2' : ''}
-              </span>
-            </div>
-          </div>
-
           {/* Match Champion Celebration Banner */}
           <ChampionFireworksBanner
             visible={gameState.phase === 'match_complete' && matchWinners.length > 0 && !championBannerDismissed}
@@ -1608,7 +1574,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                         />
                       )}
                       {stockCount > 0 ? (
-                        <CardBackArt deckType={cardEdition} className="relative h-full w-full !rounded-[10px]" />
+                        <CardBackArt deckType={cardEdition} backId={activeCardBack} className="relative h-full w-full !rounded-[10px]" />
                       ) : (
                         <div className="flex h-full w-full items-center justify-center rounded-[10px] border border-dashed border-[#C89B54]/40 bg-black/25 font-mono text-[10px] uppercase tracking-[0.12em] text-[#B8C4BC]">
                           Empty
@@ -1648,6 +1614,18 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                             })()
                           : undefined
                       }
+                      onContextMenu={(e) => {
+                        if (topDiscard) {
+                          e.preventDefault();
+                          setInspectCard(topDiscard);
+                        }
+                      }}
+                      onDoubleClick={(e) => {
+                        if (topDiscard) {
+                          e.preventDefault();
+                          setInspectCard(topDiscard);
+                        }
+                      }}
                       className={`group relative h-[112px] w-[80px] sm:h-[132px] sm:w-[94px] rounded-[10px] transition-[transform,box-shadow] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D2E22] ${
                         canTakeDiscard
                           ? 'cursor-pointer ring-2 ring-[#E6C57A]/80 shadow-[0_8px_22px_rgba(0,0,0,0.52),0_0_20px_rgba(200,155,84,0.28)] hover:-translate-y-1'
@@ -1655,12 +1633,27 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                       }`}
                     >
                       {topDiscard ? (
-                        <CardFacePlate
-                          key={topDiscard.id}
-                          card={presentGolfCard(topDiscard)}
-                          jumboIndex
-                          className={`${reducedMotion ? '' : 'card-deal-in '}h-full w-full !rounded-[10px]`}
-                        />
+                        <>
+                          <CardFacePlate
+                            key={topDiscard.id}
+                            card={presentGolfCard(topDiscard)}
+                            jumboIndex
+                            className={`${reducedMotion ? '' : 'card-deal-in '}h-full w-full !rounded-[10px]`}
+                          />
+                          <button
+                            type="button"
+                            data-testid={`golf-discard-loupe-btn-${topDiscard.id}`}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setInspectCard(topDiscard);
+                            }}
+                            aria-label={`Inspect ${topDiscard.name} in loupe`}
+                            className="absolute top-1.5 right-1.5 z-30 flex h-6 w-6 items-center justify-center rounded-full border border-[#D4AB60]/85 bg-[#0B0B0D]/90 text-[#F6E2AE] opacity-0 transition-opacity hover:scale-110 group-hover:opacity-100 focus-visible:opacity-100 shadow-md cursor-pointer"
+                            title="Quick-Inspect Loupe"
+                          >
+                            <Search className="h-3 w-3" aria-hidden="true" />
+                          </button>
+                        </>
                       ) : (
                         <div className="flex h-full w-full items-center justify-center rounded-[10px] border border-dashed border-[#C89B54]/35 bg-black/25 font-mono text-[10px] uppercase tracking-[0.12em] text-[#B8C4BC]">
                           Discard
@@ -1680,12 +1673,39 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                 >
                   {gameState.drawnCard && isViewerTurn ? (
                     <>
-                      <div className="relative h-[108px] w-[78px] sm:h-[124px] sm:w-[88px] rounded-[9px] ring-2 ring-[#F0CE84] shadow-[0_12px_26px_rgba(0,0,0,0.58)] transition-transform duration-200">
+                      <div
+                        onContextMenu={(e) => {
+                          if (gameState.drawnCard) {
+                            e.preventDefault();
+                            setInspectCard(gameState.drawnCard);
+                          }
+                        }}
+                        onDoubleClick={(e) => {
+                          if (gameState.drawnCard) {
+                            e.preventDefault();
+                            setInspectCard(gameState.drawnCard);
+                          }
+                        }}
+                        className="group relative h-[108px] w-[78px] sm:h-[124px] sm:w-[88px] rounded-[9px] ring-2 ring-[#F0CE84] shadow-[0_12px_26px_rgba(0,0,0,0.58)] transition-transform duration-200 cursor-pointer"
+                      >
                         <CardFacePlate
                           card={presentGolfCard(gameState.drawnCard)}
                           jumboIndex
                           className="h-full w-full !rounded-[9px]"
                         />
+                        <button
+                          type="button"
+                          data-testid={`golf-drawn-loupe-btn-${gameState.drawnCard.id}`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            if (gameState.drawnCard) setInspectCard(gameState.drawnCard);
+                          }}
+                          aria-label={`Inspect ${gameState.drawnCard.name} in loupe`}
+                          className="absolute top-1 right-1 z-30 flex h-5 w-5 items-center justify-center rounded-full border border-[#D4AB60]/85 bg-[#0B0B0D]/90 text-[#F6E2AE] opacity-0 transition-opacity hover:scale-110 group-hover:opacity-100 focus-visible:opacity-100 shadow-md cursor-pointer"
+                          title="Quick-Inspect Loupe"
+                        >
+                          <Search className="h-2.5 w-2.5" aria-hidden="true" />
+                        </button>
                       </div>
                       <div className="flex items-center gap-1.5">
                         <span className="font-mono text-[10.5px] font-semibold text-[#F0D18E] tabular-nums">
@@ -1724,7 +1744,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                             className="h-full w-full !rounded-[8px]"
                           />
                         ) : (
-                          <CardBackArt deckType={cardEdition} className="h-full w-full !rounded-[8px]" />
+                          <CardBackArt deckType={cardEdition} backId={activeCardBack} className="h-full w-full !rounded-[8px]" />
                         )}
                       </div>
                       <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#D8CFAF]">
@@ -1861,6 +1881,18 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                                 aria-label={slotLabel}
                                 onFocus={() => setFocusCursor(slotIdx as FocusTarget)}
                                 onClick={() => handleSlotActivate(slotIdx)}
+                                onContextMenu={(e) => {
+                                  if (faceUp && slot) {
+                                    e.preventDefault();
+                                    setInspectCard(slot.card);
+                                  }
+                                }}
+                                onDoubleClick={(e) => {
+                                  if (faceUp && slot) {
+                                    e.preventDefault();
+                                    setInspectCard(slot.card);
+                                  }
+                                }}
                                 style={
                                   reducedMotion
                                     ? undefined
@@ -1868,7 +1900,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                                         animationDelay: `${getCardDealTiming(slotIdx, 9, reducedMotion).delayMs}ms`,
                                       }
                                 }
-                                className={`${reducedMotion ? '' : 'card-deal-in '}perspective-1200 group relative h-[120px] w-[86px] sm:h-[148px] sm:w-[106px] lg:h-[160px] lg:w-[114px] rounded-[11px] text-left transition-[transform,box-shadow] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D2E22] ${
+                                className={`${reducedMotion ? '' : 'card-deal-in '}perspective-1200 group relative h-[132px] w-[94px] sm:h-[160px] sm:w-[114px] lg:h-[174px] lg:w-[124px] rounded-[11px] text-left transition-[transform,box-shadow] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D2E22] ${
                                   highlightSwap
                                     ? 'cursor-pointer ring-2 ring-[#E8C57B]/80 shadow-[0_8px_22px_rgba(0,0,0,0.48),0_0_16px_rgba(218,176,94,0.22)] hover:-translate-y-1.5'
                                     : highlightFlip
@@ -1887,11 +1919,26 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                                     className="backface-hidden absolute inset-0 h-full w-full"
                                   >
                                     {faceUp && slot && (
-                                      <CardFacePlate
-                                        card={presentGolfCard(slot.card)}
-                                        jumboIndex
-                                        className="h-full w-full !rounded-[11px]"
-                                      />
+                                      <>
+                                        <CardFacePlate
+                                          card={presentGolfCard(slot.card)}
+                                          jumboIndex
+                                          className="h-full w-full !rounded-[11px]"
+                                        />
+                                        <button
+                                          type="button"
+                                          data-testid={`golf-slot-loupe-btn-${slotIdx}`}
+                                          onClick={(e) => {
+                                            e.stopPropagation();
+                                            setInspectCard(slot.card);
+                                          }}
+                                          aria-label={`Inspect ${slot.card.name} in loupe`}
+                                          className="absolute top-1.5 right-1.5 z-30 flex h-6 w-6 items-center justify-center rounded-full border border-[#D4AB60]/85 bg-[#0B0B0D]/90 text-[#F6E2AE] opacity-0 transition-opacity hover:scale-110 group-hover:opacity-100 focus-visible:opacity-100 shadow-md cursor-pointer"
+                                          title="Quick-Inspect Loupe"
+                                        >
+                                          <Search className="h-3 w-3" aria-hidden="true" />
+                                        </button>
+                                      </>
                                     )}
                                   </div>
 
@@ -1902,6 +1949,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                                   >
                                     <CardBackArt
                                       deckType={cardEdition}
+                                      backId={activeCardBack}
                                       className="h-full w-full !rounded-[11px]"
                                     />
                                   </div>
@@ -1963,6 +2011,12 @@ export const GolfTable: React.FC<GolfTableProps> = ({
           </div>
         </div>
       </TableFrame>
+
+      {/* Shared Quick-Inspect Loupe Modal */}
+      <TablePlatePeekModal
+        card={inspectCard}
+        onClose={() => setInspectCard(null)}
+      />
     </div>
   );
 };

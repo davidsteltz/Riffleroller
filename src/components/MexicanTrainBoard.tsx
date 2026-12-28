@@ -73,6 +73,8 @@ import {
   loadMexicanTrainSession,
   saveMexicanTrainSession,
 } from '../engine/sessionStorage';
+import { GameplayTableHud, HudControlButton, HudDot } from './GameplayTableHud';
+import { getMexicanTrainHudSummary } from '../engine/gameplayHudModel';
 import { SteamTrainCelebration } from './SteamTrainCelebration';
 import { MexicanTrainTrack, type MtTrackLayout } from './MexicanTrainTrack';
 import { ChampionFireworksBanner } from './ChampionFireworksBanner';
@@ -236,6 +238,7 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
   const [runQueue, setRunQueue] = useState<string[]>([]);
   const [arrangeMode, setArrangeMode] = useState(false);
   const [arrangeSelectedId, setArrangeSelectedId] = useState<string | null>(null);
+  const [hudExpanded, setHudExpanded] = useState(false);
   const [rackViewOpen, setRackViewOpen] = useState(false);
   const [draggingTileId, setDraggingTileId] = useState<string | null>(null);
   const [dragHoverTrainId, setDragHoverTrainId] = useState<MtTrainId | null>(null);
@@ -1193,170 +1196,194 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
     );
   }
 
+  const mtTurnGuidance = isMyTurn
+    ? state.mustSatisfyOwnDouble
+      ? 'Cover your double or draw'
+      : legalMoves.length > 0
+        ? chainRunsEnabled
+          ? runQueue.length > 1
+            ? `Run of ${runQueue.length} ready — extend or play`
+            : 'Click tiles to build a run or play 1'
+          : 'Tap or drag a highlighted tile'
+        : canDrawNow
+          ? 'No match — draw 1'
+          : 'No match — pass & open train'
+    : null;
+
+  const mtHudSummary = getMexicanTrainHudSummary({
+    setLabelShort: getDominoSetLabelShort(state.options.setId),
+    roundNumber: state.roundNumber,
+    enginePip: state.enginePip,
+    boneyardCount: state.boneyardCount,
+    viewerScore: state.scores[perspectiveSeat] ?? 0,
+    viewerTilesLeft: state.handCounts[perspectiveSeat] ?? 0,
+    isMyTurn,
+    turnSeatName: seatDisplayName(state.turnSeat),
+    hasPendingDouble: Boolean(state.pendingDouble),
+    mustSatisfyOwnDouble: Boolean(state.mustSatisfyOwnDouble),
+    phase: state.phase,
+  });
+
   return (
-    <div className="space-y-2.5 sm:space-y-3">
-      {/* Top Bar: Round Info, Engine Hub Badge & Live Controls */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#FAF7F0]/12 pb-2">
-        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-          <div className="inline-flex items-center gap-2">
-            <BrassLocomotiveToken variant="communal" className="h-4 w-7" />
-            <span className="font-display text-base sm:text-lg font-semibold text-[#FAF7F0]">
-              Mexican Train
+    <div className="space-y-2.5 sm:space-y-3" data-testid="mexican-train-board">
+      <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+        {state.statusNote}
+        {mtTurnGuidance ? ` · ${mtTurnGuidance}` : ''}
+      </div>
+
+      {/* Compact Collapsible Edge HUD */}
+      <GameplayTableHud
+        expanded={hudExpanded}
+        onExpandedChange={setHudExpanded}
+        ariaLabel="Mexican Train table HUD"
+        leadingMark={<BrassLocomotiveToken variant="communal" className="h-3.5 w-6 shrink-0" />}
+        gameLabel="Mexican Train"
+        liveRoomCode={isLive && liveRoom ? liveRoom.roomCode : null}
+        toggleTestId="mt-hud-toggle"
+        containerTestId="mt-hud"
+        alertTone={Boolean(state.pendingDouble)}
+        collapsedSummary={
+          <div className="flex min-w-0 items-center gap-x-2 overflow-hidden">
+            <span className="shrink-0 font-sans text-xs sm:text-[13px] font-semibold text-[#E8C987] tabular-nums">
+              {mtHudSummary.roundStatus}
+            </span>
+            <HudDot />
+            <span className="shrink-0 font-sans text-xs font-medium text-[#E5EAED] tabular-nums">
+              {mtHudSummary.engineStatus}
+            </span>
+            <HudDot className="hidden sm:inline" />
+            <span className="hidden sm:inline shrink-0 font-sans text-xs font-medium text-[#CFD7DC] tabular-nums">
+              {mtHudSummary.scoreStatus}
+            </span>
+            <HudDot className="hidden md:inline" />
+            <span
+              className={`hidden md:inline-flex min-w-0 items-center gap-1.5 truncate text-xs ${
+                state.pendingDouble
+                  ? 'font-semibold text-[#F3B079]'
+                  : isMyTurn
+                    ? 'font-medium text-[#E8C987]'
+                    : 'text-[#AEB8BF]'
+              }`}
+            >
+              {state.pendingDouble && (
+                <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-[#F2B177]" aria-hidden="true" />
+              )}
+              <span className="truncate">{mtTurnGuidance ?? state.statusNote}</span>
             </span>
           </div>
-          <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#C89B54]">
-            {getDominoSetLabelShort(state.options.setId)} · Round {state.roundNumber} · Engine{' '}
-            {state.enginePip}·{state.enginePip}
-          </span>
-          <span className="text-xs text-[#C9C0B0] tabular-nums">
-            Boneyard: {state.boneyardCount}
-            {isLive && chainRunsEnabled ? ' · Chain Runs' : ''}
-          </span>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          {isLive && liveRoom ? (
+        }
+        metrics={mtHudSummary.metrics}
+        expandedStatus={
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div className="flex items-center gap-2 text-[#E5EAED]">
+              {state.pendingDouble && (
+                <AlertTriangle className="h-4 w-4 shrink-0 text-[#F2B177]" aria-hidden="true" />
+              )}
+              <span>{state.statusNote}</span>
+            </div>
+            {mtTurnGuidance && (
+              <span className="font-medium text-[#E8C987]">{mtTurnGuidance}</span>
+            )}
+          </div>
+        }
+        expandedControls={
+          isLive && liveRoom ? (
             <>
-              <button
-                type="button"
-                onClick={() => void handleCopyInvite()}
-                className="rr-btn-secondary inline-flex min-h-[36px] items-center gap-1.5 whitespace-nowrap px-3 text-xs"
-              >
-                {copiedCode ? (
-                  <Check className="h-3.5 w-3.5 text-[#8BE0B0]" aria-hidden="true" />
-                ) : (
-                  <Copy className="h-3.5 w-3.5 text-[#E6C580]" aria-hidden="true" />
+              <div className="flex flex-wrap items-center gap-2">
+                <HudControlButton onClick={() => void handleCopyInvite()}>
+                  {copiedCode ? (
+                    <Check className="h-3.5 w-3.5 text-[#9CE2B5]" aria-hidden="true" />
+                  ) : (
+                    <Copy className="h-3.5 w-3.5 text-[#E6C580]" aria-hidden="true" />
+                  )}
+                  <span className="tabular-nums">
+                    {copiedCode ? 'Copied' : `Room ${liveRoom.roomCode}`}
+                  </span>
+                </HudControlButton>
+                {onOpenLiveLobby && (
+                  <HudControlButton onClick={onOpenLiveLobby}>
+                    <Users className="h-3.5 w-3.5 text-[#E6C580]" aria-hidden="true" />
+                    <span>Seats</span>
+                  </HudControlButton>
                 )}
-                <span>{copiedCode ? 'Copied' : `Room ${liveRoom.roomCode}`}</span>
-              </button>
-              {onOpenLiveLobby && (
-                <button
-                  type="button"
-                  onClick={onOpenLiveLobby}
-                  className="rr-btn-secondary inline-flex min-h-[36px] items-center gap-1.5 whitespace-nowrap px-3 text-xs"
-                >
-                  <Users className="h-3.5 w-3.5 text-[#E6C580]" aria-hidden="true" />
-                  <span>Seats</span>
-                </button>
-              )}
-              {onLeaveLiveRoom && (
-                <button
-                  type="button"
-                  onClick={onLeaveLiveRoom}
-                  className="rr-btn-ghost inline-flex min-h-[36px] items-center gap-1.5 whitespace-nowrap px-3 text-xs text-[#F2B7AE] hover:text-[#FFD6CE]"
-                >
-                  <DoorOpen className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Leave</span>
-                </button>
-              )}
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                {onLeaveLiveRoom && (
+                  <HudControlButton variant="danger" onClick={onLeaveLiveRoom}>
+                    <DoorOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Leave</span>
+                  </HudControlButton>
+                )}
+              </div>
             </>
           ) : (
             <>
-              <label
-                title="House rule: play any length matching run of dominoes onto one train in a single turn"
-                className="inline-flex cursor-pointer items-center gap-1.5 text-[11px] text-[#DED6C6]"
-              >
-                <input
-                  type="checkbox"
-                  data-testid="mt-chain-runs-toggle"
-                  checked={allowChainRuns}
-                  onChange={(e) => {
-                    const next = e.target.checked;
-                    setAllowChainRuns(next);
-                    if (!next) {
-                      setRunQueue((prev) => (prev.length > 1 ? [prev[0]] : prev));
-                    }
-                    setSoloState((prev) => ({
-                      ...prev,
-                      options: { ...prev.options, allowChainRuns: next },
-                    }));
-                  }}
-                  className="h-3.5 w-3.5 accent-[#D4AB60]"
-                />
-                <span>Chain Runs</span>
-              </label>
-              <label className="inline-flex cursor-pointer items-center gap-1.5 text-[11px] text-[#DED6C6]">
-                <input
-                  type="checkbox"
-                  checked={doubleBlankFifty}
-                  onChange={(e) => {
-                    const next = e.target.checked;
-                    setDoubleBlankFifty(next);
-                    setSoloState((prev) => ({
-                      ...prev,
-                      options: { ...prev.options, doubleBlankFifty: next },
-                    }));
-                  }}
-                  className="h-3.5 w-3.5 accent-[#D4AB60]"
-                />
-                <span>0·0 = 50 pts</span>
-              </label>
-              <button
-                type="button"
-                onClick={handleResetSolo}
-                className="rr-btn-secondary inline-flex min-h-[36px] items-center gap-1.5 whitespace-nowrap px-3 text-xs"
-              >
-                <RotateCcw className="h-3.5 w-3.5 text-[#E6C580]" aria-hidden="true" />
-                <span>New Match</span>
-              </button>
-              {onOpenLiveLobby && (
-                <button
-                  type="button"
-                  onClick={onOpenLiveLobby}
-                  className="rr-btn-primary inline-flex min-h-[36px] items-center gap-1.5 whitespace-nowrap px-3.5 text-xs font-medium"
+              <div className="flex flex-wrap items-center gap-2">
+                <label
+                  title="House rule: play any length matching run of dominoes onto one train in a single turn"
+                  className="inline-flex min-h-[40px] sm:min-h-[36px] cursor-pointer items-center gap-2 rounded-lg border border-[#C9D1D7]/20 bg-[#171B1D] px-3 py-1.5 text-xs font-medium text-[#E9E7E1] hover:border-[#C89B54]/45"
                 >
-                  <Users className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Live Table</span>
-                </button>
-              )}
-              {onSwitchToSandbox && (
-                <button
-                  type="button"
-                  onClick={onSwitchToSandbox}
-                  className="rr-link text-xs whitespace-nowrap"
-                >
-                  Freeform Sandbox
-                </button>
-              )}
-            </>
-          )}
-        </div>
-      </div>
+                  <input
+                    type="checkbox"
+                    data-testid="mt-chain-runs-toggle"
+                    checked={allowChainRuns}
+                    onChange={(e) => {
+                      const next = e.target.checked;
+                      setAllowChainRuns(next);
+                      if (!next) {
+                        setRunQueue((prev) => (prev.length > 1 ? [prev[0]] : prev));
+                      }
+                      setSoloState((prev) => ({
+                        ...prev,
+                        options: { ...prev.options, allowChainRuns: next },
+                      }));
+                    }}
+                    className="h-3.5 w-3.5 accent-[#D4AB60]"
+                  />
+                  <span>Chain Runs</span>
+                </label>
 
-      {/* Turn & Status Banner */}
-      <div
-        role="status"
-        aria-live="polite"
-        className={`flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-1.5 text-xs ${
-          state.pendingDouble
-            ? 'border-[#E08A4E]/65 bg-[#3A1E10]/70 text-[#FFE1C8]'
-            : isMyTurn
-              ? 'border-[#D4AB60]/65 bg-[#C89B54]/14 text-[#FAF7F0]'
-              : 'border-[#FAF7F0]/12 bg-black/32 text-[#EAE3D5]'
-        }`}
-      >
-        <div className="flex flex-wrap items-center gap-2">
-          {state.pendingDouble && (
-            <AlertTriangle className="h-4 w-4 shrink-0 text-[#F2B177]" aria-hidden="true" />
-          )}
-          <span>{state.statusNote}</span>
-        </div>
-        {isMyTurn && (
-          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#F4D898]">
-            {state.mustSatisfyOwnDouble
-              ? 'Cover Your Double or Draw'
-              : legalMoves.length > 0
-                ? chainRunsEnabled
-                  ? runQueue.length > 1
-                    ? `Run of ${runQueue.length} Ready — Extend or Play on a Train`
-                    : 'Your Turn — Click Tiles to Build a Run or Play 1'
-                  : 'Your Turn — Tap or Drag a Highlighted Tile'
-                : canDrawNow
-                  ? 'No Match — Draw 1'
-                  : 'No Match — Pass & Open Train'}
-          </span>
-        )}
-      </div>
+                <label className="inline-flex min-h-[40px] sm:min-h-[36px] cursor-pointer items-center gap-2 rounded-lg border border-[#C9D1D7]/20 bg-[#171B1D] px-3 py-1.5 text-xs font-medium text-[#E9E7E1] hover:border-[#C89B54]/45">
+                  <input
+                    type="checkbox"
+                    checked={doubleBlankFifty}
+                    onChange={(e) => {
+                      const next = e.target.checked;
+                      setDoubleBlankFifty(next);
+                      setSoloState((prev) => ({
+                        ...prev,
+                        options: { ...prev.options, doubleBlankFifty: next },
+                      }));
+                    }}
+                    className="h-3.5 w-3.5 accent-[#D4AB60]"
+                  />
+                  <span>0·0 = 50 pts</span>
+                </label>
+
+                <HudControlButton onClick={handleResetSolo}>
+                  <RotateCcw className="h-3.5 w-3.5 text-[#C7D0D6]" aria-hidden="true" />
+                  <span>New Match</span>
+                </HudControlButton>
+
+                {onSwitchToSandbox && (
+                  <HudControlButton variant="subtle" onClick={onSwitchToSandbox}>
+                    <span>Freeform Sandbox</span>
+                  </HudControlButton>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                {onOpenLiveLobby && (
+                  <HudControlButton variant="primary" onClick={onOpenLiveLobby}>
+                    <Users className="h-3.5 w-3.5 text-[#E6C580]" aria-hidden="true" />
+                    <span>Live Table</span>
+                  </HudControlButton>
+                )}
+              </div>
+            </>
+          )
+        }
+      />
 
       {(liveSyncError || actionError) && (
         <div

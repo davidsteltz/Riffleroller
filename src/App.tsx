@@ -31,6 +31,7 @@ import {
 } from './components/DeckBackSwitcher';
 import {
   getPlayTargetForDeck,
+  resolveDeckForTable,
   type TableDeckContext,
 } from './engine/deckSwitchModel';
 import type { EuchreSeat } from './engine/euchreEngine';
@@ -1938,13 +1939,9 @@ export default function App() {
 
   const publicActiveDeckType = resolvePublicDeckType(activeDeckType);
   const effectiveDeckForTable: DeckType =
-    mode === 'euchre'
-      ? (activeDeckType === 'adirondack' ? 'adirondack' : 'euchre')
-      : mode === 'truco'
-        ? (activeDeckType === 'tarija' ? 'tarija' : 'spanish')
-        : mode === 'golf'
-          ? (activeDeckType === 'wonderland' ? 'wonderland' : 'standard')
-          : publicActiveDeckType;
+    mode === 'golf' || mode === 'euchre' || mode === 'truco'
+      ? resolveDeckForTable(mode, activeDeckType)
+      : publicActiveDeckType;
   const effectiveTableTheme = resolveTableThemeForDeck(
     effectiveDeckForTable,
     prefs.tableTheme,
@@ -1961,11 +1958,11 @@ export default function App() {
     mode === 'cards'
       ? `Card Table · ${activeDeckDef.fullLabel}`
       : mode === 'golf'
-        ? `9-Card Golf · ${getDeckDefinition(activeDeckType === 'wonderland' ? 'wonderland' : 'standard').fullLabel}`
+        ? `9-Card Golf · ${getDeckDefinition(effectiveDeckForTable).fullLabel}`
         : mode === 'euchre'
-          ? `Euchre · ${getDeckDefinition(activeDeckType === 'adirondack' ? 'adirondack' : 'euchre').label} 24`
+          ? `Euchre · ${getDeckDefinition(effectiveDeckForTable).label} 24`
           : mode === 'truco'
-            ? `Truco · ${getDeckDefinition(activeDeckType === 'tarija' ? 'tarija' : 'spanish').label} 40`
+            ? `Truco · ${getDeckDefinition(effectiveDeckForTable).label} 40`
             : mode === 'dominoes'
               ? activeDominoMode === 'mexican-train'
                 ? 'Mexican Train · Dominoes'
@@ -2260,7 +2257,7 @@ export default function App() {
                 <GolfTable
                   isActive={route === 'table' && mode === 'golf'}
                   tableTheme={effectiveTableTheme}
-                  cardEdition={activeDeckType === 'wonderland' ? 'wonderland' : 'standard'}
+                  cardEdition={effectiveDeckForTable as any}
                   activeCardBack={effectiveCardBack}
                   deckBackOpen={deckBackOpen}
                   onOpenDeckBackSwitcher={handleOpenDeckBackSwitcher}
@@ -2326,7 +2323,7 @@ export default function App() {
                 <TrucoTable
                   isActive={route === 'table' && mode === 'truco'}
                   tableTheme={effectiveTableTheme}
-                  cardEdition={activeDeckType === 'tarija' ? 'tarija' : 'spanish'}
+                  cardEdition={effectiveDeckForTable === 'tarija' ? 'tarija' : 'spanish'}
                   activeCardBack={effectiveCardBack}
                   deckBackOpen={deckBackOpen}
                   onOpenDeckBackSwitcher={handleOpenDeckBackSwitcher}

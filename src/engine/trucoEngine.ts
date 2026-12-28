@@ -365,6 +365,7 @@ export function createTrucoMatch(
     format: options.format ?? '1v1',
     targetScore: options.targetScore ?? 30,
     florEnabled: options.florEnabled ?? false,
+    deckType: options.deckType ?? 'spanish',
   };
   const seats = getTrucoSeats(fullOptions.format);
   const dealer = seats[Math.floor(rng() * seats.length)] ?? 'north';

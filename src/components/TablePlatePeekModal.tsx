@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowLeft, ArrowUpRight, ChevronLeft, ChevronRight, RotateCw, X } from 'lucide-react';
-import type { PlayingCard } from '../engine/decks';
+import { ArrowLeft, ArrowUpRight, ChevronLeft, ChevronRight, RotateCcw, RotateCw, X } from 'lucide-react';
+import { createDeck, type PlayingCard } from '../engine/decks';
 import { getCardLore, DECK_LORE_META } from '../data/lore';
 import {
   RELATIONSHIP_CATEGORY_LABELS,
@@ -11,12 +11,13 @@ import { getTarotCardReading } from '../engine/tarotMeanings';
 import { CardBackArt, CardFacePlate } from './CardVisual';
 import { DeckFullLabel } from './DeckTitle';
 import { useDialogFocus } from '../hooks/useDialogFocus';
+import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 
-interface TablePlatePeekModalProps {
+export interface TablePlatePeekModalProps {
   card: PlayingCard | null;
-  canonicalDeck: PlayingCard[];
+  canonicalDeck?: PlayingCard[];
   faceUpCards?: PlayingCard[];
-  faceUpCardIds: Set<string>;
+  faceUpCardIds?: Set<string>;
   onSelectCard?: (card: PlayingCard) => void;
   onClose: () => void;
 }
@@ -31,8 +32,10 @@ export const TablePlatePeekModal: React.FC<TablePlatePeekModalProps> = ({
 }) => {
   const [inspectCard, setInspectCard] = useState<PlayingCard | null>(card);
   const [flipped, setFlipped] = useState(false);
+  const [rotated180, setRotated180] = useState(false);
   const [expandedTieId, setExpandedTieId] = useState<string | null>(null);
   const dialogRef = useRef<HTMLDivElement | null>(null);
+  const reducedMotion = usePrefersReducedMotion();
   const isOpen = Boolean(card && inspectCard);
 
   useDialogFocus(isOpen, dialogRef, onClose, true);
@@ -40,6 +43,7 @@ export const TablePlatePeekModal: React.FC<TablePlatePeekModalProps> = ({
   useEffect(() => {
     setInspectCard(card);
     setFlipped(false);
+    setRotated180(false);
     setExpandedTieId(null);
   }, [card]);
 
@@ -57,6 +61,7 @@ export const TablePlatePeekModal: React.FC<TablePlatePeekModalProps> = ({
       const nextCard = faceUpCards[nextIdx];
       setInspectCard(nextCard);
       setFlipped(false);
+      setRotated180(false);
       setExpandedTieId(null);
       onSelectCard?.(nextCard);
     },
@@ -72,6 +77,9 @@ export const TablePlatePeekModal: React.FC<TablePlatePeekModalProps> = ({
       if (e.key === 'f' || e.key === 'F') {
         e.preventDefault();
         setFlipped((v) => !v);
+      } else if (e.key === 'r' || e.key === 'R') {
+        e.preventDefault();
+        setRotated180((v) => !v);
       } else if (e.key === 'ArrowLeft' && canStepFaceUp) {
         e.preventDefault();
         stepFaceUpCard(-1);
@@ -87,13 +95,24 @@ export const TablePlatePeekModal: React.FC<TablePlatePeekModalProps> = ({
     };
   }, [isOpen, canStepFaceUp, stepFaceUpCard]);
 
+  const resolvedDeck = useMemo(() => {
+    if (canonicalDeck && canonicalDeck.length > 0) return canonicalDeck;
+    if (inspectCard) return createDeck(inspectCard.deckType);
+    return [];
+  }, [canonicalDeck, inspectCard]);
+
+  const resolvedFaceUpCardIds = useMemo(() => {
+    if (faceUpCardIds) return faceUpCardIds;
+    return new Set(faceUpCards.map((c) => c.id));
+  }, [faceUpCardIds, faceUpCards]);
+
   const deckCardMap = useMemo(() => {
     const map = new Map<string, PlayingCard>();
-    for (const c of canonicalDeck) {
+    for (const c of resolvedDeck) {
       map.set(c.id, c);
     }
     return map;
-  }, [canonicalDeck]);
+  }, [resolvedDeck]);
 
   if (!card || !inspectCard) return null;
 
@@ -111,28 +130,35 @@ export const TablePlatePeekModal: React.FC<TablePlatePeekModalProps> = ({
       aria-modal="true"
       aria-labelledby="table-peek-title"
       data-testid="table-plate-peek-modal"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#060504]/82 p-4 backdrop-blur-md"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#060504]/85 p-3 sm:p-6 backdrop-blur-md"
       onClick={onClose}
     >
       <div
         ref={dialogRef}
         tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
-        className="scrollbar-quiet relative flex max-h-[90vh] w-full max-w-4xl flex-col gap-6 overflow-y-auto rounded-2xl border border-[#C89B54]/42 bg-[#0E0C09]/[0.96] p-5 sm:p-7 shadow-[0_32px_80px_rgba(0,0,0,0.88)] focus:outline-none md:flex-row md:items-start md:gap-9"
+        className="scrollbar-quiet relative flex max-h-[92vh] w-full max-w-4xl flex-col gap-6 overflow-y-auto rounded-2xl border border-[#C89B54]/42 bg-[#0E0C09]/[0.96] p-4 sm:p-7 shadow-[0_32px_80px_rgba(0,0,0,0.88)] focus:outline-none md:flex-row md:items-start md:gap-9"
       >
         <button
           type="button"
           onClick={onClose}
           aria-label="Close plate peek"
           data-testid="table-peek-close-btn"
-          className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-lg text-[#C9C0B0] hover:bg-[#FAF5E8]/10 hover:text-[#FAF5E8] transition-colors"
+          className="absolute right-3.5 top-3.5 flex h-9 w-9 items-center justify-center rounded-lg text-[#C9C0B0] hover:bg-[#FAF5E8]/10 hover:text-[#FAF5E8] transition-colors"
         >
           <X className="h-5 w-5" aria-hidden="true" />
         </button>
 
-        {/* Magnified Card Column */}
+        {/* Magnified Card Column (Solid, Opaque Cardstock Plate) */}
         <div className="flex flex-col items-center shrink-0 md:sticky md:top-0">
-          <div className="relative h-[322px] w-[228px] sm:h-[387px] sm:w-[275px] lg:h-[434px] lg:w-[308px] overflow-hidden rounded-[14px] shadow-[0_20px_48px_rgba(0,0,0,0.72)]">
+          <div
+            className={`relative h-[322px] w-[228px] sm:h-[387px] sm:w-[275px] lg:h-[434px] lg:w-[308px] overflow-hidden rounded-[14px] bg-[#F7F3E9] shadow-[0_20px_48px_rgba(0,0,0,0.76)] transition-transform ${
+              reducedMotion ? 'duration-0' : 'duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]'
+            }`}
+            style={{
+              transform: rotated180 ? 'rotate(180deg)' : 'rotate(0deg)',
+            }}
+          >
             <div className="relative h-[248px] w-[176px] origin-top-left scale-[1.3] sm:scale-[1.56] lg:scale-[1.75] pointer-events-none select-none">
               {flipped ? (
                 <CardBackArt deckType={inspectCard.deckType} className="h-full w-full" />
@@ -142,7 +168,8 @@ export const TablePlatePeekModal: React.FC<TablePlatePeekModalProps> = ({
             </div>
           </div>
 
-          <div className="mt-4 flex items-center gap-2">
+          {/* Quick-Inspect Action Controls */}
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
             {canStepFaceUp && (
               <button
                 type="button"
@@ -155,11 +182,26 @@ export const TablePlatePeekModal: React.FC<TablePlatePeekModalProps> = ({
             )}
             <button
               type="button"
+              data-testid="loupe-flip-btn"
               onClick={() => setFlipped((f) => !f)}
               className="rr-btn-secondary min-h-[36px] px-3.5 py-1.5 text-xs"
+              title="Flip between front face and card back (F)"
+            >
+              <RotateCcw className="h-3.5 w-3.5 text-[#E6C580]" aria-hidden="true" />
+              <span>{flipped ? 'Show Front' : 'Flip Back'}</span>
+            </button>
+            <button
+              type="button"
+              data-testid="loupe-rotate-btn"
+              aria-pressed={rotated180}
+              onClick={() => setRotated180((r) => !r)}
+              className={`rr-btn-secondary min-h-[36px] px-3.5 py-1.5 text-xs ${
+                rotated180 ? '!border-[#D4AB60] !bg-[#C89B54]/22 !text-[#FAF7F0]' : ''
+              }`}
+              title="Rotate plate 180° (R)"
             >
               <RotateCw className="h-3.5 w-3.5 text-[#E6C580]" aria-hidden="true" />
-              <span>{flipped ? 'Show Front Face' : 'Flip to Back'}</span>
+              <span>Rotate 180°</span>
             </button>
             {canStepFaceUp && (
               <button
@@ -333,7 +375,7 @@ export const TablePlatePeekModal: React.FC<TablePlatePeekModalProps> = ({
           )}
 
           <p className="mt-5 font-mono text-[10px] text-[#8E8575]">
-            Your active table spread stays untouched behind this plate · {canStepFaceUp ? '← / → step · ' : ''}F flip · Esc close
+            Your active table spread stays untouched behind this plate · {canStepFaceUp ? '← / → step · ' : ''}F flip · R rotate 180° · Esc close
           </p>
         </div>
       </div>

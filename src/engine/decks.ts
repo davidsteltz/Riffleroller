@@ -1,4 +1,4 @@
-export type DeckType = 'standard' | 'adirondack' | 'thousand-islands' | 'tarija' | 'la-tigra' | 'edo' | 'venetia' | 'providence' | 'cimarron' | 'masorah' | 'observatory-52' | 'grimm' | 'wonderland' | 'encore' | 'spanish' | 'tarot' | 'thoth' | 'euchre';
+export type DeckType = 'standard' | 'adirondack' | 'thousand-islands' | 'tarija' | 'la-tigra' | 'edo' | 'venetia' | 'providence' | 'cimarron' | 'masorah' | 'observatory-52' | 'grimm' | 'wonderland' | 'encore' | 'wilder' | 'spanish' | 'tarot' | 'thoth' | 'euchre';
 
 export const IN_DEVELOPMENT_DECK_IDS: ReadonlySet<DeckType> = new Set<DeckType>([
   'la-tigra',
@@ -10,6 +10,7 @@ export const IN_DEVELOPMENT_DECK_IDS: ReadonlySet<DeckType> = new Set<DeckType>(
   'observatory-52',
   'grimm',
   'encore',
+  'wilder',
 ]);
 
 export function isInDevelopmentDeck(deckType: DeckType): boolean {
@@ -223,7 +224,7 @@ export interface DeckDefinition {
   editionTier: DeckEditionTier;
   cardCount: number;
   subtitle: string;
-  backStyle: 'filigree' | 'adirondack' | 'thousand-islands' | 'tarija' | 'la-tigra' | 'edo' | 'venetia' | 'providence' | 'cimarron' | 'masorah' | 'observatory-52' | 'grimm' | 'wonderland' | 'encore' | 'tarot' | 'thoth' | 'spanish' | 'euchre';
+  backStyle: 'filigree' | 'adirondack' | 'thousand-islands' | 'tarija' | 'la-tigra' | 'edo' | 'venetia' | 'providence' | 'cimarron' | 'masorah' | 'observatory-52' | 'grimm' | 'wonderland' | 'encore' | 'wilder' | 'tarot' | 'thoth' | 'spanish' | 'euchre';
   supportsReversal: boolean;
 }
 
@@ -333,6 +334,21 @@ export const DECK_DEFINITIONS: DeckDefinition[] = [
     cardCount: 52,
     subtitle: 'Metallic foil-stamped screenprint, Korean giwa eaves, norigae & lotus-star seal',
     backStyle: 'encore',
+    supportsReversal: false,
+  },
+  {
+    id: 'wilder',
+    slug: 'wilder',
+    label: 'Wilder',
+    originName: 'Wilder',
+    formatSubtitle: 'Standard 52',
+    contextSubtitle: 'Wilder · Standard 52',
+    fullLabel: 'Wilder · Standard 52',
+    ariaLabel: 'Wilder — Standard 52',
+    editionTier: 'Signature Edition',
+    cardCount: 52,
+    subtitle: '180° symmetrical woodland fauna & botanical engraving · Wild Motherhood',
+    backStyle: 'wilder',
     supportsReversal: false,
   },
 
@@ -1009,6 +1025,26 @@ export function createDeck(deckType: DeckType, jokerCount = 0): PlayingCard[] {
         cards.push({
           id: `enc-${suit.name.toLowerCase()}-${rank.short.toLowerCase()}`,
           deckType: 'encore',
+          name: `${rank.label} of ${suit.name}`,
+          shortRank: rank.short,
+          suit: suit.name,
+          suitSymbol: suit.symbol,
+          colorTone: isRedSuit ? 'crimson' : 'dark',
+          numericValue: rank.value,
+        });
+      }
+    }
+    return withJokers(cards);
+  }
+
+  if (deckType === 'wilder') {
+    const cards: PlayingCard[] = [];
+    for (const suit of STANDARD_SUITS) {
+      const isRedSuit = suit.name === 'Hearts' || suit.name === 'Diamonds';
+      for (const rank of STANDARD_RANKS) {
+        cards.push({
+          id: `wld-${suit.name.toLowerCase()}-${rank.short.toLowerCase()}`,
+          deckType: 'wilder',
           name: `${rank.label} of ${suit.name}`,
           shortRank: rank.short,
           suit: suit.name,

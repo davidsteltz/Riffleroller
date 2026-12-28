@@ -22,6 +22,7 @@ export type CardBackId =
   | 'grimm'
   | 'wonderland'
   | 'encore'
+  | 'wilder'
   | 'spanish'
   | 'azulejo'
   | 'courtyard'
@@ -147,6 +148,16 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
     tier: 'Signature Edition',
     subtitle: '180° symmetrical Korean royal najeonchilgi lacquerware & astronomical artifact: mineral-painted dancheong giwa eaves, carved changhoji lattice with mother-of-pearl clouds, woven maedeup silk tassels, flowing Eunhasu celestial river & constellations, engraved twin swords behind pearl peony-hibiscus crests, ceremonial gilt-bronze mirror seal & subtle iridescent hairline foil marks',
     swatchHex: '#130B2B',
+  },
+  wilder: {
+    id: 'wilder',
+    label: 'Fauna & Bramble',
+    shortName: 'Wilder',
+    deckOrigin: 'wilder',
+    originLabel: buildOriginLabel('wilder', 'Signature Edition'),
+    tier: 'Signature Edition',
+    subtitle: '180° symmetrical woodland fauna & botanical engraving: nesting birds, sleeping fawn, brambles & briar roses · Wild Motherhood',
+    swatchHex: '#253523',
   },
 
   // --- Baraja 48: House Edition & Alternate Plates ---
@@ -373,6 +384,7 @@ export const CARD_BACK_LIST: CardBackConfig[] = [
   CARD_BACKS.cimarron,
   CARD_BACKS['observatory-52'],
   CARD_BACKS.encore,
+  CARD_BACKS.wilder,
 
   // Baraja 48: House Edition, Alternate Plates, Signature Editions
   CARD_BACKS.spanish,
@@ -406,6 +418,7 @@ export const PREVIEW_EDITION_CARD_BACK_ORDER: ReadonlyArray<CardBackId> = [
   'edo',
   'cimarron',
   'observatory-52',
+  'wilder',
   // Baraja 48
   'la-tigra',
   // Euchre 24
@@ -448,6 +461,7 @@ export const DECK_DEFAULT_CARD_BACKS: Record<DeckType, CardBackId> = {
   grimm: 'grimm',
   wonderland: 'wonderland',
   encore: 'encore',
+  wilder: 'wilder',
   spanish: 'spanish',
   tarot: 'tarot',
   thoth: 'thoth',

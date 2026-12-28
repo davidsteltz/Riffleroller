@@ -32,6 +32,7 @@ import observatory52CardBack from '../assets/images/observatory_card_back.svg';
 import grimmCardBack from '../assets/images/grimm_card_back.svg';
 import wonderlandCardBack from '../assets/images/wonderland_card_back.svg';
 import encoreCardBack from '../assets/images/encore_card_back.svg';
+import wilderCardBack from '../assets/images/wilder_back_v2_final.jpg';
 import thumbStandard from '../assets/images/thumbs/thumb_standard.webp';
 import thumbSpanish from '../assets/images/thumbs/thumb_spanish.webp';
 import thumbEuchre from '../assets/images/thumbs/thumb_euchre.webp';
@@ -66,6 +67,7 @@ export const OBSERVATORY_52_CARD_BACK = observatory52CardBack;
 export const GRIMM_CARD_BACK = grimmCardBack;
 export const WONDERLAND_CARD_BACK = wonderlandCardBack;
 export const ENCORE_CARD_BACK = encoreCardBack;
+export const WILDER_CARD_BACK = wilderCardBack;
 export const SPANISH_CARD_BACK = spanishCardBack;
 export const PASTORAL_CARD_BACK = pastoralCardBack;
 export const ASTRAL_CARD_BACK = astralCardBack;
@@ -247,6 +249,15 @@ export const CARD_BACK_ART_META: Record<CardBackId, CardBackArtMeta> = {
     medallionBacking: '#170C33',
     medallionSizeClass: 'h-[8.8%]',
   },
+  wilder: {
+    src: WILDER_CARD_BACK,
+    bgClass: 'bg-[#1C261B]',
+    scaleClass: 'scale-100',
+    thumbScaleClass: 'scale-100',
+    fallbackClass: 'from-[#253523] to-[#121A11]',
+    medallionBacking: '#1B261A',
+    medallionSizeClass: 'h-[7.8%]',
+  },
   spanish: {
     src: SPANISH_CARD_BACK,
     bgClass: 'bg-[#F6EFE0]',
@@ -381,6 +392,7 @@ const CARD_BACK_THUMB_SRC: Partial<Record<CardBackId, string>> = {
   grimm: thumbGrimm,
   wonderland: thumbWonderland,
   encore: thumbEncore,
+  wilder: wilderCardBack,
 };
 
 export function getCardBackAssetSrc(backId: CardBackId): string {

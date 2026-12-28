@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { BookOpen, Check, Copy, DoorOpen, RotateCcw, Users, X } from 'lucide-react';
+import { BookOpen, Check, Copy, DoorOpen, RotateCcw, Search, Users, X } from 'lucide-react';
 import type { PlayingCard } from '../engine/decks';
+import { TablePlatePeekModal } from './TablePlatePeekModal';
 import { formatCardAriaLabel } from '../engine/brailleAccessibility';
 import { computeCardLandingJitter } from '../engine/tactileEffects';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
@@ -55,11 +56,19 @@ import { TABLE_THEMES, type TableThemeId } from '../engine/tableThemes';
 import { soundEngine } from '../engine/soundEngine';
 import { hapticsEngine } from '../engine/hapticsEngine';
 import { useDialogFocus } from '../hooks/useDialogFocus';
+import { useMeasuredWidth } from '../hooks/useMeasuredWidth';
+import {
+  computeHeroFanLayout,
+  computeTrickCardVisualState,
+  getEuchreTrickStageLayout,
+} from '../engine/tableCardGeometry';
 import { CardBackArt, CardFacePlate, EuchreSuitGlyph } from './CardVisual';
 import { EuchreSummaryPlaque } from './EuchreSummaryPlaque';
 import { TableFrame } from './TableFrame';
 import { ChampionFireworksBanner } from './ChampionFireworksBanner';
 import { DeckBackHudPill } from './DeckBackSwitcher';
+import { GameplayTableHud, HudControlButton, HudDot } from './GameplayTableHud';
+import { getEuchreHudSummary } from '../engine/gameplayHudModel';
 import type { CardBackId } from '../engine/cardBacks';
 
 interface EuchreTableProps {
@@ -231,7 +240,6 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
   registerGamepadActions,
 }) => {
   const viewportTier = useEuchreViewportTier();
-  const isDesktop = viewportTier !== 'mobile';
   const reducedMotion = usePrefersReducedMotion();
   const [soloState, setSoloState] = useState<EuchreState>(() => loadEuchreSession() ?? createEuchreMatch());
   const [goAloneChecked, setGoAloneChecked] = useState(false);
@@ -248,6 +256,8 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
   const [trickDropHover, setTrickDropHover] = useState(false);
   const [peekCardId, setPeekCardId] = useState<string | null>(null);
   const [championBannerOpen, setChampionBannerOpen] = useState(false);
+  const [hudExpanded, setHudExpanded] = useState(false);
+  const [inspectCard, setInspectCard] = useState<PlayingCard | null>(null);
 
   const lastLoggedHandRef = useRef<string | null>(null);
   const lastHostStepKeyRef = useRef<string | null>(null);
@@ -258,8 +268,11 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
     soloState.phase === 'match_complete' ? soloState.matchId : null
   );
   const rulesModalRef = useRef<HTMLDivElement | null>(null);
+  const handBandRef = useRef<HTMLDivElement | null>(null);
   const handContainerRef = useRef<HTMLDivElement | null>(null);
   const trickArenaRef = useRef<HTMLDivElement | null>(null);
+  const handBandWidth = useMeasuredWidth(handBandRef, 40);
+  const trickArenaWidth = useMeasuredWidth(trickArenaRef, 44);
   const trickDropHoverRef = useRef(false);
   const playDropInfoRef = useRef<{
     canPlay: boolean;
@@ -1631,50 +1644,62 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
     state.upcard,
   ]);
 
-  const trickBySeat = useMemo(() => {
-    const map: Partial<Record<EuchreSeat, PlayingCard>> = {};
-    for (const p of state.currentTrick) {
-      map[p.seat] = p.card;
-    }
+  // Dismiss touch/click peek cleanly when tapping outside the hero hand fan
+  useEffect(() => {
+    if (!peekCardId) return;
+    const handleOutsidePointerDown = (e: PointerEvent) => {
+      if (handContainerRef.current && !handContainerRef.current.contains(e.target as Node)) {
+        setPeekCardId(null);
+      }
+    };
+    window.addEventListener('pointerdown', handleOutsidePointerDown, { passive: true });
+    return () => window.removeEventListener('pointerdown', handleOutsidePointerDown);
+  }, [peekCardId]);
+
+  const trickPlayMetaBySeat = useMemo(() => {
+    const map: Partial<Record<EuchreSeat, { card: PlayingCard; playOrder: number }>> = {};
+    state.currentTrick.forEach((p, idx) => {
+      map[p.seat] = { card: p.card, playOrder: idx };
+    });
     return map;
   }, [state.currentTrick]);
 
-  const handScale =
-    viewportTier === 'wide'
-      ? 1.08
-      : viewportTier === 'desktop'
-        ? 0.96
-        : viewportTier === 'tablet'
-          ? 0.78
-          : 0.56;
-  const handOverlapPx =
-    viewportTier === 'wide'
-      ? bottomHand.length > 5
-        ? -34
-        : -20
-      : viewportTier === 'desktop'
-        ? bottomHand.length > 5
-          ? -32
-          : -20
-        : viewportTier === 'tablet'
-          ? bottomHand.length > 5
-            ? -30
-            : -20
-          : bottomHand.length >= 6
-            ? -42
-            : bottomHand.length === 5
-              ? -34
-              : bottomHand.length === 4
-                ? -26
-                : -18;
-  const trickScale =
-    viewportTier === 'wide'
-      ? 0.84
-      : viewportTier === 'desktop'
-        ? 0.76
-        : viewportTier === 'tablet'
-          ? 0.64
-          : 0.50;
+  const trickStageLayout = useMemo(
+    () => getEuchreTrickStageLayout(viewportTier, trickArenaWidth),
+    [viewportTier, trickArenaWidth]
+  );
+
+  const draggingHandIndex = useMemo(
+    () => (draggingCardId ? bottomHand.findIndex((c) => c.id === draggingCardId) : -1),
+    [bottomHand, draggingCardId]
+  );
+
+  const activeFanIndex = useMemo(() => {
+    if (draggingHandIndex >= 0) return null;
+    if (peekCardId) {
+      const idx = bottomHand.findIndex((c) => c.id === peekCardId);
+      if (idx >= 0) return idx;
+    }
+    if (keyboardFocusActive && selectedHandIndex >= 0 && selectedHandIndex < bottomHand.length) {
+      return selectedHandIndex;
+    }
+    return null;
+  }, [bottomHand, draggingHandIndex, keyboardFocusActive, peekCardId, selectedHandIndex]);
+
+  const heroFanLayout = useMemo(
+    () =>
+      computeHeroFanLayout({
+        cardCount: bottomHand.length,
+        availableWidth: handBandWidth,
+        viewportTier,
+        variant: 'euchre',
+        activeIndex: activeFanIndex,
+        draggingIndex: draggingHandIndex >= 0 ? draggingHandIndex : null,
+        reducedMotion,
+      }),
+    [activeFanIndex, bottomHand.length, draggingHandIndex, handBandWidth, reducedMotion, viewportTier]
+  );
+
   const upcardScale =
     viewportTier === 'wide'
       ? 1.00
@@ -1759,43 +1784,99 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
     );
   };
 
-  const renderTrickSlot = (seat: EuchreSeat, positionClass: string) => {
-    const played = trickBySeat[seat];
-    const isWinner = state.phase === 'trick_complete' && state.lastTrickWinner === seat;
+  const renderTrickSlot = (
+    seat: EuchreSeat,
+    positionClass: string,
+    viewDirection: 'top' | 'left' | 'right' | 'bottom'
+  ) => {
+    const playMeta = trickPlayMetaBySeat[seat];
+    const played = playMeta?.card;
+    const isTrickComplete = state.phase === 'trick_complete';
+    const isWinner = isTrickComplete && state.lastTrickWinner === seat;
     const isSittingOut = state.sittingOutSeat === seat;
-    const width = Math.round(176 * trickScale);
-    const height = Math.round(248 * trickScale);
-    const jitter = played
-      ? computeCardLandingJitter(played.id, { reducedMotion, strength: 0.78 })
-      : { xPx: 0, yPx: 0, rotateDeg: 0 };
+    const { cardScale, cardWidth: width, cardHeight: height } = trickStageLayout;
+    const seatIdx = seat === 'north' ? 0 : seat === 'east' ? 1 : seat === 'south' ? 2 : 3;
+    const seatBiasDeg =
+      viewDirection === 'left'
+        ? -0.9
+        : viewDirection === 'right'
+          ? 0.9
+          : viewDirection === 'top'
+            ? 0.4
+            : -0.4;
 
     if (isSittingOut && !played) {
       return null;
     }
 
+    const visual = played
+      ? computeTrickCardVisualState({
+          cardId: played.id,
+          seatIndex: seatIdx,
+          playOrder: playMeta?.playOrder ?? 0,
+          trickComplete: isTrickComplete,
+          isWinner,
+          reducedMotion,
+          compact: viewportTier === 'mobile',
+          seatBiasDeg,
+        })
+      : null;
+
     return (
       <div
-        className={`absolute flex flex-col items-center ${positionClass}`}
-        style={{ width }}
+        className={`group absolute flex flex-col items-center ${positionClass}`}
+        style={{
+          width,
+          zIndex: visual ? visual.zIndex : 5,
+        }}
       >
-        {played ? (
+        {played && visual ? (
           <div
-            style={
-              reducedMotion
-                ? undefined
-                : {
-                    transform: `translate3d(${jitter.xPx}px, ${jitter.yPx}px, 0) rotate(${jitter.rotateDeg}deg)`,
-                  }
-            }
+            data-testid={`euchre-trick-card-${seat}`}
+            data-trick-role={visual.role}
+            className="transition-[transform,opacity] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
+            style={{
+              transform: `translate3d(${visual.offsetX}px, ${visual.offsetY}px, 0) rotate(${visual.rotationDeg}deg) scale(${visual.scale})`,
+              opacity: visual.opacity,
+            }}
           >
             <div
-              className={`${reducedMotion ? '' : 'card-deal-in '}rounded-[9px] transition-all duration-200 ${
-                isWinner
-                  ? 'ring-2 ring-[#F2C974] shadow-[0_0_24px_rgba(242,201,116,0.42)] scale-[1.04]'
-                  : 'shadow-[0_10px_20px_rgba(0,0,0,0.48)]'
+              onContextMenu={(e) => {
+                e.preventDefault();
+                setInspectCard(played);
+              }}
+              onDoubleClick={(e) => {
+                e.preventDefault();
+                setInspectCard(played);
+              }}
+              className={`relative rounded-[9px] transition-[box-shadow,filter] duration-200 motion-reduce:transition-none ${
+                visual.role === 'winner'
+                  ? 'ring-2 ring-[#F2C974] shadow-[0_18px_36px_rgba(0,0,0,0.62),0_0_24px_rgba(242,201,116,0.44)]'
+                  : visual.role === 'non_winner'
+                    ? 'brightness-[0.82] saturate-[0.76] shadow-[0_8px_16px_rgba(0,0,0,0.4)] ring-1 ring-[#FAF7F0]/12'
+                    : 'ring-1 ring-[#FAF7F0]/18 shadow-[0_13px_24px_rgba(0,0,0,0.52)]'
               }`}
             >
-              <ScaledEuchreFace card={played} scale={trickScale} edition={cardEdition} />
+              <ScaledEuchreFace card={played} scale={cardScale} edition={cardEdition} />
+              {visual.showWinnerCue && (
+                <span className="pointer-events-none absolute -bottom-2.5 left-1/2 z-30 -translate-x-1/2 whitespace-nowrap rounded border border-[#E6C580]/85 bg-[#0B0B0D]/92 px-1.5 py-0.5 font-sans text-[9px] font-semibold uppercase tracking-[0.14em] text-[#F6E2AE] shadow-[0_4px_12px_rgba(0,0,0,0.55)]">
+                  Won
+                </span>
+              )}
+              {/* Quick-Inspect Loupe trigger button on played trick cards */}
+              <button
+                type="button"
+                data-testid={`euchre-trick-loupe-btn-${played.id}`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setInspectCard(played);
+                }}
+                aria-label={`Inspect ${played.name} in loupe`}
+                className="absolute top-1.5 right-1.5 z-30 flex h-6 w-6 items-center justify-center rounded-full border border-[#D4AB60]/85 bg-[#0B0B0D]/90 text-[#F6E2AE] opacity-0 transition-opacity hover:scale-110 group-hover:opacity-100 focus-visible:opacity-100 shadow-md cursor-pointer"
+                title="Quick-Inspect Loupe"
+              >
+                <Search className="h-3 w-3" aria-hidden="true" />
+              </button>
             </div>
           </div>
         ) : (
@@ -1815,167 +1896,185 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
         'Host'
       : '';
 
+  const euchreHudSummary = getEuchreHudSummary({
+    myTeamLabel,
+    myScore: state.scores[myTeam],
+    oppTeamLabel,
+    oppScore: state.scores[oppTeam],
+    targetScore: state.options.targetScore,
+    handNumber: state.handNumber,
+    phase: state.phase,
+    completedTricksCount: state.completedTricks.length,
+    tricksWonMyTeam: state.tricksWon[myTeam],
+    tricksWonOppTeam: state.tricksWon[oppTeam],
+    trump: state.trump,
+    ledSuit,
+    dealerName: getSeatLabel(state.dealer, true),
+    turnSeatName: getSeatLabel(state.turnSeat, true),
+    isMyTurn,
+    aloneSeatName: state.aloneSeat ? getSeatLabel(state.aloneSeat, true) : null,
+    makerTeamLabel: state.makerTeam
+      ? state.makerTeam === myTeam
+        ? myTeamLabel
+        : oppTeamLabel
+      : null,
+  });
+
   return (
-    <div className="flex flex-col gap-3.5 sm:gap-4" data-testid="euchre-table">
+    <div className="flex flex-col gap-3 sm:gap-3.5" data-testid="euchre-table">
       {isActive && (
         <div className="sr-only" aria-live="polite" aria-atomic="true">
           {announcement}
         </div>
       )}
 
-      {/* Slim Unboxed Parlor Scoreboard & House Options Bar (zero pills) */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#FAF7F0]/10 pb-3">
-        <div
-          className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm text-[#DCE6E0]"
-          data-testid="euchre-scoreboard"
-        >
-          <span className="font-medium text-[#FAF7F0]">
-            {myTeamLabel}{' '}
-            <strong className="ml-1 font-mono text-sm sm:text-base text-[#F4D898] tabular-nums">
-              {state.scores[myTeam]}
-            </strong>
-            <span className="font-mono text-xs text-[#B9C8C0]">/{state.options.targetScore}</span>
-          </span>
-          <span aria-hidden="true" className="text-[#C89B54]/55">·</span>
-          <span className="font-medium text-[#E4DFD4]">
-            {oppTeamLabel}{' '}
-            <strong className="ml-1 font-mono text-sm sm:text-base text-[#FAF7F0] tabular-nums">
-              {state.scores[oppTeam]}
-            </strong>
-            <span className="font-mono text-xs text-[#B9C8C0]">/{state.options.targetScore}</span>
-          </span>
-          <span aria-hidden="true" className="text-[#C89B54]/55">·</span>
-          <span className="font-mono text-xs text-[#C6D2CC] tabular-nums">
-            Hand {state.handNumber}
-          </span>
-          {state.trump && (
-            <>
-              <span aria-hidden="true" className="text-[#C89B54]/55">·</span>
-              <span className="inline-flex items-center gap-1.5 font-medium text-[#F4D898]">
-                <EuchreSuitGlyph suit={state.trump} onDarkFelt className="h-4 w-4" />
-                <span>
-                  {state.trump} trump
-                  {state.aloneSeat
-                    ? ` (${getSeatLabel(state.aloneSeat, true)} alone)`
-                    : ''}
+      {/* Compact Collapsible Edge HUD */}
+      <GameplayTableHud
+        expanded={hudExpanded}
+        onExpandedChange={setHudExpanded}
+        ariaLabel="Euchre table HUD"
+        gameLabel="Euchre"
+        liveRoomCode={isLiveMode && liveRoom ? liveRoom.roomCode : null}
+        toggleTestId="euchre-hud-toggle"
+        containerTestId="euchre-hud"
+        summaryTestId="euchre-scoreboard"
+        disableEscapeCollapse={rulesOpen}
+        collapsedSummary={
+          <div className="flex min-w-0 items-center gap-x-2 overflow-hidden">
+            <span className="shrink-0 font-sans text-xs sm:text-[13px] font-medium text-[#E8ECEE] tabular-nums">
+              <span className="sm:hidden">Us</span>
+              <span className="hidden sm:inline">{myTeamLabel}</span>{' '}
+              <strong className="font-semibold text-[#E8C987]">{state.scores[myTeam]}</strong>
+              <span className="mx-0.5 text-[#9AA6AE]">–</span>
+              <strong className="font-semibold text-[#F4F2EC]">{state.scores[oppTeam]}</strong>{' '}
+              <span className="sm:hidden text-[#C7D0D6]">Them</span>
+              <span className="hidden sm:inline text-[#C7D0D6]">{oppTeamLabel}</span>
+              <span className="hidden lg:inline text-[#929EA6]"> · to {state.options.targetScore}</span>
+            </span>
+
+            {state.trump ? (
+              <>
+                <HudDot />
+                <span className="inline-flex shrink-0 items-center gap-1 font-sans text-xs font-semibold text-[#E8C987]">
+                  <EuchreSuitGlyph suit={state.trump} onDarkFelt className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">{state.trump}</span>
                 </span>
-              </span>
-              <span aria-hidden="true" className="text-[#C89B54]/55">·</span>
-              <span className="font-mono text-xs text-[#DCE6E0] tabular-nums">
-                Tricks {state.tricksWon[myTeam]}–{state.tricksWon[oppTeam]}
-              </span>
-            </>
-          )}
-        </div>
+              </>
+            ) : (
+              <>
+                <HudDot />
+                <span className="shrink-0 text-xs font-medium text-[#C8D1D7]">
+                  {euchreHudSummary.trickStatus}
+                </span>
+              </>
+            )}
 
-        <div className="flex flex-wrap items-center gap-2">
-          {onOpenDeckBackSwitcher && (
-            <DeckBackHudPill
-              deckType={cardEdition}
-              cardBack={activeCardBack}
-              isOpen={deckBackOpen}
-              onClick={() => onOpenDeckBackSwitcher('decks')}
-            />
-          )}
-          {onOpenLiveLobby && (
-            <button
-              type="button"
-              onClick={onOpenLiveLobby}
-              data-testid="euchre-live-lobby-btn"
-              className={`rr-btn-secondary min-h-[40px] px-3 py-1.5 text-xs ${
-                isLiveMode ? '!border-[#C89B54]/70 !text-[#F4D898]' : ''
-              }`}
-            >
-              <Users className="h-3.5 w-3.5 text-[#E6C580]" aria-hidden="true" />
-              <span>
-                {isLiveMode && liveRoom
-                  ? `Live ${liveRoom.roomCode} (${liveRoom.memberUids.length}/4)`
-                  : 'Live Table'}
-              </span>
-            </button>
-          )}
+            {state.trump && (
+              <>
+                <HudDot className="hidden sm:inline" />
+                <span className="hidden sm:inline shrink-0 text-xs font-medium text-[#CFD7DC] tabular-nums">
+                  {euchreHudSummary.trickStatus}
+                </span>
+              </>
+            )}
 
-          {isLiveMode && liveRoom && (
-            <>
-              <button
-                type="button"
-                onClick={async () => {
-                  const url = `${window.location.origin}${window.location.pathname}#/euchre/${liveRoom.roomCode}`;
-                  try {
-                    await navigator.clipboard.writeText(url);
-                    setCopiedLiveCode(true);
-                    window.setTimeout(() => setCopiedLiveCode(false), 1800);
-                  } catch {
-                    // Ignore clipboard fallback
-                  }
-                }}
-                className="rr-btn-ghost min-h-[40px] px-2.5 py-1.5 text-xs"
-                title={`Copy invite link for room ${liveRoom.roomCode}`}
-              >
-                {copiedLiveCode ? (
-                  <Check className="h-3.5 w-3.5 text-[#E6C580]" aria-hidden="true" />
-                ) : (
-                  <Copy className="h-3.5 w-3.5 text-[#E6C580]" aria-hidden="true" />
-                )}
-                <span>{copiedLiveCode ? 'Copied' : 'Invite'}</span>
-              </button>
-
-              {onLeaveLiveRoom && (
-                <button
-                  type="button"
-                  onClick={onLeaveLiveRoom}
-                  className="rr-btn-ghost min-h-[40px] px-2.5 py-1.5 text-xs text-[#F4A894]"
-                >
-                  <DoorOpen className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Leave</span>
-                </button>
+            <HudDot className="hidden md:inline" />
+            <span className="hidden md:inline truncate text-xs text-[#AEB8BF]">
+              {euchreHudSummary.leadStatus}
+            </span>
+          </div>
+        }
+        metrics={euchreHudSummary.metrics}
+        expandedControls={
+          <>
+            <div className="flex flex-wrap items-center gap-2">
+              {onOpenDeckBackSwitcher && (
+                <DeckBackHudPill
+                  deckType={cardEdition}
+                  cardBack={activeCardBack}
+                  isOpen={deckBackOpen}
+                  onClick={() => onOpenDeckBackSwitcher('decks')}
+                />
               )}
-            </>
-          )}
 
-          <button
-            type="button"
-            onClick={handleToggleStickTheDealer}
-            disabled={isLiveMode && !isRoomHost}
-            aria-pressed={state.options.stickTheDealer}
-            title={
-              isLiveMode && !isRoomHost
-                ? 'Only the table host can toggle Stick the Dealer'
-                : 'When enabled, the dealer cannot pass a second round and must name trump'
-            }
-            className={`rr-btn-secondary min-h-[40px] px-3 py-1.5 text-xs disabled:opacity-50 ${
-              state.options.stickTheDealer
-                ? '!border-[#C89B54]/65 !text-[#F4D898]'
-                : ''
-            }`}
-          >
-            {state.options.stickTheDealer ? (
-              <Check className="h-3.5 w-3.5 text-[#E6C580]" aria-hidden="true" />
-            ) : null}
-            <span>Stick Dealer: {state.options.stickTheDealer ? 'On' : 'Off'}</span>
-          </button>
+              <HudControlButton
+                variant={state.options.stickTheDealer ? 'active' : 'default'}
+                onClick={handleToggleStickTheDealer}
+                disabled={isLiveMode && !isRoomHost}
+                aria-pressed={state.options.stickTheDealer}
+                title={
+                  isLiveMode && !isRoomHost
+                    ? 'Only the table host can toggle Stick the Dealer'
+                    : 'When enabled, the dealer cannot pass a second round and must name trump'
+                }
+              >
+                Stick the Dealer: {state.options.stickTheDealer ? 'On' : 'Off'}
+              </HudControlButton>
 
-          <button
-            type="button"
-            onClick={() => setRulesOpen(true)}
-            className="rr-btn-secondary min-h-[40px] px-3 py-1.5 text-xs"
-          >
-            <BookOpen className="h-3.5 w-3.5 text-[#E6C580]" aria-hidden="true" />
-            <span>Rules</span>
-          </button>
+              <HudControlButton onClick={() => setRulesOpen(true)}>
+                <BookOpen className="h-3.5 w-3.5 text-[#E6C580]" aria-hidden="true" />
+                <span>Rules</span>
+              </HudControlButton>
 
-          {(!isLiveMode || isRoomHost) && (
-            <button
-              type="button"
-              onClick={handleNewMatch}
-              className="rr-btn-ghost min-h-[40px] px-3 py-1.5 text-xs"
-            >
-              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>New Match</span>
-            </button>
-          )}
-        </div>
-      </div>
+              {(!isLiveMode || isRoomHost) && (
+                <HudControlButton onClick={handleNewMatch}>
+                  <RotateCcw className="h-3.5 w-3.5 text-[#C7D0D6]" aria-hidden="true" />
+                  <span>New Match</span>
+                </HudControlButton>
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {onOpenLiveLobby && (
+                <HudControlButton
+                  variant={isLiveMode ? 'active' : 'primary'}
+                  onClick={onOpenLiveLobby}
+                  data-testid="euchre-live-lobby-btn"
+                >
+                  <Users className="h-3.5 w-3.5 text-[#E6C580]" aria-hidden="true" />
+                  <span>
+                    {isLiveMode && liveRoom
+                      ? `Live ${liveRoom.roomCode} (${liveRoom.memberUids.length}/4)`
+                      : 'Live Table'}
+                  </span>
+                </HudControlButton>
+              )}
+
+              {isLiveMode && liveRoom && (
+                <>
+                  <HudControlButton
+                    onClick={async () => {
+                      const url = `${window.location.origin}${window.location.pathname}#/euchre/${liveRoom.roomCode}`;
+                      try {
+                        await navigator.clipboard.writeText(url);
+                        setCopiedLiveCode(true);
+                        window.setTimeout(() => setCopiedLiveCode(false), 1800);
+                      } catch {
+                        // Ignore clipboard fallback
+                      }
+                    }}
+                    title={`Copy invite link for room ${liveRoom.roomCode}`}
+                  >
+                    {copiedLiveCode ? (
+                      <Check className="h-3.5 w-3.5 text-[#9CE2B5]" aria-hidden="true" />
+                    ) : (
+                      <Copy className="h-3.5 w-3.5 text-[#E6C580]" aria-hidden="true" />
+                    )}
+                    <span>{copiedLiveCode ? 'Copied' : 'Invite'}</span>
+                  </HudControlButton>
+
+                  {onLeaveLiveRoom && (
+                    <HudControlButton variant="danger" onClick={onLeaveLiveRoom}>
+                      <DoorOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Leave</span>
+                    </HudControlButton>
+                  )}
+                </>
+              )}
+            </div>
+          </>
+        }
+      />
 
       {/* Live Sync or Action Error Banner */}
       {(liveSyncError || liveActionError) && (
@@ -2068,10 +2167,10 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
               return (
             <div
               ref={trickArenaRef}
-              className={`relative order-3 col-span-2 flex min-h-[258px] sm:min-h-[340px] lg:min-h-[404px] xl:min-h-[448px] flex-col items-center justify-center rounded-2xl transition-all md:order-2 md:col-span-1 ${
+              className={`relative order-3 col-span-2 flex min-h-[248px] sm:min-h-[312px] lg:min-h-[348px] xl:min-h-[372px] flex-col items-center justify-center rounded-2xl transition-all md:order-2 md:col-span-1 ${
                 showSummaryPlaque
                   ? 'border-0 px-0 py-2'
-                  : 'border px-3 py-4 sm:px-5 sm:py-5'
+                  : 'border px-3 py-3 sm:px-5 sm:py-4'
               } ${
                 trickDropHover
                   ? 'ring-2 ring-[#F4D898] shadow-[inset_0_0_34px_rgba(244,216,152,0.2)]'
@@ -2236,29 +2335,38 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
 
               {/* 4. Trick Play & Trick Completion Diamond */}
               {(state.phase === 'playing' || state.phase === 'trick_complete') && (
-                <div className="flex w-full flex-col items-center gap-2">
+                <div className="flex w-full flex-col items-center gap-2.5">
                   <div
-                    className="relative mx-auto h-[254px] w-[286px] sm:h-[326px] sm:w-[372px] lg:h-[386px] lg:w-[442px] xl:h-[426px] xl:w-[488px]"
+                    data-testid="euchre-trick-stage"
+                    className="relative mx-auto"
+                    style={{
+                      width: trickStageLayout.stageWidth,
+                      height: trickStageLayout.stageHeight,
+                    }}
                     onClick={state.phase === 'trick_complete' ? handleAdvanceTrickOrHand : undefined}
                   >
                     {/* Subtle engraved brass trick ring */}
                     <div
                       aria-hidden="true"
-                      className="pointer-events-none absolute left-1/2 top-1/2 h-[146px] w-[146px] sm:h-[192px] sm:w-[192px] lg:h-[228px] lg:w-[228px] xl:h-[256px] xl:w-[256px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#C89B54]/20"
+                      className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#C89B54]/20"
+                      style={{
+                        width: trickStageLayout.ringDiameter,
+                        height: trickStageLayout.ringDiameter,
+                      }}
                     />
                     {state.trump && (
                       <div
                         aria-hidden="true"
                         className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 opacity-20"
                       >
-                        <EuchreSuitGlyph suit={state.trump} onDarkFelt className="h-10 w-10" />
+                        <EuchreSuitGlyph suit={state.trump} onDarkFelt className="h-9 w-9 sm:h-10 sm:w-10" />
                       </div>
                     )}
 
-                    {renderTrickSlot(topSeat, 'left-1/2 top-0 -translate-x-1/2')}
-                    {renderTrickSlot(leftSeat, 'left-0 top-1/2 -translate-y-1/2')}
-                    {renderTrickSlot(rightSeat, 'right-0 top-1/2 -translate-y-1/2')}
-                    {renderTrickSlot(bottomSeat, 'left-1/2 bottom-0 -translate-x-1/2')}
+                    {renderTrickSlot(topSeat, 'left-1/2 top-0 -translate-x-1/2', 'top')}
+                    {renderTrickSlot(leftSeat, 'left-0 top-1/2 -translate-y-1/2', 'left')}
+                    {renderTrickSlot(rightSeat, 'right-0 top-1/2 -translate-y-1/2', 'right')}
+                    {renderTrickSlot(bottomSeat, 'left-1/2 bottom-0 -translate-x-1/2', 'bottom')}
                   </div>
 
                   {state.phase === 'trick_complete' && state.lastTrickWinner ? (
@@ -2315,8 +2423,8 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
           </div>
 
           {/* Bottom (You) Hand & Turn Prompt */}
-          <div className="flex flex-col items-center gap-2.5 pt-1">
-            <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-0.5 text-center">
+          <div ref={handBandRef} className="flex w-full flex-col items-center gap-1.5 pt-1">
+            <div className="relative z-20 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-0.5 text-center">
               <span
                 className={`font-display text-sm font-semibold text-[#FAF7F0] border-b pb-0.5 ${
                   isMyTurn &&
@@ -2351,12 +2459,22 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
               <span className="text-xs text-[#DCE6E0]">{bottomPrompt}</span>
             </div>
 
-            {/* Interactive Fanned Hand (drag any card to reorder, tap/click to play) */}
+            {/* Interactive Responsive Hero Peek Fan */}
             <div
               ref={handContainerRef}
-              className="flex items-end justify-center pt-3 pb-2 select-none"
+              data-testid="euchre-hero-fan"
+              className="relative flex w-full items-end justify-center overflow-visible px-2 select-none"
+              style={{
+                paddingTop: heroFanLayout.liftClearanceTopPx,
+                paddingBottom: heroFanLayout.arcDropBottomPx + 6,
+              }}
               role="group"
               aria-label="Your Euchre hand"
+              onMouseLeave={() => {
+                if (typeof window !== 'undefined' && window.matchMedia('(hover: hover)').matches) {
+                  setPeekCardId(null);
+                }
+              }}
             >
               {isSpectator ? (
                 <div className="py-8 flex flex-col items-center gap-2 text-center">
@@ -2386,10 +2504,9 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
                   const leftBower = isLeftBower(card, state.trump);
                   const isDisabled = !isBottomPlayingTurn || !isLegal;
                   const isDragging = draggingCardId === card.id;
-                  const isPeeking = peekCardId === card.id && !isDragging;
+                  const fanCard = heroFanLayout.cards[idx];
+                  const isPeeking = Boolean(fanCard?.isActive) && !isDragging;
                   const isElevated = isDragging || isPeeking;
-                  const mid = (bottomHand.length - 1) / 2;
-                  const offset = idx - mid;
                   const isKeyboardFocused =
                     keyboardFocusActive && isBottomPlayingTurn && isLegal && idx === selectedHandIndex;
 
@@ -2402,18 +2519,18 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
                         : '';
 
                   const actionTitle = !isBottomPlayingTurn
-                    ? `${card.name}${bowerNote ? ` · ${bowerNote}` : ''} · Hold to peek · Drag to reorder`
+                    ? `${card.name}${bowerNote ? ` · ${bowerNote}` : ''} · Tap to peek`
                     : isLegal
                       ? state.phase === 'dealer_discard'
-                        ? `Discard ${card.name} · Hold to peek · Drag to reorder`
-                        : `Play ${card.name}${bowerNote ? ` · ${bowerNote}` : ''} · Hold to peek · Drag to reorder`
-                      : `Cannot play ${card.name} — must follow ${ledSuit} · Hold to peek · Drag to reorder`;
+                        ? `Discard ${card.name} · Tap to peek · Tap again to discard`
+                        : `Play ${card.name}${bowerNote ? ` · ${bowerNote}` : ''} · Tap to peek · Tap again to play`
+                      : `Cannot play ${card.name} — must follow ${ledSuit} · Tap to peek`;
                   const brailleAriaLabel = formatCardAriaLabel({
                     card,
                     faceUp: true,
                     playable: isBottomPlayingTurn && isLegal,
                     blocked: isBottomPlayingTurn && !isLegal,
-                    selected: isKeyboardFocused,
+                    selected: isPeeking || isKeyboardFocused,
                     tag: isRightBower(card, state.trump)
                       ? 'right bower'
                       : isLeftBower(card, state.trump)
@@ -2425,6 +2542,8 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
                             : undefined,
                   });
 
+                  const pan = bottomHand.length > 1 ? ((idx / (bottomHand.length - 1)) * 2 - 1) * 0.35 : 0;
+
                   return (
                     <div
                       key={card.id}
@@ -2432,18 +2551,26 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
                         if (el) handSlotRefs.current.set(card.id, el);
                         else handSlotRefs.current.delete(card.id);
                       }}
-                      className="flex flex-col items-center"
+                      onMouseEnter={() => {
+                        if (typeof window !== 'undefined' && window.matchMedia('(hover: hover)').matches) {
+                          setSelectedHandIndex(idx);
+                          setPeekCardId(card.id);
+                        }
+                      }}
+                      className="relative flex shrink-0 flex-col items-center"
                       style={{
-                        marginLeft: idx === 0 ? 0 : handOverlapPx,
-                        zIndex: isDragging ? 50 : isPeeking ? 45 : isKeyboardFocused ? 30 : idx + 1,
+                        marginLeft: fanCard?.marginLeft ?? 0,
+                        zIndex: fanCard?.zIndex ?? idx + 10,
                       }}
                     >
                       <div
-                        className="flex flex-col items-center transition-transform duration-200"
+                        className="relative flex flex-col items-center transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
                         style={{
-                          transform: isElevated
-                            ? 'translateY(0px) rotate(0deg)'
-                            : `translateY(${Math.abs(offset) * (isDesktop ? 3 : 2.5)}px) rotate(${offset * (isDesktop ? 2.2 : 1.7)}deg)`,
+                          transform: fanCard
+                            ? `translate3d(${fanCard.translateX}px, ${fanCard.translateY}px, 0) rotate(${fanCard.rotationDeg}deg) scale(${fanCard.scale})`
+                            : undefined,
+                          transformOrigin: 'bottom center',
+                          willChange: isElevated ? 'transform' : undefined,
                         }}
                       >
                         <button
@@ -2454,41 +2581,90 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
                           type="button"
                           aria-disabled={isDisabled}
                           onPointerDown={(e) => handleCardPointerDown(e, card.id)}
-                          onContextMenu={(e) => e.preventDefault()}
-                          onClick={() => {
-                            if (suppressCardClickRef.current || isDisabled) return;
-                            handlePlayerCardAction(card);
+                          onContextMenu={(e) => {
+                            e.preventDefault();
+                            setInspectCard(card);
                           }}
-                          onMouseEnter={() => {
-                            if (isDesktop) setSelectedHandIndex(idx);
+                          onDoubleClick={(e) => {
+                            e.preventDefault();
+                            setInspectCard(card);
+                          }}
+                          onFocus={() => {
+                            setSelectedHandIndex(idx);
+                            setPeekCardId(card.id);
+                          }}
+                          onBlur={(e) => {
+                            const nextTarget = e.relatedTarget as Node | null;
+                            if (!nextTarget || !handContainerRef.current?.contains(nextTarget)) {
+                              setPeekCardId((curr) => (curr === card.id ? null : curr));
+                            }
+                          }}
+                          onClick={() => {
+                            if (suppressCardClickRef.current) return;
+                            const isAlreadyPeeked =
+                              peekCardId === card.id || (keyboardFocusActive && selectedHandIndex === idx);
+                            // On touch/non-hover, first tap lifts and parts neighbors without immediately playing
+                            if (!isAlreadyPeeked) {
+                              setSelectedHandIndex(idx);
+                              setPeekCardId(card.id);
+                              soundEngine.playCardSlide(pan, 0.42);
+                              return;
+                            }
+                            if (isDisabled) {
+                              setPeekCardId(null);
+                              return;
+                            }
+                            setPeekCardId(null);
+                            handlePlayerCardAction(card);
                           }}
                           style={{ WebkitTouchCallout: 'none' }}
                           title={actionTitle}
                           aria-label={brailleAriaLabel}
-                          aria-pressed={isKeyboardFocused}
+                          aria-pressed={isPeeking}
                           data-testid={`euchre-hand-card-${idx}`}
-                          className={`group relative touch-none select-none rounded-[10px] transition-[opacity,filter,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6C580] ${
+                          data-peeking={isPeeking ? 'true' : 'false'}
+                          className={`group relative touch-none select-none rounded-[10px] transition-[filter,box-shadow] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6C580] ${
                             isDragging
-                              ? 'cursor-grabbing z-50 shadow-[0_22px_36px_rgba(0,0,0,0.62)] ring-2 ring-[#F2C974]'
+                              ? 'cursor-grabbing shadow-[0_22px_36px_rgba(0,0,0,0.62)] ring-2 ring-[#F2C974]'
                               : isPeeking
-                                ? 'cursor-grab -translate-y-6 scale-[1.06] z-40 shadow-[0_22px_36px_rgba(0,0,0,0.62)] ring-2 ring-[#F2C974] opacity-100 saturate-100'
+                                ? isDisabled
+                                  ? 'cursor-default brightness-[0.88] saturate-[0.85] shadow-[0_18px_32px_rgba(0,0,0,0.62)] ring-2 ring-[#D4AB60]/85'
+                                  : 'cursor-pointer shadow-[0_20px_38px_rgba(0,0,0,0.68)] ring-2 ring-[#F2C974] brightness-100 saturate-100'
                                 : isBottomPlayingTurn
                                   ? isLegal
-                                    ? `cursor-pointer [@media(hover:hover)]:hover:-translate-y-3.5 [@media(hover:hover)]:hover:z-30 ${
-                                        isKeyboardFocused
-                                          ? '-translate-y-2.5 ring-2 ring-[#E6C580]'
-                                          : isTrumpCard
-                                            ? 'ring-1 ring-[#D4AB60]/70'
-                                            : ''
+                                    ? `cursor-pointer shadow-[0_10px_22px_rgba(0,0,0,0.48)] ${
+                                        isTrumpCard ? 'ring-1 ring-[#D4AB60]/70' : 'ring-1 ring-[#FAF7F0]/14'
                                       }`
-                                    : 'cursor-grab opacity-60 saturate-90'
+                                    : 'cursor-default brightness-[0.68] saturate-[0.62] shadow-[0_8px_16px_rgba(0,0,0,0.38)] ring-1 ring-[#FAF7F0]/10'
                                   : isTrumpCard
-                                    ? 'cursor-grab ring-1 ring-[#D4AB60]/45'
-                                    : 'cursor-grab'
+                                    ? 'cursor-grab ring-1 ring-[#D4AB60]/45 shadow-[0_10px_22px_rgba(0,0,0,0.46)]'
+                                    : 'cursor-grab ring-1 ring-[#FAF7F0]/12 shadow-[0_10px_22px_rgba(0,0,0,0.46)]'
                           }`}
                         >
-                          <ScaledEuchreFace card={card} scale={handScale} edition={cardEdition} />
+                          <ScaledEuchreFace
+                            card={card}
+                            scale={heroFanLayout.cardScale}
+                            edition={cardEdition}
+                          />
                         </button>
+
+                        {/* Discreet Loupe Trigger nestled inside top-right corner so it never overlaps controls above */}
+                        {isPeeking && (
+                          <button
+                            type="button"
+                            data-testid={`euchre-hand-loupe-btn-${card.id}`}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setInspectCard(card);
+                            }}
+                            aria-label={`Inspect ${card.name} in loupe`}
+                            className="absolute top-1.5 right-1.5 z-50 flex h-7 w-7 items-center justify-center rounded-full border border-[#D4AB60]/85 bg-[#0B0B0D]/92 text-[#F6E2AE] shadow-lg transition-transform hover:scale-105 hover:bg-[#1E1C18] cursor-pointer"
+                            title="Quick-Inspect Loupe"
+                          >
+                            <Search className="h-3.5 w-3.5" aria-hidden="true" />
+                          </button>
+                        )}
+
                         {(rightBower || leftBower) && (
                           <span
                             className={`mt-1 font-mono text-[9.5px] uppercase tracking-[0.1em] text-[#F4D898] transition-opacity ${
@@ -2622,6 +2798,12 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
         newMatchLabel="Play New Match"
         onNewMatch={handleNewMatch}
         onDismiss={() => setChampionBannerOpen(false)}
+      />
+
+      {/* Shared Quick-Inspect Loupe Modal */}
+      <TablePlatePeekModal
+        card={inspectCard}
+        onClose={() => setInspectCard(null)}
       />
     </div>
   );

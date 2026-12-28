@@ -506,13 +506,13 @@ export const CardTable: React.FC<CardTableProps> = ({
   // Sync deck stock acoustic patina whenever deck edition changes
   useEffect(() => {
     soundEngine.setDeckStock(
-      deckType === 'thoth'
+      deckType === 'tarot' || deckType === 'thoth'
         ? 'tarot'
-        : deckType === 'adirondack'
+        : deckType === 'euchre' || deckType === 'adirondack'
           ? 'euchre'
-          : deckType === 'thousand-islands' || deckType === 'tarija' || deckType === 'la-tigra' || deckType === 'edo' || deckType === 'venetia' || deckType === 'providence' || deckType === 'cimarron' || deckType === 'masorah' || deckType === 'observatory-52' || deckType === 'grimm' || deckType === 'wonderland' || deckType === 'encore'
-            ? 'standard'
-            : deckType
+          : deckType === 'spanish'
+            ? 'spanish'
+            : 'standard'
     );
   }, [deckType]);
 

@@ -62,10 +62,10 @@ export const DeckBackHudPill: React.FC<DeckBackHudPillProps> = ({
       aria-expanded={isOpen}
       aria-label={`Deck and back switcher: ${def.ariaLabel} (${formatCode}), ${backCfg.label} back`}
       onClick={onClick}
-      className={`inline-flex min-h-[34px] max-w-full shrink-0 items-center gap-2 rounded-full border px-2.5 py-1 text-xs font-medium shadow-sm transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54] ${
+      className={`inline-flex min-h-[40px] sm:min-h-[36px] max-w-full shrink-0 items-center gap-2 rounded-lg border px-2.5 py-1 font-sans text-xs font-medium shadow-xs transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54] ${
         isOpen
-          ? 'border-[#D4AB60] bg-[#C89B54]/22 text-[#FAF7F0]'
-          : 'border-[#C89B54]/35 bg-[#0D1310]/72 text-[#EFE7D5] hover:border-[#D4AB60]/70 hover:bg-[#16201B]/88 hover:text-[#FAF7F0]'
+          ? 'border-[#C89B54]/65 bg-[#C89B54]/18 text-[#FAF7F0]'
+          : 'border-[#C9D1D7]/20 bg-[#171B1D] text-[#E9E7E1] hover:border-[#C89B54]/50 hover:bg-[#1E2326] hover:text-[#FAF7F0]'
       } ${className}`.trim()}
     >
       <span

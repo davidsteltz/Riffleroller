@@ -1,3 +1,5 @@
+import type { DeckType } from './decks';
+
 export type PatternSpreadId =
   | 'three-card'
   | 'pentagram'
@@ -349,7 +351,7 @@ export function isValidSpreadLayout(value: unknown): value is SpreadLayout {
 
 export function getDefaultLabelsForSpread(
   spreadId: PatternSpreadId,
-  deckType: 'standard' | 'adirondack' | 'thousand-islands' | 'tarija' | 'la-tigra' | 'edo' | 'venetia' | 'providence' | 'cimarron' | 'masorah' | 'observatory-52' | 'grimm' | 'wonderland' | 'encore' | 'spanish' | 'tarot' | 'thoth' | 'euchre' = 'tarot'
+  deckType: DeckType = 'tarot'
 ): string[] {
   const def = TAROT_SPREADS[spreadId];
   if (spreadId === 'three-card' && deckType !== 'tarot' && deckType !== 'thoth') {
@@ -361,7 +363,7 @@ export function getDefaultLabelsForSpread(
 export function resolveSpreadLabels(
   spreadId: PatternSpreadId,
   customLabels?: readonly string[] | null,
-  deckType: 'standard' | 'adirondack' | 'thousand-islands' | 'tarija' | 'la-tigra' | 'edo' | 'venetia' | 'providence' | 'cimarron' | 'masorah' | 'observatory-52' | 'grimm' | 'wonderland' | 'encore' | 'spanish' | 'tarot' | 'thoth' | 'euchre' = 'tarot'
+  deckType: DeckType = 'tarot'
 ): string[] {
   const defaults = getDefaultLabelsForSpread(spreadId, deckType);
   if (!customLabels || customLabels.length === 0) return defaults;

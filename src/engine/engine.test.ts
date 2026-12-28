@@ -377,6 +377,7 @@ test('tableThemes exposes 6 material-balanced surfaces and authentic default dec
     grimm: 'smoked',
     wonderland: 'emerald',
     encore: 'midnight',
+    wilder: 'emerald',
     spanish: 'leather',
     tarot: 'midnight',
     thoth: 'smoked',
@@ -1055,11 +1056,11 @@ test('isChunkLoadError accurately classifies stale dynamic-import errors without
   assert.equal(isChunkLoadError(null), false);
 });
 
-test('Locked 18-deck persona roster enforces canonical names, ASCII slugs, Hebrew bidi metadata, and Single Source of Truth card-back origin labels', async () => {
+test('Locked 19-deck persona roster enforces canonical names, ASCII slugs, Hebrew bidi metadata, and Single Source of Truth card-back origin labels', async () => {
   const { DECK_DEFINITIONS, getDeckBySlug, getDeckDefinition } = await import('./decks');
   const { CARD_BACK_LIST } = await import('./cardBacks');
 
-  assert.equal(DECK_DEFINITIONS.length, 18);
+  assert.equal(DECK_DEFINITIONS.length, 19);
 
   const expectedRoster: Record<string, { label: string; slug: string; originName: string; formatSubtitle: string; editionTier: string }> = {
     standard: { label: 'Lyon', slug: 'lyon', originName: 'French', formatSubtitle: 'Standard 52', editionTier: 'House Edition' },
@@ -1072,6 +1073,7 @@ test('Locked 18-deck persona roster enforces canonical names, ASCII slugs, Hebre
     'observatory-52': { label: 'Hale', slug: 'hale', originName: 'Observatory', formatSubtitle: 'Standard 52', editionTier: 'Signature Edition' },
     'thousand-islands': { label: 'River Rat', slug: 'river-rat', originName: 'Thousand Islands', formatSubtitle: 'Standard 52', editionTier: 'Signature Edition' },
     encore: { label: 'Dokkaebi', slug: 'dokkaebi', originName: 'Midnight Encore', formatSubtitle: 'Standard 52', editionTier: 'Signature Edition' },
+    wilder: { label: 'Wilder', slug: 'wilder', originName: 'Wilder', formatSubtitle: 'Standard 52', editionTier: 'Signature Edition' },
     tarija: { label: 'Chapaco', slug: 'chapaco', originName: 'Tarija', formatSubtitle: 'Baraja 48', editionTier: 'Signature Edition' },
     'la-tigra': { label: 'Catracho', slug: 'catracho', originName: 'La Tigra', formatSubtitle: 'Baraja 48', editionTier: 'Signature Edition' },
     adirondack: { label: 'Barkeater', slug: 'barkeater', originName: 'Adirondack', formatSubtitle: 'Euchre 24', editionTier: 'Signature Edition' },
@@ -1082,7 +1084,7 @@ test('Locked 18-deck persona roster enforces canonical names, ASCII slugs, Hebre
     thoth: { label: 'Ferriss', slug: 'ferriss', originName: 'Meridian', formatSubtitle: 'Tarot 78', editionTier: 'Signature Edition' },
   };
 
-  assert.equal(Object.keys(expectedRoster).length, 18);
+  assert.equal(Object.keys(expectedRoster).length, 19);
 
   const slugs = new Set<string>();
   for (const def of DECK_DEFINITIONS) {
@@ -1098,7 +1100,7 @@ test('Locked 18-deck persona roster enforces canonical names, ASCII slugs, Hebre
     assert.equal(getDeckBySlug(def.slug)?.id, def.id);
     assert.equal(getDeckBySlug(def.id)?.id, def.id);
   }
-  assert.equal(slugs.size, 18);
+  assert.equal(slugs.size, 19);
 
   // Hebrew typography & discoverability guarantees for דוד (Masorah)
   const masorah = getDeckDefinition('masorah');

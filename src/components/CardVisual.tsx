@@ -2154,6 +2154,27 @@ const DECK_JOKER_PLATES: Record<DeckType, Record<'grand' | 'harlequin', JokerPla
       deckSubtitle: 'THE SILK NORIGAE · PLACEHOLDER',
     },
   },
+  wilder: {
+    grand: {
+      src: jokerGrandArt,
+      ink: '#253523',
+      borderColor: 'rgba(37,53,35,0.52)',
+      flourishStroke: '#A07D3E',
+      bgColor: '#F6EFE0',
+      imgClass: 'h-full w-full object-contain scale-[1.02] mix-blend-multiply select-none pointer-events-none',
+      deckSubtitle: 'THE FAWN OF BRAMBLE · PLACEHOLDER',
+    },
+    harlequin: {
+      src: jokerHarlequinArt,
+      ink: '#1B261A',
+      borderColor: 'rgba(37,53,35,0.58)',
+      flourishStroke: '#C89B54',
+      bgColor: '#162215',
+      imgClass:
+        'h-full w-full object-cover scale-[1.07] [clip-path:inset(1.8%_2%_1.8%_2%_round_3px)] select-none pointer-events-none',
+      deckSubtitle: 'THE FOREST PIPER · PLACEHOLDER',
+    },
+  },
   euchre: {
     grand: {
       src: euchreJokerGrandArt,

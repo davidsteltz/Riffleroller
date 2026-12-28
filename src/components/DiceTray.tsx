@@ -75,6 +75,7 @@ const DECK_FELT_ECHO: Record<DeckType, { label: string; glow: string }> = {
   grimm: { label: 'Folklore · Tarot 78 · Blackthorn & Oxblood', glow: 'radial-gradient(ellipse at 50% 48%, rgba(122, 30, 36, 0.22) 0%, transparent 72%)' },
   wonderland: { label: 'Wonderland · Standard 52 · Boxwood & Crimson', glow: 'radial-gradient(ellipse at 50% 48%, rgba(28, 86, 56, 0.24) 0%, transparent 72%)' },
   encore: { label: 'Midnight Encore · Standard 52 · Obsidian & Orchid', glow: 'radial-gradient(ellipse at 50% 48%, rgba(168, 44, 152, 0.24) 0%, transparent 72%)' },
+  wilder: { label: 'Wilder · Standard 52 · Woodland Moss & Bronze', glow: 'radial-gradient(ellipse at 50% 48%, rgba(37, 53, 35, 0.24) 0%, transparent 72%)' },
   euchre: { label: 'Victorian · Euchre 24 · Plum', glow: 'radial-gradient(ellipse at 50% 48%, rgba(92, 34, 80, 0.26) 0%, transparent 72%)' },
   spanish: { label: 'Spanish · Baraja 48 · Crimson', glow: 'radial-gradient(ellipse at 50% 48%, rgba(126, 28, 38, 0.24) 0%, transparent 72%)' },
   tarot: { label: 'Arcadian · Tarot 78 · Astral Indigo', glow: 'radial-gradient(ellipse at 50% 48%, rgba(26, 52, 114, 0.28) 0%, transparent 72%)' },

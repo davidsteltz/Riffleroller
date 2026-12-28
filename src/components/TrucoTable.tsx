@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { BookOpen, Check, Copy, DoorOpen, RotateCcw, Sparkles, Trophy, Users, X } from 'lucide-react';
+import { BookOpen, Check, Copy, DoorOpen, RotateCcw, Search, Sparkles, Trophy, Users, X } from 'lucide-react';
 import { getDeckDefinition, type PlayingCard } from '../engine/decks';
+import { TablePlatePeekModal } from './TablePlatePeekModal';
 import { formatCardAriaLabel } from '../engine/brailleAccessibility';
 import { computeCardLandingJitter } from '../engine/tactileEffects';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
@@ -56,10 +57,18 @@ import { type TableThemeId } from '../engine/tableThemes';
 import { soundEngine } from '../engine/soundEngine';
 import { hapticsEngine } from '../engine/hapticsEngine';
 import { loadTrucoSession, saveTrucoSession } from '../engine/sessionStorage';
+import { useMeasuredWidth } from '../hooks/useMeasuredWidth';
+import {
+  computeHeroFanLayout,
+  computeTrickCardVisualState,
+  getTrucoTrickStageLayout,
+} from '../engine/tableCardGeometry';
 import { CardBackArt, CardFacePlate } from './CardVisual';
 import { TableFrame } from './TableFrame';
 import { ChampionFireworksBanner } from './ChampionFireworksBanner';
 import { DeckBackHudPill } from './DeckBackSwitcher';
+import { GameplayTableHud, HudControlButton, HudDot } from './GameplayTableHud';
+import { getTrucoHudSummary } from '../engine/gameplayHudModel';
 import type { CardBackId } from '../engine/cardBacks';
 
 interface TrucoTableProps {
@@ -201,8 +210,10 @@ function useTrucoViewportTier(): TrucoViewportTier {
 const ScaledTrucoFace: React.FC<{
   card: PlayingCard;
   scale: number;
+  edition?: 'spanish' | 'tarija';
   className?: string;
-}> = ({ card, scale, className = '' }) => {
+}> = ({ card, scale, edition, className = '' }) => {
+  const displayCard = edition && card.deckType !== edition ? { ...card, deckType: edition } : card;
   const width = Math.round(176 * scale);
   const height = Math.round(248 * scale);
 
@@ -219,7 +230,7 @@ const ScaledTrucoFace: React.FC<{
           transform: `scale(${scale})`,
         }}
       >
-        <CardFacePlate card={card} jumboIndex className="h-[248px] w-[176px]" />
+        <CardFacePlate card={displayCard} jumboIndex className="h-[248px] w-[176px]" />
       </div>
     </div>
   );
@@ -247,22 +258,12 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
 }) => {
   const viewportTier = useTrucoViewportTier();
   const reducedMotion = usePrefersReducedMotion();
-  const handScale =
-    viewportTier === 'wide'
-      ? 1.18
-      : viewportTier === 'desktop'
-        ? 1.06
-        : viewportTier === 'tablet'
-          ? 0.86
-          : 0.64;
-  const trickScale =
-    viewportTier === 'wide'
-      ? 0.96
-      : viewportTier === 'desktop'
-        ? 0.86
-        : viewportTier === 'tablet'
-          ? 0.72
-          : 0.56;
+  const bazaStageRef = useRef<HTMLDivElement | null>(null);
+  const handBandRef = useRef<HTMLDivElement | null>(null);
+  const handContainerRef = useRef<HTMLDivElement | null>(null);
+  const bazaStageWidth = useMeasuredWidth(bazaStageRef, 56);
+  const handBandWidth = useMeasuredWidth(handBandRef, 40);
+
   const isLive = Boolean(liveRoom && liveRoomCode);
   const myLiveSeat = useMemo(
     () =>
@@ -294,6 +295,8 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
   );
   const [soloCallouts, setSoloCallouts] = useState<Partial<Record<TrucoSeat, string>>>({});
   const [rulesOpen, setRulesOpen] = useState(false);
+  const [hudExpanded, setHudExpanded] = useState(false);
+  const [inspectCard, setInspectCard] = useState<PlayingCard | null>(null);
   const [copiedCode, setCopiedCode] = useState(false);
   const [customHandOrder, setCustomHandOrder] = useState<string[]>(
     () => initialSavedTrucoRef.current?.customHandOrder ?? []
@@ -410,6 +413,48 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
     }
     return out;
   }, [customHandOrder, rawHand]);
+
+  // Dismiss touch/click peek cleanly when tapping outside the hero hand fan
+  useEffect(() => {
+    if (!peekCardId) return;
+    const handleOutsidePointerDown = (e: PointerEvent) => {
+      if (handContainerRef.current && !handContainerRef.current.contains(e.target as Node)) {
+        setPeekCardId(null);
+      }
+    };
+    window.addEventListener('pointerdown', handleOutsidePointerDown, { passive: true });
+    return () => window.removeEventListener('pointerdown', handleOutsidePointerDown);
+  }, [peekCardId]);
+
+  const trucoTrickLayout = useMemo(
+    () => getTrucoTrickStageLayout(viewportTier, bazaStageWidth, format === '2v2' ? 4 : 2),
+    [viewportTier, bazaStageWidth, format]
+  );
+
+  const draggingHandIndex = useMemo(
+    () => (dragCardId ? orderedHand.findIndex((c) => c.id === dragCardId) : -1),
+    [orderedHand, dragCardId]
+  );
+
+  const activeFanIndex = useMemo(() => {
+    if (draggingHandIndex >= 0 || !peekCardId) return null;
+    const idx = orderedHand.findIndex((c) => c.id === peekCardId);
+    return idx >= 0 ? idx : null;
+  }, [orderedHand, draggingHandIndex, peekCardId]);
+
+  const heroFanLayout = useMemo(
+    () =>
+      computeHeroFanLayout({
+        cardCount: orderedHand.length,
+        availableWidth: handBandWidth,
+        viewportTier,
+        variant: 'truco',
+        activeIndex: activeFanIndex,
+        draggingIndex: draggingHandIndex >= 0 ? draggingHandIndex : null,
+        reducedMotion,
+      }),
+    [activeFanIndex, draggingHandIndex, handBandWidth, orderedHand.length, reducedMotion, viewportTier]
+  );
 
   const moveHandCard = useCallback((fromId: string, toId: string) => {
     if (fromId === toId) return;
@@ -640,11 +685,28 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
   useEffect(() => {
     if (isLive) return;
     setSoloOptions((prev) => (prev.deckType === cardEdition ? prev : { ...prev, deckType: cardEdition }));
-    setSoloState((prev) =>
-      prev.options.deckType === cardEdition
-        ? prev
-        : { ...prev, options: { ...prev.options, deckType: cardEdition } }
-    );
+    setSoloState((prev) => {
+      if (prev.options.deckType === cardEdition) return prev;
+      const reSkinCard = (c: PlayingCard): PlayingCard =>
+        c.deckType === cardEdition ? c : { ...c, deckType: cardEdition };
+      const reSkinHands = (hands: Record<TrucoSeat, PlayingCard[]>) => ({
+        north: (hands.north ?? []).map(reSkinCard),
+        south: (hands.south ?? []).map(reSkinCard),
+        east: (hands.east ?? []).map(reSkinCard),
+        west: (hands.west ?? []).map(reSkinCard),
+      });
+      return {
+        ...prev,
+        options: { ...prev.options, deckType: cardEdition },
+        hands: reSkinHands(prev.hands),
+        dealtHands: reSkinHands(prev.dealtHands),
+        currentTrick: (prev.currentTrick ?? []).map((p) => ({ ...p, card: reSkinCard(p.card) })),
+        completedTricks: (prev.completedTricks ?? []).map((t) => ({
+          ...t,
+          plays: (t.plays ?? []).map((p) => ({ ...p, card: reSkinCard(p.card) })),
+        })),
+      };
+    });
   }, [cardEdition, isLive]);
 
   const isHandInProgress =
@@ -963,7 +1025,7 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
                 compact ? 'h-[44px] w-[31px]' : 'h-[54px] w-[38px]'
               }`}
             >
-              <CardBackArt deckType={state.options.deckType ?? cardEdition} className="h-full w-full" />
+              <CardBackArt deckType={state.options.deckType ?? cardEdition} backId={activeCardBack} className="h-full w-full" />
             </div>
           ))}
           {count === 0 && <span className="font-mono text-[10px] text-[#A8B0AC]">Empty</span>}
@@ -972,128 +1034,211 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
     );
   };
 
+  const getTrucoSeatName = (seat: TrucoSeat): string => {
+    if (seat === perspectiveSeat) return 'You';
+    if (isLive && liveRoom?.seats?.[seat]?.displayName) {
+      return liveRoom.seats[seat]!.displayName;
+    }
+    return format === '1v1' ? TRUCO_BOT_NAMES_1V1[seat] : TRUCO_SEAT_META[seat]?.name ?? seat;
+  };
+
+  const trucoHudSummary = getTrucoHudSummary({
+    myTeamLabel,
+    myScore: myTeamScore,
+    oppTeamLabel,
+    oppScore: oppTeamScore,
+    targetScore: state.options.targetScore,
+    handNumber: state.handNumber,
+    phase: state.phase,
+    completedTricksCount: state.completedTricks.length,
+    currentTrickLeaderName:
+      state.currentTrick.length > 0 ? getTrucoSeatName(state.currentTrick[0].seat) : null,
+    manoName: getTrucoSeatName(state.mano),
+    turnSeatName: getTrucoSeatName(state.turnSeat),
+    isMyTurn,
+    trucoLevel: state.trucoLevel,
+    envidoCount: myEnvidoCount,
+    hasFlor: iHaveFlor,
+    florEnabled: state.options.florEnabled,
+  });
+
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-3 sm:gap-3.5" data-testid="truco-table">
       <div className="sr-only" aria-live="polite" aria-atomic="true">
         {isMyTurn
           ? `Your turn · trick ${state.completedTricks.length + 1}`
           : state.statusNote || `${TRUCO_SEAT_META[state.turnSeat]?.name ?? 'Opponent'} turn`}
       </div>
-      {/* Slim Header & Controls */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[#FAF7F0]/10 pb-3">
-        <div className="flex flex-wrap items-center gap-2.5">
-          <h1 className="font-display text-2xl font-semibold text-[#FAF7F0]">
-            Argentine Truco
-          </h1>
-          <span className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#D8BE87]">
-            40-card Baraja · {format} · to {state.options.targetScore}
-          </span>
-          {onOpenSpanishDeck && !isLive && (
-            <button
-              type="button"
-              onClick={onOpenSpanishDeck}
-              className="rr-link text-xs"
+
+      {/* Unified Compact Collapsible Edge HUD */}
+      <GameplayTableHud
+        expanded={hudExpanded}
+        onExpandedChange={setHudExpanded}
+        ariaLabel="Argentine Truco table HUD"
+        gameLabel="Truco"
+        liveRoomCode={isLive ? liveRoomCode : null}
+        toggleTestId="truco-hud-toggle-btn"
+        containerTestId="truco-hud"
+        disableEscapeCollapse={rulesOpen}
+        collapsedSummary={
+          <div className="flex min-w-0 items-center gap-x-2 overflow-hidden">
+            <span className="shrink-0 font-sans text-xs sm:text-[13px] font-medium text-[#E8ECEE] tabular-nums">
+              <span>{myTeamLabel}</span>{' '}
+              <strong className="font-semibold text-[#E8C987]">{myTeamScore}</strong>
+              <span className="mx-0.5 text-[#9AA6AE]">–</span>
+              <strong className="font-semibold text-[#F4F2EC]">{oppTeamScore}</strong>{' '}
+              <span className="sm:hidden text-[#C7D0D6]">
+                {oppTeamLabel.length > 8 ? 'Opp' : oppTeamLabel}
+              </span>
+              <span className="hidden sm:inline text-[#C7D0D6]">{oppTeamLabel}</span>
+              <span className="hidden lg:inline text-[#929EA6]"> · to {state.options.targetScore}</span>
+            </span>
+
+            <HudDot />
+            <span className="shrink-0 text-xs font-medium text-[#D5DDE2] tabular-nums">
+              {trucoHudSummary.trickStatus}
+            </span>
+
+            <HudDot className="hidden sm:inline" />
+            <span
+              className={`hidden sm:inline shrink-0 text-xs font-medium ${
+                state.trucoLevel > 0 ? 'text-[#E8C987]' : 'text-[#C5CFD5]'
+              }`}
             >
-              ← {getDeckDefinition((state.options.deckType ?? cardEdition) === 'tarija' ? 'tarija' : 'spanish').label} Deck
-            </button>
-          )}
-        </div>
+              {trucoHudSummary.stakeShort}
+            </span>
 
-        <div className="flex flex-wrap items-center gap-2">
-          {onOpenDeckBackSwitcher && (
-            <DeckBackHudPill
-              deckType={(state.options.deckType ?? cardEdition) === 'tarija' ? 'tarija' : 'spanish'}
-              cardBack={activeCardBack}
-              isOpen={deckBackOpen}
-              onClick={() => onOpenDeckBackSwitcher('decks')}
+            <HudDot className="hidden md:inline" />
+            <span className="hidden md:inline truncate text-xs text-[#AEB8BF] tabular-nums">
+              {trucoHudSummary.leadStatus} · {trucoHudSummary.envidoStatus}
+            </span>
+          </div>
+        }
+        metrics={trucoHudSummary.metrics}
+        expandedStatus={
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            <TantosMeter
+              label={myTeamLabel}
+              score={myTeamScore}
+              targetScore={state.options.targetScore}
+              accent="gold"
             />
-          )}
-          {!isLive && (
-            <>
-              <div className="rr-seg gap-0.5 bg-black/35">
-                {(['1v1', '2v2'] as TrucoFormat[]).map((fmt) => (
-                  <button
-                    key={fmt}
-                    type="button"
-                    data-active={soloOptions.format === fmt ? 'true' : 'false'}
-                    onClick={() => handleApplySoloOption({ format: fmt })}
-                    className="rr-seg-item px-2.5 py-1 text-[11px] font-medium"
-                  >
-                    {fmt}
-                  </button>
-                ))}
-              </div>
-              <div className="rr-seg gap-0.5 bg-black/35">
-                {([15, 30] as const).map((pts) => (
-                  <button
-                    key={pts}
-                    type="button"
-                    data-active={soloOptions.targetScore === pts ? 'true' : 'false'}
-                    onClick={() => handleApplySoloOption({ targetScore: pts })}
-                    className="rr-seg-item px-2 py-1 text-[11px] font-medium"
-                  >
-                    {pts}
-                  </button>
-                ))}
-              </div>
-              <button
-                type="button"
-                aria-pressed={soloOptions.florEnabled}
-                onClick={() => handleApplySoloOption({ florEnabled: !soloOptions.florEnabled })}
-                className={`rr-btn-secondary min-h-[32px] px-2.5 text-[11px] ${
-                  soloOptions.florEnabled ? '!border-[#D4AB60] !bg-[#C89B54]/20 !text-[#F6E2AE]' : ''
-                }`}
-              >
-                <Sparkles className="h-3 w-3 text-[#E6C580]" aria-hidden="true" />
-                <span>Flor {soloOptions.florEnabled ? 'On' : 'Off'}</span>
-              </button>
-            </>
-          )}
-
-          <button
-            type="button"
-            onClick={() => setRulesOpen((v) => !v)}
-            className="rr-btn-ghost min-h-[32px] px-2.5 text-[11px]"
-          >
-            <BookOpen className="h-3.5 w-3.5 text-[#E6C580]" aria-hidden="true" />
-            <span>Hierarchy</span>
-          </button>
-
-          {isLive && liveRoomCode ? (
-            <>
-              <button
-                type="button"
-                onClick={() => void handleCopyInvite()}
-                className="rr-btn-secondary min-h-[32px] px-2.5 font-mono text-[11px]"
-              >
-                {copiedCode ? <Check className="h-3 w-3 text-[#8CD9A8]" /> : <Copy className="h-3 w-3" />}
-                <span>{liveRoomCode}</span>
-              </button>
-              {onLeaveLiveRoom && (
-                <button
-                  type="button"
-                  onClick={onLeaveLiveRoom}
-                  className="rr-btn-ghost min-h-[32px] px-2.5 text-[11px]"
-                >
-                  <DoorOpen className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Leave</span>
-                </button>
+            <TantosMeter
+              label={oppTeamLabel}
+              score={oppTeamScore}
+              targetScore={state.options.targetScore}
+              accent="rose"
+            />
+          </div>
+        }
+        expandedControls={
+          <>
+            <div className="flex flex-wrap items-center gap-2">
+              {onOpenDeckBackSwitcher && (
+                <DeckBackHudPill
+                  deckType={(state.options.deckType ?? cardEdition) === 'tarija' ? 'tarija' : 'spanish'}
+                  cardBack={activeCardBack}
+                  isOpen={deckBackOpen}
+                  onClick={() => onOpenDeckBackSwitcher('decks')}
+                />
               )}
-            </>
-          ) : (
-            onOpenLiveLobby && (
-              <button
-                type="button"
-                onClick={onOpenLiveLobby}
-                className="rr-btn-secondary min-h-[32px] px-2.5 text-[11px]"
+
+              {!isLive && (
+                <>
+                  <div className="inline-flex items-center rounded-lg border border-[#C9D1D7]/18 bg-[#14181A] p-0.5">
+                    {(['1v1', '2v2'] as TrucoFormat[]).map((fmt) => (
+                      <button
+                        key={fmt}
+                        type="button"
+                        data-active={soloOptions.format === fmt ? 'true' : 'false'}
+                        onClick={() => handleApplySoloOption({ format: fmt })}
+                        className={`min-h-[34px] sm:min-h-[30px] rounded-md px-2.5 text-xs font-sans font-medium transition-colors ${
+                          soloOptions.format === fmt
+                            ? 'bg-[#C89B54]/22 text-[#F5DC9F]'
+                            : 'text-[#BFC8CE] hover:text-[#F4F1EA]'
+                        }`}
+                      >
+                        {fmt}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="inline-flex items-center rounded-lg border border-[#C9D1D7]/18 bg-[#14181A] p-0.5">
+                    {([15, 30] as const).map((pts) => (
+                      <button
+                        key={pts}
+                        type="button"
+                        data-active={soloOptions.targetScore === pts ? 'true' : 'false'}
+                        onClick={() => handleApplySoloOption({ targetScore: pts })}
+                        className={`min-h-[34px] sm:min-h-[30px] rounded-md px-2.5 text-xs font-sans font-medium tabular-nums transition-colors ${
+                          soloOptions.targetScore === pts
+                            ? 'bg-[#C89B54]/22 text-[#F5DC9F]'
+                            : 'text-[#BFC8CE] hover:text-[#F4F1EA]'
+                        }`}
+                      >
+                        {pts} pts
+                      </button>
+                    ))}
+                  </div>
+
+                  <HudControlButton
+                    variant={soloOptions.florEnabled ? 'active' : 'default'}
+                    aria-pressed={soloOptions.florEnabled}
+                    onClick={() => handleApplySoloOption({ florEnabled: !soloOptions.florEnabled })}
+                  >
+                    <Sparkles className="h-3.5 w-3.5 text-[#E6C580]" aria-hidden="true" />
+                    <span>Flor {soloOptions.florEnabled ? 'On' : 'Off'}</span>
+                  </HudControlButton>
+                </>
+              )}
+
+              <HudControlButton
+                variant={rulesOpen ? 'active' : 'default'}
+                onClick={() => setRulesOpen((v) => !v)}
               >
-                <Users className="h-3.5 w-3.5 text-[#E6C580]" aria-hidden="true" />
-                <span>Play Live</span>
-              </button>
-            )
-          )}
-        </div>
-      </div>
+                <BookOpen className="h-3.5 w-3.5 text-[#E6C580]" aria-hidden="true" />
+                <span>Hierarchy</span>
+              </HudControlButton>
+
+              {onOpenSpanishDeck && !isLive && (
+                <HudControlButton variant="subtle" onClick={onOpenSpanishDeck}>
+                  <span>
+                    ← {getDeckDefinition((state.options.deckType ?? cardEdition) === 'tarija' ? 'tarija' : 'spanish').label} Deck
+                  </span>
+                </HudControlButton>
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {isLive && liveRoomCode ? (
+                <>
+                  <HudControlButton onClick={() => void handleCopyInvite()}>
+                    {copiedCode ? (
+                      <Check className="h-3.5 w-3.5 text-[#9CE2B5]" aria-hidden="true" />
+                    ) : (
+                      <Copy className="h-3.5 w-3.5 text-[#E6C580]" aria-hidden="true" />
+                    )}
+                    <span className="tabular-nums">{copiedCode ? 'Copied' : `Room ${liveRoomCode}`}</span>
+                  </HudControlButton>
+                  {onLeaveLiveRoom && (
+                    <HudControlButton variant="danger" onClick={onLeaveLiveRoom}>
+                      <DoorOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Leave</span>
+                    </HudControlButton>
+                  )}
+                </>
+              ) : (
+                onOpenLiveLobby && (
+                  <HudControlButton variant="primary" onClick={onOpenLiveLobby}>
+                    <Users className="h-3.5 w-3.5 text-[#E6C580]" aria-hidden="true" />
+                    <span>Play Live</span>
+                  </HudControlButton>
+                )
+              )}
+            </div>
+          </>
+        }
+      />
 
       {liveSyncError && (
         <div className="rounded-lg border border-[#C64B3D]/50 bg-black/45 px-3 py-2 text-xs text-[#F5C1BA]">
@@ -1135,33 +1280,6 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
 
       <TableFrame theme={tableTheme} ariaLabel="Argentine Truco card table">
         <div className="relative flex flex-col gap-4">
-          {/* Scoreboard with visual matchsticks (fósforos) */}
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-[1fr_auto_1fr] sm:items-center">
-            <TantosMeter
-              label={myTeamLabel}
-              score={myTeamScore}
-              targetScore={state.options.targetScore}
-              accent="gold"
-            />
-            <div className="flex flex-col items-center justify-center rounded-xl border border-[#C89B54]/22 bg-black/32 px-3.5 py-2 text-center">
-              <span className="font-mono text-[9.5px] uppercase tracking-[0.16em] text-[#D8BE87]">
-                Hand {state.handNumber} · {TRUCO_LEVEL_LABELS[state.trucoLevel]}
-              </span>
-              <span className="mt-0.5 text-xs text-[#EFE6D2]">
-                Your Envido: <strong className="font-display text-[#F6E2AE]">{myEnvidoCount}</strong>
-                {state.options.florEnabled && iHaveFlor && (
-                  <span className="ml-2 text-[#F4D898]">· Flor!</span>
-                )}
-              </span>
-            </div>
-            <TantosMeter
-              label={oppTeamLabel}
-              score={oppTeamScore}
-              targetScore={state.options.targetScore}
-              accent="rose"
-            />
-          </div>
-
           {/* Live Status Line */}
           <p className="text-center font-display italic text-sm text-[#EFE6D2]/95">
             {livePhase === 'envido_reveal'
@@ -1178,10 +1296,12 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
                 {seatByPos.left && renderOpponentSeat(seatByPos.left, true)}
               </div>
 
-              {/* Center Baza / Trick Stage (accepts mouse & touch dragged card drops when it is your turn) */}
+              {/* Center Baza / Trick Stage */}
               <div
+                ref={bazaStageRef}
                 data-truco-baza-zone="true"
-                className={`relative flex min-h-[172px] sm:min-h-[218px] lg:min-h-[256px] xl:min-h-[282px] flex-col items-center justify-center gap-3 rounded-2xl border px-3 py-4 sm:px-5 sm:py-5 transition-all ${
+                data-testid="truco-trick-stage"
+                className={`relative flex min-h-[208px] sm:min-h-[252px] lg:min-h-[294px] xl:min-h-[324px] w-full flex-col items-center justify-center gap-3 rounded-2xl border px-3 py-4 sm:px-5 sm:py-5 transition-colors ${
                   trickDropHover
                     ? 'border-[#F4D898] bg-[#C89B54]/20 ring-2 ring-[#F4D898]/85 shadow-[inset_0_0_28px_rgba(244,216,152,0.18)]'
                     : dragCardId && isMyTurn
@@ -1195,7 +1315,7 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
                   </span>
                 )}
                 {state.completedTricks.length > 0 && (
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center justify-center gap-2">
                     {[0, 1, 2].map((idx) => {
                       const trick = state.completedTricks[idx];
                       const wonUs = trick && trick.winningTeam === myTeam;
@@ -1227,34 +1347,101 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
                     {isMyTurn ? 'Your lead' : `${getSeatLabel(state.turnSeat)} to play`}
                   </p>
                 ) : (
-                  <div className="flex flex-wrap items-center justify-center gap-3">
-                    {state.currentTrick.map((play) => {
-                      const isWinner =
-                        state.phase === 'trick_complete' && state.lastTrickWinner === play.seat;
-                      const jitter = computeCardLandingJitter(play.card.id, {
+                  <div
+                    className={
+                      trucoTrickLayout.useTwoByTwoGrid
+                        ? 'grid grid-cols-2 place-items-center'
+                        : 'flex items-center justify-center'
+                    }
+                    style={{ gap: trucoTrickLayout.gapPx }}
+                  >
+                    {state.currentTrick.map((play, playIdx) => {
+                      const isTrickComplete = state.phase === 'trick_complete';
+                      const isTie = isTrickComplete && !state.lastTrickWinner;
+                      const isWinner = isTrickComplete && state.lastTrickWinner === play.seat;
+                      const seatBiasDeg =
+                        state.currentTrick.length > 1
+                          ? (playIdx - (state.currentTrick.length - 1) / 2) * 0.9
+                          : 0;
+                      const visual = computeTrickCardVisualState({
+                        cardId: play.card.id,
+                        seatIndex: playIdx,
+                        playOrder: playIdx,
+                        trickComplete: isTrickComplete,
+                        isWinner,
+                        isTie,
                         reducedMotion,
-                        strength: 0.8,
+                        compact: viewportTier === 'mobile',
+                        seatBiasDeg,
                       });
                       return (
-                        <div key={`${play.seat}-${play.card.id}`} className="flex flex-col items-center gap-1">
-                          <span className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-[#EFE6D2]/85">
+                        <div
+                          key={`${play.seat}-${play.card.id}`}
+                          data-testid={`truco-trick-card-${play.seat}`}
+                          data-trick-role={visual.role}
+                          className="group relative flex flex-col items-center gap-1.5"
+                          style={{ zIndex: visual.zIndex }}
+                        >
+                          <span
+                            className={`font-sans text-[10px] font-medium uppercase tracking-[0.12em] transition-colors ${
+                              visual.role === 'winner'
+                                ? 'text-[#F6E2AE]'
+                                : visual.role === 'non_winner'
+                                  ? 'text-[#B8B4AA]/70'
+                                  : 'text-[#EFE6D2]/85'
+                            }`}
+                          >
                             <BidiName name={getSeatLabel(play.seat)} />
                           </span>
                           <div
-                            style={
-                              reducedMotion
-                                ? undefined
-                                : {
-                                    transform: `translate3d(${jitter.xPx}px, ${jitter.yPx}px, 0) rotate(${jitter.rotateDeg}deg)`,
-                                  }
-                            }
+                            className="transition-[transform,opacity] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
+                            style={{
+                              transform: `translate3d(${visual.offsetX}px, ${visual.offsetY}px, 0) rotate(${visual.rotationDeg}deg) scale(${visual.scale})`,
+                              opacity: visual.opacity,
+                            }}
                           >
                             <div
-                              className={`${reducedMotion ? '' : 'card-deal-in '}relative overflow-hidden rounded-[9px] shadow-[0_12px_28px_rgba(0,0,0,0.48)] transition-transform ${
-                                isWinner ? 'scale-105 ring-2 ring-[#F4D898]' : 'ring-1 ring-[#FAF7F0]/20'
+                              onContextMenu={(e) => {
+                                e.preventDefault();
+                                setInspectCard(play.card);
+                              }}
+                              onDoubleClick={(e) => {
+                                e.preventDefault();
+                                setInspectCard(play.card);
+                              }}
+                              className={`relative rounded-[10px] transition-[box-shadow,filter] duration-200 motion-reduce:transition-none ${
+                                visual.role === 'winner'
+                                  ? 'ring-2 ring-[#F4D898] shadow-[0_18px_36px_rgba(0,0,0,0.62),0_0_24px_rgba(244,216,152,0.44)]'
+                                  : visual.role === 'non_winner'
+                                    ? 'brightness-[0.82] saturate-[0.76] ring-1 ring-[#FAF7F0]/12 shadow-[0_8px_16px_rgba(0,0,0,0.4)]'
+                                    : visual.role === 'tied_high'
+                                      ? 'ring-1 ring-[#D4AB60]/75 shadow-[0_14px_28px_rgba(0,0,0,0.52)]'
+                                      : 'ring-1 ring-[#FAF7F0]/20 shadow-[0_14px_28px_rgba(0,0,0,0.52)]'
                               }`}
                             >
-                              <ScaledTrucoFace card={play.card} scale={trickScale} />
+                              <ScaledTrucoFace
+                                card={play.card}
+                                scale={trucoTrickLayout.cardScale}
+                                edition={cardEdition}
+                              />
+                              {visual.showWinnerCue && (
+                                <span className="pointer-events-none absolute -bottom-2.5 left-1/2 z-30 -translate-x-1/2 whitespace-nowrap rounded border border-[#E6C580]/85 bg-[#0B0B0D]/92 px-1.5 py-0.5 font-sans text-[9px] font-semibold uppercase tracking-[0.14em] text-[#F6E2AE] shadow-[0_4px_12px_rgba(0,0,0,0.55)]">
+                                  Won
+                                </span>
+                              )}
+                              {/* Discreet Quick-Inspect Loupe trigger button */}
+                              <button
+                                type="button"
+                                data-testid={`trick-loupe-btn-${play.card.id}`}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setInspectCard(play.card);
+                                }}
+                                aria-label={`Inspect ${play.card.name} in loupe`}
+                                className="absolute top-1.5 right-1.5 z-30 flex h-6 w-6 items-center justify-center rounded-full border border-[#D4AB60]/85 bg-[#0B0B0D]/90 text-[#F6E2AE] opacity-0 transition-opacity hover:scale-110 group-hover:opacity-100 focus-visible:opacity-100 shadow-md cursor-pointer"
+                              >
+                                <Search className="h-3 w-3" aria-hidden="true" />
+                              </button>
                             </div>
                           </div>
                         </div>
@@ -1410,63 +1597,157 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
             </div>
           )}
 
-          {/* Player Hand (Drag-to-reorder & mobile long-press peek) */}
-          <div className="relative flex flex-col items-center gap-1.5">
+          {/* Player Hand (Responsive Hero Peek Fan with bottom-edge arc & neighbor separation) */}
+          <div ref={handBandRef} className="relative flex w-full flex-col items-center gap-1.5">
             {callouts[perspectiveSeat] && (
-              <div className="rounded-md border border-[#D4AB60]/70 bg-[#0B0B0D]/80 px-2.5 py-0.5 font-display text-xs font-semibold text-[#F6E2AE] backdrop-blur-md">
+              <div className="relative z-20 rounded-md border border-[#D4AB60]/70 bg-[#0B0B0D]/80 px-2.5 py-0.5 font-display text-xs font-semibold text-[#F6E2AE] backdrop-blur-md">
                 {callouts[perspectiveSeat]}
               </div>
             )}
-            <div className="flex items-end justify-center gap-2 sm:gap-4 pt-3 pb-1">
+            <div
+              ref={handContainerRef}
+              data-testid="truco-hero-fan"
+              className="relative flex w-full items-end justify-center overflow-visible px-2 select-none"
+              style={{
+                paddingTop: heroFanLayout.liftClearanceTopPx,
+                paddingBottom: heroFanLayout.arcDropBottomPx + 6,
+              }}
+              role="group"
+              aria-label="Your Truco hand"
+              onMouseLeave={() => {
+                if (typeof window !== 'undefined' && window.matchMedia('(hover: hover)').matches) {
+                  setPeekCardId(null);
+                }
+              }}
+            >
               {orderedHand.map((card, idx) => {
-                const isPeeking = peekCardId === card.id;
+                const fanCard = heroFanLayout.cards[idx];
                 const isDraggingThis = dragCardId === card.id;
-                const tilt = orderedHand.length === 3 ? (idx - 1) * 4 : orderedHand.length === 2 ? (idx === 0 ? -3 : 3) : 0;
+                const isPeeking = Boolean(fanCard?.isActive) && !isDraggingThis;
+                const pan = orderedHand.length > 1 ? ((idx / (orderedHand.length - 1)) * 2 - 1) * 0.35 : 0;
+
                 return (
-                  <button
+                  <div
                     key={card.id}
-                    data-truco-card-id={card.id}
-                    type="button"
-                    aria-disabled={!isMyTurn || actionBusy}
-                    aria-label={formatCardAriaLabel({
-                      card,
-                      faceUp: true,
-                      playable: isMyTurn && !actionBusy,
-                      selected: isPeeking,
-                    })}
-                    title={getTrucoCardLabel(card)}
-                    onPointerDown={(e) => handleCardPointerDown(e, card)}
-                    onContextMenu={(e) => e.preventDefault()}
-                    onClick={() => {
-                      if (suppressCardClickRef.current) return;
-                      if (peekConsumedRef.current) {
-                        peekConsumedRef.current = false;
-                        return;
+                    onMouseEnter={() => {
+                      if (typeof window !== 'undefined' && window.matchMedia('(hover: hover)').matches) {
+                        setPeekCardId(card.id);
                       }
-                      if (isMyTurn && !actionBusy) void dispatchAction({ kind: 'play', cardId: card.id });
                     }}
+                    className="relative shrink-0"
                     style={{
-                      transform: isPeeking
-                        ? 'translateY(-18px) scale(1.06) rotate(0deg)'
-                        : `rotate(${tilt}deg)`,
-                      zIndex: isPeeking ? 45 : 10 + idx,
-                      touchAction: 'none',
+                      marginLeft: fanCard?.marginLeft ?? 0,
+                      zIndex: fanCard?.zIndex ?? 10 + idx,
                     }}
-                    className={`relative shrink-0 select-none overflow-hidden rounded-[11px] shadow-[0_14px_30px_rgba(0,0,0,0.52)] transition-transform duration-150 ${
-                      isDraggingThis
-                        ? 'opacity-35 scale-95 cursor-grabbing'
-                        : isMyTurn
-                          ? 'cursor-grab active:cursor-grabbing ring-1 ring-[#D4AB60]/50 [@media(hover:hover)]:hover:-translate-y-3 [@media(hover:hover)]:hover:ring-[#F4D898]'
-                          : 'opacity-90 ring-1 ring-[#FAF7F0]/18 cursor-grab active:cursor-grabbing'
-                    }`}
                   >
-                    <ScaledTrucoFace card={card} scale={handScale} />
-                  </button>
+                    <div
+                      className="relative transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
+                      style={{
+                        transform: fanCard
+                          ? `translate3d(${fanCard.translateX}px, ${fanCard.translateY}px, 0) rotate(${fanCard.rotationDeg}deg) scale(${fanCard.scale})`
+                          : undefined,
+                        transformOrigin: 'bottom center',
+                        willChange: isPeeking || isDraggingThis ? 'transform' : undefined,
+                      }}
+                    >
+                      <button
+                        data-truco-card-id={card.id}
+                        data-testid={`truco-hand-card-${idx}`}
+                        data-peeking={isPeeking ? 'true' : 'false'}
+                        type="button"
+                        aria-disabled={!isMyTurn || actionBusy}
+                        aria-pressed={isPeeking}
+                        aria-label={formatCardAriaLabel({
+                          card,
+                          faceUp: true,
+                          playable: isMyTurn && !actionBusy,
+                          selected: isPeeking,
+                        })}
+                        title={getTrucoCardLabel(card)}
+                        onPointerDown={(e) => handleCardPointerDown(e, card)}
+                        onContextMenu={(e) => {
+                          e.preventDefault();
+                          setInspectCard(card);
+                        }}
+                        onDoubleClick={(e) => {
+                          e.preventDefault();
+                          setInspectCard(card);
+                        }}
+                        onFocus={() => {
+                          setPeekCardId(card.id);
+                        }}
+                        onBlur={(e) => {
+                          const nextTarget = e.relatedTarget as Node | null;
+                          if (!nextTarget || !handContainerRef.current?.contains(nextTarget)) {
+                            setPeekCardId((curr) => (curr === card.id ? null : curr));
+                          }
+                        }}
+                        onClick={() => {
+                          if (suppressCardClickRef.current) return;
+                          if (peekConsumedRef.current) {
+                            peekConsumedRef.current = false;
+                            return;
+                          }
+                          // Tap-to-peek beat on touch/mobile: first tap lifts card and parts neighbors
+                          if (peekCardId !== card.id) {
+                            setPeekCardId(card.id);
+                            soundEngine.playCardSlide(pan, 0.42);
+                            return;
+                          }
+                          // Second tap plays the lifted card when it's your turn; otherwise dismisses peek
+                          if (isMyTurn && !actionBusy) {
+                            setPeekCardId(null);
+                            void dispatchAction({ kind: 'play', cardId: card.id });
+                          } else {
+                            setPeekCardId(null);
+                          }
+                        }}
+                        style={{
+                          touchAction: 'none',
+                          WebkitTouchCallout: 'none',
+                        }}
+                        className={`relative shrink-0 select-none overflow-hidden rounded-[11px] shadow-[0_14px_28px_rgba(0,0,0,0.52)] transition-[filter,box-shadow] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F4D898] ${
+                          isDraggingThis
+                            ? 'opacity-35 cursor-grabbing'
+                            : isPeeking
+                              ? isMyTurn && !actionBusy
+                                ? 'cursor-pointer ring-2 ring-[#F4D898] shadow-[0_20px_42px_rgba(0,0,0,0.68)]'
+                                : 'cursor-default ring-2 ring-[#D4AB60]/85 shadow-[0_18px_34px_rgba(0,0,0,0.62)]'
+                              : isMyTurn
+                                ? 'cursor-pointer ring-1 ring-[#D4AB60]/50'
+                                : 'brightness-[0.9] ring-1 ring-[#FAF7F0]/18 cursor-grab active:cursor-grabbing'
+                        }`}
+                      >
+                        <ScaledTrucoFace
+                          card={card}
+                          scale={heroFanLayout.cardScale}
+                          edition={cardEdition}
+                        />
+                      </button>
+                      {isPeeking && (
+                        <button
+                          type="button"
+                          data-testid={`hand-loupe-btn-${card.id}`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setInspectCard(card);
+                          }}
+                          aria-label={`Inspect ${card.name} in loupe`}
+                          className="absolute top-1.5 right-1.5 z-50 flex h-7 w-7 items-center justify-center rounded-full border border-[#D4AB60]/85 bg-[#0B0B0D]/92 text-[#F6E2AE] shadow-lg transition-transform hover:scale-105 hover:bg-[#1E1C18] cursor-pointer"
+                          title="Quick-Inspect Loupe"
+                        >
+                          <Search className="h-3.5 w-3.5" aria-hidden="true" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
                 );
               })}
             </div>
-            <p className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#C6C0B4]">
-              {isMyTurn ? 'Tap or drag a card to the felt to play · Drag sideways to arrange' : 'Drag cards to arrange · Hold to peek'}
+            <p className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#C6C0B4] text-center">
+              {isMyTurn
+                ? 'Tap to peek · Tap again or drag to felt to play · Double-tap / right-click to inspect'
+                : 'Tap to peek · Double-tap / right-click to inspect'}
             </p>
           </div>
 
@@ -1476,7 +1757,11 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
               className="pointer-events-none fixed z-50 -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-[11px] shadow-[0_18px_36px_rgba(0,0,0,0.65)] ring-2 ring-[#F4D898]/85"
               style={{ left: dragGhostPos.x, top: dragGhostPos.y }}
             >
-              <ScaledTrucoFace card={dragGhostPos.card} scale={handScale} />
+              <ScaledTrucoFace
+                card={dragGhostPos.card}
+                scale={heroFanLayout.cardScale}
+                edition={cardEdition}
+              />
             </div>
           )}
 
@@ -1585,6 +1870,12 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
         newMatchLabel="New Match"
         onNewMatch={() => void dispatchAction({ kind: 'rematch' })}
         onDismiss={() => setChampionBannerOpen(false)}
+      />
+
+      {/* Shared Quick-Inspect Loupe Modal */}
+      <TablePlatePeekModal
+        card={inspectCard}
+        onClose={() => setInspectCard(null)}
       />
     </div>
   );
