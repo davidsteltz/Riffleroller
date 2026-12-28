@@ -4,11 +4,19 @@ import type { BautaPipRank, BautaPipSuit, BautaPipSpec } from '../engine/bautaPi
 interface BautaPipPlateProps {
   card: BautaPipSpec;
   compact?: boolean;
+  showCornerIndices?: boolean;
 }
 
 const INK_SEPIA = '#281D12';
 const INK_SEPIA_SOFT = '#44321F';
 const GOLD_OUTLINE = '#5E4218';
+
+const SUIT_INDEX_INK: Record<BautaPipSuit, string> = {
+  Wands: '#3A2310',
+  Cups: '#1C4539',
+  Swords: '#29383C',
+  Pentacles: '#6D1D23',
+};
 
 /**
  * 15th-century Venetian Renaissance 8-pointed compass-star gold medallion (Bauta Pentacle / Coin).
@@ -806,7 +814,184 @@ export const BautaWandSprite: React.FC<{
 };
 
 /**
- * Restrained 15th-century Venetian Renaissance heraldic ties, ribbons, and scrollwork.
+ * Compact 15th-century Venetian suit emblem for corner indices (legible at ~80px hand-fan scale).
+ */
+const BautaMiniSuitGlyph: React.FC<{ suit: BautaPipSuit; idPrefix: string }> = ({
+  suit,
+  idPrefix,
+}) => {
+  if (suit === 'Pentacles') {
+    return (
+      <g>
+        <circle r="21" fill={`url(#${idPrefix}-gold-radial)`} stroke={INK_SEPIA} strokeWidth="2.4" />
+        <circle r="15.5" fill="none" stroke={GOLD_OUTLINE} strokeWidth="1.2" />
+        {[0, 90, 180, 270].map((a) => (
+          <path
+            key={a}
+            transform={`rotate(${a})`}
+            d="M 0 0 L 0 -14 L -6 0 Z"
+            fill="#F4E3B0"
+            stroke={INK_SEPIA}
+            strokeWidth="0.9"
+          />
+        ))}
+        {[0, 90, 180, 270].map((a) => (
+          <path
+            key={`d-${a}`}
+            transform={`rotate(${a})`}
+            d="M 0 0 L 0 -14 L 6 0 Z"
+            fill="#835F22"
+            stroke={INK_SEPIA}
+            strokeWidth="0.9"
+          />
+        ))}
+        <circle r="4.2" fill="#6D1D23" stroke={INK_SEPIA} strokeWidth="1.1" />
+      </g>
+    );
+  }
+  if (suit === 'Cups') {
+    return (
+      <g>
+        <path
+          d="M -18 -14 C -20 4 -10 10 0 10 C 10 10 20 4 18 -14 Z"
+          fill={`url(#${idPrefix}-verdigris-body)`}
+          stroke={INK_SEPIA}
+          strokeWidth="2.2"
+          strokeLinejoin="round"
+        />
+        <ellipse
+          cx="0"
+          cy="-14"
+          rx="18"
+          ry="4.8"
+          fill={`url(#${idPrefix}-gold-radial)`}
+          stroke={INK_SEPIA}
+          strokeWidth="1.8"
+        />
+        <path
+          d="M -4 10 L -3 19 L 3 19 L 4 10 Z"
+          fill={`url(#${idPrefix}-verdigris-base)`}
+          stroke={INK_SEPIA}
+          strokeWidth="1.8"
+        />
+        <ellipse
+          cx="0"
+          cy="21"
+          rx="13"
+          ry="3.6"
+          fill={`url(#${idPrefix}-gold-radial)`}
+          stroke={INK_SEPIA}
+          strokeWidth="1.7"
+        />
+      </g>
+    );
+  }
+  if (suit === 'Swords') {
+    return (
+      <g transform="rotate(14)">
+        <path
+          d="M 0 -25 Q -7 -7 0 11 L 5 11 Q 0 -7 0 -25 Z"
+          fill={`url(#${idPrefix}-steel-lit)`}
+          stroke={INK_SEPIA}
+          strokeWidth="1.9"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M 0 -25 Q 3 -7 5 11 L 1 11 Z"
+          fill={`url(#${idPrefix}-steel-blade)`}
+          stroke={INK_SEPIA}
+          strokeWidth="1.3"
+        />
+        <path
+          d="M -12 10 Q 0 14 13 10"
+          fill="none"
+          stroke={`url(#${idPrefix}-gold-radial)`}
+          strokeWidth="4.6"
+          strokeLinecap="round"
+        />
+        <path
+          d="M -12 10 Q 0 14 13 10"
+          fill="none"
+          stroke={INK_SEPIA}
+          strokeWidth="1.6"
+          strokeLinecap="round"
+        />
+        <line x1="1" y1="12" x2="1" y2="23" stroke="#6D1D23" strokeWidth="5.2" strokeLinecap="round" />
+        <circle cx="1" cy="24" r="3.4" fill={`url(#${idPrefix}-gold-radial)`} stroke={INK_SEPIA} strokeWidth="1.2" />
+      </g>
+    );
+  }
+  // Wands (turned baton with twin gold laurel leaves)
+  return (
+    <g transform="rotate(24)">
+      <path
+        d="M -2 -8 Q -13 -15 -14 -4 Q -6 0 -2 -8 Z"
+        fill={`url(#${idPrefix}-gold-leaf)`}
+        stroke={INK_SEPIA}
+        strokeWidth="1.3"
+      />
+      <path
+        d="M 2 1 Q 13 -5 14 5 Q 6 10 2 1 Z"
+        fill={`url(#${idPrefix}-olive-leaf)`}
+        stroke={INK_SEPIA}
+        strokeWidth="1.3"
+      />
+      <path
+        d="M -4.2 -20 L 4.2 -20 L 2.8 22 L -2.8 22 Z"
+        fill={`url(#${idPrefix}-wand-wood)`}
+        stroke={INK_SEPIA}
+        strokeWidth="1.9"
+        strokeLinejoin="round"
+      />
+      <ellipse cx="0" cy="-21" rx="5.2" ry="3.2" fill={`url(#${idPrefix}-gold-radial)`} stroke={INK_SEPIA} strokeWidth="1.3" />
+      <ellipse cx="0" cy="-2" rx="4.6" ry="2" fill={`url(#${idPrefix}-gold-radial)`} stroke={INK_SEPIA} strokeWidth="1.1" />
+      <ellipse cx="0" cy="21" rx="3.8" ry="2.2" fill={`url(#${idPrefix}-gold-radial)`} stroke={INK_SEPIA} strokeWidth="1.1" />
+    </g>
+  );
+};
+
+/**
+ * Restrained corner index (top-left & 180°-mirrored bottom-right) positioned inside
+ * the stepped Venetian hairline frame for immediate ~80px hand-fan legibility.
+ */
+const BautaPipCornerIndex: React.FC<{
+  suit: BautaPipSuit;
+  numeral: string;
+  idPrefix: string;
+  mirrored?: boolean;
+}> = ({ suit, numeral, idPrefix, mirrored = false }) => {
+  const ink = SUIT_INDEX_INK[suit];
+  const isTen = numeral === '10';
+
+  return (
+    <g
+      transform={mirrored ? 'rotate(180, 424, 632)' : undefined}
+      aria-hidden="true"
+      className="pointer-events-none select-none"
+    >
+      <text
+        x="132"
+        y={isTen ? '178' : '180'}
+        textAnchor="middle"
+        fontSize={isTen ? 74 : 84}
+        fontWeight="700"
+        letterSpacing={isTen ? '-3' : '0'}
+        fill={ink}
+        style={{ fontFamily: 'var(--font-display, Georgia, serif)' }}
+      >
+        {numeral}
+      </text>
+      <g transform="translate(132, 226)">
+        <BautaMiniSuitGlyph suit={suit} idPrefix={idPrefix} />
+      </g>
+      {/* Whisper-quiet antique-gold diamond stop */}
+      <path d="M 132 264 L 137 269 L 132 274 L 127 269 Z" fill="#B89143" stroke={INK_SEPIA} strokeWidth="0.9" />
+    </g>
+  );
+};
+
+/**
+ * Restrained 15th-century Venetian Renaissance stepped inner hairline frame, ribbons, and scrollwork.
  * Zero modern blur filters; strictly aged iron-gall sepia, oxblood, verdigris, and antique gold.
  */
 const VenetianBackgroundScrollwork: React.FC<{
@@ -814,30 +999,56 @@ const VenetianBackgroundScrollwork: React.FC<{
   rank: BautaPipRank;
   idPrefix: string;
 }> = ({ suit, rank, idPrefix }) => {
+  // Stepped corner path clears BautaTemplateOverlay's 4 corner rosette brackets (42..94, 40..92)
+  const outerSteppedPath =
+    'M 104 60 H 744 V 102 H 788 V 1162 H 744 V 1204 H 104 V 1162 H 60 V 102 H 104 Z';
+  const goldSteppedPath =
+    'M 110 66 H 738 V 108 H 782 V 1156 H 738 V 1198 H 110 V 1156 H 66 V 108 H 110 Z';
+  const innerSteppedPath =
+    'M 116 72 H 732 V 114 H 776 V 1150 H 732 V 1192 H 116 V 1150 H 72 V 114 H 116 Z';
+
   return (
     <g className="pointer-events-none select-none">
-      {/* Subtle engraved inner margin hairline (Venetian tarocchi woodblock register) */}
-      <rect
-        x="66"
-        y="64"
-        width="716"
-        height="1136"
+      {/* Restrained double sepia & antique-gold Renaissance stepped hairline frame */}
+      <path
+        d={outerSteppedPath}
         fill="none"
         stroke={INK_SEPIA_SOFT}
-        strokeWidth="1.1"
-        opacity={0.32}
+        strokeWidth="1.5"
+        strokeLinejoin="miter"
+        opacity={0.72}
       />
-      <rect
-        x="73"
-        y="71"
-        width="702"
-        height="1122"
+      <path
+        d={goldSteppedPath}
         fill="none"
-        stroke="#8B6C30"
-        strokeWidth="0.75"
-        strokeDasharray="6 5"
-        opacity={0.34}
+        stroke={`url(#${idPrefix}-frame-gold)`}
+        strokeWidth="2.4"
+        strokeLinejoin="miter"
+        opacity={0.92}
       />
+      <path
+        d={innerSteppedPath}
+        fill="none"
+        stroke={INK_SEPIA}
+        strokeWidth="0.95"
+        strokeDasharray="10 6"
+        opacity={0.28}
+      />
+      {/* Delicate antique-gold corner pin lozenges inside stepped inner shoulders */}
+      {[
+        [104, 102],
+        [744, 102],
+        [104, 1162],
+        [744, 1162],
+      ].map(([lx, ly], i) => (
+        <path
+          key={`pin-${i}`}
+          d={`M ${lx} ${ly - 5} L ${lx + 5} ${ly} L ${lx} ${ly + 5} L ${lx - 5} ${ly} Z`}
+          fill={`url(#${idPrefix}-gold-radial)`}
+          stroke={INK_SEPIA}
+          strokeWidth="0.95"
+        />
+      ))}
 
       {/* Two of Pentacles — iconic Venetian S-curve oxblood ribbon winding between coins */}
       {suit === 'Pentacles' && rank === 2 && (
@@ -1065,7 +1276,10 @@ const VenetianBackgroundScrollwork: React.FC<{
  * Standalone high-fidelity SVG canvas rendering the 36 Bauta Minor pip cards.
  * Sits inside the identical 848×1264 coordinate system as the illustrated Bauta plates.
  */
-export const BautaPipComposition: React.FC<BautaPipPlateProps> = ({ card }) => {
+export const BautaPipComposition: React.FC<BautaPipPlateProps> = ({
+  card,
+  showCornerIndices = true,
+}) => {
   const uid = useId().replace(/:/g, '');
   const idPrefix = `pip-${card.id}-${uid}`;
 
@@ -1077,6 +1291,13 @@ export const BautaPipComposition: React.FC<BautaPipPlateProps> = ({ card }) => {
       xmlns="http://www.w3.org/2000/svg"
     >
       <defs>
+        {/* Antique-gold linear gradient matching BautaTemplateOverlay outer hairline */}
+        <linearGradient id={`${idPrefix}-frame-gold`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#C8A252" />
+          <stop offset="45%" stopColor="#DFC179" />
+          <stop offset="100%" stopColor="#9B7532" />
+        </linearGradient>
+
         {/* Warm laid-paper horizontal chain line pattern */}
         <pattern
           id={`${idPrefix}-laid-paper`}
@@ -1265,6 +1486,19 @@ export const BautaPipComposition: React.FC<BautaPipPlateProps> = ({ card }) => {
           />
           <circle cx="0" cy="0" r="6" fill="#781C22" stroke={INK_SEPIA} strokeWidth="1.3" />
         </g>
+      )}
+
+      {/* Subtle matching Renaissance corner indices (top-left + 180° bottom-right) */}
+      {showCornerIndices && (
+        <>
+          <BautaPipCornerIndex suit={card.suit} numeral={card.numeral} idPrefix={idPrefix} />
+          <BautaPipCornerIndex
+            suit={card.suit}
+            numeral={card.numeral}
+            idPrefix={idPrefix}
+            mirrored
+          />
+        </>
       )}
     </svg>
   );

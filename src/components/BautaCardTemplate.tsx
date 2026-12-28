@@ -1138,7 +1138,11 @@ export const BautaMajorPlate: React.FC<BautaMajorPlateProps> = ({
     <div className="@container relative h-full w-full overflow-hidden bg-[#F3EBD6]">
       {!offlineBlocked ? (
         spec.batch === 'pips' && spec.pipSpec ? (
-          <BautaPipComposition card={spec.pipSpec} compact={compact} />
+          <BautaPipComposition
+            card={spec.pipSpec}
+            compact={compact}
+            showCornerIndices={showLetterpress}
+          />
         ) : (
           <img
             src={plateSrc}
