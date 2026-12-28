@@ -22,6 +22,9 @@ const RANK_WORDS: Record<BautaPipRank, string> = {
   10: 'TEN',
 };
 
+export const BAUTA_PIP_CENTER_X = 424;
+export const BAUTA_PIP_CENTER_Y = 636;
+
 export interface PipRelicCoordinate {
   x: number;
   y: number;
@@ -29,6 +32,10 @@ export interface PipRelicCoordinate {
   rotationDeg?: number;
   flipX?: boolean;
   flipY?: boolean;
+  /** Quadratic curve bow in local SVG units for slender curved Italian sword blades (0 = straight). */
+  curveAmount?: number;
+  /** Scale multiplier for quillon spread or baton foliage so ranks 6–10 stay airy and legible at ~80px. */
+  ornamentScale?: number;
 }
 
 export interface BautaPipSpec {
@@ -42,6 +49,28 @@ export interface BautaPipSpec {
   relics: readonly PipRelicCoordinate[];
 }
 
+/** Helper to produce exact bilateral mirror pairs around CENTER_X = 424. */
+function mirrorPair(
+  offsetX: number,
+  y: number,
+  opts: Omit<PipRelicCoordinate, 'x' | 'y' | 'flipX'> & {
+    flipRight?: boolean;
+    mirrorRotation?: boolean;
+  } = {}
+): [PipRelicCoordinate, PipRelicCoordinate] {
+  const { flipRight = false, mirrorRotation = false, rotationDeg = 0, ...rest } = opts;
+  return [
+    { x: BAUTA_PIP_CENTER_X - offsetX, y, rotationDeg, flipX: false, ...rest },
+    {
+      x: BAUTA_PIP_CENTER_X + offsetX,
+      y,
+      rotationDeg: mirrorRotation ? -rotationDeg : rotationDeg,
+      flipX: flipRight,
+      ...rest,
+    },
+  ];
+}
+
 /**
  * Generates calibrated symmetrical layout coordinates for the 36 Venetian tarocchi pip cards.
  * Usable bounding box inside Bauta frame (viewBox 0 0 848 1264):
@@ -52,88 +81,68 @@ export interface BautaPipSpec {
  * - Left/Right clearance: 100 <= x <= 748
  */
 export function getPipCoordinates(suit: BautaPipSuit, rank: BautaPipRank): PipRelicCoordinate[] {
+  const cx = BAUTA_PIP_CENTER_X;
+  const cy = BAUTA_PIP_CENTER_Y;
+
   if (suit === 'Pentacles') {
     switch (rank) {
       case 2:
         return [
-          { x: 424, y: 380, scale: 1.15 },
-          { x: 424, y: 890, scale: 1.15 },
+          { x: cx, y: 386, scale: 1.18 },
+          { x: cx, y: 886, scale: 1.18 },
         ];
       case 3:
         return [
-          { x: 424, y: 370, scale: 1.08 },
-          { x: 290, y: 880, scale: 1.08 },
-          { x: 558, y: 880, scale: 1.08 },
+          { x: cx, y: 416, scale: 1.12 },
+          ...mirrorPair(144, 856, { scale: 1.12 }),
         ];
       case 4:
         return [
-          { x: 290, y: 410, scale: 1.04 },
-          { x: 558, y: 410, scale: 1.04 },
-          { x: 290, y: 860, scale: 1.04 },
-          { x: 558, y: 860, scale: 1.04 },
+          ...mirrorPair(148, 406, { scale: 1.06 }),
+          ...mirrorPair(148, 866, { scale: 1.06 }),
         ];
       case 5:
         return [
-          { x: 285, y: 390, scale: 0.98 },
-          { x: 563, y: 390, scale: 0.98 },
-          { x: 424, y: 636, scale: 1.05 },
-          { x: 285, y: 880, scale: 0.98 },
-          { x: 563, y: 880, scale: 0.98 },
+          ...mirrorPair(158, 386, { scale: 1.0 }),
+          { x: cx, y: cy, scale: 1.06 },
+          ...mirrorPair(158, 886, { scale: 1.0 }),
         ];
       case 6:
         return [
-          { x: 285, y: 350, scale: 0.94 },
-          { x: 563, y: 350, scale: 0.94 },
-          { x: 285, y: 636, scale: 0.94 },
-          { x: 563, y: 636, scale: 0.94 },
-          { x: 285, y: 920, scale: 0.94 },
-          { x: 563, y: 920, scale: 0.94 },
+          ...mirrorPair(150, 350, { scale: 0.96 }),
+          ...mirrorPair(150, cy, { scale: 0.96 }),
+          ...mirrorPair(150, 922, { scale: 0.96 }),
         ];
       case 7:
         return [
-          { x: 275, y: 350, scale: 0.9 },
-          { x: 573, y: 350, scale: 0.9 },
-          { x: 424, y: 636, scale: 1.02 },
-          { x: 275, y: 636, scale: 0.9 },
-          { x: 573, y: 636, scale: 0.9 },
-          { x: 275, y: 920, scale: 0.9 },
-          { x: 573, y: 920, scale: 0.9 },
+          ...mirrorPair(168, 350, { scale: 0.9 }),
+          ...mirrorPair(168, cy, { scale: 0.9 }),
+          { x: cx, y: cy, scale: 0.96 },
+          ...mirrorPair(168, 922, { scale: 0.9 }),
         ];
       case 8:
         return [
-          { x: 285, y: 290, scale: 0.86 },
-          { x: 563, y: 290, scale: 0.86 },
-          { x: 285, y: 520, scale: 0.86 },
-          { x: 563, y: 520, scale: 0.86 },
-          { x: 285, y: 750, scale: 0.86 },
-          { x: 563, y: 750, scale: 0.86 },
-          { x: 285, y: 980, scale: 0.86 },
-          { x: 563, y: 980, scale: 0.86 },
+          ...mirrorPair(148, 294, { scale: 0.88 }),
+          ...mirrorPair(148, 522, { scale: 0.88 }),
+          ...mirrorPair(148, 750, { scale: 0.88 }),
+          ...mirrorPair(148, 978, { scale: 0.88 }),
         ];
       case 9:
         return [
-          { x: 260, y: 340, scale: 0.84 },
-          { x: 424, y: 340, scale: 0.84 },
-          { x: 588, y: 340, scale: 0.84 },
-          { x: 260, y: 636, scale: 0.84 },
-          { x: 424, y: 636, scale: 0.94 },
-          { x: 588, y: 636, scale: 0.84 },
-          { x: 260, y: 930, scale: 0.84 },
-          { x: 424, y: 930, scale: 0.84 },
-          { x: 588, y: 930, scale: 0.84 },
+          ...mirrorPair(190, 336, { scale: 0.86 }),
+          { x: cx, y: 336, scale: 0.86 },
+          ...mirrorPair(190, cy, { scale: 0.86 }),
+          { x: cx, y: cy, scale: 0.94 },
+          ...mirrorPair(190, 936, { scale: 0.86 }),
+          { x: cx, y: 936, scale: 0.86 },
         ];
       case 10:
         return [
-          { x: 285, y: 265, scale: 0.8 },
-          { x: 563, y: 265, scale: 0.8 },
-          { x: 285, y: 450, scale: 0.8 },
-          { x: 563, y: 450, scale: 0.8 },
-          { x: 285, y: 635, scale: 0.8 },
-          { x: 563, y: 635, scale: 0.8 },
-          { x: 285, y: 820, scale: 0.8 },
-          { x: 563, y: 820, scale: 0.8 },
-          { x: 285, y: 1005, scale: 0.8 },
-          { x: 563, y: 1005, scale: 0.8 },
+          ...mirrorPair(148, 264, { scale: 0.82 }),
+          ...mirrorPair(148, 450, { scale: 0.82 }),
+          ...mirrorPair(148, cy, { scale: 0.82 }),
+          ...mirrorPair(148, 822, { scale: 0.82 }),
+          ...mirrorPair(148, 1008, { scale: 0.82 }),
         ];
     }
   }
@@ -142,277 +151,313 @@ export function getPipCoordinates(suit: BautaPipSuit, rank: BautaPipRank): PipRe
     switch (rank) {
       case 2:
         return [
-          { x: 424, y: 390, scale: 1.15 },
-          { x: 424, y: 880, scale: 1.15 },
+          { x: cx, y: 386, scale: 1.18 },
+          { x: cx, y: 886, scale: 1.18 },
         ];
       case 3:
         return [
-          { x: 424, y: 380, scale: 1.08 },
-          { x: 290, y: 880, scale: 1.08 },
-          { x: 558, y: 880, scale: 1.08 },
+          { x: cx, y: 416, scale: 1.12 },
+          ...mirrorPair(144, 856, { scale: 1.12 }),
         ];
       case 4:
         return [
-          { x: 290, y: 420, scale: 1.04 },
-          { x: 558, y: 420, scale: 1.04 },
-          { x: 290, y: 850, scale: 1.04 },
-          { x: 558, y: 850, scale: 1.04 },
+          ...mirrorPair(148, 412, { scale: 1.06 }),
+          ...mirrorPair(148, 860, { scale: 1.06 }),
         ];
       case 5:
         return [
-          { x: 285, y: 400, scale: 0.98 },
-          { x: 563, y: 400, scale: 0.98 },
-          { x: 424, y: 636, scale: 1.06 },
-          { x: 285, y: 870, scale: 0.98 },
-          { x: 563, y: 870, scale: 0.98 },
+          ...mirrorPair(158, 392, { scale: 0.98 }),
+          { x: cx, y: cy, scale: 1.04 },
+          ...mirrorPair(158, 880, { scale: 0.98 }),
         ];
       case 6:
         return [
-          { x: 285, y: 360, scale: 0.94 },
-          { x: 563, y: 360, scale: 0.94 },
-          { x: 285, y: 636, scale: 0.94 },
-          { x: 563, y: 636, scale: 0.94 },
-          { x: 285, y: 910, scale: 0.94 },
-          { x: 563, y: 910, scale: 0.94 },
+          ...mirrorPair(150, 354, { scale: 0.95 }),
+          ...mirrorPair(150, cy, { scale: 0.95 }),
+          ...mirrorPair(150, 918, { scale: 0.95 }),
         ];
       case 7:
         return [
-          { x: 275, y: 360, scale: 0.9 },
-          { x: 573, y: 360, scale: 0.9 },
-          { x: 424, y: 636, scale: 1.02 },
-          { x: 275, y: 636, scale: 0.9 },
-          { x: 573, y: 636, scale: 0.9 },
-          { x: 275, y: 910, scale: 0.9 },
-          { x: 573, y: 910, scale: 0.9 },
+          ...mirrorPair(172, 354, { scale: 0.88 }),
+          ...mirrorPair(172, cy, { scale: 0.88 }),
+          { x: cx, y: cy, scale: 0.94 },
+          ...mirrorPair(172, 918, { scale: 0.88 }),
         ];
       case 8:
         return [
-          { x: 285, y: 300, scale: 0.86 },
-          { x: 563, y: 300, scale: 0.86 },
-          { x: 285, y: 525, scale: 0.86 },
-          { x: 563, y: 525, scale: 0.86 },
-          { x: 285, y: 750, scale: 0.86 },
-          { x: 563, y: 750, scale: 0.86 },
-          { x: 285, y: 975, scale: 0.86 },
-          { x: 563, y: 975, scale: 0.86 },
+          ...mirrorPair(148, 294, { scale: 0.86 }),
+          ...mirrorPair(148, 522, { scale: 0.86 }),
+          ...mirrorPair(148, 750, { scale: 0.86 }),
+          ...mirrorPair(148, 978, { scale: 0.86 }),
         ];
       case 9:
         return [
-          { x: 255, y: 350, scale: 0.84 },
-          { x: 424, y: 350, scale: 0.84 },
-          { x: 593, y: 350, scale: 0.84 },
-          { x: 255, y: 636, scale: 0.84 },
-          { x: 424, y: 636, scale: 0.94 },
-          { x: 593, y: 636, scale: 0.84 },
-          { x: 255, y: 920, scale: 0.84 },
-          { x: 424, y: 920, scale: 0.84 },
-          { x: 593, y: 920, scale: 0.84 },
+          ...mirrorPair(190, 342, { scale: 0.84 }),
+          { x: cx, y: 342, scale: 0.84 },
+          ...mirrorPair(190, cy, { scale: 0.84 }),
+          { x: cx, y: cy, scale: 0.9 },
+          ...mirrorPair(190, 930, { scale: 0.84 }),
+          { x: cx, y: 930, scale: 0.84 },
         ];
       case 10:
         return [
           // 3 top tier
-          { x: 260, y: 340, scale: 0.8 },
-          { x: 424, y: 340, scale: 0.8 },
-          { x: 588, y: 340, scale: 0.8 },
+          ...mirrorPair(172, 336, { scale: 0.79 }),
+          { x: cx, y: 336, scale: 0.79 },
           // 4 middle tier
-          { x: 200, y: 636, scale: 0.8 },
-          { x: 350, y: 636, scale: 0.8 },
-          { x: 498, y: 636, scale: 0.8 },
-          { x: 648, y: 636, scale: 0.8 },
+          ...mirrorPair(238, cy, { scale: 0.77 }),
+          ...mirrorPair(80, cy, { scale: 0.77 }),
           // 3 bottom tier
-          { x: 260, y: 930, scale: 0.8 },
-          { x: 424, y: 930, scale: 0.8 },
-          { x: 588, y: 930, scale: 0.8 },
+          ...mirrorPair(172, 936, { scale: 0.79 }),
+          { x: cx, y: 936, scale: 0.79 },
         ];
     }
   }
 
   if (suit === 'Swords') {
+    // 15th-century Italian tarocchi: slender curved blades bowing symmetrically around the center axis.
     switch (rank) {
       case 2:
-        // Elegant crossed pair of Venetian rapiers
-        return [
-          { x: 424, y: 636, scale: 1.12, rotationDeg: 28 },
-          { x: 424, y: 636, scale: 1.12, rotationDeg: -28 },
-        ];
+        return mirrorPair(66, cy, {
+          scale: 0.96,
+          curveAmount: -178,
+          ornamentScale: 1.0,
+          flipRight: true,
+        });
       case 3:
-        // Central vertical rapier flanked by two crossed rapiers
         return [
-          { x: 424, y: 636, scale: 1.12, rotationDeg: 0 },
-          { x: 424, y: 636, scale: 1.08, rotationDeg: 34 },
-          { x: 424, y: 636, scale: 1.08, rotationDeg: -34 },
+          ...mirrorPair(78, cy, {
+            scale: 0.94,
+            curveAmount: -206,
+            ornamentScale: 0.9,
+            flipRight: true,
+          }),
+          { x: cx, y: cy, scale: 0.99, curveAmount: 0, ornamentScale: 0.92 },
         ];
       case 4:
-        // Two pairs: 2 left, 2 right vertical
         return [
-          { x: 265, y: 636, scale: 1.04, rotationDeg: 0 },
-          { x: 345, y: 636, scale: 1.04, rotationDeg: 0 },
-          { x: 503, y: 636, scale: 1.04, rotationDeg: 0 },
-          { x: 583, y: 636, scale: 1.04, rotationDeg: 0 },
+          ...mirrorPair(200, cy, {
+            scale: 0.94,
+            curveAmount: -44,
+            ornamentScale: 0.86,
+            flipRight: true,
+          }),
+          ...mirrorPair(100, cy, {
+            scale: 0.97,
+            curveAmount: -26,
+            ornamentScale: 0.86,
+            flipRight: true,
+          }),
         ];
       case 5:
-        // 4 outer framing rapiers + 1 center
         return [
-          { x: 260, y: 636, scale: 1.0, rotationDeg: 0 },
-          { x: 340, y: 636, scale: 1.0, rotationDeg: 0 },
-          { x: 424, y: 636, scale: 1.08, rotationDeg: 0 },
-          { x: 508, y: 636, scale: 1.0, rotationDeg: 0 },
-          { x: 588, y: 636, scale: 1.0, rotationDeg: 0 },
+          ...mirrorPair(220, cy, {
+            scale: 0.91,
+            curveAmount: -46,
+            ornamentScale: 0.8,
+            flipRight: true,
+          }),
+          ...mirrorPair(120, cy, {
+            scale: 0.94,
+            curveAmount: -26,
+            ornamentScale: 0.8,
+            flipRight: true,
+          }),
+          { x: cx, y: cy, scale: 0.99, curveAmount: 0, ornamentScale: 0.84 },
         ];
       case 6:
-        // 3 left, 3 right
         return [
-          { x: 235, y: 636, scale: 0.98, rotationDeg: 0 },
-          { x: 305, y: 636, scale: 0.98, rotationDeg: 0 },
-          { x: 375, y: 636, scale: 0.98, rotationDeg: 0 },
-          { x: 473, y: 636, scale: 0.98, rotationDeg: 0 },
-          { x: 543, y: 636, scale: 0.98, rotationDeg: 0 },
-          { x: 613, y: 636, scale: 0.98, rotationDeg: 0 },
+          ...mirrorPair(246, cy, {
+            scale: 0.88,
+            curveAmount: -40,
+            ornamentScale: 0.72,
+            flipRight: true,
+          }),
+          ...mirrorPair(160, cy, {
+            scale: 0.91,
+            curveAmount: -26,
+            ornamentScale: 0.72,
+            flipRight: true,
+          }),
+          ...mirrorPair(74, cy, {
+            scale: 0.94,
+            curveAmount: -14,
+            ornamentScale: 0.72,
+            flipRight: true,
+          }),
         ];
       case 7:
-        // 3 left, 1 center, 3 right
         return [
-          { x: 220, y: 636, scale: 0.96, rotationDeg: 0 },
-          { x: 285, y: 636, scale: 0.96, rotationDeg: 0 },
-          { x: 350, y: 636, scale: 0.96, rotationDeg: 0 },
-          { x: 424, y: 636, scale: 1.05, rotationDeg: 0 },
-          { x: 498, y: 636, scale: 0.96, rotationDeg: 0 },
-          { x: 563, y: 636, scale: 0.96, rotationDeg: 0 },
-          { x: 628, y: 636, scale: 0.96, rotationDeg: 0 },
+          ...mirrorPair(260, cy, {
+            scale: 0.86,
+            curveAmount: -38,
+            ornamentScale: 0.66,
+            flipRight: true,
+          }),
+          ...mirrorPair(178, cy, {
+            scale: 0.89,
+            curveAmount: -26,
+            ornamentScale: 0.66,
+            flipRight: true,
+          }),
+          ...mirrorPair(96, cy, {
+            scale: 0.92,
+            curveAmount: -14,
+            ornamentScale: 0.66,
+            flipRight: true,
+          }),
+          { x: cx, y: cy, scale: 0.97, curveAmount: 0, ornamentScale: 0.7 },
         ];
       case 8:
-        // 4 left, 4 right
         return [
-          { x: 205, y: 636, scale: 0.92, rotationDeg: 0 },
-          { x: 265, y: 636, scale: 0.92, rotationDeg: 0 },
-          { x: 325, y: 636, scale: 0.92, rotationDeg: 0 },
-          { x: 385, y: 636, scale: 0.92, rotationDeg: 0 },
-          { x: 463, y: 636, scale: 0.92, rotationDeg: 0 },
-          { x: 523, y: 636, scale: 0.92, rotationDeg: 0 },
-          { x: 583, y: 636, scale: 0.92, rotationDeg: 0 },
-          { x: 643, y: 636, scale: 0.92, rotationDeg: 0 },
+          ...mirrorPair(268, cy, {
+            scale: 0.83,
+            curveAmount: -34,
+            ornamentScale: 0.58,
+            flipRight: true,
+          }),
+          ...mirrorPair(198, cy, {
+            scale: 0.86,
+            curveAmount: -24,
+            ornamentScale: 0.58,
+            flipRight: true,
+          }),
+          ...mirrorPair(128, cy, {
+            scale: 0.88,
+            curveAmount: -16,
+            ornamentScale: 0.58,
+            flipRight: true,
+          }),
+          ...mirrorPair(58, cy, {
+            scale: 0.9,
+            curveAmount: -8,
+            ornamentScale: 0.58,
+            flipRight: true,
+          }),
         ];
       case 9:
-        // 4 left, 1 center, 4 right
         return [
-          { x: 195, y: 636, scale: 0.9, rotationDeg: 0 },
-          { x: 250, y: 636, scale: 0.9, rotationDeg: 0 },
-          { x: 305, y: 636, scale: 0.9, rotationDeg: 0 },
-          { x: 360, y: 636, scale: 0.9, rotationDeg: 0 },
-          { x: 424, y: 636, scale: 1.02, rotationDeg: 0 },
-          { x: 488, y: 636, scale: 0.9, rotationDeg: 0 },
-          { x: 543, y: 636, scale: 0.9, rotationDeg: 0 },
-          { x: 598, y: 636, scale: 0.9, rotationDeg: 0 },
-          { x: 653, y: 636, scale: 0.9, rotationDeg: 0 },
+          ...mirrorPair(272, cy, {
+            scale: 0.81,
+            curveAmount: -32,
+            ornamentScale: 0.54,
+            flipRight: true,
+          }),
+          ...mirrorPair(208, cy, {
+            scale: 0.84,
+            curveAmount: -24,
+            ornamentScale: 0.54,
+            flipRight: true,
+          }),
+          ...mirrorPair(144, cy, {
+            scale: 0.87,
+            curveAmount: -16,
+            ornamentScale: 0.54,
+            flipRight: true,
+          }),
+          ...mirrorPair(80, cy, {
+            scale: 0.89,
+            curveAmount: -9,
+            ornamentScale: 0.54,
+            flipRight: true,
+          }),
+          { x: cx, y: cy, scale: 0.95, curveAmount: 0, ornamentScale: 0.58 },
         ];
       case 10:
-        // 5 left, 5 right
         return [
-          { x: 185, y: 636, scale: 0.88, rotationDeg: 0 },
-          { x: 235, y: 636, scale: 0.88, rotationDeg: 0 },
-          { x: 285, y: 636, scale: 0.88, rotationDeg: 0 },
-          { x: 335, y: 636, scale: 0.88, rotationDeg: 0 },
-          { x: 385, y: 636, scale: 0.88, rotationDeg: 0 },
-          { x: 463, y: 636, scale: 0.88, rotationDeg: 0 },
-          { x: 513, y: 636, scale: 0.88, rotationDeg: 0 },
-          { x: 563, y: 636, scale: 0.88, rotationDeg: 0 },
-          { x: 613, y: 636, scale: 0.88, rotationDeg: 0 },
-          { x: 663, y: 636, scale: 0.88, rotationDeg: 0 },
+          ...mirrorPair(278, cy, {
+            scale: 0.79,
+            curveAmount: -30,
+            ornamentScale: 0.48,
+            flipRight: true,
+          }),
+          ...mirrorPair(220, cy, {
+            scale: 0.81,
+            curveAmount: -22,
+            ornamentScale: 0.48,
+            flipRight: true,
+          }),
+          ...mirrorPair(162, cy, {
+            scale: 0.84,
+            curveAmount: -16,
+            ornamentScale: 0.48,
+            flipRight: true,
+          }),
+          ...mirrorPair(104, cy, {
+            scale: 0.86,
+            curveAmount: -10,
+            ornamentScale: 0.48,
+            flipRight: true,
+          }),
+          ...mirrorPair(46, cy, {
+            scale: 0.88,
+            curveAmount: -5,
+            ornamentScale: 0.48,
+            flipRight: true,
+          }),
         ];
     }
   }
 
-  // Wands
+  // Wands (Turned Italian Batons)
   switch (rank) {
     case 2:
-      // Crossed batons sprouting laurel shoots
       return [
-        { x: 424, y: 636, scale: 1.12, rotationDeg: 26 },
-        { x: 424, y: 636, scale: 1.12, rotationDeg: -26 },
+        { x: cx, y: cy, scale: 0.98, rotationDeg: 28, flipX: false, ornamentScale: 1.16 },
+        { x: cx, y: cy, scale: 0.98, rotationDeg: -28, flipX: true, ornamentScale: 1.16 },
       ];
     case 3:
-      // Central vertical wand with 2 crossed batons
       return [
-        { x: 424, y: 636, scale: 1.12, rotationDeg: 0 },
-        { x: 424, y: 636, scale: 1.08, rotationDeg: 32 },
-        { x: 424, y: 636, scale: 1.08, rotationDeg: -32 },
+        { x: cx, y: cy, scale: 0.94, rotationDeg: 32, flipX: false, ornamentScale: 1.0 },
+        { x: cx, y: cy, scale: 0.94, rotationDeg: -32, flipX: true, ornamentScale: 1.0 },
+        { x: cx, y: cy, scale: 1.0, rotationDeg: 0, flipX: false, ornamentScale: 1.02 },
       ];
     case 4:
-      // 4 upright pergola columns
       return [
-        { x: 265, y: 636, scale: 1.04, rotationDeg: 0 },
-        { x: 345, y: 636, scale: 1.04, rotationDeg: 0 },
-        { x: 503, y: 636, scale: 1.04, rotationDeg: 0 },
-        { x: 583, y: 636, scale: 1.04, rotationDeg: 0 },
+        ...mirrorPair(200, cy, { scale: 0.94, ornamentScale: 0.92, flipRight: true }),
+        ...mirrorPair(100, cy, { scale: 0.97, ornamentScale: 0.92, flipRight: true }),
       ];
     case 5:
-      // 4 outer columns + 1 center wand
       return [
-        { x: 260, y: 636, scale: 1.0, rotationDeg: 0 },
-        { x: 340, y: 636, scale: 1.0, rotationDeg: 0 },
-        { x: 424, y: 636, scale: 1.08, rotationDeg: 0 },
-        { x: 508, y: 636, scale: 1.0, rotationDeg: 0 },
-        { x: 588, y: 636, scale: 1.0, rotationDeg: 0 },
+        ...mirrorPair(220, cy, { scale: 0.91, ornamentScale: 0.84, flipRight: true }),
+        ...mirrorPair(120, cy, { scale: 0.94, ornamentScale: 0.84, flipRight: true }),
+        { x: cx, y: cy, scale: 0.99, ornamentScale: 0.9 },
       ];
     case 6:
-      // 3 left, 3 right
       return [
-        { x: 235, y: 636, scale: 0.98, rotationDeg: 0 },
-        { x: 305, y: 636, scale: 0.98, rotationDeg: 0 },
-        { x: 375, y: 636, scale: 0.98, rotationDeg: 0 },
-        { x: 473, y: 636, scale: 0.98, rotationDeg: 0 },
-        { x: 543, y: 636, scale: 0.98, rotationDeg: 0 },
-        { x: 613, y: 636, scale: 0.98, rotationDeg: 0 },
+        ...mirrorPair(246, cy, { scale: 0.88, ornamentScale: 0.68, flipRight: true }),
+        ...mirrorPair(160, cy, { scale: 0.91, ornamentScale: 0.68, flipRight: true }),
+        ...mirrorPair(74, cy, { scale: 0.94, ornamentScale: 0.68, flipRight: true }),
       ];
     case 7:
-      // 3 left, 1 center, 3 right
       return [
-        { x: 220, y: 636, scale: 0.96, rotationDeg: 0 },
-        { x: 285, y: 636, scale: 0.96, rotationDeg: 0 },
-        { x: 350, y: 636, scale: 0.96, rotationDeg: 0 },
-        { x: 424, y: 636, scale: 1.05, rotationDeg: 0 },
-        { x: 498, y: 636, scale: 0.96, rotationDeg: 0 },
-        { x: 563, y: 636, scale: 0.96, rotationDeg: 0 },
-        { x: 628, y: 636, scale: 0.96, rotationDeg: 0 },
+        ...mirrorPair(260, cy, { scale: 0.86, ornamentScale: 0.62, flipRight: true }),
+        ...mirrorPair(178, cy, { scale: 0.89, ornamentScale: 0.62, flipRight: true }),
+        ...mirrorPair(96, cy, { scale: 0.92, ornamentScale: 0.62, flipRight: true }),
+        { x: cx, y: cy, scale: 0.96, ornamentScale: 0.66 },
       ];
     case 8:
-      // 4 left, 4 right
       return [
-        { x: 205, y: 636, scale: 0.92, rotationDeg: 0 },
-        { x: 265, y: 636, scale: 0.92, rotationDeg: 0 },
-        { x: 325, y: 636, scale: 0.92, rotationDeg: 0 },
-        { x: 385, y: 636, scale: 0.92, rotationDeg: 0 },
-        { x: 463, y: 636, scale: 0.92, rotationDeg: 0 },
-        { x: 523, y: 636, scale: 0.92, rotationDeg: 0 },
-        { x: 583, y: 636, scale: 0.92, rotationDeg: 0 },
-        { x: 643, y: 636, scale: 0.92, rotationDeg: 0 },
+        ...mirrorPair(268, cy, { scale: 0.83, ornamentScale: 0.52, flipRight: true }),
+        ...mirrorPair(198, cy, { scale: 0.86, ornamentScale: 0.52, flipRight: true }),
+        ...mirrorPair(128, cy, { scale: 0.88, ornamentScale: 0.52, flipRight: true }),
+        ...mirrorPair(58, cy, { scale: 0.9, ornamentScale: 0.52, flipRight: true }),
       ];
     case 9:
-      // 4 left, 1 center, 4 right
       return [
-        { x: 195, y: 636, scale: 0.9, rotationDeg: 0 },
-        { x: 250, y: 636, scale: 0.9, rotationDeg: 0 },
-        { x: 305, y: 636, scale: 0.9, rotationDeg: 0 },
-        { x: 360, y: 636, scale: 0.9, rotationDeg: 0 },
-        { x: 424, y: 636, scale: 1.02, rotationDeg: 0 },
-        { x: 488, y: 636, scale: 0.9, rotationDeg: 0 },
-        { x: 543, y: 636, scale: 0.9, rotationDeg: 0 },
-        { x: 598, y: 636, scale: 0.9, rotationDeg: 0 },
-        { x: 653, y: 636, scale: 0.9, rotationDeg: 0 },
+        ...mirrorPair(272, cy, { scale: 0.81, ornamentScale: 0.46, flipRight: true }),
+        ...mirrorPair(208, cy, { scale: 0.84, ornamentScale: 0.46, flipRight: true }),
+        ...mirrorPair(144, cy, { scale: 0.87, ornamentScale: 0.46, flipRight: true }),
+        ...mirrorPair(80, cy, { scale: 0.89, ornamentScale: 0.46, flipRight: true }),
+        { x: cx, y: cy, scale: 0.94, ornamentScale: 0.5 },
       ];
     case 10:
-      // 5 left, 5 right
       return [
-        { x: 185, y: 636, scale: 0.88, rotationDeg: 0 },
-        { x: 235, y: 636, scale: 0.88, rotationDeg: 0 },
-        { x: 285, y: 636, scale: 0.88, rotationDeg: 0 },
-        { x: 335, y: 636, scale: 0.88, rotationDeg: 0 },
-        { x: 385, y: 636, scale: 0.88, rotationDeg: 0 },
-        { x: 463, y: 636, scale: 0.88, rotationDeg: 0 },
-        { x: 513, y: 636, scale: 0.88, rotationDeg: 0 },
-        { x: 563, y: 636, scale: 0.88, rotationDeg: 0 },
-        { x: 613, y: 636, scale: 0.88, rotationDeg: 0 },
-        { x: 663, y: 636, scale: 0.88, rotationDeg: 0 },
+        ...mirrorPair(278, cy, { scale: 0.79, ornamentScale: 0.42, flipRight: true }),
+        ...mirrorPair(220, cy, { scale: 0.81, ornamentScale: 0.42, flipRight: true }),
+        ...mirrorPair(162, cy, { scale: 0.84, ornamentScale: 0.42, flipRight: true }),
+        ...mirrorPair(104, cy, { scale: 0.86, ornamentScale: 0.42, flipRight: true }),
+        ...mirrorPair(46, cy, { scale: 0.88, ornamentScale: 0.42, flipRight: true }),
       ];
   }
 }

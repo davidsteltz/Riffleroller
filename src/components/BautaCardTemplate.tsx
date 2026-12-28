@@ -40,7 +40,7 @@ import bautaQueenPentaclesArt from '../assets/images/bauta_queen_pentacles_17984
 import bautaKingWandsArt from '../assets/images/bauta_king_wands_6f2043a5.jpeg';
 import bautaKingCupsArt from '../assets/images/bauta_king_cups_531eba7f.jpeg';
 import bautaKingSwordsArt from '../assets/images/bauta_king_swords_b5611f3c.jpeg';
-import bautaKingPentaclesArt from '../assets/images/bauta_king_pentacles_6f2043a5.jpeg';
+import bautaKingPentaclesArt from '../assets/images/bauta_king_pentacles_coins_1798468516652.jpg';
 import { useOfflineParlor } from '../engine/offlineParlor';
 import { OfflineFallbackPlate } from './OfflineFallbackPlate';
 import { BAUTA_PIP_PLATES, type BautaPipSpec } from '../engine/bautaPips';

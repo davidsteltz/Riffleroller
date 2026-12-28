@@ -1,6 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
 import {
+  BAUTA_PIP_CENTER_X,
+  BAUTA_PIP_CENTER_Y,
   BAUTA_PIP_PLATES,
   BAUTA_PIP_RANKS,
   BAUTA_PIP_SUITS,
@@ -59,4 +64,80 @@ test('All Bauta pip relic coordinates sit safely inside inner frame boundaries w
       );
     }
   }
+});
+
+test('Every Bauta pip card maintains exact bilateral symmetry across center X and balanced vertical centroid around center Y', () => {
+  for (const card of BAUTA_PIP_PLATES) {
+    const sumX = card.relics.reduce((acc, r) => acc + r.x, 0);
+    assert.equal(
+      sumX / card.relics.length,
+      BAUTA_PIP_CENTER_X,
+      `Card ${card.id} mean X must equal ${BAUTA_PIP_CENTER_X}`
+    );
+
+    // Every off-center relic must have an exact mirrored counterpart at (2*cx - x, y)
+    for (const r of card.relics) {
+      if (r.x !== BAUTA_PIP_CENTER_X) {
+        const twin = card.relics.find(
+          (other) => other.x === 2 * BAUTA_PIP_CENTER_X - r.x && other.y === r.y
+        );
+        assert.ok(
+          twin,
+          `Card ${card.id} relic (${r.x}, ${r.y}) must have exact horizontal mirror partner`
+        );
+      }
+    }
+
+    // Even ranks (and Swords/Wands) center vertically at exactly CENTER_Y
+    if (card.suit === 'Swords' || card.suit === 'Wands' || card.rank % 2 === 0) {
+      const sumY = card.relics.reduce((acc, r) => acc + r.y, 0);
+      assert.equal(
+        sumY / card.relics.length,
+        BAUTA_PIP_CENTER_Y,
+        `Card ${card.id} mean Y must equal ${BAUTA_PIP_CENTER_Y}`
+      );
+    }
+  }
+});
+
+test('Swords use curved Italian blades on flanking positions and upright ranks maintain clean horizontal clearance', () => {
+  for (const rank of BAUTA_PIP_RANKS) {
+    const coords = getPipCoordinates('Swords', rank);
+    const flanking = coords.filter((r) => r.x !== BAUTA_PIP_CENTER_X);
+    assert.ok(
+      flanking.every((r) => (r.curveAmount ?? 0) < 0),
+      `Swords ${rank} flanking blades must curve gracefully outward (negative curveAmount mirrored by flipX)`
+    );
+
+    if (rank >= 4) {
+      const sortedX = coords.map((r) => r.x).sort((a, b) => a - b);
+      for (let i = 1; i < sortedX.length; i++) {
+        assert.ok(
+          sortedX[i] - sortedX[i - 1] >= 55,
+          `Swords ${rank} adjacent spacing ${sortedX[i] - sortedX[i - 1]} must be >= 55 units for ~80px legibility`
+        );
+      }
+    }
+  }
+});
+
+test('All 4 Bauta King artwork files referenced in BautaCardTemplate.tsx exist and are byte-distinct', () => {
+  const templatePath = path.resolve(process.cwd(), 'src/components/BautaCardTemplate.tsx');
+  const templateSrc = fs.readFileSync(templatePath, 'utf8');
+  const kingImports = [
+    ...templateSrc.matchAll(
+      /import\s+bautaKing(?:Wands|Cups|Swords|Pentacles)Art\s+from\s+'([^']+)';/g
+    ),
+  ].map((m) => path.resolve(path.dirname(templatePath), m[1]));
+
+  assert.equal(kingImports.length, 4, 'Expected exactly 4 Bauta King artwork imports');
+  const hashes = kingImports.map((filePath) => {
+    const buf = fs.readFileSync(filePath);
+    return crypto.createHash('md5').update(buf).digest('hex');
+  });
+  assert.equal(
+    new Set(hashes).size,
+    4,
+    'All 4 Bauta King artwork plates must be distinct images (no duplicate MD5 hashes)'
+  );
 });

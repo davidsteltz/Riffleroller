@@ -1,15 +1,18 @@
 import React, { useId } from 'react';
-import type { BautaPipRank, BautaPipSuit, BautaPipSpec, PipRelicCoordinate } from '../engine/bautaPips';
-import { BAUTA_PIP_PLATES } from '../engine/bautaPips';
+import type { BautaPipRank, BautaPipSuit, BautaPipSpec } from '../engine/bautaPips';
 
 interface BautaPipPlateProps {
   card: BautaPipSpec;
   compact?: boolean;
 }
 
+const INK_SEPIA = '#281D12';
+const INK_SEPIA_SOFT = '#44321F';
+const GOLD_OUTLINE = '#5E4218';
+
 /**
- * High-resolution 8-pointed Renaissance compass-star gold medallion (Bauta Pentacle Relic).
- * Faithfully matches the Ace of Pentacles, Page, Queen, and King of Pentacles.
+ * 15th-century Venetian Renaissance 8-pointed compass-star gold medallion (Bauta Pentacle / Coin).
+ * Iron-gall sepia outlines, muted antique gold leaf, crisp beaded rim, zero blur filters.
  */
 export const BautaPentacleSprite: React.FC<{
   x: number;
@@ -17,57 +20,67 @@ export const BautaPentacleSprite: React.FC<{
   scale?: number;
   idPrefix: string;
 }> = ({ x, y, scale = 1, idPrefix }) => {
-  const r = 64 * scale;
-  const starMajor = 44 * scale;
-  const starMinor = 22 * scale;
-  const starOrdinal = 34 * scale;
-  const starOrdinalMinor = 16 * scale;
+  const r = 62 * scale;
+  const starMajor = 42 * scale;
+  const starMinor = 20 * scale;
+  const starOrdinal = 33 * scale;
+  const starOrdinalMinor = 15 * scale;
 
   return (
     <g transform={`translate(${x}, ${y})`}>
-      {/* Soft drop shadow */}
-      <circle cx="0" cy="3.5" r={r} fill="#140E08" opacity={0.32} filter="blur(3px)" />
+      {/* Crisp engraved offset plate shadow (no soft CSS blur) */}
+      <circle cx={2.2 * scale} cy={3.4 * scale} r={r} fill={INK_SEPIA} opacity={0.22} />
 
-      {/* Outer bronze/gold rim */}
-      <circle cx="0" cy="0" r={r} fill={`url(#${idPrefix}-gold-radial)`} stroke="#2B2114" strokeWidth="2.2" />
-      <circle cx="0" cy="0" r={r - 4.5 * scale} fill="none" stroke="#684A1C" strokeWidth="1.2" />
+      {/* Outer bronze/antique-gold coin rim */}
+      <circle
+        cx="0"
+        cy="0"
+        r={r}
+        fill={`url(#${idPrefix}-gold-radial)`}
+        stroke={INK_SEPIA}
+        strokeWidth="2.8"
+      />
+      <circle
+        cx="0"
+        cy="0"
+        r={r - 4.8 * scale}
+        fill="none"
+        stroke={GOLD_OUTLINE}
+        strokeWidth="1.25"
+      />
 
-      {/* Beaded pearl ring (24 pearls around circumference) */}
+      {/* Beaded pearl ring (24 stamped dots around coin perimeter) */}
       {Array.from({ length: 24 }).map((_, i) => {
-        const angle = (i * 360) / 24;
-        const rad = (angle * Math.PI) / 180;
-        const pr = r - 8.5 * scale;
-        const px = Math.cos(rad) * pr;
-        const py = Math.sin(rad) * pr;
+        const rad = (i * 15 * Math.PI) / 180;
+        const pr = r - 9 * scale;
         return (
           <circle
             key={i}
-            cx={px}
-            cy={py}
-            r={2.2 * scale}
-            fill="#FFF4D0"
-            stroke="#2B2114"
-            strokeWidth="0.65"
+            cx={Math.cos(rad) * pr}
+            cy={Math.sin(rad) * pr}
+            r={2.1 * scale}
+            fill="#F3E2AE"
+            stroke={INK_SEPIA}
+            strokeWidth="0.9"
           />
         );
       })}
 
-      {/* Inner sunken field with intaglio concentric hairline */}
+      {/* Recessed inner gold-leaf field */}
       <circle
         cx="0"
         cy="0"
         r={r - 13.5 * scale}
         fill={`url(#${idPrefix}-gold-dark)`}
-        stroke="#2B2114"
-        strokeWidth="1.5"
+        stroke={INK_SEPIA}
+        strokeWidth="1.8"
       />
 
-      {/* Radial intaglio engraved hatch marks in gold ground */}
+      {/* Hand-cut burin radial hatch lines */}
       {Array.from({ length: 32 }).map((_, i) => {
-        const angle = (i * 360) / 32;
-        const rad = (angle * Math.PI) / 180;
+        const rad = (i * 11.25 * Math.PI) / 180;
         const r1 = r - 13.5 * scale;
-        const r2 = r - 22 * scale;
+        const r2 = r - 21.5 * scale;
         return (
           <line
             key={i}
@@ -75,66 +88,65 @@ export const BautaPentacleSprite: React.FC<{
             y1={Math.sin(rad) * r1}
             x2={Math.cos(rad) * r2}
             y2={Math.sin(rad) * r2}
-            stroke="#5C4217"
-            strokeWidth="0.85"
-            opacity={0.7}
+            stroke="#4F3715"
+            strokeWidth="0.95"
+            opacity={0.72}
           />
         );
       })}
 
-      {/* 8-Pointed Renaissance Compass Star */}
-      {/* 4 Cardinal points: North, South, East, West */}
+      {/* 8-Pointed Venetian Compass Star — Cardinal rays */}
       {[0, 90, 180, 270].map((angle) => (
         <g key={`cardinal-${angle}`} transform={`rotate(${angle})`}>
-          {/* Light faceted half */}
           <path
             d={`M 0 0 L 0 ${-starMajor} L ${-starMinor} 0 Z`}
-            fill="#FFF5D6"
-            stroke="#2B2114"
-            strokeWidth="0.8"
+            fill="#F3E1AA"
+            stroke={INK_SEPIA}
+            strokeWidth="1.05"
+            strokeLinejoin="round"
           />
-          {/* Shaded faceted half */}
           <path
             d={`M 0 0 L 0 ${-starMajor} L ${starMinor} 0 Z`}
-            fill="#8F6B24"
-            stroke="#2B2114"
-            strokeWidth="0.8"
+            fill="#8D6826"
+            stroke={INK_SEPIA}
+            strokeWidth="1.05"
+            strokeLinejoin="round"
           />
         </g>
       ))}
 
-      {/* 4 Ordinal points: NE, SE, SW, NW */}
+      {/* 8-Pointed Venetian Compass Star — Ordinal rays */}
       {[45, 135, 225, 315].map((angle) => (
         <g key={`ordinal-${angle}`} transform={`rotate(${angle})`}>
-          {/* Light faceted half */}
           <path
             d={`M 0 0 L 0 ${-starOrdinal} L ${-starOrdinalMinor} 0 Z`}
-            fill="#EAD293"
-            stroke="#2B2114"
-            strokeWidth="0.75"
+            fill="#DEC37E"
+            stroke={INK_SEPIA}
+            strokeWidth="0.95"
+            strokeLinejoin="round"
           />
-          {/* Shaded faceted half */}
           <path
             d={`M 0 0 L 0 ${-starOrdinal} L ${starOrdinalMinor} 0 Z`}
-            fill="#6E4D16"
-            stroke="#2B2114"
-            strokeWidth="0.75"
+            fill="#6B4C19"
+            stroke={INK_SEPIA}
+            strokeWidth="0.95"
+            strokeLinejoin="round"
           />
         </g>
       ))}
 
-      {/* Central domed boss cabochon with intaglio highlight ring */}
-      <circle cx="0" cy="0" r={8.5 * scale} fill="#2B2114" />
-      <circle cx="0" cy="0" r={7.5 * scale} fill={`url(#${idPrefix}-gold-radial)`} />
-      <circle cx="0" cy="0" r={5.2 * scale} fill="#E9CC84" stroke="#503813" strokeWidth="0.8" />
-      <circle cx={-1.5 * scale} cy={-1.5 * scale} r={2.0 * scale} fill="#FFFFFF" opacity={0.85} />
+      {/* Central hammered boss cabochon */}
+      <circle cx="0" cy="0" r={9.2 * scale} fill={INK_SEPIA} />
+      <circle cx="0" cy="0" r={7.6 * scale} fill={`url(#${idPrefix}-gold-radial)`} />
+      <circle cx="0" cy="0" r={4.8 * scale} fill="#E6CA82" stroke={GOLD_OUTLINE} strokeWidth="0.85" />
+      <circle cx={-1.6 * scale} cy={-1.6 * scale} r={1.8 * scale} fill="#F9EED0" opacity={0.85} />
     </g>
   );
 };
 
 /**
- * High-resolution 15th-century Venetian verdigris-bronze ceremonial chalice (Bauta Cup Relic).
- * Faithfully matches the Ace of Cups and Page, Knight, Queen of Cups.
+ * 15th-century Venetian verdigris-bronze ceremonial chalice (Bauta Cup / Chalice).
+ * Aged iron-gall sepia outlines, classical gadrooning with engraved cross-hatching, antique-gold rim.
  */
 export const BautaCupSprite: React.FC<{
   x: number;
@@ -146,325 +158,656 @@ export const BautaCupSprite: React.FC<{
 
   return (
     <g transform={`translate(${x}, ${y})`}>
-      {/* Soft drop shadow */}
-      <ellipse cx="0" cy={68 * s} rx={42 * s} ry={9 * s} fill="#140E08" opacity={0.35} filter="blur(3.5px)" />
+      {/* Crisp engraved ground contact shadow */}
+      <ellipse cx={1.5 * s} cy={67 * s} rx={40 * s} ry={8 * s} fill={INK_SEPIA} opacity={0.22} />
 
-      {/* Pedestal Foot (stepped circular base) */}
+      {/* Stepped pedestal base */}
       <path
-        d={`M ${-40 * s} ${64 * s} Q 0 ${68 * s} ${40 * s} ${64 * s} L ${44 * s} ${68 * s} Q 0 ${73 * s} ${-44 * s} ${68 * s} Z`}
+        d={`M ${-39 * s} ${62 * s} Q 0 ${68 * s} ${39 * s} ${62 * s} L ${42 * s} ${67 * s} Q 0 ${73 * s} ${-42 * s} ${67 * s} Z`}
         fill={`url(#${idPrefix}-verdigris-dark)`}
-        stroke="#182B24"
-        strokeWidth="1.2"
+        stroke={INK_SEPIA}
+        strokeWidth="2.0"
+        strokeLinejoin="round"
       />
-      <ellipse cx="0" cy={64 * s} rx={40 * s} ry={8 * s} fill={`url(#${idPrefix}-verdigris-base)`} stroke="#182B24" strokeWidth="1.2" />
-      <ellipse cx="0" cy={61 * s} rx={32 * s} ry={6 * s} fill={`url(#${idPrefix}-verdigris-light)`} stroke="#182B24" strokeWidth="1.0" />
-
-      {/* Stem / Turned Baluster Knop */}
-      <path
-        d={`M ${-10 * s} ${60 * s} L ${-7 * s} ${42 * s} Q ${-18 * s} ${33 * s} ${-7 * s} ${24 * s} L ${-11 * s} ${15 * s} L ${11 * s} ${15 * s} L ${7 * s} ${24 * s} Q ${18 * s} ${33 * s} ${7 * s} ${42 * s} L ${10 * s} ${60 * s} Z`}
+      <ellipse
+        cx="0"
+        cy={62 * s}
+        rx={39 * s}
+        ry={7.6 * s}
         fill={`url(#${idPrefix}-verdigris-base)`}
-        stroke="#182B24"
-        strokeWidth="1.3"
+        stroke={INK_SEPIA}
+        strokeWidth="1.9"
       />
-      {/* Gilded bronze collar rings on stem */}
-      <ellipse cx="0" cy={33 * s} rx={16 * s} ry={4.5 * s} fill={`url(#${idPrefix}-gold-radial)`} stroke="#2B2114" strokeWidth="1.0" />
-      <ellipse cx="0" cy={15 * s} rx={12 * s} ry={3.5 * s} fill={`url(#${idPrefix}-gold-radial)`} stroke="#2B2114" strokeWidth="0.9" />
-
-      {/* Scrolled Swan-Neck Handles */}
-      <path
-        d={`M ${-38 * s} ${-14 * s} C ${-64 * s} ${-28 * s} ${-68 * s} ${18 * s} ${-24 * s} ${22 * s} C ${-48 * s} ${16 * s} ${-48 * s} ${-10 * s} ${-38 * s} ${-14 * s} Z`}
-        fill={`url(#${idPrefix}-verdigris-base)`}
-        stroke="#182B24"
-        strokeWidth="1.2"
-      />
-      <path
-        d={`M ${38 * s} ${-14 * s} C ${64 * s} ${-28 * s} ${68 * s} ${18 * s} ${24 * s} ${22 * s} C ${48 * s} ${16 * s} ${48 * s} ${-10 * s} ${38 * s} ${-14 * s} Z`}
-        fill={`url(#${idPrefix}-verdigris-base)`}
-        stroke="#182B24"
-        strokeWidth="1.2"
+      <ellipse
+        cx="0"
+        cy={58.5 * s}
+        rx={30 * s}
+        ry={5.6 * s}
+        fill={`url(#${idPrefix}-verdigris-light)`}
+        stroke={INK_SEPIA}
+        strokeWidth="1.4"
       />
 
-      {/* Chalice Bowl with Classical Fluting / Gadrooning */}
+      {/* Turned baluster stem & knop */}
       <path
-        d={`M ${-42 * s} ${-32 * s} C ${-44 * s} ${6 * s} ${-24 * s} ${18 * s} 0 ${18 * s} C ${24 * s} ${18 * s} ${44 * s} ${6 * s} ${42 * s} ${-32 * s} Z`}
-        fill={`url(#${idPrefix}-verdigris-body)`}
-        stroke="#182B24"
+        d={`M ${-10 * s} ${58 * s} L ${-7 * s} ${41 * s} Q ${-18 * s} ${32 * s} ${-7 * s} ${23 * s} L ${-11 * s} ${15 * s} L ${11 * s} ${15 * s} L ${7 * s} ${23 * s} Q ${18 * s} ${32 * s} ${7 * s} ${41 * s} L ${10 * s} ${58 * s} Z`}
+        fill={`url(#${idPrefix}-verdigris-base)`}
+        stroke={INK_SEPIA}
+        strokeWidth="2.0"
+        strokeLinejoin="round"
+      />
+      {/* Antique-gold turned collar rings */}
+      <ellipse
+        cx="0"
+        cy={32 * s}
+        rx={16 * s}
+        ry={4.6 * s}
+        fill={`url(#${idPrefix}-gold-radial)`}
+        stroke={INK_SEPIA}
         strokeWidth="1.5"
       />
+      <ellipse
+        cx="0"
+        cy={15 * s}
+        rx={12.5 * s}
+        ry={3.8 * s}
+        fill={`url(#${idPrefix}-gold-radial)`}
+        stroke={INK_SEPIA}
+        strokeWidth="1.35"
+      />
 
-      {/* Embossed gadroon ribs on chalice bowl */}
+      {/* Scrolled Italian swan-neck handles */}
+      <path
+        d={`M ${-37 * s} ${-14 * s} C ${-62 * s} ${-26 * s} ${-64 * s} ${18 * s} ${-24 * s} ${21 * s} C ${-46 * s} ${15 * s} ${-46 * s} ${-9 * s} ${-37 * s} ${-14 * s} Z`}
+        fill={`url(#${idPrefix}-verdigris-base)`}
+        stroke={INK_SEPIA}
+        strokeWidth="1.9"
+        strokeLinejoin="round"
+      />
+      <path
+        d={`M ${37 * s} ${-14 * s} C ${62 * s} ${-26 * s} ${64 * s} ${18 * s} ${24 * s} ${21 * s} C ${46 * s} ${15 * s} ${46 * s} ${-9 * s} ${37 * s} ${-14 * s} Z`}
+        fill={`url(#${idPrefix}-verdigris-base)`}
+        stroke={INK_SEPIA}
+        strokeWidth="1.9"
+        strokeLinejoin="round"
+      />
+
+      {/* Chalice bowl silhouette */}
+      <path
+        d={`M ${-41 * s} ${-31 * s} C ${-43 * s} ${7 * s} ${-23 * s} ${18 * s} 0 ${18 * s} C ${23 * s} ${18 * s} ${43 * s} ${7 * s} ${41 * s} ${-31 * s} Z`}
+        fill={`url(#${idPrefix}-verdigris-body)`}
+        stroke={INK_SEPIA}
+        strokeWidth="2.4"
+        strokeLinejoin="round"
+      />
+
+      {/* Engraved oxblood band accent below lip */}
+      <path
+        d={`M ${-41 * s} ${-22 * s} Q 0 ${-14 * s} ${41 * s} ${-22 * s}`}
+        fill="none"
+        stroke="#6E1B20"
+        strokeWidth={2.2 * s}
+        opacity={0.7}
+      />
+
+      {/* Classical gadroon ribs & subtle verdigris highlight ridges */}
       {[-28, -14, 0, 14, 28].map((gx, i) => (
         <path
-          key={i}
-          d={`M ${gx * 1.2 * s} ${-28 * s} Q ${gx * 0.9 * s} ${-4 * s} ${gx * 0.45 * s} ${16 * s}`}
+          key={`rib-${i}`}
+          d={`M ${gx * 1.18 * s} ${-24 * s} Q ${gx * 0.88 * s} ${-2 * s} ${gx * 0.42 * s} ${16 * s}`}
           fill="none"
-          stroke="#162922"
-          strokeWidth="1.3"
+          stroke={INK_SEPIA}
+          strokeWidth="1.35"
+          opacity={0.78}
         />
       ))}
       {[-21, -7, 7, 21].map((gx, i) => (
         <path
-          key={i}
-          d={`M ${gx * 1.25 * s} ${-26 * s} Q ${gx * 0.85 * s} ${-4 * s} ${gx * 0.45 * s} ${14 * s}`}
+          key={`hil-${i}`}
+          d={`M ${gx * 1.2 * s} ${-21 * s} Q ${gx * 0.84 * s} ${-2 * s} ${gx * 0.42 * s} ${14 * s}`}
           fill="none"
-          stroke="#7CB5A6"
-          strokeWidth="1.1"
-          opacity={0.7}
+          stroke="#7CA89C"
+          strokeWidth="1.05"
+          opacity={0.62}
         />
       ))}
 
-      {/* Flared Scalloped Gold Rim Lip */}
-      <ellipse cx="0" cy={-32 * s} rx={44 * s} ry={11 * s} fill={`url(#${idPrefix}-verdigris-dark)`} stroke="#182B24" strokeWidth="1.4" />
-      <ellipse cx="0" cy={-34 * s} rx={42 * s} ry={9.5 * s} fill={`url(#${idPrefix}-gold-radial)`} stroke="#2B2114" strokeWidth="1.2" />
-      <ellipse cx="0" cy={-34 * s} rx={36 * s} ry={7.5 * s} fill="#1A332B" stroke="#182B24" strokeWidth="0.8" />
+      {/* Subtle Renaissance right-side shadow hatching */}
+      {[-12, -4, 4, 10].map((hy, i) => (
+        <line
+          key={`hatch-${i}`}
+          x1={22 * s}
+          y1={hy * s}
+          x2={34 * s}
+          y2={(hy - 4) * s}
+          stroke={INK_SEPIA}
+          strokeWidth="0.9"
+          opacity={0.45}
+        />
+      ))}
+
+      {/* Flared antique-gold rim lip */}
+      <ellipse
+        cx="0"
+        cy={-30 * s}
+        rx={43 * s}
+        ry={10.5 * s}
+        fill={`url(#${idPrefix}-verdigris-dark)`}
+        stroke={INK_SEPIA}
+        strokeWidth="2.0"
+      />
+      <ellipse
+        cx="0"
+        cy={-32.5 * s}
+        rx={41.5 * s}
+        ry={9.2 * s}
+        fill={`url(#${idPrefix}-gold-radial)`}
+        stroke={INK_SEPIA}
+        strokeWidth="1.9"
+      />
+      <ellipse
+        cx="0"
+        cy={-32.5 * s}
+        rx={34.5 * s}
+        ry={6.8 * s}
+        fill="#1E362E"
+        stroke={INK_SEPIA}
+        strokeWidth="1.1"
+      />
     </g>
   );
 };
 
 /**
- * High-resolution forged-steel Venetian swept-hilt rapier (BautaSwordRelic).
- * Faithfully matches the Ace of Swords and Knight, Queen of Swords.
+ * Computes a point along the quadratic centerline of a curved Italian blade.
+ * t=0 is tip (0, -370), t=1 is guard (0, 260).
+ */
+function quadPoint(t: number, curve: number, tipY: number, guardY: number) {
+  const mt = 1 - t;
+  const x = 2 * mt * t * curve;
+  const midY = (tipY + guardY) * 0.5;
+  const y = mt * mt * tipY + 2 * mt * t * midY + t * t * guardY;
+  const dx = 2 * (1 - 2 * t) * curve;
+  const dy = guardY - tipY;
+  const len = Math.hypot(dx, dy) || 1;
+  // Unit normal perpendicular to centerline (pointing right when blade points up)
+  const nx = dy / len;
+  const ny = -dx / len;
+  return { x, y, nx, ny };
+}
+
+/**
+ * Builds left/right faceted polygons along a slender gently curved Italian tarocchi blade.
+ */
+function buildCurvedBladePaths(s: number, curveRaw: number) {
+  const tipY = -370 * s;
+  const guardY = 262 * s;
+  const curve = curveRaw * s;
+  const steps = 16;
+
+  // Blade width tapers from fine tip to gentle shoulders at guard
+  const widthAt = (t: number) => {
+    if (t < 0.08) return (t / 0.08) * 6.2 * s;
+    return (6.2 + 6.4 * Math.pow(t, 0.85)) * s;
+  };
+
+  const centerPts: string[] = [];
+  const leftEdge: string[] = [];
+  const rightEdge: string[] = [];
+  const fullerPts: string[] = [];
+
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const p = quadPoint(t, curve, tipY, guardY);
+    const w = widthAt(t);
+    centerPts.push(`${p.x.toFixed(2)} ${p.y.toFixed(2)}`);
+    leftEdge.push(`${(p.x - p.nx * w).toFixed(2)} ${(p.y - p.ny * w).toFixed(2)}`);
+    rightEdge.push(`${(p.x + p.nx * w).toFixed(2)} ${(p.y + p.ny * w).toFixed(2)}`);
+    if (i >= 2 && i <= steps - 1) {
+      fullerPts.push(`${p.x.toFixed(2)} ${p.y.toFixed(2)}`);
+    }
+  }
+
+  const lightSide = `M ${centerPts[0]} L ${leftEdge.slice(1).join(' L ')} L ${centerPts[centerPts.length - 1]} L ${centerPts
+    .slice(1, -1)
+    .reverse()
+    .join(' L ')} Z`;
+  const darkSide = `M ${centerPts[0]} L ${rightEdge.slice(1).join(' L ')} L ${centerPts[centerPts.length - 1]} L ${centerPts
+    .slice(1, -1)
+    .reverse()
+    .join(' L ')} Z`;
+  const spinePath = `M ${fullerPts.join(' L ')}`;
+
+  // Gentle shadow offset copy of centerline
+  const shadowPath = `M ${centerPts
+    .map((pt) => {
+      const [px, py] = pt.split(' ').map(Number);
+      return `${(px + 2.4 * s).toFixed(2)} ${(py + 2.6 * s).toFixed(2)}`;
+    })
+    .join(' L ')}`;
+
+  // Hatch tick marks along dark bevel side for authentic intaglio print character
+  const hatchLines: Array<{ x1: number; y1: number; x2: number; y2: number }> = [];
+  for (let i = 3; i <= steps - 2; i += 2) {
+    const t = i / steps;
+    const p = quadPoint(t, curve, tipY, guardY);
+    const w = widthAt(t) * 0.85;
+    hatchLines.push({
+      x1: p.x + p.nx * 1.2 * s,
+      y1: p.y + p.ny * 1.2 * s,
+      x2: p.x + p.nx * w,
+      y2: p.y + p.ny * w + 3 * s,
+    });
+  }
+
+  return { lightSide, darkSide, spinePath, shadowPath, hatchLines };
+}
+
+/**
+ * 15th-century Venetian forged-steel Italian sword with slender gently curved blade,
+ * swept Renaissance quillons, wire-wrapped oxblood grip, and iron-gall sepia outlines.
  */
 export const BautaSwordSprite: React.FC<{
   x: number;
   y: number;
   scale?: number;
   rotationDeg?: number;
+  flipX?: boolean;
+  curveAmount?: number;
+  ornamentScale?: number;
   idPrefix: string;
-}> = ({ x, y, scale = 1, rotationDeg = 0, idPrefix }) => {
+}> = ({
+  x,
+  y,
+  scale = 1,
+  rotationDeg = 0,
+  flipX = false,
+  curveAmount = 0,
+  ornamentScale = 1,
+  idPrefix,
+}) => {
   const s = scale;
+  const hs = s * ornamentScale;
+  const { lightSide, darkSide, spinePath, shadowPath, hatchLines } = buildCurvedBladePaths(
+    s,
+    curveAmount
+  );
+
+  // Tangent angle at guard so hilt aligns naturally with curved blade entry
+  const guardTanDx = -2 * curveAmount * s;
+  const guardTanDy = 632 * s;
+  const guardAngleDeg =
+    Math.abs(curveAmount) > 1
+      ? (Math.atan2(guardTanDx, guardTanDy) * 180) / Math.PI * -0.55
+      : 0;
 
   return (
-    <g transform={`translate(${x}, ${y}) rotate(${rotationDeg})`}>
-      {/* Soft blade drop shadow */}
-      <line
-        x1="3"
-        y1={-390 * s}
-        x2="3"
-        y2={390 * s}
-        stroke="#140E08"
-        strokeWidth={14 * s}
-        opacity={0.22}
-        filter="blur(4px)"
-      />
-
-      {/* Double-Edged Rapier Blade */}
-      {/* Light bevel side */}
+    <g
+      transform={`translate(${x}, ${y}) rotate(${rotationDeg})${flipX ? ' scale(-1, 1)' : ''}`}
+    >
+      {/* Crisp engraved drop shadow (zero blur filter) */}
       <path
-        d={`M 0 ${-380 * s} L ${-7.5 * s} ${280 * s} L 0 ${280 * s} Z`}
-        fill="#FFFFFF"
-        stroke="#23272A"
-        strokeWidth="0.8"
-      />
-      {/* Shaded steel bevel side */}
-      <path
-        d={`M 0 ${-380 * s} L ${7.5 * s} ${280 * s} L 0 ${280 * s} Z`}
-        fill={`url(#${idPrefix}-steel-blade)`}
-        stroke="#23272A"
-        strokeWidth="0.8"
-      />
-      {/* Central Fuller Groove Line */}
-      <line
-        x1="0"
-        y1={-370 * s}
-        x2="0"
-        y2={275 * s}
-        stroke="#1E2224"
-        strokeWidth={1.8 * s}
-      />
-      <line
-        x1={-0.6 * s}
-        y1={-370 * s}
-        x2={-0.6 * s}
-        y2={275 * s}
-        stroke="#FFFFFF"
-        strokeWidth={0.8 * s}
-        opacity={0.8}
-      />
-
-      {/* Swept Hilt Crossguard (Quillons) */}
-      <path
-        d={`M ${-48 * s} ${275 * s} C ${-28 * s} ${286 * s} ${-12 * s} ${284 * s} 0 ${282 * s} C ${12 * s} ${284 * s} ${28 * s} ${286 * s} ${48 * s} ${275 * s} C ${36 * s} ${293 * s} ${14 * s} ${291 * s} 0 ${289 * s} C ${-14 * s} ${291 * s} ${-36 * s} ${293 * s} ${-48 * s} ${275 * s} Z`}
-        fill={`url(#${idPrefix}-steel-guard)`}
-        stroke="#1A1C1E"
-        strokeWidth="1.3"
-      />
-      {/* Quillon Finial Knobs */}
-      <circle cx={-48 * s} cy={275 * s} r={4.5 * s} fill={`url(#${idPrefix}-steel-pommel)`} stroke="#1A1C1E" strokeWidth="0.9" />
-      <circle cx={48 * s} cy={275 * s} r={4.5 * s} fill={`url(#${idPrefix}-steel-pommel)`} stroke="#1A1C1E" strokeWidth="0.9" />
-
-      {/* Swept Knuckle-Guard & Side-Ring Loop */}
-      <path
-        d={`M ${-16 * s} ${284 * s} C ${-38 * s} ${300 * s} ${-36 * s} ${338 * s} ${-8 * s} ${348 * s} L 0 ${348 * s}`}
+        d={shadowPath}
         fill="none"
-        stroke={`url(#${idPrefix}-steel-guard)`}
-        strokeWidth={4.2 * s}
+        stroke={INK_SEPIA}
+        strokeWidth={11 * s}
         strokeLinecap="round"
-      />
-      <path
-        d={`M ${-16 * s} ${284 * s} C ${-38 * s} ${300 * s} ${-36 * s} ${338 * s} ${-8 * s} ${348 * s} L 0 ${348 * s}`}
-        fill="none"
-        stroke="#1A1C1E"
-        strokeWidth={1.2}
+        opacity={0.14}
       />
 
-      {/* Wire-Wrapped Grip (Oxblood & Steel wire) */}
-      <rect
-        x={-5.5 * s}
-        y={288 * s}
-        width={11 * s}
-        height={58 * s}
-        rx={3 * s}
-        fill="#4A1216"
-        stroke="#180709"
-        strokeWidth="1.2"
+      {/* Slender Curved Italian Blade — lit steel bevel */}
+      <path
+        d={lightSide}
+        fill={`url(#${idPrefix}-steel-lit)`}
+        stroke={INK_SEPIA}
+        strokeWidth="1.65"
+        strokeLinejoin="round"
       />
-      {Array.from({ length: 8 }).map((_, i) => (
+      {/* Shaded verdigris-slate bevel */}
+      <path
+        d={darkSide}
+        fill={`url(#${idPrefix}-steel-blade)`}
+        stroke={INK_SEPIA}
+        strokeWidth="1.65"
+        strokeLinejoin="round"
+      />
+
+      {/* Subtle burin cross-hatching on shaded side */}
+      {hatchLines.map((h, i) => (
         <line
           key={i}
-          x1={-5 * s}
-          y1={(294 + i * 6.5) * s}
-          x2={5 * s}
-          y2={(291 + i * 6.5) * s}
-          stroke="#C5D0D6"
-          strokeWidth={1.4 * s}
+          x1={h.x1}
+          y1={h.y1}
+          x2={h.x2}
+          y2={h.y2}
+          stroke={INK_SEPIA}
+          strokeWidth={0.85}
+          opacity={0.48}
         />
       ))}
 
-      {/* Faceted Urn Pommel */}
-      <circle cx="0" cy={356 * s} r={9 * s} fill={`url(#${idPrefix}-steel-pommel)`} stroke="#1A1C1E" strokeWidth="1.3" />
-      <circle cx="0" cy={364 * s} r={3 * s} fill="#1A1C1E" />
-      <ellipse cx={-2 * s} cy={354 * s} rx={3 * s} ry={2 * s} fill="#FFFFFF" opacity={0.7} />
+      {/* Central ridge / fuller groove */}
+      <path
+        d={spinePath}
+        fill="none"
+        stroke={INK_SEPIA}
+        strokeWidth={1.55 * s}
+        strokeLinecap="round"
+      />
+
+      {/* Swept Hilt aligned gracefully with blade curve */}
+      <g transform={`translate(0, ${262 * s}) rotate(${guardAngleDeg})`}>
+        {/* Antique-gold & slate swept crossguard (quillons) */}
+        <path
+          d={`M ${-36 * hs} ${-4 * s} C ${-22 * hs} ${7 * s} ${-10 * hs} ${3 * s} 0 ${0} C ${10 * hs} ${3 * s} ${22 * hs} ${7 * s} ${36 * hs} ${-4 * s} C ${28 * hs} ${12 * s} ${12 * hs} ${11 * s} 0 ${8 * s} C ${-12 * hs} ${11 * s} ${-28 * hs} ${12 * s} ${-36 * hs} ${-4 * s} Z`}
+          fill={`url(#${idPrefix}-steel-guard)`}
+          stroke={INK_SEPIA}
+          strokeWidth="1.75"
+          strokeLinejoin="round"
+        />
+        {/* Antique-gold ecusson collar */}
+        <path
+          d={`M ${-8 * s} ${-2 * s} L 0 ${11 * s} L ${8 * s} ${-2 * s} Z`}
+          fill={`url(#${idPrefix}-gold-radial)`}
+          stroke={INK_SEPIA}
+          strokeWidth="1.1"
+        />
+
+        {/* Quillon knop finials */}
+        <circle
+          cx={-36 * hs}
+          cy={-4 * s}
+          r={4.2 * Math.max(hs, 0.72 * s)}
+          fill={`url(#${idPrefix}-steel-pommel)`}
+          stroke={INK_SEPIA}
+          strokeWidth="1.35"
+        />
+        <circle
+          cx={36 * hs}
+          cy={-4 * s}
+          r={4.2 * Math.max(hs, 0.72 * s)}
+          fill={`url(#${idPrefix}-steel-pommel)`}
+          stroke={INK_SEPIA}
+          strokeWidth="1.35"
+        />
+
+        {/* Graceful Italian knuckle-bow loop */}
+        <path
+          d={`M ${-11 * hs} ${6 * s} C ${-28 * hs} ${18 * s} ${-27 * hs} ${58 * s} ${-6 * hs} ${69 * s} L 0 ${69 * s}`}
+          fill="none"
+          stroke={INK_SEPIA}
+          strokeWidth={4.8 * Math.max(0.65 * s, hs * 0.78)}
+          strokeLinecap="round"
+        />
+        <path
+          d={`M ${-11 * hs} ${6 * s} C ${-28 * hs} ${18 * s} ${-27 * hs} ${58 * s} ${-6 * hs} ${69 * s} L 0 ${69 * s}`}
+          fill="none"
+          stroke={`url(#${idPrefix}-steel-guard)`}
+          strokeWidth={2.4 * Math.max(0.65 * s, hs * 0.78)}
+          strokeLinecap="round"
+        />
+
+        {/* Oxblood leather & antique-gold wire-wrapped grip */}
+        <rect
+          x={-5.8 * s}
+          y={8 * s}
+          width={11.6 * s}
+          height={60 * s}
+          rx={3 * s}
+          fill="#5B161B"
+          stroke={INK_SEPIA}
+          strokeWidth="1.7"
+        />
+        {Array.from({ length: 7 }).map((_, i) => (
+          <line
+            key={i}
+            x1={-5.2 * s}
+            y1={(14 + i * 7.5) * s}
+            x2={5.2 * s}
+            y2={(11 + i * 7.5) * s}
+            stroke="#D6BE82"
+            strokeWidth={1.3 * s}
+            opacity={0.85}
+          />
+        ))}
+
+        {/* Turned urn pommel & peen button */}
+        <circle
+          cx="0"
+          cy={78 * s}
+          r={9.5 * s}
+          fill={`url(#${idPrefix}-steel-pommel)`}
+          stroke={INK_SEPIA}
+          strokeWidth="1.8"
+        />
+        <ellipse
+          cx={-2.2 * s}
+          cy={75.5 * s}
+          rx={3 * s}
+          ry={2 * s}
+          fill="#EFE7D3"
+          opacity={0.72}
+        />
+        <circle cx="0" cy={89 * s} r={3.2 * s} fill={`url(#${idPrefix}-gold-radial)`} stroke={INK_SEPIA} strokeWidth="1.1" />
+      </g>
     </g>
   );
 };
 
 /**
- * High-resolution carved walnut Renaissance baton sprouting fresh laurel shoots (BautaWandRelic).
- * Faithfully matches the Ace of Wands and Page, Knight, Queen of Wands.
+ * 15th-century Venetian carved & turned walnut baton sprouting muted olive & antique-gold laurel shoots.
+ * Harmonizes directly with the Bauta Ace of Wands silhouette (tapered shaft, turned collars, urn cap, spindle base).
  */
 export const BautaWandSprite: React.FC<{
   x: number;
   y: number;
   scale?: number;
   rotationDeg?: number;
+  flipX?: boolean;
+  ornamentScale?: number;
   idPrefix: string;
-}> = ({ x, y, scale = 1, rotationDeg = 0, idPrefix }) => {
+}> = ({ x, y, scale = 1, rotationDeg = 0, flipX = false, ornamentScale = 1, idPrefix }) => {
   const s = scale;
+  const fs = s * ornamentScale;
+  const showFullSprigs = ornamentScale >= 0.48;
+
+  // Tapered turned walnut profile (broader upper bell, graceful slender lower waist, slight flare at base)
+  const shaftPath = [
+    `M ${-11.5 * s} ${-336 * s}`,
+    `C ${-13.5 * s} ${-260 * s} ${-11 * s} ${-160 * s} ${-8.5 * s} ${-40 * s}`,
+    `C ${-6.8 * s} ${70 * s} ${-6.2 * s} ${190 * s} ${-7.8 * s} ${280 * s}`,
+    `C ${-9 * s} ${312 * s} ${-8.2 * s} ${328 * s} ${-6.5 * s} ${334 * s}`,
+    `L ${6.5 * s} ${334 * s}`,
+    `C ${8.2 * s} ${328 * s} ${9 * s} ${312 * s} ${7.8 * s} ${280 * s}`,
+    `C ${6.2 * s} ${190 * s} ${6.8 * s} ${70 * s} ${8.5 * s} ${-40 * s}`,
+    `C ${11 * s} ${-160 * s} ${13.5 * s} ${-260 * s} ${11.5 * s} ${-336 * s}`,
+    'Z',
+  ].join(' ');
 
   return (
-    <g transform={`translate(${x}, ${y}) rotate(${rotationDeg})`}>
-      {/* Drop shadow */}
-      <line
-        x1="3"
-        y1={-390 * s}
-        x2="3"
-        y2={390 * s}
-        stroke="#140E08"
-        strokeWidth={14 * s}
-        opacity={0.22}
-        filter="blur(4px)"
+    <g transform={`translate(${x}, ${y}) rotate(${rotationDeg})${flipX ? ' scale(-1, 1)' : ''}`}>
+      {/* Crisp engraved offset shadow (no blur filter) */}
+      <path
+        d={shaftPath}
+        transform={`translate(${2.6 * s}, ${2.8 * s})`}
+        fill={INK_SEPIA}
+        opacity={0.18}
       />
 
-      {/* Carved Turned Walnut Baton Shaft */}
-      <rect
-        x={-8.5 * s}
-        y={-370 * s}
-        width={17 * s}
-        height={740 * s}
-        rx={4 * s}
-        fill={`url(#${idPrefix}-wand-wood)`}
-        stroke="#281608"
-        strokeWidth="1.4"
-      />
-
-      {/* Walnut wood grain intaglio hatching */}
-      {Array.from({ length: 14 }).map((_, i) => {
-        const wy = (-330 + i * 50) * s;
+      {/* Restrained laurel / olive shoots tucked behind shaft */}
+      {[-248, -124, 0, 124, 240].map((ly, i) => {
+        const dir = i % 2 === 0 ? 1 : -1;
+        const reach = showFullSprigs ? 1 : 0.72;
         return (
-          <g key={i}>
-            <line
-              x1={-7 * s}
-              y1={wy}
-              x2={7 * s}
-              y2={wy + 2 * s}
-              stroke="#2B1607"
-              strokeWidth={1.1 * s}
-              opacity={0.75}
+          <g key={`shoot-${i}`} transform={`translate(${dir * 7.5 * s}, ${ly * s})`}>
+            {/* Slender curved twig */}
+            <path
+              d={`M 0 0 C ${dir * 16 * fs * reach} ${-9 * fs} ${dir * 29 * fs * reach} ${-15 * fs} ${dir * 42 * fs * reach} ${-20 * fs}`}
+              fill="none"
+              stroke={INK_SEPIA}
+              strokeWidth={Math.max(1.2, 1.8 * s)}
+              strokeLinecap="round"
             />
-            <line
-              x1={-3 * s}
-              y1={wy - 18 * s}
-              x2={-3 * s}
-              y2={wy + 18 * s}
-              stroke="#8B5E34"
-              strokeWidth={1.2 * s}
-              opacity={0.65}
+            {/* Antique-gold laurel leaf (fuller teardrop silhouette legible at ~84px) */}
+            <path
+              d={`M ${dir * 16 * fs * reach} ${-8 * fs} Q ${dir * 31 * fs * reach} ${-30 * fs} ${dir * 52 * fs * reach} ${-26 * fs} Q ${dir * 35 * fs * reach} ${-10 * fs} ${dir * 16 * fs * reach} ${-8 * fs} Z`}
+              fill={`url(#${idPrefix}-gold-leaf)`}
+              stroke={INK_SEPIA}
+              strokeWidth="1.2"
+              strokeLinejoin="round"
+            />
+            {/* Muted olive companion leaf (only on fuller ranks for airy ~80px silhouettes) */}
+            {showFullSprigs && (
+              <path
+                d={`M ${dir * 26 * fs} ${-13 * fs} Q ${dir * 45 * fs} ${0 * fs} ${dir * 60 * fs} ${-14 * fs} Q ${dir * 44 * fs} ${-25 * fs} ${dir * 26 * fs} ${-13 * fs} Z`}
+                fill={`url(#${idPrefix}-olive-leaf)`}
+                stroke={INK_SEPIA}
+                strokeWidth="1.1"
+                strokeLinejoin="round"
+              />
+            )}
+            {/* Subtle oxblood/gold berry bud */}
+            <circle
+              cx={dir * 21 * fs * reach}
+              cy={-19 * fs}
+              r={Math.max(1.9, 2.7 * fs)}
+              fill={i % 2 === 0 ? '#D8B76D' : '#7C1F25'}
+              stroke={INK_SEPIA}
+              strokeWidth="0.9"
             />
           </g>
         );
       })}
 
-      {/* Turned Gilded Bronze Finial Caps at ends and node collars */}
-      <circle cx="0" cy={-372 * s} r={12 * s} fill={`url(#${idPrefix}-gold-radial)`} stroke="#2B2114" strokeWidth="1.3" />
-      <circle cx="0" cy={-372 * s} r={6 * s} fill="#FFEAA8" />
-      <circle cx="0" cy={372 * s} r={12 * s} fill={`url(#${idPrefix}-gold-radial)`} stroke="#2B2114" strokeWidth="1.3" />
-      <circle cx="0" cy={372 * s} r={6 * s} fill="#FFEAA8" />
+      {/* Carved tapered walnut shaft */}
+      <path
+        d={shaftPath}
+        fill={`url(#${idPrefix}-wand-wood)`}
+        stroke={INK_SEPIA}
+        strokeWidth="2.1"
+        strokeLinejoin="round"
+      />
 
-      {/* Node collars along shaft */}
-      {[-240, -120, 0, 120, 240].map((ny, i) => (
-        <rect
-          key={i}
-          x={-10.5 * s}
-          y={(ny - 4) * s}
-          width={21 * s}
-          height={8 * s}
-          rx={2 * s}
-          fill={`url(#${idPrefix}-gold-radial)`}
-          stroke="#2B2114"
-          strokeWidth="1.0"
-        />
+      {/* Organic intaglio wood-grain curves & carved acanthus flourish near upper bell */}
+      <path
+        d={`M ${-4 * s} ${-318 * s} C ${-6 * s} ${-240 * s} ${-2.5 * s} ${-140 * s} ${-2 * s} ${-20 * s} C ${-1.5 * s} ${100 * s} ${-3 * s} ${220 * s} ${-2 * s} ${312 * s}`}
+        fill="none"
+        stroke="#221409"
+        strokeWidth="1.05"
+        opacity={0.72}
+      />
+      <path
+        d={`M ${3 * s} ${-314 * s} C ${5 * s} ${-240 * s} ${2.2 * s} ${-130 * s} ${2.6 * s} ${10 * s} C ${2 * s} ${130 * s} ${3.2 * s} ${230 * s} ${2.8 * s} ${308 * s}`}
+        fill="none"
+        stroke="#9A7248"
+        strokeWidth="0.95"
+        opacity={0.55}
+      />
+      {/* Carved Renaissance C-scroll flourish on upper baton bell */}
+      <path
+        d={`M 0 ${-310 * s} C ${-7 * s} ${-296 * s} ${7 * s} ${-278 * s} 0 ${-262 * s} C ${-6 * s} ${-246 * s} ${6 * s} ${-230 * s} 0 ${-212 * s}`}
+        fill="none"
+        stroke={INK_SEPIA}
+        strokeWidth="1.0"
+        opacity={0.68}
+      />
+      {Array.from({ length: 12 }).map((_, i) => {
+        const wy = (-285 + i * 52) * s;
+        const hw = (wy < -60 * s ? 8.5 : 5.5) * s;
+        return (
+          <line
+            key={`grain-${i}`}
+            x1={-hw}
+            y1={wy}
+            x2={hw}
+            y2={wy + 1.8 * s}
+            stroke={INK_SEPIA}
+            strokeWidth="0.95"
+            opacity={0.48}
+          />
+        );
+      })}
+
+      {/* Sculpted turned waist rings & antique-gold inlay collars */}
+      {[
+        { y: -332, w: 15 },
+        { y: -200, w: 12.5 },
+        { y: -44, w: 11.2 },
+        { y: 126, w: 10 },
+        { y: 278, w: 10.6 },
+        { y: 328, w: 9.8 },
+      ].map((c, i) => (
+        <g key={`collar-${i}`} transform={`translate(0, ${c.y * s})`}>
+          <ellipse
+            cx="0"
+            cy="0"
+            rx={c.w * s}
+            ry={4.2 * s}
+            fill={`url(#${idPrefix}-gold-radial)`}
+            stroke={INK_SEPIA}
+            strokeWidth="1.45"
+          />
+          <ellipse
+            cx="0"
+            cy={-1.2 * s}
+            rx={c.w * 0.72 * s}
+            ry={1.5 * s}
+            fill="#F1DEAA"
+            opacity={0.55}
+          />
+        </g>
       ))}
 
-      {/* Sprouting Fresh Laurel / Olive Shoots and Leaves */}
-      {[-280, -160, -40, 80, 200].map((ly, i) => {
-        const isRight = i % 2 === 0;
-        const dir = isRight ? 1 : -1;
-        return (
-          <g key={i} transform={`translate(${dir * 8 * s}, ${ly * s})`}>
-            {/* Curved shoot stem */}
-            <path
-              d={`M 0 0 C ${dir * 18 * s} ${-8 * s} ${dir * 32 * s} ${-14 * s} ${dir * 46 * s} ${-18 * s}`}
-              fill="none"
-              stroke="#2A3D1E"
-              strokeWidth={1.6 * s}
-            />
-            {/* Leaf 1 (golden laurel) */}
-            <path
-              d={`M ${dir * 24 * s} ${-10 * s} Q ${dir * 38 * s} ${-28 * s} ${dir * 54 * s} ${-26 * s} Q ${dir * 40 * s} ${-14 * s} ${dir * 24 * s} ${-10 * s} Z`}
-              fill={`url(#${idPrefix}-gold-leaf)`}
-              stroke="#2B2114"
-              strokeWidth="0.8"
-            />
-            {/* Leaf 2 (verdant olive) */}
-            <path
-              d={`M ${dir * 36 * s} ${-15 * s} Q ${dir * 52 * s} ${-6 * s} ${dir * 66 * s} ${-18 * s} Q ${dir * 50 * s} ${-24 * s} ${dir * 36 * s} ${-15 * s} Z`}
-              fill={`url(#${idPrefix}-olive-leaf)`}
-              stroke="#202D15"
-              strokeWidth="0.8"
-            />
-            {/* Small golden berry */}
-            <circle cx={dir * 28 * s} cy={-20 * s} r={2.8 * s} fill="#FFE28A" stroke="#4A340C" strokeWidth="0.7" />
-          </g>
-        );
-      })}
+      {/* Upper turned domed cap / acorn finial (matches Ace of Wands head) */}
+      <path
+        d={`M ${-14 * s} ${-336 * s} C ${-15 * s} ${-356 * s} ${-9 * s} ${-368 * s} 0 ${-372 * s} C ${9 * s} ${-368 * s} ${15 * s} ${-356 * s} ${14 * s} ${-336 * s} Z`}
+        fill={`url(#${idPrefix}-wand-wood)`}
+        stroke={INK_SEPIA}
+        strokeWidth="2.0"
+        strokeLinejoin="round"
+      />
+      <ellipse
+        cx="0"
+        cy={-336 * s}
+        rx={15 * s}
+        ry={4.8 * s}
+        fill={`url(#${idPrefix}-gold-radial)`}
+        stroke={INK_SEPIA}
+        strokeWidth="1.5"
+      />
+      <circle
+        cx="0"
+        cy={-372 * s}
+        r={3.5 * s}
+        fill={`url(#${idPrefix}-gold-radial)`}
+        stroke={INK_SEPIA}
+        strokeWidth="1.1"
+      />
+
+      {/* Lower turned wooden spindle finial (matches Ace of Wands foot) */}
+      <path
+        d={`M ${-9 * s} ${334 * s} L ${-5 * s} ${350 * s} Q 0 ${372 * s} 0 ${372 * s} Q 0 ${372 * s} ${5 * s} ${350 * s} L ${9 * s} ${334 * s} Z`}
+        fill={`url(#${idPrefix}-wand-wood)`}
+        stroke={INK_SEPIA}
+        strokeWidth="1.8"
+        strokeLinejoin="round"
+      />
+      <ellipse
+        cx="0"
+        cy={346 * s}
+        rx={7.2 * s}
+        ry={2.8 * s}
+        fill={`url(#${idPrefix}-gold-radial)`}
+        stroke={INK_SEPIA}
+        strokeWidth="1.0"
+      />
     </g>
   );
 };
 
 /**
- * Classical Venetian Renaissance connecting scrollwork, ribbons, and foliate tendrils
- * calibrated per suit and count.
+ * Restrained 15th-century Venetian Renaissance heraldic ties, ribbons, and scrollwork.
+ * Zero modern blur filters; strictly aged iron-gall sepia, oxblood, verdigris, and antique gold.
  */
 const VenetianBackgroundScrollwork: React.FC<{
   suit: BautaPipSuit;
@@ -473,149 +816,243 @@ const VenetianBackgroundScrollwork: React.FC<{
 }> = ({ suit, rank, idPrefix }) => {
   return (
     <g className="pointer-events-none select-none">
-      {/* Soft warm vellum intaglio background plate with whisper-quiet double hairline frame */}
+      {/* Subtle engraved inner margin hairline (Venetian tarocchi woodblock register) */}
       <rect
-        x="62"
-        y="60"
-        width="724"
-        height="1144"
+        x="66"
+        y="64"
+        width="716"
+        height="1136"
+        fill="none"
+        stroke={INK_SEPIA_SOFT}
+        strokeWidth="1.1"
+        opacity={0.32}
+      />
+      <rect
+        x="73"
+        y="71"
+        width="702"
+        height="1122"
         fill="none"
         stroke="#8B6C30"
-        strokeWidth="0.8"
-        strokeDasharray="4 4"
-        opacity={0.35}
+        strokeWidth="0.75"
+        strokeDasharray="6 5"
+        opacity={0.34}
       />
 
-      {/* Specialized classical Tarocchi motifs */}
+      {/* Two of Pentacles — iconic Venetian S-curve oxblood ribbon winding between coins */}
       {suit === 'Pentacles' && rank === 2 && (
-        /* The iconic Venetian S-curve heraldic ribbon winding between the two gold coins */
         <g>
-          {/* Ribbon shadow */}
+          {/* Crisp offset shadow */}
           <path
-            d="M 424 380 C 650 490 650 636 424 636 C 198 636 198 780 424 890"
+            d="M 424 386 C 652 496 652 636 424 636 C 196 636 196 776 424 886"
+            transform="translate(4, 5)"
             fill="none"
-            stroke="#140E08"
-            strokeWidth="38"
-            opacity={0.25}
-            filter="blur(5px)"
+            stroke={INK_SEPIA}
+            strokeWidth="36"
+            strokeLinecap="round"
+            opacity={0.18}
+          />
+          {/* Sepia outer border */}
+          <path
+            d="M 424 386 C 652 496 652 636 424 636 C 196 636 196 776 424 886"
+            fill="none"
+            stroke={INK_SEPIA}
+            strokeWidth="36"
+            strokeLinecap="round"
           />
           {/* Oxblood silk folded ribbon */}
           <path
-            d="M 424 380 C 650 490 650 636 424 636 C 198 636 198 780 424 890"
+            d="M 424 386 C 652 496 652 636 424 636 C 196 636 196 776 424 886"
             fill="none"
             stroke={`url(#${idPrefix}-oxblood-ribbon)`}
-            strokeWidth="32"
+            strokeWidth="31"
             strokeLinecap="round"
           />
-          {/* Fresco-gold hairline border on ribbon */}
+          {/* Antique-gold woven border & verdigris pinstripe */}
           <path
-            d="M 424 380 C 650 490 650 636 424 636 C 198 636 198 780 424 890"
+            d="M 424 386 C 652 496 652 636 424 636 C 196 636 196 776 424 886"
             fill="none"
             stroke={`url(#${idPrefix}-gold-radial)`}
-            strokeWidth="2.4"
+            strokeWidth="2.8"
           />
-          {/* Verdigris inner pinstripe */}
           <path
-            d="M 424 380 C 650 490 650 636 424 636 C 198 636 198 780 424 890"
+            d="M 424 386 C 652 496 652 636 424 636 C 196 636 196 776 424 886"
             fill="none"
-            stroke="#2B4C44"
+            stroke="#2D554B"
             strokeWidth="1.2"
           />
-          {/* Renaissance swallowtail folded banner ends */}
+          {/* Split-notch Venetian swallowtail banner ends */}
           <path
-            d="M 424 380 L 370 330 L 350 355 L 424 380 Z"
-            fill="#5A1218"
-            stroke="#2B2114"
-            strokeWidth="1.2"
+            d="M 424 386 C 392 356 364 334 332 320 L 348 344 L 320 356 C 356 368 390 378 424 386 Z"
+            fill="#62161C"
+            stroke={INK_SEPIA}
+            strokeWidth="1.8"
+            strokeLinejoin="round"
           />
           <path
-            d="M 424 890 L 478 940 L 498 915 L 424 890 Z"
-            fill="#5A1218"
-            stroke="#2B2114"
-            strokeWidth="1.2"
+            d="M 424 886 C 456 916 484 938 516 952 L 500 928 L 528 916 C 492 904 458 894 424 886 Z"
+            fill="#62161C"
+            stroke={INK_SEPIA}
+            strokeWidth="1.8"
+            strokeLinejoin="round"
           />
         </g>
       )}
 
+      {/* Even Pentacles (4, 6, 8, 10) — restrained vertical candelabra line & central rosette */}
       {suit === 'Pentacles' && (rank === 4 || rank === 6 || rank === 8 || rank === 10) && (
-        /* Central vertical Renaissance candelabra vine and central rosette */
-        <g opacity={0.65}>
-          <line x1="424" y1="240" x2="424" y2="1030" stroke="#7A602B" strokeWidth="1.4" strokeDasharray="6 4" />
-          <circle cx="424" cy="636" r="14" fill={`url(#${idPrefix}-gold-radial)`} stroke="#2B2114" strokeWidth="1.2" />
-          <circle cx="424" cy="636" r="5" fill="#FFEBB2" />
-          {/* Acanthus scrolls curling toward medallions */}
+        <g opacity={0.62}>
+          <line
+            x1="424"
+            y1="226"
+            x2="424"
+            y2="1046"
+            stroke={INK_SEPIA_SOFT}
+            strokeWidth="1.3"
+            strokeDasharray="6 5"
+          />
           <path
-            d="M 424 636 C 360 636 340 560 300 560 M 424 636 C 488 636 508 560 548 560"
+            d="M 424 636 C 362 636 336 558 298 558 M 424 636 C 486 636 512 558 550 558"
             fill="none"
-            stroke="#5A6D47"
+            stroke="#50633E"
             strokeWidth="1.5"
           />
           <path
-            d="M 424 636 C 360 636 340 712 300 712 M 424 636 C 488 636 508 712 548 712"
+            d="M 424 636 C 362 636 336 714 298 714 M 424 636 C 486 636 512 714 550 714"
             fill="none"
-            stroke="#5A6D47"
+            stroke="#50633E"
             strokeWidth="1.5"
           />
-        </g>
-      )}
-
-      {suit === 'Cups' && (
-        /* Verona marble console base line and festoon garlands */
-        <g opacity={0.55}>
-          {rank === 2 && (
-            <path
-              d="M 290 636 Q 424 720 558 636"
-              fill="none"
-              stroke="#5A171B"
-              strokeWidth="2.4"
-            />
-          )}
-          {/* Subtle architectural horizontal guide lines */}
-          <line x1="160" y1="636" x2="688" y2="636" stroke="#8A6E35" strokeWidth="0.8" strokeDasharray="3 5" />
-        </g>
-      )}
-
-      {suit === 'Swords' && (rank === 2 || rank === 3) && (
-        /* Central crossed intersection knot with gilded laurel wreath */
-        <g transform="translate(424, 636)">
-          <circle r="46" fill="none" stroke={`url(#${idPrefix}-gold-radial)`} strokeWidth="5.5" />
-          <circle r="46" fill="none" stroke="#2B2114" strokeWidth="1.2" />
-          {/* Oxblood silk bow knot */}
-          <ellipse cx="0" cy="0" rx="14" ry="10" fill="#6A161D" stroke="#2B2114" strokeWidth="1.2" />
-          <path
-            d="M -12 0 C -28 -14 -42 6 -12 0 M 12 0 C 28 -14 42 6 12 0"
-            fill="#801C24"
-            stroke="#2B2114"
-            strokeWidth="1.2"
+          <circle
+            cx="424"
+            cy="636"
+            r="13"
+            fill={`url(#${idPrefix}-gold-radial)`}
+            stroke={INK_SEPIA}
+            strokeWidth="1.6"
           />
+          <circle cx="424" cy="636" r="4.5" fill="#761C22" stroke={INK_SEPIA} strokeWidth="0.9" />
         </g>
       )}
 
-      {suit === 'Wands' && (rank === 4) && (
-        /* Pergola floral canopy festoon across the 4 pergola pillars */
-        <g>
+      {/* Two of Cups — vertical symmetrical Venetian olive-and-oxblood knot linking upper & lower chalices */}
+      {suit === 'Cups' && rank === 2 && (
+        <g opacity={0.9}>
           <path
-            d="M 265 280 Q 424 230 583 280"
+            d="M 424 470 C 362 522 486 584 424 636 C 362 688 486 750 424 802"
             fill="none"
-            stroke="#3B4F2A"
-            strokeWidth="4"
+            stroke={INK_SEPIA}
+            strokeWidth="6.2"
+            strokeLinecap="round"
           />
           <path
-            d="M 265 280 Q 424 230 583 280"
+            d="M 424 470 C 362 522 486 584 424 636 C 362 688 486 750 424 802"
             fill="none"
-            stroke={`url(#${idPrefix}-gold-radial)`}
+            stroke="#781D23"
+            strokeWidth="3.6"
+            strokeLinecap="round"
+          />
+          <path
+            d="M 424 470 C 486 522 362 584 424 636 C 486 688 362 750 424 802"
+            fill="none"
+            stroke={INK_SEPIA}
+            strokeWidth="5.2"
+            strokeLinecap="round"
+          />
+          <path
+            d="M 424 470 C 486 522 362 584 424 636 C 486 688 362 750 424 802"
+            fill="none"
+            stroke="#3D6B5F"
+            strokeWidth="2.9"
+            strokeLinecap="round"
+          />
+          {/* Central gilded rosette clasp */}
+          <circle
+            cx="424"
+            cy="636"
+            r="21"
+            fill={`url(#${idPrefix}-gold-radial)`}
+            stroke={INK_SEPIA}
             strokeWidth="2.2"
           />
-          {/* Pomegranate and laurel fruits */}
-          {[-120, -60, 0, 60, 120].map((ox, i) => (
+          <circle cx="424" cy="636" r="8.5" fill="#781D23" stroke={INK_SEPIA} strokeWidth="1.4" />
+        </g>
+      )}
+
+      {/* Two & Three of Swords — Renaissance laurel wreath & oxblood silk knot inside curved almond */}
+      {suit === 'Swords' && (rank === 2 || rank === 3) && (
+        <g transform="translate(424, 636)">
+          <circle r="68" fill="none" stroke={INK_SEPIA} strokeWidth="9.5" opacity={0.85} />
+          <circle r="68" fill="none" stroke={`url(#${idPrefix}-gold-radial)`} strokeWidth="5.6" />
+          {/* Laurel leaf sprigs around the wreath */}
+          {Array.from({ length: 16 }).map((_, i) => (
+            <g key={i} transform={`rotate(${i * 22.5})`}>
+              <path
+                d="M 0 -68 Q -9 -76 -4 -84 Q 2 -78 0 -68 Z"
+                fill={`url(#${idPrefix}-olive-leaf)`}
+                stroke={INK_SEPIA}
+                strokeWidth="1.05"
+              />
+              <path
+                d="M 0 -68 Q 9 -76 4 -84 Q -2 -78 0 -68 Z"
+                fill={`url(#${idPrefix}-gold-leaf)`}
+                stroke={INK_SEPIA}
+                strokeWidth="0.95"
+              />
+            </g>
+          ))}
+          {/* Oxblood silk bow */}
+          <path
+            d="M -14 0 C -40 -24 -54 12 -14 2 M 14 0 C 40 -24 54 12 14 2"
+            fill="#781C22"
+            stroke={INK_SEPIA}
+            strokeWidth="1.8"
+            strokeLinejoin="round"
+          />
+          <ellipse
+            cx="0"
+            cy="0"
+            rx="15"
+            ry="11"
+            fill="#601419"
+            stroke={INK_SEPIA}
+            strokeWidth="1.8"
+          />
+        </g>
+      )}
+
+      {/* Four of Wands — Venetian pergola festoon anchored cleanly to the upper gold baton collars */}
+      {suit === 'Wands' && rank === 4 && (
+        <g>
+          <path
+            d="M 224 324 Q 424 252 624 324"
+            fill="none"
+            stroke={INK_SEPIA}
+            strokeWidth="9.5"
+            strokeLinecap="round"
+          />
+          <path
+            d="M 224 324 Q 424 252 624 324"
+            fill="none"
+            stroke="#445A32"
+            strokeWidth="5.8"
+            strokeLinecap="round"
+          />
+          <path
+            d="M 224 324 Q 424 252 624 324"
+            fill="none"
+            stroke={`url(#${idPrefix}-gold-radial)`}
+            strokeWidth="2.0"
+          />
+          {[-140, -70, 0, 70, 140].map((ox, i) => (
             <circle
               key={i}
               cx={424 + ox}
-              cy={255 + Math.abs(ox) * 0.15}
-              r="6.5"
-              fill="#821C24"
-              stroke="#2B2114"
-              strokeWidth="1.0"
+              cy={289 + Math.abs(ox) * 0.16}
+              r={i === 2 ? 10 : 7.5}
+              fill={i % 2 === 0 ? '#781C22' : '#D5B56E'}
+              stroke={INK_SEPIA}
+              strokeWidth="1.6"
             />
           ))}
         </g>
@@ -626,7 +1063,7 @@ const VenetianBackgroundScrollwork: React.FC<{
 
 /**
  * Standalone high-fidelity SVG canvas rendering the 36 Bauta Minor pip cards.
- * Sits inside the identical 848×1264 Priestess coordinate system.
+ * Sits inside the identical 848×1264 coordinate system as the illustrated Bauta plates.
  */
 export const BautaPipComposition: React.FC<BautaPipPlateProps> = ({ card }) => {
   const uid = useId().replace(/:/g, '');
@@ -640,99 +1077,117 @@ export const BautaPipComposition: React.FC<BautaPipPlateProps> = ({ card }) => {
       xmlns="http://www.w3.org/2000/svg"
     >
       <defs>
-        {/* Fresco-gold gradients */}
-        <radialGradient id={`${idPrefix}-gold-radial`} cx="40%" cy="35%" r="65%">
-          <stop offset="0%" stopColor="#FFF2D1" />
-          <stop offset="35%" stopColor="#E2C278" />
-          <stop offset="75%" stopColor="#B68E42" />
-          <stop offset="100%" stopColor="#7A561C" />
+        {/* Warm laid-paper horizontal chain line pattern */}
+        <pattern
+          id={`${idPrefix}-laid-paper`}
+          width="64"
+          height="14"
+          patternUnits="userSpaceOnUse"
+        >
+          <line x1="0" y1="6" x2="64" y2="6" stroke="#C7B28A" strokeWidth="0.6" opacity="0.26" />
+          <line x1="0" y1="13" x2="64" y2="13" stroke="#BBA478" strokeWidth="0.5" opacity="0.18" />
+          <line x1="32" y1="0" x2="32" y2="14" stroke="#BFA97E" strokeWidth="0.45" opacity="0.16" />
+        </pattern>
+
+        {/* Muted antique gold leaf gradients */}
+        <radialGradient id={`${idPrefix}-gold-radial`} cx="38%" cy="34%" r="68%">
+          <stop offset="0%" stopColor="#F4E3B0" />
+          <stop offset="38%" stopColor="#D6B56A" />
+          <stop offset="76%" stopColor="#A9823A" />
+          <stop offset="100%" stopColor="#6D4E1D" />
         </radialGradient>
-        <radialGradient id={`${idPrefix}-gold-dark`} cx="50%" cy="50%" r="55%">
-          <stop offset="0%" stopColor="#D4B065" />
-          <stop offset="65%" stopColor="#9C7730" />
-          <stop offset="100%" stopColor="#5E4315" />
+        <radialGradient id={`${idPrefix}-gold-dark`} cx="50%" cy="50%" r="58%">
+          <stop offset="0%" stopColor="#C8A55C" />
+          <stop offset="68%" stopColor="#926E2D" />
+          <stop offset="100%" stopColor="#563D17" />
         </radialGradient>
         <linearGradient id={`${idPrefix}-gold-leaf`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#FFF4D2" />
-          <stop offset="60%" stopColor="#DDBB6F" />
-          <stop offset="100%" stopColor="#967027" />
+          <stop offset="0%" stopColor="#F1DFA8" />
+          <stop offset="58%" stopColor="#CFA95D" />
+          <stop offset="100%" stopColor="#896626" />
         </linearGradient>
 
-        {/* Verdigris bronze gradients */}
-        <radialGradient id={`${idPrefix}-verdigris-body`} cx="38%" cy="32%" r="68%">
-          <stop offset="0%" stopColor="#7AB3A3" />
-          <stop offset="42%" stopColor="#43776B" />
-          <stop offset="82%" stopColor="#254B41" />
-          <stop offset="100%" stopColor="#142C25" />
+        {/* Venetian verdigris slate gradients */}
+        <radialGradient id={`${idPrefix}-verdigris-body`} cx="36%" cy="30%" r="70%">
+          <stop offset="0%" stopColor="#77A396" />
+          <stop offset="44%" stopColor="#416F63" />
+          <stop offset="82%" stopColor="#25473E" />
+          <stop offset="100%" stopColor="#162D27" />
         </radialGradient>
         <linearGradient id={`${idPrefix}-verdigris-base`} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stopColor="#1C3830" />
-          <stop offset="30%" stopColor="#4C8072" />
-          <stop offset="70%" stopColor="#356155" />
-          <stop offset="100%" stopColor="#152B24" />
+          <stop offset="0%" stopColor="#1D3730" />
+          <stop offset="30%" stopColor="#4D7C6F" />
+          <stop offset="70%" stopColor="#325B50" />
+          <stop offset="100%" stopColor="#162B25" />
         </linearGradient>
         <linearGradient id={`${idPrefix}-verdigris-light`} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stopColor="#2C5247" />
-          <stop offset="45%" stopColor="#6DA495" />
-          <stop offset="100%" stopColor="#203E35" />
+          <stop offset="0%" stopColor="#2C4F45" />
+          <stop offset="45%" stopColor="#6B988B" />
+          <stop offset="100%" stopColor="#1E3B33" />
         </linearGradient>
         <linearGradient id={`${idPrefix}-verdigris-dark`} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stopColor="#11231D" />
-          <stop offset="50%" stopColor="#25463C" />
-          <stop offset="100%" stopColor="#0E1A16" />
+          <stop offset="0%" stopColor="#12221D" />
+          <stop offset="50%" stopColor="#24443B" />
+          <stop offset="100%" stopColor="#0E1915" />
         </linearGradient>
 
-        {/* Forged steel rapier gradients */}
+        {/* Aged forged steel / verdigris-slate blade gradients */}
+        <linearGradient id={`${idPrefix}-steel-lit`} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#EFE8D7" />
+          <stop offset="65%" stopColor="#D4CFC1" />
+          <stop offset="100%" stopColor="#B8B7AE" />
+        </linearGradient>
         <linearGradient id={`${idPrefix}-steel-blade`} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stopColor="#BAC5CA" />
-          <stop offset="50%" stopColor="#87959B" />
-          <stop offset="100%" stopColor="#4C575C" />
+          <stop offset="0%" stopColor="#A5B4B6" />
+          <stop offset="52%" stopColor="#6E8285" />
+          <stop offset="100%" stopColor="#415154" />
         </linearGradient>
         <linearGradient id={`${idPrefix}-steel-guard`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#D5DEE2" />
-          <stop offset="50%" stopColor="#7A8990" />
-          <stop offset="100%" stopColor="#3E484C" />
+          <stop offset="0%" stopColor="#CCD4D3" />
+          <stop offset="50%" stopColor="#728386" />
+          <stop offset="100%" stopColor="#3B4749" />
         </linearGradient>
         <radialGradient id={`${idPrefix}-steel-pommel`} cx="35%" cy="35%" r="65%">
-          <stop offset="0%" stopColor="#FFFFFF" />
-          <stop offset="40%" stopColor="#AAB7BD" />
-          <stop offset="85%" stopColor="#536066" />
-          <stop offset="100%" stopColor="#222B2F" />
+          <stop offset="0%" stopColor="#EAE3D3" />
+          <stop offset="42%" stopColor="#9EABAE" />
+          <stop offset="86%" stopColor="#526064" />
+          <stop offset="100%" stopColor="#273133" />
         </radialGradient>
 
-        {/* Walnut wood baton gradient */}
+        {/* Turned walnut baton & muted olive leaf gradients */}
         <linearGradient id={`${idPrefix}-wand-wood`} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stopColor="#3B220F" />
-          <stop offset="35%" stopColor="#7E522B" />
-          <stop offset="70%" stopColor="#5C3717" />
-          <stop offset="100%" stopColor="#2B1607" />
+          <stop offset="0%" stopColor="#39210E" />
+          <stop offset="32%" stopColor="#83572F" />
+          <stop offset="68%" stopColor="#5A371A" />
+          <stop offset="100%" stopColor="#281508" />
         </linearGradient>
         <linearGradient id={`${idPrefix}-olive-leaf`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#829C64" />
-          <stop offset="60%" stopColor="#4D6633" />
-          <stop offset="100%" stopColor="#29391A" />
+          <stop offset="0%" stopColor="#7D9160" />
+          <stop offset="58%" stopColor="#4B6033" />
+          <stop offset="100%" stopColor="#2B391C" />
         </linearGradient>
 
-        {/* Oxblood ribbon gradient */}
+        {/* Venetian oxblood crimson silk ribbon */}
         <linearGradient id={`${idPrefix}-oxblood-ribbon`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#8A1E26" />
-          <stop offset="50%" stopColor="#5E1318" />
-          <stop offset="100%" stopColor="#3C0A0E" />
+          <stop offset="0%" stopColor="#852026" />
+          <stop offset="50%" stopColor="#5C1419" />
+          <stop offset="100%" stopColor="#3A0B0E" />
         </linearGradient>
+
+        {/* Warm antique parchment vignette */}
+        <radialGradient id={`${idPrefix}-vignette`} cx="50%" cy="50%" r="58%">
+          <stop offset="62%" stopColor="#F3E8CE" stopOpacity="0" />
+          <stop offset="92%" stopColor="#D9C59F" stopOpacity="0.46" />
+          <stop offset="100%" stopColor="#C1AA80" stopOpacity="0.68" />
+        </radialGradient>
       </defs>
 
-      {/* Aged Vellum / Rag Paper Stock Field */}
-      <rect x="50" y="48" width="748" height="1168" fill="#F6EEDB" />
-
-      {/* Subtle Intaglio Vignette Shading */}
-      <radialGradient id={`${idPrefix}-vignette`} cx="50%" cy="50%" r="55%">
-        <stop offset="65%" stopColor="#F6EEDB" stopOpacity="0" />
-        <stop offset="95%" stopColor="#E0D2B4" stopOpacity="0.45" />
-        <stop offset="100%" stopColor="#CBB892" stopOpacity="0.65" />
-      </radialGradient>
+      {/* Warm laid-parchment ground */}
+      <rect x="50" y="48" width="748" height="1168" fill="#F3E8CE" />
+      <rect x="50" y="48" width="748" height="1168" fill={`url(#${idPrefix}-laid-paper)`} />
       <rect x="50" y="48" width="748" height="1168" fill={`url(#${idPrefix}-vignette)`} />
 
-      {/* Connecting Scrollwork & Ribbons */}
+      {/* Connecting Venetian scrollwork, ribbons, and laurel ties */}
       <VenetianBackgroundScrollwork suit={card.suit} rank={card.rank} idPrefix={idPrefix} />
 
       {/* Symmetrically composed suit relic sprites */}
@@ -768,11 +1223,13 @@ export const BautaPipComposition: React.FC<BautaPipPlateProps> = ({ card }) => {
               y={coord.y}
               scale={coord.scale ?? 1}
               rotationDeg={coord.rotationDeg ?? 0}
+              flipX={coord.flipX ?? false}
+              curveAmount={coord.curveAmount ?? 0}
+              ornamentScale={coord.ornamentScale ?? 1}
               idPrefix={idPrefix}
             />
           );
         }
-        // Wands
         return (
           <BautaWandSprite
             key={key}
@@ -780,10 +1237,35 @@ export const BautaPipComposition: React.FC<BautaPipPlateProps> = ({ card }) => {
             y={coord.y}
             scale={coord.scale ?? 1}
             rotationDeg={coord.rotationDeg ?? 0}
+            flipX={coord.flipX ?? false}
+            ornamentScale={coord.ornamentScale ?? 1}
             idPrefix={idPrefix}
           />
         );
       })}
+
+      {/* Foreground oxblood silk & gilded clasp tying crossed Wands (2 & 3) */}
+      {card.suit === 'Wands' && (card.rank === 2 || card.rank === 3) && (
+        <g transform="translate(424, 636)" className="pointer-events-none select-none">
+          <path
+            d="M -18 0 C -58 -32 -66 22 -18 8 M 18 0 C 58 -32 66 22 18 8"
+            fill="#781C22"
+            stroke={INK_SEPIA}
+            strokeWidth="2.2"
+            strokeLinejoin="round"
+          />
+          <ellipse
+            cx="0"
+            cy="0"
+            rx="20"
+            ry="13"
+            fill={`url(#${idPrefix}-gold-radial)`}
+            stroke={INK_SEPIA}
+            strokeWidth="2.2"
+          />
+          <circle cx="0" cy="0" r="6" fill="#781C22" stroke={INK_SEPIA} strokeWidth="1.3" />
+        </g>
+      )}
     </svg>
   );
 };
