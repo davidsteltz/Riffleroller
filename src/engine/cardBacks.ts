@@ -27,6 +27,8 @@ export type CardBackId =
   | 'ben-day'
   | 'quiet-hours'
   | 'audubon'
+  | 'amenhotep'
+  | 'urnes'
   | 'spanish'
   | 'azulejo'
   | 'courtyard'
@@ -192,6 +194,26 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
     tier: 'Signature Edition',
     subtitle: '180° symmetrical naturalist copperplate & watercolor: trumpeter swans, magnolia blossoms, cattails, sparrows & fanned plumage on laid parchment',
     swatchHex: '#3B563D',
+  },
+  amenhotep: {
+    id: 'amenhotep',
+    label: 'Scarab & Lotus',
+    shortName: 'Amenhotep',
+    deckOrigin: 'amenhotep',
+    originLabel: buildOriginLabel('amenhotep', 'Signature Edition'),
+    tier: 'Signature Edition',
+    subtitle: '180° symmetrical Egyptian cloisonné & gilded relief: blue lotus bouquets, winged lapis scarabs, papyrus reeds & turquoise rosette on warm limestone',
+    swatchHex: '#265363',
+  },
+  urnes: {
+    id: 'urnes',
+    label: 'Stag & Serpent',
+    shortName: 'Urnes',
+    deckOrigin: 'urnes',
+    originLabel: buildOriginLabel('urnes', 'Signature Edition'),
+    tier: 'Signature Edition',
+    subtitle: '180° symmetrical Norse Urnes-style woodcarving & riveted ironwork: leaping bone stags, interlaced serpents, ravens & central knotwork ring on smoked timber',
+    swatchHex: '#2B231D',
   },
 
   // --- Baraja 48: House Edition & Alternate Plates ---
@@ -432,6 +454,8 @@ export const CARD_BACK_LIST: CardBackConfig[] = [
   CARD_BACKS['ben-day'],
   CARD_BACKS['quiet-hours'],
   CARD_BACKS.audubon,
+  CARD_BACKS.amenhotep,
+  CARD_BACKS.urnes,
 
   // Baraja 48: House Edition, Alternate Plates, Signature Editions
   CARD_BACKS.spanish,
@@ -471,6 +495,8 @@ export const PREVIEW_EDITION_CARD_BACK_ORDER: ReadonlyArray<CardBackId> = [
   'ben-day',
   'quiet-hours',
   'audubon',
+  'amenhotep',
+  'urnes',
   // Baraja 48
   'la-tigra',
   'mizan',
@@ -518,6 +544,8 @@ export const DECK_DEFAULT_CARD_BACKS: Record<DeckType, CardBackId> = {
   'ben-day': 'ben-day',
   'quiet-hours': 'quiet-hours',
   audubon: 'audubon',
+  amenhotep: 'amenhotep',
+  urnes: 'urnes',
   spanish: 'spanish',
   tarot: 'tarot',
   thoth: 'thoth',

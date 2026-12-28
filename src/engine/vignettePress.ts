@@ -209,6 +209,8 @@ const DECK_JOKER_NAMES: Record<DeckType, { grand: string; harlequin: string }> =
   'ben-day': { grand: 'The Winged Sentinel', harlequin: 'The Halftone Courier' },
   'quiet-hours': { grand: 'The Lantern Keeper', harlequin: 'The Night Vine' },
   audubon: { grand: 'The Marsh Naturalist', harlequin: 'The Plumage Keeper' },
+  amenhotep: { grand: 'The Scarab Carver', harlequin: 'Keeper of the Nilometer' },
+  urnes: { grand: 'The Timber Wright', harlequin: 'The Iron Riveter' },
   euchre: { grand: 'The Borrowed Bell', harlequin: 'Beneath the Plumwood' },
   spanish: { grand: 'Seventh Gate', harlequin: 'Lantern in the Alley' },
   tarot: { grand: 'Unlisted Trump', harlequin: 'Fallen Stars' },
@@ -291,6 +293,14 @@ const DECK_JOKER_INTRUSIONS: Record<DeckType, { grand: string; harlequin: string
   audubon: {
     grand: 'A trumpeter swan lifts off slate marsh water, scattering pale water droplets across hand-ruled chart lines.',
     harlequin: 'A sparrow alights on a pine cone bough as fanned wild plumage settles softly beside a blooming white magnolia.',
+  },
+  amenhotep: {
+    grand: 'A winged lapis scarab clicks shut inside its gold cloisonné setting as desert dust settles along the papyrus border.',
+    harlequin: 'Blue lotus stems sway in carved limestone relief while faience glaze catches the low lantern beam.',
+  },
+  urnes: {
+    grand: 'A leaping bone stag parts interlaced stave-church serpents while smoked pine creaks once beneath iron straps.',
+    harlequin: 'A carved raven folds its wings inside a riveted knotwork corner as forge ash cools on the bench.',
   },
   euchre: {
     grand: 'The borrowed bell answers a stroke the mantel clock never struck.',
@@ -416,6 +426,8 @@ function pickBroadsideTitle(
     'ben-day': ['Magenta & Cyan Columns', 'The Winged Hexagram', 'Stairs in Halftone'],
     'quiet-hours': ['Lantern After Closing', 'Navy Vines & Starlight', 'The Amber Bud'],
     audubon: ['Swans on Marsh Water', 'White Magnolia & Pine', 'Sparrows on the Chart'],
+    amenhotep: ['Lapis Scarabs in Flight', 'Blue Lotus on Limestone', 'Cloisonné at Noon'],
+    urnes: ['Stags in the Knotwork', 'Ravens on Smoked Pine', 'Riveted Iron Corner'],
     euchre: ['The Uncounted Trick', 'Plumwood After Twelve', 'A Second Glass'],
     spanish: ['Chalk on the Arch', 'Between Two Gates', 'Lantern Before Bell'],
     tarot: ['An Uncharted Latitude', 'Below the Astral Line', 'The Plate Turned Late'],

@@ -80,6 +80,8 @@ const DECK_FELT_ECHO: Record<DeckType, { label: string; glow: string }> = {
   'ben-day': { label: 'Ben-Day · Standard 52 · Magenta & Cyan Halftone', glow: 'radial-gradient(ellipse at 50% 48%, rgba(182, 59, 108, 0.22) 0%, transparent 72%)' },
   'quiet-hours': { label: 'Quiet Hours · Standard 52 · Midnight Navy & Amber', glow: 'radial-gradient(ellipse at 50% 48%, rgba(24, 40, 59, 0.28) 0%, transparent 72%)' },
   audubon: { label: 'Audubon · Standard 52 · Marsh Moss & Laid Parchment', glow: 'radial-gradient(ellipse at 50% 48%, rgba(59, 86, 61, 0.24) 0%, transparent 72%)' },
+  amenhotep: { label: 'Amenhotep · Standard 52 · Faience Turquoise & Limestone', glow: 'radial-gradient(ellipse at 50% 48%, rgba(38, 83, 99, 0.26) 0%, transparent 72%)' },
+  urnes: { label: 'Urnes · Standard 52 · Smoked Timber & Forged Iron', glow: 'radial-gradient(ellipse at 50% 48%, rgba(112, 102, 92, 0.22) 0%, transparent 72%)' },
   euchre: { label: 'Victorian · Euchre 24 · Plum', glow: 'radial-gradient(ellipse at 50% 48%, rgba(92, 34, 80, 0.26) 0%, transparent 72%)' },
   spanish: { label: 'Spanish · Baraja 48 · Crimson', glow: 'radial-gradient(ellipse at 50% 48%, rgba(126, 28, 38, 0.24) 0%, transparent 72%)' },
   tarot: { label: 'Arcadian · Tarot 78 · Astral Indigo', glow: 'radial-gradient(ellipse at 50% 48%, rgba(26, 52, 114, 0.28) 0%, transparent 72%)' },

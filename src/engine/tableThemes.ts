@@ -182,6 +182,8 @@ export const DECK_DEFAULT_THEMES: Record<DeckType, TableThemeId> = {
   'ben-day': 'smoked',
   'quiet-hours': 'midnight',
   audubon: 'emerald',
+  amenhotep: 'cognac',
+  urnes: 'smoked',
   spanish: 'leather',
   tarot: 'midnight',
   thoth: 'smoked',

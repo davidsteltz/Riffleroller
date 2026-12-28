@@ -1,4 +1,4 @@
-export type DeckType = 'standard' | 'adirondack' | 'thousand-islands' | 'tarija' | 'la-tigra' | 'mizan' | 'edo' | 'venetia' | 'providence' | 'cimarron' | 'masorah' | 'observatory-52' | 'grimm' | 'wonderland' | 'encore' | 'wilder' | 'ben-day' | 'quiet-hours' | 'audubon' | 'spanish' | 'tarot' | 'thoth' | 'euchre';
+export type DeckType = 'standard' | 'adirondack' | 'thousand-islands' | 'tarija' | 'la-tigra' | 'mizan' | 'edo' | 'venetia' | 'providence' | 'cimarron' | 'masorah' | 'observatory-52' | 'grimm' | 'wonderland' | 'encore' | 'wilder' | 'ben-day' | 'quiet-hours' | 'audubon' | 'amenhotep' | 'urnes' | 'spanish' | 'tarot' | 'thoth' | 'euchre';
 
 export const IN_DEVELOPMENT_DECK_IDS: ReadonlySet<DeckType> = new Set<DeckType>([
   'la-tigra',
@@ -14,6 +14,8 @@ export const IN_DEVELOPMENT_DECK_IDS: ReadonlySet<DeckType> = new Set<DeckType>(
   'ben-day',
   'quiet-hours',
   'audubon',
+  'amenhotep',
+  'urnes',
 ]);
 
 export function isInDevelopmentDeck(deckType: DeckType): boolean {
@@ -229,7 +231,7 @@ export interface DeckDefinition {
   editionTier: DeckEditionTier;
   cardCount: number;
   subtitle: string;
-  backStyle: 'filigree' | 'adirondack' | 'thousand-islands' | 'tarija' | 'la-tigra' | 'mizan' | 'edo' | 'venetia' | 'providence' | 'cimarron' | 'masorah' | 'observatory-52' | 'grimm' | 'wonderland' | 'encore' | 'wilder' | 'ben-day' | 'quiet-hours' | 'audubon' | 'tarot' | 'thoth' | 'spanish' | 'euchre';
+  backStyle: 'filigree' | 'adirondack' | 'thousand-islands' | 'tarija' | 'la-tigra' | 'mizan' | 'edo' | 'venetia' | 'providence' | 'cimarron' | 'masorah' | 'observatory-52' | 'grimm' | 'wonderland' | 'encore' | 'wilder' | 'ben-day' | 'quiet-hours' | 'audubon' | 'amenhotep' | 'urnes' | 'tarot' | 'thoth' | 'spanish' | 'euchre';
   supportsReversal: boolean;
 }
 
@@ -399,6 +401,36 @@ export const DECK_DEFINITIONS: DeckDefinition[] = [
     cardCount: 52,
     subtitle: 'Hand-tinted copperplate trumpeter swans, magnolia blossoms & marshland fauna',
     backStyle: 'audubon',
+    supportsReversal: false,
+  },
+  {
+    id: 'amenhotep',
+    slug: 'amenhotep',
+    label: 'Amenhotep',
+    originName: 'Amenhotep',
+    formatSubtitle: 'Standard 52',
+    contextSubtitle: 'Amenhotep · Standard 52',
+    fullLabel: 'Amenhotep · Standard 52',
+    ariaLabel: 'Amenhotep — Standard 52',
+    editionTier: 'Signature Edition',
+    cardCount: 52,
+    subtitle: 'Gilded cloisonné blue lotus, winged lapis scarabs & papyrus-limestone relief',
+    backStyle: 'amenhotep',
+    supportsReversal: false,
+  },
+  {
+    id: 'urnes',
+    slug: 'urnes',
+    label: 'Urnes',
+    originName: 'Urnes',
+    formatSubtitle: 'Standard 52',
+    contextSubtitle: 'Urnes · Standard 52',
+    fullLabel: 'Urnes · Standard 52',
+    ariaLabel: 'Urnes — Standard 52',
+    editionTier: 'Signature Edition',
+    cardCount: 52,
+    subtitle: 'Carved bone stags, stave-church serpents, ravens & riveted iron knotwork',
+    backStyle: 'urnes',
     supportsReversal: false,
   },
 
@@ -1220,6 +1252,46 @@ export function createDeck(deckType: DeckType, jokerCount = 0): PlayingCard[] {
         cards.push({
           id: `aud-${suit.name.toLowerCase()}-${rank.short.toLowerCase()}`,
           deckType: 'audubon',
+          name: `${rank.label} of ${suit.name}`,
+          shortRank: rank.short,
+          suit: suit.name,
+          suitSymbol: suit.symbol,
+          colorTone: isRedSuit ? 'crimson' : 'dark',
+          numericValue: rank.value,
+        });
+      }
+    }
+    return withJokers(cards);
+  }
+
+  if (deckType === 'amenhotep') {
+    const cards: PlayingCard[] = [];
+    for (const suit of STANDARD_SUITS) {
+      const isRedSuit = suit.name === 'Hearts' || suit.name === 'Diamonds';
+      for (const rank of STANDARD_RANKS) {
+        cards.push({
+          id: `amn-${suit.name.toLowerCase()}-${rank.short.toLowerCase()}`,
+          deckType: 'amenhotep',
+          name: `${rank.label} of ${suit.name}`,
+          shortRank: rank.short,
+          suit: suit.name,
+          suitSymbol: suit.symbol,
+          colorTone: isRedSuit ? 'crimson' : 'dark',
+          numericValue: rank.value,
+        });
+      }
+    }
+    return withJokers(cards);
+  }
+
+  if (deckType === 'urnes') {
+    const cards: PlayingCard[] = [];
+    for (const suit of STANDARD_SUITS) {
+      const isRedSuit = suit.name === 'Hearts' || suit.name === 'Diamonds';
+      for (const rank of STANDARD_RANKS) {
+        cards.push({
+          id: `urn-${suit.name.toLowerCase()}-${rank.short.toLowerCase()}`,
+          deckType: 'urnes',
           name: `${rank.label} of ${suit.name}`,
           shortRank: rank.short,
           suit: suit.name,

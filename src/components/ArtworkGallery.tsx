@@ -444,6 +444,20 @@ const ALL_BACK_SPECIMENS: Array<{
     subtitle: formatBackSpecimenSubtitle('audubon', '180° symmetrical naturalist copperplate & watercolor: trumpeter swans, magnolia blossoms & marshland fauna'),
     note: 'Balanced 180-degree rotationally symmetrical naturalist plate etched and tinted on laid cream parchment with fine survey grid lines: twin trumpeter swans mirrored across quiet marsh water, cattails, ferns, golden grasses, sparrows perched on pine-cone boughs, fanned wild-turkey corner plumage, compass stars, and a luminous central white magnolia blossom.',
   },
+  {
+    deckType: 'amenhotep',
+    backId: 'amenhotep',
+    title: 'Scarab & Lotus',
+    subtitle: formatBackSpecimenSubtitle('amenhotep', '180° symmetrical Egyptian cloisonné & gilded relief: blue lotus, winged lapis scarabs & turquoise rosette'),
+    note: 'Balanced 180-degree rotationally symmetrical temple-inlay plate set on warm papyrus-tinted limestone: twin bound blue-lotus bouquets, carved papyrus reeds, sun-burst corners, winged lapis-lazuli scarabs, dark ebony diamond framing with turquoise and carnelian cloisonné borders, and a spoked turquoise rosette at center.',
+  },
+  {
+    deckType: 'urnes',
+    backId: 'urnes',
+    title: 'Stag & Serpent',
+    subtitle: formatBackSpecimenSubtitle('urnes', '180° symmetrical Norse Urnes-style woodcarving & riveted iron: leaping bone stags, serpents & ravens'),
+    note: 'Balanced 180-degree rotationally symmetrical stave-church plate carved in pale ash bone and forged iron over smoked dark timber: leaping stags entwined with slender looping serpents, perched ravens, botanical vine curls, riveted iron strapwork corners, and a central interlaced bone-and-iron knotwork ring.',
+  },
 ];
 
 const BACK_SPECIMENS = ALL_BACK_SPECIMENS.filter(
@@ -460,6 +474,8 @@ const IN_DEVELOPMENT_TEASER_BACK_ORDER: ReadonlyArray<CardBackId> = [
   'ben-day',
   'quiet-hours',
   'audubon',
+  'amenhotep',
+  'urnes',
   // Baraja 48: Signature Editions
   'la-tigra',
   'mizan',

@@ -187,6 +187,24 @@ export const DECK_LORE_META: Record<
       Diamonds: 'Sparrow Song & Chart Lines',
     },
   },
+  amenhotep: {
+    cycleTitle: 'Amenhotep · Scarab & Lotus',
+    suitSubtitles: {
+      Spades: 'Lapis Scarab & Night Sky',
+      Hearts: 'Carnelian & Sun-Burst Seal',
+      Clubs: 'Blue Lotus & Papyrus Reed',
+      Diamonds: 'Faience Turquoise & Gold',
+    },
+  },
+  urnes: {
+    cycleTitle: 'Urnes · Stag & Serpent',
+    suitSubtitles: {
+      Spades: 'Forged Iron & Raven Wing',
+      Hearts: 'Ash Bone & Leaping Stag',
+      Clubs: 'Stave Timber & Leaf Vine',
+      Diamonds: 'Interlaced Knotwork Ring',
+    },
+  },
   euchre: {
     cycleTitle: 'The Stolen Hour',
     suitSubtitles: {
@@ -272,6 +290,10 @@ export const BACK_LORE: Record<DeckType, string> = {
     'Turn the midnight plate halfway round: curling gilt vines, slate blossoms, and tiny pinprick stars gather quietly around a warm glowing lantern bud set against deep navy.',
   audubon:
     'Turn the naturalist plate halfway round: twin trumpeter swans glide across ruled marsh water while sparrows, pine cones, cattails, and fanned corner plumage answer one another around a blooming white magnolia on laid cream parchment.',
+  amenhotep:
+    'Turn the temple-inlay plate halfway round: twin bound blue-lotus bouquets, sun-burst corners, and winged lapis scarabs set in antique gold revolve smoothly around a cloisonné turquoise rosette framed in ebony and carnelian.',
+  urnes:
+    'Turn the stave-carved plate halfway round: pale bone stags leap above looping serpents and perched ravens across smoked timber while riveted iron borders answer one another around an interlaced knotwork ring.',
   spanish: 'A mason hid a narrow road in the crimson tiles. Walk it barefoot at dusk.',
   tarot: 'The heavens as charted from the bottom of an unmapped well.',
   thoth: 'Two mirrored sun-dials locked along one axis; turn it half a circle and noon answers noon.',

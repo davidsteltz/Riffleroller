@@ -65,6 +65,8 @@ export const WILDER_CARD_BACK = wilderCardBack;
 export const BEN_DAY_CARD_BACK = '/assets/aistudio/Card_Back_3f9d7ce4.jpg';
 export const QUIET_HOURS_CARD_BACK = '/assets/aistudio/Quiet_Hours_Card_Back_1ddfe1d0.jpeg';
 export const AUDUBON_CARD_BACK = '/assets/aistudio/Card_Back_049f5b66.png';
+export const AMENHOTEP_CARD_BACK = '/assets/aistudio/Card_Back_7d9abb05.png';
+export const URNES_CARD_BACK = '/assets/aistudio/Card_Back_ed555527.png';
 export const MIZAN_CARD_BACK = '/assets/aistudio/Card_Back_33b3448b.png';
 export const SPANISH_CARD_BACK = spanishCardBack;
 export const PASTORAL_CARD_BACK = pastoralCardBack;
@@ -294,6 +296,24 @@ export const CARD_BACK_ART_META: Record<CardBackId, CardBackArtMeta> = {
     medallionSurface: 'paper',
     medallionSizeClass: 'h-[7.8%]',
   },
+  amenhotep: {
+    src: AMENHOTEP_CARD_BACK,
+    bgClass: 'bg-[#E9DFC8]',
+    scaleClass: 'scale-100',
+    thumbScaleClass: 'scale-100',
+    fallbackClass: 'from-[#265363] to-[#18272C]',
+    medallionBacking: '#203E47',
+    medallionSizeClass: 'h-[7.2%]',
+  },
+  urnes: {
+    src: URNES_CARD_BACK,
+    bgClass: 'bg-[#1D1611]',
+    scaleClass: 'scale-[1.035]',
+    thumbScaleClass: 'scale-[1.035]',
+    fallbackClass: 'from-[#2B231D] to-[#120E0B]',
+    medallionBacking: '#1D1611',
+    medallionSizeClass: 'h-[7.2%]',
+  },
   spanish: {
     src: SPANISH_CARD_BACK,
     bgClass: 'bg-[#F6EFE0]',
@@ -432,6 +452,8 @@ const CARD_BACK_THUMB_SRC: Partial<Record<CardBackId, string>> = {
   'ben-day': BEN_DAY_CARD_BACK,
   'quiet-hours': QUIET_HOURS_CARD_BACK,
   audubon: AUDUBON_CARD_BACK,
+  amenhotep: AMENHOTEP_CARD_BACK,
+  urnes: URNES_CARD_BACK,
   mizan: MIZAN_CARD_BACK,
 };
 

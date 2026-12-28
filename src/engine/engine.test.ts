@@ -382,6 +382,8 @@ test('tableThemes exposes 6 material-balanced surfaces and authentic default dec
     'ben-day': 'smoked',
     'quiet-hours': 'midnight',
     audubon: 'emerald',
+    amenhotep: 'cognac',
+    urnes: 'smoked',
     spanish: 'leather',
     tarot: 'midnight',
     thoth: 'smoked',
@@ -1070,7 +1072,7 @@ test('Deck persona roster enforces canonical names, ASCII slugs, Hebrew & Arabic
   const { DECK_DEFINITIONS, getDeckBySlug, getDeckDefinition } = await import('./decks');
   const { CARD_BACK_LIST } = await import('./cardBacks');
 
-  assert.equal(DECK_DEFINITIONS.length, 23);
+  assert.equal(DECK_DEFINITIONS.length, 25);
 
   const expectedRoster: Record<string, { label: string; slug: string; originName: string; formatSubtitle: string; editionTier: string }> = {
     standard: { label: 'Lyon', slug: 'lyon', originName: 'French', formatSubtitle: 'Standard 52', editionTier: 'House Edition' },
@@ -1087,6 +1089,8 @@ test('Deck persona roster enforces canonical names, ASCII slugs, Hebrew & Arabic
     'ben-day': { label: 'Ben-Day', slug: 'ben-day', originName: 'Ben-Day', formatSubtitle: 'Standard 52', editionTier: 'Signature Edition' },
     'quiet-hours': { label: 'Quiet Hours', slug: 'quiet-hours', originName: 'Quiet Hours', formatSubtitle: 'Standard 52', editionTier: 'Signature Edition' },
     audubon: { label: 'Audubon', slug: 'audubon', originName: 'Audubon', formatSubtitle: 'Standard 52', editionTier: 'Signature Edition' },
+    amenhotep: { label: 'Amenhotep', slug: 'amenhotep', originName: 'Amenhotep', formatSubtitle: 'Standard 52', editionTier: 'Signature Edition' },
+    urnes: { label: 'Urnes', slug: 'urnes', originName: 'Urnes', formatSubtitle: 'Standard 52', editionTier: 'Signature Edition' },
     tarija: { label: 'Chapaco', slug: 'chapaco', originName: 'Tarija', formatSubtitle: 'Baraja 48', editionTier: 'Signature Edition' },
     'la-tigra': { label: 'Catracho', slug: 'catracho', originName: 'La Tigra', formatSubtitle: 'Baraja 48', editionTier: 'Signature Edition' },
     mizan: { label: 'Mīzān', slug: 'mizan', originName: 'Abbasid Baghdad', formatSubtitle: 'Baraja 48', editionTier: 'Signature Edition' },
@@ -1098,7 +1102,7 @@ test('Deck persona roster enforces canonical names, ASCII slugs, Hebrew & Arabic
     thoth: { label: 'Ferriss', slug: 'ferriss', originName: 'Meridian', formatSubtitle: 'Tarot 78', editionTier: 'Signature Edition' },
   };
 
-  assert.equal(Object.keys(expectedRoster).length, 23);
+  assert.equal(Object.keys(expectedRoster).length, 25);
 
   const slugs = new Set<string>();
   for (const def of DECK_DEFINITIONS) {
@@ -1114,7 +1118,7 @@ test('Deck persona roster enforces canonical names, ASCII slugs, Hebrew & Arabic
     assert.equal(getDeckBySlug(def.slug)?.id, def.id);
     assert.equal(getDeckBySlug(def.id)?.id, def.id);
   }
-  assert.equal(slugs.size, 23);
+  assert.equal(slugs.size, 25);
 
   // Hebrew typography & discoverability guarantees for דוד (Masorah)
   const masorah = getDeckDefinition('masorah');
@@ -1189,7 +1193,7 @@ test('Tarot 78 decks share aligned world-and-tradition subtitles and grounded pr
   }
 });
 
-test('Ben-Day, Quiet Hours, and Audubon join the dev shelf cleanly as Standard 52 preview backs', async () => {
+test('Ben-Day, Quiet Hours, Audubon, Amenhotep, and Urnes join the dev shelf cleanly as Standard 52 preview backs', async () => {
   const { createDeck, isInDevelopmentDeck, PUBLIC_DECK_DEFINITIONS } = await import('./decks');
   const {
     DECK_DEFAULT_CARD_BACKS,
@@ -1203,6 +1207,8 @@ test('Ben-Day, Quiet Hours, and Audubon join the dev shelf cleanly as Standard 5
     ['ben-day', 'bnd-'],
     ['quiet-hours', 'qhr-'],
     ['audubon', 'aud-'],
+    ['amenhotep', 'amn-'],
+    ['urnes', 'urn-'],
   ] as const) {
     assert.equal(isInDevelopmentDeck(id), true);
     assert.equal(PUBLIC_DECK_DEFINITIONS.some((d) => d.id === id), false);

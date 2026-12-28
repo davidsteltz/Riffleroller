@@ -425,6 +425,8 @@ export const CardBackArt: React.FC<CardBackProps> = ({
   const isMizanBack = effectiveBackId === 'mizan';
   const isWilderBack = effectiveBackId === 'wilder';
   const isAudubonBack = effectiveBackId === 'audubon';
+  const isAmenhotepBack = effectiveBackId === 'amenhotep';
+  const isUrnesBack = effectiveBackId === 'urnes';
 
   return (
     <div
@@ -434,31 +436,35 @@ export const CardBackArt: React.FC<CardBackProps> = ({
           ? 'border-[#1E1A15]/95'
           : isEncoreBack
             ? 'border-[#1B172B]/95'
-            : isVenetiaBack
-              ? 'border-[#DFCEB0]/92'
-              : isProvidenceBack
-                ? 'border-[#EEE4CB]/92'
-                : isCimarronBack
-                  ? 'border-[#F1EAD7]/92'
-                  : isMasorahBack
-                    ? 'border-[#F2E5C3]/92'
-                    : isObservatory52Back
-                      ? 'border-[#F9EACB]/92'
-                      : isGrimmBack
-                        ? 'border-[#F6F0DA]/92'
-                        : isWonderlandBack
-                          ? 'border-[#F5EED8]/92'
-                          : isBenDayBack
-                            ? 'border-[#F2EBD9]/95'
-                            : isQuietHoursBack
-                              ? 'border-[#F6F1E4]/95'
-                              : isMizanBack
-                                ? 'border-[#EFE6D2]/94'
-                                : isAudubonBack
-                                  ? 'border-[#F2EAD6]/95'
-                                  : isLaTigraBack
-                                    ? 'border-[#F6F0DF]/92'
-                                    : 'border-[#EDE4CF]/88'
+            : isUrnesBack
+              ? 'border-[#3A322B]/95'
+              : isVenetiaBack
+                ? 'border-[#DFCEB0]/92'
+                : isProvidenceBack
+                  ? 'border-[#EEE4CB]/92'
+                  : isCimarronBack
+                    ? 'border-[#F1EAD7]/92'
+                    : isMasorahBack
+                      ? 'border-[#F2E5C3]/92'
+                      : isObservatory52Back
+                        ? 'border-[#F9EACB]/92'
+                        : isGrimmBack
+                          ? 'border-[#F6F0DA]/92'
+                          : isWonderlandBack
+                            ? 'border-[#F5EED8]/92'
+                            : isBenDayBack
+                              ? 'border-[#F2EBD9]/95'
+                              : isQuietHoursBack
+                                ? 'border-[#F6F1E4]/95'
+                                : isMizanBack
+                                  ? 'border-[#EFE6D2]/94'
+                                  : isAudubonBack
+                                    ? 'border-[#F2EAD6]/95'
+                                    : isAmenhotepBack
+                                      ? 'border-[#E6DAC0]/95'
+                                      : isLaTigraBack
+                                        ? 'border-[#F6F0DF]/92'
+                                        : 'border-[#EDE4CF]/88'
       } ${meta.bgClass} shadow-[0_1.5px_0_rgba(18,13,8,0.52),0_8px_22px_rgba(0,0,0,0.48)] ${className}`}
     >
       {offlineBlocked ? (
@@ -486,8 +492,8 @@ export const CardBackArt: React.FC<CardBackProps> = ({
         </div>
       )}
 
-      {/* Centered RR impression (omitted on backs carrying integrated seals or floral/aniconic centers) */}
-      {!offlineBlocked && !isBenDayBack && !isQuietHoursBack && !isMizanBack && !isWilderBack && !isAudubonBack && !isEdoBack && !isProvidenceBack && (
+      {/* Centered RR impression (omitted on backs carrying integrated seals or sculpted/floral centers) */}
+      {!offlineBlocked && !isBenDayBack && !isQuietHoursBack && !isMizanBack && !isWilderBack && !isAudubonBack && !isAmenhotepBack && !isUrnesBack && !isEdoBack && !isProvidenceBack && (
         <div
           className={`pointer-events-none absolute inset-0 flex items-center justify-center ${
             isMonochromeBack
@@ -558,7 +564,9 @@ export const CardBackArt: React.FC<CardBackProps> = ({
             ? 'ring-[#B89452]/18'
             : isEncoreBack
               ? 'ring-[#E2C282]/16'
-              : 'ring-[#FFFFFF]/28'
+              : isUrnesBack
+                ? 'ring-[#B7B0A4]/16'
+                : 'ring-[#FFFFFF]/28'
         }`}
       />
     </div>
@@ -2271,6 +2279,48 @@ const DECK_JOKER_PLATES: Record<DeckType, Record<'grand' | 'harlequin', JokerPla
       imgClass:
         'h-full w-full object-cover scale-[1.07] [clip-path:inset(1.8%_2%_1.8%_2%_round_3px)] select-none pointer-events-none',
       deckSubtitle: 'THE PLUMAGE KEEPER · PLACEHOLDER',
+    },
+  },
+  amenhotep: {
+    grand: {
+      src: jokerGrandArt,
+      ink: '#265363',
+      borderColor: 'rgba(176,138,68,0.56)',
+      flourishStroke: '#265363',
+      bgColor: '#E9DFC8',
+      imgClass: 'h-full w-full object-contain scale-[1.02] mix-blend-multiply select-none pointer-events-none',
+      deckSubtitle: 'THE SCARAB CARVER · PLACEHOLDER',
+    },
+    harlequin: {
+      src: jokerHarlequinArt,
+      ink: '#1A3442',
+      borderColor: 'rgba(38,83,99,0.58)',
+      flourishStroke: '#B08A44',
+      bgColor: '#16242B',
+      imgClass:
+        'h-full w-full object-cover scale-[1.07] [clip-path:inset(1.8%_2%_1.8%_2%_round_3px)] select-none pointer-events-none',
+      deckSubtitle: 'KEEPER OF THE NILOMETER · PLACEHOLDER',
+    },
+  },
+  urnes: {
+    grand: {
+      src: jokerGrandArt,
+      ink: '#3B2F26',
+      borderColor: 'rgba(140,136,128,0.52)',
+      flourishStroke: '#3B2F26',
+      bgColor: '#ECE4D5',
+      imgClass: 'h-full w-full object-contain scale-[1.02] mix-blend-multiply select-none pointer-events-none',
+      deckSubtitle: 'THE TIMBER WRIGHT · PLACEHOLDER',
+    },
+    harlequin: {
+      src: jokerHarlequinArt,
+      ink: '#2B231D',
+      borderColor: 'rgba(116,112,106,0.58)',
+      flourishStroke: '#9E9688',
+      bgColor: '#1D1611',
+      imgClass:
+        'h-full w-full object-cover scale-[1.07] [clip-path:inset(1.8%_2%_1.8%_2%_round_3px)] select-none pointer-events-none',
+      deckSubtitle: 'THE IRON RIVETER · PLACEHOLDER',
     },
   },
   euchre: {
