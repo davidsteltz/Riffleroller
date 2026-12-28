@@ -658,7 +658,7 @@ export const BroadsidePressModal: React.FC<BroadsidePressModalProps> = ({
                 </header>
 
                 {/* Dealt Plate Strip */}
-                <div className="flex flex-wrap items-center justify-center gap-3 py-1">
+                <div className="flex flex-wrap items-start justify-center gap-3.5 sm:gap-4 py-1">
                   {vignette.beats.map((b) => {
                     const slotRole = activeSpreadContext?.labels[b.index] || b.role;
                     return (
@@ -667,10 +667,10 @@ export const BroadsidePressModal: React.FC<BroadsidePressModalProps> = ({
                         type="button"
                         onClick={() => onInspectCard?.(b.card)}
                         title={`Inspect ${b.heading}`}
-                        className="group flex flex-col items-center gap-1.5 text-center transition-transform hover:-translate-y-0.5"
+                        className="group flex min-w-[78px] flex-col items-center gap-1.5 text-center transition-transform hover:-translate-y-0.5"
                       >
                         <TinyPlate card={b.card} reversed={b.isReversed} scale={0.44} />
-                        <span className="max-w-[92px] truncate font-mono text-[9px] uppercase tracking-[0.14em] text-[#6B5228]">
+                        <span className="max-w-[140px] whitespace-nowrap font-mono text-[9px] uppercase tracking-[0.12em] text-[#6B5228]">
                           {b.roman} · {slotRole}
                         </span>
                       </button>

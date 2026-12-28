@@ -57,7 +57,12 @@ import {
   FooterAlmanacDateline,
   FooterImprint,
 } from './FooterAlmanacDateline';
-import { ImageLoadingContext } from './ImageLoadingContext';
+import {
+  ImageDecodingContext,
+  ImageFetchPriorityContext,
+  ImageLoadingContext,
+} from './ImageLoadingContext';
+import { COLLECTION_STATS } from '../engine/collectionStats';
 import type { ParlorUserIdentity } from '../engine/parlorAuth';
 import { lazyWithRetry } from '../engine/lazyWithRetry';
 import { ParlorLedgerSection } from './ParlorLedgerSection';
@@ -174,8 +179,12 @@ const CURATION_ROOMS: ReadonlyArray<{
   title: string;
   subtitle: string;
 }> = [
-  { id: 'walks', title: 'Curator’s Walks', subtitle: '4 Thematic Rooms' },
-  { id: 'ledger', title: 'Parlor Ledger', subtitle: '78 Ties & 5 Marked Hands' },
+  { id: 'walks', title: 'Curator’s Walks', subtitle: `${COLLECTION_STATS.walksCount} Thematic Rooms` },
+  {
+    id: 'ledger',
+    title: 'Parlor Ledger',
+    subtitle: `${COLLECTION_STATS.relationshipsCount} Ties & ${COLLECTION_STATS.markedHandsCount} Marked Hands`,
+  },
   { id: 'emblems', title: 'Macro Emblems', subtitle: 'Engraved Suit Glyphs' },
 ];
 
@@ -2773,52 +2782,62 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
             “{ARCHIVE_EPIGRAPH}”
           </blockquote>
           <p className="mt-5 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 font-mono text-[11px] tracking-[0.06em] text-[#B9B0A0] tabular-nums">
-            <span className="whitespace-nowrap">{archive.counts.uniqueFaces} unique faces</span>
+            <span className="whitespace-nowrap">
+              {COLLECTION_STATS.playableDecks} playable decks ({COLLECTION_STATS.playingDecks} playing · {COLLECTION_STATS.tarotDecks} Tarot)
+            </span>
             <span aria-hidden="true">·</span>
-            <span className="whitespace-nowrap">{archive.counts.bespokeAces} woodblock Aces</span>
+            <span className="whitespace-nowrap">
+              {COLLECTION_STATS.uniqueFaces} card faces ({COLLECTION_STATS.bespokeFrontPlates} woodblock fronts + {COLLECTION_STATS.minorPipFaces} pips)
+            </span>
             <span aria-hidden="true">·</span>
-            <span className="whitespace-nowrap">{archive.counts.uniqueCourts} unique courts</span>
+            <span className="whitespace-nowrap">
+              {COLLECTION_STATS.bespokeAces} Aces · {COLLECTION_STATS.uniqueCourts} courts · {COLLECTION_STATS.majorArcana} Majors · {COLLECTION_STATS.jokers} Jokers
+            </span>
             <span aria-hidden="true">·</span>
-            <span className="whitespace-nowrap">{archive.counts.majorArcana} Major Arcana</span>
-            <span aria-hidden="true">·</span>
-            <span className="whitespace-nowrap">{archive.counts.backs} card backs</span>
-            <span aria-hidden="true">·</span>
-            <span className="whitespace-nowrap">{archive.counts.jokers} Jokers</span>
+            <span className="whitespace-nowrap">
+              {COLLECTION_STATS.releasedBacks} backs (+ {COLLECTION_STATS.previewBacks} preview)
+            </span>
           </p>
 
           {/* Fanned Hero Centerpiece */}
-          <div className="mt-6 sm:mt-11 flex items-center justify-center overflow-x-clip px-2">
-            <div className="flex items-end justify-center -space-x-10 sm:-space-x-4 py-6 scale-[0.78] sm:scale-100 origin-center">
-              {archive.heroFan.map((item, idx) => {
-                const angles = [-14, -7, 0, 7, 14];
-                const lifts = [22, 8, -10, 8, 22];
-                const zOrder = [10, 20, 30, 20, 10];
-                const title =
-                    item.kind === 'card' && item.card.deckType === 'euchre'
-                    ? `${item.card.name} (Victorian)`
-                    : item.kind === 'card'
-                    ? item.card.name
-                    : item.title;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => openInspect(item)}
-                    aria-label={`Inspect featured plate: ${title}`}
-                    style={{
-                      transform: `translateY(${lifts[idx]}px) rotate(${angles[idx]}deg)`,
-                      zIndex: zOrder[idx],
-                    }}
-                    className={`group relative rounded-[12px] shadow-[0_24px_50px_rgba(0,0,0,0.72)] transition-transform duration-200 hover:-translate-y-4 hover:z-40 focus-visible:z-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] ${
-                      idx === 0 || idx === 4 ? 'hidden sm:block' : ''
-                    }`}
-                  >
-                    <ScaledCardPlate item={item} scale={idx === 2 ? 1.14 : 1.0} />
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+          <ImageLoadingContext.Provider value="eager">
+            <ImageFetchPriorityContext.Provider value="high">
+              <ImageDecodingContext.Provider value="sync">
+                <div className="mt-6 sm:mt-11 flex items-center justify-center overflow-x-clip px-2">
+                  <div className="flex items-end justify-center -space-x-10 sm:-space-x-4 py-6 scale-[0.78] sm:scale-100 origin-center">
+                    {archive.heroFan.map((item, idx) => {
+                      const angles = [-14, -7, 0, 7, 14];
+                      const lifts = [22, 8, -10, 8, 22];
+                      const zOrder = [10, 20, 30, 20, 10];
+                      const title =
+                          item.kind === 'card' && item.card.deckType === 'euchre'
+                          ? `${item.card.name} (Victorian)`
+                          : item.kind === 'card'
+                          ? item.card.name
+                          : item.title;
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => openInspect(item)}
+                          aria-label={`Inspect featured plate: ${title}`}
+                          style={{
+                            transform: `translateY(${lifts[idx]}px) rotate(${angles[idx]}deg)`,
+                            zIndex: zOrder[idx],
+                          }}
+                          className={`group relative rounded-[12px] shadow-[0_24px_50px_rgba(0,0,0,0.72)] transition-transform duration-200 hover:-translate-y-4 hover:z-40 focus-visible:z-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] ${
+                            idx === 0 || idx === 4 ? 'hidden sm:block' : ''
+                          }`}
+                        >
+                          <ScaledCardPlate item={item} scale={idx === 2 ? 1.14 : 1.0} />
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </ImageDecodingContext.Provider>
+            </ImageFetchPriorityContext.Provider>
+          </ImageLoadingContext.Provider>
         </section>
 
             {/* Museum Wing Directory — Four Curated Architectural Wings */}
@@ -2856,29 +2875,31 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                         Card Backs &amp; Parlor Jokers
                       </h3>
                       <p className="text-xs sm:text-[13.5px] leading-relaxed text-[#C4BAA8]">
-                        Four classic House Editions, seven Alternate Plates, Signature Editions, and deck-specific Jokers.
+                        {COLLECTION_STATS.houseDecks} classic House Editions, {COLLECTION_STATS.alternateBackPlates} Alternate Plates, {COLLECTION_STATS.releasedSignatureDecks} released Signature Editions, and deck-specific Jokers.
                       </p>
                       <p className="font-mono text-[11px] tracking-[0.04em] text-[#9E9484] tabular-nums">
-                        {archive.backs.length} card backs · {archive.jokers.length} Jokers · {archive.inDevelopmentTeaserBacks.length} preview backs
+                        {COLLECTION_STATS.releasedBacks} card backs · {COLLECTION_STATS.jokers} Jokers · {COLLECTION_STATS.previewBacks} preview backs
                       </p>
                     </div>
-                    <div
-                      aria-hidden="true"
-                      className="flex shrink-0 items-end justify-center -space-x-6 py-2 sm:pr-2"
-                    >
-                      {wingDirectoryPreviews.backs.map((item, idx) => (
-                        <div
-                          key={item.id}
-                          style={{
-                            transform: `translateY(${idx === 1 ? -6 : 4}px) rotate(${idx === 0 ? -9 : idx === 2 ? 9 : 0}deg)`,
-                            zIndex: idx === 1 ? 20 : 10,
-                          }}
-                          className="rounded-[8px] shadow-[0_12px_24px_rgba(0,0,0,0.65)] transition-transform duration-300 group-hover:-translate-y-1"
-                        >
-                          <ScaledCardPlate item={item} scale={0.44} />
-                        </div>
-                      ))}
-                    </div>
+                    <ImageLoadingContext.Provider value="lazy">
+                      <div
+                        aria-hidden="true"
+                        className="flex shrink-0 items-end justify-center -space-x-6 py-2 sm:pr-2"
+                      >
+                        {wingDirectoryPreviews.backs.map((item, idx) => (
+                          <div
+                            key={item.id}
+                            style={{
+                              transform: `translateY(${idx === 1 ? -6 : 4}px) rotate(${idx === 0 ? -9 : idx === 2 ? 9 : 0}deg)`,
+                              zIndex: idx === 1 ? 20 : 10,
+                            }}
+                            className="rounded-[8px] shadow-[0_12px_24px_rgba(0,0,0,0.65)] transition-transform duration-300 group-hover:-translate-y-1"
+                          >
+                            <ScaledCardPlate item={item} scale={0.44} />
+                          </div>
+                        ))}
+                      </div>
+                    </ImageLoadingContext.Provider>
                   </div>
                   <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#C89B54]/14 pt-4">
                     <span className="font-mono text-[10.5px] text-[#9E9484]">
@@ -2907,29 +2928,31 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                         Playing Card Editions
                       </h3>
                       <p className="text-xs sm:text-[13.5px] leading-relaxed text-[#C4BAA8]">
-                        Five distinct parlor, storybook, and heritage editions—each housed in its own focused viewing room with courts, Aces, and full-deck plates.
+                        {COLLECTION_STATS.playingDecks} distinct parlor, storybook, and heritage editions—each housed in its own focused viewing room with courts, Aces, and full-deck plates.
                       </p>
                       <p className="font-mono text-[11px] tracking-[0.04em] text-[#9E9484] tabular-nums">
-                        {PLAYING_DECK_ROOMS.length} editions · 224 unique faces · 60 courts
+                        {COLLECTION_STATS.playingDecks} editions · {COLLECTION_STATS.playingDeckCardFaces} deck faces · {COLLECTION_STATS.playingCourts} courts
                       </p>
                     </div>
-                    <div
-                      aria-hidden="true"
-                      className="flex shrink-0 items-end justify-center -space-x-6 py-2 sm:pr-2"
-                    >
-                      {wingDirectoryPreviews.playing.map((item, idx) => (
-                        <div
-                          key={item.id}
-                          style={{
-                            transform: `translateY(${idx === 1 ? -6 : 4}px) rotate(${idx === 0 ? -9 : idx === 2 ? 9 : 0}deg)`,
-                            zIndex: idx === 1 ? 20 : 10,
-                          }}
-                          className="rounded-[8px] shadow-[0_12px_24px_rgba(0,0,0,0.65)] transition-transform duration-300 group-hover:-translate-y-1"
-                        >
-                          <ScaledCardPlate item={item} scale={0.44} />
-                        </div>
-                      ))}
-                    </div>
+                    <ImageLoadingContext.Provider value="lazy">
+                      <div
+                        aria-hidden="true"
+                        className="flex shrink-0 items-end justify-center -space-x-6 py-2 sm:pr-2"
+                      >
+                        {wingDirectoryPreviews.playing.map((item, idx) => (
+                          <div
+                            key={item.id}
+                            style={{
+                              transform: `translateY(${idx === 1 ? -6 : 4}px) rotate(${idx === 0 ? -9 : idx === 2 ? 9 : 0}deg)`,
+                              zIndex: idx === 1 ? 20 : 10,
+                            }}
+                            className="rounded-[8px] shadow-[0_12px_24px_rgba(0,0,0,0.65)] transition-transform duration-300 group-hover:-translate-y-1"
+                          >
+                            <ScaledCardPlate item={item} scale={0.44} />
+                          </div>
+                        ))}
+                      </div>
+                    </ImageLoadingContext.Provider>
                   </div>
                   <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#C89B54]/14 pt-4">
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -2967,29 +2990,31 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                         Tarot Hall
                       </h3>
                       <p className="text-xs sm:text-[13.5px] leading-relaxed text-[#C4BAA8]">
-                        Three complete 78-card tarot editions—{getDeckDefinition('tarot').label} (Arcadian), {getDeckDefinition('thoth').label} (Meridian), and {getDeckDefinition('venetia').label} (15th-Century Venetian Tarocchi)—with 66 Major Arcana plates and 48 bespoke courts.
+                        {COLLECTION_STATS.tarotDecks} complete 78-card tarot editions—{getDeckDefinition('tarot').label} (Arcadian), {getDeckDefinition('thoth').label} (Meridian), and {getDeckDefinition('venetia').label} (15th-Century Venetian Tarocchi)—with {COLLECTION_STATS.tarotMajors} Major Arcana plates and {COLLECTION_STATS.tarotCourts} bespoke courts.
                       </p>
                       <p className="font-mono text-[11px] tracking-[0.04em] text-[#9E9484] tabular-nums">
-                        3 editions · 234 unique faces · 66 Major Arcana
+                        {COLLECTION_STATS.tarotDecks} editions · {COLLECTION_STATS.tarotDeckCardFaces} deck faces · {COLLECTION_STATS.tarotMajors} Major Arcana
                       </p>
                     </div>
-                    <div
-                      aria-hidden="true"
-                      className="flex shrink-0 items-end justify-center -space-x-6 py-2 sm:pr-2"
-                    >
-                      {wingDirectoryPreviews.tarot.map((item, idx) => (
-                        <div
-                          key={item.id}
-                          style={{
-                            transform: `translateY(${idx === 1 ? -6 : 4}px) rotate(${idx === 0 ? -9 : idx === 2 ? 9 : 0}deg)`,
-                            zIndex: idx === 1 ? 20 : 10,
-                          }}
-                          className="rounded-[8px] shadow-[0_12px_24px_rgba(0,0,0,0.65)] transition-transform duration-300 group-hover:-translate-y-1"
-                        >
-                          <ScaledCardPlate item={item} scale={0.44} />
-                        </div>
-                      ))}
-                    </div>
+                    <ImageLoadingContext.Provider value="lazy">
+                      <div
+                        aria-hidden="true"
+                        className="flex shrink-0 items-end justify-center -space-x-6 py-2 sm:pr-2"
+                      >
+                        {wingDirectoryPreviews.tarot.map((item, idx) => (
+                          <div
+                            key={item.id}
+                            style={{
+                              transform: `translateY(${idx === 1 ? -6 : 4}px) rotate(${idx === 0 ? -9 : idx === 2 ? 9 : 0}deg)`,
+                              zIndex: idx === 1 ? 20 : 10,
+                            }}
+                            className="rounded-[8px] shadow-[0_12px_24px_rgba(0,0,0,0.65)] transition-transform duration-300 group-hover:-translate-y-1"
+                          >
+                            <ScaledCardPlate item={item} scale={0.44} />
+                          </div>
+                        ))}
+                      </div>
+                    </ImageLoadingContext.Provider>
                   </div>
                   <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#C89B54]/14 pt-4">
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -3027,29 +3052,31 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                         Curations &amp; Ledger
                       </h3>
                       <p className="text-xs sm:text-[13.5px] leading-relaxed text-[#C4BAA8]">
-                        Follow four cross-edition Curator’s Walks, trace seventy-eight parlor ties and Marked Hands, or study every suit glyph up close.
+                        Follow {COLLECTION_STATS.walksCount} cross-edition Curator’s Walks, trace {COLLECTION_STATS.relationshipsCount} parlor ties and {COLLECTION_STATS.markedHandsCount} Marked Hands, or study every suit glyph up close.
                       </p>
                       <p className="font-mono text-[11px] tracking-[0.04em] text-[#9E9484] tabular-nums">
-                        4 walks · 78 parlor ties · {EMBLEM_SPECIMENS.length} macro glyphs
+                        {COLLECTION_STATS.walksCount} walks · {COLLECTION_STATS.relationshipsCount} parlor ties · {EMBLEM_SPECIMENS.length} macro glyphs
                       </p>
                     </div>
-                    <div
-                      aria-hidden="true"
-                      className="flex shrink-0 items-end justify-center -space-x-6 py-2 sm:pr-2"
-                    >
-                      {wingDirectoryPreviews.curations.map((item, idx) => (
-                        <div
-                          key={item.id}
-                          style={{
-                            transform: `translateY(${idx === 1 ? -6 : 4}px) rotate(${idx === 0 ? -9 : idx === 2 ? 9 : 0}deg)`,
-                            zIndex: idx === 1 ? 20 : 10,
-                          }}
-                          className="rounded-[8px] shadow-[0_12px_24px_rgba(0,0,0,0.65)] transition-transform duration-300 group-hover:-translate-y-1"
-                        >
-                          <ScaledCardPlate item={item} scale={0.44} />
-                        </div>
-                      ))}
-                    </div>
+                    <ImageLoadingContext.Provider value="lazy">
+                      <div
+                        aria-hidden="true"
+                        className="flex shrink-0 items-end justify-center -space-x-6 py-2 sm:pr-2"
+                      >
+                        {wingDirectoryPreviews.curations.map((item, idx) => (
+                          <div
+                            key={item.id}
+                            style={{
+                              transform: `translateY(${idx === 1 ? -6 : 4}px) rotate(${idx === 0 ? -9 : idx === 2 ? 9 : 0}deg)`,
+                              zIndex: idx === 1 ? 20 : 10,
+                            }}
+                            className="rounded-[8px] shadow-[0_12px_24px_rgba(0,0,0,0.65)] transition-transform duration-300 group-hover:-translate-y-1"
+                          >
+                            <ScaledCardPlate item={item} scale={0.44} />
+                          </div>
+                        ))}
+                      </div>
+                    </ImageLoadingContext.Provider>
                   </div>
                   <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#C89B54]/14 pt-4">
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -3412,8 +3439,8 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
             chapterNum="Wing I"
             title="Card Backs & Parlor Jokers"
             cycleTitle={DECK_LORE_META.jokers.cycleTitle}
-            meta={`${archive.backs.length} card backs · ${archive.jokers.length} deck-specific Jokers`}
-            description="Four classic House Editions, seven Alternate Plates, and Signature Editions distinguish each deck on the baize, paired with Jokers cut individually for each finished deck’s world."
+            meta={`${COLLECTION_STATS.releasedBacks} card backs · ${COLLECTION_STATS.jokers} deck-specific Jokers`}
+            description={`${COLLECTION_STATS.houseDecks} classic House Editions, ${COLLECTION_STATS.alternateBackPlates} Alternate Plates, and ${COLLECTION_STATS.releasedSignatureDecks} released Signature Editions distinguish each deck on the baize, paired with Jokers cut individually for each finished deck’s world.`}
           />
 
           <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-4">
@@ -5145,7 +5172,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
             chapterNum="Wing IV · Room I"
             title="Curator’s Walks"
             cycleTitle="Four Thematic Rooms Across All Editions"
-            meta="4 cross-edition walks · 24 featured plates"
+            meta={`${COLLECTION_STATS.walksCount} cross-edition walks · ${COLLECTION_STATS.walkPlatesCount} featured plates`}
             description="Step outside any single deck to follow recurring obsessions across Lyon (French), Victoria (Victorian), Majo (Spanish), Virgil (Arcadian), and Ferriss (Meridian)—eyes that return your gaze, unmapped doors, uncollected debts, and the wild keepers after closing."
           />
 
@@ -5235,7 +5262,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
             chapterNum="Wing IV · Room II"
             title="Parlor Ledger & Marked Hands"
             cycleTitle="Shared Debts, Vows & Curated Sequences"
-            meta="78 ties across all editions · 5 Marked Hands"
+            meta={`${COLLECTION_STATS.relationshipsCount} ties across all editions · ${COLLECTION_STATS.markedHandsCount} Marked Hands`}
             description="Every court figure across Lyon (French · Standard 52), Majo (Spanish · Baraja 48), Virgil (Arcadian · Tarot 78), Ferriss (Meridian · Tarot 78), and Victoria (Victorian · Euchre 24) carries quiet business with others at the table. Trace their mutual ties across the watchmaker’s ledger, open the interactive Constellation thread map, or flip through curated Marked Hands beat by beat."
           />
 

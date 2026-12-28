@@ -311,14 +311,22 @@ export const DominoTable: React.FC<DominoTableProps> = ({
   const [isDesktopViewport, setIsDesktopViewport] = useState<boolean>(() =>
     typeof window !== 'undefined' ? window.innerWidth >= 1024 : true
   );
+  const [isCompactDesktopHeight, setIsCompactDesktopHeight] = useState<boolean>(() =>
+    typeof window !== 'undefined'
+      ? window.innerWidth >= 1024 && window.innerHeight <= 960
+      : false
+  );
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    const mq = window.matchMedia('(min-width: 1024px)');
-    const sync = () => setIsDesktopViewport(mq.matches);
+    const sync = () => {
+      const desktop = window.innerWidth >= 1024;
+      setIsDesktopViewport(desktop);
+      setIsCompactDesktopHeight(desktop && window.innerHeight <= 960);
+    };
     sync();
-    mq.addEventListener('change', sync);
-    return () => mq.removeEventListener('change', sync);
+    window.addEventListener('resize', sync, { passive: true });
+    return () => window.removeEventListener('resize', sync);
   }, []);
 
   const toppleTimeoutsRef = useRef<number[]>([]);
@@ -1665,12 +1673,12 @@ export const DominoTable: React.FC<DominoTableProps> = ({
   }, []);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-2.5 sm:space-y-3">
       <div className="sr-only" aria-live="polite" aria-atomic="true">
         {`${activeSeatMeta.label} · ${activeRack.length} bones${chainAnalysis.endValues.length > 0 ? ` · open ${chainAnalysis.endValues.join(', ')}` : ''}`}
       </div>
       {/* Editorial Top Setup & Status Bar — Unboxed & Zero Pills */}
-      <div className="flex flex-col gap-3 border-b border-[#FAF7F0]/10 pb-3.5 lg:flex-row lg:items-end lg:justify-between">
+      <div className="flex flex-col gap-2.5 border-b border-[#FAF7F0]/10 pb-2.5 lg:flex-row lg:items-end lg:justify-between">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           {/* Set selector */}
           <div className="flex max-w-full flex-col gap-1">
@@ -1882,7 +1890,7 @@ export const DominoTable: React.FC<DominoTableProps> = ({
       <>
       <TableFrame theme={tableTheme} ariaLabel="Interactive domino parlor table">
         {/* Felt Action Bar */}
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2.5 border-b border-[#FAF7F0]/10 pb-3">
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2 border-b border-[#FAF7F0]/10 pb-2">
           <div className="flex flex-wrap items-center gap-2">
             {/* Arrange vs Trace Standing Trail */}
             <div className="rr-seg" role="group" aria-label="Tabletop cursor mode">
@@ -2049,7 +2057,7 @@ export const DominoTable: React.FC<DominoTableProps> = ({
           onContextMenu={(e) => {
             if (toolMode === 'trace') e.preventDefault();
           }}
-          className={`relative w-full aspect-[1000/560] min-h-[270px] overflow-hidden rounded-xl border shadow-[inset_0_8px_28px_rgba(0,0,0,0.44)] transition-all touch-none select-none ${
+          className={`relative w-full h-[clamp(230px,calc(100dvh-535px),480px)] min-h-[230px] overflow-hidden rounded-xl border shadow-[inset_0_8px_28px_rgba(0,0,0,0.44)] transition-all touch-none select-none ${
             rackDropOnFelt
               ? 'border-[#F4D898] ring-2 ring-[#F4D898]/80 shadow-[inset_0_0_40px_rgba(244,216,152,0.18)]'
               : 'border-[#C89B54]/30'
@@ -2457,9 +2465,9 @@ export const DominoTable: React.FC<DominoTableProps> = ({
       {/* Private Carved-Walnut Player Racks */}
       <section
         aria-label="Private domino racks"
-        className="rounded-xl border border-[#C89B54]/28 bg-black/40 p-3.5 sm:p-4 shadow-[0_14px_30px_rgba(0,0,0,0.42)] backdrop-blur-sm"
+        className="rounded-xl border border-[#C89B54]/28 bg-black/40 p-3 sm:p-3.5 shadow-[0_14px_30px_rgba(0,0,0,0.42)] backdrop-blur-sm"
       >
-        <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[#FAF7F0]/10 pb-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#FAF7F0]/10 pb-2">
           <div className="flex flex-wrap items-center gap-2">
             <div className="rr-seg" role="tablist" aria-label="Player rack seats">
               {DOMINO_SEATS.map((seat) => {
@@ -2552,19 +2560,19 @@ export const DominoTable: React.FC<DominoTableProps> = ({
         </div>
 
         {/* Wooden Rack Tray with Carved Slotted Channel */}
-        <div className="relative mt-3 min-h-[104px] rounded-lg border border-[#C89B54]/22 bg-[#160D07]/78 px-3 pt-3 pb-3.5 shadow-[inset_0_4px_14px_rgba(0,0,0,0.68)]">
+        <div className="relative mt-2 min-h-[88px] rounded-lg border border-[#C89B54]/22 bg-[#160D07]/78 px-3 pt-2.5 pb-3 shadow-[inset_0_4px_14px_rgba(0,0,0,0.68)]">
           {activeRack.length > 0 && !activeRackConcealed && (
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-3 bottom-8 h-[5px] rounded-full bg-[#070402] shadow-[inset_0_2px_3px_rgba(0,0,0,0.95),0_1px_0_rgba(214,172,102,0.24)]"
+              className="pointer-events-none absolute inset-x-3 bottom-7 h-[5px] rounded-full bg-[#070402] shadow-[inset_0_2px_3px_rgba(0,0,0,0.95),0_1px_0_rgba(214,172,102,0.24)]"
             />
           )}
           {activeRack.length === 0 ? (
-            <div className="flex h-[70px] items-center justify-center text-xs text-[#BFB6A6]">
+            <div className="flex h-[62px] items-center justify-center text-xs text-[#BFB6A6]">
               {activeSeatMeta.label} has no tiles—draw from the boneyard or return a tile from the felt.
             </div>
           ) : activeRackConcealed ? (
-            <div className="flex flex-col items-center justify-center gap-2.5 py-1">
+            <div className="flex flex-col items-center justify-center gap-2 py-1">
               <div className="flex flex-wrap items-center justify-center gap-2">
                 {activeRack.map((t) => (
                   <DominoTileVisual
@@ -2572,8 +2580,8 @@ export const DominoTable: React.FC<DominoTableProps> = ({
                     tile={t}
                     finishId={tableState.finishId}
                     faceUp={false}
-                    widthPx={isDesktopViewport ? 42 : 34}
-                    heightPx={isDesktopViewport ? 84 : 68}
+                    widthPx={isDesktopViewport ? (isCompactDesktopHeight ? 36 : 42) : 34}
+                    heightPx={isDesktopViewport ? (isCompactDesktopHeight ? 72 : 84) : 68}
                   />
                 ))}
               </div>
@@ -2676,8 +2684,8 @@ export const DominoTable: React.FC<DominoTableProps> = ({
                             finishId={tableState.finishId}
                             faceUp
                             lifted={isBeingDragged}
-                            widthPx={isDesktopViewport ? 46 : 38}
-                            heightPx={isDesktopViewport ? 92 : 76}
+                            widthPx={isDesktopViewport ? (isCompactDesktopHeight ? 38 : 46) : 36}
+                            heightPx={isDesktopViewport ? (isCompactDesktopHeight ? 76 : 92) : 72}
                           />
                         </div>
                       </button>

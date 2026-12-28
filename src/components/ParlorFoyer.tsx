@@ -14,6 +14,7 @@ import type { ParlorUserIdentity } from '../engine/parlorAuth';
 import type { GamepadAnalogFrame } from '../hooks/useGamepadInput';
 import { BidiName } from './BidiName';
 import { getDeckDefinition } from '../engine/decks';
+import { COLLECTION_STATS } from '../engine/collectionStats';
 import type { ResumeTableSnapshot } from '../engine/resumeTableModel';
 
 export type FoyerDestination = 'gallery' | 'cards' | 'dominoes' | 'dice';
@@ -87,8 +88,8 @@ const TABLE_DOORWAYS: TableDoorway[] = [
     numeral: 'I',
     title: 'Card Table',
     subtitle: 'Tarot, Golf, Euchre & Truco',
-    shortDescription: 'Custom-cut parlor decks for Tarot, Golf, Euchre, and Truco.',
-    fullDescription: `Shuffle edition parlor decks, arrange ${getDeckDefinition('tarot').label} (${getDeckDefinition('tarot').originName}), ${getDeckDefinition('thoth').label} (${getDeckDefinition('thoth').originName}), or ${getDeckDefinition('venetia').label} (${getDeckDefinition('venetia').originName}) Tarot 78 spreads, or play solo and live 9-Card Golf, Euchre, and Truco on green baize.`,
+    shortDescription: `${COLLECTION_STATS.playableDecks} playable decks (${COLLECTION_STATS.playingDecks} playing · ${COLLECTION_STATS.tarotDecks} Tarot) for Tarot, Golf, Euchre, and Truco.`,
+    fullDescription: `Shuffle ${COLLECTION_STATS.playableDecks} playable decks including ${getDeckDefinition('tarot').label} (${getDeckDefinition('tarot').originName}), ${getDeckDefinition('thoth').label} (${getDeckDefinition('thoth').originName}), and ${getDeckDefinition('venetia').label} (${getDeckDefinition('venetia').originName}) Tarot 78 spreads, or play solo and live 9-Card Golf, Euchre, and Truco on green baize.`,
     actionLabel: 'Take a Seat',
     shortcut: '1',
     subLinks: [
@@ -142,8 +143,8 @@ const GALLERY_DOORWAY = {
   numeral: 'IV',
   title: 'Gallery Hall',
   subtitle: 'Woodblock Plates & Lore',
-  shortDescription: '214 woodblock plates, four house decks, court lore, and the parlor ledger.',
-  fullDescription: 'Examine 214 woodblock plates, four house decks, court lore, and the parlor ledger.',
+  shortDescription: `${COLLECTION_STATS.playableDecks} playable decks (${COLLECTION_STATS.playingDecks} playing · ${COLLECTION_STATS.tarotDecks} Tarot), ${COLLECTION_STATS.uniqueFaces} card faces, ${COLLECTION_STATS.selectableBacks} card backs, and court lore.`,
+  fullDescription: `Examine ${COLLECTION_STATS.playableDecks} playable decks (${COLLECTION_STATS.uniqueFaces} card faces across ${COLLECTION_STATS.bespokeFrontPlates} bespoke woodblock fronts and ${COLLECTION_STATS.minorPipFaces} pip plates, plus ${COLLECTION_STATS.selectableBacks} card backs), court lore, and the parlor ledger.`,
   actionLabel: 'Enter Hall',
   shortcut: '4',
   renderEmblem: () => <GalleryHallEmblem />,
@@ -453,7 +454,7 @@ export const ParlorFoyer: React.FC<ParlorFoyerProps> = ({
                   type="button"
                   data-testid={`foyer-enter-${room.id}`}
                   onClick={() => handleChoose(room.id)}
-                  className="flex flex-col w-full cursor-pointer text-left focus:outline-none focus-visible:ring-1 focus-visible:ring-[#E6BE72] rounded-lg"
+                  className="flex flex-1 flex-col w-full cursor-pointer text-left focus:outline-none focus-visible:ring-1 focus-visible:ring-[#E6BE72] rounded-lg"
                 >
                   {/* Fine-line Engraved Space Emblem Plate */}
                   <RoomEmblemFrame>{room.renderEmblem()}</RoomEmblemFrame>
@@ -482,54 +483,52 @@ export const ParlorFoyer: React.FC<ParlorFoyerProps> = ({
                     {room.subtitle}
                   </p>
 
-                  {/* Trimmed Body Description at rest with smooth hover reveal (stable min-height prevents layout shift) */}
-                  <div className="relative mt-2.5 min-h-[38px] text-xs sm:text-[12.5px] leading-relaxed text-[#C8C3B8]">
-                    <p className="line-clamp-1 transition-opacity duration-200 group-hover:opacity-0 group-focus-within:opacity-0 group-data-[selected=true]:opacity-0">
-                      {room.shortDescription}
-                    </p>
-                    <p className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-200 group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-data-[selected=true]:pointer-events-auto group-data-[selected=true]:opacity-100">
-                      {room.fullDescription}
-                    </p>
-                  </div>
+                  {/* Natural-wrapping body description */}
+                  <p className="mt-2.5 text-xs sm:text-[12.5px] leading-relaxed text-[#C8C3B8]">
+                    {room.shortDescription}
+                  </p>
                 </button>
 
-                {/* Subtle Direct-Entry Mode Links (Revealed smoothly on hover/focus) */}
-                {room.subLinks && (
-                  <div
-                    aria-label={`${room.title} direct modes`}
-                    className="mt-3 flex flex-wrap items-center gap-1.5 pt-2 border-t border-[#FAF7F0]/10 transition-opacity duration-200 opacity-85 group-hover:opacity-100 group-focus-within:opacity-100 group-data-[selected=true]:opacity-100"
-                  >
-                    <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#9A8F7A] mr-0.5 select-none">
-                      Jump:
-                    </span>
-                    {room.subLinks.map((subLink) => (
-                      <button
-                        key={subLink.id}
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleChoose(room.id, subLink.id);
-                        }}
-                        className="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] text-[#D8C7A0] hover:text-[#FFF8E6] bg-[#C89B54]/10 hover:bg-[#C89B54]/25 border border-[#C89B54]/20 hover:border-[#E6C580]/50 transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#E6C580]"
-                      >
-                        {subLink.label}
-                      </button>
-                    ))}
-                  </div>
-                )}
+                {/* Pinned Bottom Footer Stack: Direct-Entry Mode Links & Aligned Destination CTA */}
+                <div className="mt-auto pt-3 flex flex-col">
+                  {room.subLinks && (
+                    <div
+                      aria-label={`${room.title} direct modes`}
+                      className="flex flex-wrap content-start items-center gap-1.5 pt-2 border-t border-[#FAF7F0]/10 md:min-h-[54px] transition-opacity duration-200 opacity-85 group-hover:opacity-100 group-focus-within:opacity-100 group-data-[selected=true]:opacity-100"
+                    >
+                      <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#9A8F7A] mr-0.5 select-none">
+                        Jump:
+                      </span>
+                      {room.subLinks.map((subLink) => (
+                        <button
+                          key={subLink.id}
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleChoose(room.id, subLink.id);
+                          }}
+                          className="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] text-[#D8C7A0] hover:text-[#FFF8E6] bg-[#C89B54]/10 hover:bg-[#C89B54]/25 border border-[#C89B54]/20 hover:border-[#E6C580]/50 transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#E6C580]"
+                        >
+                          {subLink.label}
+                        </button>
+                      ))}
+                    </div>
+                  )}
 
-                {/* Quiet Hairline Destination CTA */}
-                <div
-                  onClick={() => handleChoose(room.id)}
-                  className="mt-3 flex cursor-pointer items-center justify-between border-t border-[#FAF7F0]/10 pt-2.5 text-xs font-medium text-[#E6C580]"
-                >
-                  <span className="transition-colors duration-150 group-hover:text-[#FAF0D7] group-data-[selected=true]:text-[#FAF0D7]">
-                    {room.actionLabel}
-                  </span>
-                  <ArrowRight
-                    className="h-3.5 w-3.5 text-[#C89B54] transition-transform duration-200 group-hover:translate-x-1 group-hover:text-[#F4D898] group-data-[selected=true]:translate-x-1 group-data-[selected=true]:text-[#F4D898]"
-                    aria-hidden="true"
-                  />
+                  {/* Quiet Hairline Destination CTA */}
+                  <button
+                    type="button"
+                    onClick={() => handleChoose(room.id)}
+                    className="mt-3 flex w-full cursor-pointer items-center justify-between border-t border-[#FAF7F0]/10 pt-2.5 text-left text-xs font-medium text-[#E6C580] focus:outline-none focus-visible:ring-1 focus-visible:ring-[#E6BE72] rounded"
+                  >
+                    <span className="transition-colors duration-150 group-hover:text-[#FAF0D7] group-data-[selected=true]:text-[#FAF0D7]">
+                      {room.actionLabel}
+                    </span>
+                    <ArrowRight
+                      className="h-3.5 w-3.5 text-[#C89B54] transition-transform duration-200 group-hover:translate-x-1 group-hover:text-[#F4D898] group-data-[selected=true]:translate-x-1 group-data-[selected=true]:text-[#F4D898]"
+                      aria-hidden="true"
+                    />
+                  </button>
                 </div>
               </div>
             );
@@ -576,7 +575,7 @@ export const ParlorFoyer: React.FC<ParlorFoyerProps> = ({
                     · The Parlor Archive
                   </span>
                 </div>
-                <p className="mt-0.5 text-xs text-[#B8A988] line-clamp-1">
+                <p className="mt-0.5 text-xs leading-relaxed text-[#B8A988]">
                   {GALLERY_DOORWAY.shortDescription}
                 </p>
               </div>

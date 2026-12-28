@@ -118,20 +118,44 @@ export const ClassicDominoBoard: React.FC<ClassicDominoBoardProps> = ({
   const [isDesktopViewport, setIsDesktopViewport] = useState<boolean>(() =>
     typeof window !== 'undefined' ? window.innerWidth >= 1024 : true
   );
+  const [isCompactDesktopHeight, setIsCompactDesktopHeight] = useState<boolean>(() =>
+    typeof window !== 'undefined'
+      ? window.innerWidth >= 1024 && window.innerHeight <= 960
+      : false
+  );
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    const mq = window.matchMedia('(min-width: 1024px)');
-    const sync = () => setIsDesktopViewport(mq.matches);
+    const sync = () => {
+      const desktop = window.innerWidth >= 1024;
+      setIsDesktopViewport(desktop);
+      setIsCompactDesktopHeight(desktop && window.innerHeight <= 960);
+    };
     sync();
-    mq.addEventListener('change', sync);
-    return () => mq.removeEventListener('change', sync);
+    window.addEventListener('resize', sync, { passive: true });
+    return () => window.removeEventListener('resize', sync);
   }, []);
 
-  const laneTileW = isDesktopViewport ? LANE_TILE_W_LG : LANE_TILE_W_SM;
-  const laneTileH = isDesktopViewport ? LANE_TILE_H_LG : LANE_TILE_H_SM;
-  const rackTileW = isDesktopViewport ? RACK_TILE_W_LG : RACK_TILE_W_SM;
-  const rackTileH = isDesktopViewport ? RACK_TILE_H_LG : RACK_TILE_H_SM;
+  const laneTileW = isDesktopViewport
+    ? isCompactDesktopHeight
+      ? 26
+      : LANE_TILE_W_LG
+    : LANE_TILE_W_SM;
+  const laneTileH = isDesktopViewport
+    ? isCompactDesktopHeight
+      ? 52
+      : LANE_TILE_H_LG
+    : LANE_TILE_H_SM;
+  const rackTileW = isDesktopViewport
+    ? isCompactDesktopHeight
+      ? 38
+      : RACK_TILE_W_LG
+    : RACK_TILE_W_SM;
+  const rackTileH = isDesktopViewport
+    ? isCompactDesktopHeight
+      ? 76
+      : RACK_TILE_H_LG
+    : RACK_TILE_H_SM;
   const [targetArmIdx, setTargetArmIdx] = useState(0);
   const [championBannerOpen, setChampionBannerOpen] = useState(false);
   const reducedMotion = usePrefersReducedMotion();
@@ -666,14 +690,14 @@ export const ClassicDominoBoard: React.FC<ClassicDominoBoardProps> = ({
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-2.5 sm:space-y-3">
       <div className="sr-only" aria-live="polite" aria-atomic="true">
         {isMyTurn
           ? `Your turn · ${legalTileIds.size} playable`
           : `${CLASSIC_SEAT_META.north.name} turn`}
       </div>
       {/* Header Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#FAF7F0]/12 pb-3">
+      <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[#FAF7F0]/12 pb-2">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <span className="font-display text-lg font-semibold text-[#FAF7F0]">
             {getClassicModeLabel(mode)}
@@ -802,11 +826,11 @@ export const ClassicDominoBoard: React.FC<ClassicDominoBoardProps> = ({
         )}
 
       {/* Board Area */}
-      <div className="flex flex-col items-center gap-3 rounded-xl border border-[#FAF7F0]/12 bg-black/26 p-3.5 backdrop-blur-sm">
+      <div className="flex max-h-[clamp(200px,calc(100dvh-510px),420px)] flex-col items-center gap-2.5 overflow-y-auto rounded-xl border border-[#FAF7F0]/12 bg-black/26 p-2.5 sm:p-3 backdrop-blur-sm scrollbar-quiet">
         {!state.centerTile ? (
           <div
             data-classic-arm="left"
-            className={`flex min-h-[120px] w-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-4 py-6 text-center transition-all ${
+            className={`flex min-h-[112px] w-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-4 py-4 text-center transition-all ${
               dragHoverArm
                 ? 'border-[#F4D898] bg-[#C89B54]/20 text-[#FAF7F0]'
                 : isMyTurn
@@ -854,8 +878,8 @@ export const ClassicDominoBoard: React.FC<ClassicDominoBoardProps> = ({
       </div>
 
       {/* Player Rack */}
-      <section className="rounded-lg border border-[#C89B54]/30 bg-black/42 p-3.5 backdrop-blur-md" aria-label="Your domino rack">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+      <section className="rounded-lg border border-[#C89B54]/30 bg-black/42 p-2.5 sm:p-3 backdrop-blur-md" aria-label="Your domino rack">
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2.5 text-xs">
             <span className="font-mono uppercase tracking-[0.14em] text-[#E6C580]">
               Your Rack ({myHand.length})
@@ -906,12 +930,12 @@ export const ClassicDominoBoard: React.FC<ClassicDominoBoardProps> = ({
         </div>
 
         {/* Carved Walnut Slotted Rack Channel */}
-        <div className="relative rounded-lg border border-[#C89B54]/22 bg-[#160D07]/75 px-3 pt-2.5 pb-3.5 shadow-[inset_0_4px_14px_rgba(0,0,0,0.68)]">
+        <div className="relative rounded-lg border border-[#C89B54]/22 bg-[#160D07]/75 px-3 pt-2 pb-2.5 shadow-[inset_0_4px_14px_rgba(0,0,0,0.68)]">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-3 bottom-2.5 h-[5px] rounded-full bg-[#070402] shadow-[inset_0_2px_3px_rgba(0,0,0,0.95),0_1px_0_rgba(214,172,102,0.24)]"
+            className="pointer-events-none absolute inset-x-3 bottom-2 h-[5px] rounded-full bg-[#070402] shadow-[inset_0_2px_3px_rgba(0,0,0,0.95),0_1px_0_rgba(214,172,102,0.24)]"
           />
-          <div className="relative z-10 flex flex-wrap items-end gap-2.5">
+          <div className="relative z-10 flex flex-wrap items-end gap-2">
             {myHand.map((tile) => {
               const playable = legalTileIds.has(tile.id);
               const selected = selectedTileId === tile.id;

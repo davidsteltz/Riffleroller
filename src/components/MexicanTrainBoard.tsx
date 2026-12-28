@@ -251,18 +251,34 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
   const [isDesktopViewport, setIsDesktopViewport] = useState<boolean>(() =>
     typeof window !== 'undefined' ? window.innerWidth >= 1024 : true
   );
+  const [isCompactDesktopHeight, setIsCompactDesktopHeight] = useState<boolean>(() =>
+    typeof window !== 'undefined'
+      ? window.innerWidth >= 1024 && window.innerHeight <= 960
+      : false
+  );
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    const mq = window.matchMedia('(min-width: 1024px)');
-    const sync = () => setIsDesktopViewport(mq.matches);
+    const sync = () => {
+      const desktop = window.innerWidth >= 1024;
+      setIsDesktopViewport(desktop);
+      setIsCompactDesktopHeight(desktop && window.innerHeight <= 960);
+    };
     sync();
-    mq.addEventListener('change', sync);
-    return () => mq.removeEventListener('change', sync);
+    window.addEventListener('resize', sync, { passive: true });
+    return () => window.removeEventListener('resize', sync);
   }, []);
 
-  const rackTileW = isDesktopViewport ? RACK_TILE_W_LG : RACK_TILE_W_SM;
-  const rackTileH = isDesktopViewport ? RACK_TILE_H_LG : RACK_TILE_H_SM;
+  const rackTileW = isDesktopViewport
+    ? isCompactDesktopHeight
+      ? 38
+      : RACK_TILE_W_LG
+    : RACK_TILE_W_SM;
+  const rackTileH = isDesktopViewport
+    ? isCompactDesktopHeight
+      ? 76
+      : RACK_TILE_H_LG
+    : RACK_TILE_H_SM;
   const pendingChampionAfterTrainRef = useRef(false);
   const lastCelebratedKeyRef = useRef<string | null>(
     (() => {
@@ -1225,7 +1241,7 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
   });
 
   return (
-    <div className="space-y-2.5 sm:space-y-3" data-testid="mexican-train-board">
+    <div className="space-y-2" data-testid="mexican-train-board">
       <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
         {state.statusNote}
         {mtTurnGuidance ? ` · ${mtTurnGuidance}` : ''}
@@ -1404,7 +1420,7 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
       )}
 
       {/* Center Engine Hub & Cumulative Scoreboard Strip */}
-      <div className="grid grid-cols-1 gap-2.5 rounded-lg border border-[#FAF7F0]/12 bg-black/36 px-3 py-2 sm:grid-cols-[auto_1fr] sm:items-center">
+      <div className="grid grid-cols-1 gap-2 rounded-lg border border-[#FAF7F0]/12 bg-black/36 px-3 py-1.5 sm:grid-cols-[auto_1fr] sm:items-center">
         <div className="flex items-center gap-2.5">
           <div className="rounded-md border border-[#D4AB60]/65 bg-black/48 p-1 shadow-[0_0_20px_rgba(200,155,84,0.18)]">
             <DominoTileVisual
@@ -1558,8 +1574,11 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
         </div>
       </div>
 
-      {/* 5 Train Lanes (empty rows stay sleek & single-line so Your Rack remains above the fold) */}
-      <div className="space-y-1.5" aria-label="Mexican Train lanes">
+      {/* 5 Train Lanes (bounded height so Your Rack always remains cleanly above the fold) */}
+      <div
+        className="max-h-[clamp(220px,calc(100dvh-510px),440px)] space-y-1.5 overflow-y-auto pr-0.5 scrollbar-quiet"
+        aria-label="Mexican Train lanes"
+      >
         {orderedLanes.map((trainId) => {
           const placements = state.trains[trainId];
           const isEmptyLane = placements.length === 0;
@@ -1666,12 +1685,12 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
           }
 
           return (
-            <div
-              key={trainId}
-              data-mt-train-id={trainId}
-              className={`rounded-lg border px-3 py-2 transition-all ${laneClasses}`}
-            >
-              <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+              <div
+                key={trainId}
+                data-mt-train-id={trainId}
+                className={`rounded-lg border px-2.5 py-1.5 transition-all ${laneClasses}`}
+              >
+                <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2 text-xs">
                   {isMexican && (
                     <BrassLocomotiveToken variant="communal" className="h-3.5 w-6" />
@@ -1727,7 +1746,7 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
                 isDropHovered={isDropHovered}
                 draggingTileId={draggingTileId}
                 isDoubleTarget={isDoubleTarget}
-                largeTiles={isDesktopViewport}
+                largeTiles={isDesktopViewport && !isCompactDesktopHeight}
                 onQuickPlay={
                   isPlayableTarget && !actionBusy
                     ? () => void handlePlayOnTrain(trainId)
@@ -1742,9 +1761,9 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
       {/* Private Player Rack & Action Controls */}
       <section
         aria-label="Your domino rack"
-        className="rounded-lg border border-[#C89B54]/30 bg-black/42 px-3 py-2.5 sm:px-3.5 sm:py-3 backdrop-blur-md"
+        className="rounded-lg border border-[#C89B54]/30 bg-black/42 px-3 py-2 sm:px-3.5 sm:py-2.5 backdrop-blur-md"
       >
-        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+        <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-xs">
             <span className="font-mono uppercase tracking-[0.14em] text-[#E6C580]">
               Your Rack ({myHand.length})
@@ -1970,12 +1989,12 @@ export const MexicanTrainBoard: React.FC<MexicanTrainBoardProps> = ({
           </p>
         ) : (
           /* Carved Walnut Slotted Rack Channel */
-          <div className="relative rounded-lg border border-[#C89B54]/22 bg-[#160D07]/75 px-3 pt-2.5 pb-3.5 shadow-[inset_0_4px_14px_rgba(0,0,0,0.68)]">
+          <div className="relative rounded-lg border border-[#C89B54]/22 bg-[#160D07]/75 px-3 pt-2 pb-2.5 shadow-[inset_0_4px_14px_rgba(0,0,0,0.68)]">
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-3 bottom-2.5 h-[5px] rounded-full bg-[#070402] shadow-[inset_0_2px_3px_rgba(0,0,0,0.95),0_1px_0_rgba(214,172,102,0.24)]"
+              className="pointer-events-none absolute inset-x-3 bottom-2 h-[5px] rounded-full bg-[#070402] shadow-[inset_0_2px_3px_rgba(0,0,0,0.95),0_1px_0_rgba(214,172,102,0.24)]"
             />
-            <div className="relative z-10 flex flex-wrap items-end gap-y-3 gap-x-1.5">
+            <div className="relative z-10 flex flex-wrap items-end gap-y-2.5 gap-x-1.5">
               {myHand.map((tile, idx) => {
                 const playable = legalTileIds.has(tile.id);
                 const runIndex = runQueue.indexOf(tile.id);

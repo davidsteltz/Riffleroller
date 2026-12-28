@@ -3,6 +3,7 @@ import { ArrowLeft, CheckCircle2, Lock, Shield, Sparkles } from 'lucide-react';
 import { RifflerollerWordmark } from './RifflerollerWordmark';
 import { RRMonogramMark } from './RRMonogramMark';
 import { FooterImprint } from './FooterAlmanacDateline';
+import { COLLECTION_STATS } from '../engine/collectionStats';
 
 interface PrivacyPolicyProps {
   onBack: () => void;
@@ -132,7 +133,7 @@ export const PrivacyPolicy: React.FC<PrivacyPolicyProps> = ({ onBack, onReturnTo
               <span>Our Guiding Principle</span>
             </h2>
             <p>
-              Riffleroller (<code className="font-mono text-xs text-[#E6C580]">riffleroller.art</code>) is an interactive, tactile digital parlor created by <strong>Steltz Design</strong>. We respect your attention and your privacy. You can riffle-shuffle cards, roll dice, arrange dominoes, and explore all 214 plates in The Woodblock Gallery completely anonymously without ever creating an account or providing an email address.
+              Riffleroller (<code className="font-mono text-xs text-[#E6C580]">riffleroller.art</code>) is an interactive, tactile digital parlor created by <strong>Steltz Design</strong>. We respect your attention and your privacy. You can riffle-shuffle cards, roll dice, arrange dominoes, and explore all {COLLECTION_STATS.totalPlates} catalogued plates ({COLLECTION_STATS.uniqueFaces} card faces and {COLLECTION_STATS.selectableBacks} card backs across {COLLECTION_STATS.playableDecks} playable decks) in The Woodblock Gallery completely anonymously without ever creating an account or providing an email address.
             </p>
           </section>
 

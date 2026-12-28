@@ -45,7 +45,7 @@ import tarotAceCupsArt from '../assets/images/tarot_ace_cups_1797925059353.webp'
 import tarotAceSwordsArt from '../assets/images/tarot_ace_swords_1797925059105.webp';
 import tarotAcePentaclesArt from '../assets/images/tarot_ace_pentacles_1797925059853.webp';
 import { CourtPortraitFrame } from './CourtPortraitFrame';
-import { useImageLoading } from './ImageLoadingContext';
+import { useImageRenderHints } from './ImageLoadingContext';
 import { useOfflineParlor } from '../engine/offlineParlor';
 import { OfflineFallbackPlate } from './OfflineFallbackPlate';
 
@@ -1362,7 +1362,7 @@ const TarotFoilHairlineOverlay: React.FC<{
  */
 export const TarotIllustration: React.FC<{ card: PlayingCard }> = ({ card }) => {
   const [imgError, setImgError] = useState(false);
-  const imageLoading = useImageLoading();
+  const imageHints = useImageRenderHints();
   const offline = useOfflineParlor();
   const isReversed = Boolean(card.reversed);
   const inverted = isReversed ? 'rotate-180' : '';
@@ -1417,8 +1417,9 @@ export const TarotIllustration: React.FC<{ card: PlayingCard }> = ({ card }) => 
             <img
               src={courtArt.src}
               alt={card.name}
-              loading={imageLoading}
-              decoding="async"
+              loading={imageHints.loading}
+              decoding={imageHints.decoding}
+              fetchPriority={imageHints.fetchPriority}
               referrerPolicy="no-referrer"
               onError={() => setImgError(true)}
               style={RECT_EDGE_FEATHER_STYLE}
@@ -1451,8 +1452,9 @@ export const TarotIllustration: React.FC<{ card: PlayingCard }> = ({ card }) => 
               <img
                 src={aceArt.src}
                 alt={card.name}
-                loading={imageLoading}
-                decoding="async"
+                loading={imageHints.loading}
+                decoding={imageHints.decoding}
+                fetchPriority={imageHints.fetchPriority}
                 referrerPolicy="no-referrer"
                 onError={() => setImgError(true)}
                 style={aceArt.featherStyle}
@@ -1552,8 +1554,9 @@ export const TarotIllustration: React.FC<{ card: PlayingCard }> = ({ card }) => 
           <img
             src={plateSrc}
             alt={card.name}
-            loading={imageLoading}
-            decoding="async"
+            loading={imageHints.loading}
+            decoding={imageHints.decoding}
+            fetchPriority={imageHints.fetchPriority}
             referrerPolicy="no-referrer"
             onError={() => setImgError(true)}
             className="h-full w-full object-cover scale-[1.07] sepia-[0.06] brightness-[1.04] contrast-[1.08] mix-blend-multiply select-none pointer-events-none"
@@ -1568,8 +1571,9 @@ export const TarotIllustration: React.FC<{ card: PlayingCard }> = ({ card }) => 
               src={characterPlate.src}
               alt=""
               aria-hidden="true"
-              loading={imageLoading}
-              decoding="async"
+              loading={imageHints.loading}
+              decoding={imageHints.decoding}
+              fetchPriority={imageHints.fetchPriority}
               referrerPolicy="no-referrer"
               className={`${characterPlate.imgClassName} select-none pointer-events-none`}
             />

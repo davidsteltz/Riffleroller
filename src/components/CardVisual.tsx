@@ -86,7 +86,7 @@ import { TarotIllustration } from './TarotArt';
 import { ThothEsotericGlyph, ThothIllustration, ThothSuitGlyph } from './ThothArt';
 import { CourtPortraitFrame } from './CourtPortraitFrame';
 import { EuchreAceEmblem, SpanishAceEmblem } from './AceWoodblockEmblems';
-import { useImageLoading } from './ImageLoadingContext';
+import { useImageRenderHints } from './ImageLoadingContext';
 import adkAceSpadesArt from '../assets/images/adk_euchre_ace_spades_1798346051134.jpg';
 import adkAceHeartsArt from '../assets/images/adk_euchre_ace_hearts_1798346051954.jpg';
 import adkAceClubsArt from '../assets/images/adk_euchre_ace_clubs_1798346053434.jpg';
@@ -388,7 +388,7 @@ export const CardBackArt: React.FC<CardBackProps> = ({
   alt = '',
 }) => {
   const [failedBacks, setFailedBacks] = useState<Partial<Record<CardBackId, boolean>>>({});
-  const imageLoading = useImageLoading();
+  const imageHints = useImageRenderHints();
   const offline = useOfflineParlor();
   const pref = useContext(CardBackPreferenceContext);
   const effectiveBackId: CardBackId =
@@ -474,8 +474,9 @@ export const CardBackArt: React.FC<CardBackProps> = ({
           src={meta.src}
           alt={alt}
           aria-hidden={alt ? undefined : true}
-          loading={imageLoading}
-          decoding="async"
+          loading={imageHints.loading}
+          decoding={imageHints.decoding}
+          fetchPriority={imageHints.fetchPriority}
           referrerPolicy="no-referrer"
           onError={() => setFailedBacks((prev) => ({ ...prev, [effectiveBackId]: true }))}
           className={`h-full w-full ${meta.scaleClass} object-cover select-none pointer-events-none ${
@@ -2415,7 +2416,7 @@ const DECK_JOKER_PLATES: Record<DeckType, Record<'grand' | 'harlequin', JokerPla
 
 const JokerCardFace: React.FC<{ card: PlayingCard }> = ({ card }) => {
   const [imgError, setImgError] = useState(false);
-  const imageLoading = useImageLoading();
+  const imageHints = useImageRenderHints();
   const offline = useOfflineParlor();
   const tiJokerWhitePointId = `ti-jkr-wp-${useId().replace(/:/g, '')}`;
   const isHarlequin = card.jokerVariant === 'harlequin';
@@ -2496,8 +2497,9 @@ const JokerCardFace: React.FC<{ card: PlayingCard }> = ({ card }) => {
               <img
                 src={plate.src}
                 alt={card.name}
-                loading={imageLoading}
-                decoding="async"
+                loading={imageHints.loading}
+                decoding={imageHints.decoding}
+                fetchPriority={imageHints.fetchPriority}
                 referrerPolicy="no-referrer"
                 onError={() => setImgError(true)}
                 style={{ filter: `url(#${tiJokerWhitePointId})` }}
@@ -2570,8 +2572,9 @@ const JokerCardFace: React.FC<{ card: PlayingCard }> = ({ card }) => {
             <img
               src={plate.src}
               alt={card.name}
-              loading={imageLoading}
-              decoding="async"
+              loading={imageHints.loading}
+              decoding={imageHints.decoding}
+              fetchPriority={imageHints.fetchPriority}
               referrerPolicy="no-referrer"
               onError={() => setImgError(true)}
               className={plate.imgClass}
@@ -2600,8 +2603,9 @@ const JokerCardFace: React.FC<{ card: PlayingCard }> = ({ card }) => {
             <img
               src={plate.src}
               alt={card.name}
-              loading={imageLoading}
-              decoding="async"
+              loading={imageHints.loading}
+              decoding={imageHints.decoding}
+              fetchPriority={imageHints.fetchPriority}
               referrerPolicy="no-referrer"
               onError={() => setImgError(true)}
               className={plate.imgClass}
@@ -2643,8 +2647,9 @@ const JokerCardFace: React.FC<{ card: PlayingCard }> = ({ card }) => {
           <img
             src={plate.src}
             alt={card.name}
-            loading={imageLoading}
-            decoding="async"
+            loading={imageHints.loading}
+            decoding={imageHints.decoding}
+            fetchPriority={imageHints.fetchPriority}
             referrerPolicy="no-referrer"
             onError={() => setImgError(true)}
             className={plate.imgClass}
@@ -2684,7 +2689,7 @@ const JokerCardFace: React.FC<{ card: PlayingCard }> = ({ card }) => {
 /** Ornate woodcut French, Adirondack, Thousand Islands, Tarija, La Tigra & Euchre Court Cards (J/Q/K) */
 const CourtMedallion: React.FC<{ card: PlayingCard }> = ({ card }) => {
   const [imgError, setImgError] = useState(false);
-  const imageLoading = useImageLoading();
+  const imageHints = useImageRenderHints();
   const offline = useOfflineParlor();
   const uid = useId().replace(/:/g, '');
   const tiCourtWhitePointId = `ti-court-wp-${uid}`;
@@ -2716,8 +2721,9 @@ const CourtMedallion: React.FC<{ card: PlayingCard }> = ({ card }) => {
         <img
           src={wndEntry.src}
           alt={card.name}
-          loading={imageLoading}
-          decoding="async"
+          loading={imageHints.loading}
+          decoding={imageHints.decoding}
+          fetchPriority={imageHints.fetchPriority}
           referrerPolicy="no-referrer"
           onError={() => setImgError(true)}
           className={`h-full w-full mix-blend-multiply select-none pointer-events-none ${wndEntry.fitClass}`}
@@ -2740,8 +2746,9 @@ const CourtMedallion: React.FC<{ card: PlayingCard }> = ({ card }) => {
         <img
           src={adkKingEntry.src}
           alt={card.name}
-          loading={imageLoading}
-          decoding="async"
+          loading={imageHints.loading}
+          decoding={imageHints.decoding}
+          fetchPriority={imageHints.fetchPriority}
           referrerPolicy="no-referrer"
           onError={() => setImgError(true)}
           className={`h-full w-full mix-blend-normal select-none pointer-events-none ${adkKingEntry.fitClass}`}
@@ -2774,8 +2781,9 @@ const CourtMedallion: React.FC<{ card: PlayingCard }> = ({ card }) => {
         <img
           src={tiEntry.src}
           alt={card.name}
-          loading={imageLoading}
-          decoding="async"
+          loading={imageHints.loading}
+          decoding={imageHints.decoding}
+          fetchPriority={imageHints.fetchPriority}
           referrerPolicy="no-referrer"
           onError={() => setImgError(true)}
           style={{ filter: `url(#${tiCourtWhitePointId})` }}
@@ -2793,8 +2801,9 @@ const CourtMedallion: React.FC<{ card: PlayingCard }> = ({ card }) => {
         <img
           src={tarEntry.src}
           alt={card.name}
-          loading={imageLoading}
-          decoding="async"
+          loading={imageHints.loading}
+          decoding={imageHints.decoding}
+          fetchPriority={imageHints.fetchPriority}
           referrerPolicy="no-referrer"
           onError={() => setImgError(true)}
           className={`h-full w-full mix-blend-normal select-none pointer-events-none ${tarEntry.fitClass}`}
@@ -2911,8 +2920,9 @@ const CourtMedallion: React.FC<{ card: PlayingCard }> = ({ card }) => {
         <img
           src={entry.src}
           alt={card.name}
-          loading={imageLoading}
-          decoding="async"
+          loading={imageHints.loading}
+          decoding={imageHints.decoding}
+          fetchPriority={imageHints.fetchPriority}
           referrerPolicy="no-referrer"
           onError={() => setImgError(true)}
           className={`h-full w-full mix-blend-multiply select-none pointer-events-none ${entry.fitClass}`}
@@ -3025,7 +3035,7 @@ const SPANISH_ACE_ART: Record<string, { src: string; className: string; isArchFr
 /** Heirloom engraved Ace centerpiece with unique woodcut artwork for Standard, Regional & Euchre Aces */
 const AceCenterpiece: React.FC<{ card: PlayingCard }> = ({ card }) => {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
-  const imageLoading = useImageLoading();
+  const imageHints = useImageRenderHints();
   const offline = useOfflineParlor();
   const uid = useId().replace(/:/g, '');
   const tiWhitePointId = `ti-ace-wp-${uid}`;
@@ -3121,8 +3131,9 @@ const AceCenterpiece: React.FC<{ card: PlayingCard }> = ({ card }) => {
         <img
           src={woodcutSrc}
           alt={card.name}
-          loading={imageLoading}
-          decoding="async"
+          loading={imageHints.loading}
+          decoding={imageHints.decoding}
+          fetchPriority={imageHints.fetchPriority}
           referrerPolicy="no-referrer"
           onError={() => setFailedSrc(woodcutSrc)}
           style={isThousandIslands ? { filter: `url(#${tiWhitePointId})` } : undefined}
@@ -3594,7 +3605,7 @@ const SpanishAceEngravingMat: React.FC<{ suit: string; isArchFramed?: boolean }>
 
 const SpanishPipField: React.FC<{ suit: string; value: number }> = ({ suit, value }) => {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
-  const imageLoading = useImageLoading();
+  const imageHints = useImageRenderHints();
   const offline = useOfflineParlor();
 
   if (value === 1) {
@@ -3624,8 +3635,9 @@ const SpanishPipField: React.FC<{ suit: string; value: number }> = ({ suit, valu
           <img
             src={aceSpec.src}
             alt={`As de ${suit}`}
-            loading={imageLoading}
-            decoding="async"
+            loading={imageHints.loading}
+            decoding={imageHints.decoding}
+            fetchPriority={imageHints.fetchPriority}
             referrerPolicy="no-referrer"
             onError={() => setFailedSrc(aceSpec.src)}
             className={`relative z-[2] max-w-none object-contain mix-blend-multiply select-none pointer-events-none ${aceSpec.className}`}
@@ -3677,7 +3689,7 @@ const SpanishPipField: React.FC<{ suit: string; value: number }> = ({ suit, valu
 /** Heirloom Spanish Court Cards (Sota, Caballo, Rey) with unique character portrait per suit & rank */
 const SpanishCourtMedallion: React.FC<{ card: PlayingCard }> = ({ card }) => {
   const [imgError, setImgError] = useState(false);
-  const imageLoading = useImageLoading();
+  const imageHints = useImageRenderHints();
   const offline = useOfflineParlor();
   const { ink, wash, border } = getSuitHex(card);
   const entry =
@@ -3717,8 +3729,9 @@ const SpanishCourtMedallion: React.FC<{ card: PlayingCard }> = ({ card }) => {
         <img
           src={entry.src}
           alt={card.name}
-          loading={imageLoading}
-          decoding="async"
+          loading={imageHints.loading}
+          decoding={imageHints.decoding}
+          fetchPriority={imageHints.fetchPriority}
           referrerPolicy="no-referrer"
           onError={() => setImgError(true)}
           className={`h-full w-full mix-blend-multiply select-none pointer-events-none ${entry.fitClass}`}

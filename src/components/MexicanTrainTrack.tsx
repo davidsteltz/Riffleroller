@@ -53,8 +53,8 @@ export const MexicanTrainTrack: React.FC<MexicanTrainTrackProps> = ({
   largeTiles = false,
   onQuickPlay,
 }) => {
-  const laneTileW = largeTiles ? 32 : 28;
-  const laneTileH = largeTiles ? 64 : 56;
+  const laneTileW = largeTiles ? 32 : 26;
+  const laneTileH = largeTiles ? 64 : 52;
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const wrapContainerRef = useRef<HTMLDivElement | null>(null);
   const didInitialScrollRef = useRef(false);

@@ -993,7 +993,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
       <div
         key={opp.id}
         data-golf-opponent={opp.id}
-        className={`flex shrink-0 flex-col gap-1.5 rounded-xl border px-2.5 py-2 transition-colors ${
+        className={`flex shrink-0 flex-col gap-1 rounded-xl border px-2 py-1.5 transition-colors ${
           isOppTurn
             ? 'border-[#E6C580]/65 bg-black/42 shadow-[0_0_20px_rgba(200,155,84,0.16)]'
             : 'border-[#C89B54]/20 bg-black/28'
@@ -1019,7 +1019,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
         </div>
 
         {/* Mini 3x3 Opponent Grid organized by 3 columns for hairline cancellation glow */}
-        <div className="grid grid-cols-3 gap-1">
+        <div className="grid grid-cols-3 gap-[3px]">
           {GOLF_COLUMNS.map((colIndices, colIdx) => {
             const cancelled = oppEval.cancelledColumns[colIdx];
             const flashing = flashCols.includes(colIdx);
@@ -1027,7 +1027,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
               <div
                 key={colIdx}
                 data-cancelled={cancelled ? 'true' : 'false'}
-                className={`flex flex-col gap-1 rounded-md p-[2px] transition-all duration-300 ${
+                className={`flex flex-col gap-[3px] rounded-md p-[2px] transition-all duration-300 ${
                   cancelled
                     ? `ring-1 ring-[#E6C57A]/80 bg-[#C89B54]/14 shadow-[0_0_12px_rgba(218,176,94,0.34)] ${
                         flashing ? 'scale-[1.03]' : ''
@@ -1053,7 +1053,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                       data-testid={`golf-opp-slot-${opp.id}-${slotIdx}`}
                       {...oppInspectProps}
                       style={presentedOppCard ? { WebkitTouchCallout: 'none' } : undefined}
-                      className={`relative h-[52px] w-[37px] sm:h-[58px] sm:w-[42px] overflow-hidden rounded-[5px] shadow-[0_2px_6px_rgba(0,0,0,0.45)] ${
+                      className={`relative h-[clamp(34px,4.8dvh,48px)] aspect-[5/7] w-auto overflow-hidden rounded-[5px] shadow-[0_2px_6px_rgba(0,0,0,0.45)] ${
                         presentedOppCard ? 'cursor-zoom-in select-none' : ''
                       }`}
                     >
@@ -1141,7 +1141,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
     ) : null;
 
   return (
-    <div className="flex flex-col gap-3 sm:gap-3.5" data-testid="golf-table">
+    <div className="flex flex-col gap-2 sm:gap-2.5" data-testid="golf-table">
       {/* Screen reader status */}
       {isActive && (
         <div className="sr-only" aria-live="polite" aria-atomic="true">
@@ -1497,7 +1497,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
 
       {/* Main Baize & Walnut Table */}
       <TableFrame theme={tableTheme} ariaLabel="9-Card Golf tabletop">
-        <div className="flex flex-col gap-2.5">
+        <div className="flex flex-col gap-2">
           {/* Match Champion Celebration Banner */}
           <ChampionFireworksBanner
             visible={gameState.phase === 'match_complete' && matchWinners.length > 0 && !championBannerDismissed}
@@ -1593,11 +1593,11 @@ export const GolfTable: React.FC<GolfTableProps> = ({
             }`}
           >
             {/* Active Stage: Stock/Discard/Held Column + Viewer's Large 3x3 Grid */}
-            <div className="flex flex-col items-center justify-center gap-3.5 md:flex-row md:items-center md:gap-5 lg:gap-7 py-0.5">
+            <div className="flex flex-col items-center justify-center gap-3 md:flex-row md:items-center md:gap-5 lg:gap-7">
               {/* Fixed-Geometry Stock / Held / Discard Station */}
               <div
                 aria-label="Stock and Discard piles"
-                className="flex flex-row md:flex-col items-center justify-center gap-2.5 sm:gap-3 shrink-0"
+                className="flex flex-row md:flex-col items-center justify-center gap-2 sm:gap-2.5 shrink-0"
               >
                 {/* Stock & Discard Row */}
                 <div className="flex items-start gap-2.5 sm:gap-3">
@@ -1611,7 +1611,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                       onClick={() => void runAction('draw_stock')}
                       onFocus={() => setFocusCursor(-1)}
                       aria-label={`Stock · ${stockCount} left`}
-                      className={`group relative h-[100px] w-[72px] sm:h-[116px] sm:w-[82px] rounded-[10px] transition-[transform,box-shadow] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D2E22] ${
+                      className={`group relative h-[clamp(74px,11dvh,112px)] aspect-[5/7] w-auto rounded-[10px] transition-[transform,box-shadow] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D2E22] ${
                         canDrawStock
                           ? 'cursor-pointer ring-2 ring-[#E6C57A]/80 shadow-[0_8px_22px_rgba(0,0,0,0.52),0_0_20px_rgba(200,155,84,0.28)] hover:-translate-y-1'
                           : 'cursor-default opacity-80 shadow-[0_6px_16px_rgba(0,0,0,0.45)]'
@@ -1684,7 +1684,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                                   })()
                                 : undefined
                             }
-                            className={`relative h-[100px] w-[72px] sm:h-[116px] sm:w-[82px] rounded-[10px] transition-[transform,box-shadow] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D2E22] disabled:pointer-events-none ${
+                            className={`relative h-[clamp(74px,11dvh,112px)] aspect-[5/7] w-auto rounded-[10px] transition-[transform,box-shadow] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D2E22] disabled:pointer-events-none ${
                               canTakeDiscard
                                 ? 'cursor-pointer ring-2 ring-[#E6C57A]/80 shadow-[0_8px_22px_rgba(0,0,0,0.52),0_0_20px_rgba(200,155,84,0.28)] hover:-translate-y-1'
                                 : 'cursor-default shadow-[0_6px_16px_rgba(0,0,0,0.45)]'
@@ -1735,7 +1735,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                 {/* Fixed-Height Drawn Card Staging Bay (never shifts layout when drawing/discarding) */}
                 <div
                   data-testid="golf-drawn-slot"
-                  className="flex min-h-[124px] w-[134px] sm:min-h-[144px] sm:w-[178px] flex-col items-center justify-center gap-1.5 rounded-xl border border-[#C89B54]/24 bg-black/25 px-2.5 py-2"
+                  className="flex min-h-[clamp(96px,13.2dvh,136px)] w-[134px] sm:w-[172px] flex-col items-center justify-center gap-1.5 rounded-xl border border-[#C89B54]/24 bg-black/25 px-2.5 py-1.5"
                 >
                   {gameState.drawnCard && isViewerTurn ? (
                     <>
@@ -1750,7 +1750,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                           <div
                             {...drawnInspectProps}
                             style={{ WebkitTouchCallout: 'none' }}
-                            className="group relative h-[108px] w-[78px] sm:h-[124px] sm:w-[88px] select-none rounded-[9px] ring-2 ring-[#F0CE84] shadow-[0_12px_26px_rgba(0,0,0,0.58)] transition-transform duration-200 cursor-zoom-in"
+                            className="group relative h-[clamp(74px,11.2dvh,116px)] aspect-[5/7] w-auto select-none rounded-[9px] ring-2 ring-[#F0CE84] shadow-[0_12px_26px_rgba(0,0,0,0.58)] transition-transform duration-200 cursor-zoom-in"
                           >
                             <CardFacePlate
                               card={presentedDrawn}
@@ -1807,7 +1807,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                     </>
                   ) : gameState.drawnSource && !isViewerTurn ? (
                     <div className="flex flex-col items-center gap-1.5 text-center">
-                      <div className="h-[96px] w-[68px] rounded-[8px] opacity-85 shadow-md">
+                      <div className="h-[clamp(72px,10.2dvh,96px)] aspect-[5/7] w-auto rounded-[8px] opacity-85 shadow-md">
                         {gameState.drawnSource === 'discard' && gameState.drawnCard ? (
                           <CardFacePlate
                             card={presentGolfCard(gameState.drawnCard)}
@@ -1824,7 +1824,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                     </div>
                   ) : (
                     <div className="flex flex-col items-center gap-1.5 text-center">
-                      <div className="flex h-[98px] w-[70px] sm:h-[112px] sm:w-[80px] items-center justify-center rounded-[9px] border border-dashed border-[#C89B54]/30 bg-black/15">
+                      <div className="flex h-[clamp(72px,10.8dvh,108px)] aspect-[5/7] w-auto items-center justify-center rounded-[9px] border border-dashed border-[#C89B54]/30 bg-black/15">
                         <Sparkles className="h-4 w-4 text-[#C89B54]/45" aria-hidden="true" />
                       </div>
                       <div className="flex h-[28px] items-center justify-center">
@@ -1857,7 +1857,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                 <section
                   aria-label={`${viewerPlayer.name}'s 3 by 3 Golf grid`}
                   data-testid="golf-player-grid"
-                  className="flex flex-col items-center gap-2.5"
+                  className="flex flex-col items-center gap-1.5 sm:gap-2"
                 >
                   {/* Player Bar */}
                   <div className="flex w-full items-baseline justify-between gap-4 px-1">
@@ -1893,7 +1893,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                   </div>
 
                   {/* 3 Vertical Columns — Enables Unified Antique-Brass Hairline Column Cancellation Glow */}
-                  <div className="grid grid-cols-3 gap-2 sm:gap-3">
+                  <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
                     {GOLF_COLUMNS.map((colIndices, colIdx) => {
                       const cancelled = viewerEval.cancelledColumns[colIdx];
                       const colScore = viewerEval.columnScores[colIdx];
@@ -1904,7 +1904,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                           key={colIdx}
                           data-golf-column={colIdx}
                           data-cancelled={cancelled ? 'true' : 'false'}
-                          className={`relative flex flex-col items-center gap-1.5 sm:gap-2 rounded-xl p-1 sm:p-1.5 transition-all duration-300 ${
+                          className={`relative flex flex-col items-center gap-1 sm:gap-1.5 rounded-xl p-1 transition-all duration-300 ${
                             cancelled
                               ? `ring-1 ring-[#E8C57B]/85 bg-gradient-to-b from-[#C89B54]/18 via-[#C89B54]/10 to-[#C89B54]/16 shadow-[0_0_24px_rgba(218,176,94,0.34),inset_0_0_0_1px_rgba(248,225,168,0.22)] ${
                                   flashing ? 'scale-[1.02]' : ''
@@ -1977,7 +1977,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                                           animationDelay: `${getCardDealTiming(slotIdx, 9, reducedMotion).delayMs}ms`,
                                         }
                                   }
-                                  className={`${reducedMotion ? '' : 'card-deal-in '}perspective-1200 relative h-[116px] w-[83px] sm:h-[132px] sm:w-[94px] xl:h-[146px] xl:w-[104px] rounded-[11px] text-left transition-[transform,box-shadow] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D2E22] disabled:pointer-events-none ${
+                                  className={`${reducedMotion ? '' : 'card-deal-in '}perspective-1200 relative h-[clamp(78px,calc((100dvh-460px)/3),132px)] aspect-[5/7] w-auto rounded-[11px] text-left transition-[transform,box-shadow] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D2E22] disabled:pointer-events-none ${
                                     isArmedSlot
                                       ? 'cursor-pointer -translate-y-1.5 ring-2 ring-[#F6D78E] shadow-[0_14px_28px_rgba(0,0,0,0.6),0_0_20px_rgba(242,201,116,0.34)]'
                                       : highlightSwap
