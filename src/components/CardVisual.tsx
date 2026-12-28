@@ -9,6 +9,12 @@ import { useOfflineParlor } from '../engine/offlineParlor';
 import { OfflineFallbackPlate } from './OfflineFallbackPlate';
 import { BautaMajorPlate, findBautaPlateForPlayingCard } from './BautaCardTemplate';
 import {
+  TAROT_78_CARD_FORMAT,
+  getTarotSealTokens,
+  shouldSuppressBackMonogram,
+} from '../engine/cardFormat';
+import { TarotWaxSeal } from './TarotWaxSeal';
+import {
   ASTRAL_CARD_BACK,
   CARD_BACK_ART_META,
   CARD_BACK_FILIGREE,
@@ -427,10 +433,15 @@ export const CardBackArt: React.FC<CardBackProps> = ({
   const isAudubonBack = effectiveBackId === 'audubon';
   const isAmenhotepBack = effectiveBackId === 'amenhotep';
   const isUrnesBack = effectiveBackId === 'urnes';
+  const isThousandIslandsBack = effectiveBackId === 'thousand-islands';
+  const isTarot78Back = shouldSuppressBackMonogram(effectiveBackId, deckType);
+  const tarotBackToken = isTarot78Back ? getTarotSealTokens(deckType ?? effectiveBackId) : null;
 
   return (
     <div
       data-card-back={effectiveBackId}
+      data-card-format={isTarot78Back ? 'tarot78' : 'standard'}
+      style={tarotBackToken ? { backgroundColor: tarotBackToken.cardstockBg } : undefined}
       className={`relative overflow-hidden rounded-[12px] border ${
         isEdoBack
           ? 'border-[#1E1A15]/95'
@@ -467,22 +478,45 @@ export const CardBackArt: React.FC<CardBackProps> = ({
                                         : 'border-[#EDE4CF]/88'
       } ${meta.bgClass} shadow-[0_1.5px_0_rgba(18,13,8,0.52),0_8px_22px_rgba(0,0,0,0.48)] ${className}`}
     >
+      {isTarot78Back && <PaperStockTint />}
       {offlineBlocked ? (
         <OfflineFallbackPlate compact className="rounded-[10px]" />
       ) : !imgError ? (
-        <img
-          src={meta.src}
-          alt={alt}
-          aria-hidden={alt ? undefined : true}
-          loading={imageHints.loading}
-          decoding={imageHints.decoding}
-          fetchPriority={imageHints.fetchPriority}
-          referrerPolicy="no-referrer"
-          onError={() => setFailedBacks((prev) => ({ ...prev, [effectiveBackId]: true }))}
-          className={`h-full w-full ${meta.scaleClass} object-cover select-none pointer-events-none ${
-            isMonochromeBack ? 'contrast-[1.03]' : ''
-          }`}
-        />
+        isTarot78Back ? (
+          <div
+            className="relative z-10 flex h-full w-full items-center justify-center"
+            style={{
+              paddingTop: `${TAROT_78_CARD_FORMAT.backVerticalMarginPct}%`,
+              paddingBottom: `${TAROT_78_CARD_FORMAT.backVerticalMarginPct}%`,
+            }}
+          >
+            <img
+              src={meta.src}
+              alt={alt}
+              aria-hidden={alt ? undefined : true}
+              loading={imageHints.loading}
+              decoding={imageHints.decoding}
+              fetchPriority={imageHints.fetchPriority}
+              referrerPolicy="no-referrer"
+              onError={() => setFailedBacks((prev) => ({ ...prev, [effectiveBackId]: true }))}
+              className="h-full w-full object-contain select-none pointer-events-none"
+            />
+          </div>
+        ) : (
+          <img
+            src={meta.src}
+            alt={alt}
+            aria-hidden={alt ? undefined : true}
+            loading={imageHints.loading}
+            decoding={imageHints.decoding}
+            fetchPriority={imageHints.fetchPriority}
+            referrerPolicy="no-referrer"
+            onError={() => setFailedBacks((prev) => ({ ...prev, [effectiveBackId]: true }))}
+            className={`h-full w-full ${meta.scaleClass} object-cover select-none pointer-events-none ${
+              isMonochromeBack ? 'contrast-[1.03]' : ''
+            }`}
+          />
+        )
       ) : (
         <div
           className={`flex h-full w-full items-center justify-center bg-gradient-to-br ${meta.fallbackClass} p-2`}
@@ -493,8 +527,8 @@ export const CardBackArt: React.FC<CardBackProps> = ({
         </div>
       )}
 
-      {/* Centered RR impression (omitted on backs carrying integrated seals or sculpted/floral centers) */}
-      {!offlineBlocked && !isBenDayBack && !isQuietHoursBack && !isMizanBack && !isWilderBack && !isAudubonBack && !isAmenhotepBack && !isUrnesBack && !isEdoBack && !isProvidenceBack && (
+      {/* Centered RR impression (suppressed on Tarot 78 backs and backs carrying integrated seals or sculpted/floral centers) */}
+      {!offlineBlocked && !isTarot78Back && !isThousandIslandsBack && !isBenDayBack && !isQuietHoursBack && !isMizanBack && !isWilderBack && !isAudubonBack && !isAmenhotepBack && !isUrnesBack && !isEdoBack && !isProvidenceBack && (
         <div
           className={`pointer-events-none absolute inset-0 flex items-center justify-center ${
             isMonochromeBack
@@ -673,10 +707,53 @@ const PaperStockTint: React.FC = () => (
     className="pointer-events-none absolute inset-0 opacity-60"
     style={{
       backgroundImage:
-        'radial-gradient(ellipse at 50% 42%, rgba(255,252,244,0.45) 0%, rgba(232,218,190,0.22) 72%, rgba(190,168,128,0.28) 100%)',
+        'radial-gradient(ellipse at 50% 42%, rgba(255,252,244,0.45) 0%, rgba(232,218,190,0.22) 72%, rgba(190,168,128,0.28) 100%), repeating-linear-gradient(0deg, rgba(96,74,40,0.025) 0px, rgba(96,74,40,0.025) 1px, transparent 1px, transparent 3px), repeating-linear-gradient(90deg, rgba(96,74,40,0.02) 0px, rgba(96,74,40,0.02) 1px, transparent 1px, transparent 4px)',
     }}
   />
 );
+
+/**
+ * Shared Tarot 78 cardstock shell (Layer 1 + Layer 4 face wax seal).
+ * Allocates a tight top margin (2.8%), intrinsic artwork core (86.3%),
+ * and taller bottom thumb-rest grip band (10.9%, +8.1% extra vertical band).
+ */
+const Tarot78CardShell: React.FC<{
+  deckType: DeckType;
+  rotated?: boolean;
+  children: React.ReactNode;
+}> = ({ deckType, rotated = false, children }) => {
+  const token = getTarotSealTokens(deckType);
+  return (
+    <div
+      data-tarot-shell={deckType}
+      style={{ backgroundColor: token.cardstockBg }}
+      className={`relative flex h-full w-full flex-col ${rotated ? 'rotate-180' : ''}`}
+    >
+      <PaperStockTint />
+      <div
+        aria-hidden="true"
+        className="w-full shrink-0"
+        style={{ height: `${TAROT_78_CARD_FORMAT.topBandPct}%` }}
+      />
+      <div
+        className="relative z-10 flex w-full shrink-0 items-center justify-center"
+        style={{ height: `${TAROT_78_CARD_FORMAT.coreHeightPct}%` }}
+      >
+        {children}
+      </div>
+      <div
+        aria-hidden="true"
+        className="relative z-10 flex w-full shrink-0 items-center justify-center"
+        style={{ height: `${TAROT_78_CARD_FORMAT.bottomBandPct}%` }}
+      >
+        <TarotWaxSeal
+          deckType={deckType}
+          className="h-[68%] aspect-square max-h-[26px]"
+        />
+      </div>
+    </div>
+  );
+};
 
 /** Engraved antique corner brackets kept tightly outside rank numerals for zero overlap */
 const OrnateCornerFlourishes: React.FC<{ stroke?: string; opacity?: number }> = ({
@@ -3927,18 +4004,167 @@ export const CardFacePlate: React.FC<{
       : '#4E1E6B'
     : suitInkHex;
 
+  const isTarot78Shell = isTarotDeck(card.deckType);
+  const tarotShellToken = isTarot78Shell ? getTarotSealTokens(card.deckType) : null;
+
   return (
     <CardFaceHiddenContext.Provider value={faceDown}>
     <div
       aria-hidden={faceDown || undefined}
+      data-card-format={isTarot78Shell ? 'tarot78' : 'standard'}
+      style={
+        tarotShellToken
+          ? {
+              backgroundColor: tarotShellToken.cardstockBg,
+              borderColor: tarotShellToken.cardstockBorder,
+            }
+          : undefined
+      }
       className={`@container relative overflow-hidden rounded-[12px] border border-[#C9B794] ${
         isAdirondack ? 'bg-[#F5EFE0]' : 'bg-[#F6EFE0]'
       } shadow-[0_12px_28px_rgba(0,0,0,0.46)] ${className}`}
     >
       {bautaSpec ? (
-        <div className={card.reversed ? 'relative h-full w-full rotate-180' : 'relative h-full w-full'}>
-          <BautaMajorPlate spec={bautaSpec} showLetterpress />
-        </div>
+        <Tarot78CardShell deckType={card.deckType} rotated={Boolean(card.reversed)}>
+          <div className="relative h-full max-w-full aspect-[848/1264]">
+            <BautaMajorPlate spec={bautaSpec} showLetterpress />
+          </div>
+        </Tarot78CardShell>
+      ) : isTarot78Shell ? (
+        <Tarot78CardShell deckType={card.deckType}>
+          <div className="flex h-full w-full flex-col justify-between px-[7px] @[200px]:px-[9px]">
+            {isJoker ? (
+              <div className="relative mx-auto h-full max-w-full aspect-[848/1264]">
+                <JokerCardFace card={card} />
+              </div>
+            ) : isTarot ? (
+              <div className="relative flex h-full flex-col justify-between overflow-hidden rounded-[7px] border border-[#9E7835]/65 bg-[#F6EFE0] px-2 py-1.5 @[200px]:px-2.5 @[200px]:py-2 text-center">
+                <PaperStockTint />
+                <OrnateCornerFlourishes stroke="#9E7835" opacity={0.55} />
+
+                <div className="relative z-10 flex items-center justify-center gap-1.5 pb-1 leading-none">
+                  <span aria-hidden="true" className="h-px w-4 @[200px]:w-5 bg-[#B0873D]/60" />
+                  <span
+                    className={`font-display font-bold text-[#5C4118] tabular-nums ${
+                      jumboIndex
+                        ? 'text-[13.5px] tracking-[0.16em]'
+                        : 'text-[11px] @[200px]:text-[13.5px] tracking-[0.2em]'
+                    }`}
+                  >
+                    {card.shortRank}
+                  </span>
+                  <span aria-hidden="true" className="h-px w-4 @[200px]:w-5 bg-[#B0873D]/60" />
+                </div>
+
+                <div className="relative z-10 flex-1 min-h-0">
+                  <TarotIllustration card={card} />
+                </div>
+
+                <div className="relative z-10 mt-1 flex min-h-[30px] @[200px]:min-h-[38px] flex-col justify-center border-t border-[#B0873D]/48 pt-1 pb-[1px]">
+                  <p
+                    className={`font-display font-bold uppercase tracking-[0.055em] leading-[1.15] text-[#1E1913] ${
+                      jumboIndex
+                        ? 'text-[11.5px]'
+                        : 'text-[10px] sm:text-[10.5px] @[200px]:text-[13px]'
+                    }`}
+                  >
+                    {card.name}
+                  </p>
+                  <p
+                    className={`mt-[2px] font-display font-semibold uppercase tracking-[0.18em] text-[#7A561A] ${
+                      jumboIndex
+                        ? 'text-[8.5px]'
+                        : 'text-[8px] @[200px]:text-[9.5px]'
+                    }`}
+                  >
+                    {card.reversed ? 'Reversed' : card.isMajorArcana ? 'Major Arcana' : card.suit}
+                  </p>
+                </div>
+              </div>
+            ) : (
+              <div className="relative flex h-full flex-col justify-between overflow-hidden rounded-[7px] border border-[#B8964A]/80 bg-[#F5EDE0] p-[2px]">
+                <div className="relative flex h-full flex-col justify-between overflow-hidden rounded-[5px] border border-[#B8964A]/45 bg-[#F5EDE0] px-1.5 py-1 @[200px]:px-2 @[200px]:py-1.5 text-center">
+                  <PaperStockTint />
+
+                  {card.isMajorArcana ? (
+                    <div className="relative z-20 flex items-center justify-center gap-1.5 pb-1 leading-none">
+                      <span aria-hidden="true" className="h-px w-3.5 @[200px]:w-4.5 bg-[#B8964A]/65" />
+                      <span
+                        className={`font-display font-bold text-[#4F3914] tabular-nums ${
+                          jumboIndex
+                            ? 'text-[13.5px] tracking-[0.16em]'
+                            : 'text-[11px] @[200px]:text-[13.5px] tracking-[0.2em]'
+                        }`}
+                      >
+                        {card.shortRank}
+                      </span>
+                      <span aria-hidden="true" className="h-px w-3.5 @[200px]:w-4.5 bg-[#B8964A]/65" />
+                      {card.esotericGlyphId && (
+                        <span className="absolute right-0 top-0 text-[#8F6F2C]" aria-hidden="true">
+                          <ThothEsotericGlyph glyphId={card.esotericGlyphId} className="h-3 w-3 @[200px]:h-3.5 @[200px]:w-3.5" />
+                        </span>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="relative z-20 flex items-center justify-between pb-1 leading-none">
+                      <div className="flex items-center gap-1">
+                        <span
+                          className={`font-display font-bold tracking-[-0.02em] text-[#1A1511] tabular-nums ${
+                            jumboIndex
+                              ? 'text-[15px] leading-none'
+                              : 'text-[11.5px] @[200px]:text-[14px]'
+                          }`}
+                        >
+                          {card.shortRank}
+                        </span>
+                        <ThothSuitGlyph
+                          suit={card.suit}
+                          className={jumboIndex ? 'h-[15px] w-[15px] shrink-0' : 'h-3 w-3 @[200px]:h-3.5 @[200px]:w-3.5 shrink-0'}
+                          strokeWidth={1.65}
+                        />
+                      </div>
+                      {card.esotericGlyphId && (
+                        <span className="text-[#8F6F2C]" aria-hidden="true">
+                          <ThothEsotericGlyph glyphId={card.esotericGlyphId} className="h-3 w-3 @[200px]:h-3.5 @[200px]:w-3.5" />
+                        </span>
+                      )}
+                    </div>
+                  )}
+
+                  <div className="relative z-10 isolate flex-1 min-h-0 overflow-hidden rounded-[2px] border border-[#B8964A]/55">
+                    <ThothIllustration
+                      suit={card.suit}
+                      rankValue={card.numericValue}
+                      isMajorArcana={Boolean(card.isMajorArcana)}
+                      esotericTitle={card.esotericTitle}
+                    />
+                  </div>
+
+                  <div className="relative z-10 mt-1 flex min-h-[29px] @[200px]:min-h-[36px] flex-col justify-center border-t border-[#B8964A]/50 pt-1 pb-[1px]">
+                    <p
+                      className={`font-display font-bold uppercase tracking-[0.055em] leading-[1.12] text-[#1A1511] ${
+                        jumboIndex
+                          ? 'text-[11px]'
+                          : 'text-[9.5px] sm:text-[10px] @[200px]:text-[12.5px]'
+                      }`}
+                    >
+                      {card.name}
+                    </p>
+                    <p
+                      className={`mt-[2px] font-display font-semibold uppercase tracking-[0.18em] text-[#7A561A] ${
+                        jumboIndex
+                          ? 'text-[8.5px]'
+                          : 'text-[7.5px] @[200px]:text-[9px]'
+                      }`}
+                    >
+                      {card.reversed ? 'Reversed' : card.isMajorArcana ? 'Major Arcana' : card.suit}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </Tarot78CardShell>
       ) : (
       <div className="flex h-full w-full flex-col justify-between p-[7px] @[200px]:p-[9px]">
         {isJoker ? (
@@ -4760,8 +4986,11 @@ export const InteractiveCard: React.FC<InteractiveCardProps> = ({
     }
   }, [faceUp, reducedMotion]);
 
-  const sizeClass =
-    cardSize === 'compact'
+  const sizeClass = isTarot
+    ? cardSize === 'compact'
+      ? 'h-[273px] w-[158px] sm:h-[304px] sm:w-[176px]'
+      : 'h-[273px] w-[158px] sm:h-[321px] sm:w-[186px] lg:h-[353px] lg:w-[204px] xl:h-[373px] xl:w-[216px]'
+    : cardSize === 'compact'
       ? 'h-[222px] w-[158px] sm:h-[248px] sm:w-[176px]'
       : 'h-[222px] w-[158px] sm:h-[262px] sm:w-[186px] lg:h-[302px] lg:w-[214px] xl:h-[327px] xl:w-[232px]';
 

@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowLeft, ArrowUpRight, ChevronLeft, ChevronRight, RotateCcw, RotateCw, X } from 'lucide-react';
-import { createDeck, type PlayingCard } from '../engine/decks';
+import { createDeck, isTarotDeck, type PlayingCard } from '../engine/decks';
+import { getCardFormat } from '../engine/cardFormat';
 import { getCardLore, DECK_LORE_META } from '../data/lore';
 import {
   RELATIONSHIP_CATEGORY_LABELS,
@@ -150,16 +151,27 @@ export const TablePlatePeekModal: React.FC<TablePlatePeekModalProps> = ({
         </button>
 
         {/* Magnified Card Column (Solid, Opaque Cardstock Plate) */}
+        {(() => {
+          const isTarot = isTarotDeck(inspectCard.deckType);
+          const fmt = getCardFormat(inspectCard.deckType);
+          return (
         <div className="flex flex-col items-center shrink-0 md:sticky md:top-0">
           <div
-            className={`relative h-[322px] w-[228px] sm:h-[387px] sm:w-[275px] lg:h-[434px] lg:w-[308px] overflow-hidden rounded-[14px] bg-[#F7F3E9] shadow-[0_20px_48px_rgba(0,0,0,0.76)] transition-transform ${
+            className={`relative ${
+              isTarot
+                ? 'h-[395px] w-[228px] sm:h-[474px] sm:w-[275px] lg:h-[532px] lg:w-[308px]'
+                : 'h-[322px] w-[228px] sm:h-[387px] sm:w-[275px] lg:h-[434px] lg:w-[308px]'
+            } overflow-hidden rounded-[14px] bg-[#F7F3E9] shadow-[0_20px_48px_rgba(0,0,0,0.76)] transition-transform ${
               reducedMotion ? 'duration-0' : 'duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]'
             }`}
             style={{
               transform: rotated180 ? 'rotate(180deg)' : 'rotate(0deg)',
             }}
           >
-            <div className="relative h-[248px] w-[176px] origin-top-left scale-[1.3] sm:scale-[1.56] lg:scale-[1.75] pointer-events-none select-none">
+            <div
+              style={{ width: fmt.baseWidth, height: fmt.baseHeight }}
+              className="relative origin-top-left scale-[1.3] sm:scale-[1.56] lg:scale-[1.75] pointer-events-none select-none"
+            >
               {flipped ? (
                 <CardBackArt deckType={inspectCard.deckType} alt="Face-down card" className="h-full w-full" />
               ) : (
@@ -220,6 +232,8 @@ export const TablePlatePeekModal: React.FC<TablePlatePeekModalProps> = ({
             </p>
           )}
         </div>
+          );
+        })()}
 
         {/* Dossier Details Column */}
         <div className="flex-1 min-w-0 pr-3">

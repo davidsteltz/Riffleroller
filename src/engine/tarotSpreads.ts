@@ -244,11 +244,13 @@ const SPATIAL_WIDTH_CAPS: Partial<Record<PatternSpreadId, { max: number; min: nu
  */
 export function computeSpatialSpreadMetrics(
   spreadId: PatternSpreadId,
-  containerWidthPx: number
+  containerWidthPx: number,
+  deckType?: DeckType
 ): SpatialSpreadMetrics {
   const def = TAROT_SPREADS[spreadId];
   const width = Math.max(600, containerWidthPx);
   const caps = SPATIAL_WIDTH_CAPS[spreadId] ?? { max: 180, min: 96 };
+  const cardAspect = deckType && isTarotDeck(deckType) ? 4.75 / 2.75 : SPATIAL_CARD_ASPECT;
 
   const edgeMarginX = 20;
   const edgeMarginY = 30;
@@ -263,7 +265,7 @@ export function computeSpatialSpreadMetrics(
     const xFrac = (slot.xPct ?? 50) / 100;
     const minEdgeDist = Math.min(xFrac, 1 - xFrac) * width - edgeMarginX;
     if (minEdgeDist <= 0) continue;
-    const widthFactor = slot.rotated ? SPATIAL_CARD_ASPECT : 1;
+    const widthFactor = slot.rotated ? cardAspect : 1;
     maxCardW = Math.min(maxCardW, (minEdgeDist * 2) / widthFactor);
   }
 
@@ -279,7 +281,7 @@ export function computeSpatialSpreadMetrics(
       // Only constrain horizontally when slots sit on a similar row (or diagonal horseshoe/wheel shoulders)
       if (dyPct <= 14) {
         const dxPx = (dxPct / 100) * width - 14;
-        const factorSum = ((a.rotated ? SPATIAL_CARD_ASPECT : 1) + (b.rotated ? SPATIAL_CARD_ASPECT : 1)) / 2;
+        const factorSum = ((a.rotated ? cardAspect : 1) + (b.rotated ? cardAspect : 1)) / 2;
         if (dxPx > 0) {
           maxCardW = Math.min(maxCardW, dxPx / factorSum);
         }
@@ -288,7 +290,7 @@ export function computeSpatialSpreadMetrics(
   }
 
   const cardWidth = Math.max(74, Math.min(caps.max, Math.floor(maxCardW)));
-  const cardHeight = Math.round(cardWidth * SPATIAL_CARD_ASPECT);
+  const cardHeight = Math.round(cardWidth * cardAspect);
   const compact = cardWidth < 156;
   const labelGapPx = compact ? 8 : 10;
   // Reserve enough label height for both display text and active "Edit Labels" input

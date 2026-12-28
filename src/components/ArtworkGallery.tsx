@@ -20,6 +20,7 @@ import {
   type PlayingCard,
 } from '../engine/decks';
 import { CARD_BACKS, type CardBackId } from '../engine/cardBacks';
+import { getCardFormat, isTarot78BackId, isTarot78Format } from '../engine/cardFormat';
 import {
   AdirondackSuitGlyph,
   CardBackArt,
@@ -911,24 +912,33 @@ const ScaledCardPlate: React.FC<{
   flipped?: boolean;
 }> = ({ item, scale = 1, responsiveMode, flipped = false }) => {
   const isBack = item.kind === 'back';
+  const isTarot78 = isBack
+    ? isTarot78Format(item.deckType) || isTarot78BackId(item.backId)
+    : isTarot78Format(item.card.deckType);
   const baseWidth = 176;
-  const baseHeight = isBack ? 262 : 248;
+  const baseHeight = isTarot78 ? getCardFormat('tarot').baseHeight : isBack ? 262 : 248;
   const width = Math.round(baseWidth * scale);
   const height = Math.round(baseHeight * scale);
 
   const outerClass =
     responsiveMode === 'tile'
-      ? isBack
-        ? 'h-[246px] w-[165px] sm:h-[272px] sm:w-[183px] xl:h-[304px] xl:w-[204px]'
-        : 'h-[233px] w-[165px] sm:h-[258px] sm:w-[183px] xl:h-[288px] xl:w-[204px]'
+      ? isTarot78
+        ? 'h-[285px] w-[165px] sm:h-[316px] sm:w-[183px] xl:h-[353px] xl:w-[204px]'
+        : isBack
+          ? 'h-[246px] w-[165px] sm:h-[272px] sm:w-[183px] xl:h-[304px] xl:w-[204px]'
+          : 'h-[233px] w-[165px] sm:h-[258px] sm:w-[183px] xl:h-[288px] xl:w-[204px]'
       : responsiveMode === 'tile-compact'
-        ? isBack
-          ? 'h-[225px] w-[151px] sm:h-[231px] sm:w-[155px] xl:h-[241px] xl:w-[162px]'
-          : 'h-[213px] w-[151px] sm:h-[218px] sm:w-[155px] xl:h-[228px] xl:w-[162px]'
+        ? isTarot78
+          ? 'h-[261px] w-[151px] sm:h-[268px] sm:w-[155px] xl:h-[280px] xl:w-[162px]'
+          : isBack
+            ? 'h-[225px] w-[151px] sm:h-[231px] sm:w-[155px] xl:h-[241px] xl:w-[162px]'
+            : 'h-[213px] w-[151px] sm:h-[218px] sm:w-[155px] xl:h-[228px] xl:w-[162px]'
         : responsiveMode === 'lightbox'
-          ? isBack
-            ? 'h-[309px] w-[208px] sm:h-[409px] sm:w-[275px] lg:h-[472px] lg:w-[317px]'
-            : 'h-[293px] w-[208px] sm:h-[387px] sm:w-[275px] lg:h-[446px] lg:w-[317px]'
+          ? isTarot78
+            ? 'h-[359px] w-[208px] sm:h-[474px] sm:w-[275px] lg:h-[547px] lg:w-[317px]'
+            : isBack
+              ? 'h-[309px] w-[208px] sm:h-[409px] sm:w-[275px] lg:h-[472px] lg:w-[317px]'
+              : 'h-[293px] w-[208px] sm:h-[387px] sm:w-[275px] lg:h-[446px] lg:w-[317px]'
           : '';
 
   const innerScaleClass =

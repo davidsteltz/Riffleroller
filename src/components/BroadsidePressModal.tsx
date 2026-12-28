@@ -16,6 +16,7 @@ import {
   type DeckType,
   type PlayingCard,
 } from '../engine/decks';
+import { getCardFormat } from '../engine/cardFormat';
 import {
   WITNESS_TONES,
   formatBroadsidePlainText,
@@ -93,8 +94,9 @@ const TinyPlate: React.FC<{ card: PlayingCard; reversed?: boolean; scale?: numbe
   reversed = false,
   scale = 0.48,
 }) => {
-  const w = Math.round(176 * scale);
-  const h = Math.round(248 * scale);
+  const fmt = getCardFormat(card.deckType);
+  const w = Math.round(fmt.baseWidth * scale);
+  const h = Math.round(fmt.baseHeight * scale);
   return (
     <div
       style={{ width: `${w}px`, height: `${h}px` }}
@@ -102,8 +104,8 @@ const TinyPlate: React.FC<{ card: PlayingCard; reversed?: boolean; scale?: numbe
     >
       <div
         style={{
-          width: '176px',
-          height: '248px',
+          width: `${fmt.baseWidth}px`,
+          height: `${fmt.baseHeight}px`,
           position: 'absolute',
           left: '50%',
           top: '50%',

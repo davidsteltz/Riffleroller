@@ -10,7 +10,8 @@ import {
   RotateCw,
   X,
 } from 'lucide-react';
-import { getDeckDefinition, type DeckType } from '../engine/decks';
+import { getDeckDefinition, isTarotDeck, type DeckType } from '../engine/decks';
+import { getCardFormat } from '../engine/cardFormat';
 import {
   CARD_BACKS,
   DECK_DEFAULT_CARD_BACKS,
@@ -57,16 +58,24 @@ const FolioScaledCard: React.FC<{
 }> = ({ item, deckType, backId, flipped, rotated180, reducedMotion, mode }) => {
   const isBackSpecimen = item.kind === 'back';
   const showBack = isBackSpecimen || flipped;
-  const baseWidth = 176;
-  const baseHeight = 248;
+  const isTarot = isTarotDeck(deckType);
+  const fmt = getCardFormat(deckType);
+  const baseWidth = fmt.baseWidth;
+  const baseHeight = fmt.baseHeight;
 
-  const outerSizeClass =
-    mode === 'loupe'
+  const outerSizeClass = isTarot
+    ? mode === 'loupe'
+      ? 'w-[229px] h-[395px] sm:w-[275px] sm:h-[474px] lg:w-[299px] lg:h-[517px]'
+      : 'w-[201px] h-[347px] sm:w-[229px] sm:h-[395px] lg:w-[246px] lg:h-[426px]'
+    : mode === 'loupe'
       ? 'w-[243px] h-[342px] sm:w-[308px] sm:h-[434px] lg:w-[334px] lg:h-[471px]'
       : 'w-[218px] h-[307px] sm:w-[254px] sm:h-[357px] lg:w-[271px] lg:h-[382px]';
 
-  const innerScaleClass =
-    mode === 'loupe'
+  const innerScaleClass = isTarot
+    ? mode === 'loupe'
+      ? 'scale-[1.30] sm:scale-[1.56] lg:scale-[1.70]'
+      : 'scale-[1.14] sm:scale-[1.30] lg:scale-[1.40]'
+    : mode === 'loupe'
       ? 'scale-[1.38] sm:scale-[1.75] lg:scale-[1.90]'
       : 'scale-[1.24] sm:scale-[1.44] lg:scale-[1.54]';
 

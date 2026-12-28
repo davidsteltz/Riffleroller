@@ -20,7 +20,6 @@ import cardBackRose from '../assets/images/back_stained_glass_rose_v3_1798208599
 import cardBackAlchemical from '../assets/images/back_alchemical_armillary_v3_1798208952806.jpg';
 import cardBackZiggurat from '../assets/images/back_draftsmans_ziggurat_det.jpg';
 import adirondackCardBack from '../assets/images/adk_card_back.svg';
-import thousandIslandsCardBack from '../assets/images/ti_card_back.svg';
 import tarijaCardBack from '../assets/images/tarija_alpaca_back_v2.svg';
 import laTigraCardBack from '../assets/images/la_tigra_card_back.svg';
 import venetiaCardBack from '../assets/images/venetia_card_back.svg';
@@ -37,7 +36,6 @@ import thumbTarot from '../assets/images/thumbs/thumb_tarot.webp';
 import thumbBotanical from '../assets/images/thumbs/thumb_botanical.webp';
 import thumbThoth from '../assets/images/thumbs/thumb_thoth.webp';
 import thumbAdirondack from '../assets/images/thumbs/thumb_adirondack.webp';
-import thumbThousandIslands from '../assets/images/thumbs/thumb_thousand-islands.webp';
 import thumbTarija from '../assets/images/thumbs/thumb_tarija.webp';
 import thumbLaTigra from '../assets/images/thumbs/thumb_la-tigra.webp';
 import thumbVenetia from '../assets/images/thumbs/thumb_venetia.webp';
@@ -49,7 +47,7 @@ import thumbWonderland from '../assets/images/thumbs/thumb_wonderland.webp';
 
 export const CARD_BACK_FILIGREE = cardBackFiligree;
 export const ADIRONDACK_CARD_BACK = adirondackCardBack;
-export const THOUSAND_ISLANDS_CARD_BACK = thousandIslandsCardBack;
+export const THOUSAND_ISLANDS_CARD_BACK = '/assets/aistudio/Card_Back_f7862e74.png';
 export const TARIJA_CARD_BACK = tarijaCardBack;
 export const LA_TIGRA_CARD_BACK = laTigraCardBack;
 export const EDO_CARD_BACK = '/assets/aistudio/Card_Back_afb34b71.png';
@@ -436,7 +434,7 @@ const CARD_BACK_THUMB_SRC: Partial<Record<CardBackId, string>> = {
   botanical: thumbBotanical,
   thoth: thumbThoth,
   adirondack: thumbAdirondack,
-  'thousand-islands': thumbThousandIslands,
+  'thousand-islands': THOUSAND_ISLANDS_CARD_BACK,
   tarija: thumbTarija,
   'la-tigra': thumbLaTigra,
   edo: EDO_CARD_BACK,

@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowUpRight, Eye, RotateCcw } from 'lucide-react';
 import { getDeckDefinition, type DeckType, type PlayingCard } from '../engine/decks';
+import { getCardFormat } from '../engine/cardFormat';
 import { getCardLore } from '../data/lore';
 import {
   MARKED_HANDS,
@@ -34,8 +35,9 @@ const MiniCardPlate: React.FC<{
   faceUp?: boolean;
   scale?: number;
 }> = ({ card, faceUp = true, scale = 0.82 }) => {
-  const width = Math.round(176 * scale);
-  const height = Math.round(248 * scale);
+  const fmt = getCardFormat(card.deckType);
+  const width = Math.round(fmt.baseWidth * scale);
+  const height = Math.round(fmt.baseHeight * scale);
   return (
     <div
       style={{ width: `${width}px`, height: `${height}px` }}
@@ -43,8 +45,8 @@ const MiniCardPlate: React.FC<{
     >
       <div
         style={{
-          width: '176px',
-          height: '248px',
+          width: `${fmt.baseWidth}px`,
+          height: `${fmt.baseHeight}px`,
           transform: `scale(${scale})`,
           transformOrigin: 'top left',
         }}

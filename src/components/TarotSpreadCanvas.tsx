@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { BookmarkPlus, Check, Pencil, RotateCcw, Sparkles, Trash2, X } from 'lucide-react';
-import type { DeckType, PlayingCard } from '../engine/decks';
+import { isTarotDeck, type DeckType, type PlayingCard } from '../engine/decks';
+import { getCardDimensionsForWidth } from '../engine/cardFormat';
 import {
   MAX_SPREAD_LABEL_LENGTH,
   MAX_SPREAD_NAME_LENGTH,
@@ -178,9 +179,15 @@ export const TarotSpreadCanvas: React.FC<TarotSpreadCanvasProps> = ({
     };
   }, [canUseSpatial, spreadId]);
 
+  const isTarot = isTarotDeck(deckType);
+  const mobileCardDims = useMemo(
+    () => getCardDimensionsForWidth(deckType, 144),
+    [deckType]
+  );
+
   const spatialMetrics = useMemo(
-    () => computeSpatialSpreadMetrics(spreadId, spatialWidth),
-    [spreadId, spatialWidth]
+    () => computeSpatialSpreadMetrics(spreadId, spatialWidth, deckType),
+    [deckType, spreadId, spatialWidth]
   );
 
   const handleSubmitPreset = (e: React.FormEvent) => {
@@ -237,8 +244,12 @@ export const TarotSpreadCanvas: React.FC<TarotSpreadCanvasProps> = ({
           dimensions
             ? ''
             : compact
-              ? 'h-[203px] w-[144px]'
-              : 'h-[203px] w-[144px] sm:h-[248px] sm:w-[176px] lg:h-[302px] lg:w-[214px] xl:h-[327px] xl:w-[232px]'
+              ? isTarot
+                ? 'h-[249px] w-[144px]'
+                : 'h-[203px] w-[144px]'
+              : isTarot
+                ? 'h-[249px] w-[144px] sm:h-[304px] sm:w-[176px] lg:h-[353px] lg:w-[204px] xl:h-[373px] xl:w-[216px]'
+                : 'h-[203px] w-[144px] sm:h-[248px] sm:w-[176px] lg:h-[302px] lg:w-[214px] xl:h-[327px] xl:w-[232px]'
         }`}
       >
         <span className={`font-display text-[#D8BE87]/75 ${compact ? 'text-base' : 'text-lg'}`}>
@@ -496,7 +507,7 @@ export const TarotSpreadCanvas: React.FC<TarotSpreadCanvasProps> = ({
           {/* Mobile Responsive Reflow */}
           <div className="grid grid-cols-2 gap-x-2.5 gap-y-4 justify-items-center md:hidden">
             {def.slots.map((slot) =>
-              renderSingleSlot(slot, true, false, { width: 144, height: 203 })
+              renderSingleSlot(slot, true, false, mobileCardDims)
             )}
           </div>
         </>

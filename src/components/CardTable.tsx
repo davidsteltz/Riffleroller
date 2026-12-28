@@ -59,6 +59,7 @@ import type { GamepadAnalogFrame } from '../hooks/useGamepadInput';
 import { CardBackArt, InteractiveCard } from './CardVisual';
 import { DeckBackHudPill } from './DeckBackSwitcher';
 import type { CardBackId } from '../engine/cardBacks';
+import { getCardFormat } from '../engine/cardFormat';
 import { DeckPersonaName } from './DeckTitle';
 import { ImpactDustLayer } from './ImpactDustLayer';
 import { TableFrame } from './TableFrame';
@@ -2745,7 +2746,9 @@ export const CardTable: React.FC<CardTableProps> = ({
             onTouchMove={handleTouchMove}
             onTouchEnd={handleTouchEnd}
             style={{ backgroundColor: themeConfig.arenaInnerBg }}
-            className="relative flex shrink-0 lg:shrink lg:flex-1 min-w-0 h-[288px] sm:h-[344px] w-full overflow-hidden [--riffle-spread:60px] sm:[--riffle-spread:96px] lg:[--riffle-spread:86px] xl:[--riffle-spread:116px] cursor-grab active:cursor-grabbing select-none touch-none items-center justify-center rounded-xl border border-dashed border-[#C89B54]/28 shadow-[inset_0_4px_20px_rgba(0,0,0,0.42)]"
+            className={`relative flex shrink-0 lg:shrink lg:flex-1 min-w-0 ${
+              isTarotDeck(deckType) ? 'h-[312px] sm:h-[378px]' : 'h-[288px] sm:h-[344px]'
+            } w-full overflow-hidden [--riffle-spread:60px] sm:[--riffle-spread:96px] lg:[--riffle-spread:86px] xl:[--riffle-spread:116px] cursor-grab active:cursor-grabbing select-none touch-none items-center justify-center rounded-xl border border-dashed border-[#C89B54]/28 shadow-[inset_0_4px_20px_rgba(0,0,0,0.42)]`}
           >
             {deck.length === 0 ? (
               <div className="flex flex-col items-center gap-3 text-center px-4">
@@ -2764,7 +2767,11 @@ export const CardTable: React.FC<CardTableProps> = ({
                 {/* Soft Dynamic Ground Shadow across Felt */}
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute top-[53%] z-0 h-[206px] w-[154px] sm:h-[258px] sm:w-[196px] -translate-y-1/2 rounded-[16px] bg-black/52 blur-xl transition-all duration-100"
+                  className={`pointer-events-none absolute top-[53%] z-0 ${
+                    isTarotDeck(deckType)
+                      ? 'h-[246px] w-[144px] sm:h-[304px] sm:w-[178px]'
+                      : 'h-[206px] w-[154px] sm:h-[258px] sm:w-[196px]'
+                  } -translate-y-1/2 rounded-[16px] bg-black/52 blur-xl transition-all duration-100`}
                   style={{
                     transform: `translate3d(0, ${kinematics.shadowOffsetY.toFixed(1)}px, 0) scaleX(${kinematics.shadowScaleX.toFixed(3)}) scaleY(${
                       phase === 'bridging' ? 1.08 : 1
@@ -2777,7 +2784,11 @@ export const CardTable: React.FC<CardTableProps> = ({
                 {wovenLayers > 0 && (
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute z-10 h-[214px] w-[152px] sm:h-[268px] sm:w-[192px] will-change-transform"
+                    className={`pointer-events-none absolute z-10 ${
+                      isTarotDeck(deckType)
+                        ? 'h-[249px] w-[144px] sm:h-[314px] sm:w-[182px]'
+                        : 'h-[214px] w-[152px] sm:h-[268px] sm:w-[192px]'
+                    } will-change-transform`}
                     style={{
                       transform: `perspective(1100px) translate3d(0, ${(kinematics.bridgeLiftPx + 8 - wovenLayers * 0.95).toFixed(1)}px, 0) rotateX(${kinematics.bridgeArchXDeg.toFixed(1)}deg) scale(${kinematics.bridgeScale.toFixed(3)})`,
                       transition: phase === 'bridging' ? 'none' : 'transform 140ms cubic-bezier(0.16, 1, 0.3, 1)',
@@ -2847,7 +2858,11 @@ export const CardTable: React.FC<CardTableProps> = ({
                       return (
                         <div
                           key={idx}
-                          className="bridge-waterfall-card pointer-events-none absolute h-[212px] w-[150px] sm:h-[266px] sm:w-[190px] will-change-transform"
+                          className={`bridge-waterfall-card pointer-events-none absolute ${
+                            isTarotDeck(deckType)
+                              ? 'h-[249px] w-[144px] sm:h-[311px] sm:w-[180px]'
+                              : 'h-[212px] w-[150px] sm:h-[266px] sm:w-[190px]'
+                          } will-change-transform`}
                           style={
                             {
                               animationDelay: `${68 + idx * 18}ms`,
@@ -2873,7 +2888,11 @@ export const CardTable: React.FC<CardTableProps> = ({
                     {WASH_SCATTER_CARDS.map((card, i) => (
                       <div
                         key={i}
-                        className="wash-swirl-card absolute h-[180px] w-[128px] sm:h-[224px] sm:w-[160px]"
+                        className={`wash-swirl-card absolute ${
+                          isTarotDeck(deckType)
+                            ? 'h-[211px] w-[122px] sm:h-[263px] sm:w-[152px]'
+                            : 'h-[180px] w-[128px] sm:h-[224px] sm:w-[160px]'
+                        }`}
                         style={
                           {
                             animationDelay: `${card.delayMs}ms`,
@@ -2901,7 +2920,11 @@ export const CardTable: React.FC<CardTableProps> = ({
                     {washPoses.map((pose, idx) => (
                       <div
                         key={idx}
-                        className="pointer-events-none absolute h-[112px] w-[80px] sm:h-[138px] sm:w-[98px] -translate-x-1/2 -translate-y-1/2 transition-transform duration-75"
+                        className={`pointer-events-none absolute ${
+                          isTarotDeck(deckType)
+                            ? 'h-[131px] w-[76px] sm:h-[162px] sm:w-[94px]'
+                            : 'h-[112px] w-[80px] sm:h-[138px] sm:w-[98px]'
+                        } -translate-x-1/2 -translate-y-1/2 transition-transform duration-75`}
                         style={{
                           left: `${pose.xPct}%`,
                           top: `${pose.yPct}%`,
@@ -2929,7 +2952,11 @@ export const CardTable: React.FC<CardTableProps> = ({
                   >
                     {/* Left Receiving Pile (growing as chunks strip over) */}
                     <div className="relative flex flex-col items-center">
-                      <div className="relative h-[168px] w-[120px] sm:h-[206px] sm:w-[148px]">
+                      <div className={`relative ${
+                        isTarotDeck(deckType)
+                          ? 'h-[197px] w-[114px] sm:h-[242px] sm:w-[140px]'
+                          : 'h-[168px] w-[120px] sm:h-[206px] sm:w-[148px]'
+                      }`}>
                         {overhandSession.built.length === 0 ? (
                           <div className="flex h-full w-full items-center justify-center rounded-[12px] border border-dashed border-[#C89B54]/35 bg-black/15 text-[11px] text-[#DCE6E0]/75">
                             Stripped pile
@@ -2966,7 +2993,11 @@ export const CardTable: React.FC<CardTableProps> = ({
 
                     {/* Right Drawing Hand (shrinking as chunks peel off) */}
                     <div className="relative flex flex-col items-center">
-                      <div className="relative h-[168px] w-[120px] sm:h-[206px] sm:w-[148px]">
+                      <div className={`relative ${
+                        isTarotDeck(deckType)
+                          ? 'h-[197px] w-[114px] sm:h-[242px] sm:w-[140px]'
+                          : 'h-[168px] w-[120px] sm:h-[206px] sm:w-[148px]'
+                      }`}>
                         {overhandSession.remaining.length === 0 ? (
                           <div className="flex h-full w-full items-center justify-center rounded-[12px] border border-dashed border-[#C89B54]/35 bg-black/15 text-[11px] text-[#DCE6E0]/75">
                             Hand empty
@@ -3014,7 +3045,11 @@ export const CardTable: React.FC<CardTableProps> = ({
                 {/* Left Packet (corner-to-corner V-interlock + live thumb curl + split seam glint) */}
                 {leftLayers > 0 && phase !== 'washing' && !manualWashActive && !(shuffleStyle === 'overhand' && overhandSession) && (
                   <div
-                    className="absolute z-20 h-[196px] w-[140px] sm:h-[228px] sm:w-[162px] will-change-transform"
+                    className={`absolute z-20 ${
+                      isTarotDeck(deckType)
+                        ? 'h-[231px] w-[134px] sm:h-[266px] sm:w-[154px]'
+                        : 'h-[196px] w-[140px] sm:h-[228px] sm:w-[162px]'
+                    } will-change-transform`}
                     style={{
                       transform:
                         shuffleStyle === 'overhand'
@@ -3096,7 +3131,11 @@ export const CardTable: React.FC<CardTableProps> = ({
                 {/* Right Packet (corner-to-corner V-interlock + live thumb curl + split seam glint) */}
                 {rightLayers > 0 && phase !== 'washing' && !manualWashActive && !(shuffleStyle === 'overhand' && overhandSession) && (
                   <div
-                    className="absolute z-20 h-[196px] w-[140px] sm:h-[228px] sm:w-[162px] will-change-transform"
+                    className={`absolute z-20 ${
+                      isTarotDeck(deckType)
+                        ? 'h-[231px] w-[134px] sm:h-[266px] sm:w-[154px]'
+                        : 'h-[196px] w-[140px] sm:h-[228px] sm:w-[162px]'
+                    } will-change-transform`}
                     style={{
                       transform:
                         shuffleStyle === 'overhand'
@@ -3186,7 +3225,11 @@ export const CardTable: React.FC<CardTableProps> = ({
                     return (
                       <div
                         key={leaf.id}
-                        className={`pointer-events-none absolute h-[210px] w-[150px] sm:h-[264px] sm:w-[188px] will-change-transform ${
+                        className={`pointer-events-none absolute ${
+                          isTarotDeck(deckType)
+                            ? 'h-[249px] w-[144px] sm:h-[307px] sm:w-[178px]'
+                            : 'h-[210px] w-[150px] sm:h-[264px] sm:w-[188px]'
+                        } will-change-transform ${
                           isLeft ? 'riffle-leaf-left' : 'riffle-leaf-right'
                         }`}
                         style={
@@ -4127,11 +4170,12 @@ export const CardTable: React.FC<CardTableProps> = ({
             onDeleteTemplate={handleDeleteSpreadTemplate}
             onDealMissing={(count) => handleDrawCards(count)}
             renderCard={(slotItem, _slotIdx, compact, dimensions) => {
+              const fmt = getCardFormat(slotItem.card.deckType);
               const targetW = dimensions?.width ?? (compact ? 144 : undefined);
-              const targetH = dimensions?.height ?? (compact ? 203 : undefined);
+              const targetH = dimensions?.height ?? (compact ? Math.round(144 / fmt.aspectRatio) : undefined);
               const useScaledWrapper = Boolean(targetW && targetH && targetW < 156);
-              const baseW = 176;
-              const baseH = 248;
+              const baseW = fmt.baseWidth;
+              const baseH = fmt.baseHeight;
               const scale = targetW ? targetW / baseW : 1;
 
               const cardEl = (
@@ -4256,8 +4300,13 @@ export const CardTable: React.FC<CardTableProps> = ({
             {(() => {
               const isCompact = fanWidth < 640;
               const innerFanWidth = Math.max(240, fanWidth - (isCompact ? 28 : 44));
-              const cardW = fanWidth < 640 ? 158 : fanWidth < 960 ? 186 : fanWidth < 1180 ? 214 : 232;
-              const cardH = fanWidth < 640 ? 222 : fanWidth < 960 ? 262 : fanWidth < 1180 ? 302 : 327;
+              const isTarotFan = isTarotDeck(deckType);
+              const cardW = isTarotFan
+                ? fanWidth < 640 ? 158 : fanWidth < 960 ? 186 : fanWidth < 1180 ? 204 : 216
+                : fanWidth < 640 ? 158 : fanWidth < 960 ? 186 : fanWidth < 1180 ? 214 : 232;
+              const cardH = isTarotFan
+                ? fanWidth < 640 ? 273 : fanWidth < 960 ? 321 : fanWidth < 1180 ? 353 : 373
+                : fanWidth < 640 ? 222 : fanWidth < 960 ? 262 : fanWidth < 1180 ? 302 : 327;
               const rowSizes = partitionFanRows(
                 spreadCardsOrdered.length,
                 isCompact ? 5 : fanWidth >= 1180 ? 9 : 10
