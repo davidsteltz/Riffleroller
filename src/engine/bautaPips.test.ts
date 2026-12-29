@@ -159,14 +159,19 @@ test('Corner index zones clear every pip relic across all 36 cards', () => {
 test('All 42 illustrated Bauta artwork files exist, are distinct, and form a complete 78-card roster with the 36 pips', () => {
   const templatePath = path.resolve(process.cwd(), 'src/components/BautaCardTemplate.tsx');
   const templateSrc = fs.readFileSync(templatePath, 'utf8');
-  const artImports = [
+  const importedFiles = [
     ...templateSrc.matchAll(/import\s+bauta[A-Za-z0-9]+Art\s+from\s+'([^']+)';/g),
   ].map((m) => path.resolve(path.dirname(templatePath), m[1]));
+  const publicArtFiles = [
+    ...templateSrc.matchAll(/src:\s*'(\/assets\/aistudio\/[^']+)'/g),
+  ].map((m) => path.resolve(process.cwd(), 'public', m[1].replace(/^\//, '')));
 
-  assert.equal(artImports.length, 42, 'Expected 22 Majors + 4 Aces + 4 Pages + 4 Knights + 4 Queens + 4 Kings = 42 illustrated plates');
-  assert.equal(artImports.length + BAUTA_PIP_PLATES.length, 78, 'Total Bauta deck must equal exactly 78 cards');
+  const artFiles = [...importedFiles, ...publicArtFiles];
 
-  const hashes = artImports.map((filePath) => {
+  assert.equal(artFiles.length, 42, 'Expected 22 Majors + 4 Aces + 4 Pages + 4 Knights + 4 Queens + 4 Kings = 42 illustrated plates');
+  assert.equal(artFiles.length + BAUTA_PIP_PLATES.length, 78, 'Total Bauta deck must equal exactly 78 cards');
+
+  const hashes = artFiles.map((filePath) => {
     assert.ok(fs.existsSync(filePath), `Missing Bauta artwork asset: ${filePath}`);
     const buf = fs.readFileSync(filePath);
     assert.ok(buf.length > 0, `Empty Bauta artwork asset: ${filePath}`);

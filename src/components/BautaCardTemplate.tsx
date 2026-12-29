@@ -1,5 +1,4 @@
 import React, { useEffect, useId, useState } from 'react';
-import bautaFoolArt from '../assets/images/bauta_major_00_fool_1798390491637.jpg';
 import bautaMagicianArt from '../assets/images/bauta_major_01_magician_1798390494775.jpg';
 import bautaPriestessArt from '../assets/images/bauta_major_02_priestess_1798390496175.jpg';
 import bautaEmpressArt from '../assets/images/bauta_major_03_empress_1798392539003.jpg';
@@ -89,19 +88,9 @@ export const BAUTA_MAJOR_PLATES: ReadonlyArray<BautaAnchorCardSpec> = [
     numeral: '0',
     title: 'THE FOOL',
     caption: '0 — The Fool',
-    src: bautaFoolArt,
-    artBounds: { left: 67, right: 781, top: 108, bottom: 1200 },
-    legacyPlaqueBounds: {
-      ovalLeft: 282,
-      ovalRight: 566,
-      ovalTop: 76,
-      ovalBottom: 208,
-      ribbonLeft: 130,
-      ribbonRight: 718,
-      ribbonTop: 1080,
-      ribbonBottom: 1196,
-    },
-    healMode: 'sky',
+    src: '/assets/aistudio/00_The_Fool_v2_4511388a.jpg',
+    artBounds: { left: 50, right: 798, top: 48, bottom: 1216 },
+    healMode: 'none',
   },
   {
     id: 'bauta-major-1',
