@@ -509,7 +509,7 @@ export const CardBackArt: React.FC<CardBackProps> = ({
       ) : !imgError ? (
         isTarot78Back ? (
           <>
-            {/* Layer 2: Intrinsic Art Plate (no border clipping, centered inside safe inset) */}
+            {/* Layer 2: Mounted Art Plate clearing left/right double-hairline rules inside a crisp 1px ink-toned hairline matte border */}
             <div
               data-card-plate-inset="tarot78-back"
               className="relative z-10 flex h-full w-full items-center justify-center"
@@ -520,19 +520,35 @@ export const CardBackArt: React.FC<CardBackProps> = ({
                 paddingRight: `${plateSpec.paddingXPercent}%`,
               }}
             >
-              <img
-                src={meta.src}
-                alt={alt}
-                aria-hidden={alt ? undefined : true}
-                loading={imageHints.loading}
-                decoding={imageHints.decoding}
-                fetchPriority={imageHints.fetchPriority}
-                referrerPolicy="no-referrer"
-                onError={() => setFailedBacks((prev) => ({ ...prev, [effectiveBackId]: true }))}
-                className={`max-h-full max-w-full object-contain select-none pointer-events-none ${
-                  plateSpec.clipPlateCorners ? 'rounded-[5px]' : ''
-                }`}
-              />
+              <div
+                data-tarot-plate-frame="true"
+                style={{
+                  borderColor: plateSpec.matteBorderColor,
+                  backgroundColor: plateSpec.groundColor,
+                }}
+                className="relative w-full max-h-full overflow-hidden rounded-none border"
+              >
+                <img
+                  src={meta.src}
+                  alt={alt}
+                  aria-hidden={alt ? undefined : true}
+                  loading={imageHints.loading}
+                  decoding={imageHints.decoding}
+                  fetchPriority={imageHints.fetchPriority}
+                  referrerPolicy="no-referrer"
+                  onError={() => setFailedBacks((prev) => ({ ...prev, [effectiveBackId]: true }))}
+                  style={
+                    plateSpec.cornerTrimPercent > 0
+                      ? {
+                          clipPath: `inset(${plateSpec.cornerTrimPercent}%)`,
+                          transform: `scale(${plateSpec.cornerTrimScale.toFixed(4)})`,
+                          transformOrigin: 'center center',
+                        }
+                      : undefined
+                  }
+                  className="block w-full h-auto max-h-full object-contain rounded-none select-none pointer-events-none"
+                />
+              </div>
             </div>
 
             {/* Layer 4: Quiet 180°-symmetrical frame */}
@@ -540,6 +556,7 @@ export const CardBackArt: React.FC<CardBackProps> = ({
               <Tarot78BackFrame
                 stroke={tarotAccentToken.stroke}
                 opacity={tarotAccentToken.opacity}
+                className="z-10"
               />
             )}
           </>
@@ -564,9 +581,14 @@ export const CardBackArt: React.FC<CardBackProps> = ({
               fetchPriority={imageHints.fetchPriority}
               referrerPolicy="no-referrer"
               onError={() => setFailedBacks((prev) => ({ ...prev, [effectiveBackId]: true }))}
-              className={`max-h-full max-w-full object-contain select-none pointer-events-none ${
-                plateSpec.clipPlateCorners ? 'rounded-[6px]' : ''
-              } ${isMonochromeBack ? 'contrast-[1.03]' : ''}`}
+              style={
+                plateSpec.cornerTrimPercent > 0
+                  ? { clipPath: `inset(${plateSpec.cornerTrimPercent}%)` }
+                  : undefined
+              }
+              className={`max-h-full max-w-full object-contain rounded-none select-none pointer-events-none ${
+                isMonochromeBack ? 'contrast-[1.03]' : ''
+              }`}
             />
           </div>
         )

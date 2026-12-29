@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   CARD_BACK_EDGE_GROUNDS,
+  PLATE_CORNER_TRIM_PCT,
   STANDARD_BACK_SAFE_INSET,
   STANDARD_CARD_FORMAT,
   TAROT_78_BACK_SAFE_HORIZONTAL_PCT,
@@ -194,5 +195,29 @@ test('Contain-fitted plates inside STANDARD_BACK_SAFE_INSET clear the 12px round
     }
   }
 });
+
+test('Tarot 78 mounted back plate clears double-hairline rules and trims curved corner arcs cleanly', () => {
+  const bauta = getCardBackPlateSpec('venetia', 'venetia');
+  assert.equal(bauta.clipPlateCorners, true);
+  assert.ok(
+    PLATE_CORNER_TRIM_PCT >= 1.5 && PLATE_CORNER_TRIM_PCT <= 2.0,
+    `expected corner trim in [1.5, 2.0], got ${PLATE_CORNER_TRIM_PCT}`,
+  );
+  assert.equal(bauta.cornerTrimPercent, PLATE_CORNER_TRIM_PCT);
+  assert.ok(bauta.cornerTrimScale > 1.03 && bauta.cornerTrimScale < 1.05);
+  assert.match(bauta.matteBorderColor, /^rgba\(/);
+
+  // On 176×304 Tarot 78 silhouette: inner hairline rule is at x=8 (4.545%), top diamond tick ends at y=19.8
+  const cardW = TAROT_78_CARD_FORMAT.baseWidth;
+  const cardH = TAROT_78_CARD_FORMAT.baseHeight;
+  const plateLeft = (cardW * bauta.paddingXPercent) / 100;
+  const plateW = cardW - plateLeft * 2;
+  const plateH = plateW / (848 / 1264);
+  const plateTop = (cardH - plateH) / 2;
+
+  assert.ok(plateLeft >= 11.5, `expected left edge >= 11.5px to clear 8px inner rule, got ${plateLeft.toFixed(2)}`);
+  assert.ok(plateTop > 26, `expected top edge > 26px to clear 19.8px top diamond tick, got ${plateTop.toFixed(2)}`);
+});
+
 
 

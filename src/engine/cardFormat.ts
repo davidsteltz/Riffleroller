@@ -271,6 +271,37 @@ export function getTarot78BackAccentToken(
 }
 
 /**
+ * Crisp 1px ink-toned hairline matte border colors framing the mounted Tarot 78
+ * art plate inside the outer double-hairline rules so top/bottom transitions read
+ * as an intentional museum-mounted plate rather than an overlapping rectangle.
+ */
+export const TAROT_78_BACK_MATTE_BORDERS: Record<string, string> = {
+  tarot: 'rgba(34, 44, 62, 0.42)',
+  armillary: 'rgba(34, 44, 62, 0.42)',
+  botanical: 'rgba(42, 48, 36, 0.42)',
+  thoth: 'rgba(42, 34, 24, 0.44)',
+  rose: 'rgba(48, 34, 24, 0.44)',
+  alchemical: 'rgba(42, 34, 24, 0.44)',
+  ziggurat: 'rgba(40, 36, 30, 0.44)',
+  venetia: 'rgba(43, 33, 20, 0.48)',
+  grimm: 'rgba(48, 34, 24, 0.44)',
+  masorah: 'rgba(62, 34, 24, 0.44)',
+  'ben-day': 'rgba(28, 36, 50, 0.44)',
+};
+
+export function getTarot78BackMatteBorderColor(
+  backId: string | null | undefined,
+  deckType?: DeckType | string | null,
+): string {
+  const id = backId ? String(backId) : deckType ? String(deckType) : 'tarot';
+  return (
+    TAROT_78_BACK_MATTE_BORDERS[id] ??
+    (deckType ? TAROT_78_BACK_MATTE_BORDERS[String(deckType)] : null) ??
+    'rgba(43, 33, 20, 0.44)'
+  );
+}
+
+/**
  * Sampled outer-margin paper/lacquer edge colors (Layer 1) for every card back plate.
  * Allows contain-fitted card backs inside a safe inset frame to blend seamlessly with
  * the outer card shell as one continuous sheet.
@@ -336,12 +367,30 @@ export const STANDARD_BACK_SAFE_INSET = {
   paddingYPercent: 2.5,
 } as const;
 
-export const TAROT_78_BACK_SAFE_HORIZONTAL_PCT = 2.0;
+/**
+ * Horizontal safe inset for Tarot 78 card backs (percentage of card width).
+ * On the 176×304 silhouette, the outer/inner double-hairline rules sit at x=5.5 (3.125%)
+ * and x=8.0 (4.545%), and corner L-ticks align at x=12.0 (6.818%). Using 6.8% clears
+ * both double-hairline rules evenly and aligns the mounted plate frame flush with the L-ticks.
+ */
+export const TAROT_78_BACK_SAFE_HORIZONTAL_PCT = 6.8;
+
+/**
+ * Percentage trim applied via `clip-path: inset(...)` to raster plates carrying tiny
+ * white curved corner arcs, erasing the arcs cleanly while preserving a square 90° edge.
+ */
+export const PLATE_CORNER_TRIM_PCT = 1.8;
 
 export interface CardBackPlateSpec {
   groundColor: string;
   isDarkStock: boolean;
   clipPlateCorners: boolean;
+  /** Inset trim percentage for `clip-path: inset(...)` (0 when no corner trim is needed). */
+  cornerTrimPercent: number;
+  /** Compensating scale factor so trimmed edges sit flush inside an `overflow-hidden` matte frame. */
+  cornerTrimScale: number;
+  /** Crisp 1px ink-toned hairline matte border color for mounted Tarot 78 plates. */
+  matteBorderColor: string;
   paddingXPercent: number;
   paddingYPercent: number;
 }
@@ -355,11 +404,21 @@ export function getCardBackPlateSpec(
   const groundColor = isTarot78
     ? getTarot78BackGroundColor(backId, deckType)
     : CARD_BACK_EDGE_GROUNDS[id] ?? '#F6EFE0';
+  const clipPlateCorners = CORNER_CLIP_CARD_BACK_IDS.has(id);
+  const cornerTrimPercent = clipPlateCorners ? PLATE_CORNER_TRIM_PCT : 0;
+  // Tiny +0.002 bleed ensures zero subpixel gap between clipped edge and 1px matte border at all zoom levels
+  const cornerTrimScale =
+    cornerTrimPercent > 0 ? 1 / (1 - (2 * cornerTrimPercent) / 100) + 0.002 : 1;
 
   return {
     groundColor,
     isDarkStock: DARK_BLEED_CARD_BACK_IDS.has(id),
-    clipPlateCorners: CORNER_CLIP_CARD_BACK_IDS.has(id),
+    clipPlateCorners,
+    cornerTrimPercent,
+    cornerTrimScale,
+    matteBorderColor: isTarot78
+      ? getTarot78BackMatteBorderColor(backId, deckType)
+      : 'rgba(43, 33, 20, 0.36)',
     paddingXPercent: isTarot78
       ? TAROT_78_BACK_SAFE_HORIZONTAL_PCT
       : STANDARD_BACK_SAFE_INSET.paddingXPercent,

@@ -996,7 +996,7 @@ export const DeckExamineFolio: React.FC<DeckExamineFolioProps> = ({
               </div>
 
               {/* Unobtrusive Loupe Controls */}
-              <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+              <div className="mt-2.5 flex flex-wrap items-center justify-center gap-2">
                 <button
                   type="button"
                   aria-label="Previous plate"

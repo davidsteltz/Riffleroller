@@ -200,7 +200,7 @@ export const TablePlatePeekModal: React.FC<TablePlatePeekModalProps> = ({
           </LoupePanZoomStage>
 
           {/* Quick-Inspect Action Controls */}
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+          <div className="mt-2.5 flex flex-wrap items-center justify-center gap-2">
             {canStepFaceUp && (
               <button
                 type="button"

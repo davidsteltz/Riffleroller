@@ -412,25 +412,49 @@ export const LoupePanZoomStage: React.FC<LoupePanZoomStageProps> = ({
 
   return (
     <div
-      ref={viewportRef}
-      data-testid="loupe-card-viewport"
-      className={`relative ${viewportClassName} overflow-hidden ${roundedClassName} bg-transparent shadow-[0_20px_48px_rgba(0,0,0,0.76)] select-none touch-none ${
-        isZoomed ? (isDragging ? 'cursor-grabbing' : 'cursor-grab') : 'cursor-zoom-in'
-      }`}
-      onPointerDown={handlePointerDown}
-      onPointerMove={handlePointerMove}
-      onPointerUp={handlePointerUp}
-      onPointerCancel={handlePointerUp}
-      onDoubleClick={handleDoubleClick}
-      onTouchStart={handleTouchStart}
-      onTouchMove={handleTouchMove}
-      onTouchEnd={handleTouchEnd}
-      onTouchCancel={handleTouchEnd}
+      className="flex flex-col items-center"
       onMouseEnter={() => triggerZoomIndicator()}
       onMouseMove={() => triggerZoomIndicator()}
-      onDragStart={(e) => e.preventDefault()}
     >
-      {/* Quiet Auto-Fading Loupe Zoom Pill */}
+      {/* Card Silhouette Viewport (100% unobstructed — zero overlay on top diamond tick or cartouche) */}
+      <div
+        ref={viewportRef}
+        data-testid="loupe-card-viewport"
+        className={`relative ${viewportClassName} overflow-hidden ${roundedClassName} bg-transparent shadow-[0_20px_48px_rgba(0,0,0,0.76)] select-none touch-none ${
+          isZoomed ? (isDragging ? 'cursor-grabbing' : 'cursor-grab') : 'cursor-zoom-in'
+        }`}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerUp}
+        onDoubleClick={handleDoubleClick}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+        onTouchCancel={handleTouchEnd}
+        onDragStart={(e) => e.preventDefault()}
+      >
+        {/* GPU-Accelerated 5-Layer Card Transform Container */}
+        <div
+          data-testid="loupe-transform-container"
+          data-loupe-zoom={formatLoupeZoomPercentage(zoom)}
+          className="relative h-full w-full select-none will-change-transform"
+          style={{
+            transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoom}) rotate(${
+              rotated180 ? 180 : 0
+            }deg)`,
+            transformOrigin: 'center center',
+            transition:
+              isDragging || reducedMotion
+                ? 'none'
+                : 'transform 200ms cubic-bezier(0.16, 1, 0.3, 1)',
+          }}
+        >
+          {children}
+        </div>
+      </div>
+
+      {/* Loupe Zoom Pill — positioned cleanly outside the card edge in the bottom control zone */}
       <div
         data-testid="loupe-zoom-pill"
         onPointerDown={(e) => e.stopPropagation()}
@@ -443,8 +467,8 @@ export const LoupePanZoomStage: React.FC<LoupePanZoomStageProps> = ({
           setShowZoomIndicator(true);
         }}
         onMouseLeave={() => triggerZoomIndicator()}
-        className={`absolute top-3 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1 rounded-full border border-[#C89B54]/45 bg-[#0E0C09]/88 px-2.5 py-1 shadow-[0_8px_20px_rgba(0,0,0,0.72)] backdrop-blur-md transition-opacity duration-300 ${
-          showZoomIndicator ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+        className={`mt-3 flex items-center gap-1 rounded-full border border-[#C89B54]/42 bg-[#0E0C09]/92 px-2.5 py-1 shadow-[0_6px_18px_rgba(0,0,0,0.58)] backdrop-blur-md transition-opacity duration-300 select-none ${
+          showZoomIndicator || isZoomed ? 'opacity-100' : 'opacity-78 hover:opacity-100'
         }`}
         role="toolbar"
         aria-label="Loupe magnification controls"
@@ -492,25 +516,6 @@ export const LoupePanZoomStage: React.FC<LoupePanZoomStageProps> = ({
             Reset
           </button>
         )}
-      </div>
-
-      {/* GPU-Accelerated 5-Layer Card Transform Container */}
-      <div
-        data-testid="loupe-transform-container"
-        data-loupe-zoom={formatLoupeZoomPercentage(zoom)}
-        className="relative h-full w-full select-none will-change-transform"
-        style={{
-          transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoom}) rotate(${
-            rotated180 ? 180 : 0
-          }deg)`,
-          transformOrigin: 'center center',
-          transition:
-            isDragging || reducedMotion
-              ? 'none'
-              : 'transform 200ms cubic-bezier(0.16, 1, 0.3, 1)',
-        }}
-      >
-        {children}
       </div>
     </div>
   );
