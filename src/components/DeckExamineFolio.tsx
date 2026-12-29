@@ -31,6 +31,7 @@ import { hapticsEngine } from '../engine/hapticsEngine';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { useDialogFocus } from '../hooks/useDialogFocus';
 import { CardBackArt, CardFacePlate } from './CardVisual';
+import { LoupePanZoomStage } from './LoupePanZoomStage';
 import { getCardLore } from '../data/lore';
 import { getRelationshipsForCard } from '../data/relationships';
 import { TABLE_THEMES, type TableThemeId } from '../engine/tableThemes';
@@ -81,9 +82,16 @@ const FolioScaledCard: React.FC<{
 
   const backConfig = CARD_BACKS[backId] ?? CARD_BACKS.standard;
 
+  const cardShadowClass =
+    mode === 'loupe'
+      ? ''
+      : 'shadow-[0_18px_42px_rgba(0,0,0,0.68),0_2px_6px_rgba(0,0,0,0.38)]';
+
   return (
     <div
-      className={`relative shrink-0 ${outerSizeClass} transition-transform ${
+      className={`relative shrink-0 ${outerSizeClass} ${
+        mode === 'loupe' ? 'pointer-events-none select-none' : ''
+      } transition-transform ${
         reducedMotion ? 'duration-0' : 'duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]'
       }`}
       style={{
@@ -95,7 +103,7 @@ const FolioScaledCard: React.FC<{
         className={`perspective-1200 origin-top-left ${innerScaleClass}`}
       >
         {isBackSpecimen ? (
-          <div className="h-full w-full rounded-[12px] overflow-hidden bg-transparent shadow-[0_18px_42px_rgba(0,0,0,0.68),0_2px_6px_rgba(0,0,0,0.38)]">
+          <div className={`h-full w-full rounded-[12px] overflow-hidden bg-transparent ${cardShadowClass}`}>
             <CardBackArt
               deckType={deckType}
               backId={backId}
@@ -105,7 +113,7 @@ const FolioScaledCard: React.FC<{
             />
           </div>
         ) : reducedMotion ? (
-          <div className="relative h-full w-full rounded-[12px] overflow-hidden bg-transparent shadow-[0_18px_42px_rgba(0,0,0,0.68),0_2px_6px_rgba(0,0,0,0.38)]">
+          <div className={`relative h-full w-full rounded-[12px] overflow-hidden bg-transparent ${cardShadowClass}`}>
             <div
               className={`absolute inset-0 transition-opacity duration-150 ${
                 showBack ? 'opacity-0 pointer-events-none' : 'opacity-100'
@@ -135,10 +143,10 @@ const FolioScaledCard: React.FC<{
               showBack ? 'rotate-y-180' : ''
             }`}
           >
-            <div className="backface-hidden absolute inset-0 rounded-[12px] overflow-hidden bg-transparent shadow-[0_18px_42px_rgba(0,0,0,0.68),0_2px_6px_rgba(0,0,0,0.38)]">
+            <div className={`backface-hidden absolute inset-0 rounded-[12px] overflow-hidden bg-transparent ${cardShadowClass}`}>
               {item.card && <CardFacePlate card={item.card} className="h-full w-full" />}
             </div>
-            <div className="backface-hidden rotate-y-180 absolute inset-0 rounded-[12px] overflow-hidden bg-transparent shadow-[0_18px_42px_rgba(0,0,0,0.68),0_2px_6px_rgba(0,0,0,0.38)]">
+            <div className={`backface-hidden rotate-y-180 absolute inset-0 rounded-[12px] overflow-hidden bg-transparent ${cardShadowClass}`}>
               <CardBackArt
                 deckType={deckType}
                 backId={backId}
@@ -961,17 +969,30 @@ export const DeckExamineFolio: React.FC<DeckExamineFolioProps> = ({
                 <p className="mt-0.5 text-xs text-[#C4BAA8]">{currentItem.subtitle}</p>
               </div>
 
-              {/* Full-Scale Unobstructed Card Plate (Solid Opaque Cardstock) */}
+              {/* Full-Scale Unobstructed Card Plate with 100%–500% Pan & Zoom */}
               <div className="my-1 flex items-center justify-center">
-                <FolioScaledCard
-                  item={currentItem}
-                  deckType={deckType}
-                  backId={selectedBackId}
-                  flipped={isFlipped}
+                <LoupePanZoomStage
+                  resetKey={`${deckType}:${currentItem.id}`}
+                  isOpen={isLoupeOpen}
                   rotated180={isRotated180}
                   reducedMotion={prefersReducedMotion}
-                  mode="loupe"
-                />
+                  viewportClassName={
+                    isTarotDeck(deckType)
+                      ? 'w-[229px] h-[395px] sm:w-[275px] sm:h-[474px] lg:w-[299px] lg:h-[517px]'
+                      : 'w-[243px] h-[342px] sm:w-[308px] sm:h-[434px] lg:w-[334px] lg:h-[471px]'
+                  }
+                  roundedClassName="rounded-[12px] sm:rounded-[14px]"
+                >
+                  <FolioScaledCard
+                    item={currentItem}
+                    deckType={deckType}
+                    backId={selectedBackId}
+                    flipped={isFlipped}
+                    rotated180={false}
+                    reducedMotion={prefersReducedMotion}
+                    mode="loupe"
+                  />
+                </LoupePanZoomStage>
               </div>
 
               {/* Unobtrusive Loupe Controls */}
@@ -1054,6 +1075,10 @@ export const DeckExamineFolio: React.FC<DeckExamineFolioProps> = ({
                   <span>Done</span>
                 </button>
               </div>
+
+              <p className="mt-3 text-center font-mono text-[10px] text-[#9A9080]">
+                Scroll, pinch, double-click, or <span className="text-[#E6C580]">+ / −</span> to zoom up to 500% · Drag to pan · <span className="text-[#E6C580]">0</span> reset · <span className="text-[#E6C580]">← / →</span> riffle · <span className="text-[#E6C580]">Space</span> flip · <span className="text-[#E6C580]">R</span> rotate
+              </p>
 
               {/* Archival Lore & Parlor Ties */}
               {(cardLore || cardTies.length > 0) && (
