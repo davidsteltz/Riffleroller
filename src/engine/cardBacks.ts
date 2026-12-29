@@ -488,7 +488,6 @@ export const CARD_BACK_LIST: CardBackConfig[] = [
 export const PREVIEW_EDITION_CARD_BACK_ORDER: ReadonlyArray<CardBackId> = [
   // Standard 52
   'edo',
-  'cimarron',
   'observatory-52',
   'encore',
   'wilder',

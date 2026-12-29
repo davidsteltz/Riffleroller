@@ -19,6 +19,13 @@ export type CornerIndexSilhouette = 'S52' | 'B48' | 'E24' | 'T78';
 export type CornerIndexBacking = 'none' | 'parchment';
 
 /**
+ * Edge label treatment for Joker cards:
+ * - 'code': compact rank code (e.g. 'JKR')
+ * - 'vertical': full word JOKER stacked vertically along the top-left & 180° bottom-right edge
+ */
+export type JokerEdgeLabel = 'code' | 'vertical';
+
+/**
  * Shared percentage-based anchor and typographic scale tokens for a card silhouette.
  * Coordinates (`indexInsetX`, `indexInsetY`, `columnWidthPct`) are percentages of the
  * card face box; typography and spacing use `cqi` (percentage of container inline width)
@@ -154,6 +161,9 @@ export interface ResolvedCornerIndexGeometry {
   rankPipGapCqi: number;
   padXCqi: number;
   padYCqi: number;
+  jokerEdgeLabel: JokerEdgeLabel;
+  verticalLetterSizeCqi: number;
+  verticalLetterGapCqi: number;
   topLeftAnchor: { top: string; left: string; width: string };
   bottomRightAnchor: { bottom: string; right: string; width: string; transform: 'rotate(180deg)' };
 }
@@ -175,11 +185,14 @@ export function resolveCornerIndexGeometry(params: {
   jumboIndex?: boolean;
   isTwoDigit?: boolean;
   isJoker?: boolean;
+  jokerEdgeLabel?: JokerEdgeLabel;
 }): ResolvedCornerIndexGeometry {
   const silhouette = params.silhouette ?? resolveCornerIndexSilhouette(params.deckType);
   const spec = SILHOUETTE_CORNER_INDEX_TOKENS[silhouette];
   const deckOverride = params.deckType ? DECK_CORNER_INDEX_OFFSETS[params.deckType] : undefined;
   const effectiveOffset = params.indexOffset ?? deckOverride;
+  const jokerEdgeLabel: JokerEdgeLabel =
+    params.isJoker && params.jokerEdgeLabel === 'vertical' ? 'vertical' : 'code';
 
   const insetX = clampPct(spec.indexInsetX + (effectiveOffset?.dxPct ?? 0), 0, 25);
   const insetY = clampPct(spec.indexInsetY + (effectiveOffset?.dyPct ?? 0), 0, 25);
@@ -194,6 +207,8 @@ export function resolveCornerIndexGeometry(params: {
   ) / 100;
 
   const suitPipSizeCqi = params.jumboIndex ? spec.jumboSuitPipSizeCqi : spec.suitPipSizeCqi;
+  const verticalLetterSizeCqi = params.jumboIndex ? 6.6 : 5.9;
+  const verticalLetterGapCqi = params.jumboIndex ? 0.35 : 0.25;
 
   const widthCss = `${spec.columnWidthPct}%`;
 
@@ -207,6 +222,9 @@ export function resolveCornerIndexGeometry(params: {
     rankPipGapCqi: spec.rankPipGapCqi,
     padXCqi: spec.padXCqi,
     padYCqi: spec.padYCqi,
+    jokerEdgeLabel,
+    verticalLetterSizeCqi,
+    verticalLetterGapCqi,
     topLeftAnchor: {
       top: `${insetY}%`,
       left: `${insetX}%`,

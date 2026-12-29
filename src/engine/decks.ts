@@ -6,7 +6,6 @@ export const IN_DEVELOPMENT_DECK_IDS: ReadonlySet<DeckType> = new Set<DeckType>(
   'la-tigra',
   'mizan',
   'edo',
-  'cimarron',
   'masorah',
   'observatory-52',
   'grimm',
@@ -309,6 +308,7 @@ export const DECK_DEFINITIONS: DeckDefinition[] = [
     cardCount: 52,
     subtitle: 'High-desert to alpine kaleidoscope · Risograph & contour',
     backStyle: 'cimarron',
+    defaultSurfaceId: 'leather',
     supportsReversal: false,
   },
   {

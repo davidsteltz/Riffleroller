@@ -10,6 +10,11 @@ import { OfflineFallbackPlate } from './OfflineFallbackPlate';
 import { BautaMajorPlate, findBautaPlateForPlayingCard } from './BautaCardTemplate';
 import { LOOFF_RASTER_PLATES, LooffCardPlate, getLooffRasterPlate } from './LooffCardPlate';
 import {
+  CimarronCardPlate,
+  CimarronSuitGlyph,
+  getCimarronRasterPlate,
+} from './CimarronCardPlate';
+import {
   TAROT_78_CARD_FORMAT,
   getCardBackPlateSpec,
   getDeckFaceGroundColor,
@@ -4028,9 +4033,11 @@ export const CardFacePlate: React.FC<{
   const isTarija = card.deckType === 'tarija';
   const isLaTigra = card.deckType === 'la-tigra';
   const isWonderland = card.deckType === 'wonderland';
+  const isCimarron = card.deckType === 'cimarron';
   const isJoker = Boolean(card.isJoker);
   const bautaSpec = isVenetia && !isJoker ? findBautaPlateForPlayingCard(card) : undefined;
   const looffPlateSrc = getLooffRasterPlate(card);
+  const cimarronPlateSrc = getCimarronRasterPlate(card);
 
   const spanishBreaks =
     card.suit === 'Oros' ? 0 : card.suit === 'Copas' ? 1 : card.suit === 'Espadas' ? 2 : 3;
@@ -4092,8 +4099,20 @@ export const CardFacePlate: React.FC<{
       : 'text-[#2A1812]';
   const adirondackInkClass =
     card.suit === 'Hearts' || card.suit === 'Diamonds' ? 'text-[#9E2A22]' : 'text-[#1A1714]';
+  const cimarronInkClass =
+    card.suit === 'Hearts'
+      ? 'text-[#A62B28]'
+      : card.suit === 'Diamonds'
+      ? 'text-[#B84722]'
+      : card.suit === 'Clubs'
+      ? 'text-[#1E3F38]'
+      : card.suit === 'Harlequin'
+      ? 'text-[#A62B28]'
+      : 'text-[#1D192B]';
   const activeInk = isAdirondack
     ? adirondackInkClass
+    : isCimarron
+    ? cimarronInkClass
     : isWonderland
     ? wonderlandInkClass
     : isThousandIslands
@@ -4109,6 +4128,14 @@ export const CardFacePlate: React.FC<{
     ? card.suit === 'Hearts' || card.suit === 'Diamonds'
       ? '#9E2A22'
       : '#1A1714'
+    : isCimarron
+    ? card.suit === 'Hearts' || card.suit === 'Harlequin'
+      ? '#A62B28'
+      : card.suit === 'Diamonds'
+      ? '#B84722'
+      : card.suit === 'Clubs'
+      ? '#1E3F38'
+      : '#1D192B'
     : isWonderland
     ? card.suit === 'Hearts' || card.suit === 'Diamonds'
       ? '#8C1D24'
@@ -4184,6 +4211,12 @@ export const CardFacePlate: React.FC<{
         <LooffCardPlate
           card={card}
           plateSrc={looffPlateSrc}
+          jumboIndex={jumboIndex}
+        />
+      ) : card.deckType === 'cimarron' ? (
+        <CimarronCardPlate
+          card={card}
+          plateSrc={cimarronPlateSrc}
           jumboIndex={jumboIndex}
         />
       ) : isTarot78Shell ? (
@@ -5188,6 +5221,8 @@ export const CardFacePlate: React.FC<{
             <LaTigraSuitGlyph suit={card.suit} className="rr-micro-suit relative z-20 shrink-0" />
           ) : isEuchre ? (
             <EuchreSuitGlyph suit={card.suit} className="rr-micro-suit relative z-20 shrink-0" />
+          ) : isCimarron ? (
+            <CimarronSuitGlyph suit={card.suit} className="rr-micro-suit relative z-20 shrink-0" />
           ) : (
             <FrenchSuitGlyph suit={card.suit} className="rr-micro-suit relative z-20 shrink-0" />
           )}

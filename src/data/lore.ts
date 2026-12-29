@@ -814,6 +814,76 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
     lore: 'Mottled slate-teal and antique-brass St. Lawrence muskellunge gliding across a weathered driftwood bar amid carved channel currents, Kingston limestone shoal stones, red and green navigation buoys, and silver-crimson maples.',
   },
 
+  // ── Cimarron · Standard 52 (High-Desert to Thin-Air Starfield) ─────────
+  'joker-cimarron-1': {
+    character: 'Hourglass Raven',
+    lore: 'A sharp-eyed desert raven gripping a brass trail bell perched atop a turned wood-and-brass hourglass whose upper bulb cradles the Tooth of Time under peeled Milky Way stars while sparkling turquoise sand spills across red-mesa outcrops, trailed by piñon smoke, golden aspen leaves, and a stamped buffalo-nickel charm.',
+  },
+  'joker-cimarron-2': {
+    character: 'Mirage Boot',
+    lore: 'A hand-tooled floral saddle-leather cowboy boot hovering mid-mirage with a melting welt, overflowing with sunset prickly-pear blooms, sage sprigs, a fluttering Milky Way ribbon, and a diamondback skeleton wearing a tiny brass jester-bell collar beside a silver rowel spur.',
+  },
+  'cim-spades-a': {
+    lore: 'A desert bighorn ram skull cradled inside an ink-black cosmic Spade brimming with cactus blossoms, Milky Way stardust, drifting topographic contour lines, and a brass rowel spur suspended below.',
+  },
+  'cim-hearts-a': {
+    lore: 'Layered red-sandstone mesa ridges cleft into a beating canyon Heart revealing deep Milky Way starlight, wisps of piñon smoke, sagebrush, golden aspen leaves, and a knapped obsidian arrow.',
+  },
+  'cim-clubs-a': {
+    lore: 'Three blooming prickly-pear pads crowned with golden blossoms and turquoise buds rooting down through swirling desert twilight rings and gnarled juniper bark.',
+  },
+  'cim-diamonds-a': {
+    lore: 'A faceted Cerrillos turquoise and sandstone Diamond opening onto the Tooth of Time beneath a peeled starfield sky, drifted with sage sprigs and melting antique-brass timepiece gears.',
+  },
+  'cim-spades-j': {
+    character: 'Pronghorn Scout',
+    lore: 'A weathered antelope skull hung with brass trail bells and a rowel spur, resting over red-mesa slabs where a battered tin canteen pours a starry Milky Way river into a night-sky Spade.',
+  },
+  'cim-hearts-j': {
+    character: 'Lantern Runner',
+    lore: 'A timber-wolf skull exhaling a ribbon of purple constellations beside a brass camp lantern cradling the Tooth of Time over a glowing ember Heart and golden aspen leaves.',
+  },
+  'cim-clubs-j': {
+    character: 'Iron Wrangler',
+    lore: 'A coiled diamondback skeleton woven through an antique wood-handled saddle stirrup and heated branding iron blooming with cosmic twilight smoke above a turquoise-studded prickly-pear Club.',
+  },
+  'cim-diamonds-j': {
+    character: 'Melting Surveyor',
+    lore: 'A sun-bleached jackrabbit skull poised above a cracked, melting brass trail compass dripping liquid nebula between stacked sandstone trail cairns, floating crystal shards, and aspen leaves.',
+  },
+  'cim-spades-q': {
+    character: 'Sovereign Puma',
+    lore: 'A mountain-lion skull crowned in dark raven feathers, flint arrowheads, and turquoise cabochons poised above an etched silver hand-mirror shattering open onto a spiral galaxy and pink prickly-pear blossoms.',
+  },
+  'cim-hearts-q': {
+    character: 'Canyon Stag',
+    lore: 'An antlered deer skull wreathed in aspen leaves and turquoise beads above dark constellations framed by golden briars and a cleft sandstone mesa Heart trailing piñon smoke.',
+  },
+  'cim-clubs-q': {
+    character: 'Midnight Mustang',
+    lore: 'A wild-horse skull bridled in stamped silver-and-turquoise conchos beneath a crown of desert evening-primrose and datura, braided on a cosmic twilight ribbon around a tasseled prickly-pear Club.',
+  },
+  'cim-diamonds-q': {
+    character: 'Owl Sentinel',
+    lore: 'A horned-owl skull framed inside a celestial crescent halo overlooking a turquoise-and-sandstone beveled glass Diamond dripping liquid starlight onto red-rock canyon shelves.',
+  },
+  'cim-spades-k': {
+    character: 'Mesa Monarch',
+    lore: 'A horned bull skull wearing a stepped silver-and-turquoise pueblo crown flanked by swooping ravens, crossed obsidian lances, and pine boughs above a split Spade torn open to the Milky Way.',
+  },
+  'cim-hearts-k': {
+    character: 'Elk Warden',
+    lore: 'A royal stag skull hung with antique pocket compasses and turquoise drops above a sandstone-cleft Heart stamped with brass buffalo medallions and peeling open onto northern constellations.',
+  },
+  'cim-clubs-k': {
+    character: 'Timber Sovereign',
+    lore: 'A grizzly skull crowned in stepped silver and turquoise over crossed ponderosa trail staffs woven with trailing constellations above a gilded prickly-pear Club.',
+  },
+  'cim-diamonds-k': {
+    character: 'Canyon Horologist',
+    lore: 'A sweeping bighorn ram skull crowned by a brass compass-rose timepiece halo above a faceted turquoise Diamond framing the Tooth of Time and dripping molten silver into sandstone canyonlands.',
+  },
+
   // ── Tarija · Baraja 48 (Bolivian Andes & Chapaco Textile Edition) ─────────
   // Honoring southern-valley La Chura Tarija alongside the high Cordillera Real
   'joker-tarija-1': {

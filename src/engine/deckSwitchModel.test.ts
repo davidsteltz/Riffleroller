@@ -63,7 +63,7 @@ test('getCompatibleDecksForTable filters strictly by game format and marks playa
   const golf = getCompatibleDecksForTable('golf');
   assert.deepEqual(
     golf.filter((o) => o.playable).map((o) => o.deck.id),
-    ['standard', 'wonderland', 'thousand-islands']
+    ['standard', 'wonderland', 'cimarron', 'thousand-islands']
   );
   assert.ok(golf.every((o) => o.formatCode === 'S52'));
 
@@ -166,6 +166,11 @@ test('getPlayTargetForDeck routes Gallery Play buttons to compatible tables', ()
     deckType: 'providence',
     label: 'Euchre',
   });
+  assert.deepEqual(getPlayTargetForDeck('cimarron'), {
+    tableMode: 'golf',
+    deckType: 'cimarron',
+    label: '9-Card Golf',
+  });
 });
 
 test('Looff (providence) leaves preview/in-dev back lists, deduplicates PUBLIC_CARD_BACK_LIST, and resolves loof/looff slugs', () => {
@@ -179,6 +184,9 @@ test('Looff (providence) leaves preview/in-dev back lists, deduplicates PUBLIC_C
   assert.equal(isEuchreDeck('providence'), true);
   assert.equal(getDeckBySlug('looff')?.id, 'providence');
   assert.equal(getDeckBySlug('loof')?.id, 'providence');
+  assert.equal(STANDARD_CARD_BACK_LIST.some((b) => b.id === 'cimarron'), true);
+  assert.equal(PREVIEW_CARD_BACK_LIST.some((b) => b.id === 'cimarron'), false);
+  assert.equal(getDeckBySlug('cimarron')?.id, 'cimarron');
 });
 
 test('Euchre deck switcher resolves Victoria, Barkeater, and Looff fronts and defaults to native back+front unless overridden', () => {

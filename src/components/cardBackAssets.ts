@@ -23,7 +23,7 @@ import adirondackCardBack from '../assets/images/adk_card_back.svg';
 import tarijaCardBack from '../assets/images/tarija_alpaca_back_v2.svg';
 import laTigraCardBack from '../assets/images/la_tigra_card_back.svg';
 import venetiaCardBack from '../assets/images/venetia_card_back.svg';
-import cimarronCardBack from '../assets/images/cimarron_card_back.svg';
+import cimarronCardBack from '../assets/images/cimarron_back_b_1798305465704.jpg';
 import masorahCardBack from '../assets/images/masorah_card_back.svg';
 import observatory52CardBack from '../assets/images/observatory_card_back.svg';
 import grimmCardBack from '../assets/images/grimm_card_back.svg';
@@ -39,7 +39,6 @@ import thumbAdirondack from '../assets/images/thumbs/thumb_adirondack.webp';
 import thumbTarija from '../assets/images/thumbs/thumb_tarija.webp';
 import thumbLaTigra from '../assets/images/thumbs/thumb_la-tigra.webp';
 import thumbVenetia from '../assets/images/thumbs/thumb_venetia.webp';
-import thumbCimarron from '../assets/images/thumbs/thumb_cimarron.webp';
 import thumbMasorah from '../assets/images/thumbs/thumb_masorah.webp';
 import thumbObservatory52 from '../assets/images/thumbs/thumb_observatory-52.webp';
 import thumbGrimm from '../assets/images/thumbs/thumb_grimm.webp';
@@ -205,12 +204,12 @@ export const CARD_BACK_ART_META: Record<CardBackId, CardBackArtMeta> = {
   },
   cimarron: {
     src: CIMARRON_CARD_BACK,
-    bgClass: 'bg-[#F0EAD8]',
+    bgClass: 'bg-[#F1E9D3]',
     scaleClass: 'scale-100',
     thumbScaleClass: 'scale-100',
     fallbackClass: 'from-[#C46B4C] to-[#1E163B]',
     medallionBacking: '#140F2A',
-    medallionSizeClass: 'h-[8.0%]',
+    medallionSizeClass: 'h-[8.6%]',
   },
   masorah: {
     src: MASORAH_CARD_BACK,
@@ -440,7 +439,7 @@ const CARD_BACK_THUMB_SRC: Partial<Record<CardBackId, string>> = {
   edo: EDO_CARD_BACK,
   venetia: thumbVenetia,
   providence: PROVIDENCE_CARD_BACK,
-  cimarron: thumbCimarron,
+  cimarron: CIMARRON_CARD_BACK,
   masorah: thumbMasorah,
   'observatory-52': thumbObservatory52,
   grimm: thumbGrimm,

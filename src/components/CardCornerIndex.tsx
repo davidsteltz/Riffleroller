@@ -6,6 +6,7 @@ import {
   type CornerIndexBacking,
   type CornerIndexOffset,
   type CornerIndexSilhouette,
+  type JokerEdgeLabel,
 } from '../engine/cardCornerIndex';
 
 export interface CardCornerIndexProps {
@@ -27,11 +28,15 @@ export interface CardCornerIndexProps {
   jumboIndex?: boolean;
   /** True for Joker cards so 2-letter joker codes scale cleanly inside the column. */
   isJoker?: boolean;
+  /** Edge label mode for Jokers ('code' renders rank e.g. 'JKR'; 'vertical' renders stacked J O K E R). */
+  jokerEdgeLabel?: JokerEdgeLabel;
   /** Typography class for the rank glyph. */
   rankClassName?: string;
   /** Render the matching 180°-rotated bottom-right twin (default true). */
   showBottomTwin?: boolean;
 }
+
+const VERTICAL_JOKER_LETTERS = ['J', 'O', 'K', 'E', 'R'] as const;
 
 /**
  * Shared Layer 4 corner-index component for all 5-layer card builds.
@@ -52,6 +57,7 @@ export const CardCornerIndex: React.FC<CardCornerIndexProps> = ({
   indexOffset,
   jumboIndex = false,
   isJoker = false,
+  jokerEdgeLabel = 'code',
   rankClassName = 'font-display font-bold tabular-nums',
   showBottomTwin = true,
 }) => {
@@ -63,8 +69,10 @@ export const CardCornerIndex: React.FC<CardCornerIndexProps> = ({
     jumboIndex,
     isTwoDigit,
     isJoker,
+    jokerEdgeLabel,
   });
 
+  const isVerticalJoker = isJoker && geometry.jokerEdgeLabel === 'vertical';
   const backingStyle = indexBacking === 'parchment' ? getCornerIndexBackingStyle(deckType) : null;
 
   const sharedVars = {
@@ -73,6 +81,8 @@ export const CardCornerIndex: React.FC<CardCornerIndexProps> = ({
     '--rr-ci-gap': `${geometry.rankPipGapCqi}cqi`,
     '--rr-ci-pad-x': `${geometry.padXCqi}cqi`,
     '--rr-ci-pad-y': `${geometry.padYCqi}cqi`,
+    '--rr-ci-vletter-size': `${geometry.verticalLetterSizeCqi}cqi`,
+    '--rr-ci-vletter-gap': `${geometry.verticalLetterGapCqi}cqi`,
     color: inkColor,
     backgroundColor: backingStyle ? backingStyle.backgroundColor : 'transparent',
     borderColor: backingStyle ? backingStyle.borderColor : 'transparent',
@@ -85,19 +95,41 @@ export const CardCornerIndex: React.FC<CardCornerIndexProps> = ({
       ? 'tracking-[-0.08em]'
       : 'tracking-[-0.02em]';
 
-  const renderIndexContent = () => (
-    <>
-      <span
-        data-two-digit={isTwoDigit ? 'true' : undefined}
-        className={`rr-corner-index-rank ${rankClassName} ${trackingClass}`}
-      >
-        {rank}
-      </span>
-      <span aria-hidden="true" className="rr-corner-index-suit inline-flex items-center justify-center shrink-0">
-        {suitGlyph}
-      </span>
-    </>
-  );
+  const renderIndexContent = () => {
+    if (isVerticalJoker) {
+      return (
+        <>
+          <span
+            aria-hidden="true"
+            className={`rr-corner-index-vertical-word flex flex-col items-center ${rankClassName}`}
+          >
+            {VERTICAL_JOKER_LETTERS.map((ch, idx) => (
+              <span key={idx} className="rr-corner-index-vertical-letter block leading-[0.95]">
+                {ch}
+              </span>
+            ))}
+          </span>
+          <span aria-hidden="true" className="rr-corner-index-suit inline-flex items-center justify-center shrink-0">
+            {suitGlyph}
+          </span>
+        </>
+      );
+    }
+
+    return (
+      <>
+        <span
+          data-two-digit={isTwoDigit ? 'true' : undefined}
+          className={`rr-corner-index-rank ${rankClassName} ${trackingClass}`}
+        >
+          {rank}
+        </span>
+        <span aria-hidden="true" className="rr-corner-index-suit inline-flex items-center justify-center shrink-0">
+          {suitGlyph}
+        </span>
+      </>
+    );
+  };
 
   return (
     <>
@@ -106,6 +138,7 @@ export const CardCornerIndex: React.FC<CardCornerIndexProps> = ({
         data-corner-index="top-left"
         data-corner-silhouette={geometry.silhouette}
         data-corner-backing={indexBacking}
+        data-joker-vertical={isVerticalJoker ? 'true' : undefined}
         className="rr-corner-index absolute flex flex-col items-center justify-center rounded-[4px] border select-none"
         style={{
           ...sharedVars,
@@ -123,6 +156,7 @@ export const CardCornerIndex: React.FC<CardCornerIndexProps> = ({
           data-corner-index="bottom-right"
           data-corner-silhouette={geometry.silhouette}
           data-corner-backing={indexBacking}
+          data-joker-vertical={isVerticalJoker ? 'true' : undefined}
           aria-hidden="true"
           className="rr-corner-index absolute flex flex-col items-center justify-center rounded-[4px] border select-none"
           style={{

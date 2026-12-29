@@ -416,7 +416,7 @@ test('tableThemes exposes 8 dark-to-light textured surfaces, light-surface flags
     edo: 'emerald',
     venetia: 'claret',
     providence: 'midnight',
-    cimarron: 'emerald',
+    cimarron: 'leather',
     masorah: 'emerald',
     mizan: 'emerald',
     'observatory-52': 'emerald',
@@ -986,10 +986,11 @@ test('Providence · Euchre 24 / Standard 52 (Looff) is publicly released and bui
   assert.ok(getBackLore('providence'));
 });
 
-test('Cimarron · Standard 52 registers 52 placeholder cards, exposes Tooth & Starfield back for parlor play, and keeps deck hidden in development', async () => {
-  const { isInDevelopmentDeck, PUBLIC_DECK_DEFINITIONS } = await import('./decks');
-  assert.equal(isInDevelopmentDeck('cimarron'), true);
-  assert.equal(PUBLIC_DECK_DEFINITIONS.some((d) => d.id === 'cimarron'), false);
+test('Cimarron · Standard 52 is live and gallery-visible with Espresso Mahogany surface and Tooth & Starfield back', async () => {
+  const { getDeckDefaultSurfaceId, isInDevelopmentDeck, PUBLIC_DECK_DEFINITIONS } = await import('./decks');
+  assert.equal(isInDevelopmentDeck('cimarron'), false);
+  assert.equal(PUBLIC_DECK_DEFINITIONS.some((d) => d.id === 'cimarron'), true);
+  assert.equal(getDeckDefaultSurfaceId('cimarron'), 'leather');
 
   const cimarron = createDeck('cimarron');
   assert.equal(cimarron.length, 52);
@@ -998,9 +999,10 @@ test('Cimarron · Standard 52 registers 52 placeholder cards, exposes Tooth & St
   assert.ok(cimarron.filter((c) => c.suit === 'Hearts' || c.suit === 'Diamonds').every((c) => c.colorTone === 'crimson'));
   assert.ok(cimarron.filter((c) => c.suit === 'Spades' || c.suit === 'Clubs').every((c) => c.colorTone === 'dark'));
 
-  const { DECK_DEFAULT_CARD_BACKS, isValidCardBackId, PUBLIC_CARD_BACK_LIST, resolvePublicCardBackId } = await import('./cardBacks');
+  const { DECK_DEFAULT_CARD_BACKS, isValidCardBackId, PUBLIC_CARD_BACK_LIST, resolvePublicCardBackId, STANDARD_CARD_BACK_LIST } = await import('./cardBacks');
   assert.equal(DECK_DEFAULT_CARD_BACKS.cimarron, 'cimarron');
   assert.equal(isValidCardBackId('cimarron'), true);
+  assert.equal(STANDARD_CARD_BACK_LIST.some((b) => b.id === 'cimarron'), true);
   assert.equal(PUBLIC_CARD_BACK_LIST.some((b) => b.id === 'cimarron'), true);
   assert.equal(resolvePublicCardBackId('cimarron'), 'cimarron');
 

@@ -90,3 +90,24 @@ test('parchment backing style matches deck Layer 1 stock and avoids bright pure 
   assert.match(looffBacking.backgroundColor, /^rgba\(245,\s*238,\s*224,/);
   assert.ok(looffBacking.borderColor.length > 0);
 });
+
+test('vertical JOKER edge-index pilot shares S52 silhouette anchors with a true 180° rotated bottom-right twin', () => {
+  const cimarronNine = resolveCornerIndexGeometry({
+    deckType: 'cimarron',
+    silhouette: 'S52',
+  });
+  const cimarronJoker = resolveCornerIndexGeometry({
+    deckType: 'cimarron',
+    silhouette: 'S52',
+    isJoker: true,
+    jokerEdgeLabel: 'vertical',
+  });
+
+  assert.equal(cimarronJoker.jokerEdgeLabel, 'vertical');
+  assert.deepEqual(cimarronJoker.topLeftAnchor, cimarronNine.topLeftAnchor);
+  assert.deepEqual(cimarronJoker.bottomRightAnchor, cimarronNine.bottomRightAnchor);
+  assert.equal(cimarronJoker.topLeftAnchor.top, cimarronJoker.bottomRightAnchor.bottom);
+  assert.equal(cimarronJoker.topLeftAnchor.left, cimarronJoker.bottomRightAnchor.right);
+  assert.equal(cimarronJoker.bottomRightAnchor.transform, 'rotate(180deg)');
+  assert.ok(cimarronJoker.verticalLetterSizeCqi > 0);
+});

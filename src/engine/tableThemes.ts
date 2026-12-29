@@ -248,7 +248,7 @@ export const DECK_DEFAULT_THEMES: Record<DeckType, TableThemeId> = {
   edo: GLOBAL_DEFAULT_TABLE_THEME,
   venetia: 'claret',
   providence: 'midnight',
-  cimarron: GLOBAL_DEFAULT_TABLE_THEME,
+  cimarron: 'leather',
   masorah: GLOBAL_DEFAULT_TABLE_THEME,
   'observatory-52': GLOBAL_DEFAULT_TABLE_THEME,
   grimm: GLOBAL_DEFAULT_TABLE_THEME,

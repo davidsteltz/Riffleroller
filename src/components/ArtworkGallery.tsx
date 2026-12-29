@@ -37,6 +37,7 @@ import { LUNAR_MAJOR_INDICES, TarotSuitEmblem } from './TarotArt';
 import { ThothSuitGlyph } from './ThothArt';
 import { BautaSuitGlyph } from './BautaPipPlates';
 import { LooffSuitGlyph } from './LooffCardPlate';
+import { CimarronSuitGlyph } from './CimarronCardPlate';
 import { BidiName } from './BidiName';
 import { DeckFullLabel, DeckPersonaName } from './DeckTitle';
 import {
@@ -114,7 +115,7 @@ type ExhibitionItem =
     };
 
 type GalleryWingId = 'lobby' | 'backs' | 'playing' | 'tarot' | 'curations';
-type PlayingDeckRoomId = 'standard' | 'adirondack' | 'providence' | 'thousand-islands' | 'tarija' | 'la-tigra' | 'wonderland' | 'euchre' | 'spanish';
+type PlayingDeckRoomId = 'standard' | 'adirondack' | 'providence' | 'thousand-islands' | 'cimarron' | 'tarija' | 'la-tigra' | 'wonderland' | 'euchre' | 'spanish';
 type TarotDeckRoomId = 'tarot' | 'thoth' | 'venetia';
 type CurationRoomId = 'walks' | 'ledger' | 'emblems';
 
@@ -152,6 +153,7 @@ const ALL_PLAYING_DECK_ROOMS: ReadonlyArray<{
   buildGalleryDeckRoom('standard', '52 plates'),
   buildGalleryDeckRoom('wonderland', 'Victorian Ink'),
   buildGalleryDeckRoom('thousand-islands', 'River Atlas'),
+  buildGalleryDeckRoom('cimarron', 'High Desert'),
   // Baraja 48 (House Edition first, then Signature Editions)
   buildGalleryDeckRoom('spanish', '48 plates'),
   buildGalleryDeckRoom('tarija', 'Andean Textile'),
@@ -479,7 +481,6 @@ const BACK_SPECIMENS = ALL_BACK_SPECIMENS.filter(
 const IN_DEVELOPMENT_TEASER_BACK_ORDER: ReadonlyArray<CardBackId> = [
   // Standard 52: Signature Editions
   'edo',
-  'cimarron',
   'observatory-52',
   'encore',
   'wilder',
@@ -604,6 +605,38 @@ const ALL_EMBLEM_SPECIMENS: Array<{
     label: 'Diamonds',
     detail: 'Terracotta buoy crimson & compass-rose brass',
     render: (cls) => <ThousandIslandsSuitGlyph suit="Diamonds" className={cls} />,
+  },
+  {
+    deckType: 'cimarron',
+    group: 'Cimarron · Standard 52',
+    suit: 'Spades',
+    label: 'Spades',
+    detail: 'Night-sky obsidian high-desert contour spade',
+    render: (cls) => <CimarronSuitGlyph suit="Spades" className={cls} />,
+  },
+  {
+    deckType: 'cimarron',
+    group: 'Cimarron · Standard 52',
+    suit: 'Hearts',
+    label: 'Hearts',
+    detail: 'Canyon sandstone terracotta carved heart',
+    render: (cls) => <CimarronSuitGlyph suit="Hearts" className={cls} />,
+  },
+  {
+    deckType: 'cimarron',
+    group: 'Cimarron · Standard 52',
+    suit: 'Clubs',
+    label: 'Clubs',
+    detail: 'Ponderosa & prickly-pear deep sage trefoil',
+    render: (cls) => <CimarronSuitGlyph suit="Clubs" className={cls} />,
+  },
+  {
+    deckType: 'cimarron',
+    group: 'Cimarron · Standard 52',
+    suit: 'Diamonds',
+    label: 'Diamonds',
+    detail: 'Mesa vermilion faceted contour lozenge',
+    render: (cls) => <CimarronSuitGlyph suit="Diamonds" className={cls} />,
   },
 
   // --- Baraja 48 ---
@@ -1207,6 +1240,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
   const [showAllAdirondack, setShowAllAdirondack] = useState(false);
   const [showAllProvidence, setShowAllProvidence] = useState(false);
   const [showAllThousandIslands, setShowAllThousandIslands] = useState(false);
+  const [showAllCimarron, setShowAllCimarron] = useState(false);
   const [showAllTarija, setShowAllTarija] = useState(false);
   const [showAllLaTigra, setShowAllLaTigra] = useState(false);
   const [showAllWonderland, setShowAllWonderland] = useState(false);
@@ -1227,6 +1261,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
     const adirondack = createDeck('adirondack', 0);
     const providence = createDeck('providence', 0);
     const thousandIslands = createDeck('thousand-islands', 0);
+    const cimarron = createDeck('cimarron', 0);
     const tarija = createDeck('tarija', 0);
     const laTigra = createDeck('la-tigra', 0);
     const wonderland = createDeck('wonderland', 0);
@@ -1244,6 +1279,8 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
       providence.find((c) => c.suit === suit && c.shortRank === shortRank)!;
     const findTi = (suit: string, shortRank: string) =>
       thousandIslands.find((c) => c.suit === suit && c.shortRank === shortRank)!;
+    const findCim = (suit: string, shortRank: string) =>
+      cimarron.find((c) => c.suit === suit && c.shortRank === shortRank)!;
     const findTar = (suit: string, shortRank: string) =>
       tarija.find((c) => c.suit === suit && c.shortRank === shortRank)!;
     const findLtg = (suit: string, shortRank: string) =>
@@ -1342,6 +1379,18 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         index: 2,
         caption: 'River Rat · Thousand Islands · The Channel Light',
         note: 'Whitewashed-stone and brick St. Lawrence island lighthouse rising from granite shoal rocks at twilight, casting brass lantern beams over red and green channel buoys.',
+      },
+      {
+        deckType: 'cimarron',
+        index: 1,
+        caption: 'Cimarron · Standard 52 · Hourglass Raven',
+        note: 'Midnight raven gripping a brass trail bell perched over a cosmic Milky Way & Tooth-of-Time hourglass pouring turquoise sand onto red-rock mesas, framed in Pueblo survey filigree with vertical JOKER edge indices.',
+      },
+      {
+        deckType: 'cimarron',
+        index: 2,
+        caption: 'Cimarron · Standard 52 · Mirage Boot',
+        note: 'Melting saddle-tooled boot overflowing with sunset prickly pear, cosmic ribbon, and a bell-collared diamondback skeleton beside a silver spur, framed in Pueblo filigree with vertical JOKER edge indices.',
       },
       {
         deckType: 'tarija',
@@ -1739,6 +1788,97 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
               : 'Struck over faint Wolfe Island bathymetric contours, rhumb lines, and St. Lawrence channel soundings.',
           ...withLore(card),
         })),
+    }));
+
+    const cimarronBack =
+      backs.find((b) => b.kind === 'back' && b.backId === 'cimarron') ?? backs[0];
+    const cimarronJokers = createDeck('cimarron', 2).filter((c) => c.isJoker);
+    const cimarronSpotlight: ExhibitionItem[] = [
+      cimarronBack,
+      ...[
+        findCim('Spades', 'A'),
+        findCim('Hearts', 'A'),
+        findCim('Clubs', 'A'),
+        findCim('Diamonds', 'A'),
+        findCim('Spades', '7'),
+        findCim('Diamonds', '10'),
+        ...cimarronJokers,
+      ].map((card): ExhibitionItem => ({
+        kind: 'card',
+        id: card.id,
+        card,
+        sectionLabel: 'Cimarron · Standard 52 · High Desert & Starfield',
+        caption: card.isJoker
+          ? card.jokerVariant === 'harlequin'
+            ? 'Mirage Boot · Vertical JOKER pilot'
+            : 'Hourglass Raven · Vertical JOKER pilot'
+          : card.shortRank === 'A'
+          ? 'High-desert risograph Ace plate'
+          : 'Contour & sage pip study',
+        note: card.isJoker
+          ? '5-layer collector Cimarron Joker framed with stepped Pueblo survey corners, engraved edition nameplate, and full vertical JOKER edge index paired with a 180° bottom-right twin.'
+          : card.shortRank === 'A'
+          ? `Original high-desert cosmic Ace plate mounted on warm gypsum paper stock (#F4ECE0) with shared S52 corner indices.`
+          : 'Crisp canyon-terracotta, mesa-vermilion, ponderosa-sage, and obsidian-ink pips over a faint topographic contour ring.',
+        ...withLore(card),
+      })),
+    ];
+
+    const cimarronCourtsBySuit = frenchSuits.map((suit) => ({
+      suit,
+      items: cimarron
+        .filter((c) => c.suit === suit && c.numericValue >= 11)
+        .map((card): ExhibitionItem => {
+          const rankWord =
+            card.numericValue === 11
+              ? 'Jack'
+              : card.numericValue === 12
+              ? 'Queen'
+              : 'King';
+          return {
+            kind: 'card',
+            id: card.id,
+            card,
+            sectionLabel: `Cimarron · Standard 52 · ${suit} Court`,
+            caption: `${card.suit} ${rankWord} · High-desert cosmic plate`,
+            note: `Original high-desert cosmic ${rankWord} plate mounted on warm gypsum cotton-rag cardstock (#F4ECE0) with shared S52 corner indices.`,
+            ...withLore(card),
+          };
+        }),
+    }));
+
+    const allCimarronBySuit = frenchSuits.map((suit) => ({
+      suit,
+      items: cimarron
+        .filter((c) => c.suit === suit)
+        .map((card): ExhibitionItem => {
+          const rankWord =
+            card.shortRank === 'A'
+              ? 'Ace'
+              : card.numericValue === 11
+              ? 'Jack'
+              : card.numericValue === 12
+              ? 'Queen'
+              : card.numericValue === 13
+              ? 'King'
+              : null;
+          return {
+            kind: 'card',
+            id: card.id,
+            card,
+            sectionLabel: `Cimarron · Standard 52 · ${suit}`,
+            caption:
+              card.numericValue >= 11
+                ? `${suit} Court`
+                : card.shortRank === 'A'
+                ? `${suit} Ace`
+                : `${suit} Pip Plate`,
+            note: rankWord
+              ? `5-layer illustrated Cimarron ${rankWord} mounted on gypsum cream cardstock.`
+              : 'High-contrast programmatic desert-palette pips centered inside a subtle contour ring and hairline corner brackets.',
+            ...withLore(card),
+          };
+        }),
     }));
 
     const laTigraBack =
@@ -2321,6 +2461,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         tarija.length +
         wonderland.length +
         thousandIslands.length +
+        cimarron.length +
         euchre.length +
         adirondack.length +
         providence.length +
@@ -2334,6 +2475,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         tarija.filter((c) => c.numericValue === 1).length +
         wonderland.filter((c) => c.shortRank === 'A').length +
         thousandIslands.filter((c) => c.shortRank === 'A').length +
+        cimarron.filter((c) => c.shortRank === 'A').length +
         euchre.filter((c) => c.shortRank === 'A').length +
         adirondack.filter((c) => c.shortRank === 'A').length +
         providence.filter((c) => c.shortRank === 'A').length +
@@ -2346,6 +2488,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         tarijaCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
         wonderlandCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
         thousandIslandsCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
+        cimarronCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
         euchreCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
         adirondackCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
         providenceCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
@@ -2381,6 +2524,8 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
     registerCardItems(allWonderlandBySuit.flatMap((g) => g.items));
     registerCardItems(thousandIslandsCourtsBySuit.flatMap((g) => g.items));
     registerCardItems(allThousandIslandsBySuit.flatMap((g) => g.items));
+    registerCardItems(cimarronCourtsBySuit.flatMap((g) => g.items));
+    registerCardItems(allCimarronBySuit.flatMap((g) => g.items));
     registerCardItems(euchreCourtsBySuit.flatMap((g) => g.items));
     registerCardItems(allEuchreBySuit.flatMap((g) => g.items));
     registerCardItems(adirondackCourtsBySuit.flatMap((g) => g.items));
@@ -2419,6 +2564,9 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
       thousandIslandsSpotlight,
       thousandIslandsCourtsBySuit,
       allThousandIslandsBySuit,
+      cimarronSpotlight,
+      cimarronCourtsBySuit,
+      allCimarronBySuit,
       tarijaSpotlight,
       tarijaCourtsBySuit,
       allTarijaBySuit,
@@ -2476,6 +2624,13 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
           : [
               ...archive.thousandIslandsSpotlight,
               ...archive.thousandIslandsCourtsBySuit.flatMap((g) => g.items),
+            ];
+      } else if (activePlayingDeck === 'cimarron') {
+        raw = showAllCimarron
+          ? archive.allCimarronBySuit.flatMap((g) => g.items)
+          : [
+              ...archive.cimarronSpotlight,
+              ...archive.cimarronCourtsBySuit.flatMap((g) => g.items),
             ];
       } else if (activePlayingDeck === 'tarija') {
         raw = showAllTarija
@@ -2544,6 +2699,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         ...archive.standardSpotlight,
         ...archive.wonderlandSpotlight,
         ...archive.thousandIslandsSpotlight,
+        ...archive.cimarronSpotlight,
         ...archive.euchreSpotlight,
         ...archive.providenceSpotlight,
         ...archive.spanishSpotlight,
@@ -2567,6 +2723,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
     showAllAdirondack,
     showAllProvidence,
     showAllThousandIslands,
+    showAllCimarron,
     showAllTarija,
     showAllLaTigra,
     showAllWonderland,
@@ -4219,6 +4376,152 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                           inspectLabel={
                             item.kind === 'card'
                               ? `Inspect ${item.card.name} (Thousand Islands full deck)`
+                              : undefined
+                          }
+                          compact
+                        />
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
+        )}
+
+        {/* WING II · Cimarron · Standard 52 (High-Desert to Thin-Air Starfield Edition) */}
+        {activeWing === 'playing' && activePlayingDeck === 'cimarron' && (
+        <section className="pb-16">
+          <SectionHeader
+            id="chapter-cimarron"
+            chapterNum="Wing II · Room IV"
+            deckType="cimarron"
+            cycleTitle={DECK_LORE_META.cimarron.cycleTitle}
+            meta="52 cards + 2 Jokers · 5-layer risograph & contour · Complete 18 illustrated plates · Vertical JOKER pilot"
+            description="A sun-bleached high-desert and mountain-starlight edition built on Riffleroller’s 5-layer framework: Tooth of Time silhouettes, red-sandstone canyons, Cerrillos turquoise, prickly-pear pads, and peeled Milky Way skies framed on warm gypsum cotton-rag cardstock with collector Pueblo-filigree Jokers and vertical JOKER edge indices."
+          />
+
+          <div className="mt-10">
+            <h3 className="font-display text-lg font-medium text-[#EFE6D2]">
+              Tooth &amp; Starfield Back, Illustrated Aces, Pips &amp; Vertical-Index Jokers
+            </h3>
+            <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-9 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-9">
+              {archive.cimarronSpotlight.map((item, idx) => (
+                <GalleryCardTile
+                  key={item.id}
+                  item={item}
+                  onInspect={(it) => openInspect(it)}
+                  plateNumber={idx === 0 ? 'CIM · BK' : `CIM · ${String(idx).padStart(2, '0')}`}
+                  title={item.kind === 'back' ? item.title : item.card.name}
+                  subtitle={
+                    item.kind === 'back'
+                      ? <DeckFullLabel deck="cimarron" tier="Signature Edition" />
+                      : item.card.isJoker
+                      ? item.caption
+                      : 'High Desert'
+                  }
+                  inspectLabel={
+                    item.kind === 'back'
+                      ? `Inspect ${item.title} card back (${getDeckDefinition('cimarron').ariaLabel})`
+                      : `Inspect ${item.card.name} (${getDeckDefinition('cimarron').ariaLabel})`
+                  }
+                  compact
+                />
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-14 space-y-12">
+            <h3 className="font-display text-lg font-medium text-[#EFE6D2]">
+              The Cimarron Court — Twelve High-Desert Monarchs &amp; Scouts
+            </h3>
+            <div className="grid grid-cols-1 gap-10 xl:grid-cols-2">
+              {archive.cimarronCourtsBySuit.map((group) => (
+                <div key={group.suit} className="border-t border-[#FAF5E8]/12 pt-5">
+                  <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2.5">
+                      <span className="inline-flex h-6 w-6 items-center justify-center rounded-[4px] bg-[#F4ECE0] p-0.5 shrink-0">
+                        <CimarronSuitGlyph suit={group.suit} className="h-4.5 w-4.5" />
+                      </span>
+                      <h4 className="font-display text-base font-medium text-[#F5EFE2]">
+                        {group.suit}
+                        <span className="font-display italic text-[13px] font-normal text-[#C8A86C]">
+                          {' — '}
+                          {DECK_LORE_META.cimarron.suitSubtitles[group.suit]}
+                        </span>
+                      </h4>
+                    </div>
+                    <span className="font-mono text-[11px] text-[#A9A091] shrink-0">
+                      {group.suit === 'Hearts'
+                        ? 'Canyon terracotta · J · Q · K'
+                        : group.suit === 'Diamonds'
+                        ? 'Mesa vermilion · J · Q · K'
+                        : group.suit === 'Clubs'
+                        ? 'Ponderosa sage · J · Q · K'
+                        : 'Obsidian ink · J · Q · K'}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 sm:gap-4">
+                    {group.items.map((item, idx) => (
+                      <div key={item.id} className={idx === 2 ? 'col-span-2 flex justify-center sm:col-span-1 sm:block' : ''}>
+                        <GalleryCardTile
+                          item={item}
+                          onInspect={(it) => openInspect(it)}
+                          title={item.kind === 'card' ? item.card.name.replace(` of ${group.suit}`, '') : ''}
+                          subtitle={item.kind === 'card' ? item.character : undefined}
+                          inspectLabel={
+                            item.kind === 'card'
+                              ? `Inspect ${item.card.name} (${getDeckDefinition('cimarron').ariaLabel})`
+                              : undefined
+                          }
+                          compact
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-12 border-t border-[#FAF5E8]/10 pt-7">
+            <button
+              type="button"
+              onClick={() => setShowAllCimarron((v) => !v)}
+              aria-expanded={showAllCimarron}
+              className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-[#C89B54]/45 bg-[#C89B54]/10 px-5 py-2 text-xs sm:text-sm font-medium text-[#F3D89A] hover:bg-[#C89B54]/20 transition-colors"
+            >
+              {showAllCimarron ? 'Hide Full 52-Card Plate' : 'Show All 52 Cimarron Cards'}
+            </button>
+            {showAllCimarron && (
+              <div className="mt-10 space-y-12">
+                {archive.allCimarronBySuit.map((group) => (
+                  <div key={group.suit}>
+                    <div className="mb-5 flex items-center gap-2.5 border-b border-[#FAF5E8]/10 pb-2">
+                      <span className="inline-flex h-6 w-6 items-center justify-center rounded-[4px] bg-[#F4ECE0] p-0.5 shrink-0">
+                        <CimarronSuitGlyph suit={group.suit} className="h-4.5 w-4.5" />
+                      </span>
+                      <h4 className="font-display text-base font-medium text-[#F5EFE2]">
+                        All 13 {group.suit}
+                      </h4>
+                    </div>
+                    <div className="grid grid-cols-2 gap-x-3 gap-y-7 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-7">
+                      {group.items.map((item) => (
+                        <GalleryCardTile
+                          key={`full-${item.id}`}
+                          item={item}
+                          onInspect={(it) =>
+                            openInspect(
+                              it,
+                              archive.allCimarronBySuit.flatMap((g) => g.items)
+                            )
+                          }
+                          title={item.kind === 'card' ? item.card.shortRank : ''}
+                          subtitle={item.kind === 'card' ? item.card.name : ''}
+                          inspectLabel={
+                            item.kind === 'card'
+                              ? `Inspect ${item.card.name} (Cimarron full deck)`
                               : undefined
                           }
                           compact

@@ -199,7 +199,7 @@ const DECK_JOKER_NAMES: Record<DeckType, { grand: string; harlequin: string }> =
   edo: { grand: 'Midnight Watchman', harlequin: 'Rain-Eave Lantern' },
   venetia: { grand: 'The Unmasked Prompter', harlequin: 'The Canal Courier' },
   providence: { grand: 'The Broadsheet Devil', harlequin: 'The Weir-Keeper' },
-  cimarron: { grand: 'The Ridge Fiddler', harlequin: 'Tooth of Time Drifter' },
+  cimarron: { grand: 'Hourglass Raven', harlequin: 'Mirage Boot' },
   masorah: { grand: 'The Master Sofer', harlequin: 'Keeper of the Rimonim' },
   'observatory-52': { grand: 'The Trajectory Clerk', harlequin: 'Echoes on the Dish' },
   grimm: { grand: 'The Lantern Keeper', harlequin: 'The Hollow Key' },
@@ -255,8 +255,8 @@ const DECK_JOKER_INTRUSIONS: Record<DeckType, { grand: string; harlequin: string
     harlequin: 'At slack tide, a cedar float bobs inside the tidewater weir while sea-fret gathers across the cordgrass.',
   },
   cimarron: {
-    grand: 'A half-remembered fiddle tune drifts off Baldy scree as black-powder smoke curls upward into the peeled-back Milky Way.',
-    harlequin: 'An angry buffalo stares straight off a dented enamel plate while sagebrush shadows shift across the contour lines.',
+    grand: 'A sleek black raven sets a brass trail bell onto the rim of a sandstone hourglass as turquoise sand pours past the Tooth of Time.',
+    harlequin: 'A saddle-tooled trail boot softens above red-mesa shimmer, spilling prickly-pear bloom, cosmic ribbon, and a collared rattler into thin air.',
   },
   masorah: {
     grand: 'Iron-gall ink settles neatly along ruled klaf margins as burnished gold leaf answers the quiet geometry of the carpet page.',
