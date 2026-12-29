@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   BookOpen,
+  Check,
   ChevronUp,
   Compass,
   Dices,
@@ -478,6 +479,7 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
     return () => window.clearTimeout(timer);
   }, [open, rendered]);
 
+  const [hoveredSurfaceId, setHoveredSurfaceId] = useState<TableThemeId | null>(null);
   useDialogFocus(open && rendered && !isClosing, drawerRef, onClose, true);
 
   const { isOnline } = useOfflineParlor();
@@ -485,6 +487,7 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
   if (!rendered) return null;
 
   const drawerTheme = TABLE_THEMES[tableTheme];
+  const activeSurfaceOption = TABLE_THEMES[hoveredSurfaceId ?? tableTheme] ?? drawerTheme;
   const almanac = getCompactAlmanacParts(new Date());
 
   const handlePullPointerDown = (e: React.PointerEvent<HTMLElement>) => {
@@ -663,21 +666,27 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
               className="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-b-[13px] shadow-[inset_0_10px_28px_rgba(0,0,0,0.68),inset_0_1px_0_rgba(255,244,218,0.08)]"
               style={{ backgroundColor: drawerTheme.pageBg }}
             >
-              {/* Table-Matched Wool Baize / Surface Weave Layer */}
-              <img
-                src={tableFeltTexture}
-                alt=""
-                aria-hidden="true"
-                decoding="async"
-                referrerPolicy="no-referrer"
-                className={`pointer-events-none absolute inset-0 h-full w-full object-cover scale-[1.03] transition-opacity duration-300 ${drawerTheme.feltOpacityClass}`}
-              />
+              {/* Table-Matched Wool Baize / Surface Weave Layer (kept dark-lined on light tabletop surfaces for crisp drawer legibility) */}
+              {!drawerTheme.isLightSurface && (
+                <img
+                  src={tableFeltTexture}
+                  alt=""
+                  aria-hidden="true"
+                  decoding="async"
+                  referrerPolicy="no-referrer"
+                  className={`pointer-events-none absolute inset-0 h-full w-full object-cover scale-[1.03] transition-opacity duration-300 ${drawerTheme.feltOpacityClass}`}
+                />
+              )}
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 opacity-88"
-                style={{ background: drawerTheme.arenaBg }}
+                style={{
+                  background: drawerTheme.isLightSurface
+                    ? drawerTheme.vignetteBg
+                    : drawerTheme.arenaBg,
+                }}
               />
-              <SurfaceTexture theme={tableTheme} variant="arena" />
+              {!drawerTheme.isLightSurface && <SurfaceTexture theme={tableTheme} variant="arena" />}
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_75%_55%_at_50%_0%,rgba(255,240,204,0.1),rgba(0,0,0,0.34)_100%)]"
@@ -1138,11 +1147,22 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
                       Table &amp; Audio
                     </p>
 
-                    {/* Switchable Table Surface Finish (3×2 on narrow, 6-across on tablet/wide) */}
-                    <div className="space-y-1.5">
-                      <p className="text-xs font-medium text-[#D8D3C5]">Table Surface</p>
+                    {/* Switchable Table Surface Finish (8 optically ordered swatches in one balanced row) */}
+                    <div className="space-y-2">
+                      <div className="space-y-2 rounded-xl border border-[#C89B54]/22 bg-[#0D0A07]/48 px-3 py-2.5">
+                        <div className="flex items-baseline justify-between gap-2">
+                        <span className="shrink-0 font-mono text-[10px] uppercase tracking-[0.14em] text-[#CFA962]">
+                          Table Surface
+                        </span>
+                        <span
+                          data-testid="drawer-table-surface-label"
+                          className="truncate font-display text-[12.5px] italic text-[#EDE3CE]"
+                        >
+                          {activeSurfaceOption.label}
+                        </span>
+                      </div>
                       <div
-                        className="grid grid-cols-3 gap-1 sm:grid-cols-6"
+                        className="grid grid-cols-8 place-items-center gap-1.5"
                         role="radiogroup"
                         aria-label="Choose table surface finish"
                       >
@@ -1156,28 +1176,35 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
                               aria-checked={active}
                               aria-label={option.label}
                               title={`${option.label} (${option.materialLabel}) — ${option.subtitle}`}
+                              onMouseEnter={() => setHoveredSurfaceId(option.id)}
+                              onMouseLeave={() => setHoveredSurfaceId(null)}
+                              onFocus={() => setHoveredSurfaceId(option.id)}
+                              onBlur={() => setHoveredSurfaceId(null)}
                               onClick={() => onSelectTableTheme(option.id)}
-                              className={`flex min-w-0 flex-col items-center gap-0.5 rounded-lg border px-1 py-1.5 text-center transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54] ${
+                              style={{ backgroundColor: option.swatchHex }}
+                              className={`relative flex h-6 w-6 sm:h-7 sm:w-7 items-center justify-center rounded-full border transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6C580] focus-visible:ring-offset-1 focus-visible:ring-offset-[#120E0A] ${
                                 active
-                                  ? 'border-[#C89B54] bg-[#C89B54]/18 text-[#FAF7F0]'
-                                  : 'border-[#FAF7F0]/12 bg-[#FAF7F0]/[0.05] text-[#DDDAD4] hover:border-[#FAF7F0]/25 hover:text-[#FAF7F0]'
+                                  ? 'scale-110 border-[#F2D38B] ring-2 ring-[#C89B54]/75 shadow-[0_0_10px_rgba(200,155,84,0.45)]'
+                                  : option.isLightSurface
+                                    ? 'border-[#2A1F14]/40 hover:scale-110 hover:border-[#E6C580]'
+                                    : 'border-[#FAF5E8]/32 hover:scale-110 hover:border-[#E6C580]'
                               }`}
                             >
-                              <span
-                                className="h-3.5 w-3.5 shrink-0 rounded-full border border-[#FAF7F0]/45 shadow-inner"
-                                style={{ backgroundColor: option.swatchHex }}
-                                aria-hidden="true"
-                              />
-                              <span className="w-full truncate text-[10px] font-semibold leading-tight">
-                                {option.shortName}
-                              </span>
-                              <span className="w-full truncate text-[9px] leading-none text-[#B6B6BC]">
-                                {option.materialLabel}
-                              </span>
+                              {active && (
+                                <Check
+                                  className={`h-3 w-3 ${
+                                    option.isLightSurface
+                                      ? 'text-[#1E160E] drop-shadow-[0_1px_1px_rgba(255,255,255,0.45)]'
+                                      : 'text-[#FAF5E8] drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)]'
+                                  }`}
+                                  aria-hidden="true"
+                                />
+                              )}
                             </button>
                           );
                         })}
                       </div>
+                    </div>
 
                       {/* Compact preference toggles tucked under Table Surface */}
                       <div className="space-y-1.5 pt-0.5">

@@ -8,6 +8,7 @@ import { formatCardAriaLabel } from '../engine/brailleAccessibility';
 import { computeCardLandingJitter } from '../engine/tactileEffects';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { resolveConfirmToPlayTap } from '../engine/travelErgonomics';
+import { resolveScaledCardCompactProp } from '../engine/cardCompactLayout';
 import { BidiName } from './BidiName';
 import {
   EUCHRE_SEAT_META,
@@ -68,6 +69,7 @@ import {
 import { CardBackArt, CardFacePlate, EuchreSuitGlyph } from './CardVisual';
 import { EuchreSummaryPlaque } from './EuchreSummaryPlaque';
 import { TableFrame } from './TableFrame';
+import { useTableContextMenu } from './TableContextMenu';
 import { ChampionFireworksBanner } from './ChampionFireworksBanner';
 import { DeckBackHudPill } from './DeckBackSwitcher';
 import { GameplayTableHud, HudControlButton, HudDot } from './GameplayTableHud';
@@ -163,6 +165,7 @@ const ScaledEuchreFace: React.FC<{
   const width = Math.round(176 * scale);
   const height = Math.round(248 * scale);
   const renderedCard = skinEuchreCard(card, edition);
+  const compactPips = resolveScaledCardCompactProp(176, scale, renderedCard);
 
   return (
     <div
@@ -177,7 +180,12 @@ const ScaledEuchreFace: React.FC<{
           transform: `scale(${scale})`,
         }}
       >
-        <CardFacePlate card={renderedCard} jumboIndex className="h-[248px] w-[176px]" />
+        <CardFacePlate
+          card={renderedCard}
+          jumboIndex
+          compactPips={compactPips}
+          className="h-[248px] w-[176px]"
+        />
       </div>
     </div>
   );
@@ -324,6 +332,8 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
   useDialogFocus(rulesOpen, rulesModalRef, () => setRulesOpen(false), true);
 
   const themeConfig = TABLE_THEMES[tableTheme];
+  const isLightSurface = themeConfig.isLightSurface;
+  const { openCardContextMenu, openFeltContextMenu } = useTableContextMenu();
 
   const isLiveMode = Boolean(liveRoom && liveRoom.status !== 'finished');
   const isConnectingLiveRoom = Boolean(liveRoomCode && !isLiveMode);
@@ -1797,15 +1807,25 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
         <div
           className={`mt-1.5 border-b pb-0.5 transition-colors ${
             isTurn
-              ? 'border-[#E6C580]'
+              ? isLightSurface
+                ? 'border-[#6E4916]'
+                : 'border-[#E6C580]'
               : 'border-transparent'
           }`}
         >
-          <p className="font-display text-xs sm:text-sm font-semibold text-[#FAF7F0]">
+          <p
+            className={`font-display text-xs sm:text-sm font-semibold ${
+              isLightSurface ? 'text-[#1E160E]' : 'text-[#FAF7F0]'
+            }`}
+          >
             <BidiName name={displayName} />
           </p>
         </div>
-        <p className="mt-0.5 font-mono text-[10px] tracking-[0.08em] text-[#B9C8C0]">
+        <p
+          className={`mt-0.5 font-mono text-[10px] tracking-[0.08em] ${
+            isLightSurface ? 'font-medium text-[#3A2C1D]' : 'text-[#B9C8C0]'
+          }`}
+        >
           {roleLabel}
           {isLiveMode && isBotSlot ? ' · Bot' : ''}
           {isDealer ? ' · Dealer' : ''}
@@ -1814,7 +1834,9 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
         {callout && (
           <p
             aria-live="off"
-            className="mt-0.5 font-mono text-[10.5px] font-medium text-[#F4D898]"
+            className={`mt-0.5 font-mono text-[10.5px] font-medium ${
+              isLightSurface ? 'font-semibold text-[#5E3C12]' : 'text-[#F4D898]'
+            }`}
           >
             “{callout}”
           </p>
@@ -1896,6 +1918,31 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
           >
             <div
               {...playedInspectProps}
+              onContextMenu={(e) => {
+                openCardContextMenu(e, {
+                  title: skinnedPlayed.name,
+                  subtitle: playedContextNote ?? 'Played on Felt',
+                  actions: [
+                    {
+                      id: 'inspect',
+                      label: 'Inspect Card',
+                      icon: 'inspect',
+                      hint: 'Loupe',
+                      onSelect: () => setInspectCard(skinnedPlayed),
+                    },
+                    {
+                      id: 'peek',
+                      label: 'Quick Peek',
+                      icon: 'peek',
+                      onSelect: () =>
+                        quickLoupe.openPinned(skinnedPlayed, {
+                          contextNote: playedContextNote,
+                          sourceId: `euchre-trick-${played.id}`,
+                        }),
+                    },
+                  ],
+                });
+              }}
               onClick={(e) => {
                 if (quickLoupe.consumeSuppressedClick()) {
                   e.stopPropagation();
@@ -2165,7 +2212,38 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
       )}
 
       {/* Main Felt Parlor Table */}
-      <TableFrame theme={tableTheme} ariaLabel="Four-seat Euchre table">
+      <TableFrame
+        theme={tableTheme}
+        ariaLabel="Four-seat Euchre table"
+        onFeltContextMenu={(e) =>
+          openFeltContextMenu(e, {
+            title: 'Euchre Table',
+            subtitle: state.trump ? `Trump: ${state.trump}` : '4-Seat Parlor',
+            showFeltSwatches: true,
+            actions: [
+              {
+                id: 'rules',
+                label: 'Parlor Rules',
+                icon: 'rules',
+                onSelect: () => setRulesOpen(true),
+              },
+              {
+                id: 'reset-view',
+                label: 'Reset View',
+                icon: 'reset',
+                separatorBefore: true,
+                onSelect: () => {
+                  quickLoupe.dismissLoupe('escape');
+                  setArmedCardId(null);
+                  setPeekCardId(null);
+                  setRulesOpen(false);
+                  document.getElementById('tabletop')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                },
+              },
+            ],
+          })
+        }
+      >
         {isConnectingLiveRoom ? (
           <div className="flex min-h-[380px] flex-col items-center justify-center gap-4 px-4 py-12 text-center">
             <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#E6C580]">
@@ -2271,7 +2349,11 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
                         <div className="absolute inset-0 translate-x-1 translate-y-1 rounded-[10px] border border-[#C5B08B]/60 bg-[#E6DCC6]" />
                         <CardBackArt deckType={cardEdition} className="relative h-full w-full shadow-[0_10px_20px_rgba(0,0,0,0.45)]" />
                       </div>
-                      <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#B9C8C0]">
+                      <span
+                        className={`font-mono text-[10px] uppercase tracking-[0.12em] ${
+                          isLightSurface ? 'font-semibold text-[#2E2216]' : 'text-[#B9C8C0]'
+                        }`}
+                      >
                         Kitty ({isLiveMode && liveRoom ? liveRoom.publicState.kittyCount : state.kitty.length})
                       </span>
                     </div>
@@ -2288,6 +2370,31 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
                         return (
                           <div
                             {...upcardInspect}
+                            onContextMenu={(e) => {
+                              openCardContextMenu(e, {
+                                title: skinnedUpcard.name,
+                                subtitle: upcardNote,
+                                actions: [
+                                  {
+                                    id: 'inspect',
+                                    label: 'Inspect Card',
+                                    icon: 'inspect',
+                                    hint: 'Loupe',
+                                    onSelect: () => setInspectCard(skinnedUpcard),
+                                  },
+                                  {
+                                    id: 'peek',
+                                    label: 'Quick Peek',
+                                    icon: 'peek',
+                                    onSelect: () =>
+                                      quickLoupe.openPinned(skinnedUpcard, {
+                                        contextNote: upcardNote,
+                                        sourceId: `euchre-upcard-${upcard.id}`,
+                                      }),
+                                  },
+                                ],
+                              });
+                            }}
                             data-testid="euchre-upcard"
                             style={{ WebkitTouchCallout: 'none' }}
                             className="group relative select-none card-deal-in rounded-[10px] ring-1 ring-[#D4AB60]/55 shadow-[0_14px_26px_rgba(0,0,0,0.52)]"
@@ -2314,7 +2421,11 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
                           </div>
                         );
                       })()}
-                      <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#F4D898]">
+                      <span
+                        className={`font-mono text-[10px] uppercase tracking-[0.12em] ${
+                          isLightSurface ? 'font-semibold text-[#5E3C12]' : 'text-[#F4D898]'
+                        }`}
+                      >
                         Turn-Up · {state.upcard.suit}
                       </span>
                     </div>
@@ -2345,7 +2456,11 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
                           Pass
                         </button>
                       </div>
-                      <label className="inline-flex min-h-[36px] cursor-pointer items-center gap-2 text-xs text-[#DCE6E0] select-none">
+                      <label
+                        className={`inline-flex min-h-[36px] cursor-pointer items-center gap-2 text-xs select-none ${
+                          isLightSurface ? 'text-[#2D2116]' : 'text-[#DCE6E0]'
+                        }`}
+                      >
                         <input
                           type="checkbox"
                           checked={goAloneChecked}
@@ -2356,7 +2471,13 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
                       </label>
                     </div>
                   ) : (
-                    <p className="font-display text-sm text-[#E8DFCB]">{bottomPrompt}</p>
+                    <p
+                      className={`font-display text-sm ${
+                        isLightSurface ? 'font-medium text-[#231910]' : 'text-[#E8DFCB]'
+                      }`}
+                    >
+                      {bottomPrompt}
+                    </p>
                   )}
                 </div>
               )}
@@ -2364,18 +2485,30 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
               {/* 2. Dealer Discard Prompt */}
               {state.phase === 'dealer_discard' && (
                 <div className="flex max-w-md flex-col items-center gap-2.5 text-center">
-                  {state.trump && <EuchreSuitGlyph suit={state.trump} onDarkFelt className="h-9 w-9" />}
-                  <h2 className="font-display text-lg font-semibold text-[#FAF7F0]">
+                  {state.trump && (
+                    <EuchreSuitGlyph suit={state.trump} onDarkFelt={!isLightSurface} className="h-9 w-9" />
+                  )}
+                  <h2
+                    className={`font-display text-lg font-semibold ${
+                      isLightSurface ? 'text-[#1E160E]' : 'text-[#FAF7F0]'
+                    }`}
+                  >
                     {state.trump} is Trump
                   </h2>
-                  <p className="text-xs sm:text-sm text-[#DCE6E0]">{bottomPrompt}</p>
+                  <p className={`text-xs sm:text-sm ${isLightSurface ? 'text-[#342719]' : 'text-[#DCE6E0]'}`}>
+                    {bottomPrompt}
+                  </p>
                 </div>
               )}
 
               {/* 3. Round 2 Bidding: Pick a Remaining Suit */}
               {state.phase === 'bidding_r2' && (
                 <div className="flex flex-col items-center gap-3.5 text-center">
-                  <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#B9C8C0]">
+                  <p
+                    className={`font-mono text-[11px] uppercase tracking-[0.14em] ${
+                      isLightSurface ? 'font-semibold text-[#3A2C1D]' : 'text-[#B9C8C0]'
+                    }`}
+                  >
                     Round 2 · {state.turnedDownSuit} Turned Down
                   </p>
                   {isMyTurn ? (
@@ -2389,7 +2522,7 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
                             data-testid={`euchre-call-${suit.toLowerCase()}`}
                             className="rr-btn-secondary min-h-[40px] px-3.5 py-2 text-xs sm:text-sm !border-[#C89B54]/45 hover:!border-[#D4AB60]"
                           >
-                            <EuchreSuitGlyph suit={suit} onDarkFelt className="h-4.5 w-4.5" />
+                            <EuchreSuitGlyph suit={suit} onDarkFelt={!isLightSurface} className="h-4.5 w-4.5" />
                             <span>{suit}</span>
                           </button>
                         ))}
@@ -2404,7 +2537,11 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
                           </button>
                         )}
                       </div>
-                      <label className="inline-flex min-h-[36px] cursor-pointer items-center gap-2 text-xs text-[#DCE6E0] select-none">
+                      <label
+                        className={`inline-flex min-h-[36px] cursor-pointer items-center gap-2 text-xs select-none ${
+                          isLightSurface ? 'text-[#2D2116]' : 'text-[#DCE6E0]'
+                        }`}
+                      >
                         <input
                           type="checkbox"
                           checked={goAloneChecked}
@@ -2414,13 +2551,19 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
                         <span>Go Alone (partner sits out)</span>
                       </label>
                       {state.dealer === myCanonicalSeat && state.options.stickTheDealer && (
-                        <p className="text-[11px] text-[#F4D898]">
+                        <p className={`text-[11px] ${isLightSurface ? 'font-medium text-[#5E3C12]' : 'text-[#F4D898]'}`}>
                           Stick the Dealer is active — choose one of the three remaining suits.
                         </p>
                       )}
                     </div>
                   ) : (
-                    <p className="font-display text-sm text-[#E8DFCB]">{bottomPrompt}</p>
+                    <p
+                      className={`font-display text-sm ${
+                        isLightSurface ? 'font-medium text-[#231910]' : 'text-[#E8DFCB]'
+                      }`}
+                    >
+                      {bottomPrompt}
+                    </p>
                   )}
                 </div>
               )}
@@ -2691,10 +2834,47 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
                           }
                           onPointerLeave={(e) => quickLoupe.handleHoverLeave(e)}
                           onContextMenu={(e) => {
-                            e.preventDefault();
-                            quickLoupe.openPinned(skinnedHandCard, {
-                              contextNote: handContextNote,
-                              sourceId: `euchre-hand-${card.id}`,
+                            const isDealerDiscard = state.phase === 'dealer_discard' && isBottomPlayingTurn;
+                            const playLabel = isDealerDiscard ? 'Discard Card' : 'Play Card';
+                            openCardContextMenu(e, {
+                              title: skinnedHandCard.name,
+                              subtitle: !isDisabled
+                                ? isDealerDiscard
+                                  ? 'Dealer Discard'
+                                  : 'Playable'
+                                : 'In Hand',
+                              actions: [
+                                {
+                                  id: 'inspect',
+                                  label: 'Inspect Card',
+                                  icon: 'inspect',
+                                  hint: 'Loupe',
+                                  onSelect: () => setInspectCard(skinnedHandCard),
+                                },
+                                {
+                                  id: 'play',
+                                  label: playLabel,
+                                  icon: isDealerDiscard ? 'discard' : 'play',
+                                  disabled: isDisabled,
+                                  hint: !isDisabled ? 'Active' : 'Locked',
+                                  onSelect: () => {
+                                    quickLoupe.dismissLoupe('card_action');
+                                    setArmedCardId(null);
+                                    setPeekCardId(null);
+                                    handlePlayerCardAction(card);
+                                  },
+                                },
+                                {
+                                  id: 'peek',
+                                  label: 'Quick Peek',
+                                  icon: 'peek',
+                                  onSelect: () =>
+                                    quickLoupe.openPinned(skinnedHandCard, {
+                                      contextNote: handContextNote,
+                                      sourceId: `euchre-hand-${card.id}`,
+                                    }),
+                                },
+                              ],
                             });
                           }}
                           onDoubleClick={(e) => {

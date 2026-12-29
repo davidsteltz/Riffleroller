@@ -17,6 +17,10 @@ import {
   getTarot78BackAccentToken,
   shouldSuppressBackMonogram,
 } from '../engine/cardFormat';
+import {
+  isProgrammaticNumberCard,
+  type CardPipRenderMode,
+} from '../engine/cardCompactLayout';
 import { TarotWaxSeal } from './TarotWaxSeal';
 import { Tarot78BackFrame } from './Tarot78BackFrame';
 import {
@@ -1270,7 +1274,7 @@ const AdirondackCornerIndexCartouche: React.FC<{
 
   return (
     <div
-      className={`pointer-events-none absolute z-20 flex flex-col items-center rounded-br-[10px] @[200px]:rounded-br-[13px] border-r border-b bg-[#F3ECD6] leading-none shadow-[2.5px_2.5px_0_0_#F3ECD6] ${
+      className={`rr-adk-corner pointer-events-none absolute z-20 flex flex-col items-center rounded-br-[10px] @[200px]:rounded-br-[13px] border-r border-b bg-[#F3ECD6] leading-none shadow-[2.5px_2.5px_0_0_#F3ECD6] ${
         mirrored
           ? 'bottom-[5px] right-[5px] @[200px]:bottom-[7px] @[200px]:right-[7px] rotate-180'
           : 'top-[5px] left-[5px] @[200px]:top-[7px] @[200px]:left-[7px]'
@@ -1289,7 +1293,7 @@ const AdirondackCornerIndexCartouche: React.FC<{
       <svg
         viewBox="0 0 24 24"
         aria-hidden="true"
-        className="pointer-events-none absolute right-[2px] bottom-[2px] h-[10px] w-[10px] @[200px]:h-[12px] @[200px]:w-[12px]"
+        className="rr-adk-corner-flourish pointer-events-none absolute right-[2px] bottom-[2px] h-[10px] w-[10px] @[200px]:h-[12px] @[200px]:w-[12px]"
       >
         <path
           d="M23 4 V13 C23 18.5 18.5 23 13 23 H4"
@@ -1302,7 +1306,8 @@ const AdirondackCornerIndexCartouche: React.FC<{
       </svg>
 
       <span
-        className={`font-display font-bold tabular-nums leading-none ${
+        data-two-digit={isTwoDigit ? 'true' : undefined}
+        className={`rr-adk-corner-rank font-display font-bold tabular-nums leading-none ${
           isTwoDigit ? 'tracking-[-0.10em]' : 'tracking-tight'
         } ${
           jumboIndex
@@ -1319,11 +1324,11 @@ const AdirondackCornerIndexCartouche: React.FC<{
       <AdirondackSuitGlyph
         suit={card.suit}
         compact
-        className={
+        className={`rr-adk-corner-suit ${
           jumboIndex
             ? 'h-[19px] w-[19px] shrink-0'
             : 'h-[15px] w-[15px] sm:h-[17px] sm:w-[17px] @[200px]:h-[21px] @[200px]:w-[21px] @[280px]:h-[24px] @[280px]:w-[24px] shrink-0'
-        }
+        }`}
       />
     </div>
   );
@@ -1441,7 +1446,7 @@ const ThousandIslandsRadialCornerIndex: React.FC<{
 
   return (
     <div
-      className={`pointer-events-none absolute z-20 select-none ${
+      className={`rr-ti-corner pointer-events-none absolute z-20 select-none ${
         mirrored ? TI_CORNER_ARC_POS_BR : TI_CORNER_ARC_POS_TL
       } ${jumboIndex ? 'h-[52px] w-[52px]' : TI_CORNER_ARC_BOX_CLASS} ${activeInk}`}
       style={{
@@ -1453,14 +1458,15 @@ const ThousandIslandsRadialCornerIndex: React.FC<{
 
       {/* Stacked Rank + Suit Pip centered inside the concave quarter-circle quadrant */}
       <div
-        className={`relative z-10 flex flex-col items-center leading-none ${
+        className={`rr-ti-corner-stack relative z-10 flex flex-col items-center leading-none ${
           jumboIndex
             ? 'pl-[3.5px] pt-[2.5px] w-[30px] gap-[1px]'
             : 'pl-[2px] pt-[1.5px] w-[20px] gap-[0.5px] @[140px]:pl-[3.5px] @[140px]:pt-[2.5px] @[140px]:w-[30px] @[140px]:gap-[1px] @[200px]:pl-[5px] @[200px]:pt-[3.5px] @[200px]:w-[38px] @[200px]:gap-[1.5px] @[280px]:pl-[6.5px] @[280px]:pt-[4.5px] @[280px]:w-[46px] @[280px]:gap-[2px]'
         }`}
       >
         <span
-          className={`font-display font-bold tabular-nums leading-none flex flex-col items-center ${
+          data-two-digit={isTwoDigit ? 'true' : undefined}
+          className={`rr-ti-corner-rank font-display font-bold tabular-nums leading-none flex flex-col items-center ${
             isTwoDigit ? 'tracking-[-0.10em]' : 'tracking-[-0.03em]'
           } ${
             jumboIndex
@@ -1482,11 +1488,11 @@ const ThousandIslandsRadialCornerIndex: React.FC<{
         </span>
         <ThousandIslandsSuitGlyph
           suit={card.suit}
-          className={
+          className={`rr-ti-corner-suit ${
             jumboIndex
               ? 'h-[14px] w-[14px] shrink-0'
               : 'h-[10px] w-[10px] @[140px]:h-[14px] @[140px]:w-[14px] @[200px]:h-[17.5px] @[200px]:w-[17.5px] @[280px]:h-[21px] @[280px]:w-[21px] shrink-0'
-          }
+          }`}
         />
       </div>
     </div>
@@ -3837,18 +3843,26 @@ const SpanishPipField: React.FC<{ suit: string; value: number }> = ({ suit, valu
       : 'h-[22px] w-[22px] sm:h-[25px] sm:w-[25px]';
 
   return (
-    <div className="relative h-full w-full overflow-hidden rounded-[4px] border border-[#B0873D]/38">
-      <MinorCardWatermark variant="spanish" suit={suit} />
-      <div className="pointer-events-none absolute inset-[2px] rounded-[2px] border border-[#B0873D]/20" />
-      {layout.map(([x, y, inv], idx) => (
-        <div
-          key={idx}
-          className={`absolute -translate-x-1/2 -translate-y-1/2 ${inv ? 'rotate-180' : ''}`}
-          style={{ left: `${x}%`, top: `${y}%` }}
-        >
-          <SpanishSuitGlyph suit={suit} className={pipSize} />
-        </div>
-      ))}
+    <div className="rr-spanish-pip-wrap relative h-full w-full overflow-hidden rounded-[4px] border border-[#B0873D]/38">
+      <div className="rr-pip-cluster absolute inset-0">
+        <MinorCardWatermark variant="spanish" suit={suit} />
+        <div className="pointer-events-none absolute inset-[2px] rounded-[2px] border border-[#B0873D]/20" />
+        {layout.map(([x, y, inv], idx) => (
+          <div
+            key={idx}
+            className={`absolute -translate-x-1/2 -translate-y-1/2 ${inv ? 'rotate-180' : ''}`}
+            style={{ left: `${x}%`, top: `${y}%` }}
+          >
+            <SpanishSuitGlyph suit={suit} className={pipSize} />
+          </div>
+        ))}
+      </div>
+      <div
+        aria-hidden="true"
+        className="rr-pip-compact-emblem pointer-events-none absolute inset-0 items-center justify-center"
+      >
+        <SpanishSuitGlyph suit={suit} className="rr-pip-compact-emblem-glyph" />
+      </div>
     </div>
   );
 };
@@ -3928,6 +3942,7 @@ interface InteractiveCardProps {
   onFlip: () => void;
   onSelect?: () => void;
   onToggleMark?: () => void;
+  onContextMenu?: (e: React.MouseEvent<HTMLDivElement>) => void;
   style?: React.CSSProperties;
   className?: string;
 }
@@ -3941,7 +3956,8 @@ export const CardFacePlate: React.FC<{
   className?: string;
   jumboIndex?: boolean;
   faceDown?: boolean;
-}> = ({ card, className = '', jumboIndex = false, faceDown = false }) => {
+  compactPips?: CardPipRenderMode;
+}> = ({ card, className = '', jumboIndex = false, faceDown = false, compactPips }) => {
   const offline = useOfflineParlor();
   const offlineDeckBlocked =
     !offline.isOnline &&
@@ -4083,12 +4099,16 @@ export const CardFacePlate: React.FC<{
   const isTarot78Shell = isTarotDeck(card.deckType);
   const tarotShellToken = isTarot78Shell ? getTarotSealTokens(card.deckType) : null;
   const faceGroundBg = getDeckFaceGroundColor(card.deckType);
+  const isNumberCard = isProgrammaticNumberCard(card);
+  const isTwoDigitRank = card.shortRank.length >= 2;
 
   return (
     <CardFaceHiddenContext.Provider value={faceDown}>
     <div
       aria-hidden={faceDown || undefined}
       data-card-format={isTarot78Shell ? 'tarot78' : 'standard'}
+      data-number-card={isNumberCard ? 'true' : undefined}
+      data-compact-pips={isNumberCard && compactPips && compactPips !== 'full' ? compactPips : undefined}
       style={
         tarotShellToken
           ? {
@@ -4097,7 +4117,7 @@ export const CardFacePlate: React.FC<{
             }
           : { backgroundColor: faceGroundBg }
       }
-      className={`@container relative overflow-hidden rounded-[12px] border border-[#C9B794] shadow-[0_12px_28px_rgba(0,0,0,0.46)] ${className}`}
+      className={`rr-card-face @container relative overflow-hidden rounded-[12px] border border-[#C9B794] shadow-[0_12px_28px_rgba(0,0,0,0.46)] ${className}`}
     >
       {bautaSpec ? (
         <Tarot78CardShell deckType={card.deckType} rotated={Boolean(card.reversed)}>
@@ -4247,7 +4267,7 @@ export const CardFacePlate: React.FC<{
           </div>
         </Tarot78CardShell>
       ) : (
-      <div className="flex h-full w-full flex-col justify-between p-[7px] @[200px]:p-[9px]">
+      <div className="rr-card-inner-pad flex h-full w-full flex-col justify-between p-[7px] @[200px]:p-[9px]">
         {isJoker ? (
           <JokerCardFace card={card} />
         ) : isTarot ? (
@@ -4384,28 +4404,34 @@ export const CardFacePlate: React.FC<{
         ) : isSpanish ? (
           <div className="relative h-full w-full">
             {/* Inner card face with overflow-hidden so la pinta breaks on the outer border are NEVER clipped */}
-            <div className="relative flex h-full flex-col justify-between overflow-hidden rounded-[7px] border-[2px] border-[#3C2F23]/78 bg-[#F6EFE0] px-1.5 py-1.5 @[200px]:px-2 @[200px]:py-2">
+            <div className="rr-spanish-inner-shell relative flex h-full flex-col justify-between overflow-hidden rounded-[7px] border-[2px] border-[#3C2F23]/78 bg-[#F6EFE0] px-1.5 py-1.5 @[200px]:px-2 @[200px]:py-2">
               <PaperStockTint />
 
               {/* Clean Integrated Spanish Header (Numeral + Miniature Suit Seal, or Jumbo Gameplay Index) */}
-              <div className="relative z-10 flex items-center justify-between px-0.5 leading-none">
+              <div className="rr-compact-index-header relative z-10 flex items-center justify-between px-0.5 leading-none">
                 {jumboIndex ? (
-                  <div className="flex items-center gap-1 pb-0.5">
-                    <span className={`font-display text-[25px] font-bold tracking-[-0.04em] leading-none tabular-nums ${ink}`}>
+                  <div className="rr-compact-index-group flex items-center gap-1 pb-0.5">
+                    <span
+                      data-two-digit={isTwoDigitRank ? 'true' : undefined}
+                      className={`rr-compact-rank font-display text-[25px] font-bold tracking-[-0.04em] leading-none tabular-nums ${ink}`}
+                    >
                       {card.shortRank}
                     </span>
-                    <SpanishSuitGlyph suit={card.suit} className="h-[20px] w-[20px] shrink-0" />
+                    <SpanishSuitGlyph suit={card.suit} className="rr-compact-suit h-[20px] w-[20px] shrink-0" />
                   </div>
                 ) : (
-                  <div className="flex items-center gap-1">
-                    <span className={`font-display text-[14.5px] @[200px]:text-[18px] font-bold tabular-nums ${ink}`}>
+                  <div className="rr-compact-index-group flex items-center gap-1">
+                    <span
+                      data-two-digit={isTwoDigitRank ? 'true' : undefined}
+                      className={`rr-compact-rank font-display text-[14.5px] @[200px]:text-[18px] font-bold tabular-nums ${ink}`}
+                    >
                       {card.shortRank}
                     </span>
-                    <SpanishSuitGlyph suit={card.suit} className="h-3.5 w-3.5 @[200px]:h-[18px] @[200px]:w-[18px]" />
+                    <SpanishSuitGlyph suit={card.suit} className="rr-compact-suit h-3.5 w-3.5 @[200px]:h-[18px] @[200px]:w-[18px]" />
                   </div>
                 )}
                 <span
-                  className={`font-display font-bold uppercase tracking-[0.14em] ${
+                  className={`rr-spanish-suit-word font-display font-bold uppercase tracking-[0.14em] ${
                     jumboIndex
                       ? 'text-[9.5px]'
                       : 'text-[8.5px] @[200px]:text-[10.5px]'
@@ -4455,24 +4481,30 @@ export const CardFacePlate: React.FC<{
                   />
                 </div>
               ) : (
-                <div className="relative z-10 flex items-center justify-between px-0.5 leading-none rotate-180">
+                <div className="rr-compact-index-footer relative z-10 flex items-center justify-between px-0.5 leading-none rotate-180">
                   {jumboIndex ? (
-                    <div className="flex items-center gap-1">
-                      <span className={`font-display text-[21px] font-bold tracking-[-0.04em] leading-none tabular-nums ${ink}`}>
+                    <div className="rr-compact-index-group flex items-center gap-1">
+                      <span
+                        data-two-digit={isTwoDigitRank ? 'true' : undefined}
+                        className={`rr-compact-rank font-display text-[21px] font-bold tracking-[-0.04em] leading-none tabular-nums ${ink}`}
+                      >
                         {card.shortRank}
                       </span>
-                      <SpanishSuitGlyph suit={card.suit} className="h-[17px] w-[17px] shrink-0" />
+                      <SpanishSuitGlyph suit={card.suit} className="rr-compact-suit h-[17px] w-[17px] shrink-0" />
                     </div>
                   ) : (
-                    <div className="flex items-center gap-1">
-                      <span className={`font-display text-[14.5px] @[200px]:text-[18px] font-bold tabular-nums ${ink}`}>
+                    <div className="rr-compact-index-group flex items-center gap-1">
+                      <span
+                        data-two-digit={isTwoDigitRank ? 'true' : undefined}
+                        className={`rr-compact-rank font-display text-[14.5px] @[200px]:text-[18px] font-bold tabular-nums ${ink}`}
+                      >
                         {card.shortRank}
                       </span>
-                      <SpanishSuitGlyph suit={card.suit} className="h-3.5 w-3.5 @[200px]:h-[18px] @[200px]:w-[18px]" />
+                      <SpanishSuitGlyph suit={card.suit} className="rr-compact-suit h-3.5 w-3.5 @[200px]:h-[18px] @[200px]:w-[18px]" />
                     </div>
                   )}
                   <span
-                    className={`font-display font-bold uppercase tracking-[0.14em] ${
+                    className={`rr-spanish-suit-word font-display font-bold uppercase tracking-[0.14em] ${
                       jumboIndex ? 'text-[9.5px]' : 'text-[8.5px] @[200px]:text-[10.5px]'
                     }`}
                     style={{ color: suitInkHex }}
@@ -4559,7 +4591,7 @@ export const CardFacePlate: React.FC<{
               <>
                 {/* Unified edge-to-edge Barkeater inner linocut frame across Aces, Courts & 9-10 Pips */}
                 <div
-                  className="relative mx-[6px] my-[6px] @[200px]:mx-[8px] @[200px]:my-[8px] flex-1 min-h-0 rounded-[5px] border"
+                  className="rr-adk-frame relative mx-[6px] my-[6px] @[200px]:mx-[8px] @[200px]:my-[8px] flex-1 min-h-0 rounded-[5px] border"
                   style={{ borderColor: 'rgba(26,23,20,0.56)' }}
                 >
                   {offlineDeckBlocked ? (
@@ -4572,22 +4604,30 @@ export const CardFacePlate: React.FC<{
                     <CourtMedallion card={card} />
                   ) : adkPipCoords ? (
                     <div className="relative h-full w-full overflow-hidden rounded-[4px]">
-                      <AdirondackPipFrame suit={card.suit} />
-                      {adkPipCoords.map(([x, y, inv], idx) => (
-                        <div
-                          key={idx}
-                          aria-hidden="true"
-                          className={`absolute -translate-x-1/2 -translate-y-1/2 ${
-                            inv ? 'rotate-180' : ''
-                          }`}
-                          style={{ left: `${x}%`, top: `${y}%` }}
-                        >
-                          <AdirondackSuitGlyph
-                            suit={card.suit}
-                            className="h-[22px] w-[22px] sm:h-[25px] sm:w-[25px] @[200px]:h-[34px] @[200px]:w-[34px] @[280px]:h-[45px] @[280px]:w-[45px]"
-                          />
-                        </div>
-                      ))}
+                      <div className="rr-pip-cluster absolute inset-0">
+                        <AdirondackPipFrame suit={card.suit} />
+                        {adkPipCoords.map(([x, y, inv], idx) => (
+                          <div
+                            key={idx}
+                            aria-hidden="true"
+                            className={`absolute -translate-x-1/2 -translate-y-1/2 ${
+                              inv ? 'rotate-180' : ''
+                            }`}
+                            style={{ left: `${x}%`, top: `${y}%` }}
+                          >
+                            <AdirondackSuitGlyph
+                              suit={card.suit}
+                              className="h-[22px] w-[22px] sm:h-[25px] sm:w-[25px] @[200px]:h-[34px] @[200px]:w-[34px] @[280px]:h-[45px] @[280px]:w-[45px]"
+                            />
+                          </div>
+                        ))}
+                      </div>
+                      <div
+                        aria-hidden="true"
+                        className="rr-pip-compact-emblem pointer-events-none absolute inset-0 items-center justify-center"
+                      >
+                        <AdirondackSuitGlyph suit={card.suit} className="rr-pip-compact-emblem-glyph" />
+                      </div>
                     </div>
                   ) : null}
                 </div>
@@ -4609,7 +4649,7 @@ export const CardFacePlate: React.FC<{
               <>
                 {/* Unified edge-to-edge River Rat nautical chart inner frame across Aces, 2–10 Pips & Courts */}
                 <div
-                  className={TI_INNER_SLATE_FRAME_CLASS}
+                  className={`rr-ti-frame ${TI_INNER_SLATE_FRAME_CLASS}`}
                   style={{ borderColor: TI_INNER_SLATE_COLOR }}
                 >
                   {offlineDeckBlocked ? (
@@ -4623,46 +4663,54 @@ export const CardFacePlate: React.FC<{
                   ) : pipCoords ? (
                     <div className="relative h-full w-full overflow-hidden rounded-[4px] bg-[#F4EDE0]">
                       <ThousandIslandsPaperGrain />
-                      {(TI_PIP_LAYOUTS[card.numericValue] ?? pipCoords).map(([x, y, inv], idx) => (
-                        <div
-                          key={idx}
-                          aria-hidden="true"
-                          className="absolute -translate-x-1/2 -translate-y-1/2"
-                          style={{
-                            left: `${x}%`,
-                            top: `${y}%`,
-                            transformOrigin: 'center',
-                            transform: inv ? 'rotate(180deg)' : undefined,
-                          }}
-                        >
-                          <ThousandIslandsPipGlyph
-                            suit={card.suit}
-                            className={
-                              card.numericValue >= 9
-                                ? 'h-[18px] w-[18px] @[140px]:h-[29px] @[140px]:w-[29px] @[200px]:h-[40px] @[200px]:w-[40px] @[280px]:h-[49px] @[280px]:w-[49px]'
-                                : card.numericValue >= 7
-                                ? 'h-[19px] w-[19px] @[140px]:h-[32px] @[140px]:w-[32px] @[200px]:h-[43px] @[200px]:w-[43px] @[280px]:h-[54px] @[280px]:w-[54px]'
-                                : card.numericValue >= 4
-                                ? 'h-[21px] w-[21px] @[140px]:h-[36px] @[140px]:w-[36px] @[200px]:h-[50px] @[200px]:w-[50px] @[280px]:h-[64px] @[280px]:w-[64px]'
-                                : 'h-[25px] w-[25px] @[140px]:h-[42px] @[140px]:w-[42px] @[200px]:h-[56px] @[200px]:w-[56px] @[280px]:h-[72px] @[280px]:w-[72px]'
-                            }
-                          />
-                        </div>
-                      ))}
-                      {/* Subtle maple-leaf corner ornament exclusively on 10s (non-index corners, clear of pips) */}
-                      {card.numericValue === 10 && (
-                        <>
-                          <ThousandIslandsCornerMapleSprig
-                            suit={card.suit}
-                            className="pointer-events-none absolute right-[8px] top-[8px] h-[9px] w-[9px] @[140px]:right-[10px] @[140px]:top-[10px] @[140px]:h-[12px] @[140px]:w-[12px] @[200px]:right-[12px] @[200px]:top-[12px] @[200px]:h-[15px] @[200px]:w-[15px]"
-                          />
-                          <ThousandIslandsCornerMapleSprig
-                            suit={card.suit}
-                            className="pointer-events-none absolute bottom-[8px] left-[8px] h-[9px] w-[9px] @[140px]:bottom-[10px] @[140px]:left-[10px] @[140px]:h-[12px] @[140px]:w-[12px] @[200px]:bottom-[12px] @[200px]:left-[12px] @[200px]:h-[15px] @[200px]:w-[15px]"
-                            style={{ transform: 'rotate(180deg)', transformOrigin: 'center' }}
-                          />
-                        </>
-                      )}
+                      <div className="rr-pip-cluster absolute inset-0">
+                        {(TI_PIP_LAYOUTS[card.numericValue] ?? pipCoords).map(([x, y, inv], idx) => (
+                          <div
+                            key={idx}
+                            aria-hidden="true"
+                            className="absolute -translate-x-1/2 -translate-y-1/2"
+                            style={{
+                              left: `${x}%`,
+                              top: `${y}%`,
+                              transformOrigin: 'center',
+                              transform: inv ? 'rotate(180deg)' : undefined,
+                            }}
+                          >
+                            <ThousandIslandsPipGlyph
+                              suit={card.suit}
+                              className={
+                                card.numericValue >= 9
+                                  ? 'h-[18px] w-[18px] @[140px]:h-[29px] @[140px]:w-[29px] @[200px]:h-[40px] @[200px]:w-[40px] @[280px]:h-[49px] @[280px]:w-[49px]'
+                                  : card.numericValue >= 7
+                                  ? 'h-[19px] w-[19px] @[140px]:h-[32px] @[140px]:w-[32px] @[200px]:h-[43px] @[200px]:w-[43px] @[280px]:h-[54px] @[280px]:w-[54px]'
+                                  : card.numericValue >= 4
+                                  ? 'h-[21px] w-[21px] @[140px]:h-[36px] @[140px]:w-[36px] @[200px]:h-[50px] @[200px]:w-[50px] @[280px]:h-[64px] @[280px]:w-[64px]'
+                                  : 'h-[25px] w-[25px] @[140px]:h-[42px] @[140px]:w-[42px] @[200px]:h-[56px] @[200px]:w-[56px] @[280px]:h-[72px] @[280px]:w-[72px]'
+                              }
+                            />
+                          </div>
+                        ))}
+                        {/* Subtle maple-leaf corner ornament exclusively on 10s (non-index corners, clear of pips) */}
+                        {card.numericValue === 10 && (
+                          <>
+                            <ThousandIslandsCornerMapleSprig
+                              suit={card.suit}
+                              className="pointer-events-none absolute right-[8px] top-[8px] h-[9px] w-[9px] @[140px]:right-[10px] @[140px]:top-[10px] @[140px]:h-[12px] @[140px]:w-[12px] @[200px]:right-[12px] @[200px]:top-[12px] @[200px]:h-[15px] @[200px]:w-[15px]"
+                            />
+                            <ThousandIslandsCornerMapleSprig
+                              suit={card.suit}
+                              className="pointer-events-none absolute bottom-[8px] left-[8px] h-[9px] w-[9px] @[140px]:bottom-[10px] @[140px]:left-[10px] @[140px]:h-[12px] @[140px]:w-[12px] @[200px]:bottom-[12px] @[200px]:left-[12px] @[200px]:h-[15px] @[200px]:w-[15px]"
+                              style={{ transform: 'rotate(180deg)', transformOrigin: 'center' }}
+                            />
+                          </>
+                        )}
+                      </div>
+                      <div
+                        aria-hidden="true"
+                        className="rr-pip-compact-emblem pointer-events-none absolute inset-0 items-center justify-center"
+                      >
+                        <ThousandIslandsPipGlyph suit={card.suit} className="rr-pip-compact-emblem-glyph" />
+                      </div>
                     </div>
                   ) : null}
                   <ThousandIslandsInnerFrameChrome />
@@ -4684,51 +4732,57 @@ export const CardFacePlate: React.FC<{
             ) : (
               <>
                 {/* Top-Left Engraved Index (compact classic, container-scaled desktop, or side-by-side jumbo index for gameplay) */}
-                <div className={`relative z-10 flex items-center justify-between px-1.5 @[200px]:px-2 pt-1 @[200px]:pt-1.5 leading-none ${activeInk}`}>
+                <div className={`rr-compact-index-header relative z-10 flex items-center justify-between px-1.5 @[200px]:px-2 pt-1 @[200px]:pt-1.5 leading-none ${activeInk}`}>
               {jumboIndex ? (
-                <div className="flex items-center gap-[3px] pb-0.5">
-                  <span className="font-display text-[26px] font-bold tracking-[-0.04em] leading-none tabular-nums">
-                    {card.shortRank}
-                  </span>
-                  {isWonderland ? (
-                    <WonderlandSuitGlyph suit={card.suit} compact className="h-[22px] w-[22px] shrink-0" />
-                  ) : isAdirondack ? (
-                    <AdirondackSuitGlyph suit={card.suit} className="h-[22px] w-[22px] shrink-0" />
-                  ) : isThousandIslands ? (
-                    <ThousandIslandsSuitGlyph suit={card.suit} className="h-[22px] w-[22px] shrink-0" />
-                  ) : isTarija ? (
-                    <TarijaSuitGlyph suit={card.suit} compact className="h-[22px] w-[22px] shrink-0" />
-                  ) : isLaTigra ? (
-                    <LaTigraSuitGlyph suit={card.suit} className="h-[22px] w-[22px] shrink-0" />
-                  ) : isEuchre ? (
-                    <EuchreSuitGlyph suit={card.suit} className="h-[22px] w-[22px] shrink-0" />
-                  ) : (
-                    <FrenchSuitGlyph suit={card.suit} className="h-[22px] w-[22px] shrink-0" />
-                  )}
-                </div>
-              ) : (
-                <div className="flex flex-col items-center gap-[1px] @[200px]:gap-[2px]">
+                <div className="rr-compact-index-group flex items-center gap-[3px] pb-0.5">
                   <span
-                    className={`font-display text-[15.5px] sm:text-[16.5px] @[200px]:text-[20px] font-bold tabular-nums ${
-                      card.shortRank.length >= 2 ? 'tracking-[-0.09em]' : 'tracking-tight'
+                    data-two-digit={isTwoDigitRank ? 'true' : undefined}
+                    className={`rr-compact-rank font-display text-[26px] font-bold leading-none tabular-nums ${
+                      isTwoDigitRank ? 'tracking-[-0.08em]' : 'tracking-[-0.04em]'
                     }`}
                   >
                     {card.shortRank}
                   </span>
                   {isWonderland ? (
-                    <WonderlandSuitGlyph suit={card.suit} compact className="h-3 w-3 sm:h-3.5 sm:w-3.5 @[200px]:h-[17px] @[200px]:w-[17px]" />
+                    <WonderlandSuitGlyph suit={card.suit} compact className="rr-compact-suit h-[22px] w-[22px] shrink-0" />
                   ) : isAdirondack ? (
-                    <AdirondackSuitGlyph suit={card.suit} className="h-3 w-3 sm:h-3.5 sm:w-3.5 @[200px]:h-[17px] @[200px]:w-[17px]" />
+                    <AdirondackSuitGlyph suit={card.suit} className="rr-compact-suit h-[22px] w-[22px] shrink-0" />
                   ) : isThousandIslands ? (
-                    <ThousandIslandsSuitGlyph suit={card.suit} className="h-3 w-3 sm:h-3.5 sm:w-3.5 @[200px]:h-[17px] @[200px]:w-[17px]" />
+                    <ThousandIslandsSuitGlyph suit={card.suit} className="rr-compact-suit h-[22px] w-[22px] shrink-0" />
                   ) : isTarija ? (
-                    <TarijaSuitGlyph suit={card.suit} compact className="h-3 w-3 sm:h-3.5 sm:w-3.5 @[200px]:h-[17px] @[200px]:w-[17px]" />
+                    <TarijaSuitGlyph suit={card.suit} compact className="rr-compact-suit h-[22px] w-[22px] shrink-0" />
                   ) : isLaTigra ? (
-                    <LaTigraSuitGlyph suit={card.suit} className="h-3 w-3 sm:h-3.5 sm:w-3.5 @[200px]:h-[17px] @[200px]:w-[17px]" />
+                    <LaTigraSuitGlyph suit={card.suit} className="rr-compact-suit h-[22px] w-[22px] shrink-0" />
                   ) : isEuchre ? (
-                    <EuchreSuitGlyph suit={card.suit} className="h-3 w-3 sm:h-3.5 sm:w-3.5 @[200px]:h-[17px] @[200px]:w-[17px]" />
+                    <EuchreSuitGlyph suit={card.suit} className="rr-compact-suit h-[22px] w-[22px] shrink-0" />
                   ) : (
-                    <FrenchSuitGlyph suit={card.suit} className="h-3 w-3 sm:h-3.5 sm:w-3.5 @[200px]:h-[17px] @[200px]:w-[17px]" />
+                    <FrenchSuitGlyph suit={card.suit} className="rr-compact-suit h-[22px] w-[22px] shrink-0" />
+                  )}
+                </div>
+              ) : (
+                <div className="rr-compact-index-group flex flex-col items-center gap-[1px] @[200px]:gap-[2px]">
+                  <span
+                    data-two-digit={isTwoDigitRank ? 'true' : undefined}
+                    className={`rr-compact-rank font-display text-[15.5px] sm:text-[16.5px] @[200px]:text-[20px] font-bold tabular-nums ${
+                      isTwoDigitRank ? 'tracking-[-0.09em]' : 'tracking-tight'
+                    }`}
+                  >
+                    {card.shortRank}
+                  </span>
+                  {isWonderland ? (
+                    <WonderlandSuitGlyph suit={card.suit} compact className="rr-compact-suit h-3 w-3 sm:h-3.5 sm:w-3.5 @[200px]:h-[17px] @[200px]:w-[17px]" />
+                  ) : isAdirondack ? (
+                    <AdirondackSuitGlyph suit={card.suit} className="rr-compact-suit h-3 w-3 sm:h-3.5 sm:w-3.5 @[200px]:h-[17px] @[200px]:w-[17px]" />
+                  ) : isThousandIslands ? (
+                    <ThousandIslandsSuitGlyph suit={card.suit} className="rr-compact-suit h-3 w-3 sm:h-3.5 sm:w-3.5 @[200px]:h-[17px] @[200px]:w-[17px]" />
+                  ) : isTarija ? (
+                    <TarijaSuitGlyph suit={card.suit} compact className="rr-compact-suit h-3 w-3 sm:h-3.5 sm:w-3.5 @[200px]:h-[17px] @[200px]:w-[17px]" />
+                  ) : isLaTigra ? (
+                    <LaTigraSuitGlyph suit={card.suit} className="rr-compact-suit h-3 w-3 sm:h-3.5 sm:w-3.5 @[200px]:h-[17px] @[200px]:w-[17px]" />
+                  ) : isEuchre ? (
+                    <EuchreSuitGlyph suit={card.suit} className="rr-compact-suit h-3 w-3 sm:h-3.5 sm:w-3.5 @[200px]:h-[17px] @[200px]:w-[17px]" />
+                  ) : (
+                    <FrenchSuitGlyph suit={card.suit} className="rr-compact-suit h-3 w-3 sm:h-3.5 sm:w-3.5 @[200px]:h-[17px] @[200px]:w-[17px]" />
                   )}
                 </div>
               )}
@@ -4754,7 +4808,7 @@ export const CardFacePlate: React.FC<{
 
             {/* Center Artwork Field */}
             <div
-              className={`relative ${jumboIndex ? 'mx-[12px]' : 'mx-[21px] sm:mx-[23px] @[200px]:mx-[28px]'} my-[2px] flex-1 min-h-0 ${
+              className={`${isNumberCard ? 'rr-compact-pip-field ' : ''}relative ${jumboIndex ? 'mx-[12px]' : 'mx-[21px] sm:mx-[23px] @[200px]:mx-[28px]'} my-[2px] flex-1 min-h-0 ${
                 card.numericValue <= 10 || isWonderland || isTarija || (isThousandIslands && card.numericValue === 13) || (isAdirondack && (card.numericValue === 13 || card.numericValue === 12)) ? 'rounded-[5px] border' : ''
               }`}
               style={
@@ -4787,101 +4841,123 @@ export const CardFacePlate: React.FC<{
                 <CourtMedallion card={card} />
               ) : pipCoords ? (
                 <div className="relative h-full w-full overflow-hidden rounded-[4px]">
-                  {isWonderland ? (
-                    <WonderlandPipFrame suit={card.suit} />
-                  ) : isTarija ? (
-                    <TarijaPipFrame suit={card.suit} />
-                  ) : (
-                    <MinorCardWatermark
-                      variant={
-                        isAdirondack
-                          ? 'adirondack'
-                          : isThousandIslands
-                          ? 'thousand-islands'
-                          : isLaTigra
-                          ? 'la-tigra'
-                          : isEuchre
-                          ? 'euchre'
-                          : 'french'
-                      }
-                      suit={card.suit}
-                    />
-                  )}
-                  {pipCoords.map(([x, y, inv], idx) => (
-                    <div
-                      key={idx}
-                      aria-hidden="true"
-                      className={`absolute -translate-x-1/2 -translate-y-1/2 ${
-                        inv ? 'rotate-180' : ''
-                      }`}
-                      style={{ left: `${x}%`, top: `${y}%` }}
-                    >
-                      {isWonderland ? (
-                        <WonderlandSuitGlyph
-                          suit={card.suit}
-                          className={
-                            card.numericValue >= 8
-                              ? 'h-[21px] w-[21px] sm:h-[24px] sm:w-[24px] @[200px]:h-[33px] @[200px]:w-[33px] @[280px]:h-[47px] @[280px]:w-[47px]'
-                              : 'h-[25px] w-[25px] sm:h-[29px] sm:w-[29px] @[200px]:h-[40px] @[200px]:w-[40px] @[280px]:h-[55px] @[280px]:w-[55px]'
-                          }
-                        />
-                      ) : isAdirondack ? (
-                        <AdirondackSuitGlyph
-                          suit={card.suit}
-                          className={
-                            card.numericValue >= 8
-                              ? 'h-[21px] w-[21px] sm:h-[24px] sm:w-[24px] @[200px]:h-[30px] @[200px]:w-[30px]'
-                              : 'h-[25px] w-[25px] sm:h-[30px] sm:w-[30px] @[200px]:h-[36px] @[200px]:w-[36px]'
-                          }
-                        />
-                      ) : isThousandIslands ? (
-                        <ThousandIslandsSuitGlyph
-                          suit={card.suit}
-                          className={
-                            card.numericValue >= 8
-                              ? 'h-[21px] w-[21px] sm:h-[24px] sm:w-[24px] @[200px]:h-[30px] @[200px]:w-[30px]'
-                              : 'h-[25px] w-[25px] sm:h-[30px] sm:w-[30px] @[200px]:h-[36px] @[200px]:w-[36px]'
-                          }
-                        />
-                      ) : isTarija ? (
-                        <TarijaSuitGlyph
-                          suit={card.suit}
-                          className={
-                            card.numericValue >= 8
-                              ? 'h-[22px] w-[22px] sm:h-[25px] sm:w-[25px] @[200px]:h-[34px] @[200px]:w-[34px] @[280px]:h-[48px] @[280px]:w-[48px]'
-                              : 'h-[26px] w-[26px] sm:h-[30px] sm:w-[30px] @[200px]:h-[41px] @[200px]:w-[41px] @[280px]:h-[56px] @[280px]:w-[56px]'
-                          }
-                        />
-                      ) : isLaTigra ? (
-                        <LaTigraSuitGlyph
-                          suit={card.suit}
-                          className={
-                            card.numericValue >= 8
-                              ? 'h-[21px] w-[21px] sm:h-[24px] sm:w-[24px] @[200px]:h-[30px] @[200px]:w-[30px]'
-                              : 'h-[25px] w-[25px] sm:h-[30px] sm:w-[30px] @[200px]:h-[36px] @[200px]:w-[36px]'
-                          }
-                        />
-                      ) : isEuchre ? (
-                        <EuchreSuitGlyph
-                          suit={card.suit}
-                          className={
-                            card.numericValue >= 8
-                              ? 'h-[21px] w-[21px] sm:h-[24px] sm:w-[24px] @[200px]:h-[30px] @[200px]:w-[30px]'
-                              : 'h-[25px] w-[25px] sm:h-[30px] sm:w-[30px] @[200px]:h-[36px] @[200px]:w-[36px]'
-                          }
-                        />
-                      ) : (
-                        <FrenchSuitGlyph
-                          suit={card.suit}
-                          className={
-                            card.numericValue >= 8
-                              ? 'h-[21px] w-[21px] sm:h-[24px] sm:w-[24px] @[200px]:h-[30px] @[200px]:w-[30px]'
-                              : 'h-[25px] w-[25px] sm:h-[30px] sm:w-[30px] @[200px]:h-[36px] @[200px]:w-[36px]'
-                          }
-                        />
-                      )}
-                    </div>
-                  ))}
+                  <div className="rr-pip-cluster absolute inset-0">
+                    {isWonderland ? (
+                      <WonderlandPipFrame suit={card.suit} />
+                    ) : isTarija ? (
+                      <TarijaPipFrame suit={card.suit} />
+                    ) : (
+                      <MinorCardWatermark
+                        variant={
+                          isAdirondack
+                            ? 'adirondack'
+                            : isThousandIslands
+                            ? 'thousand-islands'
+                            : isLaTigra
+                            ? 'la-tigra'
+                            : isEuchre
+                            ? 'euchre'
+                            : 'french'
+                        }
+                        suit={card.suit}
+                      />
+                    )}
+                    {pipCoords.map(([x, y, inv], idx) => (
+                      <div
+                        key={idx}
+                        aria-hidden="true"
+                        className={`absolute -translate-x-1/2 -translate-y-1/2 ${
+                          inv ? 'rotate-180' : ''
+                        }`}
+                        style={{ left: `${x}%`, top: `${y}%` }}
+                      >
+                        {isWonderland ? (
+                          <WonderlandSuitGlyph
+                            suit={card.suit}
+                            className={
+                              card.numericValue >= 8
+                                ? 'h-[21px] w-[21px] sm:h-[24px] sm:w-[24px] @[200px]:h-[33px] @[200px]:w-[33px] @[280px]:h-[47px] @[280px]:w-[47px]'
+                                : 'h-[25px] w-[25px] sm:h-[29px] sm:w-[29px] @[200px]:h-[40px] @[200px]:w-[40px] @[280px]:h-[55px] @[280px]:w-[55px]'
+                            }
+                          />
+                        ) : isAdirondack ? (
+                          <AdirondackSuitGlyph
+                            suit={card.suit}
+                            className={
+                              card.numericValue >= 8
+                                ? 'h-[21px] w-[21px] sm:h-[24px] sm:w-[24px] @[200px]:h-[30px] @[200px]:w-[30px]'
+                                : 'h-[25px] w-[25px] sm:h-[30px] sm:w-[30px] @[200px]:h-[36px] @[200px]:w-[36px]'
+                            }
+                          />
+                        ) : isThousandIslands ? (
+                          <ThousandIslandsSuitGlyph
+                            suit={card.suit}
+                            className={
+                              card.numericValue >= 8
+                                ? 'h-[21px] w-[21px] sm:h-[24px] sm:w-[24px] @[200px]:h-[30px] @[200px]:w-[30px]'
+                                : 'h-[25px] w-[25px] sm:h-[30px] sm:w-[30px] @[200px]:h-[36px] @[200px]:w-[36px]'
+                            }
+                          />
+                        ) : isTarija ? (
+                          <TarijaSuitGlyph
+                            suit={card.suit}
+                            className={
+                              card.numericValue >= 8
+                                ? 'h-[22px] w-[22px] sm:h-[25px] sm:w-[25px] @[200px]:h-[34px] @[200px]:w-[34px] @[280px]:h-[48px] @[280px]:w-[48px]'
+                                : 'h-[26px] w-[26px] sm:h-[30px] sm:w-[30px] @[200px]:h-[41px] @[200px]:w-[41px] @[280px]:h-[56px] @[280px]:w-[56px]'
+                            }
+                          />
+                        ) : isLaTigra ? (
+                          <LaTigraSuitGlyph
+                            suit={card.suit}
+                            className={
+                              card.numericValue >= 8
+                                ? 'h-[21px] w-[21px] sm:h-[24px] sm:w-[24px] @[200px]:h-[30px] @[200px]:w-[30px]'
+                                : 'h-[25px] w-[25px] sm:h-[30px] sm:w-[30px] @[200px]:h-[36px] @[200px]:w-[36px]'
+                            }
+                          />
+                        ) : isEuchre ? (
+                          <EuchreSuitGlyph
+                            suit={card.suit}
+                            className={
+                              card.numericValue >= 8
+                                ? 'h-[21px] w-[21px] sm:h-[24px] sm:w-[24px] @[200px]:h-[30px] @[200px]:w-[30px]'
+                                : 'h-[25px] w-[25px] sm:h-[30px] sm:w-[30px] @[200px]:h-[36px] @[200px]:w-[36px]'
+                            }
+                          />
+                        ) : (
+                          <FrenchSuitGlyph
+                            suit={card.suit}
+                            className={
+                              card.numericValue >= 8
+                                ? 'h-[21px] w-[21px] sm:h-[24px] sm:w-[24px] @[200px]:h-[30px] @[200px]:w-[30px]'
+                                : 'h-[25px] w-[25px] sm:h-[30px] sm:w-[30px] @[200px]:h-[36px] @[200px]:w-[36px]'
+                            }
+                          />
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                  <div
+                    aria-hidden="true"
+                    className="rr-pip-compact-emblem pointer-events-none absolute inset-0 items-center justify-center"
+                  >
+                    {isWonderland ? (
+                      <WonderlandSuitGlyph suit={card.suit} className="rr-pip-compact-emblem-glyph" />
+                    ) : isAdirondack ? (
+                      <AdirondackSuitGlyph suit={card.suit} className="rr-pip-compact-emblem-glyph" />
+                    ) : isThousandIslands ? (
+                      <ThousandIslandsSuitGlyph suit={card.suit} className="rr-pip-compact-emblem-glyph" />
+                    ) : isTarija ? (
+                      <TarijaSuitGlyph suit={card.suit} className="rr-pip-compact-emblem-glyph" />
+                    ) : isLaTigra ? (
+                      <LaTigraSuitGlyph suit={card.suit} className="rr-pip-compact-emblem-glyph" />
+                    ) : isEuchre ? (
+                      <EuchreSuitGlyph suit={card.suit} className="rr-pip-compact-emblem-glyph" />
+                    ) : (
+                      <FrenchSuitGlyph suit={card.suit} className="rr-pip-compact-emblem-glyph" />
+                    )}
+                  </div>
                 </div>
               ) : null}
             </div>
@@ -4959,11 +5035,12 @@ export const CardFacePlate: React.FC<{
                 </div>
               </div>
             ) : (
-              <div className={`relative z-10 flex items-end justify-end px-1.5 @[200px]:px-2 pb-1 @[200px]:pb-1.5 leading-none ${activeInk}`}>
-                <div className={`flex rotate-180 items-center ${jumboIndex ? 'gap-[3px]' : 'flex-col gap-[1px] @[200px]:gap-[2px]'}`}>
+              <div className={`rr-compact-index-footer relative z-10 flex items-end justify-end px-1.5 @[200px]:px-2 pb-1 @[200px]:pb-1.5 leading-none ${activeInk}`}>
+                <div className={`rr-compact-index-group flex rotate-180 items-center ${jumboIndex ? 'gap-[3px]' : 'flex-col gap-[1px] @[200px]:gap-[2px]'}`}>
                   <span
-                    className={`font-display font-bold tabular-nums leading-none ${
-                      card.shortRank.length >= 2 ? 'tracking-[-0.09em]' : 'tracking-tight'
+                    data-two-digit={isTwoDigitRank ? 'true' : undefined}
+                    className={`rr-compact-rank font-display font-bold tabular-nums leading-none ${
+                      isTwoDigitRank ? 'tracking-[-0.09em]' : 'tracking-tight'
                     } ${
                       jumboIndex ? 'text-[22px]' : 'text-[15.5px] sm:text-[16.5px] @[200px]:text-[20px]'
                     }`}
@@ -4974,38 +5051,38 @@ export const CardFacePlate: React.FC<{
                     <WonderlandSuitGlyph
                       suit={card.suit}
                       compact
-                      className={jumboIndex ? 'h-[18px] w-[18px] shrink-0' : 'h-3 w-3 sm:h-3.5 sm:w-3.5 @[200px]:h-[17px] @[200px]:w-[17px]'}
+                      className={`rr-compact-suit ${jumboIndex ? 'h-[18px] w-[18px] shrink-0' : 'h-3 w-3 sm:h-3.5 sm:w-3.5 @[200px]:h-[17px] @[200px]:w-[17px]'}`}
                     />
                   ) : isAdirondack ? (
                     <AdirondackSuitGlyph
                       suit={card.suit}
-                      className={jumboIndex ? 'h-[18px] w-[18px] shrink-0' : 'h-3 w-3 sm:h-3.5 sm:w-3.5 @[200px]:h-[17px] @[200px]:w-[17px]'}
+                      className={`rr-compact-suit ${jumboIndex ? 'h-[18px] w-[18px] shrink-0' : 'h-3 w-3 sm:h-3.5 sm:w-3.5 @[200px]:h-[17px] @[200px]:w-[17px]'}`}
                     />
                   ) : isThousandIslands ? (
                     <ThousandIslandsSuitGlyph
                       suit={card.suit}
-                      className={jumboIndex ? 'h-[18px] w-[18px] shrink-0' : 'h-3 w-3 sm:h-3.5 sm:w-3.5 @[200px]:h-[17px] @[200px]:w-[17px]'}
+                      className={`rr-compact-suit ${jumboIndex ? 'h-[18px] w-[18px] shrink-0' : 'h-3 w-3 sm:h-3.5 sm:w-3.5 @[200px]:h-[17px] @[200px]:w-[17px]'}`}
                     />
                   ) : isTarija ? (
                     <TarijaSuitGlyph
                       suit={card.suit}
                       compact
-                      className={jumboIndex ? 'h-[18px] w-[18px] shrink-0' : 'h-3 w-3 sm:h-3.5 sm:w-3.5 @[200px]:h-[17px] @[200px]:w-[17px]'}
+                      className={`rr-compact-suit ${jumboIndex ? 'h-[18px] w-[18px] shrink-0' : 'h-3 w-3 sm:h-3.5 sm:w-3.5 @[200px]:h-[17px] @[200px]:w-[17px]'}`}
                     />
                   ) : isLaTigra ? (
                     <LaTigraSuitGlyph
                       suit={card.suit}
-                      className={jumboIndex ? 'h-[18px] w-[18px] shrink-0' : 'h-3 w-3 sm:h-3.5 sm:w-3.5 @[200px]:h-[17px] @[200px]:w-[17px]'}
+                      className={`rr-compact-suit ${jumboIndex ? 'h-[18px] w-[18px] shrink-0' : 'h-3 w-3 sm:h-3.5 sm:w-3.5 @[200px]:h-[17px] @[200px]:w-[17px]'}`}
                     />
                   ) : isEuchre ? (
                     <EuchreSuitGlyph
                       suit={card.suit}
-                      className={jumboIndex ? 'h-[18px] w-[18px] shrink-0' : 'h-3 w-3 sm:h-3.5 sm:w-3.5 @[200px]:h-[17px] @[200px]:w-[17px]'}
+                      className={`rr-compact-suit ${jumboIndex ? 'h-[18px] w-[18px] shrink-0' : 'h-3 w-3 sm:h-3.5 sm:w-3.5 @[200px]:h-[17px] @[200px]:w-[17px]'}`}
                     />
                   ) : (
                     <FrenchSuitGlyph
                       suit={card.suit}
-                      className={jumboIndex ? 'h-[18px] w-[18px] shrink-0' : 'h-3 w-3 sm:h-3.5 sm:w-3.5 @[200px]:h-[17px] @[200px]:w-[17px]'}
+                      className={`rr-compact-suit ${jumboIndex ? 'h-[18px] w-[18px] shrink-0' : 'h-3 w-3 sm:h-3.5 sm:w-3.5 @[200px]:h-[17px] @[200px]:w-[17px]'}`}
                     />
                   )}
                 </div>
@@ -5041,6 +5118,7 @@ export const InteractiveCard: React.FC<InteractiveCardProps> = ({
   onFlip,
   onSelect,
   onToggleMark,
+  onContextMenu,
   style,
   className = '',
 }) => {
@@ -5080,6 +5158,7 @@ export const InteractiveCard: React.FC<InteractiveCardProps> = ({
       style={style}
       onMouseEnter={() => onHoverChange?.(true)}
       onMouseLeave={() => onHoverChange?.(false)}
+      onContextMenu={onContextMenu}
       className={`${reducedMotion ? '' : 'card-deal-in '}group relative ${sizeClass} shrink-0 transition-[transform,filter] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-2 hover:z-20 hover:[filter:drop-shadow(7px_14px_14px_rgba(0,0,0,0.44))] ${className}`}
     >
       <button

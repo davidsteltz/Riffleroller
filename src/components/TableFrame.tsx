@@ -77,6 +77,7 @@ interface TableFrameProps {
   ariaLabel: string;
   children: React.ReactNode;
   className?: string;
+  onFeltContextMenu?: (e: React.MouseEvent<HTMLDivElement>) => void;
 }
 
 /**
@@ -89,6 +90,7 @@ export const TableFrame: React.FC<TableFrameProps> = ({
   ariaLabel,
   children,
   className = '',
+  onFeltContextMenu,
 }) => {
   const uid = useId().replace(/:/g, '');
   const themeConfig = TABLE_THEMES[theme];
@@ -170,31 +172,46 @@ export const TableFrame: React.FC<TableFrameProps> = ({
               'linear-gradient(145deg, #E8C77F 0%, #9E7330 28%, #D8B165 52%, #7E5920 78%, #DFBA6E 100%)',
           }}
         >
-          {/* 6. Recessed Felt Playing Surface */}
+          {/* 6. Recessed Playing Surface (Baize / Velvet / Leather / Timber / Honed Stone) */}
           <div
-            className="relative overflow-hidden rounded-[15.25px] px-3 py-2.5 sm:px-5 sm:py-3.5 shadow-[inset_0_8px_28px_rgba(0,0,0,0.62),inset_0_1px_0_rgba(255,244,218,0.08)]"
-            style={{ backgroundColor: themeConfig.pageBg }}
+            data-table-felt-surface="true"
+            data-surface-tone={themeConfig.isLightSurface ? 'light' : 'dark'}
+            data-surface-id={theme}
+            onContextMenu={onFeltContextMenu}
+            className={`relative overflow-hidden rounded-[15.25px] px-3 py-2.5 sm:px-5 sm:py-3.5 ${
+              themeConfig.isLightSurface
+                ? 'shadow-[inset_0_6px_22px_rgba(32,24,14,0.28),inset_0_0_0_1px_rgba(44,34,20,0.14)]'
+                : 'shadow-[inset_0_8px_28px_rgba(0,0,0,0.62),inset_0_1px_0_rgba(255,244,218,0.08)]'
+            }`}
+            style={{ backgroundColor: themeConfig.surfaceBaseBg }}
           >
-            {/* Macro baize wool photograph tuned to active theme */}
-            <img
-              src={tableFeltTexture}
-              alt=""
-              aria-hidden="true"
-              decoding="async"
-              referrerPolicy="no-referrer"
-              className={`pointer-events-none absolute inset-0 h-full w-full object-cover scale-[1.03] transition-opacity duration-300 ${themeConfig.feltOpacityClass}`}
-            />
-            {/* Theme color & radial parlor vignette wash */}
+            {/* Macro baize wool photograph tuned to dark cloth/leather surfaces only */}
+            {!themeConfig.isLightSurface && (
+              <img
+                src={tableFeltTexture}
+                alt=""
+                aria-hidden="true"
+                decoding="async"
+                referrerPolicy="no-referrer"
+                className={`pointer-events-none absolute inset-0 h-full w-full object-cover scale-[1.03] transition-opacity duration-300 ${themeConfig.feltOpacityClass}`}
+              />
+            )}
+            {/* Theme color & radial parlor lighting falloff */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 opacity-82"
+              className={`pointer-events-none absolute inset-0 ${themeConfig.isLightSurface ? 'opacity-95' : 'opacity-82'}`}
               style={{ background: themeConfig.arenaBg }}
             />
             <SurfaceTexture theme={theme} variant="arena" />
-            {/* Soft Overhead Parlor Lamp Sheen */}
+            {/* Soft Overhead Parlor Lamp Sheen & Subtle Rim Falloff */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(255,242,208,0.11),transparent_60%)]"
+              className="pointer-events-none absolute inset-0"
+              style={{
+                background: themeConfig.isLightSurface
+                  ? 'radial-gradient(ellipse at 50% 0%, rgba(255,252,244,0.34), transparent 56%), radial-gradient(ellipse at 50% 100%, rgba(46,36,24,0.16), transparent 64%)'
+                  : 'radial-gradient(ellipse at 50% 0%, rgba(255,242,208,0.11), transparent 60%)',
+              }}
             />
             <div className="relative z-10">{children}</div>
           </div>

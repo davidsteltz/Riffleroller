@@ -8,6 +8,7 @@ import { formatCardAriaLabel } from '../engine/brailleAccessibility';
 import { computeCardLandingJitter } from '../engine/tactileEffects';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { resolveConfirmToPlayTap } from '../engine/travelErgonomics';
+import { resolveScaledCardCompactProp } from '../engine/cardCompactLayout';
 import { BidiName } from './BidiName';
 import {
   ENVIDO_CALL_LABELS,
@@ -56,7 +57,7 @@ import {
   type LiveTrucoSeatDoc,
 } from '../engine/liveTrucoModel';
 import type { ParlorUserIdentity } from '../engine/parlorAuth';
-import { type TableThemeId } from '../engine/tableThemes';
+import { TABLE_THEMES, type TableThemeId } from '../engine/tableThemes';
 import { soundEngine } from '../engine/soundEngine';
 import { hapticsEngine } from '../engine/hapticsEngine';
 import { loadTrucoSession, saveTrucoSession } from '../engine/sessionStorage';
@@ -68,6 +69,7 @@ import {
 } from '../engine/tableCardGeometry';
 import { CardBackArt, CardFacePlate } from './CardVisual';
 import { TableFrame } from './TableFrame';
+import { useTableContextMenu } from './TableContextMenu';
 import { ChampionFireworksBanner } from './ChampionFireworksBanner';
 import { DeckBackHudPill } from './DeckBackSwitcher';
 import { GameplayTableHud, HudControlButton, HudDot } from './GameplayTableHud';
@@ -224,6 +226,7 @@ const ScaledTrucoFace: React.FC<{
   const displayCard = edition && card.deckType !== edition ? { ...card, deckType: edition } : card;
   const width = Math.round(176 * scale);
   const height = Math.round(248 * scale);
+  const compactPips = resolveScaledCardCompactProp(176, scale, displayCard);
 
   return (
     <div
@@ -238,7 +241,12 @@ const ScaledTrucoFace: React.FC<{
           transform: `scale(${scale})`,
         }}
       >
-        <CardFacePlate card={displayCard} jumboIndex className="h-[248px] w-[176px]" />
+        <CardFacePlate
+          card={displayCard}
+          jumboIndex
+          compactPips={compactPips}
+          className="h-[248px] w-[176px]"
+        />
       </div>
     </div>
   );
@@ -307,6 +315,7 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
   const [hudExpanded, setHudExpanded] = useState(false);
   const [inspectCard, setInspectCard] = useState<PlayingCard | null>(null);
   const quickLoupe = useQuickInspectLoupe();
+  const { openCardContextMenu, openFeltContextMenu } = useTableContextMenu();
   const quickLoupeRef = useRef(quickLoupe);
   quickLoupeRef.current = quickLoupe;
   const skinTrucoCard = useCallback(
@@ -1021,6 +1030,8 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
     state.phase,
   ]);
 
+  const isLightSurface = TABLE_THEMES[tableTheme].isLightSurface;
+
   const renderOpponentSeat = (seat: TrucoSeat, compact = false) => {
     const count = isLive && liveRoom ? liveRoom.publicState.handCounts[seat] : state.hands[seat].length;
     const activeTurn = state.phase === 'playing' && state.turnSeat === seat;
@@ -1029,9 +1040,13 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
     return (
       <div
         className={`relative flex flex-col items-center gap-1 rounded-xl border px-2.5 py-1.5 transition-colors ${
-          activeTurn
-            ? 'border-[#D4AB60]/75 bg-[#C89B54]/14'
-            : 'border-[#FAF7F0]/12 bg-black/28'
+          isLightSurface
+            ? activeTurn
+              ? 'border-[#6E4916]/65 bg-[#2A1F14]/[0.11]'
+              : 'border-[#3A2B1C]/22 bg-[#2A1F14]/[0.06]'
+            : activeTurn
+              ? 'border-[#D4AB60]/75 bg-[#C89B54]/14'
+              : 'border-[#FAF7F0]/12 bg-black/28'
         }`}
       >
         {bubble && (
@@ -1042,10 +1057,18 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
         <div className="flex items-center gap-1.5">
           <BidiName
             name={getSeatLabel(seat)}
-            className="max-w-[120px] truncate text-xs font-medium text-[#FAF7F0]"
+            className={`max-w-[120px] truncate text-xs font-medium ${
+              isLightSurface ? 'text-[#1E160E]' : 'text-[#FAF7F0]'
+            }`}
           />
           {isMano && (
-            <span className="rounded bg-[#C89B54]/22 px-1 py-0.5 font-mono text-[8.5px] uppercase tracking-[0.12em] text-[#F4D898]">
+            <span
+              className={`rounded px-1 py-0.5 font-mono text-[8.5px] uppercase tracking-[0.12em] ${
+                isLightSurface
+                  ? 'bg-[#6E4916]/16 font-semibold text-[#5E3C12]'
+                  : 'bg-[#C89B54]/22 text-[#F4D898]'
+              }`}
+            >
               Mano
             </span>
           )}
@@ -1061,7 +1084,11 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
               <CardBackArt deckType={state.options.deckType ?? cardEdition} backId={activeCardBack} className="h-full w-full" />
             </div>
           ))}
-          {count === 0 && <span className="font-mono text-[10px] text-[#A8B0AC]">Empty</span>}
+          {count === 0 && (
+            <span className={`font-mono text-[10px] ${isLightSurface ? 'text-[#4C3D2C]' : 'text-[#A8B0AC]'}`}>
+              Empty
+            </span>
+          )}
         </div>
       </div>
     );
@@ -1311,10 +1338,45 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
         </div>
       )}
 
-      <TableFrame theme={tableTheme} ariaLabel="Argentine Truco card table">
+      <TableFrame
+        theme={tableTheme}
+        ariaLabel="Argentine Truco card table"
+        onFeltContextMenu={(e) =>
+          openFeltContextMenu(e, {
+            title: 'Truco Table',
+            subtitle: 'Argentine Truco',
+            showFeltSwatches: true,
+            actions: [
+              {
+                id: 'rules',
+                label: 'Truco Rules',
+                icon: 'rules',
+                onSelect: () => setRulesOpen(true),
+              },
+              {
+                id: 'reset-view',
+                label: 'Reset View',
+                icon: 'reset',
+                separatorBefore: true,
+                onSelect: () => {
+                  quickLoupe.dismissLoupe('escape');
+                  setArmedCardId(null);
+                  setPeekCardId(null);
+                  setRulesOpen(false);
+                  document.getElementById('tabletop')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                },
+              },
+            ],
+          })
+        }
+      >
         <div className="relative flex flex-col gap-2.5">
           {/* Live Status Line */}
-          <p className="text-center font-display italic text-sm text-[#EFE6D2]/95">
+          <p
+            className={`text-center font-display italic text-sm ${
+              isLightSurface ? 'font-medium text-[#1E160E]' : 'text-[#EFE6D2]/95'
+            }`}
+          >
             {livePhase === 'envido_reveal'
               ? '¡Quiero! Tallying Envido counts across the table…'
               : state.statusNote}
@@ -1339,7 +1401,9 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
                     ? 'border-[#F4D898] bg-[#C89B54]/20 ring-2 ring-[#F4D898]/85 shadow-[inset_0_0_28px_rgba(244,216,152,0.18)]'
                     : dragCardId && isMyTurn
                       ? 'border-dashed border-[#D4AB60]/70 bg-[#C89B54]/10'
-                      : 'border-[#C89B54]/22 bg-black/22'
+                      : isLightSurface
+                        ? 'border-[#3A2B1C]/26 bg-[#2A1F14]/[0.07]'
+                        : 'border-[#C89B54]/22 bg-black/22'
                 }`}
               >
                 {dragCardId && isMyTurn && (
@@ -1358,13 +1422,21 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
                           key={idx}
                           className={`rounded-md border px-2 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.12em] ${
                             !trick
-                              ? 'border-[#FAF7F0]/12 text-[#8E9691]'
+                              ? isLightSurface
+                                ? 'border-[#3A2B1C]/20 text-[#4C3D2C]'
+                                : 'border-[#FAF7F0]/12 text-[#8E9691]'
                               : trick.winningTeam === 'tie'
-                                ? 'border-[#C89B54]/45 bg-[#C89B54]/14 text-[#F4D898]'
+                                ? isLightSurface
+                                  ? 'border-[#6E4916]/45 bg-[#6E4916]/12 text-[#4E310B]'
+                                  : 'border-[#C89B54]/45 bg-[#C89B54]/14 text-[#F4D898]'
                                 : wonUs
-                                  ? 'border-[#C89B54]/60 bg-[#C89B54]/22 text-[#F6E2AE]'
+                                  ? isLightSurface
+                                    ? 'border-[#6E4916]/55 bg-[#6E4916]/18 font-semibold text-[#3C2507]'
+                                    : 'border-[#C89B54]/60 bg-[#C89B54]/22 text-[#F6E2AE]'
                                   : wonThem
-                                    ? 'border-[#C64B3D]/55 bg-[#C64B3D]/18 text-[#F5C1BA]'
+                                    ? isLightSurface
+                                      ? 'border-[#962D22]/45 bg-[#962D22]/12 text-[#6B1A12]'
+                                      : 'border-[#C64B3D]/55 bg-[#C64B3D]/18 text-[#F5C1BA]'
                                     : ''
                           }`}
                         >
@@ -1376,7 +1448,11 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
                 )}
 
                 {state.currentTrick.length === 0 ? (
-                  <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-[#D8BE87]/65">
+                  <p
+                    className={`font-mono text-[10.5px] uppercase tracking-[0.16em] ${
+                      isLightSurface ? 'font-semibold text-[#3A2C1D]' : 'text-[#D8BE87]/65'
+                    }`}
+                  >
                     {isMyTurn ? 'Your lead' : `${getSeatLabel(state.turnSeat)} to play`}
                   </p>
                 ) : (
@@ -1426,11 +1502,17 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
                         >
                           <span
                             className={`font-sans text-[10px] font-medium uppercase tracking-[0.12em] transition-colors ${
-                              visual.role === 'winner'
-                                ? 'text-[#F6E2AE]'
-                                : visual.role === 'non_winner'
-                                  ? 'text-[#B8B4AA]/70'
-                                  : 'text-[#EFE6D2]/85'
+                              isLightSurface
+                                ? visual.role === 'winner'
+                                  ? 'font-semibold text-[#5E3C12]'
+                                  : visual.role === 'non_winner'
+                                    ? 'text-[#5C4B39]/75'
+                                    : 'text-[#231910]'
+                                : visual.role === 'winner'
+                                  ? 'text-[#F6E2AE]'
+                                  : visual.role === 'non_winner'
+                                    ? 'text-[#B8B4AA]/70'
+                                    : 'text-[#EFE6D2]/85'
                             }`}
                           >
                             <BidiName name={getSeatLabel(play.seat)} />
@@ -1444,6 +1526,31 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
                           >
                             <div
                               {...playInspectProps}
+                              onContextMenu={(e) => {
+                                openCardContextMenu(e, {
+                                  title: skinnedPlayCard.name,
+                                  subtitle: playContextNote,
+                                  actions: [
+                                    {
+                                      id: 'inspect',
+                                      label: 'Inspect Card',
+                                      icon: 'inspect',
+                                      hint: 'Loupe',
+                                      onSelect: () => setInspectCard(skinnedPlayCard),
+                                    },
+                                    {
+                                      id: 'peek',
+                                      label: 'Quick Peek',
+                                      icon: 'peek',
+                                      onSelect: () =>
+                                        quickLoupe.openPinned(skinnedPlayCard, {
+                                          contextNote: playContextNote,
+                                          sourceId: `truco-trick-${play.card.id}`,
+                                        }),
+                                    },
+                                  ],
+                                });
+                              }}
                               style={{ WebkitTouchCallout: 'none' }}
                               className={`relative touch-none select-none rounded-[10px] transition-[box-shadow,filter] duration-200 motion-reduce:transition-none ${
                                 visual.role === 'winner'
@@ -1720,10 +1827,41 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
                         }
                         onPointerLeave={(e) => quickLoupe.handleHoverLeave(e)}
                         onContextMenu={(e) => {
-                          e.preventDefault();
-                          quickLoupe.openPinned(skinnedHandCard, {
-                            contextNote: handCardLabel,
-                            sourceId: `truco-hand-${card.id}`,
+                          openCardContextMenu(e, {
+                            title: skinnedHandCard.name,
+                            subtitle: canPlayCard ? 'Playable' : 'In Hand',
+                            actions: [
+                              {
+                                id: 'inspect',
+                                label: 'Inspect Card',
+                                icon: 'inspect',
+                                hint: 'Loupe',
+                                onSelect: () => setInspectCard(skinnedHandCard),
+                              },
+                              {
+                                id: 'play',
+                                label: 'Play Card',
+                                icon: 'play',
+                                disabled: !canPlayCard,
+                                hint: canPlayCard ? 'Your Turn' : 'Wait',
+                                onSelect: () => {
+                                  quickLoupe.dismissLoupe('card_action');
+                                  setArmedCardId(null);
+                                  setPeekCardId(null);
+                                  void dispatchAction({ kind: 'play', cardId: card.id });
+                                },
+                              },
+                              {
+                                id: 'peek',
+                                label: 'Quick Peek',
+                                icon: 'peek',
+                                onSelect: () =>
+                                  quickLoupe.openPinned(skinnedHandCard, {
+                                    contextNote: handCardLabel,
+                                    sourceId: `truco-hand-${card.id}`,
+                                  }),
+                              },
+                            ],
                           });
                         }}
                         onDoubleClick={(e) => {

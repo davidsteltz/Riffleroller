@@ -8,6 +8,7 @@ import {
   TAROT_CARD_BACK,
 } from './components/cardBackAssets';
 import { EmbossedBrailleProvider } from './components/EmbossedBrailleMark';
+import { TableContextMenuProvider } from './components/TableContextMenu';
 import {
   ControlsGuideModal,
   HistoryDrawer,
@@ -2267,7 +2268,7 @@ export default function App() {
       <div className={route !== 'table' ? 'hidden' : ''}>
       {/* Luxury Switchable Parlor Tabletop Backdrop (Macro photo + Native-DPI 4K/Retina micro-texture) */}
       <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
-        {!feltError && (
+        {!feltError && !activeTheme.isLightSurface && (
           <img
             src={TABLE_FELT_TEXTURE}
             alt=""
@@ -2363,6 +2364,12 @@ export default function App() {
       </header>
 
       {/* Main Tabletop Workspace — visited tables lazy-load once and stay mounted so switching views preserves state */}
+      <TableContextMenuProvider
+        tableTheme={effectiveTableTheme}
+        onSelectTableTheme={(theme) =>
+          setPrefs((p) => ({ ...p, tableTheme: theme, matchDeckTheme: false }))
+        }
+      >
       <main id="tabletop" tabIndex={-1} className="relative z-20 mx-auto max-w-[1560px] px-3 py-3 sm:px-6 sm:py-4 xl:px-8 focus:outline-none">
         {visitedTables.cards && (
           <div className={mode === 'cards' ? '' : 'hidden'} aria-hidden={route !== 'table' || mode !== 'cards'}>
@@ -2555,6 +2562,7 @@ export default function App() {
           </div>
         )}
       </main>
+      </TableContextMenuProvider>
 
       {/* Quiet Accessible Footer with Keyboard Guide & Pressmark */}
       <footer className="relative z-10 mx-auto max-w-[1560px] border-t border-[#FAF7F0]/10 px-3 py-4 sm:px-6 xl:px-8">

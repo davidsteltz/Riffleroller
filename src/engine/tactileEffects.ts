@@ -164,6 +164,18 @@ export function getSurfaceAudioTuning(surface: TableAcousticSurface): SurfaceAud
         airMult: 0.74,
         feltWarmthMult: 1.18,
       };
+    case 'wood':
+      return {
+        cardCutoffMult: 1.32,
+        airMult: 1.2,
+        feltWarmthMult: 0.84,
+      };
+    case 'stone':
+      return {
+        cardCutoffMult: 1.42,
+        airMult: 1.26,
+        feltWarmthMult: 0.76,
+      };
     default:
       return {
         cardCutoffMult: 0.94,

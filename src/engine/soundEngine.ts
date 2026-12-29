@@ -6,7 +6,7 @@
  */
 
 export type DiceAcousticMaterial = 'mixed' | 'ivory' | 'brass' | 'obsidian';
-export type TableAcousticSurface = 'baize' | 'velvet' | 'leather';
+export type TableAcousticSurface = 'baize' | 'velvet' | 'leather' | 'wood' | 'stone';
 export type DeckAcousticStock = 'standard' | 'euchre' | 'spanish' | 'tarot';
 
 export interface DeckAcousticProfile {
@@ -174,6 +174,24 @@ export function getSurfaceAcousticProfile(
         wetMixMult: 1.22,
         slideFreqHz: 2150,
       };
+    case 'wood':
+      return {
+        thumpFreqHz: 218,
+        thumpGainMult: 1.18,
+        thumpDecaySec: 0.048,
+        tableCutoffHz: 12600,
+        wetMixMult: 1.14,
+        slideFreqHz: 2420,
+      };
+    case 'stone':
+      return {
+        thumpFreqHz: 268,
+        thumpGainMult: 1.08,
+        thumpDecaySec: 0.034,
+        tableCutoffHz: 15200,
+        wetMixMult: 1.28,
+        slideFreqHz: 2780,
+      };
     default:
       return {
         thumpFreqHz: 126,
@@ -271,6 +289,10 @@ export function getSurfaceCardFilterMultiplier(surface: TableAcousticSurface = '
       return { cutoffMult: 1.24, airMult: 1.14, slideBaseHz: 2050 };
     case 'velvet':
       return { cutoffMult: 0.74, airMult: 0.72, slideBaseHz: 1120 };
+    case 'wood':
+      return { cutoffMult: 1.32, airMult: 1.18, slideBaseHz: 2340 };
+    case 'stone':
+      return { cutoffMult: 1.44, airMult: 1.24, slideBaseHz: 2680 };
     default:
       return { cutoffMult: 0.92, airMult: 0.9, slideBaseHz: 1480 };
   }

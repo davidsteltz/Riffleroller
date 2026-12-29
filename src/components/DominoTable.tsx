@@ -40,6 +40,7 @@ import type { LiveDominoRoomDoc, LiveDominoSeatDoc } from '../engine/liveMexican
 import type { MtSeat } from '../engine/mexicanTrainEngine';
 import type { ParlorUserIdentity } from '../engine/parlorAuth';
 import type { TableThemeId } from '../engine/tableThemes';
+import { useTableContextMenu } from './TableContextMenu';
 import {
   resolveDropdownPlacement,
   type DropdownPlacementResult,
@@ -143,6 +144,7 @@ export const DominoTable: React.FC<DominoTableProps> = ({
   onLogEvent,
   registerGamepadActions,
 }) => {
+  const { openFeltContextMenu } = useTableContextMenu();
   const [tableState, setTableState] = useState<DominoTableState>(() => {
     const saved = loadDominoSession();
     return saved ?? createDominoTableState('double-6', 'bone');
@@ -1853,7 +1855,26 @@ export const DominoTable: React.FC<DominoTableProps> = ({
 
       {/* Main Felt Tabletop Frame */}
       {showMtRulesBoard ? (
-        <TableFrame theme={tableTheme} ariaLabel="Mexican Train domino parlor table">
+        <TableFrame
+          theme={tableTheme}
+          ariaLabel="Mexican Train domino parlor table"
+          onFeltContextMenu={(e) =>
+            openFeltContextMenu(e, {
+              title: 'Mexican Train',
+              subtitle: 'Domino Table',
+              showFeltSwatches: true,
+              actions: [
+                {
+                  id: 'reset-view',
+                  label: 'Reset View',
+                  icon: 'reset',
+                  onSelect: () =>
+                    document.getElementById('tabletop')?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
+                },
+              ],
+            })
+          }
+        >
           <MexicanTrainBoard
             isActive={isActive}
             setId={tableState.setId}
@@ -1876,7 +1897,26 @@ export const DominoTable: React.FC<DominoTableProps> = ({
           />
         </TableFrame>
       ) : showClassicRulesBoard ? (
-        <TableFrame theme={tableTheme} ariaLabel="Classic domino rules parlor table">
+        <TableFrame
+          theme={tableTheme}
+          ariaLabel="Classic domino rules parlor table"
+          onFeltContextMenu={(e) =>
+            openFeltContextMenu(e, {
+              title: 'Classic Dominoes',
+              subtitle: 'Domino Table',
+              showFeltSwatches: true,
+              actions: [
+                {
+                  id: 'reset-view',
+                  label: 'Reset View',
+                  icon: 'reset',
+                  onSelect: () =>
+                    document.getElementById('tabletop')?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
+                },
+              ],
+            })
+          }
+        >
           <ClassicDominoBoard
             isActive={isActive}
             mode={tableState.scoringMode as ClassicDominoMode}
@@ -1890,7 +1930,26 @@ export const DominoTable: React.FC<DominoTableProps> = ({
         </TableFrame>
       ) : (
       <>
-      <TableFrame theme={tableTheme} ariaLabel="Interactive domino parlor table">
+      <TableFrame
+        theme={tableTheme}
+        ariaLabel="Interactive domino parlor table"
+        onFeltContextMenu={(e) =>
+          openFeltContextMenu(e, {
+            title: 'Domino Table',
+            subtitle: 'Parlor Felt',
+            showFeltSwatches: true,
+            actions: [
+              {
+                id: 'reset-view',
+                label: 'Reset View',
+                icon: 'reset',
+                onSelect: () =>
+                  document.getElementById('tabletop')?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
+              },
+            ],
+          })
+        }
+      >
         {/* Felt Action Bar */}
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2 border-b border-[#FAF7F0]/10 pb-2">
           <div className="flex flex-wrap items-center gap-2">

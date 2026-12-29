@@ -308,18 +308,26 @@ export const LooffCardPlate: React.FC<LooffCardPlateProps> = ({
             vis[3] ? 'opacity-100' : 'opacity-0'
           }`}
         >
-          {pipCoords.map(([x, y, inv], idx) => (
-            <div
-              key={idx}
-              aria-hidden="true"
-              className={`absolute -translate-x-1/2 -translate-y-1/2 ${pipSizeClass} ${
-                inv ? 'rotate-180' : ''
-              }`}
-              style={{ left: `${x}%`, top: `${y}%` }}
-            >
-              <LooffSuitGlyph suit={card.suit} faceted className="h-full w-full" />
-            </div>
-          ))}
+          <div className="rr-pip-cluster absolute inset-0">
+            {pipCoords.map(([x, y, inv], idx) => (
+              <div
+                key={idx}
+                aria-hidden="true"
+                className={`absolute -translate-x-1/2 -translate-y-1/2 ${pipSizeClass} ${
+                  inv ? 'rotate-180' : ''
+                }`}
+                style={{ left: `${x}%`, top: `${y}%` }}
+              >
+                <LooffSuitGlyph suit={card.suit} faceted className="h-full w-full" />
+              </div>
+            ))}
+          </div>
+          <div
+            aria-hidden="true"
+            className="rr-pip-compact-emblem pointer-events-none absolute inset-0 items-center justify-center"
+          >
+            <LooffSuitGlyph suit={card.suit} faceted className="rr-pip-compact-emblem-glyph" />
+          </div>
         </div>
       ) : (
         <div
@@ -339,29 +347,45 @@ export const LooffCardPlate: React.FC<LooffCardPlateProps> = ({
           vis[4] ? 'opacity-100' : 'opacity-0'
         }`}
       >
-        {isPipCard && <LooffPipFrame suitInk={hex} />}
+        {isPipCard && (
+          <>
+            <div className="rr-looff-pip-frame absolute inset-0">
+              <LooffPipFrame suitInk={hex} />
+            </div>
+            <div
+              aria-hidden="true"
+              className="rr-looff-compact-border pointer-events-none absolute inset-[4%] rounded-[5px] border border-[#85633A]/45"
+            />
+          </>
+        )}
 
         {/* Top-left corner index */}
         <div
-          className={`absolute ${cornerInsetClass} ${cornerBadgeClass} flex flex-col items-center gap-[2px] select-none`}
+          className={`rr-looff-corner absolute ${cornerInsetClass} ${cornerBadgeClass} flex flex-col items-center gap-[2px] select-none`}
           style={{ color: hex }}
         >
-          <span className={`font-display tabular-nums ${isPipCard ? '' : 'tracking-[-0.02em]'} ${indexRankClass}`}>
+          <span
+            data-two-digit={isTen ? 'true' : undefined}
+            className={`rr-looff-corner-rank font-display tabular-nums ${isPipCard ? '' : 'tracking-[-0.02em]'} ${indexRankClass}`}
+          >
             {card.shortRank}
           </span>
-          <LooffSuitGlyph suit={card.suit} className={indexGlyphClass} />
+          <LooffSuitGlyph suit={card.suit} className={`rr-looff-corner-suit ${indexGlyphClass}`} />
         </div>
 
         {/* Bottom-right 180° rotated corner index */}
         <div
-          className={`absolute ${bottomCornerInsetClass} ${cornerBadgeClass} flex flex-col items-center gap-[2px] rotate-180 select-none`}
+          className={`rr-looff-corner absolute ${bottomCornerInsetClass} ${cornerBadgeClass} flex flex-col items-center gap-[2px] rotate-180 select-none`}
           style={{ color: hex }}
           aria-hidden="true"
         >
-          <span className={`font-display tabular-nums ${isPipCard ? '' : 'tracking-[-0.02em]'} ${indexRankClass}`}>
+          <span
+            data-two-digit={isTen ? 'true' : undefined}
+            className={`rr-looff-corner-rank font-display tabular-nums ${isPipCard ? '' : 'tracking-[-0.02em]'} ${indexRankClass}`}
+          >
             {card.shortRank}
           </span>
-          <LooffSuitGlyph suit={card.suit} className={indexGlyphClass} />
+          <LooffSuitGlyph suit={card.suit} className={`rr-looff-corner-suit ${indexGlyphClass}`} />
         </div>
       </div>
 

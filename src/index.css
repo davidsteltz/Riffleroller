@@ -1672,3 +1672,438 @@ html[data-contrast="high"] :is(a, button, input, select, textarea, [tabindex]):f
   outline-offset: 2px;
 }
 
+/* ==========================================================================
+   Compact Number-Card Layout (<= 108px compact, <= 56px micro)
+   Replaces cramped multi-pip clusters on small table stacks (Stock, Discard,
+   9-Card Golf grids, compact trick piles) with a single generous centered
+   suit emblem (or index-only at micro widths) framed by matched oversized
+   top-left & 180°-rotated bottom-right indices. Full programmatic pip
+   layouts remain intact on standard/large cards (> 108px) & Inspect Loupe.
+   ========================================================================== */
+.rr-card-face {
+  container-name: rr-card;
+  container-type: inline-size;
+}
+
+.rr-pip-compact-emblem,
+.rr-looff-compact-border {
+  display: none;
+}
+
+@container rr-card (max-width: 108px) {
+  .rr-card-face[data-number-card="true"] .rr-card-inner-pad {
+    padding: clamp(2.5px, 5.5cqi, 5px);
+  }
+
+  .rr-card-face[data-number-card="true"] .rr-pip-cluster,
+  .rr-card-face[data-number-card="true"] .rr-spanish-suit-word,
+  .rr-card-face[data-number-card="true"] .rr-adk-corner-flourish,
+  .rr-card-face[data-number-card="true"] .rr-looff-pip-frame {
+    display: none !important;
+  }
+
+  .rr-card-face[data-number-card="true"] .rr-compact-pip-field {
+    margin-inline: clamp(2px, 5cqi, 6px);
+    margin-block: 0;
+    border-color: transparent !important;
+    overflow: visible;
+  }
+
+  .rr-card-face[data-number-card="true"] .rr-pip-compact-emblem {
+    display: flex !important;
+  }
+
+  .rr-card-face[data-number-card="true"] .rr-pip-compact-emblem-glyph {
+    width: clamp(16px, 36cqi, 66px);
+    height: clamp(16px, 36cqi, 66px);
+  }
+
+  .rr-card-face[data-number-card="true"] .rr-compact-index-header,
+  .rr-card-face[data-number-card="true"] .rr-compact-index-footer {
+    padding: clamp(2px, 4cqi, 5px) clamp(3px, 5.5cqi, 6px);
+  }
+
+  .rr-card-face[data-number-card="true"] .rr-compact-index-group {
+    flex-direction: row;
+    align-items: center;
+    gap: clamp(1px, 2.5cqi, 3px);
+    padding-bottom: 0;
+  }
+
+  .rr-card-face[data-number-card="true"] .rr-compact-rank {
+    font-size: clamp(11px, 26cqi, 46px);
+    line-height: 1;
+  }
+
+  .rr-card-face[data-number-card="true"] .rr-compact-rank[data-two-digit="true"] {
+    font-size: clamp(10px, 23.5cqi, 42px);
+    letter-spacing: -0.09em;
+  }
+
+  .rr-card-face[data-number-card="true"] .rr-compact-suit {
+    width: clamp(9px, 19.5cqi, 35px);
+    height: clamp(9px, 19.5cqi, 35px);
+    flex-shrink: 0;
+  }
+
+  .rr-card-face[data-number-card="true"] .rr-spanish-inner-shell {
+    border-width: 1.5px;
+    padding: clamp(2px, 4.5cqi, 5px);
+  }
+
+  .rr-card-face[data-number-card="true"] .rr-spanish-pip-wrap {
+    border-color: transparent !important;
+  }
+
+  /* Barkeater / Adirondack corner cartouche scaling */
+  .rr-card-face[data-number-card="true"] .rr-adk-frame {
+    margin: clamp(3px, 5.5cqi, 6px);
+  }
+
+  .rr-card-face[data-number-card="true"] .rr-adk-corner {
+    padding: clamp(1.5px, 2.8cqi, 3.5px) clamp(2.5px, 4.2cqi, 5px);
+    gap: 1px;
+    border-bottom-right-radius: clamp(6px, 11cqi, 10px);
+  }
+
+  .rr-card-face[data-number-card="true"] .rr-adk-corner-rank {
+    font-size: clamp(11px, 23cqi, 40px);
+    line-height: 1;
+  }
+
+  .rr-card-face[data-number-card="true"] .rr-adk-corner-rank[data-two-digit="true"] {
+    font-size: clamp(10px, 21cqi, 36px);
+    letter-spacing: -0.1em;
+  }
+
+  .rr-card-face[data-number-card="true"] .rr-adk-corner-suit {
+    width: clamp(8.5px, 16.5cqi, 29px);
+    height: clamp(8.5px, 16.5cqi, 29px);
+  }
+
+  /* River Rat / Thousand Islands radial arc corner scaling */
+  .rr-card-face[data-number-card="true"] .rr-ti-frame {
+    margin: clamp(3px, 5.5cqi, 6px);
+  }
+
+  .rr-card-face[data-number-card="true"] .rr-ti-corner {
+    width: clamp(24px, 46cqi, 80px);
+    height: clamp(24px, 46cqi, 80px);
+  }
+
+  .rr-card-face[data-number-card="true"] .rr-ti-corner-stack {
+    width: clamp(15px, 28cqi, 50px);
+    padding-left: clamp(1.5px, 3cqi, 5px);
+    padding-top: clamp(1px, 2.2cqi, 4px);
+    gap: 0.5px;
+  }
+
+  .rr-card-face[data-number-card="true"] .rr-ti-corner-rank {
+    font-size: clamp(10px, 20.5cqi, 36px);
+    line-height: 1;
+  }
+
+  .rr-card-face[data-number-card="true"] .rr-ti-corner-rank[data-two-digit="true"] {
+    font-size: clamp(9px, 18.5cqi, 32px);
+    letter-spacing: -0.1em;
+  }
+
+  .rr-card-face[data-number-card="true"] .rr-ti-corner-suit {
+    width: clamp(7.5px, 14cqi, 24px);
+    height: clamp(7.5px, 14cqi, 24px);
+  }
+
+  /* Looff · Providence compact framing & oversized twin indices */
+  .rr-card-face[data-number-card="true"] .rr-looff-compact-border {
+    display: block;
+  }
+
+  .rr-card-face[data-number-card="true"] .rr-looff-corner {
+    width: auto;
+    flex-direction: row;
+    align-items: center;
+    gap: clamp(1px, 2.4cqi, 3px);
+  }
+
+  .rr-card-face[data-number-card="true"] .rr-looff-corner-rank {
+    font-size: clamp(11px, 25cqi, 44px);
+    line-height: 1;
+  }
+
+  .rr-card-face[data-number-card="true"] .rr-looff-corner-rank[data-two-digit="true"] {
+    font-size: clamp(10px, 22.5cqi, 40px);
+    letter-spacing: -0.09em;
+  }
+
+  .rr-card-face[data-number-card="true"] .rr-looff-corner-suit {
+    width: clamp(9px, 18.5cqi, 33px);
+    height: clamp(9px, 18.5cqi, 33px);
+  }
+}
+
+@container rr-card (max-width: 56px) {
+  .rr-card-face[data-number-card="true"] .rr-card-inner-pad {
+    padding: 2px;
+  }
+
+  .rr-card-face[data-number-card="true"] .rr-pip-compact-emblem {
+    display: none !important;
+  }
+
+  .rr-card-face[data-number-card="true"] .rr-compact-index-header,
+  .rr-card-face[data-number-card="true"] .rr-compact-index-footer {
+    padding: 1.5px 2px;
+  }
+
+  .rr-card-face[data-number-card="true"] .rr-compact-rank {
+    font-size: clamp(8.5px, 34cqi, 16px);
+  }
+
+  .rr-card-face[data-number-card="true"] .rr-compact-rank[data-two-digit="true"] {
+    font-size: clamp(7.5px, 30cqi, 14px);
+    letter-spacing: -0.11em;
+  }
+
+  .rr-card-face[data-number-card="true"] .rr-compact-suit {
+    width: clamp(7px, 26cqi, 13px);
+    height: clamp(7px, 26cqi, 13px);
+  }
+
+  .rr-card-face[data-number-card="true"] .rr-adk-frame,
+  .rr-card-face[data-number-card="true"] .rr-ti-frame {
+    margin: 1.5px;
+  }
+
+  .rr-card-face[data-number-card="true"] .rr-adk-corner:not(.rotate-180) {
+    top: 2px;
+    left: 2px;
+  }
+
+  .rr-card-face[data-number-card="true"] .rr-adk-corner.rotate-180 {
+    bottom: 2px;
+    right: 2px;
+  }
+
+  .rr-card-face[data-number-card="true"] .rr-ti-corner {
+    width: 52cqi;
+    height: 52cqi;
+  }
+}
+
+/* Explicit compact/micro trigger for transform-scaled stacks (e.g., ScaledEuchreFace, ScaledTrucoFace <= 108px visual width) */
+.rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-card-inner-pad,
+.rr-card-face[data-number-card="true"][data-compact-pips="micro"] .rr-card-inner-pad {
+  padding: clamp(2.5px, 5.5cqi, 10px);
+}
+
+.rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-pip-cluster,
+.rr-card-face[data-number-card="true"][data-compact-pips="micro"] .rr-pip-cluster,
+.rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-spanish-suit-word,
+.rr-card-face[data-number-card="true"][data-compact-pips="micro"] .rr-spanish-suit-word,
+.rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-adk-corner-flourish,
+.rr-card-face[data-number-card="true"][data-compact-pips="micro"] .rr-adk-corner-flourish,
+.rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-looff-pip-frame,
+.rr-card-face[data-number-card="true"][data-compact-pips="micro"] .rr-looff-pip-frame {
+  display: none !important;
+}
+
+.rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-compact-pip-field,
+.rr-card-face[data-number-card="true"][data-compact-pips="micro"] .rr-compact-pip-field {
+  margin-inline: clamp(2px, 5cqi, 10px);
+  margin-block: 0;
+  border-color: transparent !important;
+  overflow: visible;
+}
+
+.rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-pip-compact-emblem {
+  display: flex !important;
+}
+
+.rr-card-face[data-number-card="true"][data-compact-pips="micro"] .rr-pip-compact-emblem {
+  display: none !important;
+}
+
+.rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-pip-compact-emblem-glyph {
+  width: clamp(16px, 36cqi, 66px);
+  height: clamp(16px, 36cqi, 66px);
+}
+
+.rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-compact-index-header,
+.rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-compact-index-footer,
+.rr-card-face[data-number-card="true"][data-compact-pips="micro"] .rr-compact-index-header,
+.rr-card-face[data-number-card="true"][data-compact-pips="micro"] .rr-compact-index-footer {
+  padding: clamp(2px, 4cqi, 8px) clamp(3px, 5.5cqi, 10px);
+}
+
+.rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-compact-index-group,
+.rr-card-face[data-number-card="true"][data-compact-pips="micro"] .rr-compact-index-group {
+  flex-direction: row;
+  align-items: center;
+  gap: clamp(1px, 2.5cqi, 5px);
+  padding-bottom: 0;
+}
+
+.rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-compact-rank,
+.rr-card-face[data-number-card="true"][data-compact-pips="micro"] .rr-compact-rank {
+  font-size: clamp(11px, 26cqi, 46px);
+  line-height: 1;
+}
+
+.rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-compact-rank[data-two-digit="true"],
+.rr-card-face[data-number-card="true"][data-compact-pips="micro"] .rr-compact-rank[data-two-digit="true"] {
+  font-size: clamp(10px, 23.5cqi, 42px);
+  letter-spacing: -0.09em;
+}
+
+.rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-compact-suit,
+.rr-card-face[data-number-card="true"][data-compact-pips="micro"] .rr-compact-suit {
+  width: clamp(9px, 19.5cqi, 35px);
+  height: clamp(9px, 19.5cqi, 35px);
+  flex-shrink: 0;
+}
+
+.rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-spanish-pip-wrap,
+.rr-card-face[data-number-card="true"][data-compact-pips="micro"] .rr-spanish-pip-wrap {
+  border-color: transparent !important;
+}
+
+.rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-adk-corner-rank,
+.rr-card-face[data-number-card="true"][data-compact-pips="micro"] .rr-adk-corner-rank {
+  font-size: clamp(11px, 23cqi, 40px);
+  line-height: 1;
+}
+
+.rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-adk-corner-suit,
+.rr-card-face[data-number-card="true"][data-compact-pips="micro"] .rr-adk-corner-suit {
+  width: clamp(8.5px, 16.5cqi, 29px);
+  height: clamp(8.5px, 16.5cqi, 29px);
+}
+
+.rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-ti-corner,
+.rr-card-face[data-number-card="true"][data-compact-pips="micro"] .rr-ti-corner {
+  width: clamp(24px, 46cqi, 80px);
+  height: clamp(24px, 46cqi, 80px);
+}
+
+.rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-ti-corner-stack,
+.rr-card-face[data-number-card="true"][data-compact-pips="micro"] .rr-ti-corner-stack {
+  width: clamp(15px, 28cqi, 50px);
+}
+
+.rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-ti-corner-rank,
+.rr-card-face[data-number-card="true"][data-compact-pips="micro"] .rr-ti-corner-rank {
+  font-size: clamp(10px, 20.5cqi, 36px);
+  line-height: 1;
+}
+
+.rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-ti-corner-suit,
+.rr-card-face[data-number-card="true"][data-compact-pips="micro"] .rr-ti-corner-suit {
+  width: clamp(7.5px, 14cqi, 24px);
+  height: clamp(7.5px, 14cqi, 24px);
+}
+
+.rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-looff-compact-border,
+.rr-card-face[data-number-card="true"][data-compact-pips="micro"] .rr-looff-compact-border {
+  display: block;
+}
+
+.rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-looff-corner,
+.rr-card-face[data-number-card="true"][data-compact-pips="micro"] .rr-looff-corner {
+  width: auto;
+  flex-direction: row;
+  align-items: center;
+  gap: clamp(1px, 2.4cqi, 5px);
+}
+
+.rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-looff-corner-rank,
+.rr-card-face[data-number-card="true"][data-compact-pips="micro"] .rr-looff-corner-rank {
+  font-size: clamp(11px, 25cqi, 44px);
+  line-height: 1;
+}
+
+.rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-looff-corner-suit,
+.rr-card-face[data-number-card="true"][data-compact-pips="micro"] .rr-looff-corner-suit {
+  width: clamp(9px, 18.5cqi, 33px);
+  height: clamp(9px, 18.5cqi, 33px);
+}
+
+/* ==========================================================================
+   Light Tabletop Surface Contrast (Pale Ash & Pentelic Stone)
+   Switches direct tabletop chrome (STOCK, DISCARD, pile counts, quiet links,
+   seat labels, and empty-surface prompts) to dark espresso ink and enriches
+   card drop shadows so cream-edged card fronts separate cleanly against
+   light timber and honed stone surfaces without altering dark HUD islands.
+   ========================================================================== */
+[data-surface-tone="light"] .rr-card-face {
+  box-shadow:
+    0 1px 2px rgba(24, 17, 10, 0.30),
+    0 7px 16px rgba(26, 19, 12, 0.25),
+    0 14px 28px rgba(20, 14, 8, 0.16),
+    0 0 0 1px rgba(46, 36, 24, 0.28) !important;
+}
+
+[data-surface-tone="light"] [data-testid="golf-stock-pile"],
+[data-surface-tone="light"] [data-testid="golf-discard-pile"],
+[data-surface-tone="light"] [data-testid="euchre-upcard"] {
+  box-shadow:
+    0 2px 4px rgba(24, 17, 10, 0.28),
+    0 10px 22px rgba(24, 17, 10, 0.26);
+}
+
+[data-surface-tone="light"] .rr-link {
+  color: #5e3c12;
+  text-decoration-color: rgba(94, 60, 18, 0.56);
+}
+[data-surface-tone="light"] .rr-link:hover {
+  color: #2b1a06;
+  text-decoration-color: rgba(43, 26, 6, 0.92);
+}
+
+[data-surface-tone="light"] .rr-link-subtle {
+  color: #2e2216;
+  text-decoration-color: rgba(46, 34, 22, 0.44);
+}
+[data-surface-tone="light"] .rr-link-subtle:hover {
+  color: #150e08;
+  text-decoration-color: rgba(21, 14, 8, 0.85);
+}
+
+[data-surface-tone="light"] .rr-btn-secondary {
+  border-color: rgba(46, 35, 22, 0.36);
+  background-color: rgba(34, 25, 15, 0.085);
+  color: #1f160e;
+}
+[data-surface-tone="light"] .rr-btn-secondary:hover:not(:disabled) {
+  border-color: rgba(46, 35, 22, 0.62);
+  background-color: rgba(34, 25, 15, 0.15);
+  color: #140e08;
+}
+[data-surface-tone="light"] .rr-btn-secondary svg {
+  color: #6b4614;
+}
+
+[data-surface-tone="light"] .rr-btn-ghost {
+  border-color: rgba(46, 35, 22, 0.26);
+  background-color: rgba(34, 25, 15, 0.04);
+  color: #291e14;
+}
+[data-surface-tone="light"] .rr-btn-ghost:hover:not(:disabled) {
+  border-color: rgba(46, 35, 22, 0.52);
+  background-color: rgba(34, 25, 15, 0.11);
+  color: #140e08;
+}
+[data-surface-tone="light"] .rr-btn-ghost svg {
+  color: #6b4614;
+}
+
+[data-surface-tone="light"] input[type="range"].tactile-slider::-webkit-slider-runnable-track,
+[data-surface-tone="light"] input[type="range"].tactile-slider-compact::-webkit-slider-runnable-track {
+  background: rgba(36, 26, 16, 0.18);
+  border-color: rgba(62, 46, 26, 0.38);
+}
+
+[data-surface-tone="light"] input[type="range"].tactile-slider::-moz-range-track,
+[data-surface-tone="light"] input[type="range"].tactile-slider-compact::-moz-range-track {
+  background: rgba(36, 26, 16, 0.18);
+  border-color: rgba(62, 46, 26, 0.38);
+}

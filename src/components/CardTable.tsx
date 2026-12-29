@@ -64,6 +64,7 @@ import { DeckPersonaName } from './DeckTitle';
 import { ImpactDustLayer } from './ImpactDustLayer';
 import { TableFrame } from './TableFrame';
 import { TablePlatePeekModal } from './TablePlatePeekModal';
+import { useTableContextMenu } from './TableContextMenu';
 import { DeckExamineFolio } from './DeckExamineFolio';
 import { lazyWithRetry } from '../engine/lazyWithRetry';
 const BroadsidePressModal = lazyWithRetry(() =>
@@ -1680,12 +1681,13 @@ export const CardTable: React.FC<CardTableProps> = ({
   }, [undoReturn]);
 
   const handleReturnCards = useCallback(
-    (position: CardReturnPosition) => {
+    (position: CardReturnPosition, overrideCardId?: string) => {
       const currentDrawn = drawnRef.current;
       if (currentDrawn.length === 0) return;
       const marked = markedIds;
-      const targetItems =
-        marked.size > 0
+      const targetItems = overrideCardId
+        ? currentDrawn.filter((i) => i.card.id === overrideCardId)
+        : marked.size > 0
           ? currentDrawn.filter((i) => marked.has(i.card.id))
           : (() => {
               const chosen =
@@ -1706,8 +1708,15 @@ export const CardTable: React.FC<CardTableProps> = ({
 
       setDrawn(remaining);
       setDeck(nextDeck);
-      setMarkedIds(new Set());
-      setLastMarkedCardId(null);
+      setMarkedIds((prev) => {
+        if (!overrideCardId) return new Set();
+        const next = new Set(prev);
+        next.delete(overrideCardId);
+        return next;
+      });
+      if (!overrideCardId || lastMarkedCardId === overrideCardId) {
+        setLastMarkedCardId(null);
+      }
       setReturnMenuOpen(false);
       setSelectedCardId(remaining[0]?.card.id ?? null);
       if (hoveredCardId && removeIds.has(hoveredCardId)) {
@@ -1723,7 +1732,103 @@ export const CardTable: React.FC<CardTableProps> = ({
       setAnnouncement(`Returned ${label} to the ${position} of the deck.`);
       onLogEvent('Card Draw', `Returned ${label} to ${position}`, 'Placed directly into active deck');
     },
-    [hoveredCardId, markedIds, onLogEvent, selectedCardId]
+    [hoveredCardId, lastMarkedCardId, markedIds, onLogEvent, selectedCardId]
+  );
+
+  const { openCardContextMenu, openFeltContextMenu } = useTableContextMenu();
+
+  const handleDrawnCardContextMenu = useCallback(
+    (e: React.MouseEvent<HTMLElement>, item: DrawnCardItem) => {
+      const isMarked = markedIds.has(item.card.id);
+      openCardContextMenu(e, {
+        title: item.faceUp ? item.card.name : 'Face-Down Card',
+        subtitle: item.faceUp
+          ? item.card.reversed
+            ? 'Face Up · Reversed'
+            : 'Face Up'
+          : 'Face Down',
+        actions: [
+          {
+            id: 'inspect',
+            label: 'Inspect Card',
+            icon: 'inspect',
+            disabled: !item.faceUp,
+            hint: item.faceUp ? 'Loupe' : 'Face Down',
+            onSelect: () => {
+              setSelectedCardId(item.card.id);
+              setPeekCard(item.card);
+            },
+          },
+          {
+            id: 'flip',
+            label: item.faceUp ? 'Flip Face Down' : 'Flip Face Up',
+            icon: 'flip',
+            hint: 'Click',
+            onSelect: () => {
+              setSelectedCardId(item.card.id);
+              handleFlipCard(item.card.id);
+            },
+          },
+          {
+            id: 'mark',
+            label: isMarked ? 'Unmark Card' : 'Mark for Return',
+            icon: 'mark',
+            onSelect: () => handleToggleMark(item.card.id),
+          },
+          {
+            id: 'return',
+            label: 'Return to Deck',
+            icon: 'return',
+            separatorBefore: true,
+            onSelect: () => handleReturnCards('bottom', item.card.id),
+          },
+        ],
+      });
+    },
+    [handleFlipCard, handleReturnCards, handleToggleMark, markedIds, openCardContextMenu]
+  );
+
+  const handleFeltContextMenu = useCallback(
+    (e: React.MouseEvent<HTMLElement>) => {
+      if (tableMode === 'examine') return;
+      const actions = [];
+      if (drawnRef.current.length > 0) {
+        actions.push({
+          id: 'flip-all',
+          label: 'Flip All Drawn Cards',
+          icon: 'flip' as const,
+          hint: 'F',
+          onSelect: handleFlipAll,
+        });
+        actions.push({
+          id: 'return-all',
+          label: 'Return All to Deck',
+          icon: 'return' as const,
+          onSelect: handleReturnDrawn,
+        });
+      }
+      actions.push({
+        id: 'reset-view',
+        label: 'Reset View',
+        icon: 'reset' as const,
+        separatorBefore: actions.length > 0,
+        onSelect: () => {
+          setSelectedCardId(null);
+          setHoveredCardId(null);
+          setMarkedIds(new Set());
+          setLastMarkedCardId(null);
+          setReturnMenuOpen(false);
+          document.getElementById('tabletop')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        },
+      });
+      openFeltContextMenu(e, {
+        title: 'Card Table',
+        subtitle: deckDef.label,
+        showFeltSwatches: true,
+        actions,
+      });
+    },
+    [deckDef.label, handleFlipAll, handleReturnDrawn, openFeltContextMenu, tableMode]
   );
 
   // Register gamepad face buttons & D-pad only when Card Table is the active view
@@ -2310,6 +2415,7 @@ export const CardTable: React.FC<CardTableProps> = ({
   };
 
   const themeConfig = TABLE_THEMES[tableTheme];
+  const isLightSurface = themeConfig.isLightSurface;
   const checkedDrawn = useMemo(() => {
     if (markedIds.size === 0) return null;
     if (lastMarkedCardId && markedIds.has(lastMarkedCardId)) {
@@ -2607,6 +2713,7 @@ export const CardTable: React.FC<CardTableProps> = ({
       {/* Interactive Physical Deck & Tactile Shuffle Stage inside Beveled Walnut Rail */}
       <TableFrame
         theme={tableTheme}
+        onFeltContextMenu={tableMode === 'examine' ? undefined : handleFeltContextMenu}
         ariaLabel={
           tableMode === 'examine'
             ? 'Deck folio and tactile examination stage'
@@ -2626,13 +2733,23 @@ export const CardTable: React.FC<CardTableProps> = ({
           {/* Left Context & Shuffle Style Switcher */}
           <div className="w-full max-w-sm lg:w-[244px] xl:w-[262px] shrink-0 space-y-3.5 text-center lg:text-left">
             <div>
-              <h1 className="font-display optical-align text-2xl sm:text-[1.65rem] font-semibold text-[#FAF7F0]">
+              <h1
+                className={`font-display optical-align text-2xl sm:text-[1.65rem] font-semibold ${
+                  isLightSurface ? 'text-[#1E160E]' : 'text-[#FAF7F0]'
+                }`}
+              >
                 <DeckPersonaName deck={deckDef} />
               </h1>
-              <p className="mt-0.5 font-mono text-[11px] uppercase tracking-[0.14em] text-[#E6BE72]">
+              <p
+                className={`mt-0.5 font-mono text-[11px] uppercase tracking-[0.14em] ${
+                  isLightSurface ? 'font-semibold text-[#5E3C12]' : 'text-[#E6BE72]'
+                }`}
+              >
                 {deckDef.contextSubtitle}
               </p>
-              <p className="mt-1 text-xs text-[#DCE6E0]">{deckDef.subtitle}</p>
+              <p className={`mt-1 text-xs ${isLightSurface ? 'text-[#342719]' : 'text-[#DCE6E0]'}`}>
+                {deckDef.subtitle}
+              </p>
               {(deckType === 'standard' || deckType === 'wonderland' || deckType === 'thousand-islands' || deckType === 'la-tigra' || deckType === 'edo' || deckType === 'providence' || deckType === 'cimarron' || deckType === 'masorah' || deckType === 'observatory-52' || deckType === 'grimm' || deckType === 'encore') && onOpenGolf && (
                 <button
                   type="button"
@@ -2709,7 +2826,7 @@ export const CardTable: React.FC<CardTableProps> = ({
               })}
             </div>
 
-            <p className="text-xs leading-relaxed text-[#DCE6E0]">
+            <p className={`text-xs leading-relaxed ${isLightSurface ? 'text-[#342719]' : 'text-[#DCE6E0]'}`}>
               {shuffleStyle === 'riffle'
                 ? 'Drag down to weave a 1:1 Faro (lean left or right to clump), pull dual controller sticks or touch thumbs, or hold Q / E.'
                 : shuffleStyle === 'overhand'
@@ -2748,12 +2865,20 @@ export const CardTable: React.FC<CardTableProps> = ({
             style={{ backgroundColor: themeConfig.arenaInnerBg }}
             className={`relative flex shrink-0 lg:shrink lg:flex-1 min-w-0 ${
               isTarotDeck(deckType) ? 'h-[312px] sm:h-[378px]' : 'h-[288px] sm:h-[344px]'
-            } w-full overflow-hidden [--riffle-spread:60px] sm:[--riffle-spread:96px] lg:[--riffle-spread:86px] xl:[--riffle-spread:116px] cursor-grab active:cursor-grabbing select-none touch-none items-center justify-center rounded-xl border border-dashed border-[#C89B54]/28 shadow-[inset_0_4px_20px_rgba(0,0,0,0.42)]`}
+            } w-full overflow-hidden [--riffle-spread:60px] sm:[--riffle-spread:96px] lg:[--riffle-spread:86px] xl:[--riffle-spread:116px] cursor-grab active:cursor-grabbing select-none touch-none items-center justify-center rounded-xl border border-dashed ${
+              isLightSurface
+                ? 'border-[#4A3824]/34 shadow-[inset_0_3px_14px_rgba(32,24,14,0.14)]'
+                : 'border-[#C89B54]/28 shadow-[inset_0_4px_20px_rgba(0,0,0,0.42)]'
+            }`}
           >
             {deck.length === 0 ? (
               <div className="flex flex-col items-center gap-3 text-center px-4">
-                <p className="font-display text-base text-[#E7DEC8]">Deck Empty.</p>
-                <p className="text-xs text-[#DCE6E0]">All cards have been dealt onto the felt.</p>
+                <p className={`font-display text-base ${isLightSurface ? 'font-semibold text-[#1E160E]' : 'text-[#E7DEC8]'}`}>
+                  Deck Empty.
+                </p>
+                <p className={`text-xs ${isLightSurface ? 'text-[#3A2C1D]' : 'text-[#DCE6E0]'}`}>
+                  All cards have been dealt onto the table.
+                </p>
                 <button
                   type="button"
                   onClick={handleResetDeck}
@@ -3504,12 +3629,27 @@ export const CardTable: React.FC<CardTableProps> = ({
 
         {/* Accessible Tactile Control Bar (Precision Riffle Scrubber + Granular Left/Right Thumb Controls) */}
         {shuffleStyle === 'riffle' && deck.length > 1 && (
-          <div className="mt-6 border-t border-[#FAF7F0]/10 pt-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#DCE6E0] mb-2">
-              <label htmlFor="riffle-scrubber" className="font-medium text-[#EFE6D2]">
+          <div
+            className={`mt-6 border-t pt-4 ${
+              isLightSurface ? 'border-[#3A2B1C]/18' : 'border-[#FAF7F0]/10'
+            }`}
+          >
+            <div
+              className={`flex flex-wrap items-center justify-between gap-2 text-xs mb-2 ${
+                isLightSurface ? 'text-[#3A2C1D]' : 'text-[#DCE6E0]'
+              }`}
+            >
+              <label
+                htmlFor="riffle-scrubber"
+                className={`font-medium ${isLightSurface ? 'text-[#1E160E]' : 'text-[#EFE6D2]'}`}
+              >
                 Manual Riffle Control
               </label>
-              <span className="font-mono tabular-nums text-[#E8C478]">
+              <span
+                className={`font-mono tabular-nums ${
+                  isLightSurface ? 'font-semibold text-[#5E3C12]' : 'text-[#E8C478]'
+                }`}
+              >
                 {scrubberValue === 0
                   ? 'Squared'
                   : manualSession
@@ -3538,19 +3678,32 @@ export const CardTable: React.FC<CardTableProps> = ({
               className="tactile-slider w-full"
             />
             <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#DCE6E0]">
+              <div
+                className={`flex flex-wrap items-center gap-2 text-[11px] ${
+                  isLightSurface ? 'text-[#3A2C1D]' : 'text-[#DCE6E0]'
+                }`}
+              >
                 <span>
-                  <span className="font-mono text-[#F2E7CF]">← / →:</span> Balance
+                  <span className={`font-mono ${isLightSurface ? 'font-semibold text-[#1E160E]' : 'text-[#F2E7CF]'}`}>
+                    ← / →:
+                  </span>{' '}
+                  Balance
                 </span>
-                <span aria-hidden="true" className="text-[#C89B54]/70">·</span>
+                <span aria-hidden="true" className={isLightSurface ? 'text-[#6B4A1B]/70' : 'text-[#C89B54]/70'}>·</span>
                 <span>
-                  <span className="font-mono text-[#F2E7CF]">Hold Q / E:</span> Independent thumbs (Shift fine)
+                  <span className={`font-mono ${isLightSurface ? 'font-semibold text-[#1E160E]' : 'text-[#F2E7CF]'}`}>
+                    Hold Q / E:
+                  </span>{' '}
+                  Independent thumbs (Shift fine)
                 </span>
-                <span aria-hidden="true" className="text-[#C89B54]/70">·</span>
+                <span aria-hidden="true" className={isLightSurface ? 'text-[#6B4A1B]/70' : 'text-[#C89B54]/70'}>·</span>
                 <span>Drag down &amp; lean</span>
-                <span aria-hidden="true" className="text-[#C89B54]/70">·</span>
+                <span aria-hidden="true" className={isLightSurface ? 'text-[#6B4A1B]/70' : 'text-[#C89B54]/70'}>·</span>
                 <span>
-                  <span className="font-mono text-[#F2E7CF]">Space:</span> Bridge
+                  <span className={`font-mono ${isLightSurface ? 'font-semibold text-[#1E160E]' : 'text-[#F2E7CF]'}`}>
+                    Space:
+                  </span>{' '}
+                  Bridge
                 </span>
               </div>
 
@@ -4154,111 +4307,126 @@ export const CardTable: React.FC<CardTableProps> = ({
 
         {/* Spread Canvas */}
         {activePatternSpreadId ? (
-          <TarotSpreadCanvas
-            spreadId={activePatternSpreadId}
-            deckType={deckType}
-            cards={spreadCardsOrdered}
-            labels={editableSpreadLabels}
-            savedTemplates={savedSpreads}
-            activeTemplateId={activeSpreadTemplateId}
-            deckRemaining={deck.length}
-            spreadBg={themeConfig.spreadBg}
-            onChangeLabel={handleChangeSpreadLabel}
-            onResetLabels={handleResetSpreadLabels}
-            onSaveTemplate={handleSaveSpreadTemplate}
-            onApplyTemplate={handleApplySpreadTemplate}
-            onDeleteTemplate={handleDeleteSpreadTemplate}
-            onDealMissing={(count) => handleDrawCards(count)}
-            renderCard={(slotItem, _slotIdx, compact, dimensions) => {
-              const fmt = getCardFormat(slotItem.card.deckType);
-              const targetW = dimensions?.width ?? (compact ? 144 : undefined);
-              const targetH = dimensions?.height ?? (compact ? Math.round(144 / fmt.aspectRatio) : undefined);
-              const useScaledWrapper = Boolean(targetW && targetH && targetW < 156);
-              const baseW = fmt.baseWidth;
-              const baseH = fmt.baseHeight;
-              const scale = targetW ? targetW / baseW : 1;
+          <div
+            data-surface-tone={isLightSurface ? 'light' : 'dark'}
+            onContextMenu={handleFeltContextMenu}
+          >
+            <TarotSpreadCanvas
+              spreadId={activePatternSpreadId}
+              deckType={deckType}
+              cards={spreadCardsOrdered}
+              labels={editableSpreadLabels}
+              savedTemplates={savedSpreads}
+              activeTemplateId={activeSpreadTemplateId}
+              deckRemaining={deck.length}
+              spreadBg={themeConfig.spreadBg}
+              isLightSurface={isLightSurface}
+              onChangeLabel={handleChangeSpreadLabel}
+              onResetLabels={handleResetSpreadLabels}
+              onSaveTemplate={handleSaveSpreadTemplate}
+              onApplyTemplate={handleApplySpreadTemplate}
+              onDeleteTemplate={handleDeleteSpreadTemplate}
+              onDealMissing={(count) => handleDrawCards(count)}
+              renderCard={(slotItem, _slotIdx, compact, dimensions) => {
+                const fmt = getCardFormat(slotItem.card.deckType);
+                const targetW = dimensions?.width ?? (compact ? 144 : undefined);
+                const targetH = dimensions?.height ?? (compact ? Math.round(144 / fmt.aspectRatio) : undefined);
+                const useScaledWrapper = Boolean(targetW && targetH && targetW < 156);
+                const baseW = fmt.baseWidth;
+                const baseH = fmt.baseHeight;
+                const scale = targetW ? targetW / baseW : 1;
 
-              const cardEl = (
-                <InteractiveCard
-                  key={`${slotItem.card.id}-${slotItem.drawnAt}`}
-                  card={slotItem.card}
-                  faceUp={slotItem.faceUp}
-                  selected={selectedCardId === slotItem.card.id}
-                  marked={markedIds.has(slotItem.card.id)}
-                  multiSelectActive={markedIds.size > 0}
-                  linkedCount={linkedTieCounts.get(slotItem.card.id) ?? 0}
-                  onInspectTie={() => setPeekCard(slotItem.card)}
-                  onHoverChange={(hovering) =>
-                    setHoveredCardId((prev) =>
-                      hovering ? slotItem.card.id : prev === slotItem.card.id ? null : prev
-                    )
-                  }
-                  onToggleMark={() => handleToggleMark(slotItem.card.id)}
-                  onFlip={() => handleFlipCard(slotItem.card.id)}
-                  cardSize={useScaledWrapper || compact ? 'compact' : 'default'}
-                  onSelect={() => setSelectedCardId(slotItem.card.id)}
-                  style={
-                    useScaledWrapper
-                      ? {
-                          width: `${baseW}px`,
-                          height: `${baseH}px`,
-                          animationDelay: `${getCardDealTiming(slotItem.dealOrder, spreadCardsOrdered.length, reducedMotion).delayMs}ms`,
-                        }
-                      : targetW && targetH
+                const cardEl = (
+                  <InteractiveCard
+                    key={`${slotItem.card.id}-${slotItem.drawnAt}`}
+                    card={slotItem.card}
+                    faceUp={slotItem.faceUp}
+                    selected={selectedCardId === slotItem.card.id}
+                    marked={markedIds.has(slotItem.card.id)}
+                    multiSelectActive={markedIds.size > 0}
+                    linkedCount={linkedTieCounts.get(slotItem.card.id) ?? 0}
+                    onInspectTie={() => setPeekCard(slotItem.card)}
+                    onHoverChange={(hovering) =>
+                      setHoveredCardId((prev) =>
+                        hovering ? slotItem.card.id : prev === slotItem.card.id ? null : prev
+                      )
+                    }
+                    onToggleMark={() => handleToggleMark(slotItem.card.id)}
+                    onFlip={() => handleFlipCard(slotItem.card.id)}
+                    onContextMenu={(e) => handleDrawnCardContextMenu(e, slotItem)}
+                    cardSize={useScaledWrapper || compact ? 'compact' : 'default'}
+                    onSelect={() => setSelectedCardId(slotItem.card.id)}
+                    style={
+                      useScaledWrapper
                         ? {
-                            width: `${targetW}px`,
-                            height: `${targetH}px`,
+                            width: `${baseW}px`,
+                            height: `${baseH}px`,
                             animationDelay: `${getCardDealTiming(slotItem.dealOrder, spreadCardsOrdered.length, reducedMotion).delayMs}ms`,
                           }
-                        : {
-                            animationDelay: `${getCardDealTiming(slotItem.dealOrder, spreadCardsOrdered.length, reducedMotion).delayMs}ms`,
-                          }
-                  }
-                />
-              );
+                        : targetW && targetH
+                          ? {
+                              width: `${targetW}px`,
+                              height: `${targetH}px`,
+                              animationDelay: `${getCardDealTiming(slotItem.dealOrder, spreadCardsOrdered.length, reducedMotion).delayMs}ms`,
+                            }
+                          : {
+                              animationDelay: `${getCardDealTiming(slotItem.dealOrder, spreadCardsOrdered.length, reducedMotion).delayMs}ms`,
+                            }
+                    }
+                  />
+                );
 
-              if (!useScaledWrapper || !targetW || !targetH) return cardEl;
-              return (
-                <div
-                  className="relative shrink-0 overflow-visible"
-                  style={{ width: `${targetW}px`, height: `${targetH}px` }}
-                >
+                if (!useScaledWrapper || !targetW || !targetH) return cardEl;
+                return (
                   <div
-                    className="origin-top-left"
-                    style={{
-                      width: `${baseW}px`,
-                      height: `${baseH}px`,
-                      transform: `scale(${scale.toFixed(4)})`,
-                    }}
+                    className="relative shrink-0 overflow-visible"
+                    style={{ width: `${targetW}px`, height: `${targetH}px` }}
                   >
-                    {cardEl}
+                    <div
+                      className="origin-top-left"
+                      style={{
+                        width: `${baseW}px`,
+                        height: `${baseH}px`,
+                        transform: `scale(${scale.toFixed(4)})`,
+                      }}
+                    >
+                      {cardEl}
+                    </div>
                   </div>
-                </div>
-              );
-            }}
-          />
+                );
+              }}
+            />
+          </div>
         ) : drawn.length === 0 ? (
           <div
+            data-surface-tone={isLightSurface ? 'light' : 'dark'}
             style={{ backgroundColor: themeConfig.spreadBg }}
-            className="relative overflow-hidden rounded-2xl border border-[#C89B54]/22 bg-gradient-to-b from-white/[0.025] to-black/12 px-5 py-9 sm:py-11 text-center shadow-[inset_0_1px_0_rgba(255,244,218,0.08),0_16px_40px_rgba(0,0,0,0.34)] backdrop-blur-md"
+            onContextMenu={handleFeltContextMenu}
+            className={`relative overflow-hidden rounded-2xl border px-5 py-9 sm:py-11 text-center backdrop-blur-md ${
+              isLightSurface
+                ? 'border-[#3A2B1C]/26 shadow-[inset_0_4px_18px_rgba(32,24,14,0.16),0_12px_32px_rgba(0,0,0,0.28)]'
+                : 'border-[#C89B54]/22 bg-gradient-to-b from-white/[0.025] to-black/12 shadow-[inset_0_1px_0_rgba(255,244,218,0.08),0_16px_40px_rgba(0,0,0,0.34)]'
+            }`}
           >
             {/* Subtle Da Vinci drafting-plate registration etching (kept clear of centered copy) */}
             <div aria-hidden="true" className="pointer-events-none absolute inset-0">
               {/* Four hairline corner registration brackets */}
-              <span className="absolute left-3.5 top-3.5 h-3.5 w-3.5 border-l border-t border-[#C89B54]/24" />
-              <span className="absolute right-3.5 top-3.5 h-3.5 w-3.5 border-r border-t border-[#C89B54]/24" />
-              <span className="absolute bottom-3.5 left-3.5 h-3.5 w-3.5 border-b border-l border-[#C89B54]/24" />
-              <span className="absolute bottom-3.5 right-3.5 h-3.5 w-3.5 border-b border-r border-[#C89B54]/24" />
+              <span className={`absolute left-3.5 top-3.5 h-3.5 w-3.5 border-l border-t ${isLightSurface ? 'border-[#3A2B1C]/30' : 'border-[#C89B54]/24'}`} />
+              <span className={`absolute right-3.5 top-3.5 h-3.5 w-3.5 border-r border-t ${isLightSurface ? 'border-[#3A2B1C]/30' : 'border-[#C89B54]/24'}`} />
+              <span className={`absolute bottom-3.5 left-3.5 h-3.5 w-3.5 border-b border-l ${isLightSurface ? 'border-[#3A2B1C]/30' : 'border-[#C89B54]/24'}`} />
+              <span className={`absolute bottom-3.5 right-3.5 h-3.5 w-3.5 border-b border-r ${isLightSurface ? 'border-[#3A2B1C]/30' : 'border-[#C89B54]/24'}`} />
               {/* Whisper-thin center compass rule & outer margin ticks */}
-              <span className="hidden sm:block absolute left-10 top-1/2 h-px w-14 -translate-y-1/2 bg-gradient-to-r from-[#C89B54]/28 to-transparent" />
-              <span className="hidden sm:block absolute right-10 top-1/2 h-px w-14 -translate-y-1/2 bg-gradient-to-l from-[#C89B54]/28 to-transparent" />
-              <span className="absolute left-1/2 top-2.5 h-2.5 w-px -translate-x-1/2 bg-[#C89B54]/22" />
-              <span className="absolute bottom-2.5 left-1/2 h-2.5 w-px -translate-x-1/2 bg-[#C89B54]/22" />
-              <span className="absolute left-1/2 top-1/2 h-32 w-32 sm:h-36 sm:w-36 -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-[#C89B54]/12" />
+              <span className={`hidden sm:block absolute left-10 top-1/2 h-px w-14 -translate-y-1/2 ${isLightSurface ? 'bg-gradient-to-r from-[#3A2B1C]/30 to-transparent' : 'bg-gradient-to-r from-[#C89B54]/28 to-transparent'}`} />
+              <span className={`hidden sm:block absolute right-10 top-1/2 h-px w-14 -translate-y-1/2 ${isLightSurface ? 'bg-gradient-to-l from-[#3A2B1C]/30 to-transparent' : 'bg-gradient-to-l from-[#C89B54]/28 to-transparent'}`} />
+              <span className={`absolute left-1/2 top-2.5 h-2.5 w-px -translate-x-1/2 ${isLightSurface ? 'bg-[#3A2B1C]/26' : 'bg-[#C89B54]/22'}`} />
+              <span className={`absolute bottom-2.5 left-1/2 h-2.5 w-px -translate-x-1/2 ${isLightSurface ? 'bg-[#3A2B1C]/26' : 'bg-[#C89B54]/22'}`} />
+              <span className={`absolute left-1/2 top-1/2 h-32 w-32 sm:h-36 sm:w-36 -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed ${isLightSurface ? 'border-[#3A2B1C]/18' : 'border-[#C89B54]/12'}`} />
             </div>
             <div className="relative z-10 flex flex-col items-center">
-              <p className="font-display italic text-[17px] text-[#EFE6D2]">Felt is clear.</p>
-              <p className="mt-1 max-w-md text-xs text-[#DCE6E0]/85">
+              <p className={`font-display italic text-[17px] ${isLightSurface ? 'font-medium text-[#1E160E]' : 'text-[#EFE6D2]'}`}>
+                {isLightSurface ? 'Table is clear.' : 'Felt is clear.'}
+              </p>
+              <p className={`mt-1 max-w-md text-xs ${isLightSurface ? 'text-[#3A2C1D]' : 'text-[#DCE6E0]/85'}`}>
                 Riffle the deck above, then draw a card or press Enter to deal onto the table. Click any dealt card to flip and reveal it.
               </p>
               {undoReturn && (
@@ -4288,13 +4456,19 @@ export const CardTable: React.FC<CardTableProps> = ({
             ref={fanContainerRef}
             data-testid="drawn-cards-spread"
             data-layout="fan"
+            data-surface-tone={isLightSurface ? 'light' : 'dark'}
             style={{ backgroundColor: themeConfig.spreadBg }}
+            onContextMenu={handleFeltContextMenu}
             onClick={(e) => {
               if (e.target === e.currentTarget && markedIds.size === 0) {
                 setSelectedCardId(null);
               }
             }}
-            className="relative rounded-2xl border border-[#C89B54]/22 bg-gradient-to-b from-white/[0.025] to-black/12 px-3 pt-7 pb-5 sm:px-5 sm:pt-8 sm:pb-6 overflow-hidden shadow-[inset_0_1px_0_rgba(255,244,218,0.08),0_16px_40px_rgba(0,0,0,0.34)] backdrop-blur-md"
+            className={`relative rounded-2xl border px-3 pt-7 pb-5 sm:px-5 sm:pt-8 sm:pb-6 overflow-hidden backdrop-blur-md ${
+              isLightSurface
+                ? 'border-[#3A2B1C]/26 shadow-[inset_0_4px_18px_rgba(32,24,14,0.16),0_12px_32px_rgba(0,0,0,0.28)]'
+                : 'border-[#C89B54]/22 bg-gradient-to-b from-white/[0.025] to-black/12 shadow-[inset_0_1px_0_rgba(255,244,218,0.08),0_16px_40px_rgba(0,0,0,0.34)]'
+            }`}
           >
             <ImpactDustLayer motes={spreadDustMotes} reducedMotion={reducedMotion} />
             {(() => {
@@ -4361,6 +4535,7 @@ export const CardTable: React.FC<CardTableProps> = ({
                                 }
                                 onToggleMark={() => handleToggleMark(item.card.id)}
                                 onFlip={() => handleFlipCard(item.card.id)}
+                                onContextMenu={(e) => handleDrawnCardContextMenu(e, item)}
                                 onSelect={() => {
                                   if (selectedCardId !== item.card.id) {
                                     soundEngine.playCardSlide(0, 0.56);
@@ -4387,13 +4562,19 @@ export const CardTable: React.FC<CardTableProps> = ({
           <div
             data-testid="drawn-cards-spread"
             data-layout="grid"
+            data-surface-tone={isLightSurface ? 'light' : 'dark'}
             style={{ backgroundColor: themeConfig.spreadBg }}
+            onContextMenu={handleFeltContextMenu}
             onClick={(e) => {
               if (e.target === e.currentTarget && markedIds.size === 0) {
                 setSelectedCardId(null);
               }
             }}
-            className="relative flex flex-wrap items-start justify-center sm:justify-start gap-x-4 gap-y-6 rounded-2xl border border-[#C89B54]/20 bg-gradient-to-b from-white/[0.025] to-black/12 px-4 pt-6 pb-4 sm:px-5 sm:pt-7 sm:pb-5 shadow-[inset_0_1px_0_rgba(255,244,218,0.08),0_16px_40px_rgba(0,0,0,0.34)] backdrop-blur-md"
+            className={`relative flex flex-wrap items-start justify-center sm:justify-start gap-x-4 gap-y-6 rounded-2xl border px-4 pt-6 pb-4 sm:px-5 sm:pt-7 sm:pb-5 backdrop-blur-md ${
+              isLightSurface
+                ? 'border-[#3A2B1C]/26 shadow-[inset_0_4px_18px_rgba(32,24,14,0.16),0_12px_32px_rgba(0,0,0,0.28)]'
+                : 'border-[#C89B54]/20 bg-gradient-to-b from-white/[0.025] to-black/12 shadow-[inset_0_1px_0_rgba(255,244,218,0.08),0_16px_40px_rgba(0,0,0,0.34)]'
+            }`}
           >
             <ImpactDustLayer motes={spreadDustMotes} reducedMotion={reducedMotion} />
             {drawn.map((item) => (
@@ -4413,6 +4594,7 @@ export const CardTable: React.FC<CardTableProps> = ({
                 }
                 onToggleMark={() => handleToggleMark(item.card.id)}
                 onFlip={() => handleFlipCard(item.card.id)}
+                onContextMenu={(e) => handleDrawnCardContextMenu(e, item)}
                 onSelect={() => {
                   if (selectedCardId !== item.card.id) {
                     soundEngine.playCardSlide(0, 0.56);

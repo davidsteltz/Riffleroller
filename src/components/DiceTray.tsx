@@ -25,6 +25,7 @@ import { DICE_MATERIAL_OPTIONS, DieVisual, type DiceMaterialPreset } from './Die
 import { ImpactDustLayer } from './ImpactDustLayer';
 import { RRMonogramMark } from './RRMonogramMark';
 import { TableFrame } from './TableFrame';
+import { useTableContextMenu } from './TableContextMenu';
 import { YachtLedger } from './YachtLedger';
 import {
   createImpactDustMotes,
@@ -293,6 +294,8 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
     yachtState.rollsUsed < 3 &&
     (yachtState.rollsUsed === 0 || yachtHeldCount < 5);
   const themeConfig = TABLE_THEMES[tableTheme];
+  const isLightSurface = themeConfig.isLightSurface;
+  const { openFeltContextMenu } = useTableContextMenu();
 
   useEffect(() => {
     saveDiceSession({
@@ -1318,16 +1321,39 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
       )}
 
       {/* Felt-Lined Dice Arena & Tactile Cup Shake Zone inside Walnut Table Rail */}
-      <TableFrame theme={tableTheme} ariaLabel="Interactive dice tray">
+      <TableFrame
+        theme={tableTheme}
+        ariaLabel="Interactive dice tray"
+        onFeltContextMenu={(e) =>
+          openFeltContextMenu(e, {
+            title: isYacht ? 'Yacht Dice Table' : 'Dice Tray',
+            subtitle: 'Parlor Felt',
+            showFeltSwatches: true,
+            actions: [
+              {
+                id: 'reset-view',
+                label: 'Reset View',
+                icon: 'reset',
+                onSelect: () =>
+                  document.getElementById('tabletop')?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
+              },
+            ],
+          })
+        }
+      >
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div>
-            <h1 className="font-display optical-align text-2xl sm:text-[1.65rem] font-semibold text-[#FAF7F0]">
+            <h1
+              className={`font-display optical-align text-2xl sm:text-[1.65rem] font-semibold ${
+                isLightSurface ? 'text-[#1E160E]' : 'text-[#FAF7F0]'
+              }`}
+            >
               {isYacht ? 'Yacht Dice Table' : 'Polyhedral Dice Tray'}
             </h1>
-            <p className="mt-0.5 text-xs text-[#DCE6E0]">
+            <p className={`mt-0.5 text-xs ${isLightSurface ? 'text-[#342719]' : 'text-[#DCE6E0]'}`}>
               {isYacht
                 ? 'Roll 5d6 up to three times per turn, hold favored dice (click or press 1–5), and ink an open box on the ledger.'
-                : 'Drag across the felt, hold Space, or shake controller sticks to rattle the dice cup; release to cast. Click any die to hold it.'}
+                : 'Drag across the table, hold Space, or shake controller sticks to rattle the dice cup; release to cast. Click any die to hold it.'}
             </p>
           </div>
 
@@ -1433,19 +1459,27 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
           onPointerUp={handleArenaPointerUp}
           onPointerCancel={handleArenaPointerCancel}
           style={{ backgroundColor: themeConfig.arenaInnerBg }}
-          className="relative h-[320px] sm:h-[372px] lg:h-[404px] w-full scroll-mt-4 cursor-grab active:cursor-grabbing select-none touch-pan-y lg:touch-none overflow-hidden rounded-xl border border-[#C89B54]/42 shadow-[inset_0_10px_34px_rgba(0,0,0,0.58),inset_0_0_0_1px_rgba(0,0,0,0.45)]"
+          className={`relative h-[320px] sm:h-[372px] lg:h-[404px] w-full scroll-mt-4 cursor-grab active:cursor-grabbing select-none touch-pan-y lg:touch-none overflow-hidden rounded-xl border ${
+            isLightSurface
+              ? 'border-[#3E2E1D]/34 shadow-[inset_0_6px_22px_rgba(32,24,14,0.18),inset_0_0_0_1px_rgba(44,34,20,0.12)]'
+              : 'border-[#C89B54]/42 shadow-[inset_0_10px_34px_rgba(0,0,0,0.58),inset_0_0_0_1px_rgba(0,0,0,0.45)]'
+          }`}
         >
           {/* Subtle Deck-Edition Felt Echo Wash */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 transition-[background] duration-500"
-            style={{ background: DECK_FELT_ECHO[activeDeckType].glow }}
-          />
+          {!isLightSurface && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 transition-[background] duration-500"
+              style={{ background: DECK_FELT_ECHO[activeDeckType].glow }}
+            />
+          )}
 
           {/* Hand-stitched Saddle Seam & Brass Corner Clasps inside the Rolling Box */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-[8px] rounded-[9px] border border-dashed border-[#D8B46C]/22"
+            className={`pointer-events-none absolute inset-[8px] rounded-[9px] border border-dashed ${
+              isLightSurface ? 'border-[#4A3824]/28' : 'border-[#D8B46C]/22'
+            }`}
           />
           <span aria-hidden="true" className="pointer-events-none absolute left-3 top-3 h-2 w-2 rounded-full border border-[#5B3D12] bg-[radial-gradient(circle_at_35%_30%,#F6E2A8,#B9893C_62%,#5C3D12)] shadow-[0_1px_2px_rgba(0,0,0,0.75)]" />
           <span aria-hidden="true" className="pointer-events-none absolute right-3 top-3 h-2 w-2 rounded-full border border-[#5B3D12] bg-[radial-gradient(circle_at_35%_30%,#F6E2A8,#B9893C_62%,#5C3D12)] shadow-[0_1px_2px_rgba(0,0,0,0.75)]" />

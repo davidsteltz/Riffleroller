@@ -75,7 +75,7 @@ describe('resumeTableModel', () => {
     assert.ok(trucoSnap);
     assert.equal(trucoSnap.primaryLabel, 'Resume Truco · Hand 3');
     assert.equal(trucoSnap.subMode, 'truco');
-    assert.equal(trucoSnap.feltLabel, 'Claret Baize');
+    assert.equal(trucoSnap.feltLabel, 'Oxblood Burgundy');
 
     const golfSnap = buildResumeTableSnapshot({
       lastRoom: 'golf',

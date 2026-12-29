@@ -345,22 +345,59 @@ test('riffleKinematics models independent hand curl, diamond interlock, seam bia
   assert.equal(bridgeEnd.bridgeSpineGlow, 0);
 });
 
-test('tableThemes exposes 6 material-balanced surfaces and authentic default deck pairings', async () => {
-  const { TABLE_THEME_LIST, DECK_DEFAULT_THEMES, isValidTableThemeId, resolveTableThemeForDeck } =
+test('tableThemes exposes 8 dark-to-light textured surfaces, light-surface flags, and authentic default deck pairings', async () => {
+  const { TABLE_THEME_LIST, TABLE_THEMES, DECK_DEFAULT_THEMES, isValidTableThemeId, resolveTableThemeForDeck } =
     await import('./tableThemes');
+  const { getSurfaceAudioTuning } = await import('./tactileEffects');
 
-  assert.equal(TABLE_THEME_LIST.length, 6);
+  assert.equal(TABLE_THEME_LIST.length, 8);
+  assert.deepEqual(
+    TABLE_THEME_LIST.map((t) => t.id),
+    ['smoked', 'midnight', 'claret', 'emerald', 'leather', 'cognac', 'ash', 'stone']
+  );
+  assert.deepEqual(
+    TABLE_THEME_LIST.map((t) => t.label),
+    [
+      'Smoked Velvet',
+      'Midnight Navy',
+      'Oxblood Burgundy',
+      'Deep Forest Baize',
+      'Espresso Mahogany',
+      'Burnished Saddle Leather',
+      'Pale Ash',
+      'Pentelic Stone',
+    ]
+  );
+
   const materialCounts = TABLE_THEME_LIST.reduce<Record<string, number>>((acc, t) => {
     acc[t.material] = (acc[t.material] ?? 0) + 1;
     return acc;
   }, {});
-  assert.deepEqual(materialCounts, { baize: 2, velvet: 2, leather: 2 });
+  assert.deepEqual(materialCounts, { velvet: 1, baize: 3, leather: 2, wood: 1, stone: 1 });
+
+  // Light-surface contrast flag is true strictly for Pale Ash and Pentelic Stone
+  assert.deepEqual(
+    TABLE_THEME_LIST.filter((t) => t.isLightSurface).map((t) => t.id),
+    ['ash', 'stone']
+  );
+  assert.equal(TABLE_THEMES.smoked.isLightSurface, false);
+  assert.equal(TABLE_THEMES.cognac.isLightSurface, false);
+  assert.equal(TABLE_THEMES.ash.isLightSurface, true);
+  assert.equal(TABLE_THEMES.stone.isLightSurface, true);
 
   assert.equal(isValidTableThemeId('claret'), true);
   assert.equal(isValidTableThemeId('smoked'), true);
   assert.equal(isValidTableThemeId('cognac'), true);
+  assert.equal(isValidTableThemeId('ash'), true);
+  assert.equal(isValidTableThemeId('stone'), true);
   assert.equal(isValidTableThemeId('unknown'), false);
   assert.equal(isValidTableThemeId(42), false);
+
+  // Acoustic tuning supports wood and stone materials cleanly
+  const woodTuning = getSurfaceAudioTuning('wood');
+  const stoneTuning = getSurfaceAudioTuning('stone');
+  assert.ok(stoneTuning.cardCutoffMult > woodTuning.cardCutoffMult);
+  assert.ok(stoneTuning.feltWarmthMult < woodTuning.feltWarmthMult);
 
   assert.deepEqual(DECK_DEFAULT_THEMES, {
     standard: 'emerald',
@@ -394,11 +431,12 @@ test('tableThemes exposes 6 material-balanced surfaces and authentic default dec
   assert.equal(resolveTableThemeForDeck('spanish', 'cognac', true), 'leather');
   assert.equal(resolveTableThemeForDeck('euchre', 'emerald', true), 'claret');
   assert.equal(resolveTableThemeForDeck('tarot', 'smoked', true), 'midnight');
-  assert.equal(resolveTableThemeForDeck('standard', 'claret', true), 'emerald');
+  assert.equal(resolveTableThemeForDeck('standard', 'ash', true), 'emerald');
 
-  // Auto-pairing off: respects manual theme across all decks
+  // Auto-pairing off: respects manual theme across all decks (including Pale Ash & Pentelic Stone)
   assert.equal(resolveTableThemeForDeck('spanish', 'cognac', false), 'cognac');
-  assert.equal(resolveTableThemeForDeck('euchre', 'smoked', false), 'smoked');
+  assert.equal(resolveTableThemeForDeck('euchre', 'ash', false), 'ash');
+  assert.equal(resolveTableThemeForDeck('standard', 'stone', false), 'stone');
 });
 
 test('navHeadroom hides sticky header on scroll down, reveals on scroll up, and filters jitter', async () => {

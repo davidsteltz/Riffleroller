@@ -29,6 +29,7 @@ interface TarotSpreadCanvasProps {
   activeTemplateId: string | null;
   deckRemaining: number;
   spreadBg: string;
+  isLightSurface?: boolean;
   onChangeLabel: (index: number, value: string) => void;
   onResetLabels: () => void;
   onSaveTemplate: (name: string) => void;
@@ -130,6 +131,7 @@ export const TarotSpreadCanvas: React.FC<TarotSpreadCanvasProps> = ({
   activeTemplateId,
   deckRemaining,
   spreadBg,
+  isLightSurface = false,
   onChangeLabel,
   onResetLabels,
   onSaveTemplate,
@@ -220,9 +222,9 @@ export const TarotSpreadCanvas: React.FC<TarotSpreadCanvasProps> = ({
     return (
       <span
         style={{ maxWidth: `${resolvedMaxW}px` }}
-        className={`block truncate text-center font-mono uppercase tracking-[0.14em] text-[#D8BE87] ${
-          compact ? 'text-[9.5px]' : 'text-[10.5px]'
-        }`}
+        className={`block truncate text-center font-mono uppercase tracking-[0.14em] ${
+          isLightSurface ? 'text-[#3A2B1D]' : 'text-[#D8BE87]'
+        } ${compact ? 'text-[9.5px]' : 'text-[10.5px]'}`}
         title={`${slot.roman}. ${value}`}
       >
         <span className="opacity-65 mr-1">{slot.roman}</span>
@@ -240,7 +242,11 @@ export const TarotSpreadCanvas: React.FC<TarotSpreadCanvasProps> = ({
     return (
       <div
         style={dimensions ? { width: `${dimensions.width}px`, height: `${dimensions.height}px` } : undefined}
-        className={`flex flex-col items-center justify-center rounded-[12px] border border-dashed border-[#C89B54]/30 bg-[#0A0D16]/44 backdrop-blur-xs px-2 text-center ${
+        className={`flex flex-col items-center justify-center rounded-[12px] border border-dashed backdrop-blur-xs px-2 text-center ${
+          isLightSurface
+            ? 'border-[#3A2B1D]/30 bg-[#3A2B1D]/[0.07]'
+            : 'border-[#C89B54]/30 bg-[#0A0D16]/44'
+        } ${
           dimensions
             ? ''
             : compact
@@ -252,13 +258,17 @@ export const TarotSpreadCanvas: React.FC<TarotSpreadCanvasProps> = ({
                 : 'h-[203px] w-[144px] sm:h-[248px] sm:w-[176px] lg:h-[302px] lg:w-[214px] xl:h-[327px] xl:w-[232px]'
         }`}
       >
-        <span className={`font-display text-[#D8BE87]/75 ${compact ? 'text-base' : 'text-lg'}`}>
+        <span
+          className={`font-display ${
+            isLightSurface ? 'text-[#2C2014]/85' : 'text-[#D8BE87]/75'
+          } ${compact ? 'text-base' : 'text-lg'}`}
+        >
           {slot.roman}
         </span>
         <span
-          className={`mt-1 leading-tight text-[#DCE6E0]/85 ${
-            compact ? 'text-[9.5px] line-clamp-2' : 'text-[11px] line-clamp-2'
-          }`}
+          className={`mt-1 leading-tight ${
+            isLightSurface ? 'text-[#3A2C1E]/85' : 'text-[#DCE6E0]/85'
+          } ${compact ? 'text-[9.5px] line-clamp-2' : 'text-[11px] line-clamp-2'}`}
         >
           {labelText}
         </span>
@@ -334,25 +344,47 @@ export const TarotSpreadCanvas: React.FC<TarotSpreadCanvasProps> = ({
   };
 
   return (
-    <div
-      data-testid="drawn-cards-spread"
-      data-layout={spreadId}
-      style={{ backgroundColor: spreadBg }}
-      className="rounded-2xl border border-[#C89B54]/26 bg-gradient-to-b from-white/[0.03] to-black/15 p-3.5 sm:p-5 space-y-4 shadow-[inset_0_1px_0_rgba(255,244,218,0.09),0_18px_44px_rgba(0,0,0,0.40)] backdrop-blur-md"
-    >
-      {/* Pattern Header & Label Controls */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[#FAF7F0]/10 pb-3">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-baseline gap-2">
-            <h3 className="font-display text-base font-semibold text-[#FAF7F0]">
-              {def.name}
-            </h3>
-            <span className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#D8BE87] tabular-nums">
-              {def.cardCount} positions
-            </span>
+      <div
+        data-testid="drawn-cards-spread"
+        data-layout={spreadId}
+        style={{ backgroundColor: spreadBg }}
+        className={`rounded-2xl border p-3.5 sm:p-5 space-y-4 backdrop-blur-md ${
+          isLightSurface
+            ? 'border-[#3A2B1D]/22 shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_14px_34px_rgba(32,22,12,0.16)]'
+            : 'border-[#C89B54]/26 bg-gradient-to-b from-white/[0.03] to-black/15 shadow-[inset_0_1px_0_rgba(255,244,218,0.09),0_18px_44px_rgba(0,0,0,0.40)]'
+        }`}
+      >
+        {/* Pattern Header & Label Controls */}
+        <div
+          className={`flex flex-wrap items-center justify-between gap-2.5 border-b pb-3 ${
+            isLightSurface ? 'border-[#2E2216]/16' : 'border-[#FAF7F0]/10'
+          }`}
+        >
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-baseline gap-2">
+              <h3
+                className={`font-display text-base font-semibold ${
+                  isLightSurface ? 'text-[#221910]' : 'text-[#FAF7F0]'
+                }`}
+              >
+                {def.name}
+              </h3>
+              <span
+                className={`font-mono text-[10.5px] uppercase tracking-[0.14em] tabular-nums ${
+                  isLightSurface ? 'text-[#5A4228]' : 'text-[#D8BE87]'
+                }`}
+              >
+                {def.cardCount} positions
+              </span>
+            </div>
+            <p
+              className={`mt-0.5 text-[11.5px] ${
+                isLightSurface ? 'text-[#443527]' : 'text-[#C6C0B4]'
+              }`}
+            >
+              {def.description}
+            </p>
           </div>
-          <p className="mt-0.5 text-[11.5px] text-[#C6C0B4]">{def.description}</p>
-        </div>
 
         <div className="flex flex-wrap items-center gap-2">
           {missingCount > 0 && (
