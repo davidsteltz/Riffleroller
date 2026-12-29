@@ -15,6 +15,7 @@ import {
   CornerUpLeft,
   Eye,
   Layers,
+  Palette,
   Play,
   RefreshCw,
   RotateCcw,
@@ -29,6 +30,7 @@ import {
 } from '../engine/tableThemes';
 import {
   NATIVE_CONTEXT_MENU_SELECTOR,
+  buildEffectiveContextMenuActions,
   computeClampedContextMenuPosition,
   shouldAllowNativeContextMenu,
   type ContextMenuActionItem,
@@ -107,6 +109,8 @@ const MenuActionIcon: React.FC<{ icon?: ContextMenuIconId }> = ({ icon }) => {
       return <BookOpen className={cls} aria-hidden="true" />;
     case 'reset':
       return <RefreshCw className={cls} aria-hidden="true" />;
+    case 'palette':
+      return <Palette className={cls} aria-hidden="true" />;
     default:
       return <Sparkles className={cls} aria-hidden="true" />;
   }
@@ -115,14 +119,20 @@ const MenuActionIcon: React.FC<{ icon?: ContextMenuIconId }> = ({ icon }) => {
 interface FloatingTableContextMenuProps {
   menu: TableContextMenuPayload;
   tableTheme: TableThemeId;
+  recommendedTableTheme?: TableThemeId;
+  activeDeckLabel?: string;
   onSelectTableTheme: (theme: TableThemeId) => void;
+  onMatchDeckSurface?: () => void;
   onClose: () => void;
 }
 
 const FloatingTableContextMenu: React.FC<FloatingTableContextMenuProps> = ({
   menu,
   tableTheme,
+  recommendedTableTheme,
+  activeDeckLabel,
   onSelectTableTheme,
+  onMatchDeckSurface,
   onClose,
 }) => {
   const menuRef = useRef<HTMLDivElement | null>(null);
@@ -215,6 +225,21 @@ const FloatingTableContextMenu: React.FC<FloatingTableContextMenuProps> = ({
   }, [onClose]);
 
   const activeThemeMeta = TABLE_THEMES[hoveredThemeId ?? tableTheme] ?? TABLE_THEMES.emerald;
+  const recommendedThemeMeta = recommendedTableTheme ? TABLE_THEMES[recommendedTableTheme] : null;
+  const isSurfaceMatched = Boolean(recommendedTableTheme && tableTheme === recommendedTableTheme);
+
+  const effectiveActions = useMemo(
+    () =>
+      buildEffectiveContextMenuActions({
+        scope: menu.scope,
+        actions: menu.actions,
+        tableTheme,
+        recommendedTableTheme,
+        recommendedThemeShortName: recommendedThemeMeta?.shortName,
+        onMatchDeckSurface,
+      }),
+    [menu.scope, menu.actions, tableTheme, recommendedTableTheme, recommendedThemeMeta?.shortName, onMatchDeckSurface]
+  );
 
   const content = (
     <div
@@ -253,54 +278,110 @@ const FloatingTableContextMenu: React.FC<FloatingTableContextMenuProps> = ({
       {/* Optional Compact Inline Table Surface Swatch Row (8 optically ordered dark → light) */}
       {menu.showFeltSwatches && (
         <div className="border-b border-[#C89B54]/20 px-3 py-2.5">
-          <div className="mb-2 flex items-baseline justify-between gap-2">
+          <div className="flex items-center justify-between gap-2">
             <span className="shrink-0 font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#CFA962]">
               Table Surface
             </span>
+            {recommendedTableTheme && (
+              isSurfaceMatched ? (
+                <span
+                  data-testid="context-match-deck-status"
+                  title={
+                    activeDeckLabel
+                      ? `Matched to ${activeDeckLabel} (${recommendedThemeMeta?.label ?? ''})`
+                      : 'Surface matches active deck default'
+                  }
+                  className="shrink-0 font-mono text-[9px] uppercase tracking-[0.12em] text-[#8A806F]"
+                >
+                  Matched
+                </span>
+              ) : (
+                onMatchDeckSurface && (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    data-testid="context-match-deck-btn"
+                    title={
+                      activeDeckLabel && recommendedThemeMeta
+                        ? `Reset surface to ${activeDeckLabel} default (${recommendedThemeMeta.label})`
+                        : 'Reset surface to active deck default'
+                    }
+                    onClick={() => {
+                      onMatchDeckSurface();
+                      onClose();
+                    }}
+                    className="shrink-0 rounded-sm px-1 -mr-1 font-mono text-[9.5px] uppercase tracking-[0.12em] text-[#E6C580] underline decoration-[#C89B54]/50 underline-offset-[3px] transition-colors hover:text-[#FAF5E8] hover:decoration-[#E6C580] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#E6C580]"
+                  >
+                    Match Deck
+                  </button>
+                )
+              )
+            )}
+          </div>
+          <div className="mt-0.5 mb-2 flex items-baseline justify-between gap-2">
             <span className="truncate font-display text-[11.5px] italic text-[#E8DEC8]">
               {activeThemeMeta.label}
+            </span>
+            <span className="shrink-0 font-mono text-[9px] uppercase tracking-[0.12em] text-[#9E9381]">
+              {hoveredThemeId && hoveredThemeId === recommendedTableTheme
+                ? 'Deck Match'
+                : activeThemeMeta.materialLabel}
             </span>
           </div>
           <div className="grid grid-cols-8 place-items-center gap-1" role="group" aria-label="Table surface">
             {TABLE_THEME_LIST.map((themeOption) => {
               const isSelected = themeOption.id === tableTheme;
+              const isRecommended = themeOption.id === recommendedTableTheme;
               return (
-                <button
-                  key={themeOption.id}
-                  type="button"
-                  role="menuitem"
-                  data-testid={`context-felt-swatch-${themeOption.id}`}
-                  aria-label={`Set table surface to ${themeOption.label}`}
-                  aria-pressed={isSelected}
-                  title={`${themeOption.label} (${themeOption.materialLabel})`}
-                  onMouseEnter={() => setHoveredThemeId(themeOption.id)}
-                  onMouseLeave={() => setHoveredThemeId(null)}
-                  onFocus={() => setHoveredThemeId(themeOption.id)}
-                  onBlur={() => setHoveredThemeId(null)}
-                  onClick={() => {
-                    onSelectTableTheme(themeOption.id);
-                    onClose();
-                  }}
-                  style={{ backgroundColor: themeOption.swatchHex }}
-                  className={`relative flex h-6 w-6 items-center justify-center rounded-full border transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6C580] focus-visible:ring-offset-1 focus-visible:ring-offset-[#120E0A] ${
-                    isSelected
-                      ? 'scale-110 border-[#F2D38B] ring-2 ring-[#C89B54]/70 shadow-[0_0_10px_rgba(200,155,84,0.45)]'
-                      : themeOption.isLightSurface
-                        ? 'border-[#2A1F14]/40 hover:scale-110 hover:border-[#E6C580]'
-                        : 'border-[#FAF5E8]/30 hover:scale-110 hover:border-[#E6C580]'
-                  }`}
-                >
-                  {isSelected && (
-                    <Check
-                      className={`h-3 w-3 ${
-                        themeOption.isLightSurface
-                          ? 'text-[#1E160E] drop-shadow-[0_1px_1px_rgba(255,255,255,0.45)]'
-                          : 'text-[#FAF5E8] drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)]'
-                      }`}
-                      aria-hidden="true"
-                    />
-                  )}
-                </button>
+                <div key={themeOption.id} className="flex flex-col items-center">
+                  <button
+                    type="button"
+                    role="menuitem"
+                    data-testid={`context-felt-swatch-${themeOption.id}`}
+                    aria-label={
+                      isRecommended
+                        ? `Set table surface to ${themeOption.label} (deck default)`
+                        : `Set table surface to ${themeOption.label}`
+                    }
+                    aria-pressed={isSelected}
+                    title={`${themeOption.label} (${themeOption.materialLabel})${isRecommended ? ' · Deck Match' : ''}`}
+                    onMouseEnter={() => setHoveredThemeId(themeOption.id)}
+                    onMouseLeave={() => setHoveredThemeId(null)}
+                    onFocus={() => setHoveredThemeId(themeOption.id)}
+                    onBlur={() => setHoveredThemeId(null)}
+                    onClick={() => {
+                      onSelectTableTheme(themeOption.id);
+                      onClose();
+                    }}
+                    style={{ backgroundColor: themeOption.swatchHex }}
+                    className={`relative flex h-6 w-6 items-center justify-center rounded-full border transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6C580] focus-visible:ring-offset-1 focus-visible:ring-offset-[#120E0A] ${
+                      isSelected
+                        ? 'scale-110 border-[#F2D38B] ring-2 ring-[#C89B54]/70 shadow-[0_0_10px_rgba(200,155,84,0.45)]'
+                        : themeOption.isLightSurface
+                          ? 'border-[#2A1F14]/40 hover:scale-110 hover:border-[#E6C580]'
+                          : 'border-[#FAF5E8]/30 hover:scale-110 hover:border-[#E6C580]'
+                    }`}
+                  >
+                    {isSelected && (
+                      <Check
+                        className={`h-3 w-3 ${
+                          themeOption.isLightSurface
+                            ? 'text-[#1E160E] drop-shadow-[0_1px_1px_rgba(255,255,255,0.45)]'
+                            : 'text-[#FAF5E8] drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)]'
+                        }`}
+                        aria-hidden="true"
+                      />
+                    )}
+                  </button>
+                  <span className="mt-1 flex h-1.5 items-center justify-center" aria-hidden="true">
+                    {isRecommended && (
+                      <span
+                        data-testid="context-swatch-recommended-dot"
+                        className="h-1 w-1 rounded-full bg-[#D8B268] shadow-[0_0_4px_rgba(216,178,104,0.7)]"
+                      />
+                    )}
+                  </span>
+                </div>
               );
             })}
           </div>
@@ -308,9 +389,9 @@ const FloatingTableContextMenu: React.FC<FloatingTableContextMenuProps> = ({
       )}
 
       {/* Action Rows */}
-      {menu.actions.length > 0 && (
+      {effectiveActions.length > 0 && (
         <div className="p-1.5">
-          {menu.actions.map((item: ContextMenuActionItem, idx: number) => (
+          {effectiveActions.map((item: ContextMenuActionItem, idx: number) => (
             <React.Fragment key={item.id}>
               {item.separatorBefore && idx > 0 && (
                 <div
@@ -353,13 +434,19 @@ const FloatingTableContextMenu: React.FC<FloatingTableContextMenuProps> = ({
 
 export interface TableContextMenuProviderProps {
   tableTheme: TableThemeId;
+  recommendedTableTheme?: TableThemeId;
+  activeDeckLabel?: string;
   onSelectTableTheme: (theme: TableThemeId) => void;
+  onMatchDeckSurface?: () => void;
   children: React.ReactNode;
 }
 
 export const TableContextMenuProvider: React.FC<TableContextMenuProviderProps> = ({
   tableTheme,
+  recommendedTableTheme,
+  activeDeckLabel,
   onSelectTableTheme,
+  onMatchDeckSurface,
   children,
 }) => {
   const [menu, setMenu] = useState<TableContextMenuPayload | null>(null);
@@ -442,7 +529,10 @@ export const TableContextMenuProvider: React.FC<TableContextMenuProviderProps> =
         <FloatingTableContextMenu
           menu={menu}
           tableTheme={tableTheme}
+          recommendedTableTheme={recommendedTableTheme}
+          activeDeckLabel={activeDeckLabel}
           onSelectTableTheme={onSelectTableTheme}
+          onMatchDeckSurface={onMatchDeckSurface}
           onClose={closeMenu}
         />
       )}

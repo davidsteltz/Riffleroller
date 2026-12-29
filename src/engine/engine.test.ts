@@ -346,11 +346,19 @@ test('riffleKinematics models independent hand curl, diamond interlock, seam bia
 });
 
 test('tableThemes exposes 8 dark-to-light textured surfaces, light-surface flags, and authentic default deck pairings', async () => {
-  const { TABLE_THEME_LIST, TABLE_THEMES, DECK_DEFAULT_THEMES, isValidTableThemeId, resolveTableThemeForDeck } =
-    await import('./tableThemes');
+  const {
+    TABLE_THEME_LIST,
+    TABLE_THEMES,
+    DECK_DEFAULT_THEMES,
+    GLOBAL_DEFAULT_TABLE_THEME,
+    isValidTableThemeId,
+    resolveTableThemeForDeck,
+  } = await import('./tableThemes');
+  const { DECK_DEFINITIONS, getDeckDefaultSurfaceId, isInDevelopmentDeck } = await import('./decks');
   const { getSurfaceAudioTuning } = await import('./tactileEffects');
 
   assert.equal(TABLE_THEME_LIST.length, 8);
+  assert.equal(GLOBAL_DEFAULT_TABLE_THEME, 'emerald');
   assert.deepEqual(
     TABLE_THEME_LIST.map((t) => t.id),
     ['smoked', 'midnight', 'claret', 'emerald', 'leather', 'cognac', 'ash', 'stone']
@@ -401,31 +409,49 @@ test('tableThemes exposes 8 dark-to-light textured surfaces, light-surface flags
 
   assert.deepEqual(DECK_DEFAULT_THEMES, {
     standard: 'emerald',
-    adirondack: 'smoked',
+    adirondack: 'emerald',
     'thousand-islands': 'midnight',
     tarija: 'claret',
     'la-tigra': 'emerald',
-    edo: 'smoked',
+    edo: 'emerald',
     venetia: 'claret',
     providence: 'midnight',
-    cimarron: 'cognac',
-    masorah: 'midnight',
-    mizan: 'midnight',
-    'observatory-52': 'cognac',
-    grimm: 'smoked',
+    cimarron: 'emerald',
+    masorah: 'emerald',
+    mizan: 'emerald',
+    'observatory-52': 'emerald',
+    grimm: 'emerald',
     wonderland: 'emerald',
-    encore: 'midnight',
+    encore: 'emerald',
     wilder: 'emerald',
-    'ben-day': 'smoked',
-    'quiet-hours': 'midnight',
+    'ben-day': 'emerald',
+    'quiet-hours': 'emerald',
     audubon: 'emerald',
-    amenhotep: 'cognac',
-    urnes: 'smoked',
+    amenhotep: 'emerald',
+    urnes: 'emerald',
     spanish: 'leather',
     tarot: 'midnight',
     thoth: 'smoked',
     euchre: 'claret',
   });
+
+  // Per-deck manifest defaultSurfaceId stays aligned with DECK_DEFAULT_THEMES & global parlor fallback
+  for (const deck of DECK_DEFINITIONS) {
+    if (deck.defaultSurfaceId) {
+      assert.equal(isValidTableThemeId(deck.defaultSurfaceId), true);
+    }
+    if (!isInDevelopmentDeck(deck.id) && deck.id !== 'standard') {
+      assert.ok(deck.defaultSurfaceId, `Live deck ${deck.id} should define a sensible defaultSurfaceId`);
+    }
+    assert.equal(getDeckDefaultSurfaceId(deck.id), DECK_DEFAULT_THEMES[deck.id]);
+  }
+  assert.equal(getDeckDefaultSurfaceId('adirondack'), 'emerald');
+  assert.equal(getDeckDefaultSurfaceId('providence'), 'midnight');
+  assert.equal(getDeckDefaultSurfaceId('tarot'), 'midnight');
+  assert.equal(getDeckDefaultSurfaceId('thousand-islands'), 'midnight');
+  assert.equal(getDeckDefaultSurfaceId('venetia'), 'claret');
+  assert.equal(getDeckDefaultSurfaceId('standard'), GLOBAL_DEFAULT_TABLE_THEME);
+  assert.equal(getDeckDefaultSurfaceId(null), GLOBAL_DEFAULT_TABLE_THEME);
 
   // Auto-pairing on: follows deck default
   assert.equal(resolveTableThemeForDeck('spanish', 'cognac', true), 'leather');
@@ -433,10 +459,11 @@ test('tableThemes exposes 8 dark-to-light textured surfaces, light-surface flags
   assert.equal(resolveTableThemeForDeck('tarot', 'smoked', true), 'midnight');
   assert.equal(resolveTableThemeForDeck('standard', 'ash', true), 'emerald');
 
-  // Auto-pairing off: respects manual theme across all decks (including Pale Ash & Pentelic Stone)
+  // Auto-pairing off (sticky default): switching decks never overwrites user's manual surface
   assert.equal(resolveTableThemeForDeck('spanish', 'cognac', false), 'cognac');
   assert.equal(resolveTableThemeForDeck('euchre', 'ash', false), 'ash');
   assert.equal(resolveTableThemeForDeck('standard', 'stone', false), 'stone');
+  assert.equal(resolveTableThemeForDeck('providence', 'ash', false), 'ash');
 });
 
 test('navHeadroom hides sticky header on scroll down, reveals on scroll up, and filters jitter', async () => {

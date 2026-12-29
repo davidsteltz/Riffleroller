@@ -1,3 +1,5 @@
+import type { TableThemeId } from './tableThemes';
+
 export const CONTEXT_MENU_VIEWPORT_MARGIN = 10;
 
 export type ContextMenuIconId =
@@ -10,7 +12,8 @@ export type ContextMenuIconId =
   | 'reset'
   | 'peek'
   | 'draw'
-  | 'discard';
+  | 'discard'
+  | 'palette';
 
 export interface ContextMenuActionItem {
   id: string;
@@ -53,6 +56,49 @@ export interface ClampedMenuPositionInput {
 export interface ClampedMenuPosition {
   left: number;
   top: number;
+}
+
+/**
+ * Appends a subtle "Match Table to Deck" item below a hairline divider on card menus
+ * ONLY when a recommended surface exists and differs from the active table surface.
+ */
+export function buildEffectiveContextMenuActions(params: {
+  scope: TableContextMenuPayload['scope'];
+  actions: ContextMenuActionItem[];
+  tableTheme: TableThemeId;
+  recommendedTableTheme?: TableThemeId;
+  recommendedThemeShortName?: string;
+  onMatchDeckSurface?: () => void;
+}): ContextMenuActionItem[] {
+  const {
+    scope,
+    actions,
+    tableTheme,
+    recommendedTableTheme,
+    recommendedThemeShortName,
+    onMatchDeckSurface,
+  } = params;
+
+  if (
+    scope !== 'card' ||
+    !recommendedTableTheme ||
+    tableTheme === recommendedTableTheme ||
+    !onMatchDeckSurface
+  ) {
+    return actions;
+  }
+
+  return [
+    ...actions,
+    {
+      id: 'match-table-to-deck',
+      label: 'Match Table to Deck',
+      hint: recommendedThemeShortName,
+      icon: 'palette',
+      separatorBefore: true,
+      onSelect: onMatchDeckSurface,
+    },
+  ];
 }
 
 /**

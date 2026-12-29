@@ -238,7 +238,7 @@ export const LooffCardPlate: React.FC<LooffCardPlateProps> = ({
         }}
       />
 
-      {/* Layer 2: Raster art core (intrinsic 2:3 aspect ratio on illustrated plates; N/A on pip ranks) */}
+      {/* Layer 2: Raster art core (intrinsic aspect-fitted plate; clips baked outer corner triangles to reveal Layer 1 cream stock) */}
       {plateSrc ? (
         <div
           data-layer="2"
@@ -251,7 +251,8 @@ export const LooffCardPlate: React.FC<LooffCardPlateProps> = ({
             src={plateSrc}
             alt={`Looff · Providence — ${card.name}`}
             referrerPolicy="no-referrer"
-            className="h-full w-full object-contain select-none pointer-events-none"
+            className="h-full w-auto max-h-full max-w-full object-contain select-none pointer-events-none"
+            style={{ clipPath: 'inset(0.5% round 6.2% / 4.4%)' }}
           />
         </div>
       ) : (

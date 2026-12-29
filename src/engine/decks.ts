@@ -1,3 +1,5 @@
+import type { TableThemeId } from './tableThemes';
+
 export type DeckType = 'standard' | 'adirondack' | 'thousand-islands' | 'tarija' | 'la-tigra' | 'mizan' | 'edo' | 'venetia' | 'providence' | 'cimarron' | 'masorah' | 'observatory-52' | 'grimm' | 'wonderland' | 'encore' | 'wilder' | 'ben-day' | 'quiet-hours' | 'audubon' | 'amenhotep' | 'urnes' | 'spanish' | 'tarot' | 'thoth' | 'euchre';
 
 export const IN_DEVELOPMENT_DECK_IDS: ReadonlySet<DeckType> = new Set<DeckType>([
@@ -241,6 +243,8 @@ export interface DeckDefinition {
   subtitle: string;
   backStyle: 'filigree' | 'adirondack' | 'thousand-islands' | 'tarija' | 'la-tigra' | 'mizan' | 'edo' | 'venetia' | 'providence' | 'cimarron' | 'masorah' | 'observatory-52' | 'grimm' | 'wonderland' | 'encore' | 'wilder' | 'ben-day' | 'quiet-hours' | 'audubon' | 'amenhotep' | 'urnes' | 'tarot' | 'thoth' | 'spanish' | 'euchre';
   supportsReversal: boolean;
+  /** Recommended Table Surface ID for this deck; falls back to global parlor default when omitted. */
+  defaultSurfaceId?: TableThemeId;
 }
 
 export const DECK_DEFINITIONS: DeckDefinition[] = [
@@ -274,6 +278,7 @@ export const DECK_DEFINITIONS: DeckDefinition[] = [
     subtitle: 'Victorian pen-and-ink wood engraving, topiary hedges & pocket-watch seal',
     backStyle: 'wonderland',
     supportsReversal: false,
+    defaultSurfaceId: 'emerald',
   },
   {
     id: 'edo',
@@ -335,6 +340,7 @@ export const DECK_DEFINITIONS: DeckDefinition[] = [
     subtitle: 'Freshwater river-atlas lithograph · Les Mille-Îles',
     backStyle: 'thousand-islands',
     supportsReversal: false,
+    defaultSurfaceId: 'midnight',
   },
   {
     id: 'encore',
@@ -442,6 +448,7 @@ export const DECK_DEFINITIONS: DeckDefinition[] = [
     subtitle: 'Oros, Copas, Espadas, Bastos',
     backStyle: 'spanish',
     supportsReversal: false,
+    defaultSurfaceId: 'leather',
   },
   {
     id: 'tarija',
@@ -457,6 +464,7 @@ export const DECK_DEFINITIONS: DeckDefinition[] = [
     subtitle: 'Bolivian Andes & Chapaco textile · Oros, Copas, Espadas, Bastos',
     backStyle: 'tarija',
     supportsReversal: false,
+    defaultSurfaceId: 'claret',
   },
   {
     id: 'la-tigra',
@@ -508,6 +516,7 @@ export const DECK_DEFINITIONS: DeckDefinition[] = [
     subtitle: 'Short trick-taking deck · 9 through A',
     backStyle: 'euchre',
     supportsReversal: false,
+    defaultSurfaceId: 'claret',
   },
   {
     id: 'adirondack',
@@ -523,6 +532,7 @@ export const DECK_DEFINITIONS: DeckDefinition[] = [
     subtitle: 'Charcoal linocut & brick-crimson · 9 through A',
     backStyle: 'adirondack',
     supportsReversal: false,
+    defaultSurfaceId: 'emerald',
   },
   {
     id: 'providence',
@@ -538,6 +548,7 @@ export const DECK_DEFINITIONS: DeckDefinition[] = [
     subtitle: 'Gilded Newport, broadsheet slate & wampum beadwork',
     backStyle: 'providence',
     supportsReversal: false,
+    defaultSurfaceId: 'midnight',
   },
 
   // --- Tarot 78 (House Edition first, then Signature Editions) ---
@@ -555,6 +566,7 @@ export const DECK_DEFINITIONS: DeckDefinition[] = [
     subtitle: 'Eclogues-inspired woodblock & warm rag-paper engraving',
     backStyle: 'tarot',
     supportsReversal: true,
+    defaultSurfaceId: 'midnight',
   },
   {
     id: 'thoth',
@@ -570,6 +582,7 @@ export const DECK_DEFINITIONS: DeckDefinition[] = [
     subtitle: 'Architectural meridian drafting, chased brass & weathered pigment',
     backStyle: 'thoth',
     supportsReversal: true,
+    defaultSurfaceId: 'smoked',
   },
   {
     id: 'venetia',
@@ -585,6 +598,7 @@ export const DECK_DEFINITIONS: DeckDefinition[] = [
     subtitle: '15th-century Venetian tarocchi · Gilded fresco & intaglio engraving',
     backStyle: 'venetia',
     supportsReversal: false,
+    defaultSurfaceId: 'claret',
   },
   {
     id: 'grimm',
@@ -1439,4 +1453,9 @@ export function createDeck(deckType: DeckType, jokerCount = 0): PlayingCard[] {
 
 export function getDeckDefinition(deckType: DeckType): DeckDefinition {
   return DECK_DEFINITIONS.find((d) => d.id === deckType) ?? DECK_DEFINITIONS[0];
+}
+
+export function getDeckDefaultSurfaceId(deckType?: DeckType | null): TableThemeId {
+  if (!deckType) return 'emerald';
+  return getDeckDefinition(deckType).defaultSurfaceId ?? 'emerald';
 }

@@ -351,6 +351,9 @@ interface ParlorMenuDrawerProps {
   onOpenAccount?: () => void;
   onOpenPrivacy?: () => void;
   onSelectTableTheme: (theme: TableThemeId) => void;
+  recommendedTableTheme?: TableThemeId;
+  activeDeckLabel?: string;
+  onMatchDeckSurface?: () => void;
   onToggleMatchDeckTheme: () => void;
   onOpenDeckBackSwitcher?: (tab?: 'decks' | 'backs') => void;
   onSelectCardBack?: (back: CardBackId) => void;
@@ -405,6 +408,9 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
   onOpenAccount,
   onOpenPrivacy,
   onSelectTableTheme,
+  recommendedTableTheme,
+  activeDeckLabel,
+  onMatchDeckSurface,
   onToggleMatchDeckTheme,
   onOpenDeckBackSwitcher,
   onToggleMatchDeckCardBack,
@@ -488,6 +494,8 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
 
   const drawerTheme = TABLE_THEMES[tableTheme];
   const activeSurfaceOption = TABLE_THEMES[hoveredSurfaceId ?? tableTheme] ?? drawerTheme;
+  const recommendedSurfaceOption = recommendedTableTheme ? TABLE_THEMES[recommendedTableTheme] : null;
+  const isSurfaceMatched = Boolean(recommendedTableTheme && tableTheme === recommendedTableTheme);
   const almanac = getCompactAlmanacParts(new Date());
 
   const handlePullPointerDown = (e: React.PointerEvent<HTMLElement>) => {
@@ -1150,17 +1158,55 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
                     {/* Switchable Table Surface Finish (8 optically ordered swatches in one balanced row) */}
                     <div className="space-y-2">
                       <div className="space-y-2 rounded-xl border border-[#C89B54]/22 bg-[#0D0A07]/48 px-3 py-2.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="shrink-0 font-mono text-[10px] uppercase tracking-[0.14em] text-[#CFA962]">
+                            Table Surface
+                          </span>
+                          {recommendedTableTheme && (
+                            isSurfaceMatched ? (
+                              <span
+                                data-testid="drawer-match-deck-status"
+                                title={
+                                  activeDeckLabel && recommendedSurfaceOption
+                                    ? `Matched to ${activeDeckLabel} (${recommendedSurfaceOption.label})`
+                                    : 'Surface matches active deck default'
+                                }
+                                className="shrink-0 font-mono text-[9.5px] uppercase tracking-[0.12em] text-[#8A806F]"
+                              >
+                                Matched
+                              </span>
+                            ) : (
+                              onMatchDeckSurface && (
+                                <button
+                                  type="button"
+                                  data-testid="drawer-match-deck-btn"
+                                  title={
+                                    activeDeckLabel && recommendedSurfaceOption
+                                      ? `Reset surface to ${activeDeckLabel} default (${recommendedSurfaceOption.label})`
+                                      : 'Reset surface to active deck default'
+                                  }
+                                  onClick={onMatchDeckSurface}
+                                  className="shrink-0 rounded-sm px-1 -mr-1 font-mono text-[10px] uppercase tracking-[0.12em] text-[#E6C580] underline decoration-[#C89B54]/50 underline-offset-[3px] transition-colors hover:text-[#FAF5E8] hover:decoration-[#E6C580] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54]"
+                                >
+                                  Match Deck
+                                </button>
+                              )
+                            )
+                          )}
+                        </div>
                         <div className="flex items-baseline justify-between gap-2">
-                        <span className="shrink-0 font-mono text-[10px] uppercase tracking-[0.14em] text-[#CFA962]">
-                          Table Surface
-                        </span>
-                        <span
-                          data-testid="drawer-table-surface-label"
-                          className="truncate font-display text-[12.5px] italic text-[#EDE3CE]"
-                        >
-                          {activeSurfaceOption.label}
-                        </span>
-                      </div>
+                          <span
+                            data-testid="drawer-table-surface-label"
+                            className="truncate font-display text-[12.5px] italic text-[#EDE3CE]"
+                          >
+                            {activeSurfaceOption.label}
+                          </span>
+                          <span className="shrink-0 font-mono text-[9.5px] uppercase tracking-[0.12em] text-[#9E9381]">
+                            {hoveredSurfaceId && hoveredSurfaceId === recommendedTableTheme
+                              ? 'Deck Match'
+                              : activeSurfaceOption.materialLabel}
+                          </span>
+                        </div>
                       <div
                         className="grid grid-cols-8 place-items-center gap-1.5"
                         role="radiogroup"
@@ -1168,39 +1214,49 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
                       >
                         {TABLE_THEME_LIST.map((option) => {
                           const active = option.id === tableTheme;
+                          const isRecommended = option.id === recommendedTableTheme;
                           return (
-                            <button
-                              key={option.id}
-                              type="button"
-                              role="radio"
-                              aria-checked={active}
-                              aria-label={option.label}
-                              title={`${option.label} (${option.materialLabel}) — ${option.subtitle}`}
-                              onMouseEnter={() => setHoveredSurfaceId(option.id)}
-                              onMouseLeave={() => setHoveredSurfaceId(null)}
-                              onFocus={() => setHoveredSurfaceId(option.id)}
-                              onBlur={() => setHoveredSurfaceId(null)}
-                              onClick={() => onSelectTableTheme(option.id)}
-                              style={{ backgroundColor: option.swatchHex }}
-                              className={`relative flex h-6 w-6 sm:h-7 sm:w-7 items-center justify-center rounded-full border transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6C580] focus-visible:ring-offset-1 focus-visible:ring-offset-[#120E0A] ${
-                                active
-                                  ? 'scale-110 border-[#F2D38B] ring-2 ring-[#C89B54]/75 shadow-[0_0_10px_rgba(200,155,84,0.45)]'
-                                  : option.isLightSurface
-                                    ? 'border-[#2A1F14]/40 hover:scale-110 hover:border-[#E6C580]'
-                                    : 'border-[#FAF5E8]/32 hover:scale-110 hover:border-[#E6C580]'
-                              }`}
-                            >
-                              {active && (
-                                <Check
-                                  className={`h-3 w-3 ${
-                                    option.isLightSurface
-                                      ? 'text-[#1E160E] drop-shadow-[0_1px_1px_rgba(255,255,255,0.45)]'
-                                      : 'text-[#FAF5E8] drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)]'
-                                  }`}
-                                  aria-hidden="true"
-                                />
-                              )}
-                            </button>
+                            <div key={option.id} className="flex flex-col items-center">
+                              <button
+                                type="button"
+                                role="radio"
+                                aria-checked={active}
+                                aria-label={isRecommended ? `${option.label} (deck default)` : option.label}
+                                title={`${option.label} (${option.materialLabel})${isRecommended ? ' · Deck Match' : ''} — ${option.subtitle}`}
+                                onMouseEnter={() => setHoveredSurfaceId(option.id)}
+                                onMouseLeave={() => setHoveredSurfaceId(null)}
+                                onFocus={() => setHoveredSurfaceId(option.id)}
+                                onBlur={() => setHoveredSurfaceId(null)}
+                                onClick={() => onSelectTableTheme(option.id)}
+                                style={{ backgroundColor: option.swatchHex }}
+                                className={`relative flex h-6 w-6 sm:h-7 sm:w-7 items-center justify-center rounded-full border transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6C580] focus-visible:ring-offset-1 focus-visible:ring-offset-[#120E0A] ${
+                                  active
+                                    ? 'scale-110 border-[#F2D38B] ring-2 ring-[#C89B54]/75 shadow-[0_0_10px_rgba(200,155,84,0.45)]'
+                                    : option.isLightSurface
+                                      ? 'border-[#2A1F14]/40 hover:scale-110 hover:border-[#E6C580]'
+                                      : 'border-[#FAF5E8]/32 hover:scale-110 hover:border-[#E6C580]'
+                                }`}
+                              >
+                                {active && (
+                                  <Check
+                                    className={`h-3 w-3 ${
+                                      option.isLightSurface
+                                        ? 'text-[#1E160E] drop-shadow-[0_1px_1px_rgba(255,255,255,0.45)]'
+                                        : 'text-[#FAF5E8] drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)]'
+                                    }`}
+                                    aria-hidden="true"
+                                  />
+                                )}
+                              </button>
+                              <span className="mt-1 flex h-1.5 items-center justify-center" aria-hidden="true">
+                                {isRecommended && (
+                                  <span
+                                    data-testid="drawer-swatch-recommended-dot"
+                                    className="h-1 w-1 rounded-full bg-[#D8B268] shadow-[0_0_4px_rgba(216,178,104,0.7)]"
+                                  />
+                                )}
+                              </span>
+                            </div>
                           );
                         })}
                       </div>

@@ -2,8 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   CONTEXT_MENU_VIEWPORT_MARGIN,
+  buildEffectiveContextMenuActions,
   computeClampedContextMenuPosition,
   shouldAllowNativeContextMenu,
+  type ContextMenuActionItem,
 } from './tableContextMenu';
 
 test('computeClampedContextMenuPosition keeps standard interior clicks at pointer', () => {
@@ -70,4 +72,55 @@ test('shouldAllowNativeContextMenu preserves native menu on Shift+Right-Click, e
     }),
     false
   );
+});
+
+test('buildEffectiveContextMenuActions appends Match Table to Deck below hairline divider only when card menu surface mismatches deck default', () => {
+  let matchedCalls = 0;
+  const baseActions: ContextMenuActionItem[] = [
+    { id: 'inspect', label: 'Inspect Card', icon: 'inspect', onSelect: () => {} },
+    { id: 'flip', label: 'Flip Over', icon: 'flip', onSelect: () => {} },
+  ];
+
+  // Card scope with mismatched surface includes divider + Match Table to Deck at bottom
+  const mismatched = buildEffectiveContextMenuActions({
+    scope: 'card',
+    actions: baseActions,
+    tableTheme: 'ash',
+    recommendedTableTheme: 'midnight',
+    recommendedThemeShortName: 'Midnight',
+    onMatchDeckSurface: () => {
+      matchedCalls += 1;
+    },
+  });
+  assert.equal(mismatched.length, 3);
+  assert.equal(mismatched[0].id, 'inspect');
+  assert.equal(mismatched[1].id, 'flip');
+  assert.equal(mismatched[2].id, 'match-table-to-deck');
+  assert.equal(mismatched[2].label, 'Match Table to Deck');
+  assert.equal(mismatched[2].hint, 'Midnight');
+  assert.equal(mismatched[2].separatorBefore, true);
+  mismatched[2].onSelect();
+  assert.equal(matchedCalls, 1);
+
+  // Card scope already matched omits Match Table to Deck completely
+  const alreadyMatched = buildEffectiveContextMenuActions({
+    scope: 'card',
+    actions: baseActions,
+    tableTheme: 'midnight',
+    recommendedTableTheme: 'midnight',
+    recommendedThemeShortName: 'Midnight',
+    onMatchDeckSurface: () => {},
+  });
+  assert.equal(alreadyMatched.length, 2);
+
+  // Felt scope never appends card-menu Match Table to Deck (felt uses inline Match Deck link)
+  const feltScope = buildEffectiveContextMenuActions({
+    scope: 'felt',
+    actions: baseActions,
+    tableTheme: 'ash',
+    recommendedTableTheme: 'midnight',
+    recommendedThemeShortName: 'Midnight',
+    onMatchDeckSurface: () => {},
+  });
+  assert.equal(feltScope.length, 2);
 });

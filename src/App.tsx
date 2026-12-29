@@ -21,6 +21,7 @@ import { soundEngine } from './engine/soundEngine';
 import { hapticsEngine } from './engine/hapticsEngine';
 import { loadHistoryEntries, saveHistoryEntries } from './engine/sessionStorage';
 import {
+  getDeckDefaultSurfaceId,
   getDeckDefinition,
   isTarotDeck,
   resolvePublicDeckType,
@@ -259,7 +260,7 @@ const DEFAULT_PREFS: Preferences = {
   embossedBraille: false,
   tarotReversals: true,
   tableTheme: 'emerald',
-  matchDeckTheme: true,
+  matchDeckTheme: false,
   cardBack: 'standard',
   matchDeckCardBack: true,
   reducedMotion: false,
@@ -2042,6 +2043,14 @@ export default function App() {
   );
   const activeTheme = TABLE_THEMES[effectiveTableTheme];
   const activeDeckDef = getDeckDefinition(publicActiveDeckType);
+  const hasCardDeckContext =
+    mode === 'cards' || mode === 'golf' || mode === 'euchre' || mode === 'truco';
+  const recommendedSurfaceForTable = getDeckDefaultSurfaceId(effectiveDeckForTable);
+  const effectiveDeckLabel = getDeckDefinition(effectiveDeckForTable).label;
+  const handleMatchDeckSurface = useCallback(() => {
+    const targetSurface = getDeckDefaultSurfaceId(effectiveDeckForTable);
+    setPrefs((p) => ({ ...p, tableTheme: targetSurface, matchDeckTheme: false }));
+  }, [effectiveDeckForTable]);
   const activeModeSummary =
     mode === 'cards'
       ? `Card Table · ${activeDeckDef.fullLabel}`
@@ -2374,9 +2383,12 @@ export default function App() {
       {/* Main Tabletop Workspace — visited tables lazy-load once and stay mounted so switching views preserves state */}
       <TableContextMenuProvider
         tableTheme={effectiveTableTheme}
+        recommendedTableTheme={hasCardDeckContext ? recommendedSurfaceForTable : undefined}
+        activeDeckLabel={hasCardDeckContext ? effectiveDeckLabel : undefined}
         onSelectTableTheme={(theme) =>
           setPrefs((p) => ({ ...p, tableTheme: theme, matchDeckTheme: false }))
         }
+        onMatchDeckSurface={hasCardDeckContext ? handleMatchDeckSurface : undefined}
       >
       <main id="tabletop" tabIndex={-1} className="relative z-20 mx-auto max-w-[1560px] px-3 py-3 sm:px-6 sm:py-4 xl:px-8 focus:outline-none">
         {visitedTables.cards && (
@@ -2667,6 +2679,9 @@ export default function App() {
         onSelectTableTheme={(theme) =>
           setPrefs((p) => ({ ...p, tableTheme: theme, matchDeckTheme: false }))
         }
+        recommendedTableTheme={hasCardDeckContext ? recommendedSurfaceForTable : undefined}
+        activeDeckLabel={hasCardDeckContext ? effectiveDeckLabel : undefined}
+        onMatchDeckSurface={hasCardDeckContext ? handleMatchDeckSurface : undefined}
         onToggleMatchDeckTheme={() =>
           setPrefs((p) => ({
             ...p,

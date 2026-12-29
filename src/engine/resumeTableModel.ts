@@ -108,7 +108,7 @@ export function sanitizeSavedResumeMeta(raw: unknown): SavedResumeMeta | null {
   if (!isValidResumableMode(rec.mode)) return null;
 
   const tableTheme: TableThemeId = isValidTableThemeId(rec.tableTheme) ? rec.tableTheme : 'emerald';
-  const matchDeckTheme = typeof rec.matchDeckTheme === 'boolean' ? rec.matchDeckTheme : true;
+  const matchDeckTheme = typeof rec.matchDeckTheme === 'boolean' ? rec.matchDeckTheme : false;
   const deckType: DeckType =
     typeof rec.deckType === 'string'
       ? resolvePublicDeckType(rec.deckType as DeckType)

@@ -48,7 +48,7 @@ export interface SyncedParlorPreferences {
 
 export const DEFAULT_SYNCED_PREFERENCES: SyncedParlorPreferences = {
   tableTheme: 'emerald',
-  matchDeckTheme: true,
+  matchDeckTheme: false,
   cardBack: 'standard',
   matchDeckCardBack: true,
   soundEnabled: DEFAULT_TRAVEL_SOUND_ENABLED,
