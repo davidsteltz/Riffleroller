@@ -348,7 +348,7 @@ export const RULES_FOLIO_REGISTRY: Record<RulesFolioGameId, RulesFolioGameDefini
         turnFlow: [
           'Choose a deck edition and shuffle via Riffle, Overhand, Wash, or Cut — toggle Reversals before dealing if desired.',
           'Pick a spread template (Single Draw, Three-Card, Five-Card Cross, or Celtic Cross) or draw freely onto the felt.',
-          'Click any card to flip it face up or right-click to Inspect in Loupe View with upright & reversed keywords.',
+          'Click any card to flip it face up or right-click to open the Card Inspector with pan-and-zoom plus upright & reversed keywords.',
           'Switch to Examine mode at any time to browse all 78 plates in canonical Arcana order.',
         ],
         winConditionLabel: 'Reading Focus',
@@ -414,7 +414,7 @@ export const RULES_FOLIO_REGISTRY: Record<RulesFolioGameId, RulesFolioGameDefini
             items: [
               'Right-click empty felt (or open Table settings) to choose among 8 tabletop surfaces from Smoked Velvet to Pentelic Stone.',
               'Hold Shift + Right-Click anywhere if you want the native browser menu over the felt.',
-              'Use Examine mode + Loupe View to zoom and pan across illustrated court plates and engraved card backs.',
+              'Use Examine mode + Inspect Plate to zoom up to 500% and pan across illustrated court plates and engraved card backs.',
             ],
           },
         ],
@@ -447,7 +447,7 @@ export const RULES_FOLIO_REGISTRY: Record<RulesFolioGameId, RulesFolioGameDefini
         turnFlow: [
           'Riffle, cut, or fan the Baraja 48 pack to read suits instantly from corner indices or top-edge la pinta breaks.',
           'Deal cards freely to the felt for Brisca, Escoba, Mus, or solo solitaire layouts.',
-          'Right-click any card to Inspect in Loupe View, flip face up/down, or return it to the pack.',
+          'Right-click any card to Inspect (with pan-and-zoom), flip face up/down, or return it to the pack.',
           'Switch to Argentine Truco from the top Menu for a full scored 40-card match.',
         ],
         winConditionLabel: 'Traditional Cue',
@@ -490,7 +490,7 @@ export const RULES_FOLIO_REGISTRY: Record<RulesFolioGameId, RulesFolioGameDefini
         turnFlowTitle: 'Table Flow',
         turnFlow: [
           'Shuffle, cut, or deal practice 5-card Euchre hands and a 4-card kitty onto the felt.',
-          'Right-click any card to Inspect court plates in Loupe View, flip, or return to the stack.',
+          'Right-click any card to Inspect court plates up close, flip, or return to the stack.',
           'Switch to Examine mode to compare all 24 faces side by side.',
           'Launch Parlor Euchre from the top Menu to play a full scored 4-player match to 10 points.',
         ],

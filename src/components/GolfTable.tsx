@@ -199,7 +199,9 @@ export const GolfTable: React.FC<GolfTableProps> = ({
   const [rulesFolioOpen, setRulesFolioOpen] = useState(false);
   const [ledgerOpen, setLedgerOpen] = useState(false);
   const [inspectCard, setInspectCard] = useState<PlayingCard | null>(null);
-  const quickLoupe = useQuickInspectLoupe();
+  const quickLoupe = useQuickInspectLoupe({
+    onPinnedInspect: (card) => setInspectCard(card),
+  });
   const [mobileOpponentsExpanded, setMobileOpponentsExpanded] = useState(false);
   const [armedSlotIdx, setArmedSlotIdx] = useState<number | null>(null);
   const [focusCursor, setFocusCursor] = useState<FocusTarget>(0);
@@ -1087,18 +1089,8 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                               id: 'inspect',
                               label: 'Inspect Card',
                               icon: 'inspect',
-                              hint: 'Loupe',
+                              hint: 'Inspector',
                               onSelect: () => setInspectCard(presentedOppCard),
-                            },
-                            {
-                              id: 'peek',
-                              label: 'Quick Peek',
-                              icon: 'peek',
-                              onSelect: () =>
-                                quickLoupe.openPinned(presentedOppCard, {
-                                  contextNote: oppNote,
-                                  sourceId: `golf-opp-${opp.id}-${slotIdx}`,
-                                }),
                             },
                           ],
                         });
@@ -1789,7 +1781,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                                   id: 'inspect',
                                   label: 'Inspect Card',
                                   icon: 'inspect',
-                                  hint: 'Loupe',
+                                  hint: 'Inspector',
                                   onSelect: () => setInspectCard(presentedDiscard),
                                 },
                                 {
@@ -1802,16 +1794,6 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                                     quickLoupe.dismissLoupe('card_action');
                                     void runAction('take_discard');
                                   },
-                                },
-                                {
-                                  id: 'peek',
-                                  label: 'Quick Peek',
-                                  icon: 'peek',
-                                  onSelect: () =>
-                                    quickLoupe.openPinned(presentedDiscard, {
-                                      contextNote: discardNote,
-                                      sourceId: `golf-discard-${topDiscard.id}`,
-                                    }),
                                 },
                               ],
                             });
@@ -1886,9 +1868,9 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                                   sourceId: `golf-discard-${topDiscard.id}`,
                                 });
                               }}
-                              aria-label={`Inspect ${topDiscard.name} in loupe`}
+                              aria-label={`Inspect ${topDiscard.name}`}
                               className="absolute top-1.5 right-1.5 z-30 flex h-6 w-6 items-center justify-center rounded-full border border-[#D4AB60]/85 bg-[#0B0B0D]/90 text-[#F6E2AE] opacity-0 transition-opacity hover:scale-110 group-hover:opacity-100 focus-visible:opacity-100 shadow-md cursor-pointer"
-                              title="Quick-Inspect Loupe"
+                              title="Inspect Card"
                             >
                               <Search className="h-3 w-3" aria-hidden="true" />
                             </button>
@@ -1933,18 +1915,8 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                                   id: 'inspect',
                                   label: 'Inspect Card',
                                   icon: 'inspect',
-                                  hint: 'Loupe',
+                                  hint: 'Inspector',
                                   onSelect: () => setInspectCard(presentedDrawn),
-                                },
-                                {
-                                  id: 'peek',
-                                  label: 'Quick Peek',
-                                  icon: 'peek',
-                                  onSelect: () =>
-                                    quickLoupe.openPinned(presentedDrawn, {
-                                      contextNote: drawnNote,
-                                      sourceId: `golf-drawn-${gameState.drawnCard!.id}`,
-                                    }),
                                 },
                               ];
                               if (canDiscardDrawn) {
@@ -1997,9 +1969,9 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                                   sourceId: `golf-drawn-${gameState.drawnCard!.id}`,
                                 });
                               }}
-                              aria-label={`Inspect ${gameState.drawnCard.name} in loupe`}
+                              aria-label={`Inspect ${gameState.drawnCard.name}`}
                               className="absolute top-1 right-1 z-30 flex h-5 w-5 items-center justify-center rounded-full border border-[#D4AB60]/85 bg-[#0B0B0D]/90 text-[#F6E2AE] opacity-0 transition-opacity hover:scale-110 group-hover:opacity-100 focus-visible:opacity-100 shadow-md cursor-pointer"
-                              title="Quick-Inspect Loupe"
+                              title="Inspect Card"
                             >
                               <Search className="h-2.5 w-2.5" aria-hidden="true" />
                             </button>
@@ -2225,18 +2197,8 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                                       id: 'inspect',
                                       label: 'Inspect Card',
                                       icon: 'inspect' as const,
-                                      hint: 'Loupe',
+                                      hint: 'Inspector',
                                       onSelect: () => setInspectCard(presentedSlotCard),
-                                    });
-                                    actions.push({
-                                      id: 'peek',
-                                      label: 'Quick Peek',
-                                      icon: 'peek' as const,
-                                      onSelect: () =>
-                                        quickLoupe.openPinned(presentedSlotCard, {
-                                          contextNote: slotContextNote,
-                                          sourceId: `golf-slot-${slotIdx}`,
-                                        }),
                                     });
                                   }
                                   if (highlightSwap) {
@@ -2386,9 +2348,9 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                                         sourceId: `golf-slot-${slotIdx}`,
                                       });
                                     }}
-                                    aria-label={`Inspect ${slot.card.name} in loupe`}
+                                    aria-label={`Inspect ${slot.card.name}`}
                                     className="absolute top-1.5 right-1.5 z-30 flex h-6 w-6 items-center justify-center rounded-full border border-[#D4AB60]/85 bg-[#0B0B0D]/90 text-[#F6E2AE] opacity-0 transition-opacity hover:scale-110 group-hover:opacity-100 focus-visible:opacity-100 shadow-md cursor-pointer"
-                                    title="Quick-Inspect Loupe"
+                                    title="Inspect Card"
                                   >
                                     <Search className="h-3 w-3" aria-hidden="true" />
                                   </button>

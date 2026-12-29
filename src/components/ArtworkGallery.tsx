@@ -7,6 +7,7 @@ import {
   ChevronRight,
   Eye,
   Play,
+  RotateCcw,
   RotateCw,
   ScrollText,
   X,
@@ -25,6 +26,12 @@ import {
   formatGalleryHeroSubtitle,
   groupGalleryDeckRooms,
 } from '../engine/galleryNav';
+import {
+  buildGalleryDeckSequence,
+  buildTarotGalleryDeckSequence,
+  dedupeExhibitionItems,
+  resolveGalleryLightboxViewportClass,
+} from '../engine/galleryInspection';
 import {
   AdirondackSuitGlyph,
   CardBackArt,
@@ -73,6 +80,8 @@ import { COLLECTION_STATS } from '../engine/collectionStats';
 import type { ParlorUserIdentity } from '../engine/parlorAuth';
 import { lazyWithRetry } from '../engine/lazyWithRetry';
 import { ParlorLedgerSection } from './ParlorLedgerSection';
+import { LoupePanZoomStage } from './LoupePanZoomStage';
+import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 
 const BroadsidePressModal = lazyWithRetry(() =>
   import('./BroadsidePressModal').then((m) => ({ default: m.BroadsidePressModal }))
@@ -80,7 +89,9 @@ const BroadsidePressModal = lazyWithRetry(() =>
 
 import { getPlayTargetForDeck } from '../engine/deckSwitchModel';
 
-export const GalleryExamineContext = React.createContext<((deckType: DeckType) => void) | undefined>(undefined);
+export const GalleryInspectDeckContext = React.createContext<
+  ((deckType: DeckType, preferredLead?: ExhibitionItem) => void) | undefined
+>(undefined);
 export const GalleryPlayContext = React.createContext<((deckType: DeckType) => void) | undefined>(undefined);
 
 interface ArtworkGalleryProps {
@@ -89,7 +100,6 @@ interface ArtworkGalleryProps {
   onOpenPrivacy?: () => void;
   onChapbookChange?: (count: number) => void;
   onBackToTable: () => void;
-  onInspectDeck?: (deckType: DeckType) => void;
   onPlayDeck?: (deckType: DeckType) => void;
   onReturnToFoyer?: () => void;
   focusBroadsideSignal?: number;
@@ -1093,7 +1103,7 @@ const GalleryCardTile: React.FC<GalleryCardTileProps> = ({
   plateNumber,
   compact = false,
 }) => {
-  const onExamineDeck = useContext(GalleryExamineContext);
+  const onInspectDeckInGallery = useContext(GalleryInspectDeckContext);
   const onPlayDeck = useContext(GalleryPlayContext);
   const backTier = item.kind === 'back' ? CARD_BACKS[item.backId]?.tier : undefined;
   const inspectableDeckType =
@@ -1129,17 +1139,17 @@ const GalleryCardTile: React.FC<GalleryCardTileProps> = ({
             {subtitle}
           </span>
         )}
-        {(onExamineDeck || onPlayDeck) && inspectableDeckType && (
+        {(onInspectDeckInGallery || onPlayDeck) && inspectableDeckType && (
           <div className="mt-2 flex flex-wrap items-center justify-center gap-1.5">
-            {onExamineDeck && (
+            {onInspectDeckInGallery && (
               <button
                 type="button"
                 data-testid={`gallery-inspect-deck-${inspectableDeckType}`}
                 onClick={(e) => {
                   e.stopPropagation();
-                  onExamineDeck(inspectableDeckType);
+                  onInspectDeckInGallery(inspectableDeckType, item);
                 }}
-                aria-label={`Inspect ${getDeckDefinition(inspectableDeckType).ariaLabel} deck in Freestyle Examine`}
+                aria-label={`Inspect ${getDeckDefinition(inspectableDeckType).ariaLabel} plates in Gallery Inspector`}
                 className="inline-flex items-center gap-1 rounded border border-[#C89B54]/30 bg-[#C89B54]/10 px-2.5 py-0.5 font-mono text-[10px] tracking-wide text-[#E6C580] hover:bg-[#C89B54]/22 hover:text-[#FAF7F0] hover:border-[#C89B54]/55 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72]"
               >
                 <Eye className="h-3 w-3" aria-hidden="true" />
@@ -1253,7 +1263,8 @@ const SectionHeader: React.FC<{
   description: string;
   deckType?: DeckType;
 }> = ({ id, chapterNum, title, formatSubtitle, cycleTitle, meta, description, deckType }) => {
-  const onExamineDeck = useContext(GalleryExamineContext);
+  const onInspectDeckInGallery = useContext(GalleryInspectDeckContext);
+  const onPlayDeck = useContext(GalleryPlayContext);
   const deckDef = deckType ? getDeckDefinition(deckType) : null;
   const resolvedFormatSubtitle =
     formatSubtitle ?? (deckDef ? formatGalleryHeroSubtitle(deckDef) : undefined);
@@ -1284,17 +1295,34 @@ const SectionHeader: React.FC<{
           </p>
         </div>
 
-        {deckType && onExamineDeck && !isInDevelopmentDeck(deckType) && (
-          <div className="mt-3 lg:mt-0 shrink-0">
-            <button
-              type="button"
-              onClick={() => onExamineDeck(deckType)}
-              className="rr-btn-secondary min-h-[38px] px-3.5 py-1.5 text-xs inline-flex items-center gap-1.5"
-            >
-              <Eye className="h-3.5 w-3.5 text-[#E6C580]" aria-hidden="true" />
-              <span>Inspect in Folio View</span>
-              <span aria-hidden="true">→</span>
-            </button>
+        {deckType && !isInDevelopmentDeck(deckType) && (onInspectDeckInGallery || onPlayDeck) && (
+          <div className="mt-3 lg:mt-0 flex flex-wrap items-center gap-2 shrink-0">
+            {onInspectDeckInGallery && (
+              <button
+                type="button"
+                data-testid={`gallery-inspect-section-${deckType}`}
+                onClick={() => onInspectDeckInGallery(deckType)}
+                aria-label={`Inspect all ${getDeckDefinition(deckType).ariaLabel} plates in Gallery Inspector`}
+                className="rr-btn-secondary min-h-[38px] px-3.5 py-1.5 text-xs inline-flex items-center gap-1.5"
+              >
+                <Eye className="h-3.5 w-3.5 text-[#E6C580]" aria-hidden="true" />
+                <span>Inspect Deck</span>
+              </button>
+            )}
+            {onPlayDeck && (
+              <button
+                type="button"
+                data-testid={`gallery-play-section-${deckType}`}
+                onClick={() => onPlayDeck(deckType)}
+                aria-label={`Play ${getDeckDefinition(deckType).ariaLabel} at ${getPlayTargetForDeck(deckType).label}`}
+                title={`Jump to ${getPlayTargetForDeck(deckType).label} with this deck`}
+                className="rr-btn-secondary min-h-[38px] px-3.5 py-1.5 text-xs inline-flex items-center gap-1.5 !border-[#D4AB60]/45 !bg-[#C89B54]/14 !text-[#F6E2B0] hover:!bg-[#C89B54]/26 hover:!text-[#FAF7F0]"
+              >
+                <Play className="h-3 w-3 fill-current text-[#E6C580]" aria-hidden="true" />
+                <span>Play at Table</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            )}
           </div>
         )}
       </div>
@@ -1308,7 +1336,6 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
   onOpenPrivacy,
   onChapbookChange,
   onBackToTable,
-  onInspectDeck,
   onPlayDeck,
   onReturnToFoyer,
   focusBroadsideSignal = 0,
@@ -1334,6 +1361,8 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
   const [activeItem, setActiveItem] = useState<ExhibitionItem | null>(null);
   const [customSequence, setCustomSequence] = useState<ExhibitionItem[] | null>(null);
   const [lightboxFlipped, setLightboxFlipped] = useState(false);
+  const [lightboxRotated180, setLightboxRotated180] = useState(false);
+  const prefersReducedMotion = usePrefersReducedMotion();
   const progressBarRef = useRef<HTMLDivElement | null>(null);
   const dialogRef = useRef<HTMLDivElement | null>(null);
 
@@ -2682,139 +2711,126 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
     };
   }, []);
 
-  // Flat sequence for Lightbox Previous / Next stepping scoped to the active museum wing/room
+  // Full canonical plate sequences per deck (back -> highlights -> courts -> all pips -> jokers)
+  const deckSequences = useMemo<Partial<Record<DeckType, ExhibitionItem[]>>>(() => {
+    const jokersFor = (dt: DeckType) =>
+      archive.jokers.filter((j) => j.kind === 'card' && j.card.deckType === dt);
+
+    return {
+      standard: buildGalleryDeckSequence({
+        spotlight: archive.standardSpotlight,
+        courts: archive.frenchCourtsBySuit.flatMap((g) => g.items),
+        allCards: archive.allStandardBySuit.flatMap((g) => g.items),
+        jokers: jokersFor('standard'),
+      }),
+      adirondack: buildGalleryDeckSequence({
+        spotlight: archive.adirondackSpotlight,
+        courts: archive.adirondackCourtsBySuit.flatMap((g) => g.items),
+        allCards: archive.allAdirondackBySuit.flatMap((g) => g.items),
+        jokers: jokersFor('adirondack'),
+      }),
+      providence: buildGalleryDeckSequence({
+        spotlight: archive.providenceSpotlight,
+        courts: archive.providenceCourtsBySuit.flatMap((g) => g.items),
+        allCards: archive.allProvidenceBySuit.flatMap((g) => g.items),
+        jokers: jokersFor('providence'),
+      }),
+      'thousand-islands': buildGalleryDeckSequence({
+        spotlight: archive.thousandIslandsSpotlight,
+        courts: archive.thousandIslandsCourtsBySuit.flatMap((g) => g.items),
+        allCards: archive.allThousandIslandsBySuit.flatMap((g) => g.items),
+        jokers: jokersFor('thousand-islands'),
+      }),
+      cimarron: buildGalleryDeckSequence({
+        spotlight: archive.cimarronSpotlight,
+        courts: archive.cimarronCourtsBySuit.flatMap((g) => g.items),
+        allCards: archive.allCimarronBySuit.flatMap((g) => g.items),
+        jokers: jokersFor('cimarron'),
+      }),
+      tarija: buildGalleryDeckSequence({
+        spotlight: archive.tarijaSpotlight,
+        courts: archive.tarijaCourtsBySuit.flatMap((g) => g.items),
+        allCards: archive.allTarijaBySuit.flatMap((g) => g.items),
+        jokers: jokersFor('tarija'),
+      }),
+      'la-tigra': buildGalleryDeckSequence({
+        spotlight: archive.laTigraSpotlight,
+        courts: archive.laTigraCourtsBySuit.flatMap((g) => g.items),
+        allCards: archive.allLaTigraBySuit.flatMap((g) => g.items),
+        jokers: jokersFor('la-tigra'),
+      }),
+      wonderland: buildGalleryDeckSequence({
+        spotlight: archive.wonderlandSpotlight,
+        courts: archive.wonderlandCourtsBySuit.flatMap((g) => g.items),
+        allCards: archive.allWonderlandBySuit.flatMap((g) => g.items),
+        jokers: jokersFor('wonderland'),
+      }),
+      euchre: buildGalleryDeckSequence({
+        spotlight: archive.euchreSpotlight,
+        courts: archive.euchreCourtsBySuit.flatMap((g) => g.items),
+        allCards: archive.allEuchreBySuit.flatMap((g) => g.items),
+        jokers: jokersFor('euchre'),
+      }),
+      spanish: buildGalleryDeckSequence({
+        spotlight: archive.spanishSpotlight,
+        courts: archive.spanishCourtsBySuit.flatMap((g) => g.items),
+        allCards: archive.allSpanishBySuit.flatMap((g) => g.items),
+        jokers: jokersFor('spanish'),
+      }),
+      tarot: buildTarotGalleryDeckSequence({
+        back: archive.tarotBack,
+        majors: archive.majorArcana,
+        courts: archive.tarotCourtsBySuit.flatMap((g) => g.items),
+        aces: archive.tarotAces,
+        minors: archive.tarotMinorPipsBySuit.flatMap((g) => g.items),
+        jokers: jokersFor('tarot'),
+      }),
+      thoth: buildTarotGalleryDeckSequence({
+        back: archive.thothBack,
+        majors: archive.thothMajors,
+        courts: archive.thothCourtsBySuit.flatMap((g) => g.items),
+        aces: archive.thothAces,
+        minors: archive.thothMinorPipsBySuit.flatMap((g) => g.items),
+        jokers: jokersFor('thoth'),
+      }),
+      venetia: buildTarotGalleryDeckSequence({
+        back: archive.venetiaBack,
+        majors: archive.venetiaMajors,
+        courts: archive.venetiaCourtsBySuit.flatMap((g) => g.items),
+        aces: archive.venetiaAces,
+        minors: archive.venetiaMinorPipsBySuit.flatMap((g) => g.items),
+        jokers: jokersFor('venetia'),
+      }),
+    };
+  }, [archive]);
+
+  // Flat sequence for Inspector Previous / Next stepping across every plate in the active wing/deck
   const defaultSequence = useMemo<ExhibitionItem[]>(() => {
-    let raw: ExhibitionItem[];
     if (activeWing === 'backs') {
-      raw = [...archive.backs, ...archive.jokers];
-    } else if (activeWing === 'playing') {
-      if (activePlayingDeck === 'standard') {
-        raw = showAllStandard
-          ? archive.allStandardBySuit.flatMap((g) => g.items)
-          : [...archive.standardSpotlight, ...archive.frenchCourtsBySuit.flatMap((g) => g.items)];
-      } else if (activePlayingDeck === 'adirondack') {
-        raw = showAllAdirondack
-          ? archive.allAdirondackBySuit.flatMap((g) => g.items)
-          : [...archive.adirondackSpotlight, ...archive.adirondackCourtsBySuit.flatMap((g) => g.items)];
-      } else if (activePlayingDeck === 'providence') {
-        raw = showAllProvidence
-          ? archive.allProvidenceBySuit.flatMap((g) => g.items)
-          : [...archive.providenceSpotlight, ...archive.providenceCourtsBySuit.flatMap((g) => g.items)];
-      } else if (activePlayingDeck === 'thousand-islands') {
-        raw = showAllThousandIslands
-          ? archive.allThousandIslandsBySuit.flatMap((g) => g.items)
-          : [
-              ...archive.thousandIslandsSpotlight,
-              ...archive.thousandIslandsCourtsBySuit.flatMap((g) => g.items),
-            ];
-      } else if (activePlayingDeck === 'cimarron') {
-        raw = showAllCimarron
-          ? archive.allCimarronBySuit.flatMap((g) => g.items)
-          : [
-              ...archive.cimarronSpotlight,
-              ...archive.cimarronCourtsBySuit.flatMap((g) => g.items),
-            ];
-      } else if (activePlayingDeck === 'tarija') {
-        raw = showAllTarija
-          ? archive.allTarijaBySuit.flatMap((g) => g.items)
-          : [
-              ...archive.tarijaSpotlight,
-              ...archive.tarijaCourtsBySuit.flatMap((g) => g.items),
-            ];
-      } else if (activePlayingDeck === 'la-tigra') {
-        raw = showAllLaTigra
-          ? archive.allLaTigraBySuit.flatMap((g) => g.items)
-          : [
-              ...archive.laTigraSpotlight,
-              ...archive.laTigraCourtsBySuit.flatMap((g) => g.items),
-            ];
-      } else if (activePlayingDeck === 'wonderland') {
-        raw = showAllWonderland
-          ? archive.allWonderlandBySuit.flatMap((g) => g.items)
-          : [
-              ...archive.wonderlandSpotlight,
-              ...archive.wonderlandCourtsBySuit.flatMap((g) => g.items),
-            ];
-      } else if (activePlayingDeck === 'euchre') {
-        raw = showAllEuchre
-          ? archive.allEuchreBySuit.flatMap((g) => g.items)
-          : [...archive.euchreSpotlight, ...archive.euchreCourtsBySuit.flatMap((g) => g.items)];
-      } else {
-        raw = showAllSpanish
-          ? archive.allSpanishBySuit.flatMap((g) => g.items)
-          : [...archive.spanishSpotlight, ...archive.spanishCourtsBySuit.flatMap((g) => g.items)];
-      }
-    } else if (activeWing === 'tarot') {
-      if (activeTarotDeck === 'tarot') {
-        raw = [
-          archive.tarotBack,
-          ...archive.majorArcana,
-          ...archive.tarotCourtsBySuit.flatMap((g) => g.items),
-          ...(showAllTarotMinor
-            ? archive.tarotMinorPipsBySuit.flatMap((g) => g.items)
-            : archive.tarotAces),
-        ];
-      } else if (activeTarotDeck === 'thoth') {
-        raw = [
-          archive.thothBack,
-          ...archive.thothMajors,
-          ...archive.thothCourtsBySuit.flatMap((g) => g.items),
-          ...(showAllThothMinor
-            ? archive.thothMinorPipsBySuit.flatMap((g) => g.items)
-            : archive.thothAces),
-        ];
-      } else {
-        raw = [
-          archive.venetiaBack,
-          ...archive.venetiaMajors,
-          ...archive.venetiaCourtsBySuit.flatMap((g) => g.items),
-          ...(showAllVenetiaMinor
-            ? archive.venetiaMinorPipsBySuit.flatMap((g) => g.items)
-            : archive.venetiaAces),
-        ];
-      }
-    } else {
-      raw = [
-        ...archive.heroFan,
-        ...archive.backs,
-        ...archive.jokers,
-        ...archive.standardSpotlight,
-        ...archive.wonderlandSpotlight,
-        ...archive.thousandIslandsSpotlight,
-        ...archive.cimarronSpotlight,
-        ...archive.euchreSpotlight,
-        ...archive.providenceSpotlight,
-        ...archive.spanishSpotlight,
-        ...archive.majorArcana,
-        ...archive.thothMajors,
-        ...archive.venetiaMajors,
-      ];
+      return dedupeExhibitionItems([...archive.backs, ...archive.jokers]);
     }
-    const seen = new Set<string>();
-    return raw.filter((item) => {
-      if (seen.has(item.id)) return false;
-      seen.add(item.id);
-      return true;
-    });
-  }, [
-    activeWing,
-    activePlayingDeck,
-    activeTarotDeck,
-    archive,
-    showAllStandard,
-    showAllAdirondack,
-    showAllProvidence,
-    showAllThousandIslands,
-    showAllCimarron,
-    showAllTarija,
-    showAllLaTigra,
-    showAllWonderland,
-    showAllEuchre,
-    showAllSpanish,
-    showAllTarotMinor,
-    showAllThothMinor,
-    showAllVenetiaMinor,
-  ]);
+    if (activeWing === 'playing') {
+      return deckSequences[activePlayingDeck] ?? [];
+    }
+    if (activeWing === 'tarot') {
+      return deckSequences[activeTarotDeck] ?? [];
+    }
+    return dedupeExhibitionItems([
+      ...archive.heroFan,
+      ...archive.backs,
+      ...archive.jokers,
+      ...archive.standardSpotlight,
+      ...archive.wonderlandSpotlight,
+      ...archive.thousandIslandsSpotlight,
+      ...archive.cimarronSpotlight,
+      ...archive.euchreSpotlight,
+      ...archive.providenceSpotlight,
+      ...archive.spanishSpotlight,
+      ...archive.majorArcana,
+      ...archive.thothMajors,
+      ...archive.venetiaMajors,
+    ]);
+  }, [activeWing, activePlayingDeck, activeTarotDeck, archive, deckSequences]);
 
   const sequence = customSequence ?? defaultSequence;
 
@@ -2912,23 +2928,51 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
     [activePlayingDeck, activeTarotDeck, activeCurationRoom, scrollGalleryTop]
   );
 
+  const closeLightbox = useCallback(() => {
+    setActiveItem(null);
+    setLightboxFlipped(false);
+    setLightboxRotated180(false);
+    setExpandedTieId(null);
+  }, []);
+
   const openInspect = useCallback((item: ExhibitionItem, list?: ExhibitionItem[]) => {
     setLightboxFlipped(false);
+    setLightboxRotated180(false);
     setExpandedTieId(null);
     setCustomSequence(list ?? null);
     setActiveItem(item);
   }, []);
+
+  const openInspectDeckInGallery = useCallback(
+    (deckType: DeckType, preferredLead?: ExhibitionItem) => {
+      const baseSeq = deckSequences[deckType] ?? [];
+      const seq = preferredLead
+        ? dedupeExhibitionItems([preferredLead, ...baseSeq])
+        : baseSeq;
+      const leadItem = preferredLead ?? seq[0];
+      if (!leadItem) return;
+      openInspect(leadItem, seq.length > 0 ? seq : undefined);
+    },
+    [deckSequences, openInspect]
+  );
 
   const openInspectByCardId = useCallback(
     (cardId: string) => {
       const target = archive.itemsByCardId.get(cardId);
       if (!target) return;
       setLightboxFlipped(false);
+      setLightboxRotated180(false);
       setExpandedTieId(null);
-      setCustomSequence(null);
+      const targetDeckSeq =
+        target.kind === 'card' ? deckSequences[target.card.deckType] : undefined;
+      const inCurrentCustom = customSequence?.some((i) => i.id === target.id) ?? false;
+      const inDefault = defaultSequence.some((i) => i.id === target.id);
+      if (!inCurrentCustom) {
+        setCustomSequence(inDefault ? null : targetDeckSeq ?? null);
+      }
       setActiveItem(target);
     },
-    [archive.itemsByCardId]
+    [archive.itemsByCardId, customSequence, deckSequences, defaultSequence]
   );
 
   const stepLightbox = useCallback(
@@ -2937,6 +2981,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
       const baseIdx = activeIndex === -1 ? 0 : activeIndex;
       const nextIdx = (baseIdx + delta + sequence.length) % sequence.length;
       setLightboxFlipped(false);
+      setLightboxRotated180(false);
       setExpandedTieId(null);
       setActiveItem(sequence[nextIdx]);
     },
@@ -2975,7 +3020,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
     };
   }, [activeWing, activePlayingDeck, activeTarotDeck, activeCurationRoom]);
 
-  // Lightbox keyboard navigation & focus management
+  // Lightbox keyboard navigation & focus management (zoom +/-/0 shortcuts handled by LoupePanZoomStage)
   useEffect(() => {
     if (!activeItem) return;
     const prevOverflow = document.body.style.overflow;
@@ -2983,18 +3028,39 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
     dialogRef.current?.focus();
 
     const onKeyDown = (e: KeyboardEvent) => {
+      if (
+        e.target instanceof HTMLInputElement ||
+        e.target instanceof HTMLTextAreaElement ||
+        e.target instanceof HTMLSelectElement
+      ) {
+        return;
+      }
+
       if (e.key === 'Escape') {
         e.preventDefault();
-        setActiveItem(null);
+        closeLightbox();
       } else if (e.key === 'ArrowRight') {
         e.preventDefault();
         stepLightbox(1);
       } else if (e.key === 'ArrowLeft') {
         e.preventDefault();
         stepLightbox(-1);
-      } else if ((e.key === ' ' || e.key === 'f' || e.key === 'F') && activeItem.kind === 'card') {
+      } else if (
+        (e.key === ' ' || e.key === 'f' || e.key === 'F') &&
+        activeItem.kind === 'card' &&
+        !(e.target instanceof HTMLButtonElement)
+      ) {
         e.preventDefault();
         setLightboxFlipped((f) => !f);
+      } else if (
+        (e.key === 'r' || e.key === 'R') &&
+        !e.metaKey &&
+        !e.ctrlKey &&
+        !e.altKey &&
+        !(e.target instanceof HTMLButtonElement)
+      ) {
+        e.preventDefault();
+        setLightboxRotated180((r) => !r);
       }
     };
 
@@ -3003,7 +3069,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
       document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, [activeItem, stepLightbox]);
+  }, [activeItem, closeLightbox, stepLightbox]);
 
   const scrollToDailyBroadside = useCallback((instant = false) => {
     const performScroll = () => {
@@ -3050,7 +3116,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
       : null;
 
   return (
-    <GalleryExamineContext.Provider value={onInspectDeck}>
+    <GalleryInspectDeckContext.Provider value={openInspectDeckInGallery}>
     <GalleryPlayContext.Provider value={onPlayDeck}>
     <div
       data-testid="artwork-gallery"
@@ -3979,12 +4045,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                         <GalleryCardTile
                           key={`full-${item.id}`}
                           item={item}
-                          onInspect={(it) =>
-                            openInspect(
-                              it,
-                              archive.allStandardBySuit.flatMap((g) => g.items)
-                            )
-                          }
+                          onInspect={(it) => openInspect(it)}
                           title={item.kind === 'card' ? item.card.shortRank : ''}
                           subtitle={item.kind === 'card' ? item.card.name : ''}
                           inspectLabel={item.kind === 'card' ? `Inspect ${item.card.name} (full deck)` : undefined}
@@ -4109,12 +4170,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                         <GalleryCardTile
                           key={`full-${item.id}`}
                           item={item}
-                          onInspect={(it) =>
-                            openInspect(
-                              it,
-                              archive.allAdirondackBySuit.flatMap((g) => g.items)
-                            )
-                          }
+                          onInspect={(it) => openInspect(it)}
                           title={item.kind === 'card' ? item.card.shortRank : ''}
                           subtitle={item.kind === 'card' ? item.card.name : ''}
                           inspectLabel={item.kind === 'card' ? `Inspect ${item.card.name} (Adirondack full deck)` : undefined}
@@ -4245,12 +4301,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                         <GalleryCardTile
                           key={`full-${item.id}`}
                           item={item}
-                          onInspect={(it) =>
-                            openInspect(
-                              it,
-                              archive.allProvidenceBySuit.flatMap((g) => g.items)
-                            )
-                          }
+                          onInspect={(it) => openInspect(it)}
                           title={item.kind === 'card' ? item.card.shortRank : ''}
                           subtitle={item.kind === 'card' ? item.card.name : ''}
                           inspectLabel={item.kind === 'card' ? `Inspect ${item.card.name} (Looff full deck)` : undefined}
@@ -4383,12 +4434,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                         <GalleryCardTile
                           key={`full-${item.id}`}
                           item={item}
-                          onInspect={(it) =>
-                            openInspect(
-                              it,
-                              archive.allThousandIslandsBySuit.flatMap((g) => g.items)
-                            )
-                          }
+                          onInspect={(it) => openInspect(it)}
                           title={item.kind === 'card' ? item.card.shortRank : ''}
                           subtitle={item.kind === 'card' ? item.card.name : ''}
                           inspectLabel={
@@ -4529,12 +4575,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                         <GalleryCardTile
                           key={`full-${item.id}`}
                           item={item}
-                          onInspect={(it) =>
-                            openInspect(
-                              it,
-                              archive.allCimarronBySuit.flatMap((g) => g.items)
-                            )
-                          }
+                          onInspect={(it) => openInspect(it)}
                           title={item.kind === 'card' ? item.card.shortRank : ''}
                           subtitle={item.kind === 'card' ? item.card.name : ''}
                           inspectLabel={
@@ -4669,12 +4710,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                         <GalleryCardTile
                           key={`full-${item.id}`}
                           item={item}
-                          onInspect={(it) =>
-                            openInspect(
-                              it,
-                              archive.allTarijaBySuit.flatMap((g) => g.items)
-                            )
-                          }
+                          onInspect={(it) => openInspect(it)}
                           title={item.kind === 'card' ? item.card.shortRank : ''}
                           subtitle={item.kind === 'card' ? item.card.name : ''}
                           inspectLabel={
@@ -4809,12 +4845,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                         <GalleryCardTile
                           key={`full-${item.id}`}
                           item={item}
-                          onInspect={(it) =>
-                            openInspect(
-                              it,
-                              archive.allLaTigraBySuit.flatMap((g) => g.items)
-                            )
-                          }
+                          onInspect={(it) => openInspect(it)}
                           title={item.kind === 'card' ? item.card.shortRank : ''}
                           subtitle={item.kind === 'card' ? item.card.name : ''}
                           inspectLabel={
@@ -4949,12 +4980,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                         <GalleryCardTile
                           key={`full-${item.id}`}
                           item={item}
-                          onInspect={(it) =>
-                            openInspect(
-                              it,
-                              archive.allWonderlandBySuit.flatMap((g) => g.items)
-                            )
-                          }
+                          onInspect={(it) => openInspect(it)}
                           title={item.kind === 'card' ? item.card.shortRank : ''}
                           subtitle={item.kind === 'card' ? item.card.name : ''}
                           inspectLabel={
@@ -5082,12 +5108,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                         <GalleryCardTile
                           key={`full-${item.id}`}
                           item={item}
-                          onInspect={(it) =>
-                            openInspect(
-                              it,
-                              archive.allEuchreBySuit.flatMap((g) => g.items)
-                            )
-                          }
+                          onInspect={(it) => openInspect(it)}
                           title={item.kind === 'card' ? item.card.shortRank : ''}
                           subtitle={item.kind === 'card' ? item.card.name : ''}
                           inspectLabel={
@@ -5215,12 +5236,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                         <GalleryCardTile
                           key={`full-${item.id}`}
                           item={item}
-                          onInspect={(it) =>
-                            openInspect(
-                              it,
-                              archive.allSpanishBySuit.flatMap((g) => g.items)
-                            )
-                          }
+                          onInspect={(it) => openInspect(it)}
                           title={item.kind === 'card' ? item.card.shortRank : ''}
                           subtitle={item.kind === 'card' ? item.card.name : ''}
                           inspectLabel={item.kind === 'card' ? `Inspect ${item.card.name} (full deck)` : undefined}
@@ -5391,12 +5407,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                           <GalleryCardTile
                             key={`full-${item.id}`}
                             item={item}
-                            onInspect={(it) =>
-                              openInspect(
-                                it,
-                                archive.tarotMinorPipsBySuit.flatMap((g) => g.items)
-                              )
-                            }
+                            onInspect={(it) => openInspect(it)}
                             title={item.kind === 'card' ? item.card.name : ''}
                             inspectLabel={item.kind === 'card' ? `Inspect ${item.card.name} (minor grid)` : undefined}
                             compact
@@ -5567,12 +5578,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                           <GalleryCardTile
                             key={`thoth-full-${item.id}`}
                             item={item}
-                            onInspect={(it) =>
-                              openInspect(
-                                it,
-                                archive.thothMinorPipsBySuit.flatMap((g) => g.items)
-                              )
-                            }
+                            onInspect={(it) => openInspect(it)}
                             title={item.kind === 'card' ? item.card.name : ''}
                             subtitle={item.kind === 'card' ? item.card.esotericTitle : undefined}
                             inspectLabel={item.kind === 'card' ? `Inspect ${item.card.name} (Meridian minor grid)` : undefined}
@@ -5744,12 +5750,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                           <GalleryCardTile
                             key={`venetia-full-${item.id}`}
                             item={item}
-                            onInspect={(it) =>
-                              openInspect(
-                                it,
-                                archive.venetiaMinorPipsBySuit.flatMap((g) => g.items)
-                              )
-                            }
+                            onInspect={(it) => openInspect(it)}
                             title={item.kind === 'card' ? item.card.name : ''}
                             subtitle={item.kind === 'card' ? `${item.card.shortRank} · ${group.suit}` : undefined}
                             inspectLabel={item.kind === 'card' ? `Inspect ${item.card.name} (Venetian minor grid)` : undefined}
@@ -6018,48 +6019,84 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         </div>
       </footer>
 
-      {/* Interactive Accession Lightbox */}
-      {activeItem && (
+      {/* Unified Pan-and-Zoom Card Inspector */}
+      {activeItem && (() => {
+        const isBack = activeItem.kind === 'back';
+        const isTarot78 = isBack
+          ? isTarot78Format(activeItem.deckType) || isTarot78BackId(activeItem.backId)
+          : isTarot78Format(activeItem.card.deckType);
+        const viewportClassName = resolveGalleryLightboxViewportClass({ isBack, isTarot78 });
+        return (
         <div
           role="dialog"
           aria-modal="true"
           aria-labelledby="lightbox-title"
           data-testid="gallery-lightbox"
           className="fixed inset-0 z-50 flex items-center justify-center bg-[#060504]/86 p-4 backdrop-blur-md"
-          onClick={() => setActiveItem(null)}
+          onClick={closeLightbox}
         >
           <div
             ref={dialogRef}
             tabIndex={-1}
             onClick={(e) => e.stopPropagation()}
-            className="scrollbar-quiet relative flex max-h-[90vh] w-full max-w-5xl flex-col gap-6 overflow-y-auto rounded-2xl border border-[#C89B54]/42 bg-[#0E0C09]/[0.96] p-5 sm:p-8 shadow-[0_32px_80px_rgba(0,0,0,0.88)] focus:outline-none md:flex-row md:items-start md:gap-10"
+            className="scrollbar-quiet relative flex max-h-[92vh] w-full max-w-5xl flex-col gap-6 overflow-y-auto rounded-2xl border border-[#C89B54]/42 bg-[#0E0C09]/[0.96] p-5 sm:p-8 shadow-[0_32px_80px_rgba(0,0,0,0.88)] focus:outline-none md:flex-row md:items-start md:gap-10"
           >
             <button
               type="button"
-              onClick={() => setActiveItem(null)}
+              onClick={closeLightbox}
               aria-label="Close plate inspector"
+              data-testid="gallery-lightbox-close-btn"
               className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-lg text-[#C9C0B0] hover:bg-[#FAF5E8]/10 hover:text-[#FAF5E8] transition-colors"
             >
               <X className="h-5 w-5" aria-hidden="true" />
             </button>
 
-            {/* Magnified Plate Column */}
+            {/* Magnified Pan-and-Zoom Plate Column */}
             <div className="flex flex-col items-center justify-center shrink-0 md:min-w-[320px] md:sticky md:top-0">
-              <div className="group rounded-[12px]">
-                <ScaledCardPlate item={activeItem} responsiveMode="lightbox" flipped={lightboxFlipped} />
-              </div>
+              <LoupePanZoomStage
+                resetKey={activeItem.id}
+                isOpen={Boolean(activeItem)}
+                rotated180={lightboxRotated180}
+                reducedMotion={prefersReducedMotion}
+                viewportClassName={viewportClassName}
+                roundedClassName="rounded-[12px]"
+              >
+                <div className="pointer-events-none select-none">
+                  <ScaledCardPlate
+                    item={activeItem}
+                    responsiveMode="lightbox"
+                    flipped={lightboxFlipped}
+                  />
+                </div>
+              </LoupePanZoomStage>
 
-              {activeItem.kind === 'card' && (
+              <div className="mt-2.5 flex flex-wrap items-center justify-center gap-2">
+                {activeItem.kind === 'card' && (
+                  <button
+                    type="button"
+                    onClick={() => setLightboxFlipped((f) => !f)}
+                    data-testid="lightbox-flip-btn"
+                    title="Flip between front face and card back (Space or F)"
+                    className="rr-btn-secondary min-h-[36px] px-3.5 py-1.5 text-xs"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5 text-[#E6C580]" aria-hidden="true" />
+                    <span>{lightboxFlipped ? 'Show Front' : 'Flip Back'}</span>
+                  </button>
+                )}
                 <button
                   type="button"
-                  onClick={() => setLightboxFlipped((f) => !f)}
-                  data-testid="lightbox-flip-btn"
-                  className="rr-btn-secondary mt-5 min-h-[38px] px-4 py-1.5 text-xs"
+                  onClick={() => setLightboxRotated180((r) => !r)}
+                  data-testid="lightbox-rotate-btn"
+                  aria-pressed={lightboxRotated180}
+                  title="Rotate plate 180° (R)"
+                  className={`rr-btn-secondary min-h-[36px] px-3.5 py-1.5 text-xs ${
+                    lightboxRotated180 ? '!border-[#D4AB60] !bg-[#C89B54]/22 !text-[#FAF7F0]' : ''
+                  }`}
                 >
                   <RotateCw className="h-3.5 w-3.5 text-[#E6C580]" aria-hidden="true" />
-                  <span>{lightboxFlipped ? 'Show Front Face' : 'Flip to Card Back'}</span>
+                  <span>Rotate 180°</span>
                 </button>
-              )}
+              </div>
             </div>
 
             {/* Accession Details Column */}
@@ -6281,13 +6318,14 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                   </button>
                 </div>
                 <span className="hidden sm:inline font-mono text-[10px] text-[#8E8575]">
-                  ← / → step · Space flip · Esc close
+                  ← / → step · Double-click or +/- zoom (up to 500%) · Space/F flip · R rotate 180° · 0 reset · Esc close
                 </span>
               </div>
             </div>
           </div>
         </div>
-      )}
+        );
+      })()}
 
       {/* Daily Broadside Full Proof & Chapbook Modal */}
       {dailyModalOpen && (
@@ -6311,6 +6349,6 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
       )}
     </div>
     </GalleryPlayContext.Provider>
-    </GalleryExamineContext.Provider>
+    </GalleryInspectDeckContext.Provider>
   );
 };

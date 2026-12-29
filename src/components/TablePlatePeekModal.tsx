@@ -73,6 +73,7 @@ export const TablePlatePeekModal: React.FC<TablePlatePeekModalProps> = ({
       const nextCard = faceUpCards[nextIdx];
       setInspectCard(nextCard);
       setFlipped(false);
+      setRotated180(false);
       setExpandedTieId(null);
       onSelectCard?.(nextCard);
     },
@@ -262,6 +263,7 @@ export const TablePlatePeekModal: React.FC<TablePlatePeekModalProps> = ({
               onClick={() => {
                 setInspectCard(card);
                 setFlipped(false);
+                setRotated180(false);
                 setExpandedTieId(null);
               }}
               className="rr-link mb-3 text-xs font-medium"
@@ -335,6 +337,7 @@ export const TablePlatePeekModal: React.FC<TablePlatePeekModalProps> = ({
                                 onClick={() => {
                                   setInspectCard(counterpartCard);
                                   setFlipped(false);
+                                  setRotated180(false);
                                   setExpandedTieId(null);
                                 }}
                                 className="rr-link font-display text-[14px] font-semibold !text-[#F5DFAD] hover:!text-[#FFF0CC]"
@@ -383,6 +386,7 @@ export const TablePlatePeekModal: React.FC<TablePlatePeekModalProps> = ({
                               onClick={() => {
                                 setInspectCard(counterpartCard);
                                 setFlipped(false);
+                                setRotated180(false);
                                 setExpandedTieId(null);
                               }}
                               aria-label={`Peek ${counterpartName}`}

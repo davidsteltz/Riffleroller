@@ -266,7 +266,9 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
   const [championBannerOpen, setChampionBannerOpen] = useState(false);
   const [hudExpanded, setHudExpanded] = useState(false);
   const [inspectCard, setInspectCard] = useState<PlayingCard | null>(null);
-  const quickLoupe = useQuickInspectLoupe();
+  const quickLoupe = useQuickInspectLoupe({
+    onPinnedInspect: (card) => setInspectCard(card),
+  });
   const quickLoupeRef = useRef(quickLoupe);
   quickLoupeRef.current = quickLoupe;
 
@@ -1915,18 +1917,8 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
                       id: 'inspect',
                       label: 'Inspect Card',
                       icon: 'inspect',
-                      hint: 'Loupe',
+                      hint: 'Inspector',
                       onSelect: () => setInspectCard(skinnedPlayed),
-                    },
-                    {
-                      id: 'peek',
-                      label: 'Quick Peek',
-                      icon: 'peek',
-                      onSelect: () =>
-                        quickLoupe.openPinned(skinnedPlayed, {
-                          contextNote: playedContextNote,
-                          sourceId: `euchre-trick-${played.id}`,
-                        }),
                     },
                   ],
                 });
@@ -1964,9 +1956,9 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
                     sourceId: `euchre-trick-${played.id}`,
                   });
                 }}
-                aria-label={`Inspect ${played.name} in loupe`}
+                aria-label={`Inspect ${played.name}`}
                 className="absolute top-1.5 right-1.5 z-30 flex h-6 w-6 items-center justify-center rounded-full border border-[#D4AB60]/85 bg-[#0B0B0D]/90 text-[#F6E2AE] opacity-0 transition-opacity hover:scale-110 group-hover:opacity-100 focus-visible:opacity-100 shadow-md cursor-pointer"
-                title="Quick-Inspect Loupe"
+                title="Inspect Card"
               >
                 <Search className="h-3 w-3" aria-hidden="true" />
               </button>
@@ -2370,18 +2362,8 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
                                     id: 'inspect',
                                     label: 'Inspect Card',
                                     icon: 'inspect',
-                                    hint: 'Loupe',
+                                    hint: 'Inspector',
                                     onSelect: () => setInspectCard(skinnedUpcard),
-                                  },
-                                  {
-                                    id: 'peek',
-                                    label: 'Quick Peek',
-                                    icon: 'peek',
-                                    onSelect: () =>
-                                      quickLoupe.openPinned(skinnedUpcard, {
-                                        contextNote: upcardNote,
-                                        sourceId: `euchre-upcard-${upcard.id}`,
-                                      }),
                                   },
                                 ],
                               });
@@ -2403,9 +2385,9 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
                                   sourceId: `euchre-upcard-${upcard.id}`,
                                 });
                               }}
-                              aria-label={`Inspect ${upcard.name} in loupe`}
+                              aria-label={`Inspect ${upcard.name}`}
                               className="absolute top-1.5 right-1.5 z-30 flex h-6 w-6 items-center justify-center rounded-full border border-[#D4AB60]/85 bg-[#0B0B0D]/90 text-[#F6E2AE] opacity-0 transition-opacity hover:scale-110 group-hover:opacity-100 focus-visible:opacity-100 shadow-md cursor-pointer"
-                              title="Quick-Inspect Loupe"
+                              title="Inspect Card"
                             >
                               <Search className="h-3 w-3" aria-hidden="true" />
                             </button>
@@ -2839,7 +2821,7 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
                                   id: 'inspect',
                                   label: 'Inspect Card',
                                   icon: 'inspect',
-                                  hint: 'Loupe',
+                                  hint: 'Inspector',
                                   onSelect: () => setInspectCard(skinnedHandCard),
                                 },
                                 {
@@ -2854,16 +2836,6 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
                                     setPeekCardId(null);
                                     handlePlayerCardAction(card);
                                   },
-                                },
-                                {
-                                  id: 'peek',
-                                  label: 'Quick Peek',
-                                  icon: 'peek',
-                                  onSelect: () =>
-                                    quickLoupe.openPinned(skinnedHandCard, {
-                                      contextNote: handContextNote,
-                                      sourceId: `euchre-hand-${card.id}`,
-                                    }),
                                 },
                               ],
                             });
@@ -2969,9 +2941,9 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
                                 sourceId: `euchre-hand-${card.id}`,
                               });
                             }}
-                            aria-label={`Inspect ${card.name} in loupe`}
+                            aria-label={`Inspect ${card.name}`}
                             className="absolute top-1.5 right-1.5 z-50 flex h-7 w-7 items-center justify-center rounded-full border border-[#D4AB60]/85 bg-[#0B0B0D]/92 text-[#F6E2AE] shadow-lg transition-transform hover:scale-105 hover:bg-[#1E1C18] cursor-pointer"
-                            title="Quick-Inspect Loupe"
+                            title="Inspect Card"
                           >
                             <Search className="h-3.5 w-3.5" aria-hidden="true" />
                           </button>

@@ -1756,7 +1756,7 @@ export const CardTable: React.FC<CardTableProps> = ({
             label: 'Inspect Card',
             icon: 'inspect',
             disabled: !item.faceUp,
-            hint: item.faceUp ? 'Loupe' : 'Face Down',
+            hint: item.faceUp ? 'Inspector' : 'Face Down',
             onSelect: () => {
               setSelectedCardId(item.card.id);
               setPeekCard(item.card);

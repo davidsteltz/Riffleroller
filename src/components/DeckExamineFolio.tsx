@@ -752,8 +752,8 @@ export const DeckExamineFolio: React.FC<DeckExamineFolioProps> = ({
               data-testid="folio-active-card"
               aria-label={
                 currentItem.kind === 'back'
-                  ? `${currentItem.title}, plate ${safeIndex + 1} of ${items.length}. Click or press Enter to open Loupe view, or press R to rotate 180 degrees.`
-                  : `${currentItem.title}, plate ${safeIndex + 1} of ${items.length}. Click to open Loupe view, or press Space to flip.`
+                  ? `${currentItem.title}, plate ${safeIndex + 1} of ${items.length}. Click or press Enter to inspect & zoom, or press R to rotate 180 degrees.`
+                  : `${currentItem.title}, plate ${safeIndex + 1} of ${items.length}. Click to inspect & zoom, or press Space to flip.`
               }
               onPointerDown={handlePointerDown}
               onPointerMove={handlePointerMove}
@@ -895,7 +895,7 @@ export const DeckExamineFolio: React.FC<DeckExamineFolioProps> = ({
             className="rr-btn-primary min-h-[38px] px-4 py-1.5 text-xs"
           >
             <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Loupe View</span>
+            <span>Inspect Plate</span>
           </button>
 
           <button
@@ -914,7 +914,7 @@ export const DeckExamineFolio: React.FC<DeckExamineFolioProps> = ({
         <p className="mt-3 text-center font-mono text-[10.5px] text-[#A8B5AD]">
           Swipe, scroll, or <span className="text-[#E6C580]">← / →</span> to riffle ·{' '}
           <span className="text-[#E6C580]">Space</span> flip ·{' '}
-          <span className="text-[#E6C580]">R</span> rotate 180° · Click card for Loupe
+          <span className="text-[#E6C580]">R</span> rotate 180° · Click card to inspect
         </p>
       </div>
 
@@ -938,7 +938,7 @@ export const DeckExamineFolio: React.FC<DeckExamineFolioProps> = ({
             >
               <button
                 type="button"
-                aria-label="Close Loupe view"
+                aria-label="Close card inspector"
                 onClick={closeLoupe}
                 className="absolute right-3.5 top-3.5 flex h-10 w-10 items-center justify-center rounded-lg text-[#C9C0B0] hover:bg-[#FAF5E8]/10 hover:text-[#FAF5E8] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72]"
               >

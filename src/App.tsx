@@ -633,10 +633,6 @@ export default function App() {
     mode: 'free-roll' | 'yacht';
     nonce: number;
   } | null>(null);
-  const [examineRequest, setExamineRequest] = useState<{
-    deckType: DeckType;
-    nonce: number;
-  } | null>(null);
   const [feltError, setFeltError] = useState(false);
 
   const parlorDrawersRef = useRef<{
@@ -765,20 +761,6 @@ export default function App() {
     [liveDominoRoomCode, liveGolfRoomCode, liveRoomCode, liveTrucoRoomCode, mode, rememberRoom, replaceRouteHash]
   );
 
-  const handleInspectDeckFromGallery = useCallback(
-    (targetDeck: DeckType) => {
-      const resolved = resolvePublicDeckType(targetDeck);
-      setActiveDeckType(resolved);
-      setPrefs((p) => ({ ...p, ...resolveDeckSwitchBackState(resolved) }));
-      setExamineRequest((prev) => ({
-        deckType: resolved,
-        nonce: (prev?.nonce ?? 0) + 1,
-      }));
-      navigateToTable('cards');
-    },
-    [navigateToTable]
-  );
-
   const handlePlayDeckFromGallery = useCallback(
     (targetDeck: DeckType) => {
       const resolved = resolvePublicDeckType(targetDeck);
@@ -787,7 +769,6 @@ export default function App() {
       setPrefs((p) => ({ ...p, ...resolveDeckSwitchBackState(target.deckType) }));
       setDeckBackOpen(false);
       if (target.tableMode === 'cards') {
-        setExamineRequest(null);
         setDeckSwitchRequest((prev) => ({
           deckType: target.deckType,
           nonce: (prev?.nonce ?? 0) + 1,
@@ -2259,7 +2240,6 @@ export default function App() {
               onOpenPrivacy={navigateToPrivacy}
               onChapbookChange={setChapbookCount}
               onBackToTable={() => navigateToTable()}
-              onInspectDeck={handleInspectDeckFromGallery}
               onPlayDeck={handlePlayDeckFromGallery}
               onReturnToFoyer={navigateToFoyer}
               focusBroadsideSignal={broadsideRequestId}
@@ -2402,9 +2382,6 @@ export default function App() {
                   tarotReversals={prefs.tarotReversals}
                   gamepadFrameRef={gamepadFrameRef}
                   controllerName={controllerName}
-                  initialTableMode={examineRequest ? 'examine' : 'shuffle'}
-                  initialDeckType={examineRequest?.deckType}
-                  examineSignal={examineRequest?.nonce}
                   deckSwitchRequest={deckSwitchRequest}
                   activeCardBack={effectiveCardBack}
                   deckBackOpen={deckBackOpen}

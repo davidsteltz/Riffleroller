@@ -30,6 +30,18 @@ export interface InspectCardOptions {
   enableDoubleClick?: boolean;
 }
 
+export interface UseQuickInspectLoupeOptions {
+  /**
+   * When supplied, secondary/pinned inspect triggers (inspect button, double-click,
+   * or pinned menu action) open this unified Card Inspector directly instead of an
+   * intermediate static preview overlay.
+   */
+  onPinnedInspect?: (
+    card: PlayingCard,
+    options?: Pick<InspectCardOptions, 'contextNote' | 'sourceId'>
+  ) => void;
+}
+
 function isFineHoverDevice(): boolean {
   if (typeof window === 'undefined' || !window.matchMedia) return false;
   return window.matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -40,12 +52,14 @@ function isFineHoverDevice(): boolean {
  * Supports three non-conflicting triggers:
  * 1. Long-press (stationary hold >= 380ms) -> opens in `hold` mode, closes cleanly on release or Escape.
  * 2. Hover-pause (mouse stationary >= 680ms on fine hover devices) -> opens in `hover` mode, closes on pointer leave, click, or Escape.
- * 3. Secondary inspect (right-click, double-click, or loupe button) -> opens in `pinned` mode, closes on tap-outside, close button, or Escape.
+ * 3. Secondary inspect (right-click, double-click, or inspect button) -> opens the unified Card Inspector (or `pinned` mode when no callback is provided).
  */
-export function useQuickInspectLoupe() {
+export function useQuickInspectLoupe(hookOptions?: UseQuickInspectLoupeOptions) {
   const [loupeItem, setLoupeItem] = useState<QuickInspectLoupeItem | null>(null);
   const loupeItemRef = useRef<QuickInspectLoupeItem | null>(null);
   loupeItemRef.current = loupeItem;
+  const onPinnedInspectRef = useRef(hookOptions?.onPinnedInspect);
+  onPinnedInspectRef.current = hookOptions?.onPinnedInspect;
 
   const hoverTimerRef = useRef<number | null>(null);
   const holdTimerRef = useRef<number | null>(null);
@@ -93,6 +107,11 @@ export function useQuickInspectLoupe() {
   const openPinned = useCallback(
     (card: PlayingCard, options?: Pick<InspectCardOptions, 'contextNote' | 'sourceId'>) => {
       cancelPendingInspect();
+      if (onPinnedInspectRef.current) {
+        setLoupeItem(null);
+        onPinnedInspectRef.current(card, options);
+        return;
+      }
       openWithMode(card, 'pinned', options);
     },
     [cancelPendingInspect, openWithMode]
