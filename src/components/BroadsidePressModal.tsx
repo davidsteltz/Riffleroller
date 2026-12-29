@@ -21,6 +21,7 @@ import {
   WITNESS_TONES,
   formatBroadsidePlainText,
   generateBroadsideVignette,
+  getWeekdayEtymology,
   loadChapbook,
   removeChapbookEntry,
   saveChapbookEntry,
@@ -170,8 +171,14 @@ export const BroadsidePressModal: React.FC<BroadsidePressModalProps> = ({
   }, [onChapbookChange]);
 
   const modalRef = useRef<HTMLDivElement | null>(null);
+  const weekdayPopoverRef = useRef<HTMLDivElement | null>(null);
+  const weekdayCloseTimerRef = useRef<number | null>(null);
   const dieRollTimerRef = useRef<number | null>(null);
   const copyTimerRef = useRef<number | null>(null);
+  const [weekdayHoverOpen, setWeekdayHoverOpen] = useState(false);
+  const [weekdayFocusOpen, setWeekdayFocusOpen] = useState(false);
+  const [weekdayPinnedOpen, setWeekdayPinnedOpen] = useState(false);
+  const weekdayPopoverOpen = weekdayHoverOpen || weekdayFocusOpen || weekdayPinnedOpen;
   useDialogFocus(open, modalRef, onClose, true);
 
   useEffect(() => {
@@ -184,8 +191,15 @@ export const BroadsidePressModal: React.FC<BroadsidePressModalProps> = ({
         window.clearTimeout(copyTimerRef.current);
         copyTimerRef.current = null;
       }
+      if (weekdayCloseTimerRef.current !== null) {
+        window.clearTimeout(weekdayCloseTimerRef.current);
+        weekdayCloseTimerRef.current = null;
+      }
       setRollingDie(false);
       setCopied(false);
+      setWeekdayHoverOpen(false);
+      setWeekdayFocusOpen(false);
+      setWeekdayPinnedOpen(false);
     }
     return () => {
       if (dieRollTimerRef.current !== null) {
@@ -196,8 +210,46 @@ export const BroadsidePressModal: React.FC<BroadsidePressModalProps> = ({
         window.clearTimeout(copyTimerRef.current);
         copyTimerRef.current = null;
       }
+      if (weekdayCloseTimerRef.current !== null) {
+        window.clearTimeout(weekdayCloseTimerRef.current);
+        weekdayCloseTimerRef.current = null;
+      }
     };
   }, [open]);
+
+  useEffect(() => {
+    if (!open || !weekdayPopoverOpen) return;
+    const closeAll = () => {
+      if (weekdayCloseTimerRef.current !== null) {
+        window.clearTimeout(weekdayCloseTimerRef.current);
+        weekdayCloseTimerRef.current = null;
+      }
+      setWeekdayHoverOpen(false);
+      setWeekdayFocusOpen(false);
+      setWeekdayPinnedOpen(false);
+    };
+    const handlePointerDown = (e: PointerEvent) => {
+      if (
+        weekdayPopoverRef.current &&
+        !weekdayPopoverRef.current.contains(e.target as Node)
+      ) {
+        closeAll();
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        closeAll();
+      }
+    };
+    document.addEventListener('pointerdown', handlePointerDown);
+    window.addEventListener('keydown', handleKeyDown, true);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      window.removeEventListener('keydown', handleKeyDown, true);
+    };
+  }, [open, weekdayPopoverOpen]);
 
   const activeCards = reopenedEntry?.cards ?? cards;
   const activeToneId = reopenedEntry?.toneId ?? toneId;
@@ -212,6 +264,14 @@ export const BroadsidePressModal: React.FC<BroadsidePressModalProps> = ({
       dateKey: activeSource === 'daily' ? dateKey : undefined,
     });
   }, [open, activeCards, activeToneId, activeSource, dateKey]);
+
+  const weekdayEtymology = useMemo(
+    () =>
+      vignette?.source === 'daily'
+        ? getWeekdayEtymology(vignette.almanacDates?.weekday)
+        : undefined,
+    [vignette]
+  );
 
   const isSaved = useMemo(() => {
     if (!vignette) return false;
@@ -608,7 +668,112 @@ export const BroadsidePressModal: React.FC<BroadsidePressModalProps> = ({
 
               <div className="relative space-y-6">
                 {/* Broadside Masthead */}
-                <header className="text-center border-b border-[#8A682D]/30 pb-5">
+                <header className="text-center border-b border-[#8A682D]/30 pb-6">
+                  {vignette.source === 'daily' && vignette.almanacDates?.weekday && (
+                    <div
+                      ref={weekdayPopoverRef}
+                      className="relative mx-auto mb-2 flex w-fit max-w-full justify-center px-7 sm:px-14"
+                      onMouseEnter={() => {
+                        if (weekdayCloseTimerRef.current !== null) {
+                          window.clearTimeout(weekdayCloseTimerRef.current);
+                          weekdayCloseTimerRef.current = null;
+                        }
+                        if (weekdayEtymology) setWeekdayHoverOpen(true);
+                      }}
+                      onMouseLeave={() => {
+                        if (weekdayCloseTimerRef.current !== null) {
+                          window.clearTimeout(weekdayCloseTimerRef.current);
+                        }
+                        weekdayCloseTimerRef.current = window.setTimeout(() => {
+                          weekdayCloseTimerRef.current = null;
+                          setWeekdayHoverOpen(false);
+                        }, 120);
+                      }}
+                    >
+                      {weekdayEtymology ? (
+                        <button
+                          type="button"
+                          data-testid="broadside-weekday"
+                          aria-expanded={weekdayPopoverOpen}
+                          aria-controls="broadside-weekday-etymology-popover"
+                          onFocus={() => setWeekdayFocusOpen(true)}
+                          onBlur={(e) => {
+                            if (
+                              !weekdayPopoverRef.current?.contains(
+                                e.relatedTarget as Node | null
+                              )
+                            ) {
+                              setWeekdayFocusOpen(false);
+                            }
+                          }}
+                          onClick={() => {
+                            if (weekdayPinnedOpen) {
+                              setWeekdayPinnedOpen(false);
+                              setWeekdayHoverOpen(false);
+                              setWeekdayFocusOpen(false);
+                            } else {
+                              setWeekdayPinnedOpen(true);
+                            }
+                          }}
+                          className="cursor-help rounded-sm border-b border-dotted border-[#8A682D]/45 pb-0.5 font-display text-[13px] sm:text-[17px] md:text-[19px] font-normal uppercase tracking-[0.26em] sm:tracking-[0.42em] md:tracking-[0.46em] text-[#7A5B24] transition-colors hover:border-[#8A682D]/80 hover:text-[#5B4115] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8A682D]/60 whitespace-nowrap"
+                        >
+                          <span className="inline-block pl-[0.26em] sm:pl-[0.42em] md:pl-[0.46em]">
+                            {vignette.almanacDates.weekday}
+                          </span>
+                        </button>
+                      ) : (
+                        <p
+                          data-testid="broadside-weekday"
+                          className="font-display text-[13px] sm:text-[17px] md:text-[19px] font-normal uppercase tracking-[0.26em] sm:tracking-[0.42em] md:tracking-[0.46em] text-[#7A5B24] whitespace-nowrap"
+                        >
+                          <span className="inline-block pl-[0.26em] sm:pl-[0.42em] md:pl-[0.46em]">
+                            {vignette.almanacDates.weekday}
+                          </span>
+                        </p>
+                      )}
+
+                      {weekdayEtymology && weekdayPopoverOpen && (
+                        <div
+                          id="broadside-weekday-etymology-popover"
+                          role="region"
+                          aria-label={`${weekdayEtymology.weekday} almanac etymology`}
+                          data-testid="broadside-weekday-popover"
+                          className="absolute left-1/2 top-full z-30 mt-2 w-max max-w-[min(86vw,390px)] -translate-x-1/2 rounded-lg border border-[#8A682D]/55 bg-[#F7F0E0] px-3.5 py-2.5 text-left text-[#1E1711] shadow-[0_12px_28px_rgba(26,19,13,0.22)] ring-1 ring-[#8A682D]/15 print:hidden"
+                        >
+                          <p className="text-[11px] leading-snug text-[#2B2219]">
+                            <span className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-[#7A5B24]">
+                              Root:
+                            </span>{' '}
+                            <span className="font-display italic font-medium text-[#1A130D]">
+                              {weekdayEtymology.oldEnglish}
+                            </span>{' '}
+                            <span className="text-[#5B4936]">· {weekdayEtymology.gloss}</span>
+                          </p>
+                          <p className="mt-1 flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 text-[11px] leading-snug text-[#2B2219]">
+                            <span className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-[#7A5B24]">
+                              Kindred:
+                            </span>
+                            <span className="whitespace-nowrap">
+                              <span className="font-display">{weekdayEtymology.french.term}</span>{' '}
+                              <span className="text-[#5B4936]">({weekdayEtymology.french.gloss})</span>
+                            </span>
+                            <span aria-hidden="true" className="text-[#8A682D]/55">·</span>
+                            <span className="whitespace-nowrap">
+                              <span lang="ja" className="font-cjk">{weekdayEtymology.japanese.term}</span>{' '}
+                              <span className="text-[#5B4936]">({weekdayEtymology.japanese.gloss})</span>
+                            </span>
+                            <span aria-hidden="true" className="text-[#8A682D]/55">·</span>
+                            <span className="inline-flex items-baseline gap-1 whitespace-nowrap">
+                              <bdi dir="rtl" lang="he" className="font-hebrew">
+                                {weekdayEtymology.hebrew.term}
+                              </bdi>
+                              <span className="text-[#5B4936]">({weekdayEtymology.hebrew.gloss})</span>
+                            </span>
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                  )}
                   <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#7A5B24]">
                     {vignette.source === 'daily' ? "Today’s Broadside" : 'Table Proof'}
                     {activeSpreadContext ? ` · ${activeSpreadContext.name}` : ''} · {vignette.serial} · {vignette.tone.label} Register
@@ -660,7 +825,18 @@ export const BroadsidePressModal: React.FC<BroadsidePressModalProps> = ({
                 </header>
 
                 {/* Dealt Plate Strip */}
-                <div className="flex flex-wrap items-start justify-center gap-3.5 sm:gap-4 py-1">
+                <div
+                  data-testid="broadside-plate-strip"
+                  className={
+                    vignette.beats.length === 3
+                      ? 'grid w-full grid-cols-3 items-start gap-2 sm:gap-6'
+                      : vignette.beats.length === 2
+                      ? 'mx-auto grid w-full max-w-md grid-cols-2 items-start gap-4 sm:gap-8'
+                      : vignette.beats.length === 4
+                      ? 'grid w-full grid-cols-2 items-start gap-4 sm:grid-cols-4 sm:gap-5'
+                      : 'flex flex-wrap items-start justify-center gap-4 sm:gap-6'
+                  }
+                >
                   {vignette.beats.map((b) => {
                     const slotRole = activeSpreadContext?.labels[b.index] || b.role;
                     return (
@@ -669,10 +845,10 @@ export const BroadsidePressModal: React.FC<BroadsidePressModalProps> = ({
                         type="button"
                         onClick={() => onInspectCard?.(b.card)}
                         title={`Inspect ${b.heading}`}
-                        className="group flex min-w-[78px] flex-col items-center gap-1.5 text-center transition-transform hover:-translate-y-0.5"
+                        className="group flex w-full min-w-0 flex-col items-center gap-2 text-center transition-transform hover:-translate-y-0.5"
                       >
                         <TinyPlate card={b.card} reversed={b.isReversed} scale={0.44} />
-                        <span className="max-w-[140px] whitespace-nowrap font-mono text-[9px] uppercase tracking-[0.12em] text-[#6B5228]">
+                        <span className="whitespace-nowrap font-mono text-[8.5px] sm:text-[9.5px] uppercase tracking-[0.06em] sm:tracking-[0.12em] text-[#6B5228]">
                           {b.roman} · {slotRole}
                         </span>
                       </button>
@@ -681,7 +857,7 @@ export const BroadsidePressModal: React.FC<BroadsidePressModalProps> = ({
                 </div>
 
                 {/* Narrative Beats */}
-                <div className="space-y-4 border-t border-[#8A682D]/25 pt-5">
+                <div className="space-y-5 border-t border-[#8A682D]/25 pt-6">
                   {vignette.beats.map((b) => {
                     const slotRole = activeSpreadContext?.labels[b.index] || b.role;
                     return (
@@ -712,48 +888,69 @@ export const BroadsidePressModal: React.FC<BroadsidePressModalProps> = ({
 
                 {/* Woven Ledger Ties */}
                 {vignette.tieHighlights.length > 0 && (
-                  <div className="rounded-lg border border-[#8A682D]/35 bg-[#EDE4CF]/80 px-4 py-3.5 space-y-2.5">
-                    <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#7A5B24]">
-                      Ledger Ties Woven Into This Spread
-                    </p>
-                    {vignette.tieHighlights.map((t) => (
-                      <div key={t.id} className="space-y-0.5">
-                        <div className="flex flex-wrap items-baseline gap-x-2">
-                          <span className="font-display text-[14.5px] font-semibold text-[#1A130D]">
-                            {t.title}
-                          </span>
-                          <span className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-[#7A5B24]">
-                            {t.categoryLabel}
-                          </span>
-                          <span className="text-[11px] text-[#5B4936]">
-                            — {t.nameA} & {t.nameB}
-                          </span>
-                        </div>
-                        <p className="font-display italic text-[13.5px] leading-relaxed text-[#382C20]">
-                          {t.scene}
+                  <div
+                    data-testid="broadside-ledger-ties"
+                    className="rounded-lg border border-[#8A682D]/35 bg-[#EDE4CF]/80 px-4 py-4 sm:px-0"
+                  >
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-[117px_1fr] sm:gap-4">
+                      <div className="sm:pl-4 pt-0.5">
+                        <p className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-[#7A5B24]">
+                          Ledger Ties
                         </p>
+                        <span className="block text-[10px] text-[#6E5C48]">Woven in Spread</span>
                       </div>
-                    ))}
+                      <div className="space-y-3 sm:pr-5">
+                        {vignette.tieHighlights.map((t) => (
+                          <div key={t.id} className="space-y-1">
+                            <div className="flex flex-wrap items-baseline gap-x-2">
+                              <span className="font-display text-[14.5px] font-semibold text-[#1A130D]">
+                                {t.title}
+                              </span>
+                              <span className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-[#7A5B24]">
+                                {t.categoryLabel}
+                              </span>
+                              <span className="text-[11px] text-[#5B4936]">
+                                — {t.nameA} & {t.nameB}
+                              </span>
+                            </div>
+                            <p className="font-display italic text-[13.5px] leading-relaxed text-[#382C20]">
+                              {t.scene}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
                   </div>
                 )}
 
                 {/* Joker Intrusion Marginalia */}
                 {vignette.jokerNotes.length > 0 && (
-                  <div className="border-l-2 border-[#7E2B2A]/60 pl-3.5 space-y-1">
-                    {vignette.jokerNotes.map((jn) => (
-                      <p key={jn.id} className="font-display italic text-[13.5px] text-[#4C211E]">
-                        <span className="font-semibold not-italic">{jn.title}:</span> {jn.line}
-                      </p>
-                    ))}
+                  <div className="grid grid-cols-1 gap-1 sm:grid-cols-[118px_1fr] sm:gap-4">
+                    <div className="pt-0.5">
+                      <span className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-[#7E2B2A]">
+                        Marginalia
+                      </span>
+                      <span className="block text-[10px] text-[#6E5C48]">Intrusion</span>
+                    </div>
+                    <div className="border-l-2 border-[#7E2B2A]/60 pl-3.5 space-y-1">
+                      {vignette.jokerNotes.map((jn) => (
+                        <p key={jn.id} className="font-display italic text-[13.5px] text-[#4C211E]">
+                          <span className="font-semibold not-italic">{jn.title}:</span> {jn.line}
+                        </p>
+                      ))}
+                    </div>
                   </div>
                 )}
 
                 {/* Broadside Coda & Circular RR Colophon */}
-                <footer className="border-t border-[#8A682D]/30 pt-4 text-center space-y-3">
-                  <p className="mx-auto max-w-xl font-display italic text-[14px] leading-relaxed text-[#3F3124]">
+                <footer className="border-t border-[#8A682D]/30 pt-6 text-center space-y-4">
+                  <p
+                    data-testid="broadside-coda"
+                    className="mx-auto max-w-xl font-display italic text-[14px] leading-relaxed text-[#3F3124]"
+                  >
                     {vignette.coda}
                   </p>
-                  <div className="flex items-center justify-center gap-3 pt-1">
+                  <div className="flex items-center justify-center gap-3">
                     <span aria-hidden="true" className="h-px w-10 bg-[#8A682D]/35" />
                     <RRMonogramMark
                       variant="wax-seal"
@@ -765,6 +962,24 @@ export const BroadsidePressModal: React.FC<BroadsidePressModalProps> = ({
                   <p className="font-mono text-[9.5px] uppercase tracking-[0.2em] text-[#684C1C]">
                     Riffleroller™ · The Woodblock Gallery
                   </p>
+                  {vignette.source === 'daily' && weekdayEtymology && (
+                    <p
+                      data-testid="broadside-weekday-colophon"
+                      className="mx-auto flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 text-[10.5px] tracking-[0.04em] text-[#6E5430]/85"
+                    >
+                      <span className="font-display whitespace-nowrap">{weekdayEtymology.weekday}</span>
+                      <span aria-hidden="true" className="text-[#8A682D]/50">·</span>
+                      <span className="font-display italic whitespace-nowrap">{weekdayEtymology.gloss}</span>
+                      <span aria-hidden="true" className="text-[#8A682D]/50">·</span>
+                      <span className="font-display whitespace-nowrap">{weekdayEtymology.french.term}</span>
+                      <span aria-hidden="true" className="text-[#8A682D]/50">·</span>
+                      <span lang="ja" className="font-cjk whitespace-nowrap">{weekdayEtymology.japanese.term}</span>
+                      <span aria-hidden="true" className="text-[#8A682D]/50">·</span>
+                      <bdi dir="rtl" lang="he" className="font-hebrew whitespace-nowrap">
+                        {weekdayEtymology.hebrew.term}
+                      </bdi>
+                    </p>
+                  )}
                 </footer>
               </div>
             </article>

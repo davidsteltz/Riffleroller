@@ -22,6 +22,10 @@ import {
 import { CARD_BACKS, type CardBackId } from '../engine/cardBacks';
 import { getCardFormat, isTarot78BackId, isTarot78Format } from '../engine/cardFormat';
 import {
+  formatGalleryHeroSubtitle,
+  groupGalleryDeckRooms,
+} from '../engine/galleryNav';
+import {
   AdirondackSuitGlyph,
   CardBackArt,
   CardFacePlate,
@@ -168,6 +172,8 @@ const PLAYING_DECK_ROOMS = ALL_PLAYING_DECK_ROOMS.filter(
   (room) => !isInDevelopmentDeck(room.id)
 );
 
+const PLAYING_DECK_GROUPS = groupGalleryDeckRooms(PLAYING_DECK_ROOMS);
+
 const TAROT_DECK_ROOMS: ReadonlyArray<{
   id: TarotDeckRoomId;
   title: string;
@@ -178,6 +184,8 @@ const TAROT_DECK_ROOMS: ReadonlyArray<{
   buildGalleryDeckRoom('thoth', 'Brass Meridian Drafting'),
   buildGalleryDeckRoom('venetia', '15th-Century Tarocchi'),
 ];
+
+const TAROT_DECK_GROUPS = groupGalleryDeckRooms(TAROT_DECK_ROOMS);
 
 const CURATION_ROOMS: ReadonlyArray<{
   id: CurationRoomId;
@@ -1161,6 +1169,80 @@ const GalleryCardTile: React.FC<GalleryCardTileProps> = ({
   );
 };
 
+const GalleryGroupedDeckNav = <T extends DeckType>({
+  ariaLabel,
+  groups,
+  activeId,
+  testIdPrefix,
+  onSelect,
+}: {
+  ariaLabel: string;
+  groups: ReadonlyArray<{
+    formatCode: string;
+    formatLabel: string;
+    rooms: ReadonlyArray<{ id: T; title: string; subtitle: string }>;
+  }>;
+  activeId: T;
+  testIdPrefix: string;
+  onSelect: (id: T) => void;
+}) => (
+  <div
+    role="tablist"
+    aria-label={ariaLabel}
+    className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2.5 border-b border-[#FAF5E8]/12 pb-2"
+  >
+    {groups.map((group, groupIdx) => (
+      <React.Fragment key={group.formatCode}>
+        {groupIdx > 0 && (
+          <span
+            aria-hidden="true"
+            className="hidden sm:inline-block h-4 w-px shrink-0 self-center bg-[#FAF5E8]/16"
+          />
+        )}
+        <div
+          role="group"
+          aria-label={group.formatLabel}
+          className="inline-flex flex-wrap items-baseline gap-x-4 gap-y-1.5"
+        >
+          <span
+            aria-hidden="true"
+            className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-[#9E9484]/75 select-none self-center"
+          >
+            {group.formatCode}
+          </span>
+          {group.rooms.map((room) => {
+            const selected = activeId === room.id;
+            return (
+              <button
+                key={room.id}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                aria-label={`${room.title} (${room.subtitle})`}
+                data-testid={`${testIdPrefix}-${room.id}`}
+                onClick={() => onSelect(room.id)}
+                className={`group relative pb-1.5 text-left whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] rounded ${
+                  selected ? 'text-[#FAF5E8]' : 'text-[#A69C8C] hover:text-[#EFE6D2]'
+                }`}
+              >
+                <span className="font-display text-[17px] sm:text-[18.5px] font-semibold">
+                  <DeckPersonaName deck={room.id} />
+                </span>
+                {selected && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-x-0 bottom-0 h-[2px] bg-[#D4AB60]"
+                  />
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </React.Fragment>
+    ))}
+  </div>
+);
+
 const SectionHeader: React.FC<{
   id: string;
   chapterNum: string;
@@ -1174,9 +1256,9 @@ const SectionHeader: React.FC<{
   const onExamineDeck = useContext(GalleryExamineContext);
   const deckDef = deckType ? getDeckDefinition(deckType) : null;
   const resolvedFormatSubtitle =
-    formatSubtitle ?? (deckDef ? `${deckDef.contextSubtitle} · ${deckDef.editionTier}` : undefined);
+    formatSubtitle ?? (deckDef ? formatGalleryHeroSubtitle(deckDef) : undefined);
   return (
-    <div id={id} className="pt-8 sm:pt-10">
+    <div id={id} className="pt-7 sm:pt-9">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
         <div className="max-w-2xl">
           <p className="font-mono text-[11px] tracking-[0.18em] text-[#CFA962] tabular-nums uppercase">
@@ -3610,90 +3692,30 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
             </div>
 
             {activeWing === 'playing' && (
-              <div
-                role="tablist"
-                aria-label="Playing card editions"
-                className="mt-5 flex flex-wrap items-end gap-x-6 gap-y-3 border-b border-[#FAF5E8]/12 pb-3"
-              >
-                {PLAYING_DECK_ROOMS.map((room) => {
-                  const selected = activePlayingDeck === room.id;
-                  return (
-                    <button
-                      key={room.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={selected}
-                      data-testid={`playing-room-${room.id}`}
-                      onClick={() => enterWing('playing', { playingDeck: room.id, skipScroll: true })}
-                      className={`group relative pb-1.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] rounded ${
-                        selected ? 'text-[#FAF5E8]' : 'text-[#A69C8C] hover:text-[#EFE6D2]'
-                      }`}
-                    >
-                      <span className="flex items-baseline gap-2">
-                        <span className="font-display text-lg sm:text-xl font-semibold">
-                          {room.title}
-                        </span>
-                        <span className="font-mono text-[10px] uppercase tracking-[0.12em] opacity-75">
-                          {room.subtitle}
-                        </span>
-                      </span>
-                      {selected && (
-                        <span
-                          aria-hidden="true"
-                          className="absolute inset-x-0 -bottom-[13px] h-[2px] bg-[#D4AB60]"
-                        />
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
+              <GalleryGroupedDeckNav
+                ariaLabel="Playing card editions"
+                groups={PLAYING_DECK_GROUPS}
+                activeId={activePlayingDeck}
+                testIdPrefix="playing-room"
+                onSelect={(id) => enterWing('playing', { playingDeck: id, skipScroll: true })}
+              />
             )}
 
             {activeWing === 'tarot' && (
-              <div
-                role="tablist"
-                aria-label="Tarot editions"
-                className="mt-5 flex flex-wrap items-end gap-x-7 gap-y-3 border-b border-[#FAF5E8]/12 pb-3"
-              >
-                {TAROT_DECK_ROOMS.map((room) => {
-                  const selected = activeTarotDeck === room.id;
-                  return (
-                    <button
-                      key={room.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={selected}
-                      data-testid={`tarot-room-${room.id}`}
-                      onClick={() => enterWing('tarot', { tarotDeck: room.id, skipScroll: true })}
-                      className={`group relative pb-1.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] rounded ${
-                        selected ? 'text-[#FAF5E8]' : 'text-[#A69C8C] hover:text-[#EFE6D2]'
-                      }`}
-                    >
-                      <span className="flex items-baseline gap-2">
-                        <span className="font-display text-lg sm:text-xl font-semibold">
-                          {room.title}
-                        </span>
-                        <span className="font-mono text-[10px] uppercase tracking-[0.12em] opacity-75">
-                          {room.subtitle}
-                        </span>
-                      </span>
-                      {selected && (
-                        <span
-                          aria-hidden="true"
-                          className="absolute inset-x-0 -bottom-[13px] h-[2px] bg-[#D4AB60]"
-                        />
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
+              <GalleryGroupedDeckNav
+                ariaLabel="Tarot editions"
+                groups={TAROT_DECK_GROUPS}
+                activeId={activeTarotDeck}
+                testIdPrefix="tarot-room"
+                onSelect={(id) => enterWing('tarot', { tarotDeck: id, skipScroll: true })}
+              />
             )}
 
             {activeWing === 'curations' && (
               <div
                 role="tablist"
                 aria-label="Curations rooms"
-                className="mt-5 flex flex-wrap items-end gap-x-6 gap-y-3 border-b border-[#FAF5E8]/12 pb-3"
+                className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-[#FAF5E8]/12 pb-2"
               >
                 {CURATION_ROOMS.map((room) => {
                   const selected = activeCurationRoom === room.id;
@@ -3703,24 +3725,20 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                       type="button"
                       role="tab"
                       aria-selected={selected}
+                      aria-label={`${room.title} (${room.subtitle})`}
                       data-testid={`curation-room-${room.id}`}
                       onClick={() => enterWing('curations', { curationRoom: room.id, skipScroll: true })}
-                      className={`group relative pb-1.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] rounded ${
+                      className={`group relative pb-1.5 text-left whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] rounded ${
                         selected ? 'text-[#FAF5E8]' : 'text-[#A69C8C] hover:text-[#EFE6D2]'
                       }`}
                     >
-                      <span className="flex items-baseline gap-2">
-                        <span className="font-display text-lg sm:text-xl font-semibold">
-                          {room.title}
-                        </span>
-                        <span className="hidden sm:inline font-mono text-[10px] uppercase tracking-[0.12em] opacity-70">
-                          {room.subtitle}
-                        </span>
+                      <span className="font-display text-[17px] sm:text-[18.5px] font-semibold">
+                        {room.title}
                       </span>
                       {selected && (
                         <span
                           aria-hidden="true"
-                          className="absolute inset-x-0 -bottom-[13px] h-[2px] bg-[#D4AB60]"
+                          className="absolute inset-x-0 bottom-0 h-[2px] bg-[#D4AB60]"
                         />
                       )}
                     </button>

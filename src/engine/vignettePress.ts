@@ -135,7 +135,92 @@ export interface BroadsideJokerNote {
   line: string;
 }
 
+export interface WeekdayKindredTerm {
+  term: string;
+  gloss: string;
+}
+
+export interface WeekdayEtymology {
+  weekday: string;
+  oldEnglish: string;
+  gloss: string;
+  french: WeekdayKindredTerm;
+  japanese: WeekdayKindredTerm;
+  hebrew: WeekdayKindredTerm;
+}
+
+export const WEEKDAY_ETYMOLOGY: Readonly<Record<string, WeekdayEtymology>> = {
+  Sunday: {
+    weekday: 'Sunday',
+    oldEnglish: 'Sunnandæg',
+    gloss: "Sun's Day",
+    french: { term: 'Dimanche', gloss: "Lord's Day" },
+    japanese: { term: '日曜日', gloss: 'Sun Day' },
+    hebrew: { term: 'יום ראשון', gloss: 'First Day' },
+  },
+  Monday: {
+    weekday: 'Monday',
+    oldEnglish: 'Mōnandæg',
+    gloss: "Moon's Day",
+    french: { term: 'Lundi', gloss: 'Moon' },
+    japanese: { term: '月曜日', gloss: 'Moon Day' },
+    hebrew: { term: 'יום שני', gloss: 'Second Day' },
+  },
+  Tuesday: {
+    weekday: 'Tuesday',
+    oldEnglish: 'Tīwesdæg',
+    gloss: "Tiw's Day",
+    french: { term: 'Mardi', gloss: 'Mars' },
+    japanese: { term: '火曜日', gloss: 'Fire Day' },
+    hebrew: { term: 'יום שלישי', gloss: 'Third Day' },
+  },
+  Wednesday: {
+    weekday: 'Wednesday',
+    oldEnglish: 'Wōdnesdæg',
+    gloss: "Odin's Day",
+    french: { term: 'Mercredi', gloss: 'Mercury' },
+    japanese: { term: '水曜日', gloss: 'Water Day' },
+    hebrew: { term: 'יום רביעי', gloss: 'Fourth Day' },
+  },
+  Thursday: {
+    weekday: 'Thursday',
+    oldEnglish: 'Þūnresdæg',
+    gloss: "Thor's Day",
+    french: { term: 'Jeudi', gloss: 'Jupiter' },
+    japanese: { term: '木曜日', gloss: 'Wood Day' },
+    hebrew: { term: 'יום חמישי', gloss: 'Fifth Day' },
+  },
+  Friday: {
+    weekday: 'Friday',
+    oldEnglish: 'Frīġedæg',
+    gloss: "Frigg's Day",
+    french: { term: 'Vendredi', gloss: 'Venus' },
+    japanese: { term: '金曜日', gloss: 'Gold Day' },
+    hebrew: { term: 'יום שישי', gloss: 'Sixth Day' },
+  },
+  Saturday: {
+    weekday: 'Saturday',
+    oldEnglish: 'Sæternesdæg',
+    gloss: "Saturn's Day",
+    french: { term: 'Samedi', gloss: 'Sabbath' },
+    japanese: { term: '土曜日', gloss: 'Earth Day' },
+    hebrew: { term: 'שבת', gloss: 'Shabbat' },
+  },
+} as const;
+
+export function getWeekdayEtymology(weekday?: string | null): WeekdayEtymology | undefined {
+  if (!weekday) return undefined;
+  const trimmed = weekday.trim();
+  if (!trimmed) return undefined;
+  const direct = WEEKDAY_ETYMOLOGY[trimmed];
+  if (direct) return direct;
+  const lower = trimmed.toLowerCase();
+  const normalizedKey = lower.charAt(0).toUpperCase() + lower.slice(1);
+  return WEEKDAY_ETYMOLOGY[normalizedKey];
+}
+
 export interface BroadsideAlmanacDates {
+  weekday: string;
   gregorian: string;
   hebrew: string;
   hebrewNative: string;
@@ -437,13 +522,48 @@ function pickBroadsideTitle(
   return pool[seed % pool.length];
 }
 
+const NON_PROPER_CHARACTER_TOKENS: ReadonlySet<string> = new Set([
+  'The', 'El', 'La', 'Los', 'Las', 'of', 'the', 'del', 'de',
+  'Acrobat', 'Admiral', 'Amber', 'Ancient', 'Apex', 'Apprentice', 'Arbiter', 'Architect', 'Arm', 'Arsenal', 'Astrolabe',
+  'Bald', 'Banner', 'Barley', 'Basketmaker', 'Bay', 'Bear', 'Bearer', 'Belted', 'Bench', 'Black', 'Blue', 'Boot', 'Botanist', 'Brass',
+  'Camelid', 'Canal', 'Canopy', 'Cantor', 'Canyon', 'Cavalier', 'Cedar', 'Channel', 'Cinder', 'Clarity', 'Clerk', 'Clockmaker', 'Collector', 'Comadre', 'Common', 'Completed', 'Cooper', 'Cormorant', 'Courier', 'Cross', 'Cub', 'Cupbearer',
+  'Diablo', 'Double', 'Duck', 'Duende',
+  'Eagle', 'Eddies', 'Elk', 'Engraver', 'Envoy',
+  'Fawn', 'Flash', 'Flywheel', 'Foundry',
+  'Gale', 'Gate', 'Glassblower', 'Golden', 'Goose', 'Grand', 'Great', 'Guardian', 'Guide', 'Guild',
+  'Herald', 'Herder', 'Heron', 'High', 'Hollow', 'Horned', 'Horologist', 'Hourglass',
+  'Inverted', 'Iron',
+  'Jay', 'Joinery',
+  'Keeper', 'Kingfisher',
+  'Lagoon', 'Lake', 'Lantern', 'Light', 'Lignum', 'Loom', 'Loon',
+  'Magistrate', 'Maize', 'Mask', 'Master', 'Measures', 'Melting', 'Merchant', 'Meridian', 'Mesa', 'Midnight', 'Minnow', 'Mint', 'Mirage', 'Mist', 'Monarch', 'Mono', 'Morpho', 'Muskellunge', 'Muskrat', 'Mustang',
+  'Nacre', 'Northern',
+  'Ochre', 'Orchard', 'Orchids', 'Otter', 'Owl',
+  'Painted', 'Partridge', 'Patroness', 'Peaks', 'Pearls', 'Peony', 'Perch', 'Piper', 'Plumb', 'Prism', 'Prompter', 'Pronghorn', 'Puma',
+  'Rail', 'Raven', 'Ravine', 'Reeds', 'Refraction', 'Ridge', 'Ring', 'River', 'Runner',
+  'Scout', 'Scythe', 'Seal', 'Seer', 'Sentinel', 'Shallows', 'Shoal', 'Silk', 'Silversmith', 'Sirocco', 'Skiff', 'Snapping', 'Solar', 'Southern', 'Sovereign', 'Span', 'Spar', 'Spinner', 'Spire', 'Split', 'Stag', 'Steward', 'Sturgeon', 'Sun', 'Surveyor',
+  'Tassel', 'Tern', 'Timber', 'Timberman', 'Trickster', 'Turtle', 'Twin',
+  'Unmasked',
+  'Valley', 'Vermilion', 'Vineyard',
+  'Wanderer', 'Warden', 'Watcher', 'Watchman', 'Weaver', 'Whiskey', 'Wild', 'Wire', 'Wood', 'Wrangler',
+  'Yellow', 'Zephyr',
+]);
+
 const PROPER_FIRST_WORDS: ReadonlySet<string> = (() => {
-  const set = new Set<string>(['I', 'God', 'North', 'South', 'East', 'West', 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December', 'Granada', 'Andalusia', 'Doctor', 'Professor', 'Mrs', 'Mr', 'Aunt', 'Uncle', 'Don', 'Doña', 'King', 'Queen', 'Jack', 'Page', 'Knight', 'Rey', 'Sota', 'Caballo']);
+  const set = new Set<string>([
+    'I', 'God',
+    'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December',
+    'Granada', 'Andalusia', 'Honduras', 'Tarija', 'Venice', 'Rialto', 'Kingston', 'Canada', 'Kanien', 'Ahkwesáhsne', 'Abenaki', 'Haudenosaunee', 'Western', 'Northeastern', 'Milky',
+    'Doctor', 'Professor', 'Mrs', 'Mr', 'Aunt', 'Uncle', 'Don', 'Doña', 'Señora', 'San', 'St', 'Bellini',
+    'King', 'Queen', 'Jack', 'Page', 'Knight', 'Rey', 'Sota', 'Caballo',
+  ]);
   for (const entry of Object.values(CARD_LORE)) {
     if (entry.character) {
-      for (const token of entry.character.split(/\s+/)) {
+      for (const token of entry.character.split(/[\s·—-]+/)) {
         const cleaned = token.replace(/[^A-Za-zÀ-ÖØ-öø-ÿ]/g, '');
-        if (cleaned) set.add(cleaned);
+        if (cleaned && !NON_PROPER_CHARACTER_TOKENS.has(cleaned)) {
+          set.add(cleaned);
+        }
       }
     }
   }
@@ -520,11 +640,41 @@ function stitchTieSentence(
 ): string {
   const body = smartLowerFirst(stripTrailingPunct(stance));
   if (!body) return '';
+  const normalizedOther = otherName.startsWith('The ') ? `the ${otherName.slice(4)}` : otherName;
   if (actorName) {
-    return `Beside ${otherName}, ${actorName} ${body}.`;
+    const normalizedActor = actorName.startsWith('The ') ? `the ${actorName.slice(4)}` : actorName;
+    return `Beside ${normalizedOther}, ${normalizedActor} ${body}.`;
   }
-  const plateRef = card.isMajorArcana ? card.name : 'this plate';
-  return `Beside ${otherName}, ${plateRef} ${body}.`;
+  const plateRef = card.isMajorArcana
+    ? card.name.startsWith('The ')
+      ? `the ${card.name.slice(4)}`
+      : card.name
+    : 'this plate';
+  return `Beside ${normalizedOther}, ${plateRef} ${body}.`;
+}
+
+function extractContentWords(text: string): string[] {
+  return text
+    .toLowerCase()
+    .replace(/[^a-z\s]/g, ' ')
+    .split(/\s+/)
+    .filter((w) => w.length > 3);
+}
+
+function hasHighProseOverlap(loreSentence: string, stance: string): boolean {
+  const loreWords = new Set(extractContentWords(loreSentence));
+  const stanceWords = extractContentWords(stance);
+  if (stanceWords.length === 0) return false;
+  const matches = stanceWords.filter((w) => loreWords.has(w)).length;
+  return matches >= 4 && matches / stanceWords.length >= 0.55;
+}
+
+function stitchBridgeWithTieSentence(bridge: string, tieSentence: string): string {
+  const cleanBridge = bridge.trim();
+  if (cleanBridge.endsWith(',')) {
+    return `${cleanBridge} ${tieSentence.charAt(0).toLowerCase()}${tieSentence.slice(1)}`;
+  }
+  return `${ensureSentenceEnd(cleanBridge)} ${tieSentence}`;
 }
 
 function getBeatBridge(role: BeatRole, tone: WitnessToneMeta, seed: number): string {
@@ -591,32 +741,51 @@ function composeBeatProse(
   }
 
   const bridge = getBeatBridge(role, tone, seed);
-  const loreText =
+  let loreText =
     loreEntry?.lore ??
     `A plate from ${domain} arrives with the quiet gravity of ${card.name}.`;
 
-  const parts: string[] = [];
-  if (role === 'Omen' && seed % 2 === 0) {
-    parts.push(
-      isFirstPersonText(loreText)
-        ? `The opening plate speaks in its own voice, “${ensureSentenceEnd(loreText)}”`
-        : ensureSentenceEnd(loreText)
-    );
-  } else {
-    parts.push(stitchBridgeAndLore(bridge, loreText));
-  }
-
+  let tieSentence = '';
   if (tie && (role === 'Turn' || role === 'Escalation' || role === 'Reckoning')) {
     const otherId = tie.cards[0] === card.id ? tie.cards[1] : tie.cards[0];
     const stance = tie.cards[0] === card.id ? tie.fromLabel : tie.toLabel;
     const otherChar = getCardLore(otherId)?.character;
     if (otherChar) {
-      const sentence = stitchTieSentence(card, loreEntry?.character, otherChar, stance);
-      if (sentence) parts.push(sentence);
+      tieSentence = stitchTieSentence(card, loreEntry?.character, otherChar, stance);
+      if (tieSentence && !isFirstPersonText(loreText)) {
+        const sents = loreText.split(/(?<=[.!?])\s+/).filter(Boolean);
+        const nonRedundant = sents.filter((s) => !hasHighProseOverlap(s, stance));
+        if (nonRedundant.length < sents.length) {
+          loreText = nonRedundant.join(' ').trim();
+        }
+      }
     }
-  } else if (role === 'Omen' || role === 'Reckoning') {
-    if (tone.id === 'dry' || tone.id === 'chronicle') {
-      parts.push(rankReg.clause);
+  }
+
+  const parts: string[] = [];
+  if (!loreText && tieSentence) {
+    if (role === 'Omen' && seed % 2 === 0) {
+      parts.push(tieSentence);
+    } else {
+      parts.push(stitchBridgeWithTieSentence(bridge, tieSentence));
+    }
+  } else {
+    if (role === 'Omen' && seed % 2 === 0) {
+      parts.push(
+        isFirstPersonText(loreText)
+          ? `The opening plate speaks in its own voice, “${ensureSentenceEnd(loreText)}”`
+          : ensureSentenceEnd(loreText)
+      );
+    } else {
+      parts.push(stitchBridgeAndLore(bridge, loreText));
+    }
+
+    if (tieSentence) {
+      parts.push(tieSentence);
+    } else if (role === 'Omen' || role === 'Reckoning') {
+      if (tone.id === 'dry' || tone.id === 'chronicle') {
+        parts.push(rankReg.clause);
+      }
     }
   }
 
@@ -744,10 +913,7 @@ export function generateBroadsideVignette(
   const title = pickBroadsideTitle(deckType, safeCards, matchedRels, seedBase);
   const domains = Array.from(new Set(safeCards.map((c) => getSuitDomain(c)))).slice(0, 3);
   const subtitle = `${cycleTitle} · ${domains.join(' / ')}`;
-  const coda =
-    tieHighlights.length > 0
-      ? `${tieHighlights[0].scene} ${tone.closingLine}`
-      : tone.closingLine;
+  const coda = tone.closingLine;
 
   const resolvedAlmanacDates =
     options.almanacDates ??
@@ -958,6 +1124,7 @@ function formatAlmanacDatesFromKey(dateKey: string): BroadsideAlmanacDates | und
  * for an almanac dateline using native Intl calendars and sexagenary stem-branch years.
  */
 export function formatAlmanacDates(dateInput: Date): BroadsideAlmanacDates {
+  const weekday = new Intl.DateTimeFormat('en-US', { weekday: 'long' }).format(dateInput);
   const gregorian = dateInput.toLocaleDateString('en-US', {
     month: 'long',
     day: 'numeric',
@@ -1049,6 +1216,7 @@ export function formatAlmanacDates(dateInput: Date): BroadsideAlmanacDates {
   const chineseFull = chineseNative ? `${chineseNative} (${chinese})` : chinese;
   const line = [gregorian, hebrewFull, chineseFull].filter(Boolean).join(' · ');
   return {
+    weekday,
     gregorian,
     hebrew,
     hebrewNative,
@@ -1141,7 +1309,15 @@ export function generateStandaloneDailyBroadside(dateInput: Date = new Date()): 
 }
 
 export function formatBroadsidePlainText(v: BroadsideVignette): string {
+  const mastheadHeader =
+    v.source === 'daily' && v.almanacDates?.weekday
+      ? `${v.almanacDates.weekday.toUpperCase()} · TODAY’S BROADSIDE`
+      : v.almanacDates?.weekday
+      ? v.almanacDates.weekday.toUpperCase()
+      : null;
+
   const lines: string[] = [
+    ...(mastheadHeader ? [mastheadHeader] : []),
     `${v.title.toUpperCase()} — ${v.serial}`,
     ...(v.almanacDates ? [v.almanacDates.line] : []),
     `${v.subtitle} · ${v.tone.label} Register`,
@@ -1163,6 +1339,13 @@ export function formatBroadsidePlainText(v: BroadsideVignette): string {
   }
   lines.push(v.coda);
   lines.push('— Pressed by Riffleroller™ · The Woodblock Gallery');
+  const etymology =
+    v.source === 'daily' ? getWeekdayEtymology(v.almanacDates?.weekday) : undefined;
+  if (etymology) {
+    lines.push(
+      `${etymology.weekday} · ${etymology.gloss} · ${etymology.french.term} · ${etymology.japanese.term} · ${etymology.hebrew.term}`
+    );
+  }
   return lines.join('\n');
 }
 

@@ -2,12 +2,14 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { createDeck, createJokerCard, type PlayingCard } from './decks';
 import {
+  WEEKDAY_ETYMOLOGY,
   WITNESS_TONES,
   formatAlmanacDates,
   formatBroadsidePlainText,
   generateBroadsideVignette,
   generateDailyBroadside,
   getBeatRoles,
+  getWeekdayEtymology,
 } from './vignettePress';
 
 function buildCatalog(): Map<string, PlayingCard> {
@@ -70,6 +72,7 @@ describe('vignettePress narrative grammar', () => {
     assert.ok(a.vignette.tieHighlights.length >= 1, 'Daily broadside should always carry a live tie');
     assert.notEqual(a.vignette.dateKey, nextDay.vignette.dateKey);
     assert.equal(WITNESS_TONES.length, 6);
+    assert.equal(a.almanacDates.weekday, 'Tuesday');
     assert.equal(a.almanacDates.gregorian, 'December 22, 2026');
     assert.equal(a.almanacDates.hebrew, '12 Tevet 5787');
     assert.equal(a.almanacDates.hebrewNative, 'י״ב טבת תשפ״ז');
@@ -81,12 +84,16 @@ describe('vignettePress narrative grammar', () => {
       a.almanacDates.line,
       'December 22, 2026 · י״ב טבת תשפ״ז (12 Tevet 5787) · 丙午年十一月十四 (11th Month 14, Bing-Wu)'
     );
+    assert.equal(a.vignette.almanacDates?.weekday, 'Tuesday');
     assert.equal(a.vignette.almanacDates?.line, a.almanacDates.line);
-    assert.ok(formatBroadsidePlainText(a.vignette).includes(a.almanacDates.line));
+    const plainText = formatBroadsidePlainText(a.vignette);
+    assert.ok(plainText.startsWith('TUESDAY · TODAY’S BROADSIDE\n'));
+    assert.ok(plainText.includes(a.almanacDates.line));
   });
 
   it('computes accurate Hebrew and Chinese lunisolar dates including leap months and pre-Lunar-New-Year boundaries', () => {
     const leapDate = formatAlmanacDates(new Date(2025, 6, 30));
+    assert.equal(leapDate.weekday, 'Wednesday');
     assert.equal(leapDate.gregorian, 'July 30, 2025');
     assert.equal(leapDate.hebrew, '5 Av 5785');
     assert.equal(leapDate.hebrewNative, 'ה׳ אב תשפ״ה');
@@ -96,6 +103,7 @@ describe('vignettePress narrative grammar', () => {
     assert.equal(leapDate.chineseCompact, '乙巳 閏六月初六');
 
     const janFirst = formatAlmanacDates(new Date(2026, 0, 1));
+    assert.equal(janFirst.weekday, 'Thursday');
     assert.equal(janFirst.hebrew, '12 Tevet 5786');
     assert.equal(janFirst.hebrewNative, 'י״ב טבת תשפ״ו');
     assert.equal(janFirst.chinese, '11th Month 13, Yi-Si');
@@ -103,21 +111,24 @@ describe('vignettePress narrative grammar', () => {
 
     // Gematria special cases: 15 (ט״ו) and 16 (ט״ז), single-digit geresh (׳), twenties (כ׳ / 廿)
     const tevet15 = formatAlmanacDates(new Date(2026, 11, 25));
+    assert.equal(tevet15.weekday, 'Friday');
     assert.equal(tevet15.hebrew, '15 Tevet 5787');
     assert.equal(tevet15.hebrewNative, 'ט״ו טבת תשפ״ז');
     assert.equal(tevet15.chineseNative, '丙午年十一月十七');
 
     const tevet16 = formatAlmanacDates(new Date(2026, 11, 26));
+    assert.equal(tevet16.weekday, 'Saturday');
     assert.equal(tevet16.hebrew, '16 Tevet 5787');
     assert.equal(tevet16.hebrewNative, 'ט״ז טבת תשפ״ז');
     assert.equal(tevet16.chineseNative, '丙午年十一月十八');
 
     const tevet20 = formatAlmanacDates(new Date(2026, 11, 30));
+    assert.equal(tevet20.weekday, 'Wednesday');
     assert.equal(tevet20.hebrew, '20 Tevet 5787');
     assert.equal(tevet20.hebrewNative, 'כ׳ טבת תשפ״ז');
     assert.equal(tevet20.chineseNative, '丙午年十一月廿二');
 
-    // Re-generating with dateKey preserves almanac dates when switching tone
+    // Re-generating with dateKey preserves almanac dates and weekday when switching tone
     const picked = [
       catalog.get('std-spades-a')!,
       catalog.get('std-spades-q')!,
@@ -128,6 +139,7 @@ describe('vignettePress narrative grammar', () => {
       dateKey: '2026-12-22',
       toneId: 'wry',
     });
+    assert.equal(retoned.almanacDates?.weekday, 'Tuesday');
     assert.equal(retoned.almanacDates?.hebrew, '12 Tevet 5787');
     assert.equal(retoned.almanacDates?.hebrewNative, 'י״ב טבת תשפ״ז');
     assert.equal(retoned.almanacDates?.chinese, '11th Month 14, Bing-Wu');
@@ -157,5 +169,55 @@ describe('vignettePress narrative grammar', () => {
       assert.doesNotMatch(revProse, /upside down.*upside down|inverted.*inverted/i);
       assert.doesNotMatch(revProse, /\([^)]*reversed[^)]*\)/i);
     }
+  });
+
+  it('deduplicates coda from tie highlights, avoids doubled entry sentences, and avoids stray mid-sentence caps', () => {
+    // 1. Coda does not repeat Ledger Tie scene prose
+    const vDaily = generateDailyBroadside(catalog, new Date(2026, 11, 29)).vignette;
+    assert.ok(vDaily.tieHighlights.length > 0);
+    assert.equal(vDaily.coda, vDaily.tone.closingLine);
+    assert.ok(!vDaily.coda.includes(vDaily.tieHighlights[0].scene));
+
+    // 2. Redundant single-sentence lore + tie stance folds cleanly without doubling
+    const courier = catalog.get('tarot-pentacles-kn')!;
+    const ansel = catalog.get('tarot-pentacles-p')!;
+    const ace = catalog.get('tarot-pentacles-a')!;
+    const solsticeV = generateBroadsideVignette([ace, ansel, courier], { toneId: 'dry' });
+    assert.doesNotMatch(solsticeV.beats[2].prose, /clears customs.*clears customs/i);
+    assert.doesNotMatch(solsticeV.beats[2].prose, /,\s+The\b/);
+
+    // 3. Common leading words ("The", "Split") lowercase properly after comma bridges
+    const fiveSpades = catalog.get('std-spades-5')!;
+    const twoDiamonds = catalog.get('std-diamonds-2')!;
+    const commaV = generateBroadsideVignette([ace, fiveSpades, twoDiamonds], { toneId: 'hushed' });
+    for (const b of commaV.beats) {
+      assert.doesNotMatch(b.prose, /,\s+(The|Split|Inverted|Twin)\b/);
+    }
+  });
+
+  it('provides complete 7-day multilingual weekday etymology and appends colophon line to daily plain text', () => {
+    const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] as const;
+    assert.deepEqual(Object.keys(WEEKDAY_ETYMOLOGY), [...days]);
+    for (const day of days) {
+      const entry = getWeekdayEtymology(day);
+      assert.ok(entry);
+      assert.equal(getWeekdayEtymology(day.toLowerCase()), entry);
+      assert.ok(entry.oldEnglish.length > 0 && entry.gloss.length > 0);
+      assert.ok(entry.french.term.length > 0 && entry.french.gloss.length > 0);
+      assert.ok(entry.japanese.term.length > 0 && entry.japanese.gloss.length > 0);
+      assert.ok(entry.hebrew.term.length > 0 && entry.hebrew.gloss.length > 0);
+    }
+
+    const tue = getWeekdayEtymology('Tuesday')!;
+    assert.equal(tue.oldEnglish, 'Tīwesdæg');
+    assert.equal(tue.gloss, "Tiw's Day");
+    assert.equal(tue.french.term, 'Mardi');
+    assert.equal(tue.japanese.term, '火曜日');
+    assert.equal(tue.hebrew.term, 'יום שלישי');
+
+    const vDaily = generateDailyBroadside(catalog, new Date(2026, 11, 29)).vignette;
+    assert.ok(
+      formatBroadsidePlainText(vDaily).endsWith("Tuesday · Tiw's Day · Mardi · 火曜日 · יום שלישי")
+    );
   });
 });
