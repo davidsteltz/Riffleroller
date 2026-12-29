@@ -42,6 +42,12 @@ test('all 18 Cimarron uploaded Ace, Court, and Joker raster plate assets exist o
     const absPath = path.join(process.cwd(), 'public', webPath.replace(/^\/+/, ''));
     assert.ok(fs.existsSync(absPath), `Missing Cimarron plate asset ${absPath}`);
   }
+  const backAbsPath = path.join(
+    process.cwd(),
+    'public',
+    'assets/aistudio/Card_Back_180_FIXED_5c7b8e6a.png'
+  );
+  assert.ok(fs.existsSync(backAbsPath), `Missing Cimarron card back asset ${backAbsPath}`);
 });
 
 test('Cimarron · Standard 52 resolves all 16 Aces & Courts plus 2 Jokers to uploaded raster plates, and 2-10 to programmatic pips', () => {

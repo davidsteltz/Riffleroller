@@ -343,7 +343,7 @@ export const CARD_BACK_EDGE_GROUNDS: Record<string, string> = {
   edo: '#080808',
   venetia: '#DCC9A9',
   providence: '#F3E8D2',
-  cimarron: '#F1E9D3',
+  cimarron: '#F1EAD7',
   masorah: '#F5E8C8',
   'observatory-52': '#F6E6C8',
   grimm: '#FAF3E2',

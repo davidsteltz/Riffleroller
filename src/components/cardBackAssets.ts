@@ -23,7 +23,6 @@ import adirondackCardBack from '../assets/images/adk_card_back.svg';
 import tarijaCardBack from '../assets/images/tarija_alpaca_back_v2.svg';
 import laTigraCardBack from '../assets/images/la_tigra_card_back.svg';
 import venetiaCardBack from '../assets/images/venetia_card_back.svg';
-import cimarronCardBack from '../assets/images/cimarron_back_b_1798305465704.jpg';
 import masorahCardBack from '../assets/images/masorah_card_back.svg';
 import observatory52CardBack from '../assets/images/observatory_card_back.svg';
 import grimmCardBack from '../assets/images/grimm_card_back.svg';
@@ -52,7 +51,7 @@ export const LA_TIGRA_CARD_BACK = laTigraCardBack;
 export const EDO_CARD_BACK = '/assets/aistudio/Card_Back_afb34b71.png';
 export const VENETIA_CARD_BACK = venetiaCardBack;
 export const PROVIDENCE_CARD_BACK = '/assets/aistudio/Card_Back_0ed1c878.png';
-export const CIMARRON_CARD_BACK = cimarronCardBack;
+export const CIMARRON_CARD_BACK = '/assets/aistudio/Card_Back_180_FIXED_5c7b8e6a.png';
 export const MASORAH_CARD_BACK = masorahCardBack;
 export const OBSERVATORY_52_CARD_BACK = observatory52CardBack;
 export const GRIMM_CARD_BACK = grimmCardBack;
@@ -204,11 +203,11 @@ export const CARD_BACK_ART_META: Record<CardBackId, CardBackArtMeta> = {
   },
   cimarron: {
     src: CIMARRON_CARD_BACK,
-    bgClass: 'bg-[#F1E9D3]',
+    bgClass: 'bg-[#F1EAD7]',
     scaleClass: 'scale-100',
     thumbScaleClass: 'scale-100',
     fallbackClass: 'from-[#C46B4C] to-[#1E163B]',
-    medallionBacking: '#140F2A',
+    medallionBacking: '#161221',
     medallionSizeClass: 'h-[8.6%]',
   },
   masorah: {
