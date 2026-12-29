@@ -1,8 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { BookOpen, Check, Copy, DoorOpen, RotateCcw, Search, Sparkles, Trophy, Users, X } from 'lucide-react';
+import { BookOpen, Check, Copy, DoorOpen, RotateCcw, Search, Sparkles, Trophy, Users } from 'lucide-react';
 import { getDeckDefinition, type PlayingCard } from '../engine/decks';
 import { TablePlatePeekModal } from './TablePlatePeekModal';
 import { QuickInspectLoupe } from './QuickInspectLoupe';
+import { RulesFolio } from './RulesFolio';
 import { useQuickInspectLoupe } from '../hooks/useQuickInspectLoupe';
 import { formatCardAriaLabel } from '../engine/brailleAccessibility';
 import { computeCardLandingJitter } from '../engine/tactileEffects';
@@ -171,19 +172,6 @@ const TantosMeter: React.FC<{
     </div>
   );
 };
-
-const TRUCO_HIERARCHY = [
-  { rank: '1 Espadas', label: 'Ancho de Espadas', power: 'Highest' },
-  { rank: '1 Bastos', label: 'Ancho de Bastos', power: '2nd' },
-  { rank: '7 Espadas', label: 'Siete Bravo', power: '3rd' },
-  { rank: '7 Oros', label: 'Siete de Oros', power: '4th' },
-  { rank: '3', label: 'All Threes (Tres)', power: '5th' },
-  { rank: '2', label: 'All Twos (Dos)', power: '6th' },
-  { rank: '1 Oros/Copas', label: 'Anchos Falsos', power: '7th' },
-  { rank: '12 → 11 → 10', label: 'Rey, Caballo, Sota', power: '8–10th' },
-  { rank: '7 Copas/Bastos', label: 'Plain Sevens', power: '11th' },
-  { rank: '6 → 5 → 4', label: 'Low cards (4 weakest)', power: '12–14th' },
-];
 
 type TrucoViewportTier = 'mobile' | 'tablet' | 'desktop' | 'wide';
 
@@ -1140,6 +1128,9 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
         toggleTestId="truco-hud-toggle-btn"
         containerTestId="truco-hud"
         disableEscapeCollapse={rulesOpen || quickLoupe.isLoupeOpen || Boolean(inspectCard)}
+        onOpenRules={() => setRulesOpen(true)}
+        rulesOpen={rulesOpen}
+        rulesTestId="truco-rules-folio-btn"
         collapsedSummary={
           <div className="flex min-w-0 items-center gap-x-2 overflow-hidden">
             <span className="shrink-0 font-sans text-xs sm:text-[13px] font-medium text-[#E8ECEE] tabular-nums">
@@ -1257,7 +1248,7 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
                 onClick={() => setRulesOpen((v) => !v)}
               >
                 <BookOpen className="h-3.5 w-3.5 text-[#E6C580]" aria-hidden="true" />
-                <span>Hierarchy</span>
+                <span>Rules</span>
               </HudControlButton>
 
               {onOpenSpanishDeck && !isLive && (
@@ -1306,38 +1297,6 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
         </div>
       )}
 
-      {rulesOpen && (
-        <div className="rounded-xl border border-[#C89B54]/42 bg-[#0E0E11]/[0.95] p-4 shadow-[0_18px_44px_rgba(0,0,0,0.68)]">
-          <div className="mb-2.5 flex items-center justify-between">
-            <h2 className="font-display text-sm font-semibold text-[#F6E2AE]">
-              Argentine Truco Card Hierarchy
-            </h2>
-            <button
-              type="button"
-              onClick={() => setRulesOpen(false)}
-              className="rounded p-1 text-[#C8BEAD] hover:text-[#FAF7F0]"
-              aria-label="Close card hierarchy"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-          <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2 lg:grid-cols-5 text-[11px]">
-            {TRUCO_HIERARCHY.map((row) => (
-              <div
-                key={row.rank}
-                className="rounded-lg border border-[#FAF7F0]/10 bg-black/35 px-2.5 py-1.5"
-              >
-                <div className="flex items-baseline justify-between gap-1">
-                  <span className="font-mono font-semibold text-[#F4D898]">{row.rank}</span>
-                  <span className="font-mono text-[9.5px] text-[#B9B0A0]">{row.power}</span>
-                </div>
-                <p className="text-[10.5px] text-[#DCE6E0]/85">{row.label}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
       <TableFrame
         theme={tableTheme}
         ariaLabel="Argentine Truco card table"
@@ -1349,7 +1308,7 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
             actions: [
               {
                 id: 'rules',
-                label: 'Truco Rules',
+                label: 'Rules',
                 icon: 'rules',
                 onSelect: () => setRulesOpen(true),
               },
@@ -2106,6 +2065,14 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
       <TablePlatePeekModal
         card={inspectCard}
         onClose={() => setInspectCard(null)}
+      />
+
+      {/* Deck-Native Parchment Rules Folio (EN | ES) */}
+      <RulesFolio
+        open={rulesOpen}
+        onClose={() => setRulesOpen(false)}
+        gameId="truco"
+        deckType={(state.options.deckType ?? cardEdition) === 'tarija' ? 'tarija' : 'spanish'}
       />
     </div>
   );

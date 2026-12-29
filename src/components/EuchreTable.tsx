@@ -1,8 +1,9 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { BookOpen, Check, Copy, DoorOpen, RotateCcw, Search, Users, X } from 'lucide-react';
+import { BookOpen, Check, Copy, DoorOpen, RotateCcw, Search, Users } from 'lucide-react';
 import type { PlayingCard } from '../engine/decks';
 import { TablePlatePeekModal } from './TablePlatePeekModal';
 import { QuickInspectLoupe } from './QuickInspectLoupe';
+import { RulesFolio } from './RulesFolio';
 import { useQuickInspectLoupe } from '../hooks/useQuickInspectLoupe';
 import { formatCardAriaLabel } from '../engine/brailleAccessibility';
 import { computeCardLandingJitter } from '../engine/tactileEffects';
@@ -59,7 +60,6 @@ import { loadEuchreSession, saveEuchreSession } from '../engine/sessionStorage';
 import { TABLE_THEMES, type TableThemeId } from '../engine/tableThemes';
 import { soundEngine } from '../engine/soundEngine';
 import { hapticsEngine } from '../engine/hapticsEngine';
-import { useDialogFocus } from '../hooks/useDialogFocus';
 import { useMeasuredWidth } from '../hooks/useMeasuredWidth';
 import {
   computeHeroFanLayout,
@@ -278,7 +278,6 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
   const lastCelebratedMatchKeyRef = useRef<string | null>(
     soloState.phase === 'match_complete' ? soloState.matchId : null
   );
-  const rulesModalRef = useRef<HTMLDivElement | null>(null);
   const handBandRef = useRef<HTMLDivElement | null>(null);
   const handContainerRef = useRef<HTMLDivElement | null>(null);
   const trickArenaRef = useRef<HTMLDivElement | null>(null);
@@ -319,7 +318,6 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
     tiltDeg: number;
   } | null>(null);
   const bottomHandRef = useRef<PlayingCard[]>([]);
-  useDialogFocus(rulesOpen, rulesModalRef, () => setRulesOpen(false), true);
 
   const themeConfig = TABLE_THEMES[tableTheme];
   const isLightSurface = themeConfig.isLightSurface;
@@ -2034,6 +2032,9 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
         containerTestId="euchre-hud"
         summaryTestId="euchre-scoreboard"
         disableEscapeCollapse={rulesOpen || quickLoupe.isLoupeOpen || Boolean(inspectCard)}
+        onOpenRules={() => setRulesOpen(true)}
+        rulesOpen={rulesOpen}
+        rulesTestId="euchre-rules-folio-btn"
         collapsedSummary={
           <div className="flex min-w-0 items-center gap-x-2 overflow-hidden">
             <span className="shrink-0 font-sans text-xs sm:text-[13px] font-medium text-[#E8ECEE] tabular-nums">
@@ -2213,7 +2214,7 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
             actions: [
               {
                 id: 'rules',
-                label: 'Parlor Rules',
+                label: 'Rules',
                 icon: 'rules',
                 onSelect: () => setRulesOpen(true),
               },
@@ -3001,83 +3002,13 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
         Tap or drag a card up to the felt to play · Drag sideways to reorder · Hold to peek · Keys: 1–6 play · P pass
       </p>
 
-      {/* Euchre Parlor Rules Modal */}
-      {rulesOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/48 p-4 backdrop-blur-[5px]"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="euchre-rules-heading"
-          onClick={() => setRulesOpen(false)}
-        >
-          <div
-            ref={rulesModalRef}
-            tabIndex={-1}
-            className="w-full max-w-xl rounded-2xl border border-[#C89B54]/38 bg-[#0E0E11]/[0.96] p-6 text-[#F5F1E6] shadow-[0_24px_64px_rgba(0,0,0,0.82)] focus:outline-none"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-start justify-between gap-4 border-b border-[#FAF7F0]/10 pb-3.5">
-              <div>
-                <h2
-                  id="euchre-rules-heading"
-                  className="font-display text-xl font-semibold text-[#FAF7F0]"
-                >
-                  Parlor Euchre Rules
-                </h2>
-                <p className="mt-0.5 text-xs text-[#B9C8C0]">
-                  24-card partnership trick-taking · First team to 10 points wins
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setRulesOpen(false)}
-                aria-label="Close Euchre rules"
-                className="flex h-9 w-9 items-center justify-center rounded-lg text-[#C9C3B4] hover:bg-[#FAF7F0]/10 hover:text-[#FAF7F0] transition-colors"
-              >
-                <X className="h-4 w-4" aria-hidden="true" />
-              </button>
-            </div>
-
-            <div className="mt-4 space-y-3 text-xs sm:text-sm leading-relaxed text-[#D8E2DD]">
-              <div>
-                <h3 className="font-display text-sm font-semibold text-[#F4D898]">
-                  Bowers &amp; Trump Hierarchy
-                </h3>
-                <p className="mt-0.5">
-                  The <strong>Right Bower</strong> (Jack of the trump suit) is the highest card, followed by the{' '}
-                  <strong>Left Bower</strong> (the Jack of the same color, which counts strictly as a member of the trump suit). Remaining trump cards rank A, K, Q, 10, 9.
-                </p>
-              </div>
-              <div>
-                <h3 className="font-display text-sm font-semibold text-[#F4D898]">
-                  Two Bidding Rounds
-                </h3>
-                <p className="mt-0.5">
-                  In Round 1, players either <strong>Order Up</strong> the turned-up card (the dealer picks it up and discards one card) or pass. If all four pass, Round 2 lets each seat name any of the three remaining suits. When <strong>Stick the Dealer</strong> is on, the dealer cannot pass a second round.
-                </p>
-              </div>
-              <div>
-                <h3 className="font-display text-sm font-semibold text-[#F4D898]">
-                  Going Alone &amp; Scoring
-                </h3>
-                <p className="mt-0.5">
-                  Check <strong>Go Alone</strong> while naming trump to play 1-vs-2 without your partner. Makers score <strong>+1</strong> for 3–4 tricks, <strong>+2</strong> for a 5-trick sweep (March), or <strong>+4</strong> for a lone sweep. If defenders take 3+ tricks, they score a <strong>Euchre (+2)</strong>.
-                </p>
-              </div>
-            </div>
-
-            <div className="mt-5 flex justify-end border-t border-[#FAF7F0]/10 pt-4">
-              <button
-                type="button"
-                onClick={() => setRulesOpen(false)}
-                className="rr-btn-primary min-h-[40px] px-4 py-2 text-xs"
-              >
-                Back to Table
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* Deck-Native Parchment Rules Folio */}
+      <RulesFolio
+        open={rulesOpen}
+        onClose={() => setRulesOpen(false)}
+        gameId="euchre"
+        deckType={cardEdition}
+      />
 
       <ChampionFireworksBanner
         visible={championBannerOpen && state.phase === 'match_complete'}

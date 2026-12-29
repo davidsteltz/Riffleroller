@@ -26,6 +26,7 @@ import { formatCardAriaLabel, formatCardShortLabel } from '../engine/brailleAcce
 import type { PlayingCard } from '../engine/decks';
 import { TablePlatePeekModal } from './TablePlatePeekModal';
 import { QuickInspectLoupe } from './QuickInspectLoupe';
+import { RulesFolio } from './RulesFolio';
 import { useQuickInspectLoupe } from '../hooks/useQuickInspectLoupe';
 import { ImpactDustLayer } from './ImpactDustLayer';
 import { BidiName } from './BidiName';
@@ -195,6 +196,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
 
   const [hudExpanded, setHudExpanded] = useState(false);
   const [rulesOpen, setRulesOpen] = useState(false);
+  const [rulesFolioOpen, setRulesFolioOpen] = useState(false);
   const [ledgerOpen, setLedgerOpen] = useState(false);
   const [inspectCard, setInspectCard] = useState<PlayingCard | null>(null);
   const quickLoupe = useQuickInspectLoupe();
@@ -1212,7 +1214,10 @@ export const GolfTable: React.FC<GolfTableProps> = ({
         containerTestId="golf-hud"
         summaryTestId="golf-status-bar"
         alertTone={golfFinalRoundActive}
-        disableEscapeCollapse={rulesOpen || quickLoupe.isLoupeOpen || Boolean(inspectCard)}
+        disableEscapeCollapse={rulesOpen || rulesFolioOpen || quickLoupe.isLoupeOpen || Boolean(inspectCard)}
+        onOpenRules={() => setRulesFolioOpen(true)}
+        rulesOpen={rulesFolioOpen}
+        rulesTestId="golf-rules-folio-btn"
         collapsedSummary={
           <div className="flex min-w-0 items-center gap-x-2 overflow-hidden">
             <span className="shrink-0 font-sans text-xs sm:text-[13px] font-semibold text-[#E8C987] tabular-nums">
@@ -1554,13 +1559,22 @@ export const GolfTable: React.FC<GolfTableProps> = ({
             subtitle: `Hole ${gameState.holeNumber} of ${gameState.options.totalHoles}`,
             showFeltSwatches: true,
             actions: [
+              {
+                id: 'rules-folio',
+                label: 'Rules',
+                icon: 'rules' as const,
+                onSelect: () => setRulesFolioOpen(true),
+              },
               ...(!isLive
                 ? [
                     {
-                      id: 'rules',
+                      id: 'house-rules',
                       label: 'House Rules',
                       icon: 'rules' as const,
-                      onSelect: () => setRulesOpen(true),
+                      onSelect: () => {
+                        setHudExpanded(true);
+                        setRulesOpen(true);
+                      },
                     },
                   ]
                 : []),
@@ -1568,11 +1582,12 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                 id: 'reset-view',
                 label: 'Reset View',
                 icon: 'reset',
-                separatorBefore: !isLive,
+                separatorBefore: true,
                 onSelect: () => {
                   quickLoupe.dismissLoupe('escape');
                   setArmedSlotIdx(null);
                   setRulesOpen(false);
+                  setRulesFolioOpen(false);
                   document.getElementById('tabletop')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                 },
               },
@@ -2429,6 +2444,14 @@ export const GolfTable: React.FC<GolfTableProps> = ({
       <TablePlatePeekModal
         card={inspectCard}
         onClose={() => setInspectCard(null)}
+      />
+
+      {/* Deck-Native Parchment Rules Folio */}
+      <RulesFolio
+        open={rulesFolioOpen}
+        onClose={() => setRulesFolioOpen(false)}
+        gameId="golf"
+        deckType={cardEdition}
       />
     </div>
   );

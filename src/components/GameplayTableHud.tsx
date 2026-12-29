@@ -33,6 +33,12 @@ export interface GameplayTableHudProps {
   alertTone?: boolean;
   /** Prevents Escape key from collapsing HUD while a nested dialog/popover is open. */
   disableEscapeCollapse?: boolean;
+  /** Optional quiet Rules Folio trigger rendered on the collapsed utility rail. */
+  onOpenRules?: () => void;
+  /** Reflects whether the Rules Folio sheet is currently open. */
+  rulesOpen?: boolean;
+  /** Optional data-testid on the quiet Rules trigger. */
+  rulesTestId?: string;
   /** Preserve existing data-testid on the toggle button. */
   toggleTestId?: string;
   /** Optional data-testid on the root HUD container. */
@@ -141,6 +147,9 @@ export const GameplayTableHud: React.FC<GameplayTableHudProps> = ({
   expandedFooter,
   alertTone = false,
   disableEscapeCollapse = false,
+  onOpenRules,
+  rulesOpen = false,
+  rulesTestId,
   toggleTestId,
   containerTestId,
   summaryTestId,
@@ -238,6 +247,30 @@ export const GameplayTableHud: React.FC<GameplayTableHudProps> = ({
 
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           {inlineAction}
+
+          {onOpenRules && (
+            <button
+              type="button"
+              data-testid={rulesTestId}
+              aria-haspopup="dialog"
+              aria-expanded={rulesOpen}
+              aria-label={gameLabel ? `Open ${gameLabel} rules guide` : 'Open rules guide'}
+              onClick={onOpenRules}
+              className={`inline-flex min-h-[36px] shrink-0 items-center gap-1 whitespace-nowrap rounded-md px-2 py-1 font-sans text-xs font-medium tracking-[0.01em] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C89B54] motion-reduce:transition-none ${
+                rulesOpen
+                  ? 'text-[#F3D793] underline decoration-[#C89B54]/75 underline-offset-4'
+                  : 'text-[#C8BCA4] hover:text-[#FAF5E9] hover:underline hover:decoration-[#C89B54]/60 hover:underline-offset-4'
+              }`}
+            >
+              <span
+                aria-hidden="true"
+                className="inline-flex h-4 w-4 items-center justify-center rounded-full border border-current/35 font-serif text-[10px] font-semibold leading-none"
+              >
+                ?
+              </span>
+              <span className="hidden xs:inline sm:inline">Rules</span>
+            </button>
+          )}
 
           <button
             type="button"

@@ -53,6 +53,8 @@ import {
 } from '../engine/tactileEffects';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { getTarotCardReading } from '../engine/tarotMeanings';
+import { resolveCardTableFolioGameId } from '../engine/rulesFolio';
+import { RulesFolio } from './RulesFolio';
 import { loadCardSession, saveCardSession } from '../engine/sessionStorage';
 import { TABLE_THEMES, type TableThemeId } from '../engine/tableThemes';
 import type { GamepadAnalogFrame } from '../hooks/useGamepadInput';
@@ -241,6 +243,7 @@ export const CardTable: React.FC<CardTableProps> = ({
   const [broadsideOpen, setBroadsideOpen] = useState(false);
   const [broadsideInitialView, setBroadsideInitialView] = useState<'proof' | 'chapbook'>('proof');
   const [notesOpen, setNotesOpen] = useState(false);
+  const [rulesFolioOpen, setRulesFolioOpen] = useState(false);
   const [ledgerNotes, setLedgerNotes] = useState<LedgerNoteEntry[]>(() => loadLedgerNotes());
   const [activeTieIndex, setActiveTieIndex] = useState(0);
   const [tableTiesCollapsed, setTableTiesCollapsed] = useState(true);
@@ -1808,16 +1811,24 @@ export const CardTable: React.FC<CardTableProps> = ({
         });
       }
       actions.push({
+        id: 'rules',
+        label: 'Rules',
+        icon: 'rules' as const,
+        separatorBefore: actions.length > 0,
+        onSelect: () => setRulesFolioOpen(true),
+      });
+      actions.push({
         id: 'reset-view',
         label: 'Reset View',
         icon: 'reset' as const,
-        separatorBefore: actions.length > 0,
+        separatorBefore: true,
         onSelect: () => {
           setSelectedCardId(null);
           setHoveredCardId(null);
           setMarkedIds(new Set());
           setLastMarkedCardId(null);
           setReturnMenuOpen(false);
+          setRulesFolioOpen(false);
           document.getElementById('tabletop')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         },
       });
@@ -2691,23 +2702,50 @@ export const CardTable: React.FC<CardTableProps> = ({
           )}
         </div>
 
-        {/* Clean unboxed deck stats (zero pills) */}
-        {tableMode === 'shuffle' && (
-          <div
-            data-testid="deck-status-summary"
-            className="flex flex-wrap items-center gap-2.5 text-xs text-[#DCE6E0] font-mono tabular-nums"
+        {/* Clean unboxed deck stats (zero pills) & quiet Rules link */}
+        <div className="flex flex-wrap items-center gap-2.5">
+          {tableMode === 'shuffle' && (
+            <div
+              data-testid="deck-status-summary"
+              className="flex flex-wrap items-center gap-2.5 text-xs text-[#DCE6E0] font-mono tabular-nums"
+            >
+              <span>{deck.length} in deck</span>
+              <span aria-hidden="true" className="text-[#C89B54]/60">·</span>
+              <span>{drawn.length} drawn</span>
+              <span aria-hidden="true" className="text-[#C89B54]/60">·</span>
+              <span>
+                {shuffleCount} {shuffleCount === 1 ? 'shuffle' : 'shuffles'}
+              </span>
+              <span aria-hidden="true" className="text-[#C89B54]/60">·</span>
+              <span>{disorderPercent}% mixed</span>
+            </div>
+          )}
+
+          {tableMode === 'shuffle' && (
+            <span aria-hidden="true" className="text-[#C89B54]/45">·</span>
+          )}
+
+          <button
+            type="button"
+            data-testid="card-table-rules-folio-btn"
+            aria-haspopup="dialog"
+            aria-expanded={rulesFolioOpen}
+            onClick={() => setRulesFolioOpen(true)}
+            className={`inline-flex min-h-[32px] items-center gap-1 rounded-md px-1.5 py-1 font-sans text-xs font-medium tracking-[0.01em] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C89B54] motion-reduce:transition-none ${
+              rulesFolioOpen
+                ? 'text-[#F3D793] underline decoration-[#C89B54]/75 underline-offset-4'
+                : 'text-[#D6C7A3] hover:text-[#FAF5E9] hover:underline hover:decoration-[#C89B54]/60 hover:underline-offset-4'
+            }`}
           >
-            <span>{deck.length} in deck</span>
-            <span aria-hidden="true" className="text-[#C89B54]/60">·</span>
-            <span>{drawn.length} drawn</span>
-            <span aria-hidden="true" className="text-[#C89B54]/60">·</span>
-            <span>
-              {shuffleCount} {shuffleCount === 1 ? 'shuffle' : 'shuffles'}
+            <span
+              aria-hidden="true"
+              className="inline-flex h-4 w-4 items-center justify-center rounded-full border border-current/35 font-serif text-[10px] font-semibold leading-none"
+            >
+              ?
             </span>
-            <span aria-hidden="true" className="text-[#C89B54]/60">·</span>
-            <span>{disorderPercent}% mixed</span>
-          </div>
-        )}
+            <span>Rules</span>
+          </button>
+        </div>
       </div>
 
       {/* Interactive Physical Deck & Tactile Shuffle Stage inside Beveled Walnut Rail */}
@@ -4652,6 +4690,13 @@ export const CardTable: React.FC<CardTableProps> = ({
           />
         </Suspense>
       )}
+      {/* Deck-Native Parchment Rules Folio */}
+      <RulesFolio
+        open={rulesFolioOpen}
+        onClose={() => setRulesFolioOpen(false)}
+        gameId={resolveCardTableFolioGameId(deckType)}
+        deckType={deckType}
+      />
     </div>
   );
 };
