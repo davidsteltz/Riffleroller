@@ -319,40 +319,69 @@ export const RulesFolio: React.FC<RulesFolioProps> = ({
               {entry.rankSummary}
             </p>
 
-            <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
-              {entry.suits.map((suit) => (
-                <div
-                  key={suit.suitKey}
-                  className="flex items-start gap-2.5 rounded-md border px-2.5 py-2"
-                  style={{
-                    borderColor: 'rgba(130, 98, 44, 0.2)',
-                    backgroundColor: 'rgba(255, 253, 248, 0.45)',
-                  }}
-                >
-                  <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center">
+            {entry.suitLegendLayout === 'compact-row' ? (
+              <div
+                data-testid="rules-folio-suits-compact"
+                className="mt-2.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 rounded-md border px-3 py-2"
+                style={{
+                  borderColor: 'rgba(130, 98, 44, 0.2)',
+                  backgroundColor: 'rgba(255, 253, 248, 0.45)',
+                }}
+              >
+                {entry.suits.map((suit) => (
+                  <div key={suit.suitKey} className="inline-flex items-center gap-1.5">
                     <DeckSuitPipIcon
                       deckType={deckType}
                       suitKey={suit.suitKey}
-                      className="h-5 w-5"
+                      className="h-4 w-4 shrink-0"
                     />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div
-                      className="font-serif text-[13px] font-semibold leading-snug"
+                    <span
+                      className="font-serif text-[13px] font-semibold leading-none"
                       style={{ color: paper.ink }}
                     >
                       {suit.name}
-                    </div>
-                    <p
-                      className="mt-0.5 font-sans text-[11.5px] leading-[1.4]"
-                      style={{ color: paper.mutedInk }}
-                    >
-                      {suit.note}
-                    </p>
+                    </span>
                   </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            ) : (
+              <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {entry.suits.map((suit) => (
+                  <div
+                    key={suit.suitKey}
+                    className="flex items-start gap-2.5 rounded-md border px-2.5 py-2"
+                    style={{
+                      borderColor: 'rgba(130, 98, 44, 0.2)',
+                      backgroundColor: 'rgba(255, 253, 248, 0.45)',
+                    }}
+                  >
+                    <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center">
+                      <DeckSuitPipIcon
+                        deckType={deckType}
+                        suitKey={suit.suitKey}
+                        className="h-5 w-5"
+                      />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div
+                        className="font-serif text-[13px] font-semibold leading-snug"
+                        style={{ color: paper.ink }}
+                      >
+                        {suit.name}
+                      </div>
+                      {suit.note && (
+                        <p
+                          className="mt-0.5 font-sans text-[11.5px] leading-[1.4]"
+                          style={{ color: paper.mutedInk }}
+                        >
+                          {suit.note}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
 
             {entry.keyValues && entry.keyValues.length > 0 && (
               <dl

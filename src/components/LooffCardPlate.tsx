@@ -12,6 +12,7 @@ import {
   type LayerNumber,
   type LayerVisibilityMap,
 } from '../engine/looffLayout';
+import { CardCornerIndex } from './CardCornerIndex';
 
 export {
   DEFAULT_LAYER_VISIBILITY,
@@ -124,15 +125,15 @@ const LooffPipFrame: React.FC<{ suitInk: string }> = ({ suitInk }) => (
     {/* Outer notched gilt-bronze hairline border stepping cleanly around both corner indices */}
     <path
       d="
-        M 41 12
+        M 46 12
         L 220 12 Q 228 12 228 20
-        L 228 298 Q 228 302 224 302
-        L 204 302 Q 199 302 199 307
-        L 199 342 Q 199 346 195 346
+        L 228 275 Q 228 279 224 279
+        L 199 279 Q 194 279 194 284
+        L 194 342 Q 194 346 190 346
         L 20 346 Q 12 346 12 338
-        L 12 60 Q 12 56 16 56
-        L 36 56 Q 41 56 41 51
-        L 41 12 Z
+        L 12 83 Q 12 79 16 79
+        L 41 79 Q 46 79 46 74
+        L 46 12 Z
       "
       stroke="#85633A"
       strokeWidth="1.6"
@@ -141,15 +142,15 @@ const LooffPipFrame: React.FC<{ suitInk: string }> = ({ suitInk }) => (
     {/* Inner wampum-plum & ivory dotted bead rail inset inside the gilt frame */}
     <path
       d="
-        M 45 16
+        M 50 16
         L 218 16 Q 224 16 224 22
-        L 224 294 Q 224 298 220 298
-        L 199 298 Q 195 298 195 302
-        L 195 338 Q 195 342 191 342
+        L 224 271 Q 224 275 220 275
+        L 194 275 Q 190 275 190 279
+        L 190 338 Q 190 342 186 342
         L 22 342 Q 16 342 16 336
-        L 16 64 Q 16 60 20 60
-        L 41 60 Q 45 60 45 56
-        L 45 16 Z
+        L 16 87 Q 16 83 20 83
+        L 46 83 Q 50 83 50 79
+        L 50 16 Z
       "
       stroke="#4E2242"
       strokeWidth="2.1"
@@ -161,15 +162,15 @@ const LooffPipFrame: React.FC<{ suitInk: string }> = ({ suitInk }) => (
     {/* Inner warm-gold hairline border framing the clean pip field */}
     <path
       d="
-        M 49 20
+        M 54 20
         L 215 20 Q 220 20 220 25
-        L 220 290 Q 220 294 216 294
-        L 195 294 Q 191 294 191 298
-        L 191 334 Q 191 338 187 338
+        L 220 267 Q 220 271 216 271
+        L 190 271 Q 186 271 186 275
+        L 186 334 Q 186 338 182 338
         L 25 338 Q 20 338 20 333
-        L 20 68 Q 20 64 24 64
-        L 45 64 Q 49 64 49 60
-        L 49 20 Z
+        L 20 91 Q 20 87 24 87
+        L 50 87 Q 54 87 54 83
+        L 54 20 Z
       "
       stroke="#B28C54"
       strokeWidth="0.95"
@@ -211,46 +212,10 @@ export const LooffCardPlate: React.FC<LooffCardPlateProps> = ({
   const isAce = card.numericValue === 1;
   const isJoker = Boolean(card.isJoker);
   const isPipCard = !plateSrc && !isAce && !isJoker && card.numericValue >= 2 && card.numericValue <= 10;
-  const isCourt = Boolean(plateSrc) && !isAce;
-  const isTen = card.shortRank === '10';
+  const hasIllustratedPlate = Boolean(plateSrc);
 
   const pipCoords = isPipCard ? getLooffPipCoordinates(card.numericValue) : [];
   const pipSizeClass = isPipCard ? getLooffPipSizeClass(card.numericValue) : '';
-
-  const indexRankClass = isJoker
-    ? jumboIndex
-      ? 'text-[10px] @[200px]:text-[12.5px] leading-none font-bold tracking-[0.04em]'
-      : 'text-[8px] @[200px]:text-[10.5px] leading-none font-bold tracking-[0.04em]'
-    : isPipCard
-    ? jumboIndex
-      ? `text-[16px] @[160px]:text-[18.5px] @[220px]:text-[21px] leading-none font-bold ${isTen ? 'tracking-[-0.09em]' : ''}`
-      : `text-[12.5px] @[160px]:text-[15.5px] @[220px]:text-[17.5px] leading-none font-bold ${isTen ? 'tracking-[-0.09em]' : ''}`
-    : jumboIndex
-    ? 'text-[17px] @[200px]:text-[22px] leading-none font-bold'
-    : 'text-[13px] @[200px]:text-[17px] leading-none font-bold';
-
-  const indexGlyphClass = isPipCard
-    ? jumboIndex
-      ? 'h-[11.5px] w-[11.5px] @[160px]:h-[13.5px] @[160px]:w-[13.5px] @[220px]:h-[15px] @[220px]:w-[15px]'
-      : 'h-[9.5px] w-[9.5px] @[160px]:h-[11.5px] @[160px]:w-[11.5px] @[220px]:h-[13px] @[220px]:w-[13px]'
-    : jumboIndex
-    ? 'h-[12px] w-[12px] @[200px]:h-[15px] @[200px]:w-[15px]'
-    : 'h-[9.5px] w-[9.5px] @[200px]:h-[12px] @[200px]:w-[12px]';
-
-  // Aces & Pips sit in clean corner pockets; courts stay inward of the bronze corner rosettes
-  const cornerInsetClass = isPipCard
-    ? 'top-[3.8%] left-[5.1%] w-[11.5%]'
-    : isAce
-    ? 'top-[5.8%] left-[7.4%]'
-    : 'top-[10.8%] left-[8.8%]';
-  const bottomCornerInsetClass = isPipCard
-    ? 'bottom-[3.8%] right-[5.1%] w-[11.5%]'
-    : isAce
-    ? 'bottom-[5.8%] right-[7.4%]'
-    : 'bottom-[10.8%] right-[8.8%]';
-  const cornerBadgeClass = isCourt
-    ? 'rounded-[4px] bg-[#F5EEE0]/92 px-[3.5px] py-[2.5px] ring-1 ring-[#7B5F3C]/35 shadow-[0_1px_2px_rgba(20,14,10,0.16)]'
-    : '';
 
   return (
     <div
@@ -359,34 +324,17 @@ export const LooffCardPlate: React.FC<LooffCardPlateProps> = ({
           </>
         )}
 
-        {/* Top-left corner index */}
-        <div
-          className={`rr-looff-corner absolute ${cornerInsetClass} ${cornerBadgeClass} flex flex-col items-center gap-[2px] select-none`}
-          style={{ color: hex }}
-        >
-          <span
-            data-two-digit={isTen ? 'true' : undefined}
-            className={`rr-looff-corner-rank font-display tabular-nums ${isPipCard ? '' : 'tracking-[-0.02em]'} ${indexRankClass}`}
-          >
-            {card.shortRank}
-          </span>
-          <LooffSuitGlyph suit={card.suit} className={`rr-looff-corner-suit ${indexGlyphClass}`} />
-        </div>
-
-        {/* Bottom-right 180° rotated corner index */}
-        <div
-          className={`rr-looff-corner absolute ${bottomCornerInsetClass} ${cornerBadgeClass} flex flex-col items-center gap-[2px] rotate-180 select-none`}
-          style={{ color: hex }}
-          aria-hidden="true"
-        >
-          <span
-            data-two-digit={isTen ? 'true' : undefined}
-            className={`rr-looff-corner-rank font-display tabular-nums ${isPipCard ? '' : 'tracking-[-0.02em]'} ${indexRankClass}`}
-          >
-            {card.shortRank}
-          </span>
-          <LooffSuitGlyph suit={card.suit} className={`rr-looff-corner-suit ${indexGlyphClass}`} />
-        </div>
+        {/* Shared Layer 4 Corner Index (identical E24 anchor grid across Aces, Courts, Jokers & 2–10) */}
+        <CardCornerIndex
+          deckType="providence"
+          silhouette="E24"
+          rank={card.shortRank}
+          suitGlyph={<LooffSuitGlyph suit={card.suit} className="h-full w-full" />}
+          inkColor={hex}
+          indexBacking={hasIllustratedPlate ? 'parchment' : 'none'}
+          jumboIndex={jumboIndex}
+          isJoker={isJoker}
+        />
       </div>
 
       {/* Layer 5: Textural sheen & non-destructive overlays (lightweight CSS-only gradient) */}

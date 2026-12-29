@@ -459,6 +459,7 @@ export function getCardBackPlateSpec(
 export const DECK_FACE_GROUND_COLORS: Record<string, string> = {
   adirondack: '#F3ECD6',
   'thousand-islands': '#F4EDE0',
+  providence: '#F5EEE0',
   tarija: '#F0E3C6',
   wonderland: '#F5EED8',
   'la-tigra': '#F5EFE0',

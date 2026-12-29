@@ -111,3 +111,11 @@ test('getFolioPaperGround returns valid cream cardstock tokens derived from deck
   assert.equal(getFolioPaperGround('venetia').background, '#F3EBD6');
   assert.equal(getFolioPaperGround('adirondack').background, '#F3ECD6');
 });
+
+test('equal-suit games use compact-row suit strip while suit-specific games keep detailed grid boxes', () => {
+  assert.equal(resolveRulesFolioEntry('golf', 'en').entry.suitLegendLayout, 'compact-row');
+  assert.equal(resolveRulesFolioEntry('freestyle-standard', 'en').entry.suitLegendLayout, 'compact-row');
+  assert.notEqual(resolveRulesFolioEntry('euchre', 'en').entry.suitLegendLayout, 'compact-row');
+  assert.notEqual(resolveRulesFolioEntry('truco', 'en').entry.suitLegendLayout, 'compact-row');
+  assert.notEqual(resolveRulesFolioEntry('tarot-spreads', 'en').entry.suitLegendLayout, 'compact-row');
+});

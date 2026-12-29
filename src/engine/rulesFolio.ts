@@ -39,6 +39,8 @@ export interface RulesFolioLocaleEntry {
   silhouetteLabel: string;
   objective: string;
   suitLegendTitle: string;
+  /** 'compact-row' collapses equal-suit games into one inline pip strip; 'grid' renders detailed per-suit cards. */
+  suitLegendLayout?: 'grid' | 'compact-row';
   rankSummary: string;
   suits: RulesFolioSuitLegendItem[];
   keyValues?: RulesFolioKeyValue[];
@@ -97,12 +99,13 @@ export const RULES_FOLIO_REGISTRY: Record<RulesFolioGameId, RulesFolioGameDefini
         silhouetteLabel: 'Standard 52',
         objective: 'Build the lowest-scoring 3×3 parlor tableau across nine holes by swapping high cards and cancelling vertical columns.',
         suitLegendTitle: 'Suits & Card Values',
-        rankSummary: 'Suits are equal — only rank values and vertical column triples affect score.',
+        suitLegendLayout: 'compact-row',
+        rankSummary: 'All four suits are equal — only rank values and vertical column triples affect score.',
         suits: [
-          { suitKey: 'Spades', name: 'Spades', note: 'Equal value across all four suits' },
-          { suitKey: 'Hearts', name: 'Hearts', note: 'Match any three identical ranks in a column' },
-          { suitKey: 'Diamonds', name: 'Diamonds', note: 'A cleared column drops to 0 points' },
-          { suitKey: 'Clubs', name: 'Clubs', note: 'Lowest cumulative 9-hole total wins' },
+          { suitKey: 'Spades', name: 'Spades', note: '' },
+          { suitKey: 'Hearts', name: 'Hearts', note: '' },
+          { suitKey: 'Diamonds', name: 'Diamonds', note: '' },
+          { suitKey: 'Clubs', name: 'Clubs', note: '' },
         ],
         keyValues: [
           { label: '2s', value: '−2 pts (default)' },
@@ -383,12 +386,13 @@ export const RULES_FOLIO_REGISTRY: Record<RulesFolioGameId, RulesFolioGameDefini
         silhouetteLabel: 'Standard 52',
         objective: 'An open felt sandbox for shuffling, cutting, dealing, and inspecting 52-card French-suited decks (plus optional Jokers).',
         suitLegendTitle: 'Suits & Deck Composition',
-        rankSummary: '52 cards across 4 suits: Ace, 2–10, Jack, Queen, King — plus up to 2 optional deck-native Jokers.',
+        suitLegendLayout: 'compact-row',
+        rankSummary: '52 cards across 4 equal suits (13 cards each: Ace, 2–10, Jack, Queen, King) plus up to 2 optional deck-native Jokers.',
         suits: [
-          { suitKey: 'Spades', name: 'Spades', note: 'Black suit · 13 cards (A–K)' },
-          { suitKey: 'Hearts', name: 'Hearts', note: 'Red suit · 13 cards (A–K)' },
-          { suitKey: 'Diamonds', name: 'Diamonds', note: 'Red suit · 13 cards (A–K)' },
-          { suitKey: 'Clubs', name: 'Clubs', note: 'Black suit · 13 cards (A–K)' },
+          { suitKey: 'Spades', name: 'Spades', note: '' },
+          { suitKey: 'Hearts', name: 'Hearts', note: '' },
+          { suitKey: 'Diamonds', name: 'Diamonds', note: '' },
+          { suitKey: 'Clubs', name: 'Clubs', note: '' },
         ],
         keyValues: [
           { label: 'Core Deck', value: '52 cards' },

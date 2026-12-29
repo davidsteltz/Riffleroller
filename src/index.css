@@ -1691,6 +1691,22 @@ html[data-contrast="high"] :is(a, button, input, select, textarea, [tabindex]):f
   display: none;
 }
 
+/* Shared Layer 4 Corner Index sizing driven by silhouette cqi tokens */
+.rr-corner-index {
+  gap: var(--rr-ci-gap, 1.1cqi);
+  padding: var(--rr-ci-pad-y, 1cqi) var(--rr-ci-pad-x, 1cqi);
+}
+
+.rr-corner-index-rank {
+  font-size: var(--rr-ci-rank-size, 10.2cqi);
+  line-height: 0.94;
+}
+
+.rr-corner-index-suit {
+  width: var(--rr-ci-suit-size, 7.4cqi);
+  height: var(--rr-ci-suit-size, 7.4cqi);
+}
+
 /* Compact court footer guard (<= 112px): drop center title ribbon so bottom-right rotated index never clips against frame */
 @container rr-card (max-width: 112px) {
   .rr-card-face .rr-court-footer-rule,
@@ -1854,29 +1870,38 @@ html[data-contrast="high"] :is(a, button, input, select, textarea, [tabindex]):f
     height: clamp(7.5px, 14cqi, 24px);
   }
 
-  /* Looff · Providence compact framing & oversized twin indices */
+  /* Looff · Providence & shared Layer 4 corner index compact overrides (number cards <= 108px) */
   .rr-card-face[data-number-card="true"] .rr-looff-compact-border {
     display: block;
   }
 
-  .rr-card-face[data-number-card="true"] .rr-looff-corner {
-    width: auto;
+  .rr-card-face[data-number-card="true"] .rr-looff-corner,
+  .rr-card-face[data-number-card="true"] .rr-corner-index {
+    width: auto !important;
     flex-direction: row;
     align-items: center;
+    padding: 0;
+    border-width: 0;
+    --rr-ci-gap: clamp(1px, 2.4cqi, 3px);
+    --rr-ci-rank-size: clamp(11px, 25cqi, 44px);
+    --rr-ci-suit-size: clamp(9px, 18.5cqi, 33px);
     gap: clamp(1px, 2.4cqi, 3px);
   }
 
-  .rr-card-face[data-number-card="true"] .rr-looff-corner-rank {
+  .rr-card-face[data-number-card="true"] .rr-looff-corner-rank,
+  .rr-card-face[data-number-card="true"] .rr-corner-index-rank {
     font-size: clamp(11px, 25cqi, 44px);
     line-height: 1;
   }
 
-  .rr-card-face[data-number-card="true"] .rr-looff-corner-rank[data-two-digit="true"] {
+  .rr-card-face[data-number-card="true"] .rr-looff-corner-rank[data-two-digit="true"],
+  .rr-card-face[data-number-card="true"] .rr-corner-index-rank[data-two-digit="true"] {
     font-size: clamp(10px, 22.5cqi, 40px);
     letter-spacing: -0.09em;
   }
 
-  .rr-card-face[data-number-card="true"] .rr-looff-corner-suit {
+  .rr-card-face[data-number-card="true"] .rr-looff-corner-suit,
+  .rr-card-face[data-number-card="true"] .rr-corner-index-suit {
     width: clamp(9px, 18.5cqi, 33px);
     height: clamp(9px, 18.5cqi, 33px);
   }
@@ -2024,19 +2049,33 @@ html[data-contrast="high"] :is(a, button, input, select, textarea, [tabindex]):f
   display: block;
 }
 
-.rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-looff-corner {
-  width: auto;
+.rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-looff-corner,
+.rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-corner-index {
+  width: auto !important;
   flex-direction: row;
   align-items: center;
+  padding: 0;
+  border-width: 0;
+  --rr-ci-gap: clamp(1px, 2.4cqi, 5px);
+  --rr-ci-rank-size: clamp(11px, 25cqi, 44px);
+  --rr-ci-suit-size: clamp(9px, 18.5cqi, 33px);
   gap: clamp(1px, 2.4cqi, 5px);
 }
 
-.rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-looff-corner-rank {
+.rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-looff-corner-rank,
+.rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-corner-index-rank {
   font-size: clamp(11px, 25cqi, 44px);
   line-height: 1;
 }
 
-.rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-looff-corner-suit {
+.rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-looff-corner-rank[data-two-digit="true"],
+.rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-corner-index-rank[data-two-digit="true"] {
+  font-size: clamp(10px, 22.5cqi, 40px);
+  letter-spacing: -0.09em;
+}
+
+.rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-looff-corner-suit,
+.rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-corner-index-suit {
   width: clamp(9px, 18.5cqi, 33px);
   height: clamp(9px, 18.5cqi, 33px);
 }
