@@ -9,11 +9,15 @@ import { isTarotDeck, type DeckType, type PlayingCard } from './decks';
 export const COMPACT_PIP_MAX_WIDTH_PX = 108;
 
 /**
- * Ultra-compact threshold (in CSS px) at or below which even the single
- * centered suit emblem is hidden, relying solely on the crisp corner indices
- * (e.g., 24px–48px opponent mini-tableau cards).
+ * Micro-card threshold (in CSS px) at or below which ALL non-Tarot playing
+ * cards (numbers, courts, aces, jokers) switch to a single upright centered
+ * rank stacked neatly over a crisp suit pip in high-contrast ink on cream stock
+ * (e.g., 32px–44px opponent mini-tableau grids in 9-Card Golf).
  */
-export const MICRO_PIP_MAX_WIDTH_PX = 56;
+export const MICRO_CARD_MAX_WIDTH_PX = 48;
+
+/** Alias kept for compatibility with existing callers/tests. */
+export const MICRO_PIP_MAX_WIDTH_PX = MICRO_CARD_MAX_WIDTH_PX;
 
 export type CardPipRenderMode = 'full' | 'compact' | 'micro';
 
@@ -34,7 +38,16 @@ export function isProgrammaticNumberCard(card: CompactCandidateCard): boolean {
 }
 
 /**
- * Determines which pip presentation mode should apply for a card rendered at
+ * Returns true when a card is eligible for the <=48px upright rank-over-suit
+ * micro tier (all playing-card decks, including numbers, courts, aces, jokers;
+ * excludes Tarot 78 art plates).
+ */
+export function isMicroCardEligible(card: Pick<PlayingCard, 'deckType'>): boolean {
+  return !isTarotDeck(card.deckType);
+}
+
+/**
+ * Determines which presentation mode should apply for a card rendered at
  * the given visual width (used both for unit verification and transform-scaled
  * card wrappers whose internal DOM width exceeds their visual width).
  */
@@ -42,9 +55,11 @@ export function resolveCardPipRenderMode(
   visualWidthPx: number,
   card: CompactCandidateCard
 ): CardPipRenderMode {
-  if (!isProgrammaticNumberCard(card)) return 'full';
   if (!Number.isFinite(visualWidthPx) || visualWidthPx <= 0) return 'full';
-  if (visualWidthPx <= MICRO_PIP_MAX_WIDTH_PX) return 'micro';
+  if (isMicroCardEligible(card) && visualWidthPx <= MICRO_CARD_MAX_WIDTH_PX) {
+    return 'micro';
+  }
+  if (!isProgrammaticNumberCard(card)) return 'full';
   if (visualWidthPx <= COMPACT_PIP_MAX_WIDTH_PX) return 'compact';
   return 'full';
 }

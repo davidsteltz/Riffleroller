@@ -1,10 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  BACK_IDS_WITH_INTEGRATED_CENTER_SEAL,
   CARD_BACK_EDGE_GROUNDS,
   PLATE_CORNER_TRIM_PCT,
   STANDARD_BACK_SAFE_INSET,
   STANDARD_CARD_FORMAT,
+  TAROT_78_BACK_IDS,
   TAROT_78_BACK_SAFE_HORIZONTAL_PCT,
   TAROT_78_CARD_FORMAT,
   TAROT_78_DECK_IDS,
@@ -16,6 +18,7 @@ import {
   getTarotSealTokens,
   getTarot78BackGroundColor,
   getTarot78BackAccentToken,
+  isTarot78BackLayout,
   isTarot78Format,
   shouldSuppressBackMonogram,
 } from './cardFormat';
@@ -70,13 +73,33 @@ test('All six Tarot 78 decks have seal tokens including Masorah oxblood crimson'
   assert.equal(masorah.monogram, 'ד');
 });
 
-test('Tarot 78 back monogram overlay is suppressed on Tarot decks and backs', () => {
-  for (const deckId of TAROT_78_DECK_IDS) {
-    assert.equal(shouldSuppressBackMonogram(deckId, deckId), true);
-    assert.equal(shouldSuppressBackMonogram('custom', deckId), true);
+test('Tarot 78 medallion backs render Layer 4 center monogram while integrated-center backs suppress it', () => {
+  assert.equal(TAROT_78_CARD_FORMAT.suppressBackMonogram, false);
+
+  for (const backId of TAROT_78_BACK_IDS) {
+    assert.equal(isTarot78BackLayout(backId, backId), true);
+    if (backId === 'ben-day') {
+      assert.equal(shouldSuppressBackMonogram(backId, backId), true);
+    } else {
+      assert.equal(
+        shouldSuppressBackMonogram(backId, backId),
+        false,
+        `expected Tarot 78 medallion back ${backId} to render Layer 4 center monogram`,
+      );
+    }
   }
-  assert.equal(shouldSuppressBackMonogram('armillary', 'french'), true);
-  assert.equal(shouldSuppressBackMonogram('french', 'french'), false);
+
+  for (const deckId of TAROT_78_DECK_IDS) {
+    assert.equal(isTarot78BackLayout('adirondack', deckId), true);
+    assert.equal(shouldSuppressBackMonogram('adirondack', deckId), false);
+  }
+
+  assert.equal(isTarot78BackLayout('armillary', 'french'), true);
+  assert.equal(isTarot78BackLayout('french', 'french'), false);
+
+  for (const bakedBackId of BACK_IDS_WITH_INTEGRATED_CENTER_SEAL) {
+    assert.equal(shouldSuppressBackMonogram(bakedBackId, 'standard'), true);
+  }
 });
 
 test('computeSpatialSpreadMetrics honors Tarot 78 tall aspect ratio when deckType is passed', () => {

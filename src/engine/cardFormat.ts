@@ -72,7 +72,7 @@ export const TAROT_78_CARD_FORMAT: CardFormatSpec = {
   coreHeightPct: 86.3,
   bottomBandPct: 10.9,
   backVerticalMarginPct: 6.85,
-  suppressBackMonogram: true,
+  suppressBackMonogram: false,
 };
 
 /**
@@ -169,11 +169,36 @@ export function isTarot78BackId(backId: string | null | undefined): boolean {
   return TAROT_78_BACK_SET.has(String(backId));
 }
 
-export function shouldSuppressBackMonogram(
+/**
+ * Card backs that already carry an integrated center seal, crest, or sculpted/floral
+ * focal mark baked into the Layer 2 artwork plate and therefore omit the Layer 4 RR overlay.
+ */
+export const BACK_IDS_WITH_INTEGRATED_CENTER_SEAL = new Set<string>([
+  'thousand-islands',
+  'ben-day',
+  'quiet-hours',
+  'mizan',
+  'wilder',
+  'audubon',
+  'amenhotep',
+  'urnes',
+  'edo',
+  'providence',
+]);
+
+export function isTarot78BackLayout(
   backId: string | null | undefined,
   deckType?: DeckType | string | null,
 ): boolean {
   return isTarot78Format(deckType) || isTarot78BackId(backId);
+}
+
+export function shouldSuppressBackMonogram(
+  backId: string | null | undefined,
+  deckType?: DeckType | string | null,
+): boolean {
+  const effectiveId = backId ? String(backId) : deckType ? String(deckType) : '';
+  return BACK_IDS_WITH_INTEGRATED_CENTER_SEAL.has(effectiveId);
 }
 
 export function getCardFormatByMode(mode: CardFormatMode): CardFormatSpec {
@@ -400,7 +425,7 @@ export function getCardBackPlateSpec(
   deckType?: DeckType | string | null,
 ): CardBackPlateSpec {
   const id = backId ? String(backId) : deckType ? String(deckType) : 'standard';
-  const isTarot78 = shouldSuppressBackMonogram(backId, deckType);
+  const isTarot78 = isTarot78BackLayout(backId, deckType);
   const groundColor = isTarot78
     ? getTarot78BackGroundColor(backId, deckType)
     : CARD_BACK_EDGE_GROUNDS[id] ?? '#F6EFE0';

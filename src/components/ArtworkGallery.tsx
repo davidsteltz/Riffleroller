@@ -36,6 +36,7 @@ import {
 import { LUNAR_MAJOR_INDICES, TarotSuitEmblem } from './TarotArt';
 import { ThothSuitGlyph } from './ThothArt';
 import { BautaSuitGlyph } from './BautaPipPlates';
+import { LooffSuitGlyph } from './LooffCardPlate';
 import { BidiName } from './BidiName';
 import { DeckFullLabel, DeckPersonaName } from './DeckTitle';
 import {
@@ -113,7 +114,7 @@ type ExhibitionItem =
     };
 
 type GalleryWingId = 'lobby' | 'backs' | 'playing' | 'tarot' | 'curations';
-type PlayingDeckRoomId = 'standard' | 'adirondack' | 'thousand-islands' | 'tarija' | 'la-tigra' | 'wonderland' | 'euchre' | 'spanish';
+type PlayingDeckRoomId = 'standard' | 'adirondack' | 'providence' | 'thousand-islands' | 'tarija' | 'la-tigra' | 'wonderland' | 'euchre' | 'spanish';
 type TarotDeckRoomId = 'tarot' | 'thoth' | 'venetia';
 type CurationRoomId = 'walks' | 'ledger' | 'emblems';
 
@@ -158,6 +159,7 @@ const ALL_PLAYING_DECK_ROOMS: ReadonlyArray<{
   // Euchre 24 (House Edition first, then Signature Editions)
   buildGalleryDeckRoom('euchre', '24 plates'),
   buildGalleryDeckRoom('adirondack', 'Charcoal Linocut'),
+  buildGalleryDeckRoom('providence', 'Gilded Newport'),
 ];
 
 const PLAYING_DECK_ROOMS = ALL_PLAYING_DECK_ROOMS.filter(
@@ -488,8 +490,6 @@ const IN_DEVELOPMENT_TEASER_BACK_ORDER: ReadonlyArray<CardBackId> = [
   // Baraja 48: Signature Editions
   'la-tigra',
   'mizan',
-  // Euchre 24: Signature Edition
-  'providence',
   // Tarot 78: Signature Editions
   'grimm',
   'masorah',
@@ -768,6 +768,38 @@ const ALL_EMBLEM_SPECIMENS: Array<{
     label: 'Diamonds',
     detail: 'Hollow double-ruled crosshatched diamond',
     render: (cls) => <AdirondackSuitGlyph suit="Diamonds" className={cls} />,
+  },
+  {
+    deckType: 'providence',
+    group: 'Providence · Euchre 24',
+    suit: 'Spades',
+    label: 'Spades',
+    detail: 'Storm-navy conservatory ironwork spade',
+    render: (cls) => <LooffSuitGlyph suit="Spades" className={cls} />,
+  },
+  {
+    deckType: 'providence',
+    group: 'Providence · Euchre 24',
+    suit: 'Hearts',
+    label: 'Hearts',
+    detail: 'Wampum claret faceted heart',
+    render: (cls) => <LooffSuitGlyph suit="Hearts" faceted className={cls} />,
+  },
+  {
+    deckType: 'providence',
+    group: 'Providence · Euchre 24',
+    suit: 'Clubs',
+    label: 'Clubs',
+    detail: 'Harbor-slate artisan trefoil',
+    render: (cls) => <LooffSuitGlyph suit="Clubs" className={cls} />,
+  },
+  {
+    deckType: 'providence',
+    group: 'Providence · Euchre 24',
+    suit: 'Diamonds',
+    label: 'Diamonds',
+    detail: 'Deep amethyst faceted conservatory lozenge',
+    render: (cls) => <LooffSuitGlyph suit="Diamonds" faceted className={cls} />,
   },
 
   // --- Tarot 78 ---
@@ -1173,6 +1205,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
   const [wingStatusAnnouncement, setWingStatusAnnouncement] = useState<string>('');
   const [showAllStandard, setShowAllStandard] = useState(false);
   const [showAllAdirondack, setShowAllAdirondack] = useState(false);
+  const [showAllProvidence, setShowAllProvidence] = useState(false);
   const [showAllThousandIslands, setShowAllThousandIslands] = useState(false);
   const [showAllTarija, setShowAllTarija] = useState(false);
   const [showAllLaTigra, setShowAllLaTigra] = useState(false);
@@ -1192,6 +1225,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
   const archive = useMemo(() => {
     const standard = createDeck('standard', 0);
     const adirondack = createDeck('adirondack', 0);
+    const providence = createDeck('providence', 0);
     const thousandIslands = createDeck('thousand-islands', 0);
     const tarija = createDeck('tarija', 0);
     const laTigra = createDeck('la-tigra', 0);
@@ -1206,6 +1240,8 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
       standard.find((c) => c.suit === suit && c.shortRank === shortRank)!;
     const findAdk = (suit: string, shortRank: string) =>
       adirondack.find((c) => c.suit === suit && c.shortRank === shortRank)!;
+    const findPrv = (suit: string, shortRank: string) =>
+      providence.find((c) => c.suit === suit && c.shortRank === shortRank)!;
     const findTi = (suit: string, shortRank: string) =>
       thousandIslands.find((c) => c.suit === suit && c.shortRank === shortRank)!;
     const findTar = (suit: string, shortRank: string) =>
@@ -1282,6 +1318,18 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         index: 2,
         caption: 'Barkeater · Adirondack, Euchre 24 · Partridge of Ahkwesáhsne',
         note: 'Ruffed grouse mid-drum upon a snow-dusted birch log, nodding to Ahkwesáhsne (“Land Where the Partridge Drums”).',
+      },
+      {
+        deckType: 'providence',
+        index: 1,
+        caption: 'Looff · Providence, Euchre 24 · The Broadsheet Devil',
+        note: 'Gilded-age Providence pressroom jester framed in carousel brass, quahog wampum beads, and warm rag-paper engraving.',
+      },
+      {
+        deckType: 'providence',
+        index: 2,
+        caption: 'Looff · Providence, Euchre 24 · The Weir-Keeper',
+        note: 'Narragansett harbor harlequin keeping tally at slack tide beneath storm-navy conservatory arches and antique bronze rosettes.',
       },
       {
         deckType: 'thousand-islands',
@@ -1539,6 +1587,74 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
             card.numericValue >= 11
               ? `Linocut portrait of ${getCardLore(card.id)?.character ?? card.name}.`
               : 'Struck in deep charcoal ink and Adirondack barn-red over birch-cream cotton-rag cardstock.',
+          ...withLore(card),
+        })),
+    }));
+
+    const providenceBack =
+      backs.find((b) => b.kind === 'back' && b.backId === 'providence') ?? backs[0];
+    const providenceSpotlight: ExhibitionItem[] = [
+      providenceBack,
+      ...[
+        findPrv('Spades', 'A'),
+        findPrv('Hearts', 'A'),
+        findPrv('Clubs', 'A'),
+        findPrv('Diamonds', 'A'),
+        findPrv('Hearts', '9'),
+        findPrv('Spades', '10'),
+      ].map((card): ExhibitionItem => ({
+        kind: 'card',
+        id: card.id,
+        card,
+        sectionLabel: 'Providence · Euchre 24 · Gilded Newport & Wampum',
+        caption:
+          card.shortRank === 'A'
+            ? card.suit === 'Hearts' || card.suit === 'Diamonds'
+              ? 'Wampum-claret illustrated Ace plate'
+              : 'Storm-navy illustrated Ace plate'
+            : 'Wampum-beaded pip plate',
+        note:
+          card.shortRank === 'A'
+            ? `Full-bleed 5-layer illustrated Ace plate for the Looff (Providence) edition, uniting Narragansett wampum beadwork, conservatory ironwork, and Charles I. D. Looff’s Crescent Park carousel craft.`
+            : 'Programmatic 5-layer pip plate framed inside a 180° notched gilt-bronze & wampum-beaded rail with carved corner rosettes.',
+        ...withLore(card),
+      })),
+    ];
+
+    const providenceCourtsBySuit = frenchSuits.map((suit) => ({
+      suit,
+      items: providence
+        .filter((c) => c.suit === suit && c.numericValue >= 11)
+        .map((card): ExhibitionItem => ({
+          kind: 'card',
+          id: card.id,
+          card,
+          sectionLabel: `Providence · Euchre 24 · ${suit} Court`,
+          caption: `${card.suit} Court · Gilded Newport & Wampum`,
+          note: `Bespoke illustrated court plate for ${getCardLore(card.id)?.character ?? card.name} in the Looff (Providence) 5-layer edition.`,
+          ...withLore(card),
+        })),
+    }));
+
+    const allProvidenceBySuit = frenchSuits.map((suit) => ({
+      suit,
+      items: providence
+        .filter((c) => c.suit === suit)
+        .map((card): ExhibitionItem => ({
+          kind: 'card',
+          id: card.id,
+          card,
+          sectionLabel: `Providence · Euchre 24 · ${suit}`,
+          caption:
+            card.numericValue >= 11
+              ? `${suit} Court`
+              : card.shortRank === 'A'
+              ? `${suit} Ace`
+              : `${suit} Pip Plate`,
+          note:
+            card.numericValue >= 11 || card.shortRank === 'A'
+              ? `5-layer illustrated Looff raster core on warm rag-paper stock with carved corner indices.`
+              : 'Symmetrical storm-navy, harbor-slate, wampum-claret, or deep-amethyst pips set inside Looff’s notched beaded rail.',
           ...withLore(card),
         })),
     }));
@@ -2207,6 +2323,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         thousandIslands.length +
         euchre.length +
         adirondack.length +
+        providence.length +
         spanish.length +
         tarot.length +
         thoth.length +
@@ -2219,6 +2336,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         thousandIslands.filter((c) => c.shortRank === 'A').length +
         euchre.filter((c) => c.shortRank === 'A').length +
         adirondack.filter((c) => c.shortRank === 'A').length +
+        providence.filter((c) => c.shortRank === 'A').length +
         spanish.filter((c) => c.numericValue === 1).length +
         tarotAces.length +
         thothAces.length +
@@ -2230,6 +2348,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         thousandIslandsCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
         euchreCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
         adirondackCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
+        providenceCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
         spanishCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
         tarotCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
         thothCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
@@ -2266,6 +2385,8 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
     registerCardItems(allEuchreBySuit.flatMap((g) => g.items));
     registerCardItems(adirondackCourtsBySuit.flatMap((g) => g.items));
     registerCardItems(allAdirondackBySuit.flatMap((g) => g.items));
+    registerCardItems(providenceCourtsBySuit.flatMap((g) => g.items));
+    registerCardItems(allProvidenceBySuit.flatMap((g) => g.items));
     registerCardItems(spanishCourtsBySuit.flatMap((g) => g.items));
     registerCardItems(allSpanishBySuit.flatMap((g) => g.items));
     registerCardItems(majorArcana);
@@ -2292,6 +2413,9 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
       adirondackSpotlight,
       adirondackCourtsBySuit,
       allAdirondackBySuit,
+      providenceSpotlight,
+      providenceCourtsBySuit,
+      allProvidenceBySuit,
       thousandIslandsSpotlight,
       thousandIslandsCourtsBySuit,
       allThousandIslandsBySuit,
@@ -2342,6 +2466,10 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         raw = showAllAdirondack
           ? archive.allAdirondackBySuit.flatMap((g) => g.items)
           : [...archive.adirondackSpotlight, ...archive.adirondackCourtsBySuit.flatMap((g) => g.items)];
+      } else if (activePlayingDeck === 'providence') {
+        raw = showAllProvidence
+          ? archive.allProvidenceBySuit.flatMap((g) => g.items)
+          : [...archive.providenceSpotlight, ...archive.providenceCourtsBySuit.flatMap((g) => g.items)];
       } else if (activePlayingDeck === 'thousand-islands') {
         raw = showAllThousandIslands
           ? archive.allThousandIslandsBySuit.flatMap((g) => g.items)
@@ -2417,6 +2545,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         ...archive.wonderlandSpotlight,
         ...archive.thousandIslandsSpotlight,
         ...archive.euchreSpotlight,
+        ...archive.providenceSpotlight,
         ...archive.spanishSpotlight,
         ...archive.majorArcana,
         ...archive.thothMajors,
@@ -2436,6 +2565,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
     archive,
     showAllStandard,
     showAllAdirondack,
+    showAllProvidence,
     showAllThousandIslands,
     showAllTarija,
     showAllLaTigra,
@@ -3813,6 +3943,142 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                           title={item.kind === 'card' ? item.card.shortRank : ''}
                           subtitle={item.kind === 'card' ? item.card.name : ''}
                           inspectLabel={item.kind === 'card' ? `Inspect ${item.card.name} (Adirondack full deck)` : undefined}
+                          compact
+                        />
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
+        )}
+
+        {/* WING II · ROOM VII: Looff · Providence, Euchre 24 (Gilded Newport & Wampum Edition) */}
+        {activeWing === 'playing' && activePlayingDeck === 'providence' && (
+        <section className="pb-16">
+          <SectionHeader
+            id="chapter-providence"
+            chapterNum="Wing II · Room VII"
+            deckType="providence"
+            cycleTitle={DECK_LORE_META.providence.cycleTitle}
+            meta="52 plates (Euchre 24 ready) · 5-layer architecture · 4 illustrated Aces · 12 courts · Carousel & Wampum"
+            description="A gilded Rhode Island craft edition uniting Narragansett quahog wampum beadwork, storm-navy conservatory ironwork, broadsheet slate, and Charles I. D. Looff’s Crescent Park carousel carvings—paired with the Carousel & Wampum card back."
+          />
+
+          <div className="mt-10">
+            <h3 className="font-display text-lg font-medium text-[#EFE6D2]">
+              Carousel &amp; Wampum Back, Illustrated Aces &amp; Beaded Pip Plates
+            </h3>
+            <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-9 sm:grid-cols-4 lg:grid-cols-7">
+              {archive.providenceSpotlight.map((item, idx) => (
+                <GalleryCardTile
+                  key={item.id}
+                  item={item}
+                  onInspect={(it) => openInspect(it)}
+                  plateNumber={idx === 0 ? 'LOF · BK' : `LOF · ${String(idx).padStart(2, '0')}`}
+                  title={item.kind === 'back' ? item.title : item.card.name}
+                  subtitle={item.kind === 'back' ? <DeckFullLabel deck="providence" tier="Signature Edition" /> : 'Gilded Newport'}
+                  inspectLabel={
+                    item.kind === 'back'
+                      ? `Inspect ${item.title} card back (${getDeckDefinition('providence').ariaLabel})`
+                      : `Inspect ${item.card.name} (${getDeckDefinition('providence').ariaLabel})`
+                  }
+                  compact
+                />
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-14 space-y-12">
+            <h3 className="font-display text-lg font-medium text-[#EFE6D2]">
+              The Providence Court — Twelve Illustrated Newport &amp; Harbor Portraits
+            </h3>
+            <div className="grid grid-cols-1 gap-10 xl:grid-cols-2">
+              {archive.providenceCourtsBySuit.map((group) => (
+                <div key={group.suit} className="border-t border-[#FAF5E8]/12 pt-5">
+                  <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2.5">
+                      <span className="inline-flex h-6 w-6 items-center justify-center rounded-[4px] bg-[#F5EEE0] p-0.5 shrink-0">
+                        <LooffSuitGlyph suit={group.suit} faceted className="h-4.5 w-4.5" />
+                      </span>
+                      <h4 className="font-display text-base font-medium text-[#F5EFE2]">
+                        {group.suit}
+                        <span className="font-display italic text-[13px] font-normal text-[#C8A86C]">
+                          {' — '}
+                          {DECK_LORE_META.providence.suitSubtitles[group.suit]}
+                        </span>
+                      </h4>
+                    </div>
+                    <span className="font-mono text-[11px] text-[#A9A091] shrink-0">
+                      {group.suit === 'Hearts'
+                        ? 'Wampum claret · J · Q · K'
+                        : group.suit === 'Diamonds'
+                        ? 'Deep amethyst · J · Q · K'
+                        : group.suit === 'Clubs'
+                        ? 'Harbor slate · J · Q · K'
+                        : 'Storm navy · J · Q · K'}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 sm:gap-4">
+                    {group.items.map((item, idx) => (
+                      <div key={item.id} className={idx === 2 ? 'col-span-2 flex justify-center sm:col-span-1 sm:block' : ''}>
+                        <GalleryCardTile
+                          item={item}
+                          onInspect={(it) => openInspect(it)}
+                          title={item.kind === 'card' ? item.card.name.replace(` of ${group.suit}`, '') : ''}
+                          subtitle={item.kind === 'card' ? item.character : undefined}
+                          inspectLabel={
+                            item.kind === 'card'
+                              ? `Inspect ${item.card.name}${item.character ? ` — ${item.character}` : ''} (${getDeckDefinition('providence').ariaLabel})`
+                              : undefined
+                          }
+                          compact
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-12 border-t border-[#FAF5E8]/10 pt-7">
+            <button
+              type="button"
+              onClick={() => setShowAllProvidence((v) => !v)}
+              aria-expanded={showAllProvidence}
+              className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-[#C89B54]/45 bg-[#C89B54]/10 px-5 py-2 text-xs sm:text-sm font-medium text-[#F3D89A] hover:bg-[#C89B54]/20 transition-colors"
+            >
+              {showAllProvidence ? 'Hide Full 52-Card Plate' : 'Show All 52 Looff Cards'}
+            </button>
+            {showAllProvidence && (
+              <div className="mt-10 space-y-12">
+                {archive.allProvidenceBySuit.map((group) => (
+                  <div key={group.suit}>
+                    <div className="mb-5 flex items-center gap-2.5 border-b border-[#FAF5E8]/10 pb-2">
+                      <span className="inline-flex h-6 w-6 items-center justify-center rounded-[4px] bg-[#F5EEE0] p-0.5 shrink-0">
+                        <LooffSuitGlyph suit={group.suit} faceted className="h-4.5 w-4.5" />
+                      </span>
+                      <h4 className="font-display text-base font-medium text-[#F5EFE2]">
+                        All 13 {group.suit}
+                      </h4>
+                    </div>
+                    <div className="grid grid-cols-2 gap-x-3 gap-y-7 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-7">
+                      {group.items.map((item) => (
+                        <GalleryCardTile
+                          key={`full-${item.id}`}
+                          item={item}
+                          onInspect={(it) =>
+                            openInspect(
+                              it,
+                              archive.allProvidenceBySuit.flatMap((g) => g.items)
+                            )
+                          }
+                          title={item.kind === 'card' ? item.card.shortRank : ''}
+                          subtitle={item.kind === 'card' ? item.card.name : ''}
+                          inspectLabel={item.kind === 'card' ? `Inspect ${item.card.name} (Looff full deck)` : undefined}
                           compact
                         />
                       ))}

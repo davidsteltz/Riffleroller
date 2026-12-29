@@ -8,9 +8,19 @@ import {
   getGroupedCardBacks,
   getPlayTargetForDeck,
   resolveDeckForTable,
+  resolveDeckSwitchBackState,
+  resolveEuchreCardEdition,
+  resolveManualBackSelectionState,
+  skinEuchreCard,
 } from './deckSwitchModel';
-import { DECK_DEFINITIONS } from './decks';
-import { PUBLIC_CARD_BACK_LIST } from './cardBacks';
+import { DECK_DEFINITIONS, createDeck, getDeckBySlug, isEuchreDeck } from './decks';
+import {
+  PREVIEW_CARD_BACK_LIST,
+  PUBLIC_CARD_BACK_LIST,
+  STANDARD_CARD_BACK_LIST,
+  resolveCardBackForDeck,
+} from './cardBacks';
+import { getLooffRasterPlate } from './looffLayout';
 
 test('getDeckFormatCode maps every registered deck to S52, B48, E24, or T78', () => {
   assert.equal(getDeckFormatCode('standard'), 'S52');
@@ -151,4 +161,70 @@ test('getPlayTargetForDeck routes Gallery Play buttons to compatible tables', ()
     deckType: 'thoth',
     label: 'Card Table',
   });
+  assert.deepEqual(getPlayTargetForDeck('providence'), {
+    tableMode: 'euchre',
+    deckType: 'providence',
+    label: 'Euchre',
+  });
+});
+
+test('Looff (providence) leaves preview/in-dev back lists, deduplicates PUBLIC_CARD_BACK_LIST, and resolves loof/looff slugs', () => {
+  assert.equal(STANDARD_CARD_BACK_LIST.some((b) => b.id === 'providence'), true);
+  assert.equal(PREVIEW_CARD_BACK_LIST.some((b) => b.id === 'providence'), false);
+  assert.equal(
+    PUBLIC_CARD_BACK_LIST.filter((b) => b.id === 'providence').length,
+    1,
+    'providence back must appear once in PUBLIC_CARD_BACK_LIST'
+  );
+  assert.equal(isEuchreDeck('providence'), true);
+  assert.equal(getDeckBySlug('looff')?.id, 'providence');
+  assert.equal(getDeckBySlug('loof')?.id, 'providence');
+});
+
+test('Euchre deck switcher resolves Victoria, Barkeater, and Looff fronts and defaults to native back+front unless overridden', () => {
+  assert.equal(resolveEuchreCardEdition('euchre'), 'euchre');
+  assert.equal(resolveEuchreCardEdition('adirondack'), 'adirondack');
+  assert.equal(resolveEuchreCardEdition('providence'), 'providence');
+  assert.equal(resolveEuchreCardEdition('standard'), 'euchre');
+
+  const euchreCards = createDeck('euchre');
+  assert.equal(euchreCards.length, 24);
+
+  // Skinning every Euchre card to Looff (providence) wires all 16 Aces/Courts to raster plates and 8 9s/10s to Looff pip cards
+  const looffSkinned = euchreCards.map((c) => skinEuchreCard(c, 'providence'));
+  assert.ok(looffSkinned.every((c) => c.deckType === 'providence' && c.id.startsWith('prov-')));
+  const looffPlates = looffSkinned.filter((c) => getLooffRasterPlate(c) !== null);
+  assert.equal(looffPlates.length, 16);
+
+  // Skinning to Barkeater (adirondack) wires all 24 cards to adirondack
+  const barkeaterSkinned = euchreCards.map((c) => skinEuchreCard(c, 'adirondack'));
+  assert.ok(barkeaterSkinned.every((c) => c.deckType === 'adirondack' && c.id.startsWith('adk-')));
+
+  // Switching deck always resets to native back + front pairing
+  const afterSwitchToLooff = resolveDeckSwitchBackState('providence');
+  assert.deepEqual(afterSwitchToLooff, { cardBack: 'providence', matchDeckCardBack: true });
+  assert.equal(
+    resolveCardBackForDeck('providence', afterSwitchToLooff.cardBack, afterSwitchToLooff.matchDeckCardBack),
+    'providence'
+  );
+
+  // Intentionally picking a custom back overrides only the back
+  const customOverride = resolveManualBackSelectionState('adirondack', 'providence');
+  assert.deepEqual(customOverride, { cardBack: 'adirondack', matchDeckCardBack: false });
+  assert.equal(
+    resolveCardBackForDeck('providence', customOverride.cardBack, customOverride.matchDeckCardBack),
+    'adirondack'
+  );
+
+  // Switching deck again restores native back + front for the newly selected deck
+  const afterSwitchToBarkeater = resolveDeckSwitchBackState('adirondack');
+  assert.deepEqual(afterSwitchToBarkeater, { cardBack: 'adirondack', matchDeckCardBack: true });
+  assert.equal(
+    resolveCardBackForDeck('adirondack', afterSwitchToBarkeater.cardBack, afterSwitchToBarkeater.matchDeckCardBack),
+    'adirondack'
+  );
+
+  // Picking the active deck's native back restores matched state
+  const restoredNative = resolveManualBackSelectionState('adirondack', 'adirondack');
+  assert.deepEqual(restoredNative, { cardBack: 'adirondack', matchDeckCardBack: true });
 });

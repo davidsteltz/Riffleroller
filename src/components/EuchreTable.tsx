@@ -74,12 +74,13 @@ import { ChampionFireworksBanner } from './ChampionFireworksBanner';
 import { DeckBackHudPill } from './DeckBackSwitcher';
 import { GameplayTableHud, HudControlButton, HudDot } from './GameplayTableHud';
 import { getEuchreHudSummary } from '../engine/gameplayHudModel';
+import { skinEuchreCard, type EuchreCardEdition } from '../engine/deckSwitchModel';
 import type { CardBackId } from '../engine/cardBacks';
 
 interface EuchreTableProps {
   isActive: boolean;
   tableTheme: TableThemeId;
-  cardEdition?: 'euchre' | 'adirondack';
+  cardEdition?: EuchreCardEdition;
   activeCardBack?: CardBackId;
   deckBackOpen?: boolean;
   onOpenDeckBackSwitcher?: (tab?: 'decks' | 'backs') => void;
@@ -145,21 +146,10 @@ function useEuchreViewportTier(): EuchreViewportTier {
   return tier;
 }
 
-function skinEuchreCard(card: PlayingCard, edition: 'euchre' | 'adirondack'): PlayingCard {
-  if (edition !== 'adirondack') return card;
-  const isRedSuit = card.suit === 'Hearts' || card.suit === 'Diamonds';
-  return {
-    ...card,
-    id: card.id.startsWith('euc-') ? `adk-${card.id.slice(4)}` : card.id,
-    deckType: 'adirondack',
-    colorTone: isRedSuit ? 'red' : 'dark',
-  };
-}
-
 const ScaledEuchreFace: React.FC<{
   card: PlayingCard;
   scale: number;
-  edition?: 'euchre' | 'adirondack';
+  edition?: EuchreCardEdition;
   className?: string;
 }> = ({ card, scale, edition = 'euchre', className = '' }) => {
   const width = Math.round(176 * scale);
@@ -193,7 +183,7 @@ const ScaledEuchreFace: React.FC<{
 
 const MiniOpponentFan: React.FC<{
   count: number;
-  deckType?: 'euchre' | 'adirondack';
+  deckType?: EuchreCardEdition;
   orientation?: 'horizontal' | 'vertical';
   dimmed?: boolean;
 }> = ({ count, deckType = 'euchre', orientation = 'horizontal', dimmed = false }) => {

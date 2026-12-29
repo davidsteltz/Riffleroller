@@ -4,10 +4,13 @@ import {
   isInDevelopmentDeck,
   type DeckDefinition,
   type DeckType,
+  type PlayingCard,
 } from './decks';
 import {
+  DECK_DEFAULT_CARD_BACKS,
   PUBLIC_CARD_BACK_LIST,
   type CardBackConfig,
+  type CardBackId,
 } from './cardBacks';
 
 export type DeckFormatCode = 'S52' | 'B48' | 'E24' | 'T78';
@@ -188,4 +191,72 @@ export function getDeckSubtitleText(def: DeckDefinition): string {
     return def.formatSubtitle;
   }
   return `${def.originName} · ${def.formatSubtitle}`;
+}
+
+export type EuchreCardEdition = 'euchre' | 'adirondack' | 'providence';
+
+/**
+ * Resolves any active deck to a supported Euchre card edition (Victoria, Barkeater, or Looff).
+ */
+export function resolveEuchreCardEdition(deckType: DeckType): EuchreCardEdition {
+  if (deckType === 'adirondack' || deckType === 'providence') {
+    return deckType;
+  }
+  return 'euchre';
+}
+
+/**
+ * Skins a Euchre engine card (euc-*) into the chosen Euchre edition so CardFacePlate
+ * renders the matching native fronts (Victoria, Barkeater, or Looff 5-layer plates).
+ */
+export function skinEuchreCard(card: PlayingCard, edition: EuchreCardEdition): PlayingCard {
+  if (edition === 'adirondack') {
+    const isRedSuit = card.suit === 'Hearts' || card.suit === 'Diamonds';
+    return {
+      ...card,
+      id: card.id.startsWith('euc-') ? `adk-${card.id.slice(4)}` : card.id,
+      deckType: 'adirondack',
+      colorTone: isRedSuit ? 'red' : 'dark',
+    };
+  }
+  if (edition === 'providence') {
+    const isRedSuit = card.suit === 'Hearts' || card.suit === 'Diamonds';
+    return {
+      ...card,
+      id: card.id.startsWith('euc-') ? `prov-${card.id.slice(4)}` : card.id,
+      deckType: 'providence',
+      colorTone: isRedSuit ? 'crimson' : 'dark',
+    };
+  }
+  return card;
+}
+
+/**
+ * Switching decks always defaults back to the chosen deck's native back + front pairing.
+ */
+export function resolveDeckSwitchBackState(nextDeck: DeckType): {
+  cardBack: CardBackId;
+  matchDeckCardBack: true;
+} {
+  return {
+    cardBack: DECK_DEFAULT_CARD_BACKS[nextDeck],
+    matchDeckCardBack: true,
+  };
+}
+
+/**
+ * Explicitly choosing a card back overrides the deck's native back unless the user
+ * picks the active deck's own native back (which cleanly restores matched state).
+ */
+export function resolveManualBackSelectionState(
+  selectedBack: CardBackId,
+  activeDeck: DeckType
+): {
+  cardBack: CardBackId;
+  matchDeckCardBack: boolean;
+} {
+  return {
+    cardBack: selectedBack,
+    matchDeckCardBack: selectedBack === DECK_DEFAULT_CARD_BACKS[activeDeck],
+  };
 }

@@ -8,13 +8,14 @@ import { CARD_BACKS, DECK_DEFAULT_CARD_BACKS, type CardBackId } from '../engine/
 import { useOfflineParlor } from '../engine/offlineParlor';
 import { OfflineFallbackPlate } from './OfflineFallbackPlate';
 import { BautaMajorPlate, findBautaPlateForPlayingCard } from './BautaCardTemplate';
-import { LooffCardPlate, getLooffRasterPlate } from './LooffCardPlate';
+import { LOOFF_RASTER_PLATES, LooffCardPlate, getLooffRasterPlate } from './LooffCardPlate';
 import {
   TAROT_78_CARD_FORMAT,
   getCardBackPlateSpec,
   getDeckFaceGroundColor,
   getTarotSealTokens,
   getTarot78BackAccentToken,
+  isTarot78BackLayout,
   shouldSuppressBackMonogram,
 } from '../engine/cardFormat';
 import {
@@ -446,10 +447,92 @@ export const CardBackArt: React.FC<CardBackProps> = ({
   const isAudubonBack = effectiveBackId === 'audubon';
   const isAmenhotepBack = effectiveBackId === 'amenhotep';
   const isUrnesBack = effectiveBackId === 'urnes';
-  const isThousandIslandsBack = effectiveBackId === 'thousand-islands';
-  const isTarot78Back = shouldSuppressBackMonogram(effectiveBackId, deckType);
+  const isTarot78Back = isTarot78BackLayout(effectiveBackId, deckType);
+  const showCenterMonogram =
+    !offlineBlocked && !imgError && !shouldSuppressBackMonogram(effectiveBackId, deckType);
   const plateSpec = getCardBackPlateSpec(effectiveBackId, deckType);
   const tarotAccentToken = isTarot78Back ? getTarot78BackAccentToken(effectiveBackId, deckType) : null;
+
+  const isArmillaryBack = effectiveBackId === 'armillary';
+  const isRoseBack = effectiveBackId === 'rose';
+  const isAlchemicalBack = effectiveBackId === 'alchemical';
+  const isZigguratBack = effectiveBackId === 'ziggurat';
+
+  const centerMonogramToneClass = isMonochromeBack
+    ? 'opacity-[0.68] saturate-[0.44] brightness-[0.82] contrast-[1.08]'
+    : isEdoBack
+      ? 'opacity-[0.84] brightness-[0.94] saturate-[0.90] contrast-[1.04] drop-shadow-[0_1px_3px_rgba(205,165,86,0.22)]'
+      : isVenetiaBack
+        ? 'brightness-[1.06] saturate-[0.94] contrast-[1.12] drop-shadow-[0_2.5px_5px_rgba(5,4,3,0.96)] drop-shadow-[0_0_2.5px_rgba(232,198,116,0.30)]'
+        : isProvidenceBack
+          ? 'brightness-[1.09] saturate-[0.96] contrast-[1.14] drop-shadow-[0_2.5px_5px_rgba(4,9,17,0.96)] drop-shadow-[0_0_2.5px_rgba(238,206,128,0.32)]'
+          : isCimarronBack
+            ? 'brightness-[1.08] saturate-[0.96] contrast-[1.13] drop-shadow-[0_2.5px_5px_rgba(10,7,20,0.96)] drop-shadow-[0_0_2.5px_rgba(234,196,108,0.34)]'
+            : isMasorahBack
+              ? 'brightness-[1.09] saturate-[0.98] contrast-[1.14] drop-shadow-[0_2.5px_5px_rgba(3,7,18,0.96)] drop-shadow-[0_0_2.5px_rgba(238,204,122,0.34)]'
+              : isObservatory52Back
+                ? 'brightness-[1.09] saturate-[0.96] contrast-[1.13] drop-shadow-[0_2.5px_5px_rgba(8,14,26,0.96)] drop-shadow-[0_0_2.5px_rgba(238,200,116,0.34)]'
+                : isGrimmBack
+                  ? 'brightness-[1.09] saturate-[0.96] contrast-[1.14] drop-shadow-[0_2.5px_5px_rgba(5,9,8,0.96)] drop-shadow-[0_0_2.5px_rgba(232,198,118,0.34)]'
+                  : isWonderlandBack
+                    ? 'brightness-[1.10] saturate-[0.98] contrast-[1.14] drop-shadow-[0_2.5px_5px_rgba(3,10,12,0.96)] drop-shadow-[0_0_2.5px_rgba(238,204,122,0.36)]'
+                    : isEncoreBack
+                      ? 'brightness-[1.12] saturate-[0.94] contrast-[1.14] drop-shadow-[0_2.5px_5px_rgba(7,3,18,0.98)] drop-shadow-[0_0_3px_rgba(248,225,156,0.40)]'
+                      : isLaTigraBack
+                        ? 'brightness-[1.09] saturate-[0.98] contrast-[1.14] drop-shadow-[0_2.5px_5px_rgba(4,16,11,0.96)] drop-shadow-[0_0_2.5px_rgba(236,202,120,0.34)]'
+                        : isTarijaBack
+                          ? 'brightness-[0.97] saturate-[0.94] contrast-[1.08] drop-shadow-[0_2px_4px_rgba(12,6,2,0.88)] drop-shadow-[0_0_2px_rgba(222,182,98,0.26)]'
+                          : isStandardBack
+                            ? 'brightness-[1.07] saturate-[0.98] contrast-[1.10] drop-shadow-[0_1.5px_3px_rgba(2,10,6,0.94)] drop-shadow-[0_0_2.5px_rgba(240,210,126,0.34)]'
+                            : isSpanishBack
+                              ? 'brightness-[1.04] saturate-[0.92] contrast-[1.10] drop-shadow-[0_2px_3.5px_rgba(2,1,1,0.96)] drop-shadow-[0_0_2px_rgba(222,180,94,0.28)]'
+                              : isEuchreBack
+                                ? 'brightness-[1.06] saturate-[0.96] contrast-[1.10] drop-shadow-[0_2px_4px_rgba(10,2,14,0.95)] drop-shadow-[0_0_2.5px_rgba(235,198,110,0.30)]'
+                                : isPastoralBack
+                                  ? 'brightness-[1.08] saturate-[0.96] contrast-[1.12] drop-shadow-[0_2px_4px_rgba(14,8,4,0.96)] drop-shadow-[0_0_2.5px_rgba(240,210,126,0.34)]'
+                                  : isAstralBack
+                                    ? 'brightness-[1.09] saturate-[0.98] contrast-[1.12] drop-shadow-[0_2px_4px_rgba(2,5,12,0.96)] drop-shadow-[0_0_2.5px_rgba(244,216,136,0.34)]'
+                                    : isDecoBack
+                                      ? 'brightness-[1.12] saturate-[0.98] contrast-[1.15] drop-shadow-[0_2.5px_5px_rgba(0,0,0,0.98)] drop-shadow-[0_0_3px_rgba(248,220,135,0.38)]'
+                                      : isArmillaryBack || isRoseBack || isAlchemicalBack || isZigguratBack
+                                        ? 'opacity-[0.94] contrast-[1.04]'
+                                        : '';
+
+  const centerMonogramVariant =
+    isEdoBack ||
+    isVenetiaBack ||
+    isProvidenceBack ||
+    isCimarronBack ||
+    isMasorahBack ||
+    isObservatory52Back ||
+    isGrimmBack ||
+    isWonderlandBack ||
+    isEncoreBack ||
+    isLaTigraBack ||
+    isTarijaBack ||
+    isStandardBack ||
+    isSpanishBack ||
+    isEuchreBack ||
+    isPastoralBack ||
+    isAstralBack ||
+    isDecoBack
+      ? 'foil'
+      : 'card-deboss';
+
+  const renderCenterMonogram = (zClass: string) => (
+    <div
+      data-layer="4"
+      data-back-monogram="true"
+      className={`pointer-events-none absolute inset-0 ${zClass} flex items-center justify-center ${centerMonogramToneClass}`}
+    >
+      <RRMonogramMark
+        variant={centerMonogramVariant}
+        backingColor={meta.medallionBacking}
+        surface={meta.medallionSurface ?? 'dark'}
+        className={`${meta.medallionSizeClass ?? 'h-[9%]'} w-auto aspect-square`}
+      />
+    </div>
+  );
 
   return (
     <div
@@ -548,6 +631,8 @@ export const CardBackArt: React.FC<CardBackProps> = ({
                   }
                   className="block w-full h-auto max-h-full object-contain rounded-none select-none pointer-events-none"
                 />
+                {/* Layer 4: Centered RR monogram inside the mounted plate's medallion (above Layer 2 plate, below outer Layer 5 paper tooth/sheen) */}
+                {showCenterMonogram && renderCenterMonogram('z-20')}
               </div>
             </div>
 
@@ -602,61 +687,8 @@ export const CardBackArt: React.FC<CardBackProps> = ({
         </div>
       )}
 
-      {/* Centered RR impression (suppressed on Tarot 78 backs and backs carrying integrated seals or sculpted/floral centers) */}
-      {!offlineBlocked && !isTarot78Back && !isThousandIslandsBack && !isBenDayBack && !isQuietHoursBack && !isMizanBack && !isWilderBack && !isAudubonBack && !isAmenhotepBack && !isUrnesBack && !isEdoBack && !isProvidenceBack && (
-        <div
-          className={`pointer-events-none absolute inset-0 z-10 flex items-center justify-center ${
-            isMonochromeBack
-              ? 'opacity-[0.68] saturate-[0.44] brightness-[0.82] contrast-[1.08]'
-              : isEdoBack
-                ? 'opacity-[0.84] brightness-[0.94] saturate-[0.90] contrast-[1.04] drop-shadow-[0_1px_3px_rgba(205,165,86,0.22)]'
-                : isVenetiaBack
-                  ? 'brightness-[1.06] saturate-[0.94] contrast-[1.12] drop-shadow-[0_2.5px_5px_rgba(5,4,3,0.96)] drop-shadow-[0_0_2.5px_rgba(232,198,116,0.30)]'
-                  : isProvidenceBack
-                    ? 'brightness-[1.09] saturate-[0.96] contrast-[1.14] drop-shadow-[0_2.5px_5px_rgba(4,9,17,0.96)] drop-shadow-[0_0_2.5px_rgba(238,206,128,0.32)]'
-                    : isCimarronBack
-                      ? 'brightness-[1.08] saturate-[0.96] contrast-[1.13] drop-shadow-[0_2.5px_5px_rgba(10,7,20,0.96)] drop-shadow-[0_0_2.5px_rgba(234,196,108,0.34)]'
-                      : isMasorahBack
-                        ? 'brightness-[1.09] saturate-[0.98] contrast-[1.14] drop-shadow-[0_2.5px_5px_rgba(3,7,18,0.96)] drop-shadow-[0_0_2.5px_rgba(238,204,122,0.34)]'
-                        : isObservatory52Back
-                          ? 'brightness-[1.09] saturate-[0.96] contrast-[1.13] drop-shadow-[0_2.5px_5px_rgba(8,14,26,0.96)] drop-shadow-[0_0_2.5px_rgba(238,200,116,0.34)]'
-                          : isGrimmBack
-                            ? 'brightness-[1.09] saturate-[0.96] contrast-[1.14] drop-shadow-[0_2.5px_5px_rgba(5,9,8,0.96)] drop-shadow-[0_0_2.5px_rgba(232,198,118,0.34)]'
-                            : isWonderlandBack
-                              ? 'brightness-[1.10] saturate-[0.98] contrast-[1.14] drop-shadow-[0_2.5px_5px_rgba(3,10,12,0.96)] drop-shadow-[0_0_2.5px_rgba(238,204,122,0.36)]'
-                              : isEncoreBack
-                                ? 'brightness-[1.12] saturate-[0.94] contrast-[1.14] drop-shadow-[0_2.5px_5px_rgba(7,3,18,0.98)] drop-shadow-[0_0_3px_rgba(248,225,156,0.40)]'
-                                : isLaTigraBack
-                                  ? 'brightness-[1.09] saturate-[0.98] contrast-[1.14] drop-shadow-[0_2.5px_5px_rgba(4,16,11,0.96)] drop-shadow-[0_0_2.5px_rgba(236,202,120,0.34)]'
-                            : isTarijaBack
-                        ? 'brightness-[0.97] saturate-[0.94] contrast-[1.08] drop-shadow-[0_2px_4px_rgba(12,6,2,0.88)] drop-shadow-[0_0_2px_rgba(222,182,98,0.26)]'
-                        : isStandardBack
-                          ? 'brightness-[1.07] saturate-[0.98] contrast-[1.10] drop-shadow-[0_1.5px_3px_rgba(2,10,6,0.94)] drop-shadow-[0_0_2.5px_rgba(240,210,126,0.34)]'
-                          : isSpanishBack
-                            ? 'brightness-[1.04] saturate-[0.92] contrast-[1.10] drop-shadow-[0_2px_3.5px_rgba(2,1,1,0.96)] drop-shadow-[0_0_2px_rgba(222,180,94,0.28)]'
-                            : isEuchreBack
-                              ? 'brightness-[1.06] saturate-[0.96] contrast-[1.10] drop-shadow-[0_2px_4px_rgba(10,2,14,0.95)] drop-shadow-[0_0_2.5px_rgba(235,198,110,0.30)]'
-                              : isPastoralBack
-                                ? 'brightness-[1.08] saturate-[0.96] contrast-[1.12] drop-shadow-[0_2px_4px_rgba(14,8,4,0.96)] drop-shadow-[0_0_2.5px_rgba(240,210,126,0.34)]'
-                                : isAstralBack
-                                  ? 'brightness-[1.09] saturate-[0.98] contrast-[1.12] drop-shadow-[0_2px_4px_rgba(2,5,12,0.96)] drop-shadow-[0_0_2.5px_rgba(244,216,136,0.34)]'
-                                  : isDecoBack
-                                    ? 'brightness-[1.12] saturate-[0.98] contrast-[1.15] drop-shadow-[0_2.5px_5px_rgba(0,0,0,0.98)] drop-shadow-[0_0_3px_rgba(248,220,135,0.38)]'
-                                    : ''
-          }`}
-        >
-          <RRMonogramMark
-            variant={
-              isEdoBack || isVenetiaBack || isProvidenceBack || isCimarronBack || isMasorahBack || isObservatory52Back || isGrimmBack || isWonderlandBack || isEncoreBack || isLaTigraBack || isTarijaBack || isStandardBack || isSpanishBack || isEuchreBack || isPastoralBack || isAstralBack || isDecoBack
-                ? 'foil'
-                : 'card-deboss'
-            }
-            backingColor={meta.medallionBacking}
-            surface={meta.medallionSurface ?? 'dark'}
-            className={`${meta.medallionSizeClass ?? 'h-[9%]'} w-auto aspect-square`}
-          />
-        </div>
-      )}
+      {/* Layer 4: Centered RR impression on standard-format backs (Tarot 78 backs mount their monogram inside the art plate frame above) */}
+      {!isTarot78Back && showCenterMonogram && renderCenterMonogram('z-[15]')}
 
       {/* Layer 5: Paper stock tooth and continuous specular sheen uniformly across margins and plate */}
       {!plateSpec.isDarkStock && <PaperStockTint className="z-20" />}
@@ -2190,23 +2222,22 @@ const DECK_JOKER_PLATES: Record<DeckType, Record<'grand' | 'harlequin', JokerPla
   },
   providence: {
     grand: {
-      src: jokerGrandArt,
-      ink: '#4E2441',
-      borderColor: 'rgba(78,36,65,0.52)',
-      flourishStroke: '#4A766B',
-      bgColor: '#F8F2DC',
-      imgClass: 'h-full w-full object-contain scale-[1.02] mix-blend-multiply select-none pointer-events-none',
-      deckSubtitle: 'THE BROADSHEET DEVIL · PLACEHOLDER',
+      src: LOOFF_RASTER_PLATES['joker:1'],
+      ink: '#6A2348',
+      borderColor: 'rgba(106,35,72,0.52)',
+      flourishStroke: '#85633A',
+      bgColor: '#F5EEE0',
+      imgClass: 'h-full w-full object-contain select-none pointer-events-none',
+      deckSubtitle: 'THE BROADSHEET DEVIL',
     },
     harlequin: {
-      src: jokerHarlequinArt,
-      ink: '#2A3840',
-      borderColor: 'rgba(74,118,107,0.56)',
-      flourishStroke: '#B89652',
-      bgColor: '#16191D',
-      imgClass:
-        'h-full w-full object-cover scale-[1.07] [clip-path:inset(1.8%_2%_1.8%_2%_round_3px)] select-none pointer-events-none',
-      deckSubtitle: 'THE WEIR-KEEPER · PLACEHOLDER',
+      src: LOOFF_RASTER_PLATES['joker:2'],
+      ink: '#182433',
+      borderColor: 'rgba(24,36,51,0.56)',
+      flourishStroke: '#B28C54',
+      bgColor: '#F5EEE0',
+      imgClass: 'h-full w-full object-contain select-none pointer-events-none',
+      deckSubtitle: 'THE WEIR-KEEPER',
     },
   },
   cimarron: {
@@ -4130,6 +4161,8 @@ export const CardFacePlate: React.FC<{
       aria-hidden={faceDown || undefined}
       data-card-format={isTarot78Shell ? 'tarot78' : 'standard'}
       data-number-card={isNumberCard ? 'true' : undefined}
+      data-micro-eligible={!isTarot78Shell ? 'true' : undefined}
+      data-micro-card={!isTarot78Shell && compactPips === 'micro' ? 'true' : undefined}
       data-compact-pips={isNumberCard && compactPips && compactPips !== 'full' ? compactPips : undefined}
       style={
         tarotShellToken
@@ -4479,7 +4512,7 @@ export const CardFacePlate: React.FC<{
 
               {/* Dedicated printed cartouche footer (court name for 10–12, inverted index for 1–9) */}
               {spanishCourtTitle ? (
-                <div className="relative z-10 grid grid-cols-[1fr_auto_1fr] items-center gap-1 border-t border-[#B0873D]/48 px-0.5 pt-1 leading-none">
+                <div className="rr-spanish-court-footer relative z-10 grid grid-cols-[minmax(max-content,1fr)_auto_minmax(max-content,1fr)] items-center gap-1 border-t border-[#B0873D]/48 px-0.5 pt-1 leading-none">
                   <span
                     className={`justify-self-start font-display font-bold tabular-nums ${ink} ${
                       jumboIndex ? 'text-[14px]' : 'text-[11.5px] @[200px]:text-[14.5px]'
@@ -4488,7 +4521,7 @@ export const CardFacePlate: React.FC<{
                     {card.shortRank}
                   </span>
                   <span
-                    className={`font-display font-bold text-center ${
+                    className={`rr-spanish-court-title font-display font-bold text-center ${
                       jumboIndex ? 'text-[9px] tracking-[0.16em]' : 'text-[9px] @[200px]:text-[11px] tracking-[0.2em]'
                     }`}
                     style={{ color: suitInkHex }}
@@ -4986,9 +5019,9 @@ export const CardFacePlate: React.FC<{
 
             {/* Bottom Footer — Dedicated printed ribbon for Courts with matched lower index, mirrored index for Ace/Pips */}
             {frenchCourtTitle ? (
-              <div className="relative z-10 grid grid-cols-[1fr_auto_1fr] items-end gap-1.5 px-1.5 @[200px]:px-2 pb-1 @[200px]:pb-1.5 leading-none">
+              <div className="rr-court-footer relative z-10 grid grid-cols-[minmax(4px,1fr)_auto_minmax(max-content,1fr)] items-end gap-1.5 px-1.5 @[200px]:px-2 pb-1 @[200px]:pb-1.5 leading-none">
                 <span
-                  className="h-px w-full mb-1.5"
+                  className="rr-court-footer-rule h-px w-full mb-1.5"
                   style={{
                     backgroundColor: isAdirondack
                       ? 'rgba(26,23,20,0.42)'
@@ -5005,7 +5038,7 @@ export const CardFacePlate: React.FC<{
                   aria-hidden="true"
                 />
                 <span
-                  className={`mb-0.5 font-display font-bold text-center ${
+                  className={`rr-court-footer-title mb-0.5 font-display font-bold text-center ${
                     jumboIndex
                       ? 'text-[8.5px] tracking-[0.18em]'
                       : 'text-[9px] @[200px]:text-[11px] tracking-[0.22em]'
@@ -5014,9 +5047,9 @@ export const CardFacePlate: React.FC<{
                 >
                   {frenchCourtTitle}
                 </span>
-                <div className={`justify-self-end flex rotate-180 items-center ${jumboIndex ? 'gap-[2px]' : 'flex-col gap-[1px] @[200px]:gap-[2px]'} ${activeInk}`}>
+                <div className={`rr-court-footer-index justify-self-end flex rotate-180 items-center ${jumboIndex ? 'gap-[2px]' : 'flex-col gap-[1px] @[200px]:gap-[2px]'} ${activeInk}`}>
                   <span
-                    className={`font-display font-bold tracking-tight tabular-nums leading-none ${
+                    className={`rr-court-footer-rank font-display font-bold tracking-tight tabular-nums leading-none ${
                       jumboIndex ? 'text-[19px]' : 'text-[14.5px] sm:text-[15.5px] @[200px]:text-[19px]'
                     }`}
                   >
@@ -5025,33 +5058,33 @@ export const CardFacePlate: React.FC<{
                   {isAdirondack ? (
                     <AdirondackSuitGlyph
                       suit={card.suit}
-                      className={jumboIndex ? 'h-[15px] w-[15px] shrink-0' : 'h-2.5 w-2.5 sm:h-3 sm:w-3 @[200px]:h-[15px] @[200px]:w-[15px]'}
+                      className={`rr-court-footer-suit ${jumboIndex ? 'h-[15px] w-[15px] shrink-0' : 'h-2.5 w-2.5 sm:h-3 sm:w-3 @[200px]:h-[15px] @[200px]:w-[15px]'}`}
                     />
                   ) : isThousandIslands ? (
                     <ThousandIslandsSuitGlyph
                       suit={card.suit}
-                      className={jumboIndex ? 'h-[15px] w-[15px] shrink-0' : 'h-2.5 w-2.5 sm:h-3 sm:w-3 @[200px]:h-[15px] @[200px]:w-[15px]'}
+                      className={`rr-court-footer-suit ${jumboIndex ? 'h-[15px] w-[15px] shrink-0' : 'h-2.5 w-2.5 sm:h-3 sm:w-3 @[200px]:h-[15px] @[200px]:w-[15px]'}`}
                     />
                   ) : isTarija ? (
                     <TarijaSuitGlyph
                       suit={card.suit}
                       compact
-                      className={jumboIndex ? 'h-[15px] w-[15px] shrink-0' : 'h-2.5 w-2.5 sm:h-3 sm:w-3 @[200px]:h-[15px] @[200px]:w-[15px]'}
+                      className={`rr-court-footer-suit ${jumboIndex ? 'h-[15px] w-[15px] shrink-0' : 'h-2.5 w-2.5 sm:h-3 sm:w-3 @[200px]:h-[15px] @[200px]:w-[15px]'}`}
                     />
                   ) : isLaTigra ? (
                     <LaTigraSuitGlyph
                       suit={card.suit}
-                      className={jumboIndex ? 'h-[15px] w-[15px] shrink-0' : 'h-2.5 w-2.5 sm:h-3 sm:w-3 @[200px]:h-[15px] @[200px]:w-[15px]'}
+                      className={`rr-court-footer-suit ${jumboIndex ? 'h-[15px] w-[15px] shrink-0' : 'h-2.5 w-2.5 sm:h-3 sm:w-3 @[200px]:h-[15px] @[200px]:w-[15px]'}`}
                     />
                   ) : isEuchre ? (
                     <EuchreSuitGlyph
                       suit={card.suit}
-                      className={jumboIndex ? 'h-[15px] w-[15px] shrink-0' : 'h-2.5 w-2.5 sm:h-3 sm:w-3 @[200px]:h-[15px] @[200px]:w-[15px]'}
+                      className={`rr-court-footer-suit ${jumboIndex ? 'h-[15px] w-[15px] shrink-0' : 'h-2.5 w-2.5 sm:h-3 sm:w-3 @[200px]:h-[15px] @[200px]:w-[15px]'}`}
                     />
                   ) : (
                     <FrenchSuitGlyph
                       suit={card.suit}
-                      className={jumboIndex ? 'h-[15px] w-[15px] shrink-0' : 'h-2.5 w-2.5 sm:h-3 sm:w-3 @[200px]:h-[15px] @[200px]:w-[15px]'}
+                      className={`rr-court-footer-suit ${jumboIndex ? 'h-[15px] w-[15px] shrink-0' : 'h-2.5 w-2.5 sm:h-3 sm:w-3 @[200px]:h-[15px] @[200px]:w-[15px]'}`}
                     />
                   )}
                 </div>
@@ -5115,6 +5148,50 @@ export const CardFacePlate: React.FC<{
           </div>
         )}
       </div>
+      )}
+      {/* Micro tier (<= 48px wide): single upright centered rank stacked cleanly over a crisp suit pip */}
+      {!isTarot78Shell && (
+        <div
+          data-micro-face="true"
+          style={{ backgroundColor: faceGroundBg }}
+          className={`rr-card-micro-face absolute inset-0 z-30 flex-col items-center justify-center rounded-[inherit] select-none ${activeInk}`}
+        >
+          <PaperStockTint className="z-10" />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-[2px] rounded-[3px] border border-[#9E7835]/35"
+          />
+          <span
+            data-two-digit={isTwoDigitRank || isJoker ? 'true' : undefined}
+            className="rr-micro-rank relative z-20 font-display font-bold leading-none tabular-nums"
+          >
+            {isJoker ? 'JK' : card.shortRank}
+          </span>
+          {isJoker ? (
+            <span
+              aria-hidden="true"
+              className="rr-micro-joker-star relative z-20 font-display leading-none text-[#9E7835]"
+            >
+              ✦
+            </span>
+          ) : isSpanish ? (
+            <SpanishSuitGlyph suit={card.suit} className="rr-micro-suit relative z-20 shrink-0" />
+          ) : isWonderland ? (
+            <WonderlandSuitGlyph suit={card.suit} compact className="rr-micro-suit relative z-20 shrink-0" />
+          ) : isAdirondack ? (
+            <AdirondackSuitGlyph suit={card.suit} className="rr-micro-suit relative z-20 shrink-0" />
+          ) : isThousandIslands ? (
+            <ThousandIslandsSuitGlyph suit={card.suit} className="rr-micro-suit relative z-20 shrink-0" />
+          ) : isTarija ? (
+            <TarijaSuitGlyph suit={card.suit} compact className="rr-micro-suit relative z-20 shrink-0" />
+          ) : isLaTigra ? (
+            <LaTigraSuitGlyph suit={card.suit} className="rr-micro-suit relative z-20 shrink-0" />
+          ) : isEuchre ? (
+            <EuchreSuitGlyph suit={card.suit} className="rr-micro-suit relative z-20 shrink-0" />
+          ) : (
+            <FrenchSuitGlyph suit={card.suit} className="rr-micro-suit relative z-20 shrink-0" />
+          )}
+        </div>
       )}
       {/* Optional blind-embossed letterpress visual Braille in outer warm-ivory bottom-left margin (strictly aria-hidden) */}
       <EmbossedBrailleMargin

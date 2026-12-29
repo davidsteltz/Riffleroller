@@ -1686,8 +1686,49 @@ html[data-contrast="high"] :is(a, button, input, select, textarea, [tabindex]):f
 }
 
 .rr-pip-compact-emblem,
-.rr-looff-compact-border {
+.rr-looff-compact-border,
+.rr-card-micro-face {
   display: none;
+}
+
+/* Compact court footer guard (<= 112px): drop center title ribbon so bottom-right rotated index never clips against frame */
+@container rr-card (max-width: 112px) {
+  .rr-card-face .rr-court-footer-rule,
+  .rr-card-face .rr-court-footer-title,
+  .rr-card-face .rr-spanish-court-title {
+    display: none !important;
+  }
+
+  .rr-card-face .rr-court-footer {
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    gap: 0;
+    padding: clamp(2px, 4cqi, 5px) clamp(3px, 5.5cqi, 6px);
+  }
+
+  .rr-card-face .rr-court-footer-index {
+    flex-direction: row;
+    align-items: center;
+    gap: clamp(1px, 2.5cqi, 3px);
+  }
+
+  .rr-card-face .rr-court-footer-rank {
+    font-size: clamp(11px, 24cqi, 24px);
+    line-height: 1;
+  }
+
+  .rr-card-face .rr-court-footer-suit {
+    width: clamp(9px, 18.5cqi, 19px);
+    height: clamp(9px, 18.5cqi, 19px);
+    flex-shrink: 0;
+  }
+
+  .rr-card-face .rr-spanish-court-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
 }
 
 @container rr-card (max-width: 108px) {
@@ -1718,29 +1759,29 @@ html[data-contrast="high"] :is(a, button, input, select, textarea, [tabindex]):f
     height: clamp(16px, 36cqi, 66px);
   }
 
-  .rr-card-face[data-number-card="true"] .rr-compact-index-header,
-  .rr-card-face[data-number-card="true"] .rr-compact-index-footer {
+  .rr-card-face .rr-compact-index-header,
+  .rr-card-face .rr-compact-index-footer {
     padding: clamp(2px, 4cqi, 5px) clamp(3px, 5.5cqi, 6px);
   }
 
-  .rr-card-face[data-number-card="true"] .rr-compact-index-group {
+  .rr-card-face .rr-compact-index-group {
     flex-direction: row;
     align-items: center;
     gap: clamp(1px, 2.5cqi, 3px);
     padding-bottom: 0;
   }
 
-  .rr-card-face[data-number-card="true"] .rr-compact-rank {
+  .rr-card-face .rr-compact-rank {
     font-size: clamp(11px, 26cqi, 46px);
     line-height: 1;
   }
 
-  .rr-card-face[data-number-card="true"] .rr-compact-rank[data-two-digit="true"] {
+  .rr-card-face .rr-compact-rank[data-two-digit="true"] {
     font-size: clamp(10px, 23.5cqi, 42px);
     letter-spacing: -0.09em;
   }
 
-  .rr-card-face[data-number-card="true"] .rr-compact-suit {
+  .rr-card-face .rr-compact-suit {
     width: clamp(9px, 19.5cqi, 35px);
     height: clamp(9px, 19.5cqi, 35px);
     flex-shrink: 0;
@@ -1841,74 +1882,68 @@ html[data-contrast="high"] :is(a, button, input, select, textarea, [tabindex]):f
   }
 }
 
-@container rr-card (max-width: 56px) {
-  .rr-card-face[data-number-card="true"] .rr-card-inner-pad {
-    padding: 2px;
-  }
+/* ==========================================================================
+   Micro Card Tier (<= 48px wide — opponent mini-grids, micro thumbnails)
+   Applies across ALL non-Tarot playing cards (numbers, courts, aces, jokers):
+   drops the 180° bottom twin and miniature artwork in favor of one upright
+   centered rank stacked neatly over a crisp suit pip on cream stock.
+   ========================================================================== */
+.rr-card-micro-face {
+  gap: max(1.5px, 6cqi);
+  padding: max(2px, 6cqi);
+}
 
-  .rr-card-face[data-number-card="true"] .rr-pip-compact-emblem {
+.rr-card-micro-face .rr-micro-rank {
+  font-size: max(11px, 44cqi);
+  letter-spacing: -0.03em;
+}
+
+.rr-card-micro-face .rr-micro-rank[data-two-digit="true"] {
+  font-size: max(10px, 37cqi);
+  letter-spacing: -0.08em;
+}
+
+.rr-card-micro-face .rr-micro-suit {
+  width: max(10px, 38cqi);
+  height: max(10px, 38cqi);
+}
+
+.rr-card-micro-face .rr-micro-joker-star {
+  font-size: max(10px, 36cqi);
+}
+
+@container rr-card (max-width: 48px) {
+  .rr-card-face[data-micro-eligible="true"] > :not(.rr-card-micro-face) {
     display: none !important;
   }
 
-  .rr-card-face[data-number-card="true"] .rr-compact-index-header,
-  .rr-card-face[data-number-card="true"] .rr-compact-index-footer {
-    padding: 1.5px 2px;
-  }
-
-  .rr-card-face[data-number-card="true"] .rr-compact-rank {
-    font-size: clamp(8.5px, 34cqi, 16px);
-  }
-
-  .rr-card-face[data-number-card="true"] .rr-compact-rank[data-two-digit="true"] {
-    font-size: clamp(7.5px, 30cqi, 14px);
-    letter-spacing: -0.11em;
-  }
-
-  .rr-card-face[data-number-card="true"] .rr-compact-suit {
-    width: clamp(7px, 26cqi, 13px);
-    height: clamp(7px, 26cqi, 13px);
-  }
-
-  .rr-card-face[data-number-card="true"] .rr-adk-frame,
-  .rr-card-face[data-number-card="true"] .rr-ti-frame {
-    margin: 1.5px;
-  }
-
-  .rr-card-face[data-number-card="true"] .rr-adk-corner:not(.rotate-180) {
-    top: 2px;
-    left: 2px;
-  }
-
-  .rr-card-face[data-number-card="true"] .rr-adk-corner.rotate-180 {
-    bottom: 2px;
-    right: 2px;
-  }
-
-  .rr-card-face[data-number-card="true"] .rr-ti-corner {
-    width: 52cqi;
-    height: 52cqi;
+  .rr-card-face[data-micro-eligible="true"] .rr-card-micro-face {
+    display: flex !important;
   }
 }
 
-/* Explicit compact/micro trigger for transform-scaled stacks (e.g., ScaledEuchreFace, ScaledTrucoFace <= 108px visual width) */
-.rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-card-inner-pad,
-.rr-card-face[data-number-card="true"][data-compact-pips="micro"] .rr-card-inner-pad {
+/* Explicit micro trigger for transform-scaled stacks (<= 48px visual width) */
+.rr-card-face[data-micro-eligible="true"][data-micro-card="true"] > :not(.rr-card-micro-face) {
+  display: none !important;
+}
+
+.rr-card-face[data-micro-eligible="true"][data-micro-card="true"] .rr-card-micro-face {
+  display: flex !important;
+}
+
+/* Explicit compact trigger for transform-scaled stacks (e.g., ScaledEuchreFace, ScaledTrucoFace 49..108px visual width) */
+.rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-card-inner-pad {
   padding: clamp(2.5px, 5.5cqi, 10px);
 }
 
 .rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-pip-cluster,
-.rr-card-face[data-number-card="true"][data-compact-pips="micro"] .rr-pip-cluster,
 .rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-spanish-suit-word,
-.rr-card-face[data-number-card="true"][data-compact-pips="micro"] .rr-spanish-suit-word,
 .rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-adk-corner-flourish,
-.rr-card-face[data-number-card="true"][data-compact-pips="micro"] .rr-adk-corner-flourish,
-.rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-looff-pip-frame,
-.rr-card-face[data-number-card="true"][data-compact-pips="micro"] .rr-looff-pip-frame {
+.rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-looff-pip-frame {
   display: none !important;
 }
 
-.rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-compact-pip-field,
-.rr-card-face[data-number-card="true"][data-compact-pips="micro"] .rr-compact-pip-field {
+.rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-compact-pip-field {
   margin-inline: clamp(2px, 5cqi, 10px);
   margin-block: 0;
   border-color: transparent !important;
@@ -1919,110 +1954,89 @@ html[data-contrast="high"] :is(a, button, input, select, textarea, [tabindex]):f
   display: flex !important;
 }
 
-.rr-card-face[data-number-card="true"][data-compact-pips="micro"] .rr-pip-compact-emblem {
-  display: none !important;
-}
-
 .rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-pip-compact-emblem-glyph {
   width: clamp(16px, 36cqi, 66px);
   height: clamp(16px, 36cqi, 66px);
 }
 
 .rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-compact-index-header,
-.rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-compact-index-footer,
-.rr-card-face[data-number-card="true"][data-compact-pips="micro"] .rr-compact-index-header,
-.rr-card-face[data-number-card="true"][data-compact-pips="micro"] .rr-compact-index-footer {
+.rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-compact-index-footer {
   padding: clamp(2px, 4cqi, 8px) clamp(3px, 5.5cqi, 10px);
 }
 
-.rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-compact-index-group,
-.rr-card-face[data-number-card="true"][data-compact-pips="micro"] .rr-compact-index-group {
+.rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-compact-index-group {
   flex-direction: row;
   align-items: center;
   gap: clamp(1px, 2.5cqi, 5px);
   padding-bottom: 0;
 }
 
-.rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-compact-rank,
-.rr-card-face[data-number-card="true"][data-compact-pips="micro"] .rr-compact-rank {
+.rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-compact-rank {
   font-size: clamp(11px, 26cqi, 46px);
   line-height: 1;
 }
 
-.rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-compact-rank[data-two-digit="true"],
-.rr-card-face[data-number-card="true"][data-compact-pips="micro"] .rr-compact-rank[data-two-digit="true"] {
+.rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-compact-rank[data-two-digit="true"] {
   font-size: clamp(10px, 23.5cqi, 42px);
   letter-spacing: -0.09em;
 }
 
-.rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-compact-suit,
-.rr-card-face[data-number-card="true"][data-compact-pips="micro"] .rr-compact-suit {
+.rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-compact-suit {
   width: clamp(9px, 19.5cqi, 35px);
   height: clamp(9px, 19.5cqi, 35px);
   flex-shrink: 0;
 }
 
-.rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-spanish-pip-wrap,
-.rr-card-face[data-number-card="true"][data-compact-pips="micro"] .rr-spanish-pip-wrap {
+.rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-spanish-pip-wrap {
   border-color: transparent !important;
 }
 
-.rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-adk-corner-rank,
-.rr-card-face[data-number-card="true"][data-compact-pips="micro"] .rr-adk-corner-rank {
+.rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-adk-corner-rank {
   font-size: clamp(11px, 23cqi, 40px);
   line-height: 1;
 }
 
-.rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-adk-corner-suit,
-.rr-card-face[data-number-card="true"][data-compact-pips="micro"] .rr-adk-corner-suit {
+.rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-adk-corner-suit {
   width: clamp(8.5px, 16.5cqi, 29px);
   height: clamp(8.5px, 16.5cqi, 29px);
 }
 
-.rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-ti-corner,
-.rr-card-face[data-number-card="true"][data-compact-pips="micro"] .rr-ti-corner {
+.rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-ti-corner {
   width: clamp(24px, 46cqi, 80px);
   height: clamp(24px, 46cqi, 80px);
 }
 
-.rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-ti-corner-stack,
-.rr-card-face[data-number-card="true"][data-compact-pips="micro"] .rr-ti-corner-stack {
+.rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-ti-corner-stack {
   width: clamp(15px, 28cqi, 50px);
 }
 
-.rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-ti-corner-rank,
-.rr-card-face[data-number-card="true"][data-compact-pips="micro"] .rr-ti-corner-rank {
+.rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-ti-corner-rank {
   font-size: clamp(10px, 20.5cqi, 36px);
   line-height: 1;
 }
 
-.rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-ti-corner-suit,
-.rr-card-face[data-number-card="true"][data-compact-pips="micro"] .rr-ti-corner-suit {
+.rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-ti-corner-suit {
   width: clamp(7.5px, 14cqi, 24px);
   height: clamp(7.5px, 14cqi, 24px);
 }
 
-.rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-looff-compact-border,
-.rr-card-face[data-number-card="true"][data-compact-pips="micro"] .rr-looff-compact-border {
+.rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-looff-compact-border {
   display: block;
 }
 
-.rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-looff-corner,
-.rr-card-face[data-number-card="true"][data-compact-pips="micro"] .rr-looff-corner {
+.rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-looff-corner {
   width: auto;
   flex-direction: row;
   align-items: center;
   gap: clamp(1px, 2.4cqi, 5px);
 }
 
-.rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-looff-corner-rank,
-.rr-card-face[data-number-card="true"][data-compact-pips="micro"] .rr-looff-corner-rank {
+.rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-looff-corner-rank {
   font-size: clamp(11px, 25cqi, 44px);
   line-height: 1;
 }
 
-.rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-looff-corner-suit,
-.rr-card-face[data-number-card="true"][data-compact-pips="micro"] .rr-looff-corner-suit {
+.rr-card-face[data-number-card="true"][data-compact-pips="compact"] .rr-looff-corner-suit {
   width: clamp(9px, 18.5cqi, 33px);
   height: clamp(9px, 18.5cqi, 33px);
 }

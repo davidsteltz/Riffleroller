@@ -33,6 +33,9 @@ import {
 import {
   getPlayTargetForDeck,
   resolveDeckForTable,
+  resolveDeckSwitchBackState,
+  resolveEuchreCardEdition,
+  resolveManualBackSelectionState,
   type TableDeckContext,
 } from './engine/deckSwitchModel';
 import type { EuchreSeat } from './engine/euchreEngine';
@@ -765,6 +768,7 @@ export default function App() {
     (targetDeck: DeckType) => {
       const resolved = resolvePublicDeckType(targetDeck);
       setActiveDeckType(resolved);
+      setPrefs((p) => ({ ...p, ...resolveDeckSwitchBackState(resolved) }));
       setExamineRequest((prev) => ({
         deckType: resolved,
         nonce: (prev?.nonce ?? 0) + 1,
@@ -779,6 +783,7 @@ export default function App() {
       const resolved = resolvePublicDeckType(targetDeck);
       const target = getPlayTargetForDeck(resolved);
       setActiveDeckType(target.deckType);
+      setPrefs((p) => ({ ...p, ...resolveDeckSwitchBackState(target.deckType) }));
       setDeckBackOpen(false);
       if (target.tableMode === 'cards') {
         setExamineRequest(null);
@@ -804,6 +809,7 @@ export default function App() {
     (nextDeck: DeckType, options?: { resetDeal: boolean }) => {
       const resolved = resolvePublicDeckType(nextDeck);
       setActiveDeckType(resolved);
+      setPrefs((p) => ({ ...p, ...resolveDeckSwitchBackState(resolved) }));
       if (mode === 'cards') {
         setDeckSwitchRequest((prev) => ({
           deckType: resolved,
@@ -831,6 +837,8 @@ export default function App() {
           navigateToTable('truco');
         } else if (subMode === 'tarot' || subMode === 'thoth' || subMode === 'venetia') {
           const targetDeck = subMode;
+          setActiveDeckType(targetDeck);
+          setPrefs((p) => ({ ...p, ...resolveDeckSwitchBackState(targetDeck) }));
           try {
             const current = loadCardSession();
             saveCardSession({
@@ -2450,7 +2458,7 @@ export default function App() {
                 <EuchreTable
                   isActive={route === 'table' && mode === 'euchre'}
                   tableTheme={effectiveTableTheme}
-                  cardEdition={activeDeckType === 'adirondack' ? 'adirondack' : 'euchre'}
+                  cardEdition={resolveEuchreCardEdition(effectiveDeckForTable)}
                   activeCardBack={effectiveCardBack}
                   confirmToPlay={prefs.confirmToPlay}
                   deckBackOpen={deckBackOpen}
@@ -2668,7 +2676,10 @@ export default function App() {
         }
         onOpenDeckBackSwitcher={handleOpenDeckBackSwitcher}
         onSelectCardBack={(back) =>
-          setPrefs((p) => ({ ...p, cardBack: back, matchDeckCardBack: false }))
+          setPrefs((p) => ({
+            ...p,
+            ...resolveManualBackSelectionState(back, effectiveDeckForTable),
+          }))
         }
         onToggleMatchDeckCardBack={() =>
           setPrefs((p) => ({
@@ -2726,7 +2737,10 @@ export default function App() {
         }
         onSelectDeck={handleSelectDeckFromSwitcher}
         onSelectCardBack={(back) =>
-          setPrefs((p) => ({ ...p, cardBack: back, matchDeckCardBack: false }))
+          setPrefs((p) => ({
+            ...p,
+            ...resolveManualBackSelectionState(back, effectiveDeckForTable),
+          }))
         }
         onToggleMatchDeckCardBack={() =>
           setPrefs((p) => ({

@@ -34,7 +34,7 @@ export function isBarajaDeck(deckType: DeckType): boolean {
 }
 
 export function isEuchreDeck(deckType: DeckType): boolean {
-  return deckType === 'euchre' || deckType === 'adirondack';
+  return deckType === 'euchre' || deckType === 'adirondack' || deckType === 'providence';
 }
 
 export type CardColorTone = 'dark' | 'red' | 'gold' | 'emerald' | 'indigo' | 'crimson';
@@ -645,7 +645,8 @@ export const PUBLIC_DECK_DEFINITIONS: DeckDefinition[] = DECK_DEFINITIONS.filter
  * or legacy registry DeckType id (e.g. 'standard', 'edo', 'masorah', 'thousand-islands').
  */
 export function getDeckBySlug(slugOrId: string): DeckDefinition | undefined {
-  const normalized = slugOrId.trim().toLowerCase();
+  const raw = slugOrId.trim().toLowerCase();
+  const normalized = raw === 'loof' ? 'looff' : raw;
   return DECK_DEFINITIONS.find((d) => d.slug === normalized || d.id === normalized);
 }
 

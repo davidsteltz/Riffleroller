@@ -510,7 +510,7 @@ export const CardTable: React.FC<CardTableProps> = ({
     soundEngine.setDeckStock(
       deckType === 'tarot' || deckType === 'thoth' || deckType === 'venetia'
         ? 'tarot'
-        : deckType === 'euchre' || deckType === 'adirondack'
+        : deckType === 'euchre' || deckType === 'adirondack' || deckType === 'providence'
           ? 'euchre'
           : deckType === 'spanish' || deckType === 'tarija'
             ? 'spanish'
@@ -2759,7 +2759,7 @@ export const CardTable: React.FC<CardTableProps> = ({
                   Play 9-Card Golf →
                 </button>
               )}
-              {(deckType === 'euchre' || deckType === 'adirondack') && onOpenEuchre && (
+              {(deckType === 'euchre' || deckType === 'adirondack' || deckType === 'providence') && onOpenEuchre && (
                 <button
                   type="button"
                   onClick={onOpenEuchre}

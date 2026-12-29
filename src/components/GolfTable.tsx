@@ -1686,7 +1686,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                 <div className="flex items-start gap-2.5 sm:gap-3">
                   {/* Stock Pile */}
                   <div
-                    className="flex flex-col items-center gap-1"
+                    className="flex flex-col items-center gap-1.5"
                     onContextMenu={(e) => {
                       if (stockCount <= 0) return;
                       openCardContextMenu(e, {
@@ -1713,7 +1713,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                       onClick={() => void runAction('draw_stock')}
                       onFocus={() => setFocusCursor(-1)}
                       aria-label={`Stock · ${stockCount} left`}
-                      className={`group relative h-[clamp(74px,11dvh,112px)] aspect-[5/7] w-auto rounded-[10px] transition-[transform,box-shadow] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D2E22] ${
+                      className={`group relative block h-[clamp(74px,11dvh,112px)] aspect-[5/7] w-auto rounded-[10px] transition-[transform,box-shadow] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D2E22] ${
                         canDrawStock
                           ? 'cursor-pointer ring-2 ring-[#E6C57A]/80 shadow-[0_8px_22px_rgba(0,0,0,0.52),0_0_20px_rgba(200,155,84,0.28)] hover:-translate-y-1'
                           : 'cursor-default opacity-80 shadow-[0_6px_16px_rgba(0,0,0,0.45)]'
@@ -1802,7 +1802,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                             });
                           }}
                           style={{ WebkitTouchCallout: 'none' }}
-                          className={`group relative select-none ${presentedDiscard && !canTakeDiscard ? 'cursor-zoom-in' : ''}`}
+                          className={`group relative flex select-none ${presentedDiscard && !canTakeDiscard ? 'cursor-zoom-in' : ''}`}
                         >
                           <button
                             ref={discardBtnRef}
@@ -1833,7 +1833,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                                   })()
                                 : undefined
                             }
-                            className={`relative h-[clamp(74px,11dvh,112px)] aspect-[5/7] w-auto rounded-[10px] transition-[transform,box-shadow] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D2E22] disabled:pointer-events-none ${
+                            className={`relative block h-[clamp(74px,11dvh,112px)] aspect-[5/7] w-auto rounded-[10px] transition-[transform,box-shadow] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D2E22] disabled:pointer-events-none ${
                               canTakeDiscard
                                 ? 'cursor-pointer ring-2 ring-[#E6C57A]/80 shadow-[0_8px_22px_rgba(0,0,0,0.52),0_0_20px_rgba(200,155,84,0.28)] hover:-translate-y-1'
                                 : 'cursor-default shadow-[0_6px_16px_rgba(0,0,0,0.45)]'
