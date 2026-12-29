@@ -123,14 +123,12 @@ import tiAceDiamondsArt from '../assets/images/river_rat_ace_diamonds_1798369128
 import tiKingSpadesArt from '../assets/images/river_rat_king_spades_1798378099215.jpg';
 import tiKingHeartsArt from '../assets/images/river_rat_king_hearts_v3_1798385560671.jpg';
 import tiKingDiamondsArt from '../assets/images/river_rat_king_diamonds_1798378104028.jpg';
-import tiKingClubsArt from '../assets/images/river_rat_king_clubs_1798378103520.jpg';
 import tiQueenSpadesArt from '../assets/images/river_rat_queen_spades_1798379074496.jpg';
 import tiQueenHeartsArt from '../assets/images/river_rat_queen_hearts_v3.jpg';
 import tiQueenDiamondsArt from '../assets/images/river_rat_queen_diamonds_1798379076302.jpg';
 import tiQueenClubsArt from '../assets/images/river_rat_queen_clubs_v5_flop.jpg';
 import tiJackSpadesArt from '../assets/images/river_rat_jack_spades_1798381653106.jpg';
 import tiJackHeartsArt from '../assets/images/river_rat_jack_hearts_1798381656146.jpg';
-import tiJackDiamondsArt from '../assets/images/river_rat_jack_diamonds_1798381654746.jpg';
 import tiJackClubsArt from '../assets/images/river_rat_jack_clubs_v2_1798381671845.jpg';
 import tiJokerSkiffArt from '../assets/images/river_rat_joker_skiff_full_1798383198597.jpg';
 import tiJokerLighthouseArt from '../assets/images/river_rat_joker_lighthouse_full_1798383199603.jpg';
@@ -262,14 +260,20 @@ const THOUSAND_ISLANDS_COURT_PORTRAITS: Record<string, Partial<Record<number, Co
     13: { src: tiKingHeartsArt, fitClass: 'object-contain object-center' },
   },
   Diamonds: {
-    11: { src: tiJackDiamondsArt, fitClass: 'object-contain object-center' },
+    11: {
+      src: '/assets/aistudio/Jack_of_Diamonds_NoPips_7b73ee77.jpg',
+      fitClass: 'object-contain object-center [clip-path:inset(6.2%_8.4%)] scale-[1.13]',
+    },
     12: { src: tiQueenDiamondsArt, fitClass: 'object-contain object-center' },
     13: { src: tiKingDiamondsArt, fitClass: 'object-contain object-center' },
   },
   Clubs: {
     11: { src: tiJackClubsArt, fitClass: 'object-contain object-center' },
     12: { src: tiQueenClubsArt, fitClass: 'object-contain object-center' },
-    13: { src: tiKingClubsArt, fitClass: 'object-contain object-center' },
+    13: {
+      src: '/assets/aistudio/King_of_Clubs_NoPips_v2_3acf6120.jpg',
+      fitClass: 'object-contain object-center',
+    },
   },
 };
 
