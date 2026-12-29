@@ -12,9 +12,12 @@ import { LooffCardPlate, getLooffRasterPlate } from './LooffCardPlate';
 import {
   TAROT_78_CARD_FORMAT,
   getTarotSealTokens,
+  getTarot78BackGroundColor,
+  getTarot78BackAccentToken,
   shouldSuppressBackMonogram,
 } from '../engine/cardFormat';
 import { TarotWaxSeal } from './TarotWaxSeal';
+import { Tarot78BackFrame } from './Tarot78BackFrame';
 import {
   ASTRAL_CARD_BACK,
   CARD_BACK_ART_META,
@@ -437,14 +440,32 @@ export const CardBackArt: React.FC<CardBackProps> = ({
   const isThousandIslandsBack = effectiveBackId === 'thousand-islands';
   const isTarot78Back = shouldSuppressBackMonogram(effectiveBackId, deckType);
   const tarotBackToken = isTarot78Back ? getTarotSealTokens(deckType ?? effectiveBackId) : null;
+  const tarotGroundBg = isTarot78Back ? getTarot78BackGroundColor(effectiveBackId, deckType) : undefined;
+  const tarotAccentToken = isTarot78Back ? getTarot78BackAccentToken(effectiveBackId, deckType) : null;
 
   return (
     <div
       data-card-back={effectiveBackId}
       data-card-format={isTarot78Back ? 'tarot78' : 'standard'}
-      style={tarotBackToken ? { backgroundColor: tarotBackToken.cardstockBg } : undefined}
+      style={
+        isTarot78Back
+          ? { backgroundColor: tarotGroundBg }
+          : tarotBackToken
+            ? { backgroundColor: tarotBackToken.cardstockBg }
+            : undefined
+      }
       className={`relative overflow-hidden rounded-[12px] border ${
-        isEdoBack
+        isTarot78Back
+          ? isVenetiaBack
+            ? 'border-[#DFCEB0]/92'
+            : isMasorahBack
+              ? 'border-[#F2E5C3]/92'
+              : isGrimmBack
+                ? 'border-[#F6F0DA]/92'
+                : isBenDayBack
+                  ? 'border-[#F2EBD9]/95'
+                  : 'border-[#EDE4CF]/88'
+          : isEdoBack
           ? 'border-[#1E1A15]/95'
           : isEncoreBack
             ? 'border-[#1B172B]/95'
@@ -477,32 +498,42 @@ export const CardBackArt: React.FC<CardBackProps> = ({
                                       : isLaTigraBack
                                         ? 'border-[#F6F0DF]/92'
                                         : 'border-[#EDE4CF]/88'
-      } ${meta.bgClass} shadow-[0_1.5px_0_rgba(18,13,8,0.52),0_8px_22px_rgba(0,0,0,0.48)] ${className}`}
+      } ${isTarot78Back ? '' : meta.bgClass} shadow-[0_1.5px_0_rgba(18,13,8,0.52),0_8px_22px_rgba(0,0,0,0.48)] ${className}`}
     >
-      {isTarot78Back && <PaperStockTint />}
       {offlineBlocked ? (
         <OfflineFallbackPlate compact className="rounded-[10px]" />
       ) : !imgError ? (
         isTarot78Back ? (
-          <div
-            className="relative z-10 flex h-full w-full items-center justify-center"
-            style={{
-              paddingTop: `${TAROT_78_CARD_FORMAT.backVerticalMarginPct}%`,
-              paddingBottom: `${TAROT_78_CARD_FORMAT.backVerticalMarginPct}%`,
-            }}
-          >
-            <img
-              src={meta.src}
-              alt={alt}
-              aria-hidden={alt ? undefined : true}
-              loading={imageHints.loading}
-              decoding={imageHints.decoding}
-              fetchPriority={imageHints.fetchPriority}
-              referrerPolicy="no-referrer"
-              onError={() => setFailedBacks((prev) => ({ ...prev, [effectiveBackId]: true }))}
-              className="h-full w-full object-contain select-none pointer-events-none"
-            />
-          </div>
+          <>
+            {/* Layer 2: Intrinsic Art Plate (no border clipping, centered) */}
+            <div
+              className="relative z-10 flex h-full w-full items-center justify-center"
+              style={{
+                paddingTop: `${TAROT_78_CARD_FORMAT.backVerticalMarginPct}%`,
+                paddingBottom: `${TAROT_78_CARD_FORMAT.backVerticalMarginPct}%`,
+              }}
+            >
+              <img
+                src={meta.src}
+                alt={alt}
+                aria-hidden={alt ? undefined : true}
+                loading={imageHints.loading}
+                decoding={imageHints.decoding}
+                fetchPriority={imageHints.fetchPriority}
+                referrerPolicy="no-referrer"
+                onError={() => setFailedBacks((prev) => ({ ...prev, [effectiveBackId]: true }))}
+                className="h-full w-full object-contain select-none pointer-events-none"
+              />
+            </div>
+
+            {/* Layer 4: Quiet 180°-symmetrical frame */}
+            {tarotAccentToken && (
+              <Tarot78BackFrame
+                stroke={tarotAccentToken.stroke}
+                opacity={tarotAccentToken.opacity}
+              />
+            )}
+          </>
         ) : (
           <img
             src={meta.src}
@@ -584,9 +615,12 @@ export const CardBackArt: React.FC<CardBackProps> = ({
         </div>
       )}
 
+      {/* Layer 5: Paper stock tooth and continuous specular sheen uniformly across margins and plate */}
+      {isTarot78Back && <PaperStockTint className="z-20" />}
+
       {/* Subtle linen-stock / brushed urushi specular bevel sheen & clean outer cardstock edge catchlight */}
       <div
-        className={`pointer-events-none absolute inset-0 ${
+        className={`pointer-events-none absolute inset-0 z-20 ${
           isEdoBack
             ? 'bg-[linear-gradient(135deg,rgba(232,199,127,0.055)_0%,transparent_44%,rgba(0,0,0,0.22)_100%)]'
             : isEncoreBack
@@ -595,7 +629,7 @@ export const CardBackArt: React.FC<CardBackProps> = ({
         }`}
       />
       <div
-        className={`pointer-events-none absolute inset-0 rounded-[11px] ring-1 ring-inset ${
+        className={`pointer-events-none absolute inset-0 z-20 rounded-[11px] ring-1 ring-inset ${
           isEdoBack
             ? 'ring-[#B89452]/18'
             : isEncoreBack
@@ -702,10 +736,10 @@ function getSuitHex(card: PlayingCard): { ink: string; accent: string; wash: str
 }
 
 /** Unified warm rag-paper press texture overlay shared by every single card face */
-const PaperStockTint: React.FC = () => (
+const PaperStockTint: React.FC<{ className?: string }> = ({ className = '' }) => (
   <div
     aria-hidden="true"
-    className="pointer-events-none absolute inset-0 opacity-60"
+    className={`pointer-events-none absolute inset-0 opacity-60 ${className}`}
     style={{
       backgroundImage:
         'radial-gradient(ellipse at 50% 42%, rgba(255,252,244,0.45) 0%, rgba(232,218,190,0.22) 72%, rgba(190,168,128,0.28) 100%), repeating-linear-gradient(0deg, rgba(96,74,40,0.025) 0px, rgba(96,74,40,0.025) 1px, transparent 1px, transparent 3px), repeating-linear-gradient(90deg, rgba(96,74,40,0.02) 0px, rgba(96,74,40,0.02) 1px, transparent 1px, transparent 4px)',

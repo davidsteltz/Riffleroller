@@ -8,6 +8,8 @@ import {
   getCardFormat,
   getCardFormatByMode,
   getTarotSealTokens,
+  getTarot78BackGroundColor,
+  getTarot78BackAccentToken,
   isTarot78Format,
   shouldSuppressBackMonogram,
 } from './cardFormat';
@@ -78,3 +80,29 @@ test('computeSpatialSpreadMetrics honors Tarot 78 tall aspect ratio when deckTyp
   assert.ok(Math.abs(tarot.cardHeight / tarot.cardWidth - 4.75 / 2.75) < 0.03);
   assert.ok(Math.abs(std.cardHeight / std.cardWidth - 1.41) < 0.03);
 });
+
+test('Tarot 78 edge-matched paper ground tokens remove two-tone margin seam', () => {
+  assert.equal(getTarot78BackGroundColor('tarot', 'tarot'), '#F7EFDD');
+  assert.equal(getTarot78BackGroundColor('thoth', 'thoth'), '#F6EFDD');
+  assert.equal(getTarot78BackGroundColor('venetia', 'venetia'), '#DCC9A9');
+  assert.equal(getTarot78BackGroundColor('grimm', 'grimm'), '#F4ECD6');
+  assert.equal(getTarot78BackGroundColor('masorah', 'masorah'), '#F6E8C9');
+  assert.equal(getTarot78BackGroundColor('ben-day', 'ben-day'), '#EEDDBF');
+
+  // Fallback to deck token cardstockBg when given an unmapped ID
+  const fallback = getTarot78BackGroundColor('unmapped-custom-back', 'tarot');
+  assert.equal(fallback, '#F6EFE0');
+});
+
+test('Tarot 78 quiet frame accent tokens provide restrained stroke and opacity', () => {
+  const astralAccent = getTarot78BackAccentToken('tarot', 'tarot');
+  assert.ok(astralAccent.stroke.startsWith('#'));
+  assert.ok(astralAccent.opacity > 0.3 && astralAccent.opacity < 0.6);
+
+  for (const deckId of TAROT_78_DECK_IDS) {
+    const accent = getTarot78BackAccentToken(deckId, deckId);
+    assert.ok(accent.stroke.startsWith('#'));
+    assert.ok(accent.opacity >= 0.4 && accent.opacity <= 0.5);
+  }
+});
+

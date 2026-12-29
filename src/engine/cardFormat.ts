@@ -199,3 +199,74 @@ export function getTarotSealTokens(deckType: DeckType | string | null | undefine
   if (!deckType) return TAROT_SEAL_TOKENS.venetia;
   return TAROT_SEAL_TOKENS[String(deckType)] ?? TAROT_SEAL_TOKENS.venetia;
 }
+
+/**
+ * Sampled edge-matched paper ground color tokens for Tarot 78 backs (Layer 1).
+ * Directly matches the sampled average border pixels of each Tarot 78 back art plate
+ * so the cardstock margins and illustration plate background read as one continuous sheet.
+ */
+export const TAROT_78_BACK_GROUND_COLORS: Record<string, string> = {
+  tarot: '#F7EFDD', // Virgil · Arcadian Astral Indigo
+  armillary: '#F7EFDD', // Armillary Astrolabe (Arcadian alternate)
+  botanical: '#F7EFDD', // Botanical Knotwork (Arcadian alternate)
+  thoth: '#F6EFDD', // Ferriss · Meridian Solar Lithograph
+  rose: '#F4EAD3', // Stained-Glass Rose (Ferriss alternate)
+  alchemical: '#F3EAD4', // Prismatic Hexagram / Alchemical (Ferriss alternate)
+  ziggurat: '#E8E1CE', // Draftsman's Ziggurat (Ferriss alternate)
+  venetia: '#DCC9A9', // Bauta · Venetia Lagoon & Mirror
+  grimm: '#F4ECD6', // Grimm · Folklore Raven & Briar
+  masorah: '#F6E8C9', // David · Masorah Carpet & Seal
+  'ben-day': '#EEDDBF', // Ben-Day Heroes & Halftone
+};
+
+export interface Tarot78BackAccentToken {
+  stroke: string;
+  opacity: number;
+}
+
+/**
+ * Restrained stroke and opacity tokens for the Quiet 180°-symmetrical frame (Layer 4).
+ * Sourced from the deck's muted ink and foil accent tones.
+ */
+export const TAROT_78_BACK_ACCENTS: Record<string, Tarot78BackAccentToken> = {
+  tarot: { stroke: '#9F7A36', opacity: 0.44 },
+  armillary: { stroke: '#9F7A36', opacity: 0.44 },
+  botanical: { stroke: '#947230', opacity: 0.44 },
+  thoth: { stroke: '#9C7736', opacity: 0.44 },
+  rose: { stroke: '#967030', opacity: 0.44 },
+  alchemical: { stroke: '#947032', opacity: 0.44 },
+  ziggurat: { stroke: '#8C6C38', opacity: 0.44 },
+  venetia: { stroke: '#987532', opacity: 0.44 },
+  grimm: { stroke: '#8E6A38', opacity: 0.45 },
+  masorah: { stroke: '#9C7436', opacity: 0.45 },
+  'ben-day': { stroke: '#9A7232', opacity: 0.44 },
+};
+
+export function getTarot78BackGroundColor(
+  backId: string | null | undefined,
+  deckType?: DeckType | string | null,
+): string {
+  const id = backId ? String(backId) : deckType ? String(deckType) : 'tarot';
+  return (
+    TAROT_78_BACK_GROUND_COLORS[id] ??
+    TAROT_SEAL_TOKENS[id]?.cardstockBg ??
+    (deckType ? TAROT_SEAL_TOKENS[String(deckType)]?.cardstockBg : null) ??
+    '#F6EFE0'
+  );
+}
+
+export function getTarot78BackAccentToken(
+  backId: string | null | undefined,
+  deckType?: DeckType | string | null,
+): Tarot78BackAccentToken {
+  const id = backId ? String(backId) : deckType ? String(deckType) : 'tarot';
+  if (TAROT_78_BACK_ACCENTS[id]) {
+    return TAROT_78_BACK_ACCENTS[id];
+  }
+  const sealToken = getTarotSealTokens(deckType ?? id);
+  return {
+    stroke: sealToken.sealHighlight ?? '#DFC58A',
+    opacity: 0.44,
+  };
+}
+
