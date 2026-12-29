@@ -270,3 +270,119 @@ export function getTarot78BackAccentToken(
   };
 }
 
+/**
+ * Sampled outer-margin paper/lacquer edge colors (Layer 1) for every card back plate.
+ * Allows contain-fitted card backs inside a safe inset frame to blend seamlessly with
+ * the outer card shell as one continuous sheet.
+ */
+export const CARD_BACK_EDGE_GROUNDS: Record<string, string> = {
+  standard: '#F7F0DD',
+  guilloche: '#F7F0DD',
+  marbled: '#F7F0DD',
+  adirondack: '#F8EDD3',
+  'thousand-islands': '#F0E9D7',
+  tarija: '#F0E4CC',
+  'la-tigra': '#F8F2DD',
+  mizan: '#F1DEC3',
+  edo: '#080808',
+  venetia: '#DCC9A9',
+  providence: '#F3E8D2',
+  cimarron: '#F0EAD8',
+  masorah: '#F5E8C8',
+  'observatory-52': '#F6E6C8',
+  grimm: '#FAF3E2',
+  wonderland: '#F9F6E8',
+  encore: '#180929',
+  wilder: '#F8F6EA',
+  'ben-day': '#EEDDBE',
+  'quiet-hours': '#F6EEDB',
+  audubon: '#FAE4C1',
+  amenhotep: '#DAC5A7',
+  urnes: '#2E261F',
+  spanish: '#F7EFDD',
+  azulejo: '#F7F0DD',
+  courtyard: '#F7EFDD',
+  euchre: '#F7EFDD',
+  observatory: '#F7EFDD',
+  damask: '#F7EFDD',
+  tarot: '#F7EFDD',
+  armillary: '#F7F0DD',
+  botanical: '#F7EFDD',
+  thoth: '#F6EEDC',
+  rose: '#F3EAD2',
+  alchemical: '#F3EAD6',
+  ziggurat: '#EAE3D0',
+};
+
+/** Dark lacquer / indigo / carved-timber card backs that should skip warm ivory PaperStockTint. */
+export const DARK_BLEED_CARD_BACK_IDS = new Set<string>(['edo', 'encore', 'urnes']);
+
+/** Card back raster plates carrying small rounded-card corner triangles outside their artwork frame. */
+export const CORNER_CLIP_CARD_BACK_IDS = new Set<string>([
+  'providence',
+  'quiet-hours',
+  'urnes',
+  'tarija',
+  'venetia',
+  'cimarron',
+  'masorah',
+  'observatory-52',
+  'rose',
+]);
+
+/** Balanced safe inset padding (percentage of card dimensions) keeping all 4 hairline corners clear of rounded card silhouettes. */
+export const STANDARD_BACK_SAFE_INSET = {
+  paddingXPercent: 2.5,
+  paddingYPercent: 2.5,
+} as const;
+
+export const TAROT_78_BACK_SAFE_HORIZONTAL_PCT = 2.0;
+
+export interface CardBackPlateSpec {
+  groundColor: string;
+  isDarkStock: boolean;
+  clipPlateCorners: boolean;
+  paddingXPercent: number;
+  paddingYPercent: number;
+}
+
+export function getCardBackPlateSpec(
+  backId: string | null | undefined,
+  deckType?: DeckType | string | null,
+): CardBackPlateSpec {
+  const id = backId ? String(backId) : deckType ? String(deckType) : 'standard';
+  const isTarot78 = shouldSuppressBackMonogram(backId, deckType);
+  const groundColor = isTarot78
+    ? getTarot78BackGroundColor(backId, deckType)
+    : CARD_BACK_EDGE_GROUNDS[id] ?? '#F6EFE0';
+
+  return {
+    groundColor,
+    isDarkStock: DARK_BLEED_CARD_BACK_IDS.has(id),
+    clipPlateCorners: CORNER_CLIP_CARD_BACK_IDS.has(id),
+    paddingXPercent: isTarot78
+      ? TAROT_78_BACK_SAFE_HORIZONTAL_PCT
+      : STANDARD_BACK_SAFE_INSET.paddingXPercent,
+    paddingYPercent: isTarot78
+      ? TAROT_78_CARD_FORMAT.backVerticalMarginPct
+      : STANDARD_BACK_SAFE_INSET.paddingYPercent,
+  };
+}
+
+/**
+ * Sampled Layer 1 face paper grounds harmonized with each deck's illustrated front plates.
+ */
+export const DECK_FACE_GROUND_COLORS: Record<string, string> = {
+  adirondack: '#F3ECD6',
+  'thousand-islands': '#F4EDE0',
+  tarija: '#F0E3C6',
+  wonderland: '#F5EED8',
+  'la-tigra': '#F5EFE0',
+};
+
+export function getDeckFaceGroundColor(deckType: DeckType | string | null | undefined): string {
+  if (!deckType) return '#F6EFE0';
+  return DECK_FACE_GROUND_COLORS[String(deckType)] ?? '#F6EFE0';
+}
+
+

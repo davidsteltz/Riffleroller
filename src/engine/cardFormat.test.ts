@@ -1,12 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  CARD_BACK_EDGE_GROUNDS,
+  STANDARD_BACK_SAFE_INSET,
   STANDARD_CARD_FORMAT,
+  TAROT_78_BACK_SAFE_HORIZONTAL_PCT,
   TAROT_78_CARD_FORMAT,
   TAROT_78_DECK_IDS,
+  getCardBackPlateSpec,
   getCardDimensionsForWidth,
   getCardFormat,
   getCardFormatByMode,
+  getDeckFaceGroundColor,
   getTarotSealTokens,
   getTarot78BackGroundColor,
   getTarot78BackAccentToken,
@@ -105,4 +110,89 @@ test('Tarot 78 quiet frame accent tokens provide restrained stroke and opacity',
     assert.ok(accent.opacity >= 0.4 && accent.opacity <= 0.5);
   }
 });
+
+test('getCardBackPlateSpec returns edge-matched grounds, stock flags, and balanced insets', () => {
+  const barkeater = getCardBackPlateSpec('adirondack', 'adirondack');
+  assert.equal(barkeater.groundColor, '#F8EDD3');
+  assert.equal(barkeater.isDarkStock, false);
+  assert.equal(barkeater.clipPlateCorners, false);
+  assert.equal(barkeater.paddingXPercent, STANDARD_BACK_SAFE_INSET.paddingXPercent);
+  assert.equal(barkeater.paddingYPercent, STANDARD_BACK_SAFE_INSET.paddingYPercent);
+
+  const wilder = getCardBackPlateSpec('wilder', 'wilder');
+  assert.equal(wilder.groundColor, '#F8F6EA');
+  assert.equal(wilder.isDarkStock, false);
+
+  for (const darkId of ['edo', 'encore', 'urnes']) {
+    const spec = getCardBackPlateSpec(darkId, darkId);
+    assert.equal(spec.isDarkStock, true);
+    assert.match(spec.groundColor, /^#[0-9A-F]{6}$/i);
+  }
+
+  for (const clipId of ['providence', 'quiet-hours', 'urnes', 'tarija', 'venetia']) {
+    const spec = getCardBackPlateSpec(clipId, clipId);
+    assert.equal(spec.clipPlateCorners, true);
+  }
+
+  const tarotBack = getCardBackPlateSpec('tarot', 'tarot');
+  assert.equal(tarotBack.groundColor, '#F7EFDD');
+  assert.equal(tarotBack.paddingXPercent, TAROT_78_BACK_SAFE_HORIZONTAL_PCT);
+  assert.equal(tarotBack.paddingYPercent, TAROT_78_CARD_FORMAT.backVerticalMarginPct);
+
+  const fallback = getCardBackPlateSpec('unknown-back-id', 'standard');
+  assert.equal(fallback.groundColor, '#F6EFE0');
+  assert.equal(fallback.isDarkStock, false);
+});
+
+test('All CARD_BACK_EDGE_GROUNDS entries are valid 6-digit hex colors', () => {
+  const entries = Object.entries(CARD_BACK_EDGE_GROUNDS);
+  assert.ok(entries.length >= 36);
+  for (const [id, hex] of entries) {
+    assert.match(hex, /^#[0-9A-F]{6}$/i, `invalid edge ground hex for ${id}: ${hex}`);
+  }
+});
+
+test('getDeckFaceGroundColor harmonizes illustrated deck face grounds with warm parchment fallback', () => {
+  assert.equal(getDeckFaceGroundColor('adirondack'), '#F3ECD6');
+  assert.equal(getDeckFaceGroundColor('thousand-islands'), '#F4EDE0');
+  assert.equal(getDeckFaceGroundColor('tarija'), '#F0E3C6');
+  assert.equal(getDeckFaceGroundColor('wonderland'), '#F5EED8');
+  assert.equal(getDeckFaceGroundColor('la-tigra'), '#F5EFE0');
+  assert.equal(getDeckFaceGroundColor('standard'), '#F6EFE0');
+  assert.equal(getDeckFaceGroundColor(undefined), '#F6EFE0');
+});
+
+test('Contain-fitted plates inside STANDARD_BACK_SAFE_INSET clear the 12px rounded card silhouette corners', () => {
+  const cardW = STANDARD_CARD_FORMAT.baseWidth; // 176
+  const cardH = STANDARD_CARD_FORMAT.baseHeight; // 248
+  const cornerR = 12;
+  const innerW = cardW * (1 - (2 * STANDARD_BACK_SAFE_INSET.paddingXPercent) / 100);
+  const innerH = cardH * (1 - (2 * STANDARD_BACK_SAFE_INSET.paddingYPercent) / 100);
+
+  for (const plateAspect of [0.667, 0.671, 0.695, 0.747]) {
+    let drawnW: number;
+    let drawnH: number;
+    if (plateAspect > innerW / innerH) {
+      drawnW = innerW;
+      drawnH = innerW / plateAspect;
+    } else {
+      drawnH = innerH;
+      drawnW = innerH * plateAspect;
+    }
+    const left = (cardW - drawnW) / 2;
+    const top = (cardH - drawnH) / 2;
+    // Distance from corner arc center (cornerR, cornerR) to top-left plate corner (left, top)
+    // Only need to check if corner lies inside the corner quadrant (left < cornerR && top < cornerR).
+    if (left < cornerR && top < cornerR) {
+      const dx = cornerR - left;
+      const dy = cornerR - top;
+      const dist = Math.hypot(dx, dy);
+      assert.ok(
+        dist < cornerR,
+        `plate aspect ${plateAspect} clips 12px corner radius (dist=${dist.toFixed(2)} >= ${cornerR})`,
+      );
+    }
+  }
+});
+
 

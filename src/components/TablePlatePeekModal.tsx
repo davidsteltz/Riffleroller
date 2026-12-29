@@ -490,7 +490,7 @@ export const TablePlatePeekModal: React.FC<TablePlatePeekModalProps> = ({
               isTarot
                 ? 'h-[395px] w-[228px] sm:h-[474px] sm:w-[275px] lg:h-[532px] lg:w-[308px]'
                 : 'h-[322px] w-[228px] sm:h-[387px] sm:w-[275px] lg:h-[434px] lg:w-[308px]'
-            } overflow-hidden rounded-[14px] bg-[#F7F3E9] shadow-[0_20px_48px_rgba(0,0,0,0.76)] select-none touch-none ${
+            } overflow-hidden rounded-[14px] bg-transparent shadow-[0_20px_48px_rgba(0,0,0,0.76)] select-none touch-none ${
               zoom > 1.05 ? (isDragging ? 'cursor-grabbing' : 'cursor-grab') : 'cursor-default'
             }`}
             onPointerDown={handlePointerDown}

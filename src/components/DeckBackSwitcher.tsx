@@ -23,6 +23,7 @@ import {
 } from '../engine/deckSwitchModel';
 import { TABLE_THEMES, type TableThemeId } from '../engine/tableThemes';
 import { getCardBackThumbScaleClass, getCardBackThumbSrc } from './cardBackAssets';
+import { getCardBackPlateSpec } from '../engine/cardFormat';
 import { DeckBackShortName, DeckFullLabel, DeckPersonaName } from './DeckTitle';
 import { SurfaceTexture } from './SurfaceTexture';
 
@@ -70,8 +71,8 @@ export const DeckBackHudPill: React.FC<DeckBackHudPillProps> = ({
     >
       <span
         aria-hidden="true"
-        className="relative block aspect-[5/7] w-4 shrink-0 overflow-hidden rounded-[2px] border border-[#EDE4CF]/80 shadow-xs"
-        style={{ backgroundColor: backCfg.swatchHex }}
+        className="relative flex aspect-[5/7] w-4 shrink-0 items-center justify-center overflow-hidden rounded-[2px] border border-[#EDE4CF]/80 p-[0.5px] shadow-xs"
+        style={{ backgroundColor: getCardBackPlateSpec(resolvedBack).groundColor }}
       >
         <img
           src={getCardBackThumbSrc(resolvedBack)}
@@ -79,7 +80,7 @@ export const DeckBackHudPill: React.FC<DeckBackHudPillProps> = ({
           loading="eager"
           decoding="async"
           referrerPolicy="no-referrer"
-          className={`h-full w-full ${getCardBackThumbScaleClass(resolvedBack)} object-cover pointer-events-none select-none`}
+          className={`max-h-full max-w-full ${getCardBackThumbScaleClass(resolvedBack)} object-contain pointer-events-none select-none`}
         />
       </span>
       <span className="inline-flex min-w-0 items-center gap-1 truncate">
@@ -141,8 +142,8 @@ const BackTile: React.FC<{
     >
       <span
         aria-hidden="true"
-        className="relative block aspect-[5/7] w-8 sm:w-9 overflow-hidden rounded-[3px] border border-[#EDE4CF]/80 shadow-md"
-        style={{ backgroundColor: option.swatchHex }}
+        className="relative flex aspect-[5/7] w-8 sm:w-9 items-center justify-center overflow-hidden rounded-[3px] border border-[#EDE4CF]/80 p-[1px] shadow-md"
+        style={{ backgroundColor: getCardBackPlateSpec(option.id).groundColor }}
       >
         <img
           src={getCardBackThumbSrc(option.id)}
@@ -150,7 +151,7 @@ const BackTile: React.FC<{
           loading="lazy"
           decoding="async"
           referrerPolicy="no-referrer"
-          className={`h-full w-full ${getCardBackThumbScaleClass(option.id)} object-cover pointer-events-none select-none`}
+          className={`max-h-full max-w-full ${getCardBackThumbScaleClass(option.id)} object-contain pointer-events-none select-none`}
         />
         {active && (
           <span className="absolute right-0.5 top-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#C89B54] text-[#111713] shadow">
@@ -502,8 +503,8 @@ export const DeckBackSwitcherDrawer: React.FC<DeckBackSwitcherDrawerProps> = ({
                               >
                                 <span
                                   aria-hidden="true"
-                                  className="relative block aspect-[5/7] w-8 shrink-0 overflow-hidden rounded-[3px] border border-[#EDE4CF]/75 shadow-sm"
-                                  style={{ backgroundColor: swatchHex }}
+                                  className="relative flex aspect-[5/7] w-8 shrink-0 items-center justify-center overflow-hidden rounded-[3px] border border-[#EDE4CF]/75 p-[1px] shadow-sm"
+                                  style={{ backgroundColor: hasPublicThumb ? getCardBackPlateSpec(nativeBackId).groundColor : swatchHex }}
                                 >
                                   {hasPublicThumb && (
                                     <img
@@ -512,7 +513,7 @@ export const DeckBackSwitcherDrawer: React.FC<DeckBackSwitcherDrawerProps> = ({
                                       loading="lazy"
                                       decoding="async"
                                       referrerPolicy="no-referrer"
-                                      className={`h-full w-full ${getCardBackThumbScaleClass(nativeBackId)} object-cover pointer-events-none select-none`}
+                                      className={`max-h-full max-w-full ${getCardBackThumbScaleClass(nativeBackId)} object-contain pointer-events-none select-none`}
                                     />
                                   )}
                                 </span>

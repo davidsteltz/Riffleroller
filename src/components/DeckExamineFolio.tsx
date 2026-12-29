@@ -95,7 +95,7 @@ const FolioScaledCard: React.FC<{
         className={`perspective-1200 origin-top-left ${innerScaleClass}`}
       >
         {isBackSpecimen ? (
-          <div className="h-full w-full rounded-[12px] overflow-hidden bg-[#F7F3E9] shadow-[0_18px_42px_rgba(0,0,0,0.68),0_2px_6px_rgba(0,0,0,0.38)]">
+          <div className="h-full w-full rounded-[12px] overflow-hidden bg-transparent shadow-[0_18px_42px_rgba(0,0,0,0.68),0_2px_6px_rgba(0,0,0,0.38)]">
             <CardBackArt
               deckType={deckType}
               backId={backId}
@@ -105,7 +105,7 @@ const FolioScaledCard: React.FC<{
             />
           </div>
         ) : reducedMotion ? (
-          <div className="relative h-full w-full rounded-[12px] overflow-hidden bg-[#F7F3E9] shadow-[0_18px_42px_rgba(0,0,0,0.68),0_2px_6px_rgba(0,0,0,0.38)]">
+          <div className="relative h-full w-full rounded-[12px] overflow-hidden bg-transparent shadow-[0_18px_42px_rgba(0,0,0,0.68),0_2px_6px_rgba(0,0,0,0.38)]">
             <div
               className={`absolute inset-0 transition-opacity duration-150 ${
                 showBack ? 'opacity-0 pointer-events-none' : 'opacity-100'
@@ -135,10 +135,10 @@ const FolioScaledCard: React.FC<{
               showBack ? 'rotate-y-180' : ''
             }`}
           >
-            <div className="backface-hidden absolute inset-0 rounded-[12px] overflow-hidden bg-[#F7F3E9] shadow-[0_18px_42px_rgba(0,0,0,0.68),0_2px_6px_rgba(0,0,0,0.38)]">
+            <div className="backface-hidden absolute inset-0 rounded-[12px] overflow-hidden bg-transparent shadow-[0_18px_42px_rgba(0,0,0,0.68),0_2px_6px_rgba(0,0,0,0.38)]">
               {item.card && <CardFacePlate card={item.card} className="h-full w-full" />}
             </div>
-            <div className="backface-hidden rotate-y-180 absolute inset-0 rounded-[12px] overflow-hidden bg-[#F7F3E9] shadow-[0_18px_42px_rgba(0,0,0,0.68),0_2px_6px_rgba(0,0,0,0.38)]">
+            <div className="backface-hidden rotate-y-180 absolute inset-0 rounded-[12px] overflow-hidden bg-transparent shadow-[0_18px_42px_rgba(0,0,0,0.68),0_2px_6px_rgba(0,0,0,0.38)]">
               <CardBackArt
                 deckType={deckType}
                 backId={backId}

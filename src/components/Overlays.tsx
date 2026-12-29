@@ -34,6 +34,7 @@ import { useDialogFocus } from '../hooks/useDialogFocus';
 import { soundEngine } from '../engine/soundEngine';
 import { useOfflineParlor } from '../engine/offlineParlor';
 import { getCardBackThumbSrc, getCardBackThumbScaleClass } from './cardBackAssets';
+import { getCardBackPlateSpec } from '../engine/cardFormat';
 import { SurfaceTexture } from './SurfaceTexture';
 import { RRMonogramMark } from './RRMonogramMark';
 import { getCompactAlmanacParts } from './FooterAlmanacDateline';
@@ -1238,8 +1239,8 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
                       <div className="flex items-center justify-between gap-2.5">
                         <div className="flex min-w-0 items-center gap-2.5">
                           <span
-                            className="relative block aspect-[5/7] w-6 shrink-0 overflow-hidden rounded-[3px] border border-[#EDE4CF]/80 shadow-sm"
-                            style={{ backgroundColor: CARD_BACKS[resolvePublicCardBackId(cardBack)].swatchHex }}
+                            className="relative flex aspect-[5/7] w-6 shrink-0 items-center justify-center overflow-hidden rounded-[3px] border border-[#EDE4CF]/80 p-[0.5px] shadow-sm"
+                            style={{ backgroundColor: getCardBackPlateSpec(resolvePublicCardBackId(cardBack)).groundColor }}
                             aria-hidden="true"
                           >
                             <img
@@ -1248,7 +1249,7 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
                               loading="lazy"
                               decoding="async"
                               referrerPolicy="no-referrer"
-                              className={`h-full w-full ${getCardBackThumbScaleClass(resolvePublicCardBackId(cardBack))} object-cover select-none pointer-events-none`}
+                              className={`max-h-full max-w-full ${getCardBackThumbScaleClass(resolvePublicCardBackId(cardBack))} object-contain select-none pointer-events-none`}
                             />
                           </span>
                           <div className="min-w-0">
