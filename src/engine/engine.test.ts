@@ -1285,9 +1285,23 @@ test('Ben-Day (Tarot 78), Quiet Hours, Audubon, Amenhotep, and Urnes join the de
 
   assert.equal(getDeckDefinition('ben-day').formatSubtitle, 'Tarot 78');
   assert.equal(getDeckDefinition('ben-day').cardCount, 78);
+  assert.equal(isInDevelopmentDeck('ben-day'), true);
+  assert.equal(PUBLIC_DECK_DEFINITIONS.some((d) => d.id === 'ben-day'), false);
+
+  const benDayDeck = createDeck('ben-day');
+  assert.equal(benDayDeck.length, 78);
+  assert.equal(new Set(benDayDeck.map((c) => c.id)).size, 78);
+  assert.ok(benDayDeck.every((c) => c.deckType === 'ben-day' && c.id.startsWith('bnd-')));
+  assert.equal(benDayDeck.filter((c) => c.isMajorArcana).length, 22);
+  assert.equal(benDayDeck.filter((c) => !c.isMajorArcana).length, 56);
+  assert.equal(DECK_DEFAULT_CARD_BACKS['ben-day'], 'ben-day');
+  assert.equal(isValidCardBackId('ben-day'), true);
+  assert.equal(PREVIEW_EDITION_CARD_BACK_ORDER.includes('ben-day'), true);
+  assert.equal(PUBLIC_CARD_BACK_LIST.some((b) => b.id === 'ben-day'), true);
+  assert.ok(DECK_LORE_META['ben-day']);
+  assert.ok(getBackLore('ben-day').length > 0);
 
   for (const [id, prefix] of [
-    ['ben-day', 'bnd-'],
     ['quiet-hours', 'qhr-'],
     ['audubon', 'aud-'],
     ['amenhotep', 'amn-'],

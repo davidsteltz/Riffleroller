@@ -27,7 +27,12 @@ export function resolvePublicDeckType(deckType: DeckType): DeckType {
 }
 
 export function isTarotDeck(deckType: DeckType): boolean {
-  return deckType === 'tarot' || deckType === 'thoth' || deckType === 'venetia';
+  return (
+    deckType === 'tarot' ||
+    deckType === 'thoth' ||
+    deckType === 'venetia' ||
+    deckType === 'ben-day'
+  );
 }
 
 export function isBarajaDeck(deckType: DeckType): boolean {
@@ -1229,9 +1234,26 @@ export function createDeck(deckType: DeckType, jokerCount = 0): PlayingCard[] {
 
   if (deckType === 'ben-day') {
     const cards: PlayingCard[] = [];
-    for (const suit of STANDARD_SUITS) {
-      const isRedSuit = suit.name === 'Hearts' || suit.name === 'Diamonds';
-      for (const rank of STANDARD_RANKS) {
+    MAJOR_ARCANA.forEach((arc, index) => {
+      cards.push({
+        id: `bnd-major-${index}`,
+        deckType: 'ben-day',
+        name: arc.name,
+        shortRank: arc.numeral,
+        suit: 'Major Arcana',
+        suitSymbol: '✧',
+        colorTone: 'gold',
+        numericValue: index,
+        isMajorArcana: true,
+        arcanaNumeral: arc.numeral,
+        uprightMeaning: arc.upright,
+        reversedMeaning: arc.reversed,
+        reversed: false,
+      });
+    });
+
+    for (const suit of TAROT_MINOR_SUITS) {
+      for (const rank of TAROT_MINOR_RANKS) {
         cards.push({
           id: `bnd-${suit.name.toLowerCase()}-${rank.short.toLowerCase()}`,
           deckType: 'ben-day',
@@ -1239,8 +1261,10 @@ export function createDeck(deckType: DeckType, jokerCount = 0): PlayingCard[] {
           shortRank: rank.short,
           suit: suit.name,
           suitSymbol: suit.symbol,
-          colorTone: isRedSuit ? 'crimson' : 'dark',
+          colorTone: suit.tone,
           numericValue: rank.value,
+          isMajorArcana: false,
+          reversed: false,
         });
       }
     }

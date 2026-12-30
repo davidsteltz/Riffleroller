@@ -15,6 +15,11 @@ import {
   getCimarronRasterPlate,
 } from './CimarronCardPlate';
 import {
+  BenDayCardPlate,
+  BenDaySuitGlyph,
+  getBenDayRasterPlate,
+} from './BenDayCardPlate';
+import {
   TAROT_78_CARD_FORMAT,
   getCardBackPlateSpec,
   getDeckFaceGroundColor,
@@ -4038,6 +4043,7 @@ export const CardFacePlate: React.FC<{
   const bautaSpec = isVenetia && !isJoker ? findBautaPlateForPlayingCard(card) : undefined;
   const looffPlateSrc = getLooffRasterPlate(card);
   const cimarronPlateSrc = getCimarronRasterPlate(card);
+  const benDayPlateSrc = getBenDayRasterPlate(card);
 
   const spanishBreaks =
     card.suit === 'Oros' ? 0 : card.suit === 'Copas' ? 1 : card.suit === 'Espadas' ? 2 : 3;
@@ -4217,6 +4223,12 @@ export const CardFacePlate: React.FC<{
         <CimarronCardPlate
           card={card}
           plateSrc={cimarronPlateSrc}
+          jumboIndex={jumboIndex}
+        />
+      ) : card.deckType === 'ben-day' ? (
+        <BenDayCardPlate
+          card={card}
+          plateSrc={benDayPlateSrc}
           jumboIndex={jumboIndex}
         />
       ) : isTarot78Shell ? (
