@@ -209,28 +209,41 @@ self.addEventListener('fetch', (event) => {
         });
       }
 
-      // 2. Deck artwork plates & table LODs: CacheFirst strictly from opted-in deck cache
+      // 2. Deck artwork plates & table LODs:
+      //    - Explicit `/table-lod/` requests: CacheFirst from opted-in deck cache.
+      //    - Full-resolution requests: serve exact cached full-res match if downloaded
+      //      (e.g. Full Inspector Folio or shared vector), otherwise fetch full-res from
+      //      network while online. NEVER substitute a table-resolution derivative while
+      //      online and NEVER cache a table-LOD under a full-resolution original URL.
+      //      Fall back to a cached table-LOD ONLY when genuinely offline or when the
+      //      network fetch fails.
       if (isDeckPlatePath(url, meta)) {
         const deckCache = await caches.open(deckCacheName);
+        const isExplicitTableLod = url.pathname.includes('/table-lod/');
+
         const directMatch =
           (await deckCache.match(request, {ignoreVary: true})) ||
           (await deckCache.match(urlNoSearch, {ignoreVary: true}));
         if (directMatch) return directMatch;
 
-        const lodAliasUrl = resolveLodAliasUrl(urlNoSearch, meta);
-        if (lodAliasUrl) {
-          const lodMatch = await deckCache.match(lodAliasUrl, {ignoreVary: true});
-          if (lodMatch) return lodMatch;
-        }
-
         if (!isOffline) {
           try {
-            // Do not passively populate un-downloaded decks when online
+            // Online: always fetch and return the requested resolution directly;
+            // never passively cache un-downloaded decks or substitute table-LOD while online.
             return await fetch(request);
           } catch {
-            // Fall through to calm 503 offline signal
+            // Genuine network failure — fall through to offline LOD fallback below
           }
         }
+
+        if (!isExplicitTableLod) {
+          const lodAliasUrl = resolveLodAliasUrl(urlNoSearch, meta);
+          if (lodAliasUrl) {
+            const lodMatch = await deckCache.match(lodAliasUrl, {ignoreVary: true});
+            if (lodMatch) return lodMatch;
+          }
+        }
+
         return new Response('', {
           status: 503,
           statusText: 'Not downloaded for offline play',

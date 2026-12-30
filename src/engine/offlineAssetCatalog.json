@@ -363,12 +363,7 @@
     ]
   },
   "thousand-islands": {
-    "shared": [
-      {
-        "sourceFile": "ti_card_back.svg",
-        "bytes": 1653802
-      }
-    ],
+    "shared": [],
     "tableLod": [
       {
         "sourceFile": "river_rat_ace_clubs_1798369126668.jpg",
@@ -396,11 +391,6 @@
         "bytes": 31256
       },
       {
-        "sourceFile": "river_rat_jack_diamonds_1798381654746.jpg",
-        "lodFile": "river_rat_jack_diamonds_1798381654746.webp",
-        "bytes": 26438
-      },
-      {
         "sourceFile": "river_rat_jack_hearts_1798381656146.jpg",
         "lodFile": "river_rat_jack_hearts_1798381656146.webp",
         "bytes": 27310
@@ -419,11 +409,6 @@
         "sourceFile": "river_rat_joker_skiff_full_1798383198597.jpg",
         "lodFile": "river_rat_joker_skiff_full_1798383198597.webp",
         "bytes": 25308
-      },
-      {
-        "sourceFile": "river_rat_king_clubs_1798378103520.jpg",
-        "lodFile": "river_rat_king_clubs_1798378103520.webp",
-        "bytes": 35902
       },
       {
         "sourceFile": "river_rat_king_diamonds_1798378104028.jpg",
@@ -459,6 +444,24 @@
         "sourceFile": "river_rat_queen_spades_1798379074496.jpg",
         "lodFile": "river_rat_queen_spades_1798379074496.webp",
         "bytes": 27306
+      },
+      {
+        "sourceFile": "Card_Back_f7862e74.png",
+        "publicPath": "assets/aistudio/Card_Back_f7862e74.png",
+        "lodFile": "Card_Back_f7862e74.webp",
+        "bytes": 30806
+      },
+      {
+        "sourceFile": "Jack_of_Diamonds_NoPips_7b73ee77.jpg",
+        "publicPath": "assets/aistudio/Jack_of_Diamonds_NoPips_7b73ee77.jpg",
+        "lodFile": "Jack_of_Diamonds_NoPips_7b73ee77.webp",
+        "bytes": 29296
+      },
+      {
+        "sourceFile": "King_of_Clubs_NoPips_v2_3acf6120.jpg",
+        "publicPath": "assets/aistudio/King_of_Clubs_NoPips_v2_3acf6120.jpg",
+        "lodFile": "King_of_Clubs_NoPips_v2_3acf6120.webp",
+        "bytes": 47644
       }
     ],
     "hero": [
@@ -483,10 +486,6 @@
         "bytes": 1233580
       },
       {
-        "sourceFile": "river_rat_jack_diamonds_1798381654746.jpg",
-        "bytes": 1171875
-      },
-      {
         "sourceFile": "river_rat_jack_hearts_1798381656146.jpg",
         "bytes": 1034610
       },
@@ -501,10 +500,6 @@
       {
         "sourceFile": "river_rat_joker_skiff_full_1798383198597.jpg",
         "bytes": 1200593
-      },
-      {
-        "sourceFile": "river_rat_king_clubs_1798378103520.jpg",
-        "bytes": 1143493
       },
       {
         "sourceFile": "river_rat_king_diamonds_1798378104028.jpg",
@@ -533,6 +528,21 @@
       {
         "sourceFile": "river_rat_queen_spades_1798379074496.jpg",
         "bytes": 1103424
+      },
+      {
+        "sourceFile": "Card_Back_f7862e74.png",
+        "publicPath": "assets/aistudio/Card_Back_f7862e74.png",
+        "bytes": 2035501
+      },
+      {
+        "sourceFile": "Jack_of_Diamonds_NoPips_7b73ee77.jpg",
+        "publicPath": "assets/aistudio/Jack_of_Diamonds_NoPips_7b73ee77.jpg",
+        "bytes": 792741
+      },
+      {
+        "sourceFile": "King_of_Clubs_NoPips_v2_3acf6120.jpg",
+        "publicPath": "assets/aistudio/King_of_Clubs_NoPips_v2_3acf6120.jpg",
+        "bytes": 1273545
       }
     ]
   },
@@ -1169,7 +1179,7 @@
     "shared": [
       {
         "sourceFile": "astral_card_back.svg",
-        "bytes": 487903
+        "bytes": 635529
       },
       {
         "sourceFile": "tarot_ace_cups_1797925059353.webp",
@@ -1427,7 +1437,7 @@
     "shared": [
       {
         "sourceFile": "deco_card_back.svg",
-        "bytes": 626711
+        "bytes": 748581
       }
     ],
     "tableLod": [
@@ -1868,56 +1878,1311 @@
     ]
   },
   "venetia": {
-    "shared": [
+    "shared": [],
+    "tableLod": [
       {
         "sourceFile": "venetia_card_back.svg",
-        "bytes": 465484
+        "lodFile": "venetia_card_back.webp",
+        "bytes": 78784
+      },
+      {
+        "sourceFile": "00_The_Fool_v2_4511388a.jpg",
+        "publicPath": "assets/aistudio/00_The_Fool_v2_4511388a.jpg",
+        "lodFile": "00_The_Fool_v2_4511388a.webp",
+        "bytes": 27424
+      },
+      {
+        "sourceFile": "bauta_major_01_magician_1798390494775.jpg",
+        "lodFile": "bauta_major_01_magician_1798390494775.webp",
+        "bytes": 22106
+      },
+      {
+        "sourceFile": "bauta_major_02_priestess_1798390496175.jpg",
+        "lodFile": "bauta_major_02_priestess_1798390496175.webp",
+        "bytes": 24152
+      },
+      {
+        "sourceFile": "bauta_major_03_empress_1798392539003.jpg",
+        "lodFile": "bauta_major_03_empress_1798392539003.webp",
+        "bytes": 26048
+      },
+      {
+        "sourceFile": "bauta_major_04_emperor_1798392538829.jpg",
+        "lodFile": "bauta_major_04_emperor_1798392538829.webp",
+        "bytes": 24832
+      },
+      {
+        "sourceFile": "bauta_major_05_hierophant_1798392540029.jpg",
+        "lodFile": "bauta_major_05_hierophant_1798392540029.webp",
+        "bytes": 22164
+      },
+      {
+        "sourceFile": "bauta_major_06_lovers_1798392544776.jpg",
+        "lodFile": "bauta_major_06_lovers_1798392544776.webp",
+        "bytes": 24180
+      },
+      {
+        "sourceFile": "bauta_major_07_chariot_1798392543809.jpg",
+        "lodFile": "bauta_major_07_chariot_1798392543809.webp",
+        "bytes": 24294
+      },
+      {
+        "sourceFile": "bauta_major_08_strength_1798392545102.jpg",
+        "lodFile": "bauta_major_08_strength_1798392545102.webp",
+        "bytes": 28672
+      },
+      {
+        "sourceFile": "bauta_major_09_hermit_1798390494400.jpg",
+        "lodFile": "bauta_major_09_hermit_1798390494400.webp",
+        "bytes": 20876
+      },
+      {
+        "sourceFile": "bauta_major_10_wheel_1798406021724.jpg",
+        "lodFile": "bauta_major_10_wheel_1798406021724.webp",
+        "bytes": 26698
+      },
+      {
+        "sourceFile": "bauta_major_11_justice_1798406022000.jpg",
+        "lodFile": "bauta_major_11_justice_1798406022000.webp",
+        "bytes": 25720
+      },
+      {
+        "sourceFile": "bauta_major_12_hanged_man_1798406022675.jpg",
+        "lodFile": "bauta_major_12_hanged_man_1798406022675.webp",
+        "bytes": 17928
+      },
+      {
+        "sourceFile": "bauta_major_13_death_clean_1798406077339.jpg",
+        "lodFile": "bauta_major_13_death_clean_1798406077339.webp",
+        "bytes": 23100
+      },
+      {
+        "sourceFile": "bauta_temperance_polish_1798408611969.jpg",
+        "lodFile": "bauta_temperance_polish_1798408611969.webp",
+        "bytes": 30220
+      },
+      {
+        "sourceFile": "bauta_major_15_devil_1798406024726.jpg",
+        "lodFile": "bauta_major_15_devil_1798406024726.webp",
+        "bytes": 25946
+      },
+      {
+        "sourceFile": "bauta_major_16_tower_1798406602460.jpg",
+        "lodFile": "bauta_major_16_tower_1798406602460.webp",
+        "bytes": 24530
+      },
+      {
+        "sourceFile": "bauta_major_17_star_1798406605400.jpg",
+        "lodFile": "bauta_major_17_star_1798406605400.webp",
+        "bytes": 25006
+      },
+      {
+        "sourceFile": "bauta_major_18_moon_1798406604514.jpg",
+        "lodFile": "bauta_major_18_moon_1798406604514.webp",
+        "bytes": 20878
+      },
+      {
+        "sourceFile": "bauta_major_19_sun_1798406606962.jpg",
+        "lodFile": "bauta_major_19_sun_1798406606962.webp",
+        "bytes": 26934
+      },
+      {
+        "sourceFile": "bauta_major_20_judgement_1798406608410.jpg",
+        "lodFile": "bauta_major_20_judgement_1798406608410.webp",
+        "bytes": 28562
+      },
+      {
+        "sourceFile": "bauta_world_card_1798408597846.jpg",
+        "lodFile": "bauta_world_card_1798408597846.webp",
+        "bytes": 26946
+      },
+      {
+        "sourceFile": "bauta_ace_wands_clean_1798409023028.jpg",
+        "lodFile": "bauta_ace_wands_clean_1798409023028.webp",
+        "bytes": 17236
+      },
+      {
+        "sourceFile": "bauta_ace_cups_1798409055730.jpg",
+        "lodFile": "bauta_ace_cups_1798409055730.webp",
+        "bytes": 25024
+      },
+      {
+        "sourceFile": "bauta_ace_swords_1798409073468.jpg",
+        "lodFile": "bauta_ace_swords_1798409073468.webp",
+        "bytes": 16802
+      },
+      {
+        "sourceFile": "bauta_ace_pentacles_1798409093248.jpg",
+        "lodFile": "bauta_ace_pentacles_1798409093248.webp",
+        "bytes": 32656
+      },
+      {
+        "sourceFile": "bauta_page_wands_1798410048482.jpg",
+        "lodFile": "bauta_page_wands_1798410048482.webp",
+        "bytes": 20712
+      },
+      {
+        "sourceFile": "bauta_page_cups_1798410064368.jpg",
+        "lodFile": "bauta_page_cups_1798410064368.webp",
+        "bytes": 24964
+      },
+      {
+        "sourceFile": "bauta_page_swords_1798410079586.jpg",
+        "lodFile": "bauta_page_swords_1798410079586.webp",
+        "bytes": 25216
+      },
+      {
+        "sourceFile": "bauta_page_pentacles_clean_1798410109633.jpg",
+        "lodFile": "bauta_page_pentacles_clean_1798410109633.webp",
+        "bytes": 33828
+      },
+      {
+        "sourceFile": "bauta_knight_wands_1798412178655.jpg",
+        "lodFile": "bauta_knight_wands_1798412178655.webp",
+        "bytes": 36686
+      },
+      {
+        "sourceFile": "bauta_knight_cups_1798412160029.jpg",
+        "lodFile": "bauta_knight_cups_1798412160029.webp",
+        "bytes": 36856
+      },
+      {
+        "sourceFile": "bauta_knight_swords_1798412170371.jpg",
+        "lodFile": "bauta_knight_swords_1798412170371.webp",
+        "bytes": 29960
+      },
+      {
+        "sourceFile": "bauta_knight_pentacles_1798412173889.jpg",
+        "lodFile": "bauta_knight_pentacles_1798412173889.webp",
+        "bytes": 31982
+      },
+      {
+        "sourceFile": "bauta_queen_wands_1798412184414.jpg",
+        "lodFile": "bauta_queen_wands_1798412184414.webp",
+        "bytes": 30390
+      },
+      {
+        "sourceFile": "bauta_queen_cups_1798412187471.jpg",
+        "lodFile": "bauta_queen_cups_1798412187471.webp",
+        "bytes": 26484
+      },
+      {
+        "sourceFile": "bauta_queen_swords_1798412189768.jpg",
+        "lodFile": "bauta_queen_swords_1798412189768.webp",
+        "bytes": 30852
+      },
+      {
+        "sourceFile": "bauta_queen_pentacles_1798412192412.jpg",
+        "lodFile": "bauta_queen_pentacles_1798412192412.webp",
+        "bytes": 41622
+      },
+      {
+        "sourceFile": "bauta_king_wands_6f2043a5.jpeg",
+        "lodFile": "bauta_king_wands_6f2043a5.webp",
+        "bytes": 31708
+      },
+      {
+        "sourceFile": "bauta_king_cups_531eba7f.jpeg",
+        "lodFile": "bauta_king_cups_531eba7f.webp",
+        "bytes": 27498
+      },
+      {
+        "sourceFile": "bauta_king_swords_b5611f3c.jpeg",
+        "lodFile": "bauta_king_swords_b5611f3c.webp",
+        "bytes": 30868
+      },
+      {
+        "sourceFile": "bauta_king_pentacles_coins_1798468516652.jpg",
+        "lodFile": "bauta_king_pentacles_coins_1798468516652.webp",
+        "bytes": 42470
       }
     ],
-    "tableLod": [],
     "hero": [
-      { "sourceFile": "00_The_Fool_v2_4511388a.jpg", "bytes": 974408 },
-      { "sourceFile": "bauta_major_01_magician_1798390494775.jpg", "bytes": 951649 },
-      { "sourceFile": "bauta_major_02_priestess_1798390496175.jpg", "bytes": 1006947 },
-      { "sourceFile": "bauta_major_03_empress_1798392539003.jpg", "bytes": 959827 },
-      { "sourceFile": "bauta_major_04_emperor_1798392538829.jpg", "bytes": 995420 },
-      { "sourceFile": "bauta_major_05_hierophant_1798392540029.jpg", "bytes": 935615 },
-      { "sourceFile": "bauta_major_06_lovers_1798392544776.jpg", "bytes": 989889 },
-      { "sourceFile": "bauta_major_07_chariot_1798392543809.jpg", "bytes": 983114 },
-      { "sourceFile": "bauta_major_08_strength_1798392545102.jpg", "bytes": 1007820 },
-      { "sourceFile": "bauta_major_09_hermit_1798390494400.jpg", "bytes": 993553 },
-      { "sourceFile": "bauta_major_10_wheel_1798406021724.jpg", "bytes": 1067885 },
-      { "sourceFile": "bauta_major_11_justice_1798406022000.jpg", "bytes": 1065459 },
-      { "sourceFile": "bauta_major_12_hanged_man_1798406022675.jpg", "bytes": 988392 },
-      { "sourceFile": "bauta_major_13_death_clean_1798406077339.jpg", "bytes": 1069456 },
-      { "sourceFile": "bauta_temperance_polish_1798408611969.jpg", "bytes": 1159448 },
-      { "sourceFile": "bauta_major_15_devil_1798406024726.jpg", "bytes": 1060306 },
-      { "sourceFile": "bauta_major_16_tower_1798406602460.jpg", "bytes": 1164633 },
-      { "sourceFile": "bauta_major_17_star_1798406605400.jpg", "bytes": 1176863 },
-      { "sourceFile": "bauta_major_18_moon_1798406604514.jpg", "bytes": 1116846 },
-      { "sourceFile": "bauta_major_19_sun_1798406606962.jpg", "bytes": 1192701 },
-      { "sourceFile": "bauta_major_20_judgement_1798406608410.jpg", "bytes": 1188995 },
-      { "sourceFile": "bauta_world_card_1798408597846.jpg", "bytes": 1209761 },
-      { "sourceFile": "bauta_ace_wands_clean_1798409023028.jpg", "bytes": 953573 },
-      { "sourceFile": "bauta_ace_cups_1798409055730.jpg", "bytes": 1037023 },
-      { "sourceFile": "bauta_ace_swords_1798409073468.jpg", "bytes": 978924 },
-      { "sourceFile": "bauta_ace_pentacles_1798409093248.jpg", "bytes": 1130475 },
-      { "sourceFile": "bauta_page_wands_1798410048482.jpg", "bytes": 1003458 },
-      { "sourceFile": "bauta_page_cups_1798410064368.jpg", "bytes": 1074213 },
-      { "sourceFile": "bauta_page_swords_1798410079586.jpg", "bytes": 1083616 },
-      { "sourceFile": "bauta_page_pentacles_clean_1798410109633.jpg", "bytes": 1216040 },
-      { "sourceFile": "bauta_knight_wands_1798412178655.jpg", "bytes": 1432896 },
-      { "sourceFile": "bauta_knight_cups_1798412160029.jpg", "bytes": 1488429 },
-      { "sourceFile": "bauta_knight_swords_1798412170371.jpg", "bytes": 1539547 },
-      { "sourceFile": "bauta_knight_pentacles_1798412173889.jpg", "bytes": 1514994 },
-      { "sourceFile": "bauta_queen_wands_1798412184414.jpg", "bytes": 1477621 },
-      { "sourceFile": "bauta_queen_cups_1798412187471.jpg", "bytes": 1370210 },
-      { "sourceFile": "bauta_queen_swords_1798412189768.jpg", "bytes": 1441287 },
-      { "sourceFile": "bauta_queen_pentacles_1798412192412.jpg", "bytes": 1737456 },
-      { "sourceFile": "bauta_king_wands_6f2043a5.jpeg", "bytes": 3994075 },
-      { "sourceFile": "bauta_king_cups_531eba7f.jpeg", "bytes": 3761516 },
-      { "sourceFile": "bauta_king_swords_b5611f3c.jpeg", "bytes": 3868550 },
-      { "sourceFile": "bauta_king_pentacles_coins_1798468516652.jpg", "bytes": 1387271 }
+      {
+        "sourceFile": "venetia_card_back.svg",
+        "bytes": 629570
+      },
+      {
+        "sourceFile": "00_The_Fool_v2_4511388a.jpg",
+        "publicPath": "assets/aistudio/00_The_Fool_v2_4511388a.jpg",
+        "bytes": 974408
+      },
+      {
+        "sourceFile": "bauta_major_01_magician_1798390494775.jpg",
+        "bytes": 951649
+      },
+      {
+        "sourceFile": "bauta_major_02_priestess_1798390496175.jpg",
+        "bytes": 1006947
+      },
+      {
+        "sourceFile": "bauta_major_03_empress_1798392539003.jpg",
+        "bytes": 959827
+      },
+      {
+        "sourceFile": "bauta_major_04_emperor_1798392538829.jpg",
+        "bytes": 995420
+      },
+      {
+        "sourceFile": "bauta_major_05_hierophant_1798392540029.jpg",
+        "bytes": 935615
+      },
+      {
+        "sourceFile": "bauta_major_06_lovers_1798392544776.jpg",
+        "bytes": 989889
+      },
+      {
+        "sourceFile": "bauta_major_07_chariot_1798392543809.jpg",
+        "bytes": 983114
+      },
+      {
+        "sourceFile": "bauta_major_08_strength_1798392545102.jpg",
+        "bytes": 1007820
+      },
+      {
+        "sourceFile": "bauta_major_09_hermit_1798390494400.jpg",
+        "bytes": 993553
+      },
+      {
+        "sourceFile": "bauta_major_10_wheel_1798406021724.jpg",
+        "bytes": 1067885
+      },
+      {
+        "sourceFile": "bauta_major_11_justice_1798406022000.jpg",
+        "bytes": 1065459
+      },
+      {
+        "sourceFile": "bauta_major_12_hanged_man_1798406022675.jpg",
+        "bytes": 988392
+      },
+      {
+        "sourceFile": "bauta_major_13_death_clean_1798406077339.jpg",
+        "bytes": 1069456
+      },
+      {
+        "sourceFile": "bauta_temperance_polish_1798408611969.jpg",
+        "bytes": 1159448
+      },
+      {
+        "sourceFile": "bauta_major_15_devil_1798406024726.jpg",
+        "bytes": 1060306
+      },
+      {
+        "sourceFile": "bauta_major_16_tower_1798406602460.jpg",
+        "bytes": 1164633
+      },
+      {
+        "sourceFile": "bauta_major_17_star_1798406605400.jpg",
+        "bytes": 1176863
+      },
+      {
+        "sourceFile": "bauta_major_18_moon_1798406604514.jpg",
+        "bytes": 1116846
+      },
+      {
+        "sourceFile": "bauta_major_19_sun_1798406606962.jpg",
+        "bytes": 1192701
+      },
+      {
+        "sourceFile": "bauta_major_20_judgement_1798406608410.jpg",
+        "bytes": 1188995
+      },
+      {
+        "sourceFile": "bauta_world_card_1798408597846.jpg",
+        "bytes": 1209761
+      },
+      {
+        "sourceFile": "bauta_ace_wands_clean_1798409023028.jpg",
+        "bytes": 953573
+      },
+      {
+        "sourceFile": "bauta_ace_cups_1798409055730.jpg",
+        "bytes": 1037023
+      },
+      {
+        "sourceFile": "bauta_ace_swords_1798409073468.jpg",
+        "bytes": 978924
+      },
+      {
+        "sourceFile": "bauta_ace_pentacles_1798409093248.jpg",
+        "bytes": 1130475
+      },
+      {
+        "sourceFile": "bauta_page_wands_1798410048482.jpg",
+        "bytes": 1003458
+      },
+      {
+        "sourceFile": "bauta_page_cups_1798410064368.jpg",
+        "bytes": 1074213
+      },
+      {
+        "sourceFile": "bauta_page_swords_1798410079586.jpg",
+        "bytes": 1083616
+      },
+      {
+        "sourceFile": "bauta_page_pentacles_clean_1798410109633.jpg",
+        "bytes": 1216040
+      },
+      {
+        "sourceFile": "bauta_knight_wands_1798412178655.jpg",
+        "bytes": 1432896
+      },
+      {
+        "sourceFile": "bauta_knight_cups_1798412160029.jpg",
+        "bytes": 1488429
+      },
+      {
+        "sourceFile": "bauta_knight_swords_1798412170371.jpg",
+        "bytes": 1539547
+      },
+      {
+        "sourceFile": "bauta_knight_pentacles_1798412173889.jpg",
+        "bytes": 1514994
+      },
+      {
+        "sourceFile": "bauta_queen_wands_1798412184414.jpg",
+        "bytes": 1477621
+      },
+      {
+        "sourceFile": "bauta_queen_cups_1798412187471.jpg",
+        "bytes": 1370210
+      },
+      {
+        "sourceFile": "bauta_queen_swords_1798412189768.jpg",
+        "bytes": 1441287
+      },
+      {
+        "sourceFile": "bauta_queen_pentacles_1798412192412.jpg",
+        "bytes": 1737456
+      },
+      {
+        "sourceFile": "bauta_king_wands_6f2043a5.jpeg",
+        "bytes": 3994075
+      },
+      {
+        "sourceFile": "bauta_king_cups_531eba7f.jpeg",
+        "bytes": 3761516
+      },
+      {
+        "sourceFile": "bauta_king_swords_b5611f3c.jpeg",
+        "bytes": 3868550
+      },
+      {
+        "sourceFile": "bauta_king_pentacles_coins_1798468516652.jpg",
+        "bytes": 1387271
+      }
+    ]
+  },
+  "cimarron": {
+    "shared": [],
+    "tableLod": [
+      {
+        "sourceFile": "Card_Back_180_FIXED_5c7b8e6a.png",
+        "publicPath": "assets/aistudio/Card_Back_180_FIXED_5c7b8e6a.png",
+        "lodFile": "Card_Back_180_FIXED_5c7b8e6a.webp",
+        "bytes": 43470
+      },
+      {
+        "sourceFile": "Ace_of_Spades_98e3ca4f.jpeg",
+        "publicPath": "assets/aistudio/Ace_of_Spades_98e3ca4f.jpeg",
+        "lodFile": "Ace_of_Spades_98e3ca4f.webp",
+        "bytes": 16020
+      },
+      {
+        "sourceFile": "Ace_of_Hearts_c8be0996.jpeg",
+        "publicPath": "assets/aistudio/Ace_of_Hearts_c8be0996.jpeg",
+        "lodFile": "Ace_of_Hearts_c8be0996.webp",
+        "bytes": 22582
+      },
+      {
+        "sourceFile": "Ace_of_Clubs_4c41ce30.jpeg",
+        "publicPath": "assets/aistudio/Ace_of_Clubs_4c41ce30.jpeg",
+        "lodFile": "Ace_of_Clubs_4c41ce30.webp",
+        "bytes": 24648
+      },
+      {
+        "sourceFile": "Ace_of_Diamonds_8ad5ca66.jpeg",
+        "publicPath": "assets/aistudio/Ace_of_Diamonds_8ad5ca66.jpeg",
+        "lodFile": "Ace_of_Diamonds_8ad5ca66.webp",
+        "bytes": 19548
+      },
+      {
+        "sourceFile": "Jack_of_Spades_7d1d7949.jpg",
+        "publicPath": "assets/aistudio/Jack_of_Spades_7d1d7949.jpg",
+        "lodFile": "Jack_of_Spades_7d1d7949.webp",
+        "bytes": 15576
+      },
+      {
+        "sourceFile": "Jack_of_Hearts_94ab2690.jpg",
+        "publicPath": "assets/aistudio/Jack_of_Hearts_94ab2690.jpg",
+        "lodFile": "Jack_of_Hearts_94ab2690.webp",
+        "bytes": 15682
+      },
+      {
+        "sourceFile": "Jack_of_Clubs_3ae82ee2.jpg",
+        "publicPath": "assets/aistudio/Jack_of_Clubs_3ae82ee2.jpg",
+        "lodFile": "Jack_of_Clubs_3ae82ee2.webp",
+        "bytes": 13690
+      },
+      {
+        "sourceFile": "Jack_of_Diamonds_f6d5e8c9.jpg",
+        "publicPath": "assets/aistudio/Jack_of_Diamonds_f6d5e8c9.jpg",
+        "lodFile": "Jack_of_Diamonds_f6d5e8c9.webp",
+        "bytes": 18158
+      },
+      {
+        "sourceFile": "Queen_of_Spades_4f5bf1bc.jpg",
+        "publicPath": "assets/aistudio/Queen_of_Spades_4f5bf1bc.jpg",
+        "lodFile": "Queen_of_Spades_4f5bf1bc.webp",
+        "bytes": 21718
+      },
+      {
+        "sourceFile": "Queen_of_Hearts_a875d406.jpg",
+        "publicPath": "assets/aistudio/Queen_of_Hearts_a875d406.jpg",
+        "lodFile": "Queen_of_Hearts_a875d406.webp",
+        "bytes": 15442
+      },
+      {
+        "sourceFile": "Queen_of_Clubs_834be523.jpg",
+        "publicPath": "assets/aistudio/Queen_of_Clubs_834be523.jpg",
+        "lodFile": "Queen_of_Clubs_834be523.webp",
+        "bytes": 17384
+      },
+      {
+        "sourceFile": "Queen_of_Diamonds_578c1f3c.jpg",
+        "publicPath": "assets/aistudio/Queen_of_Diamonds_578c1f3c.jpg",
+        "lodFile": "Queen_of_Diamonds_578c1f3c.webp",
+        "bytes": 15812
+      },
+      {
+        "sourceFile": "King_of_Spades_620e0365.jpg",
+        "publicPath": "assets/aistudio/King_of_Spades_620e0365.jpg",
+        "lodFile": "King_of_Spades_620e0365.webp",
+        "bytes": 17390
+      },
+      {
+        "sourceFile": "King_of_Hearts_1435ce98.jpg",
+        "publicPath": "assets/aistudio/King_of_Hearts_1435ce98.jpg",
+        "lodFile": "King_of_Hearts_1435ce98.webp",
+        "bytes": 14390
+      },
+      {
+        "sourceFile": "King_of_Clubs_2b82a69c.jpg",
+        "publicPath": "assets/aistudio/King_of_Clubs_2b82a69c.jpg",
+        "lodFile": "King_of_Clubs_2b82a69c.webp",
+        "bytes": 22660
+      },
+      {
+        "sourceFile": "King_of_Diamonds_f66816b6.jpg",
+        "publicPath": "assets/aistudio/King_of_Diamonds_f66816b6.jpg",
+        "lodFile": "King_of_Diamonds_f66816b6.webp",
+        "bytes": 20040
+      },
+      {
+        "sourceFile": "Joker_1_Raven_Hourglass_78534865.jpg",
+        "publicPath": "assets/aistudio/Joker_1_Raven_Hourglass_78534865.jpg",
+        "lodFile": "Joker_1_Raven_Hourglass_78534865.webp",
+        "bytes": 19936
+      },
+      {
+        "sourceFile": "Joker_2_Mirage_Boot_88eec1cf.jpg",
+        "publicPath": "assets/aistudio/Joker_2_Mirage_Boot_88eec1cf.jpg",
+        "lodFile": "Joker_2_Mirage_Boot_88eec1cf.webp",
+        "bytes": 18108
+      }
+    ],
+    "hero": [
+      {
+        "sourceFile": "Card_Back_180_FIXED_5c7b8e6a.png",
+        "publicPath": "assets/aistudio/Card_Back_180_FIXED_5c7b8e6a.png",
+        "bytes": 2308951
+      },
+      {
+        "sourceFile": "Ace_of_Spades_98e3ca4f.jpeg",
+        "publicPath": "assets/aistudio/Ace_of_Spades_98e3ca4f.jpeg",
+        "bytes": 2904193
+      },
+      {
+        "sourceFile": "Ace_of_Hearts_c8be0996.jpeg",
+        "publicPath": "assets/aistudio/Ace_of_Hearts_c8be0996.jpeg",
+        "bytes": 3271903
+      },
+      {
+        "sourceFile": "Ace_of_Clubs_4c41ce30.jpeg",
+        "publicPath": "assets/aistudio/Ace_of_Clubs_4c41ce30.jpeg",
+        "bytes": 3164594
+      },
+      {
+        "sourceFile": "Ace_of_Diamonds_8ad5ca66.jpeg",
+        "publicPath": "assets/aistudio/Ace_of_Diamonds_8ad5ca66.jpeg",
+        "bytes": 3126787
+      },
+      {
+        "sourceFile": "Jack_of_Spades_7d1d7949.jpg",
+        "publicPath": "assets/aistudio/Jack_of_Spades_7d1d7949.jpg",
+        "bytes": 629728
+      },
+      {
+        "sourceFile": "Jack_of_Hearts_94ab2690.jpg",
+        "publicPath": "assets/aistudio/Jack_of_Hearts_94ab2690.jpg",
+        "bytes": 655780
+      },
+      {
+        "sourceFile": "Jack_of_Clubs_3ae82ee2.jpg",
+        "publicPath": "assets/aistudio/Jack_of_Clubs_3ae82ee2.jpg",
+        "bytes": 614644
+      },
+      {
+        "sourceFile": "Jack_of_Diamonds_f6d5e8c9.jpg",
+        "publicPath": "assets/aistudio/Jack_of_Diamonds_f6d5e8c9.jpg",
+        "bytes": 702083
+      },
+      {
+        "sourceFile": "Queen_of_Spades_4f5bf1bc.jpg",
+        "publicPath": "assets/aistudio/Queen_of_Spades_4f5bf1bc.jpg",
+        "bytes": 790472
+      },
+      {
+        "sourceFile": "Queen_of_Hearts_a875d406.jpg",
+        "publicPath": "assets/aistudio/Queen_of_Hearts_a875d406.jpg",
+        "bytes": 737747
+      },
+      {
+        "sourceFile": "Queen_of_Clubs_834be523.jpg",
+        "publicPath": "assets/aistudio/Queen_of_Clubs_834be523.jpg",
+        "bytes": 670771
+      },
+      {
+        "sourceFile": "Queen_of_Diamonds_578c1f3c.jpg",
+        "publicPath": "assets/aistudio/Queen_of_Diamonds_578c1f3c.jpg",
+        "bytes": 648807
+      },
+      {
+        "sourceFile": "King_of_Spades_620e0365.jpg",
+        "publicPath": "assets/aistudio/King_of_Spades_620e0365.jpg",
+        "bytes": 725188
+      },
+      {
+        "sourceFile": "King_of_Hearts_1435ce98.jpg",
+        "publicPath": "assets/aistudio/King_of_Hearts_1435ce98.jpg",
+        "bytes": 600594
+      },
+      {
+        "sourceFile": "King_of_Clubs_2b82a69c.jpg",
+        "publicPath": "assets/aistudio/King_of_Clubs_2b82a69c.jpg",
+        "bytes": 808436
+      },
+      {
+        "sourceFile": "King_of_Diamonds_f66816b6.jpg",
+        "publicPath": "assets/aistudio/King_of_Diamonds_f66816b6.jpg",
+        "bytes": 745382
+      },
+      {
+        "sourceFile": "Joker_1_Raven_Hourglass_78534865.jpg",
+        "publicPath": "assets/aistudio/Joker_1_Raven_Hourglass_78534865.jpg",
+        "bytes": 856123
+      },
+      {
+        "sourceFile": "Joker_2_Mirage_Boot_88eec1cf.jpg",
+        "publicPath": "assets/aistudio/Joker_2_Mirage_Boot_88eec1cf.jpg",
+        "bytes": 698491
+      }
+    ]
+  },
+  "providence": {
+    "shared": [],
+    "tableLod": [
+      {
+        "sourceFile": "Card_Back_0ed1c878.png",
+        "publicPath": "assets/aistudio/Card_Back_0ed1c878.png",
+        "lodFile": "Card_Back_0ed1c878.webp",
+        "bytes": 37140
+      },
+      {
+        "sourceFile": "Ace_of_Diamonds_ff7de7b7.png",
+        "publicPath": "assets/aistudio/Ace_of_Diamonds_ff7de7b7.png",
+        "lodFile": "Ace_of_Diamonds_ff7de7b7.webp",
+        "bytes": 24104
+      },
+      {
+        "sourceFile": "Ace_of_Hearts_75b26837.png",
+        "publicPath": "assets/aistudio/Ace_of_Hearts_75b26837.png",
+        "lodFile": "Ace_of_Hearts_75b26837.webp",
+        "bytes": 23498
+      },
+      {
+        "sourceFile": "Ace_of_Clubs_38a06790.png",
+        "publicPath": "assets/aistudio/Ace_of_Clubs_38a06790.png",
+        "lodFile": "Ace_of_Clubs_38a06790.webp",
+        "bytes": 29050
+      },
+      {
+        "sourceFile": "Ace_of_Spades_134ba81f.png",
+        "publicPath": "assets/aistudio/Ace_of_Spades_134ba81f.png",
+        "lodFile": "Ace_of_Spades_134ba81f.webp",
+        "bytes": 24408
+      },
+      {
+        "sourceFile": "Jack_of_Spades_94771cdc.png",
+        "publicPath": "assets/aistudio/Jack_of_Spades_94771cdc.png",
+        "lodFile": "Jack_of_Spades_94771cdc.webp",
+        "bytes": 38984
+      },
+      {
+        "sourceFile": "Jack_of_Clubs_f7aee96f.png",
+        "publicPath": "assets/aistudio/Jack_of_Clubs_f7aee96f.png",
+        "lodFile": "Jack_of_Clubs_f7aee96f.webp",
+        "bytes": 43702
+      },
+      {
+        "sourceFile": "Jack_of_Diamonds_e6f60ec8.png",
+        "publicPath": "assets/aistudio/Jack_of_Diamonds_e6f60ec8.png",
+        "lodFile": "Jack_of_Diamonds_e6f60ec8.webp",
+        "bytes": 43462
+      },
+      {
+        "sourceFile": "Jack_of_Hearts_8b4282ad.png",
+        "publicPath": "assets/aistudio/Jack_of_Hearts_8b4282ad.png",
+        "lodFile": "Jack_of_Hearts_8b4282ad.webp",
+        "bytes": 45086
+      },
+      {
+        "sourceFile": "Queen_of_Spades_38a3657c.png",
+        "publicPath": "assets/aistudio/Queen_of_Spades_38a3657c.png",
+        "lodFile": "Queen_of_Spades_38a3657c.webp",
+        "bytes": 42154
+      },
+      {
+        "sourceFile": "Queen_of_Hearts_e6df19b9.png",
+        "publicPath": "assets/aistudio/Queen_of_Hearts_e6df19b9.png",
+        "lodFile": "Queen_of_Hearts_e6df19b9.webp",
+        "bytes": 43402
+      },
+      {
+        "sourceFile": "Queen_of_Diamonds_8455e47c.png",
+        "publicPath": "assets/aistudio/Queen_of_Diamonds_8455e47c.png",
+        "lodFile": "Queen_of_Diamonds_8455e47c.webp",
+        "bytes": 48656
+      },
+      {
+        "sourceFile": "Queen_of_Clubs_ebdb97a0.png",
+        "publicPath": "assets/aistudio/Queen_of_Clubs_ebdb97a0.png",
+        "lodFile": "Queen_of_Clubs_ebdb97a0.webp",
+        "bytes": 46170
+      },
+      {
+        "sourceFile": "King_of_Spades_6bf272a8.png",
+        "publicPath": "assets/aistudio/King_of_Spades_6bf272a8.png",
+        "lodFile": "King_of_Spades_6bf272a8.webp",
+        "bytes": 38686
+      },
+      {
+        "sourceFile": "King_of_Hearts_6663d432.png",
+        "publicPath": "assets/aistudio/King_of_Hearts_6663d432.png",
+        "lodFile": "King_of_Hearts_6663d432.webp",
+        "bytes": 43966
+      },
+      {
+        "sourceFile": "King_of_Diamonds_d87ca51c.png",
+        "publicPath": "assets/aistudio/King_of_Diamonds_d87ca51c.png",
+        "lodFile": "King_of_Diamonds_d87ca51c.webp",
+        "bytes": 47362
+      },
+      {
+        "sourceFile": "King_of_Clubs_cb7c0263.png",
+        "publicPath": "assets/aistudio/King_of_Clubs_cb7c0263.png",
+        "lodFile": "King_of_Clubs_cb7c0263.webp",
+        "bytes": 45540
+      },
+      {
+        "sourceFile": "Joker_01_c2b5a3d2.jpg",
+        "publicPath": "assets/aistudio/Joker_01_c2b5a3d2.jpg",
+        "lodFile": "Joker_01_c2b5a3d2.webp",
+        "bytes": 50286
+      },
+      {
+        "sourceFile": "Joker_02_c4340bd4.jpg",
+        "publicPath": "assets/aistudio/Joker_02_c4340bd4.jpg",
+        "lodFile": "Joker_02_c4340bd4.webp",
+        "bytes": 49610
+      }
+    ],
+    "hero": [
+      {
+        "sourceFile": "Card_Back_0ed1c878.png",
+        "publicPath": "assets/aistudio/Card_Back_0ed1c878.png",
+        "bytes": 3133512
+      },
+      {
+        "sourceFile": "Ace_of_Diamonds_ff7de7b7.png",
+        "publicPath": "assets/aistudio/Ace_of_Diamonds_ff7de7b7.png",
+        "bytes": 2978200
+      },
+      {
+        "sourceFile": "Ace_of_Hearts_75b26837.png",
+        "publicPath": "assets/aistudio/Ace_of_Hearts_75b26837.png",
+        "bytes": 2978167
+      },
+      {
+        "sourceFile": "Ace_of_Clubs_38a06790.png",
+        "publicPath": "assets/aistudio/Ace_of_Clubs_38a06790.png",
+        "bytes": 3191499
+      },
+      {
+        "sourceFile": "Ace_of_Spades_134ba81f.png",
+        "publicPath": "assets/aistudio/Ace_of_Spades_134ba81f.png",
+        "bytes": 3306041
+      },
+      {
+        "sourceFile": "Jack_of_Spades_94771cdc.png",
+        "publicPath": "assets/aistudio/Jack_of_Spades_94771cdc.png",
+        "bytes": 3496062
+      },
+      {
+        "sourceFile": "Jack_of_Clubs_f7aee96f.png",
+        "publicPath": "assets/aistudio/Jack_of_Clubs_f7aee96f.png",
+        "bytes": 3723916
+      },
+      {
+        "sourceFile": "Jack_of_Diamonds_e6f60ec8.png",
+        "publicPath": "assets/aistudio/Jack_of_Diamonds_e6f60ec8.png",
+        "bytes": 3856546
+      },
+      {
+        "sourceFile": "Jack_of_Hearts_8b4282ad.png",
+        "publicPath": "assets/aistudio/Jack_of_Hearts_8b4282ad.png",
+        "bytes": 3919296
+      },
+      {
+        "sourceFile": "Queen_of_Spades_38a3657c.png",
+        "publicPath": "assets/aistudio/Queen_of_Spades_38a3657c.png",
+        "bytes": 3976266
+      },
+      {
+        "sourceFile": "Queen_of_Hearts_e6df19b9.png",
+        "publicPath": "assets/aistudio/Queen_of_Hearts_e6df19b9.png",
+        "bytes": 4123422
+      },
+      {
+        "sourceFile": "Queen_of_Diamonds_8455e47c.png",
+        "publicPath": "assets/aistudio/Queen_of_Diamonds_8455e47c.png",
+        "bytes": 4127777
+      },
+      {
+        "sourceFile": "Queen_of_Clubs_ebdb97a0.png",
+        "publicPath": "assets/aistudio/Queen_of_Clubs_ebdb97a0.png",
+        "bytes": 4086264
+      },
+      {
+        "sourceFile": "King_of_Spades_6bf272a8.png",
+        "publicPath": "assets/aistudio/King_of_Spades_6bf272a8.png",
+        "bytes": 3785021
+      },
+      {
+        "sourceFile": "King_of_Hearts_6663d432.png",
+        "publicPath": "assets/aistudio/King_of_Hearts_6663d432.png",
+        "bytes": 4010696
+      },
+      {
+        "sourceFile": "King_of_Diamonds_d87ca51c.png",
+        "publicPath": "assets/aistudio/King_of_Diamonds_d87ca51c.png",
+        "bytes": 4032568
+      },
+      {
+        "sourceFile": "King_of_Clubs_cb7c0263.png",
+        "publicPath": "assets/aistudio/King_of_Clubs_cb7c0263.png",
+        "bytes": 3969254
+      },
+      {
+        "sourceFile": "Joker_01_c2b5a3d2.jpg",
+        "publicPath": "assets/aistudio/Joker_01_c2b5a3d2.jpg",
+        "bytes": 1406333
+      },
+      {
+        "sourceFile": "Joker_02_c4340bd4.jpg",
+        "publicPath": "assets/aistudio/Joker_02_c4340bd4.jpg",
+        "bytes": 1399019
+      }
+    ]
+  },
+  "ben-day": {
+    "shared": [],
+    "tableLod": [
+      {
+        "sourceFile": "Ben_Day_Card_Back_Extended_T78_9e33e333.png",
+        "publicPath": "assets/aistudio/Ben_Day_Card_Back_Extended_T78_9e33e333.png",
+        "lodFile": "Ben_Day_Card_Back_Extended_T78_9e33e333.webp",
+        "bytes": 57588
+      },
+      {
+        "sourceFile": "00_The_Fool_d73d65a2.png",
+        "publicPath": "assets/aistudio/00_The_Fool_d73d65a2.png",
+        "lodFile": "00_The_Fool_d73d65a2.webp",
+        "bytes": 68978
+      },
+      {
+        "sourceFile": "01_The_Magician_4165ce31.png",
+        "publicPath": "assets/aistudio/01_The_Magician_4165ce31.png",
+        "lodFile": "01_The_Magician_4165ce31.webp",
+        "bytes": 71460
+      },
+      {
+        "sourceFile": "02_The_High_Priestess_844d565e.png",
+        "publicPath": "assets/aistudio/02_The_High_Priestess_844d565e.png",
+        "lodFile": "02_The_High_Priestess_844d565e.webp",
+        "bytes": 60904
+      },
+      {
+        "sourceFile": "03_The_Empress_bf728361.png",
+        "publicPath": "assets/aistudio/03_The_Empress_bf728361.png",
+        "lodFile": "03_The_Empress_bf728361.webp",
+        "bytes": 70838
+      },
+      {
+        "sourceFile": "04_The_Emperor_07b12267.png",
+        "publicPath": "assets/aistudio/04_The_Emperor_07b12267.png",
+        "lodFile": "04_The_Emperor_07b12267.webp",
+        "bytes": 60608
+      },
+      {
+        "sourceFile": "05_The_Hierophant_1c7a07ee.png",
+        "publicPath": "assets/aistudio/05_The_Hierophant_1c7a07ee.png",
+        "lodFile": "05_The_Hierophant_1c7a07ee.webp",
+        "bytes": 59982
+      },
+      {
+        "sourceFile": "06_The_Lovers_d846deb4.png",
+        "publicPath": "assets/aistudio/06_The_Lovers_d846deb4.png",
+        "lodFile": "06_The_Lovers_d846deb4.webp",
+        "bytes": 73006
+      },
+      {
+        "sourceFile": "07_The_Chariot_6157ae95.png",
+        "publicPath": "assets/aistudio/07_The_Chariot_6157ae95.png",
+        "lodFile": "07_The_Chariot_6157ae95.webp",
+        "bytes": 65678
+      },
+      {
+        "sourceFile": "08_Strength_459fab35.png",
+        "publicPath": "assets/aistudio/08_Strength_459fab35.png",
+        "lodFile": "08_Strength_459fab35.webp",
+        "bytes": 65744
+      },
+      {
+        "sourceFile": "09_The_Hermit_3c181d2b.png",
+        "publicPath": "assets/aistudio/09_The_Hermit_3c181d2b.png",
+        "lodFile": "09_The_Hermit_3c181d2b.webp",
+        "bytes": 58512
+      },
+      {
+        "sourceFile": "10_Wheel_of_Fortune_815753a8.png",
+        "publicPath": "assets/aistudio/10_Wheel_of_Fortune_815753a8.png",
+        "lodFile": "10_Wheel_of_Fortune_815753a8.webp",
+        "bytes": 74952
+      },
+      {
+        "sourceFile": "11_Justice_7c60ac7d.png",
+        "publicPath": "assets/aistudio/11_Justice_7c60ac7d.png",
+        "lodFile": "11_Justice_7c60ac7d.webp",
+        "bytes": 63706
+      },
+      {
+        "sourceFile": "12_The_Hanged_Man_63bd8c66.png",
+        "publicPath": "assets/aistudio/12_The_Hanged_Man_63bd8c66.png",
+        "lodFile": "12_The_Hanged_Man_63bd8c66.webp",
+        "bytes": 64182
+      },
+      {
+        "sourceFile": "13_Death_5e109600.png",
+        "publicPath": "assets/aistudio/13_Death_5e109600.png",
+        "lodFile": "13_Death_5e109600.webp",
+        "bytes": 64766
+      },
+      {
+        "sourceFile": "14_Temperance_65a4afa8.png",
+        "publicPath": "assets/aistudio/14_Temperance_65a4afa8.png",
+        "lodFile": "14_Temperance_65a4afa8.webp",
+        "bytes": 69066
+      },
+      {
+        "sourceFile": "15_The_Devil_aafb150e.png",
+        "publicPath": "assets/aistudio/15_The_Devil_aafb150e.png",
+        "lodFile": "15_The_Devil_aafb150e.webp",
+        "bytes": 63838
+      },
+      {
+        "sourceFile": "16_The_Tower_a636275d.png",
+        "publicPath": "assets/aistudio/16_The_Tower_a636275d.png",
+        "lodFile": "16_The_Tower_a636275d.webp",
+        "bytes": 62318
+      },
+      {
+        "sourceFile": "17_The_Star_dc015aaa.png",
+        "publicPath": "assets/aistudio/17_The_Star_dc015aaa.png",
+        "lodFile": "17_The_Star_dc015aaa.webp",
+        "bytes": 53938
+      },
+      {
+        "sourceFile": "18_The_Moon_70f68f04.png",
+        "publicPath": "assets/aistudio/18_The_Moon_70f68f04.png",
+        "lodFile": "18_The_Moon_70f68f04.webp",
+        "bytes": 61348
+      },
+      {
+        "sourceFile": "19_The_Sun_d113da15.png",
+        "publicPath": "assets/aistudio/19_The_Sun_d113da15.png",
+        "lodFile": "19_The_Sun_d113da15.webp",
+        "bytes": 73804
+      },
+      {
+        "sourceFile": "20_Judgement_9997b04b.png",
+        "publicPath": "assets/aistudio/20_Judgement_9997b04b.png",
+        "lodFile": "20_Judgement_9997b04b.webp",
+        "bytes": 70716
+      },
+      {
+        "sourceFile": "21_The_World_3a37d69e.png",
+        "publicPath": "assets/aistudio/21_The_World_3a37d69e.png",
+        "lodFile": "21_The_World_3a37d69e.webp",
+        "bytes": 74292
+      },
+      {
+        "sourceFile": "Ace_of_Wands_f07af0b9.png",
+        "publicPath": "assets/aistudio/Ace_of_Wands_f07af0b9.png",
+        "lodFile": "Ace_of_Wands_f07af0b9.webp",
+        "bytes": 58814
+      },
+      {
+        "sourceFile": "Ace_of_Cups_c02a88f2.png",
+        "publicPath": "assets/aistudio/Ace_of_Cups_c02a88f2.png",
+        "lodFile": "Ace_of_Cups_c02a88f2.webp",
+        "bytes": 59320
+      },
+      {
+        "sourceFile": "Ace_of_Swords_71568c67.png",
+        "publicPath": "assets/aistudio/Ace_of_Swords_71568c67.png",
+        "lodFile": "Ace_of_Swords_71568c67.webp",
+        "bytes": 55168
+      },
+      {
+        "sourceFile": "Ace_of_Pentacles_91c711dd.png",
+        "publicPath": "assets/aistudio/Ace_of_Pentacles_91c711dd.png",
+        "lodFile": "Ace_of_Pentacles_91c711dd.webp",
+        "bytes": 66824
+      },
+      {
+        "sourceFile": "Page_of_Wands_4015fe1c.png",
+        "publicPath": "assets/aistudio/Page_of_Wands_4015fe1c.png",
+        "lodFile": "Page_of_Wands_4015fe1c.webp",
+        "bytes": 58676
+      },
+      {
+        "sourceFile": "Page_of_Cups_9e3db1b3.png",
+        "publicPath": "assets/aistudio/Page_of_Cups_9e3db1b3.png",
+        "lodFile": "Page_of_Cups_9e3db1b3.webp",
+        "bytes": 67142
+      },
+      {
+        "sourceFile": "Page_of_Swords_fbd31b8f.png",
+        "publicPath": "assets/aistudio/Page_of_Swords_fbd31b8f.png",
+        "lodFile": "Page_of_Swords_fbd31b8f.webp",
+        "bytes": 53594
+      },
+      {
+        "sourceFile": "Page_of_Pentacles_68268250.png",
+        "publicPath": "assets/aistudio/Page_of_Pentacles_68268250.png",
+        "lodFile": "Page_of_Pentacles_68268250.webp",
+        "bytes": 59510
+      },
+      {
+        "sourceFile": "Knight_of_Wands_dd36e5ee.png",
+        "publicPath": "assets/aistudio/Knight_of_Wands_dd36e5ee.png",
+        "lodFile": "Knight_of_Wands_dd36e5ee.webp",
+        "bytes": 58572
+      },
+      {
+        "sourceFile": "Knight_of_Cups_fa189954.png",
+        "publicPath": "assets/aistudio/Knight_of_Cups_fa189954.png",
+        "lodFile": "Knight_of_Cups_fa189954.webp",
+        "bytes": 60986
+      },
+      {
+        "sourceFile": "Knight_of_Swords_b464d4a5.png",
+        "publicPath": "assets/aistudio/Knight_of_Swords_b464d4a5.png",
+        "lodFile": "Knight_of_Swords_b464d4a5.webp",
+        "bytes": 59272
+      },
+      {
+        "sourceFile": "Knight_of_Pentacles_747981dc.png",
+        "publicPath": "assets/aistudio/Knight_of_Pentacles_747981dc.png",
+        "lodFile": "Knight_of_Pentacles_747981dc.webp",
+        "bytes": 57632
+      },
+      {
+        "sourceFile": "Queen_of_Wands_60f25159.png",
+        "publicPath": "assets/aistudio/Queen_of_Wands_60f25159.png",
+        "lodFile": "Queen_of_Wands_60f25159.webp",
+        "bytes": 59112
+      },
+      {
+        "sourceFile": "Queen_of_Cups_8680c333.png",
+        "publicPath": "assets/aistudio/Queen_of_Cups_8680c333.png",
+        "lodFile": "Queen_of_Cups_8680c333.webp",
+        "bytes": 55046
+      },
+      {
+        "sourceFile": "Queen_of_Swords_353981dd.png",
+        "publicPath": "assets/aistudio/Queen_of_Swords_353981dd.png",
+        "lodFile": "Queen_of_Swords_353981dd.webp",
+        "bytes": 56756
+      },
+      {
+        "sourceFile": "Queen_of_Pentacles_c1433f65.png",
+        "publicPath": "assets/aistudio/Queen_of_Pentacles_c1433f65.png",
+        "lodFile": "Queen_of_Pentacles_c1433f65.webp",
+        "bytes": 66934
+      },
+      {
+        "sourceFile": "King_of_Wands_6f286a62.png",
+        "publicPath": "assets/aistudio/King_of_Wands_6f286a62.png",
+        "lodFile": "King_of_Wands_6f286a62.webp",
+        "bytes": 62550
+      },
+      {
+        "sourceFile": "King_of_Cups_92be186e.png",
+        "publicPath": "assets/aistudio/King_of_Cups_92be186e.png",
+        "lodFile": "King_of_Cups_92be186e.webp",
+        "bytes": 65234
+      },
+      {
+        "sourceFile": "King_of_Swords_47b8a147.png",
+        "publicPath": "assets/aistudio/King_of_Swords_47b8a147.png",
+        "lodFile": "King_of_Swords_47b8a147.webp",
+        "bytes": 60056
+      },
+      {
+        "sourceFile": "King_of_Pentacles_e9f801e4.png",
+        "publicPath": "assets/aistudio/King_of_Pentacles_e9f801e4.png",
+        "lodFile": "King_of_Pentacles_e9f801e4.webp",
+        "bytes": 66098
+      }
+    ],
+    "hero": [
+      {
+        "sourceFile": "Ben_Day_Card_Back_Extended_T78_9e33e333.png",
+        "publicPath": "assets/aistudio/Ben_Day_Card_Back_Extended_T78_9e33e333.png",
+        "bytes": 2687187
+      },
+      {
+        "sourceFile": "00_The_Fool_d73d65a2.png",
+        "publicPath": "assets/aistudio/00_The_Fool_d73d65a2.png",
+        "bytes": 4188967
+      },
+      {
+        "sourceFile": "01_The_Magician_4165ce31.png",
+        "publicPath": "assets/aistudio/01_The_Magician_4165ce31.png",
+        "bytes": 4221122
+      },
+      {
+        "sourceFile": "02_The_High_Priestess_844d565e.png",
+        "publicPath": "assets/aistudio/02_The_High_Priestess_844d565e.png",
+        "bytes": 4307548
+      },
+      {
+        "sourceFile": "03_The_Empress_bf728361.png",
+        "publicPath": "assets/aistudio/03_The_Empress_bf728361.png",
+        "bytes": 4016968
+      },
+      {
+        "sourceFile": "04_The_Emperor_07b12267.png",
+        "publicPath": "assets/aistudio/04_The_Emperor_07b12267.png",
+        "bytes": 4138355
+      },
+      {
+        "sourceFile": "05_The_Hierophant_1c7a07ee.png",
+        "publicPath": "assets/aistudio/05_The_Hierophant_1c7a07ee.png",
+        "bytes": 4187665
+      },
+      {
+        "sourceFile": "06_The_Lovers_d846deb4.png",
+        "publicPath": "assets/aistudio/06_The_Lovers_d846deb4.png",
+        "bytes": 4476954
+      },
+      {
+        "sourceFile": "07_The_Chariot_6157ae95.png",
+        "publicPath": "assets/aistudio/07_The_Chariot_6157ae95.png",
+        "bytes": 4332592
+      },
+      {
+        "sourceFile": "08_Strength_459fab35.png",
+        "publicPath": "assets/aistudio/08_Strength_459fab35.png",
+        "bytes": 4352926
+      },
+      {
+        "sourceFile": "09_The_Hermit_3c181d2b.png",
+        "publicPath": "assets/aistudio/09_The_Hermit_3c181d2b.png",
+        "bytes": 4006226
+      },
+      {
+        "sourceFile": "10_Wheel_of_Fortune_815753a8.png",
+        "publicPath": "assets/aistudio/10_Wheel_of_Fortune_815753a8.png",
+        "bytes": 4552932
+      },
+      {
+        "sourceFile": "11_Justice_7c60ac7d.png",
+        "publicPath": "assets/aistudio/11_Justice_7c60ac7d.png",
+        "bytes": 4434352
+      },
+      {
+        "sourceFile": "12_The_Hanged_Man_63bd8c66.png",
+        "publicPath": "assets/aistudio/12_The_Hanged_Man_63bd8c66.png",
+        "bytes": 4547916
+      },
+      {
+        "sourceFile": "13_Death_5e109600.png",
+        "publicPath": "assets/aistudio/13_Death_5e109600.png",
+        "bytes": 4278628
+      },
+      {
+        "sourceFile": "14_Temperance_65a4afa8.png",
+        "publicPath": "assets/aistudio/14_Temperance_65a4afa8.png",
+        "bytes": 4381664
+      },
+      {
+        "sourceFile": "15_The_Devil_aafb150e.png",
+        "publicPath": "assets/aistudio/15_The_Devil_aafb150e.png",
+        "bytes": 4077743
+      },
+      {
+        "sourceFile": "16_The_Tower_a636275d.png",
+        "publicPath": "assets/aistudio/16_The_Tower_a636275d.png",
+        "bytes": 4125463
+      },
+      {
+        "sourceFile": "17_The_Star_dc015aaa.png",
+        "publicPath": "assets/aistudio/17_The_Star_dc015aaa.png",
+        "bytes": 4228123
+      },
+      {
+        "sourceFile": "18_The_Moon_70f68f04.png",
+        "publicPath": "assets/aistudio/18_The_Moon_70f68f04.png",
+        "bytes": 4159221
+      },
+      {
+        "sourceFile": "19_The_Sun_d113da15.png",
+        "publicPath": "assets/aistudio/19_The_Sun_d113da15.png",
+        "bytes": 4420091
+      },
+      {
+        "sourceFile": "20_Judgement_9997b04b.png",
+        "publicPath": "assets/aistudio/20_Judgement_9997b04b.png",
+        "bytes": 4629941
+      },
+      {
+        "sourceFile": "21_The_World_3a37d69e.png",
+        "publicPath": "assets/aistudio/21_The_World_3a37d69e.png",
+        "bytes": 4454128
+      },
+      {
+        "sourceFile": "Ace_of_Wands_f07af0b9.png",
+        "publicPath": "assets/aistudio/Ace_of_Wands_f07af0b9.png",
+        "bytes": 4561962
+      },
+      {
+        "sourceFile": "Ace_of_Cups_c02a88f2.png",
+        "publicPath": "assets/aistudio/Ace_of_Cups_c02a88f2.png",
+        "bytes": 4194304
+      },
+      {
+        "sourceFile": "Ace_of_Swords_71568c67.png",
+        "publicPath": "assets/aistudio/Ace_of_Swords_71568c67.png",
+        "bytes": 4708741
+      },
+      {
+        "sourceFile": "Ace_of_Pentacles_91c711dd.png",
+        "publicPath": "assets/aistudio/Ace_of_Pentacles_91c711dd.png",
+        "bytes": 4036367
+      },
+      {
+        "sourceFile": "Page_of_Wands_4015fe1c.png",
+        "publicPath": "assets/aistudio/Page_of_Wands_4015fe1c.png",
+        "bytes": 4418073
+      },
+      {
+        "sourceFile": "Page_of_Cups_9e3db1b3.png",
+        "publicPath": "assets/aistudio/Page_of_Cups_9e3db1b3.png",
+        "bytes": 4436596
+      },
+      {
+        "sourceFile": "Page_of_Swords_fbd31b8f.png",
+        "publicPath": "assets/aistudio/Page_of_Swords_fbd31b8f.png",
+        "bytes": 4451932
+      },
+      {
+        "sourceFile": "Page_of_Pentacles_68268250.png",
+        "publicPath": "assets/aistudio/Page_of_Pentacles_68268250.png",
+        "bytes": 4318543
+      },
+      {
+        "sourceFile": "Knight_of_Wands_dd36e5ee.png",
+        "publicPath": "assets/aistudio/Knight_of_Wands_dd36e5ee.png",
+        "bytes": 4325739
+      },
+      {
+        "sourceFile": "Knight_of_Cups_fa189954.png",
+        "publicPath": "assets/aistudio/Knight_of_Cups_fa189954.png",
+        "bytes": 4544876
+      },
+      {
+        "sourceFile": "Knight_of_Swords_b464d4a5.png",
+        "publicPath": "assets/aistudio/Knight_of_Swords_b464d4a5.png",
+        "bytes": 4429981
+      },
+      {
+        "sourceFile": "Knight_of_Pentacles_747981dc.png",
+        "publicPath": "assets/aistudio/Knight_of_Pentacles_747981dc.png",
+        "bytes": 4417379
+      },
+      {
+        "sourceFile": "Queen_of_Wands_60f25159.png",
+        "publicPath": "assets/aistudio/Queen_of_Wands_60f25159.png",
+        "bytes": 4256993
+      },
+      {
+        "sourceFile": "Queen_of_Cups_8680c333.png",
+        "publicPath": "assets/aistudio/Queen_of_Cups_8680c333.png",
+        "bytes": 4393329
+      },
+      {
+        "sourceFile": "Queen_of_Swords_353981dd.png",
+        "publicPath": "assets/aistudio/Queen_of_Swords_353981dd.png",
+        "bytes": 4321437
+      },
+      {
+        "sourceFile": "Queen_of_Pentacles_c1433f65.png",
+        "publicPath": "assets/aistudio/Queen_of_Pentacles_c1433f65.png",
+        "bytes": 4446859
+      },
+      {
+        "sourceFile": "King_of_Wands_6f286a62.png",
+        "publicPath": "assets/aistudio/King_of_Wands_6f286a62.png",
+        "bytes": 4228514
+      },
+      {
+        "sourceFile": "King_of_Cups_92be186e.png",
+        "publicPath": "assets/aistudio/King_of_Cups_92be186e.png",
+        "bytes": 4434640
+      },
+      {
+        "sourceFile": "King_of_Swords_47b8a147.png",
+        "publicPath": "assets/aistudio/King_of_Swords_47b8a147.png",
+        "bytes": 4391625
+      },
+      {
+        "sourceFile": "King_of_Pentacles_e9f801e4.png",
+        "publicPath": "assets/aistudio/King_of_Pentacles_e9f801e4.png",
+        "bytes": 4293750
+      }
     ]
   }
 }

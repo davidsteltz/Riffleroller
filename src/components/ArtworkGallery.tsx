@@ -80,7 +80,12 @@ import {
   ImageLoadingContext,
   ImageQualityContext,
 } from './ImageLoadingContext';
-import { prefetchImageUrl } from '../engine/cardThumbnails';
+import {
+  GALLERY_HOVER_PREFETCH_DELAY_MS,
+  GALLERY_NEIGHBOR_PREFETCH_DELAY_MS,
+  prefetchImageUrl,
+  shouldAllowBackgroundPrefetch,
+} from '../engine/cardThumbnails';
 import { COLLECTION_STATS } from '../engine/collectionStats';
 import type { ParlorUserIdentity } from '../engine/parlorAuth';
 import { lazyWithRetry } from '../engine/lazyWithRetry';
@@ -1147,17 +1152,24 @@ const ScaledCardPlate: React.FC<{
   );
 };
 
-const prefetchExhibitionItemFullRes = (item: ExhibitionItem | undefined | null) => {
-  if (!item) return;
+const prefetchExhibitionItemFullRes = (
+  item: ExhibitionItem | undefined | null,
+  options?: { includeBack?: boolean; priority?: 'high' | 'low' | 'auto' }
+) => {
+  if (!item || !shouldAllowBackgroundPrefetch()) return;
+  const priority = options?.priority ?? 'low';
+  const includeBack = options?.includeBack ?? false;
   if (item.kind === 'back') {
     const meta = CARD_BACK_ART_META[item.backId];
-    if (meta?.src) prefetchImageUrl(meta.src);
+    if (meta?.src) prefetchImageUrl(meta.src, { priority });
   } else {
     const fullRes = getCardFacePlateFullResUrl(item.card);
-    if (fullRes) prefetchImageUrl(fullRes);
-    const defaultBackId = DECK_DEFAULT_CARD_BACKS[item.card.deckType];
-    const backMeta = defaultBackId ? CARD_BACK_ART_META[defaultBackId] : null;
-    if (backMeta?.src) prefetchImageUrl(backMeta.src);
+    if (fullRes) prefetchImageUrl(fullRes, { priority });
+    if (includeBack) {
+      const defaultBackId = DECK_DEFAULT_CARD_BACKS[item.card.deckType];
+      const backMeta = defaultBackId ? CARD_BACK_ART_META[defaultBackId] : null;
+      if (backMeta?.src) prefetchImageUrl(backMeta.src, { priority: 'low' });
+    }
   }
 };
 
@@ -1182,6 +1194,7 @@ const GalleryCardTile: React.FC<GalleryCardTileProps> = ({
 }) => {
   const onInspectDeckInGallery = useContext(GalleryInspectDeckContext);
   const onPlayDeck = useContext(GalleryPlayContext);
+  const prefetchTimerRef = useRef<number | null>(null);
   const backTier = item.kind === 'back' ? CARD_BACKS[item.backId]?.tier : undefined;
   const inspectableDeckType =
     item.kind === 'back' &&
@@ -1195,9 +1208,26 @@ const GalleryCardTile: React.FC<GalleryCardTileProps> = ({
       ? isTarot78Format(item.deckType) || isTarot78BackId(item.backId)
       : isTarot78Format(item.card.deckType);
 
-  const handlePrefetch = useCallback(() => {
-    prefetchExhibitionItemFullRes(item);
-  }, [item]);
+  const cancelPendingPrefetch = useCallback(() => {
+    if (prefetchTimerRef.current !== null) {
+      window.clearTimeout(prefetchTimerRef.current);
+      prefetchTimerRef.current = null;
+    }
+  }, []);
+
+  const schedulePrefetch = useCallback(() => {
+    cancelPendingPrefetch();
+    if (!shouldAllowBackgroundPrefetch()) return;
+    prefetchTimerRef.current = window.setTimeout(() => {
+      prefetchTimerRef.current = null;
+      prefetchExhibitionItemFullRes(item, {
+        includeBack: false,
+        priority: 'low',
+      });
+    }, GALLERY_HOVER_PREFETCH_DELAY_MS);
+  }, [cancelPendingPrefetch, item]);
+
+  useEffect(() => cancelPendingPrefetch, [cancelPendingPrefetch]);
 
   return (
     <figure
@@ -1207,9 +1237,14 @@ const GalleryCardTile: React.FC<GalleryCardTileProps> = ({
     >
       <button
         type="button"
-        onClick={() => onInspect(item)}
-        onPointerEnter={handlePrefetch}
-        onFocus={handlePrefetch}
+        onClick={() => {
+          cancelPendingPrefetch();
+          onInspect(item);
+        }}
+        onPointerEnter={schedulePrefetch}
+        onPointerLeave={cancelPendingPrefetch}
+        onFocus={schedulePrefetch}
+        onBlur={cancelPendingPrefetch}
         aria-label={inspectLabel ?? `Inspect ${item.kind === 'back' ? `${item.title} card back` : item.card.name}`}
         className="relative rounded-[14px] p-1 transition-transform duration-200 ease-out hover:-translate-y-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] focus-visible:ring-offset-4 focus-visible:ring-offset-[#0E0C09] motion-reduce:transition-none"
       >
@@ -3020,16 +3055,48 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
     );
   }, [activeItem, sequence]);
 
-  // Smart background prefetching for active inspected item and adjacent sequence neighbors
+  // Smart background prefetching: prioritize actively inspected card immediately,
+  // then defer card back & adjacent sequence neighbors (respecting Save-Data).
   useEffect(() => {
-    if (!activeItem) return;
-    prefetchExhibitionItemFullRes(activeItem);
-    if (activeIndex >= 0 && sequence.length > 0) {
-      const prevIndex = (activeIndex - 1 + sequence.length) % sequence.length;
-      const nextIndex = (activeIndex + 1) % sequence.length;
-      if (sequence[prevIndex]) prefetchExhibitionItemFullRes(sequence[prevIndex]);
-      if (sequence[nextIndex]) prefetchExhibitionItemFullRes(sequence[nextIndex]);
-    }
+    if (!activeItem || !shouldAllowBackgroundPrefetch()) return;
+
+    prefetchExhibitionItemFullRes(activeItem, {
+      includeBack: false,
+      priority: 'high',
+    });
+
+    const neighborTimer = window.setTimeout(() => {
+      if (!shouldAllowBackgroundPrefetch()) return;
+      // Warm active item's card back for smooth flip inspection
+      prefetchExhibitionItemFullRes(activeItem, {
+        includeBack: true,
+        priority: 'low',
+      });
+      if (activeIndex >= 0 && sequence.length > 1) {
+        const nextIndex = (activeIndex + 1) % sequence.length;
+        const prevIndex = (activeIndex - 1 + sequence.length) % sequence.length;
+        if (sequence[nextIndex] && sequence[nextIndex].id !== activeItem.id) {
+          prefetchExhibitionItemFullRes(sequence[nextIndex], {
+            includeBack: false,
+            priority: 'low',
+          });
+        }
+        if (
+          sequence[prevIndex] &&
+          sequence[prevIndex].id !== activeItem.id &&
+          prevIndex !== nextIndex
+        ) {
+          prefetchExhibitionItemFullRes(sequence[prevIndex], {
+            includeBack: false,
+            priority: 'low',
+          });
+        }
+      }
+    }, GALLERY_NEIGHBOR_PREFETCH_DELAY_MS);
+
+    return () => {
+      window.clearTimeout(neighborTimer);
+    };
   }, [activeItem, activeIndex, sequence]);
 
   const [expandedTieId, setExpandedTieId] = useState<string | null>(null);

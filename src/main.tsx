@@ -1,13 +1,17 @@
 import { Suspense, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ErrorBoundary } from './components/ErrorBoundary.tsx';
-import { StudioCardPreview } from './components/StudioCardPreview.tsx';
 import { lazyWithRetry } from './engine/lazyWithRetry.ts';
 import { OfflineParlorProvider } from './engine/offlineParlor.ts';
 import './styles/self-hosted-fonts.css';
 import './index.css';
 
 const App = lazyWithRetry(() => import('./App.tsx'));
+const StudioCardPreview = lazyWithRetry(() =>
+  import('./components/StudioCardPreview.tsx').then((mod) => ({
+    default: mod.StudioCardPreview,
+  }))
+);
 
 /**
  * Optional dev-only single-card studio preview target (e.g. 'back:tarija' or 'card:tarija:tar-spades-a').
@@ -85,23 +89,25 @@ const RootShell = () => {
   if (previewTarget) {
     return (
       <ErrorBoundary label="Card Preview">
-        <StudioCardPreview
-          target={previewTarget}
-          onSelectTarget={(nextTarget) => {
-            const url = new URL(window.location.href);
-            url.searchParams.set('preview', nextTarget);
-            window.history.replaceState({}, '', url.toString());
-            setPreviewTarget(nextTarget);
-          }}
-          onExitPreview={() => {
-            const url = new URL(window.location.href);
-            if (url.searchParams.has('preview')) {
-              url.searchParams.delete('preview');
+        <Suspense fallback={<AppLoadingFallback />}>
+          <StudioCardPreview
+            target={previewTarget}
+            onSelectTarget={(nextTarget) => {
+              const url = new URL(window.location.href);
+              url.searchParams.set('preview', nextTarget);
               window.history.replaceState({}, '', url.toString());
-            }
-            setPreviewTarget(null);
-          }}
-        />
+              setPreviewTarget(nextTarget);
+            }}
+            onExitPreview={() => {
+              const url = new URL(window.location.href);
+              if (url.searchParams.has('preview')) {
+                url.searchParams.delete('preview');
+                window.history.replaceState({}, '', url.toString());
+              }
+              setPreviewTarget(null);
+            }}
+          />
+        </Suspense>
       </ErrorBoundary>
     );
   }

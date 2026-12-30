@@ -1,5 +1,6 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
+  AlertTriangle,
   Check,
   ChevronDown,
   Download,
@@ -15,6 +16,7 @@ import {
   OFFLINE_RELEASED_DECKS,
   areAllReleasedDecksSelected,
   buildOfflineDownloadPlan,
+  countDeckTierAssets,
   estimateDeckBundleBytes,
   formatStorageBytes,
   hasPendingScopeChanges,
@@ -33,15 +35,28 @@ export const OfflineParlorPanel: React.FC = () => {
     downloadError,
     updateBannerReady,
     swSupported,
+    deckIntegrityById,
+    incompleteSelectedDecks,
+    isDeckSavedOffline,
     toggleDeckSelection,
     toggleAllDecksSelection,
     setResolutionTier,
     startDownload,
     cancelDownload,
     clearOfflineCache,
+    refreshManifest,
   } = useOfflineParlor();
 
-  const [expanded, setExpanded] = useState(() => status !== 'not-saved' || !isOnline);
+  const [expanded, setExpanded] = useState(
+    () => status !== 'not-saved' || !isOnline
+  );
+
+  // Defer manifest fetch until the user opens Offline Parlor (opted-in users check quietly on mount)
+  useEffect(() => {
+    if (expanded && !manifest && !manifestLoading) {
+      void refreshManifest();
+    }
+  }, [expanded, manifest, manifestLoading, refreshManifest]);
 
   const plan = useMemo(
     () => buildOfflineDownloadPlan(manifest, prefs.selectedDecks, prefs.tier),
@@ -68,6 +83,12 @@ export const OfflineParlorPanel: React.FC = () => {
         cls: 'border-[#E6C580]/70 bg-[#C89B54]/22 text-[#FAF0D7]',
       };
     }
+    if (status === 'incomplete') {
+      return {
+        label: 'Incomplete',
+        cls: 'border-[#E08A4B]/65 bg-[#6B3312]/45 text-[#FAD2B0]',
+      };
+    }
     if (status === 'ready') {
       return {
         label: 'Ready offline',
@@ -89,11 +110,13 @@ export const OfflineParlorPanel: React.FC = () => {
     ? 'Saving…'
     : status === 'update-available'
       ? 'Install Offline Update'
-      : status === 'ready' && pendingChanges
-        ? 'Update Saved Decks'
-        : status === 'ready'
-          ? 'Verify Saved Bundle'
-          : 'Save for Offline Play';
+      : status === 'incomplete'
+        ? 'Repair Offline Bundle'
+        : status === 'ready' && pendingChanges
+          ? 'Update Saved Decks'
+          : status === 'ready'
+            ? 'Verify Saved Bundle'
+            : 'Save for Offline Play';
 
   return (
     <section
@@ -253,23 +276,32 @@ export const OfflineParlorPanel: React.FC = () => {
                 {allSelected ? 'Clear selection' : 'All Released Decks'}
               </button>
             </div>
-            <div className="scrollbar-quiet grid max-h-[132px] grid-cols-1 gap-1 overflow-y-auto pr-0.5 min-[420px]:grid-cols-2">
+            <div className="scrollbar-quiet grid max-h-[156px] grid-cols-1 gap-1 overflow-y-auto pr-0.5 min-[420px]:grid-cols-2">
               {OFFLINE_RELEASED_DECKS.map((deckType: DeckType) => {
                 const def = getDeckDefinition(deckType);
                 const checked = prefs.selectedDecks.includes(deckType);
                 const bundle = manifest?.decks[deckType];
+                const integrity = deckIntegrityById[deckType];
                 const deckBytes = estimateDeckBundleBytes(bundle, prefs.tier);
+                const assetCount = countDeckTierAssets(bundle, prefs.tier);
+                const isIncomplete = Boolean(manifest && integrity && !integrity.complete);
                 const alreadySaved =
-                  prefs.optedIn && prefs.savedDecks.includes(deckType);
+                  !isIncomplete && isDeckSavedOffline(deckType);
+                const titleDetail = isIncomplete
+                  ? `${def.ariaLabel} — ${integrity?.reason ?? 'Incomplete offline bundle'}`
+                  : `${def.ariaLabel} — ${def.subtitle} (${assetCount} offline assets)`;
+
                 return (
                   <label
                     key={deckType}
                     data-testid={`offline-deck-option-${deckType}`}
-                    title={`${def.ariaLabel} — ${def.subtitle}`}
+                    title={titleDetail}
                     className={`flex cursor-pointer items-center justify-between gap-1.5 rounded border px-2 py-1 text-[11px] transition-colors ${
-                      checked
-                        ? 'border-[#C89B54]/60 bg-[#C89B54]/14 text-[#FAF7F0]'
-                        : 'border-[#FAF7F0]/10 bg-[#FAF7F0]/[0.025] text-[#CBC3B3] hover:border-[#FAF7F0]/22'
+                      isIncomplete
+                        ? 'border-[#E08A4B]/55 bg-[#6B3312]/25 text-[#FAD2B0]'
+                        : checked
+                          ? 'border-[#C89B54]/60 bg-[#C89B54]/14 text-[#FAF7F0]'
+                          : 'border-[#FAF7F0]/10 bg-[#FAF7F0]/[0.025] text-[#CBC3B3] hover:border-[#FAF7F0]/22'
                     } ${isDownloading ? 'opacity-60 pointer-events-none' : ''}`}
                   >
                     <span className="flex min-w-0 items-center gap-1.5">
@@ -285,14 +317,45 @@ export const OfflineParlorPanel: React.FC = () => {
                         {alreadySaved ? ' · saved' : ''}
                       </span>
                     </span>
-                    <span className="shrink-0 font-mono text-[9.5px] text-[#A99E8B] tabular-nums">
-                      {bundle ? formatStorageBytes(deckBytes) : '—'}
+                    <span
+                      data-testid={`offline-deck-meta-${deckType}`}
+                      className={`shrink-0 font-mono text-[9.5px] tabular-nums ${
+                        isIncomplete ? 'text-[#F5B789]' : 'text-[#A99E8B]'
+                      }`}
+                    >
+                      {!manifest
+                        ? '—'
+                        : isIncomplete
+                          ? integrity?.status === 'unavailable'
+                            ? 'Unavailable'
+                            : `${integrity?.missingAssetCount ?? 0} missing`
+                          : `${assetCount} · ${formatStorageBytes(deckBytes)}`}
                     </span>
                   </label>
                 );
               })}
             </div>
           </div>
+
+          {/* Incomplete / Unavailable Warning Notice */}
+          {incompleteSelectedDecks.length > 0 && (
+            <div
+              role="alert"
+              data-testid="offline-incomplete-warning"
+              className="flex items-start gap-1.5 rounded-md border border-[#E08A4B]/55 bg-[#6B3312]/35 px-2 py-1.5 text-[11px] leading-snug text-[#FAD2B0]"
+            >
+              <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#F2A66B]" aria-hidden="true" />
+              <span>
+                {incompleteSelectedDecks
+                  .map((item) => {
+                    const label = getDeckDefinition(item.deckType).label;
+                    return `${label} (${item.reason ?? 'incomplete'})`;
+                  })
+                  .join('; ')}{' '}
+                — will not be marked as saved until all plates are present.
+              </span>
+            </div>
+          )}
 
           {/* Pre-download Estimate + Progress Bar */}
           <div className="flex items-center justify-between gap-2 border-t border-[#FAF7F0]/10 pt-2 text-[11px]">

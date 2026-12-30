@@ -7,6 +7,7 @@ import {defineConfig, type Plugin} from 'vite';
 
 interface CatalogAssetRef {
   sourceFile: string;
+  publicPath?: string;
   lodFile?: string;
   bytes: number;
 }
@@ -25,7 +26,9 @@ interface DeckLabelMeta {
 const DECK_LABELS: Record<string, DeckLabelMeta> = {
   standard: {label: 'Lyon', subtitle: 'Standard 52 · House Edition'},
   wonderland: {label: 'Carroll', subtitle: 'Standard 52 · Signature Edition'},
+  cimarron: {label: 'Cimarrón', subtitle: 'Standard 52 · Signature Edition'},
   'thousand-islands': {label: 'River Rat', subtitle: 'Standard 52 · Signature Edition'},
+  providence: {label: 'Looff', subtitle: 'Standard 52 · Signature Edition'},
   spanish: {label: 'Majo', subtitle: 'Baraja 48 · House Edition'},
   tarija: {label: 'Chapaco', subtitle: 'Baraja 48 · Signature Edition'},
   euchre: {label: 'Victoria', subtitle: 'Euchre 24 · House Edition'},
@@ -33,6 +36,7 @@ const DECK_LABELS: Record<string, DeckLabelMeta> = {
   tarot: {label: 'Virgil', subtitle: 'Tarot 78 · House Edition'},
   thoth: {label: 'Ferriss', subtitle: 'Tarot 78 · Signature Edition'},
   venetia: {label: 'Bauta', subtitle: 'Tarot 78 · Signature Edition'},
+  'ben-day': {label: 'Ben-Day', subtitle: 'Tarot 78 · Signature Edition'},
 };
 
 function stripExt(name: string): string {
@@ -78,21 +82,26 @@ function buildProductionOfflineManifest(rootDir: string, distDir: string) {
   const allDistFiles = walkFiles(distDir);
   const assetFiles = walkFiles(path.join(distDir, 'assets'));
 
-  // Map source basename stem -> built asset entry in dist/assets/
-  const deckStemSet = new Set<string>();
-  for (const deckEntry of Object.values(catalog)) {
-    for (const item of [...deckEntry.shared, ...deckEntry.hero]) {
-      deckStemSet.add(stripExt(item.sourceFile));
+  const findBuiltAsset = (item: CatalogAssetRef) => {
+    if (item.publicPath) {
+      const cleanRel = item.publicPath.replace(/^\/+/, '');
+      const abs = path.join(distDir, cleanRel);
+      if (fs.existsSync(abs)) {
+        const bytes = fs.statSync(abs).size;
+        if (bytes > 0) {
+          return {url: `./${cleanRel}`, bytes};
+        }
+      }
+      return null;
     }
-  }
-
-  const findBuiltAsset = (sourceFile: string) => {
-    const stem = stripExt(sourceFile);
-    const ext = path.extname(sourceFile);
+    const stem = stripExt(item.sourceFile);
+    const ext = path.extname(item.sourceFile);
     const exactMatch = assetFiles.find(
-      (f) => f.rel === sourceFile || (f.rel.startsWith(`${stem}-`) && f.rel.endsWith(ext))
+      (f) => f.rel === item.sourceFile || (f.rel.startsWith(`${stem}-`) && f.rel.endsWith(ext))
     );
-    return exactMatch ? {url: `./assets/${exactMatch.rel}`, bytes: exactMatch.bytes} : null;
+    return exactMatch && exactMatch.bytes > 0
+      ? {url: `./assets/${exactMatch.rel}`, bytes: exactMatch.bytes}
+      : null;
   };
 
   const coreAssets: Array<{url: string; bytes: number; key?: string}> = [];
@@ -156,7 +165,7 @@ function buildProductionOfflineManifest(rootDir: string, distDir: string) {
     const lodAliases: Record<string, string> = {};
 
     for (const item of entry.shared) {
-      const built = findBuiltAsset(item.sourceFile);
+      const built = findBuiltAsset(item);
       if (built) {
         sharedAssets.push({url: built.url, bytes: built.bytes, key: item.sourceFile});
       }
@@ -165,10 +174,12 @@ function buildProductionOfflineManifest(rootDir: string, distDir: string) {
     for (const item of entry.tableLod) {
       if (!item.lodFile) continue;
       const lodAbs = path.join(distDir, 'table-lod', item.lodFile);
-      const lodBytes = fs.existsSync(lodAbs) ? fs.statSync(lodAbs).size : item.bytes;
+      if (!fs.existsSync(lodAbs)) continue;
+      const lodBytes = fs.statSync(lodAbs).size;
+      if (lodBytes <= 0) continue;
       const lodUrl = `./table-lod/${item.lodFile}`;
       tableLodAssets.push({url: lodUrl, bytes: lodBytes, key: item.lodFile});
-      const builtHero = findBuiltAsset(item.sourceFile);
+      const builtHero = findBuiltAsset(item);
       if (builtHero) {
         lodAliases[builtHero.url] = lodUrl;
         lodAliases[builtHero.url.replace(/^\.\//, '/')] = lodUrl;
@@ -176,7 +187,7 @@ function buildProductionOfflineManifest(rootDir: string, distDir: string) {
     }
 
     for (const item of entry.hero) {
-      const builtHero = findBuiltAsset(item.sourceFile);
+      const builtHero = findBuiltAsset(item);
       if (builtHero) {
         heroAssets.push({url: builtHero.url, bytes: builtHero.bytes, key: item.sourceFile});
       }
@@ -306,6 +317,30 @@ function buildDevOfflineManifest(rootDir: string) {
     }
   > = {};
 
+  const resolveDevAsset = (item: CatalogAssetRef) => {
+    if (item.publicPath) {
+      const cleanRel = item.publicPath.replace(/^\/+/, '');
+      const abs = path.join(publicDir, cleanRel);
+      if (!fs.existsSync(abs)) return null;
+      const bytes = fs.statSync(abs).size;
+      if (bytes <= 0) return null;
+      return {
+        url: `./${cleanRel}`,
+        absUrl: `/${cleanRel}`,
+        bytes,
+      };
+    }
+    const abs = path.join(imgDir, item.sourceFile);
+    if (!fs.existsSync(abs)) return null;
+    const bytes = fs.statSync(abs).size;
+    if (bytes <= 0) return null;
+    return {
+      url: `./src/assets/images/${item.sourceFile}`,
+      absUrl: `/src/assets/images/${item.sourceFile}`,
+      bytes,
+    };
+  };
+
   for (const [deckType, entry] of Object.entries(catalog)) {
     const meta = DECK_LABELS[deckType] ?? {label: deckType, subtitle: deckType};
     const sharedAssets: Array<{url: string; bytes: number; key?: string}> = [];
@@ -314,34 +349,40 @@ function buildDevOfflineManifest(rootDir: string) {
     const lodAliases: Record<string, string> = {};
 
     for (const item of entry.shared) {
-      const abs = path.join(imgDir, item.sourceFile);
-      const bytes = fs.existsSync(abs) ? fs.statSync(abs).size : item.bytes;
-      sharedAssets.push({
-        url: `./src/assets/images/${item.sourceFile}`,
-        bytes,
-        key: item.sourceFile,
-      });
+      const resolved = resolveDevAsset(item);
+      if (resolved) {
+        sharedAssets.push({
+          url: resolved.url,
+          bytes: resolved.bytes,
+          key: item.sourceFile,
+        });
+      }
     }
 
     for (const item of entry.tableLod) {
       if (!item.lodFile) continue;
       const lodAbs = path.join(publicDir, 'table-lod', item.lodFile);
-      const lodBytes = fs.existsSync(lodAbs) ? fs.statSync(lodAbs).size : item.bytes;
+      if (!fs.existsSync(lodAbs)) continue;
+      const lodBytes = fs.statSync(lodAbs).size;
+      if (lodBytes <= 0) continue;
       const lodUrl = `./table-lod/${item.lodFile}`;
       tableLodAssets.push({url: lodUrl, bytes: lodBytes, key: item.lodFile});
-      const devHeroUrl = `./src/assets/images/${item.sourceFile}`;
-      lodAliases[devHeroUrl] = lodUrl;
-      lodAliases[`/src/assets/images/${item.sourceFile}`] = lodUrl;
+      const resolvedHero = resolveDevAsset(item);
+      if (resolvedHero) {
+        lodAliases[resolvedHero.url] = lodUrl;
+        lodAliases[resolvedHero.absUrl] = lodUrl;
+      }
     }
 
     for (const item of entry.hero) {
-      const abs = path.join(imgDir, item.sourceFile);
-      const bytes = fs.existsSync(abs) ? fs.statSync(abs).size : item.bytes;
-      heroAssets.push({
-        url: `./src/assets/images/${item.sourceFile}`,
-        bytes,
-        key: item.sourceFile,
-      });
+      const resolvedHero = resolveDevAsset(item);
+      if (resolvedHero) {
+        heroAssets.push({
+          url: resolvedHero.url,
+          bytes: resolvedHero.bytes,
+          key: item.sourceFile,
+        });
+      }
     }
 
     decks[deckType] = {

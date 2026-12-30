@@ -6,7 +6,10 @@ export type OfflineParlorStatus =
   | 'not-saved'
   | 'downloading'
   | 'ready'
+  | 'incomplete'
   | 'update-available';
+
+export type OfflineDeckIntegrityStatus = 'complete' | 'incomplete' | 'unavailable';
 
 export interface OfflineAssetEntry {
   url: string;
@@ -53,6 +56,27 @@ export interface OfflineDownloadProgress {
   loadedBytes: number;
   totalBytes: number;
   currentLabel: string;
+}
+
+export interface OfflineDeckIntegrity {
+  deckType: DeckType;
+  tier: OfflineResolutionTier;
+  status: OfflineDeckIntegrityStatus;
+  complete: boolean;
+  requiredAssetCount: number;
+  availableAssetCount: number;
+  missingAssetCount: number;
+  reason?: string;
+}
+
+export interface OfflineDeckCacheVerification {
+  deckType: DeckType;
+  tier: OfflineResolutionTier;
+  verified: boolean;
+  integrity: OfflineDeckIntegrity;
+  cachedAssetCount: number;
+  missingCachedCount: number;
+  reason?: string;
 }
 
 export const OFFLINE_RELEASED_DECKS: readonly DeckType[] = PUBLIC_DECK_DEFINITIONS.map(
@@ -116,12 +140,270 @@ export function normalizeOfflinePreferences(raw: unknown): OfflinePreferences {
   };
 }
 
+function isValidAssetEntry(entry: OfflineAssetEntry | undefined): entry is OfflineAssetEntry {
+  return Boolean(
+    entry &&
+      typeof entry.url === 'string' &&
+      entry.url.trim().length > 0 &&
+      Number.isFinite(entry.bytes) &&
+      entry.bytes > 0
+  );
+}
+
+export function getRequiredDeckAssetEntries(
+  bundle: OfflineDeckBundle | undefined,
+  tier: OfflineResolutionTier
+): OfflineAssetEntry[] {
+  if (!bundle) return [];
+  const tierAssets =
+    tier === 'full-folio' ? bundle.heroAssets : bundle.tableLodAssets;
+  return [...bundle.sharedAssets, ...tierAssets];
+}
+
+export function countDeckTierAssets(
+  bundle: OfflineDeckBundle | undefined,
+  tier: OfflineResolutionTier
+): number {
+  if (!bundle) return 0;
+  return getRequiredDeckAssetEntries(bundle, tier).filter(isValidAssetEntry).length;
+}
+
+/**
+ * Audits whether a deck's offline bundle has every required illustrated face
+ * and card back cleanly declared for the requested resolution tier.
+ *
+ * In `table-ready` tier, every declared `heroAssets` entry MUST resolve via
+ * `lodAliases` to a valid, non-empty `tableLodAssets` entry so no deck can be
+ * silently marked saved while missing table-resolution plates.
+ */
+export function inspectDeckBundleIntegrity(
+  deckType: DeckType,
+  bundle: OfflineDeckBundle | undefined,
+  tier: OfflineResolutionTier
+): OfflineDeckIntegrity {
+  if (!bundle) {
+    return {
+      deckType,
+      tier,
+      status: 'unavailable',
+      complete: false,
+      requiredAssetCount: 0,
+      availableAssetCount: 0,
+      missingAssetCount: 0,
+      reason: 'Missing from offline catalog',
+    };
+  }
+
+  const validShared = bundle.sharedAssets.filter(isValidAssetEntry);
+  const validHero = bundle.heroAssets.filter(isValidAssetEntry);
+  const validLod = bundle.tableLodAssets.filter(isValidAssetEntry);
+  const invalidSharedCount = bundle.sharedAssets.length - validShared.length;
+
+  if (
+    bundle.sharedAssets.length === 0 &&
+    bundle.heroAssets.length === 0 &&
+    bundle.tableLodAssets.length === 0
+  ) {
+    return {
+      deckType,
+      tier,
+      status: 'unavailable',
+      complete: false,
+      requiredAssetCount: 0,
+      availableAssetCount: 0,
+      missingAssetCount: 0,
+      reason: 'No offline artwork assets declared',
+    };
+  }
+
+  if (tier === 'full-folio') {
+    const requiredAssetCount =
+      bundle.sharedAssets.length + bundle.heroAssets.length;
+    const availableAssetCount = validShared.length + validHero.length;
+    const missingAssetCount = Math.max(0, requiredAssetCount - availableAssetCount);
+
+    if (requiredAssetCount === 0 || availableAssetCount === 0) {
+      return {
+        deckType,
+        tier,
+        status: 'unavailable',
+        complete: false,
+        requiredAssetCount,
+        availableAssetCount,
+        missingAssetCount: Math.max(1, missingAssetCount),
+        reason: 'Full-resolution assets unavailable',
+      };
+    }
+
+    if (missingAssetCount > 0) {
+      return {
+        deckType,
+        tier,
+        status: 'incomplete',
+        complete: false,
+        requiredAssetCount,
+        availableAssetCount,
+        missingAssetCount,
+        reason: `Missing ${missingAssetCount} full-resolution asset${missingAssetCount === 1 ? '' : 's'}`,
+      };
+    }
+
+    return {
+      deckType,
+      tier,
+      status: 'complete',
+      complete: true,
+      requiredAssetCount,
+      availableAssetCount,
+      missingAssetCount: 0,
+    };
+  }
+
+  // Table-Ready tier verification:
+  // Every declared hero asset must have a matching valid tableLod entry AND alias.
+  const validLodByUrl = new Map(validLod.map((entry) => [entry.url, entry]));
+  let matchedHeroLodCount = 0;
+  let missingHeroLodCount = 0;
+
+  for (const hero of bundle.heroAssets) {
+    const aliasTarget =
+      bundle.lodAliases[hero.url] ??
+      bundle.lodAliases[hero.url.replace(/^\.\//, '/')];
+    if (aliasTarget && validLodByUrl.has(aliasTarget)) {
+      matchedHeroLodCount += 1;
+    } else {
+      missingHeroLodCount += 1;
+    }
+  }
+
+  const invalidStandaloneLodCount =
+    bundle.heroAssets.length === 0
+      ? bundle.tableLodAssets.length - validLod.length
+      : 0;
+
+  const expectedTierFaces =
+    bundle.heroAssets.length > 0
+      ? bundle.heroAssets.length
+      : bundle.tableLodAssets.length;
+  const readyTierFaces =
+    bundle.heroAssets.length > 0 ? matchedHeroLodCount : validLod.length;
+
+  const requiredAssetCount = bundle.sharedAssets.length + expectedTierFaces;
+  const availableAssetCount = validShared.length + readyTierFaces;
+  const missingAssetCount =
+    invalidSharedCount + missingHeroLodCount + invalidStandaloneLodCount;
+
+  if (requiredAssetCount === 0) {
+    return {
+      deckType,
+      tier,
+      status: 'unavailable',
+      complete: false,
+      requiredAssetCount: 0,
+      availableAssetCount: 0,
+      missingAssetCount: 0,
+      reason: 'Table-resolution assets unavailable',
+    };
+  }
+
+  if (missingAssetCount > 0) {
+    return {
+      deckType,
+      tier,
+      status: availableAssetCount === 0 ? 'unavailable' : 'incomplete',
+      complete: false,
+      requiredAssetCount,
+      availableAssetCount,
+      missingAssetCount,
+      reason: `Missing ${missingAssetCount} table-resolution asset${missingAssetCount === 1 ? '' : 's'}`,
+    };
+  }
+
+  return {
+    deckType,
+    tier,
+    status: 'complete',
+    complete: true,
+    requiredAssetCount,
+    availableAssetCount,
+    missingAssetCount: 0,
+  };
+}
+
+/**
+ * Verifies BOTH manifest bundle integrity and that every required asset for
+ * the deck resolves to a valid, non-empty cached payload (`bytes > 0`).
+ */
+export function verifyCachedDeckBundle(params: {
+  deckType: DeckType;
+  bundle: OfflineDeckBundle | undefined;
+  tier: OfflineResolutionTier;
+  cachedAssetSizesByUrl: Record<string, number>;
+}): OfflineDeckCacheVerification {
+  const { deckType, bundle, tier, cachedAssetSizesByUrl } = params;
+  const integrity = inspectDeckBundleIntegrity(deckType, bundle, tier);
+
+  if (!integrity.complete || !bundle) {
+    return {
+      deckType,
+      tier,
+      verified: false,
+      integrity,
+      cachedAssetCount: 0,
+      missingCachedCount: Math.max(
+        integrity.missingAssetCount,
+        integrity.requiredAssetCount
+      ),
+      reason: integrity.reason ?? 'Deck offline catalog is incomplete',
+    };
+  }
+
+  const requiredEntries = getRequiredDeckAssetEntries(bundle, tier);
+  let cachedAssetCount = 0;
+  let missingCachedCount = 0;
+
+  for (const entry of requiredEntries) {
+    const cachedSize = cachedAssetSizesByUrl[entry.url];
+    if (Number.isFinite(cachedSize) && cachedSize > 0) {
+      cachedAssetCount += 1;
+    } else {
+      missingCachedCount += 1;
+    }
+  }
+
+  if (requiredEntries.length === 0 || missingCachedCount > 0) {
+    return {
+      deckType,
+      tier,
+      verified: false,
+      integrity,
+      cachedAssetCount,
+      missingCachedCount: Math.max(1, missingCachedCount),
+      reason:
+        missingCachedCount > 0
+          ? `${missingCachedCount} of ${requiredEntries.length} cached assets missing or empty`
+          : 'No cached assets found for deck',
+    };
+  }
+
+  return {
+    deckType,
+    tier,
+    verified: true,
+    integrity,
+    cachedAssetCount,
+    missingCachedCount: 0,
+  };
+}
+
 export interface OfflineDownloadPlan {
   files: OfflineAssetEntry[];
   coreBytes: number;
   deckBytes: number;
   totalBytes: number;
   lodAliases: Record<string, string>;
+  eligibleDecks: DeckType[];
+  incompleteDecks: OfflineDeckIntegrity[];
 }
 
 export function buildOfflineDownloadPlan(
@@ -136,6 +418,8 @@ export function buildOfflineDownloadPlan(
       deckBytes: 0,
       totalBytes: 0,
       lodAliases: {},
+      eligibleDecks: [],
+      incompleteDecks: [],
     };
   }
 
@@ -144,6 +428,8 @@ export function buildOfflineDownloadPlan(
   let coreBytes = 0;
   let deckBytes = 0;
   const lodAliases: Record<string, string> = {};
+  const eligibleDecks: DeckType[] = [];
+  const incompleteDecks: OfflineDeckIntegrity[] = [];
 
   const pushUnique = (entry: OfflineAssetEntry, isCore: boolean) => {
     if (!entry.url || seenUrls.has(entry.url)) return;
@@ -162,7 +448,13 @@ export function buildOfflineDownloadPlan(
 
   for (const deckType of selectedDecks) {
     const bundle = manifest.decks[deckType];
-    if (!bundle) continue;
+    const integrity = inspectDeckBundleIntegrity(deckType, bundle, tier);
+    if (!bundle || !integrity.complete) {
+      incompleteDecks.push(integrity);
+      continue;
+    }
+
+    eligibleDecks.push(deckType);
 
     for (const entry of bundle.sharedAssets) {
       pushUnique(entry, false);
@@ -188,6 +480,8 @@ export function buildOfflineDownloadPlan(
     deckBytes,
     totalBytes: coreBytes + deckBytes,
     lodAliases,
+    eligibleDecks,
+    incompleteDecks,
   };
 }
 
@@ -231,12 +525,33 @@ export function computeOfflineStatus(params: {
   prefs: OfflinePreferences;
   latestVersion: string | null;
   isDownloading: boolean;
+  incompleteDecks?: readonly OfflineDeckIntegrity[];
+  verifiedSavedDecks?: readonly DeckType[];
 }): OfflineParlorStatus {
-  const { prefs, latestVersion, isDownloading } = params;
+  const {
+    prefs,
+    latestVersion,
+    isDownloading,
+    incompleteDecks,
+    verifiedSavedDecks,
+  } = params;
   if (isDownloading) return 'downloading';
   if (!prefs.optedIn || !prefs.savedVersion) return 'not-saved';
   if (hasManifestUpdate({ prefs, latestVersion })) {
     return 'update-available';
+  }
+  if (incompleteDecks && incompleteDecks.length > 0) {
+    return 'incomplete';
+  }
+  const effectiveSaved = verifiedSavedDecks ?? prefs.savedDecks;
+  if (prefs.selectedDecks.length > 0 && effectiveSaved.length === 0) {
+    return 'incomplete';
+  }
+  if (
+    verifiedSavedDecks &&
+    prefs.savedDecks.some((deck) => !verifiedSavedDecks.includes(deck))
+  ) {
+    return 'incomplete';
   }
   return 'ready';
 }
@@ -249,10 +564,12 @@ export function hasPendingScopeChanges(prefs: OfflinePreferences): boolean {
 
 export function isDeckReadyOffline(
   prefs: OfflinePreferences,
-  deckType: DeckType
+  deckType: DeckType,
+  verifiedSavedDecks?: readonly DeckType[]
 ): boolean {
   if (!prefs.optedIn || !prefs.savedVersion) return false;
-  return prefs.savedDecks.includes(deckType);
+  const effectiveSaved = verifiedSavedDecks ?? prefs.savedDecks;
+  return effectiveSaved.includes(deckType);
 }
 
 export function areAllReleasedDecksSelected(
@@ -260,6 +577,54 @@ export function areAllReleasedDecksSelected(
 ): boolean {
   const selected = new Set(selectedDecks);
   return OFFLINE_RELEASED_DECKS.every((deck) => selected.has(deck));
+}
+
+export function shouldBackgroundCheckOfflineManifest(
+  prefs: OfflinePreferences
+): boolean {
+  return Boolean(
+    prefs.optedIn && prefs.savedVersion && prefs.savedDecks.length > 0
+  );
+}
+
+export type DeckPlateFetchAction =
+  | 'serve-direct-cache'
+  | 'fetch-network-first-then-lod-fallback'
+  | 'fetch-network-only'
+  | 'serve-lod-offline-fallback'
+  | 'offline-503';
+
+/**
+ * Pure mirror of the Service Worker deck-plate fetch policy (`public/sw.js`):
+ * - Explicit `/table-lod/` requests serve cached table-res directly or fetch network when online.
+ * - Full-resolution requests serve exact cached full-res only when cached, NEVER substituting
+ *   a table-resolution derivative while online (network-first online, LOD fallback only when
+ *   genuinely offline or when the network fetch fails).
+ */
+export function resolveDeckPlateFetchAction(params: {
+  pathname: string;
+  isOffline: boolean;
+  hasDirectCacheMatch: boolean;
+  hasLodAliasMatch: boolean;
+}): DeckPlateFetchAction {
+  const { pathname, isOffline, hasDirectCacheMatch, hasLodAliasMatch } = params;
+  const isExplicitTableLod = pathname.includes('/table-lod/');
+
+  if (hasDirectCacheMatch) {
+    return 'serve-direct-cache';
+  }
+
+  if (isExplicitTableLod) {
+    return isOffline ? 'offline-503' : 'fetch-network-only';
+  }
+
+  if (!isOffline) {
+    return hasLodAliasMatch
+      ? 'fetch-network-first-then-lod-fallback'
+      : 'fetch-network-only';
+  }
+
+  return hasLodAliasMatch ? 'serve-lod-offline-fallback' : 'offline-503';
 }
 
 export function formatStorageBytes(bytes: number): string {
