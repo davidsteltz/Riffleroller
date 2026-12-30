@@ -5,12 +5,14 @@ import {
   getDocs,
   limit,
   onSnapshot,
+  orderBy,
   query,
   runTransaction,
   serverTimestamp,
   setDoc,
   where,
   writeBatch,
+  type WriteBatch,
 } from 'firebase/firestore';
 import { OperationType, db, handleFirestoreError } from '../firebase';
 import {
@@ -34,6 +36,7 @@ import {
   type GolfState,
 } from './golfEngine';
 import {
+  OPEN_LIVE_ROOM_STATUSES,
   generateRoomCode,
   isValidRoomCodeFormat,
   normalizeRoomCode,
@@ -42,6 +45,7 @@ import {
 import {
   MAX_LIVE_GOLF_PLAYERS,
   clampGolfStatusNote,
+  computeChangedLiveGolfPrivatePlayers,
   computeGolfMemberUids,
   findGolfUserPlayer,
   reconstructHostGolfState,
@@ -51,6 +55,7 @@ import {
   type LiveGolfActionKind,
   type LiveGolfPlayerMeta,
   type LiveGolfPrivatePlayerDoc,
+  type LiveGolfPrivatePlayerWrite,
   type LiveGolfPrivateShoeDoc,
   type LiveGolfRoomDoc,
 } from './liveGolfModel';
@@ -83,6 +88,48 @@ function makeNextPlayerId(existing: readonly LiveGolfPlayerMeta[]): string {
     if (!used.has(candidate)) return candidate;
   }
   return `p-${Date.now().toString(36)}`;
+}
+
+/**
+ * Host-side cache of each room's last-known `players/{playerId}.ownerUid` values
+ * so mid-match departures (`uid -> null`) still trigger a targeted private-doc sync
+ * without rewriting unchanged player docs on ordinary turns.
+ */
+const syncedGolfPlayerOwners = new Map<string, Map<string, string | null>>();
+
+function getSyncedGolfPlayerOwners(roomCode: string): Map<string, string | null> {
+  let map = syncedGolfPlayerOwners.get(roomCode);
+  if (!map) {
+    map = new Map<string, string | null>();
+    syncedGolfPlayerOwners.set(roomCode, map);
+  }
+  return map;
+}
+
+function seedSyncedGolfPlayerOwners(
+  roomCode: string,
+  players: readonly LiveGolfPlayerMeta[]
+): void {
+  const map = getSyncedGolfPlayerOwners(roomCode);
+  for (const player of players) {
+    if (!map.has(player.id)) {
+      map.set(player.id, player.uid);
+    }
+  }
+}
+
+function recordSyncedGolfPlayerOwners(
+  roomCode: string,
+  players: readonly LiveGolfPlayerMeta[]
+): void {
+  const map = getSyncedGolfPlayerOwners(roomCode);
+  for (const player of players) {
+    map.set(player.id, player.uid);
+  }
+}
+
+function clearSyncedGolfPlayerOwners(roomCode: string): void {
+  syncedGolfPlayerOwners.delete(roomCode);
 }
 
 export async function createLiveGolfRoom(
@@ -194,6 +241,7 @@ export async function createLiveGolfRoom(
     throw err;
   }
 
+  recordSyncedGolfPlayerOwners(chosenCode, players);
   return chosenCode;
 }
 
@@ -217,13 +265,12 @@ export async function fetchOpenGolfRooms(): Promise<LiveGolfRoomDoc[]> {
     const q = query(
       collection(db, 'golfRooms'),
       where('visibility', '==', 'open'),
+      where('status', 'in', [...OPEN_LIVE_ROOM_STATUSES]),
+      orderBy('updatedAt', 'desc'),
       limit(12)
     );
     const snap = await getDocs(q);
-    return snap.docs
-      .map((d) => d.data() as LiveGolfRoomDoc)
-      .filter((r) => r.status !== 'finished')
-      .sort((a, b) => getTimeMillis(b.updatedAt) - getTimeMillis(a.updatedAt));
+    return snap.docs.map((d) => d.data() as LiveGolfRoomDoc);
   } catch (err) {
     if (isPermissionDenied(err)) {
       handleFirestoreError(err, OperationType.LIST, 'golfRooms');
@@ -572,13 +619,14 @@ export async function syncIdentityInLiveGolfRoom(
   });
 }
 
-async function commitHostGolfTransition(
+function appendHostGolfTransitionToBatch(
+  batch: WriteBatch,
   room: LiveGolfRoomDoc,
+  prevState: GolfState | null,
   nextState: GolfState,
   nextStatus: 'lobby' | 'active' | 'finished' = 'active'
-): Promise<void> {
+): LiveGolfPrivatePlayerWrite[] {
   const code = room.roomCode;
-  const batch = writeBatch(db);
   const pub = toLiveGolfPublicState(nextState);
 
   batch.update(doc(db, 'golfRooms', code), {
@@ -597,23 +645,48 @@ async function commitHostGolfTransition(
     updatedAt: serverTimestamp(),
   });
 
-  // Update active player's private drawnCard doc (and clear previous if needed)
-  const activePlayer = nextState.players[nextState.turnIndex];
-  for (const p of room.players) {
-    const shouldHaveDrawn =
-      nextState.drawnSource === 'stock' &&
-      nextState.drawnCard !== null &&
-      activePlayer?.id === p.id;
-    batch.set(doc(db, 'golfRooms', code, 'players', p.id), {
+  // Write only the private player docs whose drawn stock card (or ownerUid) changed.
+  const changedPrivatePlayers = computeChangedLiveGolfPrivatePlayers(
+    room.players,
+    prevState,
+    nextState,
+    syncedGolfPlayerOwners.get(code)
+  );
+  for (const { player, drawnCard } of changedPrivatePlayers) {
+    batch.set(doc(db, 'golfRooms', code, 'players', player.id), {
       roomId: code,
-      playerId: p.id,
-      ownerUid: p.uid,
-      drawnCard: shouldHaveDrawn ? nextState.drawnCard : null,
+      playerId: player.id,
+      ownerUid: player.uid,
+      drawnCard,
       updatedAt: serverTimestamp(),
     });
   }
 
+  return changedPrivatePlayers;
+}
+
+async function commitHostGolfTransition(
+  room: LiveGolfRoomDoc,
+  prevState: GolfState | null,
+  nextState: GolfState,
+  nextStatus: 'lobby' | 'active' | 'finished' = 'active'
+): Promise<void> {
+  const batch = writeBatch(db);
+  const changedPrivatePlayers = appendHostGolfTransitionToBatch(
+    batch,
+    room,
+    prevState,
+    nextState,
+    nextStatus
+  );
+
   await batch.commit();
+  if (changedPrivatePlayers.length > 0) {
+    recordSyncedGolfPlayerOwners(
+      room.roomCode,
+      changedPrivatePlayers.map((entry) => entry.player)
+    );
+  }
 }
 
 export async function startLiveGolfMatch(room: LiveGolfRoomDoc): Promise<void> {
@@ -629,7 +702,7 @@ export async function startLiveGolfMatch(room: LiveGolfRoomDoc): Promise<void> {
       uid: p.uid,
     }))
   );
-  await commitHostGolfTransition(room, initialState, 'active');
+  await commitHostGolfTransition(room, null, initialState, 'active');
 }
 
 export function applyGolfActionToState(
@@ -692,7 +765,7 @@ export async function executeHostGolfAction(
     room.publicState.pendingOnDiscard
   );
   if (nextState === fullState) return;
-  await commitHostGolfTransition(room, nextState, 'active');
+  await commitHostGolfTransition(room, fullState, nextState, 'active');
 }
 
 export async function enqueueLiveGolfAction(
@@ -737,39 +810,24 @@ export async function processLiveGolfActionAsHost(
     processedAt: serverTimestamp(),
   });
 
+  let changedPrivatePlayers: LiveGolfPrivatePlayerWrite[] = [];
   if (nextState !== fullState) {
-    const pub = toLiveGolfPublicState(nextState);
-    batch.update(doc(db, 'golfRooms', code), {
-      status: 'active',
-      version: room.version + 1,
-      publicState: pub,
-      updatedAt: serverTimestamp(),
-    });
-    batch.set(doc(db, 'golfRooms', code, 'private', 'shoe'), {
-      roomId: code,
-      stock: nextState.stock,
-      discard: nextState.discard,
-      fullGrids: toLiveGolfFullGrids(nextState),
-      drawnCard: nextState.drawnCard,
-      updatedAt: serverTimestamp(),
-    });
-    const activePlayer = nextState.players[nextState.turnIndex];
-    for (const p of room.players) {
-      const shouldHaveDrawn =
-        nextState.drawnSource === 'stock' &&
-        nextState.drawnCard !== null &&
-        activePlayer?.id === p.id;
-      batch.set(doc(db, 'golfRooms', code, 'players', p.id), {
-        roomId: code,
-        playerId: p.id,
-        ownerUid: p.uid,
-        drawnCard: shouldHaveDrawn ? nextState.drawnCard : null,
-        updatedAt: serverTimestamp(),
-      });
-    }
+    changedPrivatePlayers = appendHostGolfTransitionToBatch(
+      batch,
+      room,
+      fullState,
+      nextState,
+      'active'
+    );
   }
 
   await batch.commit();
+  if (changedPrivatePlayers.length > 0) {
+    recordSyncedGolfPlayerOwners(
+      code,
+      changedPrivatePlayers.map((entry) => entry.player)
+    );
+  }
 }
 
 export async function stepLiveGolfBotAsHost(
@@ -787,7 +845,7 @@ export async function stepLiveGolfBotAsHost(
     const [slot] = chooseBotOpeningFlips(bot.grid);
     const nextState = flipOpeningGolfCard(fullState, bot.id, slot);
     if (nextState !== fullState) {
-      await commitHostGolfTransition(room, nextState, 'active');
+      await commitHostGolfTransition(room, fullState, nextState, 'active');
       return true;
     }
     return false;
@@ -821,7 +879,7 @@ export async function stepLiveGolfBotAsHost(
   }
 
   if (nextState !== fullState) {
-    await commitHostGolfTransition(room, nextState, 'active');
+    await commitHostGolfTransition(room, fullState, nextState, 'active');
     return true;
   }
   return false;
@@ -877,6 +935,9 @@ export function subscribeLiveGolfRoom(
       }
 
       const isHost = Boolean(uid && room.hostUid === uid);
+      if (isHost) {
+        seedSyncedGolfPlayerOwners(code, room.players);
+      }
       if (isHost !== subscribedAsHost) {
         unsubShoe?.();
         unsubShoe = null;
@@ -911,6 +972,7 @@ export function subscribeLiveGolfRoom(
             () => callbacks.onPendingActions([])
           );
         } else {
+          clearSyncedGolfPlayerOwners(code);
           callbacks.onPrivateShoe(null);
           callbacks.onPendingActions([]);
         }
@@ -926,5 +988,6 @@ export function subscribeLiveGolfRoom(
     unsubPlayer?.();
     unsubShoe?.();
     unsubActions?.();
+    clearSyncedGolfPlayerOwners(code);
   };
 }

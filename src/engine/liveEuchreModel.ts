@@ -20,6 +20,7 @@ export type LiveSeatAccountKind = AccountKind | 'bot';
 export type TableViewPosition = 'bottom' | 'left' | 'top' | 'right';
 export type LiveRoomStatus = 'lobby' | 'active' | 'finished';
 export type LiveRoomVisibility = 'private' | 'open';
+export const OPEN_LIVE_ROOM_STATUSES: readonly LiveRoomStatus[] = ['lobby', 'active'];
 
 export const VIEW_POSITIONS: readonly TableViewPosition[] = ['bottom', 'left', 'top', 'right'];
 

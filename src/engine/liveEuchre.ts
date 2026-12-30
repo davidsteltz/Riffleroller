@@ -5,6 +5,7 @@ import {
   getDocs,
   limit,
   onSnapshot,
+  orderBy,
   query,
   runTransaction,
   serverTimestamp,
@@ -38,6 +39,7 @@ import {
   type HandOutcomeKind,
 } from './euchreEngine';
 import {
+  OPEN_LIVE_ROOM_STATUSES,
   clampStatusNote,
   computeMemberUids,
   findUserSeat,
@@ -63,18 +65,6 @@ function isPermissionDenied(error: unknown): boolean {
     return code === 'permission-denied' || code.includes('permission-denied');
   }
   return false;
-}
-
-function getTimeMillis(value: unknown): number {
-  if (
-    typeof value === 'object' &&
-    value !== null &&
-    'toMillis' in value &&
-    typeof (value as { toMillis?: unknown }).toMillis === 'function'
-  ) {
-    return (value as { toMillis: () => number }).toMillis();
-  }
-  return 0;
 }
 
 function seatName(seats: Record<EuchreSeat, LiveSeatSlot>, seat: EuchreSeat): string {
@@ -277,14 +267,12 @@ export async function fetchOpenEuchreRooms(): Promise<LiveEuchreRoomDoc[]> {
     const q = query(
       collection(db, 'rooms'),
       where('visibility', '==', 'open'),
-      limit(12)
+      where('status', 'in', [...OPEN_LIVE_ROOM_STATUSES]),
+      orderBy('updatedAt', 'desc'),
+      limit(8)
     );
     const snap = await getDocs(q);
-    const rooms = snap.docs
-      .map((d) => d.data() as LiveEuchreRoomDoc)
-      .filter((room) => room.status !== 'finished');
-    rooms.sort((a, b) => getTimeMillis(b.updatedAt) - getTimeMillis(a.updatedAt));
-    return rooms.slice(0, 8);
+    return snap.docs.map((d) => d.data() as LiveEuchreRoomDoc);
   } catch (err) {
     if (isPermissionDenied(err)) {
       handleFirestoreError(err, OperationType.LIST, 'rooms');

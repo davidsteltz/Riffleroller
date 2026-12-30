@@ -5,6 +5,7 @@ import {
   getDocs,
   limit,
   onSnapshot,
+  orderBy,
   query,
   runTransaction,
   serverTimestamp,
@@ -49,7 +50,11 @@ import {
   type LiveTrucoRoomDoc,
   type LiveTrucoSeatDoc,
 } from './liveTrucoModel';
-import type { LiveRoomVisibility, LiveSeatSlot } from './liveEuchreModel';
+import {
+  OPEN_LIVE_ROOM_STATUSES,
+  type LiveRoomVisibility,
+  type LiveSeatSlot,
+} from './liveEuchreModel';
 import { sanitizeDisplayName, type ParlorUserIdentity } from './parlorAuth';
 
 function isPermissionDenied(error: unknown): boolean {
@@ -58,18 +63,6 @@ function isPermissionDenied(error: unknown): boolean {
     return code === 'permission-denied' || code.includes('permission-denied');
   }
   return false;
-}
-
-function getTimeMillis(value: unknown): number {
-  if (
-    typeof value === 'object' &&
-    value !== null &&
-    'toMillis' in value &&
-    typeof (value as { toMillis?: unknown }).toMillis === 'function'
-  ) {
-    return (value as { toMillis: () => number }).toMillis();
-  }
-  return 0;
 }
 
 function resolveRevealedEnvido(
@@ -258,14 +251,12 @@ export async function fetchOpenTrucoRooms(): Promise<LiveTrucoRoomDoc[]> {
     const q = query(
       collection(db, 'trucoRooms'),
       where('visibility', '==', 'open'),
-      limit(12)
+      where('status', 'in', [...OPEN_LIVE_ROOM_STATUSES]),
+      orderBy('updatedAt', 'desc'),
+      limit(8)
     );
     const snap = await getDocs(q);
-    const rooms = snap.docs
-      .map((d) => d.data() as LiveTrucoRoomDoc)
-      .filter((r) => r.status !== 'finished');
-    rooms.sort((a, b) => getTimeMillis(b.updatedAt) - getTimeMillis(a.updatedAt));
-    return rooms.slice(0, 8);
+    return snap.docs.map((d) => d.data() as LiveTrucoRoomDoc);
   } catch (err) {
     if (isPermissionDenied(err)) {
       handleFirestoreError(err, OperationType.LIST, 'trucoRooms');

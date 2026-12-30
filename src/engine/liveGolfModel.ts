@@ -191,6 +191,61 @@ export function toLiveGolfFullGrids(state: GolfState): Record<string, GolfGridSl
   return out;
 }
 
+export interface LiveGolfPrivatePlayerWrite {
+  player: LiveGolfPlayerMeta;
+  drawnCard: PlayingCard | null;
+}
+
+/**
+ * Returns the confidential stock-drawn card that should live in
+ * `golfRooms/{code}/players/{playerId}` for the given GolfState.
+ * Only the active turn player holding a card drawn from stock receives a non-null card.
+ */
+export function getExpectedLiveGolfPrivateDrawnCard(
+  state: GolfState | null,
+  playerId: string
+): PlayingCard | null {
+  if (!state || state.drawnSource !== 'stock' || state.drawnCard === null) {
+    return null;
+  }
+  const activePlayer = state.players[state.turnIndex];
+  return activePlayer?.id === playerId ? state.drawnCard : null;
+}
+
+function arePrivateDrawnCardsEqual(a: PlayingCard | null, b: PlayingCard | null): boolean {
+  if (a === b) return true;
+  if (!a || !b) return false;
+  return a.id === b.id && a.shortRank === b.shortRank && a.suit === b.suit;
+}
+
+/**
+ * Computes the minimal set of `golfRooms/{code}/players/{playerId}` documents
+ * whose confidential `drawnCard` (or `ownerUid`, when tracked) actually changed
+ * between `prevState` and `nextState`.
+ */
+export function computeChangedLiveGolfPrivatePlayers(
+  players: readonly LiveGolfPlayerMeta[],
+  prevState: GolfState | null,
+  nextState: GolfState,
+  syncedOwnerUids?: ReadonlyMap<string, string | null>
+): LiveGolfPrivatePlayerWrite[] {
+  const writes: LiveGolfPrivatePlayerWrite[] = [];
+  for (const player of players) {
+    const prevDrawn = getExpectedLiveGolfPrivateDrawnCard(prevState, player.id);
+    const nextDrawn = getExpectedLiveGolfPrivateDrawnCard(nextState, player.id);
+    const drawnChanged = !arePrivateDrawnCardsEqual(prevDrawn, nextDrawn);
+    const ownerChanged =
+      syncedOwnerUids !== undefined &&
+      syncedOwnerUids.has(player.id) &&
+      syncedOwnerUids.get(player.id) !== player.uid;
+
+    if (drawnChanged || ownerChanged) {
+      writes.push({ player, drawnCard: nextDrawn });
+    }
+  }
+  return writes;
+}
+
 /**
  * Reconstructs the complete authoritative GolfState on the Host client using private/shoe.
  */
