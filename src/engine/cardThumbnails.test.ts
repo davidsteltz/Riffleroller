@@ -37,17 +37,24 @@ test('getCardThumbnailUrl resolves src/assets/images paths to parallel thumbs We
   );
 });
 
-test('getCardThumbnailUrl resolves production hashed asset URLs to parallel thumbs WebP path', () => {
+test('getCardThumbnailUrl resolves production hashed asset URLs to canonical assets/thumbs WebP path', () => {
   const prodHashed = '/assets/tarot_card_back_1797436999247-B2q1Za89.webp';
   assert.equal(
     getCardThumbnailUrl(prodHashed),
-    '/src/assets/images/thumbs/tarot_card_back_1797436999247.webp',
+    '/assets/thumbs/tarot_card_back_1797436999247.webp',
   );
 
   const relProdHashed = './assets/court_jack_art_1797874136272-d45e6f7a.jpg';
   assert.equal(
     getCardThumbnailUrl(relProdHashed),
-    '/src/assets/images/thumbs/court_jack_art_1797874136272.webp',
+    './assets/thumbs/court_jack_art_1797874136272.webp',
+  );
+
+  // Vite 8-char content hashes can contain hyphens (e.g. B-UMnGrQ, DD8DD-eq)
+  const hyphenatedHash = './assets/ace_swords_gale_1798199574720-B-UMnGrQ.jpg';
+  assert.equal(
+    getCardThumbnailUrl(hyphenatedHash),
+    './assets/thumbs/ace_swords_gale_1798199574720.webp',
   );
 });
 
@@ -59,6 +66,14 @@ test('getCardThumbnailUrl preserves SVGs and already-resolved thumbnails unchang
   assert.equal(
     getCardThumbnailUrl('/assets/aistudio/thumbs/00_The_Fool_d73d65a2.webp'),
     '/assets/aistudio/thumbs/00_The_Fool_d73d65a2.webp',
+  );
+  assert.equal(
+    getCardThumbnailUrl('./assets/thumbs/court_jack_art_1797874136272.webp'),
+    './assets/thumbs/court_jack_art_1797874136272.webp',
+  );
+  assert.equal(
+    getCardThumbnailUrl('./assets/thumb_standard-Ab12Cd34.webp'),
+    './assets/thumb_standard-Ab12Cd34.webp',
   );
   assert.equal(
     getCardThumbnailUrl('/table-lod/river_rat_jack_diamonds_1798381654746.webp'),

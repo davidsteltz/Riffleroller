@@ -39,20 +39,21 @@ export function getCardThumbnailUrl(url: string | null | undefined): string {
   if (
     clean.includes('/thumbs/') ||
     clean.includes('/table-lod/') ||
-    clean.endsWith('.svg')
+    clean.endsWith('.svg') ||
+    /(?:^|\/)thumb_[^/]+$/i.test(clean)
   ) {
     return clean;
   }
 
   // 1. AI Studio plates in public/assets/aistudio/...
   // e.g. /assets/aistudio/00_The_Fool_d73d65a2.png -> /assets/aistudio/thumbs/00_The_Fool_d73d65a2.webp
-  const aistudioMatch = clean.match(/^(.*\/assets\/aistudio\/)([^/]+)\.[^.]+$/);
+  const aistudioMatch = clean.match(/^(.*\/assets\/aistudio\/|\.?\/?assets\/aistudio\/)([^/]+)\.[^.]+$/);
   if (aistudioMatch) {
     const [, basePath, filename] = aistudioMatch;
     return `${basePath}thumbs/${filename}.webp`;
   }
 
-  // 2. Local source images in src/assets/images/...
+  // 2. Local dev-server source images in src/assets/images/...
   // e.g. /src/assets/images/thoth_major_01_magus_v2_1798200492847.jpg -> /src/assets/images/thumbs/thoth_major_01_magus_v2_1798200492847.webp
   // or relative: src/assets/images/foo.jpg -> src/assets/images/thumbs/foo.webp
   const srcImagesMatch = clean.match(/^((?:.*\/)?src\/assets\/images\/)([^/]+)\.[^.]+$/);
@@ -61,13 +62,23 @@ export function getCardThumbnailUrl(url: string | null | undefined): string {
     return `${basePath}thumbs/${filename}.webp`;
   }
 
-  // 3. Production Vite hashed assets:
-  // e.g. /assets/tarot_card_back_1797436999247-B2q1Za89.webp -> /src/assets/images/thumbs/tarot_card_back_1797436999247.webp
-  // or ./assets/foo-xyz123.jpg
-  const prodHashedMatch = clean.match(/^(?:\.?\/)?assets\/([a-zA-Z0-9_]+?)(?:-[a-zA-Z0-9_-]{6,})?\.(?:webp|png|jpe?g)$/i);
+  // 3. Production Vite hashed assets in dist/assets/...
+  // e.g. ./assets/tarot_card_back_1797436999247-B2q1Za89.webp -> ./assets/thumbs/tarot_card_back_1797436999247.webp
+  // e.g. /assets/ace_swords_gale_1798199574720-B-UMnGrQ.jpg -> /assets/thumbs/ace_swords_gale_1798199574720.webp
+  const prodHashedMatch = clean.match(
+    /^((?:.*\/)?(?:\.?\/)?assets\/)([^/]+)-[A-Za-z0-9_-]{8}\.(?:webp|png|jpe?g|avif)$/i
+  );
   if (prodHashedMatch) {
-    const stem = prodHashedMatch[1];
-    return `/src/assets/images/thumbs/${stem}.webp`;
+    const [, basePath, stem] = prodHashedMatch;
+    return `${basePath}thumbs/${stem}.webp`;
+  }
+
+  const prodUnhashedMatch = clean.match(
+    /^((?:.*\/)?(?:\.?\/)?assets\/)([^/]+)\.(?:webp|png|jpe?g|avif)$/i
+  );
+  if (prodUnhashedMatch) {
+    const [, basePath, stem] = prodUnhashedMatch;
+    return `${basePath}thumbs/${stem}.webp`;
   }
 
   return clean;

@@ -77,10 +77,18 @@ function computeManifestVersion(payload: unknown): string {
   return `rr-${hash}`;
 }
 
+function extractBundledRasterStem(filename: string): string | null {
+  if (!/\.(?:webp|png|jpe?g|avif)$/i.test(filename)) return null;
+  const hashed = filename.match(/^(.+)-[A-Za-z0-9_-]{8}\.(?:webp|png|jpe?g|avif)$/i);
+  if (hashed) return hashed[1];
+  return stripExt(filename);
+}
+
 function buildProductionOfflineManifest(rootDir: string, distDir: string) {
   const catalog = readOfflineCatalog(rootDir);
   const allDistFiles = walkFiles(distDir);
   const assetFiles = walkFiles(path.join(distDir, 'assets'));
+  const topLevelAssetFiles = assetFiles.filter((f) => !f.rel.includes('/'));
 
   const findBuiltAsset = (item: CatalogAssetRef) => {
     if (item.publicPath) {
@@ -96,9 +104,15 @@ function buildProductionOfflineManifest(rootDir: string, distDir: string) {
     }
     const stem = stripExt(item.sourceFile);
     const ext = path.extname(item.sourceFile);
-    const exactMatch = assetFiles.find(
-      (f) => f.rel === item.sourceFile || (f.rel.startsWith(`${stem}-`) && f.rel.endsWith(ext))
-    );
+    const exactMatch =
+      topLevelAssetFiles.find(
+        (f) =>
+          f.rel === item.sourceFile ||
+          (f.rel.startsWith(`${stem}-`) &&
+            f.rel.endsWith(ext) &&
+            f.rel.length === stem.length + 1 + 8 + ext.length)
+      ) ??
+      topLevelAssetFiles.find((f) => f.rel.startsWith(`${stem}-`) && f.rel.endsWith(ext));
     return exactMatch && exactMatch.bytes > 0
       ? {url: `./assets/${exactMatch.rel}`, bytes: exactMatch.bytes}
       : null;
@@ -132,7 +146,7 @@ function buildProductionOfflineManifest(rootDir: string, distDir: string) {
     }
   }
 
-  for (const asset of assetFiles) {
+  for (const asset of topLevelAssetFiles) {
     const rel = asset.rel;
     const isCodeOrFont = /\.(js|css|woff2)$/i.test(rel);
     const isCoreGraphic =
@@ -297,6 +311,7 @@ function buildDevOfflineManifest(rootDir: string) {
   const thumbsDir = path.join(imgDir, 'thumbs');
   if (fs.existsSync(thumbsDir)) {
     for (const fname of fs.readdirSync(thumbsDir)) {
+      if (!fname.startsWith('thumb_')) continue;
       const abs = path.join(thumbsDir, fname);
       if (fs.statSync(abs).isFile()) {
         addCore(`./src/assets/images/thumbs/${fname}`, fs.statSync(abs).size, fname);
@@ -435,21 +450,38 @@ export default defineConfig(() => {
     plugins: [
       react(),
       tailwindcss(),
-      // Copies src/assets into dist/ so root-relative URLs like
-      // "/src/assets/images/..." (e.g. generate_image output) still resolve
-      // in production builds. Do not remove.
+      // Emit ONLY the lightweight ~420px WebP Gallery thumbnails that correspond
+      // to Vite-emitted raster plates into dist/assets/thumbs/<stem>.webp.
+      // Full-resolution masters are already emitted once by Vite into dist/assets/
+      // and must never be recursively duplicated into dist/src/assets/.
       {
-        name: 'copy-unbundled-src-assets',
+        name: 'emit-bundled-gallery-thumbnails',
         apply: 'build',
         closeBundle(error?: Error): void {
           if (error) {
             return;
           }
-          const distDir = path.resolve(__dirname, 'dist');
-          const srcAssets = path.resolve(__dirname, 'src/assets');
-          const distAssets = path.resolve(distDir, 'src/assets');
-          if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
-            fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
+          const distAssetsDir = path.resolve(__dirname, 'dist/assets');
+          const srcThumbsDir = path.resolve(__dirname, 'src/assets/images/thumbs');
+          if (!fs.existsSync(distAssetsDir) || !fs.existsSync(srcThumbsDir)) {
+            return;
+          }
+          const distThumbsDir = path.join(distAssetsDir, 'thumbs');
+          const emittedStems = new Set<string>();
+          for (const entry of fs.readdirSync(distAssetsDir, {withFileTypes: true})) {
+            if (!entry.isFile()) continue;
+            const stem = extractBundledRasterStem(entry.name);
+            if (!stem || stem.startsWith('thumb_')) continue;
+            emittedStems.add(stem);
+          }
+          if (emittedStems.size === 0) return;
+          fs.mkdirSync(distThumbsDir, {recursive: true});
+          for (const stem of emittedStems) {
+            const thumbName = `${stem}.webp`;
+            const srcThumb = path.join(srcThumbsDir, thumbName);
+            if (fs.existsSync(srcThumb) && fs.statSync(srcThumb).size > 0) {
+              fs.copyFileSync(srcThumb, path.join(distThumbsDir, thumbName));
+            }
           }
         },
       },

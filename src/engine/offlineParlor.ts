@@ -136,7 +136,8 @@ function isCoreShellResourceUrl(urlString: string, origin: string): boolean {
       return (
         name.startsWith('table_baize_felt') ||
         name.startsWith('rr_') ||
-        name.startsWith('thumb_')
+        name.startsWith('thumb_') ||
+        p.includes('/thumbs/')
       );
     }
     return true;
