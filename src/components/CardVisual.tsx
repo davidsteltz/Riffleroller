@@ -460,6 +460,7 @@ export const CardBackArt: React.FC<CardBackProps> = ({
   const isAudubonBack = effectiveBackId === 'audubon';
   const isAmenhotepBack = effectiveBackId === 'amenhotep';
   const isUrnesBack = effectiveBackId === 'urnes';
+  const isSweetgrassBack = effectiveBackId === 'sweetgrass';
   const isTarot78Back = isTarot78BackLayout(effectiveBackId, deckType);
   const showCenterMonogram =
     !offlineBlocked && !imgError && !shouldSuppressBackMonogram(effectiveBackId, deckType);
@@ -562,7 +563,9 @@ export const CardBackArt: React.FC<CardBackProps> = ({
                 ? 'border-[#F6F0DA]/92'
                 : isBenDayBack
                   ? 'border-[#F2EBD9]/95'
-                  : 'border-[#EDE4CF]/88'
+                  : isSweetgrassBack
+                    ? 'border-[#F5DDBC]/94'
+                    : 'border-[#EDE4CF]/88'
           : isEdoBack
           ? 'border-[#1E1A15]/95'
           : isEncoreBack
@@ -2523,6 +2526,27 @@ const DECK_JOKER_PLATES: Record<DeckType, Record<'grand' | 'harlequin', JokerPla
       imgClass:
         'h-full w-full object-cover scale-[1.07] [clip-path:inset(1.8%_2%_1.8%_2%_round_3px)] select-none pointer-events-none',
       deckSubtitle: 'THE IRON RIVETER · PLACEHOLDER',
+    },
+  },
+  sweetgrass: {
+    grand: {
+      src: jokerGrandArt,
+      ink: '#485A42',
+      borderColor: 'rgba(122,99,52,0.54)',
+      flourishStroke: '#485A42',
+      bgColor: '#F5EFE0',
+      imgClass: 'h-full w-full object-contain scale-[1.02] mix-blend-multiply select-none pointer-events-none',
+      deckSubtitle: 'THE BASKET MAKER · PLACEHOLDER',
+    },
+    harlequin: {
+      src: jokerHarlequinArt,
+      ink: '#2A3626',
+      borderColor: 'rgba(72,90,66,0.58)',
+      flourishStroke: '#CBB682',
+      bgColor: '#23301F',
+      imgClass:
+        'h-full w-full object-cover scale-[1.07] [clip-path:inset(1.8%_2%_1.8%_2%_round_3px)] select-none pointer-events-none',
+      deckSubtitle: 'THE THREE-SISTERS KEEPER · PLACEHOLDER',
     },
   },
   euchre: {

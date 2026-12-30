@@ -260,6 +260,7 @@ export const DECK_DEFAULT_THEMES: Record<DeckType, TableThemeId> = {
   audubon: GLOBAL_DEFAULT_TABLE_THEME,
   amenhotep: GLOBAL_DEFAULT_TABLE_THEME,
   urnes: GLOBAL_DEFAULT_TABLE_THEME,
+  sweetgrass: GLOBAL_DEFAULT_TABLE_THEME,
   spanish: 'leather',
   tarot: 'midnight',
   thoth: 'smoked',

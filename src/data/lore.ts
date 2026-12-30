@@ -206,6 +206,16 @@ export const DECK_LORE_META: Record<
       Diamonds: 'Interlaced Knotwork Ring',
     },
   },
+  sweetgrass: {
+    cycleTitle: 'Sweetgrass · Braid & Basket',
+    suitSubtitles: {
+      'Major Arcana': 'Birchbark, Quillwork & Starlight',
+      Wands: 'Three Sisters & Goldenrod',
+      Cups: 'White Trillium & Wild Strawberry',
+      Swords: 'Sweetgrass Braid & Cedar',
+      Pentacles: 'Woven Basket & Autumn Leaf',
+    },
+  },
   euchre: {
     cycleTitle: 'The Stolen Hour',
     suitSubtitles: {
@@ -295,6 +305,8 @@ export const BACK_LORE: Record<DeckType, string> = {
     'Turn the temple-inlay plate halfway round: twin bound blue-lotus bouquets, sun-burst corners, and winged lapis scarabs set in antique gold revolve smoothly around a cloisonné turquoise rosette framed in ebony and carnelian.',
   urnes:
     'Turn the stave-carved plate halfway round: pale bone stags leap above looping serpents and perched ravens across smoked timber while riveted iron borders answer one another around an interlaced knotwork ring.',
+  sweetgrass:
+    'Turn the birchbark plate halfway round: braided sweetgrass ribbons, Three Sisters corn tassels, climbing bean vines, yellow squash blossoms, white trillium, wild strawberries, purple aster, goldenrod, fiddlehead ferns, and russet maple leaves mirror calmly around a crimson-and-cream quillwork basket rosette.',
   spanish: 'A mason hid a narrow road in the crimson tiles. Walk it barefoot at dusk.',
   tarot: 'The heavens as charted from the bottom of an unmapped well.',
   thoth: 'Two mirrored sun-dials locked along one axis; turn it half a circle and noon answers noon.',

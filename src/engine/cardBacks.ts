@@ -41,7 +41,8 @@ export type CardBackId =
   | 'thoth'
   | 'rose'
   | 'alchemical'
-  | 'ziggurat';
+  | 'ziggurat'
+  | 'sweetgrass';
 
 export type CardBackTier = 'House Edition' | 'Signature Edition' | 'Alternate Plate';
 
@@ -437,6 +438,16 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
     subtitle: '180° symmetrical halftone comic dot columns, ascending heroes & winged gold R hexagram on warm newsprint stock',
     swatchHex: '#B63B6C',
   },
+  sweetgrass: {
+    id: 'sweetgrass',
+    label: 'Braid & Basket',
+    shortName: 'Sweetgrass',
+    deckOrigin: 'sweetgrass',
+    originLabel: buildOriginLabel('sweetgrass', 'Signature Edition'),
+    tier: 'Signature Edition',
+    subtitle: '180° symmetrical braided sweetgrass, Three Sisters, white trillium, wild strawberries, fiddleheads & quillwork basket rosette on birchbark parchment',
+    swatchHex: '#5A6D3C',
+  },
 };
 
 export const CARD_BACK_LIST: CardBackConfig[] = [
@@ -483,6 +494,7 @@ export const CARD_BACK_LIST: CardBackConfig[] = [
   CARD_BACKS.grimm,
   CARD_BACKS.masorah,
   CARD_BACKS['ben-day'],
+  CARD_BACKS.sweetgrass,
 ];
 
 export const PREVIEW_EDITION_CARD_BACK_ORDER: ReadonlyArray<CardBackId> = [
@@ -501,6 +513,7 @@ export const PREVIEW_EDITION_CARD_BACK_ORDER: ReadonlyArray<CardBackId> = [
   // Tarot 78
   'grimm',
   'masorah',
+  'sweetgrass',
 ];
 
 export function isPreviewEditionCardBack(cardBack: CardBackId): boolean {
@@ -542,6 +555,7 @@ export const DECK_DEFAULT_CARD_BACKS: Record<DeckType, CardBackId> = {
   audubon: 'audubon',
   amenhotep: 'amenhotep',
   urnes: 'urnes',
+  sweetgrass: 'sweetgrass',
   spanish: 'spanish',
   tarot: 'tarot',
   thoth: 'thoth',

@@ -429,6 +429,7 @@ test('tableThemes exposes 8 dark-to-light textured surfaces, light-surface flags
     audubon: 'emerald',
     amenhotep: 'emerald',
     urnes: 'emerald',
+    sweetgrass: 'emerald',
     spanish: 'leather',
     tarot: 'midnight',
     thoth: 'smoked',
@@ -1151,7 +1152,7 @@ test('Deck persona roster enforces canonical names, ASCII slugs, Hebrew & Arabic
   const { DECK_DEFINITIONS, getDeckBySlug, getDeckDefinition } = await import('./decks');
   const { CARD_BACK_LIST } = await import('./cardBacks');
 
-  assert.equal(DECK_DEFINITIONS.length, 25);
+  assert.equal(DECK_DEFINITIONS.length, 26);
 
   const expectedRoster: Record<string, { label: string; slug: string; originName: string; formatSubtitle: string; editionTier: string }> = {
     standard: { label: 'Lyon', slug: 'lyon', originName: 'French', formatSubtitle: 'Standard 52', editionTier: 'House Edition' },
@@ -1170,6 +1171,7 @@ test('Deck persona roster enforces canonical names, ASCII slugs, Hebrew & Arabic
     audubon: { label: 'Audubon', slug: 'audubon', originName: 'Audubon', formatSubtitle: 'Standard 52', editionTier: 'Signature Edition' },
     amenhotep: { label: 'Amenhotep', slug: 'amenhotep', originName: 'Amenhotep', formatSubtitle: 'Standard 52', editionTier: 'Signature Edition' },
     urnes: { label: 'Urnes', slug: 'urnes', originName: 'Urnes', formatSubtitle: 'Standard 52', editionTier: 'Signature Edition' },
+    sweetgrass: { label: 'Sweetgrass', slug: 'sweetgrass', originName: 'Sweetgrass', formatSubtitle: 'Tarot 78', editionTier: 'Signature Edition' },
     tarija: { label: 'Chapaco', slug: 'chapaco', originName: 'Tarija', formatSubtitle: 'Baraja 48', editionTier: 'Signature Edition' },
     'la-tigra': { label: 'Catracho', slug: 'catracho', originName: 'La Tigra', formatSubtitle: 'Baraja 48', editionTier: 'Signature Edition' },
     mizan: { label: 'Mīzān', slug: 'mizan', originName: 'Abbasid Baghdad', formatSubtitle: 'Baraja 48', editionTier: 'Signature Edition' },
@@ -1181,7 +1183,7 @@ test('Deck persona roster enforces canonical names, ASCII slugs, Hebrew & Arabic
     thoth: { label: 'Ferriss', slug: 'ferriss', originName: 'Meridian', formatSubtitle: 'Tarot 78', editionTier: 'Signature Edition' },
   };
 
-  assert.equal(Object.keys(expectedRoster).length, 25);
+  assert.equal(Object.keys(expectedRoster).length, 26);
 
   const slugs = new Set<string>();
   for (const def of DECK_DEFINITIONS) {
@@ -1197,7 +1199,7 @@ test('Deck persona roster enforces canonical names, ASCII slugs, Hebrew & Arabic
     assert.equal(getDeckBySlug(def.slug)?.id, def.id);
     assert.equal(getDeckBySlug(def.id)?.id, def.id);
   }
-  assert.equal(slugs.size, 25);
+  assert.equal(slugs.size, 26);
 
   // Hebrew typography & discoverability guarantees for דוד (Masorah)
   const masorah = getDeckDefinition('masorah');
@@ -1241,7 +1243,7 @@ test('Tarot 78 decks share aligned world-and-tradition subtitles and grounded pr
   const { CARD_BACK_LIST } = await import('./cardBacks');
   const { DECK_LORE_META } = await import('../data/lore');
 
-  const tarotIds = ['tarot', 'thoth', 'venetia', 'grimm', 'masorah', 'ben-day'] as const;
+  const tarotIds = ['tarot', 'thoth', 'venetia', 'grimm', 'masorah', 'ben-day', 'sweetgrass'] as const;
   const expectedPairs: Record<(typeof tarotIds)[number], { label: string; originName: string; slug: string }> = {
     tarot: { label: 'Virgil', originName: 'Arcadian', slug: 'virgil' },
     thoth: { label: 'Ferriss', originName: 'Meridian', slug: 'ferriss' },
@@ -1249,6 +1251,7 @@ test('Tarot 78 decks share aligned world-and-tradition subtitles and grounded pr
     grimm: { label: 'Grimm', originName: 'Folklore', slug: 'grimm' },
     masorah: { label: 'דוד', originName: 'Masorah', slug: 'david' },
     'ben-day': { label: 'Ben-Day', originName: 'Golden Age', slug: 'ben-day' },
+    sweetgrass: { label: 'Sweetgrass', originName: 'Sweetgrass', slug: 'sweetgrass' },
   };
 
   const forbidden = /\b(esoteric|occult|horoscope|fortune-telling|geometric lithograph|flawless)\b/i;
@@ -1384,6 +1387,47 @@ test('Card back renames and Mīzān (ميزان) Baraja 48 dev-shelf registratio
   assert.equal(DECK_LORE_META.mizan.cycleTitle, 'The architecture of wisdom.');
   assert.match(getBackLore('mizan'), /where chance meets measure/i);
   assert.ok(getCardLore('miz-espadas-1')?.lore.includes('Where chance meets measure'));
+});
+
+test('Sweetgrass joins the dev shelf cleanly as a Tarot 78 edition with Braid & Basket preview back', async () => {
+  const { createDeck, getDeckDefinition, isInDevelopmentDeck, PUBLIC_DECK_DEFINITIONS } = await import('./decks');
+  const {
+    CARD_BACKS,
+    DECK_DEFAULT_CARD_BACKS,
+    isValidCardBackId,
+    PREVIEW_EDITION_CARD_BACK_ORDER,
+    PUBLIC_CARD_BACK_LIST,
+    resolvePublicCardBackId,
+  } = await import('./cardBacks');
+  const { isTarot78Format } = await import('./cardFormat');
+  const { DECK_LORE_META, getBackLore } = await import('../data/lore');
+
+  const def = getDeckDefinition('sweetgrass');
+  assert.equal(def.label, 'Sweetgrass');
+  assert.equal(def.formatSubtitle, 'Tarot 78');
+  assert.equal(def.cardCount, 78);
+  assert.equal(def.editionTier, 'Signature Edition');
+  assert.equal(isInDevelopmentDeck('sweetgrass'), true);
+  assert.equal(isTarot78Format('sweetgrass'), true);
+  assert.equal(PUBLIC_DECK_DEFINITIONS.some((d) => d.id === 'sweetgrass'), false);
+
+  const deck = createDeck('sweetgrass');
+  assert.equal(deck.length, 78);
+  assert.equal(new Set(deck.map((c) => c.id)).size, 78);
+  assert.ok(deck.every((c) => c.deckType === 'sweetgrass' && c.id.startsWith('swg-')));
+  assert.equal(deck.filter((c) => c.isMajorArcana).length, 22);
+  assert.equal(deck.filter((c) => !c.isMajorArcana).length, 56);
+
+  assert.equal(DECK_DEFAULT_CARD_BACKS.sweetgrass, 'sweetgrass');
+  assert.equal(isValidCardBackId('sweetgrass'), true);
+  assert.equal(CARD_BACKS.sweetgrass.label, 'Braid & Basket');
+  assert.equal(CARD_BACKS.sweetgrass.shortName, 'Sweetgrass');
+  assert.equal(PREVIEW_EDITION_CARD_BACK_ORDER.includes('sweetgrass'), true);
+  assert.equal(PUBLIC_CARD_BACK_LIST.some((b) => b.id === 'sweetgrass'), true);
+  assert.equal(resolvePublicCardBackId('sweetgrass'), 'sweetgrass');
+
+  assert.ok(DECK_LORE_META.sweetgrass);
+  assert.ok(getBackLore('sweetgrass').length > 0);
 });
 
 

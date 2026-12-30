@@ -63,6 +63,7 @@ export const AUDUBON_CARD_BACK = '/assets/aistudio/Card_Back_049f5b66.png';
 export const AMENHOTEP_CARD_BACK = '/assets/aistudio/Card_Back_7d9abb05.png';
 export const URNES_CARD_BACK = '/assets/aistudio/Card_Back_ed555527.png';
 export const MIZAN_CARD_BACK = '/assets/aistudio/Card_Back_33b3448b.png';
+export const SWEETGRASS_CARD_BACK = '/assets/aistudio/Card_Back_BASE_LOCKED_c3778d17.png';
 export const SPANISH_CARD_BACK = spanishCardBack;
 export const PASTORAL_CARD_BACK = pastoralCardBack;
 export const ASTRAL_CARD_BACK = astralCardBack;
@@ -421,6 +422,16 @@ export const CARD_BACK_ART_META: Record<CardBackId, CardBackArtMeta> = {
     medallionBacking: '#232F2D',
     medallionSizeClass: 'h-[12%]',
   },
+  sweetgrass: {
+    src: SWEETGRASS_CARD_BACK,
+    bgClass: 'bg-[#F5DDBC]',
+    scaleClass: 'scale-100',
+    thumbScaleClass: 'scale-100',
+    fallbackClass: 'from-[#485A42] to-[#2A3626]',
+    medallionBacking: '#485A42',
+    medallionSurface: 'paper',
+    medallionSizeClass: 'h-[7.8%]',
+  },
 };
 
 const CARD_BACK_THUMB_SRC: Partial<Record<CardBackId, string>> = {
@@ -450,6 +461,7 @@ const CARD_BACK_THUMB_SRC: Partial<Record<CardBackId, string>> = {
   amenhotep: AMENHOTEP_CARD_BACK,
   urnes: URNES_CARD_BACK,
   mizan: MIZAN_CARD_BACK,
+  sweetgrass: SWEETGRASS_CARD_BACK,
 };
 
 export function getCardBackAssetSrc(backId: CardBackId): string {

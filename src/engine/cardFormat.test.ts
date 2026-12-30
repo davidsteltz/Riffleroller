@@ -93,7 +93,7 @@ test('Tarot 78 medallion backs render Layer 4 center monogram while integrated-c
 
   for (const backId of TAROT_78_BACK_IDS) {
     assert.equal(isTarot78BackLayout(backId, backId), true);
-    if (backId === 'ben-day') {
+    if (backId === 'ben-day' || backId === 'sweetgrass') {
       assert.equal(shouldSuppressBackMonogram(backId, backId), true);
     } else {
       assert.equal(
@@ -132,6 +132,7 @@ test('Tarot 78 edge-matched paper ground tokens remove two-tone margin seam', ()
   assert.equal(getTarot78BackGroundColor('grimm', 'grimm'), '#F4ECD6');
   assert.equal(getTarot78BackGroundColor('masorah', 'masorah'), '#F6E8C9');
   assert.equal(getTarot78BackGroundColor('ben-day', 'ben-day'), '#EEDDBF');
+  assert.equal(getTarot78BackGroundColor('sweetgrass', 'sweetgrass'), '#F5DDBC');
 
   // Fallback to deck token cardstockBg when given an unmapped ID
   const fallback = getTarot78BackGroundColor('unmapped-custom-back', 'tarot');

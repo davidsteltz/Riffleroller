@@ -1,6 +1,6 @@
 import type { TableThemeId } from './tableThemes';
 
-export type DeckType = 'standard' | 'adirondack' | 'thousand-islands' | 'tarija' | 'la-tigra' | 'mizan' | 'edo' | 'venetia' | 'providence' | 'cimarron' | 'masorah' | 'observatory-52' | 'grimm' | 'wonderland' | 'encore' | 'wilder' | 'ben-day' | 'quiet-hours' | 'audubon' | 'amenhotep' | 'urnes' | 'spanish' | 'tarot' | 'thoth' | 'euchre';
+export type DeckType = 'standard' | 'adirondack' | 'thousand-islands' | 'tarija' | 'la-tigra' | 'mizan' | 'edo' | 'venetia' | 'providence' | 'cimarron' | 'masorah' | 'observatory-52' | 'grimm' | 'wonderland' | 'encore' | 'wilder' | 'ben-day' | 'quiet-hours' | 'audubon' | 'amenhotep' | 'urnes' | 'sweetgrass' | 'spanish' | 'tarot' | 'thoth' | 'euchre';
 
 export const IN_DEVELOPMENT_DECK_IDS: ReadonlySet<DeckType> = new Set<DeckType>([
   'la-tigra',
@@ -15,6 +15,7 @@ export const IN_DEVELOPMENT_DECK_IDS: ReadonlySet<DeckType> = new Set<DeckType>(
   'audubon',
   'amenhotep',
   'urnes',
+  'sweetgrass',
 ]);
 
 export function isInDevelopmentDeck(deckType: DeckType): boolean {
@@ -244,7 +245,7 @@ export interface DeckDefinition {
   editionTier: DeckEditionTier;
   cardCount: number;
   subtitle: string;
-  backStyle: 'filigree' | 'adirondack' | 'thousand-islands' | 'tarija' | 'la-tigra' | 'mizan' | 'edo' | 'venetia' | 'providence' | 'cimarron' | 'masorah' | 'observatory-52' | 'grimm' | 'wonderland' | 'encore' | 'wilder' | 'ben-day' | 'quiet-hours' | 'audubon' | 'amenhotep' | 'urnes' | 'tarot' | 'thoth' | 'spanish' | 'euchre';
+  backStyle: 'filigree' | 'adirondack' | 'thousand-islands' | 'tarija' | 'la-tigra' | 'mizan' | 'edo' | 'venetia' | 'providence' | 'cimarron' | 'masorah' | 'observatory-52' | 'grimm' | 'wonderland' | 'encore' | 'wilder' | 'ben-day' | 'quiet-hours' | 'audubon' | 'amenhotep' | 'urnes' | 'sweetgrass' | 'tarot' | 'thoth' | 'spanish' | 'euchre';
   supportsReversal: boolean;
   /** Recommended Table Surface ID for this deck; falls back to global parlor default when omitted. */
   defaultSurfaceId?: TableThemeId;
@@ -652,6 +653,21 @@ export const DECK_DEFINITIONS: DeckDefinition[] = [
     backStyle: 'ben-day',
     supportsReversal: false,
     defaultSurfaceId: 'emerald',
+  },
+  {
+    id: 'sweetgrass',
+    slug: 'sweetgrass',
+    label: 'Sweetgrass',
+    originName: 'Sweetgrass',
+    formatSubtitle: 'Tarot 78',
+    contextSubtitle: 'Sweetgrass · Tarot 78',
+    fullLabel: 'Sweetgrass · Tarot 78',
+    ariaLabel: 'Sweetgrass — Tarot 78',
+    editionTier: 'Signature Edition',
+    cardCount: 78,
+    subtitle: '180° symmetrical braided sweetgrass, Three Sisters, white trillium & birchbark basketry',
+    backStyle: 'sweetgrass',
+    supportsReversal: false,
   },
 ];
 
@@ -1257,6 +1273,45 @@ export function createDeck(deckType: DeckType, jokerCount = 0): PlayingCard[] {
         cards.push({
           id: `bnd-${suit.name.toLowerCase()}-${rank.short.toLowerCase()}`,
           deckType: 'ben-day',
+          name: `${rank.label} of ${suit.name}`,
+          shortRank: rank.short,
+          suit: suit.name,
+          suitSymbol: suit.symbol,
+          colorTone: suit.tone,
+          numericValue: rank.value,
+          isMajorArcana: false,
+          reversed: false,
+        });
+      }
+    }
+    return withJokers(cards);
+  }
+
+  if (deckType === 'sweetgrass') {
+    const cards: PlayingCard[] = [];
+    MAJOR_ARCANA.forEach((arc, index) => {
+      cards.push({
+        id: `swg-major-${index}`,
+        deckType: 'sweetgrass',
+        name: arc.name,
+        shortRank: arc.numeral,
+        suit: 'Major Arcana',
+        suitSymbol: '✧',
+        colorTone: 'gold',
+        numericValue: index,
+        isMajorArcana: true,
+        arcanaNumeral: arc.numeral,
+        uprightMeaning: arc.upright,
+        reversedMeaning: arc.reversed,
+        reversed: false,
+      });
+    });
+
+    for (const suit of TAROT_MINOR_SUITS) {
+      for (const rank of TAROT_MINOR_RANKS) {
+        cards.push({
+          id: `swg-${suit.name.toLowerCase()}-${rank.short.toLowerCase()}`,
+          deckType: 'sweetgrass',
           name: `${rank.label} of ${suit.name}`,
           shortRank: rank.short,
           suit: suit.name,

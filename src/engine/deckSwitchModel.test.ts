@@ -37,6 +37,7 @@ test('getDeckFormatCode maps every registered deck to S52, B48, E24, or T78', ()
   assert.equal(getDeckFormatCode('thoth'), 'T78');
   assert.equal(getDeckFormatCode('masorah'), 'T78');
   assert.equal(getDeckFormatCode('ben-day'), 'T78');
+  assert.equal(getDeckFormatCode('sweetgrass'), 'T78');
 });
 
 test('getCompatibleDecksForTable filters strictly by game format and marks playable vs in-dev', () => {

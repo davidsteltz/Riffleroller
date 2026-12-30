@@ -500,6 +500,13 @@ const ALL_BACK_SPECIMENS: Array<{
     subtitle: formatBackSpecimenSubtitle('urnes', '180° symmetrical Norse Urnes-style woodcarving & riveted iron: leaping bone stags, serpents & ravens'),
     note: 'Balanced 180-degree rotationally symmetrical stave-church plate carved in pale ash bone and forged iron over smoked dark timber: leaping stags entwined with slender looping serpents, perched ravens, botanical vine curls, riveted iron strapwork corners, and a central interlaced bone-and-iron knotwork ring.',
   },
+  {
+    deckType: 'sweetgrass',
+    backId: 'sweetgrass',
+    title: 'Braid & Basket',
+    subtitle: formatBackSpecimenSubtitle('sweetgrass', '180° symmetrical braided sweetgrass, Three Sisters, white trillium & birchbark basketry'),
+    note: 'Balanced 180-degree rotationally symmetrical botanical and basketry plate on birchbark parchment framed by a woven geometric band and braided sweetgrass oval: Three Sisters corn tassels, climbing bean vines, and yellow squash blossoms paired with white trillium, wild strawberries, purple aster, goldenrod, fiddlehead ferns, and russet maple leaves around a crimson-and-cream quillwork basket rosette.',
+  },
 ];
 
 const BACK_SPECIMENS = ALL_BACK_SPECIMENS.filter(
@@ -522,6 +529,7 @@ const IN_DEVELOPMENT_TEASER_BACK_ORDER: ReadonlyArray<CardBackId> = [
   // Tarot 78: Signature Editions
   'grimm',
   'masorah',
+  'sweetgrass',
 ];
 
 const IN_DEVELOPMENT_TEASER_BACK_SPECIMENS = IN_DEVELOPMENT_TEASER_BACK_ORDER

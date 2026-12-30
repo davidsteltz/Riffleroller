@@ -99,6 +99,7 @@ export const TAROT_78_DECK_IDS = [
   'grimm',
   'masorah',
   'ben-day',
+  'sweetgrass',
 ] as const;
 
 const TAROT_78_DECK_SET = new Set<string>(TAROT_78_DECK_IDS);
@@ -116,6 +117,7 @@ export const TAROT_78_BACK_IDS = [
   'grimm',
   'masorah',
   'ben-day',
+  'sweetgrass',
 ] as const;
 
 const TAROT_78_BACK_SET = new Set<string>(TAROT_78_BACK_IDS);
@@ -237,6 +239,7 @@ export const BACK_IDS_WITH_INTEGRATED_CENTER_SEAL = new Set<string>([
   'urnes',
   'edo',
   'providence',
+  'sweetgrass',
 ]);
 
 export function isTarot78BackLayout(
@@ -299,6 +302,7 @@ export const TAROT_78_BACK_GROUND_COLORS: Record<string, string> = {
   grimm: '#F4ECD6', // Grimm · Folklore Raven & Briar
   masorah: '#F6E8C9', // David · Masorah Carpet & Seal
   'ben-day': '#EEDDBF', // Ben-Day Heroes & Halftone
+  sweetgrass: '#F5DDBC', // Sweetgrass · Braid & Basket
 };
 
 export interface Tarot78BackAccentToken {
@@ -322,6 +326,7 @@ export const TAROT_78_BACK_ACCENTS: Record<string, Tarot78BackAccentToken> = {
   grimm: { stroke: '#8E6A38', opacity: 0.45 },
   masorah: { stroke: '#9C7436', opacity: 0.45 },
   'ben-day': { stroke: '#9A7232', opacity: 0.44 },
+  sweetgrass: { stroke: '#7A6334', opacity: 0.44 },
 };
 
 export function getTarot78BackGroundColor(
@@ -369,6 +374,7 @@ export const TAROT_78_BACK_MATTE_BORDERS: Record<string, string> = {
   grimm: 'rgba(48, 34, 24, 0.44)',
   masorah: 'rgba(62, 34, 24, 0.44)',
   'ben-day': 'rgba(28, 36, 50, 0.44)',
+  sweetgrass: 'rgba(66, 46, 26, 0.46)',
 };
 
 export function getTarot78BackMatteBorderColor(
@@ -408,6 +414,7 @@ export const CARD_BACK_EDGE_GROUNDS: Record<string, string> = {
   encore: '#180929',
   wilder: '#F8F6EA',
   'ben-day': '#EEDDBE',
+  sweetgrass: '#F5DDBC',
   'quiet-hours': '#F6EEDB',
   audubon: '#FAE4C1',
   amenhotep: '#DAC5A7',
