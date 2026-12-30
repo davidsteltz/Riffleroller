@@ -360,7 +360,7 @@ export const BenDayCardPlate: React.FC<BenDayCardPlateProps> = ({
         style={{ height: `${TAROT_78_CARD_FORMAT.bottomBandPct}%` }}
       >
         <div className="flex w-full items-center justify-center gap-2">
-          {/* Authentic 'BD' Navy & Gold Wax Seal */}
+          {/* Blind-debossed comic-crimson halftone sunburst wax seal */}
           <TarotWaxSeal
             deckType="ben-day"
             className="h-[62%] aspect-square max-h-[25px] shrink-0"

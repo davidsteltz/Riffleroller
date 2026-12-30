@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   BACK_IDS_WITH_INTEGRATED_CENTER_SEAL,
   CARD_BACK_EDGE_GROUNDS,
+  DEFAULT_TAROT_SEAL_TOKEN,
   PLATE_CORNER_TRIM_PCT,
   STANDARD_BACK_SAFE_INSET,
   STANDARD_CARD_FORMAT,
@@ -16,6 +17,7 @@ import {
   getCardFormatByMode,
   getDeckFaceGroundColor,
   getTarotSealTokens,
+  getTarotWaxMarkId,
   getTarot78BackGroundColor,
   getTarot78BackAccentToken,
   isTarot78BackLayout,
@@ -60,17 +62,30 @@ test('~80px table scale preserves exact 2.75:4.75 vs Standard proportions', () =
   assert.deepEqual(getCardDimensionsForWidth('french', 80), { width: 80, height: 113 });
 });
 
-test('All six Tarot 78 decks have seal tokens including Masorah oxblood crimson', () => {
+test('Tarot 78 seal tokens use blind-debossed wax palettes, bespoke maker marks, and rosette fallbacks', () => {
   for (const deckId of TAROT_78_DECK_IDS) {
     assert.equal(isTarot78Format(deckId), true);
     const token = getTarotSealTokens(deckId);
-    assert.ok(token.monogram.length >= 1);
-    assert.ok(token.sealColor.startsWith('#'));
-    assert.ok(token.cardstockBg.startsWith('#'));
+    assert.ok(token.markId.length >= 1);
+    assert.match(token.sealColor, /^#[0-9A-F]{6}$/i);
+    assert.match(token.sealCatchlight, /^#[0-9A-F]{6}$/i);
+    assert.match(token.sealRecess, /^#[0-9A-F]{6}$/i);
+    assert.match(token.sealMarkBody, /^#[0-9A-F]{6}$/i);
+    assert.match(token.cardstockBg, /^#[0-9A-F]{6}$/i);
   }
-  const masorah = getTarotSealTokens('masorah');
-  assert.equal(masorah.sealColor.toLowerCase(), '#7a2228');
-  assert.equal(masorah.monogram, 'ד');
+
+  assert.equal(getTarotWaxMarkId('tarot'), 'virgil-star');
+  assert.equal(getTarotWaxMarkId('thoth'), 'ferriss-spire');
+  assert.equal(getTarotWaxMarkId('venetia'), 'bauta-mask');
+  assert.equal(getTarotWaxMarkId('ben-day'), 'benday-sunburst');
+  assert.equal(getTarotWaxMarkId('sweetgrass'), 'sweetgrass-braid');
+
+  // Other / future Tarot decks fall back cleanly to the plain blind-debossed rosette ring
+  assert.equal(getTarotWaxMarkId('grimm'), 'rosette');
+  assert.equal(getTarotWaxMarkId('masorah'), 'rosette');
+  assert.equal(getTarotWaxMarkId('future-tarot-deck'), 'rosette');
+  assert.equal(getTarotSealTokens(undefined), DEFAULT_TAROT_SEAL_TOKEN);
+  assert.equal(getTarotSealTokens('masorah').sealColor.toLowerCase(), '#7a2228');
 });
 
 test('Tarot 78 medallion backs render Layer 4 center monogram while integrated-center backs suppress it', () => {

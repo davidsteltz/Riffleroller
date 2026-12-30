@@ -25,20 +25,33 @@ export interface CardFormatSpec {
   suppressBackMonogram: boolean;
 }
 
+export type TarotWaxMarkId =
+  | 'virgil-star'
+  | 'ferriss-spire'
+  | 'bauta-mask'
+  | 'benday-sunburst'
+  | 'sweetgrass-braid'
+  | 'rosette';
+
 export interface TarotSealToken {
-  monogram: string;
-  /** Wax body tint sampled from each deck's established palette. */
+  /** Bespoke 24x24 blind-debossed maker's mark glyph identifier. */
+  markId: TarotWaxMarkId;
+  /** Wax body tint sampled from each deck's established material palette. */
   sealColor: string;
   /** Outer pressed rim accent. */
   sealRimColor: string;
-  /** Debossed highlight/glyph ink. */
+  /** Faint top-left catchlight edge inside the deck's wax palette. */
+  sealCatchlight: string;
+  /** Slightly deeper bottom-right recess shadow inside the deck's wax palette. */
+  sealRecess: string;
+  /** Tone-on-tone pressed wax glyph fill/stroke inside the cavity. */
+  sealMarkBody: string;
+  /** Subtle warm metallic accent kept for paired card-back frame fallbacks. */
   sealHighlight: string;
   /** Cardstock paper ground across the full Tarot 78 silhouette. */
   cardstockBg: string;
   /** Subtle outer cardstock edge border. */
   cardstockBorder: string;
-  /** Set when monogram uses Hebrew glyphs for balanced baseline/font choice. */
-  isHebrew?: boolean;
 }
 
 export const STANDARD_CARD_FORMAT: CardFormatSpec = {
@@ -107,55 +120,95 @@ export const TAROT_78_BACK_IDS = [
 
 const TAROT_78_BACK_SET = new Set<string>(TAROT_78_BACK_IDS);
 
+export const DEFAULT_TAROT_SEAL_TOKEN: TarotSealToken = {
+  markId: 'rosette',
+  sealColor: '#4C4034',
+  sealRimColor: '#2E251D',
+  sealCatchlight: '#8E7F6F',
+  sealRecess: '#1B1510',
+  sealMarkBody: '#3B3127',
+  sealHighlight: '#D6BC88',
+  cardstockBg: '#F5EFE2',
+  cardstockBorder: '#C6B390',
+};
+
 export const TAROT_SEAL_TOKENS: Record<string, TarotSealToken> = {
   tarot: {
-    monogram: 'V',
-    sealColor: '#2B3E52',
-    sealRimColor: '#1B2836',
+    markId: 'virgil-star',
+    sealColor: '#25374D',
+    sealRimColor: '#152130',
+    sealCatchlight: '#6D86A6',
+    sealRecess: '#0C1420',
+    sealMarkBody: '#1D2C40',
     sealHighlight: '#DFC58A',
     cardstockBg: '#F6EFE0',
     cardstockBorder: '#C9B794',
   },
   thoth: {
-    monogram: 'F',
-    sealColor: '#24334C',
-    sealRimColor: '#162133',
+    markId: 'ferriss-spire',
+    sealColor: '#2E261E',
+    sealRimColor: '#18130E',
+    sealCatchlight: '#7C6851',
+    sealRecess: '#0E0B08',
+    sealMarkBody: '#231D16',
     sealHighlight: '#D9BC7E',
     cardstockBg: '#F5EDE0',
     cardstockBorder: '#C6B089',
   },
   venetia: {
-    monogram: 'B',
-    sealColor: '#1E2D45',
-    sealRimColor: '#131D2E',
+    markId: 'bauta-mask',
+    sealColor: '#5A1E24',
+    sealRimColor: '#360F13',
+    sealCatchlight: '#9E585E',
+    sealRecess: '#1E0609',
+    sealMarkBody: '#48161B',
     sealHighlight: '#D8B772',
     cardstockBg: '#F3EBD6',
     cardstockBorder: '#C7B28B',
   },
+  'ben-day': {
+    markId: 'benday-sunburst',
+    sealColor: '#8C2F23',
+    sealRimColor: '#581A12',
+    sealCatchlight: '#C96F60',
+    sealRecess: '#380D08',
+    sealMarkBody: '#732319',
+    sealHighlight: '#E4C57A',
+    cardstockBg: '#F4EFE4',
+    cardstockBorder: '#C4B59A',
+  },
+  sweetgrass: {
+    markId: 'sweetgrass-braid',
+    sealColor: '#485A42',
+    sealRimColor: '#2A3626',
+    sealCatchlight: '#8B9C82',
+    sealRecess: '#172014',
+    sealMarkBody: '#394934',
+    sealHighlight: '#CBB682',
+    cardstockBg: '#F5EFE0',
+    cardstockBorder: '#C4B998',
+  },
   grimm: {
-    monogram: 'G',
+    markId: 'rosette',
     sealColor: '#3B2822',
     sealRimColor: '#261814',
+    sealCatchlight: '#7D6359',
+    sealRecess: '#160D0A',
+    sealMarkBody: '#2E1E19',
     sealHighlight: '#D8BA82',
     cardstockBg: '#F3EBDA',
     cardstockBorder: '#C2AD88',
   },
   masorah: {
-    monogram: 'ד',
+    markId: 'rosette',
     sealColor: '#7A2228',
     sealRimColor: '#4F1418',
+    sealCatchlight: '#B55E64',
+    sealRecess: '#2B080A',
+    sealMarkBody: '#63191E',
     sealHighlight: '#E6CA8C',
     cardstockBg: '#F4ECE0',
     cardstockBorder: '#C8B492',
-    isHebrew: true,
-  },
-  'ben-day': {
-    monogram: 'BD',
-    sealColor: '#1F3A5C',
-    sealRimColor: '#13243B',
-    sealHighlight: '#E4C57A',
-    cardstockBg: '#F4EFE4',
-    cardstockBorder: '#C4B59A',
   },
 };
 
@@ -221,8 +274,12 @@ export function getCardDimensionsForWidth(
 }
 
 export function getTarotSealTokens(deckType: DeckType | string | null | undefined): TarotSealToken {
-  if (!deckType) return TAROT_SEAL_TOKENS.venetia;
-  return TAROT_SEAL_TOKENS[String(deckType)] ?? TAROT_SEAL_TOKENS.venetia;
+  if (!deckType) return DEFAULT_TAROT_SEAL_TOKEN;
+  return TAROT_SEAL_TOKENS[String(deckType)] ?? DEFAULT_TAROT_SEAL_TOKEN;
+}
+
+export function getTarotWaxMarkId(deckType: DeckType | string | null | undefined): TarotWaxMarkId {
+  return getTarotSealTokens(deckType).markId;
 }
 
 /**
