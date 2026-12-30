@@ -184,13 +184,14 @@ const ScaledEuchreFace: React.FC<{
 const MiniOpponentFan: React.FC<{
   count: number;
   deckType?: EuchreCardEdition;
+  cardBack?: CardBackId;
   orientation?: 'horizontal' | 'vertical';
   dimmed?: boolean;
-}> = ({ count, deckType = 'euchre', orientation = 'horizontal', dimmed = false }) => {
+}> = ({ count, deckType = 'euchre', cardBack, orientation = 'horizontal', dimmed = false }) => {
   if (count <= 0) {
     return (
       <div
-        className="flex h-[54px] items-center justify-center font-mono text-[10px] uppercase tracking-[0.14em] text-[#B9C8C0]/55"
+        className="flex h-[54px] xl:h-[72px] items-center justify-center font-mono text-[10px] uppercase tracking-[0.14em] text-[#B9C8C0]/55"
         aria-hidden="true"
       >
         {dimmed ? 'Sitting out' : 'Empty'}
@@ -201,7 +202,7 @@ const MiniOpponentFan: React.FC<{
   return (
     <div
       className={`relative flex items-center justify-center ${
-        orientation === 'vertical' ? 'h-[42px] sm:h-[58px]' : 'h-[40px] sm:h-[54px]'
+        orientation === 'vertical' ? 'h-[42px] sm:h-[58px] xl:h-[76px]' : 'h-[40px] sm:h-[54px] xl:h-[72px]'
       } ${dimmed ? 'opacity-30' : ''}`}
       aria-hidden="true"
     >
@@ -211,16 +212,103 @@ const MiniOpponentFan: React.FC<{
         return (
           <div
             key={idx}
-            className="h-[38px] w-[27px] sm:h-[50px] sm:w-[35px] shrink-0 transition-transform duration-200"
+            className={`h-[38px] w-[27px] sm:h-[50px] sm:w-[35px] xl:h-[66px] xl:w-[47px] shrink-0 transition-transform duration-200 ${
+              idx === 0 ? 'ml-0' : '-ml-[14px] xl:-ml-[18px]'
+            }`}
             style={{
-              marginLeft: idx === 0 ? 0 : -14,
               transform: `translateY(${Math.abs(offset) * 1.4}px) rotate(${offset * 4.5}deg)`,
             }}
           >
-            <CardBackArt deckType={deckType} className="h-full w-full shadow-[0_6px_12px_rgba(0,0,0,0.45)]" />
+            <CardBackArt
+              deckType={deckType}
+              backId={cardBack}
+              className="h-full w-full shadow-[0_6px_12px_rgba(0,0,0,0.45)]"
+            />
           </div>
         );
       })}
+    </div>
+  );
+};
+
+const EuchreTrickCounter: React.FC<{
+  label: string;
+  tricksWon: number;
+  tone: 'us' | 'them';
+  isLightSurface: boolean;
+  align?: 'left' | 'right';
+}> = ({ label, tricksWon, tone, isLightSurface, align = 'left' }) => {
+  const clamped = Math.max(0, Math.min(5, tricksWon));
+
+  return (
+    <div
+      data-testid={`euchre-tricks-${tone}`}
+      aria-label={`${label}: ${clamped} of 5 tricks won`}
+      className={`hidden sm:flex flex-col gap-1 rounded-lg border px-2.5 py-1.5 backdrop-blur-[2px] ${
+        align === 'right' ? 'items-end text-right' : 'items-start text-left'
+      } ${
+        isLightSurface
+          ? 'border-[#6E4916]/20 bg-[#F7EEDB]/45'
+          : 'border-[#C89B54]/18 bg-[#07110D]/26'
+      }`}
+    >
+      <span
+        className={`max-w-[126px] md:max-w-[168px] truncate font-mono text-[9.5px] uppercase tracking-[0.13em] ${
+          isLightSurface ? 'font-semibold text-[#3A2C1D]' : 'text-[#B9C8C0]/88'
+        }`}
+      >
+        {label}
+      </span>
+      <div className={`flex items-center gap-2 ${align === 'right' ? 'flex-row-reverse' : ''}`}>
+        <div className="flex items-center gap-[3px]" aria-hidden="true">
+          {Array.from({ length: 5 }).map((_, idx) => {
+            const won = idx < clamped;
+            return (
+              <span
+                key={idx}
+                className={`relative block h-[13px] w-[9px] rounded-[2px] border transition-all duration-200 ${
+                  won
+                    ? tone === 'us'
+                      ? isLightSurface
+                        ? 'border-[#734C15] bg-[#B68334] shadow-[0_1px_2px_rgba(32,20,8,0.3)]'
+                        : 'border-[#E6C580]/85 bg-gradient-to-b from-[#D4AB60] to-[#9E7330] shadow-[0_1px_3px_rgba(0,0,0,0.5)]'
+                      : isLightSurface
+                        ? 'border-[#4B453C] bg-[#6E675C] shadow-[0_1px_2px_rgba(32,20,8,0.28)]'
+                        : 'border-[#D8D3C6]/75 bg-gradient-to-b from-[#C7C1B2] to-[#8C877B] shadow-[0_1px_3px_rgba(0,0,0,0.5)]'
+                    : isLightSurface
+                      ? 'border-[#5E3C12]/25 bg-transparent'
+                      : 'border-[#C89B54]/22 bg-black/15'
+                }`}
+              >
+                {won && (
+                  <span
+                    className={`absolute inset-[2px] rounded-[1px] border ${
+                      isLightSurface ? 'border-[#FFF6DF]/45' : 'border-[#FAF4E4]/40'
+                    }`}
+                  />
+                )}
+              </span>
+            );
+          })}
+        </div>
+        <span
+          className={`font-mono text-xs font-semibold tabular-nums leading-none ${
+            clamped > 0
+              ? tone === 'us'
+                ? isLightSurface
+                  ? 'text-[#5E3C12]'
+                  : 'text-[#F4D898]'
+                : isLightSurface
+                  ? 'text-[#2C241B]'
+                  : 'text-[#EFECE4]'
+              : isLightSurface
+                ? 'text-[#5C4936]/75'
+                : 'text-[#B9C8C0]/70'
+          }`}
+        >
+          {clamped}
+        </span>
+      </div>
     </div>
   );
 };
@@ -1791,6 +1879,7 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
         <MiniOpponentFan
           count={getSeatCardCount(seat)}
           deckType={cardEdition}
+          cardBack={activeCardBack}
           orientation={compact ? 'vertical' : 'horizontal'}
           dimmed={isSittingOut}
         />
@@ -2262,14 +2351,32 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
             </div>
           </div>
         ) : (
-        <div className="flex flex-col justify-between gap-2 sm:gap-2.5">
+        <div className="relative flex flex-col justify-between gap-2 sm:gap-2.5 xl:gap-2">
+          {/* Quiet Upper-Corner Trick Counters (sm+) */}
+          <div className="pointer-events-none hidden sm:flex items-start justify-between sm:absolute sm:inset-x-0 sm:top-0 sm:z-10">
+            <EuchreTrickCounter
+              label={myTeamLabel}
+              tricksWon={state.tricksWon[myTeam]}
+              tone="us"
+              isLightSurface={isLightSurface}
+              align="left"
+            />
+            <EuchreTrickCounter
+              label={oppTeamLabel}
+              tricksWon={state.tricksWon[oppTeam]}
+              tone="them"
+              isLightSurface={isLightSurface}
+              align="right"
+            />
+          </div>
+
           {/* Top Partner Seat */}
           <div className="flex justify-center">
             {renderSeatPlate(topSeat, 'top')}
           </div>
 
           {/* Middle Tier: Left Opponent — Center Felt Arena — Right Opponent */}
-          <div className="grid grid-cols-2 items-center gap-2 md:grid-cols-[112px_1fr_112px] lg:grid-cols-[132px_1fr_132px] md:gap-3">
+          <div className="grid grid-cols-2 items-center gap-2 md:grid-cols-[112px_1fr_112px] lg:grid-cols-[132px_1fr_132px] xl:mx-auto xl:w-fit xl:grid-cols-[minmax(172px,auto)_auto_minmax(172px,auto)] md:gap-3 xl:gap-7 2xl:gap-9">
             <div className="order-1 flex justify-center md:order-1">
               {renderSeatPlate(leftSeat, 'left', true)}
             </div>
@@ -2286,10 +2393,10 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
               return (
             <div
               ref={trickArenaRef}
-              className={`relative order-3 col-span-2 flex min-h-[192px] sm:min-h-[224px] lg:min-h-[256px] xl:min-h-[272px] flex-col items-center justify-center rounded-2xl transition-all md:order-2 md:col-span-1 ${
+              className={`relative order-3 col-span-2 flex min-h-[192px] sm:min-h-[224px] lg:min-h-[256px] xl:min-h-[404px] flex-col items-center justify-center rounded-2xl transition-all md:order-2 md:col-span-1 ${
                 showSummaryPlaque
-                  ? 'border-0 px-0 py-1.5'
-                  : 'border px-2.5 py-2.5 sm:px-4 sm:py-3'
+                  ? 'border-0 px-0 py-1.5 xl:w-[490px]'
+                  : 'border px-2.5 py-2.5 sm:px-4 sm:py-3 xl:w-[456px] xl:py-4'
               } ${
                 trickDropHover
                   ? 'ring-2 ring-[#F4D898] shadow-[inset_0_0_34px_rgba(244,216,152,0.2)]'
@@ -2577,7 +2684,7 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
                     {renderTrickSlot(bottomSeat, 'left-1/2 bottom-0 -translate-x-1/2', 'bottom')}
                   </div>
 
-                  {state.phase === 'trick_complete' && state.lastTrickWinner ? (
+                  {state.phase === 'trick_complete' && state.lastTrickWinner && (
                     <button
                       type="button"
                       onClick={handleAdvanceTrickOrHand}
@@ -2593,11 +2700,6 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
                         </>
                       )}
                     </button>
-                  ) : (
-                    <p className="font-mono text-[11px] text-[#B9C8C0] tabular-nums">
-                      Trick {state.completedTricks.length + 1} of 5
-                      {ledSuit ? ` · Led ${ledSuit}` : ''}
-                    </p>
                   )}
                 </div>
               )}
@@ -2631,7 +2733,7 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
           </div>
 
           {/* Bottom (You) Hand & Turn Prompt */}
-          <div ref={handBandRef} className="flex w-full flex-col items-center gap-1.5 pt-1">
+          <div ref={handBandRef} className="flex w-full flex-col items-center gap-1.5 pt-1 xl:gap-0 xl:pt-0">
             <div className="relative z-20 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-0.5 text-center">
               <span
                 className={`font-display text-sm font-semibold text-[#FAF7F0] border-b pb-0.5 ${
@@ -2673,8 +2775,14 @@ export const EuchreTable: React.FC<EuchreTableProps> = ({
               data-testid="euchre-hero-fan"
               className="relative flex w-full items-end justify-center overflow-visible px-2 select-none"
               style={{
-                paddingTop: heroFanLayout.liftClearanceTopPx,
-                paddingBottom: heroFanLayout.arcDropBottomPx + 6,
+                paddingTop:
+                  viewportTier === 'wide'
+                    ? Math.max(36, heroFanLayout.liftClearanceTopPx - 8)
+                    : heroFanLayout.liftClearanceTopPx,
+                paddingBottom:
+                  viewportTier === 'wide'
+                    ? Math.max(12, heroFanLayout.arcDropBottomPx)
+                    : heroFanLayout.arcDropBottomPx + 6,
               }}
               role="group"
               aria-label="Your Euchre hand"

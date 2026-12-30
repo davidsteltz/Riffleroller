@@ -81,6 +81,10 @@ describe('Trick showdown scatter and highlight hierarchy', () => {
     const wide = getEuchreTrickStageLayout('wide', 920);
     assert.ok(wide.cardScale >= 0.66);
     assert.ok(wide.gapX >= 18);
+
+    const compactWide = getEuchreTrickStageLayout('wide', 422);
+    assert.equal(compactWide.cardScale, 0.68);
+    assert.ok(compactWide.stageWidth <= 422);
   });
 
   it('sizes Truco baza stage cleanly for 1v1 and 2v2 across viewports', () => {

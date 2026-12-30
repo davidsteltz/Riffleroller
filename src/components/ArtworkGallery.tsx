@@ -20,7 +20,8 @@ import {
   type DeckType,
   type PlayingCard,
 } from '../engine/decks';
-import { CARD_BACKS, type CardBackId } from '../engine/cardBacks';
+import { CARD_BACKS, DECK_DEFAULT_CARD_BACKS, type CardBackId } from '../engine/cardBacks';
+import { CARD_BACK_ART_META } from './cardBackAssets';
 import { getCardFormat, isTarot78BackId, isTarot78Format } from '../engine/cardFormat';
 import {
   formatGalleryHeroSubtitle,
@@ -38,6 +39,7 @@ import {
   CardFacePlate,
   EuchreSuitGlyph,
   FrenchSuitGlyph,
+  getCardFacePlateFullResUrl,
   LaTigraSuitGlyph,
   SpanishSuitGlyph,
   TarijaSuitGlyph,
@@ -76,7 +78,9 @@ import {
   ImageDecodingContext,
   ImageFetchPriorityContext,
   ImageLoadingContext,
+  ImageQualityContext,
 } from './ImageLoadingContext';
+import { prefetchImageUrl } from '../engine/cardThumbnails';
 import { COLLECTION_STATS } from '../engine/collectionStats';
 import type { ParlorUserIdentity } from '../engine/parlorAuth';
 import { lazyWithRetry } from '../engine/lazyWithRetry';
@@ -1071,55 +1075,83 @@ const ScaledCardPlate: React.FC<{
           ? 'scale-[1.18] sm:scale-[1.56] lg:scale-[1.80]'
           : '';
 
+  const isLightbox = responsiveMode === 'lightbox';
+  const qualityTier = isLightbox ? 'full' : 'thumbnail';
+  const loadingMode = isLightbox ? 'eager' : 'lazy';
+  const fetchPriority = isLightbox ? 'high' : 'auto';
+  const decodingMode = 'async';
+
   return (
-    <div
-      className={`relative shrink-0 ${outerClass}`}
-      style={responsiveMode ? undefined : { width, height }}
-    >
-      <div
-        style={
-          responsiveMode
-            ? { width: baseWidth, height: baseHeight }
-            : {
-                width: baseWidth,
-                height: baseHeight,
-                transform: `scale(${scale})`,
-                transformOrigin: 'top left',
-              }
-        }
-        className={`perspective-1200 origin-top-left ${innerScaleClass}`}
-      >
-        {item.kind === 'back' ? (
-          <CardBackArt
-            deckType={item.deckType}
-            backId={item.backId}
-            ignorePreference
-            className="h-full w-full"
-            alt={`${item.title} card back`}
-          />
-        ) : (
-          <div
-            className={`preserve-3d relative h-full w-full transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none ${
-              flipped ? 'rotate-y-180' : ''
-            }`}
-          >
-            <CardFacePlate
-              card={item.card}
-              faceDown={flipped}
-              className="backface-hidden absolute inset-0 h-full w-full"
-            />
-            <div aria-hidden={!flipped || undefined} className="backface-hidden rotate-y-180 absolute inset-0">
-              <CardBackArt
-                deckType={item.card.deckType}
-                alt={flipped ? 'Face-down card' : ''}
-                className="h-full w-full"
-              />
+    <ImageQualityContext.Provider value={qualityTier}>
+      <ImageLoadingContext.Provider value={loadingMode}>
+        <ImageFetchPriorityContext.Provider value={fetchPriority}>
+          <ImageDecodingContext.Provider value={decodingMode}>
+            <div
+              className={`relative shrink-0 ${outerClass}`}
+              style={responsiveMode ? undefined : { width, height }}
+            >
+              <div
+                style={
+                  responsiveMode
+                    ? { width: baseWidth, height: baseHeight }
+                    : {
+                        width: baseWidth,
+                        height: baseHeight,
+                        transform: `scale(${scale})`,
+                        transformOrigin: 'top left',
+                      }
+                }
+                className={`perspective-1200 origin-top-left ${innerScaleClass}`}
+              >
+                {item.kind === 'back' ? (
+                  <CardBackArt
+                    deckType={item.deckType}
+                    backId={item.backId}
+                    ignorePreference
+                    className="h-full w-full"
+                    alt={`${item.title} card back`}
+                  />
+                ) : (
+                  <div
+                    className={`preserve-3d relative h-full w-full transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none ${
+                      flipped ? 'rotate-y-180' : ''
+                    }`}
+                  >
+                    <CardFacePlate
+                      card={item.card}
+                      faceDown={flipped}
+                      className="backface-hidden absolute inset-0 h-full w-full"
+                    />
+                    <div aria-hidden={!flipped || undefined} className="backface-hidden rotate-y-180 absolute inset-0">
+                      <CardBackArt
+                        deckType={item.card.deckType}
+                        alt={flipped ? 'Face-down card' : ''}
+                        className="h-full w-full"
+                      />
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
-          </div>
-        )}
-      </div>
-    </div>
+          </ImageDecodingContext.Provider>
+        </ImageFetchPriorityContext.Provider>
+      </ImageLoadingContext.Provider>
+    </ImageQualityContext.Provider>
   );
+};
+
+const prefetchExhibitionItemFullRes = (item: ExhibitionItem | undefined | null) => {
+  if (!item) return;
+  if (item.kind === 'back') {
+    const meta = CARD_BACK_ART_META[item.backId];
+    if (meta?.src) prefetchImageUrl(meta.src);
+  } else {
+    const fullRes = getCardFacePlateFullResUrl(item.card);
+    if (fullRes) prefetchImageUrl(fullRes);
+    const defaultBackId = DECK_DEFAULT_CARD_BACKS[item.card.deckType];
+    const backMeta = defaultBackId ? CARD_BACK_ART_META[defaultBackId] : null;
+    if (backMeta?.src) prefetchImageUrl(backMeta.src);
+  }
 };
 
 interface GalleryCardTileProps {
@@ -1151,11 +1183,26 @@ const GalleryCardTile: React.FC<GalleryCardTileProps> = ({
       ? item.deckType
       : null;
 
+  const isTarot78 =
+    item.kind === 'back'
+      ? isTarot78Format(item.deckType) || isTarot78BackId(item.backId)
+      : isTarot78Format(item.card.deckType);
+
+  const handlePrefetch = useCallback(() => {
+    prefetchExhibitionItemFullRes(item);
+  }, [item]);
+
   return (
-    <figure className="group flex flex-col items-center text-center">
+    <figure
+      data-tarot={isTarot78 ? 'true' : undefined}
+      data-compact={compact ? 'true' : undefined}
+      className="rr-gallery-card-cell group flex flex-col items-center text-center"
+    >
       <button
         type="button"
         onClick={() => onInspect(item)}
+        onPointerEnter={handlePrefetch}
+        onFocus={handlePrefetch}
         aria-label={inspectLabel ?? `Inspect ${item.kind === 'back' ? `${item.title} card back` : item.card.name}`}
         className="relative rounded-[14px] p-1 transition-transform duration-200 ease-out hover:-translate-y-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] focus-visible:ring-offset-4 focus-visible:ring-offset-[#0E0C09] motion-reduce:transition-none"
       >
@@ -2965,6 +3012,18 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         i.card.id === activeItem.card.id
     );
   }, [activeItem, sequence]);
+
+  // Smart background prefetching for active inspected item and adjacent sequence neighbors
+  useEffect(() => {
+    if (!activeItem) return;
+    prefetchExhibitionItemFullRes(activeItem);
+    if (activeIndex >= 0 && sequence.length > 0) {
+      const prevIndex = (activeIndex - 1 + sequence.length) % sequence.length;
+      const nextIndex = (activeIndex + 1) % sequence.length;
+      if (sequence[prevIndex]) prefetchExhibitionItemFullRes(sequence[prevIndex]);
+      if (sequence[nextIndex]) prefetchExhibitionItemFullRes(sequence[nextIndex]);
+    }
+  }, [activeItem, activeIndex, sequence]);
 
   const [expandedTieId, setExpandedTieId] = useState<string | null>(null);
   const [dailyModalOpen, setDailyModalOpen] = useState(false);

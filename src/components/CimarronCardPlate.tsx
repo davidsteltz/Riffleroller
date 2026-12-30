@@ -12,6 +12,7 @@ import {
 } from '../engine/cimarronLayout';
 import { useCardLayerVisibility } from './LooffCardPlate';
 import { CardCornerIndex } from './CardCornerIndex';
+import { CardPlateImage } from './CardPlateImage';
 
 export { CIMARRON_RASTER_PLATES, getCimarronRasterPlate, getCimarronSuitInk };
 
@@ -333,7 +334,7 @@ export const CimarronCardPlate: React.FC<CimarronCardPlateProps> = ({
             isJoker ? 'px-[4.5%] py-[6.4%]' : 'p-[2.6%]'
           } transition-opacity duration-150 ${vis[2] ? 'opacity-100' : 'opacity-0'}`}
         >
-          <img
+          <CardPlateImage
             src={plateSrc}
             alt={`Cimarron · Standard 52 — ${card.name}`}
             referrerPolicy="no-referrer"

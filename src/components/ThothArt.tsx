@@ -2,6 +2,7 @@ import React, { useId, useState } from 'react';
 import { useCardFaceHidden } from './ImageLoadingContext';
 import { useOfflineParlor } from '../engine/offlineParlor';
 import { OfflineFallbackPlate } from './OfflineFallbackPlate';
+import { CardPlateImage } from './CardPlateImage';
 import foolPlate from '../assets/images/thoth_major_fool_1798187145676.jpg';
 import magusPlate from '../assets/images/thoth_major_01_magus_v2_1798200492847.jpg';
 import priestessPlate from '../assets/images/thoth_major_02_priestess_1798179437635.jpg';
@@ -229,6 +230,19 @@ export const THOTH_ACE_PLATES: Record<string, { src: string; scaleClass?: string
     alt: 'Meridian Ace of Disks — The Mint of Angles',
   },
 };
+
+export function getThothCardPlateFullRes(card: { isMajorArcana?: boolean; suit: string; numericValue: number }): string | null {
+  if (card.isMajorArcana || card.suit === 'Major Arcana') {
+    return THOTH_MAJOR_PLATES[card.numericValue] ?? null;
+  }
+  if (card.numericValue >= 11) {
+    return THOTH_COURT_PLATES[`${card.suit}-${card.numericValue}`]?.src ?? null;
+  }
+  if (card.numericValue === 1) {
+    return THOTH_ACE_PLATES[card.suit]?.src ?? null;
+  }
+  return null;
+}
 
 /**
  * Hand-engraved 1930s Art-Deco cloisonné-enamel & chased-brass suit glyphs.
@@ -865,7 +879,7 @@ export const ThothIllustration: React.FC<ThothIllustrationProps> = ({
       const needsBleedCrop = RASTER_BLEED_INDICES.has(rankValue);
       return (
         <div className="relative h-full w-full overflow-hidden">
-          <img
+          <CardPlateImage
             src={heroPlate}
             alt={faceHidden ? '' : `Meridian Major Arcana ${rankValue}`}
             aria-hidden={faceHidden || undefined}
@@ -910,7 +924,7 @@ export const ThothIllustration: React.FC<ThothIllustrationProps> = ({
     if (courtPlate) {
       return (
         <div className="relative h-full w-full overflow-hidden">
-          <img
+          <CardPlateImage
             src={courtPlate.src}
             alt={faceHidden ? '' : courtPlate.alt}
             aria-hidden={faceHidden || undefined}
@@ -939,7 +953,7 @@ export const ThothIllustration: React.FC<ThothIllustrationProps> = ({
     if (acePlate) {
       return (
         <div className="relative h-full w-full overflow-hidden">
-          <img
+          <CardPlateImage
             src={acePlate.src}
             alt={faceHidden ? '' : acePlate.alt}
             aria-hidden={faceHidden || undefined}

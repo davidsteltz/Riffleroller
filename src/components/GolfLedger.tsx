@@ -20,6 +20,7 @@ interface GolfLedgerProps {
   onNextHole?: () => void;
   onNewMatch?: () => void;
   onClose?: () => void;
+  className?: string;
 }
 
 export const GolfLedger: React.FC<GolfLedgerProps> = ({
@@ -34,6 +35,7 @@ export const GolfLedger: React.FC<GolfLedgerProps> = ({
   onNextHole,
   onNewMatch,
   onClose,
+  className = '',
 }) => {
   const totalHoles = options.totalHoles;
   const completedHoles = players[0]?.holeScores.length ?? 0;
@@ -57,7 +59,7 @@ export const GolfLedger: React.FC<GolfLedgerProps> = ({
     <aside
       aria-label="9-Card Golf scorecard ledger"
       data-testid="golf-ledger"
-      className="relative flex flex-col overflow-hidden rounded-xl border border-[#C89B54]/65 bg-gradient-to-b from-[#FAF3E4] via-[#F4E9D2] to-[#EBDCBE] text-[#241A10] shadow-[0_16px_38px_rgba(0,0,0,0.56),inset_0_1px_0_rgba(255,252,244,0.85)]"
+      className={`relative flex flex-col overflow-hidden rounded-xl border border-[#C89B54]/65 bg-gradient-to-b from-[#FAF3E4] via-[#F4E9D2] to-[#EBDCBE] text-[#241A10] shadow-[0_16px_38px_rgba(0,0,0,0.56),inset_0_1px_0_rgba(255,252,244,0.85)] ${className}`}
     >
       {/* Subtle antique brass inner double-rule */}
       <div

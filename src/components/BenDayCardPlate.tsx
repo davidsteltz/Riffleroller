@@ -13,6 +13,7 @@ import { TAROT_78_CARD_FORMAT } from '../engine/cardFormat';
 import { useCardLayerVisibility } from './LooffCardPlate';
 import { CardCornerIndex } from './CardCornerIndex';
 import { TarotWaxSeal } from './TarotWaxSeal';
+import { CardPlateImage } from './CardPlateImage';
 
 export { BEN_DAY_RASTER_PLATES, getBenDayRasterPlate, getBenDaySuitInk };
 
@@ -260,7 +261,7 @@ export const BenDayCardPlate: React.FC<BenDayCardPlateProps> = ({
               vis[2] ? 'opacity-100' : 'opacity-0'
             }`}
           >
-            <img
+            <CardPlateImage
               src={plateSrc}
               alt={`Ben-Day · Tarot 78 — ${card.name}`}
               referrerPolicy="no-referrer"

@@ -42,6 +42,7 @@ import bautaKingSwordsArt from '../assets/images/bauta_king_swords_b5611f3c.jpeg
 import bautaKingPentaclesArt from '../assets/images/bauta_king_pentacles_coins_1798468516652.jpg';
 import { useOfflineParlor } from '../engine/offlineParlor';
 import { OfflineFallbackPlate } from './OfflineFallbackPlate';
+import { CardPlateImage } from './CardPlateImage';
 import { BAUTA_PIP_PLATES, type BautaPipSpec } from '../engine/bautaPips';
 import type { PlayingCard } from '../engine/decks';
 import { BautaPipComposition } from './BautaPipPlates';
@@ -1167,7 +1168,7 @@ export const BautaMajorPlate: React.FC<BautaMajorPlateProps> = ({
             showCornerIndices={showLetterpress}
           />
         ) : (
-          <img
+          <CardPlateImage
             src={plateSrc}
             alt={`Bauta Tarot 78 — ${spec.caption}, 15th-century Venetian Renaissance intaglio engraving`}
             referrerPolicy="no-referrer"

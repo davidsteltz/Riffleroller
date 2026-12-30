@@ -86,6 +86,7 @@ import { GolfLedger } from './GolfLedger';
 import { ChampionFireworksBanner } from './ChampionFireworksBanner';
 import { DeckBackHudPill } from './DeckBackSwitcher';
 import type { CardBackId } from '../engine/cardBacks';
+import { getGolfWidescreenLayoutMetrics } from '../engine/golfLayout';
 
 interface GolfTableProps {
   isActive: boolean;
@@ -269,6 +270,11 @@ export const GolfTable: React.FC<GolfTableProps> = ({
   const opponents = useMemo(
     () => gameState.players.filter((p) => p.id !== viewerPlayer?.id),
     [gameState.players, viewerPlayer?.id]
+  );
+
+  const widescreenLayout = useMemo(
+    () => getGolfWidescreenLayoutMetrics(opponents.length),
+    [opponents.length]
   );
 
   const activePlayer = gameState.players[gameState.turnIndex] ?? gameState.players[0];
@@ -1001,7 +1007,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
       <div
         key={opp.id}
         data-golf-opponent={opp.id}
-        className={`flex shrink-0 flex-col gap-1 rounded-xl border px-2 py-1.5 transition-colors ${
+        className={`flex shrink-0 flex-col gap-1 rounded-xl border px-2 py-1.5 transition-colors ${widescreenLayout.opponentTrayClass} ${
           isLightSurface
             ? isOppTurn
               ? 'border-[#6E4916]/65 bg-[#2A1F14]/[0.11] shadow-[0_2px_12px_rgba(36,24,12,0.14)]'
@@ -1012,7 +1018,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
         }`}
       >
         {/* Opponent Header */}
-        <div className="flex items-center justify-between gap-2 text-[11px]">
+        <div className="flex items-center justify-between gap-2 text-[11px] xl:text-xs">
           <div className="flex min-w-0 items-center gap-1.5">
             <span
               className={`h-1.5 w-1.5 shrink-0 rounded-full ${
@@ -1028,12 +1034,18 @@ export const GolfTable: React.FC<GolfTableProps> = ({
             />
             <BidiName
               name={opp.name}
-              className={`max-w-[92px] truncate font-medium ${
+              className={`max-w-[92px] ${
+                widescreenLayout.opponentTier === 'spotlight'
+                  ? 'xl:max-w-[144px]'
+                  : widescreenLayout.opponentTier === 'duo'
+                    ? 'xl:max-w-[116px]'
+                    : ''
+              } truncate font-medium ${
                 isLightSurface ? 'text-[#1E160E]' : 'text-[#FAF7F0]'
               }`}
             />
           </div>
-          <div className="flex shrink-0 items-baseline gap-1.5 font-mono text-[10px] tabular-nums">
+          <div className="flex shrink-0 items-baseline gap-1.5 font-mono text-[10px] xl:text-[11px] tabular-nums">
             <span className={isLightSurface ? 'font-semibold text-[#5E3C12]' : 'text-[#F0D18E]'}>
               {oppEval.visibleScore}
             </span>
@@ -1046,7 +1058,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
         </div>
 
         {/* Mini 3x3 Opponent Grid organized by 3 columns for hairline cancellation glow */}
-        <div className="grid grid-cols-3 gap-[3px]">
+        <div className={`grid grid-cols-3 ${widescreenLayout.opponentGridGapClass}`}>
           {GOLF_COLUMNS.map((colIndices, colIdx) => {
             const cancelled = oppEval.cancelledColumns[colIdx];
             const flashing = flashCols.includes(colIdx);
@@ -1054,7 +1066,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
               <div
                 key={colIdx}
                 data-cancelled={cancelled ? 'true' : 'false'}
-                className={`flex flex-col gap-[3px] rounded-md p-[2px] transition-all duration-300 ${
+                className={`flex flex-col ${widescreenLayout.opponentGridGapClass} rounded-md p-[2px] transition-all duration-300 ${
                   cancelled
                     ? `ring-1 ring-[#E6C57A]/80 bg-[#C89B54]/14 shadow-[0_0_12px_rgba(218,176,94,0.34)] ${
                         flashing ? 'scale-[1.03]' : ''
@@ -1096,7 +1108,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                         });
                       }}
                       style={presentedOppCard ? { WebkitTouchCallout: 'none' } : undefined}
-                      className={`relative h-[clamp(34px,4.8dvh,48px)] aspect-[5/7] w-auto overflow-hidden rounded-[5px] shadow-[0_2px_6px_rgba(0,0,0,0.45)] ${
+                      className={`relative ${widescreenLayout.opponentCardHeightVarClass} h-[var(--golf-opp-h)] w-[calc(var(--golf-opp-h)*5/7)] aspect-[5/7] shrink-0 overflow-hidden ${widescreenLayout.opponentCardRadiusClass} shadow-[0_2px_6px_rgba(0,0,0,0.45)] ${
                         presentedOppCard ? 'cursor-zoom-in select-none' : ''
                       }`}
                     >
@@ -1104,10 +1116,10 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                         <CardFacePlate
                           card={presentedOppCard}
                           jumboIndex
-                          className="h-full w-full !rounded-[5px]"
+                          className="h-full w-full !rounded-[inherit]"
                         />
                       ) : (
-                        <CardBackArt deckType={cardEdition} backId={activeCardBack} alt="Face-down card" className="h-full w-full !rounded-[5px]" />
+                        <CardBackArt deckType={cardEdition} backId={activeCardBack} alt="Face-down card" className="h-full w-full !rounded-[inherit]" />
                       )}
                     </div>
                   );
@@ -1617,7 +1629,11 @@ export const GolfTable: React.FC<GolfTableProps> = ({
 
           {/* Opponents Rail — Desktop/Tablet Full Mini Grids; Mobile Compact Collapsible Strip */}
           {opponents.length > 0 && (
-            <section aria-label="Opponents" className="w-full">
+            <section
+              aria-label="Opponents"
+              data-opponent-tier={widescreenLayout.opponentTier}
+              className="w-full"
+            >
               {/* Mobile Compact Summary Strip (< sm) */}
               <div className="sm:hidden">
                 <div className="flex items-center justify-between gap-2 rounded-lg border border-[#C89B54]/22 bg-black/28 px-2.5 py-1.5">
@@ -1669,28 +1685,29 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                 )}
               </div>
 
-              {/* Desktop / Tablet Opponents Rail (>= sm) */}
-              <div className="hidden sm:flex items-stretch justify-center gap-3 overflow-x-auto pb-1 scrollbar-quiet">
+              {/* Desktop / Tablet Opponents Rail (>= sm; adaptive headcount sizing at >= xl) */}
+              <div
+                className={`hidden sm:flex items-stretch justify-center gap-3 overflow-x-auto pb-1 scrollbar-quiet ${widescreenLayout.opponentRailLayoutClass}`}
+              >
                 {opponents.map(renderOpponentCard)}
               </div>
             </section>
           )}
 
-          {/* Core Felt Workspace: Center Play Area + Optional Desktop Scorecard */}
+          {/* Core Felt Workspace: Three-Wing Widescreen Parlor (Left Stock/Discard · Center 3x3 Grid · Right Docked Ledger) */}
           <div
-            className={`grid grid-cols-1 gap-4 items-start ${
-              ledgerOpen ? 'xl:grid-cols-[minmax(0,1fr)_390px]' : ''
-            }`}
+            data-testid="golf-workspace"
+            className="grid grid-cols-1 gap-4 items-start xl:grid-cols-[minmax(300px,1fr)_auto_minmax(300px,1fr)] xl:items-center xl:gap-6 2xl:gap-8"
           >
-            {/* Active Stage: Stock/Discard/Held Column + Viewer's Large 3x3 Grid */}
-            <div className="flex flex-col items-center justify-center gap-3 md:flex-row md:items-center md:gap-5 lg:gap-7">
-              {/* Fixed-Geometry Stock / Held / Discard Station */}
+            {/* Active Stage: Below xl keeps Stock/Discard + Grid together; at xl `contents` promotes each wing into its dedicated column */}
+            <div className="flex flex-col items-center justify-center gap-3 md:flex-row md:items-center md:gap-5 lg:gap-7 xl:contents">
+              {/* Left Wing: Fixed-Geometry Stock / Held / Discard Station */}
               <div
                 aria-label="Stock and Discard piles"
-                className="flex flex-row md:flex-col items-center justify-center gap-2 sm:gap-2.5 shrink-0"
+                className={`flex flex-row md:flex-col items-center justify-center gap-2 sm:gap-2.5 shrink-0 ${widescreenLayout.pileCardHeightVarClass} xl:col-start-1 xl:justify-self-start xl:self-center xl:gap-3.5 xl:pl-2`}
               >
                 {/* Stock & Discard Row */}
-                <div className="flex items-start gap-2.5 sm:gap-3">
+                <div className="flex items-start gap-2.5 sm:gap-3 xl:gap-3.5">
                   {/* Stock Pile */}
                   <div
                     className="flex flex-col items-center gap-1.5"
@@ -1720,7 +1737,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                       onClick={() => void runAction('draw_stock')}
                       onFocus={() => setFocusCursor(-1)}
                       aria-label={`Stock · ${stockCount} left`}
-                      className={`group relative block h-[clamp(74px,11dvh,112px)] aspect-[5/7] w-auto rounded-[10px] transition-[transform,box-shadow] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D2E22] ${
+                      className={`group relative block h-[var(--golf-pile-h)] w-[calc(var(--golf-pile-h)*5/7)] aspect-[5/7] shrink-0 rounded-[10px] transition-[transform,box-shadow] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D2E22] ${
                         canDrawStock
                           ? 'cursor-pointer ring-2 ring-[#E6C57A]/80 shadow-[0_8px_22px_rgba(0,0,0,0.52),0_0_20px_rgba(200,155,84,0.28)] hover:-translate-y-1'
                           : 'cursor-default opacity-80 shadow-[0_6px_16px_rgba(0,0,0,0.45)]'
@@ -1830,7 +1847,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                                   })()
                                 : undefined
                             }
-                            className={`relative block h-[clamp(74px,11dvh,112px)] aspect-[5/7] w-auto rounded-[10px] transition-[transform,box-shadow] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D2E22] disabled:pointer-events-none ${
+                            className={`relative block h-[var(--golf-pile-h)] w-[calc(var(--golf-pile-h)*5/7)] aspect-[5/7] shrink-0 rounded-[10px] transition-[transform,box-shadow] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D2E22] disabled:pointer-events-none ${
                               canTakeDiscard
                                 ? 'cursor-pointer ring-2 ring-[#E6C57A]/80 shadow-[0_8px_22px_rgba(0,0,0,0.52),0_0_20px_rgba(200,155,84,0.28)] hover:-translate-y-1'
                                 : 'cursor-default shadow-[0_6px_16px_rgba(0,0,0,0.45)]'
@@ -1891,7 +1908,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                 {/* Fixed-Height Drawn Card Staging Bay (never shifts layout when drawing/discarding) */}
                 <div
                   data-testid="golf-drawn-slot"
-                  className={`flex min-h-[clamp(96px,13.2dvh,136px)] w-[134px] sm:w-[172px] flex-col items-center justify-center gap-1.5 rounded-xl border px-2.5 py-1.5 ${
+                  className={`flex min-h-[clamp(96px,13.2dvh,136px)] xl:min-h-[clamp(112px,14.2dvh,150px)] w-[134px] sm:w-[172px] xl:w-[200px] flex-col items-center justify-center gap-1.5 rounded-xl border px-2.5 py-1.5 xl:px-3 xl:py-2 ${
                     isLightSurface
                       ? 'border-[#3E2E1D]/28 bg-[#2A1F14]/[0.075]'
                       : 'border-[#C89B54]/24 bg-black/25'
@@ -1950,7 +1967,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                               });
                             }}
                             style={{ WebkitTouchCallout: 'none' }}
-                            className="group relative h-[clamp(74px,11.2dvh,116px)] aspect-[5/7] w-auto select-none rounded-[9px] ring-2 ring-[#F0CE84] shadow-[0_12px_26px_rgba(0,0,0,0.58)] transition-transform duration-200 cursor-zoom-in"
+                            className="group relative h-[var(--golf-pile-h)] w-[calc(var(--golf-pile-h)*5/7)] aspect-[5/7] shrink-0 select-none rounded-[9px] ring-2 ring-[#F0CE84] shadow-[0_12px_26px_rgba(0,0,0,0.58)] transition-transform duration-200 cursor-zoom-in"
                           >
                             <CardFacePlate
                               card={presentedDrawn}
@@ -2011,7 +2028,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                     </>
                   ) : gameState.drawnSource && !isViewerTurn ? (
                     <div className="flex flex-col items-center gap-1.5 text-center">
-                      <div className="h-[clamp(72px,10.2dvh,96px)] aspect-[5/7] w-auto rounded-[8px] opacity-85 shadow-md">
+                      <div className="h-[clamp(72px,10.2dvh,96px)] w-[calc(clamp(72px,10.2dvh,96px)*5/7)] xl:h-[var(--golf-pile-h)] xl:w-[calc(var(--golf-pile-h)*5/7)] aspect-[5/7] shrink-0 rounded-[8px] opacity-85 shadow-md">
                         {gameState.drawnSource === 'discard' && gameState.drawnCard ? (
                           <CardFacePlate
                             card={presentGolfCard(gameState.drawnCard)}
@@ -2033,7 +2050,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                   ) : (
                     <div className="flex flex-col items-center gap-1.5 text-center">
                       <div
-                        className={`flex h-[clamp(72px,10.8dvh,108px)] aspect-[5/7] w-auto items-center justify-center rounded-[9px] border border-dashed ${
+                        className={`flex h-[var(--golf-pile-h)] w-[calc(var(--golf-pile-h)*5/7)] aspect-[5/7] shrink-0 items-center justify-center rounded-[9px] border border-dashed ${
                           isLightSurface
                             ? 'border-[#4A3824]/40 bg-[#2A1F14]/[0.06]'
                             : 'border-[#C89B54]/30 bg-black/15'
@@ -2073,12 +2090,12 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                 </div>
               </div>
 
-              {/* Active Viewer's Generous Centered 3x3 Grid */}
+              {/* Center Stage: Active Viewer's Generous Centered 3x3 Grid */}
               {viewerPlayer && (
                 <section
                   aria-label={`${viewerPlayer.name}'s 3 by 3 Golf grid`}
                   data-testid="golf-player-grid"
-                  className="flex flex-col items-center gap-1.5 sm:gap-2"
+                  className="flex flex-col items-center gap-1.5 sm:gap-2 xl:col-start-2 xl:justify-self-center xl:self-center xl:gap-2.5"
                 >
                   {/* Player Bar */}
                   <div className="flex w-full items-baseline justify-between gap-4 px-1">
@@ -2127,7 +2144,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                   </div>
 
                   {/* 3 Vertical Columns — Enables Unified Antique-Brass Hairline Column Cancellation Glow */}
-                  <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
+                  <div className="grid grid-cols-3 gap-2 sm:gap-2.5 xl:gap-3">
                     {GOLF_COLUMNS.map((colIndices, colIdx) => {
                       const cancelled = viewerEval.cancelledColumns[colIdx];
                       const colScore = viewerEval.columnScores[colIdx];
@@ -2138,7 +2155,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                           key={colIdx}
                           data-golf-column={colIdx}
                           data-cancelled={cancelled ? 'true' : 'false'}
-                          className={`relative flex flex-col items-center gap-1 sm:gap-1.5 rounded-xl p-1 transition-all duration-300 ${
+                          className={`relative flex flex-col items-center gap-1 sm:gap-1.5 xl:gap-2 rounded-xl p-1 xl:p-1.5 transition-all duration-300 ${
                             cancelled
                               ? `ring-1 ring-[#E8C57B]/85 bg-gradient-to-b from-[#C89B54]/18 via-[#C89B54]/10 to-[#C89B54]/16 shadow-[0_0_24px_rgba(218,176,94,0.34),inset_0_0_0_1px_rgba(248,225,168,0.22)] ${
                                   flashing ? 'scale-[1.02]' : ''
@@ -2240,7 +2257,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                                   });
                                 }}
                                 style={presentedSlotCard ? { WebkitTouchCallout: 'none' } : undefined}
-                                className={`group relative select-none ${presentedSlotCard ? 'touch-none ' : ''}${presentedSlotCard && !interactive ? 'cursor-zoom-in' : ''}`}
+                                className={`group relative ${widescreenLayout.viewerCardHeightVarClass} h-[var(--golf-slot-h)] w-[calc(var(--golf-slot-h)*5/7)] aspect-[5/7] shrink-0 select-none ${presentedSlotCard ? 'touch-none ' : ''}${presentedSlotCard && !interactive ? 'cursor-zoom-in' : ''}`}
                               >
                                 <button
                                   ref={(el) => {
@@ -2262,7 +2279,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                                           animationDelay: `${getCardDealTiming(slotIdx, 9, reducedMotion).delayMs}ms`,
                                         }
                                   }
-                                  className={`${reducedMotion ? '' : 'card-deal-in '}perspective-1200 relative h-[clamp(78px,calc((100dvh-460px)/3),132px)] aspect-[5/7] w-auto rounded-[11px] text-left transition-[transform,box-shadow] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D2E22] disabled:pointer-events-none ${
+                                  className={`${reducedMotion ? '' : 'card-deal-in '}perspective-1200 relative block h-full w-full rounded-[11px] text-left transition-[transform,box-shadow] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D2E22] disabled:pointer-events-none ${
                                     isArmedSlot
                                       ? 'cursor-pointer -translate-y-1.5 ring-2 ring-[#F6D78E] shadow-[0_14px_28px_rgba(0,0,0,0.6),0_0_20px_rgba(242,201,116,0.34)]'
                                       : highlightSwap
@@ -2295,7 +2312,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                                     {/* Face-Down Card Back */}
                                     <div
                                       aria-hidden={faceUp}
-                                      className="backface-hidden rotate-y-180 absolute inset-0"
+                                      className="backface-hidden rotate-y-180 absolute inset-0 h-full w-full"
                                     >
                                       <CardBackArt
                                         deckType={cardEdition}
@@ -2375,7 +2392,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
               )}
             </div>
 
-            {/* Heirloom Cream-and-Brass Parlor Scorecard Ledger */}
+            {/* Right Wing: Heirloom Cream-and-Brass Parlor Scorecard Ledger */}
             {ledgerOpen && (
               <GolfLedger
                 players={gameState.players}
@@ -2389,6 +2406,7 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                 onNextHole={() => void runAction('next_hole')}
                 onNewMatch={() => void runAction('new_match')}
                 onClose={() => setLedgerOpen(false)}
+                className="xl:col-start-3 xl:justify-self-end xl:self-start xl:w-full xl:max-w-[384px]"
               />
             )}
           </div>

@@ -48,6 +48,7 @@ import { CourtPortraitFrame } from './CourtPortraitFrame';
 import { useCardFaceHidden, useImageRenderHints } from './ImageLoadingContext';
 import { useOfflineParlor } from '../engine/offlineParlor';
 import { OfflineFallbackPlate } from './OfflineFallbackPlate';
+import { CardPlateImage } from './CardPlateImage';
 
 const RECT_EDGE_FEATHER_STYLE: React.CSSProperties = {
   maskImage:
@@ -260,6 +261,21 @@ const TAROT_MAJOR_CHARACTER_PLATES: Partial<
     imgClassName: 'h-full w-full object-cover object-center scale-[1.18] origin-center brightness-[1.09] contrast-[1.15]',
   },
 };
+
+export function getTarotCardPlateFullRes(card: PlayingCard): string | null {
+  if (card.isMajorArcana || card.suit === 'Major Arcana') {
+    const charPlate = TAROT_MAJOR_CHARACTER_PLATES[card.numericValue];
+    if (charPlate) return charPlate.src;
+    return LUNAR_MAJOR_INDICES.has(card.numericValue) ? tarotMajorLunarArt : tarotMajorSolarArt;
+  }
+  if (card.numericValue === 1) {
+    return TAROT_ACE_PLATES[card.suit]?.src ?? null;
+  }
+  if (card.numericValue >= 11) {
+    return TAROT_COURT_PORTRAITS[card.suit]?.[card.numericValue]?.src ?? null;
+  }
+  return null;
+}
 
 const TAROT_SUIT_META: Record<
   string,
@@ -1415,7 +1431,7 @@ export const TarotIllustration: React.FC<{ card: PlayingCard }> = ({ card }) => 
           }
         >
           {!imgError ? (
-            <img
+            <CardPlateImage
               src={courtArt.src}
               alt={faceHidden ? '' : card.name}
               aria-hidden={faceHidden || undefined}
@@ -1451,7 +1467,7 @@ export const TarotIllustration: React.FC<{ card: PlayingCard }> = ({ card }) => 
               className={`relative isolate flex h-full w-full items-center justify-center bg-[#F6EFE0] transition-transform ${inverted}`}
             >
               <TarotMinorWatermark suit={card.suit} isAce />
-              <img
+              <CardPlateImage
                 src={aceArt.src}
                 alt={faceHidden ? '' : card.name}
                 aria-hidden={faceHidden || undefined}
@@ -1554,7 +1570,7 @@ export const TarotIllustration: React.FC<{ card: PlayingCard }> = ({ card }) => 
       {/* Isolated inner woodcut plate rotates 180° when reversed while keeping the outer border & lighting crisp */}
       <div className={`relative isolate h-full w-full bg-[#F6EFE0] transition-transform ${inverted}`}>
         {!imgError && (
-          <img
+          <CardPlateImage
             src={plateSrc}
             alt={faceHidden ? '' : card.name}
             aria-hidden={faceHidden || undefined}
@@ -1571,7 +1587,7 @@ export const TarotIllustration: React.FC<{ card: PlayingCard }> = ({ card }) => 
             style={windowFeatherStyle}
             className={`pointer-events-none absolute left-1/2 -translate-x-1/2 -translate-y-1/2 overflow-hidden mix-blend-multiply ${characterPlate.windowClassName}`}
           >
-            <img
+            <CardPlateImage
               src={characterPlate.src}
               alt=""
               aria-hidden="true"

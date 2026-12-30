@@ -19,6 +19,9 @@ import {
   BenDaySuitGlyph,
   getBenDayRasterPlate,
 } from './BenDayCardPlate';
+import { CardPlateImage } from './CardPlateImage';
+import { getTarotCardPlateFullRes } from './TarotArt';
+import { getThothCardPlateFullRes } from './ThothArt';
 import {
   TAROT_78_CARD_FORMAT,
   getCardBackPlateSpec,
@@ -621,7 +624,7 @@ export const CardBackArt: React.FC<CardBackProps> = ({
                 }}
                 className="relative w-full max-h-full overflow-hidden rounded-none border"
               >
-                <img
+                <CardPlateImage
                   src={meta.src}
                   alt={alt}
                   aria-hidden={alt ? undefined : true}
@@ -667,7 +670,7 @@ export const CardBackArt: React.FC<CardBackProps> = ({
               paddingRight: `${plateSpec.paddingXPercent}%`,
             }}
           >
-            <img
+            <CardPlateImage
               src={meta.src}
               alt={alt}
               aria-hidden={alt ? undefined : true}
@@ -2677,7 +2680,7 @@ const JokerCardFace: React.FC<{ card: PlayingCard }> = ({ card }) => {
     return (
       <div className={TI_OUTER_FRAME_CLASS}>
         <div
-          className={TI_INNER_SLATE_FRAME_CLASS}
+          className={`rr-ti-frame ${TI_INNER_SLATE_FRAME_CLASS}`}
           style={{ borderColor: TI_INNER_SLATE_COLOR }}
         >
           <div className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-[4px] bg-[#F4EDE0] p-[4px]">
@@ -2693,7 +2696,7 @@ const JokerCardFace: React.FC<{ card: PlayingCard }> = ({ card }) => {
               </defs>
             </svg>
             {!imgError && plate.src ? (
-              <img
+              <CardPlateImage
                 src={plate.src}
                 alt={faceHidden ? '' : card.name}
                 aria-hidden={faceHidden || undefined}
@@ -2769,7 +2772,7 @@ const JokerCardFace: React.FC<{ card: PlayingCard }> = ({ card }) => {
           style={{ borderColor: 'rgba(43,37,31,0.48)' }}
         >
           {!imgError && plate.src ? (
-            <img
+            <CardPlateImage
               src={plate.src}
               alt={faceHidden ? '' : card.name}
               aria-hidden={faceHidden || undefined}
@@ -2802,7 +2805,7 @@ const JokerCardFace: React.FC<{ card: PlayingCard }> = ({ card }) => {
         <PaperStockTint className="z-20" />
         {!imgError && plate.src ? (
           <div className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-[5px] bg-[#F0E3C6] p-[5px]">
-            <img
+            <CardPlateImage
               src={plate.src}
               alt={faceHidden ? '' : card.name}
               aria-hidden={faceHidden || undefined}
@@ -2849,7 +2852,7 @@ const JokerCardFace: React.FC<{ card: PlayingCard }> = ({ card }) => {
         {card.deckType === 'la-tigra' && !plate.src ? (
           <LaTigraJokerPlateSvg variant={variantKey} />
         ) : !imgError && plate.src ? (
-          <img
+          <CardPlateImage
             src={plate.src}
             alt={faceHidden ? '' : card.name}
             aria-hidden={faceHidden || undefined}
@@ -2925,7 +2928,7 @@ const CourtMedallion: React.FC<{ card: PlayingCard }> = ({ card }) => {
   if (isWonderland && wndEntry && !imgError) {
     return (
       <div className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-[4px] bg-[#F5EED8] p-[4px]">
-        <img
+        <CardPlateImage
           src={wndEntry.src}
           alt={faceHidden ? '' : card.name}
           aria-hidden={faceHidden || undefined}
@@ -2954,7 +2957,7 @@ const CourtMedallion: React.FC<{ card: PlayingCard }> = ({ card }) => {
         data-card-plate-inset="adirondack-court"
         className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-[4px] bg-[#F3ECD6] p-[4px]"
       >
-        <img
+        <CardPlateImage
           src={adkKingEntry.src}
           alt={faceHidden ? '' : card.name}
           aria-hidden={faceHidden || undefined}
@@ -2993,7 +2996,7 @@ const CourtMedallion: React.FC<{ card: PlayingCard }> = ({ card }) => {
             </filter>
           </defs>
         </svg>
-        <img
+        <CardPlateImage
           src={tiEntry.src}
           alt={faceHidden ? '' : card.name}
           aria-hidden={faceHidden || undefined}
@@ -3017,7 +3020,7 @@ const CourtMedallion: React.FC<{ card: PlayingCard }> = ({ card }) => {
         data-card-plate-inset="tarija-court"
         className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-[4px] bg-[#F0E3C6] p-[4px]"
       >
-        <img
+        <CardPlateImage
           src={tarEntry.src}
           alt={faceHidden ? '' : card.name}
           aria-hidden={faceHidden || undefined}
@@ -3137,7 +3140,7 @@ const CourtMedallion: React.FC<{ card: PlayingCard }> = ({ card }) => {
       ) : isLaTigra && !entry ? (
         <LaTigraCourtPlateSvg card={card} />
       ) : entry && !imgError ? (
-        <img
+        <CardPlateImage
           src={entry.src}
           alt={faceHidden ? '' : card.name}
           aria-hidden={faceHidden || undefined}
@@ -3361,7 +3364,7 @@ const AceCenterpiece: React.FC<{ card: PlayingCard }> = ({ card }) => {
             </defs>
           </svg>
         )}
-        <img
+        <CardPlateImage
           src={woodcutSrc}
           alt={faceHidden ? '' : card.name}
           aria-hidden={faceHidden || undefined}
@@ -3867,7 +3870,7 @@ const SpanishPipField: React.FC<{ suit: string; value: number }> = ({ suit, valu
           }}
         >
           <MinorCardWatermark variant="spanish" suit={suit} isAce />
-          <img
+          <CardPlateImage
             src={aceSpec.src}
             alt={faceHidden ? '' : `As de ${suit}`}
             aria-hidden={faceHidden || undefined}
@@ -3971,7 +3974,7 @@ const SpanishCourtMedallion: React.FC<{ card: PlayingCard }> = ({ card }) => {
       }
     >
       {!imgError ? (
-        <img
+        <CardPlateImage
           src={entry.src}
           alt={faceHidden ? '' : card.name}
           aria-hidden={faceHidden || undefined}
@@ -4008,6 +4011,59 @@ interface InteractiveCardProps {
   onContextMenu?: (e: React.MouseEvent<HTMLDivElement>) => void;
   style?: React.CSSProperties;
   className?: string;
+}
+
+/**
+ * Resolves the full-resolution raster plate URL for any PlayingCard across all editions.
+ * Used for silent background prefetching when hovering/focusing Gallery cards,
+ * and prefetching adjacent neighbor cards in the Card Inspector.
+ */
+export function getCardFacePlateFullResUrl(card: PlayingCard): string | null {
+  if (card.deckType === 'tarot') {
+    return getTarotCardPlateFullRes(card);
+  }
+  if (card.deckType === 'thoth') {
+    return getThothCardPlateFullRes(card);
+  }
+  if (card.deckType === 'venetia') {
+    if (card.isJoker) return null;
+    return findBautaPlateForPlayingCard(card)?.src ?? null;
+  }
+  if (card.deckType === 'ben-day') {
+    return getBenDayRasterPlate(card);
+  }
+  if (card.deckType === 'providence') {
+    return getLooffRasterPlate(card);
+  }
+  if (card.deckType === 'cimarron') {
+    return getCimarronRasterPlate(card);
+  }
+  if (card.isJoker) {
+    const variantKey = card.jokerVariant === 'harlequin' || card.numericValue === 2 ? 'harlequin' : 'grand';
+    const plate = DECK_JOKER_PLATES[card.deckType]?.[variantKey] ?? DECK_JOKER_PLATES.standard[variantKey];
+    return plate?.src ?? null;
+  }
+  if (card.numericValue === 1) {
+    if (card.deckType === 'adirondack') return ADIRONDACK_ACE_ART[card.suit] ?? null;
+    if (card.deckType === 'thousand-islands') return THOUSAND_ISLANDS_ACE_ART[card.suit] ?? null;
+    if (card.deckType === 'tarija') return TARIJA_ACE_ART[card.suit] ?? null;
+    if (card.deckType === 'wonderland') return WONDERLAND_ACE_ART[card.suit] ?? null;
+    if (card.deckType === 'euchre') return EUCHRE_ACE_ART[card.suit]?.src ?? null;
+    if (card.deckType === 'spanish') return SPANISH_ACE_ART[card.suit]?.src ?? null;
+    return STANDARD_ACE_ART[card.suit] ?? null;
+  }
+  if (card.numericValue >= 10 && card.deckType === 'spanish') {
+    return SPANISH_COURT_PORTRAITS[card.suit]?.[card.numericValue]?.src ?? null;
+  }
+  if (card.numericValue >= 11) {
+    if (card.deckType === 'adirondack') return ADIRONDACK_COURT_PORTRAITS[card.suit]?.[card.numericValue]?.src ?? null;
+    if (card.deckType === 'thousand-islands') return THOUSAND_ISLANDS_COURT_PORTRAITS[card.suit]?.[card.numericValue]?.src ?? null;
+    if (card.deckType === 'tarija') return TARIJA_COURT_PORTRAITS[card.suit]?.[card.numericValue]?.src ?? null;
+    if (card.deckType === 'wonderland') return WONDERLAND_COURT_PORTRAITS[card.suit]?.[card.numericValue]?.src ?? null;
+    if (card.deckType === 'euchre') return EUCHRE_COURT_PORTRAITS[card.suit]?.[card.numericValue]?.src ?? null;
+    return FRENCH_COURT_PORTRAITS[card.suit]?.[card.numericValue]?.src ?? null;
+  }
+  return null;
 }
 
 /**
@@ -4193,7 +4249,9 @@ export const CardFacePlate: React.FC<{
     <div
       aria-hidden={faceDown || undefined}
       data-card-format={isTarot78Shell ? 'tarot78' : 'standard'}
+      data-deck-type={card.deckType}
       data-number-card={isNumberCard ? 'true' : undefined}
+      data-joker={isJoker ? 'true' : undefined}
       data-micro-eligible={!isTarot78Shell ? 'true' : undefined}
       data-micro-card={!isTarot78Shell && compactPips === 'micro' ? 'true' : undefined}
       data-compact-pips={isNumberCard && compactPips && compactPips !== 'full' ? compactPips : undefined}

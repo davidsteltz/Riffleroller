@@ -13,6 +13,7 @@ import {
   type LayerVisibilityMap,
 } from '../engine/looffLayout';
 import { CardCornerIndex } from './CardCornerIndex';
+import { CardPlateImage } from './CardPlateImage';
 
 export {
   DEFAULT_LAYER_VISIBILITY,
@@ -247,7 +248,7 @@ export const LooffCardPlate: React.FC<LooffCardPlateProps> = ({
             vis[2] ? 'opacity-100' : 'opacity-0'
           }`}
         >
-          <img
+          <CardPlateImage
             src={plateSrc}
             alt={`Looff · Providence — ${card.name}`}
             referrerPolicy="no-referrer"

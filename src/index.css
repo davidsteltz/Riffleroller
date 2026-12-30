@@ -1720,6 +1720,24 @@ html[data-contrast="high"] :is(a, button, input, select, textarea, [tabindex]):f
   line-height: 0.94;
 }
 
+/* Gallery off-screen rendering optimization: skip off-screen layout/paint for smooth 60fps scrolling */
+.rr-gallery-card-cell {
+  content-visibility: auto;
+  contain-intrinsic-size: 180px 360px;
+}
+
+.rr-gallery-card-cell[data-tarot="true"] {
+  contain-intrinsic-size: 180px 420px;
+}
+
+.rr-gallery-card-cell[data-compact="true"] {
+  contain-intrinsic-size: 155px 320px;
+}
+
+.rr-gallery-card-cell[data-compact="true"][data-tarot="true"] {
+  contain-intrinsic-size: 155px 370px;
+}
+
 /* Compact court footer guard (<= 112px): drop center title ribbon so bottom-right rotated index never clips against frame */
 @container rr-card (max-width: 112px) {
   .rr-card-face .rr-court-footer-rule,
@@ -1761,7 +1779,7 @@ html[data-contrast="high"] :is(a, button, input, select, textarea, [tabindex]):f
 }
 
 @container rr-card (max-width: 108px) {
-  .rr-card-face[data-number-card="true"] .rr-card-inner-pad {
+  .rr-card-face:not([data-card-format="tarot78"]) .rr-card-inner-pad {
     padding: clamp(2.5px, 5.5cqi, 5px);
   }
 
@@ -1854,7 +1872,7 @@ html[data-contrast="high"] :is(a, button, input, select, textarea, [tabindex]):f
   }
 
   /* River Rat / Thousand Islands radial arc corner scaling */
-  .rr-card-face[data-number-card="true"] .rr-ti-frame {
+  .rr-card-face[data-deck-type="thousand-islands"] .rr-ti-frame {
     margin: clamp(3px, 5.5cqi, 6px);
   }
 
