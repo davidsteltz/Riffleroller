@@ -962,7 +962,7 @@ const ALL_EMBLEM_SPECIMENS: Array<{
   },
   {
     deckType: 'ben-day',
-    group: 'Ben-Day · Tarot 78',
+    group: 'Golden Age · Tarot 78',
     suit: 'Wands',
     label: 'Wands',
     detail: 'Cadmium Vermilion flame baton & salamander',
@@ -970,7 +970,7 @@ const ALL_EMBLEM_SPECIMENS: Array<{
   },
   {
     deckType: 'ben-day',
-    group: 'Ben-Day · Tarot 78',
+    group: 'Golden Age · Tarot 78',
     suit: 'Cups',
     label: 'Cups',
     detail: 'Cobalt ocean chalice & leaping dolphin',
@@ -978,7 +978,7 @@ const ALL_EMBLEM_SPECIMENS: Array<{
   },
   {
     deckType: 'ben-day',
-    group: 'Ben-Day · Tarot 78',
+    group: 'Golden Age · Tarot 78',
     suit: 'Swords',
     label: 'Swords',
     detail: 'Pop Orchid forged blade & winged helm',
@@ -986,7 +986,7 @@ const ALL_EMBLEM_SPECIMENS: Array<{
   },
   {
     deckType: 'ben-day',
-    group: 'Ben-Day · Tarot 78',
+    group: 'Golden Age · Tarot 78',
     suit: 'Pentacles',
     label: 'Pentacles',
     detail: 'Process Amber pentacle seal & golden coin',
@@ -2615,7 +2615,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         kind: 'card',
         id: card.id,
         card,
-        sectionLabel: 'Ben-Day · Tarot 78 · Major Arcana',
+        sectionLabel: 'Golden Age · Tarot 78 · Major Arcana',
         caption: `${card.arcanaNumeral} · ${card.name}`,
         note: `Pop-art comic halftone centerpiece plate for ${card.arcanaNumeral} — ${card.name}, featuring dynamic angles, high-contrast ink line art, and CMYK dot screening on warm newsprint stock.`,
         ...withLore(card),
@@ -2630,7 +2630,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
           kind: 'card',
           id: card.id,
           card,
-          sectionLabel: `Ben-Day · Tarot 78 · ${suit} Court`,
+          sectionLabel: `Golden Age · Tarot 78 · ${suit} Court`,
           caption: `${suit} Court`,
           note: `Comic pop-art court portrait for the ${card.name}, featuring bold dynamic inkwork, vivid 4-color process palette, and dot halftone textures.`,
           ...withLore(card),
@@ -2643,7 +2643,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         kind: 'card',
         id: card.id,
         card,
-        sectionLabel: 'Ben-Day · Tarot 78 · Minor Aces',
+        sectionLabel: 'Golden Age · Tarot 78 · Minor Aces',
         caption: 'Pop-Art Comic Ace',
         note: `Bespoke full-bleed pop-art Ace of ${suit} rendered in bold comic blackline, process inks, and Ben-Day dot screening.`,
         ...withLore(card),
@@ -2658,7 +2658,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
           kind: 'card',
           id: card.id,
           card,
-          sectionLabel: `Ben-Day · Tarot 78 · ${suit}`,
+          sectionLabel: `Golden Age · Tarot 78 · ${suit}`,
           caption: `Minor Arcana · ${suit}`,
           note:
             card.numericValue === 1
@@ -3881,7 +3881,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
 
             {/* Closing Printer's Colophon in the Atrium */}
             <figure
-              aria-label="The Artisan’s Parlor manifesto"
+              aria-label="An Artisan’s Parlor manifesto"
               data-testid="gallery-colophon"
               className="mx-auto mt-6 max-w-xl pt-4 text-center sm:mt-10"
             >
@@ -3898,7 +3898,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
               </div>
 
               <figcaption className="mt-5 font-mono text-[10px] uppercase tracking-[0.22em] text-[#B89352]/85">
-                The Artisan’s Parlor
+                An Artisan’s Parlor
               </figcaption>
 
               <blockquote className="mt-3.5 space-y-3 font-display text-base leading-relaxed text-[#EFE5D0] sm:text-lg">

@@ -161,7 +161,7 @@ export const DECK_LORE_META: Record<
     },
   },
   'ben-day': {
-    cycleTitle: 'Ben-Day · Heroes & Halftone',
+    cycleTitle: 'Golden Age · Heroes & Halftone',
     suitSubtitles: {
       'Major Arcana': 'Comic Heroic Trumps & Dot Halftone',
       Wands: 'Cadmium Flame & Desert Salamander',

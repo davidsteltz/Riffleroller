@@ -4,8 +4,8 @@ import { createDeck, getDeckDefinition, isBarajaDeck, type DeckType, type Playin
 import { CARD_BACK_LIST, CARD_BACKS, DECK_DEFAULT_CARD_BACKS, isValidCardBackId, type CardBackId } from '../engine/cardBacks';
 import { CardBackArt, CardFacePlate } from './CardVisual';
 import { DeckFullLabel } from './DeckTitle';
+import { WILDER_CARD_BACK } from './cardBackAssets';
 import wildMotherhoodBackArt from '../assets/images/wild_motherhood_back_v3.jpg';
-import wilderBackV2Art from '../assets/images/wilder_back_v2_final.jpg';
 import { BAUTA_ACE_PLATES, BAUTA_ALL_PLATES, BAUTA_KING_PLATES, BAUTA_KNIGHT_PLATES, BAUTA_MAJOR_PLATES, BAUTA_PAGE_PLATES, BAUTA_PIP_ANCHOR_PLATES, BAUTA_QUEEN_PLATES, BautaMajorPlate } from './BautaCardTemplate';
 import {
   CardLayerVisibilityContext,
@@ -503,7 +503,7 @@ export const StudioCardPreview: React.FC<StudioCardPreviewProps> = ({
   };
 
   if (target.trim() === 'concept:wild-motherhood') {
-    const activeWilderArt = wilderVersion === 'v2' ? wilderBackV2Art : wildMotherhoodBackArt;
+    const activeWilderArt = wilderVersion === 'v2' ? WILDER_CARD_BACK : wildMotherhoodBackArt;
     const dims =
       sizeMode === 'studio'
         ? 'w-[min(78vw,356px)] aspect-[3/4]'

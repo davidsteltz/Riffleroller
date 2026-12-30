@@ -1165,7 +1165,7 @@ test('Deck persona roster enforces canonical names, ASCII slugs, Hebrew & Arabic
     'thousand-islands': { label: 'River Rat', slug: 'river-rat', originName: 'Thousand Islands', formatSubtitle: 'Standard 52', editionTier: 'Signature Edition' },
     encore: { label: 'Dokkaebi', slug: 'dokkaebi', originName: 'Midnight Encore', formatSubtitle: 'Standard 52', editionTier: 'Signature Edition' },
     wilder: { label: 'Wilder', slug: 'wilder', originName: 'Wilder', formatSubtitle: 'Standard 52', editionTier: 'Signature Edition' },
-    'ben-day': { label: 'Ben-Day', slug: 'ben-day', originName: 'Ben-Day', formatSubtitle: 'Tarot 78', editionTier: 'Signature Edition' },
+    'ben-day': { label: 'Ben-Day', slug: 'ben-day', originName: 'Golden Age', formatSubtitle: 'Tarot 78', editionTier: 'Signature Edition' },
     'quiet-hours': { label: 'Quiet Hours', slug: 'quiet-hours', originName: 'Quiet Hours', formatSubtitle: 'Standard 52', editionTier: 'Signature Edition' },
     audubon: { label: 'Audubon', slug: 'audubon', originName: 'Audubon', formatSubtitle: 'Standard 52', editionTier: 'Signature Edition' },
     amenhotep: { label: 'Amenhotep', slug: 'amenhotep', originName: 'Amenhotep', formatSubtitle: 'Standard 52', editionTier: 'Signature Edition' },
@@ -1248,7 +1248,7 @@ test('Tarot 78 decks share aligned world-and-tradition subtitles and grounded pr
     venetia: { label: 'Bauta', originName: 'Venetia', slug: 'bauta' },
     grimm: { label: 'Grimm', originName: 'Folklore', slug: 'grimm' },
     masorah: { label: 'דוד', originName: 'Masorah', slug: 'david' },
-    'ben-day': { label: 'Ben-Day', originName: 'Ben-Day', slug: 'ben-day' },
+    'ben-day': { label: 'Ben-Day', originName: 'Golden Age', slug: 'ben-day' },
   };
 
   const forbidden = /\b(esoteric|occult|horoscope|fortune-telling|geometric lithograph|flawless)\b/i;
@@ -1361,7 +1361,7 @@ test('Card back renames and Mīzān (ميزان) Baraja 48 dev-shelf registratio
   assert.equal(CARD_BACKS.grimm.label, 'Raven & Briar');
   assert.equal(CARD_BACKS.wonderland.label, 'Watch & Topiary');
   assert.equal(DECK_LORE_META['quiet-hours'].cycleTitle, 'Quiet Hours · Lumenfruit & Vine');
-  assert.equal(DECK_LORE_META['ben-day'].cycleTitle, 'Ben-Day · Heroes & Halftone');
+  assert.equal(DECK_LORE_META['ben-day'].cycleTitle, 'Golden Age · Heroes & Halftone');
 
   // Mīzān dev-shelf & Baraja 48 guarantees
   assert.equal(isInDevelopmentDeck('mizan'), true);

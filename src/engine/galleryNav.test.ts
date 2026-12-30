@@ -97,4 +97,12 @@ test('formatGalleryHeroSubtitle drops redundant deck title echoes while keeping 
     formatGalleryHeroSubtitle(getDeckDefinition('mizan')),
     'Abbasid Baghdad · Baraja 48 · Signature Edition'
   );
+  assert.equal(
+    formatGalleryHeroSubtitle(getDeckDefinition('ben-day')),
+    'Golden Age · Tarot 78 · Signature Edition'
+  );
+  assert.equal(
+    toRoom('ben-day').subtitle,
+    'Golden Age · Tarot 78 · Signature Edition'
+  );
 });

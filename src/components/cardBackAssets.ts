@@ -27,7 +27,6 @@ import masorahCardBack from '../assets/images/masorah_card_back.svg';
 import observatory52CardBack from '../assets/images/observatory_card_back.svg';
 import grimmCardBack from '../assets/images/grimm_card_back.svg';
 import wonderlandCardBack from '../assets/images/wonderland_card_back.svg';
-import wilderCardBack from '../assets/images/wilder_back_v2_final.jpg';
 import thumbStandard from '../assets/images/thumbs/thumb_standard.webp';
 import thumbSpanish from '../assets/images/thumbs/thumb_spanish.webp';
 import thumbEuchre from '../assets/images/thumbs/thumb_euchre.webp';
@@ -57,8 +56,8 @@ export const OBSERVATORY_52_CARD_BACK = observatory52CardBack;
 export const GRIMM_CARD_BACK = grimmCardBack;
 export const WONDERLAND_CARD_BACK = wonderlandCardBack;
 export const ENCORE_CARD_BACK = '/assets/aistudio/Card_Back_84674634.png';
-export const WILDER_CARD_BACK = wilderCardBack;
-export const BEN_DAY_CARD_BACK = '/assets/aistudio/Card_Back_3f9d7ce4.jpg';
+export const WILDER_CARD_BACK = '/assets/aistudio/Wilder_Card_Back_Final_0d092b3d.png';
+export const BEN_DAY_CARD_BACK = '/assets/aistudio/Ben_Day_Card_Back_Extended_T78_9e33e333.png';
 export const QUIET_HOURS_CARD_BACK = '/assets/aistudio/Quiet_Hours_Card_Back_1ddfe1d0.jpeg';
 export const AUDUBON_CARD_BACK = '/assets/aistudio/Card_Back_049f5b66.png';
 export const AMENHOTEP_CARD_BACK = '/assets/aistudio/Card_Back_7d9abb05.png';
@@ -444,7 +443,7 @@ const CARD_BACK_THUMB_SRC: Partial<Record<CardBackId, string>> = {
   grimm: thumbGrimm,
   wonderland: thumbWonderland,
   encore: ENCORE_CARD_BACK,
-  wilder: wilderCardBack,
+  wilder: WILDER_CARD_BACK,
   'ben-day': BEN_DAY_CARD_BACK,
   'quiet-hours': QUIET_HOURS_CARD_BACK,
   audubon: AUDUBON_CARD_BACK,
