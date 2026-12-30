@@ -418,7 +418,7 @@ test('tableThemes exposes 8 dark-to-light textured surfaces, light-surface flags
     providence: 'midnight',
     cimarron: 'leather',
     masorah: 'emerald',
-    mizan: 'emerald',
+    mizan: 'midnight',
     'observatory-52': 'emerald',
     grimm: 'emerald',
     wonderland: 'emerald',
@@ -1366,10 +1366,10 @@ test('Card back renames and Mīzān (ميزان) Baraja 48 dev-shelf registratio
   assert.equal(DECK_LORE_META['quiet-hours'].cycleTitle, 'Quiet Hours · Lumenfruit & Vine');
   assert.equal(DECK_LORE_META['ben-day'].cycleTitle, 'Golden Age · Heroes & Halftone');
 
-  // Mīzān dev-shelf & Baraja 48 guarantees
-  assert.equal(isInDevelopmentDeck('mizan'), true);
+  // Mīzān public Signature Edition & Baraja 48 guarantees
+  assert.equal(isInDevelopmentDeck('mizan'), false);
   assert.equal(isBarajaDeck('mizan'), true);
-  assert.equal(PUBLIC_DECK_DEFINITIONS.some((d) => d.id === 'mizan'), false);
+  assert.equal(PUBLIC_DECK_DEFINITIONS.some((d) => d.id === 'mizan'), true);
 
   const mizanDeck = createDeck('mizan');
   assert.equal(mizanDeck.length, 48);
@@ -1381,7 +1381,7 @@ test('Card back renames and Mīzān (ميزان) Baraja 48 dev-shelf registratio
   assert.equal(isValidCardBackId('mizan'), true);
   assert.equal(CARD_BACKS.mizan.label, 'Shamsa & Girih');
   assert.equal(CARD_BACKS.mizan.shortName, 'ميزان');
-  assert.equal(PREVIEW_EDITION_CARD_BACK_ORDER.includes('mizan'), true);
+  assert.equal(PREVIEW_EDITION_CARD_BACK_ORDER.includes('mizan'), false);
   assert.equal(PUBLIC_CARD_BACK_LIST.some((b) => b.id === 'mizan'), true);
 
   assert.equal(DECK_LORE_META.mizan.cycleTitle, 'The architecture of wisdom.');

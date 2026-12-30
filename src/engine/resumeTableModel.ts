@@ -175,7 +175,7 @@ function resolveDeckForResume(
     return metaDeck === 'adirondack' ? 'adirondack' : 'euchre';
   }
   if (mode === 'truco') {
-    return metaDeck === 'tarija' ? 'tarija' : 'spanish';
+    return metaDeck === 'tarija' || metaDeck === 'mizan' ? metaDeck : 'spanish';
   }
   if (mode === 'cards' && cardSession?.deckType) {
     return resolvePublicDeckType(cardSession.deckType);

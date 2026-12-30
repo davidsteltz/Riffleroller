@@ -20,6 +20,7 @@ import { LooffSuitGlyph } from './LooffCardPlate';
 import { WonderlandSuitGlyph } from './WonderlandArt';
 import { LaTigraSuitGlyph } from './LaTigraArt';
 import { TarijaSuitGlyph } from './TarijaArt';
+import { MizanSuitGlyph } from './MizanCardPlate';
 import { TarotSuitEmblem } from './TarotArt';
 import { ThothSuitGlyph } from './ThothArt';
 import { BautaSuitGlyph } from './BautaPipPlates';
@@ -44,6 +45,9 @@ const DeckSuitPipIcon: React.FC<{
   if (suitKey === 'Oros' || suitKey === 'Copas' || suitKey === 'Espadas' || suitKey === 'Bastos') {
     if (deckType === 'tarija') {
       return <TarijaSuitGlyph suit={suitKey} className={className} />;
+    }
+    if (deckType === 'mizan') {
+      return <MizanSuitGlyph suit={suitKey} className={className} />;
     }
     return <SpanishSuitGlyph suit={suitKey} className={className} />;
   }

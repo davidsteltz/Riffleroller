@@ -515,7 +515,7 @@ export const CardTable: React.FC<CardTableProps> = ({
         ? 'tarot'
         : deckType === 'euchre' || deckType === 'adirondack' || deckType === 'providence'
           ? 'euchre'
-          : deckType === 'spanish' || deckType === 'tarija'
+          : deckType === 'spanish' || deckType === 'tarija' || deckType === 'mizan'
             ? 'spanish'
             : 'standard'
     );
@@ -2806,7 +2806,7 @@ export const CardTable: React.FC<CardTableProps> = ({
                   Play 4-Seat Euchre →
                 </button>
               )}
-              {(deckType === 'spanish' || deckType === 'tarija') && onOpenTruco && (
+              {(deckType === 'spanish' || deckType === 'tarija' || deckType === 'mizan') && onOpenTruco && (
                 <button
                   type="button"
                   onClick={onOpenTruco}

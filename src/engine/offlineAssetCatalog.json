@@ -3184,5 +3184,199 @@
         "bytes": 4293750
       }
     ]
+  },
+  "mizan": {
+    "shared": [],
+    "tableLod": [
+      {
+        "sourceFile": "Card_Back_33b3448b.png",
+        "publicPath": "assets/aistudio/Card_Back_33b3448b.png",
+        "lodFile": "mizan_card_back_33b3448b.webp",
+        "bytes": 45318
+      },
+      {
+        "sourceFile": "Ace_of_Coins_Concept_v2_91c3a1b4.jpg",
+        "publicPath": "assets/aistudio/Ace_of_Coins_Concept_v2_91c3a1b4.jpg",
+        "lodFile": "mizan_ace_coins_91c3a1b4.webp",
+        "bytes": 44282
+      },
+      {
+        "sourceFile": "Ace_of_Goblets_Concept_v2_bc020400.jpg",
+        "publicPath": "assets/aistudio/Ace_of_Goblets_Concept_v2_bc020400.jpg",
+        "lodFile": "mizan_ace_goblets_bc020400.webp",
+        "bytes": 38078
+      },
+      {
+        "sourceFile": "Ace_of_Scimitars_Concept_v2_6597df84.jpg",
+        "publicPath": "assets/aistudio/Ace_of_Scimitars_Concept_v2_6597df84.jpg",
+        "lodFile": "mizan_ace_scimitars_6597df84.webp",
+        "bytes": 39552
+      },
+      {
+        "sourceFile": "Ace_of_Polo_Sticks_Concept_v3_21c139c9.jpg",
+        "publicPath": "assets/aistudio/Ace_of_Polo_Sticks_Concept_v3_21c139c9.jpg",
+        "lodFile": "mizan_ace_polo_sticks_21c139c9.webp",
+        "bytes": 37278
+      },
+      {
+        "sourceFile": "Caballo_of_Coins_11_7c607871.jpg",
+        "publicPath": "assets/aistudio/Caballo_of_Coins_11_7c607871.jpg",
+        "lodFile": "mizan_caballo_coins_7c607871.webp",
+        "bytes": 42332
+      },
+      {
+        "sourceFile": "Caballo_of_Goblets_11_11800d35.jpg",
+        "publicPath": "assets/aistudio/Caballo_of_Goblets_11_11800d35.jpg",
+        "lodFile": "mizan_caballo_goblets_11800d35.webp",
+        "bytes": 42236
+      },
+      {
+        "sourceFile": "Caballo_of_Scimitars_11_b5aca0a5.jpg",
+        "publicPath": "assets/aistudio/Caballo_of_Scimitars_11_b5aca0a5.jpg",
+        "lodFile": "mizan_caballo_scimitars_b5aca0a5.webp",
+        "bytes": 43658
+      },
+      {
+        "sourceFile": "Caballo_of_Polo_Sticks_11_87b678de.jpg",
+        "publicPath": "assets/aistudio/Caballo_of_Polo_Sticks_11_87b678de.jpg",
+        "lodFile": "mizan_caballo_polo_sticks_87b678de.webp",
+        "bytes": 43368
+      },
+      {
+        "sourceFile": "Rey_of_Coins_12_v2_d303948e.jpg",
+        "publicPath": "assets/aistudio/Rey_of_Coins_12_v2_d303948e.jpg",
+        "lodFile": "mizan_rey_coins_d303948e.webp",
+        "bytes": 36822
+      },
+      {
+        "sourceFile": "Rey_of_Goblets_12_v2_8ca5ed1c.jpg",
+        "publicPath": "assets/aistudio/Rey_of_Goblets_12_v2_8ca5ed1c.jpg",
+        "lodFile": "mizan_rey_goblets_8ca5ed1c.webp",
+        "bytes": 38758
+      },
+      {
+        "sourceFile": "Rey_of_Scimitars_12_4be71d86.jpg",
+        "publicPath": "assets/aistudio/Rey_of_Scimitars_12_4be71d86.jpg",
+        "lodFile": "mizan_rey_scimitars_4be71d86.webp",
+        "bytes": 35498
+      },
+      {
+        "sourceFile": "Rey_of_Polo_Sticks_12_62367ff9.jpg",
+        "publicPath": "assets/aistudio/Rey_of_Polo_Sticks_12_62367ff9.jpg",
+        "lodFile": "mizan_rey_polo_sticks_62367ff9.webp",
+        "bytes": 41704
+      },
+      {
+        "sourceFile": "Sota_of_Coins_10_0511d730.jpg",
+        "publicPath": "assets/aistudio/Sota_of_Coins_10_0511d730.jpg",
+        "lodFile": "mizan_sota_coins_0511d730.webp",
+        "bytes": 43002
+      },
+      {
+        "sourceFile": "Sota_of_Goblets_10_b46b850e.jpg",
+        "publicPath": "assets/aistudio/Sota_of_Goblets_10_b46b850e.jpg",
+        "lodFile": "mizan_sota_goblets_b46b850e.webp",
+        "bytes": 38634
+      },
+      {
+        "sourceFile": "Sota_of_Scimitars_10_4a93ffd0.jpg",
+        "publicPath": "assets/aistudio/Sota_of_Scimitars_10_4a93ffd0.jpg",
+        "lodFile": "mizan_sota_scimitars_4a93ffd0.webp",
+        "bytes": 43914
+      },
+      {
+        "sourceFile": "Sota_of_Polo_Sticks_10_8f0371d8.jpg",
+        "publicPath": "assets/aistudio/Sota_of_Polo_Sticks_10_8f0371d8.jpg",
+        "lodFile": "mizan_sota_polo_sticks_8f0371d8.webp",
+        "bytes": 43886
+      }
+    ],
+    "hero": [
+      {
+        "sourceFile": "Card_Back_33b3448b.png",
+        "publicPath": "assets/aistudio/Card_Back_33b3448b.png",
+        "bytes": 3604895
+      },
+      {
+        "sourceFile": "Ace_of_Coins_Concept_v2_91c3a1b4.jpg",
+        "publicPath": "assets/aistudio/Ace_of_Coins_Concept_v2_91c3a1b4.jpg",
+        "bytes": 921336
+      },
+      {
+        "sourceFile": "Ace_of_Goblets_Concept_v2_bc020400.jpg",
+        "publicPath": "assets/aistudio/Ace_of_Goblets_Concept_v2_bc020400.jpg",
+        "bytes": 935849
+      },
+      {
+        "sourceFile": "Ace_of_Scimitars_Concept_v2_6597df84.jpg",
+        "publicPath": "assets/aistudio/Ace_of_Scimitars_Concept_v2_6597df84.jpg",
+        "bytes": 964085
+      },
+      {
+        "sourceFile": "Ace_of_Polo_Sticks_Concept_v3_21c139c9.jpg",
+        "publicPath": "assets/aistudio/Ace_of_Polo_Sticks_Concept_v3_21c139c9.jpg",
+        "bytes": 904577
+      },
+      {
+        "sourceFile": "Caballo_of_Coins_11_7c607871.jpg",
+        "publicPath": "assets/aistudio/Caballo_of_Coins_11_7c607871.jpg",
+        "bytes": 1144447
+      },
+      {
+        "sourceFile": "Caballo_of_Goblets_11_11800d35.jpg",
+        "publicPath": "assets/aistudio/Caballo_of_Goblets_11_11800d35.jpg",
+        "bytes": 1136365
+      },
+      {
+        "sourceFile": "Caballo_of_Scimitars_11_b5aca0a5.jpg",
+        "publicPath": "assets/aistudio/Caballo_of_Scimitars_11_b5aca0a5.jpg",
+        "bytes": 1151682
+      },
+      {
+        "sourceFile": "Caballo_of_Polo_Sticks_11_87b678de.jpg",
+        "publicPath": "assets/aistudio/Caballo_of_Polo_Sticks_11_87b678de.jpg",
+        "bytes": 1147083
+      },
+      {
+        "sourceFile": "Rey_of_Coins_12_v2_d303948e.jpg",
+        "publicPath": "assets/aistudio/Rey_of_Coins_12_v2_d303948e.jpg",
+        "bytes": 994773
+      },
+      {
+        "sourceFile": "Rey_of_Goblets_12_v2_8ca5ed1c.jpg",
+        "publicPath": "assets/aistudio/Rey_of_Goblets_12_v2_8ca5ed1c.jpg",
+        "bytes": 905085
+      },
+      {
+        "sourceFile": "Rey_of_Scimitars_12_4be71d86.jpg",
+        "publicPath": "assets/aistudio/Rey_of_Scimitars_12_4be71d86.jpg",
+        "bytes": 1071207
+      },
+      {
+        "sourceFile": "Rey_of_Polo_Sticks_12_62367ff9.jpg",
+        "publicPath": "assets/aistudio/Rey_of_Polo_Sticks_12_62367ff9.jpg",
+        "bytes": 1139536
+      },
+      {
+        "sourceFile": "Sota_of_Coins_10_0511d730.jpg",
+        "publicPath": "assets/aistudio/Sota_of_Coins_10_0511d730.jpg",
+        "bytes": 1142295
+      },
+      {
+        "sourceFile": "Sota_of_Goblets_10_b46b850e.jpg",
+        "publicPath": "assets/aistudio/Sota_of_Goblets_10_b46b850e.jpg",
+        "bytes": 1098745
+      },
+      {
+        "sourceFile": "Sota_of_Scimitars_10_4a93ffd0.jpg",
+        "publicPath": "assets/aistudio/Sota_of_Scimitars_10_4a93ffd0.jpg",
+        "bytes": 1163383
+      },
+      {
+        "sourceFile": "Sota_of_Polo_Sticks_10_8f0371d8.jpg",
+        "publicPath": "assets/aistudio/Sota_of_Polo_Sticks_10_8f0371d8.jpg",
+        "bytes": 1155998
+      }
+    ]
   }
 }

@@ -4,7 +4,6 @@ export type DeckType = 'standard' | 'adirondack' | 'thousand-islands' | 'tarija'
 
 export const IN_DEVELOPMENT_DECK_IDS: ReadonlySet<DeckType> = new Set<DeckType>([
   'la-tigra',
-  'mizan',
   'edo',
   'masorah',
   'observatory-52',
@@ -249,6 +248,8 @@ export interface DeckDefinition {
   supportsReversal: boolean;
   /** Recommended Table Surface ID for this deck; falls back to global parlor default when omitted. */
   defaultSurfaceId?: TableThemeId;
+  /** Optional tuck-box artwork URL for Gallery presentation (e.g. Box_Art.jpg). */
+  boxArtUrl?: string;
 }
 
 export const DECK_DEFINITIONS: DeckDefinition[] = [
@@ -501,9 +502,11 @@ export const DECK_DEFINITIONS: DeckDefinition[] = [
     ariaLabel: 'Mīzān (Mizan) — Abbasid Baghdad, Baraja 48',
     editionTier: 'Signature Edition',
     cardCount: 48,
-    subtitle: 'The architecture of wisdom · Where chance meets measure',
+    subtitle: 'Abbasid / House of Wisdom · Where chance meets measure',
     backStyle: 'mizan',
     supportsReversal: false,
+    defaultSurfaceId: 'midnight',
+    boxArtUrl: undefined,
   },
 
   // --- Euchre 24 (House Edition first, then Signature Editions) ---

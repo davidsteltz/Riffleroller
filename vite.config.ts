@@ -31,6 +31,7 @@ const DECK_LABELS: Record<string, DeckLabelMeta> = {
   providence: {label: 'Looff', subtitle: 'Standard 52 · Signature Edition'},
   spanish: {label: 'Majo', subtitle: 'Baraja 48 · House Edition'},
   tarija: {label: 'Chapaco', subtitle: 'Baraja 48 · Signature Edition'},
+  mizan: {label: 'Mīzān', subtitle: 'Baraja 48 · Signature Edition'},
   euchre: {label: 'Victoria', subtitle: 'Euchre 24 · House Edition'},
   adirondack: {label: 'Barkeater', subtitle: 'Euchre 24 · Signature Edition'},
   tarot: {label: 'Virgil', subtitle: 'Tarot 78 · House Edition'},

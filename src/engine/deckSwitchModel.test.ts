@@ -54,11 +54,12 @@ test('getCompatibleDecksForTable filters strictly by game format and marks playa
   const truco = getCompatibleDecksForTable('truco');
   assert.deepEqual(
     truco.map((o) => o.deck.id),
-    ['spanish', 'tarija', 'la-tigra', 'mizan']
+    ['spanish', 'tarija', 'mizan', 'la-tigra']
   );
   assert.equal(truco[0].playable, true);
   assert.equal(truco[1].playable, true);
-  assert.equal(truco[2].inDevelopment, true);
+  assert.equal(truco[2].playable, true);
+  assert.equal(truco[2].inDevelopment, false);
   assert.equal(truco[3].inDevelopment, true);
 
   const golf = getCompatibleDecksForTable('golf');

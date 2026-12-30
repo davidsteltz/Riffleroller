@@ -19,6 +19,10 @@ import {
   BenDaySuitGlyph,
   getBenDayRasterPlate,
 } from './BenDayCardPlate';
+import {
+  MizanCardPlate,
+  getMizanRasterPlate,
+} from './MizanCardPlate';
 import { CardPlateImage } from './CardPlateImage';
 import { getTarotCardPlateFullRes } from './TarotArt';
 import { getThothCardPlateFullRes } from './ThothArt';
@@ -4062,6 +4066,9 @@ export function getCardFacePlateFullResUrl(card: PlayingCard): string | null {
   if (card.deckType === 'cimarron') {
     return getCimarronRasterPlate(card);
   }
+  if (card.deckType === 'mizan') {
+    return getMizanRasterPlate(card);
+  }
   if (card.isJoker) {
     const variantKey = card.jokerVariant === 'harlequin' || card.numericValue === 2 ? 'harlequin' : 'grand';
     const plate = DECK_JOKER_PLATES[card.deckType]?.[variantKey] ?? DECK_JOKER_PLATES.standard[variantKey];
@@ -4124,6 +4131,7 @@ export const CardFacePlate: React.FC<{
   const looffPlateSrc = getLooffRasterPlate(card);
   const cimarronPlateSrc = getCimarronRasterPlate(card);
   const benDayPlateSrc = getBenDayRasterPlate(card);
+  const mizanPlateSrc = getMizanRasterPlate(card);
 
   const spanishBreaks =
     card.suit === 'Oros' ? 0 : card.suit === 'Copas' ? 1 : card.suit === 'Espadas' ? 2 : 3;
@@ -4311,6 +4319,12 @@ export const CardFacePlate: React.FC<{
         <BenDayCardPlate
           card={card}
           plateSrc={benDayPlateSrc}
+          jumboIndex={jumboIndex}
+        />
+      ) : card.deckType === 'mizan' ? (
+        <MizanCardPlate
+          card={card}
+          plateSrc={mizanPlateSrc}
           jumboIndex={jumboIndex}
         />
       ) : isTarot78Shell ? (

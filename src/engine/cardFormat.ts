@@ -528,6 +528,7 @@ export const DECK_FACE_GROUND_COLORS: Record<string, string> = {
   wonderland: '#F5EED8',
   'la-tigra': '#F5EFE0',
   cimarron: '#F4ECE0',
+  mizan: '#F2E5CE',
 };
 
 export function getDeckFaceGroundColor(deckType: DeckType | string | null | undefined): string {

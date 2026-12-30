@@ -244,7 +244,7 @@ export const DECK_DEFAULT_THEMES: Record<DeckType, TableThemeId> = {
   'thousand-islands': 'midnight',
   tarija: 'claret',
   'la-tigra': GLOBAL_DEFAULT_TABLE_THEME,
-  mizan: GLOBAL_DEFAULT_TABLE_THEME,
+  mizan: 'midnight',
   edo: GLOBAL_DEFAULT_TABLE_THEME,
   venetia: 'claret',
   providence: 'midnight',

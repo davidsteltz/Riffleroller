@@ -16,7 +16,7 @@ export interface TrucoOptions {
   format: TrucoFormat;
   targetScore: 15 | 30;
   florEnabled: boolean;
-  deckType?: 'spanish' | 'tarija';
+  deckType?: 'spanish' | 'tarija' | 'mizan';
 }
 
 export interface TrucoTrickPlay {
@@ -174,8 +174,8 @@ export function getNextTrucoSeat(seat: TrucoSeat, format: TrucoFormat): TrucoSea
   return order[(idx + 1) % order.length];
 }
 
-/** Classic 40-card Baraja Española or Chapaco (drops 8s & 9s). */
-export function createTrucoDeck(deckType: 'spanish' | 'tarija' = 'spanish'): PlayingCard[] {
+/** Classic 40-card Baraja Española, Chapaco, or Mīzān (drops 8s & 9s). */
+export function createTrucoDeck(deckType: 'spanish' | 'tarija' | 'mizan' = 'spanish'): PlayingCard[] {
   return createDeck(deckType).filter((c) => c.numericValue !== 8 && c.numericValue !== 9);
 }
 

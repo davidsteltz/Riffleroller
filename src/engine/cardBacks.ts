@@ -509,7 +509,6 @@ export const PREVIEW_EDITION_CARD_BACK_ORDER: ReadonlyArray<CardBackId> = [
   'urnes',
   // Baraja 48
   'la-tigra',
-  'mizan',
   // Tarot 78
   'grimm',
   'masorah',

@@ -571,6 +571,30 @@ function adaptEntryForDeck(
       ),
     };
   }
+  if (deckType === 'mizan' && gameId === 'freestyle-baraja') {
+    return {
+      ...entry,
+      suitLegendTitle: 'Abbasid Suits & La Pinta',
+      suits: [
+        { suitKey: 'Oros', name: 'Coins (Oros)', note: 'Continuous frame (0 la pinta breaks) · Burnished astrolabe dinars' },
+        { suitKey: 'Copas', name: 'Goblets (Copas)', note: '1 center break in the frame · Turquoise & lapis chalices' },
+        { suitKey: 'Espadas', name: 'Scimitars (Espadas)', note: '2 symmetrical frame breaks · Damascus steel blades' },
+        { suitKey: 'Bastos', name: 'Polo Sticks (Bastos)', note: '3 breaks along the frame · Inlaid walnut mallets' },
+      ],
+    };
+  }
+  if (deckType === 'mizan' && gameId === 'truco') {
+    return {
+      ...entry,
+      suitLegendTitle: 'Abbasid Suits & Top Trumps',
+      suits: [
+        { suitKey: 'Espadas', name: 'Scimitars (Espadas)', note: '1 of Scimitars is #1 (Ancho de Espadas); 7 is #3' },
+        { suitKey: 'Bastos', name: 'Polo Sticks (Bastos)', note: '1 of Polo Sticks is #2 (Ancho de Bastos)' },
+        { suitKey: 'Oros', name: 'Coins (Oros)', note: '7 of Coins is #4 (Siete de Oro)' },
+        { suitKey: 'Copas', name: 'Goblets (Copas)', note: 'High Envido / Flor value; 7 of Goblets is a plain 7' },
+      ],
+    };
+  }
   return entry;
 }
 

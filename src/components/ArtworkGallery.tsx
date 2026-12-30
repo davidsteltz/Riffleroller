@@ -52,6 +52,12 @@ import { BautaSuitGlyph } from './BautaPipPlates';
 import { LooffSuitGlyph } from './LooffCardPlate';
 import { CimarronSuitGlyph } from './CimarronCardPlate';
 import { BenDaySuitGlyph } from './BenDayCardPlate';
+import { MizanSuitGlyph } from './MizanCardPlate';
+import {
+  getMizanAbbasidSuitName,
+  getMizanCardDisplayTitle,
+  getMizanSuitSpec,
+} from '../engine/mizanLayout';
 import { BidiName } from './BidiName';
 import { DeckFullLabel, DeckPersonaName } from './DeckTitle';
 import {
@@ -139,7 +145,7 @@ type ExhibitionItem =
     };
 
 type GalleryWingId = 'lobby' | 'backs' | 'playing' | 'tarot' | 'curations';
-type PlayingDeckRoomId = 'standard' | 'adirondack' | 'providence' | 'thousand-islands' | 'cimarron' | 'tarija' | 'la-tigra' | 'wonderland' | 'euchre' | 'spanish';
+type PlayingDeckRoomId = 'standard' | 'adirondack' | 'providence' | 'thousand-islands' | 'cimarron' | 'tarija' | 'mizan' | 'la-tigra' | 'wonderland' | 'euchre' | 'spanish';
 type TarotDeckRoomId = 'tarot' | 'thoth' | 'venetia' | 'ben-day';
 type CurationRoomId = 'walks' | 'ledger' | 'emblems';
 
@@ -181,6 +187,7 @@ const ALL_PLAYING_DECK_ROOMS: ReadonlyArray<{
   // Baraja 48 (House Edition first, then Signature Editions)
   buildGalleryDeckRoom('spanish', '48 plates'),
   buildGalleryDeckRoom('tarija', 'Andean Textile'),
+  buildGalleryDeckRoom('mizan', 'Abbasid / House of Wisdom'),
   buildGalleryDeckRoom('la-tigra', 'Cloud Forest'),
   // Euchre 24 (House Edition first, then Signature Editions)
   buildGalleryDeckRoom('euchre', '24 plates'),
@@ -530,7 +537,6 @@ const IN_DEVELOPMENT_TEASER_BACK_ORDER: ReadonlyArray<CardBackId> = [
   'urnes',
   // Baraja 48: Signature Editions
   'la-tigra',
-  'mizan',
   // Tarot 78: Signature Editions
   'grimm',
   'masorah',
@@ -743,6 +749,38 @@ const ALL_EMBLEM_SPECIMENS: Array<{
     label: 'Bastos',
     detail: 'Carved highland hardwood staff & t’ika ties',
     render: (cls) => <TarijaSuitGlyph suit="Bastos" className={cls} />,
+  },
+  {
+    deckType: 'mizan',
+    group: 'Mīzān · Baraja 48',
+    suit: 'Oros',
+    label: 'Coins (Oros)',
+    detail: 'Hammered brass astrolabe dinar & lapis star',
+    render: (cls) => <MizanSuitGlyph suit="Oros" className={cls} />,
+  },
+  {
+    deckType: 'mizan',
+    group: 'Mīzān · Baraja 48',
+    suit: 'Copas',
+    label: 'Goblets (Copas)',
+    detail: 'Persian turquoise & lapis enameled brass chalice',
+    render: (cls) => <MizanSuitGlyph suit="Copas" className={cls} />,
+  },
+  {
+    deckType: 'mizan',
+    group: 'Mīzān · Baraja 48',
+    suit: 'Espadas',
+    label: 'Scimitars (Espadas)',
+    detail: 'Curved Damascus blade & astrolabe-arc hilt',
+    render: (cls) => <MizanSuitGlyph suit="Espadas" className={cls} />,
+  },
+  {
+    deckType: 'mizan',
+    group: 'Mīzān · Baraja 48',
+    suit: 'Bastos',
+    label: 'Polo Sticks (Bastos)',
+    detail: 'Turned walnut & emerald-inlaid Abbasid polo mallet',
+    render: (cls) => <MizanSuitGlyph suit="Bastos" className={cls} />,
   },
   {
     deckType: 'la-tigra',
@@ -1478,6 +1516,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
   const [showAllThousandIslands, setShowAllThousandIslands] = useState(false);
   const [showAllCimarron, setShowAllCimarron] = useState(false);
   const [showAllTarija, setShowAllTarija] = useState(false);
+  const [showAllMizan, setShowAllMizan] = useState(false);
   const [showAllLaTigra, setShowAllLaTigra] = useState(false);
   const [showAllWonderland, setShowAllWonderland] = useState(false);
   const [showAllEuchre, setShowAllEuchre] = useState(false);
@@ -1502,6 +1541,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
     const thousandIslands = createDeck('thousand-islands', 0);
     const cimarron = createDeck('cimarron', 0);
     const tarija = createDeck('tarija', 0);
+    const mizan = createDeck('mizan', 0);
     const laTigra = createDeck('la-tigra', 0);
     const wonderland = createDeck('wonderland', 0);
     const euchre = createDeck('euchre', 0);
@@ -1523,6 +1563,8 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
       cimarron.find((c) => c.suit === suit && c.shortRank === shortRank)!;
     const findTar = (suit: string, shortRank: string) =>
       tarija.find((c) => c.suit === suit && c.shortRank === shortRank)!;
+    const findMiz = (suit: string, shortRank: string) =>
+      mizan.find((c) => c.suit === suit && c.shortRank === shortRank)!;
     const findLtg = (suit: string, shortRank: string) =>
       laTigra.find((c) => c.suit === suit && c.shortRank === shortRank)!;
     const findWnd = (suit: string, shortRank: string) =>
@@ -2272,6 +2314,79 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         })),
     }));
 
+    const mizanBack =
+      backs.find((b) => b.kind === 'back' && b.backId === 'mizan') ?? backs[0];
+    const mizanBarajaSuits = ['Oros', 'Copas', 'Espadas', 'Bastos'] as const;
+    const mizanSpotlight: ExhibitionItem[] = [
+      mizanBack,
+      ...[
+        findMiz('Oros', '1'),
+        findMiz('Copas', '1'),
+        findMiz('Espadas', '1'),
+        findMiz('Bastos', '1'),
+        findMiz('Espadas', '7'),
+        findMiz('Oros', '9'),
+      ].map((card): ExhibitionItem => ({
+        kind: 'card',
+        id: card.id,
+        card,
+        sectionLabel: 'Mīzān · Baraja 48 · Abbasid / House of Wisdom',
+        caption:
+          card.shortRank === '1'
+            ? `Illuminated ${getMizanCardDisplayTitle(card)}`
+            : 'Aniconic girih & la pinta pip study',
+        note:
+          card.id === 'miz-oros-1'
+            ? 'Engraved brass astrolabe dinar centered over carved stucco girih latticework with inlaid lapis and Persian turquoise.'
+            : card.id === 'miz-copas-1'
+            ? 'Turquoise-and-lapis enameled brass goblet framed beneath a pointed muqarnas arch and gilded celestial planisphere.'
+            : card.id === 'miz-espadas-1'
+            ? 'Curved watered-Damascus scimitar poised above a pierced brass astrolabe-arc hilt and carved geometric plaster niche.'
+            : card.id === 'miz-bastos-1'
+            ? 'Turned walnut polo stick bound in stitched leather and lapis filigree over a brass compass rose.'
+            : `${getMizanSuitSpec(card.suit).craftNote}; framed with traditional Baraja la pinta border breaks.`,
+        ...withLore(card),
+      })),
+    ];
+
+    const mizanCourtsBySuit = mizanBarajaSuits.map((suit) => ({
+      suit,
+      items: mizan
+        .filter((c) => c.suit === suit && c.numericValue >= 10)
+        .map((card): ExhibitionItem => ({
+          kind: 'card',
+          id: card.id,
+          card,
+          sectionLabel: `Mīzān · Baraja 48 · ${getMizanAbbasidSuitName(suit)} Court`,
+          caption: `${getMizanAbbasidSuitName(suit)} (${suit}) · House of Wisdom`,
+          note: `Aniconic Abbasid court study for ${getMizanCardDisplayTitle(card)} (${card.shortRank}).`,
+          ...withLore(card),
+        })),
+    }));
+
+    const allMizanBySuit = mizanBarajaSuits.map((suit) => ({
+      suit,
+      items: mizan
+        .filter((c) => c.suit === suit)
+        .map((card): ExhibitionItem => ({
+          kind: 'card',
+          id: card.id,
+          card,
+          sectionLabel: `Mīzān · Baraja 48 · ${getMizanAbbasidSuitName(suit)}`,
+          caption:
+            card.numericValue === 1
+              ? `Illuminated Ace of ${getMizanAbbasidSuitName(suit)}`
+              : card.numericValue >= 10
+              ? `${getMizanAbbasidSuitName(suit)} Court (${card.shortRank})`
+              : getMizanSuitSpec(suit).craftNote,
+          note:
+            card.numericValue >= 10
+              ? `Geometric House of Wisdom court folio for ${getMizanCardDisplayTitle(card)}.`
+              : `Warm bone-ivory manuscript stock with geometric Abbasid ${getMizanAbbasidSuitName(suit).toLowerCase()} pips and ${getMizanSuitSpec(suit).pintaBreaks}-break la pinta rule.`,
+          ...withLore(card),
+        })),
+    }));
+
     const wonderlandBack =
       backs.find((b) => b.kind === 'back' && b.backId === 'wonderland') ?? backs[0];
     const wonderlandJokers = createDeck('wonderland', 2).filter((c) => c.isJoker);
@@ -2759,6 +2874,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
       uniqueFaces:
         standard.length +
         tarija.length +
+        mizan.length +
         wonderland.length +
         thousandIslands.length +
         cimarron.length +
@@ -2774,6 +2890,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
       bespokeAces:
         standard.filter((c) => c.shortRank === 'A').length +
         tarija.filter((c) => c.numericValue === 1).length +
+        mizan.filter((c) => c.numericValue === 1).length +
         wonderland.filter((c) => c.shortRank === 'A').length +
         thousandIslands.filter((c) => c.shortRank === 'A').length +
         cimarron.filter((c) => c.shortRank === 'A').length +
@@ -2788,6 +2905,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
       uniqueCourts:
         frenchCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
         tarijaCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
+        mizanCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
         wonderlandCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
         thousandIslandsCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
         cimarronCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
@@ -2823,6 +2941,8 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
     registerCardItems(allStandardBySuit.flatMap((g) => g.items));
     registerCardItems(tarijaCourtsBySuit.flatMap((g) => g.items));
     registerCardItems(allTarijaBySuit.flatMap((g) => g.items));
+    registerCardItems(mizanCourtsBySuit.flatMap((g) => g.items));
+    registerCardItems(allMizanBySuit.flatMap((g) => g.items));
     registerCardItems(wonderlandCourtsBySuit.flatMap((g) => g.items));
     registerCardItems(allWonderlandBySuit.flatMap((g) => g.items));
     registerCardItems(thousandIslandsCourtsBySuit.flatMap((g) => g.items));
@@ -2876,6 +2996,9 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
       tarijaSpotlight,
       tarijaCourtsBySuit,
       allTarijaBySuit,
+      mizanSpotlight,
+      mizanCourtsBySuit,
+      allMizanBySuit,
       laTigraSpotlight,
       laTigraCourtsBySuit,
       allLaTigraBySuit,
@@ -2952,6 +3075,12 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         courts: archive.tarijaCourtsBySuit.flatMap((g) => g.items),
         allCards: archive.allTarijaBySuit.flatMap((g) => g.items),
         jokers: jokersFor('tarija'),
+      }),
+      mizan: buildGalleryDeckSequence({
+        spotlight: archive.mizanSpotlight,
+        courts: archive.mizanCourtsBySuit.flatMap((g) => g.items),
+        allCards: archive.allMizanBySuit.flatMap((g) => g.items),
+        jokers: jokersFor('mizan'),
       }),
       'la-tigra': buildGalleryDeckSequence({
         spotlight: archive.laTigraSpotlight,
@@ -4970,6 +5099,141 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                           inspectLabel={
                             item.kind === 'card'
                               ? `Inspect ${item.card.name} (Chapaco full deck)`
+                              : undefined
+                          }
+                          compact
+                        />
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
+        )}
+
+        {/* WING II · ROOM D2: Mīzān · Baraja 48 (Abbasid / House of Wisdom) */}
+        {activeWing === 'playing' && activePlayingDeck === 'mizan' && (
+        <section className="pb-16">
+          <SectionHeader
+            id="chapter-mizan"
+            chapterNum="Wing II · Baraja 48"
+            deckType="mizan"
+            cycleTitle={DECK_LORE_META.mizan.cycleTitle}
+            meta="48 cards · Aniconic Abbasid manuscript · Coins · Goblets · Scimitars · Polo Sticks"
+            description="A strictly aniconic illuminated manuscript edition rooted in Abbasid Baghdad’s House of Wisdom. Oiled camel-leather borders, carved plaster girih latticework, Persian turquoise, midnight lapis, and burnished brass astrolabes pair the traditional 48-card Baraja structure with Coins, Goblets, Scimitars, and Polo Sticks."
+          />
+
+          <div className="mt-10">
+            <h3 className="font-display text-lg font-medium text-[#EFE6D2]">
+              Shamsa &amp; Girih Back, Illuminated Aces &amp; Geometric Baraja Pips
+            </h3>
+            <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-9 sm:grid-cols-4 lg:grid-cols-7">
+              {archive.mizanSpotlight.map((item, idx) => (
+                <GalleryCardTile
+                  key={item.id}
+                  item={item}
+                  onInspect={(it) => openInspect(it)}
+                  plateNumber={idx === 0 ? 'MZN · BK' : `MZN · ${String(idx).padStart(2, '0')}`}
+                  title={item.kind === 'back' ? item.title : getMizanCardDisplayTitle(item.card)}
+                  subtitle={item.kind === 'back' ? <DeckFullLabel deck="mizan" tier="Signature Edition" /> : 'Abbasid / House of Wisdom'}
+                  inspectLabel={
+                    item.kind === 'back'
+                      ? `Inspect ${item.title} card back (${getDeckDefinition('mizan').ariaLabel})`
+                      : `Inspect ${getMizanCardDisplayTitle(item.card)} (${getDeckDefinition('mizan').ariaLabel})`
+                  }
+                  compact
+                />
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-14 space-y-12">
+            <h3 className="font-display text-lg font-medium text-[#EFE6D2]">
+              House of Wisdom Courts — Sota (10), Caballo (11) &amp; Rey (12)
+            </h3>
+            <div className="grid grid-cols-1 gap-10 xl:grid-cols-2">
+              {archive.mizanCourtsBySuit.map((group) => (
+                <div key={group.suit} className="border-t border-[#FAF5E8]/12 pt-5">
+                  <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2.5">
+                      <span className="inline-flex h-6 w-6 items-center justify-center rounded-[4px] bg-[#F2E5CE] p-0.5 shrink-0">
+                        <MizanSuitGlyph suit={group.suit} className="h-4.5 w-4.5" />
+                      </span>
+                      <h4 className="font-display text-base font-medium text-[#F5EFE2]">
+                        {getMizanAbbasidSuitName(group.suit)}
+                        <span className="font-display italic text-[13px] font-normal text-[#C8A86C]">
+                          {' — '}
+                          {DECK_LORE_META.mizan.suitSubtitles[group.suit]}
+                        </span>
+                      </h4>
+                    </div>
+                    <span className="font-mono text-[11px] text-[#A9A091] shrink-0">
+                      {group.suit === 'Oros'
+                        ? 'Burnished brass · 0 breaks · 10 · 11 · 12'
+                        : group.suit === 'Copas'
+                        ? 'Persian turquoise · 1 break · 10 · 11 · 12'
+                        : group.suit === 'Espadas'
+                        ? 'Damascus crimson · 2 breaks · 10 · 11 · 12'
+                        : 'Walnut emerald · 3 breaks · 10 · 11 · 12'}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 sm:gap-4">
+                    {group.items.map((item, idx) => (
+                      <div key={item.id} className={idx === 2 ? 'col-span-2 flex justify-center sm:col-span-1 sm:block' : ''}>
+                        <GalleryCardTile
+                          item={item}
+                          onInspect={(it) => openInspect(it)}
+                          title={item.kind === 'card' ? getMizanCardDisplayTitle(item.card) : ''}
+                          subtitle={item.kind === 'card' ? `Rank ${item.card.shortRank} · ${group.suit}` : undefined}
+                          inspectLabel={
+                            item.kind === 'card'
+                              ? `Inspect ${getMizanCardDisplayTitle(item.card)} (Mīzān)`
+                              : undefined
+                          }
+                          compact
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-12 border-t border-[#FAF5E8]/10 pt-7">
+            <button
+              type="button"
+              onClick={() => setShowAllMizan((v) => !v)}
+              aria-expanded={showAllMizan}
+              className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-[#C89B54]/45 bg-[#C89B54]/10 px-5 py-2 text-xs sm:text-sm font-medium text-[#F3D89A] hover:bg-[#C89B54]/20 transition-colors"
+            >
+              {showAllMizan ? 'Hide Full 48-Card Plate' : 'Show All 48 Mīzān Cards'}
+            </button>
+            {showAllMizan && (
+              <div className="mt-10 space-y-12">
+                {archive.allMizanBySuit.map((group) => (
+                  <div key={group.suit}>
+                    <div className="mb-5 flex items-center gap-2.5 border-b border-[#FAF5E8]/10 pb-2">
+                      <span className="inline-flex h-6 w-6 items-center justify-center rounded-[4px] bg-[#F2E5CE] p-0.5 shrink-0">
+                        <MizanSuitGlyph suit={group.suit} className="h-4.5 w-4.5" />
+                      </span>
+                      <h4 className="font-display text-base font-medium text-[#F5EFE2]">
+                        All 12 {getMizanAbbasidSuitName(group.suit)} ({group.suit})
+                      </h4>
+                    </div>
+                    <div className="grid grid-cols-2 gap-x-3 gap-y-7 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-6">
+                      {group.items.map((item) => (
+                        <GalleryCardTile
+                          key={`full-${item.id}`}
+                          item={item}
+                          onInspect={(it) => openInspect(it)}
+                          title={item.kind === 'card' ? item.card.shortRank : ''}
+                          subtitle={item.kind === 'card' ? getMizanCardDisplayTitle(item.card) : ''}
+                          inspectLabel={
+                            item.kind === 'card'
+                              ? `Inspect ${getMizanCardDisplayTitle(item.card)} (Mīzān full deck)`
                               : undefined
                           }
                           compact

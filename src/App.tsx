@@ -2481,7 +2481,11 @@ export default function App() {
                 <TrucoTable
                   isActive={route === 'table' && mode === 'truco'}
                   tableTheme={effectiveTableTheme}
-                  cardEdition={effectiveDeckForTable === 'tarija' ? 'tarija' : 'spanish'}
+                  cardEdition={
+                    effectiveDeckForTable === 'tarija' || effectiveDeckForTable === 'mizan'
+                      ? effectiveDeckForTable
+                      : 'spanish'
+                  }
                   activeCardBack={effectiveCardBack}
                   confirmToPlay={prefs.confirmToPlay}
                   deckBackOpen={deckBackOpen}

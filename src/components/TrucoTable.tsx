@@ -80,7 +80,7 @@ import type { CardBackId } from '../engine/cardBacks';
 interface TrucoTableProps {
   isActive: boolean;
   tableTheme: TableThemeId;
-  cardEdition?: 'spanish' | 'tarija';
+  cardEdition?: 'spanish' | 'tarija' | 'mizan';
   activeCardBack?: CardBackId;
   deckBackOpen?: boolean;
   onOpenDeckBackSwitcher?: (tab?: 'decks' | 'backs') => void;
@@ -208,7 +208,7 @@ function useTrucoViewportTier(): TrucoViewportTier {
 const ScaledTrucoFace: React.FC<{
   card: PlayingCard;
   scale: number;
-  edition?: 'spanish' | 'tarija';
+  edition?: 'spanish' | 'tarija' | 'mizan';
   className?: string;
 }> = ({ card, scale, edition, className = '' }) => {
   const displayCard = edition && card.deckType !== edition ? { ...card, deckType: edition } : card;
@@ -1189,7 +1189,12 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
             <div className="flex flex-wrap items-center gap-2">
               {onOpenDeckBackSwitcher && (
                 <DeckBackHudPill
-                  deckType={(state.options.deckType ?? cardEdition) === 'tarija' ? 'tarija' : 'spanish'}
+                  deckType={
+                    (state.options.deckType ?? cardEdition) === 'tarija' ||
+                    (state.options.deckType ?? cardEdition) === 'mizan'
+                      ? (state.options.deckType ?? cardEdition)!
+                      : 'spanish'
+                  }
                   cardBack={activeCardBack}
                   isOpen={deckBackOpen}
                   onClick={() => onOpenDeckBackSwitcher('decks')}
@@ -1256,7 +1261,16 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
               {onOpenSpanishDeck && !isLive && (
                 <HudControlButton variant="subtle" onClick={onOpenSpanishDeck}>
                   <span>
-                    ← {getDeckDefinition((state.options.deckType ?? cardEdition) === 'tarija' ? 'tarija' : 'spanish').label} Deck
+                    ←{' '}
+                    {
+                      getDeckDefinition(
+                        (state.options.deckType ?? cardEdition) === 'tarija' ||
+                          (state.options.deckType ?? cardEdition) === 'mizan'
+                          ? (state.options.deckType ?? cardEdition)!
+                          : 'spanish'
+                      ).label
+                    }{' '}
+                    Deck
                   </span>
                 </HudControlButton>
               )}
@@ -2055,7 +2069,12 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
         open={rulesOpen}
         onClose={() => setRulesOpen(false)}
         gameId="truco"
-        deckType={(state.options.deckType ?? cardEdition) === 'tarija' ? 'tarija' : 'spanish'}
+        deckType={
+          (state.options.deckType ?? cardEdition) === 'tarija' ||
+          (state.options.deckType ?? cardEdition) === 'mizan'
+            ? (state.options.deckType ?? cardEdition)!
+            : 'spanish'
+        }
       />
     </div>
   );

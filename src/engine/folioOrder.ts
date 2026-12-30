@@ -172,7 +172,7 @@ export function buildCanonicalFolioItems(
     }
   } else {
     // Standard 52, Baraja 48, Euchre 24
-    const isBaraja = deckType === 'spanish' || deckType === 'tarija';
+    const isBaraja = deckType === 'spanish' || deckType === 'tarija' || deckType === 'mizan';
     const courtCutoff = isBaraja ? 10 : 11;
 
     // Aces
