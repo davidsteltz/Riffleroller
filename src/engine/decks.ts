@@ -11,7 +11,6 @@ export const IN_DEVELOPMENT_DECK_IDS: ReadonlySet<DeckType> = new Set<DeckType>(
   'grimm',
   'encore',
   'wilder',
-  'ben-day',
   'quiet-hours',
   'audubon',
   'amenhotep',
@@ -652,6 +651,7 @@ export const DECK_DEFINITIONS: DeckDefinition[] = [
     subtitle: 'Halftone comic dots, magenta-and-cyan columns & winged gold R seal',
     backStyle: 'ben-day',
     supportsReversal: false,
+    defaultSurfaceId: 'emerald',
   },
 ];
 

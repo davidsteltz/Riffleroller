@@ -501,7 +501,6 @@ export const PREVIEW_EDITION_CARD_BACK_ORDER: ReadonlyArray<CardBackId> = [
   // Tarot 78
   'grimm',
   'masorah',
-  'ben-day',
 ];
 
 export function isPreviewEditionCardBack(cardBack: CardBackId): boolean {

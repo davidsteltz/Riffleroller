@@ -68,7 +68,7 @@ test('groupGalleryDeckRooms scales past 12+ editions without inventing empty gro
   );
   assert.deepEqual(
     tarotGroups[0].rooms.map((r) => r.title),
-    ['Virgil', 'Ferriss', 'Bauta']
+    ['Virgil', 'Ferriss', 'Bauta', 'Ben-Day']
   );
 });
 

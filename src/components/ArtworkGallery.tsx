@@ -49,6 +49,7 @@ import { ThothSuitGlyph } from './ThothArt';
 import { BautaSuitGlyph } from './BautaPipPlates';
 import { LooffSuitGlyph } from './LooffCardPlate';
 import { CimarronSuitGlyph } from './CimarronCardPlate';
+import { BenDaySuitGlyph } from './BenDayCardPlate';
 import { BidiName } from './BidiName';
 import { DeckFullLabel, DeckPersonaName } from './DeckTitle';
 import {
@@ -130,7 +131,7 @@ type ExhibitionItem =
 
 type GalleryWingId = 'lobby' | 'backs' | 'playing' | 'tarot' | 'curations';
 type PlayingDeckRoomId = 'standard' | 'adirondack' | 'providence' | 'thousand-islands' | 'cimarron' | 'tarija' | 'la-tigra' | 'wonderland' | 'euchre' | 'spanish';
-type TarotDeckRoomId = 'tarot' | 'thoth' | 'venetia';
+type TarotDeckRoomId = 'tarot' | 'thoth' | 'venetia' | 'ben-day';
 type CurationRoomId = 'walks' | 'ledger' | 'emblems';
 
 const GALLERY_WINGS: ReadonlyArray<{
@@ -184,7 +185,7 @@ const PLAYING_DECK_ROOMS = ALL_PLAYING_DECK_ROOMS.filter(
 
 const PLAYING_DECK_GROUPS = groupGalleryDeckRooms(PLAYING_DECK_ROOMS);
 
-const TAROT_DECK_ROOMS: ReadonlyArray<{
+const ALL_TAROT_DECK_ROOMS: ReadonlyArray<{
   id: TarotDeckRoomId;
   title: string;
   subtitle: string;
@@ -193,7 +194,12 @@ const TAROT_DECK_ROOMS: ReadonlyArray<{
   buildGalleryDeckRoom('tarot', 'Solar & Lunar Woodblock'),
   buildGalleryDeckRoom('thoth', 'Brass Meridian Drafting'),
   buildGalleryDeckRoom('venetia', '15th-Century Tarocchi'),
+  buildGalleryDeckRoom('ben-day', 'Heroes & Halftone'),
 ];
+
+const TAROT_DECK_ROOMS = ALL_TAROT_DECK_ROOMS.filter(
+  (room) => !isInDevelopmentDeck(room.id)
+);
 
 const TAROT_DECK_GROUPS = groupGalleryDeckRooms(TAROT_DECK_ROOMS);
 
@@ -950,6 +956,38 @@ const ALL_EMBLEM_SPECIMENS: Array<{
     detail: 'Compass-star Venetian ducat',
     render: (cls) => <BautaSuitGlyph suit="Pentacles" className={cls} />,
   },
+  {
+    deckType: 'ben-day',
+    group: 'Ben-Day · Tarot 78',
+    suit: 'Wands',
+    label: 'Wands',
+    detail: 'Cadmium Vermilion flame baton & salamander',
+    render: (cls) => <BenDaySuitGlyph suit="Wands" className={cls} />,
+  },
+  {
+    deckType: 'ben-day',
+    group: 'Ben-Day · Tarot 78',
+    suit: 'Cups',
+    label: 'Cups',
+    detail: 'Cobalt ocean chalice & leaping dolphin',
+    render: (cls) => <BenDaySuitGlyph suit="Cups" className={cls} />,
+  },
+  {
+    deckType: 'ben-day',
+    group: 'Ben-Day · Tarot 78',
+    suit: 'Swords',
+    label: 'Swords',
+    detail: 'Pop Orchid forged blade & winged helm',
+    render: (cls) => <BenDaySuitGlyph suit="Swords" className={cls} />,
+  },
+  {
+    deckType: 'ben-day',
+    group: 'Ben-Day · Tarot 78',
+    suit: 'Pentacles',
+    label: 'Pentacles',
+    detail: 'Process Amber pentacle seal & golden coin',
+    render: (cls) => <BenDaySuitGlyph suit="Pentacles" className={cls} />,
+  },
 ];
 
 const EMBLEM_SPECIMENS = ALL_EMBLEM_SPECIMENS.filter(
@@ -1358,6 +1396,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
   const [showAllTarotMinor, setShowAllTarotMinor] = useState(false);
   const [showAllThothMinor, setShowAllThothMinor] = useState(false);
   const [showAllVenetiaMinor, setShowAllVenetiaMinor] = useState(false);
+  const [showAllBenDayMinor, setShowAllBenDayMinor] = useState(false);
   const [activeItem, setActiveItem] = useState<ExhibitionItem | null>(null);
   const [customSequence, setCustomSequence] = useState<ExhibitionItem[] | null>(null);
   const [lightboxFlipped, setLightboxFlipped] = useState(false);
@@ -1381,6 +1420,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
     const tarot = createDeck('tarot', 0);
     const thoth = createDeck('thoth', 0);
     const venetia = createDeck('venetia', 0);
+    const benDay = createDeck('ben-day', 0);
 
     const findStd = (suit: string, shortRank: string) =>
       standard.find((c) => c.suit === suit && c.shortRank === shortRank)!;
@@ -2522,9 +2562,69 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         })),
     }));
 
+    const benDayMajors: ExhibitionItem[] = benDay
+      .filter((c) => c.isMajorArcana)
+      .map((card) => ({
+        kind: 'card',
+        id: card.id,
+        card,
+        sectionLabel: 'Ben-Day · Tarot 78 · Major Arcana',
+        caption: `${card.arcanaNumeral} · ${card.name}`,
+        note: `Pop-art comic halftone centerpiece plate for ${card.arcanaNumeral} — ${card.name}, featuring dynamic angles, high-contrast ink line art, and CMYK dot screening on warm newsprint stock.`,
+        ...withLore(card),
+      }));
+
+    const benDaySuits = ['Wands', 'Cups', 'Swords', 'Pentacles'] as const;
+    const benDayCourtsBySuit = benDaySuits.map((suit) => ({
+      suit,
+      items: benDay
+        .filter((c) => !c.isMajorArcana && c.suit === suit && c.numericValue >= 11)
+        .map((card): ExhibitionItem => ({
+          kind: 'card',
+          id: card.id,
+          card,
+          sectionLabel: `Ben-Day · Tarot 78 · ${suit} Court`,
+          caption: `${suit} Court`,
+          note: `Comic pop-art court portrait for the ${card.name}, featuring bold dynamic inkwork, vivid 4-color process palette, and dot halftone textures.`,
+          ...withLore(card),
+        })),
+    }));
+
+    const benDayAces: ExhibitionItem[] = benDaySuits.map((suit) => {
+      const card = benDay.find((c) => c.suit === suit && c.shortRank === 'A')!;
+      return {
+        kind: 'card',
+        id: card.id,
+        card,
+        sectionLabel: 'Ben-Day · Tarot 78 · Minor Aces',
+        caption: 'Pop-Art Comic Ace',
+        note: `Bespoke full-bleed pop-art Ace of ${suit} rendered in bold comic blackline, process inks, and Ben-Day dot screening.`,
+        ...withLore(card),
+      };
+    });
+
+    const benDayMinorPipsBySuit = benDaySuits.map((suit) => ({
+      suit,
+      items: benDay
+        .filter((c) => !c.isMajorArcana && c.suit === suit && c.numericValue <= 10)
+        .map((card): ExhibitionItem => ({
+          kind: 'card',
+          id: card.id,
+          card,
+          sectionLabel: `Ben-Day · Tarot 78 · ${suit}`,
+          caption: `Minor Arcana · ${suit}`,
+          note:
+            card.numericValue === 1
+              ? `Pop-art Ace of ${suit} from the Ben-Day Tarot 78 press.`
+              : `Symmetrical pop-art comic ${suit} pip plate with balanced geometric coordinates, dual corner indices, and comic ink separation.`,
+          ...withLore(card),
+        })),
+    }));
+
     const tarotBack = backs.find((b) => b.kind === 'back' && b.backId === 'tarot') ?? backs[0];
     const thothBack = backs.find((b) => b.kind === 'back' && b.backId === 'thoth') ?? backs[0];
     const venetiaBack = backs.find((b) => b.kind === 'back' && b.backId === 'venetia') ?? backs[0];
+    const benDayBack = backs.find((b) => b.kind === 'back' && b.backId === 'ben-day') ?? backs[0];
     const armillaryBack = backs.find((b) => b.kind === 'back' && b.backId === 'armillary') ?? backs[0];
     const heroFan: ExhibitionItem[] = [
       armillaryBack,
@@ -2580,6 +2680,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         tarot.length +
         thoth.length +
         venetia.length +
+        benDay.length +
         jokers.length,
       bespokeAces:
         standard.filter((c) => c.shortRank === 'A').length +
@@ -2593,7 +2694,8 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         spanish.filter((c) => c.numericValue === 1).length +
         tarotAces.length +
         thothAces.length +
-        venetiaAces.length,
+        venetiaAces.length +
+        benDayAces.length,
       uniqueCourts:
         frenchCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
         tarijaCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
@@ -2606,8 +2708,9 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         spanishCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
         tarotCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
         thothCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
-        venetiaCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0),
-      majorArcana: majorArcana.length + thothMajors.length + venetiaMajors.length,
+        venetiaCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0) +
+        benDayCourtsBySuit.reduce((sum, g) => sum + g.items.length, 0),
+      majorArcana: majorArcana.length + thothMajors.length + venetiaMajors.length + benDayMajors.length,
       backs: backs.length,
       jokers: jokers.length,
     };
@@ -2654,6 +2757,9 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
     registerCardItems(venetiaMajors);
     registerCardItems(venetiaCourtsBySuit.flatMap((g) => g.items));
     registerCardItems(venetiaMinorPipsBySuit.flatMap((g) => g.items));
+    registerCardItems(benDayMajors);
+    registerCardItems(benDayCourtsBySuit.flatMap((g) => g.items));
+    registerCardItems(benDayMinorPipsBySuit.flatMap((g) => g.items));
 
     return {
       backs,
@@ -2708,6 +2814,11 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
       venetiaCourtsBySuit,
       venetiaAces,
       venetiaMinorPipsBySuit,
+      benDayBack,
+      benDayMajors,
+      benDayCourtsBySuit,
+      benDayAces,
+      benDayMinorPipsBySuit,
     };
   }, []);
 
@@ -2801,6 +2912,14 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         minors: archive.venetiaMinorPipsBySuit.flatMap((g) => g.items),
         jokers: jokersFor('venetia'),
       }),
+      'ben-day': buildTarotGalleryDeckSequence({
+        back: archive.benDayBack,
+        majors: archive.benDayMajors,
+        courts: archive.benDayCourtsBySuit.flatMap((g) => g.items),
+        aces: archive.benDayAces,
+        minors: archive.benDayMinorPipsBySuit.flatMap((g) => g.items),
+        jokers: jokersFor('ben-day'),
+      }),
     };
   }, [archive]);
 
@@ -2829,6 +2948,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
       ...archive.majorArcana,
       ...archive.thothMajors,
       ...archive.venetiaMajors,
+      ...archive.benDayMajors,
     ]);
   }, [activeWing, activePlayingDeck, activeTarotDeck, archive, deckSequences]);
 
@@ -2880,6 +3000,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         pickCard('tarot-major-17'),
         pickCard('thoth-major-19'),
         pickCard('bauta-major-2'),
+        pickCard('bnd-major-0'),
       ].filter((x): x is ExhibitionItem => Boolean(x)),
       curations: [
         pickCard('euc-hearts-q'),
@@ -3440,7 +3561,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                         Tarot Hall
                       </h3>
                       <p className="text-xs sm:text-[13.5px] leading-relaxed text-[#C4BAA8]">
-                        {COLLECTION_STATS.tarotDecks} complete 78-card tarot editions—{getDeckDefinition('tarot').label} (Arcadian), {getDeckDefinition('thoth').label} (Meridian), and {getDeckDefinition('venetia').label} (15th-Century Venetian Tarocchi)—with {COLLECTION_STATS.tarotMajors} Major Arcana plates and {COLLECTION_STATS.tarotCourts} bespoke courts.
+                        {COLLECTION_STATS.tarotDecks} complete 78-card tarot editions—{getDeckDefinition('tarot').label} (Arcadian), {getDeckDefinition('thoth').label} (Meridian), {getDeckDefinition('venetia').label} (15th-Century Venetian Tarocchi), and {getDeckDefinition('ben-day').label} (Heroes &amp; Halftone)—with {COLLECTION_STATS.tarotMajors} Major Arcana plates and {COLLECTION_STATS.tarotCourts} bespoke courts.
                       </p>
                       <p className="font-mono text-[11px] tracking-[0.04em] text-[#9E9484] tabular-nums">
                         {COLLECTION_STATS.tarotDecks} editions · {COLLECTION_STATS.tarotDeckCardFaces} deck faces · {COLLECTION_STATS.tarotMajors} Major Arcana
@@ -5754,6 +5875,178 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                             title={item.kind === 'card' ? item.card.name : ''}
                             subtitle={item.kind === 'card' ? `${item.card.shortRank} · ${group.suit}` : undefined}
                             inspectLabel={item.kind === 'card' ? `Inspect ${item.card.name} (Venetian minor grid)` : undefined}
+                            compact
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+        )}
+
+        {/* WING III · ROOM IV: Ben-Day · Tarot 78 */}
+        {activeWing === 'tarot' && activeTarotDeck === 'ben-day' && (
+        <section className="pb-16">
+          <SectionHeader
+            id="chapter-ben-day"
+            chapterNum="Wing III · Room IV"
+            deckType="ben-day"
+            cycleTitle={DECK_LORE_META['ben-day'].cycleTitle}
+            meta="22 Majors · 16 courts (Page–King) · 4 Aces · 36 halftone pips · Heroes & Halftone"
+            description="A complete 78-card pop-art comic tarot edition in vibrant 4-color process inks, dynamic low angles, bold ink line art, and authentic dot halftone screening on warm vintage newsprint stock—featuring 42 bespoke illustrated centerpiece plates, 36 balanced geometric pip layouts, and the symmetrical Heroes & Halftone reverse."
+          />
+
+          <div className="mt-10 border-t border-[#FAF5E8]/12 pt-7">
+            <h3 className="font-display text-lg font-medium text-[#EFE6D2]">
+              Signature Edition Card Back — Heroes &amp; Halftone
+            </h3>
+            <div className="mt-6 flex flex-col items-start gap-6 sm:flex-row sm:items-center">
+              <div className="w-[162px] shrink-0">
+                <GalleryCardTile
+                  item={archive.benDayBack}
+                  onInspect={(it) => openInspect(it)}
+                  plateNumber="BND · BK"
+                  title={archive.benDayBack.kind === 'back' ? archive.benDayBack.title : ''}
+                  subtitle={<DeckFullLabel deck="ben-day" tier="Signature Edition" />}
+                  inspectLabel={
+                    archive.benDayBack.kind === 'back'
+                      ? `Inspect ${archive.benDayBack.title} card back (${getDeckDefinition('ben-day').ariaLabel})`
+                      : undefined
+                  }
+                  compact
+                />
+              </div>
+              {archive.benDayBack.kind === 'back' && (
+                <div className="max-w-xl space-y-2">
+                  <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#CFA962]">
+                    {archive.benDayBack.subtitle}
+                  </p>
+                  <p className="text-sm leading-relaxed text-[#C9C0B0]">
+                    {archive.benDayBack.note}
+                  </p>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="mt-14">
+            <h3 className="font-display text-lg font-medium text-[#EFE6D2]">
+              Major Arcana (0 – XXI)
+              <span className="ml-2 font-display italic text-[14px] font-normal text-[#C8A86C]">
+                — {DECK_LORE_META['ben-day'].suitSubtitles['Major Arcana']}
+              </span>
+            </h3>
+            <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+              {archive.benDayMajors.map((item) => (
+                <GalleryCardTile
+                  key={item.id}
+                  item={item}
+                  onInspect={(it) => openInspect(it)}
+                  plateNumber={item.kind === 'card' ? item.card.arcanaNumeral : undefined}
+                  title={item.kind === 'card' ? item.card.name : ''}
+                  subtitle={item.kind === 'card' ? item.card.uprightMeaning : undefined}
+                  compact
+                />
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-16 space-y-12">
+            <h3 className="font-display text-lg font-medium text-[#EFE6D2]">
+              The Comic Court — Page, Knight, Queen &amp; King
+            </h3>
+            <div className="space-y-10">
+              {archive.benDayCourtsBySuit.map((group) => (
+                <div
+                  key={group.suit}
+                  className="border-t border-[#FAF5E8]/12 pt-5"
+                >
+                  <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2.5">
+                      <BenDaySuitGlyph suit={group.suit} className="h-5 w-5 shrink-0" />
+                      <h4 className="font-display text-base font-medium text-[#F5EFE2]">
+                        {group.suit}
+                        <span className="font-display italic text-[13px] font-normal text-[#C8A86C]">
+                          {' — '}
+                          {DECK_LORE_META['ben-day'].suitSubtitles[group.suit]}
+                        </span>
+                      </h4>
+                    </div>
+                    <span className="font-mono text-[11px] text-[#A9A091] shrink-0">
+                      Page · Knight · Queen · King
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-x-2 gap-y-8 sm:grid-cols-4 sm:gap-4">
+                    {group.items.map((item) => (
+                      <GalleryCardTile
+                        key={item.id}
+                        item={item}
+                        onInspect={(it) => openInspect(it)}
+                        title={item.kind === 'card' ? item.card.name.replace(` of ${group.suit}`, '') : ''}
+                        subtitle={item.kind === 'card' ? item.character : undefined}
+                        inspectLabel={
+                          item.kind === 'card'
+                            ? `Inspect ${item.card.name}${item.character ? ` — ${item.character}` : ''}`
+                            : undefined
+                        }
+                        compact
+                      />
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-16">
+            <h3 className="font-display text-lg font-medium text-[#EFE6D2]">
+              Minor Arcana Aces &amp; Halftone Pips
+            </h3>
+            <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-9 sm:grid-cols-4">
+              {archive.benDayAces.map((item, idx) => (
+                <GalleryCardTile
+                  key={item.id}
+                  item={item}
+                  onInspect={(it) => openInspect(it)}
+                  plateNumber={`BND · A${idx + 1}`}
+                  title={item.kind === 'card' ? item.card.name : ''}
+                  subtitle="Pop-Art Ace"
+                />
+              ))}
+            </div>
+
+            <div className="mt-10 border-t border-[#FAF5E8]/10 pt-7">
+              <button
+                type="button"
+                onClick={() => setShowAllBenDayMinor((v) => !v)}
+                aria-expanded={showAllBenDayMinor}
+                className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-[#C89B54]/45 bg-[#C89B54]/10 px-5 py-2 text-xs sm:text-sm font-medium text-[#F3D89A] hover:bg-[#C89B54]/20 transition-colors"
+              >
+                {showAllBenDayMinor ? 'Hide Ben-Day Minor Pips' : 'Show All 40 Ben-Day Pips'}
+              </button>
+              {showAllBenDayMinor && (
+                <div className="mt-10 space-y-12">
+                  {archive.benDayMinorPipsBySuit.map((group) => (
+                    <div key={group.suit}>
+                      <div className="mb-5 flex items-center gap-2.5 border-b border-[#FAF5E8]/10 pb-2">
+                        <BenDaySuitGlyph suit={group.suit} className="h-5 w-5" />
+                        <h4 className="font-display text-base font-medium text-[#F5EFE2]">
+                          {group.suit} (Ace – 10)
+                        </h4>
+                      </div>
+                      <div className="grid grid-cols-2 gap-x-3 gap-y-7 sm:grid-cols-5">
+                        {group.items.map((item) => (
+                          <GalleryCardTile
+                            key={`bnd-full-${item.id}`}
+                            item={item}
+                            onInspect={(it) => openInspect(it)}
+                            title={item.kind === 'card' ? item.card.name : ''}
+                            subtitle={item.kind === 'card' ? `${item.card.shortRank} · ${group.suit}` : undefined}
+                            inspectLabel={item.kind === 'card' ? `Inspect ${item.card.name} (Ben-Day minor grid)` : undefined}
                             compact
                           />
                         ))}

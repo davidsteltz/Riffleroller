@@ -1273,20 +1273,23 @@ test('Tarot 78 decks share aligned world-and-tradition subtitles and grounded pr
   }
 });
 
-test('Ben-Day (Tarot 78), Quiet Hours, Audubon, Amenhotep, and Urnes join the dev shelf cleanly as preview backs', async () => {
-  const { createDeck, getDeckDefinition, isInDevelopmentDeck, PUBLIC_DECK_DEFINITIONS } = await import('./decks');
+test('Ben-Day · Tarot 78 (Signature Edition) is publicly released and live in public catalogs', async () => {
+  const { createDeck, getDeckDefinition, isInDevelopmentDeck, isTarotDeck, PUBLIC_DECK_DEFINITIONS } = await import('./decks');
   const {
     DECK_DEFAULT_CARD_BACKS,
     isValidCardBackId,
     PREVIEW_EDITION_CARD_BACK_ORDER,
     PUBLIC_CARD_BACK_LIST,
+    STANDARD_CARD_BACK_LIST,
+    resolvePublicCardBackId,
   } = await import('./cardBacks');
   const { DECK_LORE_META, getBackLore } = await import('../data/lore');
 
   assert.equal(getDeckDefinition('ben-day').formatSubtitle, 'Tarot 78');
   assert.equal(getDeckDefinition('ben-day').cardCount, 78);
-  assert.equal(isInDevelopmentDeck('ben-day'), true);
-  assert.equal(PUBLIC_DECK_DEFINITIONS.some((d) => d.id === 'ben-day'), false);
+  assert.equal(isInDevelopmentDeck('ben-day'), false);
+  assert.equal(isTarotDeck('ben-day'), true);
+  assert.equal(PUBLIC_DECK_DEFINITIONS.some((d) => d.id === 'ben-day'), true);
 
   const benDayDeck = createDeck('ben-day');
   assert.equal(benDayDeck.length, 78);
@@ -1296,10 +1299,23 @@ test('Ben-Day (Tarot 78), Quiet Hours, Audubon, Amenhotep, and Urnes join the de
   assert.equal(benDayDeck.filter((c) => !c.isMajorArcana).length, 56);
   assert.equal(DECK_DEFAULT_CARD_BACKS['ben-day'], 'ben-day');
   assert.equal(isValidCardBackId('ben-day'), true);
-  assert.equal(PREVIEW_EDITION_CARD_BACK_ORDER.includes('ben-day'), true);
+  assert.equal(PREVIEW_EDITION_CARD_BACK_ORDER.includes('ben-day'), false);
+  assert.equal(STANDARD_CARD_BACK_LIST.some((b) => b.id === 'ben-day'), true);
   assert.equal(PUBLIC_CARD_BACK_LIST.some((b) => b.id === 'ben-day'), true);
+  assert.equal(resolvePublicCardBackId('ben-day'), 'ben-day');
   assert.ok(DECK_LORE_META['ben-day']);
   assert.ok(getBackLore('ben-day').length > 0);
+});
+
+test('Quiet Hours, Audubon, Amenhotep, and Urnes join the dev shelf cleanly as preview backs', async () => {
+  const { createDeck, isInDevelopmentDeck, PUBLIC_DECK_DEFINITIONS } = await import('./decks');
+  const {
+    DECK_DEFAULT_CARD_BACKS,
+    isValidCardBackId,
+    PREVIEW_EDITION_CARD_BACK_ORDER,
+    PUBLIC_CARD_BACK_LIST,
+  } = await import('./cardBacks');
+  const { DECK_LORE_META, getBackLore } = await import('../data/lore');
 
   for (const [id, prefix] of [
     ['quiet-hours', 'qhr-'],

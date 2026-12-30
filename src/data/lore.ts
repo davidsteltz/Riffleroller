@@ -163,10 +163,11 @@ export const DECK_LORE_META: Record<
   'ben-day': {
     cycleTitle: 'Ben-Day · Heroes & Halftone',
     suitSubtitles: {
-      Spades: 'Skyward Silhouette & Stairs',
-      Hearts: 'Magenta Screen & Scrolls',
-      Clubs: 'Cyan Columns & Stars',
-      Diamonds: 'Winged Medallion & Gold Ink',
+      'Major Arcana': 'Comic Heroic Trumps & Dot Halftone',
+      Wands: 'Cadmium Flame & Desert Salamander',
+      Cups: 'Cobalt Ocean & Pearl Chalice',
+      Swords: 'Pop Orchid & Winged Helm',
+      Pentacles: 'Process Amber & Golden Seal',
     },
   },
   'quiet-hours': {
