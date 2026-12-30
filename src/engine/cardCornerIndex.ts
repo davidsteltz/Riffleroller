@@ -129,7 +129,7 @@ export const SILHOUETTE_CORNER_INDEX_TOKENS: Record<
     suitPipSizeCqi: 7.0,
     jumboSuitPipSizeCqi: 8.2,
     rankPipGapCqi: 1.0,
-    padXCqi: 1.0,
+    padXCqi: 1.35,
     padYCqi: 0.9,
   },
 };
@@ -173,6 +173,19 @@ function clampPct(value: number, min: number, max: number): number {
   return Math.round(Math.min(max, Math.max(min, value)) * 100) / 100;
 }
 
+export function resolveCornerIndexRankScale(
+  spec: SilhouetteCornerIndexSpec,
+  params: { isJoker?: boolean; isTwoDigit?: boolean; rankLength?: number },
+): number {
+  if (params.isJoker) return spec.jokerRankScale;
+  const len = params.rankLength ?? (params.isTwoDigit ? 2 : 1);
+  if (len >= 5) return 0.5;
+  if (len === 4) return 0.58;
+  if (len === 3) return 0.7;
+  if (len === 2 || params.isTwoDigit) return spec.twoDigitRankScale;
+  return 1;
+}
+
 /**
  * Resolves exact CSS coordinates and proportional typographic tokens for a Layer 4 corner index.
  * Always produces symmetric top-left (`top`, `left`) and 180°-rotated bottom-right (`bottom`, `right`)
@@ -184,6 +197,7 @@ export function resolveCornerIndexGeometry(params: {
   indexOffset?: CornerIndexOffset;
   jumboIndex?: boolean;
   isTwoDigit?: boolean;
+  rankLength?: number;
   isJoker?: boolean;
   jokerEdgeLabel?: JokerEdgeLabel;
 }): ResolvedCornerIndexGeometry {
@@ -198,13 +212,8 @@ export function resolveCornerIndexGeometry(params: {
   const insetY = clampPct(spec.indexInsetY + (effectiveOffset?.dyPct ?? 0), 0, 25);
 
   const baseRankCqi = params.jumboIndex ? spec.jumboRankFontSizeCqi : spec.rankFontSizeCqi;
-  const rankFontSizeCqi = Math.round(
-    (params.isJoker
-      ? baseRankCqi * spec.jokerRankScale
-      : params.isTwoDigit
-      ? baseRankCqi * spec.twoDigitRankScale
-      : baseRankCqi) * 100,
-  ) / 100;
+  const rankScale = resolveCornerIndexRankScale(spec, params);
+  const rankFontSizeCqi = Math.round(baseRankCqi * rankScale * 100) / 100;
 
   const suitPipSizeCqi = params.jumboIndex ? spec.jumboSuitPipSizeCqi : spec.suitPipSizeCqi;
   const verticalLetterSizeCqi = params.jumboIndex ? 6.6 : 5.9;

@@ -359,22 +359,30 @@ export const BenDayCardPlate: React.FC<BenDayCardPlateProps> = ({
         className="relative z-20 flex w-full shrink-0 flex-col items-center justify-center pointer-events-none px-2"
         style={{ height: `${TAROT_78_CARD_FORMAT.bottomBandPct}%` }}
       >
-        <div className="flex w-full items-center justify-center gap-2">
-          {/* Blind-debossed comic-crimson halftone sunburst wax seal */}
-          <TarotWaxSeal
-            deckType="ben-day"
-            className="h-[62%] aspect-square max-h-[25px] shrink-0"
-          />
+        {isMajor && majorTitle ? (
+          <div
+            data-major-footer-stack="vertical"
+            className="flex h-full w-full flex-col items-center justify-center gap-[1.35cqi] pt-[0.35cqi] pb-[1.8cqi]"
+          >
+            {/* Centered Major Arcana Title above the wax seal */}
+            <span className="max-w-[66%] truncate text-center font-display text-[2.45cqi] font-bold leading-none text-[#1F3A5C] tracking-[0.15em] uppercase">
+              {majorTitle}
+            </span>
 
-          {/* Comic Major Arcana Title Banner */}
-          {isMajor && majorTitle && (
-            <div className="flex items-center gap-1 overflow-hidden whitespace-nowrap">
-              <span className="font-display text-[2.4cqi] font-bold text-[#1F3A5C] tracking-[0.14em] uppercase truncate">
-                {majorTitle}
-              </span>
-            </div>
-          )}
-        </div>
+            {/* Centered blind-debossed comic-crimson halftone sunburst wax seal */}
+            <TarotWaxSeal
+              deckType="ben-day"
+              className="h-[46%] aspect-square max-h-[25px] shrink-0"
+            />
+          </div>
+        ) : (
+          <div className="flex h-full w-full items-center justify-center pb-[1.0cqi]">
+            <TarotWaxSeal
+              deckType="ben-day"
+              className="h-[60%] aspect-square max-h-[25px] shrink-0"
+            />
+          </div>
+        )}
       </div>
 
       {/* Layer 4: Comic Registration Frame & T78 Corner Indices */}

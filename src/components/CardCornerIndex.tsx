@@ -61,13 +61,15 @@ export const CardCornerIndex: React.FC<CardCornerIndexProps> = ({
   rankClassName = 'font-display font-bold tabular-nums',
   showBottomTwin = true,
 }) => {
-  const isTwoDigit = !isJoker && rank.length >= 2;
+  const rankLength = rank.length;
+  const isTwoDigit = !isJoker && rankLength >= 2;
   const geometry = resolveCornerIndexGeometry({
     deckType,
     silhouette,
     indexOffset,
     jumboIndex,
     isTwoDigit,
+    rankLength,
     isJoker,
     jokerEdgeLabel,
   });
@@ -91,9 +93,17 @@ export const CardCornerIndex: React.FC<CardCornerIndexProps> = ({
 
   const trackingClass = isJoker
     ? 'tracking-[0.04em]'
-    : isTwoDigit
-      ? 'tracking-[-0.08em]'
-      : 'tracking-[-0.02em]';
+    : rankLength >= 5
+      ? 'tracking-[-0.1em]'
+      : rankLength >= 3
+        ? 'tracking-[-0.09em]'
+        : isTwoDigit
+          ? 'tracking-[-0.08em]'
+          : 'tracking-[-0.02em]';
+
+  const boxWidthStyle = isVerticalJoker
+    ? { width: geometry.topLeftAnchor.width }
+    : { width: 'fit-content', minWidth: geometry.topLeftAnchor.width };
 
   const renderIndexContent = () => {
     if (isVerticalJoker) {
@@ -120,7 +130,8 @@ export const CardCornerIndex: React.FC<CardCornerIndexProps> = ({
       <>
         <span
           data-two-digit={isTwoDigit ? 'true' : undefined}
-          className={`rr-corner-index-rank ${rankClassName} ${trackingClass}`}
+          data-rank-length={rankLength}
+          className={`rr-corner-index-rank whitespace-nowrap ${rankClassName} ${trackingClass}`}
         >
           {rank}
         </span>
@@ -142,9 +153,9 @@ export const CardCornerIndex: React.FC<CardCornerIndexProps> = ({
         className="rr-corner-index absolute flex flex-col items-center justify-center rounded-[4px] border select-none"
         style={{
           ...sharedVars,
+          ...boxWidthStyle,
           top: geometry.topLeftAnchor.top,
           left: geometry.topLeftAnchor.left,
-          width: geometry.topLeftAnchor.width,
         }}
       >
         {renderIndexContent()}
@@ -161,9 +172,9 @@ export const CardCornerIndex: React.FC<CardCornerIndexProps> = ({
           className="rr-corner-index absolute flex flex-col items-center justify-center rounded-[4px] border select-none"
           style={{
             ...sharedVars,
+            ...boxWidthStyle,
             bottom: geometry.bottomRightAnchor.bottom,
             right: geometry.bottomRightAnchor.right,
-            width: geometry.bottomRightAnchor.width,
             transform: geometry.bottomRightAnchor.transform,
           }}
         >

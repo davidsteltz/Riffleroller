@@ -111,3 +111,49 @@ test('vertical JOKER edge-index pilot shares S52 silhouette anchors with a true 
   assert.equal(cimarronJoker.bottomRightAnchor.transform, 'rotate(180deg)');
   assert.ok(cimarronJoker.verticalLetterSizeCqi > 0);
 });
+
+test('Tarot 78 corner indices scale dynamically for long Roman numerals while matching top-left and 180° bottom-right twins', () => {
+  const shortNumeral = resolveCornerIndexGeometry({
+    deckType: 'ben-day',
+    jumboIndex: true,
+    rankLength: 1,
+  });
+  const twoChar = resolveCornerIndexGeometry({
+    deckType: 'ben-day',
+    jumboIndex: true,
+    isTwoDigit: true,
+    rankLength: 2,
+  });
+  const threeChar = resolveCornerIndexGeometry({
+    deckType: 'ben-day',
+    jumboIndex: true,
+    isTwoDigit: true,
+    rankLength: 3,
+  });
+  const fourChar = resolveCornerIndexGeometry({
+    deckType: 'ben-day',
+    jumboIndex: true,
+    isTwoDigit: true,
+    rankLength: 4,
+  });
+  const fiveChar = resolveCornerIndexGeometry({
+    deckType: 'ben-day',
+    jumboIndex: true,
+    isTwoDigit: true,
+    rankLength: 5,
+  });
+
+  // Monotonically scales down as Roman numeral length grows (0/I -> II -> VII -> VIII/XIII/XVII -> XVIII)
+  assert.ok(shortNumeral.rankFontSizeCqi > twoChar.rankFontSizeCqi);
+  assert.ok(twoChar.rankFontSizeCqi > threeChar.rankFontSizeCqi);
+  assert.ok(threeChar.rankFontSizeCqi > fourChar.rankFontSizeCqi);
+  assert.ok(fourChar.rankFontSizeCqi > fiveChar.rankFontSizeCqi);
+
+  // Widened horizontal padding inside T78 parchment backplate
+  assert.ok(fiveChar.padXCqi >= 1.3);
+
+  // Identical anchor symmetry between upright top-left and 180° bottom-right twin
+  assert.equal(fiveChar.topLeftAnchor.top, fiveChar.bottomRightAnchor.bottom);
+  assert.equal(fiveChar.topLeftAnchor.left, fiveChar.bottomRightAnchor.right);
+  assert.equal(fiveChar.bottomRightAnchor.transform, 'rotate(180deg)');
+});
