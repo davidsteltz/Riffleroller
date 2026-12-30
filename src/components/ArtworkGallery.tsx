@@ -522,7 +522,6 @@ const IN_DEVELOPMENT_TEASER_BACK_ORDER: ReadonlyArray<CardBackId> = [
   // Tarot 78: Signature Editions
   'grimm',
   'masorah',
-  'ben-day',
 ];
 
 const IN_DEVELOPMENT_TEASER_BACK_SPECIMENS = IN_DEVELOPMENT_TEASER_BACK_ORDER

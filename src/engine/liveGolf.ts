@@ -135,6 +135,8 @@ export async function createLiveGolfRoom(
       totalHoles: options.totalHoles,
       twosMinusTwo: options.twosMinusTwo,
       includeJokers: options.includeJokers,
+      wildJokers: Boolean(options.wildJokers),
+      keepTripleTwos: Boolean(options.keepTripleTwos),
       botCount: options.botCount,
       onDiscard: options.onDiscard ?? 'no-flip',
     },

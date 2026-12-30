@@ -129,13 +129,14 @@ export const RULES_FOLIO_REGISTRY: Record<RulesFolioGameId, RulesFolioGameDefini
             heading: 'Column Cancellation',
             items: [
               'Three identical ranks in one vertical column (e.g. three 9s or three Queens) score 0 points for the entire column.',
-              'Cancellation applies automatically at hole tally, including three 2s — consider keeping a single −2 instead of completing a column of 2s unless clearing a high penalty.',
+              'By default, cancellation applies to three 2s as well (scoring 0). Toggle Triple 2s = −6 in House Rules to keep the −6 bonus stack instead.',
+              'With Jokers enabled (−2 pts each), toggle Wild Jokers On in House Rules to let Jokers match any rank and cancel a vertical column.',
             ],
           },
           {
             heading: 'House Rules & Final Turn',
             items: [
-              'Solo tables let you toggle 2s = −2 (or face value +2), choose 3, 6, or 9 holes, and enable optional "On Discard" flip.',
+              'Solo and Live tables let you toggle 2s = −2 (or +2), Triple 2s (0 or −6), Jokers & Wild Jokers, choose 3, 9, or 18 holes, and configure "On Discard" flip.',
               'With "On Discard" enabled, discarding a card drawn from Stock lets you flip one of your remaining face-down grid cards.',
               'Ending the hole first does not penalize you, but every opponent still gets one last draw-and-swap before hidden cards are revealed.',
             ],

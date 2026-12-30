@@ -1378,10 +1378,60 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                               type="button"
                               data-testid="golf-rule-twos-face"
                               data-active={!draftOptions.twosMinusTwo ? 'true' : 'false'}
-                              onClick={() => setDraftOptions((o) => ({ ...o, twosMinusTwo: false }))}
+                              onClick={() =>
+                                setDraftOptions((o) => ({
+                                  ...o,
+                                  twosMinusTwo: false,
+                                  keepTripleTwos: false,
+                                }))
+                              }
                               className="rr-seg-item px-2.5 py-1 text-[11px] font-medium"
                             >
                               +2
+                            </button>
+                          </div>
+                        </div>
+
+                        {/* Triple 2s column rule */}
+                        <div
+                          className={`flex items-center justify-between gap-2 transition-opacity ${
+                            draftOptions.twosMinusTwo ? 'opacity-100' : 'opacity-60'
+                          }`}
+                        >
+                          <div>
+                            <p className="font-medium text-[#FAF7F0]">Triple 2s Column</p>
+                            <p className="text-[11px] text-[#AEB8BF]">
+                              {draftOptions.twosMinusTwo
+                                ? 'Cancel to 0 or stack three 2s for −6'
+                                : 'Requires 2s = −2'}
+                            </p>
+                          </div>
+                          <div className="rr-seg shrink-0" style={{ backgroundColor: themeConfig.controlTrayBg }}>
+                            <button
+                              type="button"
+                              data-testid="golf-rule-triple-twos-cancel"
+                              data-active={!(draftOptions.twosMinusTwo && draftOptions.keepTripleTwos) ? 'true' : 'false'}
+                              onClick={() =>
+                                setDraftOptions((o) => ({ ...o, keepTripleTwos: false }))
+                              }
+                              className="rr-seg-item px-2 py-1 text-[11px] font-medium whitespace-nowrap"
+                            >
+                              0
+                            </button>
+                            <button
+                              type="button"
+                              data-testid="golf-rule-triple-twos-stack"
+                              data-active={Boolean(draftOptions.twosMinusTwo && draftOptions.keepTripleTwos) ? 'true' : 'false'}
+                              onClick={() =>
+                                setDraftOptions((o) => ({
+                                  ...o,
+                                  twosMinusTwo: true,
+                                  keepTripleTwos: true,
+                                }))
+                              }
+                              className="rr-seg-item px-2 py-1 text-[11px] font-medium whitespace-nowrap"
+                            >
+                              −6
                             </button>
                           </div>
                         </div>
@@ -1397,7 +1447,13 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                               type="button"
                               data-testid="golf-rule-jokers-off"
                               data-active={!draftOptions.includeJokers ? 'true' : 'false'}
-                              onClick={() => setDraftOptions((o) => ({ ...o, includeJokers: false }))}
+                              onClick={() =>
+                                setDraftOptions((o) => ({
+                                  ...o,
+                                  includeJokers: false,
+                                  wildJokers: false,
+                                }))
+                              }
                               className="rr-seg-item px-2.5 py-1 text-[11px] font-medium"
                             >
                               Off
@@ -1407,6 +1463,48 @@ export const GolfTable: React.FC<GolfTableProps> = ({
                               data-testid="golf-rule-jokers-on"
                               data-active={draftOptions.includeJokers ? 'true' : 'false'}
                               onClick={() => setDraftOptions((o) => ({ ...o, includeJokers: true }))}
+                              className="rr-seg-item px-2.5 py-1 text-[11px] font-medium"
+                            >
+                              On
+                            </button>
+                          </div>
+                        </div>
+
+                        {/* Wild Jokers toggle */}
+                        <div
+                          className={`flex items-center justify-between gap-2 transition-opacity ${
+                            draftOptions.includeJokers ? 'opacity-100' : 'opacity-60'
+                          }`}
+                        >
+                          <div>
+                            <p className="font-medium text-[#FAF7F0]">Wild Jokers</p>
+                            <p className="text-[11px] text-[#AEB8BF]">
+                              Match any rank to cancel a column
+                            </p>
+                          </div>
+                          <div className="rr-seg shrink-0" style={{ backgroundColor: themeConfig.controlTrayBg }}>
+                            <button
+                              type="button"
+                              data-testid="golf-rule-wild-jokers-off"
+                              data-active={!(draftOptions.includeJokers && draftOptions.wildJokers) ? 'true' : 'false'}
+                              onClick={() =>
+                                setDraftOptions((o) => ({ ...o, wildJokers: false }))
+                              }
+                              className="rr-seg-item px-2.5 py-1 text-[11px] font-medium"
+                            >
+                              Off
+                            </button>
+                            <button
+                              type="button"
+                              data-testid="golf-rule-wild-jokers-on"
+                              data-active={Boolean(draftOptions.includeJokers && draftOptions.wildJokers) ? 'true' : 'false'}
+                              onClick={() =>
+                                setDraftOptions((o) => ({
+                                  ...o,
+                                  includeJokers: true,
+                                  wildJokers: true,
+                                }))
+                              }
                               className="rr-seg-item px-2.5 py-1 text-[11px] font-medium"
                             >
                               On
@@ -1529,9 +1627,16 @@ export const GolfTable: React.FC<GolfTableProps> = ({
         expandedFooter={
           <div className="flex flex-wrap items-center justify-between gap-2 tabular-nums">
             <span data-testid="golf-rules-summary-strip">
-              Rules: 2s = {gameState.options.twosMinusTwo ? '−2' : '+2'} ·{' '}
-              {getGolfOnDiscardMeta(onDiscardRule).shortLabel}
-              {gameState.options.includeJokers ? ' · Jokers −2' : ''}
+              Rules: 2s = {gameState.options.twosMinusTwo ? '−2' : '+2'}
+              {gameState.options.twosMinusTwo && gameState.options.keepTripleTwos
+                ? ' (3×2 = −6)'
+                : ''}{' '}
+              · {getGolfOnDiscardMeta(onDiscardRule).shortLabel}
+              {gameState.options.includeJokers
+                ? gameState.options.wildJokers
+                  ? ' · Jokers −2 (Wild)'
+                  : ' · Jokers −2'
+                : ''}
             </span>
             {gameState.deckCount > 1 && (
               <span data-testid="golf-deck-count" className="text-[#E6C580]">

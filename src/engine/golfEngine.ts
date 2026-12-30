@@ -46,6 +46,8 @@ export interface GolfOptions {
   totalHoles: GolfTotalHoles;
   twosMinusTwo: boolean;
   includeJokers: boolean;
+  wildJokers?: boolean;
+  keepTripleTwos?: boolean;
   botCount: GolfBotCount;
   onDiscard: GolfOnDiscardRule;
 }
@@ -54,6 +56,8 @@ export const DEFAULT_GOLF_OPTIONS: GolfOptions = {
   totalHoles: 9,
   twosMinusTwo: true,
   includeJokers: false,
+  wildJokers: false,
+  keepTripleTwos: false,
   botCount: 3,
   onDiscard: 'no-flip',
 };
@@ -226,6 +230,42 @@ export function getGolfCardPoints(
   }
 }
 
+export function evaluateGolfColumnMatch(
+  cards: readonly [PlayingCard, PlayingCard, PlayingCard],
+  options: Pick<GolfOptions, 'wildJokers'> = {}
+): { matched: boolean; matchedRank: string | null } {
+  const ranks = [
+    getGolfRankKey(cards[0]),
+    getGolfRankKey(cards[1]),
+    getGolfRankKey(cards[2]),
+  ];
+  if (options.wildJokers) {
+    const nonJoker = ranks.filter((r) => r !== 'JKR');
+    if (nonJoker.length === 0) {
+      return { matched: true, matchedRank: 'JKR' };
+    }
+    if (nonJoker.every((r) => r === nonJoker[0])) {
+      return { matched: true, matchedRank: nonJoker[0] };
+    }
+    return { matched: false, matchedRank: null };
+  }
+  if (ranks[0] === ranks[1] && ranks[1] === ranks[2]) {
+    return { matched: true, matchedRank: ranks[0] };
+  }
+  return { matched: false, matchedRank: null };
+}
+
+function canGolfCardsPair(
+  a: PlayingCard,
+  b: PlayingCard,
+  wildJokers?: boolean
+): boolean {
+  const ra = getGolfRankKey(a);
+  const rb = getGolfRankKey(b);
+  if (wildJokers && (ra === 'JKR' || rb === 'JKR')) return true;
+  return ra === rb;
+}
+
 export interface GolfGridEvaluation {
   visibleScore: number;
   columnScores: [number, number, number];
@@ -237,7 +277,7 @@ export interface GolfGridEvaluation {
 
 export function evaluateGolfGrid(
   grid: readonly GolfGridSlot[],
-  options: Pick<GolfOptions, 'twosMinusTwo'>
+  options: Pick<GolfOptions, 'twosMinusTwo' | 'wildJokers' | 'keepTripleTwos'>
 ): GolfGridEvaluation {
   const columnScores: [number, number, number] = [0, 0, 0];
   const cancelledColumns: [boolean, boolean, boolean] = [false, false, false];
@@ -254,13 +294,17 @@ export function evaluateGolfGrid(
     }
 
     if (s0?.faceUp && s1?.faceUp && s2?.faceUp) {
-      const r0 = getGolfRankKey(s0.card);
-      const r1 = getGolfRankKey(s1.card);
-      const r2 = getGolfRankKey(s2.card);
-      if (r0 === r1 && r1 === r2) {
-        cancelledColumns[c] = true;
-        columnScores[c] = 0;
-        continue;
+      const colMatch = evaluateGolfColumnMatch([s0.card, s1.card, s2.card], options);
+      if (colMatch.matched) {
+        const keepTripleTwosStack =
+          colMatch.matchedRank === '2' &&
+          Boolean(options.twosMinusTwo) &&
+          Boolean(options.keepTripleTwos);
+        if (!keepTripleTwosStack) {
+          cancelledColumns[c] = true;
+          columnScores[c] = 0;
+          continue;
+        }
       }
     }
 
@@ -847,7 +891,7 @@ export function flipGolfSlotAfterDiscard(
  * Evaluates the best slot to place a candidate card into a player's 3x3 grid.
  * Returns { slotIndex, expectedGain } where higher expectedGain is better (points saved).
  */
-function findBestSwapSlot(
+export function findBestSwapSlot(
   grid: readonly GolfGridSlot[],
   candidate: PlayingCard,
   options: GolfOptions,
@@ -855,7 +899,6 @@ function findBestSwapSlot(
 ): { slotIndex: number; gain: number; completesColumn: boolean } {
   const UNKNOWN_EV = options.twosMinusTwo ? 5.15 : 5.5;
   const currentEval = evaluateGolfGrid(grid, options);
-  const candRank = getGolfRankKey(candidate);
   const candPts = getGolfCardPoints(candidate, options);
 
   let bestSlot = -1;
@@ -865,42 +908,52 @@ function findBestSwapSlot(
   for (let i = 0; i < 9; i += 1) {
     const col = getGolfSlotColumn(i);
     if (currentEval.cancelledColumns[col]) {
-      // Never break an already-cancelled 0-point column unless candidate is negative AND worth it?
-      // Breaking a 0-pt column would un-cancel the other 2 cards — almost always terrible.
+      // Never break an already-cancelled 0-point column.
       continue;
     }
 
     const colIndices = GOLF_COLUMNS[col];
     const otherSlots = colIndices.filter((idx) => idx !== i).map((idx) => grid[idx]);
     const otherFaceUp = otherSlots.filter((s) => s.faceUp);
-    const matchesBoth =
-      otherFaceUp.length === 2 &&
-      getGolfRankKey(otherFaceUp[0].card) === candRank &&
-      getGolfRankKey(otherFaceUp[1].card) === candRank;
+    const matchEval =
+      otherFaceUp.length === 2
+        ? evaluateGolfColumnMatch([otherFaceUp[0].card, otherFaceUp[1].card, candidate], options)
+        : { matched: false, matchedRank: null };
+    const matchesBoth = matchEval.matched;
+    const keepsTripleTwosStack =
+      matchesBoth &&
+      matchEval.matchedRank === '2' &&
+      Boolean(options.twosMinusTwo) &&
+      Boolean(options.keepTripleTwos);
+
+    const slotBaseline = grid[i].faceUp
+      ? getGolfCardPoints(grid[i].card, options)
+      : UNKNOWN_EV;
 
     let gain = 0;
-    if (matchesBoth) {
+    if (keepsTripleTwosStack) {
+      // Completing a stack of three 2s keeps -6 instead of cancelling to 0!
+      gain = slotBaseline - candPts + 2.0;
+    } else if (matchesBoth) {
       // Cancelling the entire column saves both existing cards' points plus avoiding the slot's value!
       const otherSum =
         getGolfCardPoints(otherFaceUp[0].card, options) +
         getGolfCardPoints(otherFaceUp[1].card, options);
-      const slotBaseline = grid[i].faceUp
-        ? getGolfCardPoints(grid[i].card, options)
-        : UNKNOWN_EV;
-      gain = otherSum + slotBaseline + 2.5; // Extra bonus for locking 0-pt column
+      gain = otherSum + slotBaseline + (otherSum > 0 ? 2.5 : 0);
     } else {
-      const slotBaseline = grid[i].faceUp
-        ? getGolfCardPoints(grid[i].card, options)
-        : UNKNOWN_EV;
-      // Avoid breaking an existing face-up pair in the same column unless candidate is <= 0
-      const breaksPair =
+      const hadPair =
         grid[i].faceUp &&
-        otherFaceUp.some((s) => getGolfRankKey(s.card) === getGolfRankKey(grid[i].card));
+        otherFaceUp.some((s) => canGolfCardsPair(s.card, grid[i].card, options.wildJokers));
+      const keepsPairWithCand = otherFaceUp.some((s) =>
+        canGolfCardsPair(s.card, candidate, options.wildJokers)
+      );
+      const breaksPair = hadPair && !keepsPairWithCand;
       // Small bonus for creating a matching pair in a column that still has room for a 3rd
       const createsPair =
         otherFaceUp.length === 1 &&
-        getGolfRankKey(otherFaceUp[0].card) === candRank &&
-        otherSlots.some((s) => !s.faceUp);
+        canGolfCardsPair(otherFaceUp[0].card, candidate, options.wildJokers) &&
+        otherSlots.some((s) => !s.faceUp) &&
+        !hadPair;
 
       gain = slotBaseline - candPts;
       if (breaksPair) gain -= 3.2;
@@ -983,7 +1036,7 @@ export function decideGolfBotAction(state: GolfState, playerId: string): GolfBot
         .filter((i) => i !== idx)
         .map((i) => player.grid[i])
         .filter((s) => s.faceUp);
-      if (others.length === 2 && getGolfRankKey(others[0].card) === getGolfRankKey(others[1].card)) {
+      if (others.length === 2 && canGolfCardsPair(others[0].card, others[1].card, state.options.wildJokers)) {
         const pairValue =
           getGolfCardPoints(others[0].card, state.options) +
           getGolfCardPoints(others[1].card, state.options);

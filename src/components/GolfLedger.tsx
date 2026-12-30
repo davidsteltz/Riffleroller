@@ -80,7 +80,12 @@ export const GolfLedger: React.FC<GolfLedgerProps> = ({
           </div>
           <p className="mt-0.5 font-mono text-[10px] tracking-[0.06em] text-[#6B5434]">
             Lowest total wins · 2s = {options.twosMinusTwo ? '−2' : '2'}
-            {options.includeJokers ? ' · Jokers = −2' : ''}
+            {options.twosMinusTwo && options.keepTripleTwos ? ' (3×2 = −6)' : ''}
+            {options.includeJokers
+              ? options.wildJokers
+                ? ' · Jokers = −2 (Wild)'
+                : ' · Jokers = −2'
+              : ''}
             {' · '}Matching column = 0
           </p>
         </div>
@@ -225,7 +230,10 @@ export const GolfLedger: React.FC<GolfLedgerProps> = ({
           <span aria-hidden="true">·</span>
           <span>A = 1</span>
           <span aria-hidden="true">·</span>
-          <span>2 = {options.twosMinusTwo ? '−2' : '2'}</span>
+          <span>
+            2 = {options.twosMinusTwo ? '−2' : '2'}
+            {options.twosMinusTwo && options.keepTripleTwos ? ' (3×2 = −6)' : ''}
+          </span>
           <span aria-hidden="true">·</span>
           <span>3–10 = Face</span>
           <span aria-hidden="true">·</span>
@@ -233,7 +241,7 @@ export const GolfLedger: React.FC<GolfLedgerProps> = ({
           {options.includeJokers && (
             <>
               <span aria-hidden="true">·</span>
-              <span>JKR = −2</span>
+              <span>JKR = −2{options.wildJokers ? ' (Wild)' : ''}</span>
             </>
           )}
         </div>

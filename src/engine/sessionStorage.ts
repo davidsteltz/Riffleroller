@@ -588,6 +588,8 @@ export function loadGolfSession(): GolfState | null {
         totalHoles: loaded.options.totalHoles,
         twosMinusTwo: Boolean(loaded.options.twosMinusTwo ?? true),
         includeJokers: Boolean(loaded.options.includeJokers ?? false),
+        wildJokers: Boolean(loaded.options.wildJokers ?? false),
+        keepTripleTwos: Boolean(loaded.options.keepTripleTwos ?? false),
         botCount:
           loaded.options.botCount === 1 || loaded.options.botCount === 2 || loaded.options.botCount === 3
             ? loaded.options.botCount

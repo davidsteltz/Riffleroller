@@ -66,7 +66,9 @@ export const LiveGolfModal: React.FC<LiveGolfModalProps> = ({
 
   const [totalHoles, setTotalHoles] = useState<GolfTotalHoles>(9);
   const [twosMinusTwo, setTwosMinusTwo] = useState(true);
+  const [keepTripleTwos, setKeepTripleTwos] = useState(false);
   const [includeJokers, setIncludeJokers] = useState(false);
+  const [wildJokers, setWildJokers] = useState(false);
   const [onDiscard, setOnDiscard] = useState<GolfOnDiscardRule>(() => loadGolfOnDiscardPref());
   const [initialBots, setInitialBots] = useState<number>(1);
   const [visibility, setVisibility] = useState<LiveRoomVisibility>('private');
@@ -115,7 +117,9 @@ export const LiveGolfModal: React.FC<LiveGolfModalProps> = ({
       const code = await createLiveGolfRoom(activeId, {
         totalHoles,
         twosMinusTwo,
+        keepTripleTwos: twosMinusTwo && keepTripleTwos,
         includeJokers,
+        wildJokers: includeJokers && wildJokers,
         botCount: 3,
         onDiscard,
         visibility,
@@ -522,10 +526,38 @@ export const LiveGolfModal: React.FC<LiveGolfModalProps> = ({
                     <button
                       type="button"
                       data-active={!twosMinusTwo ? 'true' : 'false'}
-                      onClick={() => setTwosMinusTwo(false)}
+                      onClick={() => {
+                        setTwosMinusTwo(false);
+                        setKeepTripleTwos(false);
+                      }}
                       className="rr-seg-item px-2.5 py-1 text-[11px]"
                     >
                       +2
+                    </button>
+                  </div>
+                </div>
+
+                <div className={`flex items-center justify-between gap-2 ${twosMinusTwo ? '' : 'opacity-60'}`}>
+                  <span className="text-[#E6DFCE]">Triple 2s</span>
+                  <div className="rr-seg bg-black/45">
+                    <button
+                      type="button"
+                      data-active={!(twosMinusTwo && keepTripleTwos) ? 'true' : 'false'}
+                      onClick={() => setKeepTripleTwos(false)}
+                      className="rr-seg-item px-2.5 py-1 text-[11px]"
+                    >
+                      0
+                    </button>
+                    <button
+                      type="button"
+                      data-active={Boolean(twosMinusTwo && keepTripleTwos) ? 'true' : 'false'}
+                      onClick={() => {
+                        setTwosMinusTwo(true);
+                        setKeepTripleTwos(true);
+                      }}
+                      className="rr-seg-item px-2.5 py-1 text-[11px]"
+                    >
+                      −6
                     </button>
                   </div>
                 </div>
@@ -536,7 +568,10 @@ export const LiveGolfModal: React.FC<LiveGolfModalProps> = ({
                     <button
                       type="button"
                       data-active={!includeJokers ? 'true' : 'false'}
-                      onClick={() => setIncludeJokers(false)}
+                      onClick={() => {
+                        setIncludeJokers(false);
+                        setWildJokers(false);
+                      }}
                       className="rr-seg-item px-2.5 py-1 text-[11px]"
                     >
                       Off
@@ -545,6 +580,31 @@ export const LiveGolfModal: React.FC<LiveGolfModalProps> = ({
                       type="button"
                       data-active={includeJokers ? 'true' : 'false'}
                       onClick={() => setIncludeJokers(true)}
+                      className="rr-seg-item px-2.5 py-1 text-[11px]"
+                    >
+                      On
+                    </button>
+                  </div>
+                </div>
+
+                <div className={`flex items-center justify-between gap-2 ${includeJokers ? '' : 'opacity-60'}`}>
+                  <span className="text-[#E6DFCE]">Wild Jokers</span>
+                  <div className="rr-seg bg-black/45">
+                    <button
+                      type="button"
+                      data-active={!(includeJokers && wildJokers) ? 'true' : 'false'}
+                      onClick={() => setWildJokers(false)}
+                      className="rr-seg-item px-2.5 py-1 text-[11px]"
+                    >
+                      Off
+                    </button>
+                    <button
+                      type="button"
+                      data-active={Boolean(includeJokers && wildJokers) ? 'true' : 'false'}
+                      onClick={() => {
+                        setIncludeJokers(true);
+                        setWildJokers(true);
+                      }}
                       className="rr-seg-item px-2.5 py-1 text-[11px]"
                     >
                       On
