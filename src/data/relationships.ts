@@ -3816,6 +3816,1696 @@ export const CARD_RELATIONSHIPS: readonly CardRelationship[] = [
     scene:
       'When death’s-head moths gather on the oxblood petals outside, Spindle-Wife simply threads her bone needle tighter and spins straight through until dawn.',
   },
+
+  // ── Sweetgrass · Braid & Basket (Tarot 78 · Complete 16-Court Web) ───────
+  {
+    id: 'swg-mound-sower',
+    deckType: 'sweetgrass',
+    cards: ['swg-wands-p', 'swg-major-14'],
+    category: 'vow',
+    title: 'Seed to the Three-Part Hill',
+    fromLabel: 'Tests speckled heirloom beans before setting four per ridge',
+    toLabel: 'Holds corn, vine, and broad squash leaf in shared warmth',
+    scene:
+      'Before April rain softens the clearing, the Seed-Sower presses flint corn and climbing beans into warm loam so every earthen mound carries three voices.',
+  },
+  {
+    id: 'swg-seed-drawer',
+    deckType: 'sweetgrass',
+    cards: ['swg-wands-p', 'swg-pentacles-k'],
+    category: 'vow',
+    title: 'Labeled Cotton Jars',
+    fromLabel: 'Returns a quarter of each autumn yield to the cedar archive',
+    toLabel: 'Dates every seed jar by watershed, frost date, and family hand',
+    scene:
+      'Every October the Seed-Sower lays dried ears across the cedar bench, and the Archive Elder seals cotton jars so no harsh winter wipes out a lineage.',
+  },
+  {
+    id: 'swg-ash-stand-mark',
+    deckType: 'sweetgrass',
+    cards: ['swg-wands-kn', 'swg-pentacles-p'],
+    category: 'instrument',
+    title: 'Timberline to Splint Log',
+    fromLabel: 'Maps straight-grained black ash clear of wet blowdowns',
+    toLabel: 'Strikes seasoned logs along annual rings for pale basket strips',
+    scene:
+      'The Ridge-Walker brings back compass notes from healthy wetland groves, and the Splint-Pounder selects one wind-felled trunk without touching standing young trees.',
+  },
+  {
+    id: 'swg-burn-boundary',
+    deckType: 'sweetgrass',
+    cards: ['swg-wands-kn', 'swg-swords-k'],
+    category: 'rival',
+    title: 'Line of the Spring Burn',
+    fromLabel: 'Flags dry oak saplings along the upper trail before ignition',
+    toLabel: 'Clears matted thatch back to bare mineral soil along the meadow',
+    scene:
+      'Each April they pace the firebreak in canvas boots, debating whether low flame should stop at the gravel bend or push twenty yards further into brush.',
+  },
+  {
+    id: 'swg-walnut-quill',
+    deckType: 'sweetgrass',
+    cards: ['swg-wands-q', 'swg-swords-q'],
+    category: 'instrument',
+    title: 'Goldenrod & Flattened Quill',
+    fromLabel: 'Simmers flower heads and walnut hulls in enamel kettles till dusk',
+    toLabel: 'Presses warm-dyed quills cleanly across dark wool cuffs',
+    scene:
+      'Steaming dye vats scent the porch while the Goldenrod Dyer lifts pale quills onto newspaper, letting the Quillwork Tailor sort calm ochre from walnut brown.',
+  },
+  {
+    id: 'swg-ribbon-kettle',
+    deckType: 'sweetgrass',
+    cards: ['swg-wands-q', 'swg-pentacles-q'],
+    category: 'vow',
+    title: 'Meadow Hemlines',
+    fromLabel: 'Matches yarn skeins to late-August goldenrod and sumac',
+    toLabel: 'Presses crisp satin bands along heavy cotton skirt hems',
+    scene:
+      'Side by side at the community hall table, the Goldenrod Dyer and Ribbon-Skirt Maker test yardage against window light until every band answers the meadow.',
+  },
+  {
+    id: 'swg-thaw-evaporator',
+    deckType: 'sweetgrass',
+    cards: ['swg-wands-k', 'swg-major-19'],
+    category: 'vow',
+    title: 'First Clear Sap Run',
+    fromLabel: 'Sets spiles only in broad maples once cold nights soften',
+    toLabel: 'Fills birchbark troughs beneath bare sunlit canopy boughs',
+    scene:
+      'When freeze-and-thaw mornings wake the sugarbush, the Sugarbush Warden tends pale woodsmoke all afternoon until forty buckets boil down to amber syrup.',
+  },
+  {
+    id: 'swg-sap-vessels',
+    deckType: 'sweetgrass',
+    cards: ['swg-wands-k', 'swg-pentacles-kn'],
+    category: 'debt',
+    title: 'Watertight Rim Coils',
+    fromLabel: 'Owes two tins of dark late-run syrup for twenty folded troughs',
+    toLabel: 'Seals birchbark seams tight with warm spruce root and pitch',
+    scene:
+      'Before March mud breaks the ridge road, the Birchbark Sewer delivers fresh sap vessels and collects two warm maple tins as soon as the evaporator cools.',
+  },
+  {
+    id: 'swg-june-trillium',
+    deckType: 'sweetgrass',
+    cards: ['swg-cups-p', 'swg-cups-q'],
+    category: 'vow',
+    title: 'South Bank & Shade Drift',
+    fromLabel: 'Steps clear of white blossoms while filling birch trays with berries',
+    toLabel: 'Marks tender bulb clusters in a waterproof notebook each May',
+    scene:
+      'Along the damp cedar slope, the Berry-Gatherer skirts every stake set by the Trillium Botanist so wild strawberries and white petals share the ridge unbruised.',
+  },
+  {
+    id: 'swg-berry-trays',
+    deckType: 'sweetgrass',
+    cards: ['swg-cups-p', 'swg-pentacles-kn'],
+    category: 'debt',
+    title: 'Folded June Trays',
+    fromLabel: 'Leaves the sweetest south-bank strawberries on his workshop bench',
+    toLabel: 'Lashes lightweight harvest trays sized for a child’s crook of arm',
+    scene:
+      'Every June the Birchbark Sewer trims fresh spruce-root corners for lightweight trays, and the Berry-Gatherer pays him back before the morning dew dries.',
+  },
+  {
+    id: 'swg-cedar-ribs',
+    deckType: 'sweetgrass',
+    cards: ['swg-cups-kn', 'swg-swords-kn'],
+    category: 'instrument',
+    title: 'Steamed Rib & Crooked Knife',
+    fromLabel: 'Bends hot cedar thwarts inside a birch hull sealed with spruce gum',
+    toLabel: 'Planes straight white-cedar shafts into balanced river paddles',
+    scene:
+      'Shavings curl ankle-deep across the boat-shed floor as the Cedar-Carver finishes a slender blade while the Canoe-Wright checks hull trim in quiet shallows.',
+  },
+  {
+    id: 'swg-rice-channel',
+    deckType: 'sweetgrass',
+    cards: ['swg-cups-kn', 'swg-cups-k'],
+    category: 'debt',
+    title: 'Shallow Draft Over Wild Rice',
+    fromLabel: 'Builds flat-bottom skiffs that glide over silt without cutting roots',
+    toLabel: 'Calls backwater shoal depths before autumn harvest mornings',
+    scene:
+      'The Watershed Keeper owes his cleanest river surveys to the Canoe-Wright’s light cedar hulls, which cross wild-rice beds without bruising a single stalk.',
+  },
+  {
+    id: 'swg-shade-vs-flame',
+    deckType: 'sweetgrass',
+    cards: ['swg-cups-q', 'swg-swords-k'],
+    category: 'rival',
+    title: 'Where the Oak Savanna Ends',
+    fromLabel: 'Defends cool north-slope shade where white trillium blooms slow',
+    toLabel: 'Argues dry meadow margins need spring fire to clear encroaching brush',
+    scene:
+      'Over a spread topographic map, the Trillium Botanist taps the moist ravine line while the Meadow Steward sketches wind drift, neither yielding half a chain.',
+  },
+  {
+    id: 'swg-water-ledger',
+    deckType: 'sweetgrass',
+    cards: ['swg-cups-k', 'swg-major-2'],
+    category: 'unspoken',
+    title: 'Etched Flood Marks',
+    fromLabel: 'Tests cold tributary water at dawn and checks last decade’s line',
+    toLabel: 'Keeps fifty summers of shoal levels pressed in folded white bark',
+    scene:
+      'Before anyone else reaches the bridge, the Watershed Keeper opens the Birchbark Ledger and compares this morning’s gauge against his grandmother’s bone notches.',
+  },
+  {
+    id: 'swg-half-stand',
+    deckType: 'sweetgrass',
+    cards: ['swg-swords-p', 'swg-major-0'],
+    category: 'unspoken',
+    title: 'Leave Half Standing',
+    fromLabel: 'Clips bright grass blades above the crown and steps back quietly',
+    toLabel: 'Holds the uncut eastern meadow intact beneath morning mist',
+    scene:
+      'No sign posts the rule along the clearing path; the Sweetgrass Harvester simply fills one small bundle and turns home while half the stand still bends in wind.',
+  },
+  {
+    id: 'swg-july-meadow',
+    deckType: 'sweetgrass',
+    cards: ['swg-swords-p', 'swg-swords-k'],
+    category: 'debt',
+    title: 'July Blades After April Smoke',
+    fromLabel: 'Braids the longest plait of the season for the steward’s kitchen peg',
+    toLabel: 'Times spring meadow burns so sweetgrass crowns shoot thick by July',
+    scene:
+      'Good sweetgrass remembers clean soil: every summer the Harvester hangs her finest three-strand braid by the Meadow Steward’s door without waiting to be asked.',
+  },
+  {
+    id: 'swg-hoop-and-splint',
+    deckType: 'sweetgrass',
+    cards: ['swg-swords-kn', 'swg-pentacles-p'],
+    category: 'instrument',
+    title: 'Rim Hoop & Pounded Ring',
+    fromLabel: 'Carves smooth white-cedar rims notched to lock tightly under twine',
+    toLabel: 'Draws thin black-ash strips straight down the log’s wet grain',
+    scene:
+      'A basket lives as long as its rim holds true; the Splint-Pounder coils wet ash strips while the Cedar-Carver shaves two matching hoops to bind them fast.',
+  },
+  {
+    id: 'swg-stitch-vs-hem',
+    deckType: 'sweetgrass',
+    cards: ['swg-swords-q', 'swg-pentacles-q'],
+    category: 'rival',
+    title: 'Bone Marker & Pressing Iron',
+    fromLabel: 'Insists tight quillwork bands outshine broad yards of satin',
+    toLabel: 'Claims crisp pressed ribbons read clearer across a crowded hall',
+    scene:
+      'They trade dry banter over shared thread spools—quillwork cuff beside pressed cotton hem—yet neither finishes a feast garment without asking the other’s eye.',
+  },
+  {
+    id: 'swg-ring-by-ring',
+    deckType: 'sweetgrass',
+    cards: ['swg-pentacles-p', 'swg-major-8'],
+    category: 'instrument',
+    title: 'Annual Ring to Weft',
+    fromLabel: 'Beats seasoned ash bark free until pale ribbons peel clean',
+    toLabel: 'Bends damp splints into hexagonal walls that hold harvest weight',
+    scene:
+      'Blow by measured blow along the log’s length, the Splint-Pounder wakes the wood’s own calendar so the Ash-Splint Weave closes firm without cracking.',
+  },
+  {
+    id: 'swg-living-ring',
+    deckType: 'sweetgrass',
+    cards: ['swg-pentacles-k', 'swg-major-21'],
+    category: 'unspoken',
+    title: 'Hands Yet to Arrive',
+    fromLabel: 'Catalogs weaves and family seed packets in dry cedar drawers',
+    toLabel: 'Links autumn harvest jars around the quiet community archive table',
+    scene:
+      'Long after the hall chairs stack against the wall, the Archive Elder checks the Seed-Keeper’s Ring once more, setting one unlabeled drawer aside for spring.',
+  },
+  {
+    id: 'swg-sap-and-stream',
+    deckType: 'sweetgrass',
+    cards: ['swg-wands-k', 'swg-cups-k'],
+    category: 'rival',
+    title: 'Snowmelt Timing',
+    fromLabel: 'Hopes for slow March thaws that stretch clear maple runs two weeks',
+    toLabel: 'Watches brisk spring runoff scour cold gravel spawning beds clean',
+    scene:
+      'Over coffee at the town culvert, the Sugarbush Warden and Watershed Keeper root for opposite March forecasts while reading the same birchbark thermometer.',
+  },
+  {
+    id: 'swg-scented-bath',
+    deckType: 'sweetgrass',
+    cards: ['swg-wands-q', 'swg-swords-p'],
+    category: 'debt',
+    title: 'Dried Clippings for the Kettle',
+    fromLabel: 'Saves soft yellow dye baths for basket weavers’ trim strands',
+    toLabel: 'Brings short fragrant meadow trimmings left clear of long braids',
+    scene:
+      'Nothing harvested goes wasted between them: the Sweetgrass Harvester drops short trimmings on the dye bench, and the Goldenrod Dyer returns bright yarn.',
+  },
+  {
+    id: 'swg-quiet-portage',
+    deckType: 'sweetgrass',
+    cards: ['swg-cups-kn', 'swg-swords-q'],
+    category: 'unspoken',
+    title: 'Cuffs by the Gunwale',
+    fromLabel: 'Carves a smooth cedar seat notched for her folded sewing kit',
+    toLabel: 'Stitches a small geometric compass patch onto his canvas pack',
+    scene:
+      'Neither mentions the extra hour spent at the bench; when the Canoe-Wright shoulders his boat across the ridge, her tiny quillwork band rides dry above the water.',
+  },
+  {
+    id: 'swg-modern-pattern',
+    deckType: 'sweetgrass',
+    cards: ['swg-pentacles-q', 'swg-pentacles-k'],
+    category: 'rival',
+    title: 'New Hues in the Cedar Drawer',
+    fromLabel: 'Stitches bright contemporary meadow palettes onto everyday cotton',
+    toLabel: 'Prefers cataloging older regional dyes before logging new cloth',
+    scene:
+      'The Archive Elder grumbles that bold satin outpaces his cedar index cards, yet he quietly clears the top shelf whenever the Ribbon-Skirt Maker folds a new hem.',
+  },
+
+  // ── Wonderland · Victorian Pen & Ink (Standard 52 · Complete 12-Court Web) ─
+  {
+    id: 'wnd-warded-keyhole',
+    deckType: 'wonderland',
+    cards: ['wnd-spades-j', 'wnd-spades-a'],
+    category: 'instrument',
+    title: 'Three Wards in Boxwood',
+    fromLabel: 'Files slender brass teeth by gaslight until the bolt clicks free',
+    toLabel: 'Opens onto a stone staircase steeped in fresh iron-gall ink',
+    scene:
+      'Every brass pin the Keyhole Locksmith shapes fits only one landing; turn it left and the carved keyhole reveals a dry corridor leading straight beneath the press.',
+  },
+  {
+    id: 'wnd-locked-gate',
+    deckType: 'wonderland',
+    cards: ['wnd-spades-j', 'wnd-clubs-k'],
+    category: 'debt',
+    title: 'Shortcut Through the Hedge',
+    fromLabel: 'Owes a duplicate iron gate-key for every blind alley charted',
+    toLabel: 'Marks secret door hinges in faint pencil along his linen map',
+    scene:
+      'When the Hedge Surveyor runs out of dry gravel paths, the Keyhole Locksmith slips a warm brass key across his drafting chain so dinner guests reach tea dry-shod.',
+  },
+  {
+    id: 'wnd-galley-block',
+    deckType: 'wonderland',
+    cards: ['wnd-spades-q', 'wnd-spades-k'],
+    category: 'vow',
+    title: 'Reversed Numerals on Proof',
+    fromLabel: 'Circles every mirror-cut error in sharp vermilion pencil',
+    toLabel: 'Carves end-grain Turkish boxwood deep enough to hold parlor shadow',
+    scene:
+      'Before any sheet reaches the bookbinder, the Boxwood Master lays damp proofs beside the Proof-Reader’s brass loupe and waits silently for her red margin ticks.',
+  },
+  {
+    id: 'wnd-rulebook-law',
+    deckType: 'wonderland',
+    cards: ['wnd-spades-q', 'wnd-diamonds-q'],
+    category: 'rival',
+    title: 'Margins Against Wickets',
+    fromLabel: 'Cites printed errata slips whenever a lawn rule shifts mid-match',
+    toLabel: 'Measures croquet wickets with an ivory ruler beneath her parasol',
+    scene:
+      'Whenever the Checkered-Lawn Arbiter invents a fresh penalty at tea, the Proof-Reader unfolds a damp galley sheet showing the older footnote still wet in ink.',
+  },
+  {
+    id: 'wnd-pressed-frond',
+    deckType: 'wonderland',
+    cards: ['wnd-spades-k', 'wnd-clubs-q'],
+    category: 'unspoken',
+    title: 'Blotting Paper & Boxwood',
+    fromLabel: 'Leaves a newly cut fern vignette face-down beside her Wardian case',
+    toLabel: 'Slips pressed maidenhair fronds between his seasoned linen wraps',
+    scene:
+      'Neither speaks during misting hour; the Conservatory Ferner simply closes her glass door as the Boxwood Master lifts a dried frond to copy every cross-hatched vein.',
+  },
+  {
+    id: 'wnd-wet-carmine',
+    deckType: 'wonderland',
+    cards: ['wnd-hearts-j', 'wnd-hearts-q'],
+    category: 'debt',
+    title: 'Before Footsteps Cross Flagstone',
+    fromLabel: 'Dabs crimson lake onto white roses before the garden gate swings',
+    toLabel: 'Ignores the red smudge on his cuff while pouring dark Ceylon tea',
+    scene:
+      'The Carmine Painter owes his quiet studio to the Rose-Court Hostess, who always pauses two full minutes at the gravel arch so wet paint can dry on the trellis.',
+  },
+  {
+    id: 'wnd-teacup-petal',
+    deckType: 'wonderland',
+    cards: ['wnd-hearts-j', 'wnd-hearts-a'],
+    category: 'vow',
+    title: 'Steam Beside Crimson Lake',
+    fromLabel: 'Rinses his finest sable brush only after the last petal matches',
+    toLabel: 'Holds amber parlor steam beside half-painted crimson garden blooms',
+    scene:
+      'A ring of rose-tinted water circles the porcelain saucer while the Carmine Painter steadies his stepladder, determined that no white bud meets the afternoon unblushed.',
+  },
+  {
+    id: 'wnd-six-saucers',
+    deckType: 'wonderland',
+    cards: ['wnd-hearts-q', 'wnd-hearts-k'],
+    category: 'vow',
+    title: 'Table Set for Six',
+    fromLabel: 'Settles every garden quarrel before the second steep turns bitter',
+    toLabel: 'Logs every cracked saucer and silver tong inside his leather ledger',
+    scene:
+      'Across the long lawn cloth, the Rose-Court Hostess lifts the teapot lid while the Porcelain Steward slides a warm cup down six chairs without clinking rim to rim.',
+  },
+  {
+    id: 'wnd-chipped-ivory',
+    deckType: 'wonderland',
+    cards: ['wnd-hearts-k', 'wnd-diamonds-q'],
+    category: 'unspoken',
+    title: 'Stray Mallet by the Tea Cart',
+    fromLabel: 'Notes one chipped teacup under weather rather than naming the stroke',
+    toLabel: 'Sets her ivory ruler beside his sugar bowl before leaving the lawn',
+    scene:
+      'A crooked croquet shot cracked the third saucer last Tuesday; the Porcelain Steward entered it as autumn hail, and the Arbiter now calls every wicket six paces west.',
+  },
+  {
+    id: 'wnd-plumb-and-shears',
+    deckType: 'wonderland',
+    cards: ['wnd-clubs-j', 'wnd-clubs-k'],
+    category: 'instrument',
+    title: 'Plumb Line Through Boxwood',
+    fromLabel: 'Clips rook and knight silhouettes straight along damp gravel walks',
+    toLabel: 'Sights tall hedges with a brass chain so no blind corner traps tea',
+    scene:
+      'When the Topiary Clipper snaps wrought shears along the north row, the Hedge Surveyor calls out two inches right so the labyrinth still opens onto the lawn.',
+  },
+  {
+    id: 'wnd-clipped-bush',
+    deckType: 'wonderland',
+    cards: ['wnd-clubs-j', 'wnd-hearts-j'],
+    category: 'rival',
+    title: 'Boxwood Clippings on Wet Paint',
+    fromLabel: 'Insists overhanging rose shoots spoil his crisp topiary corners',
+    toLabel: 'Swears green hedge cuttings drop straight into fresh carmine glaze',
+    scene:
+      'Every afternoon the Topiary Clipper sweeps leaves down the flagstone just as the Carmine Painter climbs his ladder, sparking a quiet war of brush against shears.',
+  },
+  {
+    id: 'wnd-wardian-arch',
+    deckType: 'wonderland',
+    cards: ['wnd-clubs-q', 'wnd-clubs-a'],
+    category: 'vow',
+    title: 'Hart’s-Tongue Beneath the Arch',
+    fromLabel: 'Guards cool shade ferns inside iron-framed glass along the walk',
+    toLabel: 'Shelters damp green fronds under clipped Victorian boxwood arches',
+    scene:
+      'While the lawn cooks in noon sun, the Conservatory Ferner checks the cool gravel beneath the boxwood arch, keeping every curled fern damp inside clean blotting cloth.',
+  },
+  {
+    id: 'wnd-pithwood-loupe',
+    deckType: 'wonderland',
+    cards: ['wnd-diamonds-j', 'wnd-diamonds-k'],
+    category: 'instrument',
+    title: 'Reversing Escapement',
+    fromLabel: 'Polishes tiny hairspring studs on pithwood pegs by the bench lamp',
+    toLabel: 'Calibrates reversing gear trains until the hedge keeps steady hours',
+    scene:
+      'At the horologist’s oak bench, the Escapement Apprentice seats each blued screw while the Pocket-Watch Horologist listens for an even counter-clockwise tick.',
+  },
+  {
+    id: 'wnd-waistcoat-key',
+    deckType: 'wonderland',
+    cards: ['wnd-diamonds-j', 'wnd-spades-j'],
+    category: 'debt',
+    title: 'Spare Key on the Lapel',
+    fromLabel: 'Borrows fine brass stock for watch-keys whenever springs snap',
+    toLabel: 'Trades miniature files for a pocket watch that keeps corridor time',
+    scene:
+      'Two waistcoat pockets clink whenever they pass by the conservatory stairs—one full of warded door keys, the other full of tiny watch winders cut from the same bar.',
+  },
+  {
+    id: 'wnd-tea-at-six',
+    deckType: 'wonderland',
+    cards: ['wnd-diamonds-k', 'wnd-hearts-q'],
+    category: 'rival',
+    title: 'Six O’Clock Without Bells',
+    fromLabel: 'Proves by balance-wheel math that tea ended twenty minutes ago',
+    toLabel: 'Pours fresh amber Ceylon and tells him to set his dial backward',
+    scene:
+      'The Pocket-Watch Horologist snaps his brass case shut in protest, yet the Rose-Court Hostess slides him a warm cup anyway, leaving London bells outside the hedge.',
+  },
+  {
+    id: 'wnd-checkered-tick',
+    deckType: 'wonderland',
+    cards: ['wnd-diamonds-k', 'wnd-diamonds-a'],
+    category: 'unspoken',
+    title: 'Counter-Clockwise on Flagstone',
+    fromLabel: 'Rests his brass timepiece on white marble when garden wind drops',
+    toLabel: 'Measures dusk backward across alternating slate and chalk squares',
+    scene:
+      'Once the croquet mallets return to the rack, the Horologist leaves his pocket watch open on the checkered tile just long enough to hear the hedge breathe quiet.',
+  },
+
+  // ── Edo · Silk-Road by Midnight Lacquer (Standard 52 · Complete 12-Court Web)
+  {
+    id: 'edo-chisel-tsuba',
+    deckType: 'edo',
+    cards: ['edo-spades-j', 'edo-spades-a'],
+    category: 'instrument',
+    title: 'Wave-Cut Iron Guard',
+    fromLabel: 'Drives a cold chisel cleanly through dark forged iron without burrs',
+    toLabel: 'Rests mirror-black in rain soot beside polished cedar sheaths',
+    scene:
+      'Beneath a low paper lamp, the Tsuba Chaser tests every undercut wave with his bare thumb until forged iron feels as calm as rain-washed river slate.',
+  },
+  {
+    id: 'edo-charcoal-polish',
+    deckType: 'edo',
+    cards: ['edo-spades-j', 'edo-spades-k'],
+    category: 'debt',
+    title: 'Three Coats in the Cedar Cabinet',
+    fromLabel: 'Owes forged iron fittings for every lacquer cabinet latch repaired',
+    toLabel: 'Seals chiseled iron guards against coastal rust with dark urushi',
+    scene:
+      'When winter damp threatens the workshop, the Urushi Master cures the Tsuba Chaser’s iron guards inside his humidity press in trade for hand-fitted hinges.',
+  },
+  {
+    id: 'edo-keyblock-seal',
+    deckType: 'edo',
+    cards: ['edo-spades-q', 'edo-hearts-q'],
+    category: 'instrument',
+    title: 'Cherrywood & Bamboo Baren',
+    fromLabel: 'Carves slanted midnight rain lines cleanly across seasoned cherrywood',
+    toLabel: 'Registers bright vermilion lantern seals onto damp kozo paper',
+    scene:
+      'The Sumi Block-Cutter trims a hair-thin corner notch so the Vermilion Printer can drop glowing red chochin seals onto black ink sheets without slipping a thread.',
+  },
+  {
+    id: 'edo-indigo-proof',
+    deckType: 'edo',
+    cards: ['edo-spades-q', 'edo-clubs-q'],
+    category: 'vow',
+    title: 'Canal Rinse at First Light',
+    fromLabel: 'Shares proof impressions to test new rain-striped textile patterns',
+    toLabel: 'Dips raw silk skeins in cool indigo water beside the stone steps',
+    scene:
+      'Before ferries stir the canal mud, the Sumi Block-Cutter and Silk-Weft Dyer compare wet black prints against dripping indigo cloth along the timber wharf.',
+  },
+  {
+    id: 'edo-wet-shell-bed',
+    deckType: 'edo',
+    cards: ['edo-spades-k', 'edo-clubs-j'],
+    category: 'vow',
+    title: 'Abalone in Wet Resin',
+    fromLabel: 'Lays mirror-black urushi coats timed to the humid dusk breeze',
+    toLabel: 'Presses paper-thin abalone feathers cleanly into dark sap beds',
+    scene:
+      'Inside the quiet cedar workshop, the Urushi Master holds the lid steady while the Raden Cutter settles cut shell slivers that will flash silver-green for a century.',
+  },
+  {
+    id: 'edo-curfew-lantern',
+    deckType: 'edo',
+    cards: ['edo-hearts-j', 'edo-hearts-k'],
+    category: 'debt',
+    title: 'Oiled Washi Over the Toll-Bar',
+    fromLabel: 'Delivers three storm-proof chochin lanterns before autumn squalls hit',
+    toLabel: 'Lets bamboo bundles pass the canal gate clear of night wharf fees',
+    scene:
+      'When wind rips paper off the timber bridge, the Chochin Maker hangs a fresh vermilion globe above the eaves and the Bridge-Keeper waives his morning toll.',
+  },
+  {
+    id: 'edo-vermilion-crest',
+    deckType: 'edo',
+    cards: ['edo-hearts-j', 'edo-hearts-a'],
+    category: 'vow',
+    title: 'Wick-Light on Black Water',
+    fromLabel: 'Paints bold red crests across coiled bamboo ribs before rain arrives',
+    toLabel: 'Stains the dark canal mist warm vermilion above stone bridge rails',
+    scene:
+      'Hanging one finished lantern from the gutter hook, the Chochin Maker checks how oiled mulberry glows against black canal water before painting the next crest.',
+  },
+  {
+    id: 'edo-vermilion-vs-gold',
+    deckType: 'edo',
+    cards: ['edo-hearts-q', 'edo-diamonds-j'],
+    category: 'rival',
+    title: 'Baren Ink Against Gold Quill',
+    fromLabel: 'Argues bold vermilion pigment holds clearer by candlelight than gilt',
+    toLabel: 'Sifts gold dust through bamboo quills to outshine paper ink seals',
+    scene:
+      'Across the narrow alley workshop, the Vermilion Printer and Gold-Dust Sifter wager a pot of roasted tea over whose tray catches the evening lamp first.',
+  },
+  {
+    id: 'edo-barge-manifest',
+    deckType: 'edo',
+    cards: ['edo-hearts-k', 'edo-diamonds-k'],
+    category: 'rival',
+    title: 'Curfew Bar & Silver Weight',
+    fromLabel: 'Drops heavy timber toll-bars promptly when the midnight watch clacks',
+    toLabel: 'Holds Silk Road cargo ledgers open till every stamped silver bar clears',
+    scene:
+      'The Ledger Broker taps his brass scale when a late silk barge reaches the arch, yet the Canal Bridge-Keeper never lifts the wet beam until sunrise mist breaks.',
+  },
+  {
+    id: 'edo-silver-crane',
+    deckType: 'edo',
+    cards: ['edo-clubs-j', 'edo-clubs-k'],
+    category: 'instrument',
+    title: 'Wire & Iridescent Wing',
+    fromLabel: 'Saws thin abalone flakes that bend cleanly along curved lacquer lids',
+    toLabel: 'Frames each shell crane inside slender inlaid silver wire',
+    scene:
+      'On a cedar tray dusted with polishing ash, the Raden Cutter passes matched shell feathers to the Crane Inlayer until three night birds bank across dark bamboo.',
+  },
+  {
+    id: 'edo-safflower-bolt',
+    deckType: 'edo',
+    cards: ['edo-clubs-q', 'edo-diamonds-k'],
+    category: 'debt',
+    title: 'Advance on Indigo Silk',
+    fromLabel: 'Pledges forty yards of deep-dyed weave before winter rain halts drying',
+    toLabel: 'Advances stamped silver for raw silk bales off the western road',
+    scene:
+      'The Ledger Broker trusts few borrowers without wax seals, yet he pays silver down on the Silk-Weft Dyer’s word whenever she hangs fresh indigo over the canal.',
+  },
+  {
+    id: 'edo-moon-over-wings',
+    deckType: 'edo',
+    cards: ['edo-clubs-k', 'edo-diamonds-q'],
+    category: 'unspoken',
+    title: 'Shell Wing Beneath Burnished Gold',
+    fromLabel: 'Leaves a narrow black sky band untouched above his inlaid cranes',
+    toLabel: 'Burnishes a pale maki-e crescent straight into the empty midnight arc',
+    scene:
+      'They share one lacquered writing box without exchanging notes; the Crane Inlayer finishes the marsh, and by dawn the Maki-e Finisher sets moonlight above the reeds.',
+  },
+  {
+    id: 'edo-quill-and-tooth',
+    deckType: 'edo',
+    cards: ['edo-diamonds-j', 'edo-diamonds-q'],
+    category: 'vow',
+    title: 'Gold Dust & Sea-Bream Tooth',
+    fromLabel: 'Taps fine gold filings evenly across sticky black lacquer clouds',
+    toLabel: 'Polishes cured gilt veins bright without scratching the resin rim',
+    scene:
+      'Every gold cloud passes between their two benches: the Gold-Dust Sifter breathes mist onto damp lacquer, and days later the Maki-e Finisher wakes its quiet glow.',
+  },
+  {
+    id: 'edo-silk-pack-seal',
+    deckType: 'edo',
+    cards: ['edo-diamonds-k', 'edo-diamonds-a'],
+    category: 'unspoken',
+    title: 'Before the First Watch Strikes',
+    fromLabel: 'Closes his iron-bound manifest beside a single lacquered moon seal',
+    toLabel: 'Holds Silk Road trade weight quiet inside sprinkled cypress gold',
+    scene:
+      'When the last silver bar clicks into the coffer, the Ledger Broker rests his palm over the gilt crescent box, listening for oak clackers turning down the lane.',
+  },
+  {
+    id: 'edo-charcoal-vs-gilt',
+    deckType: 'edo',
+    cards: ['edo-spades-k', 'edo-diamonds-q'],
+    category: 'rival',
+    title: 'Black Mirror or Gold Vein',
+    fromLabel: 'Believes pure charcoal-polished urushi needs no gold to hold a room',
+    toLabel: 'Insists one burnished maki-e arc reveals how deep the black truly runs',
+    scene:
+      'Holding a finished tea caddy near the shoji light, the Urushi Master defends bare black polish while the Maki-e Finisher traces a single gold reed across the rim.',
+  },
+  {
+    id: 'edo-bamboo-marsh',
+    deckType: 'edo',
+    cards: ['edo-clubs-k', 'edo-clubs-a'],
+    category: 'unspoken',
+    title: 'Midnight Rain on Abalone',
+    fromLabel: 'Sets inlaid wings angled toward the quiet canal window',
+    toLabel: 'Catches silver-green shell flashes across dark lacquered bamboo',
+    scene:
+      'Whenever rain beats the cedar roof, the Crane Inlayer tilts his finished tray toward the open screen so real storm drops answer the cut abalone wings.',
+  },
+
+  // ── Providence · Gilded Newport & Wampum Memory (Standard 52 · 12-Court Web)
+  {
+    id: 'prov-chiseled-boundary',
+    deckType: 'providence',
+    cards: ['prov-spades-j', 'prov-spades-a'],
+    category: 'instrument',
+    title: 'Blue-Gray Quarry Line',
+    fromLabel: 'Splits coastal slate clean and cuts crisp dates along narrow borders',
+    toLabel: 'Marks where brick mill property meets salt-washed tidewater',
+    scene:
+      'Mallet blows ring across the foggy yard as the Slate-Cutter squares a fresh boundary stone, setting iron spear-sockets level against rising Narragansett brine.',
+  },
+  {
+    id: 'prov-sandstone-dust',
+    deckType: 'providence',
+    cards: ['prov-spades-j', 'prov-hearts-j'],
+    category: 'unspoken',
+    title: 'Wet Stone & Purple Shell',
+    fromLabel: 'Sets smooth whetstone offcuts beside the harbor steps at dusk',
+    toLabel: 'Grinds purple quahog rims round over cool wet quarry sandstone',
+    scene:
+      'They work opposite ends of the same tidewater wharf; every Friday the Slate-Cutter leaves flat fine-grained stone scraps where the Quahog Polisher drills beads.',
+  },
+  {
+    id: 'prov-barometer-seawall',
+    deckType: 'providence',
+    cards: ['prov-spades-q', 'prov-spades-k'],
+    category: 'vow',
+    title: 'Southeaster Ledger',
+    fromLabel: 'Enters falling glass and harbor soundings in oiled cloth before noon',
+    toLabel: 'Doubles hawser lines along the granite seawall on her quiet nod',
+    scene:
+      'Before fog swallows the outer lighthouse, the Tide-Chart Clerk slides her ink register across the counter and the Harbor Master walks the quay checking every cleat.',
+  },
+  {
+    id: 'prov-millpond-gauge',
+    deckType: 'providence',
+    cards: ['prov-spades-q', 'prov-clubs-k'],
+    category: 'debt',
+    title: 'Tidewater Back-Up',
+    fromLabel: 'Sends early spring-tide figures upriver so mill basements stay dry',
+    toLabel: 'Keeps the wheelhouse barometer freshly inked and oiled all winter',
+    scene:
+      'Whenever high bay tides push salt back toward the brick millpond, the Brick-Mill Foreman lowers his sluice gates early on the Tide-Chart Clerk’s slate tally.',
+  },
+  {
+    id: 'prov-seawall-vs-veranda',
+    deckType: 'providence',
+    cards: ['prov-spades-k', 'prov-diamonds-k'],
+    category: 'rival',
+    title: 'Salt Tar & Gold Leaf',
+    fromLabel: 'Argues working granite moorings come before gilded summer domes',
+    toLabel: 'Insists Newport verandas draw the patronage that funds harbor stone',
+    scene:
+      'Salt-stiff wool meets gilded waistcoat on the ferry pier: the Harbor Master cites cracked pilings while the Newport Gilder points to peeling cedar trim above the bluff.',
+  },
+  {
+    id: 'prov-quahog-sinew',
+    deckType: 'providence',
+    cards: ['prov-hearts-j', 'prov-hearts-q'],
+    category: 'vow',
+    title: 'Purple & White Rows',
+    fromLabel: 'Drills matched cylindrical shell beads by hand bow without cracking',
+    toLabel: 'Weaves civic bands whose patterns hold agreements older than brick',
+    scene:
+      'In quiet afternoon light, the Quahog Polisher pours sorted purple-and-white beads into a linen tray so the Wampum Belt-Keeper can mend a worn coastal covenant.',
+  },
+  {
+    id: 'prov-council-memory',
+    deckType: 'providence',
+    cards: ['prov-hearts-q', 'prov-hearts-k'],
+    category: 'vow',
+    title: 'Spoken Belt & Tin Box',
+    fromLabel: 'Reads woven wampum geometry aloud before coastal council hearings',
+    toLabel: 'Files dated witness copies beside dry inventories in sealed tin',
+    scene:
+      'Courthouses shift hands every generation, so the Wampum Belt-Keeper and Treaty Scribe verify each boundary clause together before winter sea-fret seals the bay.',
+  },
+  {
+    id: 'prov-broadsheet-covenant',
+    deckType: 'providence',
+    cards: ['prov-hearts-k', 'prov-clubs-j'],
+    category: 'debt',
+    title: 'Unaltered Broadsheet Column',
+    fromLabel: 'Pays double rag-paper coin so coastal charter lines print verbatim',
+    toLabel: 'Checks every upside-down lead slug before locking the iron chase',
+    scene:
+      'When town developers try trimming two lines off a public notice, the Compositor’s Apprentice catches the missing clause and sends the wet proof straight to the Scribe.',
+  },
+  {
+    id: 'prov-lead-and-rag',
+    deckType: 'providence',
+    cards: ['prov-clubs-j', 'prov-clubs-a'],
+    category: 'instrument',
+    title: 'Brass Composing Stick',
+    fromLabel: 'Sets cold lead letters clean before wet ink meets cotton stock',
+    toLabel: 'Anchors type, kiln brick, and shuttle along one salt-scented bench',
+    scene:
+      'By oil lamp above the mill lane, the Compositor’s Apprentice taps lead spaces square so morning broadsheets come off the bed crisp enough to read through harbor fog.',
+  },
+  {
+    id: 'prov-punched-damask',
+    deckType: 'providence',
+    cards: ['prov-clubs-q', 'prov-clubs-k'],
+    category: 'instrument',
+    title: 'Cards Over the Waterwheel',
+    fromLabel: 'Threads punched Jacquard cards that turn linen warp into damask',
+    toLabel: 'Holds millpond gates steady so drive belts never jerk the shuttle',
+    scene:
+      'A sudden surge at the wheel snaps forty linen threads at once; the Brick-Mill Foreman eases the gate lever whenever the Jacquard Weaver raises a hand at the loft rail.',
+  },
+  {
+    id: 'prov-damask-camellia',
+    deckType: 'providence',
+    cards: ['prov-clubs-q', 'prov-diamonds-q'],
+    category: 'unspoken',
+    title: 'Winter Bloom in Linen Warp',
+    fromLabel: 'Weaves pale winter camellia motifs from stems left by the mill gate',
+    toLabel: 'Clips one unmarked white blossom from the warm glasshouse each week',
+    scene:
+      'Neither attends Newport parlor suppers, yet every January the Glasshouse Florist tucks a single camellia in oiled paper for the Jacquard Weaver’s punched card loom.',
+  },
+  {
+    id: 'prov-amber-fret',
+    deckType: 'providence',
+    cards: ['prov-diamonds-j', 'prov-diamonds-a'],
+    category: 'vow',
+    title: 'Warm Bulbs Through Sea-Fret',
+    fromLabel: 'Wipes salt corrosion off brass sockets along the boardwalk dome',
+    toLabel: 'Keeps gilded carousel light glowing warm across Atlantic dusk',
+    scene:
+      'Long after summer visitors leave the bluff, the Carousel Electrician climbs the ladder with dry rags so one amber ring stays lit whenever fog hides the breakwater.',
+  },
+  {
+    id: 'prov-boardwalk-beacon',
+    deckType: 'providence',
+    cards: ['prov-diamonds-j', 'prov-spades-k'],
+    category: 'debt',
+    title: 'Unofficial Harbor Range',
+    fromLabel: 'Keeps the east carousel arc burning till the last coaster docks',
+    toLabel: 'Leaves spare brass wire and dry oilskins at the boardwalk shed',
+    scene:
+      'No official chart lists amusement bulbs as navigation lights, yet the Harbor Master supplies fresh copper wire so the Carousel Electrician lights boats past the shoal.',
+  },
+  {
+    id: 'prov-vents-vs-leaf',
+    deckType: 'providence',
+    cards: ['prov-diamonds-q', 'prov-diamonds-k'],
+    category: 'rival',
+    title: 'Steam on Fresh Gold Leaf',
+    fromLabel: 'Opens glasshouse roof vents promptly when midday sun heats the panes',
+    toLabel: 'Complains damp greenhouse draft ruins gold size along his veranda rim',
+    scene:
+      'Every bright February noon, the Newport Gilder shields his primed cedar cornice with canvas while the Glasshouse Florist cranks the iron mullions wide for her plants.',
+  },
+  {
+    id: 'prov-weir-right',
+    deckType: 'providence',
+    cards: ['prov-hearts-q', 'prov-spades-k'],
+    category: 'rival',
+    title: 'Cordgrass Weir Stakes',
+    fromLabel: 'Holds coastal fishing rights woven into older wampum bands',
+    toLabel: 'Presses steam-launch channel widths along the outer marsh flats',
+    scene:
+      'Standing beside the slate wharf marker, the Wampum Belt-Keeper lays a woven band across the Harbor Master’s rolled chart, showing where cedar weirs stood first.',
+  },
+  {
+    id: 'prov-quahog-covenant',
+    deckType: 'providence',
+    cards: ['prov-hearts-k', 'prov-hearts-a'],
+    category: 'unspoken',
+    title: 'Before Ink Touches Rag',
+    fromLabel: 'Checks tight sinew beadwork before stamping any bay parchment',
+    toLabel: 'Preserves coastal memory in polished purple-and-white quahog rows',
+    scene:
+      'Alone in the quiet clerks’ office after rain starts, the Treaty Scribe rests his spectacles beside the strung wampum beads, knowing paper tears long before shell fades.',
+  },
+
+  // ── Observatory 52 · Desert Space-Age Lithograph (Standard 52 · 12-Court) ─
+  {
+    id: 'obs-rouge-and-silk',
+    deckType: 'observatory-52',
+    cards: ['obs-spades-j', 'obs-diamonds-k'],
+    category: 'instrument',
+    title: 'Knife-Edge & Spider Silk',
+    fromLabel: 'Polishes paraboloid glass blanks in a cool cellar with rouge dust',
+    toLabel: 'Aligns spider-silk crosshairs inside a brass transit tube to zenith',
+    scene:
+      'Before any glass plate enters the dome, the Mirror-Grinder checks parabolic curve by knife-edge shadow while the Transit Optician squares the brass eyepiece.',
+  },
+  {
+    id: 'obs-cellar-blank',
+    deckType: 'observatory-52',
+    cards: ['obs-spades-j', 'obs-spades-k'],
+    category: 'debt',
+    title: 'Ten Nights of Sidereal Glass',
+    fromLabel: 'Owes a re-silvered secondary mirror before autumn opposition opens',
+    toLabel: 'Grants late-night dome shutter hours once the cellar blank clears test',
+    scene:
+      'Rouge-stained sleeves meet pressed lab coat at midnight: the Dome Director holds the aluminum shutter schedule until the Mirror-Grinder signs off on the secondary glass.',
+  },
+  {
+    id: 'obs-azimuth-shutter',
+    deckType: 'observatory-52',
+    cards: ['obs-spades-q', 'obs-spades-k'],
+    category: 'vow',
+    title: 'Sixty-Foot Dish & Dome Slit',
+    fromLabel: 'Locks steel azimuth gears cleanly against gusting canyon drafts',
+    toLabel: 'Opens the optical shutter only once dry desert air falls calm',
+    scene:
+      'On clear moonless nights, radio sweep and glass-plate lens share one sidereal tick: the Parabolic Engineer tracks the horizon while the Dome Director opens zenith.',
+  },
+  {
+    id: 'obs-wind-lock',
+    deckType: 'observatory-52',
+    cards: ['obs-spades-q', 'obs-hearts-k'],
+    category: 'rival',
+    title: 'Gust Threshold at Dusk',
+    fromLabel: 'Holds the sixty-foot dish pointed into high desert wind past twenty knots',
+    toLabel: 'Calls stow-dish warnings whenever playa weather balloons shear west',
+    scene:
+      'By the concrete breeze-block rail, the Dry-Lake Meteorologist taps his anemometer strip while the Parabolic Engineer insists the steel gears can take five knots more.',
+  },
+  {
+    id: 'obs-fresnel-glare',
+    deckType: 'observatory-52',
+    cards: ['obs-hearts-j', 'obs-hearts-q'],
+    category: 'rival',
+    title: 'Amber Lamp Against Zodiacal Dust',
+    fromLabel: 'Keeps range-beacon Fresnel bulbs bright for night supply trucks',
+    toLabel: 'Shields narrow glass photometer filters from stray horizon amber',
+    scene:
+      'Every twilight the Horizon Photometrist begs for one dark hood on the east lattice tower, and the Range-Beacon Tech angles a sheet-metal baffle two inches down.',
+  },
+  {
+    id: 'obs-mesa-beacon',
+    deckType: 'observatory-52',
+    cards: ['obs-hearts-j', 'obs-hearts-a'],
+    category: 'vow',
+    title: 'Fresnel Above Alkali Dust',
+    fromLabel: 'Climbs painted steel towers before dusk to seat fresh warm bulbs',
+    toLabel: 'Pulses steady amber across stepped red mesas till sunrise gray',
+    scene:
+      'When dry alkali dust hides the dirt road across the basin, the Range-Beacon Tech checks the warm lens housing once more so no supply truck misses the climb.',
+  },
+  {
+    id: 'obs-filter-ephemeris',
+    deckType: 'observatory-52',
+    cards: ['obs-hearts-q', 'obs-diamonds-q'],
+    category: 'vow',
+    title: 'Glass Filter to Ink Column',
+    fromLabel: 'Logs faint horizon brightness from dusk till first gray in pencil',
+    toLabel: 'Reduces raw glass-plate notes into clean brass-chart ephemeris rows',
+    scene:
+      'Over thermos coffee at five in the morning, the Horizon Photometrist drops chilly glass logbooks beside the Brass-Chart Computer’s ivory slide rule.',
+  },
+  {
+    id: 'obs-rain-gauge-twig',
+    deckType: 'observatory-52',
+    cards: ['obs-hearts-k', 'obs-clubs-q'],
+    category: 'unspoken',
+    title: 'Fifty Dry Seasons',
+    fromLabel: 'Leaves cracked-playa balloon drift sheets clipped to her herbarium door',
+    toLabel: 'Presses creosote and desert-star blossoms beside his rainfall totals',
+    scene:
+      'Few at the station care about desert rain once the dome closes, so the Meteorologist and Mojave Botanist trade quiet margins linking brief cloudbursts to bloom.',
+  },
+  {
+    id: 'obs-basalt-alidade',
+    deckType: 'observatory-52',
+    cards: ['obs-clubs-j', 'obs-clubs-k'],
+    category: 'instrument',
+    title: 'Core Tray & Brass Alidade',
+    fromLabel: 'Labels drilled basalt and quartz cylinders across old volcanic vents',
+    toLabel: 'Drafts bedrock contour lines that anchor concrete radio footings',
+    scene:
+      'Before pouring another concrete pier on the mesa, the Core-Sample Collector sets solid basalt cores beside the Mesa Cartographer’s brass alidade sheet.',
+  },
+  {
+    id: 'obs-creosote-core',
+    deckType: 'observatory-52',
+    cards: ['obs-clubs-j', 'obs-clubs-q'],
+    category: 'debt',
+    title: 'Undisturbed Wash Floor',
+    fromLabel: 'Moves test-drill stakes twenty paces clear of rare desert-star beds',
+    toLabel: 'Shares old water-seep maps that expose shallow quartz veins faster',
+    scene:
+      'The Mojave Botanist knows every hidden seep along the canyon floor, trading geological clues to the Core-Sample Collector so drill rigs spare live blooms.',
+  },
+  {
+    id: 'obs-contour-halftone',
+    deckType: 'observatory-52',
+    cards: ['obs-clubs-k', 'obs-diamonds-j'],
+    category: 'instrument',
+    title: 'Bedrock to Cobalt Atlas',
+    fromLabel: 'Hands over ink survey plats pinpointing every desert horizon ridge',
+    toLabel: 'Registers cobalt, ochre, and charcoal halftone plates onto rag stock',
+    scene:
+      'Pinned under lead drafting weights, the Mesa Cartographer’s ridge lines lock cleanly beneath the Halftone Lithographer’s cobalt sky grid on every folding field atlas.',
+  },
+  {
+    id: 'obs-errata-atlas',
+    deckType: 'observatory-52',
+    cards: ['obs-diamonds-j', 'obs-diamonds-q'],
+    category: 'debt',
+    title: 'Second Pull of the Star Sheet',
+    fromLabel: 'Re-etches a shifted cobalt orbit curve overnight without complaint',
+    toLabel: 'Catches two slipped decimals before five hundred atlases go to bind',
+    scene:
+      'Ink-stained thumbs meet sharpened pencil over the light table: the Brass-Chart Computer marks one faint orbital correction, and the Lithographer strips a fresh plate.',
+  },
+  {
+    id: 'obs-malachite-zenith',
+    deckType: 'observatory-52',
+    cards: ['obs-diamonds-k', 'obs-diamonds-a'],
+    category: 'vow',
+    title: 'Longitude by Zenith Star',
+    fromLabel: 'Checks spider-silk crosshairs nightly against bright meridian passages',
+    toLabel: 'Anchors malachite brass transit and cobalt chart beneath lead weights',
+    scene:
+      'When dry desert air turns clear as cut crystal, the Transit Optician levels the malachite brass tube and verifies the station’s meridian line to a split arc-second.',
+  },
+  {
+    id: 'obs-plate-vs-table',
+    deckType: 'observatory-52',
+    cards: ['obs-spades-k', 'obs-diamonds-q'],
+    category: 'rival',
+    title: 'Glass Exposure Against Ledger',
+    fromLabel: 'Pushes for two extra long-exposure plates before moonrise hits',
+    toLabel: 'Insists unprocessed glass piles up faster than any table can reduce',
+    scene:
+      'Wooden plate boxes lean three deep along the drafting room wall while the Dome Director asks for one more comet run and the Brass-Chart Computer taps her slide rule.',
+  },
+  {
+    id: 'obs-dish-silence',
+    deckType: 'observatory-52',
+    cards: ['obs-spades-q', 'obs-spades-a'],
+    category: 'unspoken',
+    title: 'Breeze-Block Noon',
+    fromLabel: 'Parks the white parabolic face straight up while desert heat shimmers',
+    toLabel: 'Catches pale indigo zenith overhead inside ruled optical crosshairs',
+    scene:
+      'At midday no astronomer opens the dome, yet the Parabolic Engineer stands five silent minutes under the dish’s cool shadow listening to wind hum across the mesh.',
+  },
+  {
+    id: 'obs-twilight-hairline',
+    deckType: 'observatory-52',
+    cards: ['obs-diamonds-k', 'obs-hearts-q'],
+    category: 'unspoken',
+    title: 'First Star Above the Rim',
+    fromLabel: 'Wipes lens dew with soft chamois before calling the first transit',
+    toLabel: 'Holds her photometer cap open until his brass hood clicks clear',
+    scene:
+      'Across opposite corners of the concrete apron, the Transit Optician and Horizon Photometrist share the quietest ten minutes of evening without raising their voices.',
+  },
+
+  // ── Midnight Encore · Najeonchilgi (Standard 52 · Complete 12-Court Web) ─
+  {
+    id: 'enc-flyline-paste',
+    deckType: 'encore',
+    cards: ['enc-spades-j', 'enc-clubs-j'],
+    category: 'instrument',
+    title: 'Hemp Line & Mulberry Screen',
+    fromLabel: 'Drops lacquered backstage panels silently on the orchestral cue',
+    toLabel: 'Patches torn changhoji paper smooth with rice paste before call',
+    scene:
+      'A single snag on the hemp fly-line tears translucent mulberry cleanly in two; the Rigging Grip eases the counterweight while the Screen-Mender smooths fresh paper.',
+  },
+  {
+    id: 'enc-chalk-mark-drop',
+    deckType: 'encore',
+    cards: ['enc-spades-j', 'enc-spades-q'],
+    category: 'debt',
+    title: 'Downbeat in Soft Canvas Shoes',
+    fromLabel: 'Holds the rear timber batten six inches clear of her spinning chorus',
+    toLabel: 'Covers his bent hemp pulley with the impresario after dress rehearsal',
+    scene:
+      'When a stage batten jammed mid-turn, the Sword-Dance Choreographer called it planned pause, and the Rigging Grip has timed every drop to her breath since.',
+  },
+  {
+    id: 'enc-balanced-steel',
+    deckType: 'encore',
+    cards: ['enc-spades-q', 'enc-spades-k'],
+    category: 'instrument',
+    title: 'Chalk Arc & Lotus Tang',
+    fromLabel: 'Tests twin silvered blades through full midnight turns across dark pine',
+    toLabel: 'Files ceremonial steel tangs light enough to chime without tiring wrists',
+    scene:
+      'Between rehearsals the Stage Armor-Smith trims half a dram off each pommel until the Sword-Dance Choreographer spins twin lotus blades into one clear ring.',
+  },
+  {
+    id: 'enc-steel-vs-peony',
+    deckType: 'encore',
+    cards: ['enc-spades-q', 'enc-hearts-q'],
+    category: 'rival',
+    title: 'Center Pool of Footlights',
+    fromLabel: 'Claims the sword-dance climax belongs front-center beneath the eaves',
+    toLabel: 'Insists embroidered peony silk needs six feet of clear breath for high notes',
+    scene:
+      'Chalk arcs crowd the Leading Soprano’s downstage mark every Friday until the Choreographer yields one board width and steals it back during the encore bow.',
+  },
+  {
+    id: 'enc-engraved-pair',
+    deckType: 'encore',
+    cards: ['enc-spades-k', 'enc-spades-a'],
+    category: 'vow',
+    title: 'Star-Pale Abalone Scabbard',
+    fromLabel: 'Wipes stage rosin off chased lotus blades before locking the oak chest',
+    toLabel: 'Crosses twin silver steel bars over dark mother-of-pearl lacquer',
+    scene:
+      'Once the house empties after midnight, the Stage Armor-Smith oils both engraved blades himself so salt humidity off the wings never dulls their pale inlay.',
+  },
+  {
+    id: 'enc-woodblock-baton',
+    deckType: 'encore',
+    cards: ['enc-hearts-j', 'enc-hearts-k'],
+    category: 'vow',
+    title: 'Five Minutes Before Curtain',
+    fromLabel: 'Taps crisp wood-block cues past every dressing-room screen on time',
+    toLabel: 'Raises his slender bamboo baton only after the boy’s final nod',
+    scene:
+      'No pit musician lifts a pick before the Call-Boy clears the wings; his quiet double knock tells the Orchestra Conductor every voice and string sits poised.',
+  },
+  {
+    id: 'enc-wing-cue-gel',
+    deckType: 'encore',
+    cards: ['enc-hearts-j', 'enc-diamonds-j'],
+    category: 'debt',
+    title: 'Indigo Glass on the Bridge',
+    fromLabel: 'Runs warm roasted barley tea up iron catwalk ladders at intermission',
+    toLabel: 'Drops a low silver-blue rim light whenever the boy crosses the dark wing',
+    scene:
+      'Up beside the hot brass shutters, the Spotlight Operator keeps one narrow indigo beam ready to guide the Call-Boy safely past stacked lacquer flats.',
+  },
+  {
+    id: 'enc-teapot-cadence',
+    deckType: 'encore',
+    cards: ['enc-hearts-q', 'enc-hearts-k'],
+    category: 'vow',
+    title: 'Final Midnight Breath',
+    fromLabel: 'Holds the last phrase suspended above silk-strung gayageum resonance',
+    toLabel: 'Lets the brass chime fade naturally before lowering his bamboo baton',
+    scene:
+      'They have closed three hundred performances together without a rehearsal word: the Conductor watches the Leading Soprano’s collarbone, and the hall holds still.',
+  },
+  {
+    id: 'enc-jade-hem-weight',
+    deckType: 'encore',
+    cards: ['enc-hearts-q', 'enc-diamonds-q'],
+    category: 'unspoken',
+    title: 'Weighted Silk in the Wings',
+    fromLabel: 'Rests one steady thumb on her carved jade tassel before stepping out',
+    toLabel: 'Knots fresh crimson chrysanthemum silk into her sash every solstice',
+    scene:
+      'Nobody in the gallery sees why the Leading Soprano’s robe settles so calmly on a turn; the Maedeup Knot-Weaver balances each hidden jade drop by hand.',
+  },
+  {
+    id: 'enc-shell-on-frame',
+    deckType: 'encore',
+    cards: ['enc-clubs-j', 'enc-clubs-q'],
+    category: 'debt',
+    title: 'Clean Borders Around Najeon',
+    fromLabel: 'Re-pastes curled screen corners before damp winter air lifts shell inlay',
+    toLabel: 'Saves scrap iridescent abalone slivers for his miniature lamp panels',
+    scene:
+      'Backstage moisture curls mulberry paper fast; the Screen-Mender seals every proscenium draft first so the Scenic Lacquerist’s crushed shell stays glass-flat.',
+  },
+  {
+    id: 'enc-giwa-proscenium',
+    deckType: 'encore',
+    cards: ['enc-clubs-q', 'enc-clubs-k'],
+    category: 'instrument',
+    title: 'Mother-of-Pearl Beneath Clay Eaves',
+    fromLabel: 'Inlays star-pale shell arcs along curved pine brackets above the boards',
+    toLabel: 'Mortises heavy clay giwa canopy beams without iron bolts rattling',
+    scene:
+      'The Roof-Eave Carpenter shapes dark pine to carry soft soprano notes to the back row, and the Scenic Lacquerist turns those beams into a moonlit lacquer sky.',
+  },
+  {
+    id: 'enc-canopy-resonance',
+    deckType: 'encore',
+    cards: ['enc-clubs-k', 'enc-hearts-k'],
+    category: 'unspoken',
+    title: 'Timber Pitch in Empty Seats',
+    fromLabel: 'Taps mortised ceiling brackets after storm rain to test acoustic ring',
+    toLabel: 'Strikes one quiet brass chime from the pit and listens to the eaves',
+    scene:
+      'Hours before doors unlock, the Roof-Eave Carpenter and Orchestra Conductor sit ten rows apart in the dark hall, trusting curved pine timber over printed acoustics.',
+  },
+  {
+    id: 'enc-shutter-vs-box',
+    deckType: 'encore',
+    cards: ['enc-diamonds-j', 'enc-diamonds-k'],
+    category: 'rival',
+    title: 'Low House Lights After Moonrise',
+    fromLabel: 'Dims lobby brass lamps early so silver-blue stage gel reads deeper',
+    toLabel: 'Keeps bronze box-office sconces glowing until the final ticket clears',
+    scene:
+      'Every rainy Friday the Impresario signals for brighter foyer chandeliers while the Spotlight Operator nudges the brass dimmer two notches back toward midnight.',
+  },
+  {
+    id: 'enc-eunhasu-knot',
+    deckType: 'encore',
+    cards: ['enc-diamonds-q', 'enc-diamonds-a'],
+    category: 'vow',
+    title: 'Braided Silver River',
+    fromLabel: 'Pulls symmetrical butterfly silk cords tight around pale jade beads',
+    toLabel: 'Threads Eunhasu starlight cleanly through dark mother-of-pearl stars',
+    scene:
+      'Under a small desk candle, the Maedeup Knot-Weaver refuses to cut a single tangled silk cord, coaxing every loop tight until the silver star ribbon lies flat.',
+  },
+  {
+    id: 'enc-grille-and-steel',
+    deckType: 'encore',
+    cards: ['enc-diamonds-k', 'enc-spades-k'],
+    category: 'rival',
+    title: 'Ledger Weight Against Fine Steel',
+    fromLabel: 'Questions why stage props demand hand-chased silvered lotus metalwork',
+    toLabel: 'Refuses to send thin tin blades beneath curved palace lacquer eaves',
+    scene:
+      'When the Impresario balks at the smithy invoice, the Stage Armor-Smith lays one chased blade across the velvet counter and lets its clear ring settle the price.',
+  },
+  {
+    id: 'enc-wings-at-dusk',
+    deckType: 'encore',
+    cards: ['enc-clubs-q', 'enc-clubs-a'],
+    category: 'unspoken',
+    title: 'Amber Lamp Behind Changhoji',
+    fromLabel: 'Checks how crushed abalone answers warm paper glow before curtain',
+    toLabel: 'Shelters glowing lattice screens beneath dark curved clay roof tiles',
+    scene:
+      'Right before the bronze grille opens, the Scenic Lacquerist stands silent in the wings watching pale pearlescent stars wake slowly beneath the curved eaves.',
+  },
+
+  // ── Audubon · Swan & Magnolia (Standard 52 · Strictly Heron-Free) ────────
+  {
+    id: 'aud-silent-pole',
+    deckType: 'audubon',
+    cards: ['aud-spades-j', 'aud-spades-k'],
+    category: 'vow',
+    title: 'No Splash in the Backwater',
+    fromLabel: 'Holds the cypress flatboat steady along reed channels without ripples',
+    toLabel: 'Logs winter trumpeter swan arrivals from stern bench by dawn lantern',
+    scene:
+      'A single oar knock sends the whole trumpeter flock airborne; the Skiff Poler plants his cypress pole silently in mud while the Swan Biographer finishes three sketches.',
+  },
+  {
+    id: 'aud-willow-landing',
+    deckType: 'audubon',
+    cards: ['aud-spades-j', 'aud-clubs-j'],
+    category: 'debt',
+    title: 'Downwind of the Wood-Duck Cove',
+    fromLabel: 'Poles bundles of cut cattails across deep tannin bends before sunrise',
+    toLabel: 'Leaves a hidden mooring stake clear of sunken cypress knees',
+    scene:
+      'Every October the Reed-Blind Builder weaves a dry bow shelter along the bend in exchange for the Skiff Poler ferrying heavy willow frames before mist lifts.',
+  },
+  {
+    id: 'aud-aquatint-wash',
+    deckType: 'audubon',
+    cards: ['aud-spades-q', 'aud-diamonds-q'],
+    category: 'instrument',
+    title: 'Bitten Copper & Laid Rag',
+    fromLabel: 'Etches fine slate-gray marsh mist across smoked double-elephant copper',
+    toLabel: 'Floats Prussian blue and warm umber washes clean over fresh pulls',
+    scene:
+      'The Copperplate Etcher inspects every damp proof by northern window light before handing the laid rag sheet to the Colorist for translucent marsh-water glazes.',
+  },
+  {
+    id: 'aud-pinion-plate',
+    deckType: 'audubon',
+    cards: ['aud-spades-q', 'aud-spades-a'],
+    category: 'vow',
+    title: 'Slate Water on Smoked Copper',
+    fromLabel: 'Bites delicate cross-hatching so white wing feathers lift off gray mist',
+    toLabel: 'Cuts broad trumpeter swan pinions across ruled marsh ripples',
+    scene:
+      'Working by oil lamp with a sharp burnisher, the Copperplate Etcher scrapes pure paper white along the swan’s trailing edge so marsh water feels cold to the eye.',
+  },
+  {
+    id: 'aud-channel-marker',
+    deckType: 'audubon',
+    cards: ['aud-spades-k', 'aud-clubs-k'],
+    category: 'rival',
+    title: 'Sandbar Staking vs. Winter Flocks',
+    fromLabel: 'Objects whenever bright survey stakes spook resting swans off shoals',
+    toLabel: 'Plots shifting tidal sandbars and kingfisher banks in waterproof ink',
+    scene:
+      'Over spread marsh charts, the Swan Biographer argues for unmarked mudflats while the Marsh Surveyor taps fresh sounding depths along the clay river bend.',
+  },
+  {
+    id: 'aud-damp-felt-glaze',
+    deckType: 'audubon',
+    cards: ['aud-hearts-j', 'aud-hearts-q'],
+    category: 'instrument',
+    title: 'Blotting Felt & Gum Arabic',
+    fromLabel: 'Swaps damp pressing felts twice daily so magnolia leaves stay glossy',
+    toLabel: 'Paints pale cream petals before a single bruised brown margin appears',
+    scene:
+      'A cut southern magnolia turns brown within hours; the Herbarium Press-Boy keeps cool damp linen wrapped round the stem until the Watercolorist finishes her wash.',
+  },
+  {
+    id: 'aud-spring-press',
+    deckType: 'audubon',
+    cards: ['aud-hearts-j', 'aud-clubs-q'],
+    category: 'debt',
+    title: 'Cool Limestone Ferns',
+    fromLabel: 'Reserves his finest cotton drying sheets for fragile maidenhair fronds',
+    toLabel: 'Shows him shaded limestone springs where fresh magnolia buds hold late',
+    scene:
+      'The Maidenhair Collector knows every cool bluff pocket along the creek, trading botanical locations so the Herbarium Press-Boy brings home unblemished leaves.',
+  },
+  {
+    id: 'aud-cream-petal-cone',
+    deckType: 'audubon',
+    cards: ['aud-hearts-q', 'aud-hearts-a'],
+    category: 'vow',
+    title: 'Resin Bead & Pale Blush',
+    fromLabel: 'Floats delicate gum-arabic tint onto damp rag while morning holds cool',
+    toLabel: 'Pairs one waxy white southern magnolia with a beaded loblolly cone',
+    scene:
+      'Setting the sticky pine cone beside her porcelain mixing saucer, the Magnolia Watercolorist works straight through dawn before warm air curls the cream petals.',
+  },
+  {
+    id: 'aud-blush-vs-umber',
+    deckType: 'audubon',
+    cards: ['aud-hearts-q', 'aud-diamonds-q'],
+    category: 'rival',
+    title: 'Field Study Against Edition Wash',
+    fromLabel: 'Insists studio colorists darken the subtle cream inside magnolia cups',
+    toLabel: 'Maintains brisk edition tints must stay uniform across two hundred sets',
+    scene:
+      'Side by side at the marble pigment slab, the Magnolia Watercolorist holds a live petal over the Colorist’s Prussian-blue dish, contesting a half-shade of umber.',
+  },
+  {
+    id: 'aud-waxwing-snag',
+    deckType: 'audubon',
+    cards: ['aud-hearts-k', 'aud-clubs-k'],
+    category: 'unspoken',
+    title: 'Bluff Pine Above the Clay Bank',
+    fromLabel: 'Leaves dead lightning-split pines standing where cedar waxwings roost',
+    toLabel: 'Marks those dry bluff snags as quiet sighting landmarks on every chart',
+    scene:
+      'Neither asks the parish timber crew for permission; the Pine-Ridge Forester spares the old bluff pines and the Marsh Surveyor inks them straight into official maps.',
+  },
+  {
+    id: 'aud-storm-bearing',
+    deckType: 'audubon',
+    cards: ['aud-hearts-k', 'aud-diamonds-j'],
+    category: 'debt',
+    title: 'Dry Pocket Journal Under Pine',
+    fromLabel: 'Leads the young scribe under thick loblolly shelter before squalls break',
+    toLabel: 'Records fallen cone yields and nesting dates cleanly for ridge logs',
+    scene:
+      'When sudden rain sweeps the marsh, the Pine-Ridge Forester points toward dry resinous overhangs, and the Field-Note Scribe copies every bluff tally in crisp ink.',
+  },
+  {
+    id: 'aud-cattail-mist',
+    deckType: 'audubon',
+    cards: ['aud-clubs-j', 'aud-clubs-a'],
+    category: 'unspoken',
+    title: 'Tannin Water Before Sunrise',
+    fromLabel: 'Weaves cut reeds tight so breathing frost disappears into marsh mist',
+    toLabel: 'Leans velvet cattails and maidenhair fronds over dark quiet water',
+    scene:
+      'Long after the naturalist packs his pencils, the Reed-Blind Builder lingers ten extra minutes inside the willow frame watching wood ducks slip across dark water.',
+  },
+  {
+    id: 'aud-silverpoint-shorthand',
+    deckType: 'audubon',
+    cards: ['aud-clubs-q', 'aud-diamonds-j'],
+    category: 'vow',
+    title: 'Silver-Point & Song Sparrow',
+    fromLabel: 'Traces dark wiry fern stems along shaded springs with quiet patience',
+    toLabel: 'Notes sparrow trills and compass wind bearings along the same margin',
+    scene:
+      'Sharing one dry cedar log above the creek, the Maidenhair Collector draws fine frond veins while the Field-Note Scribe notches song-sparrow intervals beside them.',
+  },
+  {
+    id: 'aud-folio-margin',
+    deckType: 'audubon',
+    cards: ['aud-diamonds-j', 'aud-diamonds-k'],
+    category: 'instrument',
+    title: 'Pencil Shorthand to Linen Guard',
+    fromLabel: 'Delivers indexed bird-song dates and plate numbers clean of smudges',
+    toLabel: 'Sews double-elephant rag sheets onto heavy guards inside morocco boards',
+    scene:
+      'Before the Folio Binder locks his brass press, the Field-Note Scribe reads off each plate’s marsh date and wind bearing so no bird enters the wrong season.',
+  },
+  {
+    id: 'aud-dry-sheet-press',
+    deckType: 'audubon',
+    cards: ['aud-diamonds-q', 'aud-diamonds-k'],
+    category: 'rival',
+    title: 'Wet Wash Against Binding Deadline',
+    fromLabel: 'Refuses to send freshly tinted magnolia plates down before gum dries hard',
+    toLabel: 'Counts subscribers waiting on half-morocco volumes by month’s end',
+    scene:
+      'Rack upon rack of hand-colored swan plates hangs above the press room while the Folio Binder taps his brass bone-folder and the Colorist refuses to rush a brush.',
+  },
+  {
+    id: 'aud-closed-clasp',
+    deckType: 'audubon',
+    cards: ['aud-spades-k', 'aud-diamonds-k'],
+    category: 'unspoken',
+    title: 'Two Winters in Half-Morocco',
+    fromLabel: 'Brings one shed white trumpeter feather when the final plate ships',
+    toLabel: 'Tucks the clean quill inside the front endpaper before boxing the set',
+    scene:
+      'Neither likes subscriber banquets; when the final folio clasps shut, the Swan Biographer and Folio Binder share cool cider beside the stacked copperplates.',
+  },
+
+  // ── Amenhotep · Scarab & Lotus (Standard 52 · Complete 12-Court Web) ─────
+  {
+    id: 'amn-trimmed-reed',
+    deckType: 'amenhotep',
+    cards: ['amn-spades-j', 'amn-spades-k'],
+    category: 'vow',
+    title: 'Limestone Flake to Cedar Palette',
+    fromLabel: 'Trims fresh rush-reed pens and clears ink cakes before morning dictation',
+    toLabel: 'Checks bold hieratic strokes on discarded flakes before granting papyrus',
+    scene:
+      'Before touching clean sedge rolls, the Ostracon Apprentice covers twenty limestone shards in crisp brush lines while the Chief Temple Scribe inspects each turn.',
+  },
+  {
+    id: 'amn-rubric-cake',
+    deckType: 'amenhotep',
+    cards: ['amn-spades-j', 'amn-hearts-j'],
+    category: 'instrument',
+    title: 'Lampblack & Red-Ochre Heading',
+    fromLabel: 'Brings chipped limestone palettes and clean reed brushes to the shade court',
+    toLabel: 'Grinds desert iron nodules over granite until red rubric flows smooth',
+    scene:
+      'In the cool temple colonnade, the Red-Ochre Grinder wets fresh pigment cakes so the Ostracon Apprentice can mark regnal dates in bright crimson above black ink.',
+  },
+  {
+    id: 'amn-decan-ceiling',
+    deckType: 'amenhotep',
+    cards: ['amn-spades-q', 'amn-spades-a'],
+    category: 'vow',
+    title: 'Notched Palm-Rib at Midnight',
+    fromLabel: 'Sights rising decan stars across the temple parapet through her merkhet',
+    toLabel: 'Spans a dark indigo ceiling studded with five-pointed star glyphs',
+    scene:
+      'Once warm sandstone cools beneath dry night air, the Star-Clock Watcher aligns her notched palm rib with the painted ceiling stars and calls the fourth watch.',
+  },
+  {
+    id: 'amn-flood-rising-star',
+    deckType: 'amenhotep',
+    cards: ['amn-spades-q', 'amn-hearts-k'],
+    category: 'unspoken',
+    title: 'First Dawn Sighting Before Inundation',
+    fromLabel: 'Sends one chalked limestone shard down from the roof at dawn rise',
+    toLabel: 'Unseals mudbrick silo tallies the morning her heliacal mark arrives',
+    scene:
+      'Before heralds proclaim the river’s turn, the Star-Clock Watcher passes a single chalk mark to the Granary Overseer so winter wheat rations are measured calmly.',
+  },
+  {
+    id: 'amn-cartouche-mud',
+    deckType: 'amenhotep',
+    cards: ['amn-spades-k', 'amn-hearts-q'],
+    category: 'instrument',
+    title: 'Cedar Palette & Carnelian Ring',
+    fromLabel: 'Ties finished papyrus decrees in linen cord with soft Nile-clay lumps',
+    toLabel: 'Presses engraved red carnelian rings cleanly so every ridge holds sharp',
+    scene:
+      'No royal quarry order leaves the colonnade unsigned: the Chief Temple Scribe ties the mud seal while the Carnelian Seal-Cutter stamps one crisp sun-disk ridge.',
+  },
+  {
+    id: 'amn-red-grid-plumb',
+    deckType: 'amenhotep',
+    cards: ['amn-hearts-j', 'amn-diamonds-k'],
+    category: 'debt',
+    title: 'Ochre Cord Across White Stone',
+    fromLabel: 'Supplies fine red desert ochre to snap straight proportion grids on wall',
+    toLabel: 'Shares honed copper chisels and granite grinding blocks from the quarry',
+    scene:
+      'Before any chisel bites dressed limestone, the Red-Ochre Grinder mixes chalk-red cord stain so the Limestone Relief Master can snap true squared columns across the court.',
+  },
+  {
+    id: 'amn-noon-carnelian',
+    deckType: 'amenhotep',
+    cards: ['amn-hearts-q', 'amn-hearts-a'],
+    category: 'vow',
+    title: 'Emery Slab & Sun-Disk',
+    fromLabel: 'Polishes translucent red carnelian on wet emery until light warms the stone',
+    toLabel: 'Glows inside hammered gold bezels along sunlit sandstone pillars',
+    scene:
+      'Tilting her freshly cut stone toward courtyard noon, the Carnelian Seal-Cutter checks every micro-ridge against sunlight before mounting it in hammered gold.',
+  },
+  {
+    id: 'amn-silo-vs-barge',
+    deckType: 'amenhotep',
+    cards: ['amn-hearts-k', 'amn-clubs-k'],
+    category: 'rival',
+    title: 'Grain Sacks Against Quarry Draft',
+    fromLabel: 'Demands grain-barge priority at the jetty while flood-waters peak',
+    toLabel: 'Holds deep river channels open for heavy dressed white limestone loads',
+    scene:
+      'Beside the mudbrick quay, the Granary Overseer taps his wheat tally sticks while the River-Barge Pilot argues twenty tons of temple stone cannot wait for low silt.',
+  },
+  {
+    id: 'amn-basalt-roll',
+    deckType: 'amenhotep',
+    cards: ['amn-clubs-j', 'amn-spades-k'],
+    category: 'debt',
+    title: 'Burnished Sedge for the Archive',
+    fromLabel: 'Presses cross-grained papyrus strips flat under heavy basalt blocks',
+    toLabel: 'Pays double ration beer for rolls smooth enough to never snag a reed',
+    scene:
+      'Whenever cheap river sedge bleeds ink, the Chief Temple Scribe sends it straight back; only the Papyrus-Strip Presser’s stone-burnished sheets enter the inner hall.',
+  },
+  {
+    id: 'amn-morning-sedge',
+    deckType: 'amenhotep',
+    cards: ['amn-clubs-j', 'amn-clubs-q'],
+    category: 'unspoken',
+    title: 'Silt Reeds & Moringa Oil',
+    fromLabel: 'Lays freshly cut blue-lotus buds beside his wet sedge bundles at dawn',
+    toLabel: 'Leaves one small alabaster drop of scented oil by his pressing slab',
+    scene:
+      'Both gather along the same flood-plain backwater before sunrise; the Papyrus-Strip Presser clears tall reeds cleanly so the Perfumer’s morning blooms open unbruised.',
+  },
+  {
+    id: 'amn-festival-lotus',
+    deckType: 'amenhotep',
+    cards: ['amn-clubs-q', 'amn-clubs-a'],
+    category: 'vow',
+    title: 'Alabaster Jars Before Dusk',
+    fromLabel: 'Steeps blue-lotus petals gently in pressed moringa oil under shade',
+    toLabel: 'Binds fragrant morning blossoms beside green papyrus stalks in calm silt',
+    scene:
+      'Blue lotus closes as midday heat strikes, so the Blue-Lotus Perfumer seals cool alabaster jars before noon, keeping dawn fragrance crisp for temple festival lamps.',
+  },
+  {
+    id: 'amn-quarry-eddies',
+    deckType: 'amenhotep',
+    cards: ['amn-clubs-k', 'amn-diamonds-k'],
+    category: 'debt',
+    title: 'Unchipped Limestone Blocks',
+    fromLabel: 'Steers heavy stone barges past granite shoals without bruising corners',
+    toLabel: 'Carves the pilot’s protective rudder-oar emblem along the lower plinth',
+    scene:
+      'A single shoal jar cracks dressed limestone along hidden veins; the Limestone Relief Master honors the River-Barge Pilot’s calm hand by slipping an oar mark into stone.',
+  },
+  {
+    id: 'amn-saggar-to-bezel',
+    deckType: 'amenhotep',
+    cards: ['amn-diamonds-j', 'amn-diamonds-q'],
+    category: 'instrument',
+    title: 'Turquoise Glaze & Gold Cell',
+    fromLabel: 'Pulls bright quartz-ash faience tiles clean out of cooling kiln saggars',
+    toLabel: 'Solders hair-thin gold strips to hold each turquoise leaf flush to rim',
+    scene:
+      'Still warm from ash-glazed clay jars, turquoise faience strips move straight to the Gold-Leaf Cloisonnist’s charcoal block to lock between lapis and red carnelian.',
+  },
+  {
+    id: 'amn-kiln-vs-stone',
+    deckType: 'amenhotep',
+    cards: ['amn-diamonds-j', 'amn-hearts-q'],
+    category: 'rival',
+    title: 'Fired Glaze Against Cut Stone',
+    fromLabel: 'Claims kiln-glazed turquoise rivals desert stone in brilliance and warmth',
+    toLabel: 'Insists true carnelian and lapis outlive every ash-fired quartz bead',
+    scene:
+      'Over a bench scattered with dust and gold wire, the Faience Kiln-Tender holds up glowing glazed beads while the Carnelian Seal-Cutter taps cold emery against red stone.',
+  },
+  {
+    id: 'amn-cloisonne-court',
+    deckType: 'amenhotep',
+    cards: ['amn-diamonds-q', 'amn-diamonds-a'],
+    category: 'unspoken',
+    title: 'Flush to the Gold Rim',
+    fromLabel: 'Burnishes every gold wire seam smooth until no fingertip feels a step',
+    toLabel: 'Catches dry desert sunlight across turquoise faience inside stone columns',
+    scene:
+      'When raking afternoon light crosses the colonnade, the Gold-Leaf Cloisonnist rests her finished lotus pectoral on cool sandstone to watch gold and turquoise answer.',
+  },
+  {
+    id: 'amn-ink-vs-chisel',
+    deckType: 'amenhotep',
+    cards: ['amn-diamonds-k', 'amn-spades-k'],
+    category: 'rival',
+    title: 'Sunken Relief Against Papyrus',
+    fromLabel: 'Argues raking sun on carved limestone reads clearer than any rolled scroll',
+    toLabel: 'Holds that ten swift lines of hieratic ink build walls before chisels ring',
+    scene:
+      'Standing beneath half-carved columns, the Chief Temple Scribe points to his unrolled decree while the Limestone Relief Master checks raking shadow with a bare palm.',
+  },
+
+  // ── Urnes · Stag & Serpent (Standard 52 · Complete 12-Court Web) ─────────
+  {
+    id: 'urn-bellows-scroll',
+    deckType: 'urnes',
+    cards: ['urn-spades-j', 'urn-spades-q'],
+    category: 'instrument',
+    title: 'Goatskin Roar & Quench Oil',
+    fromLabel: 'Pumps twin bellows steady so charcoal beds hold bright welding orange',
+    toLabel: 'Draws bog-iron straps into scrolled dragon tendrils quenched in linseed',
+    scene:
+      'One uneven puff cools thin iron scrolls before the hammer falls; the Bellows Boy watches the Hinge-Strap Smith’s shoulder, keeping the hearth steady till linseed smokes.',
+  },
+  {
+    id: 'urn-charcoal-bloom',
+    deckType: 'urnes',
+    cards: ['urn-spades-j', 'urn-spades-k'],
+    category: 'debt',
+    title: 'First Blow on the Granite Anvil',
+    fromLabel: 'Hauls baskets of birch charcoal up the wet marsh slope before sunrise',
+    toLabel: 'Saves clean folded iron offcuts for the boy’s own first belt-knife',
+    scene:
+      'When clay shaft furnaces crack open at dusk, the Bog-Iron Master clears slag off the glowing bloom and sets one pure bar aside for the Bellows Boy’s winter anvil.',
+  },
+  {
+    id: 'urn-linseed-strap',
+    deckType: 'urnes',
+    cards: ['urn-spades-q', 'urn-spades-a'],
+    category: 'vow',
+    title: 'Riveted Against Fjord Gales',
+    fromLabel: 'Bites scrolled black iron hardware deep into heavy pine-tarred planks',
+    toLabel: 'Locks spread raven wings and forged straps tight across the stave door',
+    scene:
+      'Testing the north door once sleet blows off the water, the Hinge-Strap Smith presses oil-blackened iron scrolls flush against smoked timber so no gale lifts the latch.',
+  },
+  {
+    id: 'urn-nail-vs-peg',
+    deckType: 'urnes',
+    cards: ['urn-spades-k', 'urn-clubs-k'],
+    category: 'rival',
+    title: 'Bog-Iron Against Pine Peg',
+    fromLabel: 'Swears heavy riveted iron straps keep stave walls square in coastal gales',
+    toLabel: 'Insists seasoned timber frames locked with wooden pegs outlast cold iron',
+    scene:
+      'Standing beside the stone sill, the Stave-Church Master knocks a dry oak dowel home while the Bog-Iron Master taps his scarred hammer against the heavy door hinge.',
+  },
+  {
+    id: 'urn-shed-antler-rack',
+    deckType: 'urnes',
+    cards: ['urn-hearts-j', 'urn-hearts-k'],
+    category: 'debt',
+    title: 'Birch-Slope Rack at Thaw',
+    fromLabel: 'Carves a fine-toothed pocket comb with bronze rivets for winter ski trips',
+    toLabel: 'Hauls clean shed reindeer antlers straight off frost slopes to his bench',
+    scene:
+      'Every late winter the Winter Fjord Hunter drops a pair of bleached antlers by the workshop sill and collects a freshly pinned antler comb before the snowcrust melts.',
+  },
+  {
+    id: 'urn-saw-and-oilstone',
+    deckType: 'urnes',
+    cards: ['urn-hearts-j', 'urn-diamonds-j'],
+    category: 'instrument',
+    title: 'Fine Teeth & Slate Oilstone',
+    fromLabel: 'Saws delicate comb tines through dense antler without splitting bone',
+    toLabel: 'Hones narrow chisels and bone-saws clean over wet fjord slate',
+    scene:
+      'A dull tooth snaps dry reindeer bone mid-cut; the Antler-Comb Carver trades bronze rivet wire whenever the Gouge-Sharpener dresses his fine-backed saw on wet slate.',
+  },
+  {
+    id: 'urn-bone-and-soot',
+    deckType: 'urnes',
+    cards: ['urn-hearts-q', 'urn-hearts-k'],
+    category: 'vow',
+    title: 'Stag Memory in Ash-Pale Bone',
+    fromLabel: 'Rubs pine soot into incised bone until the leaping stag stands clear',
+    toLabel: 'Describes how winter stags clear frost-rimmed ridges above the fjord',
+    scene:
+      'Sitting by the peat hearth after dusk, the Winter Fjord Hunter sketches hoof tracks in ash while the Bone-Relief Cutter translates that lean leap into pale antler.',
+  },
+  {
+    id: 'urn-stag-above-serpent',
+    deckType: 'urnes',
+    cards: ['urn-hearts-q', 'urn-hearts-a'],
+    category: 'unspoken',
+    title: 'Clear of Biting Knotwork',
+    fromLabel: 'Leaves one slender space between leaping stag ribs and serpent jaws',
+    toLabel: 'Holds pale ash-bone aloft over dark smoked stave-church timber',
+    scene:
+      'In quiet winter lamplight, the Bone-Relief Cutter wipes soot off the finished stag plate and smiles once—the leaping creature stays clear of the coiled serpent’s teeth.',
+  },
+  {
+    id: 'urn-tar-and-mast',
+    deckType: 'urnes',
+    cards: ['urn-clubs-j', 'urn-clubs-k'],
+    category: 'vow',
+    title: 'Resinous Roots Over Dry Sills',
+    fromLabel: 'Ladles thick boiled pine-tar warm across ring-peeled timber staves',
+    toLabel: 'Sets massive vertical masts on stone sills clear of spring snowmelt',
+    scene:
+      'Without dry stone below and warm black tar outside, fjord sleet eats pine in ten winters; the Stave-Church Master and Pine-Tar Boiler seal every gable together.',
+  },
+  {
+    id: 'urn-tar-on-vine',
+    deckType: 'urnes',
+    cards: ['urn-clubs-j', 'urn-clubs-q'],
+    category: 'rival',
+    title: 'Thick Pitch Over Deep Relief',
+    fromLabel: 'Brushes heavy black pine-tar deep into doorway seams to stop wet rot',
+    toLabel: 'Warns thick coats clog the delicate undercut tendrils of her north portal',
+    scene:
+      'By the north gable, the Portal-Vine Joiner shields her freshly carved serpents with a folded cloak until the Pine-Tar Boiler agrees to thin his kettle warm.',
+  },
+  {
+    id: 'urn-chalk-to-portal',
+    deckType: 'urnes',
+    cards: ['urn-clubs-q', 'urn-diamonds-q'],
+    category: 'instrument',
+    title: 'Charcoal Cord & Deep Undercut',
+    fromLabel: 'Carves looping serpents and slender vine shoots clean off planed planks',
+    toLabel: 'Snaps symmetrical figure-eight charcoal chords before any gouge bites',
+    scene:
+      'Before a single wood chip falls from the north doorway, the Pattern-Chalker snaps dark charcoal geometry so the Portal-Vine Joiner’s serpents loop without colliding.',
+  },
+  {
+    id: 'urn-timber-vs-bone',
+    deckType: 'urnes',
+    cards: ['urn-clubs-q', 'urn-hearts-q'],
+    category: 'rival',
+    title: 'Doorway Scale Against Palm Relief',
+    fromLabel: 'Argues knotwork needs ten feet of smoked pine timber to breathe true',
+    toLabel: 'Maintains a palm-sized bone stag holds sharper tension than tall beams',
+    scene:
+      'They inspect each other’s benches after rain: the Portal-Vine Joiner holds a broad curved gouge beside the Bone-Relief Cutter’s tiny awl, neither conceding scale.',
+  },
+  {
+    id: 'urn-shingled-gable',
+    deckType: 'urnes',
+    cards: ['urn-clubs-k', 'urn-clubs-a'],
+    category: 'unspoken',
+    title: 'Standing Without Iron',
+    fromLabel: 'Rests one calloused palm against a seasoned mast when gales hit the fjord',
+    toLabel: 'Climbs from dry stone sill to steep tarred gable in quiet timber grace',
+    scene:
+      'During November squalls, the Stave-Church Master listens alone inside the nave as ring-peeled staves flex slightly and settle tighter without a single nail groaning.',
+  },
+  {
+    id: 'urn-keen-gouge',
+    deckType: 'urnes',
+    cards: ['urn-diamonds-j', 'urn-clubs-q'],
+    category: 'debt',
+    title: 'Edge Keener Than Winter Wind',
+    fromLabel: 'Spends late evenings dressing twenty curved portal gouges on fine slate',
+    toLabel: 'Teaches him how deep undercuts throw shadow across narrow winter sun',
+    scene:
+      'Every curved blade the Gouge-Sharpener returns shaves smoked pine like butter, earning quiet doorway lessons from the Portal-Vine Joiner once apprentices go home.',
+  },
+  {
+    id: 'urn-clay-mold-loop',
+    deckType: 'urnes',
+    cards: ['urn-diamonds-q', 'urn-diamonds-k'],
+    category: 'vow',
+    title: 'Figure-Eight Into Silver-Gilt',
+    fromLabel: 'Draws unbroken over-under loops sized cleanly for small wax casting',
+    toLabel: 'Pours molten silver into fine clay molds to clasp heavy winter cloaks',
+    scene:
+      'From tall wall planks down to thumb-wide silver brooches, the Pattern-Chalker and Ring-Brooch Goldsmith guard the same rule: every strand crosses over, then under.',
+  },
+  {
+    id: 'urn-unbroken-clasp',
+    deckType: 'urnes',
+    cards: ['urn-diamonds-k', 'urn-diamonds-a'],
+    category: 'unspoken',
+    title: 'No Loose End Against Spray',
+    fromLabel: 'Polishes silver-gilt coils beside cooling embers before dawn ferries',
+    toLabel: 'Loops bronze and bone knotwork cleanly round itself without a break',
+    scene:
+      'Turning a freshly cast brooch over cold ashes, the Ring-Brooch Goldsmith follows its interlaced loop with one thumbnail, satisfied that winter wind finds no seam.',
+  },
 ] as const;
 
 export const JOKER_INTERRUPTIONS: readonly JokerInterruptionRule[] = [
@@ -4056,6 +5746,132 @@ export const JOKER_INTERRUPTIONS: readonly JokerInterruptionRule[] = [
     deckType: 'grimm',
     title: 'Harlequin Joker II · The Hollow Key',
     line: 'Dark iron turns smoothly inside a silent lockplate, opening a forgotten bargain whose door burned down a century ago.',
+  },
+  {
+    id: 'joker1-sweetgrass',
+    jokerId: 'joker-standard-1',
+    deckType: 'sweetgrass',
+    title: 'Grand Joker I · The Basket Maker',
+    line: 'A fresh black-ash splint tightens across the birchbark table, binding every court figure back to harvest measure.',
+  },
+  {
+    id: 'joker2-sweetgrass',
+    jokerId: 'joker-standard-2',
+    deckType: 'sweetgrass',
+    title: 'Harlequin Joker II · The Three-Sisters Keeper',
+    line: 'Flint corn, pole bean, and squash seed settle into the same mound, reminding the table no voice stands alone.',
+  },
+  {
+    id: 'joker1-wonderland',
+    jokerId: 'joker-standard-1',
+    deckType: 'wonderland',
+    title: 'Grand Joker I · The Engraver',
+    line: 'A sharp burin shaves boxwood dust onto the felt, reversing two parlor doors before the host can pour tea.',
+  },
+  {
+    id: 'joker2-wonderland',
+    jokerId: 'joker-standard-2',
+    deckType: 'wonderland',
+    title: 'Harlequin Joker II · The Looking-Glass Clockmaker',
+    line: 'A brass escapement clicks three ticks backward beneath the hedge, handing the court an uncounted minute.',
+  },
+  {
+    id: 'joker1-edo',
+    jokerId: 'joker-standard-1',
+    deckType: 'edo',
+    title: 'Grand Joker I · Midnight Watchman',
+    line: 'Seasoned oak clackers sound twice beneath rain-dark eaves, halting every ledger broker until the watch clears.',
+  },
+  {
+    id: 'joker2-edo',
+    jokerId: 'joker-standard-2',
+    deckType: 'edo',
+    title: 'Harlequin Joker II · Rain-Eave Lantern',
+    line: 'Warm oiled washi sways above black canal water, flashing mother-of-pearl across whichever secret lies nearest the edge.',
+  },
+  {
+    id: 'joker1-providence',
+    jokerId: 'joker-standard-1',
+    deckType: 'providence',
+    title: 'Grand Joker I · The Broadsheet Devil',
+    line: 'An unnumbered rag-paper proof drops still wet onto the baize, printing the clause the parlor hoped to skip.',
+  },
+  {
+    id: 'joker2-providence',
+    jokerId: 'joker-standard-2',
+    deckType: 'providence',
+    title: 'Harlequin Joker II · The Weir-Keeper',
+    line: 'Cedar stakes bob once inside Narragansett cordgrass, warning every gilded hand that slack tide is turning.',
+  },
+  {
+    id: 'joker1-observatory-52',
+    jokerId: 'joker-standard-1',
+    deckType: 'observatory-52',
+    title: 'Grand Joker I · The Trajectory Clerk',
+    line: 'A punched data card slides beneath the brass rule, flagging an unscheduled transit straight across the court’s spread.',
+  },
+  {
+    id: 'joker2-observatory-52',
+    jokerId: 'joker-standard-2',
+    deckType: 'observatory-52',
+    title: 'Harlequin Joker II · Echoes on the Dish',
+    line: 'A faint return ripples across the green cathode grid, pulling every gaze off the drafting table toward the mesa rim.',
+  },
+  {
+    id: 'joker1-encore',
+    jokerId: 'joker-standard-1',
+    deckType: 'encore',
+    title: 'Grand Joker I · The Spotlight Blade',
+    line: 'Twin silvered stage-blades ring once beneath curved giwa eaves, cutting an unscripted encore into the final act.',
+  },
+  {
+    id: 'joker2-encore',
+    jokerId: 'joker-standard-2',
+    deckType: 'encore',
+    title: 'Harlequin Joker II · The Silk Norigae',
+    line: 'A jade-weighted tassel sways past translucent changhoji screens, holding the curtain open for one last bow.',
+  },
+  {
+    id: 'joker1-audubon',
+    jokerId: 'joker-standard-1',
+    deckType: 'audubon',
+    title: 'Grand Joker I · The Marsh Naturalist',
+    line: 'A cypress skiff pauses without a ripple beside the cattails, sketching every wing on the table before it lifts.',
+  },
+  {
+    id: 'joker2-audubon',
+    jokerId: 'joker-standard-2',
+    deckType: 'audubon',
+    title: 'Harlequin Joker II · The Plumage Keeper',
+    line: 'A single shed swan quill lands on laid rag paper, resetting the watercolor wash across the whole spread.',
+  },
+  {
+    id: 'joker1-amenhotep',
+    jokerId: 'joker-standard-1',
+    deckType: 'amenhotep',
+    title: 'Grand Joker I · The Scarab Carver',
+    line: 'Drilled lapis lazuli snaps flush into beaten gold cloisonné, sealing an older temple decree over fresh ink.',
+  },
+  {
+    id: 'joker2-amenhotep',
+    jokerId: 'joker-standard-2',
+    deckType: 'amenhotep',
+    title: 'Harlequin Joker II · Keeper of the Nilometer',
+    line: 'Chalk scrapes one cubit higher on wet limestone stairs, shifting every grain tally and bargain on the table.',
+  },
+  {
+    id: 'joker1-urnes',
+    jokerId: 'joker-standard-1',
+    deckType: 'urnes',
+    title: 'Grand Joker I · The Timber Wright',
+    line: 'The flat of a broadaxe taps smoked pine twice, exposing every hollow promise before the gable frame locks.',
+  },
+  {
+    id: 'joker2-urnes',
+    jokerId: 'joker-standard-2',
+    deckType: 'urnes',
+    title: 'Harlequin Joker II · The Iron Riveter',
+    line: 'A glowing bog-iron shank clinches tight through oak hinge-straps, holding the court fast through coastal sleet.',
   },
   {
     id: 'joker1-any',
@@ -4630,6 +6446,267 @@ export const MARKED_HANDS: readonly MarkedHand[] = [
       },
     ],
   },
+  {
+    id: 'hand-sweetgrass-harvest',
+    deckType: 'sweetgrass',
+    title: 'Half the Stand Left Standing',
+    subtitle: 'Sweetgrass · Tarot 78 · Four-Card Woodland Year',
+    epigraph: 'From March sap troughs to October seed drawers, every hand returns more to the clearing than it takes.',
+    beats: [
+      {
+        cardId: 'swg-major-19',
+        heading: 'I · The Sugarbush Thaw',
+        beat: 'Clear maple sap rings inside folded birchbark vessels while woodsmoke lifts cleanly through bare sunlit maples.',
+      },
+      {
+        cardId: 'swg-swords-p',
+        heading: 'II · Above the Root Crown',
+        beat: 'The Sweetgrass Harvester clips bright July blades cleanly and steps away while half the meadow still bends in wind.',
+      },
+      {
+        cardId: 'swg-pentacles-p',
+        heading: 'III · Annual Growth Rings',
+        beat: 'Stripping pale black-ash ribbons along a wind-felled log, the Splint-Pounder prepares supple walls for harvest baskets.',
+      },
+      {
+        cardId: 'swg-major-21',
+        heading: 'IV · The Seed-Keeper’s Ring',
+        beat: 'Labeled cotton jars and coiled grass braids close the year’s archive, ready for April loam to warm again.',
+      },
+    ],
+  },
+  {
+    id: 'hand-wonderland-hedge',
+    deckType: 'wonderland',
+    title: 'Six O’Clock Behind Boxwood',
+    subtitle: 'Wonderland · Standard 52 · Four-Card Parlor Proof',
+    epigraph: 'End-grain boxwood, wet carmine petals, a warded brass key, and a balance wheel ticking counter-clockwise.',
+    beats: [
+      {
+        cardId: 'wnd-spades-k',
+        heading: 'I · End-Grain Boxwood',
+        beat: 'The Boxwood Master lifts a damp galley proof whose cross-hatched stairs vanish straight behind a brass keyhole.',
+      },
+      {
+        cardId: 'wnd-hearts-j',
+        heading: 'II · Wet Crimson Lake',
+        beat: 'Balancing on his stepladder, the Carmine Painter finishes the last white garden rose just as gravel crunches nearby.',
+      },
+      {
+        cardId: 'wnd-hearts-q',
+        heading: 'III · Dark Ceylon Pour',
+        beat: 'The Rose-Court Hostess fills six mismatched porcelain cups, settling every croquet dispute before steam fades.',
+      },
+      {
+        cardId: 'wnd-diamonds-k',
+        heading: 'IV · Counter-Clockwise Tick',
+        beat: 'Setting his engraved brass pocket watch on a checkered tile, the Horologist lets the hedge keep its own steady hour.',
+      },
+    ],
+  },
+  {
+    id: 'hand-edo-urushi',
+    deckType: 'edo',
+    title: 'Mirror-Black Before First Watch',
+    subtitle: 'Edo · Standard 52 · Four-Card Lacquer Night',
+    epigraph: 'Charcoal-polished urushi, cut abalone feathers, vermilion paper glow, and burnished gold along the canal.',
+    beats: [
+      {
+        cardId: 'edo-spades-k',
+        heading: 'I · The Humidity Cabinet',
+        beat: 'The Urushi Master draws mirror-black resin out of seasoned cedar, polishing until dark sap answers lantern flame.',
+      },
+      {
+        cardId: 'edo-clubs-k',
+        heading: 'II · Abalone in Midnight',
+        beat: 'The Crane Inlayer sets paper-thin shell feathers inside silver wire so three marsh birds bank across dark bamboo.',
+      },
+      {
+        cardId: 'edo-hearts-j',
+        heading: 'III · Oiled Washi Over Water',
+        beat: 'Swinging a freshly crest-painted chochin lantern above stone rails, the Chochin Maker stains canal mist vermilion.',
+      },
+      {
+        cardId: 'edo-diamonds-q',
+        heading: 'IV · Burnished Crescent',
+        beat: 'With a smooth sea-bream tooth tool, the Maki-e Finisher wakes a quiet gold moon above the inlaid reeds.',
+      },
+    ],
+  },
+  {
+    id: 'hand-providence-fret',
+    deckType: 'providence',
+    title: 'Sea-Fret Over Narragansett',
+    subtitle: 'Providence · Standard 52 · Four-Card Bay Ledger',
+    epigraph: 'Quahog shell, cold lead type, granite seawall, and one warm ring of carousel bulbs burning past fog.',
+    beats: [
+      {
+        cardId: 'prov-hearts-q',
+        heading: 'I · Woven Coastal Memory',
+        beat: 'The Wampum Belt-Keeper reads purple-and-white geometric bands aloud, anchoring coastal covenants older than brick.',
+      },
+      {
+        cardId: 'prov-clubs-j',
+        heading: 'II · Cold Lead Verbatim',
+        beat: 'Setting upside-down type in brass, the Compositor’s Apprentice locks every line of the bay notice clean onto rag stock.',
+      },
+      {
+        cardId: 'prov-spades-k',
+        heading: 'III · Granite Cleats',
+        beat: 'Walking the salt-slick seawall in wool, the Harbor Master doubles lines before the southeaster swallows the lighthouse.',
+      },
+      {
+        cardId: 'prov-diamonds-j',
+        heading: 'IV · The Boardwalk Ring',
+        beat: 'Wiping salt from brass sockets, the Carousel Electrician leaves one warm amber arc glowing through evening fret.',
+      },
+    ],
+  },
+  {
+    id: 'hand-observatory-zenith',
+    deckType: 'observatory-52',
+    title: 'Zenith Over Alkali Clay',
+    subtitle: 'Observatory 52 · Standard 52 · Four-Card Sidereal Shift',
+    epigraph: 'Rouge-polished glass, a sixty-foot white dish, cobalt halftone plates, and dry desert air turning clear.',
+    beats: [
+      {
+        cardId: 'obs-spades-j',
+        heading: 'I · Knife-Edge Test',
+        beat: 'Down in the cool cellar bay, the Mirror-Grinder clears final rouge dust off the paraboloid secondary glass.',
+      },
+      {
+        cardId: 'obs-spades-q',
+        heading: 'II · Azimuth Locked',
+        beat: 'The Parabolic Engineer steadies steel gears against dusk canyon wind until the sixty-foot dish holds quiet on target.',
+      },
+      {
+        cardId: 'obs-diamonds-k',
+        heading: 'III · Spider-Silk Crosshair',
+        beat: 'Through a malachite brass transit tube, the Transit Optician checks the station’s meridian line against bright zenith stars.',
+      },
+      {
+        cardId: 'obs-diamonds-j',
+        heading: 'IV · Cobalt Halftone Atlas',
+        beat: 'Under heavy lead weights, the Halftone Lithographer pulls folding sky charts crisp enough for every desert field desk.',
+      },
+    ],
+  },
+  {
+    id: 'hand-encore-curtain',
+    deckType: 'encore',
+    title: 'One Final Chorus Beneath Giwa Eaves',
+    subtitle: 'Midnight Encore · Standard 52 · Four-Card Stagecraft Suite',
+    epigraph: 'Curved clay canopy, crushed mother-of-pearl, twin silver blades, and a bamboo baton held in silence.',
+    beats: [
+      {
+        cardId: 'enc-clubs-q',
+        heading: 'I · Najeon Proscenium',
+        beat: 'Beneath curved pine eaves, the Scenic Lacquerist’s crushed abalone panels wake slowly under warm backstage lamps.',
+      },
+      {
+        cardId: 'enc-hearts-j',
+        heading: 'II · Five Quiet Minutes',
+        beat: 'The Call-Boy taps crisp wood-block cues past patched changhoji screens until chorus and pit strings sit ready.',
+      },
+      {
+        cardId: 'enc-spades-q',
+        heading: 'III · Twin Silver Ring',
+        beat: 'Following chalked arcs across dark stage pine, the Sword-Dance Choreographer spins chased blades into clean chime.',
+      },
+      {
+        cardId: 'enc-hearts-k',
+        heading: 'IV · Midnight Cadence',
+        beat: 'Watching the Leading Soprano’s last held breath, the Orchestra Conductor lets the brass chime die into hush.',
+      },
+    ],
+  },
+  {
+    id: 'hand-audubon-folio',
+    deckType: 'audubon',
+    title: 'Double-Elephant Folio at Dawn',
+    subtitle: 'Audubon · Standard 52 · Four-Card Marsh Plate',
+    epigraph: 'Silent cypress skiff, bitten copper mist, waxy white magnolia, and linen guards sewn inside morocco boards.',
+    beats: [
+      {
+        cardId: 'aud-spades-j',
+        heading: 'I · Still Cypress Pole',
+        beat: 'Guiding his flatboat through dark reed channels without splashing, the Skiff Poler holds steady beside resting swans.',
+      },
+      {
+        cardId: 'aud-hearts-q',
+        heading: 'II · Before Warm Air Curls',
+        beat: 'Floating translucent gum-arabic tints onto damp rag, the Magnolia Watercolorist catches the petal’s brief pale blush.',
+      },
+      {
+        cardId: 'aud-spades-q',
+        heading: 'III · Smoked Copper Grain',
+        beat: 'The Copperplate Etcher lifts pure paper white along the trumpeter wing so slate marsh water feels sharp and cold.',
+      },
+      {
+        cardId: 'aud-diamonds-k',
+        heading: 'IV · Half-Morocco Clasp',
+        beat: 'Sewing heavy linen guards between freshly tinted sheets, the Folio Binder tucks one shed white feather inside the cover.',
+      },
+    ],
+  },
+  {
+    id: 'hand-amenhotep-colonnade',
+    deckType: 'amenhotep',
+    title: 'Decan Watch to Sunken Relief',
+    subtitle: 'Amenhotep · Standard 52 · Four-Card Temple Craft',
+    epigraph: 'Palm-rib star sights, burnished papyrus sedge, fired turquoise faience, and raking afternoon sun on white stone.',
+    beats: [
+      {
+        cardId: 'amn-spades-q',
+        heading: 'I · Notched Merkhet',
+        beat: 'From the cool temple parapet, the Star-Clock Watcher aligns rising decans and calls the final watch before dawn.',
+      },
+      {
+        cardId: 'amn-spades-k',
+        heading: 'II · Lampblack & Carnelian',
+        beat: 'The Chief Temple Scribe ties a freshly burnished papyrus decree in linen cord and stamps red clay clear.',
+      },
+      {
+        cardId: 'amn-diamonds-q',
+        heading: 'III · Gold Wire & Faience',
+        beat: 'Soldering hair-thin gold bezels, the Gold-Leaf Cloisonnist locks kiln-glazed turquoise flush beside lapis and carnelian.',
+      },
+      {
+        cardId: 'amn-diamonds-k',
+        heading: 'IV · Raking Courtyard Shadow',
+        beat: 'Following snapped red-ochre grid lines, the Limestone Relief Master sinks clean profiles built to outlast the flood.',
+      },
+    ],
+  },
+  {
+    id: 'hand-urnes-portal',
+    deckType: 'urnes',
+    title: 'North Portal Against the Fjord',
+    subtitle: 'Urnes · Standard 52 · Four-Card Timber & Iron',
+    epigraph: 'Snapped charcoal cords, deep undercut serpents, warm pine-tar, and linseed-quenched iron straps.',
+    beats: [
+      {
+        cardId: 'urn-diamonds-q',
+        heading: 'I · Charcoal Figure-Eight',
+        beat: 'The Pattern-Chalker snaps symmetrical cords across planed staves so every looping strand knows over from under.',
+      },
+      {
+        cardId: 'urn-clubs-q',
+        heading: 'II · Living Knotwork',
+        beat: 'Driving slate-honed gouges deep into smoked pine, the Portal-Vine Joiner carves biting serpents clear of leaf shoots.',
+      },
+      {
+        cardId: 'urn-hearts-q',
+        heading: 'III · Ash-Pale Bone',
+        beat: 'Rubbing pine soot into incised antler, the Bone-Relief Cutter sets a lean leaping stag clean above coiled jaws.',
+      },
+      {
+        cardId: 'urn-spades-q',
+        heading: 'IV · Linseed-Quenched Iron',
+        beat: 'The Hinge-Strap Smith clinches scrolled bog-iron hardware fast across tarred planks before fjord sleet sweeps inland.',
+      },
+    ],
+  },
 ] as const;
 
 /**
@@ -4694,6 +6771,14 @@ export function isCourtCard(card: PlayingCard): boolean {
     card.deckType === 'quiet-hours' ||
     card.deckType === 'wilder' ||
     card.deckType === 'grimm' ||
+    card.deckType === 'wonderland' ||
+    card.deckType === 'edo' ||
+    card.deckType === 'providence' ||
+    card.deckType === 'observatory-52' ||
+    card.deckType === 'encore' ||
+    card.deckType === 'audubon' ||
+    card.deckType === 'amenhotep' ||
+    card.deckType === 'urnes' ||
     card.deckType === 'euchre'
   ) {
     return card.numericValue >= 11 && card.numericValue <= 13;
@@ -4701,7 +6786,11 @@ export function isCourtCard(card: PlayingCard): boolean {
   if (card.deckType === 'spanish' || card.deckType === 'tarija' || card.deckType === 'mizan') {
     return card.numericValue >= 10 && card.numericValue <= 12;
   }
-  if (isTarotDeck(card.deckType) || card.deckType === 'harvey') {
+  if (
+    isTarotDeck(card.deckType) ||
+    card.deckType === 'harvey' ||
+    card.deckType === 'sweetgrass'
+  ) {
     return card.numericValue >= 11 && card.numericValue <= 14;
   }
   return false;

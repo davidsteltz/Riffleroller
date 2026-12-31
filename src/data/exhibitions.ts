@@ -10,7 +10,7 @@ export interface ExhibitionWalk {
 
 /**
  * Curated cross-edition gallery walks inside The Woodblock Archive.
- * Every cardId references an existing canonical plate across the four featured house editions.
+ * Every cardId references a canonical plate verified against CARD_LORE across the house editions.
  */
 export const EXHIBITION_WALKS: readonly ExhibitionWalk[] = [
   {
@@ -111,6 +111,105 @@ export const EXHIBITION_WALKS: readonly ExhibitionWalk[] = [
       'joker-tarot-2': 'Fallen stars stacked neatly behind the curtain until dawn.',
       'joker-thoth-1': 'The Counterfeit Sun—the Solar Lithograph back woken up with a wicked grin.',
       'joker-thoth-2': 'The Meridian Jester—diamond lozenges, sunburst ruff, and one gleaming brass-dot eye.',
+    },
+  },
+  {
+    id: 'geometry-ink-seal',
+    roman: 'V',
+    title: 'Geometry, Ink & Seal',
+    subtitle: 'Seven plates where compass, klaf, brass meridian, and carved stone hold measure',
+    curatorialNote:
+      'Across six traditions of astronomical and scribal craft, form never arrives by accident. These seven plates trace how girih proportion, ruled klaf margins, heliostats, pocket optics, and limestone star sights turn ink and metal into lasting calendars.',
+    cardIds: [
+      'miz-espadas-1',
+      'miz-oros-12',
+      'mas-spades-k',
+      'thoth-major-19',
+      'tarot-major-1',
+      'obs-diamonds-k',
+      'amn-spades-q',
+    ],
+    captions: {
+      'miz-espadas-1':
+        'Wrought Abbasid steel and carved stone open the gallery—strictly aniconic geometry laid flat where chance meets measure.',
+      'miz-oros-12':
+        'Under chalk-white muqarnas arches, the Mint Dome strikes only once its balance beam hangs true.',
+      'mas-spades-k':
+        'Beside the domed assay, the Chief Masorete counts iron-gall letters down ruled klaf columns against the smallest slip.',
+      'thoth-major-19':
+        'Twelve brass petals lock onto zenith so noon drops straight down the atrium shaft without a stray shadow.',
+      'tarot-major-1':
+        'From two cufflinks, a watch glass, and struck flint, the Arcadian Magician turns parlor pocketware into workable dawn.',
+      'obs-diamonds-k':
+        'Spider-silk crosshairs inside a malachite brass transit verify desert longitude against bright zenith passages.',
+      'amn-spades-q':
+        'Sighting rising decans through a notched palm-rib merkhet, the Star-Clock Watcher closes the night across carved stone.',
+    },
+  },
+  {
+    id: 'masks-silk-paper',
+    roman: 'VI',
+    title: 'Masks, Silk & Paper',
+    subtitle: 'Seven plates bound in hand-dyed twill, newsprint halftones, damask, and black lacquer',
+    curatorialNote:
+      'Before a story reaches the street or the stage, somebody has to dye the thread, register the halftone pins, and cure the lacquer. These seven plates gather quiltmakers, golden-age inkers, Venetian couriers, and midnight lacquerists around one shared worktable.',
+    cardIds: [
+      'hrv-pentacles-a',
+      'hrv-major-19',
+      'bnd-major-1',
+      'bnd-swords-q',
+      'bauta-major-2',
+      'edo-spades-k',
+      'enc-clubs-q',
+    ],
+    captions: {
+      'hrv-pentacles-a':
+        'Stitched ivory-and-gold needlework holds the center of Harvey’s quilt—no monogram, only hand-pieced tension keeping true.',
+      'hrv-major-19':
+        'From attic cutting table to Castro street light, eight naturally dyed silk bands lift cleanly into bay breeze.',
+      'bnd-major-1':
+        'Over four steel registration pins, cyan, magenta, yellow, and black dots lock a flat newsprint sheet into kinetic depth.',
+      'bnd-swords-q':
+        'One firm pull of Orchid Blade’s ruling pen trims excess melodrama down to crisp linework and unyielding action.',
+      'bauta-major-2':
+        'Between twin Venetian porphyry columns and oxblood damask, the unsealed folio waits behind a calm carnival mask.',
+      'edo-spades-k':
+        'Cured inside seasoned cedar humidity cabinets, charcoal-polished urushi turns black tree sap into a deep parlor mirror.',
+      'enc-clubs-q':
+        'Crushed mother-of-pearl set into dark proscenium timber answers backstage lamps beneath curved Korean giwa eaves.',
+    },
+  },
+  {
+    id: 'woodlands-water-nocturne',
+    roman: 'VII',
+    title: 'Woodlands, Water & Nocturne',
+    subtitle: 'Seven plates drawn along damp marsh channels, spruce fog, and midnight garden stone',
+    curatorialNote:
+      'Step beyond the studio lamps and the parlor’s voice shifts to wet bark, cool granite, and quiet water. These seven plates follow nocturnal roses, briar nests, Great Lakes stewardship, river currents, and copperplate marsh light.',
+    cardIds: [
+      'grm-hearts-a',
+      'qhr-spades-q',
+      'wld-hearts-q',
+      'swg-major-14',
+      'ti-spades-a',
+      'adk-spades-a',
+      'aud-spades-a',
+    ],
+    captions: {
+      'grm-hearts-a':
+        'An oxblood wild rose blooms beside dripping mutton tallow, drawing silent moths out of damp Black Forest spruce.',
+      'qhr-spades-q':
+        'Seated by an indigo conservatory pane with cool slate tea, Lady Vesper waits for garden stones to release their warmth.',
+      'wld-hearts-q':
+        'Beneath pink briar thorns, Mother Thrush settles motionless in her clay-lined cup while shadows cross the clearing.',
+      'swg-major-14':
+        'Flint corn, pole bean, and broad squash leaf share one warm Great Lakes mound—contemporary woodland craft rooted in living soil.',
+      'ti-spades-a':
+        'Teal St. Lawrence currents coil past a carved cedar skiff oar and crimson maple leaves beneath the steel-arch span.',
+      'adk-spades-a':
+        'Quartz-lit granite lifts crisp above white pine along Wawôbadenik, where northern ridges register November chill first.',
+      'aud-spades-a':
+        'A broad trumpeter swan wing parts slate marsh ripples in fine copperplate hatching, closing the walk at open water.',
     },
   },
 ] as const;
