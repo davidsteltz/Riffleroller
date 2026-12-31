@@ -19,18 +19,18 @@ export const HESSE_OVERTURE_SPEC = {
   statusLabel: 'In Development · Stage I (Overture Locked)',
   shortBadge: 'Stage I · Overture Locked',
   backAssetPath: '/assets/aistudio/Card_Back_Final_8022a550.png',
-  backDimensions: '1024 × 1536 px (2:3 · strict 180° symmetry · full-bleed square corners)',
+  backDimensions: '1024×1536 (2:3) · 180° Symmetrical · Square Full-Bleed',
   palette: [
-    { name: 'Stock / Ground', role: 'Warm bone cotton rag', hex: '#F4F0E6', textDark: true },
-    { name: 'Blind-Deboss', role: 'Tactile relief shadow', hex: '#DCD5C7', textDark: true },
-    { name: 'Charcoal Ink', role: 'Numerals & indices', hex: '#24221F', textDark: false },
-    { name: 'Foil Accent', role: 'Satin champagne brass', hex: '#B6985C', textDark: true },
+    { name: 'Stock', role: 'Warm bone rag', hex: '#F4F0E6', textDark: true },
+    { name: 'Deboss', role: 'Relief shadow', hex: '#DCD5C7', textDark: true },
+    { name: 'Ink', role: 'Charcoal-graphite', hex: '#24221F', textDark: false },
+    { name: 'Foil', role: 'Champagne brass', hex: '#B6985C', textDark: true },
   ] as ReadonlyArray<HessePaletteToken>,
   suits: [
-    { suit: 'Wands', summary: 'Tapered vertical stem + single upward chevron' },
-    { suit: 'Cups', summary: 'Open crescent arc over crisp horizontal water line' },
-    { suit: 'Swords', summary: 'Vertical needle + sharp geometric diamond crossguard' },
-    { suit: 'Pentacles', summary: 'Concentric double ring + centered compass dot and cross' },
+    { suit: 'Wands', summary: 'Tapered stem + upward chevron' },
+    { suit: 'Cups', summary: 'Crescent arc + water line' },
+    { suit: 'Swords', summary: 'Needle + diamond crossguard' },
+    { suit: 'Pentacles', summary: 'Double ring + compass cross' },
   ] as ReadonlyArray<HesseSuitGlyphSpec>,
 } as const;
 
@@ -96,9 +96,9 @@ export const HesseSuitGlyph: React.FC<{
           strokeLinecap="round"
         />
         <polygon
-          points="16,17 22,20.5 16,24 10,20.5"
+          points="16,17.2 24,20.5 16,23.8 8,20.5"
           stroke={accent}
-          strokeWidth="1.15"
+          strokeWidth="1.35"
           strokeLinejoin="round"
         />
       </svg>
@@ -119,46 +119,46 @@ export const HesseSuitGlyph: React.FC<{
 export const HesseOverturePanel: React.FC = () => (
   <div
     data-testid="hesse-overture-spec"
-    className="mt-5 space-y-4 rounded-xl border border-[#B6985C]/30 bg-[#14110D] p-4"
+    className="mt-3.5 space-y-3 rounded-xl border border-[#B6985C]/30 bg-[#14110D] p-3.5"
   >
-    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#FAF5E8]/10 pb-2.5">
+    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#FAF5E8]/10 pb-2">
       <span
         data-testid="hesse-stage-status"
         className="inline-flex items-center rounded border border-[#B6985C]/45 bg-[#B6985C]/15 px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em] text-[#E6CE9A]"
       >
         {HESSE_OVERTURE_SPEC.statusLabel}
       </span>
-      <span className="font-mono text-[10px] tracking-[0.06em] text-[#A89E8E]">
+      <span className="font-mono text-[10px] tracking-[0.05em] text-[#A89E8E]">
         {HESSE_OVERTURE_SPEC.backDimensions}
       </span>
     </div>
 
-    <p className="text-xs leading-relaxed text-[#D8CEBC]">
-      A pure-symbol letterpress and blind-deboss tarot with no figurative illustration — oversized
-      cotton-rag margins, tactile relief geometry, and restrained metallic hairlines. Echoes Hermann
-      Hesse’s <em>The Glass Bead Game</em> and Eva Hesse’s minimalist line and fiber.
+    <p className="text-[12px] leading-snug text-[#D8CEBC]">
+      Pure-symbol letterpress &amp; blind-deboss tarot with no figurative illustration — cotton-rag
+      margins and tactile geometry echoing Hermann Hesse’s <em>The Glass Bead Game</em> and Eva
+      Hesse’s line and fiber.
     </p>
 
     <div>
       <h3 className="font-mono text-[10px] uppercase tracking-[0.15em] text-[#CFA962]">
         Stock &amp; Foil Palette
       </h3>
-      <div className="mt-2 grid grid-cols-2 gap-2">
+      <div className="mt-1.5 grid grid-cols-2 gap-1.5">
         {HESSE_OVERTURE_SPEC.palette.map((token) => (
           <div
             key={token.hex}
-            className="flex items-center gap-2.5 rounded-lg border border-[#FAF5E8]/10 bg-[#0D0B08] px-2.5 py-2"
+            className="flex items-center gap-2 rounded-lg border border-[#FAF5E8]/10 bg-[#0D0B08] px-2 py-1.5"
           >
             <span
               aria-hidden="true"
-              className="h-6 w-6 shrink-0 rounded border border-black/25 shadow-inner"
+              className="h-5 w-5 shrink-0 rounded border border-black/25 shadow-inner"
               style={{ backgroundColor: token.hex }}
             />
-            <div className="min-w-0">
-              <p className="truncate text-[11px] font-medium text-[#EFE6D2]">{token.name}</p>
-              <p className="truncate font-mono text-[10px] text-[#9E9484]">
-                {token.hex} · {token.role}
+            <div className="min-w-0 leading-tight">
+              <p className="truncate text-[11px] font-medium text-[#EFE6D2]">
+                {token.name} <span className="font-mono text-[10px] text-[#9E9484]">· {token.hex}</span>
               </p>
+              <p className="truncate text-[10px] text-[#9E9484]">{token.role}</p>
             </div>
           </div>
         ))}
@@ -169,16 +169,16 @@ export const HesseOverturePanel: React.FC = () => (
       <h3 className="font-mono text-[10px] uppercase tracking-[0.15em] text-[#CFA962]">
         Uniform-Hairline Suit Glyphs
       </h3>
-      <div className="mt-2 grid grid-cols-2 gap-2">
+      <div className="mt-1.5 grid grid-cols-2 gap-1.5">
         {HESSE_OVERTURE_SPEC.suits.map((item) => (
           <div
             key={item.suit}
-            className="flex items-center gap-2.5 rounded-lg border border-[#DCD5C7]/40 bg-[#F4F0E6] px-2.5 py-2 text-[#24221F]"
+            className="flex items-center gap-2 rounded-lg border border-[#DCD5C7]/40 bg-[#F4F0E6] px-2.5 py-1.5 text-[#24221F]"
           >
-            <HesseSuitGlyph suit={item.suit} className="h-7 w-7 shrink-0" />
-            <div className="min-w-0">
+            <HesseSuitGlyph suit={item.suit} className="h-6 w-6 shrink-0" />
+            <div className="min-w-0 leading-tight">
               <p className="text-[11px] font-semibold tracking-tight text-[#24221F]">{item.suit}</p>
-              <p className="text-[10px] leading-snug text-[#4B463F]">{item.summary}</p>
+              <p className="text-[10px] text-[#4B463F]">{item.summary}</p>
             </div>
           </div>
         ))}

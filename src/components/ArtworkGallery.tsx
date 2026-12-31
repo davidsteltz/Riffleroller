@@ -533,8 +533,8 @@ const ALL_BACK_SPECIMENS: Array<{
     deckType: 'hesse',
     backId: 'hesse',
     title: 'Cotton & Line',
-    subtitle: formatBackSpecimenSubtitle('hesse', '180° symmetrical blind-deboss compass geometry, champagne-brass hairlines & diamond corner crosses'),
-    note: 'Locked Stage I card-back proof (1024 × 1536 px, strict 180-degree rotational symmetry, full-bleed square corners) on warm bone cotton rag (#F4F0E6) with blind-deboss relief furrows (#DCD5C7), matte charcoal-graphite rule weight (#24221F), and satin champagne-brass hairlines (#B6985C).',
+    subtitle: formatBackSpecimenSubtitle('hesse', 'Tarot 78 (T78)'),
+    note: 'Locked Stage I proof (1024×1536 px, 180° symmetrical, square full-bleed) in warm bone cotton rag, blind-deboss relief, charcoal ink, and champagne brass.',
   },
 ];
 
@@ -6897,54 +6897,68 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                 )}
               </p>
 
-              {activeItem.lore && (
-                <blockquote className="mt-5 border-t border-b border-[#C89B54]/24 py-3.5 font-display italic text-[16px] sm:text-[17px] leading-relaxed text-[#F2E5C6]">
-                  “{activeItem.lore}”
-                </blockquote>
-              )}
-
-              <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-3 text-xs">
-                <div>
-                  <dt className="font-mono uppercase tracking-[0.12em] text-[#9F9584]">
-                    Edition
-                  </dt>
-                  <dd className="mt-0.5 font-medium text-[#F5EFE2]">
-                    <DeckFullLabel deck={activeItem.kind === 'back' ? activeItem.deckType : activeItem.card.deckType} />
-                  </dd>
-                </div>
-                {activeItem.kind === 'card' && (
+              {(() => {
+                const isHesseOverture =
+                  activeItem.kind === 'back' && activeItem.deckType === 'hesse';
+                return (
                   <>
-                    <div>
-                      <dt className="font-mono uppercase tracking-[0.12em] text-[#9F9584]">
-                        Suit
-                      </dt>
-                      <dd className="mt-0.5 font-medium text-[#F5EFE2]">
-                        {activeItem.card.suit}
-                      </dd>
-                    </div>
-                    <div>
-                      <dt className="font-mono uppercase tracking-[0.12em] text-[#9F9584]">
-                        Rank
-                      </dt>
-                      <dd className="mt-0.5 font-medium text-[#F5EFE2] tabular-nums">
-                        {activeItem.card.arcanaNumeral ?? activeItem.card.shortRank}
-                      </dd>
-                    </div>
-                    <div>
-                      <dt className="font-mono uppercase tracking-[0.12em] text-[#9F9584]">
-                        {activeItem.character ? 'Character' : 'Surface'}
-                      </dt>
-                      <dd className={`mt-0.5 font-medium ${activeItem.character ? 'text-[#F0D18D]' : 'text-[#F5EFE2]'}`}>
-                        {activeItem.character ?? 'Warm Rag Paper'}
-                      </dd>
-                    </div>
-                  </>
-                )}
-              </dl>
+                    {activeItem.lore && (
+                      <blockquote
+                        className={`${
+                          isHesseOverture
+                            ? 'mt-3.5 py-2.5 text-[15px] leading-snug'
+                            : 'mt-5 py-3.5 text-[16px] sm:text-[17px] leading-relaxed'
+                        } border-t border-b border-[#C89B54]/24 font-display italic text-[#F2E5C6]`}
+                      >
+                        “{activeItem.lore}”
+                      </blockquote>
+                    )}
 
-              {activeItem.kind === 'back' && activeItem.deckType === 'hesse' && (
-                <HesseOverturePanel />
-              )}
+                    {!isHesseOverture && (
+                      <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-3 text-xs">
+                        <div>
+                          <dt className="font-mono uppercase tracking-[0.12em] text-[#9F9584]">
+                            Edition
+                          </dt>
+                          <dd className="mt-0.5 font-medium text-[#F5EFE2]">
+                            <DeckFullLabel deck={activeItem.kind === 'back' ? activeItem.deckType : activeItem.card.deckType} />
+                          </dd>
+                        </div>
+                        {activeItem.kind === 'card' && (
+                          <>
+                            <div>
+                              <dt className="font-mono uppercase tracking-[0.12em] text-[#9F9584]">
+                                Suit
+                              </dt>
+                              <dd className="mt-0.5 font-medium text-[#F5EFE2]">
+                                {activeItem.card.suit}
+                              </dd>
+                            </div>
+                            <div>
+                              <dt className="font-mono uppercase tracking-[0.12em] text-[#9F9584]">
+                                Rank
+                              </dt>
+                              <dd className="mt-0.5 font-medium text-[#F5EFE2] tabular-nums">
+                                {activeItem.card.arcanaNumeral ?? activeItem.card.shortRank}
+                              </dd>
+                            </div>
+                            <div>
+                              <dt className="font-mono uppercase tracking-[0.12em] text-[#9F9584]">
+                                {activeItem.character ? 'Character' : 'Surface'}
+                              </dt>
+                              <dd className={`mt-0.5 font-medium ${activeItem.character ? 'text-[#F0D18D]' : 'text-[#F5EFE2]'}`}>
+                                {activeItem.character ?? 'Warm Rag Paper'}
+                              </dd>
+                            </div>
+                          </>
+                        )}
+                      </dl>
+                    )}
+
+                    {isHesseOverture && <HesseOverturePanel />}
+                  </>
+                );
+              })()}
 
               {activeItem.kind === 'card' && (() => {
                 const ties = getRelationshipsForCard(activeItem.card.id);
@@ -7056,13 +7070,13 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                 </div>
               )}
 
-              {activeItem.note && (
+              {activeItem.note && !(activeItem.kind === 'back' && activeItem.deckType === 'hesse') && (
                 <p className="mt-5 border-t border-[#FAF5E8]/12 pt-4 text-xs sm:text-[13px] leading-relaxed text-[#C9C0B0]">
                   {activeItem.note}
                 </p>
               )}
 
-              <div className="mt-6 flex items-center justify-between gap-3 pt-2">
+              <div className={`${activeItem.kind === 'back' && activeItem.deckType === 'hesse' ? 'mt-4 pt-1' : 'mt-6 pt-2'} flex items-center justify-between gap-3`}>
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
