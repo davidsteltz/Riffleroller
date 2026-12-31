@@ -8,6 +8,7 @@ import {
   formatBroadsidePlainText,
   generateBroadsideVignette,
   generateDailyBroadside,
+  generateStandaloneDailyBroadside,
   getBeatRoles,
   getWeekdayEtymology,
 } from './vignettePress';
@@ -220,4 +221,30 @@ describe('vignettePress narrative grammar', () => {
       formatBroadsidePlainText(vDaily).endsWith("Tuesday · Tiw's Day · Mardi · 火曜日 · יום שלישי")
     );
   });
+
+  it('always resolves 3 cards and a valid vignette across year-boundary dates and partial/empty catalogs', () => {
+    const boundaryDates = [
+      new Date(2026, 11, 30),
+      new Date(2026, 11, 31),
+      new Date(2027, 0, 1),
+      new Date(2027, 0, 2),
+    ];
+
+    for (const d of boundaryDates) {
+      const fromCatalog = generateDailyBroadside(catalog, d);
+      assert.equal(fromCatalog.cards.length, 3, `Expected 3 cards for ${d.toDateString()}`);
+      assert.ok(fromCatalog.vignette.beats.length === 3);
+      assert.ok(fromCatalog.vignette.tieHighlights.length >= 1);
+
+      const standalone = generateStandaloneDailyBroadside(d);
+      assert.equal(standalone.cards.length, 3, `Expected 3 standalone cards for ${d.toDateString()}`);
+      assert.ok(standalone.vignette.beats.length === 3);
+      assert.ok(standalone.vignette.tieHighlights.length >= 1);
+
+      const emptyCatalogFallback = generateDailyBroadside(new Map(), d);
+      assert.equal(emptyCatalogFallback.cards.length, 3);
+      assert.ok(emptyCatalogFallback.vignette.tieHighlights.length >= 1);
+    }
+  });
 });
+

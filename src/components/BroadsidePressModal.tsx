@@ -11,9 +11,9 @@ import {
   X,
 } from 'lucide-react';
 import {
+  DECK_DEFINITIONS,
   createDeck,
   createJokerCard,
-  type DeckType,
   type PlayingCard,
 } from '../engine/decks';
 import { getCardFormat } from '../engine/cardFormat';
@@ -21,8 +21,10 @@ import {
   WITNESS_TONES,
   formatBroadsidePlainText,
   generateBroadsideVignette,
+  generateStandaloneDailyBroadside,
   getWeekdayEtymology,
   loadChapbook,
+  parseDateKey,
   removeChapbookEntry,
   saveChapbookEntry,
   type BroadsideVignette,
@@ -44,27 +46,14 @@ import tableFeltTexture from '../assets/images/table_baize_felt_1797437003642.we
 
 const PRESS_WALNUT_GRAIN = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='512' height='128' viewBox='0 0 512 128'%3E%3Cfilter id='wp' x='0' y='0' width='1' height='1'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012 0.15' numOctaves='4' seed='17' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0.58 0 0 0 0.18  0.34 0 0 0 0.09  0.16 0 0 0 0.04  0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='512' height='128' filter='url(%23wp)'/%3E%3C/svg%3E")`;
 
-const ALL_DECK_TYPES: readonly DeckType[] = [
-  'standard',
-  'wonderland',
-  'thousand-islands',
-  'euchre',
-  'adirondack',
-  'spanish',
-  'tarija',
-  'tarot',
-  'thoth',
-  'venetia',
-];
-
 function buildFullEditionLookup(): Map<string, PlayingCard> {
   const map = new Map<string, PlayingCard>();
-  for (const dt of ALL_DECK_TYPES) {
-    for (const c of createDeck(dt)) {
+  for (const def of DECK_DEFINITIONS) {
+    for (const c of createDeck(def.id, 2)) {
       map.set(c.id, c);
     }
-    for (let j = 0; j < 4; j += 1) {
-      const joker = createJokerCard(dt, j);
+    for (let j = 1; j <= 2; j += 1) {
+      const joker = createJokerCard(def.id, j);
       map.set(joker.id, joker);
     }
   }
@@ -148,17 +137,20 @@ export const BroadsidePressModal: React.FC<BroadsidePressModalProps> = ({
     toneId: WitnessToneId;
     source: 'table' | 'daily';
   } | null>(null);
+  const [retryCount, setRetryCount] = useState(0);
   const fullLookupRef = useRef<Map<string, PlayingCard> | null>(null);
 
   useEffect(() => {
     if (!open) return;
-    setView(initialView === 'chapbook' || cards.length === 0 ? 'chapbook' : 'proof');
+    const shouldDefaultToChapbook =
+      initialView === 'chapbook' || (source !== 'daily' && cards.length === 0 && initialView !== 'proof');
+    setView(shouldDefaultToChapbook ? 'chapbook' : 'proof');
     setReopenedEntry(null);
     setToneId(initialToneId);
     const loaded = loadChapbook();
     setChapbook(loaded);
     onChapbookChange?.(loaded.length);
-  }, [open, initialToneId, initialView, cards.length, onChapbookChange]);
+  }, [open, initialToneId, initialView, source, cards.length, onChapbookChange]);
 
   useEffect(() => {
     const handleSync = () => {
@@ -251,19 +243,58 @@ export const BroadsidePressModal: React.FC<BroadsidePressModalProps> = ({
     };
   }, [open, weekdayPopoverOpen]);
 
-  const activeCards = reopenedEntry?.cards ?? cards;
-  const activeToneId = reopenedEntry?.toneId ?? toneId;
+  const dailyFallback = useMemo(() => {
+    if (!open || reopenedEntry || source !== 'daily' || cards.length > 0) {
+      return { data: null, error: null as string | null };
+    }
+    try {
+      const targetDate = (dateKey ? parseDateKey(dateKey) : null) ?? new Date();
+      return { data: generateStandaloneDailyBroadside(targetDate), error: null as string | null };
+    } catch (err) {
+      return {
+        data: null,
+        error: err instanceof Error ? err.message : 'Unable to compose daily broadside proof.',
+      };
+    }
+  }, [open, reopenedEntry, source, cards.length, dateKey, retryCount]);
+
+  const activeCards = reopenedEntry?.cards ?? (cards.length > 0 ? cards : dailyFallback.data?.cards ?? []);
+  const activeToneId = reopenedEntry?.toneId ?? toneId ?? dailyFallback.data?.vignette.tone.id;
   const activeSource = reopenedEntry?.source ?? source;
+  const activeDateKey = dateKey ?? dailyFallback.data?.vignette.dateKey;
   const activeSpreadContext = reopenedEntry || activeSource !== 'table' ? undefined : spreadContext;
 
-  const vignette: BroadsideVignette | null = useMemo(() => {
-    if (!open || activeCards.length === 0) return null;
-    return generateBroadsideVignette(activeCards, {
-      toneId: activeToneId,
-      source: activeSource,
-      dateKey: activeSource === 'daily' ? dateKey : undefined,
-    });
-  }, [open, activeCards, activeToneId, activeSource, dateKey]);
+  const { vignette, proofError } = useMemo((): {
+    vignette: BroadsideVignette | null;
+    proofError: string | null;
+  } => {
+    if (!open) return { vignette: null, proofError: null };
+    if (dailyFallback.error) {
+      return { vignette: null, proofError: dailyFallback.error };
+    }
+    if (activeCards.length === 0) {
+      return {
+        vignette: null,
+        proofError:
+          activeSource === 'daily'
+            ? 'No plates resolved for today’s broadside edition.'
+            : 'Deal at least one face-up card on the baize to press a table proof.',
+      };
+    }
+    try {
+      const generated = generateBroadsideVignette(activeCards, {
+        toneId: activeToneId,
+        source: activeSource,
+        dateKey: activeSource === 'daily' ? activeDateKey : undefined,
+      });
+      return { vignette: generated, proofError: null };
+    } catch (err) {
+      return {
+        vignette: null,
+        proofError: err instanceof Error ? err.message : 'Unable to press broadside proof.',
+      };
+    }
+  }, [open, activeCards, activeToneId, activeSource, activeDateKey, dailyFallback.error]);
 
   const weekdayEtymology = useMemo(
     () =>
@@ -279,7 +310,6 @@ export const BroadsidePressModal: React.FC<BroadsidePressModalProps> = ({
   }, [chapbook, vignette]);
 
   if (!open) return null;
-  if (!vignette && view !== 'chapbook') return null;
 
   const handleCastToneDie = () => {
     if (rollingDie) return;
@@ -447,10 +477,11 @@ export const BroadsidePressModal: React.FC<BroadsidePressModalProps> = ({
               {/* Top Dark-Parlor Toolbar */}
               <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 border-b border-[#C89B54]/24 bg-[#080B09]/40 px-4 py-3 sm:px-6 backdrop-blur-sm print:hidden">
                 <div className="flex items-center gap-5">
-                  {vignette && (
+                  {(vignette || source === 'daily' || initialView === 'proof') && (
                     <button
                       type="button"
                       onClick={() => setView('proof')}
+                      data-testid="broadside-proof-tab-btn"
                       data-active={view === 'proof' ? 'true' : 'false'}
                       className="rr-nav-link whitespace-nowrap shrink-0"
                     >
@@ -582,11 +613,6 @@ export const BroadsidePressModal: React.FC<BroadsidePressModalProps> = ({
 
                       {chapbook.length === 0 ? (
                         <div className="px-4 py-8 text-center flex flex-col items-center">
-                          <RRMonogramMark
-                            variant="wax-seal"
-                            surface="paper"
-                            className="h-14 w-14 mb-3 opacity-90"
-                          />
                           <p className="font-display italic text-base text-[#3F3124]">
                             No broadsides bound yet.
                           </p>
@@ -983,7 +1009,52 @@ export const BroadsidePressModal: React.FC<BroadsidePressModalProps> = ({
                 </footer>
               </div>
             </article>
-              ) : null}
+              ) : (
+                <article
+                  data-testid="broadside-proof-fallback"
+                  style={{
+                    background:
+                      'radial-gradient(circle at 50% 35%, #F8F3E7 0%, #F2EBDA 68%, #E9DFC8 100%)',
+                  }}
+                  className="relative isolate w-full rounded-xl border border-[#C89B54]/55 px-6 py-10 text-center text-[#1E1711] shadow-[0_18px_40px_rgba(0,0,0,0.45)]"
+                >
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-[9px] rounded-[7px] border border-[#8A682D]/35"
+                  />
+                  <div className="relative mx-auto flex max-w-md flex-col items-center space-y-3">
+                    <RRMonogramMark
+                      variant="wax-seal"
+                      surface="paper"
+                      className="h-11 w-11 shrink-0"
+                    />
+                    <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#7A5B24]">
+                      Broadside Proof Unavailable
+                    </p>
+                    <p className="font-display text-lg font-semibold text-[#1A130D]">
+                      {proofError ?? 'Unable to typeset this proof.'}
+                    </p>
+                    <div className="pt-2 flex flex-wrap items-center justify-center gap-2.5">
+                      {activeSource === 'daily' && (
+                        <button
+                          type="button"
+                          onClick={() => setRetryCount((c) => c + 1)}
+                          className="rounded-lg bg-[#1A130D] px-4 py-2 text-xs font-medium text-[#F4D99B] hover:bg-[#2A1F15] transition-colors"
+                        >
+                          Retry Daily Proof
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => setView('chapbook')}
+                        className="rounded-lg border border-[#8A682D]/45 px-4 py-2 text-xs font-medium text-[#5B4936] hover:bg-[#8A682D]/10 transition-colors"
+                      >
+                        Open Chapbook ({chapbook.length})
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              )}
               </div>
             </div>
           </div>

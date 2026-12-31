@@ -1,4 +1,4 @@
-import { createDeck, type DeckType, type PlayingCard } from './decks';
+import { createDeck, isInDevelopmentDeck, type DeckType, type PlayingCard } from './decks';
 import { CARD_LORE, DECK_LORE_META, getCardLore } from '../data/lore';
 import {
   CARD_RELATIONSHIPS,
@@ -1108,7 +1108,7 @@ function formatChineseStemBranchHanzi(relatedYear: number): string {
   return `${HEAVENLY_STEMS_HANZI[idx % 10]}${EARTHLY_BRANCHES_HANZI[idx % 12]}`;
 }
 
-function parseDateKey(dateKey: string): Date | null {
+export function parseDateKey(dateKey: string): Date | null {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateKey.trim());
   if (!match) return null;
   const year = Number(match[1]);
@@ -1240,38 +1240,31 @@ export function formatAlmanacDates(dateInput: Date): BroadsideAlmanacDates {
   };
 }
 
-/**
- * Generates Today's Broadside deterministically from the calendar date (YYYY-MM-DD).
- * Picks a linked pair from the Parlor Ledger + one resonant plate from the same
- * edition so every morning's Archive drawing guarantees a real story.
- */
-export function generateDailyBroadside(
-  cardsById: Map<string, PlayingCard>,
-  dateInput: Date = new Date()
+function assembleDailyBroadsideFromRel(
+  effectiveCardsById: Map<string, PlayingCard>,
+  rel: CardRelationship,
+  dateInput: Date,
+  dateKey: string,
+  seed: number
 ): {
   vignette: BroadsideVignette;
   cards: PlayingCard[];
   dateLabel: string;
   almanacDates: BroadsideAlmanacDates;
 } {
-  const yyyy = dateInput.getFullYear();
-  const mm = String(dateInput.getMonth() + 1).padStart(2, '0');
-  const dd = String(dateInput.getDate()).padStart(2, '0');
-  const dateKey = `${yyyy}-${mm}-${dd}`;
-  const seed = hashString(`riffleroller-daily-${dateKey}`);
-
-  const rel = CARD_RELATIONSHIPS[seed % CARD_RELATIONSHIPS.length];
-  const cardA = cardsById.get(rel.cards[0]);
-  const cardB = cardsById.get(rel.cards[1]);
+  const cardA = effectiveCardsById.get(rel.cards[0]);
+  const cardB = effectiveCardsById.get(rel.cards[1]);
 
   // Pick a third resonant plate from the same deck (preferably an Ace, Major Arcana, or numbered omen)
-  const sameDeck = Array.from(cardsById.values()).filter(
-    (c) =>
-      c.deckType === rel.deckType &&
-      c.id !== rel.cards[0] &&
-      c.id !== rel.cards[1] &&
-      !c.isJoker
-  );
+  const sameDeck = Array.from(effectiveCardsById.values())
+    .filter(
+      (c) =>
+        c.deckType === rel.deckType &&
+        c.id !== rel.cards[0] &&
+        c.id !== rel.cards[1] &&
+        !c.isJoker
+    )
+    .sort((a, b) => a.id.localeCompare(b.id));
   const omens = sameDeck.filter(
     (c) => c.shortRank === 'A' || c.isMajorArcana || c.numericValue === 7 || c.numericValue === 9
   );
@@ -1296,8 +1289,49 @@ export function generateDailyBroadside(
 }
 
 /**
+ * Generates Today's Broadside deterministically from the local calendar date (YYYY-MM-DD).
+ * Picks a linked pair from the Parlor Ledger + one resonant plate from the same
+ * edition so every morning's Archive drawing guarantees a real story.
+ */
+export function generateDailyBroadside(
+  cardsById: Map<string, PlayingCard>,
+  dateInput: Date = new Date()
+): {
+  vignette: BroadsideVignette;
+  cards: PlayingCard[];
+  dateLabel: string;
+  almanacDates: BroadsideAlmanacDates;
+} {
+  const yyyy = dateInput.getFullYear();
+  const mm = String(dateInput.getMonth() + 1).padStart(2, '0');
+  const dd = String(dateInput.getDate()).padStart(2, '0');
+  const dateKey = `${yyyy}-${mm}-${dd}`;
+  const seed = hashString(`riffleroller-daily-${dateKey}`);
+
+  const resolvedRels = CARD_RELATIONSHIPS.filter(
+    (r) => cardsById.has(r.cards[0]) && cardsById.has(r.cards[1])
+  );
+  const publicResolved = resolvedRels.filter((r) => !isInDevelopmentDeck(r.deckType));
+  const candidateRels = publicResolved.length > 0 ? publicResolved : resolvedRels;
+
+  if (candidateRels.length > 0) {
+    const rel = candidateRels[seed % candidateRels.length];
+    return assembleDailyBroadsideFromRel(cardsById, rel, dateInput, dateKey, seed);
+  }
+
+  // Graceful fallback if the provided catalog had no matching relationships:
+  // synthesize the chosen public edition's cards directly instead of returning empty cards.
+  const publicPool = CARD_RELATIONSHIPS.filter((r) => !isInDevelopmentDeck(r.deckType));
+  const fallbackPool = publicPool.length > 0 ? publicPool : CARD_RELATIONSHIPS;
+  const rel = fallbackPool[seed % fallbackPool.length];
+  const fallbackDeck = createDeck(rel.deckType, 2);
+  const fallbackMap = new Map<string, PlayingCard>(fallbackDeck.map((c) => [c.id, c]));
+  return assembleDailyBroadsideFromRel(fallbackMap, rel, dateInput, dateKey, seed);
+}
+
+/**
  * Lightweight standalone generator for Today's Broadside — constructs only the single
- * relevant deck edition instead of indexing the entire Woodblock Archive exhibition.
+ * relevant public deck edition instead of indexing the entire Woodblock Archive exhibition.
  */
 export function generateStandaloneDailyBroadside(dateInput: Date = new Date()): {
   vignette: BroadsideVignette;
@@ -1311,11 +1345,14 @@ export function generateStandaloneDailyBroadside(dateInput: Date = new Date()): 
   const dd = String(dateInput.getDate()).padStart(2, '0');
   const dateKey = `${yyyy}-${mm}-${dd}`;
   const seed = hashString(`riffleroller-daily-${dateKey}`);
-  const rel = CARD_RELATIONSHIPS[seed % CARD_RELATIONSHIPS.length];
 
-  const deckCards = createDeck(rel.deckType);
+  const publicRels = CARD_RELATIONSHIPS.filter((r) => !isInDevelopmentDeck(r.deckType));
+  const candidateRels = publicRels.length > 0 ? publicRels : CARD_RELATIONSHIPS;
+  const rel = candidateRels[seed % candidateRels.length];
+
+  const deckCards = createDeck(rel.deckType, 2);
   const deckById = new Map<string, PlayingCard>(deckCards.map((c) => [c.id, c]));
-  const result = generateDailyBroadside(deckById, dateInput);
+  const result = assembleDailyBroadsideFromRel(deckById, rel, dateInput, dateKey, seed);
 
   return { ...result, deckCards };
 }
