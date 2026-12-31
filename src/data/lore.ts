@@ -1143,7 +1143,7 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
   'bauta-queen-pentacles': { character: 'Patroness of Silk', lore: 'Nestled inside an orchard bower of crimson pomegranates, balancing a compass-star coin.' },
   'bauta-king-pentacles': { character: 'Master of the Mint', lore: 'Crowned in gilded velvet vines beside carved stone bulls, guarding a minted compass ducat.' },
 
-  // ── Mīzān (ميزان) · Abbasid Baghdad, Baraja 48 ──────────────────────────
+  // ── Mīzān (ميزان) · Abbasid Baghdad, Baraja 48 (Strictly Aniconic) ───────
   'joker-mizan-1': {
     character: 'The Brass Astrolabe',
     lore: 'Where chance meets measure: twelve pierced bronze points hold the courtyard’s hidden proportions steady without image or letter.',
@@ -1152,9 +1152,270 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
     character: 'The Alidade Arm',
     lore: 'Turned smoothly over chalk-white plaster and weathered lapis, the dry-point sighting rule traces fellowship and balance across every quarter.',
   },
+  'miz-oros-1': {
+    lore: 'A struck gold dinar rests centered inside twelve-fold girih strapwork—measure weighed against calm plaster and Persian turquoise.',
+  },
+  'miz-oros-10': {
+    character: 'The Assay Balance',
+    lore: 'Suspended by braided silk cords above oiled walnut, two brass pans register the slightest grain shaved from a minted coin.',
+  },
+  'miz-oros-11': {
+    character: 'The Caravan Weight',
+    lore: 'Stamped bronze cube weights wrapped in camel-saddle leather travel every road between Baghdad and the eastern caravanserais.',
+  },
+  'miz-oros-12': {
+    character: 'The Mint Dome',
+    lore: 'Beneath stepped muqarnas arches washed in chalk-white lime, the master die strikes each dinar only when the beam hangs level.',
+  },
+  'miz-copas-1': {
+    lore: 'A tin-glazed turquoise goblet rises from an eight-pointed geometric basin, catching courtyard reflection without a single figural line.',
+  },
+  'miz-copas-10': {
+    character: 'The Tin-Glazed Ewer',
+    lore: 'Poured through a narrow curved spout cooled by damp clay, rosewater measures hospitality across the reading hall.',
+  },
+  'miz-copas-11': {
+    character: 'The Siphon Conduit',
+    lore: 'Hidden copper pipes step down from the rooftop tank so clear water keeps steady cadence inside the astronomer’s clepsydra.',
+  },
+  'miz-copas-12': {
+    character: 'The Courtyard Fountain',
+    lore: 'An octagonal lapis-tiled basin divides one rising spring into four quiet channels mirroring the vaults overhead.',
+  },
   'miz-espadas-1': {
     lore: 'Where chance meets measure: wrought steel and carved stone trace the architecture of wisdom across Abbasid Baghdad.',
   },
+  'miz-espadas-10': {
+    character: 'The Sighting Rule',
+    lore: 'Beveled in watered crucible steel, the straightedge parts rough draft from finished construction along a single scored line.',
+  },
+  'miz-espadas-11': {
+    character: 'The Damascus Dividers',
+    lore: 'Two slender steel legs inlaid with gold wire step equal chords around plaster arches until the star polygon locks shut.',
+  },
+  'miz-espadas-12': {
+    character: 'The Horizon Arch',
+    lore: 'A pointed limestone portal frames the meridian line at noon, dividing shadow from courtyard glare with quiet discipline.',
+  },
+  'miz-bastos-1': {
+    lore: 'A turned ash polo-stick wrapped in oiled saddle leather anchors four interlocking girih ribbons of fellowship and order.',
+  },
+  'miz-bastos-10': {
+    character: 'The Turned Mallet',
+    lore: 'Balanced along seasoned mulberry wood, the polo mallet carries an arc learned on the dusty maidan into courtyard proportion.',
+  },
+  'miz-bastos-11': {
+    character: 'The Cedar Girih Frame',
+    lore: 'Mortised without iron nails, interlocking cedar strips brace the library screen against dry summer wind.',
+  },
+  'miz-bastos-12': {
+    character: 'The Library Pier',
+    lore: 'Fluted brick and carved plaster carry the vaulted reading shelves where translated astronomical tables rest in leather cases.',
+  },
+
+  // ── Ben-Day · Golden Age, Tarot 78 (Pure 78-Card Edition, No Jokers) ────
+  'bnd-major-0': {
+    character: 'The Leap Between Panels',
+    lore: 'Stepping clean off the gutter margin in primary ink, he trusts the next halftone frame to catch his boot heel.',
+  },
+  'bnd-major-1': {
+    character: 'The Color Separator',
+    lore: 'Over four registration pins he aligns cyan, magenta, yellow, and black until a flat sheet snaps into roaring depth.',
+  },
+  'bnd-major-7': {
+    character: 'The Rocket Coupé',
+    lore: 'Riveted crimson fin and cyan speed-lines tear past paper skyscrapers before the newsstand ink dries.',
+  },
+  'bnd-major-16': {
+    character: 'The Split Gutter',
+    lore: 'A jagged yellow caption bolt cracks the central panel frame, spilling halftone dots across both facing pages.',
+  },
+  'bnd-major-19': {
+    character: 'The Process Sun',
+    lore: 'Sixteen process-amber rays cut crisp through newsprint fog, warming every rooftop antenna along the skyline.',
+  },
+  'bnd-major-21': {
+    character: 'The Final Proof',
+    lore: 'Trimmed to the crop marks and approved in grease pencil, the closing splash page holds every hero inside one winged seal.',
+  },
+  'bnd-wands-a': { lore: 'A cadmium torch lifts through bold ink crosshatching, leaving desert salamander sparks across the gutter.' },
+  'bnd-cups-a': { lore: 'A pearl chalice crests out of cobalt Ben-Day waves, rimmed in crisp white gouache highlights.' },
+  'bnd-swords-a': { lore: 'A winged silver helm cleaves pop-orchid halftone clouds with a single razor-clean ink stroke.' },
+  'bnd-pentacles-a': { lore: 'A stamped process-amber medallion locks onto the center registration mark without a hair of ink bleed.' },
+  'bnd-wands-p': { character: 'Spark', lore: 'Running press proofs up from the basement furnace, she leaves smudge-free cadmium trails across every newsstand rack.' },
+  'bnd-wands-kn': { character: 'Cinder Dash', lore: 'Vaulting copper water towers in three rapid panels, he answers distress flares before the siren completes its turn.' },
+  'bnd-wands-q': { character: 'Cadmium Rose', lore: 'Her gloved palm stills runaway arc lamps along the elevated tracks until the whole avenue reads clear.' },
+  'bnd-wands-k': { character: 'Captain Salamander', lore: 'Standing firm in a desert-gold cape, he holds the foundry line whenever an overheated press threatens the block.' },
+  'bnd-cups-p': { character: 'Nautilus', lore: 'Reading harbor swells through a brass periscope, he sketches tide charts in waterproof cobalt India ink.' },
+  'bnd-cups-kn': { character: 'Riptide', lore: 'Breaking straight through storm-cyan surf, he brings sealed dispatches dry inside an oiled canvas pouch.' },
+  'bnd-cups-q': { character: 'Marina Pearl', lore: 'From the lighthouse pier she listens to ship radios through static until every lost crew finds the breakwater.' },
+  'bnd-cups-k': { character: 'Admiral Cobalt', lore: 'Charting the outer channel in heavy process blue, he keeps the sea lanes open when fog blanks the skyline.' },
+  'bnd-swords-p': { character: 'Mercury Ink', lore: 'Catching dropped copy sheets off the drafting breeze, he spots a misprinted coordinate before the plate hits zinc.' },
+  'bnd-swords-kn': { character: 'Jetstream', lore: 'Banking past clock-tower gargoyles in a winged helm, he delivers morning extras ahead of the first streetcar.' },
+  'bnd-swords-q': { character: 'Orchid Blade', lore: 'One sharp stroke of her ruling pen trims bloated storylines down to clean action and unyielding truth.' },
+  'bnd-swords-k': { character: 'Lord Winghelm', lore: 'Presiding from the skyway parapet, he weighs rival hero claims by evidence inked straight onto the blotter.' },
+  'bnd-pentacles-p': { character: 'Loupe', lore: 'Peerless with an eight-power brass magnifier, she inspects every Ben-Day screen dot for registration drift.' },
+  'bnd-pentacles-kn': { character: 'Press-Runner', lore: 'Hauling heavy zinc plates across town in a sidecar, he never misses the Thursday morning print lock.' },
+  'bnd-pentacles-q': { character: 'Amber Register', lore: 'She keeps the four-color ink ledger balanced to the ounce, guarding process amber against cheap yellow stock.' },
+  'bnd-pentacles-k': { character: 'Master Halftone', lore: 'At the broad oak composing stone he stamps the golden house seal only when all four color plates align.' },
+
+  // ── Masorah (דוד) · Carpet-Page & Klaf Craft, Standard 52 ───────────────
+  'joker-masorah-1': {
+    character: 'The Master Sofer',
+    lore: 'He trims a goose quill at an oblique angle over scraped calfskin, testing iron-gall ink in the margin before touching the column.',
+  },
+  'joker-masorah-2': {
+    character: 'Keeper of the Rimonim',
+    lore: 'When chased silver bells chime softly against cedar rollers, even the busiest scriptorium pauses to count the lines.',
+  },
+  'mas-spades-a': { lore: 'A dry-point crown and ruled klaf sheet wait beneath a sharpened reed, where every letter’s spacing is measured first.' },
+  'mas-hearts-a': { lore: 'A split gilded pomegranate and seven-branched flame warm the scraped vellum margin with quiet orchard light.' },
+  'mas-clubs-a': { lore: 'Turned cedar rollers of the Etz Chaim anchor the stitched parchment seam against centuries of turning palms.' },
+  'mas-diamonds-a': { lore: 'Twelve cut stones and concentric calendar wheels balance tekhelet lapis without inscribing a single sacred Name.' },
+  'mas-spades-j': { character: 'The Quill-Cutter', lore: 'Testing feather barrels against his thumbnail, he keeps twelve sharp nibs ready before the morning light hits the desk.' },
+  'mas-spades-q': { character: 'Mistress of the Klaf', lore: 'She inspects stretched parchment against the north window, rejecting any skin with a hidden pinprick or uneven grain.' },
+  'mas-spades-k': { character: 'Chief Masorete', lore: 'Counting every word and marginal note across columns of iron-gall ink, he guards transmission against the smallest slip.' },
+  'mas-hearts-j': { character: 'The Wick-Trimmer', lore: 'Keeping olive-oil cups clear of soot, he holds steady amber light beside the illuminated carpet page past dusk.' },
+  'mas-hearts-q': { character: 'Gilder of Pomegranates', lore: 'Breathing gently onto bole-sized vellum, she burnishes split pomegranates in leaf gold with a polished agate tooth.' },
+  'mas-hearts-k': { character: 'Warden of the Lamp', lore: 'He sets the polished brass menorah beside the reading lectern so shadow never falls across a stitched seam.' },
+  'mas-clubs-j': { character: 'The Cedar Turner', lore: 'Shaving fragrant cedar handles on a bow-lathe, he balances both rollers so heavy parchment turns without strain.' },
+  'mas-clubs-q': { character: 'Binder of Folios', lore: 'Drawing waxed linen thread through pierced quires, she locks carpet pages inside blind-tooled oak boards.' },
+  'mas-clubs-k': { character: 'Keeper of the Scroll-Case', lore: 'He clasps chased silver hinges around dry cedar cases, sealing the scriptorium’s finest vellum from winter damp.' },
+  'mas-diamonds-j': { character: 'The Margin Micrographer', lore: 'Writing hair-thin commentary into interlocking geometric knots, he turns textual notes into border lacework.' },
+  'mas-diamonds-q': { character: 'Lapidary of the Twelve', lore: 'Setting carnelian, jasper, and lapis beside ruled calendar tables, she keeps every pigment ground from true stone.' },
+  'mas-diamonds-k': { character: 'Reader of the New Moon', lore: 'Sighting the first thin crescent above the courtyard wall, he verifies the intercalated lunar wheel in fresh ink.' },
+
+  // ── Harvey · Quilt & Silk, Tarot 78 ─────────────────────────────────────
+  'joker-harvey-1': {
+    character: 'The Quilt Piecer',
+    lore: 'Working with bone thimble and beeswaxed thread, he joins eight narrow silk strips until charcoal linen holds every hue.',
+  },
+  'joker-harvey-2': {
+    character: 'The Silk Dyer',
+    lore: 'Lifting damp skeins from simmering copper kettles, he hangs rose, marigold, and indigo to cure cleanly in San Francisco fog.',
+  },
+  'hrv-major-0': {
+    character: 'The First Uncut Bolt',
+    lore: 'Unbleached cotton-rag cloth lies flat across the cutting table before chalk or shears claim the first diagonal bias.',
+  },
+  'hrv-major-2': {
+    character: 'The Pattern Drawer',
+    lore: 'Pinning brown-paper diamond templates along the grain, she ensures every mitered corner meets without puckering.',
+  },
+  'hrv-major-8': {
+    character: 'The Level Seam',
+    lore: 'Pressed flat with a heavy cast-iron flatiron, opposite bias edges pull equal tension from center hub to chevron binding.',
+  },
+  'hrv-major-14': {
+    character: 'The Eight-Vat Blend',
+    lore: 'Madder, marigold, woad, and logwood cool side by side in stoneware crocks until eight calm shades answer one another.',
+  },
+  'hrv-major-19': {
+    character: 'The Castro Morning',
+    lore: 'Salt light lifts off the bay onto hanging hand-dyed banners, turning quiet attic craft into a street-wide beacon.',
+  },
+  'hrv-major-21': {
+    character: 'The Bound Heirloom',
+    lore: 'Finished in chevron quilt-binding and fine hand-quilted diamonds, the textile folds away ready to outlast a century.',
+  },
+  'hrv-wands-a': { lore: 'A single bias strip of vermilion and marigold twill warms dark slubbed linen like embers under hearth cloth.' },
+  'hrv-cups-a': { lore: 'Rose-pink and muted turquoise silk ribbons cross smoothly, still carrying the clean scent of rinsed rainwater.' },
+  'hrv-swords-a': { lore: 'Forged tailoring shears rest along midnight-indigo cloth, parting clean mitered seams without fraying the weft.' },
+  'hrv-pentacles-a': { lore: 'An ivory-and-gold compass-prism hub sits stitched tight at the center—no monogram, only needlework holding true.' },
+  'hrv-wands-p': { character: 'Madder', lore: 'Weighing dried roots beside the simmering kettle, he coaxes warm brick-vermilion out of cold rainwater.' },
+  'hrv-wands-kn': { character: 'Saffron', lore: 'Carrying folded silk bolts across steep neighborhood hills, he keeps the upper-floor workroom supplied before noon.' },
+  'hrv-wands-q': { character: 'Marigold', lore: 'Pressing burnt-marigold triangles along crisp creases, she builds the sunburst points that warm the charcoal ground.' },
+  'hrv-wands-k': { character: 'Weld', lore: 'Steeping autumn blossoms in brass cauldrons, he sets golden-ochre fast so sunlight deepens the twill instead of fading it.' },
+  'hrv-cups-p': { character: 'Cochineal', lore: 'Grinding crimson scales in a stone mortar, she mixes the soft rose-pink stripe that opens Gilbert Baker’s first banner.' },
+  'hrv-cups-kn': { character: 'Verdigris', lore: 'Testing copper-mordanted baths by the open window, he balances muted turquoise between bay water and sky.' },
+  'hrv-cups-q': { character: 'Rosewater', lore: 'Rinsing finished silk panels in cool tubs until the bath runs clear, she hangs each length gently over cedar dowels.' },
+  'hrv-cups-k': { character: 'Woad', lore: 'Turning the reduction vat with a long ash paddle, he watches pale green silk bloom calm blue in morning air.' },
+  'hrv-swords-p': { character: 'Shears', lore: 'Chalking crisp quarter-inch allowances across slubbed linen, she trims mitered corners before a single pin shifts.' },
+  'hrv-swords-kn': { character: 'Shuttle', lore: 'Driving the hardwood shuttle cleanly across the wide floor loom, he lays tight warp-and-weft grain for the backing cloth.' },
+  'hrv-swords-q': { character: 'Indigo', lore: 'Dipping midnight cloth seven slow times in the deep vat, she grounds every bright stripe against quiet slate.' },
+  'hrv-swords-k': { character: 'Logwood', lore: 'Simmering dark heartwood chips into dusty plum, he closes the eighth band with solemn permanence.' },
+  'hrv-pentacles-p': { character: 'Thimble', lore: 'Running even quilting stitches through cotton batting, he anchors tiny brass eyelets into each dark corner.' },
+  'hrv-pentacles-kn': { character: 'Bobbins', lore: 'Winding beeswaxed linen thread onto turned spools, he keeps every hand around the quilting frame supplied.' },
+  'hrv-pentacles-q': { character: 'Flax', lore: 'She weaves warm unbleached cotton-rag borders that frame the starburst cleanly without distracting from its seams.' },
+  'hrv-pentacles-k': { character: 'Loomwright', lore: 'Squaring mortised maple frames at the top of the stairs, he keeps the heirloom guild’s worktable steady for every hand.' },
+
+  // ── Quiet Hours (Vesperine) · Lumenfruit & Vine, Standard 52 ────────────
+  'joker-quiet-hours-1': {
+    character: 'The Lantern Keeper',
+    lore: 'He carries one amber glass bud down the navy corridor after midnight, waking only the petals meant to open in stillness.',
+  },
+  'joker-quiet-hours-2': {
+    character: 'The Night Vine',
+    lore: 'Gilt tendrils slip beneath the conservatory door while the house sleeps, tying loose teacups to the trellis.',
+  },
+  'qhr-spades-a': { lore: 'An ink-dark spade holds still beneath pinprick starlight, where the house breath slows past eleven.' },
+  'qhr-hearts-a': { lore: 'One amber lumenfruit glows softly inside curled gilt leaves, warming the slate table without casting harsh glare.' },
+  'qhr-clubs-a': { lore: 'A single night-blooming vine unfurls three dark leaves across brushed midnight linen.' },
+  'qhr-diamonds-a': { lore: 'Small white blossoms catch faint starlight inside a brass-rimmed conservatory pane.' },
+  'qhr-spades-j': { character: 'Wick-Snuffer', lore: 'Moving softly in felt slippers, he trims every parlor candle down to a steady bead before midnight fog arrives.' },
+  'qhr-spades-q': { character: 'Lady Vesper', lore: 'Seated by the indigo window with cool slate tea, she reads the hour when garden stones finally yield their warmth.' },
+  'qhr-spades-k': { character: 'Warden of Ink', lore: 'Dipping a broad nib into midnight indigo, he records only what the conservatory says once the guests depart.' },
+  'qhr-hearts-j': { character: 'Ember-Carrier', lore: 'Cupping warm peach-amber coals inside a pierced brass dish, he keeps the greenhouse pipes ticking softly till dawn.' },
+  'qhr-hearts-q': { character: 'Hearth-Trellis', lore: 'She trains fragrant amber blossoms along the warm brick chimney so winter drafts sweeten before entering the room.' },
+  'qhr-hearts-k': { character: 'The Lumenfruit', lore: 'Hanging heavy on a gilded bough, its soft orchard glow lets late readers turn pages without striking a match.' },
+  'qhr-clubs-j': { character: 'Tendril-Pruner', lore: 'With small brass shears oiled in clove, he guides curling vines clear of the latch before morning dew binds them.' },
+  'qhr-clubs-q': { character: 'Mistress of Hydrangea', lore: 'Testing rain-soaked soil with iron filings, she shifts cool slate-blue petals toward deep indigo before frost.' },
+  'qhr-clubs-k': { character: 'Old Espalier', lore: 'Rooted beside the brick garden wall for sixty winters, his knotted branches carry the quiet calendar of the house.' },
+  'qhr-diamonds-j': { character: 'Dew-Catcher', lore: 'Setting thin glass saucers beneath small white flowers, he collects clear night-water before first sunlight strikes.' },
+  'qhr-diamonds-q': { character: 'Star-Glass', lore: 'She wipes condensation off the skylight dome so pinprick constellations stay legible above the slate floorboards.' },
+  'qhr-diamonds-k': { character: 'The Night Botanist', lore: 'Pressing nocturnal petals between sheets of dark cotton paper, he indexes blooms that close at sunrise.' },
+
+  // ── Wilder · Wild Motherhood · Fauna & Bramble, Standard 52 ─────────────
+  'joker-wilder-1': {
+    character: 'The Fawn of Bramble',
+    lore: 'Curled warm inside deep moss where blackberry thorns arch low, the spotted fawn stays unseen until footsteps pass.',
+  },
+  'joker-wilder-2': {
+    character: 'The Forest Piper',
+    lore: 'Piping low reed notes from a fallen alder bridge, he calls stray fledglings back toward the hedge before dusk.',
+  },
+  'wld-spades-a': { lore: 'An ancient oak crown rises from deep thicket shade, its engraved acorns weighting the quiet meadow edge.' },
+  'wld-hearts-a': { lore: 'Wild briar roses curl around a mossy woven nest where warm speckled eggs rest clear of rain.' },
+  'wld-clubs-a': { lore: 'Three clover leaves and fern fronds lean across a cold meadow brook lined with smooth slate stones.' },
+  'wld-diamonds-a': { lore: 'Ripe wild blackberries hang heavy above a clearing where spotted fawns sleep through warm afternoon.' },
+  'wld-spades-j': { character: 'Acorn-Jay', lore: 'Tucking bright acorns beneath oak leaf-litter, he plants half the meadow’s future thickets by honest forgetfulness.' },
+  'wld-spades-q': { character: 'Vixen of the Hollow', lore: 'Watching from an ancient oak root den, she tests every breeze off the bramble before letting her kits step outside.' },
+  'wld-spades-k': { character: 'The Old Oak Stag', lore: 'Carrying mossy antlers beneath tangled boughs, he guards the deep thicket paths where winter winds lose their bite.' },
+  'wld-hearts-j': { character: 'Wren of the Hedge', lore: 'Stitching moss and horsehair into a domed pocket among thorns, she sings louder than birds three times her weight.' },
+  'wld-hearts-q': { character: 'Mother Thrush', lore: 'Lining her clay-walled cup with fine grass beneath briar roses, she stays motionless while shadows cross the clearing.' },
+  'wld-hearts-k': { character: 'Robin of the Briar', lore: 'Claiming the highest hawthorn twig at dawn, he marks the warm boundary of every nesting hedge in clear song.' },
+  'wld-clubs-j': { character: 'Brook-Vole', lore: 'Paddling cleanly between mossy stepping-stones, he tunnels dry pantries right beside the running brook’s bend.' },
+  'wld-clubs-q': { character: 'Doe of the Fern', lore: 'Leading her spotted fawn through shoulder-high bracken, she chooses only mossy glades where cold water runs shallow.' },
+  'wld-clubs-k': { character: 'Badger of the Weir', lore: 'Clearing fallen twigs from the stone brook-weir by moonlight, he keeps the mossy bank firm through autumn rain.' },
+  'wld-diamonds-j': { character: 'Bramble-Hare', lore: 'Couched flat beneath drooping blackberry canes, he watches meadow hawks pass without twitching a single ear.' },
+  'wld-diamonds-q': { character: 'Blackberry Weaver', lore: 'Gathering dark fruit and wild rosehips into a rush basket, she leaves the highest boughs untouched for winter birds.' },
+  'wld-diamonds-k': { character: 'Barn Owl of the Meadow', lore: 'Drifting silent over dusk grass on fringed pale wings, he counts every rustle from hedgerow to brook.' },
+
+  // ── Grimm · Raven & Briar, Standard 52 ──────────────────────────────────
+  'joker-grimm-1': {
+    character: 'The Lantern Keeper',
+    lore: 'Swinging a smoke-stained tallow lantern through spruce fog, he lights footpaths that vanish once you glance behind you.',
+  },
+  'joker-grimm-2': {
+    character: 'The Hollow Key',
+    lore: 'Cast in dark iron with a hollowed barrel, it turns inside garden lockplates whose original doors burned down a century ago.',
+  },
+  'grm-spades-a': { lore: 'Forged iron thorns and a carved Gothic lockplate clamp shut across dark Black Forest timber.' },
+  'grm-hearts-a': { lore: 'An oxblood wild rose blooms beside a dripping tallow taper, drawing death’s-head moths out of wet spruce.' },
+  'grm-clubs-a': { lore: 'Curled oak leaves and tall spruce spires interlock over a moss-covered forest boundary stone.' },
+  'grm-diamonds-a': { lore: 'An iron skeleton key rests across smoked glass beneath a thin crescent moon and faint sky glyphs.' },
+  'grm-spades-j': { character: 'The Thorn-Cutter', lore: 'With leather gloves scarred by blackthorn, he clears narrow winter paths through hedges that grow back by sunrise.' },
+  'grm-spades-q': { character: 'Mistress of the Lockplate', lore: 'Filing fresh tumblers into cold iron by candlelight, she knows which bolt opens inward and which keeps secrets fast.' },
+  'grm-spades-k': { character: 'Blacksmith of the Mire', lore: 'Quenching dark iron nails in peat-stained bog water, he forges clasps meant to outlast oak coffers and bone.' },
+  'grm-hearts-j': { character: 'The Tallow Dipper', lore: 'Drawing linen wicks through warm mutton tallow, he measures winter nights by how cleanly each taper burns.' },
+  'grm-hearts-q': { character: 'Spindle-Wife', lore: 'Spinning flax beside an oxblood rosebush at the forest sill, she keeps one bone needle tucked inside her apron hem.' },
+  'grm-hearts-k': { character: 'Huntsman of the Glade', lore: 'Resting a horn-handled knife across his wool coat, he reads fresh snow tracks before the spruce drops its rime.' },
+  'grm-clubs-j': { character: 'The Ash-Boy', lore: 'Sifting cold hearth embers for dropped iron pins, he knows every chimney draft and back-stair whisper in the manor.' },
+  'grm-clubs-q': { character: 'Root-Witch of the Spruce', lore: 'Drying bitter roots and curled oak galls beneath dark eaves, she brews iron-gall ink that never fades on vellum.' },
+  'grm-clubs-k': { character: 'Raven of the Ridge', lore: 'Perched high on a lightning-split spruce, he drops silver thimbles and bone buttons onto travelers who keep their word.' },
+  'grm-diamonds-j': { character: 'The Glass-Grinder', lore: 'Polishing dark forest potash glass over wet sand, he sets lantern panes that reveal moths before they strike.' },
+  'grm-diamonds-q': { character: 'Watcher of the Well', lore: 'Lowering a brass bucket into stone-lined water, she trades dry truths for whatever glints beneath the moss.' },
+  'grm-diamonds-k': { character: 'Keeper of the Folio', lore: 'Clasping iron corners over woodcut manuscript leaves, he records every bargain struck beneath the blackthorn.' },
 };
 
 export function getCardLore(cardId: string): CardLoreEntry | undefined {

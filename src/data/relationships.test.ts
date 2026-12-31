@@ -127,7 +127,56 @@ const LA_TIGRA_COURT_IDS = [
   'ltg-diamonds-j', 'ltg-diamonds-q', 'ltg-diamonds-k',
 ];
 
-  it('gives every court character across all eleven integrated decks at least 2 connected ties', () => {
+const MIZAN_COURT_IDS = [
+  'miz-oros-10', 'miz-oros-11', 'miz-oros-12',
+  'miz-copas-10', 'miz-copas-11', 'miz-copas-12',
+  'miz-espadas-10', 'miz-espadas-11', 'miz-espadas-12',
+  'miz-bastos-10', 'miz-bastos-11', 'miz-bastos-12',
+];
+
+const BEN_DAY_COURT_IDS = [
+  'bnd-wands-p', 'bnd-wands-kn', 'bnd-wands-q', 'bnd-wands-k',
+  'bnd-cups-p', 'bnd-cups-kn', 'bnd-cups-q', 'bnd-cups-k',
+  'bnd-swords-p', 'bnd-swords-kn', 'bnd-swords-q', 'bnd-swords-k',
+  'bnd-pentacles-p', 'bnd-pentacles-kn', 'bnd-pentacles-q', 'bnd-pentacles-k',
+];
+
+const MASORAH_COURT_IDS = [
+  'mas-spades-j', 'mas-spades-q', 'mas-spades-k',
+  'mas-hearts-j', 'mas-hearts-q', 'mas-hearts-k',
+  'mas-clubs-j', 'mas-clubs-q', 'mas-clubs-k',
+  'mas-diamonds-j', 'mas-diamonds-q', 'mas-diamonds-k',
+];
+
+const HARVEY_COURT_IDS = [
+  'hrv-wands-p', 'hrv-wands-kn', 'hrv-wands-q', 'hrv-wands-k',
+  'hrv-cups-p', 'hrv-cups-kn', 'hrv-cups-q', 'hrv-cups-k',
+  'hrv-swords-p', 'hrv-swords-kn', 'hrv-swords-q', 'hrv-swords-k',
+  'hrv-pentacles-p', 'hrv-pentacles-kn', 'hrv-pentacles-q', 'hrv-pentacles-k',
+];
+
+const QUIET_HOURS_COURT_IDS = [
+  'qhr-spades-j', 'qhr-spades-q', 'qhr-spades-k',
+  'qhr-hearts-j', 'qhr-hearts-q', 'qhr-hearts-k',
+  'qhr-clubs-j', 'qhr-clubs-q', 'qhr-clubs-k',
+  'qhr-diamonds-j', 'qhr-diamonds-q', 'qhr-diamonds-k',
+];
+
+const WILDER_COURT_IDS = [
+  'wld-spades-j', 'wld-spades-q', 'wld-spades-k',
+  'wld-hearts-j', 'wld-hearts-q', 'wld-hearts-k',
+  'wld-clubs-j', 'wld-clubs-q', 'wld-clubs-k',
+  'wld-diamonds-j', 'wld-diamonds-q', 'wld-diamonds-k',
+];
+
+const GRIMM_COURT_IDS = [
+  'grm-spades-j', 'grm-spades-q', 'grm-spades-k',
+  'grm-hearts-j', 'grm-hearts-q', 'grm-hearts-k',
+  'grm-clubs-j', 'grm-clubs-q', 'grm-clubs-k',
+  'grm-diamonds-j', 'grm-diamonds-q', 'grm-diamonds-k',
+];
+
+  it('gives every court character across all eighteen integrated decks at least 2 connected ties', () => {
     for (const courtId of [
       ...EUCHRE_COURT_IDS,
       ...STANDARD_COURT_IDS,
@@ -140,6 +189,13 @@ const LA_TIGRA_COURT_IDS = [
       ...CIMARRON_COURT_IDS,
       ...TARIJA_COURT_IDS,
       ...LA_TIGRA_COURT_IDS,
+      ...MIZAN_COURT_IDS,
+      ...BEN_DAY_COURT_IDS,
+      ...MASORAH_COURT_IDS,
+      ...HARVEY_COURT_IDS,
+      ...QUIET_HOURS_COURT_IDS,
+      ...WILDER_COURT_IDS,
+      ...GRIMM_COURT_IDS,
     ]) {
       const ties = getRelationshipsForCard(courtId);
       assert.ok(
@@ -195,16 +251,23 @@ const LA_TIGRA_COURT_IDS = [
     const thothHands = getMarkedHands('thoth');
     assert.ok(thothHands.length >= 1);
 
-    const wave2Targets = [
+    const integratedTargets = [
       { deck: 'venetia', min: 20, max: 24, minPerCategory: 3 },
       { deck: 'adirondack', min: 14, max: 18, minPerCategory: 2 },
       { deck: 'thousand-islands', min: 14, max: 18, minPerCategory: 2 },
       { deck: 'cimarron', min: 14, max: 18, minPerCategory: 2 },
       { deck: 'tarija', min: 14, max: 18, minPerCategory: 2 },
       { deck: 'la-tigra', min: 14, max: 18, minPerCategory: 2 },
+      { deck: 'mizan', min: 14, max: 18, minPerCategory: 2 },
+      { deck: 'ben-day', min: 20, max: 24, minPerCategory: 3 },
+      { deck: 'masorah', min: 14, max: 18, minPerCategory: 2 },
+      { deck: 'harvey', min: 20, max: 24, minPerCategory: 3 },
+      { deck: 'quiet-hours', min: 14, max: 18, minPerCategory: 2 },
+      { deck: 'wilder', min: 14, max: 18, minPerCategory: 2 },
+      { deck: 'grimm', min: 14, max: 18, minPerCategory: 2 },
     ] as const;
 
-    for (const target of wave2Targets) {
+    for (const target of integratedTargets) {
       const ties = getRelationshipsByFilter(target.deck);
       assert.ok(
         ties.length >= target.min && ties.length <= target.max,
@@ -222,6 +285,14 @@ const LA_TIGRA_COURT_IDS = [
         `Expected at least 1 Marked Hand for ${target.deck}`
       );
     }
+
+    // Ben-Day is a pure 78-card edition with no Jokers or deck-specific Joker interruptions
+    assert.equal(CARD_LORE['joker-ben-day-1'], undefined);
+    assert.equal(CARD_LORE['joker-ben-day-2'], undefined);
+    assert.equal(
+      JOKER_INTERRUPTIONS.filter((rule) => rule.deckType === 'ben-day').length,
+      0
+    );
   });
 });
 
@@ -300,16 +371,22 @@ describe('findActiveTablePairings', () => {
     assert.equal(withMeridianJester.jokerNotes.length, 1);
     assert.match(withMeridianJester.jokerNotes[0].title, /The Meridian Jester/);
 
-    const wave2JokerChecks = [
+    const integratedJokerChecks = [
       { deck: 'venetia', courtId: 'bauta-queen-cups', j1: /Unmasked Prompter/, j2: /Canal Courier/ },
       { deck: 'adirondack', courtId: 'adk-spades-k', j1: /Ratirón:taks/, j2: /Partridge of Ahkwesáhsne/ },
       { deck: 'thousand-islands', courtId: 'ti-spades-k', j1: /River Skiff/, j2: /Channel Light/ },
       { deck: 'cimarron', courtId: 'cim-diamonds-k', j1: /Hourglass Raven/, j2: /Mirage Boot/ },
       { deck: 'tarija', courtId: 'tar-copas-11', j1: /El Diablo Chapaco/, j2: /La Alpaca T’ika/ },
       { deck: 'la-tigra', courtId: 'ltg-spades-q', j1: /El Mono Araña/, j2: /El Colibrí Esmeralda/ },
+      { deck: 'mizan', courtId: 'miz-oros-12', j1: /Brass Astrolabe/, j2: /Alidade Arm/ },
+      { deck: 'masorah', courtId: 'mas-spades-k', j1: /Master Sofer/, j2: /Keeper of the Rimonim/ },
+      { deck: 'harvey', courtId: 'hrv-wands-q', j1: /Quilt Piecer/, j2: /Silk Dyer/ },
+      { deck: 'quiet-hours', courtId: 'qhr-spades-q', j1: /Lantern Keeper/, j2: /Night Vine/ },
+      { deck: 'wilder', courtId: 'wld-hearts-q', j1: /Fawn of Bramble/, j2: /Forest Piper/ },
+      { deck: 'grimm', courtId: 'grm-spades-q', j1: /Lantern Keeper/, j2: /Hollow Key/ },
     ] as const;
 
-    for (const check of wave2JokerChecks) {
+    for (const check of integratedJokerChecks) {
       const deckCards = createDeck(check.deck);
       const courtCard = deckCards.find((c) => c.id === check.courtId);
       assert.ok(courtCard, `Card ${check.courtId} missing from ${check.deck} deck`);
