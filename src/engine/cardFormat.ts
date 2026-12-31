@@ -31,6 +31,7 @@ export type TarotWaxMarkId =
   | 'bauta-mask'
   | 'benday-sunburst'
   | 'sweetgrass-braid'
+  | 'harvey-star'
   | 'rosette';
 
 export interface TarotSealToken {
@@ -100,6 +101,7 @@ export const TAROT_78_DECK_IDS = [
   'masorah',
   'ben-day',
   'sweetgrass',
+  'harvey',
 ] as const;
 
 const TAROT_78_DECK_SET = new Set<string>(TAROT_78_DECK_IDS);
@@ -118,6 +120,7 @@ export const TAROT_78_BACK_IDS = [
   'masorah',
   'ben-day',
   'sweetgrass',
+  'harvey',
 ] as const;
 
 const TAROT_78_BACK_SET = new Set<string>(TAROT_78_BACK_IDS);
@@ -190,6 +193,17 @@ export const TAROT_SEAL_TOKENS: Record<string, TarotSealToken> = {
     cardstockBg: '#F5EFE0',
     cardstockBorder: '#C4B998',
   },
+  harvey: {
+    markId: 'harvey-star',
+    sealColor: '#2E3446',
+    sealRimColor: '#1B1F2C',
+    sealCatchlight: '#747E96',
+    sealRecess: '#12151E',
+    sealMarkBody: '#242938',
+    sealHighlight: '#D8BA7C',
+    cardstockBg: '#F4ECDD',
+    cardstockBorder: '#C8B899',
+  },
   grimm: {
     markId: 'rosette',
     sealColor: '#3B2822',
@@ -240,6 +254,7 @@ export const BACK_IDS_WITH_INTEGRATED_CENTER_SEAL = new Set<string>([
   'edo',
   'providence',
   'sweetgrass',
+  'harvey',
 ]);
 
 export function isTarot78BackLayout(
@@ -303,6 +318,7 @@ export const TAROT_78_BACK_GROUND_COLORS: Record<string, string> = {
   masorah: '#F6E8C9', // David · Masorah Carpet & Seal
   'ben-day': '#EEDDBF', // Ben-Day Heroes & Halftone
   sweetgrass: '#F5DDBC', // Sweetgrass · Braid & Basket
+  harvey: '#E2CCAE', // Harvey · Quilt & Silk
 };
 
 export interface Tarot78BackAccentToken {
@@ -327,6 +343,7 @@ export const TAROT_78_BACK_ACCENTS: Record<string, Tarot78BackAccentToken> = {
   masorah: { stroke: '#9C7436', opacity: 0.45 },
   'ben-day': { stroke: '#9A7232', opacity: 0.44 },
   sweetgrass: { stroke: '#7A6334', opacity: 0.44 },
+  harvey: { stroke: '#9B7C3E', opacity: 0.44 },
 };
 
 export function getTarot78BackGroundColor(
@@ -375,6 +392,7 @@ export const TAROT_78_BACK_MATTE_BORDERS: Record<string, string> = {
   masorah: 'rgba(62, 34, 24, 0.44)',
   'ben-day': 'rgba(28, 36, 50, 0.44)',
   sweetgrass: 'rgba(66, 46, 26, 0.46)',
+  harvey: 'rgba(45, 44, 50, 0.48)',
 };
 
 export function getTarot78BackMatteBorderColor(
@@ -415,6 +433,7 @@ export const CARD_BACK_EDGE_GROUNDS: Record<string, string> = {
   wilder: '#F8F6EA',
   'ben-day': '#EEDDBE',
   sweetgrass: '#F5DDBC',
+  harvey: '#E2CCAE',
   'quiet-hours': '#F6EEDB',
   audubon: '#FAE4C1',
   amenhotep: '#DAC5A7',

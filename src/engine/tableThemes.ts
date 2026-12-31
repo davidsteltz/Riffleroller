@@ -261,6 +261,7 @@ export const DECK_DEFAULT_THEMES: Record<DeckType, TableThemeId> = {
   amenhotep: GLOBAL_DEFAULT_TABLE_THEME,
   urnes: GLOBAL_DEFAULT_TABLE_THEME,
   sweetgrass: GLOBAL_DEFAULT_TABLE_THEME,
+  harvey: GLOBAL_DEFAULT_TABLE_THEME,
   spanish: 'leather',
   tarot: 'midnight',
   thoth: 'smoked',

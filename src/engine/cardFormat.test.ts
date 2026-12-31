@@ -79,6 +79,7 @@ test('Tarot 78 seal tokens use blind-debossed wax palettes, bespoke maker marks,
   assert.equal(getTarotWaxMarkId('venetia'), 'bauta-mask');
   assert.equal(getTarotWaxMarkId('ben-day'), 'benday-sunburst');
   assert.equal(getTarotWaxMarkId('sweetgrass'), 'sweetgrass-braid');
+  assert.equal(getTarotWaxMarkId('harvey'), 'harvey-star');
 
   // Other / future Tarot decks fall back cleanly to the plain blind-debossed rosette ring
   assert.equal(getTarotWaxMarkId('grimm'), 'rosette');
@@ -93,7 +94,7 @@ test('Tarot 78 medallion backs render Layer 4 center monogram while integrated-c
 
   for (const backId of TAROT_78_BACK_IDS) {
     assert.equal(isTarot78BackLayout(backId, backId), true);
-    if (backId === 'ben-day' || backId === 'sweetgrass') {
+    if (backId === 'ben-day' || backId === 'sweetgrass' || backId === 'harvey') {
       assert.equal(shouldSuppressBackMonogram(backId, backId), true);
     } else {
       assert.equal(
@@ -133,6 +134,7 @@ test('Tarot 78 edge-matched paper ground tokens remove two-tone margin seam', ()
   assert.equal(getTarot78BackGroundColor('masorah', 'masorah'), '#F6E8C9');
   assert.equal(getTarot78BackGroundColor('ben-day', 'ben-day'), '#EEDDBF');
   assert.equal(getTarot78BackGroundColor('sweetgrass', 'sweetgrass'), '#F5DDBC');
+  assert.equal(getTarot78BackGroundColor('harvey', 'harvey'), '#E2CCAE');
 
   // Fallback to deck token cardstockBg when given an unmapped ID
   const fallback = getTarot78BackGroundColor('unmapped-custom-back', 'tarot');

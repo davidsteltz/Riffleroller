@@ -519,6 +519,13 @@ const ALL_BACK_SPECIMENS: Array<{
     subtitle: formatBackSpecimenSubtitle('sweetgrass', '180° symmetrical braided sweetgrass, Three Sisters, white trillium & birchbark basketry'),
     note: 'Balanced 180-degree rotationally symmetrical botanical and basketry plate on birchbark parchment framed by a woven geometric band and braided sweetgrass oval: Three Sisters corn tassels, climbing bean vines, and yellow squash blossoms paired with white trillium, wild strawberries, purple aster, goldenrod, fiddlehead ferns, and russet maple leaves around a crimson-and-cream quillwork basket rosette.',
   },
+  {
+    deckType: 'harvey',
+    backId: 'harvey',
+    title: 'Quilt & Silk',
+    subtitle: formatBackSpecimenSubtitle('harvey', '180° symmetrical hand-pieced silk starburst, stitched compass-prism hub & charcoal-slate linen'),
+    note: 'Balanced 180-degree rotationally symmetrical heirloom-textile plate celebrating queer craft lineage through hand-pieced patchwork quilting and naturally dyed woven silk on deep charcoal-slate and midnight-indigo slubbed linen, framed within warm unbleached cotton-rag margins and chevron quilt binding. Interlocking silk twill strips and mitered diamond ribbons radiate from a stitched ivory-and-gold compass-prism hub in a refined naturally dyed interpretation of Gilbert Baker’s 1978 eight-stripe spectrum—muted rose-pink, warm vermilion, burnt marigold, antique saffron, botanical sage-emerald, muted turquoise, deep indigo, and dusty plum-violet—finished with pale champagne-gold running stitches, antique brass star-intersection highlights, and quiet corner embroidery of botanical sprigs, diamond-knot eyelets, and quilted echo-lines.',
+  },
 ];
 
 const BACK_SPECIMENS = ALL_BACK_SPECIMENS.filter(
@@ -541,6 +548,7 @@ const IN_DEVELOPMENT_TEASER_BACK_ORDER: ReadonlyArray<CardBackId> = [
   'grimm',
   'masorah',
   'sweetgrass',
+  'harvey',
 ];
 
 const IN_DEVELOPMENT_TEASER_BACK_SPECIMENS = IN_DEVELOPMENT_TEASER_BACK_ORDER

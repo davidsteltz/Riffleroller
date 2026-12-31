@@ -297,6 +297,7 @@ const DECK_JOKER_NAMES: Record<DeckType, { grand: string; harlequin: string }> =
   amenhotep: { grand: 'The Scarab Carver', harlequin: 'Keeper of the Nilometer' },
   urnes: { grand: 'The Timber Wright', harlequin: 'The Iron Riveter' },
   sweetgrass: { grand: 'The Basket Maker', harlequin: 'The Three-Sisters Keeper' },
+  harvey: { grand: 'The Quilt Piecer', harlequin: 'The Silk Dyer' },
   euchre: { grand: 'The Borrowed Bell', harlequin: 'Beneath the Plumwood' },
   spanish: { grand: 'Seventh Gate', harlequin: 'Lantern in the Alley' },
   tarot: { grand: 'Unlisted Trump', harlequin: 'Fallen Stars' },
@@ -391,6 +392,10 @@ const DECK_JOKER_INTRUSIONS: Record<DeckType, { grand: string; harlequin: string
   sweetgrass: {
     grand: 'A coiled sweetgrass plait tightens beside an open ash-splint basket as warm dried clover scent lifts from the birchbark table.',
     harlequin: 'White trillium petals and climbing bean tendrils stir across woven quillwork bands as late sun warms the meadow border.',
+  },
+  harvey: {
+    grand: 'A bone needle draws champagne-gold thread cleanly through pressed silk seams, joining vermilion and indigo along the compass line.',
+    harlequin: 'Eight naturally dyed skeins dry above slubbed charcoal linen while tiny diamond-knot eyelets catch the quiet gallery light.',
   },
   euchre: {
     grand: 'The borrowed bell answers a stroke the mantel clock never struck.',
@@ -519,6 +524,7 @@ function pickBroadsideTitle(
     amenhotep: ['Lapis Scarabs in Flight', 'Blue Lotus on Limestone', 'Cloisonné at Noon'],
     urnes: ['Stags in the Knotwork', 'Ravens on Smoked Pine', 'Riveted Iron Corner'],
     sweetgrass: ['Braid & Birchbark', 'Three Sisters at Dusk', 'Trillium in the Clearing'],
+    harvey: ['Starburst on Charcoal Linen', 'Eight Skeins at Dusk', 'Running Stitch & Binding'],
     euchre: ['The Uncounted Trick', 'Plumwood After Twelve', 'A Second Glass'],
     spanish: ['Chalk on the Arch', 'Between Two Gates', 'Lantern Before Bell'],
     tarot: ['An Uncharted Latitude', 'Below the Astral Line', 'The Plate Turned Late'],

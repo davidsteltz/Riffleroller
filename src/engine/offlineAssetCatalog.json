@@ -3189,10 +3189,10 @@
     "shared": [],
     "tableLod": [
       {
-        "sourceFile": "Card_Back_33b3448b.png",
-        "publicPath": "assets/aistudio/Card_Back_33b3448b.png",
-        "lodFile": "mizan_card_back_33b3448b.webp",
-        "bytes": 45318
+        "sourceFile": "Card_Back_Depth_Final_9cab7306.png",
+        "publicPath": "assets/aistudio/Card_Back_Depth_Final_9cab7306.png",
+        "lodFile": "mizan_card_back_9cab7306.webp",
+        "bytes": 46806
       },
       {
         "sourceFile": "Ace_of_Coins_Concept_v2_91c3a1b4.jpg",
@@ -3293,9 +3293,9 @@
     ],
     "hero": [
       {
-        "sourceFile": "Card_Back_33b3448b.png",
-        "publicPath": "assets/aistudio/Card_Back_33b3448b.png",
-        "bytes": 3604895
+        "sourceFile": "Card_Back_Depth_Final_9cab7306.png",
+        "publicPath": "assets/aistudio/Card_Back_Depth_Final_9cab7306.png",
+        "bytes": 3778480
       },
       {
         "sourceFile": "Ace_of_Coins_Concept_v2_91c3a1b4.jpg",

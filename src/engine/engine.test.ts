@@ -430,6 +430,7 @@ test('tableThemes exposes 8 dark-to-light textured surfaces, light-surface flags
     amenhotep: 'emerald',
     urnes: 'emerald',
     sweetgrass: 'emerald',
+    harvey: 'emerald',
     spanish: 'leather',
     tarot: 'midnight',
     thoth: 'smoked',
@@ -1152,7 +1153,7 @@ test('Deck persona roster enforces canonical names, ASCII slugs, Hebrew & Arabic
   const { DECK_DEFINITIONS, getDeckBySlug, getDeckDefinition } = await import('./decks');
   const { CARD_BACK_LIST } = await import('./cardBacks');
 
-  assert.equal(DECK_DEFINITIONS.length, 26);
+  assert.equal(DECK_DEFINITIONS.length, 27);
 
   const expectedRoster: Record<string, { label: string; slug: string; originName: string; formatSubtitle: string; editionTier: string }> = {
     standard: { label: 'Lyon', slug: 'lyon', originName: 'French', formatSubtitle: 'Standard 52', editionTier: 'House Edition' },
@@ -1172,6 +1173,7 @@ test('Deck persona roster enforces canonical names, ASCII slugs, Hebrew & Arabic
     amenhotep: { label: 'Amenhotep', slug: 'amenhotep', originName: 'Amenhotep', formatSubtitle: 'Standard 52', editionTier: 'Signature Edition' },
     urnes: { label: 'Urnes', slug: 'urnes', originName: 'Urnes', formatSubtitle: 'Standard 52', editionTier: 'Signature Edition' },
     sweetgrass: { label: 'Sweetgrass', slug: 'sweetgrass', originName: 'Sweetgrass', formatSubtitle: 'Tarot 78', editionTier: 'Signature Edition' },
+    harvey: { label: 'Harvey', slug: 'harvey', originName: 'Harvey', formatSubtitle: 'Tarot 78', editionTier: 'Signature Edition' },
     tarija: { label: 'Chapaco', slug: 'chapaco', originName: 'Tarija', formatSubtitle: 'Baraja 48', editionTier: 'Signature Edition' },
     'la-tigra': { label: 'Catracho', slug: 'catracho', originName: 'La Tigra', formatSubtitle: 'Baraja 48', editionTier: 'Signature Edition' },
     mizan: { label: 'Mīzān', slug: 'mizan', originName: 'Abbasid Baghdad', formatSubtitle: 'Baraja 48', editionTier: 'Signature Edition' },
@@ -1183,7 +1185,7 @@ test('Deck persona roster enforces canonical names, ASCII slugs, Hebrew & Arabic
     thoth: { label: 'Ferriss', slug: 'ferriss', originName: 'Meridian', formatSubtitle: 'Tarot 78', editionTier: 'Signature Edition' },
   };
 
-  assert.equal(Object.keys(expectedRoster).length, 26);
+  assert.equal(Object.keys(expectedRoster).length, 27);
 
   const slugs = new Set<string>();
   for (const def of DECK_DEFINITIONS) {
@@ -1199,7 +1201,7 @@ test('Deck persona roster enforces canonical names, ASCII slugs, Hebrew & Arabic
     assert.equal(getDeckBySlug(def.slug)?.id, def.id);
     assert.equal(getDeckBySlug(def.id)?.id, def.id);
   }
-  assert.equal(slugs.size, 26);
+  assert.equal(slugs.size, 27);
 
   // Hebrew typography & discoverability guarantees for דוד (Masorah)
   const masorah = getDeckDefinition('masorah');
@@ -1243,7 +1245,7 @@ test('Tarot 78 decks share aligned world-and-tradition subtitles and grounded pr
   const { CARD_BACK_LIST } = await import('./cardBacks');
   const { DECK_LORE_META } = await import('../data/lore');
 
-  const tarotIds = ['tarot', 'thoth', 'venetia', 'grimm', 'masorah', 'ben-day', 'sweetgrass'] as const;
+  const tarotIds = ['tarot', 'thoth', 'venetia', 'grimm', 'masorah', 'ben-day', 'sweetgrass', 'harvey'] as const;
   const expectedPairs: Record<(typeof tarotIds)[number], { label: string; originName: string; slug: string }> = {
     tarot: { label: 'Virgil', originName: 'Arcadian', slug: 'virgil' },
     thoth: { label: 'Ferriss', originName: 'Meridian', slug: 'ferriss' },
@@ -1252,6 +1254,7 @@ test('Tarot 78 decks share aligned world-and-tradition subtitles and grounded pr
     masorah: { label: 'דוד', originName: 'Masorah', slug: 'david' },
     'ben-day': { label: 'Ben-Day', originName: 'Golden Age', slug: 'ben-day' },
     sweetgrass: { label: 'Sweetgrass', originName: 'Sweetgrass', slug: 'sweetgrass' },
+    harvey: { label: 'Harvey', originName: 'Harvey', slug: 'harvey' },
   };
 
   const forbidden = /\b(esoteric|occult|horoscope|fortune-telling|geometric lithograph|flawless)\b/i;
@@ -1428,6 +1431,53 @@ test('Sweetgrass joins the dev shelf cleanly as a Tarot 78 edition with Braid & 
 
   assert.ok(DECK_LORE_META.sweetgrass);
   assert.ok(getBackLore('sweetgrass').length > 0);
+});
+
+test('Harvey · Tarot 78 registers 78 placeholder cards, exposes Quilt & Silk back for parlor play, and stays in development', async () => {
+  const {
+    createDeck,
+    getDeckDefinition,
+    isInDevelopmentDeck,
+    PUBLIC_DECK_DEFINITIONS,
+  } = await import('./decks');
+  const {
+    CARD_BACKS,
+    DECK_DEFAULT_CARD_BACKS,
+    isValidCardBackId,
+    PREVIEW_EDITION_CARD_BACK_ORDER,
+    PUBLIC_CARD_BACK_LIST,
+    resolvePublicCardBackId,
+  } = await import('./cardBacks');
+  const { isTarot78Format } = await import('./cardFormat');
+  const { DECK_LORE_META, getBackLore } = await import('../data/lore');
+
+  const def = getDeckDefinition('harvey');
+  assert.equal(def.label, 'Harvey');
+  assert.equal(def.formatSubtitle, 'Tarot 78');
+  assert.equal(def.cardCount, 78);
+  assert.equal(def.editionTier, 'Signature Edition');
+  assert.equal(isInDevelopmentDeck('harvey'), true);
+  assert.equal(isTarot78Format('harvey'), true);
+  assert.equal(PUBLIC_DECK_DEFINITIONS.some((d) => d.id === 'harvey'), false);
+
+  const deck = createDeck('harvey');
+  assert.equal(deck.length, 78);
+  assert.equal(new Set(deck.map((c) => c.id)).size, 78);
+  assert.ok(deck.every((c) => c.deckType === 'harvey' && c.id.startsWith('hrv-')));
+  assert.equal(deck.filter((c) => c.isMajorArcana).length, 22);
+  assert.equal(deck.filter((c) => !c.isMajorArcana).length, 56);
+
+  assert.equal(DECK_DEFAULT_CARD_BACKS.harvey, 'harvey');
+  assert.equal(isValidCardBackId('harvey'), true);
+  assert.equal(CARD_BACKS.harvey.label, 'Quilt & Silk');
+  assert.equal(CARD_BACKS.harvey.shortName, 'Harvey');
+  assert.equal(PREVIEW_EDITION_CARD_BACK_ORDER.includes('harvey'), true);
+  assert.equal(PUBLIC_CARD_BACK_LIST.some((b) => b.id === 'harvey'), true);
+  assert.equal(resolvePublicCardBackId('harvey'), 'harvey');
+
+  assert.ok(DECK_LORE_META.harvey);
+  assert.equal(DECK_LORE_META.harvey.cycleTitle, 'Harvey · Quilt & Silk');
+  assert.ok(getBackLore('harvey').length > 0);
 });
 
 

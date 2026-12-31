@@ -465,6 +465,7 @@ export const CardBackArt: React.FC<CardBackProps> = ({
   const isAmenhotepBack = effectiveBackId === 'amenhotep';
   const isUrnesBack = effectiveBackId === 'urnes';
   const isSweetgrassBack = effectiveBackId === 'sweetgrass';
+  const isHarveyBack = effectiveBackId === 'harvey';
   const isTarot78Back = isTarot78BackLayout(effectiveBackId, deckType);
   const showCenterMonogram =
     !offlineBlocked && !imgError && !shouldSuppressBackMonogram(effectiveBackId, deckType);
@@ -569,7 +570,9 @@ export const CardBackArt: React.FC<CardBackProps> = ({
                   ? 'border-[#F2EBD9]/95'
                   : isSweetgrassBack
                     ? 'border-[#F5DDBC]/94'
-                    : 'border-[#EDE4CF]/88'
+                    : isHarveyBack
+                      ? 'border-[#E2CCAE]/94'
+                      : 'border-[#EDE4CF]/88'
           : isEdoBack
           ? 'border-[#1E1A15]/95'
           : isEncoreBack
@@ -2551,6 +2554,27 @@ const DECK_JOKER_PLATES: Record<DeckType, Record<'grand' | 'harlequin', JokerPla
       imgClass:
         'h-full w-full object-cover scale-[1.07] [clip-path:inset(1.8%_2%_1.8%_2%_round_3px)] select-none pointer-events-none',
       deckSubtitle: 'THE THREE-SISTERS KEEPER · PLACEHOLDER',
+    },
+  },
+  harvey: {
+    grand: {
+      src: jokerGrandArt,
+      ink: '#2D2C32',
+      borderColor: 'rgba(155,124,62,0.54)',
+      flourishStroke: '#2D2C32',
+      bgColor: '#F4ECDD',
+      imgClass: 'h-full w-full object-contain scale-[1.02] mix-blend-multiply select-none pointer-events-none',
+      deckSubtitle: 'THE QUILT PIECER · PLACEHOLDER',
+    },
+    harlequin: {
+      src: jokerHarlequinArt,
+      ink: '#242938',
+      borderColor: 'rgba(74,82,114,0.58)',
+      flourishStroke: '#D8BA7C',
+      bgColor: '#1E212B',
+      imgClass:
+        'h-full w-full object-cover scale-[1.07] [clip-path:inset(1.8%_2%_1.8%_2%_round_3px)] select-none pointer-events-none',
+      deckSubtitle: 'THE SILK DYER · PLACEHOLDER',
     },
   },
   euchre: {

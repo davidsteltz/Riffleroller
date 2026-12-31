@@ -102,6 +102,26 @@ const WaxMarkGeometry: React.FC<WaxMarkGeometryProps> = ({
         </g>
       );
 
+    case 'harvey-star':
+      // Eight-point quilted compass-prism star inside a fine stitched ring
+      return (
+        <g>
+          <circle
+            cx="12"
+            cy="12"
+            r="9.2"
+            fill="none"
+            stroke={color}
+            strokeWidth="1.0"
+            strokeDasharray="2.1 1.4"
+          />
+          <path
+            d="M 12 3.8 L 13.75 9.35 L 17.8 6.2 L 14.65 10.25 L 20.2 12 L 14.65 13.75 L 17.8 17.8 L 13.75 14.65 L 12 20.2 L 10.25 14.65 L 6.2 17.8 L 9.35 13.75 L 3.8 12 L 9.35 10.25 L 6.2 6.2 L 10.25 9.35 Z"
+            fill={color}
+          />
+        </g>
+      );
+
     case 'rosette':
     default:
       // Quiet blind-stamped rosette ring fallback (no letters or monograms)

@@ -33,7 +33,7 @@ export const MIZAN_FACE_PAPER_HEX = '#F2E5CE';
 export const MIZAN_LEATHER_HEX = '#4C3526';
 
 /** Single canonical URL for the strictly 180°-symmetrical Shamsa & Girih card back. */
-export const MIZAN_CARD_BACK_URL = '/assets/aistudio/Card_Back_33b3448b.png';
+export const MIZAN_CARD_BACK_URL = '/assets/aistudio/Card_Back_Depth_Final_9cab7306.png';
 
 /**
  * Abbasid suit equivalents mapped cleanly onto the canonical Baraja 48 suit keys:
