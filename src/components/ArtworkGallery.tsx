@@ -62,7 +62,7 @@ import {
 import { BidiName } from './BidiName';
 import { DeckFullLabel, DeckPersonaName } from './DeckTitle';
 import { BrassLozengeSeparator, useLineEndSeparatorVisibility } from './BrassLozengeSeparator';
-import { HESSE_OVERTURE_SPEC, HesseOverturePanel } from './HesseOvertureSpec';
+import { InDevMonographPanel, getInDevMonographSpec } from './InDevMonographSpec';
 import {
   ARCHIVE_EPIGRAPH,
   DECK_LORE_META,
@@ -290,7 +290,7 @@ const ALL_BACK_SPECIMENS: Array<{
     deckType: 'edo',
     backId: 'edo',
     title: 'Lacquer & Pearl',
-    subtitle: formatBackSpecimenSubtitle('edo', 'Mirror obsidian lacquer & inlaid abalone pearl'),
+    subtitle: formatBackSpecimenSubtitle('edo', 'Standard 52 (S52)'),
     note: 'Balanced 180-degree rotationally symmetrical raden shell inlay on deep mirror-black obsidian lacquer: iridescent opal-silver, seafoam-teal, pale rose-pink, celadon, and violet cut-shell cranes, weeping pines, bamboo, plum blossoms, curling wave foam, and openwork taiko-bashi bridge lacework framing a raised gleaming maki-e gold seal.',
   },
   {
@@ -304,14 +304,14 @@ const ALL_BACK_SPECIMENS: Array<{
     deckType: 'observatory-52',
     backId: 'observatory-52',
     title: 'Orbit & Breezeblock',
-    subtitle: formatBackSpecimenSubtitle('observatory-52', 'Acid-washed 1960s California lithograph & Ben-Day halftone'),
+    subtitle: formatBackSpecimenSubtitle('observatory-52', 'Standard 52 (S52)'),
     note: 'Balanced 180-degree rotationally symmetrical vintage offset lithograph and layered Ben-Day halftone newsprint back on sun-bleached dune sand cardstock: sunlit cast-concrete Palm Springs breeze-block tiles in avocado-olive and terracotta-coral, interlocking eccentric orbital ellipses, Googie desert radar pavilions, California fan palms, Mojave Joshua trees, red-rock mesas, fine sandstone-stippled dune contours, distant saucer and triangular sky anomalies, cantilevered parabolic arches framing halftone crescent-eclipse starbursts, and a malachite-and-brass transit dial around the deep chalk-cobalt R seal.',
   },
   {
     deckType: 'encore',
     backId: 'encore',
     title: 'Giwa & Norigae',
-    subtitle: formatBackSpecimenSubtitle('encore', '180° symmetrical dancheong giwa, white tiger, magpie & pearlescent lotus on obsidian'),
+    subtitle: formatBackSpecimenSubtitle('encore', 'Standard 52 (S52)'),
     note: 'Balanced 180-degree rotationally symmetrical nocturnal plate on deep midnight-plum obsidian stock: curved giwa roof tiles and dancheong lotus brackets cradling a guardian dokkaebi mask, fierce white tiger (baekho), flying Korean magpie (kkachi) amid plum blossoms, glowing crescent moons, braided magenta-and-cyan norigae silk knots and tassels, twin ceremonial daggers, and an iridescent soundwave horizon radiating through a central pearlescent lotus medallion.',
   },
 
@@ -350,7 +350,7 @@ const ALL_BACK_SPECIMENS: Array<{
     deckType: 'la-tigra',
     backId: 'la-tigra',
     title: 'Quetzal & Fern',
-    subtitle: formatBackSpecimenSubtitle('la-tigra', 'Botanical woodblock lithograph, jade seal & cerulean sky window'),
+    subtitle: formatBackSpecimenSubtitle('la-tigra', 'Baraja 48 · Standard Suits'),
     note: 'Balanced 180-degree rotationally symmetrical Honduran cloud-forest plate rendered as a vintage botanical woodblock and copperplate lithograph on warm ivory cotton-rag paper: carved weathered limestone and mossy jade step-fret scrollwork entwined with tree ferns, white and dusty-orchid bromeliads, drifting lithograph mist ribbons, scarlet macaw wing feathers, and iridescent emerald quetzal tail plumes curving around a hammered-bronze heirloom seal with leafy gold embroidery and a slender radial cerulean sky window peeking beyond the fog.',
   },
 
@@ -456,21 +456,21 @@ const ALL_BACK_SPECIMENS: Array<{
     deckType: 'grimm',
     backId: 'grimm',
     title: 'Raven & Briar',
-    subtitle: formatBackSpecimenSubtitle('grimm', '19th-century manuscript folklore woodcut, sculpted iron clasp & platinum-gold filigree'),
+    subtitle: formatBackSpecimenSubtitle('grimm', 'Tarot 78 (T78)'),
     note: 'Balanced 180-degree rotationally symmetrical 19th-century manuscript folklore plate rendered as crisp German woodcut and steel-plate bookplate engraving with sparing antique watercolor washes on solid matte warm-ivory parchment cardstock: interlocking blackthorn and briar-rose branches dotted with deep oxblood wild roses and curled olive oak leaves, soaring ravens, slender spruce spires, crescent moons, hanging tallow-amber lanterns, death’s-head moths, antique iron skeleton keys, a faint etched layer of folklore watermark marks across the woodcut sky hatching, a sculpted forged-iron Gothic escutcheon lockplate with hammered brass corner rivets and strapwork clasps over a wood-ringed midnight-pine core, and a shimmering surface veil of platinum and gold threaded filigree.',
   },
   {
     deckType: 'masorah',
     backId: 'masorah',
     title: 'Carpet & Seal',
-    subtitle: formatBackSpecimenSubtitle('masorah', 'Masoretic carpet-page craft, pomegranates & silver seal on klaf vellum'),
+    subtitle: formatBackSpecimenSubtitle('masorah', 'Tarot 78 (T78)'),
     note: 'Balanced 180-degree rotationally symmetrical illuminated manuscript carpet-page plate on warm klaf vellum ivory cardstock with halakhic safeguards (without sacred Divine Names or script characters): interlocking tekhelet lapis, pomegranate carmine, cedar-verdigris, and antique gold-leaf geometric star tessellation, four gilded split-pomegranate corner panels, abstract micrographic lacework borders, horseshoe arches with tagin-inspired finials, and a chased tarnished Torah silver bezel cradling a recessed lapis R seal.',
   },
   {
     deckType: 'wilder',
     backId: 'wilder',
     title: 'Fauna & Bramble',
-    subtitle: formatBackSpecimenSubtitle('wilder', '180° symmetrical woodland fauna & botanical engraving · Wild Motherhood'),
+    subtitle: formatBackSpecimenSubtitle('wilder', 'Standard 52 (S52)'),
     note: 'Balanced 180-degree rotationally symmetrical woodland engraving in forest green, warm cream, and antique bronze: a central sleeping fawn cradled in wild blackberry brambles, nesting songbirds, blooming briar roses, acorn branches, and delicate botanical scrollwork.',
   },
   {
@@ -484,7 +484,7 @@ const ALL_BACK_SPECIMENS: Array<{
     deckType: 'quiet-hours',
     backId: 'quiet-hours',
     title: 'Lumenfruit & Vine',
-    subtitle: formatBackSpecimenSubtitle('quiet-hours', '180° symmetrical midnight navy scrollwork & glowing amber lantern blossom'),
+    subtitle: formatBackSpecimenSubtitle('quiet-hours', 'Standard 52 (S52)'),
     note: 'Balanced 180-degree rotationally symmetrical nocturnal plate on warm ivory cardstock: deep navy ground woven with curling gilt vines, muted slate-blue blossoms, pinprick starlight, and a warm glowing amber lantern bud radiating softly at the heart.',
   },
   {
@@ -498,35 +498,35 @@ const ALL_BACK_SPECIMENS: Array<{
     deckType: 'audubon',
     backId: 'audubon',
     title: 'Swan & Magnolia',
-    subtitle: formatBackSpecimenSubtitle('audubon', '180° symmetrical naturalist copperplate & watercolor: trumpeter swans, magnolia blossoms & marshland fauna'),
+    subtitle: formatBackSpecimenSubtitle('audubon', 'Standard 52 (S52)'),
     note: 'Balanced 180-degree rotationally symmetrical naturalist plate etched and tinted on laid cream parchment with fine survey grid lines: twin trumpeter swans mirrored across quiet marsh water, cattails, ferns, golden grasses, sparrows perched on pine-cone boughs, fanned wild-turkey corner plumage, compass stars, and a luminous central white magnolia blossom.',
   },
   {
     deckType: 'amenhotep',
     backId: 'amenhotep',
     title: 'Scarab & Lotus',
-    subtitle: formatBackSpecimenSubtitle('amenhotep', '180° symmetrical Egyptian cloisonné & gilded relief: blue lotus, winged lapis scarabs & turquoise rosette'),
+    subtitle: formatBackSpecimenSubtitle('amenhotep', 'Standard 52 (S52)'),
     note: 'Balanced 180-degree rotationally symmetrical temple-inlay plate set on warm papyrus-tinted limestone: twin bound blue-lotus bouquets, carved papyrus reeds, sun-burst corners, winged lapis-lazuli scarabs, dark ebony diamond framing with turquoise and carnelian cloisonné borders, and a spoked turquoise rosette at center.',
   },
   {
     deckType: 'urnes',
     backId: 'urnes',
     title: 'Stag & Serpent',
-    subtitle: formatBackSpecimenSubtitle('urnes', '180° symmetrical Norse Urnes-style woodcarving & riveted iron: leaping bone stags, serpents & ravens'),
+    subtitle: formatBackSpecimenSubtitle('urnes', 'Standard 52 (S52)'),
     note: 'Balanced 180-degree rotationally symmetrical stave-church plate carved in pale ash bone and forged iron over smoked dark timber: leaping stags entwined with slender looping serpents, perched ravens, botanical vine curls, riveted iron strapwork corners, and a central interlaced bone-and-iron knotwork ring.',
   },
   {
     deckType: 'sweetgrass',
     backId: 'sweetgrass',
     title: 'Braid & Basket',
-    subtitle: formatBackSpecimenSubtitle('sweetgrass', '180° symmetrical braided sweetgrass, Three Sisters, white trillium & birchbark basketry'),
+    subtitle: formatBackSpecimenSubtitle('sweetgrass', 'Tarot 78 (T78)'),
     note: 'Balanced 180-degree rotationally symmetrical botanical and basketry plate on birchbark parchment framed by a woven geometric band and braided sweetgrass oval: Three Sisters corn tassels, climbing bean vines, and yellow squash blossoms paired with white trillium, wild strawberries, purple aster, goldenrod, fiddlehead ferns, and russet maple leaves around a crimson-and-cream quillwork basket rosette.',
   },
   {
     deckType: 'harvey',
     backId: 'harvey',
     title: 'Quilt & Silk',
-    subtitle: formatBackSpecimenSubtitle('harvey', '180° symmetrical hand-pieced silk starburst, stitched compass-prism hub & charcoal-slate linen'),
+    subtitle: formatBackSpecimenSubtitle('harvey', 'Tarot 78 (T78)'),
     note: 'Balanced 180-degree rotationally symmetrical heirloom-textile plate celebrating queer craft lineage through hand-pieced patchwork quilting and naturally dyed woven silk on deep charcoal-slate and midnight-indigo slubbed linen, framed within warm unbleached cotton-rag margins and chevron quilt binding. Interlocking silk twill strips and mitered diamond ribbons radiate from a stitched ivory-and-gold compass-prism hub in a refined naturally dyed interpretation of Gilbert Baker’s 1978 eight-stripe spectrum—muted rose-pink, warm vermilion, burnt marigold, antique saffron, botanical sage-emerald, muted turquoise, deep indigo, and dusty plum-violet—finished with pale champagne-gold running stitches, antique brass star-intersection highlights, and quiet corner embroidery of botanical sprigs, diamond-knot eyelets, and quilted echo-lines.',
   },
   {
@@ -1323,14 +1323,22 @@ const GalleryCardTile: React.FC<GalleryCardTileProps> = ({
             {subtitle}
           </span>
         )}
-        {item.kind === 'back' && isStageIDeck(item.deckType) && (
-          <span
-            data-testid={`stage-i-badge-${item.deckType}`}
-            className="mt-2 inline-flex items-center gap-1 rounded border border-[#B6985C]/45 bg-[#B6985C]/12 px-2 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.1em] text-[#E6CE9A]"
-          >
-            {HESSE_OVERTURE_SPEC.shortBadge}
-          </span>
-        )}
+        {item.kind === 'back' && isInDevelopmentDeck(item.deckType) && (() => {
+          const spec = getInDevMonographSpec(item.deckType);
+          if (!spec) return null;
+          return (
+            <span
+              data-testid={
+                isStageIDeck(item.deckType)
+                  ? `stage-i-badge-${item.deckType}`
+                  : `stage-ii-badge-${item.deckType}`
+              }
+              className="mt-2 inline-flex items-center whitespace-nowrap rounded border border-[#B6985C]/45 bg-[#B6985C]/12 px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.08em] text-[#E6CE9A]"
+            >
+              {spec.shortBadge}
+            </span>
+          );
+        })()}
         {(onInspectDeckInGallery || onPlayDeck) && inspectableDeckType && (
           <div className="mt-2 flex flex-wrap items-center justify-center gap-1.5">
             {onInspectDeckInGallery && (
@@ -6898,14 +6906,17 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
               </p>
 
               {(() => {
-                const isHesseOverture =
-                  activeItem.kind === 'back' && activeItem.deckType === 'hesse';
+                const inDevSpec =
+                  activeItem.kind === 'back'
+                    ? getInDevMonographSpec(activeItem.deckType)
+                    : null;
+                const isInDevMonograph = Boolean(inDevSpec);
                 return (
                   <>
                     {activeItem.lore && (
                       <blockquote
                         className={`${
-                          isHesseOverture
+                          isInDevMonograph
                             ? 'mt-3.5 py-2.5 text-[15px] leading-snug'
                             : 'mt-5 py-3.5 text-[16px] sm:text-[17px] leading-relaxed'
                         } border-t border-b border-[#C89B54]/24 font-display italic text-[#F2E5C6]`}
@@ -6914,7 +6925,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                       </blockquote>
                     )}
 
-                    {!isHesseOverture && (
+                    {!isInDevMonograph && (
                       <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-3 text-xs">
                         <div>
                           <dt className="font-mono uppercase tracking-[0.12em] text-[#9F9584]">
@@ -6955,7 +6966,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                       </dl>
                     )}
 
-                    {isHesseOverture && <HesseOverturePanel />}
+                    {inDevSpec && <InDevMonographPanel deckType={inDevSpec.deckType} />}
                   </>
                 );
               })()}
@@ -7070,13 +7081,13 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                 </div>
               )}
 
-              {activeItem.note && !(activeItem.kind === 'back' && activeItem.deckType === 'hesse') && (
+              {activeItem.note && !(activeItem.kind === 'back' && Boolean(getInDevMonographSpec(activeItem.deckType))) && (
                 <p className="mt-5 border-t border-[#FAF5E8]/12 pt-4 text-xs sm:text-[13px] leading-relaxed text-[#C9C0B0]">
                   {activeItem.note}
                 </p>
               )}
 
-              <div className={`${activeItem.kind === 'back' && activeItem.deckType === 'hesse' ? 'mt-4 pt-1' : 'mt-6 pt-2'} flex items-center justify-between gap-3`}>
+              <div className={`${activeItem.kind === 'back' && Boolean(getInDevMonographSpec(activeItem.deckType)) ? 'mt-4 pt-1' : 'mt-6 pt-2'} flex items-center justify-between gap-3`}>
                 <div className="flex items-center gap-2">
                   <button
                     type="button"

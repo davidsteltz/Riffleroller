@@ -39,6 +39,8 @@ import thumbVenetia from '../assets/images/thumbs/thumb_venetia.webp';
 import thumbObservatory52 from '../assets/images/thumbs/thumb_observatory-52.webp';
 import thumbGrimm from '../assets/images/thumbs/thumb_grimm.webp';
 import thumbWonderland from '../assets/images/thumbs/thumb_wonderland.webp';
+import hesseCardBack from '../assets/images/hesse_card_back_final.png';
+import thumbHesse from '../assets/images/thumbs/hesse_card_back_final.webp';
 
 export const CARD_BACK_FILIGREE = cardBackFiligree;
 export const ADIRONDACK_CARD_BACK = adirondackCardBack;
@@ -63,7 +65,7 @@ export const URNES_CARD_BACK = '/assets/aistudio/Card_Back_ed555527.png';
 export const MIZAN_CARD_BACK = '/assets/aistudio/Card_Back_Depth_Final_9cab7306.png';
 export const SWEETGRASS_CARD_BACK = '/assets/aistudio/Card_Back_BASE_LOCKED_c3778d17.png';
 export const HARVEY_CARD_BACK = '/assets/aistudio/Quilt_Silk_Card_Back_T78_Final_87a0d255.png';
-export const HESSE_CARD_BACK = '/assets/aistudio/Card_Back_Final_8022a550.png';
+export const HESSE_CARD_BACK = hesseCardBack;
 export const SPANISH_CARD_BACK = spanishCardBack;
 export const PASTORAL_CARD_BACK = pastoralCardBack;
 export const ASTRAL_CARD_BACK = astralCardBack;
@@ -483,7 +485,7 @@ const CARD_BACK_THUMB_SRC: Partial<Record<CardBackId, string>> = {
   mizan: MIZAN_CARD_BACK,
   sweetgrass: SWEETGRASS_CARD_BACK,
   harvey: HARVEY_CARD_BACK,
-  hesse: HESSE_CARD_BACK,
+  hesse: thumbHesse,
 };
 
 export function getCardBackAssetSrc(backId: CardBackId): string {

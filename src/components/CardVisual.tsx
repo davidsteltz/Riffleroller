@@ -647,7 +647,6 @@ export const CardBackArt: React.FC<CardBackProps> = ({
                 <CardPlateImage
                   src={meta.src}
                   alt={alt}
-                  forceFullRes={effectiveBackId === 'hesse'}
                   aria-hidden={alt ? undefined : true}
                   loading={imageHints.loading}
                   decoding={imageHints.decoding}
@@ -694,7 +693,6 @@ export const CardBackArt: React.FC<CardBackProps> = ({
             <CardPlateImage
               src={meta.src}
               alt={alt}
-              forceFullRes={effectiveBackId === 'hesse'}
               aria-hidden={alt ? undefined : true}
               loading={imageHints.loading}
               decoding={imageHints.decoding}
