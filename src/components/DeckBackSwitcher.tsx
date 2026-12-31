@@ -11,6 +11,7 @@ import {
 import {
   getDeckDefinition,
   isInDevelopmentDeck,
+  isStageIDeck,
   type DeckType,
 } from '../engine/decks';
 import {
@@ -540,7 +541,7 @@ export const DeckBackSwitcherDrawer: React.FC<DeckBackSwitcherDrawerProps> = ({
                                   </span>
                                 ) : opt.inDevelopment ? (
                                   <span className="shrink-0 rounded border border-[#FAF7F0]/14 bg-black/35 px-1.5 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.08em] text-[#A8A194]">
-                                    In Dev
+                                    {isStageIDeck(opt.deck.id) ? 'Stage I' : 'In Dev'}
                                   </span>
                                 ) : null}
                               </button>

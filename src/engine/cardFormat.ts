@@ -33,6 +33,7 @@ export type TarotWaxMarkId =
   | 'sweetgrass-braid'
   | 'harvey-star'
   | 'masorah-star'
+  | 'hesse-compass'
   | 'rosette';
 
 export interface TarotSealToken {
@@ -103,6 +104,7 @@ export const TAROT_78_DECK_IDS = [
   'ben-day',
   'sweetgrass',
   'harvey',
+  'hesse',
 ] as const;
 
 const TAROT_78_DECK_SET = new Set<string>(TAROT_78_DECK_IDS);
@@ -122,6 +124,7 @@ export const TAROT_78_BACK_IDS = [
   'ben-day',
   'sweetgrass',
   'harvey',
+  'hesse',
 ] as const;
 
 const TAROT_78_BACK_SET = new Set<string>(TAROT_78_BACK_IDS);
@@ -227,6 +230,17 @@ export const TAROT_SEAL_TOKENS: Record<string, TarotSealToken> = {
     cardstockBg: '#F4ECE0',
     cardstockBorder: '#C8B492',
   },
+  hesse: {
+    markId: 'hesse-compass',
+    sealColor: '#24221F',
+    sealRimColor: '#161513',
+    sealCatchlight: '#DCD5C7',
+    sealRecess: '#12110F',
+    sealMarkBody: '#1D1B18',
+    sealHighlight: '#B6985C',
+    cardstockBg: '#F4F0E6',
+    cardstockBorder: '#DCD5C7',
+  },
 };
 
 export function isTarot78Format(deckType: DeckType | string | null | undefined): boolean {
@@ -256,6 +270,7 @@ export const BACK_IDS_WITH_INTEGRATED_CENTER_SEAL = new Set<string>([
   'providence',
   'sweetgrass',
   'harvey',
+  'hesse',
 ]);
 
 export function isTarot78BackLayout(
@@ -320,6 +335,7 @@ export const TAROT_78_BACK_GROUND_COLORS: Record<string, string> = {
   'ben-day': '#EEDDBF', // Ben-Day Heroes & Halftone
   sweetgrass: '#F5DDBC', // Sweetgrass · Braid & Basket
   harvey: '#E2CCAE', // Harvey · Quilt & Silk
+  hesse: '#F4F0E6', // Hesse · Cotton & Line
 };
 
 export interface Tarot78BackAccentToken {
@@ -345,6 +361,7 @@ export const TAROT_78_BACK_ACCENTS: Record<string, Tarot78BackAccentToken> = {
   'ben-day': { stroke: '#9A7232', opacity: 0.44 },
   sweetgrass: { stroke: '#7A6334', opacity: 0.44 },
   harvey: { stroke: '#9B7C3E', opacity: 0.44 },
+  hesse: { stroke: '#B6985C', opacity: 0.44 },
 };
 
 export function getTarot78BackGroundColor(
@@ -394,6 +411,7 @@ export const TAROT_78_BACK_MATTE_BORDERS: Record<string, string> = {
   'ben-day': 'rgba(28, 36, 50, 0.44)',
   sweetgrass: 'rgba(66, 46, 26, 0.46)',
   harvey: 'rgba(45, 44, 50, 0.48)',
+  hesse: 'rgba(36, 34, 31, 0.36)',
 };
 
 export function getTarot78BackMatteBorderColor(
@@ -435,6 +453,7 @@ export const CARD_BACK_EDGE_GROUNDS: Record<string, string> = {
   'ben-day': '#EEDDBE',
   sweetgrass: '#F5DDBC',
   harvey: '#E2CCAE',
+  hesse: '#F4F0E6',
   'quiet-hours': '#F6EEDB',
   audubon: '#FAE4C1',
   amenhotep: '#DAC5A7',

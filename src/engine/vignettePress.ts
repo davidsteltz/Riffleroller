@@ -298,6 +298,7 @@ const DECK_JOKER_NAMES: Record<DeckType, { grand: string; harlequin: string }> =
   urnes: { grand: 'The Timber Wright', harlequin: 'The Iron Riveter' },
   sweetgrass: { grand: 'The Basket Maker', harlequin: 'The Three-Sisters Keeper' },
   harvey: { grand: 'The Quilt Piecer', harlequin: 'The Silk Dyer' },
+  hesse: { grand: 'The Blind Debosser', harlequin: 'The Rag Rule' },
   euchre: { grand: 'The Borrowed Bell', harlequin: 'Beneath the Plumwood' },
   spanish: { grand: 'Seventh Gate', harlequin: 'Lantern in the Alley' },
   tarot: { grand: 'Unlisted Trump', harlequin: 'Fallen Stars' },
@@ -396,6 +397,10 @@ const DECK_JOKER_INTRUSIONS: Record<DeckType, { grand: string; harlequin: string
   harvey: {
     grand: 'A bone needle draws champagne-gold thread cleanly through pressed silk seams, joining vermilion and indigo along the compass line.',
     harlequin: 'Eight naturally dyed skeins dry above slubbed charcoal linen while tiny diamond-knot eyelets catch the quiet gallery light.',
+  },
+  hesse: {
+    grand: 'A brass rule drops along wet bone cotton rag, pressing concentric circles without a whisper of ink.',
+    harlequin: 'Champagne-brass hairlines measure four corner crosses while the compass core stays strictly silent.',
   },
   euchre: {
     grand: 'The borrowed bell answers a stroke the mantel clock never struck.',
@@ -525,6 +530,7 @@ function pickBroadsideTitle(
     urnes: ['Stags in the Knotwork', 'Ravens on Smoked Pine', 'Riveted Iron Corner'],
     sweetgrass: ['Braid & Birchbark', 'Three Sisters at Dusk', 'Trillium in the Clearing'],
     harvey: ['Starburst on Charcoal Linen', 'Eight Skeins at Dusk', 'Running Stitch & Binding'],
+    hesse: ['Blind Deboss on Cotton Rag', 'Diamond Cross & Hairline', 'Compass Core in Quiet Light'],
     euchre: ['The Uncounted Trick', 'Plumwood After Twelve', 'A Second Glass'],
     spanish: ['Chalk on the Arch', 'Between Two Gates', 'Lantern Before Bell'],
     tarot: ['An Uncharted Latitude', 'Below the Astral Line', 'The Plate Turned Late'],

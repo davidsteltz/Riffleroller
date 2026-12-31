@@ -43,7 +43,8 @@ export type CardBackId =
   | 'alchemical'
   | 'ziggurat'
   | 'sweetgrass'
-  | 'harvey';
+  | 'harvey'
+  | 'hesse';
 
 export type CardBackTier = 'House Edition' | 'Signature Edition' | 'Alternate Plate';
 
@@ -459,6 +460,16 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
     subtitle: '180° symmetrical hand-pieced silk starburst in naturally dyed eight-stripe spectrum, stitched ivory-and-gold compass-prism hub, corner sprigs & chevron binding on charcoal-slate linen',
     swatchHex: '#2D2C32',
   },
+  hesse: {
+    id: 'hesse',
+    label: 'Cotton & Line',
+    shortName: 'Hesse',
+    deckOrigin: 'hesse',
+    originLabel: buildOriginLabel('hesse', 'Signature Edition'),
+    tier: 'Signature Edition',
+    subtitle: 'Strict 180° blind-deboss compass geometry, champagne-brass hairlines & diamond corner crosses on warm bone cotton rag',
+    swatchHex: '#F4F0E6',
+  },
 };
 
 export const CARD_BACK_LIST: CardBackConfig[] = [
@@ -507,6 +518,7 @@ export const CARD_BACK_LIST: CardBackConfig[] = [
   CARD_BACKS['ben-day'],
   CARD_BACKS.sweetgrass,
   CARD_BACKS.harvey,
+  CARD_BACKS.hesse,
 ];
 
 export const PREVIEW_EDITION_CARD_BACK_ORDER: ReadonlyArray<CardBackId> = [
@@ -526,6 +538,7 @@ export const PREVIEW_EDITION_CARD_BACK_ORDER: ReadonlyArray<CardBackId> = [
   'masorah',
   'sweetgrass',
   'harvey',
+  'hesse',
 ];
 
 export function isPreviewEditionCardBack(cardBack: CardBackId): boolean {
@@ -569,6 +582,7 @@ export const DECK_DEFAULT_CARD_BACKS: Record<DeckType, CardBackId> = {
   urnes: 'urnes',
   sweetgrass: 'sweetgrass',
   harvey: 'harvey',
+  hesse: 'hesse',
   spanish: 'spanish',
   tarot: 'tarot',
   thoth: 'thoth',

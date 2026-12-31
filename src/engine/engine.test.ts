@@ -431,6 +431,7 @@ test('tableThemes exposes 8 dark-to-light textured surfaces, light-surface flags
     urnes: 'emerald',
     sweetgrass: 'emerald',
     harvey: 'emerald',
+    hesse: 'emerald',
     spanish: 'leather',
     tarot: 'midnight',
     thoth: 'smoked',
@@ -1156,7 +1157,7 @@ test('Deck persona roster enforces canonical names, ASCII slugs, Hebrew & Arabic
   const { DECK_DEFINITIONS, getDeckBySlug, getDeckDefinition } = await import('./decks');
   const { CARD_BACK_LIST } = await import('./cardBacks');
 
-  assert.equal(DECK_DEFINITIONS.length, 27);
+  assert.equal(DECK_DEFINITIONS.length, 28);
 
   const expectedRoster: Record<string, { label: string; slug: string; originName: string; formatSubtitle: string; editionTier: string }> = {
     standard: { label: 'Lyon', slug: 'lyon', originName: 'French', formatSubtitle: 'Standard 52', editionTier: 'House Edition' },
@@ -1177,6 +1178,7 @@ test('Deck persona roster enforces canonical names, ASCII slugs, Hebrew & Arabic
     urnes: { label: 'Urnes', slug: 'urnes', originName: 'Urnes', formatSubtitle: 'Standard 52', editionTier: 'Signature Edition' },
     sweetgrass: { label: 'Sweetgrass', slug: 'sweetgrass', originName: 'Sweetgrass', formatSubtitle: 'Tarot 78', editionTier: 'Signature Edition' },
     harvey: { label: 'Harvey', slug: 'harvey', originName: 'Harvey', formatSubtitle: 'Tarot 78', editionTier: 'Signature Edition' },
+    hesse: { label: 'Hesse', slug: 'hesse', originName: 'Cotton & Line', formatSubtitle: 'Tarot 78', editionTier: 'Signature Edition' },
     tarija: { label: 'Chapaco', slug: 'chapaco', originName: 'Tarija', formatSubtitle: 'Baraja 48', editionTier: 'Signature Edition' },
     'la-tigra': { label: 'Catracho', slug: 'catracho', originName: 'La Tigra', formatSubtitle: 'Baraja 48', editionTier: 'Signature Edition' },
     mizan: { label: 'Mīzān', slug: 'mizan', originName: 'Abbasid Baghdad', formatSubtitle: 'Baraja 48', editionTier: 'Signature Edition' },
@@ -1188,7 +1190,7 @@ test('Deck persona roster enforces canonical names, ASCII slugs, Hebrew & Arabic
     thoth: { label: 'Ferriss', slug: 'ferriss', originName: 'Meridian', formatSubtitle: 'Tarot 78', editionTier: 'Signature Edition' },
   };
 
-  assert.equal(Object.keys(expectedRoster).length, 27);
+  assert.equal(Object.keys(expectedRoster).length, 28);
 
   const slugs = new Set<string>();
   for (const def of DECK_DEFINITIONS) {
@@ -1204,7 +1206,7 @@ test('Deck persona roster enforces canonical names, ASCII slugs, Hebrew & Arabic
     assert.equal(getDeckBySlug(def.slug)?.id, def.id);
     assert.equal(getDeckBySlug(def.id)?.id, def.id);
   }
-  assert.equal(slugs.size, 27);
+  assert.equal(slugs.size, 28);
 
   // Hebrew typography & discoverability guarantees for דוד (Masorah)
   const masorah = getDeckDefinition('masorah');
@@ -1248,7 +1250,7 @@ test('Tarot 78 decks share aligned world-and-tradition subtitles and grounded pr
   const { CARD_BACK_LIST } = await import('./cardBacks');
   const { DECK_LORE_META } = await import('../data/lore');
 
-  const tarotIds = ['tarot', 'thoth', 'venetia', 'grimm', 'masorah', 'ben-day', 'sweetgrass', 'harvey'] as const;
+  const tarotIds = ['tarot', 'thoth', 'venetia', 'grimm', 'masorah', 'ben-day', 'sweetgrass', 'harvey', 'hesse'] as const;
   const expectedPairs: Record<(typeof tarotIds)[number], { label: string; originName: string; slug: string }> = {
     tarot: { label: 'Virgil', originName: 'Arcadian', slug: 'virgil' },
     thoth: { label: 'Ferriss', originName: 'Meridian', slug: 'ferriss' },
@@ -1258,6 +1260,7 @@ test('Tarot 78 decks share aligned world-and-tradition subtitles and grounded pr
     'ben-day': { label: 'Ben-Day', originName: 'Golden Age', slug: 'ben-day' },
     sweetgrass: { label: 'Sweetgrass', originName: 'Sweetgrass', slug: 'sweetgrass' },
     harvey: { label: 'Harvey', originName: 'Harvey', slug: 'harvey' },
+    hesse: { label: 'Hesse', originName: 'Cotton & Line', slug: 'hesse' },
   };
 
   const forbidden = /\b(esoteric|occult|horoscope|fortune-telling|geometric lithograph|flawless)\b/i;
@@ -1390,7 +1393,7 @@ test('Card back renames and Mīzān (ميزان) Baraja 48 dev-shelf registratio
   assert.equal(PREVIEW_EDITION_CARD_BACK_ORDER.includes('mizan'), false);
   assert.equal(PUBLIC_CARD_BACK_LIST.some((b) => b.id === 'mizan'), true);
 
-  assert.equal(DECK_LORE_META.mizan.cycleTitle, 'The architecture of wisdom.');
+  assert.equal(DECK_LORE_META.mizan.cycleTitle, 'The Architecture of Wisdom');
   assert.match(getBackLore('mizan'), /where chance meets measure/i);
   assert.ok(getCardLore('miz-espadas-1')?.lore.includes('Where chance meets measure'));
 });
@@ -1482,6 +1485,70 @@ test('Harvey · Tarot 78 registers 78 placeholder cards, exposes Quilt & Silk ba
   assert.equal(DECK_LORE_META.harvey.cycleTitle, 'Harvey · Quilt & Silk');
   assert.ok(getBackLore('harvey').length > 0);
 });
+
+test('Hesse — Cotton & Line · Stage I (Overture Locked) registers Tarot 78 placeholder cards, card back, and keeps faces/ties unbuilt', async () => {
+  const {
+    createDeck,
+    getDeckDefinition,
+    isInDevelopmentDeck,
+    isStageIDeck,
+    PUBLIC_DECK_DEFINITIONS,
+  } = await import('./decks');
+  const {
+    CARD_BACKS,
+    DECK_DEFAULT_CARD_BACKS,
+    isValidCardBackId,
+    PREVIEW_EDITION_CARD_BACK_ORDER,
+    PUBLIC_CARD_BACK_LIST,
+    resolvePublicCardBackId,
+  } = await import('./cardBacks');
+  const { isTarot78Format } = await import('./cardFormat');
+  const { CARD_LORE, DECK_LORE_META, getBackLore } = await import('../data/lore');
+  const { CARD_RELATIONSHIPS } = await import('../data/relationships');
+
+  const def = getDeckDefinition('hesse');
+  assert.equal(def.label, 'Hesse');
+  assert.equal(def.slug, 'hesse');
+  assert.equal(def.originName, 'Cotton & Line');
+  assert.equal(def.formatSubtitle, 'Tarot 78');
+  assert.equal(def.cardCount, 78);
+  assert.equal(def.editionTier, 'Signature Edition');
+  assert.equal(isInDevelopmentDeck('hesse'), true);
+  assert.equal(isStageIDeck('hesse'), true);
+  assert.equal(isTarot78Format('hesse'), true);
+  assert.equal(PUBLIC_DECK_DEFINITIONS.some((d) => d.id === 'hesse'), false);
+
+  const deck = createDeck('hesse');
+  assert.equal(deck.length, 78);
+  assert.equal(new Set(deck.map((c) => c.id)).size, 78);
+  assert.ok(deck.every((c) => c.deckType === 'hesse' && c.id.startsWith('hes-')));
+  assert.equal(deck.filter((c) => c.isMajorArcana).length, 22);
+  assert.equal(deck.filter((c) => !c.isMajorArcana).length, 56);
+
+  assert.equal(DECK_DEFAULT_CARD_BACKS.hesse, 'hesse');
+  assert.equal(isValidCardBackId('hesse'), true);
+  assert.equal(CARD_BACKS.hesse.label, 'Cotton & Line');
+  assert.equal(CARD_BACKS.hesse.shortName, 'Hesse');
+  assert.equal(CARD_BACKS.hesse.swatchHex, '#F4F0E6');
+  assert.equal(PREVIEW_EDITION_CARD_BACK_ORDER.includes('hesse'), true);
+  assert.equal(PUBLIC_CARD_BACK_LIST.some((b) => b.id === 'hesse'), true);
+  assert.equal(resolvePublicCardBackId('hesse'), 'hesse');
+
+  assert.ok(DECK_LORE_META.hesse);
+  assert.equal(DECK_LORE_META.hesse.cycleTitle, 'Hesse · Cotton & Line');
+  assert.ok(getBackLore('hesse').length > 0);
+  assert.equal(
+    Object.keys(CARD_LORE).some((k) => k.startsWith('hes-')),
+    false,
+    'Stage I Hesse deck must not contain fabricated CARD_LORE entries'
+  );
+  assert.equal(
+    CARD_RELATIONSHIPS.some((r) => r.deckType === 'hesse'),
+    false,
+    'Stage I Hesse deck must not contain fabricated CARD_RELATIONSHIPS entries'
+  );
+});
+
 
 
 

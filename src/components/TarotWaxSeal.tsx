@@ -152,6 +152,39 @@ const WaxMarkGeometry: React.FC<WaxMarkGeometryProps> = ({
         </g>
       );
 
+    case 'hesse-compass':
+      // Concentric double ring, crosshair diamond, and centered compass dot matching Hesse — Cotton & Line
+      return (
+        <g>
+          <circle
+            cx="12"
+            cy="12"
+            r="9.2"
+            fill="none"
+            stroke={color}
+            strokeWidth="1.05"
+          />
+          <circle
+            cx="12"
+            cy="12"
+            r="6.2"
+            fill="none"
+            stroke={color}
+            strokeWidth="0.9"
+          />
+          <polygon
+            points="12,5.8 18.2,12 12,18.2 5.8,12"
+            fill="none"
+            stroke={color}
+            strokeWidth="1.15"
+            strokeLinejoin="miter"
+          />
+          <line x1="12" y1="2.8" x2="12" y2="21.2" stroke={color} strokeWidth="0.85" />
+          <line x1="2.8" y1="12" x2="21.2" y2="12" stroke={color} strokeWidth="0.85" />
+          <circle cx="12" cy="12" r="1.45" fill={color} />
+        </g>
+      );
+
     case 'rosette':
     default:
       // Quiet blind-stamped rosette ring fallback (no letters or monograms)

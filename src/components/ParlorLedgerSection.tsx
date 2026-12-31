@@ -4,6 +4,7 @@ import {
   DECK_DEFINITIONS,
   createDeck,
   getDeckDefinition,
+  isStageIDeck,
   type DeckType,
   type PlayingCard,
 } from '../engine/decks';
@@ -40,12 +41,18 @@ export interface FormatGroupOption {
   decks: Array<{ id: DeckType; label: string; subtitle: string; count: number }>;
 }
 
-const FORMAT_SECTIONS: FormatGroupOption[] = [
+const LEDGER_DECK_DEFINITIONS = DECK_DEFINITIONS.filter((d) => !isStageIDeck(d.id));
+const LEDGER_EUCHRE_DECKS = LEDGER_DECK_DEFINITIONS.filter((d) => d.cardCount === 24);
+const LEDGER_BARAJA_DECKS = LEDGER_DECK_DEFINITIONS.filter((d) => d.cardCount === 48);
+const LEDGER_STANDARD_DECKS = LEDGER_DECK_DEFINITIONS.filter((d) => d.cardCount === 52);
+const LEDGER_TAROT_DECKS = LEDGER_DECK_DEFINITIONS.filter((d) => d.cardCount === 78);
+
+const FORMAT_SECTIONS: ReadonlyArray<FormatGroupOption> = [
   {
     format: 'all',
     title: 'All Editions',
     countLabel: `${TOTAL_LEDGER_TIES} ties`,
-    decks: DECK_DEFINITIONS.map((d) => ({
+    decks: LEDGER_DECK_DEFINITIONS.map((d) => ({
       id: d.id,
       label: d.label,
       subtitle: d.contextSubtitle,
@@ -55,8 +62,8 @@ const FORMAT_SECTIONS: FormatGroupOption[] = [
   {
     format: 'euchre',
     title: 'Euchre 24',
-    countLabel: '3 editions',
-    decks: DECK_DEFINITIONS.filter((d) => d.cardCount === 24).map((d) => ({
+    countLabel: `${LEDGER_EUCHRE_DECKS.length} editions`,
+    decks: LEDGER_EUCHRE_DECKS.map((d) => ({
       id: d.id,
       label: d.label,
       subtitle: d.contextSubtitle,
@@ -66,8 +73,8 @@ const FORMAT_SECTIONS: FormatGroupOption[] = [
   {
     format: 'spanish',
     title: 'Baraja 48',
-    countLabel: '4 editions',
-    decks: DECK_DEFINITIONS.filter((d) => d.cardCount === 48).map((d) => ({
+    countLabel: `${LEDGER_BARAJA_DECKS.length} editions`,
+    decks: LEDGER_BARAJA_DECKS.map((d) => ({
       id: d.id,
       label: d.label,
       subtitle: d.contextSubtitle,
@@ -77,8 +84,8 @@ const FORMAT_SECTIONS: FormatGroupOption[] = [
   {
     format: 'standard',
     title: 'Standard 52',
-    countLabel: '12 editions',
-    decks: DECK_DEFINITIONS.filter((d) => d.cardCount === 52).map((d) => ({
+    countLabel: `${LEDGER_STANDARD_DECKS.length} editions`,
+    decks: LEDGER_STANDARD_DECKS.map((d) => ({
       id: d.id,
       label: d.label,
       subtitle: d.contextSubtitle,
@@ -88,8 +95,8 @@ const FORMAT_SECTIONS: FormatGroupOption[] = [
   {
     format: 'tarot',
     title: 'Tarot 78',
-    countLabel: '8 editions',
-    decks: DECK_DEFINITIONS.filter((d) => d.cardCount === 78).map((d) => ({
+    countLabel: `${LEDGER_TAROT_DECKS.length} editions`,
+    decks: LEDGER_TAROT_DECKS.map((d) => ({
       id: d.id,
       label: d.label,
       subtitle: d.contextSubtitle,
@@ -158,9 +165,9 @@ export const ParlorLedgerSection: React.FC<ParlorLedgerSectionProps> = ({
     return map;
   }, [cardsById]);
 
-  // Console warning check for live decks with 0 ledger ties
+  // Console warning check for Stage II+ decks with 0 ledger ties
   useEffect(() => {
-    for (const def of DECK_DEFINITIONS) {
+    for (const def of LEDGER_DECK_DEFINITIONS) {
       const count = DECK_TIE_COUNTS[def.id] ?? 0;
       if (count === 0) {
         console.warn(`[Parlor Ledger] Live deck "${def.id}" (${def.label}) has 0 Ledger ties.`);
@@ -241,7 +248,7 @@ export const ParlorLedgerSection: React.FC<ParlorLedgerSectionProps> = ({
               <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#C89B54]" />
               <span>
                 {deckFilter === 'all'
-                  ? `All Editions · ${TOTAL_LEDGER_TIES} ties across all 27 editions`
+                  ? `All Editions · ${TOTAL_LEDGER_TIES} ties across all ${LEDGER_DECK_DEFINITIONS.length} editions`
                   : `${activeDef?.label} (${activeDef?.contextSubtitle}) · ${DECK_TIE_COUNTS[deckFilter] ?? 0} ties recorded`}
               </span>
             </div>
@@ -328,8 +335,8 @@ export const ParlorLedgerSection: React.FC<ParlorLedgerSectionProps> = ({
           {/* Scrollable hairline chips for the active format */}
           <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none py-1 border-t border-[#FAF5E8]/08">
             {(formatFilter === 'all'
-              ? DECK_DEFINITIONS
-              : DECK_DEFINITIONS.filter((d) => {
+              ? LEDGER_DECK_DEFINITIONS
+              : LEDGER_DECK_DEFINITIONS.filter((d) => {
                   if (formatFilter === 'euchre') return d.cardCount === 24;
                   if (formatFilter === 'spanish') return d.cardCount === 48;
                   if (formatFilter === 'standard') return d.cardCount === 52;

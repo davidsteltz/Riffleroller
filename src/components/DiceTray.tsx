@@ -85,6 +85,7 @@ const DECK_FELT_ECHO: Record<DeckType, { label: string; glow: string }> = {
   urnes: { label: 'Urnes · Standard 52 · Smoked Timber & Forged Iron', glow: 'radial-gradient(ellipse at 50% 48%, rgba(112, 102, 92, 0.22) 0%, transparent 72%)' },
   sweetgrass: { label: 'Sweetgrass · Tarot 78 · Birchbark & Woven Sage', glow: 'radial-gradient(ellipse at 50% 48%, rgba(90, 109, 60, 0.24) 0%, transparent 72%)' },
   harvey: { label: 'Harvey · Tarot 78 · Charcoal Linen & Woven Silk', glow: 'radial-gradient(ellipse at 50% 48%, rgba(74, 82, 114, 0.25) 0%, transparent 72%)' },
+  hesse: { label: 'Hesse · Tarot 78 · Warm Bone Rag & Satin Brass', glow: 'radial-gradient(ellipse at 50% 48%, rgba(182, 152, 92, 0.22) 0%, transparent 72%)' },
   euchre: { label: 'Victorian · Euchre 24 · Plum', glow: 'radial-gradient(ellipse at 50% 48%, rgba(92, 34, 80, 0.26) 0%, transparent 72%)' },
   spanish: { label: 'Spanish · Baraja 48 · Crimson', glow: 'radial-gradient(ellipse at 50% 48%, rgba(126, 28, 38, 0.24) 0%, transparent 72%)' },
   tarot: { label: 'Arcadian · Tarot 78 · Astral Indigo', glow: 'radial-gradient(ellipse at 50% 48%, rgba(26, 52, 114, 0.28) 0%, transparent 72%)' },

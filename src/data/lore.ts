@@ -227,6 +227,16 @@ export const DECK_LORE_META: Record<
       Pentacles: 'Sage-Emerald, Linen & Brass Stitch',
     },
   },
+  hesse: {
+    cycleTitle: 'Hesse · Cotton & Line',
+    suitSubtitles: {
+      'Major Arcana': 'Blind-Deboss & Relief Geometry',
+      Wands: 'Tapered Stem & Upward Chevron',
+      Cups: 'Open Crescent & Horizontal Line',
+      Swords: 'Vertical Needle & Diamond Crossguard',
+      Pentacles: 'Concentric Ring & Compass Cross',
+    },
+  },
   euchre: {
     cycleTitle: 'The Stolen Hour',
     suitSubtitles: {
@@ -320,6 +330,8 @@ export const BACK_LORE: Record<DeckType, string> = {
     'Braided sweetgrass, trillium, and birchbark gather in quiet rings round a quillwork seal.',
   harvey:
     'Eight silk stripes radiate across charcoal linen from a stitched compass-prism hub.',
+  hesse:
+    'Blind-deboss compass circles and satin champagne-brass hairlines rest deep inside warm bone cotton rag.',
   spanish: 'A mason hid a narrow road in the crimson tiles. Walk it barefoot at dusk.',
   tarot: 'The heavens as charted from the bottom of an unmapped well.',
   thoth: 'Two mirrored sun-dials locked along one axis; turn it half a circle and noon answers noon.',

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { createDeck, createJokerCard, DECK_DEFINITIONS } from '../engine/decks';
+import { createDeck, createJokerCard, DECK_DEFINITIONS, isStageIDeck } from '../engine/decks';
 import { EXHIBITION_WALKS } from './exhibitions';
 import { BACK_LORE, CARD_LORE } from './lore';
 import {
@@ -572,9 +572,26 @@ describe('findActiveTablePairings', () => {
     assert.match(amnClubsA, /Amenhotep/);
     assert.match(amnClubsA, /Ace of Clubs/);
 
-    // Verify all 27 deck definitions have at least 1 relationship in CARD_RELATIONSHIPS
+    // Verify all Stage II+ deck definitions have at least 1 relationship in CARD_RELATIONSHIPS,
+    // while Stage I decks intentionally hold 0 relationships and 0 CARD_LORE face entries
     const decksWithTies = new Set(CARD_RELATIONSHIPS.map((r) => r.deckType));
     for (const def of DECK_DEFINITIONS) {
+      if (isStageIDeck(def.id)) {
+        assert.equal(
+          decksWithTies.has(def.id),
+          false,
+          `Stage I deck ${def.id} (${def.label}) must not have CARD_RELATIONSHIPS yet`
+        );
+        const loreMatches = Object.keys(CARD_LORE).filter(
+          (k) => k.startsWith('hes-') || k.includes(`-${def.id}-`)
+        );
+        assert.deepEqual(
+          loreMatches,
+          [],
+          `Stage I deck ${def.id} must not have fabricated CARD_LORE face entries`
+        );
+        continue;
+      }
       assert.ok(
         decksWithTies.has(def.id),
         `Live deck ${def.id} (${def.label}) has 0 Ledger ties in CARD_RELATIONSHIPS`

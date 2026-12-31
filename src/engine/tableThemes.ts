@@ -262,6 +262,7 @@ export const DECK_DEFAULT_THEMES: Record<DeckType, TableThemeId> = {
   urnes: GLOBAL_DEFAULT_TABLE_THEME,
   sweetgrass: GLOBAL_DEFAULT_TABLE_THEME,
   harvey: GLOBAL_DEFAULT_TABLE_THEME,
+  hesse: GLOBAL_DEFAULT_TABLE_THEME,
   spanish: 'leather',
   tarot: 'midnight',
   thoth: 'smoked',

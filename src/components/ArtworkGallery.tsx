@@ -17,6 +17,7 @@ import {
   createJokerCard,
   getDeckDefinition,
   isInDevelopmentDeck,
+  isStageIDeck,
   type DeckType,
   type PlayingCard,
 } from '../engine/decks';
@@ -60,6 +61,7 @@ import {
 } from '../engine/mizanLayout';
 import { BidiName } from './BidiName';
 import { DeckFullLabel, DeckPersonaName } from './DeckTitle';
+import { HESSE_OVERTURE_SPEC, HesseOverturePanel } from './HesseOvertureSpec';
 import {
   ARCHIVE_EPIGRAPH,
   DECK_LORE_META,
@@ -526,6 +528,13 @@ const ALL_BACK_SPECIMENS: Array<{
     subtitle: formatBackSpecimenSubtitle('harvey', '180° symmetrical hand-pieced silk starburst, stitched compass-prism hub & charcoal-slate linen'),
     note: 'Balanced 180-degree rotationally symmetrical heirloom-textile plate celebrating queer craft lineage through hand-pieced patchwork quilting and naturally dyed woven silk on deep charcoal-slate and midnight-indigo slubbed linen, framed within warm unbleached cotton-rag margins and chevron quilt binding. Interlocking silk twill strips and mitered diamond ribbons radiate from a stitched ivory-and-gold compass-prism hub in a refined naturally dyed interpretation of Gilbert Baker’s 1978 eight-stripe spectrum—muted rose-pink, warm vermilion, burnt marigold, antique saffron, botanical sage-emerald, muted turquoise, deep indigo, and dusty plum-violet—finished with pale champagne-gold running stitches, antique brass star-intersection highlights, and quiet corner embroidery of botanical sprigs, diamond-knot eyelets, and quilted echo-lines.',
   },
+  {
+    deckType: 'hesse',
+    backId: 'hesse',
+    title: 'Cotton & Line',
+    subtitle: formatBackSpecimenSubtitle('hesse', '180° symmetrical blind-deboss compass geometry, champagne-brass hairlines & diamond corner crosses'),
+    note: 'Locked Stage I card-back proof (1024 × 1536 px, strict 180-degree rotational symmetry, full-bleed square corners) on warm bone cotton rag (#F4F0E6) with blind-deboss relief furrows (#DCD5C7), matte charcoal-graphite rule weight (#24221F), and satin champagne-brass hairlines (#B6985C).',
+  },
 ];
 
 const BACK_SPECIMENS = ALL_BACK_SPECIMENS.filter(
@@ -549,6 +558,7 @@ const IN_DEVELOPMENT_TEASER_BACK_ORDER: ReadonlyArray<CardBackId> = [
   'masorah',
   'sweetgrass',
   'harvey',
+  'hesse',
 ];
 
 const IN_DEVELOPMENT_TEASER_BACK_SPECIMENS = IN_DEVELOPMENT_TEASER_BACK_ORDER
@@ -1310,6 +1320,14 @@ const GalleryCardTile: React.FC<GalleryCardTileProps> = ({
         {subtitle && (
           <span className="mt-0.5 block text-[11px] leading-relaxed text-[#B9B0A0]">
             {subtitle}
+          </span>
+        )}
+        {item.kind === 'back' && isStageIDeck(item.deckType) && (
+          <span
+            data-testid={`stage-i-badge-${item.deckType}`}
+            className="mt-2 inline-flex items-center gap-1 rounded border border-[#B6985C]/45 bg-[#B6985C]/12 px-2 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.1em] text-[#E6CE9A]"
+          >
+            {HESSE_OVERTURE_SPEC.shortBadge}
           </span>
         )}
         {(onInspectDeckInGallery || onPlayDeck) && inspectableDeckType && (
@@ -6877,6 +6895,10 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                   </>
                 )}
               </dl>
+
+              {activeItem.kind === 'back' && activeItem.deckType === 'hesse' && (
+                <HesseOverturePanel />
+              )}
 
               {activeItem.kind === 'card' && (() => {
                 const ties = getRelationshipsForCard(activeItem.card.id);

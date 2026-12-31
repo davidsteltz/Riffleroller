@@ -471,6 +471,7 @@ export const CardBackArt: React.FC<CardBackProps> = ({
   const isUrnesBack = effectiveBackId === 'urnes';
   const isSweetgrassBack = effectiveBackId === 'sweetgrass';
   const isHarveyBack = effectiveBackId === 'harvey';
+  const isHesseBack = effectiveBackId === 'hesse';
   const isTarot78Back = isTarot78BackLayout(effectiveBackId, deckType);
   const showCenterMonogram =
     !offlineBlocked && !imgError && !shouldSuppressBackMonogram(effectiveBackId, deckType);
@@ -577,7 +578,9 @@ export const CardBackArt: React.FC<CardBackProps> = ({
                     ? 'border-[#F5DDBC]/94'
                     : isHarveyBack
                       ? 'border-[#E2CCAE]/94'
-                      : 'border-[#EDE4CF]/88'
+                      : isHesseBack
+                        ? 'border-[#DCD5C7]/94'
+                        : 'border-[#EDE4CF]/88'
           : isEdoBack
           ? 'border-[#1E1A15]/95'
           : isEncoreBack
@@ -612,7 +615,9 @@ export const CardBackArt: React.FC<CardBackProps> = ({
                                         ? 'border-[#E6DAC0]/95'
                                         : isLaTigraBack
                                           ? 'border-[#F6F0DF]/92'
-                                          : 'border-[#EDE4CF]/88'
+                                          : isHesseBack
+                                            ? 'border-[#DCD5C7]/94'
+                                            : 'border-[#EDE4CF]/88'
       } shadow-[0_1.5px_0_rgba(18,13,8,0.52),0_8px_22px_rgba(0,0,0,0.48)] ${className}`}
     >
       {offlineBlocked ? (
@@ -642,6 +647,7 @@ export const CardBackArt: React.FC<CardBackProps> = ({
                 <CardPlateImage
                   src={meta.src}
                   alt={alt}
+                  forceFullRes={effectiveBackId === 'hesse'}
                   aria-hidden={alt ? undefined : true}
                   loading={imageHints.loading}
                   decoding={imageHints.decoding}
@@ -688,6 +694,7 @@ export const CardBackArt: React.FC<CardBackProps> = ({
             <CardPlateImage
               src={meta.src}
               alt={alt}
+              forceFullRes={effectiveBackId === 'hesse'}
               aria-hidden={alt ? undefined : true}
               loading={imageHints.loading}
               decoding={imageHints.decoding}
@@ -2580,6 +2587,27 @@ const DECK_JOKER_PLATES: Record<DeckType, Record<'grand' | 'harlequin', JokerPla
       imgClass:
         'h-full w-full object-cover scale-[1.07] [clip-path:inset(1.8%_2%_1.8%_2%_round_3px)] select-none pointer-events-none',
       deckSubtitle: 'THE SILK DYER · PLACEHOLDER',
+    },
+  },
+  hesse: {
+    grand: {
+      src: jokerGrandArt,
+      ink: '#24221F',
+      borderColor: 'rgba(182,152,92,0.58)',
+      flourishStroke: '#B6985C',
+      bgColor: '#F4F0E6',
+      imgClass: 'h-full w-full object-contain scale-[1.02] mix-blend-multiply select-none pointer-events-none',
+      deckSubtitle: 'THE BLIND DEBOSSER · STAGE I',
+    },
+    harlequin: {
+      src: jokerHarlequinArt,
+      ink: '#24221F',
+      borderColor: 'rgba(182,152,92,0.58)',
+      flourishStroke: '#B6985C',
+      bgColor: '#F4F0E6',
+      imgClass:
+        'h-full w-full object-cover scale-[1.07] [clip-path:inset(1.8%_2%_1.8%_2%_round_3px)] select-none pointer-events-none',
+      deckSubtitle: 'THE RAG RULE · STAGE I',
     },
   },
   euchre: {

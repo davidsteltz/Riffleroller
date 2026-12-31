@@ -1,6 +1,6 @@
 import type { TableThemeId } from './tableThemes';
 
-export type DeckType = 'standard' | 'adirondack' | 'thousand-islands' | 'tarija' | 'la-tigra' | 'mizan' | 'edo' | 'venetia' | 'providence' | 'cimarron' | 'masorah' | 'observatory-52' | 'grimm' | 'wonderland' | 'encore' | 'wilder' | 'ben-day' | 'quiet-hours' | 'audubon' | 'amenhotep' | 'urnes' | 'sweetgrass' | 'harvey' | 'spanish' | 'tarot' | 'thoth' | 'euchre';
+export type DeckType = 'standard' | 'adirondack' | 'thousand-islands' | 'tarija' | 'la-tigra' | 'mizan' | 'edo' | 'venetia' | 'providence' | 'cimarron' | 'masorah' | 'observatory-52' | 'grimm' | 'wonderland' | 'encore' | 'wilder' | 'ben-day' | 'quiet-hours' | 'audubon' | 'amenhotep' | 'urnes' | 'sweetgrass' | 'harvey' | 'hesse' | 'spanish' | 'tarot' | 'thoth' | 'euchre';
 
 export const IN_DEVELOPMENT_DECK_IDS: ReadonlySet<DeckType> = new Set<DeckType>([
   'la-tigra',
@@ -16,7 +16,14 @@ export const IN_DEVELOPMENT_DECK_IDS: ReadonlySet<DeckType> = new Set<DeckType>(
   'urnes',
   'sweetgrass',
   'harvey',
+  'hesse',
 ]);
+
+export const STAGE_I_DECK_IDS: ReadonlySet<DeckType> = new Set<DeckType>(['hesse']);
+
+export function isStageIDeck(deckType: DeckType): boolean {
+  return STAGE_I_DECK_IDS.has(deckType);
+}
 
 export function isInDevelopmentDeck(deckType: DeckType): boolean {
   return IN_DEVELOPMENT_DECK_IDS.has(deckType);
@@ -245,7 +252,7 @@ export interface DeckDefinition {
   editionTier: DeckEditionTier;
   cardCount: number;
   subtitle: string;
-  backStyle: 'filigree' | 'adirondack' | 'thousand-islands' | 'tarija' | 'la-tigra' | 'mizan' | 'edo' | 'venetia' | 'providence' | 'cimarron' | 'masorah' | 'observatory-52' | 'grimm' | 'wonderland' | 'encore' | 'wilder' | 'ben-day' | 'quiet-hours' | 'audubon' | 'amenhotep' | 'urnes' | 'sweetgrass' | 'harvey' | 'tarot' | 'thoth' | 'spanish' | 'euchre';
+  backStyle: 'filigree' | 'adirondack' | 'thousand-islands' | 'tarija' | 'la-tigra' | 'mizan' | 'edo' | 'venetia' | 'providence' | 'cimarron' | 'masorah' | 'observatory-52' | 'grimm' | 'wonderland' | 'encore' | 'wilder' | 'ben-day' | 'quiet-hours' | 'audubon' | 'amenhotep' | 'urnes' | 'sweetgrass' | 'harvey' | 'hesse' | 'tarot' | 'thoth' | 'spanish' | 'euchre';
   supportsReversal: boolean;
   /** Recommended Table Surface ID for this deck; falls back to global parlor default when omitted. */
   defaultSurfaceId?: TableThemeId;
@@ -686,6 +693,21 @@ export const DECK_DEFINITIONS: DeckDefinition[] = [
     cardCount: 78,
     subtitle: '180° symmetrical hand-pieced silk quilt starburst, stitched compass-prism hub & charcoal-slate linen',
     backStyle: 'harvey',
+    supportsReversal: false,
+  },
+  {
+    id: 'hesse',
+    slug: 'hesse',
+    label: 'Hesse',
+    originName: 'Cotton & Line',
+    formatSubtitle: 'Tarot 78',
+    contextSubtitle: 'Cotton & Line · Tarot 78',
+    fullLabel: 'Hesse · Cotton & Line, Tarot 78',
+    ariaLabel: 'Hesse — Cotton & Line, Tarot 78',
+    editionTier: 'Signature Edition',
+    cardCount: 78,
+    subtitle: 'Pure-symbol letterpress & blind-deboss tarot on warm bone cotton rag · Stage I (Overture Locked)',
+    backStyle: 'hesse',
     supportsReversal: false,
   },
 ];
@@ -1389,6 +1411,45 @@ export function createDeck(deckType: DeckType, jokerCount = 0): PlayingCard[] {
         cards.push({
           id: `hrv-${suit.name.toLowerCase()}-${rank.short.toLowerCase()}`,
           deckType: 'harvey',
+          name: `${rank.label} of ${suit.name}`,
+          shortRank: rank.short,
+          suit: suit.name,
+          suitSymbol: suit.symbol,
+          colorTone: suit.tone,
+          numericValue: rank.value,
+          isMajorArcana: false,
+          reversed: false,
+        });
+      }
+    }
+    return withJokers(cards);
+  }
+
+  if (deckType === 'hesse') {
+    const cards: PlayingCard[] = [];
+    MAJOR_ARCANA.forEach((arc, index) => {
+      cards.push({
+        id: `hes-major-${index}`,
+        deckType: 'hesse',
+        name: arc.name,
+        shortRank: arc.numeral,
+        suit: 'Major Arcana',
+        suitSymbol: '✧',
+        colorTone: 'gold',
+        numericValue: index,
+        isMajorArcana: true,
+        arcanaNumeral: arc.numeral,
+        uprightMeaning: arc.upright,
+        reversedMeaning: arc.reversed,
+        reversed: false,
+      });
+    });
+
+    for (const suit of TAROT_MINOR_SUITS) {
+      for (const rank of TAROT_MINOR_RANKS) {
+        cards.push({
+          id: `hes-${suit.name.toLowerCase()}-${rank.short.toLowerCase()}`,
+          deckType: 'hesse',
           name: `${rank.label} of ${suit.name}`,
           shortRank: rank.short,
           suit: suit.name,
