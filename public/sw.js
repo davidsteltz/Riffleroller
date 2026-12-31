@@ -1,10 +1,36 @@
 /* Riffleroller Opt-In Offline Parlor Service Worker */
 const SHELL_CACHE_PREFIX = 'riffleroller-shell-';
 const DECK_CACHE_PREFIX = 'riffleroller-decks-';
+const SHELL_STAGING_CACHE_PREFIX = 'riffleroller-shell-staging-';
+const DECK_STAGING_CACHE_PREFIX = 'riffleroller-decks-staging-';
 const META_CACHE_NAME = 'riffleroller-offline-meta-v1';
+const STAGE_REQUEST_HEADER = 'x-riffleroller-offline-stage';
 const META_REQUEST_URL = new URL('./__offline_parlor_meta__.json', self.registration.scope).href;
 
 let inMemoryMeta = null;
+let inMemoryStaging = null;
+
+function getActiveShellCacheName(meta) {
+  if (!meta || !meta.version) return null;
+  if (
+    typeof meta.shellCacheName === 'string' &&
+    meta.shellCacheName.startsWith(SHELL_CACHE_PREFIX)
+  ) {
+    return meta.shellCacheName;
+  }
+  return `${SHELL_CACHE_PREFIX}${meta.version}`;
+}
+
+function getActiveDeckCacheName(meta) {
+  if (!meta || !meta.version) return null;
+  if (
+    typeof meta.deckCacheName === 'string' &&
+    meta.deckCacheName.startsWith(DECK_CACHE_PREFIX)
+  ) {
+    return meta.deckCacheName;
+  }
+  return `${DECK_CACHE_PREFIX}${meta.version}`;
+}
 
 async function readOfflineMeta() {
   if (inMemoryMeta) return inMemoryMeta;
@@ -20,7 +46,6 @@ async function readOfflineMeta() {
 }
 
 async function writeOfflineMeta(nextMeta) {
-  inMemoryMeta = nextMeta;
   const cache = await caches.open(META_CACHE_NAME);
   await cache.put(
     META_REQUEST_URL,
@@ -28,10 +53,28 @@ async function writeOfflineMeta(nextMeta) {
       headers: {'Content-Type': 'application/json; charset=utf-8'},
     })
   );
+  inMemoryMeta = nextMeta;
+}
+
+async function cleanupSupersededCaches(activeShell, activeDeck, protectedNames = []) {
+  const keep = new Set(protectedNames.filter(Boolean));
+  if (activeShell) keep.add(activeShell);
+  if (activeDeck) keep.add(activeDeck);
+
+  const keys = await caches.keys();
+  await Promise.all(
+    keys
+      .filter((k) => {
+        if (keep.has(k)) return false;
+        return k.startsWith(SHELL_CACHE_PREFIX) || k.startsWith(DECK_CACHE_PREFIX);
+      })
+      .map((k) => caches.delete(k))
+  );
 }
 
 async function clearAllOfflineCaches() {
   inMemoryMeta = null;
+  inMemoryStaging = null;
   const keys = await caches.keys();
   await Promise.all(
     keys
@@ -96,6 +139,50 @@ function resolveLodAliasUrl(urlString, meta) {
   return new URL(alias, self.registration.scope).href;
 }
 
+async function promoteOfflineInstall(candidateMeta) {
+  if (!candidateMeta || !candidateMeta.optedIn || !candidateMeta.version) {
+    throw new Error('Invalid offline promotion metadata');
+  }
+
+  const nextShell = getActiveShellCacheName(candidateMeta);
+  const nextDeck = getActiveDeckCacheName(candidateMeta);
+  if (!nextShell || !nextDeck) {
+    throw new Error('Missing target cache pointers for promotion');
+  }
+
+  // Refuse to promote if the staged caches are not present in Cache Storage.
+  const hasShell = await caches.has(nextShell);
+  if (!hasShell) {
+    throw new Error(`Staged shell cache not found: ${nextShell}`);
+  }
+  const hasSelectedDecks =
+    Array.isArray(candidateMeta.savedDecks) && candidateMeta.savedDecks.length > 0;
+  if (hasSelectedDecks) {
+    const hasDeck = await caches.has(nextDeck);
+    if (!hasDeck) {
+      throw new Error(`Staged deck cache not found: ${nextDeck}`);
+    }
+  }
+
+  const normalizedMeta = {
+    ...candidateMeta,
+    shellCacheName: nextShell,
+    deckCacheName: nextDeck,
+  };
+
+  // Atomic pointer flip: persist new active meta before touching any old caches.
+  await writeOfflineMeta(normalizedMeta);
+  inMemoryStaging = null;
+
+  // Clean up obsolete superseded caches ONLY AFTER promotion succeeds.
+  await cleanupSupersededCaches(nextShell, nextDeck).catch(() => {});
+
+  return {
+    shellCacheName: nextShell,
+    deckCacheName: nextDeck,
+  };
+}
+
 self.addEventListener('install', () => {
   self.skipWaiting();
 });
@@ -104,18 +191,12 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     (async () => {
       const meta = await readOfflineMeta();
-      const activeShell = meta?.version ? `${SHELL_CACHE_PREFIX}${meta.version}` : null;
-      const activeDeck = meta?.version ? `${DECK_CACHE_PREFIX}${meta.version}` : null;
-      const keys = await caches.keys();
-      await Promise.all(
-        keys
-          .filter((k) => {
-            if (k.startsWith(SHELL_CACHE_PREFIX) && k !== activeShell) return true;
-            if (k.startsWith(DECK_CACHE_PREFIX) && k !== activeDeck) return true;
-            return false;
-          })
-          .map((k) => caches.delete(k))
-      );
+      const activeShell = getActiveShellCacheName(meta);
+      const activeDeck = getActiveDeckCacheName(meta);
+      const protectedCaches = inMemoryStaging
+        ? [inMemoryStaging.shellCacheName, inMemoryStaging.deckCacheName]
+        : [];
+      await cleanupSupersededCaches(activeShell, activeDeck, protectedCaches);
       await self.clients.claim();
     })()
   );
@@ -130,24 +211,69 @@ self.addEventListener('message', (event) => {
     if (port) port.postMessage(payload);
   };
 
-  if (data.type === 'SET_OFFLINE_META') {
+  if (data.type === 'SET_STAGING_TARGET') {
     event.waitUntil(
-      writeOfflineMeta(data.meta)
-        .then(async () => {
-          const activeShell = data.meta?.version ? `${SHELL_CACHE_PREFIX}${data.meta.version}` : null;
-          const activeDeck = data.meta?.version ? `${DECK_CACHE_PREFIX}${data.meta.version}` : null;
-          const keys = await caches.keys();
-          await Promise.all(
-            keys
-              .filter((k) => {
-                if (k.startsWith(SHELL_CACHE_PREFIX) && k !== activeShell) return true;
-                if (k.startsWith(DECK_CACHE_PREFIX) && k !== activeDeck) return true;
-                return false;
-              })
-              .map((k) => caches.delete(k))
-          );
+      (async () => {
+        if (!data.staging) {
+          inMemoryStaging = null;
           reply({ok: true});
-        })
+          return;
+        }
+        const meta = await readOfflineMeta();
+        const activeShell = getActiveShellCacheName(meta);
+        const activeDeck = getActiveDeckCacheName(meta);
+        const stageShell = data.staging.shellCacheName;
+        const stageDeck = data.staging.deckCacheName;
+        if (
+          typeof stageShell === 'string' &&
+          stageShell.startsWith(SHELL_STAGING_CACHE_PREFIX) &&
+          stageShell !== activeShell &&
+          typeof stageDeck === 'string' &&
+          stageDeck.startsWith(DECK_STAGING_CACHE_PREFIX) &&
+          stageDeck !== activeDeck
+        ) {
+          inMemoryStaging = {
+            version: data.staging.version || null,
+            shellCacheName: stageShell,
+            deckCacheName: stageDeck,
+          };
+        }
+        reply({ok: true});
+      })().catch((err) => reply({ok: false, error: String(err)}))
+    );
+  } else if (data.type === 'CLEANUP_STAGING_CACHE') {
+    event.waitUntil(
+      (async () => {
+        const meta = await readOfflineMeta();
+        const activeShell = getActiveShellCacheName(meta);
+        const activeDeck = getActiveDeckCacheName(meta);
+        const targets = [data.shellCacheName, data.deckCacheName];
+        if (
+          inMemoryStaging &&
+          (inMemoryStaging.shellCacheName === data.shellCacheName ||
+            inMemoryStaging.deckCacheName === data.deckCacheName)
+        ) {
+          inMemoryStaging = null;
+        }
+        await Promise.all(
+          targets
+            .filter(
+              (name) =>
+                typeof name === 'string' &&
+                name !== activeShell &&
+                name !== activeDeck &&
+                (name.startsWith(SHELL_STAGING_CACHE_PREFIX) ||
+                  name.startsWith(DECK_STAGING_CACHE_PREFIX))
+            )
+            .map((name) => caches.delete(name))
+        );
+        reply({ok: true});
+      })().catch((err) => reply({ok: false, error: String(err)}))
+    );
+  } else if (data.type === 'PROMOTE_OFFLINE_INSTALL' || data.type === 'SET_OFFLINE_META') {
+    event.waitUntil(
+      promoteOfflineInstall(data.meta)
+        .then((promoted) => reply({ok: true, ...promoted}))
         .catch((err) => reply({ok: false, error: String(err)}))
     );
   } else if (data.type === 'CLEAR_OFFLINE_CACHES') {
@@ -170,32 +296,56 @@ self.addEventListener('fetch', (event) => {
   if (url.pathname.endsWith('/offline-manifest.json')) return;
   if (url.pathname.startsWith('/api/')) return;
 
+  // Explicit staging downloads always bypass active caches so upgrades fetch fresh candidate assets
+  if (request.headers.get(STAGE_REQUEST_HEADER) === '1') {
+    event.respondWith(
+      fetch(request.url, {
+        cache: 'no-store',
+        credentials: 'same-origin',
+      })
+    );
+    return;
+  }
+
   event.respondWith(
     (async () => {
       const meta = await readOfflineMeta();
-      if (!meta || !meta.optedIn || !meta.version) {
+      const shellCacheName = getActiveShellCacheName(meta);
+      const deckCacheName = getActiveDeckCacheName(meta);
+      if (!meta || !meta.optedIn || !shellCacheName || !deckCacheName) {
         return fetch(request);
       }
 
-      const shellCacheName = `${SHELL_CACHE_PREFIX}${meta.version}`;
-      const deckCacheName = `${DECK_CACHE_PREFIX}${meta.version}`;
       const urlNoSearch = `${url.origin}${url.pathname}`;
 
-      // 1. Navigation requests: network-first when online, instant cached shell when offline
+      // 1. Navigation requests: network-first when online, active promoted shell cache when offline.
+      //    NEVER overwrite the active promoted shell cache with incoming HTML from a newer release.
+      //    If an in-flight versioned staging shell cache is registered, stage incoming HTML there.
       const isOffline = typeof self.navigator !== 'undefined' && self.navigator.onLine === false;
       if (request.mode === 'navigate') {
-        const shellCache = await caches.open(shellCacheName);
         if (!isOffline) {
           try {
             const networkResp = await fetch(request);
             if (networkResp && networkResp.ok) {
-              shellCache.put(new URL('./index.html', self.registration.scope).href, networkResp.clone());
+              if (
+                inMemoryStaging &&
+                typeof inMemoryStaging.shellCacheName === 'string' &&
+                inMemoryStaging.shellCacheName.startsWith(SHELL_STAGING_CACHE_PREFIX) &&
+                inMemoryStaging.shellCacheName !== shellCacheName
+              ) {
+                const stagingShellCache = await caches.open(inMemoryStaging.shellCacheName);
+                await stagingShellCache.put(
+                  new URL('./index.html', self.registration.scope).href,
+                  networkResp.clone()
+                );
+              }
             }
             return networkResp;
           } catch {
-            // Fall through to cached shell
+            // Fall through to active promoted shell cache
           }
         }
+        const shellCache = await caches.open(shellCacheName);
         const indexUrl = new URL('./index.html', self.registration.scope).href;
         const rootUrl = new URL('./', self.registration.scope).href;
         const cached =
@@ -210,7 +360,7 @@ self.addEventListener('fetch', (event) => {
       }
 
       // 2. Deck artwork plates & table LODs:
-      //    - Explicit `/table-lod/` requests: CacheFirst from opted-in deck cache.
+      //    - Explicit `/table-lod/` requests: CacheFirst from active promoted deck cache.
       //    - Full-resolution requests: serve exact cached full-res match if downloaded
       //      (e.g. Full Inspector Folio or shared vector), otherwise fetch full-res from
       //      network while online. NEVER substitute a table-resolution derivative while
@@ -250,7 +400,9 @@ self.addEventListener('fetch', (event) => {
         });
       }
 
-      // 3. Static fonts, bundled /assets/*, icons, felt & monogram core graphics: CacheFirst
+      // 3. Static fonts, bundled /assets/*, icons, felt & monogram core graphics:
+      //    CacheFirst from active promoted shell cache; network misses when online are
+      //    returned directly without mutating the active promoted shell cache.
       const shellCache = await caches.open(shellCacheName);
       const isStaticCoreAsset =
         url.pathname.endsWith('.woff2') ||
@@ -265,11 +417,7 @@ self.addEventListener('fetch', (event) => {
         if (cached) return cached;
         if (!isOffline) {
           try {
-            const resp = await fetch(request);
-            if (resp && resp.ok) {
-              shellCache.put(urlNoSearch, resp.clone());
-            }
-            return resp;
+            return await fetch(request);
           } catch {
             // Fall through to 503
           }
@@ -277,19 +425,17 @@ self.addEventListener('fetch', (event) => {
         return new Response('', {status: 503, statusText: 'Offline asset unavailable'});
       }
 
-      // 4. Dev modules & other same-origin shell resources: NetworkFirst online, instant cached fallback offline
+      // 4. Dev modules & other same-origin shell resources:
+      //    NetworkFirst online (without mutating active promoted shell cache),
+      //    instant cached fallback from active promoted shell cache when offline.
       if (url.searchParams.has('token')) {
         return fetch(request);
       }
       if (!isOffline) {
         try {
-          const resp = await fetch(request);
-          if (resp && resp.ok && !url.pathname.endsWith('/sw.js')) {
-            shellCache.put(request, resp.clone());
-          }
-          return resp;
+          return await fetch(request);
         } catch {
-          // Fall through to cached fallback
+          // Fall through to active promoted shell cache
         }
       }
       const cached =

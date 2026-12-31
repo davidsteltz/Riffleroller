@@ -2,24 +2,36 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import vm from 'node:vm';
 import { PUBLIC_DECK_DEFINITIONS } from './decks';
 import {
+  DECK_STAGING_CACHE_PREFIX,
+  OFFLINE_META_CACHE_NAME,
   OFFLINE_RELEASED_DECKS,
+  SHELL_STAGING_CACHE_PREFIX,
   areAllReleasedDecksSelected,
   areSameDeckSelections,
+  buildActiveDeckCacheName,
+  buildActiveShellCacheName,
   buildOfflineDownloadPlan,
+  buildStagingCacheNames,
   computeOfflineStatus,
   countDeckTierAssets,
   createDefaultOfflinePreferences,
   estimateDeckBundleBytes,
   formatStorageBytes,
+  getSupersededOfflineCacheNames,
   hasManifestUpdate,
   hasPendingScopeChanges,
   inspectDeckBundleIntegrity,
   isDeckReadyOffline,
   normalizeOfflinePreferences,
+  reconcileManifestRefresh,
   resolveDeckPlateFetchAction,
+  resolveInstalledCacheNames,
+  resolveNavigationShellWriteTarget,
   shouldBackgroundCheckOfflineManifest,
+  verifyCachedCoreShell,
   verifyCachedDeckBundle,
   type OfflineDeckBundle,
   type OfflineManifest,
@@ -439,7 +451,7 @@ test('resolveDeckPlateFetchAction never substitutes table-LOD while online and s
     'serve-direct-cache'
   );
 
-  // Static audit on public/sw.js: deckCache.put must never be invoked inside fetch handler
+  // Static audit on public/sw.js: active deckCache.put and shellCache.put must never be invoked inside fetch handler
   const swSource = fs.readFileSync(
     path.resolve(process.cwd(), 'public/sw.js'),
     'utf8'
@@ -449,4 +461,425 @@ test('resolveDeckPlateFetchAction never substitutes table-LOD while online and s
     false,
     'public/sw.js must never cache a table-LOD derivative under a full-resolution URL'
   );
+  assert.equal(
+    swSource.includes('shellCache.put'),
+    false,
+    'public/sw.js must never overwrite the active promoted shellCache during fetch'
+  );
+});
+
+test('reconcileManifestRefresh keeps installedManifest separate from newly fetched availableManifest', () => {
+  const v1: OfflineManifest = { ...SAMPLE_MANIFEST, version: 'v-2026-1' };
+  const v2: OfflineManifest = {
+    ...SAMPLE_MANIFEST,
+    version: 'v-2026-2',
+    coreAssets: [
+      { url: './index.html', bytes: 8_200 },
+      { url: './assets/main-v2.js', bytes: 330_000 },
+    ],
+  };
+
+  // Fetching v2 while v1 is installed MUST NOT overwrite installedManifest
+  const refreshWithUpdate = reconcileManifestRefresh({
+    installedManifest: v1,
+    savedVersion: 'v-2026-1',
+    optedIn: true,
+    fetchedManifest: v2,
+  });
+  assert.equal(refreshWithUpdate.installedManifest?.version, 'v-2026-1');
+  assert.equal(refreshWithUpdate.availableManifest.version, 'v-2026-2');
+  assert.equal(refreshWithUpdate.shouldPersistInstalledManifest, false);
+
+  // Legacy hydration: missing installedManifest with exact matching savedVersion hydrates cleanly
+  const legacyHydrate = reconcileManifestRefresh({
+    installedManifest: null,
+    savedVersion: 'v-2026-1',
+    optedIn: true,
+    fetchedManifest: v1,
+  });
+  assert.equal(legacyHydrate.installedManifest?.version, 'v-2026-1');
+  assert.equal(legacyHydrate.shouldPersistInstalledManifest, true);
+
+  // Missing installedManifest when server already moved to v2 MUST NOT adopt v2 as installedManifest
+  const legacyMismatch = reconcileManifestRefresh({
+    installedManifest: null,
+    savedVersion: 'v-2026-1',
+    optedIn: true,
+    fetchedManifest: v2,
+  });
+  assert.equal(legacyMismatch.installedManifest, null);
+  assert.equal(legacyMismatch.availableManifest.version, 'v-2026-2');
+  assert.equal(legacyMismatch.shouldPersistInstalledManifest, false);
+});
+
+test('versioned staging cache naming, preference pointer normalization, shell verification, and superseded cleanup', () => {
+  const stageA = buildStagingCacheNames('v-2026-2', 'tok-a');
+  const stageB = buildStagingCacheNames('v-2026-2', 'tok-b');
+  assert.ok(stageA.shellCacheName.startsWith(SHELL_STAGING_CACHE_PREFIX));
+  assert.ok(stageA.deckCacheName.startsWith(DECK_STAGING_CACHE_PREFIX));
+  assert.notEqual(stageA.shellCacheName, stageB.shellCacheName);
+  assert.notEqual(stageA.deckCacheName, stageB.deckCacheName);
+
+  // Explicit promoted cache pointers are honored; legacy installs fall back to version-derived names
+  assert.equal(
+    buildActiveShellCacheName('v-2026-1', stageA.shellCacheName),
+    stageA.shellCacheName
+  );
+  assert.equal(buildActiveShellCacheName('v-2026-1', null), 'riffleroller-shell-v-2026-1');
+  assert.equal(
+    buildActiveDeckCacheName('v-2026-1', stageA.deckCacheName),
+    stageA.deckCacheName
+  );
+  assert.equal(buildActiveDeckCacheName('v-2026-1', null), 'riffleroller-decks-v-2026-1');
+
+  const normalized = normalizeOfflinePreferences({
+    optedIn: true,
+    savedVersion: 'v-2026-2',
+    savedShellCacheName: stageA.shellCacheName,
+    savedDeckCacheName: stageA.deckCacheName,
+    savedDecks: ['standard'],
+    savedTier: 'full-folio',
+  });
+  assert.deepEqual(resolveInstalledCacheNames(normalized), {
+    shellCacheName: stageA.shellCacheName,
+    deckCacheName: stageA.deckCacheName,
+  });
+
+  // Navigation write policy only permits writes to a distinct staging shell cache
+  assert.deepEqual(
+    resolveNavigationShellWriteTarget({
+      activeShellCacheName: 'riffleroller-shell-v-2026-1',
+      stagingShellCacheName: null,
+    }),
+    { kind: 'none' }
+  );
+  assert.deepEqual(
+    resolveNavigationShellWriteTarget({
+      activeShellCacheName: stageA.shellCacheName,
+      stagingShellCacheName: stageA.shellCacheName,
+    }),
+    { kind: 'none' }
+  );
+  assert.deepEqual(
+    resolveNavigationShellWriteTarget({
+      activeShellCacheName: 'riffleroller-shell-v-2026-1',
+      stagingShellCacheName: stageA.shellCacheName,
+    }),
+    { kind: 'staging', cacheName: stageA.shellCacheName }
+  );
+
+  // Staged shell verification requires every core asset and index HTML to be non-empty
+  const validShell = verifyCachedCoreShell({
+    manifest: SAMPLE_MANIFEST,
+    cachedAssetSizesByUrl: {
+      './index.html': 8_000,
+      './assets/main.js': 320_000,
+      './assets/fraunces.woff2': 124_000,
+    },
+  });
+  assert.equal(validShell.verified, true);
+  assert.equal(validShell.hasShellHtml, true);
+
+  const missingHtmlShell = verifyCachedCoreShell({
+    manifest: SAMPLE_MANIFEST,
+    cachedAssetSizesByUrl: {
+      './index.html': 0,
+      './assets/main.js': 320_000,
+      './assets/fraunces.woff2': 124_000,
+    },
+  });
+  assert.equal(missingHtmlShell.verified, false);
+  assert.equal(missingHtmlShell.hasShellHtml, false);
+
+  // Superseded cleanup deletes only obsolete shell/deck caches while protecting active + in-flight staging + meta
+  const obsolete = getSupersededOfflineCacheNames({
+    allCacheNames: [
+      'riffleroller-shell-v-2026-1',
+      'riffleroller-decks-v-2026-1',
+      stageA.shellCacheName,
+      stageA.deckCacheName,
+      stageB.shellCacheName,
+      stageB.deckCacheName,
+      OFFLINE_META_CACHE_NAME,
+      'unrelated-cache',
+    ],
+    activeShellCacheName: stageA.shellCacheName,
+    activeDeckCacheName: stageA.deckCacheName,
+    protectedCacheNames: [stageB.shellCacheName, stageB.deckCacheName],
+  });
+  assert.deepEqual(obsolete, [
+    'riffleroller-shell-v-2026-1',
+    'riffleroller-decks-v-2026-1',
+  ]);
+});
+
+test('public/sw.js atomic upgrade simulation preserves prior Full Folio install across online browsing and interrupted upgrades', async () => {
+  const swSource = fs.readFileSync(
+    path.resolve(process.cwd(), 'public/sw.js'),
+    'utf8'
+  );
+
+  // Lightweight in-memory CacheStorage + SW harness
+  const store = new Map<string, Map<string, Response>>();
+  const createCacheHandle = (name: string) => {
+    if (!store.has(name)) {
+      store.set(name, new Map());
+    }
+    const bucket = store.get(name)!;
+    return {
+      async match(req: string | Request) {
+        const key = typeof req === 'string' ? req : req.url;
+        const found = bucket.get(key);
+        return found ? found.clone() : undefined;
+      },
+      async put(req: string | Request, res: Response) {
+        const key = typeof req === 'string' ? req : req.url;
+        bucket.set(key, res.clone());
+      },
+      async delete(req: string | Request) {
+        const key = typeof req === 'string' ? req : req.url;
+        return bucket.delete(key);
+      },
+    };
+  };
+
+  const mockCaches = {
+    async open(name: string) {
+      return createCacheHandle(name);
+    },
+    async has(name: string) {
+      return store.has(name);
+    },
+    async keys() {
+      return Array.from(store.keys());
+    },
+    async delete(name: string) {
+      return store.delete(name);
+    },
+  };
+
+  let isOnline = true;
+  const networkResponses = new Map<string, string>([
+    ['https://parlor.test/', '<html>v2-shell</html>'],
+    ['https://parlor.test/index.html', '<html>v2-shell</html>'],
+    ['https://parlor.test/assets/main-v2.js', 'console.log("v2");'],
+    ['https://parlor.test/assets/thoth_fool.jpg', 'v2-full-folio-hero'],
+  ]);
+
+  const listeners = new Map<string, (event: unknown) => void>();
+  const mockSelf: Record<string, unknown> = {
+    location: { origin: 'https://parlor.test' },
+    registration: { scope: 'https://parlor.test/' },
+    navigator: {
+      get onLine() {
+        return isOnline;
+      },
+    },
+    skipWaiting: () => {},
+    clients: { claim: async () => {} },
+    addEventListener: (type: string, fn: (event: unknown) => void) => {
+      listeners.set(type, fn);
+    },
+  };
+
+  const sandbox = {
+    self: mockSelf,
+    caches: mockCaches,
+    URL,
+    Response,
+    Request,
+    Headers,
+    fetch: async (input: string | Request) => {
+      if (!isOnline) {
+        throw new Error('Offline');
+      }
+      const url = typeof input === 'string' ? input : input.url;
+      const body = networkResponses.get(url);
+      if (body === undefined) {
+        return new Response('Not found', { status: 404 });
+      }
+      return new Response(body, { status: 200 });
+    },
+  };
+
+  vm.runInNewContext(swSource, sandbox);
+
+  const sendMessage = async (data: Record<string, unknown>) => {
+    const handler = listeners.get('message');
+    assert.ok(handler, 'sw.js must register message listener');
+    let replyPayload: unknown = null;
+    const waitPromises: Promise<unknown>[] = [];
+    handler({
+      data,
+      ports: [
+        {
+          postMessage: (payload: unknown) => {
+            replyPayload = payload;
+          },
+        },
+      ],
+      waitUntil: (p: Promise<unknown>) => {
+        waitPromises.push(p);
+      },
+    });
+    await Promise.all(waitPromises);
+    return replyPayload as { ok: boolean; error?: string };
+  };
+
+  const dispatchFetch = async (
+    url: string,
+    opts?: { mode?: string; headers?: Record<string, string> }
+  ): Promise<Response> => {
+    const handler = listeners.get('fetch');
+    assert.ok(handler, 'sw.js must register fetch listener');
+    let responsePromise: Promise<Response> | undefined;
+    const headers = new Headers(opts?.headers);
+    const req = {
+      url,
+      method: 'GET',
+      mode: opts?.mode ?? 'cors',
+      headers,
+    };
+    handler({
+      request: req,
+      respondWith: (p: Promise<Response>) => {
+        responsePromise = p;
+      },
+    });
+    if (!responsePromise) {
+      assert.fail(`sw.js should handle fetch for ${url}`);
+    }
+    return await responsePromise;
+  };
+
+  // Phase 1: Stage and promote v1 Full Folio install
+  const v1Caches = buildStagingCacheNames('v1', 'full1');
+  const v1Shell = await mockCaches.open(v1Caches.shellCacheName);
+  await v1Shell.put('https://parlor.test/index.html', new Response('<html>v1-shell</html>'));
+  await v1Shell.put('https://parlor.test/assets/main-v1.js', new Response('console.log("v1");'));
+  const v1Deck = await mockCaches.open(v1Caches.deckCacheName);
+  await v1Deck.put(
+    'https://parlor.test/assets/thoth_fool.jpg',
+    new Response('v1-full-folio-hero')
+  );
+
+  const promoV1 = await sendMessage({
+    type: 'PROMOTE_OFFLINE_INSTALL',
+    meta: {
+      optedIn: true,
+      version: 'v1',
+      shellCacheName: v1Caches.shellCacheName,
+      deckCacheName: v1Caches.deckCacheName,
+      savedDecks: ['thoth'],
+      savedTier: 'full-folio',
+      lodAliases: {},
+      deckAssetPaths: { '/assets/thoth_fool.jpg': 'thoth' },
+    },
+  });
+  assert.equal(promoV1.ok, true);
+
+  // Phase 2: Online navigation after v2 deploys MUST NOT overwrite v1 active shell cache
+  const onlineNav = await dispatchFetch('https://parlor.test/', { mode: 'navigate' });
+  assert.equal(await onlineNav.text(), '<html>v2-shell</html>');
+  const v1CachedHtmlAfterBrowse = await (
+    await v1Shell.match('https://parlor.test/index.html')
+  )?.text();
+  assert.equal(v1CachedHtmlAfterBrowse, '<html>v1-shell</html>');
+
+  // Phase 3: Begin staging v2, stage incoming navigation HTML into v2 staging cache, then interrupt/abort
+  const v2Aborted = buildStagingCacheNames('v2', 'aborted');
+  await sendMessage({
+    type: 'SET_STAGING_TARGET',
+    staging: {
+      version: 'v2',
+      shellCacheName: v2Aborted.shellCacheName,
+      deckCacheName: v2Aborted.deckCacheName,
+    },
+  });
+  const navDuringStage = await dispatchFetch('https://parlor.test/', { mode: 'navigate' });
+  assert.equal(await navDuringStage.text(), '<html>v2-shell</html>');
+  // Incoming HTML landed ONLY in v2 staging cache, NOT in active v1 shell cache
+  const stagedHtml = await (
+    await (await mockCaches.open(v2Aborted.shellCacheName)).match('https://parlor.test/index.html')
+  )?.text();
+  assert.equal(stagedHtml, '<html>v2-shell</html>');
+  assert.equal(
+    await (await v1Shell.match('https://parlor.test/index.html'))?.text(),
+    '<html>v1-shell</html>'
+  );
+
+  // Attempting promotion against a missing staged deck cache MUST fail without switching active meta
+  const badPromo = await sendMessage({
+    type: 'PROMOTE_OFFLINE_INSTALL',
+    meta: {
+      optedIn: true,
+      version: 'v2',
+      shellCacheName: v2Aborted.shellCacheName,
+      deckCacheName: v2Aborted.deckCacheName,
+      savedDecks: ['thoth'],
+      savedTier: 'full-folio',
+      lodAliases: {},
+      deckAssetPaths: { '/assets/thoth_fool.jpg': 'thoth' },
+    },
+  });
+  assert.equal(badPromo.ok, false);
+
+  // Cleanup abandoned staging caches after interruption
+  await sendMessage({
+    type: 'CLEANUP_STAGING_CACHE',
+    shellCacheName: v2Aborted.shellCacheName,
+    deckCacheName: v2Aborted.deckCacheName,
+  });
+  assert.equal(await mockCaches.has(v2Aborted.shellCacheName), false);
+  assert.equal(await mockCaches.has(v1Caches.shellCacheName), true);
+  assert.equal(await mockCaches.has(v1Caches.deckCacheName), true);
+
+  // Go offline: prior v1 Full Folio install (HTML + JS + full-res hero scan) serves completely intact!
+  isOnline = false;
+  const offlineV1Nav = await dispatchFetch('https://parlor.test/', { mode: 'navigate' });
+  assert.equal(await offlineV1Nav.text(), '<html>v1-shell</html>');
+  const offlineV1Js = await dispatchFetch('https://parlor.test/assets/main-v1.js');
+  assert.equal(await offlineV1Js.text(), 'console.log("v1");');
+  const offlineV1Hero = await dispatchFetch('https://parlor.test/assets/thoth_fool.jpg');
+  assert.equal(await offlineV1Hero.text(), 'v1-full-folio-hero');
+
+  // Phase 4: Reconnect, complete v2 staging, promote atomically, and verify superseded v1 caches are pruned ONLY after promotion
+  isOnline = true;
+  const v2Final = buildStagingCacheNames('v2', 'final');
+  const v2Shell = await mockCaches.open(v2Final.shellCacheName);
+  await v2Shell.put('https://parlor.test/index.html', new Response('<html>v2-shell</html>'));
+  await v2Shell.put('https://parlor.test/assets/main-v2.js', new Response('console.log("v2");'));
+  const v2Deck = await mockCaches.open(v2Final.deckCacheName);
+  await v2Deck.put(
+    'https://parlor.test/assets/thoth_fool.jpg',
+    new Response('v2-full-folio-hero')
+  );
+
+  const promoV2 = await sendMessage({
+    type: 'PROMOTE_OFFLINE_INSTALL',
+    meta: {
+      optedIn: true,
+      version: 'v2',
+      shellCacheName: v2Final.shellCacheName,
+      deckCacheName: v2Final.deckCacheName,
+      savedDecks: ['thoth'],
+      savedTier: 'full-folio',
+      lodAliases: {},
+      deckAssetPaths: { '/assets/thoth_fool.jpg': 'thoth' },
+    },
+  });
+  assert.equal(promoV2.ok, true);
+
+  // Superseded v1 caches cleaned up after promotion; new v2 caches active
+  assert.equal(await mockCaches.has(v1Caches.shellCacheName), false);
+  assert.equal(await mockCaches.has(v1Caches.deckCacheName), false);
+  assert.equal(await mockCaches.has(v2Final.shellCacheName), true);
+  assert.equal(await mockCaches.has(v2Final.deckCacheName), true);
+
+  // Offline mode now serves the promoted v2 Full Folio install cleanly
+  isOnline = false;
+  const offlineV2Nav = await dispatchFetch('https://parlor.test/', { mode: 'navigate' });
+  assert.equal(await offlineV2Nav.text(), '<html>v2-shell</html>');
+  const offlineV2Hero = await dispatchFetch('https://parlor.test/assets/thoth_fool.jpg');
+  assert.equal(await offlineV2Hero.text(), 'v2-full-folio-hero');
 });

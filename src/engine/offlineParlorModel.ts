@@ -39,11 +39,20 @@ export interface OfflineManifest {
   decks: Partial<Record<DeckType, OfflineDeckBundle>>;
 }
 
+export const SHELL_CACHE_PREFIX = 'riffleroller-shell-';
+export const DECK_CACHE_PREFIX = 'riffleroller-decks-';
+export const SHELL_STAGING_CACHE_PREFIX = 'riffleroller-shell-staging-';
+export const DECK_STAGING_CACHE_PREFIX = 'riffleroller-decks-staging-';
+export const OFFLINE_META_CACHE_NAME = 'riffleroller-offline-meta-v1';
+export const OFFLINE_STAGE_REQUEST_HEADER = 'X-Riffleroller-Offline-Stage';
+
 export interface OfflinePreferences {
   optedIn: boolean;
   selectedDecks: DeckType[];
   tier: OfflineResolutionTier;
   savedVersion: string | null;
+  savedShellCacheName: string | null;
+  savedDeckCacheName: string | null;
   savedDecks: DeckType[];
   savedTier: OfflineResolutionTier | null;
   lastSavedAt: string | null;
@@ -79,6 +88,15 @@ export interface OfflineDeckCacheVerification {
   reason?: string;
 }
 
+export interface OfflineShellCacheVerification {
+  verified: boolean;
+  requiredAssetCount: number;
+  cachedAssetCount: number;
+  missingCachedCount: number;
+  hasShellHtml: boolean;
+  reason?: string;
+}
+
 export const OFFLINE_RELEASED_DECKS: readonly DeckType[] = PUBLIC_DECK_DEFINITIONS.map(
   (def) => def.id
 );
@@ -91,6 +109,8 @@ export function createDefaultOfflinePreferences(): OfflinePreferences {
     selectedDecks: ['standard', 'euchre', 'spanish', 'tarot'],
     tier: 'table-ready',
     savedVersion: null,
+    savedShellCacheName: null,
+    savedDeckCacheName: null,
     savedDecks: [],
     savedTier: null,
     lastSavedAt: null,
@@ -127,11 +147,25 @@ export function normalizeOfflinePreferences(raw: unknown): OfflinePreferences {
         ? 'table-ready'
         : null;
 
+  const savedVersion = typeof obj.savedVersion === 'string' ? obj.savedVersion : null;
+  const savedShellCacheName =
+    typeof obj.savedShellCacheName === 'string' &&
+    obj.savedShellCacheName.startsWith(SHELL_CACHE_PREFIX)
+      ? obj.savedShellCacheName
+      : null;
+  const savedDeckCacheName =
+    typeof obj.savedDeckCacheName === 'string' &&
+    obj.savedDeckCacheName.startsWith(DECK_CACHE_PREFIX)
+      ? obj.savedDeckCacheName
+      : null;
+
   return {
     optedIn: Boolean(obj.optedIn),
     selectedDecks: sanitizeDecks(obj.selectedDecks, defaults.selectedDecks),
     tier,
-    savedVersion: typeof obj.savedVersion === 'string' ? obj.savedVersion : null,
+    savedVersion,
+    savedShellCacheName,
+    savedDeckCacheName,
     savedDecks: sanitizeDecks(obj.savedDecks, []),
     savedTier,
     lastSavedAt: typeof obj.lastSavedAt === 'string' ? obj.lastSavedAt : null,
@@ -635,4 +669,235 @@ export function formatStorageBytes(bytes: number): string {
   const mb = bytes / (1024 * 1024);
   if (mb < 10) return `${mb.toFixed(1)} MB`;
   return `${Math.round(mb * 10) / 10} MB`;
+}
+
+export function buildActiveShellCacheName(
+  version: string,
+  explicitCacheName?: string | null
+): string {
+  if (
+    typeof explicitCacheName === 'string' &&
+    explicitCacheName.startsWith(SHELL_CACHE_PREFIX)
+  ) {
+    return explicitCacheName;
+  }
+  return `${SHELL_CACHE_PREFIX}${version}`;
+}
+
+export function buildActiveDeckCacheName(
+  version: string,
+  explicitCacheName?: string | null
+): string {
+  if (
+    typeof explicitCacheName === 'string' &&
+    explicitCacheName.startsWith(DECK_CACHE_PREFIX)
+  ) {
+    return explicitCacheName;
+  }
+  return `${DECK_CACHE_PREFIX}${version}`;
+}
+
+export function buildStagingCacheNames(
+  version: string,
+  token: string
+): { shellCacheName: string; deckCacheName: string } {
+  const safeToken = token.replace(/[^a-zA-Z0-9_-]/g, '') || 'stage';
+  return {
+    shellCacheName: `${SHELL_STAGING_CACHE_PREFIX}${version}-${safeToken}`,
+    deckCacheName: `${DECK_STAGING_CACHE_PREFIX}${version}-${safeToken}`,
+  };
+}
+
+export function resolveInstalledCacheNames(prefs: {
+  savedVersion: string | null;
+  savedShellCacheName?: string | null;
+  savedDeckCacheName?: string | null;
+}): { shellCacheName: string | null; deckCacheName: string | null } {
+  if (!prefs.savedVersion) {
+    return { shellCacheName: null, deckCacheName: null };
+  }
+  return {
+    shellCacheName: buildActiveShellCacheName(
+      prefs.savedVersion,
+      prefs.savedShellCacheName
+    ),
+    deckCacheName: buildActiveDeckCacheName(
+      prefs.savedVersion,
+      prefs.savedDeckCacheName
+    ),
+  };
+}
+
+export function isShellHtmlEntryUrl(url: string): boolean {
+  const trimmed = url.trim();
+  if (trimmed === './' || trimmed === '/' || trimmed === './index.html' || trimmed === '/index.html') {
+    return true;
+  }
+  try {
+    const parsed = new URL(trimmed, 'https://riffleroller.local/');
+    return parsed.pathname === '/' || parsed.pathname.endsWith('/index.html');
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Verifies that every required core shell asset (including shell HTML) resolved
+ * to a non-empty cached payload (`bytes > 0`) inside the versioned staging shell cache.
+ */
+export function verifyCachedCoreShell(params: {
+  manifest: OfflineManifest;
+  cachedAssetSizesByUrl: Record<string, number>;
+}): OfflineShellCacheVerification {
+  const { manifest, cachedAssetSizesByUrl } = params;
+  const requiredCore = manifest.coreAssets.filter(isValidAssetEntry);
+  if (requiredCore.length === 0) {
+    return {
+      verified: false,
+      requiredAssetCount: 0,
+      cachedAssetCount: 0,
+      missingCachedCount: 1,
+      hasShellHtml: false,
+      reason: 'Offline catalog declares no core shell assets',
+    };
+  }
+
+  let cachedAssetCount = 0;
+  let missingCachedCount = 0;
+  let hasShellHtml = false;
+
+  for (const entry of requiredCore) {
+    const cachedSize = cachedAssetSizesByUrl[entry.url];
+    if (Number.isFinite(cachedSize) && cachedSize > 0) {
+      cachedAssetCount += 1;
+      if (isShellHtmlEntryUrl(entry.url)) {
+        hasShellHtml = true;
+      }
+    } else {
+      missingCachedCount += 1;
+    }
+  }
+
+  if (missingCachedCount > 0) {
+    return {
+      verified: false,
+      requiredAssetCount: requiredCore.length,
+      cachedAssetCount,
+      missingCachedCount,
+      hasShellHtml,
+      reason: `${missingCachedCount} of ${requiredCore.length} core shell assets missing or empty`,
+    };
+  }
+
+  if (!hasShellHtml) {
+    return {
+      verified: false,
+      requiredAssetCount: requiredCore.length,
+      cachedAssetCount,
+      missingCachedCount: 1,
+      hasShellHtml: false,
+      reason: 'Staged app shell is missing index HTML',
+    };
+  }
+
+  return {
+    verified: true,
+    requiredAssetCount: requiredCore.length,
+    cachedAssetCount,
+    missingCachedCount: 0,
+    hasShellHtml: true,
+  };
+}
+
+/**
+ * Computes obsolete offline caches eligible for deletion ONLY AFTER a new
+ * active install pointer (`activeShellCacheName`, `activeDeckCacheName`) has
+ * been atomically promoted and persisted.
+ */
+export function getSupersededOfflineCacheNames(params: {
+  allCacheNames: readonly string[];
+  activeShellCacheName: string | null;
+  activeDeckCacheName: string | null;
+  protectedCacheNames?: readonly string[];
+}): string[] {
+  const {
+    allCacheNames,
+    activeShellCacheName,
+    activeDeckCacheName,
+    protectedCacheNames = [],
+  } = params;
+  const keep = new Set<string>(protectedCacheNames);
+  if (activeShellCacheName) keep.add(activeShellCacheName);
+  if (activeDeckCacheName) keep.add(activeDeckCacheName);
+
+  return allCacheNames.filter((name) => {
+    if (keep.has(name)) return false;
+    return (
+      name.startsWith(SHELL_CACHE_PREFIX) ||
+      name.startsWith(DECK_CACHE_PREFIX)
+    );
+  });
+}
+
+/**
+ * Reconciles a newly fetched candidate manifest against the currently installed
+ * active manifest. Guarantees `installedManifest` is NEVER overwritten by a
+ * newer candidate version prior to atomic promotion; only hydrates a missing
+ * legacy `installedManifest` when the fetched version strictly matches `savedVersion`.
+ */
+export function reconcileManifestRefresh(params: {
+  installedManifest: OfflineManifest | null;
+  savedVersion: string | null;
+  optedIn: boolean;
+  fetchedManifest: OfflineManifest;
+}): {
+  installedManifest: OfflineManifest | null;
+  availableManifest: OfflineManifest;
+  shouldPersistInstalledManifest: boolean;
+} {
+  const { installedManifest, savedVersion, optedIn, fetchedManifest } = params;
+  const canHydrateLegacyInstalled =
+    !installedManifest &&
+    optedIn &&
+    Boolean(savedVersion) &&
+    fetchedManifest.version === savedVersion;
+
+  if (canHydrateLegacyInstalled) {
+    return {
+      installedManifest: fetchedManifest,
+      availableManifest: fetchedManifest,
+      shouldPersistInstalledManifest: true,
+    };
+  }
+
+  return {
+    installedManifest,
+    availableManifest: fetchedManifest,
+    shouldPersistInstalledManifest: false,
+  };
+}
+
+export type NavigationShellWriteTarget =
+  | { kind: 'none' }
+  | { kind: 'staging'; cacheName: string };
+
+/**
+ * Pure mirror of the Service Worker navigation HTML write policy (`public/sw.js`):
+ * Online navigations MUST NEVER overwrite the active promoted shell cache with
+ * incoming HTML. Incoming HTML may only be written to an explicit, distinct
+ * versioned staging shell cache during an in-flight upgrade.
+ */
+export function resolveNavigationShellWriteTarget(params: {
+  activeShellCacheName: string | null;
+  stagingShellCacheName: string | null;
+}): NavigationShellWriteTarget {
+  const { activeShellCacheName, stagingShellCacheName } = params;
+  if (
+    stagingShellCacheName &&
+    stagingShellCacheName.startsWith(SHELL_STAGING_CACHE_PREFIX) &&
+    stagingShellCacheName !== activeShellCacheName
+  ) {
+    return { kind: 'staging', cacheName: stagingShellCacheName };
+  }
+  return { kind: 'none' };
 }

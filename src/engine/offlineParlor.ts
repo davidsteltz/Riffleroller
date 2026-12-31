@@ -9,16 +9,28 @@ import React, {
 } from 'react';
 import { getDeckDefinition, resolvePublicDeckType, type DeckType } from './decks';
 import {
+  buildActiveDeckCacheName,
+  buildActiveShellCacheName,
   buildOfflineDownloadPlan,
+  buildStagingCacheNames,
   computeOfflineStatus,
   createDefaultOfflinePreferences,
+  DECK_CACHE_PREFIX,
   getRequiredDeckAssetEntries,
+  getSupersededOfflineCacheNames,
   hasManifestUpdate,
   inspectDeckBundleIntegrity,
   isDeckReadyOffline as isDeckSavedInPrefs,
+  isShellHtmlEntryUrl,
   normalizeOfflinePreferences,
+  OFFLINE_META_CACHE_NAME,
   OFFLINE_RELEASED_DECKS,
+  OFFLINE_STAGE_REQUEST_HEADER,
+  reconcileManifestRefresh,
+  resolveInstalledCacheNames,
+  SHELL_CACHE_PREFIX,
   shouldBackgroundCheckOfflineManifest,
+  verifyCachedCoreShell,
   verifyCachedDeckBundle,
   type OfflineDeckCacheVerification,
   type OfflineDeckIntegrity,
@@ -27,11 +39,12 @@ import {
   type OfflineParlorStatus,
   type OfflinePreferences,
   type OfflineResolutionTier,
+  type OfflineShellCacheVerification,
 } from './offlineParlorModel';
 
 const OFFLINE_PREFS_STORAGE_KEY = 'riffleroller-offline-parlor-v1';
-const SHELL_CACHE_PREFIX = 'riffleroller-shell-';
-const DECK_CACHE_PREFIX = 'riffleroller-decks-';
+const INSTALLED_MANIFEST_STORAGE_KEY = `${OFFLINE_PREFS_STORAGE_KEY}:installed-manifest`;
+const LEGACY_MANIFEST_SNAPSHOT_KEY = `${OFFLINE_PREFS_STORAGE_KEY}:manifest-snapshot`;
 
 export const OFFLINE_CARD_FALLBACK_NOTE =
   'Not downloaded for offline play — switch to a saved deck or reconnect';
@@ -54,6 +67,69 @@ function writeStoredOfflinePreferences(prefs: OfflinePreferences): void {
   } catch {
     // Ignore storage quota errors
   }
+}
+
+function isValidManifestObject(value: unknown): value is OfflineManifest {
+  if (!value || typeof value !== 'object') return false;
+  const candidate = value as Record<string, unknown>;
+  return (
+    typeof candidate.version === 'string' &&
+    candidate.version.length > 0 &&
+    Array.isArray(candidate.coreAssets) &&
+    Boolean(candidate.decks && typeof candidate.decks === 'object')
+  );
+}
+
+/**
+ * Reads the currently active installed manifest from localStorage.
+ * Strictly requires version equality with `expectedVersion` so a mismatched
+ * or legacy candidate snapshot can never masquerade as the active install.
+ */
+function readStoredInstalledManifest(
+  expectedVersion: string | null
+): OfflineManifest | null {
+  if (typeof window === 'undefined' || !expectedVersion) return null;
+  for (const key of [INSTALLED_MANIFEST_STORAGE_KEY, LEGACY_MANIFEST_SNAPSHOT_KEY]) {
+    try {
+      const raw = window.localStorage.getItem(key);
+      if (!raw) continue;
+      const parsed: unknown = JSON.parse(raw);
+      if (isValidManifestObject(parsed) && parsed.version === expectedVersion) {
+        return parsed;
+      }
+    } catch {
+      // Ignore parse errors
+    }
+  }
+  return null;
+}
+
+function writeStoredInstalledManifest(manifest: OfflineManifest): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(
+      INSTALLED_MANIFEST_STORAGE_KEY,
+      JSON.stringify(manifest)
+    );
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+function removeStoredInstalledManifest(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.removeItem(INSTALLED_MANIFEST_STORAGE_KEY);
+    window.localStorage.removeItem(LEGACY_MANIFEST_SNAPSHOT_KEY);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function createStagingToken(): string {
+  const ts = Date.now().toString(36);
+  const rand = Math.random().toString(36).slice(2, 8);
+  return `${ts}-${rand}`;
 }
 
 function resolveScopeUrl(relOrAbs: string): string {
@@ -113,6 +189,35 @@ async function verifyDeckInCache(params: {
   });
 }
 
+async function verifyShellInCache(params: {
+  manifest: OfflineManifest;
+  shellCache: Cache | null;
+}): Promise<OfflineShellCacheVerification> {
+  const { manifest, shellCache } = params;
+  if (!shellCache) {
+    return verifyCachedCoreShell({
+      manifest,
+      cachedAssetSizesByUrl: {},
+    });
+  }
+
+  const cachedAssetSizesByUrl: Record<string, number> = {};
+  await Promise.all(
+    manifest.coreAssets.map(async (entry) => {
+      const resolvedUrl = resolveScopeUrl(entry.url);
+      const match =
+        (await shellCache.match(resolvedUrl, { ignoreVary: true })) ??
+        (await shellCache.match(entry.url, { ignoreVary: true }));
+      cachedAssetSizesByUrl[entry.url] = await readCachedResponseByteLength(match);
+    })
+  );
+
+  return verifyCachedCoreShell({
+    manifest,
+    cachedAssetSizesByUrl,
+  });
+}
+
 function isCoreShellResourceUrl(urlString: string, origin: string): boolean {
   try {
     const u = new URL(urlString);
@@ -146,30 +251,112 @@ function isCoreShellResourceUrl(urlString: string, origin: string): boolean {
   }
 }
 
+interface SwMessageResult {
+  ok: boolean;
+  noWorker?: boolean;
+  timedOut?: boolean;
+  error?: string;
+}
+
 async function postMessageToServiceWorker(
   registration: ServiceWorkerRegistration | null,
   message: Record<string, unknown>
-): Promise<void> {
-  if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return;
-  const reg = registration ?? (await navigator.serviceWorker.getRegistration().catch(() => null));
+): Promise<SwMessageResult> {
+  if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) {
+    return { ok: true, noWorker: true };
+  }
+  const reg =
+    registration ?? (await navigator.serviceWorker.getRegistration().catch(() => null));
   const worker =
     navigator.serviceWorker.controller ?? reg?.active ?? reg?.waiting ?? reg?.installing;
-  if (!worker) return;
+  if (!worker) {
+    return { ok: true, noWorker: true };
+  }
 
-  await new Promise<void>((resolve) => {
+  return await new Promise<SwMessageResult>((resolve) => {
     const channel = new MessageChannel();
-    const timer = window.setTimeout(() => resolve(), 2500);
-    channel.port1.onmessage = () => {
+    const timer = window.setTimeout(
+      () => resolve({ ok: false, timedOut: true, error: 'Service Worker timed out' }),
+      4000
+    );
+    channel.port1.onmessage = (event) => {
       window.clearTimeout(timer);
-      resolve();
+      const data = event.data as { ok?: boolean; error?: string } | undefined;
+      if (data && data.ok === false) {
+        resolve({ ok: false, error: data.error ?? 'Service Worker rejected message' });
+      } else {
+        resolve({ ok: true });
+      }
     };
     try {
       worker.postMessage(message, [channel.port2]);
-    } catch {
+    } catch (err) {
       window.clearTimeout(timer);
-      resolve();
+      resolve({
+        ok: false,
+        error: err instanceof Error ? err.message : 'Service Worker message failed',
+      });
     }
   });
+}
+
+async function writeDirectOfflineMeta(
+  meta: Record<string, unknown>,
+  scopeHref: string
+): Promise<void> {
+  const metaUrl = new URL('./__offline_parlor_meta__.json', scopeHref).href;
+  const cache = await caches.open(OFFLINE_META_CACHE_NAME);
+  await cache.put(
+    metaUrl,
+    new Response(JSON.stringify(meta), {
+      headers: { 'Content-Type': 'application/json; charset=utf-8' },
+    })
+  );
+}
+
+async function cleanupSupersededOfflineCaches(
+  activeShellCacheName: string,
+  activeDeckCacheName: string
+): Promise<void> {
+  if (typeof window === 'undefined' || !('caches' in window)) return;
+  const keys = await caches.keys().catch(() => []);
+  const obsolete = getSupersededOfflineCacheNames({
+    allCacheNames: keys,
+    activeShellCacheName,
+    activeDeckCacheName,
+  });
+  await Promise.all(obsolete.map((k) => caches.delete(k).catch(() => false)));
+}
+
+async function cleanupAbandonedStagingCaches(params: {
+  registration: ServiceWorkerRegistration | null;
+  stagingShellCacheName: string;
+  stagingDeckCacheName: string;
+  activePrefs: OfflinePreferences;
+}): Promise<void> {
+  const {
+    registration,
+    stagingShellCacheName,
+    stagingDeckCacheName,
+    activePrefs,
+  } = params;
+  const activeNames = resolveInstalledCacheNames(activePrefs);
+
+  await postMessageToServiceWorker(registration, {
+    type: 'CLEANUP_STAGING_CACHE',
+    shellCacheName: stagingShellCacheName,
+    deckCacheName: stagingDeckCacheName,
+  }).catch(() => {});
+
+  if (typeof window === 'undefined' || !('caches' in window)) return;
+  const deletions: Promise<boolean>[] = [];
+  if (stagingShellCacheName !== activeNames.shellCacheName) {
+    deletions.push(caches.delete(stagingShellCacheName).catch(() => false));
+  }
+  if (stagingDeckCacheName !== activeNames.deckCacheName) {
+    deletions.push(caches.delete(stagingDeckCacheName).catch(() => false));
+  }
+  await Promise.all(deletions);
 }
 
 async function fetchManifestFromNetwork(signal?: AbortSignal): Promise<OfflineManifest> {
@@ -186,6 +373,11 @@ async function fetchManifestFromNetwork(signal?: AbortSignal): Promise<OfflineMa
 
 export interface OfflineParlorContextValue {
   prefs: OfflinePreferences;
+  /** Currently verified & active installed manifest (never overwritten prior to promotion) */
+  installedManifest: OfflineManifest | null;
+  /** Newly fetched candidate manifest from the network (unpromoted while version differs) */
+  availableManifest: OfflineManifest | null;
+  /** Effective display/planning manifest (candidate when online, installed when offline) */
   manifest: OfflineManifest | null;
   manifestLoading: boolean;
   manifestError: string | null;
@@ -214,6 +406,8 @@ export interface OfflineParlorContextValue {
 
 const DEFAULT_CONTEXT: OfflineParlorContextValue = {
   prefs: createDefaultOfflinePreferences(),
+  installedManifest: null,
+  availableManifest: null,
   manifest: null,
   manifestLoading: false,
   manifestError: null,
@@ -251,7 +445,13 @@ export const OfflineParlorProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
   const [prefs, setPrefs] = useState<OfflinePreferences>(readStoredOfflinePreferences);
-  const [manifest, setManifest] = useState<OfflineManifest | null>(null);
+  const [installedManifest, setInstalledManifest] = useState<OfflineManifest | null>(() => {
+    const initialPrefs = readStoredOfflinePreferences();
+    return initialPrefs.optedIn
+      ? readStoredInstalledManifest(initialPrefs.savedVersion)
+      : null;
+  });
+  const [availableManifest, setAvailableManifest] = useState<OfflineManifest | null>(null);
   const [manifestLoading, setManifestLoading] = useState(false);
   const [manifestError, setManifestError] = useState<string | null>(null);
   const [latestVersion, setLatestVersion] = useState<string | null>(null);
@@ -269,8 +469,13 @@ export const OfflineParlorProvider: React.FC<{ children: React.ReactNode }> = ({
   const swRegRef = useRef<ServiceWorkerRegistration | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const prefsRef = useRef<OfflinePreferences>(prefs);
+  const installedManifestRef = useRef<OfflineManifest | null>(installedManifest);
+  const availableManifestRef = useRef<OfflineManifest | null>(availableManifest);
   const manifestLoadedRef = useRef<boolean>(false);
   prefsRef.current = prefs;
+  installedManifestRef.current = installedManifest;
+  availableManifestRef.current = availableManifest;
+
   const swSupported =
     typeof window !== 'undefined' &&
     typeof navigator !== 'undefined' &&
@@ -306,50 +511,42 @@ export const OfflineParlorProvider: React.FC<{ children: React.ReactNode }> = ({
     setManifestLoading(true);
     setManifestError(null);
     if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-      try {
-        const snapshotRaw = window.localStorage.getItem(
-          `${OFFLINE_PREFS_STORAGE_KEY}:manifest-snapshot`
-        );
-        if (snapshotRaw) {
-          setManifest(JSON.parse(snapshotRaw) as OfflineManifest);
-          manifestLoadedRef.current = true;
-        }
-      } catch {
-        // Ignore parse issues
-      } finally {
-        setManifestLoading(false);
+      const storedInstalled = readStoredInstalledManifest(prefsRef.current.savedVersion);
+      if (storedInstalled && !installedManifestRef.current) {
+        setInstalledManifest(storedInstalled);
       }
+      if (storedInstalled || installedManifestRef.current) {
+        manifestLoadedRef.current = true;
+      }
+      setManifestLoading(false);
       return;
     }
     try {
       const next = await fetchManifestFromNetwork();
-      setManifest(next);
+      const reconciled = reconcileManifestRefresh({
+        installedManifest: installedManifestRef.current,
+        savedVersion: prefsRef.current.savedVersion,
+        optedIn: prefsRef.current.optedIn,
+        fetchedManifest: next,
+      });
+
+      setAvailableManifest(reconciled.availableManifest);
       setLatestVersion(next.version);
       manifestLoadedRef.current = true;
-      // Only persist the manifest snapshot to localStorage for opted-in offline users
-      if (prefsRef.current.optedIn) {
-        try {
-          window.localStorage.setItem(
-            `${OFFLINE_PREFS_STORAGE_KEY}:manifest-snapshot`,
-            JSON.stringify(next)
-          );
-        } catch {
-          // Ignore quota errors
-        }
+
+      // Never overwrite the active installedManifest with a newer candidate before
+      // staging + verification + promotion complete. Only hydrate a missing legacy
+      // installedManifest when the fetched version strictly matches savedVersion.
+      if (reconciled.shouldPersistInstalledManifest && reconciled.installedManifest) {
+        setInstalledManifest(reconciled.installedManifest);
+        writeStoredInstalledManifest(reconciled.installedManifest);
       }
     } catch (err) {
-      // Fall back to last cached snapshot when offline so estimates & saved deck labels remain visible
-      try {
-        const snapshotRaw = window.localStorage.getItem(
-          `${OFFLINE_PREFS_STORAGE_KEY}:manifest-snapshot`
-        );
-        if (snapshotRaw) {
-          const parsed = JSON.parse(snapshotRaw) as OfflineManifest;
-          setManifest(parsed);
-          manifestLoadedRef.current = true;
-        }
-      } catch {
-        // Ignore parse issues
+      // Preserve the active installedManifest when offline or network fetch fails
+      const storedInstalled = readStoredInstalledManifest(prefsRef.current.savedVersion);
+      if (storedInstalled && !installedManifestRef.current) {
+        setInstalledManifest(storedInstalled);
+        manifestLoadedRef.current = true;
       }
       setManifestError(
         err instanceof Error ? err.message : 'Unable to reach offline catalog'
@@ -389,10 +586,16 @@ export const OfflineParlorProvider: React.FC<{ children: React.ReactNode }> = ({
     };
   }, [refreshManifest]);
 
-  // Re-verify persisted savedDecks against both manifest integrity and live Cache Storage
+  // Re-verify persisted savedDecks strictly against the currently active installedManifest
+  // and active promoted deck cache (never against an unpromoted candidate availableManifest).
   useEffect(() => {
     if (typeof window === 'undefined' || !('caches' in window)) return;
-    if (!manifest || !prefs.optedIn || !prefs.savedVersion) {
+    if (
+      !installedManifest ||
+      !prefs.optedIn ||
+      !prefs.savedVersion ||
+      installedManifest.version !== prefs.savedVersion
+    ) {
       setVerifiedSavedDecks(null);
       setDeckVerifications({});
       return;
@@ -400,12 +603,15 @@ export const OfflineParlorProvider: React.FC<{ children: React.ReactNode }> = ({
 
     let cancelled = false;
     const verifyTier = prefs.savedTier ?? prefs.tier;
-    const deckCacheName = `${DECK_CACHE_PREFIX}${prefs.savedVersion}`;
+    const activeDeckCacheName = buildActiveDeckCacheName(
+      prefs.savedVersion,
+      prefs.savedDeckCacheName
+    );
 
     (async () => {
-      const hasDeckCache = await caches.has(deckCacheName).catch(() => false);
+      const hasDeckCache = await caches.has(activeDeckCacheName).catch(() => false);
       const deckCache = hasDeckCache
-        ? await caches.open(deckCacheName).catch(() => null)
+        ? await caches.open(activeDeckCacheName).catch(() => null)
         : null;
 
       const nextVerifications: Partial<Record<DeckType, OfflineDeckCacheVerification>> = {};
@@ -414,7 +620,7 @@ export const OfflineParlorProvider: React.FC<{ children: React.ReactNode }> = ({
       for (const deckType of prefs.savedDecks) {
         const result = await verifyDeckInCache({
           deckType,
-          manifest,
+          manifest: installedManifest,
           tier: verifyTier,
           deckCache,
         });
@@ -432,7 +638,25 @@ export const OfflineParlorProvider: React.FC<{ children: React.ReactNode }> = ({
     return () => {
       cancelled = true;
     };
-  }, [manifest, prefs.optedIn, prefs.savedVersion, prefs.savedDecks, prefs.savedTier, prefs.tier]);
+  }, [
+    installedManifest,
+    prefs.optedIn,
+    prefs.savedVersion,
+    prefs.savedDeckCacheName,
+    prefs.savedDecks,
+    prefs.savedTier,
+    prefs.tier,
+  ]);
+
+  // Display/planning manifest: candidate manifest while online (for upgrade estimates),
+  // active installed manifest while offline (so saved bundle stats remain accurate).
+  const manifest = useMemo(
+    () =>
+      isOnline
+        ? (availableManifest ?? installedManifest)
+        : (installedManifest ?? availableManifest),
+    [isOnline, availableManifest, installedManifest]
+  );
 
   const deckIntegrityById = useMemo(() => {
     const map: Partial<Record<DeckType, OfflineDeckIntegrity>> = {};
@@ -507,6 +731,10 @@ export const OfflineParlorProvider: React.FC<{ children: React.ReactNode }> = ({
     setIsDownloading(true);
     setDownloadError(null);
 
+    let reg: ServiceWorkerRegistration | null = swRegRef.current;
+    let stagingCaches: { shellCacheName: string; deckCacheName: string } | null = null;
+    let promoted = false;
+
     try {
       // 1. Request persistent storage gracefully on explicit opt-in
       let persistGranted: boolean | null = prefs.persistGranted;
@@ -518,19 +746,19 @@ export const OfflineParlorProvider: React.FC<{ children: React.ReactNode }> = ({
         persistGranted = false;
       }
 
-      // 2. Ensure latest manifest is fetched cleanly
-      let activeManifest = manifest;
-      if (navigator.onLine || !activeManifest) {
-        activeManifest = await fetchManifestFromNetwork(controller.signal);
-        setManifest(activeManifest);
-        setLatestVersion(activeManifest.version);
+      // 2. Fetch candidate manifest into availableManifest ONLY (never touch installedManifest yet)
+      let candidateManifest = availableManifestRef.current ?? installedManifestRef.current;
+      if (navigator.onLine || !candidateManifest) {
+        candidateManifest = await fetchManifestFromNetwork(controller.signal);
+        setAvailableManifest(candidateManifest);
+        setLatestVersion(candidateManifest.version);
       }
-      if (!activeManifest) {
+      if (!candidateManifest) {
         throw new Error('Offline catalog unavailable.');
       }
 
       const plan = buildOfflineDownloadPlan(
-        activeManifest,
+        candidateManifest,
         prefs.selectedDecks,
         prefs.tier
       );
@@ -548,13 +776,26 @@ export const OfflineParlorProvider: React.FC<{ children: React.ReactNode }> = ({
         );
       }
 
+      // Ensure Service Worker is registered (and updated when online) before opening
+      // staging caches so activation cannot race with an in-flight staging write.
+      if ('serviceWorker' in navigator) {
+        if (!reg) {
+          reg = await navigator.serviceWorker
+            .register(new URL('./sw.js', window.location.href).href)
+            .catch(() => null);
+          swRegRef.current = reg;
+        } else if (navigator.onLine) {
+          await reg.update().catch(() => {});
+        }
+      }
+
       const totalBytes = Math.max(1, plan.totalBytes);
       setProgress({
         completedFiles: 0,
         totalFiles: Math.max(1, plan.files.length),
         loadedBytes: 0,
         totalBytes,
-        currentLabel: 'Preparing app shell…',
+        currentLabel: 'Staging app shell…',
       });
 
       // Warm lazy route bundles during explicit opt-in so offline navigation across Tables, Gallery, and Foyer succeeds cleanly
@@ -570,32 +811,43 @@ export const OfflineParlorProvider: React.FC<{ children: React.ReactNode }> = ({
         import('../components/PrivacyPolicy'),
       ]);
 
-      // Include loaded runtime shell scripts/styles/fonts from DOM & performance timeline so both dev & prod reload offline
+      // In dev mode (where coreAssets does not enumerate built JS bundles), include loaded runtime shell scripts/styles/fonts
+      // from DOM & performance timeline. In production builds, coreAssets already lists every emitted JS/CSS chunk for the
+      // candidate version, avoiding stale old-version script URLs from a long-lived tab.
+      const hasBundledJsInCore = candidateManifest.coreAssets.some((entry) =>
+        /\.js($|\?)/i.test(entry.url)
+      );
       const extraShellUrls: string[] = [];
-      try {
-        const origin = window.location.origin;
-        const resources = performance.getEntriesByType('resource') as PerformanceResourceTiming[];
-        const seen = new Set(plan.files.map((f) => resolveScopeUrl(f.url)));
-        const addCandidate = (rawUrl: string | null | undefined) => {
-          if (!rawUrl) return;
-          const resolved = resolveScopeUrl(rawUrl);
-          if (!seen.has(resolved) && isCoreShellResourceUrl(resolved, origin)) {
-            seen.add(resolved);
-            extraShellUrls.push(resolved);
+      if (!hasBundledJsInCore) {
+        try {
+          const origin = window.location.origin;
+          const resources = performance.getEntriesByType(
+            'resource'
+          ) as PerformanceResourceTiming[];
+          const seen = new Set(plan.files.map((f) => resolveScopeUrl(f.url)));
+          const addCandidate = (rawUrl: string | null | undefined) => {
+            if (!rawUrl) return;
+            const resolved = resolveScopeUrl(rawUrl);
+            if (!seen.has(resolved) && isCoreShellResourceUrl(resolved, origin)) {
+              seen.add(resolved);
+              extraShellUrls.push(resolved);
+            }
+          };
+          document
+            .querySelectorAll('script[src], link[rel="stylesheet"][href]')
+            .forEach((el) => {
+              const attr = el.getAttribute('src') ?? el.getAttribute('href');
+              addCandidate(attr);
+            });
+          for (const entry of resources) {
+            addCandidate(entry.name);
           }
-        };
-        document.querySelectorAll('script[src], link[rel="stylesheet"][href]').forEach((el) => {
-          const attr = el.getAttribute('src') ?? el.getAttribute('href');
-          addCandidate(attr);
-        });
-        for (const entry of resources) {
-          addCandidate(entry.name);
+        } catch {
+          // Ignore performance API restrictions
         }
-      } catch {
-        // Ignore performance API restrictions
       }
 
-      const coreUrlSet = new Set(activeManifest.coreAssets.map((c) => c.url));
+      const coreUrlSet = new Set(candidateManifest.coreAssets.map((c) => c.url));
       const totalFiles = plan.files.length + extraShellUrls.length;
       let completedFiles = 0;
       let loadedBytes = 0;
@@ -605,33 +857,80 @@ export const OfflineParlorProvider: React.FC<{ children: React.ReactNode }> = ({
         totalFiles,
         loadedBytes: 0,
         totalBytes,
-        currentLabel: 'Preparing app shell…',
+        currentLabel: 'Staging app shell…',
       });
 
-      const shellCacheName = `${SHELL_CACHE_PREFIX}${activeManifest.version}`;
-      const deckCacheName = `${DECK_CACHE_PREFIX}${activeManifest.version}`;
-      const shellCache = await caches.open(shellCacheName);
-      const deckCache = await caches.open(deckCacheName);
+      // 3. Allocate fresh versioned staging caches (distinct from any active promoted caches)
+      stagingCaches = buildStagingCacheNames(
+        candidateManifest.version,
+        createStagingToken()
+      );
+      const stagingShellCache = await caches.open(stagingCaches.shellCacheName);
+      const stagingDeckCache = await caches.open(stagingCaches.deckCacheName);
 
-      // Download in clean bounded parallel queue (max 6 concurrent) with abort & non-empty payload validation
+      // Inform SW of active staging target (in-memory only; active meta remains untouched)
+      await postMessageToServiceWorker(reg, {
+        type: 'SET_STAGING_TARGET',
+        staging: {
+          version: candidateManifest.version,
+          shellCacheName: stagingCaches.shellCacheName,
+          deckCacheName: stagingCaches.deckCacheName,
+        },
+      });
+
+      // For same-version scope/tier updates ONLY, allow read-only copying of verified
+      // non-HTML assets from the active cache into the staging cache without ever
+      // mutating the active cache. Cross-version upgrades always fetch fresh assets.
+      const currentInstalled = installedManifestRef.current;
+      const canReuseSameVersionActiveCache = Boolean(
+        prefs.optedIn &&
+          prefs.savedVersion &&
+          prefs.savedVersion === candidateManifest.version &&
+          currentInstalled &&
+          currentInstalled.version === candidateManifest.version
+      );
+      const existingActiveShellName =
+        canReuseSameVersionActiveCache && prefs.savedVersion
+          ? buildActiveShellCacheName(prefs.savedVersion, prefs.savedShellCacheName)
+          : null;
+      const existingActiveDeckName =
+        canReuseSameVersionActiveCache && prefs.savedVersion
+          ? buildActiveDeckCacheName(prefs.savedVersion, prefs.savedDeckCacheName)
+          : null;
+      const existingActiveShellCache =
+        existingActiveShellName && (await caches.has(existingActiveShellName).catch(() => false))
+          ? await caches.open(existingActiveShellName).catch(() => null)
+          : null;
+      const existingActiveDeckCache =
+        existingActiveDeckName && (await caches.has(existingActiveDeckName).catch(() => false))
+          ? await caches.open(existingActiveDeckName).catch(() => null)
+          : null;
+
+      // Download in bounded parallel queue (max 6 concurrent) strictly into staging caches
       const queue: Array<{
         url: string;
+        rawUrl: string;
         bytes: number;
         isCore: boolean;
+        isHtml: boolean;
         label: string;
       }> = [
         ...plan.files.map((entry) => ({
           url: resolveScopeUrl(entry.url),
+          rawUrl: entry.url,
           bytes: entry.bytes,
           isCore: coreUrlSet.has(entry.url),
+          isHtml: isShellHtmlEntryUrl(entry.url),
           label: coreUrlSet.has(entry.url)
             ? 'Core App & Typography'
             : entry.key ?? 'Deck Plates',
         })),
         ...extraShellUrls.map((url) => ({
           url,
+          rawUrl: url,
           bytes: 0,
           isCore: true,
+          isHtml: isShellHtmlEntryUrl(url),
           label: 'App Bundle',
         })),
       ];
@@ -646,20 +945,36 @@ export const OfflineParlorProvider: React.FC<{ children: React.ReactNode }> = ({
           }
           const idx = cursor++;
           const task = queue[idx];
-          const targetCache = task.isCore ? shellCache : deckCache;
+          const targetCache = task.isCore ? stagingShellCache : stagingDeckCache;
 
-          const existing = await targetCache.match(task.url);
-          const existingSize = await readCachedResponseByteLength(existing);
-          if (!existing || existingSize <= 0) {
-            if (existing) {
-              await targetCache.delete(task.url).catch(() => {});
+          let seeded = false;
+          if (!task.isHtml && canReuseSameVersionActiveCache) {
+            const sourceCache = task.isCore
+              ? existingActiveShellCache
+              : existingActiveDeckCache;
+            if (sourceCache) {
+              const existing =
+                (await sourceCache.match(task.url, { ignoreVary: true })) ??
+                (await sourceCache.match(task.rawUrl, { ignoreVary: true }));
+              const existingSize = await readCachedResponseByteLength(existing);
+              if (existing && existingSize > 0) {
+                await targetCache.put(task.url, existing.clone());
+                seeded = true;
+              }
             }
+          }
+
+          if (!seeded) {
             const resp = await fetch(task.url, {
               signal: controller.signal,
               credentials: 'same-origin',
+              cache: 'no-store',
+              headers: {
+                [OFFLINE_STAGE_REQUEST_HEADER]: '1',
+              },
             });
             if (!resp.ok) {
-              throw new Error(`Failed caching ${task.label} (${resp.status})`);
+              throw new Error(`Failed staging ${task.label} (${resp.status})`);
             }
             const payloadSize = await readCachedResponseByteLength(resp);
             if (payloadSize <= 0) {
@@ -684,39 +999,71 @@ export const OfflineParlorProvider: React.FC<{ children: React.ReactNode }> = ({
         Array.from({ length: Math.min(CONCURRENCY, queue.length) }, () => worker())
       );
 
-      // 3. Strict post-download verification pass: only mark a deck as saved when EVERY required face + card back resolves to a non-empty cached asset
+      // 4. Strict post-staging verification pass BEFORE promoting:
+      //    Both the staged app shell AND every eligible selected deck must verify cleanly.
       setProgress({
         completedFiles: totalFiles,
         totalFiles,
         loadedBytes: totalBytes,
         totalBytes,
-        currentLabel: 'Verifying cached plates…',
+        currentLabel: 'Verifying staged folio…',
       });
 
+      const shellVerification = await verifyShellInCache({
+        manifest: candidateManifest,
+        shellCache: stagingShellCache,
+      });
+      if (!shellVerification.verified) {
+        throw new Error(
+          `Staged app shell failed verification — ${shellVerification.reason ?? 'incomplete shell'}.`
+        );
+      }
+
+      const eligibleSet = new Set<DeckType>(plan.eligibleDecks);
       const verificationMap: Partial<Record<DeckType, OfflineDeckCacheVerification>> = {};
       const verifiedDecks: DeckType[] = [];
-      const failedVerifications: OfflineDeckCacheVerification[] = [];
+      const failedEligibleDecks: OfflineDeckCacheVerification[] = [];
+      const failedCatalogDecks: OfflineDeckCacheVerification[] = [];
 
       for (const deckType of prefs.selectedDecks) {
         const result = await verifyDeckInCache({
           deckType,
-          manifest: activeManifest,
+          manifest: candidateManifest,
           tier: prefs.tier,
-          deckCache,
+          deckCache: stagingDeckCache,
         });
         verificationMap[deckType] = result;
         if (result.verified) {
           verifiedDecks.push(deckType);
+        } else if (eligibleSet.has(deckType)) {
+          failedEligibleDecks.push(result);
         } else {
-          failedVerifications.push(result);
+          failedCatalogDecks.push(result);
         }
+      }
+
+      // If any eligible deck failed staging verification (or zero decks verified when decks were requested),
+      // abort promotion so the prior active install remains completely untouched.
+      if (
+        failedEligibleDecks.length > 0 ||
+        (prefs.selectedDecks.length > 0 && verifiedDecks.length === 0)
+      ) {
+        const summary = [...failedEligibleDecks, ...failedCatalogDecks]
+          .map((item) => {
+            const label = getDeckDefinition(item.deckType).label;
+            return `${label}: ${item.reason ?? 'incomplete'}`;
+          })
+          .join('; ');
+        throw new Error(
+          `Offline verification failed before promotion — ${summary}. Previous offline install preserved.`
+        );
       }
 
       // Build SW asset lookup map & lodAliases strictly from verified decks
       const deckAssetPaths: Record<string, DeckType> = {};
       const verifiedLodAliases: Record<string, string> = {};
       for (const deckType of verifiedDecks) {
-        const bundle = activeManifest.decks[deckType];
+        const bundle = candidateManifest.decks[deckType];
         if (!bundle) continue;
         const entries = getRequiredDeckAssetEntries(bundle, prefs.tier);
         for (const item of entries) {
@@ -730,53 +1077,66 @@ export const OfflineParlorProvider: React.FC<{ children: React.ReactNode }> = ({
         }
       }
 
-      // Register Service Worker if needed and commit verified opt-in metadata
-      let reg = swRegRef.current;
-      if ('serviceWorker' in navigator) {
-        if (!reg) {
-          reg = await navigator.serviceWorker
-            .register(new URL('./sw.js', window.location.href).href)
-            .catch(() => null);
-          swRegRef.current = reg;
-        }
-      }
-
+      // 5. Atomic Promotion: switch active SW metadata & cache pointers ONLY AFTER staging verified cleanly.
+      const promotedAt = new Date().toISOString();
       const nextPrefs: OfflinePreferences = {
         ...prefs,
         optedIn: true,
-        savedVersion: activeManifest.version,
+        savedVersion: candidateManifest.version,
+        savedShellCacheName: stagingCaches.shellCacheName,
+        savedDeckCacheName: stagingCaches.deckCacheName,
         savedDecks: verifiedDecks,
         savedTier: prefs.tier,
-        lastSavedAt: new Date().toISOString(),
+        lastSavedAt: promotedAt,
         persistGranted,
       };
 
-      await postMessageToServiceWorker(reg, {
-        type: 'SET_OFFLINE_META',
-        meta: {
-          optedIn: true,
-          version: activeManifest.version,
-          savedDecks: nextPrefs.savedDecks,
-          savedTier: nextPrefs.savedTier,
-          lodAliases: verifiedLodAliases,
-          deckAssetPaths,
-        },
+      const nextMeta = {
+        optedIn: true,
+        version: candidateManifest.version,
+        shellCacheName: stagingCaches.shellCacheName,
+        deckCacheName: stagingCaches.deckCacheName,
+        savedDecks: nextPrefs.savedDecks,
+        savedTier: nextPrefs.savedTier,
+        lodAliases: verifiedLodAliases,
+        deckAssetPaths,
+        promotedAt,
+      };
+
+      const promoResult = await postMessageToServiceWorker(reg, {
+        type: 'PROMOTE_OFFLINE_INSTALL',
+        meta: nextMeta,
       });
 
+      if (!promoResult.ok) {
+        throw new Error(
+          promoResult.error ?? 'Failed to promote staged offline install.'
+        );
+      }
+
+      // If no SW worker was active yet (e.g. first-install before activation), persist
+      // the active meta pointer directly and prune superseded caches ONLY after persisting.
+      if (promoResult.noWorker) {
+        const scopeHref = reg?.scope ?? window.location.href;
+        await writeDirectOfflineMeta(nextMeta, scopeHref);
+        await cleanupSupersededOfflineCaches(
+          stagingCaches.shellCacheName,
+          stagingCaches.deckCacheName
+        );
+      }
+
+      promoted = true;
+
+      // Commit installedManifest + preferences atomically after promotion succeeded
+      writeStoredInstalledManifest(candidateManifest);
+      writeStoredOfflinePreferences(nextPrefs);
+      setInstalledManifest(candidateManifest);
       setDeckVerifications(verificationMap);
       setVerifiedSavedDecks(verifiedDecks);
       setPrefs(nextPrefs);
-      try {
-        window.localStorage.setItem(
-          `${OFFLINE_PREFS_STORAGE_KEY}:manifest-snapshot`,
-          JSON.stringify(activeManifest)
-        );
-      } catch {
-        // Ignore quota errors
-      }
 
-      if (failedVerifications.length > 0) {
-        const summary = failedVerifications
+      if (failedCatalogDecks.length > 0) {
+        const summary = failedCatalogDecks
           .map((item) => {
             const label = getDeckDefinition(item.deckType).label;
             return `${label}: ${item.reason ?? 'incomplete'}`;
@@ -790,6 +1150,17 @@ export const OfflineParlorProvider: React.FC<{ children: React.ReactNode }> = ({
 
       return true;
     } catch (err) {
+      // Interruption / failure rollback: remove abandoned staging caches and leave the
+      // previously active installedManifest, prefs, SW meta, and active caches intact.
+      if (!promoted && stagingCaches) {
+        await cleanupAbandonedStagingCaches({
+          registration: reg,
+          stagingShellCacheName: stagingCaches.shellCacheName,
+          stagingDeckCacheName: stagingCaches.deckCacheName,
+          activePrefs: prefsRef.current,
+        }).catch(() => {});
+      }
+
       if (err instanceof DOMException && err.name === 'AbortError') {
         setDownloadError(null);
       } else {
@@ -803,13 +1174,14 @@ export const OfflineParlorProvider: React.FC<{ children: React.ReactNode }> = ({
       setIsDownloading(false);
       setProgress(null);
     }
-  }, [isDownloading, manifest, prefs]);
+  }, [isDownloading, prefs]);
 
   const clearOfflineCache = useCallback(async () => {
     cancelDownload();
     setDownloadError(null);
     setDeckVerifications({});
     setVerifiedSavedDecks(null);
+    setInstalledManifest(null);
     if (typeof window !== 'undefined' && 'caches' in window) {
       await postMessageToServiceWorker(swRegRef.current, {
         type: 'CLEAR_OFFLINE_CACHES',
@@ -821,24 +1193,18 @@ export const OfflineParlorProvider: React.FC<{ children: React.ReactNode }> = ({
             (k) =>
               k.startsWith(SHELL_CACHE_PREFIX) ||
               k.startsWith(DECK_CACHE_PREFIX) ||
-              k === 'riffleroller-offline-meta-v1'
+              k === OFFLINE_META_CACHE_NAME
           )
           .map((k) => caches.delete(k))
       );
     }
-    if (typeof window !== 'undefined') {
-      try {
-        window.localStorage.removeItem(
-          `${OFFLINE_PREFS_STORAGE_KEY}:manifest-snapshot`
-        );
-      } catch {
-        // Ignore storage errors
-      }
-    }
+    removeStoredInstalledManifest();
     setPrefs((prev) => ({
       ...prev,
       optedIn: false,
       savedVersion: null,
+      savedShellCacheName: null,
+      savedDeckCacheName: null,
       savedDecks: [],
       savedTier: null,
       lastSavedAt: null,
@@ -850,16 +1216,27 @@ export const OfflineParlorProvider: React.FC<{ children: React.ReactNode }> = ({
     [verifiedSavedDecks, prefs.savedDecks]
   );
 
+  const effectiveLatestVersion = useMemo(
+    () => (isOnline ? (availableManifest?.version ?? latestVersion) : null),
+    [isOnline, availableManifest, latestVersion]
+  );
+
   const status = useMemo(
     () =>
       computeOfflineStatus({
         prefs,
-        latestVersion,
+        latestVersion: effectiveLatestVersion,
         isDownloading,
         incompleteDecks: incompleteSelectedDecks,
         verifiedSavedDecks: verifiedSavedDecks ?? undefined,
       }),
-    [prefs, latestVersion, isDownloading, incompleteSelectedDecks, verifiedSavedDecks]
+    [
+      prefs,
+      effectiveLatestVersion,
+      isDownloading,
+      incompleteSelectedDecks,
+      verifiedSavedDecks,
+    ]
   );
 
   const updateBannerReady = useMemo(
@@ -867,9 +1244,9 @@ export const OfflineParlorProvider: React.FC<{ children: React.ReactNode }> = ({
       isOnline &&
       hasManifestUpdate({
         prefs,
-        latestVersion,
+        latestVersion: availableManifest?.version ?? latestVersion,
       }),
-    [isOnline, prefs, latestVersion]
+    [isOnline, prefs, availableManifest, latestVersion]
   );
 
   const isDeckSavedOffline = useCallback(
@@ -883,6 +1260,8 @@ export const OfflineParlorProvider: React.FC<{ children: React.ReactNode }> = ({
   const value = useMemo<OfflineParlorContextValue>(
     () => ({
       prefs,
+      installedManifest,
+      availableManifest,
       manifest,
       manifestLoading,
       manifestError,
@@ -910,6 +1289,8 @@ export const OfflineParlorProvider: React.FC<{ children: React.ReactNode }> = ({
     }),
     [
       prefs,
+      installedManifest,
+      availableManifest,
       manifest,
       manifestLoading,
       manifestError,
