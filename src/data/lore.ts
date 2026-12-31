@@ -61,7 +61,7 @@ export const DECK_LORE_META: Record<
     },
   },
   mizan: {
-    cycleTitle: 'The architecture of wisdom.',
+    cycleTitle: 'The Architecture of Wisdom',
     suitSubtitles: {
       Oros: 'Dinars · Coins of Prosperity',
       Copas: 'Goblets · Vessels of Abundance',
@@ -276,49 +276,49 @@ export const DECK_LORE_META: Record<
 export const BACK_LORE: Record<DeckType, string> = {
   standard: 'Trace either vine far enough and your thumb comes back damp with river ink.',
   adirondack:
-    'Turn the print halfway round: paddle answers paddle, snowshoe mirrors snowshoe, and mirrored High Peaks ring a surveyor’s compass at the quiet heart of the birchwood trail.',
+    'Charcoal birch, crossed paddles, and a compass needle holding true between twin High Peaks.',
   'thousand-islands':
-    'Turn the river plate halfway round: twin Great Blue Herons mirror above the parabolic suspension span while fine river spray and a carved cedar ship’s wheel hold the St. Lawrence channel true.',
+    'Twin herons lift above the span while a carved cedar wheel holds the St. Lawrence true.',
   tarija:
-    'Turn the hand-loomed alpaca wool halfway round: snow-dusted Cordillera peaks, soft highland clouds, t’ika-tasseled alpacas, and Bolivianite ametrine, sodalite, chrysocolla, and garnet stones stitched into burnished saddle leather mirror beneath fine threaded filigree.',
+    'Hand-loomed alpaca, Cordillera cloud, and Bolivianite stitched into burnished saddle leather.',
   'la-tigra':
-    'Turn the botanical lithograph halfway round: carved limestone and mossy jade step-fretwork cradle tree ferns, bromeliads, drifting mist ribbons, scarlet macaw wings, and quetzal tail plumes around a leafy gold-embroidered seal where a thin ring of cerulean sky peeks beyond the fog.',
+    'Carved jade fretwork and quetzal plumes part the cloud forest for one thin ring of sky.',
   mizan:
-    'Turn the Abbasid Baghdad plate halfway round: strictly aniconic dry-point girih strapwork, stepped muqarnas scalloped arches, chalk-white plaster, dusty Persian turquoise, oiled camel-saddle brown, and midnight lapis revolve calmly around a pierced 12-pointed smoked-bronze astrolabe shamsa rosette on bone-ivory cotton-rag margins—sister deck to Dāvid, where chance meets measure.',
+    'Smoked-bronze astrolabe and quiet girih on bone-ivory—where chance meets measure.',
   edo:
-    'Turn the mirror-black urushi plate halfway round: cut-shell red-crowned cranes, weeping pines, bamboo, curling wave foam, and openwork taiko-bashi bridge lacework gleam in opal-silver, teal, rose, celadon, and violet raden around a raised maki-e gold heart.',
+    'Cut-shell cranes gleam across mirror-black urushi, banked in waves toward a maki-e heart.',
   venetia:
-    'Turn the frescoed plate halfway round: Gothic trefoil arches answer one another across canal mist while velvet oxblood curtains part around Murano millefiori glass, mossy verdigris scrolls, and a sliver of calm Adriatic morning sky.',
+    'Oxblood velvet parts on canal mist, letting Murano glass catch one clear seam of morning.',
   providence:
-    'Turn the broadsheet plate halfway round: rounded tubular purple-and-ivory quahog wampum bands meet Atlantic storm-navy conservatory domes, copper-bronze rosettes, and an ornate top-down Gilded Age carousel ring aglow with festoon bulbs around a deep-navy sea-fret oculus.',
+    'Quahog wampum rings storm-navy domes where carousel bulbs still glow past the sea fret.',
   cimarron:
-    'Turn the risograph plate halfway round: Tooth of Time mirrors beneath a peeled-back ultraviolet Milky Way while sandstone mesas invert into mirage-warped contour rings, Cerrillos turquoise, ravens, sagebrush, and bison.',
+    'Tooth of Time holds beneath an ultraviolet sky while turquoise rings warp across sandstone.',
   masorah:
-    'Turn the klaf vellum plate halfway round: Sephardic carpet-page tessellation, pointed horseshoe arches, split gilded pomegranates, abstract micrographic lacework, and chased Torah silver frame a deep tekhelet lapis seal bearing no sacred Names.',
+    'Chased silver and gilded pomegranates ring tekhelet lapis on klaf—measure kept without Names.',
   'observatory-52':
-    'Turn the sun-faded newsprint plate halfway round: sunlit cast-concrete breeze-blocks, Googie radar dishes, palms, Joshua trees, halftone sand contours, and quiet sky anomalies revolve around a malachite-and-brass transit dial.',
+    'Cast breeze-blocks and Googie dishes track quiet sky anomalies around a malachite transit.',
   grimm:
-    'Turn the woodcut bookplate halfway round: gnarled blackthorn brambles, oxblood wild roses, curled oak leaves, soaring ravens, spruce spires, tallow lanterns, death’s-head moths, and iron skeleton keys shimmer beneath platinum-and-gold filigree and faint celestial sky glyphs around a sculpted forged-iron Gothic lockplate.',
+    'Blackthorn brambles and tallow lanterns close gently around an iron lockplate after dusk.',
   wonderland:
-    'Turn the pen-and-ink wood engraving halfway round: paradoxical topiary mazes, impossible staircases ascending into boxwood walls, gravity-defying streams of amber tea, half-painted white roses, a concealed Cheshire grin, and miniature moonlit worlds inside brass keyholes shimmer beneath delicate gold-and-platinum filigree around an intricate pocket-watch movement hiding the White Rabbit’s own curiosities—with the Riffleroller seal as the sole fixed point in a world of unreliable things.',
+    'Keyholes open onto staircases and amber tea; only the watch pin keeps time in the hedge.',
   encore:
-    'Turn the nocturnal plate halfway round: curved giwa eaves and dancheong brackets crown a guardian dokkaebi mask, white tiger, and flying magpie among plum blossoms and drifting clouds, while twin ceremonial daggers, braided magenta-and-cyan norigae tassels, and an iridescent soundwave horizon answer one another across a pearlescent lotus heart.',
+    'Dokkaebi and white tiger watch beneath curved giwa eaves above a pearlescent lotus heart.',
   wilder:
-    'Turn the woodland plate halfway round: nesting thrushes, sleeping fawns in deep moss, briar roses, blackberry brambles, and wild acorn boughs mirror around a warm antique-bronze woodland seal.',
+    'Sleeping fawns and nesting thrushes tuck beneath briar roses around an antique-bronze seal.',
   'ben-day':
-    'Turn the halftone plate halfway round: twin ascending figures rise between magenta-and-cyan Ben-Day dot columns, paper scrolls, and floating suits around a winged gold hexagram seal.',
+    'Magenta and cyan Ben-Day dots lift twin figures past folded scrolls toward a winged seal.',
   'quiet-hours':
-    'Turn the midnight plate halfway round: curling gilt vines, slate blossoms, and tiny pinprick stars gather quietly around a warm glowing lantern bud set against deep navy.',
+    'Gilt vines and pinprick stars gather quietly around one warm lantern bud in deep navy.',
   audubon:
-    'Turn the naturalist plate halfway round: twin trumpeter swans glide across ruled marsh water while sparrows, pine cones, cattails, and fanned corner plumage answer one another around a blooming white magnolia on laid cream parchment.',
+    'Trumpeter swans part ruled marsh water around a single white magnolia on laid parchment.',
   amenhotep:
-    'Turn the temple-inlay plate halfway round: twin bound blue-lotus bouquets, sun-burst corners, and winged lapis scarabs set in antique gold revolve smoothly around a cloisonné turquoise rosette framed in ebony and carnelian.',
+    'Winged lapis scarabs and bound blue lotus ring a turquoise inlay framed in carnelian.',
   urnes:
-    'Turn the stave-carved plate halfway round: pale bone stags leap above looping serpents and perched ravens across smoked timber while riveted iron borders answer one another around an interlaced knotwork ring.',
+    'Bone stags leap over serpents on smoked stave timber, bound tight inside riveted iron.',
   sweetgrass:
-    'Turn the birchbark plate halfway round: braided sweetgrass ribbons, Three Sisters corn tassels, climbing bean vines, yellow squash blossoms, white trillium, wild strawberries, purple aster, goldenrod, fiddlehead ferns, and russet maple leaves mirror calmly around a crimson-and-cream quillwork basket rosette.',
+    'Braided sweetgrass, trillium, and birchbark gather in quiet rings round a quillwork seal.',
   harvey:
-    'Turn the quilted linen plate halfway round: interlocking naturally dyed silk ribbons in Gilbert Baker’s 1978 eight-stripe spectrum—rose-pink, vermilion, marigold, saffron, sage-emerald, turquoise, indigo, and dusty plum—radiate cleanly from a stitched ivory-and-gold compass-prism hub while botanical sprigs, diamond-knot eyelets, and chevron binding echo across charcoal-slate slubbed cloth.',
+    'Eight silk stripes radiate across charcoal linen from a stitched compass-prism hub.',
   spanish: 'A mason hid a narrow road in the crimson tiles. Walk it barefoot at dusk.',
   tarot: 'The heavens as charted from the bottom of an unmapped well.',
   thoth: 'Two mirrored sun-dials locked along one axis; turn it half a circle and noon answers noon.',
@@ -336,6 +336,30 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
   },
   'joker-standard-2': {
     lore: 'When the last glass dries, he takes a brass lantern beneath the table to sort fallen stars.',
+  },
+  'joker-euchre-1': {
+    character: 'The Borrowed Bell',
+    lore: 'He sets a tarnished parlor bell beside the plumwood trick, striking a thirteenth hour nobody owed.',
+  },
+  'joker-euchre-2': {
+    character: 'The Fifth Shadow',
+    lore: 'He ducks beneath the plumwood tablecloth with a brass lantern, knowing every bid before the fourth chair speaks.',
+  },
+  'joker-spanish-1': {
+    character: 'The Seventh Gate',
+    lore: 'He rings a muffled bell along Granada’s limestone seam, holding open a seventh arch no mason ever chartered.',
+  },
+  'joker-spanish-2': {
+    character: 'The Alley Lantern',
+    lore: 'He holds a low brass wick against the barred shutters until the narrow road in the crimson tiles shows through.',
+  },
+  'joker-tarot-1': {
+    character: 'The Unlisted Trump',
+    lore: 'Slipped into the astral deck between revisions, he weighs the spread with a pocket bell while the Major Arcana make room.',
+  },
+  'joker-tarot-2': {
+    character: 'Keeper of Fallen Stars',
+    lore: 'He sets a low lantern beneath the baize and stacks every reversed star neatly behind the curtain until dawn.',
   },
   'joker-thoth-1': {
     lore: 'Flip him face down and he vanishes into the Solar Lithograph; flip him back and the sunburst is already grinning at your hand.',

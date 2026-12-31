@@ -89,9 +89,9 @@ export const EXHIBITION_WALKS: readonly ExhibitionWalk[] = [
     id: 'keepers-after-closing',
     roman: 'IV',
     title: 'Keepers After Closing',
-    subtitle: 'All eight wild intruders cut for the quiet hours',
+    subtitle: 'Eight wild intruders cut for the quiet hours',
     curatorialNote:
-      'When the lamps drop low and the regular courts pack away, the Jokers step through the seams of their own editions—bells, plumwood shadows, hidden gates, fallen stars, and brass meridians.',
+      'When the lamps drop low and the regular courts pack away, eight of the house’s wild intruders step through the seams of their editions—borrowed bells, alley lanterns, unlisted trumps, fallen stars, and brass meridians.',
     cardIds: [
       'joker-standard-1',
       'joker-standard-2',

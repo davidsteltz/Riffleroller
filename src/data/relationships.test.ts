@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { createDeck, createJokerCard } from '../engine/decks';
+import { EXHIBITION_WALKS } from './exhibitions';
 import { CARD_LORE } from './lore';
 import {
   CARD_RELATIONSHIPS,
+  JOKER_INTERRUPTIONS,
   MARKED_HANDS,
   findActiveTablePairings,
   getMarkedHands,
@@ -76,12 +78,68 @@ const TAROT_COURT_IDS = [
   'tarot-pentacles-p', 'tarot-pentacles-kn', 'tarot-pentacles-q', 'tarot-pentacles-k',
 ];
 
-  it('gives every court character across all four decks at least 2 connected ties', () => {
+const THOTH_COURT_IDS = [
+  'thoth-wands-pr', 'thoth-wands-pn', 'thoth-wands-q', 'thoth-wands-kn',
+  'thoth-cups-pr', 'thoth-cups-pn', 'thoth-cups-q', 'thoth-cups-kn',
+  'thoth-swords-pr', 'thoth-swords-pn', 'thoth-swords-q', 'thoth-swords-kn',
+  'thoth-disks-pr', 'thoth-disks-pn', 'thoth-disks-q', 'thoth-disks-kn',
+];
+
+const VENETIA_COURT_IDS = [
+  'bauta-page-wands', 'bauta-knight-wands', 'bauta-queen-wands', 'bauta-king-wands',
+  'bauta-page-cups', 'bauta-knight-cups', 'bauta-queen-cups', 'bauta-king-cups',
+  'bauta-page-swords', 'bauta-knight-swords', 'bauta-queen-swords', 'bauta-king-swords',
+  'bauta-page-pentacles', 'bauta-knight-pentacles', 'bauta-queen-pentacles', 'bauta-king-pentacles',
+];
+
+const ADIRONDACK_COURT_IDS = [
+  'adk-spades-j', 'adk-spades-q', 'adk-spades-k',
+  'adk-hearts-j', 'adk-hearts-q', 'adk-hearts-k',
+  'adk-clubs-j', 'adk-clubs-q', 'adk-clubs-k',
+  'adk-diamonds-j', 'adk-diamonds-q', 'adk-diamonds-k',
+];
+
+const THOUSAND_ISLANDS_COURT_IDS = [
+  'ti-spades-j', 'ti-spades-q', 'ti-spades-k',
+  'ti-hearts-j', 'ti-hearts-q', 'ti-hearts-k',
+  'ti-clubs-j', 'ti-clubs-q', 'ti-clubs-k',
+  'ti-diamonds-j', 'ti-diamonds-q', 'ti-diamonds-k',
+];
+
+const CIMARRON_COURT_IDS = [
+  'cim-spades-j', 'cim-spades-q', 'cim-spades-k',
+  'cim-hearts-j', 'cim-hearts-q', 'cim-hearts-k',
+  'cim-clubs-j', 'cim-clubs-q', 'cim-clubs-k',
+  'cim-diamonds-j', 'cim-diamonds-q', 'cim-diamonds-k',
+];
+
+const TARIJA_COURT_IDS = [
+  'tar-oros-10', 'tar-oros-11', 'tar-oros-12',
+  'tar-copas-10', 'tar-copas-11', 'tar-copas-12',
+  'tar-espadas-10', 'tar-espadas-11', 'tar-espadas-12',
+  'tar-bastos-10', 'tar-bastos-11', 'tar-bastos-12',
+];
+
+const LA_TIGRA_COURT_IDS = [
+  'ltg-spades-j', 'ltg-spades-q', 'ltg-spades-k',
+  'ltg-hearts-j', 'ltg-hearts-q', 'ltg-hearts-k',
+  'ltg-clubs-j', 'ltg-clubs-q', 'ltg-clubs-k',
+  'ltg-diamonds-j', 'ltg-diamonds-q', 'ltg-diamonds-k',
+];
+
+  it('gives every court character across all eleven integrated decks at least 2 connected ties', () => {
     for (const courtId of [
       ...EUCHRE_COURT_IDS,
       ...STANDARD_COURT_IDS,
       ...SPANISH_COURT_IDS,
       ...TAROT_COURT_IDS,
+      ...THOTH_COURT_IDS,
+      ...VENETIA_COURT_IDS,
+      ...ADIRONDACK_COURT_IDS,
+      ...THOUSAND_ISLANDS_COURT_IDS,
+      ...CIMARRON_COURT_IDS,
+      ...TARIJA_COURT_IDS,
+      ...LA_TIGRA_COURT_IDS,
     ]) {
       const ties = getRelationshipsForCard(courtId);
       assert.ok(
@@ -91,9 +149,18 @@ const TAROT_COURT_IDS = [
     }
   });
 
+  it('resolves every exhibition walk plate ID in CARD_LORE', () => {
+    for (const walk of EXHIBITION_WALKS) {
+      for (const cardId of walk.cardIds) {
+        assert.ok(CARD_LORE[cardId], `Missing CARD_LORE entry for ${cardId} in exhibition ${walk.id}`);
+      }
+    }
+  });
+
   it('obeys editorial prose guardrails across all scenes and story beats', () => {
     const allCopy: string[] = [
       ...CARD_RELATIONSHIPS.flatMap((r) => [r.title, r.fromLabel, r.toLabel, r.scene]),
+      ...JOKER_INTERRUPTIONS.flatMap((j) => [j.title, j.line]),
       ...MARKED_HANDS.flatMap((h) => [h.title, h.epigraph, ...h.beats.map((b) => b.beat)]),
     ];
     for (const text of allCopy) {
@@ -114,6 +181,47 @@ const TAROT_COURT_IDS = [
 
     const euchreHands = getMarkedHands('euchre');
     assert.ok(euchreHands.length >= 2);
+
+    const thothTies = getRelationshipsByFilter('thoth');
+    assert.ok(thothTies.length >= 20 && thothTies.length <= 24, `Expected 20–24 thoth ties, found ${thothTies.length}`);
+    assert.ok(thothTies.every((r) => r.deckType === 'thoth'));
+    for (const category of ['debt', 'vow', 'rival', 'unspoken', 'instrument'] as const) {
+      assert.ok(
+        getRelationshipsByFilter('thoth', category).length >= 3,
+        `Expected balanced thoth coverage for category ${category}`
+      );
+    }
+
+    const thothHands = getMarkedHands('thoth');
+    assert.ok(thothHands.length >= 1);
+
+    const wave2Targets = [
+      { deck: 'venetia', min: 20, max: 24, minPerCategory: 3 },
+      { deck: 'adirondack', min: 14, max: 18, minPerCategory: 2 },
+      { deck: 'thousand-islands', min: 14, max: 18, minPerCategory: 2 },
+      { deck: 'cimarron', min: 14, max: 18, minPerCategory: 2 },
+      { deck: 'tarija', min: 14, max: 18, minPerCategory: 2 },
+      { deck: 'la-tigra', min: 14, max: 18, minPerCategory: 2 },
+    ] as const;
+
+    for (const target of wave2Targets) {
+      const ties = getRelationshipsByFilter(target.deck);
+      assert.ok(
+        ties.length >= target.min && ties.length <= target.max,
+        `Expected ${target.min}–${target.max} ties for ${target.deck}, found ${ties.length}`
+      );
+      assert.ok(ties.every((r) => r.deckType === target.deck));
+      for (const category of ['debt', 'vow', 'rival', 'unspoken', 'instrument'] as const) {
+        assert.ok(
+          getRelationshipsByFilter(target.deck, category).length >= target.minPerCategory,
+          `Expected balanced ${target.deck} coverage for category ${category}`
+        );
+      }
+      assert.ok(
+        getMarkedHands(target.deck).length >= 1,
+        `Expected at least 1 Marked Hand for ${target.deck}`
+      );
+    }
   });
 });
 
@@ -171,5 +279,54 @@ describe('findActiveTablePairings', () => {
     ]);
     assert.equal(withHarlequin.jokerNotes.length, 1);
     assert.match(withHarlequin.jokerNotes[0].title, /Harlequin Joker II/);
+
+    const thothDeck = createDeck('thoth');
+    const nerine = thothDeck.find((c) => c.id === 'thoth-cups-q');
+    assert.ok(nerine, 'Card thoth-cups-q missing from thoth deck');
+
+    const thothJoker1 = createJokerCard('thoth', 1);
+    const withCounterfeitSun = findActiveTablePairings([
+      { card: thothJoker1, faceUp: true },
+      { card: nerine, faceUp: true },
+    ]);
+    assert.equal(withCounterfeitSun.jokerNotes.length, 1);
+    assert.match(withCounterfeitSun.jokerNotes[0].title, /The Counterfeit Sun/);
+
+    const thothJoker2 = createJokerCard('thoth', 2);
+    const withMeridianJester = findActiveTablePairings([
+      { card: thothJoker2, faceUp: true },
+      { card: nerine, faceUp: true },
+    ]);
+    assert.equal(withMeridianJester.jokerNotes.length, 1);
+    assert.match(withMeridianJester.jokerNotes[0].title, /The Meridian Jester/);
+
+    const wave2JokerChecks = [
+      { deck: 'venetia', courtId: 'bauta-queen-cups', j1: /Unmasked Prompter/, j2: /Canal Courier/ },
+      { deck: 'adirondack', courtId: 'adk-spades-k', j1: /Ratirón:taks/, j2: /Partridge of Ahkwesáhsne/ },
+      { deck: 'thousand-islands', courtId: 'ti-spades-k', j1: /River Skiff/, j2: /Channel Light/ },
+      { deck: 'cimarron', courtId: 'cim-diamonds-k', j1: /Hourglass Raven/, j2: /Mirage Boot/ },
+      { deck: 'tarija', courtId: 'tar-copas-11', j1: /El Diablo Chapaco/, j2: /La Alpaca T’ika/ },
+      { deck: 'la-tigra', courtId: 'ltg-spades-q', j1: /El Mono Araña/, j2: /El Colibrí Esmeralda/ },
+    ] as const;
+
+    for (const check of wave2JokerChecks) {
+      const deckCards = createDeck(check.deck);
+      const courtCard = deckCards.find((c) => c.id === check.courtId);
+      assert.ok(courtCard, `Card ${check.courtId} missing from ${check.deck} deck`);
+
+      const j1Res = findActiveTablePairings([
+        { card: createJokerCard(check.deck, 1), faceUp: true },
+        { card: courtCard, faceUp: true },
+      ]);
+      assert.equal(j1Res.jokerNotes.length, 1, `Expected Joker I interruption for ${check.deck}`);
+      assert.match(j1Res.jokerNotes[0].title, check.j1);
+
+      const j2Res = findActiveTablePairings([
+        { card: createJokerCard(check.deck, 2), faceUp: true },
+        { card: courtCard, faceUp: true },
+      ]);
+      assert.equal(j2Res.jokerNotes.length, 1, `Expected Joker II interruption for ${check.deck}`);
+      assert.match(j2Res.jokerNotes[0].title, check.j2);
+    }
   });
 });

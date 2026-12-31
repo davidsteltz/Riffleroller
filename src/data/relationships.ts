@@ -960,6 +960,1440 @@ export const CARD_RELATIONSHIPS: readonly CardRelationship[] = [
     scene:
       'You lift your seat marker and find the entire bonded house sketched cleanly in pale ink beneath the felt.',
   },
+
+  // ── Thoth 78 · The Brass Meridian (Ferriss) ─────────────────────────────
+  // Wands — The Kiln of Mirrors
+  {
+    id: 'thoth-kiln-hearth',
+    deckType: 'thoth',
+    cards: ['thoth-wands-q', 'thoth-wands-kn'],
+    category: 'vow',
+    title: 'The Ringed Hearth',
+    fromLabel: 'Combs the hearth-draught so drifting sparks settle in quiet rings',
+    toLabel: 'Rides straight through the kiln door before the embers cool',
+    scene:
+      'Vaelor brings raw heat back from the furnace lane; Saffra passes her copper comb once through the air until the cinders line up along the masonry.',
+  },
+  {
+    id: 'thoth-noon-ridge',
+    deckType: 'thoth',
+    cards: ['thoth-wands-pr', 'thoth-wands-pn'],
+    category: 'rival',
+    title: 'Lantern & Noon Ridge',
+    fromLabel: 'Swings live charcoal past dry thatch whenever the ridge wind turns',
+    toLabel: 'Drives a mirrored chariot along the cornice, signing orders in amber',
+    scene:
+      'Helios likes every beam ruled straight to zenith; Cinder prefers the spark that slips sideways off the bronze rail. Neither lets the other claim the fire.',
+  },
+  {
+    id: 'thoth-copper-comb',
+    deckType: 'thoth',
+    cards: ['thoth-wands-pr', 'thoth-wands-q'],
+    category: 'instrument',
+    title: 'Live Coal & Copper Teeth',
+    fromLabel: 'Carries live charcoal down the gallery in a pierced brass lantern',
+    toLabel: 'Stills the kiln flue before stray ash reaches the drafting linen',
+    scene:
+      'Whenever Cinder leaves the furnace shutter swinging, Saffra draws her copper comb through the flue. One keeps the fire moving; the other keeps the roof.',
+  },
+  {
+    id: 'thoth-amber-brand',
+    deckType: 'thoth',
+    cards: ['thoth-wands-pn', 'thoth-wands-kn'],
+    category: 'debt',
+    title: 'Orders in Scorched Amber',
+    fromLabel: 'Signs kiln dispatches by focusing noon light onto amber wax',
+    toLabel: 'Hauls a fresh brand through the iron door before the seal cools',
+    scene:
+      'Helios drafted the mirror grid that doubled the foundry’s draw; Vaelor still pays the balance in fresh brands hauled straight from the lower kiln.',
+  },
+  // Cups — The Cistern of Indigo
+  {
+    id: 'thoth-cistern-seal',
+    deckType: 'thoth',
+    cards: ['thoth-cups-q', 'thoth-cups-kn'],
+    category: 'vow',
+    title: 'The Sealed Lapis Flask',
+    fromLabel: 'Splits salt fog through a curved prism to read submerged blueprints',
+    toLabel: 'Carries a sealed lapis flask across rough chop only for proven hands',
+    scene:
+      'Calder unstoppers the lapis flask only at Nerine’s limestone bench. One pour across her curved glass reveals the tide marks no dry ink will hold.',
+  },
+  {
+    id: 'thoth-breakwater-sluice',
+    deckType: 'thoth',
+    cards: ['thoth-cups-pr', 'thoth-cups-pn'],
+    category: 'instrument',
+    title: 'Breakwater to Conservatory',
+    fromLabel: 'Carries a tilted glass across wet stone without losing a bead',
+    toLabel: 'Chalks moonlight sluice lines so calm water climbs the steps',
+    scene:
+      'Tidewright cuts the stone channels by night; Lirien walks the lip at first light with a brimming tumbler to test whether a single level drifted.',
+  },
+  {
+    id: 'thoth-curved-prism',
+    deckType: 'thoth',
+    cards: ['thoth-cups-pr', 'thoth-cups-q'],
+    category: 'unspoken',
+    title: 'One Bright Bead',
+    fromLabel: 'Sets a calm tumbler beside the curved lens before the fog rolls in',
+    toLabel: 'Reads wet lines in the prism without asking where the water rose',
+    scene:
+      'Lirien leaves a single steady glass on the marble sill at dusk. Nerine tilts her prism over the rim, reading tomorrow’s tide before either speaks.',
+  },
+  {
+    id: 'thoth-moonlit-flask',
+    deckType: 'thoth',
+    cards: ['thoth-cups-pn', 'thoth-cups-kn'],
+    category: 'debt',
+    title: 'Uphill Against the Chop',
+    fromLabel: 'Opens the upper sluice gate whenever a harbor lantern dips twice',
+    toLabel: 'Pays for quiet passage with raw lapis brine from the outer pier',
+    scene:
+      'Tidewright kept the conservatory lock open during the gale that nearly sank Calder’s skiff. Every crossing since leaves one sealed measure on the weir.',
+  },
+  // Swords — The Draftsman’s Gale
+  {
+    id: 'thoth-glass-and-gale',
+    deckType: 'thoth',
+    cards: ['thoth-swords-q', 'thoth-swords-kn'],
+    category: 'rival',
+    title: 'Load-Bearing Clause',
+    fromLabel: 'Turns a cold glass eye until florid rulings shrink to bare beams',
+    toLabel: 'Rides the high gale between belltowers, delivering decrees before noon',
+    scene:
+      'Aurex hands down rulings at the speed of a roof squall; Clarity holds them under her cold lens until only the load-bearing clauses stay standing.',
+  },
+  {
+    id: 'thoth-cupola-draft',
+    deckType: 'thoth',
+    cards: ['thoth-swords-pr', 'thoth-swords-pn'],
+    category: 'instrument',
+    title: 'Needles in the Cupola',
+    fromLabel: 'Cuts stray rumors out of the transom draft before they reach the slate',
+    toLabel: 'Maps every crosswind inside the dome with brass needles and graphite',
+    scene:
+      'Zephyr charts where the cupola air turns cold; Vespera trims the loose talk out of that current before it reaches the drafting tables below.',
+  },
+  {
+    id: 'thoth-load-bearing',
+    deckType: 'thoth',
+    cards: ['thoth-swords-pr', 'thoth-swords-q'],
+    category: 'vow',
+    title: 'Clean Slate Before Noon',
+    fromLabel: 'Clears whispered clauses from the stairwell before the docket opens',
+    toLabel: 'Tests every remaining line against her cold glass eye and steel rule',
+    scene:
+      'Vespera clears the corridor of hearsay so Clarity never wastes a lens on noise. Between them, no crooked clause survives past the morning bell.',
+  },
+  {
+    id: 'thoth-belltower-notes',
+    deckType: 'thoth',
+    cards: ['thoth-swords-pn', 'thoth-swords-kn'],
+    category: 'debt',
+    title: 'Graphite Between Belltowers',
+    fromLabel: 'Pins fresh crosswind sheets to the belfry rail before the squall hits',
+    toLabel: 'Owes every safe roof crossing to notes inked in the cupola draft',
+    scene:
+      'Aurex rides the narrow parapet only after checking Zephyr’s graphite wind-sheet. One missed gust would send both ruling and rider over the cornice.',
+  },
+  // Disks — The Mint of Angles
+  {
+    id: 'thoth-cedar-sill',
+    deckType: 'thoth',
+    cards: ['thoth-disks-q', 'thoth-disks-kn'],
+    category: 'vow',
+    title: 'Cedar Oil & Corner Seal',
+    fromLabel: 'Keeps a cedar-scented ledger where neither coin nor breath goes loose',
+    toLabel: 'Bears the heavy corner seal through winter lanes and sets it true',
+    scene:
+      'Garrick lays the cold brass cornerstone straight across the frost-bound sill; Terracina inks the tally beside it before the clay dries on his boots.',
+  },
+  {
+    id: 'thoth-mortar-mallet',
+    deckType: 'thoth',
+    cards: ['thoth-disks-pr', 'thoth-disks-pn'],
+    category: 'instrument',
+    title: 'Seed in the Mortar Seam',
+    fromLabel: 'Plants a faceted brass seed inside dressed mortar and waits on stone',
+    toLabel: 'Taps every iron girder with a wooden mallet, listening for true ring',
+    scene:
+      'Ochre knows which hairline seam will open by spring; Bramwell taps the adjacent beam with his mallet to be sure the arch carries the shift.',
+  },
+  {
+    id: 'thoth-clay-and-seed',
+    deckType: 'thoth',
+    cards: ['thoth-disks-pr', 'thoth-disks-q'],
+    category: 'unspoken',
+    title: 'Rain-Soaked Clay',
+    fromLabel: 'Leaves one faceted brass stud on the corner of the cedar desk',
+    toLabel: 'Records the deposit without asking which wall is about to give way',
+    scene:
+      'Ochre drops a single brass seed onto Terracina’s blotter whenever a foundation softens. Terracina enters the date in wet ink and orders extra lime.',
+  },
+  {
+    id: 'thoth-winter-girder',
+    deckType: 'thoth',
+    cards: ['thoth-disks-pn', 'thoth-disks-kn'],
+    category: 'debt',
+    title: 'The Sounding Sill',
+    fromLabel: 'Tests the lintel stone with a calm mallet before any seal is laid',
+    toLabel: 'Hauls dressed brass through sleet to square the treasury wall',
+    scene:
+      'Bramwell caught a hollow beam under the north sill before Garrick laid the winter seal. Garrick still leaves his first minted slug on Bramwell’s bench.',
+  },
+  // Cross-Suit Ferriss Ties
+  {
+    id: 'thoth-kiln-and-cistern',
+    deckType: 'thoth',
+    cards: ['thoth-wands-kn', 'thoth-cups-kn'],
+    category: 'rival',
+    title: 'Ember Against Brine',
+    fromLabel: 'Steps through the kiln arch trailing dry sparks and iron heat',
+    toLabel: 'Crosses the same courtyard bearing cold salt water under lapis wax',
+    scene:
+      'Vaelor wants the conservatory furnace stoked higher; Calder guards the cool cistern beneath its floor. When they pass on the stairs, brass fittings sweat.',
+  },
+  {
+    id: 'thoth-sparks-and-fog',
+    deckType: 'thoth',
+    cards: ['thoth-wands-q', 'thoth-cups-q'],
+    category: 'unspoken',
+    title: 'Comb & Prism',
+    fromLabel: 'Settles loose furnace sparks into quiet rings along the copper rail',
+    toLabel: 'Parts salt mist through curved glass until the hidden survey shows',
+    scene:
+      'Saffra tames dry heat; Nerine reads damp fog. At dusk they trade places on the upper terrace, each leaving the balustrade calm for the other’s watch.',
+  },
+  {
+    id: 'thoth-beam-and-ledger',
+    deckType: 'thoth',
+    cards: ['thoth-swords-q', 'thoth-disks-q'],
+    category: 'rival',
+    title: 'Cold Glass & Cedar Ledger',
+    fromLabel: 'Strips ornamental language from every deed until bare stone remains',
+    toLabel: 'Defends every margin entry paid in rain-soaked clay and stamped brass',
+    scene:
+      'Clarity cuts clauses down to steel bones; Terracina insists the mortar holding those bones still costs coin. Their audits end only when the lamp oil runs low.',
+  },
+  {
+    id: 'thoth-gale-and-seal',
+    deckType: 'thoth',
+    cards: ['thoth-swords-kn', 'thoth-disks-kn'],
+    category: 'debt',
+    title: 'Belltower Ruling, Winter Sill',
+    fromLabel: 'Drops decisive rulings from the belfry before the noon chime settles',
+    toLabel: 'Carries the heavy brass seal up frozen alleys to make the order bind',
+    scene:
+      'Aurex can decree a boundary from the high ridge, yet nothing stays built until Garrick hauls the corner seal through snow to lock the sill in place.',
+  },
+  // Key Ferriss Major Arcana Bridge Ties
+  {
+    id: 'thoth-heliostat-helios',
+    deckType: 'thoth',
+    cards: ['thoth-major-19', 'thoth-wands-pn'],
+    category: 'instrument',
+    title: 'Twelve Petals at Zenith',
+    fromLabel: 'Opens twelve brass petals so every table stands clear of shadow',
+    toLabel: 'Steers his mirrored chariot along the noon line to catch the glare',
+    scene:
+      'For one bright hour at zenith the Heliostat holds the courtyard clear of shadow, letting Helios sign every kiln charter straight off the reflected bronze.',
+  },
+  {
+    id: 'thoth-glassblower-nerine',
+    deckType: 'thoth',
+    cards: ['thoth-major-14', 'thoth-cups-q'],
+    category: 'vow',
+    title: 'Brine Into Molten Vermilion',
+    fromLabel: 'Pours lapis brine into molten vermilion until steam cools to brass',
+    toLabel: 'Grinds the cooled lens to split harbor fog into readable blueprints',
+    scene:
+      'Every curved prism on Nerine’s bench was blown in the Alchemical Glassblower’s furnace—tempered once in lapis brine so salt mist never clouds the glass.',
+  },
+  {
+    id: 'thoth-spire-vespera',
+    deckType: 'thoth',
+    cards: ['thoth-major-16', 'thoth-swords-pr'],
+    category: 'rival',
+    title: 'When the Mortar Line Parted',
+    fromLabel: 'Flung every locked shutter open toward the clean blue bay at noon',
+    toLabel: 'Stood in the sudden transom draft slicing loose rumors out of the air',
+    scene:
+      'When the noon arc split the spire’s mortar line, every bolted shutter banged wide. Vespera stayed at the transom, trimming the panic before it crossed the floor.',
+  },
+  {
+    id: 'thoth-arbiter-bramwell',
+    deckType: 'thoth',
+    cards: ['thoth-major-8', 'thoth-disks-pn'],
+    category: 'unspoken',
+    title: 'Ochre Feather & Lead Plummet',
+    fromLabel: 'Sets a feather beside a plummet until the whole room admits its slant',
+    toLabel: 'Taps the floor girder with his wooden mallet, checking the same tilt',
+    scene:
+      'The Arbiter checks the room’s balance in silence; Bramwell checks the steel beneath the floorboards. Neither speaks until the bubble settles dead center.',
+  },
+
+  // ── Venetia · Bauta, Tarot 78 (15th-Century Venetian Tarocchi) ──────────
+  // Wands — Turned Walnut & Laurel
+  {
+    id: 'venetia-loggia-joinery',
+    deckType: 'venetia',
+    cards: ['bauta-queen-wands', 'bauta-king-wands'],
+    category: 'vow',
+    title: 'Saffron Brocade & Marble Lions',
+    fromLabel: 'Holds the walnut staff steady across the sunlit loggia rail',
+    toLabel: 'Guards the guildhall bench between twin sculpted marble lions',
+    scene:
+      'Before any walnut rod leaves the joinery, the Grand Master lays it across the Lady’s saffron sleeve. If the grain stays warm in shade, the contract seals.',
+  },
+  {
+    id: 'venetia-piazza-grain',
+    deckType: 'venetia',
+    cards: ['bauta-page-wands', 'bauta-knight-wands'],
+    category: 'rival',
+    title: 'Steps & Battlements',
+    fromLabel: 'Reads fresh walnut grain slowly beside warm masonry steps',
+    toLabel: 'Gallops past terraced stone with a flame-tipped baton raised',
+    scene:
+      'The Apprentice insists a baton must season before it bears news; the Courier laughs from the saddle and scorches the piazza cobbles before the varnish dries.',
+  },
+  {
+    id: 'venetia-walnut-steps',
+    deckType: 'venetia',
+    cards: ['bauta-page-wands', 'bauta-queen-wands'],
+    category: 'instrument',
+    title: 'Fresh Grain on the Loggia',
+    fromLabel: 'Brings newly turned olive-and-walnut staves up the stone stair',
+    toLabel: 'Tests each shaft beneath sunflower heraldry before dusk falls',
+    scene:
+      'Every fresh stave climbs the loggia steps wrapped in oiled linen. The Apprentice listens for sap; the Lady measures its balance against her saffron cuff.',
+  },
+  {
+    id: 'venetia-baton-lions',
+    deckType: 'venetia',
+    cards: ['bauta-knight-wands', 'bauta-king-wands'],
+    category: 'debt',
+    title: 'Laurel Rings & Soot',
+    fromLabel: 'Rides dispatches straight through afternoon smoke across the square',
+    toLabel: 'Cuts replacement laurel rings whenever a baton returns charred',
+    scene:
+      'The Courier has burned through three guild batons since carnival. Each time, the Grand Master replaces the gilded collar and adds one notch to his bench.',
+  },
+  // Cups — Verdigris & Gilded Chalice
+  {
+    id: 'venetia-pearls-arsenal',
+    deckType: 'venetia',
+    cards: ['bauta-queen-cups', 'bauta-king-cups'],
+    category: 'vow',
+    title: 'Water-Stone & Trident',
+    fromLabel: 'Balances a winged chalice across carved Venetian water-stone',
+    toLabel: 'Steers the Arsenal ledger beside bronze cup and gilded trident',
+    scene:
+      'No hull slides down the Arsenal ways until the Dogaressa dips her pearls into the winged cup. The Admiral drinks the salt rim and signs the launch tide.',
+  },
+  {
+    id: 'venetia-seawall-causeway',
+    deckType: 'venetia',
+    cards: ['bauta-page-cups', 'bauta-knight-cups'],
+    category: 'instrument',
+    title: 'Seawall to Marshstone',
+    fromLabel: 'Watches silver fish crest inside a chiseled goblet by the wall',
+    toLabel: 'Carries a covered verdigris cup steadily across marshstone mist',
+    scene:
+      'Bellini’s Cupbearer fills the verdigris vessel at slack water and snaps the lid shut. The Envoy rides the causeway without spilling a single brine drop.',
+  },
+  {
+    id: 'venetia-silver-fish',
+    deckType: 'venetia',
+    cards: ['bauta-page-cups', 'bauta-queen-cups'],
+    category: 'unspoken',
+    title: 'Crest in the Goblet',
+    fromLabel: 'Lingers by the seawall studying the gleam inside chiseled bronze',
+    toLabel: 'Keeps her winged chalice tilted toward the afternoon tide line',
+    scene:
+      'Neither mentions the silver fish that surfaces whenever the lagoon turns glass-still. The Cupbearer brings the cup; the Dogaressa reads its quiet ripples.',
+  },
+  {
+    id: 'venetia-verdigris-trident',
+    deckType: 'venetia',
+    cards: ['bauta-knight-cups', 'bauta-king-cups'],
+    category: 'debt',
+    title: 'Causeway Passage',
+    fromLabel: 'Delivers sealed lagoon treaties through morning fog and reed beds',
+    toLabel: 'Holds open the Arsenal slips whenever an envoy arrives soaked',
+    scene:
+      'When autumn fog swallowed the marshstone lanterns, the Admiral lit four bronze braziers along the quay. The Envoy still pays that passage in salt-cured news.',
+  },
+  // Swords — Bell-Tower Forged Steel
+  {
+    id: 'venetia-seal-bench',
+    deckType: 'venetia',
+    cards: ['bauta-queen-swords', 'bauta-king-swords'],
+    category: 'rival',
+    title: 'Poised Candor, Scarlet Mantle',
+    fromLabel: 'Holds vertical steel high above cloud-streaked palazzo marble',
+    toLabel: 'Presides beneath sculpted arches with bare double-edged iron',
+    scene:
+      'The Doge favors decrees framed in scarlet ceremony; the Magistrate strips every flourish until bare blade meets parchment. Both respect a clean signature.',
+  },
+  {
+    id: 'venetia-rialto-visor',
+    deckType: 'venetia',
+    cards: ['bauta-page-swords', 'bauta-knight-swords'],
+    category: 'instrument',
+    title: 'Sea Wind & Upturned Visor',
+    fromLabel: 'Turns into the Rialto crosswind with alert steel across his coat',
+    toLabel: 'Charges across cloud-lit arches once the watchman drops his hand',
+    scene:
+      'The Watchman reads every footstep crossing the Rialto span before fog clears; the Cavalier waits just past the arch, visor up, ready to ride on one whistle.',
+  },
+  {
+    id: 'venetia-candor-wind',
+    deckType: 'venetia',
+    cards: ['bauta-page-swords', 'bauta-queen-swords'],
+    category: 'vow',
+    title: 'Before the Bridge Wakes',
+    fromLabel: 'Brings cold canal reports straight up the marble stair at dawn',
+    toLabel: 'Weighs every watchman’s word before sealing the morning writ',
+    scene:
+      'Rumor travels faster than gondolas across Rialto. The Watchman brings only what he saw in lantern light, and the Magistrate inks her seal on nothing less.',
+  },
+  {
+    id: 'venetia-iron-mantle',
+    deckType: 'venetia',
+    cards: ['bauta-knight-swords', 'bauta-king-swords'],
+    category: 'debt',
+    title: 'Steel Under the Arch',
+    fromLabel: 'Broke through storm-swept loggias to recover a stolen charter',
+    toLabel: 'Keeps the Cavalier’s commission folded inside his scarlet mantle',
+    scene:
+      'The Cavalier rode out without a writ and returned with the Republic’s wax seal intact. The Doge forgave the breach and kept the debt inked in red margin.',
+  },
+  // Pentacles — Compass-Star Coin & Silk
+  {
+    id: 'venetia-silk-mint',
+    deckType: 'venetia',
+    cards: ['bauta-queen-pentacles', 'bauta-king-pentacles'],
+    category: 'vow',
+    title: 'Pomegranates & Stone Bulls',
+    fromLabel: 'Balances a compass-star coin inside a crimson orchard bower',
+    toLabel: 'Guards the gilded velvet vault flanked by carved stone bulls',
+    scene:
+      'Silk bales pass the customs barge only after the Patroness weighs a sample thread beside the Master’s newly struck ducat. Neither tolerates clipped gold.',
+  },
+  {
+    id: 'venetia-ducat-murano',
+    deckType: 'venetia',
+    cards: ['bauta-page-pentacles', 'bauta-knight-pentacles'],
+    category: 'instrument',
+    title: 'Northern Daylight Assay',
+    fromLabel: 'Tilts each newly struck ducat toward the cool San Marco window',
+    toLabel: 'Carries antique bronze and glass receipts along terraced farmland',
+    scene:
+      'The Mint Clerk checks the compass-star strike in northern daylight before handing the leather pouch to Murano’s Merchant for the mainland crossing.',
+  },
+  {
+    id: 'venetia-pomegranate-daylight',
+    deckType: 'venetia',
+    cards: ['bauta-page-pentacles', 'bauta-queen-pentacles'],
+    category: 'unspoken',
+    title: 'Crimson Fruit on the Ledger',
+    fromLabel: 'Leaves the brightest compass ducat atop the morning tally sheet',
+    toLabel: 'Sets one split pomegranate beside his inkhorn before noon chime',
+    scene:
+      'No words cross the orchard wall between clerk and patroness. One coin tests the light; one crimson fruit marks that the silk shipment cleared the lagoon.',
+  },
+  {
+    id: 'venetia-terrace-bulls',
+    deckType: 'venetia',
+    cards: ['bauta-knight-pentacles', 'bauta-king-pentacles'],
+    category: 'debt',
+    title: 'Furnace Credit',
+    fromLabel: 'Holds steady reins across terraced roads laden with glass ingots',
+    toLabel: 'Advances stamped gold against Murano’s winter annealing kilns',
+    scene:
+      'When two Murano furnaces cracked in January frost, the Master minted a quiet loan in bronze and gold. The Merchant still settles each quarter in millefiori.',
+  },
+  // Cross-Suit Venetia Ties
+  {
+    id: 'venetia-joinery-arsenal',
+    deckType: 'venetia',
+    cards: ['bauta-king-wands', 'bauta-king-cups'],
+    category: 'rival',
+    title: 'Walnut Timber, Oak Hulls',
+    fromLabel: 'Claims first cut of seasoned upland timber for guild joinery',
+    toLabel: 'Bids against every timber raft floating down to the Arsenal',
+    scene:
+      'Both masters want the straightest mountain trunks before winter rain. Their silent bidding war sets the price of every oar and mantel beam in the lagoon.',
+  },
+  {
+    id: 'venetia-loggia-pearls',
+    deckType: 'venetia',
+    cards: ['bauta-queen-wands', 'bauta-queen-cups'],
+    category: 'unspoken',
+    title: 'Saffron & Salt Stone',
+    fromLabel: 'Signals from the high loggia with one turn of her walnut staff',
+    toLabel: 'Answers across the canal by lifting her winged pearl chalice',
+    scene:
+      'When carnival masks crowd the bridges below, Lady and Dogaressa hold quiet council across the water—saffron brocade answering sea-washed stone at dusk.',
+  },
+  {
+    id: 'venetia-magistrate-patroness',
+    deckType: 'venetia',
+    cards: ['bauta-queen-swords', 'bauta-queen-pentacles'],
+    category: 'rival',
+    title: 'Silk Tariff & Bare Blade',
+    fromLabel: 'Audits every velvet manifest under cold northern marble light',
+    toLabel: 'Defends orchard silk looms against sudden harbor customs writs',
+    scene:
+      'The Magistrate believes law must cut clean through silk; the Patroness reminds her that crimson robes still come off her looms. Neither yields an inch.',
+  },
+  {
+    id: 'venetia-bench-mint',
+    deckType: 'venetia',
+    cards: ['bauta-king-swords', 'bauta-king-pentacles'],
+    category: 'debt',
+    title: 'Scarlet Mantle, Stamped Gold',
+    fromLabel: 'Signs fleet charters beneath the sculpted arches of the Bench',
+    toLabel: 'Keeps the compass-star ducats weighed true to fund every writ',
+    scene:
+      'Every grand decree from the Doge’s bench lands on the Mint Master’s stone table by twilight. Law speaks in scarlet, yet the republic moves on weighed gold.',
+  },
+  // Key Venetia Major Arcana Bridge Ties
+  {
+    id: 'venetia-guildhall-keys',
+    deckType: 'venetia',
+    cards: ['bauta-major-5', 'bauta-king-wands'],
+    category: 'vow',
+    title: 'Crossed Brass Keys',
+    fromLabel: 'Lifts twin brass keys above checkered marble to witness vows',
+    toLabel: 'Swears every apprentice’s laurel ring before the guildhall altar',
+    scene:
+      'No craftsman earns a gilded baton without standing on checkered marble while the twin brass keys cross above the oak charter book.',
+  },
+  {
+    id: 'venetia-midnight-watchtowers',
+    deckType: 'venetia',
+    cards: ['bauta-major-18', 'bauta-knight-cups'],
+    category: 'unspoken',
+    title: 'Between Twin Watchtowers',
+    fromLabel: 'Lights the midnight canal path with amber crescent ripples',
+    toLabel: 'Steers across marshstone mist carrying a covered bronze cup',
+    scene:
+      'When crescent light doubles between the twin watchtowers, the Envoy lowers his lantern. The lagoon already knows which channel carries the dry landing.',
+  },
+  {
+    id: 'venetia-campanile-rialto',
+    deckType: 'venetia',
+    cards: ['bauta-major-16', 'bauta-page-swords'],
+    category: 'rival',
+    title: 'Lightning on the Campanile',
+    fromLabel: 'Parts the brick parapet crown in crimson storm-fire and sea mist',
+    toLabel: 'Holds the Rialto bridge alone while shutters bang down the canal',
+    scene:
+      'Storm-fire cracked the crenellated belltower while merchants bolted their doors. Only the Watchman stayed out in the gale, counting who crossed in masks.',
+  },
+  {
+    id: 'venetia-porphyry-folio',
+    deckType: 'venetia',
+    cards: ['bauta-major-2', 'bauta-page-pentacles'],
+    category: 'instrument',
+    title: 'Behind Oxblood Damask',
+    fromLabel: 'Guards the unsealed folio seated between twin porphyry columns',
+    toLabel: 'Brings fresh assay rubbings to verify each compass-star die',
+    scene:
+      'Before any new ducat enters the square, the Mint Clerk carries a graphite rubbing behind the oxblood damask curtain to match it against the unsealed folio.',
+  },
+
+  // ── Adirondack · Ratirón:taks · Notes in Lampblack ──────────────────────
+  {
+    id: 'adk-hemlock-passes',
+    deckType: 'adirondack',
+    cards: ['adk-spades-j', 'adk-spades-k'],
+    category: 'vow',
+    title: 'Birch Bark & Bear Trail',
+    fromLabel: 'Clings to peeling white-birch limbs above shadowed hemlock passes',
+    toLabel: 'Walks the high ridge line framed by crossed ash canoe paddles',
+    scene:
+      'Wherever the yearling cub scratches peeling white birch, Ohkwá:ri has already tested the hemlock windfall ahead. Neither leaves the pass before frost settles.',
+  },
+  {
+    id: 'adk-crag-and-raven',
+    deckType: 'adirondack',
+    cards: ['adk-spades-q', 'adk-spades-k'],
+    category: 'instrument',
+    title: 'Updrafts on Granite',
+    fromLabel: 'Reads winter wind shifts off bare crags alongside circling ravens',
+    toLabel: 'Steers by hemlock hollows when snow erases the lower portage',
+    scene:
+      'The Ridge-Keeper watches where ravens bank over white granite; Ohkwá:ri follows the lee slope below. Between crag and hollow, no winter squall catches them blind.',
+  },
+  {
+    id: 'adk-birch-twigs',
+    deckType: 'adirondack',
+    cards: ['adk-hearts-j', 'adk-hearts-q'],
+    category: 'vow',
+    title: 'Winterberries at the Lean-To',
+    fromLabel: 'Perches along frosted birch twigs beside bright winterberries',
+    toLabel: 'Keeps the open-fronted lean-to lantern burning against dusk wind',
+    scene:
+      'Before dark turns the hemlock ridge pure charcoal, the chickadee drops to the rough-bark eaves and trades a sharp call for crushed pine seeds by the lantern.',
+  },
+  {
+    id: 'adk-pitawbagw-dusk',
+    deckType: 'adirondack',
+    cards: ['adk-hearts-q', 'adk-hearts-k'],
+    category: 'unspoken',
+    title: 'Lantern Over Pitawbagw',
+    fromLabel: 'Sets warm evening light against the open-fronted bark timber',
+    toLabel: 'Drifts across Pitawbagw with a crimson eye turned toward shore',
+    scene:
+      'No boat crosses the lake once the loon starts its dusk tremor. The Hearth-Keeper trims the wick low so the reflection stays quiet on the dark water.',
+  },
+  {
+    id: 'adk-spruce-cache',
+    deckType: 'adirondack',
+    cards: ['adk-clubs-j', 'adk-clubs-k'],
+    category: 'rival',
+    title: 'Boreal Bogs & Pine Ravine',
+    fromLabel: 'Tucks winter caches beneath resinous black-spruce bark by daylight',
+    toLabel: 'Claims the silent old-growth pine ravine once twilight drops',
+    scene:
+      'Whiskey Jack chatters through the spruce bog all afternoon, hiding suet under bark scales; by moonrise the Great Horned Owl glides past the same limbs in silence.',
+  },
+  {
+    id: 'adk-black-ash-splints',
+    deckType: 'adirondack',
+    cards: ['adk-clubs-q', 'adk-clubs-k'],
+    category: 'vow',
+    title: 'Annual Rings of Ash',
+    fromLabel: 'Pounds felled black-ash logs along growth rings into fine splints',
+    toLabel: 'Watches over shaded timber hollows where healthy ash still stands',
+    scene:
+      'Every ribbon-thin splint peeled by the Basketmaker remembers the wet pine ravine where the Great Horned Owl keeps its perch above the silent snow.',
+  },
+  {
+    id: 'adk-ausable-gravel',
+    deckType: 'adirondack',
+    cards: ['adk-diamonds-j', 'adk-diamonds-q'],
+    category: 'rival',
+    title: 'Driftwood Perch, Gravel Bar',
+    fromLabel: 'Dives loud off weathered driftwood into cold Ausable brook runs',
+    toLabel: 'Stalks northern gravel bars in mist without stirring a ripple',
+    scene:
+      'The Kingfisher rattles down the Ausable rapids and scatters every minnow in sight; downstream in the mist, the Heron simply waits for the silt to clear.',
+  },
+  {
+    id: 'adk-compass-peaks',
+    deckType: 'adirondack',
+    cards: ['adk-diamonds-q', 'adk-diamonds-k'],
+    category: 'instrument',
+    title: 'Watershed Bearing',
+    fromLabel: 'Watches river mist lift past glacial boulders near Ahkwesáhsne',
+    toLabel: 'Crests the brass compass arc above ice-bound lakes and open bends',
+    scene:
+      'From the gravel bar the Watcher reads which channel stayed ice-free; high above the granite crest, the Bald Eagle sights the whole watershed against brass bearings.',
+  },
+  {
+    id: 'adk-birch-and-winterberry',
+    deckType: 'adirondack',
+    cards: ['adk-spades-j', 'adk-hearts-j'],
+    category: 'unspoken',
+    title: 'Frosted Twigs',
+    fromLabel: 'Tests peeling birch branches before the heavy November drifts',
+    toLabel: 'Flits beside frosted pinecones, warning of the first hard squall',
+    scene:
+      'When the chickadee’s call tightens in the winterberry brush, the bear cub drops from the white-birch fork and heads toward deep hemlock cover without looking back.',
+  },
+  {
+    id: 'adk-eastern-door-eagle',
+    deckType: 'adirondack',
+    cards: ['adk-spades-q', 'adk-diamonds-k'],
+    category: 'debt',
+    title: 'Keepers of the Ridge',
+    fromLabel: 'Reads wind shifts along ancestral corridors with dark ravens',
+    toLabel: 'Circles frozen river bends above the jagged High Peaks crest',
+    scene:
+      'One sharp gust from the north tells the Ridge-Keeper when the passes will close; the Eagle pays that warning back by marking the last open thaw downriver.',
+  },
+  {
+    id: 'adk-packbasket-splint',
+    deckType: 'adirondack',
+    cards: ['adk-spades-k', 'adk-clubs-q'],
+    category: 'debt',
+    title: 'Ash Paddle & Packbasket',
+    fromLabel: 'Moves through spruce hollows framed by packbasket weave and ash',
+    toLabel: 'Peels black-ash splints to bind the sturdy baskets of the trail',
+    scene:
+      'Every woven packbasket carried through the passes owes its springy ribs to the Basketmaker’s mallet—and to the wetlands Ohkwá:ri’s ridges shield from thaw.',
+  },
+  {
+    id: 'adk-lean-to-cache',
+    deckType: 'adirondack',
+    cards: ['adk-hearts-j', 'adk-clubs-j'],
+    category: 'rival',
+    title: 'Crumb & Resin',
+    fromLabel: 'Arrives first at frosted lean-to rails for bright morning company',
+    toLabel: 'Caches stolen provisions high beneath sticky spruce scales',
+    scene:
+      'Leave a biscuit on the lean-to bench and the Chickadee takes one polite peck while Whiskey Jack lifts the whole crust into a black-spruce fork.',
+  },
+  {
+    id: 'adk-loon-and-kingfisher',
+    deckType: 'adirondack',
+    cards: ['adk-hearts-k', 'adk-diamonds-j'],
+    category: 'unspoken',
+    title: 'Still Water, Cold Rapid',
+    fromLabel: 'Holds the deep dusk water between birch shores with steady calls',
+    toLabel: 'Claims the mossy boulders where brook water tumbles into lake',
+    scene:
+      'Where the cold Ausable meets deep Pitawbagw water, kingfisher chatter stops and the loon’s long note takes over the quiet mirror.',
+  },
+  {
+    id: 'adk-wetland-ash',
+    deckType: 'adirondack',
+    cards: ['adk-clubs-q', 'adk-diamonds-q'],
+    category: 'vow',
+    title: 'Shaded Wetland Keepers',
+    fromLabel: 'Tends black-ash stands whose roots depend on clear northern water',
+    toLabel: 'Guards shallow gravel bars beneath the misted northern watershed',
+    scene:
+      'Black ash thrives only where cold water runs clean past mossy stone. Basketmaker and Watcher share the quiet covenant of keeping both channel and shade intact.',
+  },
+  {
+    id: 'adk-saranac-bezel',
+    deckType: 'adirondack',
+    cards: ['adk-diamonds-a', 'adk-diamonds-k'],
+    category: 'instrument',
+    title: 'Brass Bezel Over Saranac',
+    fromLabel: 'Sets a crimson diamond inside antique brass above Saranac ripples',
+    toLabel: 'Planes along the surveyor’s compass rose above the white crags',
+    scene:
+      'Surveyors trusted the brass bezel when lake fog swallowed the spruce tips; overhead, the Bald Eagle kept the true line long before ink touched linen.',
+  },
+  {
+    id: 'adk-wawobadenik-wind',
+    deckType: 'adirondack',
+    cards: ['adk-spades-a', 'adk-spades-q'],
+    category: 'debt',
+    title: 'Quartz-Lit Peaks',
+    fromLabel: 'Lifts white granite and quartz crags above the timberline',
+    toLabel: 'Reads every sudden chill dropping off Wawôbadenik at dawn',
+    scene:
+      'White granite remembers winter longer than the valleys below. The Ridge-Keeper pays her toll in frostbite and patience whenever the high crags clear.',
+  },
+
+  // ── Thousand Islands · Les Mille-Îles · River Rat ───────────────────────
+  {
+    id: 'ti-cedar-spar',
+    deckType: 'thousand-islands',
+    cards: ['ti-spades-j', 'ti-spades-q'],
+    category: 'rival',
+    title: 'Who Owns the Dock Spar',
+    fromLabel: 'Banks sharply across weathered cedar with coral-red bill flashing',
+    toLabel: 'Spreads dark slate-green wings wide to dry along the same spar',
+    scene:
+      'Common Tern wants the cedar dock spar for quick dives beneath the steel arch; Cormorant claims the whole beam until autumn sun dries its dark wings.',
+  },
+  {
+    id: 'ti-channel-monarch',
+    deckType: 'thousand-islands',
+    cards: ['ti-spades-q', 'ti-spades-k'],
+    category: 'unspoken',
+    title: 'Swirling St. Lawrence Teal',
+    fromLabel: 'Rides the outer spar watching island silhouettes shift in current',
+    toLabel: 'Stands poised beside the carved skiff oar watching every eddy turn',
+    scene:
+      'Cormorant takes the open wind off the steel-arch span while the Great Blue Heron claims the lee reeds. Neither crosses the other’s tide line.',
+  },
+  {
+    id: 'ti-sedge-and-reeds',
+    deckType: 'thousand-islands',
+    cards: ['ti-hearts-j', 'ti-hearts-q'],
+    category: 'vow',
+    title: 'Braided Hemp & Cattails',
+    fromLabel: 'Glides through calm marsh reeds past coiled hemp mooring lines',
+    toLabel: 'Curves along driftwood stalks amid cattails and granite stones',
+    scene:
+      'When wakes roll in off the narrows, Wood Duck tucks behind the cattail fringe the Muskrat keeps trimmed along the sheltered granite rocks.',
+  },
+  {
+    id: 'ti-mooring-eddies',
+    deckType: 'thousand-islands',
+    cards: ['ti-hearts-q', 'ti-hearts-k'],
+    category: 'instrument',
+    title: 'Lanterns Along the Pilings',
+    fromLabel: 'Maps every quiet water-lily backwater behind rounded river rocks',
+    toLabel: 'Turns smoothly through teal eddies beside brass boathouse lamps',
+    scene:
+      'Muskrat knows which sedge cut stays deep in dry August; Otter rides those same pilings after dark, following brass lantern reflections home.',
+  },
+  {
+    id: 'ti-shoal-lilypads',
+    deckType: 'thousand-islands',
+    cards: ['ti-clubs-j', 'ti-clubs-k'],
+    category: 'debt',
+    title: 'Kingston Pebbles & Moss',
+    fromLabel: 'Darts striped olive-amber across smooth limestone shoal pebbles',
+    toLabel: 'Holds the mossy Canadian granite ledge beneath copperplate lilies',
+    scene:
+      'Yellow Perch shelter under the lily pads when gulls wheel overhead, yet every summer one bold stray pays the armored Snapping Turtle’s quiet shoal toll.',
+  },
+  {
+    id: 'ti-bay-sovereigns',
+    deckType: 'thousand-islands',
+    cards: ['ti-clubs-q', 'ti-clubs-k'],
+    category: 'vow',
+    title: 'Cedar Oar & Granite Ledge',
+    fromLabel: 'Keeps ivory-cheeked watch beside the aged cedar skiff oar',
+    toLabel: 'Anchors the mossy shoal floor beneath autumn maple drift',
+    scene:
+      'Canada Goose guards the surface bay with loud warning calls while the Snapping Turtle holds the granite floor below. Together no careless skiff surprises the cove.',
+  },
+  {
+    id: 'ti-driftwood-scutes',
+    deckType: 'thousand-islands',
+    cards: ['ti-diamonds-j', 'ti-diamonds-q'],
+    category: 'unspoken',
+    title: 'Sunlit Bar, Deep Current',
+    fromLabel: 'Basks along weathered driftwood beside crimson-and-gold shell rims',
+    toLabel: 'Glides silently past limestone shoal stones with delicate barbels',
+    scene:
+      'Painted Turtle measures the afternoon by warm sun on driftwood; far below the same bar, armored Lake Sturgeon reads the century-old ferry wake in silence.',
+  },
+  {
+    id: 'ti-apex-current',
+    deckType: 'thousand-islands',
+    cards: ['ti-diamonds-q', 'ti-diamonds-k'],
+    category: 'rival',
+    title: 'Between Red and Green Buoys',
+    fromLabel: 'Holds the deep limestone trench with sculpted dorsal scutes',
+    toLabel: 'Cruises the carved channel edge mottled in slate-teal and brass',
+    scene:
+      'Sturgeon remembers the river before a single buoy anchored; Muskellunge rules the swift green-and-red channel today. Only winter ice settles their claim.',
+  },
+  {
+    id: 'ti-span-and-reeds',
+    deckType: 'thousand-islands',
+    cards: ['ti-spades-j', 'ti-hearts-j'],
+    category: 'instrument',
+    title: 'High Arch, Quiet Narrows',
+    fromLabel: 'Calls out approaching squalls banking past the steel-arch span',
+    toLabel: 'Tucks beneath crimson sugar maples before chop hits the mooring',
+    scene:
+      'When the Tern’s sharp pitch drops beneath the bridge span, the Wood Duck slips straight inside the sheltered hemp line before whitecaps crest.',
+  },
+  {
+    id: 'ti-heron-and-perch',
+    deckType: 'thousand-islands',
+    cards: ['ti-spades-k', 'ti-clubs-j'],
+    category: 'rival',
+    title: 'Shadow Over Limestone',
+    fromLabel: 'Stands motionless beside the carved oar until ripples settle flat',
+    toLabel: 'Flashes olive-amber between lily stems along smooth pebbles',
+    scene:
+      'Heron can wait through an entire tide without blinking; Yellow Perch survives by reading the smallest shift of slate shadow on the shoal pebbles.',
+  },
+  {
+    id: 'ti-otter-and-muskie',
+    deckType: 'thousand-islands',
+    cards: ['ti-hearts-k', 'ti-diamonds-k'],
+    category: 'debt',
+    title: 'Eddy Against Driftwood',
+    fromLabel: 'Turns clean arcs beneath cedar pilings by boathouse lantern light',
+    toLabel: 'Waits motionless beside weathered driftwood along the ferry line',
+    scene:
+      'Otter chased a silver school straight across the driftwood bar last autumn and left one bruised tail fin behind—a debt the Muskellunge has not forgotten.',
+  },
+  {
+    id: 'ti-goose-and-heron',
+    deckType: 'thousand-islands',
+    cards: ['ti-clubs-q', 'ti-spades-k'],
+    category: 'vow',
+    title: 'Maple Canopy Watch',
+    fromLabel: 'Sounds the turn of frost across calm bay ripples and granite',
+    toLabel: 'Holds the channel reeds until crimson maples shed their last leaves',
+    scene:
+      'Before the skiffs haul onto winter cradles, Canada Goose circles the granite islands once and dips a wing to the Great Blue Heron standing guard by the reeds.',
+  },
+  {
+    id: 'ti-painted-and-snapping',
+    deckType: 'thousand-islands',
+    cards: ['ti-diamonds-j', 'ti-clubs-k'],
+    category: 'unspoken',
+    title: 'Two Shells of the Shoal',
+    fromLabel: 'Warms crimson-rimmed carapace high on dry channel driftwood',
+    toLabel: 'Rests dark and armored beneath mossy granite and lily roots',
+    scene:
+      'Painted Turtle slips off the log at the snap of a single oarlock, dropping down into the dark granite shelf where its heavy cousin never bothers to move.',
+  },
+  {
+    id: 'ti-otter-and-duck',
+    deckType: 'thousand-islands',
+    cards: ['ti-hearts-j', 'ti-hearts-k'],
+    category: 'vow',
+    title: 'The Braided Mooring Line',
+    fromLabel: 'Follows calm ripples where hemp rope dips beneath sugar maples',
+    toLabel: 'Keeps the boathouse eddies open long after October frost',
+    scene:
+      'Along the same braided hemp rope, Wood Duck finds sheltered reeds by day and River Otter keeps the pilings ice-free under brass lampglow at night.',
+  },
+  {
+    id: 'ti-martello-sturgeon',
+    deckType: 'thousand-islands',
+    cards: ['ti-diamonds-a', 'ti-diamonds-q'],
+    category: 'instrument',
+    title: 'Kingston Limestone Sightline',
+    fromLabel: 'Frames the Wolfe Island ferry wake inside weathered Martello stone',
+    toLabel: 'Follows the deep limestone drop-off beneath passing channel buoys',
+    scene:
+      'Pilots sight off the Kingston Martello tower to clear the granite reef; far below their keel, Lake Sturgeon traces the same dressed limestone drop by touch.',
+  },
+  {
+    id: 'ti-boathouse-otter',
+    deckType: 'thousand-islands',
+    cards: ['ti-hearts-a', 'ti-diamonds-j'],
+    category: 'debt',
+    title: 'Shingle Glow on Driftwood',
+    fromLabel: 'Casts amber brass lantern light from weathered cedar shingles',
+    toLabel: 'Claims the warm driftwood bar where river spray cools at dusk',
+    scene:
+      'When evening wind chills the open channel, the boathouse lantern throws one steady amber strip across the driftwood bar—bought with autumn maple leaves.',
+  },
+
+  // ── Cimarron · High Desert to Thin-Air Starfield ────────────────────────
+  {
+    id: 'cim-canteen-mirror',
+    deckType: 'cimarron',
+    cards: ['cim-spades-j', 'cim-spades-q'],
+    category: 'instrument',
+    title: 'Tin Canteen & Silver Mirror',
+    fromLabel: 'Pours starry Milky Way water from a battered tin canteen onto red mesa',
+    toLabel: 'Tilts an etched silver hand-mirror fractured open to spiral stars',
+    scene:
+      'Pronghorn Scout pours one thin silver ribbon onto sandstone slabs; Sovereign Puma catches the reflection in her cracked mirror to sight the night pass.',
+  },
+  {
+    id: 'cim-pueblo-crown',
+    deckType: 'cimarron',
+    cards: ['cim-spades-q', 'cim-spades-k'],
+    category: 'rival',
+    title: 'Raven Feathers & Obsidian Lance',
+    fromLabel: 'Claims the high canyon rim crowned in raven feathers and flint',
+    toLabel: 'Guards the red mesa crest beneath stepped silver and crossed lances',
+    scene:
+      'Sovereign Puma walks the rim alone after sundown; Mesa Monarch sets obsidian lances across the same ridge. Between them, not even ravens pick sides.',
+  },
+  {
+    id: 'cim-pinon-lantern',
+    deckType: 'cimarron',
+    cards: ['cim-hearts-j', 'cim-hearts-q'],
+    category: 'vow',
+    title: 'Piñon Smoke & Golden Briars',
+    fromLabel: 'Carries a brass camp lantern cradling the Tooth of Time along the trail',
+    toLabel: 'Wears golden aspen leaves and turquoise beads through canyon mist',
+    scene:
+      'Whenever frost settles early in the draw, Lantern Runner lights the piñon brush so Canyon Stag can bring the herd clear of the dark arroyo.',
+  },
+  {
+    id: 'cim-pocket-compass',
+    deckType: 'cimarron',
+    cards: ['cim-hearts-q', 'cim-hearts-k'],
+    category: 'unspoken',
+    title: 'Northern Constellations',
+    fromLabel: 'Reads turquoise-beaded dusk above the cleft sandstone mesa',
+    toLabel: 'Weighs antique pocket compasses hung beside brass buffalo medallions',
+    scene:
+      'Canyon Stag and Elk Warden rarely share a ridge at noon, yet both turn their antlers north whenever the red canyon walls peel open to winter stars.',
+  },
+  {
+    id: 'cim-stirrup-concho',
+    deckType: 'cimarron',
+    cards: ['cim-clubs-j', 'cim-clubs-q'],
+    category: 'debt',
+    title: 'Heated Iron & Datura Bridle',
+    fromLabel: 'Weaves diamondback bone through an antique stirrup and heated brand',
+    toLabel: 'Runs wild beneath stamped silver conchos and evening-primrose bloom',
+    scene:
+      'Iron Wrangler once tried to bridle Midnight Mustang near the dry wash and lost his silver concho strap in the dust—a tally still hanging in twilight smoke.',
+  },
+  {
+    id: 'cim-ponderosa-staff',
+    deckType: 'cimarron',
+    cards: ['cim-clubs-q', 'cim-clubs-k'],
+    category: 'vow',
+    title: 'Ponderosa Timberline',
+    fromLabel: 'Trails cosmic twilight ribbons past blooming prickly-pear flats',
+    toLabel: 'Holds the high pine ridge with crossed ponderosa trail staffs',
+    scene:
+      'Midnight Mustang brings word of rising desert storms up from the alkali flats; Timber Sovereign answers by keeping the high ponderosa pass clear of snow.',
+  },
+  {
+    id: 'cim-nebula-cairns',
+    deckType: 'cimarron',
+    cards: ['cim-diamonds-j', 'cim-diamonds-q'],
+    category: 'instrument',
+    title: 'Melting Brass & Sandstone Shelf',
+    fromLabel: 'Sets a cracked melting compass beside stacked sandstone trail cairns',
+    toLabel: 'Watches liquid starlight drip from beveled turquoise onto red ledges',
+    scene:
+      'Melting Surveyor loses half his brass compass dial to desert heat by midday; Owl Sentinel corrects the bearings at midnight from the high canyon shelf.',
+  },
+  {
+    id: 'cim-tooth-timepiece',
+    deckType: 'cimarron',
+    cards: ['cim-diamonds-q', 'cim-diamonds-k'],
+    category: 'debt',
+    title: 'Molten Silver in the Canyon',
+    fromLabel: 'Guards the crescent halo where beveled glass drips starlight downward',
+    toLabel: 'Wears a brass compass-rose timepiece framing the Tooth of Time',
+    scene:
+      'Canyon Horologist borrowed one beveled turquoise prism from Owl Sentinel to steady his broken escapement; every solstice he pays interest in molten silver.',
+  },
+  {
+    id: 'cim-bells-and-lantern',
+    deckType: 'cimarron',
+    cards: ['cim-spades-j', 'cim-hearts-j'],
+    category: 'vow',
+    title: 'Trail Bell & Camp Wick',
+    fromLabel: 'Rings brass trail bells along red-mesa switchbacks before moonrise',
+    toLabel: 'Lifts a glowing camp lantern so stragglers find the Tooth of Time',
+    scene:
+      'When thin-air chill drops past dusk, Pronghorn Scout’s trail bells answer Lantern Runner’s brass wick across two miles of sagebrush and scree.',
+  },
+  {
+    id: 'cim-monarch-sovereign',
+    deckType: 'cimarron',
+    cards: ['cim-spades-k', 'cim-clubs-k'],
+    category: 'rival',
+    title: 'Mesa Crown, Pine Crown',
+    fromLabel: 'Rules open red-rock mesas beneath stepped silver and turquoise',
+    toLabel: 'Rules high ponderosa slopes where grizzly tracks cross fallen needles',
+    scene:
+      'Both wear stepped silver and turquoise crowns, yet Mesa Monarch claims where red stone ends and Timber Sovereign claims where the first pine roots grip.',
+  },
+  {
+    id: 'cim-brand-and-compass',
+    deckType: 'cimarron',
+    cards: ['cim-clubs-j', 'cim-diamonds-j'],
+    category: 'rival',
+    title: 'Stirrup Iron Against Cairn',
+    fromLabel: 'Marks ranch lines in hot iron and coiled diamondback bone',
+    toLabel: 'Stacks sandstone cairns where melting compasses refuse straight lines',
+    scene:
+      'Iron Wrangler trusts only iron brands and leather tack; Melting Surveyor laughs as mirage heat bends every fence line into drifting topographic rings.',
+  },
+  {
+    id: 'cim-warden-horologist',
+    deckType: 'cimarron',
+    cards: ['cim-hearts-k', 'cim-diamonds-k'],
+    category: 'debt',
+    title: 'Two Brass Dials at Altitude',
+    fromLabel: 'Carries antique pocket compasses tuned to northern constellations',
+    toLabel: 'Sets the canyon’s master timepiece halo above the Tooth of Time',
+    scene:
+      'Elk Warden calibrated his pocket compass against Canyon Horologist’s brass halo during the dry winter—promising one stamped buffalo medallion per season.',
+  },
+  {
+    id: 'cim-puma-owl',
+    deckType: 'cimarron',
+    cards: ['cim-spades-q', 'cim-diamonds-q'],
+    category: 'unspoken',
+    title: 'Mirror & Crescent',
+    fromLabel: 'Looks through shattered silver glass into a deep spiral sky',
+    toLabel: 'Watches red-rock ledges from inside a still turquoise crescent',
+    scene:
+      'Sovereign Puma and Owl Sentinel share the quietest hour between moonset and dawn, trading glances across canyon ledges where no boot ever treads.',
+  },
+  {
+    id: 'cim-runner-mustang',
+    deckType: 'cimarron',
+    cards: ['cim-hearts-j', 'cim-clubs-q'],
+    category: 'unspoken',
+    title: 'Datura in the Starlight',
+    fromLabel: 'Exhales ribbons of violet constellations beside golden aspen',
+    toLabel: 'Passes silent in evening-primrose bloom along twilight trails',
+    scene:
+      'Lantern Runner dims his brass wick whenever datura opens along the wash, letting Midnight Mustang cross the canyon floor in undisturbed starlight.',
+  },
+  {
+    id: 'cim-cerrillos-tooth',
+    deckType: 'cimarron',
+    cards: ['cim-diamonds-a', 'cim-diamonds-k'],
+    category: 'instrument',
+    title: 'Cerrillos Turquoise Bearing',
+    fromLabel: 'Opens faceted Cerrillos stone onto drifting sage and melting gears',
+    toLabel: 'Turns his bighorn compass-rose halo to hold thin-air time level',
+    scene:
+      'When thin-air glare softens antique brass gears, Canyon Horologist sights straight through Cerrillos turquoise until the Tooth of Time snaps back true.',
+  },
+  {
+    id: 'cim-obsidian-mesa',
+    deckType: 'cimarron',
+    cards: ['cim-hearts-a', 'cim-spades-k'],
+    category: 'debt',
+    title: 'Knapped Obsidian Toll',
+    fromLabel: 'Clefts layered sandstone to reveal piñon smoke and a knapped arrow',
+    toLabel: 'Crosses obsidian lances above a red mesa split open to the sky',
+    scene:
+      'Every knapped obsidian arrow resting in the sandstone heart was cut from Mesa Monarch’s high ridge—paid back each autumn in golden aspen drift.',
+  },
+
+  // ── Tarija · La Chura Tarija · Aguayo & Cordillera ──────────────────────
+  {
+    id: 'tar-topo-toqapu',
+    deckType: 'tarija',
+    cards: ['tar-oros-10', 'tar-oros-11'],
+    category: 'instrument',
+    title: 'Clay Lamp & Stepped Border',
+    fromLabel: 'Punches fine solar stars into crescent silver topo shawl pins',
+    toLabel: 'Weaves stepped geometric toqapu squares in crimson and saffron',
+    scene:
+      'Inti Huanca hammers his silver topo pin to match the stepped diamond Nayra Choque locks into her border—metal and wool carrying the same solstice bearing.',
+  },
+  {
+    id: 'tar-solstice-chakana',
+    deckType: 'tarija',
+    cards: ['tar-oros-11', 'tar-oros-12'],
+    category: 'vow',
+    title: 'Terraced Shadows, Winter Cross',
+    fromLabel: 'Translates solstice ridge shadows into tightly beaten loom rows',
+    toLabel: 'Charts the turning Southern Cross to call planting and frost dates',
+    scene:
+      'Each winter Pachakuti Apaza marks the Southern Cross from the terrace stone, and Nayra Choque weaves that measured shift into the next heirloom toqapu cloth.',
+  },
+  {
+    id: 'tar-san-roque-comadre',
+    deckType: 'tarija',
+    cards: ['tar-copas-10', 'tar-copas-11'],
+    category: 'vow',
+    title: 'Sweet Basil & Caña Flute',
+    fromLabel: 'Marks every fiesta turn with feathered crown, clapper, and flute',
+    toLabel: 'Carries ribboned comadres baskets filled with peaches and basil',
+    scene:
+      'When Mateo Aramayo’s wooden clapper echoes down the sunny plaza, Valeria Castellanos tucks fresh sweet basil beside his streamers before the dance turns.',
+  },
+  {
+    id: 'tar-erke-plaza',
+    deckType: 'tarija',
+    cards: ['tar-copas-11', 'tar-copas-12'],
+    category: 'unspoken',
+    title: 'Guadalquivir Dusk',
+    fromLabel: 'Tilts her chapaca hat across warm plazas strewn with valley blooms',
+    toLabel: 'Lifts cow-horn erke and hide caja drum to summon the whole valley',
+    scene:
+      'Valeria never needs to cue the musicians. The moment her embroidered shawl turns the plaza corner, Don Lisandro draws one long note across the erke.',
+  },
+  {
+    id: 'tar-tika-aguayo',
+    deckType: 'tarija',
+    cards: ['tar-espadas-10', 'tar-espadas-11'],
+    category: 'debt',
+    title: 'Cochineal Ear-Tassels',
+    fromLabel: 'Brings fine highland alpaca wool down past frost-rimmed cairns',
+    toLabel: 'Dyes warp threads in cochineal, indigo, and moss on her backstrap',
+    scene:
+      'Tupac Mamani brings his finest sheared fleece down from the high apacheta; Killa Quispe settles the ledger in bright cochineal t’ika tassels for his herd.',
+  },
+  {
+    id: 'tar-illimani-warp',
+    deckType: 'tarija',
+    cards: ['tar-espadas-11', 'tar-espadas-12'],
+    category: 'vow',
+    title: 'Three Glaciers in Indigo',
+    fromLabel: 'Counts stepped mountain ridges and camelid paths across her warp',
+    toLabel: 'Reads cloud veils crossing Illimani with braided rope and staff',
+    scene:
+      'Before Anselmo Condori steps onto granite scree, Killa Quispe checks the knot on his braided wool rope—woven in the same indigo she uses for glacier bands.',
+  },
+  {
+    id: 'tar-tinaja-pushka',
+    deckType: 'tarija',
+    cards: ['tar-bastos-10', 'tar-bastos-11'],
+    category: 'unspoken',
+    title: 'Moscatel Dusk, Lapacho Spring',
+    fromLabel: 'Seals terracotta tinajas as cool mountain air crosses the arbors',
+    toLabel: 'Spins raw alpaca fleece smoothly on a carved wooden pushka spindle',
+    scene:
+      'At dusk Sebastián Orozco seals the last Uriondo tinaja while rosy lapacho petals drift across Rosario Lema’s spindle, neither breaking the valley’s hush.',
+  },
+  {
+    id: 'tar-maize-skeins',
+    deckType: 'tarija',
+    cards: ['tar-bastos-11', 'tar-bastos-12'],
+    category: 'instrument',
+    title: 'Pushka Thread & Adobe Sun',
+    fromLabel: 'Draws alpaca fleece into even warp thread beneath valley blossoms',
+    toLabel: 'Cures natural-dyed skeins beside braided golden maize in San Lorenzo',
+    scene:
+      'Rosario’s pushka supplies the fine twist; Don Evaristo’s sun-warmed adobe arches cure the dye fast until every skein holds mountain brightness.',
+  },
+  {
+    id: 'tar-two-looms',
+    deckType: 'tarija',
+    cards: ['tar-oros-11', 'tar-espadas-11'],
+    category: 'rival',
+    title: 'Toqapu Square, Aguayo Trail',
+    fromLabel: 'Locks crisp solstice geometry into crimson-and-saffron borders',
+    toLabel: 'Weaves indigo mountain ridges and winding high-pass herd trails',
+    scene:
+      'Nayra Choque argues a loom should hold sky geometry; Killa Quispe answers that wool remembers hooves and frost. Every fair crowd debates which weave lasts longer.',
+  },
+  {
+    id: 'tar-southern-cross-illimani',
+    deckType: 'tarija',
+    cards: ['tar-oros-12', 'tar-espadas-12'],
+    category: 'instrument',
+    title: 'Chakana Over Granite Scree',
+    fromLabel: 'Charts winter stars above highland terraces before frost descends',
+    toLabel: 'Guides climbers past wind-carved snow beneath Illimani’s three peaks',
+    scene:
+      'Pachakuti Apaza reads the winter sky so Anselmo Condori knows before dawn which glacier face will turn to glare ice under his cedar staff.',
+  },
+  {
+    id: 'tar-flute-and-erke',
+    deckType: 'tarija',
+    cards: ['tar-copas-10', 'tar-copas-12'],
+    category: 'rival',
+    title: 'Caña Flute Against Cow-Horn',
+    fromLabel: 'Leads San Roque processions with quick wooden clapper and flute',
+    toLabel: 'Shakes the whole Guadalquivir valley with sweeping erke and caja',
+    scene:
+      'Mateo Aramayo’s nimble flute threads the narrow alleys while Don Lisandro’s deep erke rolls off the hills—a friendly duel every February crowd cheers on.',
+  },
+  {
+    id: 'tar-silver-shawl-pin',
+    deckType: 'tarija',
+    cards: ['tar-oros-10', 'tar-copas-11'],
+    category: 'debt',
+    title: 'Crescent Pin for Carnaval',
+    fromLabel: 'Forges hammered silver shawl pins beside an amber clay lamp',
+    toLabel: 'Fastens her embroidered Carnaval shawl with bright highland silver',
+    scene:
+      'Inti Huanca stayed up past midnight hammering Valeria’s crescent topo pin before Carnaval; she settled the score with the first basket of valley peaches.',
+  },
+  {
+    id: 'tar-cooper-carnaval',
+    deckType: 'tarija',
+    cards: ['tar-bastos-10', 'tar-copas-12'],
+    category: 'debt',
+    title: 'Uriondo Tinaja, Plaza Song',
+    fromLabel: 'Ages high-altitude Moscatel inside sealed terracotta above 1,800 meters',
+    toLabel: 'Keeps the hide caja beating steady until the last lantern fades',
+    scene:
+      'No Carnaval band plays dry in Tarija. Sebastián Orozco opens his finest Uriondo tinaja on credit, and Don Lisandro pays in song down the whole arbor.',
+  },
+  {
+    id: 'tar-fleece-and-pass',
+    deckType: 'tarija',
+    cards: ['tar-espadas-10', 'tar-bastos-12'],
+    category: 'vow',
+    title: 'Apacheta Stone & Golden Maize',
+    fromLabel: 'Lays smooth stones upon high-pass cairns before evening frost hits',
+    toLabel: 'Stacks terracotta vessels and braided maize beneath adobe arches',
+    scene:
+      'Every autumn Tupac Mamani trades highland fleece down in San Lorenzo, and Don Evaristo packs braided golden maize for the cold climb back to the Altiplano.',
+  },
+  {
+    id: 'tar-goblet-uriondo',
+    deckType: 'tarija',
+    cards: ['tar-copas-1', 'tar-bastos-10'],
+    category: 'rival',
+    title: 'Silver Rim, Terracotta Clay',
+    fromLabel: 'Gleams in hammered silver draped with plum clusters and streamers',
+    toLabel: 'Insists true Moscatel breathes best inside cool unglazed clay',
+    scene:
+      'Plaza hosts prefer pouring into hammered silver and brass, yet Sebastián Orozco swears the terracotta tinaja keeps the valley dusk sharper on the tongue.',
+  },
+  {
+    id: 'tar-inti-frost',
+    deckType: 'tarija',
+    cards: ['tar-oros-1', 'tar-oros-12'],
+    category: 'unspoken',
+    title: 'Four Cabochons & Solstice',
+    fromLabel: 'Binds lapis, turquoise, crimson, and amber around hammered Inti rays',
+    toLabel: 'Measures every winter frost line by starlight from the stone terrace',
+    scene:
+      'Pachakuti Apaza keeps the stitched Inti medallion turned face down until winter solstice, letting lapis and amber meet sunlight only when the turn begins.',
+  },
+
+  // ── La Tigra · Cloud Forest & Hardwood ──────────────────────────────────
+  {
+    id: 'ltg-storm-felled-grain',
+    deckType: 'la-tigra',
+    cards: ['ltg-spades-j', 'ltg-spades-k'],
+    category: 'debt',
+    title: 'Storm-Felled Mahogany',
+    fromLabel: 'Harvests only storm-felled cedar and mahogany along misted trails',
+    toLabel: 'Carves dense rosewood and lignum vitae in Copán relief latticework',
+    scene:
+      'Mateo Zúniga never fells a living trunk; he drags wind-dropped hardwood down to Don Aurelio’s bench, paying off an old apprenticeship one clean plank at a time.',
+  },
+  {
+    id: 'ltg-herbarium-relief',
+    deckType: 'la-tigra',
+    cards: ['ltg-spades-q', 'ltg-spades-k'],
+    category: 'instrument',
+    title: 'Pressed Fronds & Lignum Vitae',
+    fromLabel: 'Presses cloud-forest fronds and bromeliads in linen herbarium pages',
+    toLabel: 'Cuts humid latticework borders from mossy limestone relief rubbings',
+    scene:
+      'Doña Marisol’s pressed tree-fern plates give Don Aurelio the true vein curve he needs before his gouge touches damp lignum vitae.',
+  },
+  {
+    id: 'ltg-morpho-epiphyte',
+    deckType: 'la-tigra',
+    cards: ['ltg-hearts-j', 'ltg-hearts-q'],
+    category: 'unspoken',
+    title: 'Blue Flash After Rain',
+    fromLabel: 'Follows bright blue morpho wings down damp cedar ravines',
+    toLabel: 'Tends mist-washed orchid gardens where emerald hummingbirds drink',
+    scene:
+      'Andrés Valladares leaves one fallen bromeliad stem on Lucía’s wooden step whenever a new canopy vine blooms; neither speaks while hummingbirds hover near.',
+  },
+  {
+    id: 'ltg-orchid-hollows',
+    deckType: 'la-tigra',
+    cards: ['ltg-hearts-q', 'ltg-hearts-k'],
+    category: 'vow',
+    title: 'Orchid Plum & Scarlet Wing',
+    fromLabel: 'Guards highland epiphyte gardens wrapped in an orchid-plum shawl',
+    toLabel: 'Watches nesting hollows beneath weathered highland cedar eaves',
+    scene:
+      'Where Lucía Morales keeps the mist-washed orchids flowering, Don Ernesto’s scarlet macaws always return to nest before the dry-season winds climb El Hatillo.',
+  },
+  {
+    id: 'ltg-whistle-spring',
+    deckType: 'la-tigra',
+    cards: ['ltg-clubs-j', 'ltg-clubs-q'],
+    category: 'rival',
+    title: 'Cedar Whistle in the Gorge',
+    fromLabel: 'Blows three soft whistle notes to lead careless hikers in circles',
+    toLabel: 'Moves soundless beside highland tapirs guarding cold limestone springs',
+    scene:
+      'El Duende delights in braiding bridle knots above the falls, until La Señora del Danto steps out from the giant ferns and sends his whistle echoing uphill.',
+  },
+  {
+    id: 'ltg-gorge-sovereign',
+    deckType: 'la-tigra',
+    cards: ['ltg-clubs-q', 'ltg-clubs-k'],
+    category: 'vow',
+    title: 'Cold Spring & Living Moss',
+    fromLabel: 'Keeps hidden limestone gorges quiet beside tapirs and spider monkeys',
+    toLabel: 'Stands crowned in bromeliads and ancient stone over jaguar trails',
+    scene:
+      'No logging road has ever crossed the mossy gorge where La Señora del Danto keeps watch—because El Sisimite holds the upper ridge behind her in silent mist.',
+  },
+  {
+    id: 'ltg-resin-prism',
+    deckType: 'la-tigra',
+    cards: ['ltg-diamonds-j', 'ltg-diamonds-q'],
+    category: 'instrument',
+    title: 'Liquidambar & Cobalt Prism',
+    fromLabel: 'Gathers fragrant golden liquidambar resin beads along damp ridges',
+    toLabel: 'Turns a brass-and-cobalt rain prism where afternoon fog parts',
+    scene:
+      'Diego Castellanos holds fresh resin beads beside Elena Suazo’s rain prism; when both glow antique brass at once, they know the volcanic peaks will clear.',
+  },
+  {
+    id: 'ltg-boundary-sunshaft',
+    deckType: 'la-tigra',
+    cards: ['ltg-diamonds-q', 'ltg-diamonds-k'],
+    category: 'vow',
+    title: 'Volcanic Flare Over Boundary Stone',
+    fromLabel: 'Catches brief golden sun-shafts breaking through woven canopy vines',
+    toLabel: 'Charts every watershed cascade from his mossy carved boundary stone',
+    scene:
+      'Elena’s prism catches the brief clear break over the ridge so Don Cristóbal can sight the falling cascades before fog closes the valley map again.',
+  },
+  {
+    id: 'ltg-cedar-hollows',
+    deckType: 'la-tigra',
+    cards: ['ltg-spades-j', 'ltg-hearts-k'],
+    category: 'vow',
+    title: 'Marked Trunks, Safe Nests',
+    fromLabel: 'Reads every ring of fallen Spanish cedar before lifting his gouge',
+    toLabel: 'Walks the forested slopes with a Scarlet Macaw perched on his glove',
+    scene:
+      'Before Mateo Zúniga touches even a storm-downed limb, Don Ernesto checks its hollows for nesting pairs. One nod from the glove settles which cedar stays.',
+  },
+  {
+    id: 'ltg-botanist-orchids',
+    deckType: 'la-tigra',
+    cards: ['ltg-spades-q', 'ltg-hearts-q'],
+    category: 'rival',
+    title: 'Pressed Linen vs. Hanging Bloom',
+    fromLabel: 'Catalogs rare cloud-forest bromeliads pressed flat between linen',
+    toLabel: 'Insists wild orchids belong dripping in living mist, never dried',
+    scene:
+      'Doña Marisol argues a specimen pressed in linen endures a century; Lucía Morales hides her rarest flowering stems higher in the oak canopy whenever she visits.',
+  },
+  {
+    id: 'ltg-duende-amber',
+    deckType: 'la-tigra',
+    cards: ['ltg-clubs-j', 'ltg-diamonds-j'],
+    category: 'rival',
+    title: 'Three Notes & Missing Resin',
+    fromLabel: 'Leads careless collectors in playful loops past mossy waterfalls',
+    toLabel: 'Tracks translucent liquidambar drops through mist-wet highland bark',
+    scene:
+      'Diego swears El Duende swaps his best golden resin drops for wet pebbles whenever he whistles back along the ravine trail.',
+  },
+  {
+    id: 'ltg-morpho-watershed',
+    deckType: 'la-tigra',
+    cards: ['ltg-hearts-j', 'ltg-diamonds-k'],
+    category: 'debt',
+    title: 'Mapped Ravines After Rain',
+    fromLabel: 'Traces flowering canopy vines down slippery ravines after storms',
+    toLabel: 'Relies on fresh trail reports to keep his watershed survey current',
+    scene:
+      'Don Cristóbal pulled Andrés out of a flash-flooded creek two rains ago; ever since, the Morpho Scout brings him the first map of every shifted stream.',
+  },
+  {
+    id: 'ltg-sisimite-lignum',
+    deckType: 'la-tigra',
+    cards: ['ltg-clubs-k', 'ltg-spades-k'],
+    category: 'unspoken',
+    title: 'Mossy Stone & Rosewood Grain',
+    fromLabel: 'Protects untouched hardwood groves from beneath a crown of living moss',
+    toLabel: 'Carves quiet ridge humidity into dense rosewood and limestone rubbings',
+    scene:
+      'Don Aurelio leaves one uncarved cedar block at the edge of the grove each solstice; by morning only moss and a faint footprint answer beside it.',
+  },
+  {
+    id: 'ltg-steward-sisimite',
+    deckType: 'la-tigra',
+    cards: ['ltg-diamonds-k', 'ltg-clubs-k'],
+    category: 'debt',
+    title: 'Where the Survey Stops',
+    fromLabel: 'Rests one hand on the mossy boundary stone overlooking the valley',
+    toLabel: 'Holds the deepest cloud-forest trails beyond every inked border',
+    scene:
+      'Don Cristóbal’s watershed map stops cleanly at the carved boundary stone—an old concession to El Sisimite that has kept the upper springs running pure.',
+  },
+  {
+    id: 'ltg-quetzal-herbarium',
+    deckType: 'la-tigra',
+    cards: ['ltg-spades-a', 'ltg-spades-q'],
+    category: 'unspoken',
+    title: 'Twin Plumes in Ridge Mist',
+    fromLabel: 'Trails emerald-and-brass tail plumes down from mossy mahogany boughs',
+    toLabel: 'Closes her linen herbarium gently whenever green plumes part the fog',
+    scene:
+      'Doña Marisol records every fern and moss in neat ink, yet leaves one blank linen page for the Quetzal whose twin plumes vanish before a pencil can move.',
+  },
+  {
+    id: 'ltg-amber-waterfall',
+    deckType: 'la-tigra',
+    cards: ['ltg-diamonds-a', 'ltg-diamonds-q'],
+    category: 'instrument',
+    title: 'Sun-Shaft Over El Hatillo',
+    fromLabel: 'Refracts liquidambar amber spray through carved hardwood geometry',
+    toLabel: 'Angles her cobalt rain prism straight into the falling mist',
+    scene:
+      'For three minutes at late afternoon the waterfall catches the sun-shaft; Elena holds her prism in the spray and reads which ridge rain will strike tomorrow.',
+  },
 ] as const;
 
 export const JOKER_INTERRUPTIONS: readonly JokerInterruptionRule[] = [
@@ -1018,6 +2452,104 @@ export const JOKER_INTERRUPTIONS: readonly JokerInterruptionRule[] = [
     deckType: 'tarot',
     title: 'Harlequin Joker II · Fallen Stars',
     line: 'He sets his lantern beneath the baize and sorts every reversed star back into the margin.',
+  },
+  {
+    id: 'joker1-thoth',
+    jokerId: 'joker-standard-1',
+    deckType: 'thoth',
+    title: 'Grand Joker I · The Counterfeit Sun',
+    line: 'The Solar Lithograph back blinks open across the felt, throwing a wicked brass grin straight across the drafting axis.',
+  },
+  {
+    id: 'joker2-thoth',
+    jokerId: 'joker-standard-2',
+    deckType: 'thoth',
+    title: 'Harlequin Joker II · The Meridian Jester',
+    line: 'He aligns his diamond lozenges with the plumbline and sights the court’s quietest debt through one gleaming brass-dot eye.',
+  },
+  {
+    id: 'joker1-venetia',
+    jokerId: 'joker-standard-1',
+    deckType: 'venetia',
+    title: 'Grand Joker I · The Unmasked Prompter',
+    line: 'He parts the oxblood portico curtain holding an ivory bauta, cueing the court one heartbeat ahead of the canal bells.',
+  },
+  {
+    id: 'joker2-venetia',
+    jokerId: 'joker-standard-2',
+    deckType: 'venetia',
+    title: 'Harlequin Joker II · The Canal Courier',
+    line: 'He punts silently through morning mist with wax-sealed parchment balanced on his oar blade, delivering salt-cured news.',
+  },
+  {
+    id: 'joker1-adirondack',
+    jokerId: 'joker-standard-1',
+    deckType: 'adirondack',
+    title: 'Grand Joker I · Ratirón:taks',
+    line: 'He leaves one curl of white-pine inner bark beside the surveyor’s compass, reminding the table how long winter holds the peaks.',
+  },
+  {
+    id: 'joker2-adirondack',
+    jokerId: 'joker-standard-2',
+    deckType: 'adirondack',
+    title: 'Harlequin Joker II · Partridge of Ahkwesáhsne',
+    line: 'From a mossy birch log beyond the lean-to, a hollow wing-roll drums across the clearing until every court hand goes still.',
+  },
+  {
+    id: 'joker1-thousand-islands',
+    jokerId: 'joker-standard-1',
+    deckType: 'thousand-islands',
+    title: 'Grand Joker I · The River Skiff',
+    line: 'A double-ended cedar guide skiff bumps lightly against the piling, leaving one wet cork float and a bamboo rod beside the trick.',
+  },
+  {
+    id: 'joker2-thousand-islands',
+    jokerId: 'joker-standard-2',
+    deckType: 'thousand-islands',
+    title: 'Harlequin Joker II · The Channel Light',
+    line: 'Whitewashed island stone throws a slow brass beam across the shoals, catching every river creature between red and green buoys.',
+  },
+  {
+    id: 'joker1-cimarron',
+    jokerId: 'joker-standard-1',
+    deckType: 'cimarron',
+    title: 'Grand Joker I · Hourglass Raven',
+    line: 'He drops a brass trail bell beside the turned hourglass as turquoise sand spills straight over the red mesa rim.',
+  },
+  {
+    id: 'joker2-cimarron',
+    jokerId: 'joker-standard-2',
+    deckType: 'cimarron',
+    title: 'Harlequin Joker II · Mirage Boot',
+    line: 'A floral leather boot hovers in desert shimmer, spilling prickly-pear blooms and silver rowel chimes across the baize.',
+  },
+  {
+    id: 'joker1-tarija',
+    jokerId: 'joker-standard-1',
+    deckType: 'tarija',
+    title: 'Grand Joker I · El Diablo Chapaco',
+    line: 'Slipping beneath bright aguayo banners with sweet basil in his cuff, he turns a solemn plaza tally into Carnaval laughter.',
+  },
+  {
+    id: 'joker2-tarija',
+    jokerId: 'joker-standard-2',
+    deckType: 'tarija',
+    title: 'Harlequin Joker II · La Alpaca T’ika',
+    line: 'She shakes bright cochineal and saffron ear-tassels along the high pass, tying herd, weaver, and mountain back into one hand.',
+  },
+  {
+    id: 'joker1-la-tigra',
+    jokerId: 'joker-standard-1',
+    deckType: 'la-tigra',
+    title: 'Grand Joker I · El Mono Araña',
+    line: 'Swinging through mossy mahogany boughs, he shakes rain-heavy orchids loose and rings carved cedar bells down through the fog.',
+  },
+  {
+    id: 'joker2-la-tigra',
+    jokerId: 'joker-standard-2',
+    deckType: 'la-tigra',
+    title: 'Harlequin Joker II · El Colibrí Esmeralda',
+    line: 'A sudden green flash hovers inside the golden rain-prism, turning every quiet court secret before vanishing into the ferns.',
   },
   {
     id: 'joker1-any',
@@ -1186,6 +2718,209 @@ export const MARKED_HANDS: readonly MarkedHand[] = [
       },
     ],
   },
+  {
+    id: 'hand-thoth-meridian',
+    deckType: 'thoth',
+    title: 'The Noon Alignment',
+    subtitle: 'Ferriss · Thoth 78 · Four-Card Meridian Study',
+    epigraph: 'Twelve brass petals opened at zenith. For one hour, not a single table in the conservatory cast a shadow.',
+    beats: [
+      {
+        cardId: 'thoth-major-19',
+        heading: 'I · Twelve Petals Open',
+        beat: 'The Heliostat locks onto zenith; noon pours straight down the atrium shaft until every compass line glows brass.',
+      },
+      {
+        cardId: 'thoth-wands-pn',
+        heading: 'II · Helios Signs in Amber',
+        beat: 'Driving his mirrored chariot across the upper ridge, Helios catches the flare and brands the day’s kiln charter.',
+      },
+      {
+        cardId: 'thoth-swords-q',
+        heading: 'III · Clarity Turns Her Lens',
+        beat: 'Under the shadowless skylight, Clarity strips two florid clauses away until only the load-bearing beam remains.',
+      },
+      {
+        cardId: 'thoth-major-21',
+        heading: 'IV · The Completed Ring',
+        beat: 'Ink settles indigo along the outer ring; every loose thread from kiln, cistern, and mint returns to the center pin.',
+      },
+    ],
+  },
+  {
+    id: 'hand-venetia-carnival',
+    deckType: 'venetia',
+    title: 'Salt-Cured Dispatches',
+    subtitle: 'Venetia · Bauta Tarot 78 · Four-Card Lagoon Night',
+    epigraph: 'Behind oxblood curtains and twin watchtowers, gold and brine settle their accounts before sunrise.',
+    beats: [
+      {
+        cardId: 'bauta-major-2',
+        heading: 'I · Behind Oxblood Damask',
+        beat: 'Between twin porphyry columns, the unsealed folio opens just wide enough to check one stamped assay mark.',
+      },
+      {
+        cardId: 'bauta-page-pentacles',
+        heading: 'II · Northern Daylight',
+        beat: 'The Mint Clerk tilts a newly struck compass-star ducat toward the San Marco window and seals the leather pouch.',
+      },
+      {
+        cardId: 'bauta-knight-cups',
+        heading: 'III · Across Marshstone Mist',
+        beat: 'Lifting his covered verdigris chalice above reed beds, the Envoy rides steadily down the damp causeway.',
+      },
+      {
+        cardId: 'bauta-major-18',
+        heading: 'IV · Twin Watchtowers',
+        beat: 'Amber crescent ripples double along the midnight canal, showing the dry landing to whoever read the tide right.',
+      },
+    ],
+  },
+  {
+    id: 'hand-adirondack-winter',
+    deckType: 'adirondack',
+    title: 'Before the Passes Close',
+    subtitle: 'Adirondack · Standard 52 · Four-Card Lampblack Study',
+    epigraph: 'White granite remembers winter first. Four watchers read the timberline before the lakes lock shut.',
+    beats: [
+      {
+        cardId: 'adk-spades-a',
+        heading: 'I · Wawôbadenik',
+        beat: 'Quartz-lit granite lifts crisp above the white-pine line as the first November chill drops off the ridge.',
+      },
+      {
+        cardId: 'adk-spades-q',
+        heading: 'II · Updrafts on the Crag',
+        beat: 'The Ridge-Keeper tracks common ravens banking over bare stone and calls the shift down through the eastern passes.',
+      },
+      {
+        cardId: 'adk-clubs-q',
+        heading: 'III · Black-Ash Splints',
+        beat: 'Along the shaded wetland edge, the Basketmaker pounds fresh annual rings into supple splints before freeze-up.',
+      },
+      {
+        cardId: 'adk-hearts-k',
+        heading: 'IV · Dusk on Pitawbagw',
+        beat: 'Checkered plumage drifts across dark water; one long loon call closes the lake beneath curled birch scrolls.',
+      },
+    ],
+  },
+  {
+    id: 'hand-ti-narrows',
+    deckType: 'thousand-islands',
+    title: 'Slack Water on the St. Lawrence',
+    subtitle: 'Thousand Islands · Standard 52 · Four-Card River Crossing',
+    epigraph: 'Between granite shoal and steel-arch span, every channel current keeps its own quiet watch.',
+    beats: [
+      {
+        cardId: 'ti-spades-a',
+        heading: 'I · Beneath the Span',
+        beat: 'Teal channel water coils past the carved cedar skiff oar as autumn maples drop crimson leaves into the wake.',
+      },
+      {
+        cardId: 'ti-spades-k',
+        heading: 'II · Monarch of the Reeds',
+        beat: 'The Great Blue Heron holds motionless beside the lee marsh, reading every turn of eddy before the ferry clears.',
+      },
+      {
+        cardId: 'ti-hearts-k',
+        heading: 'III · Boathouse Pilings',
+        beat: 'Under glowing brass river lanterns, Northern River Otters weave clean arcs along braided hemp mooring lines.',
+      },
+      {
+        cardId: 'ti-diamonds-a',
+        heading: 'IV · Martello Sightline',
+        beat: 'Weathered Kingston limestone frames the Wolfe Island ferry wake as red and green buoys steady the twilight crossing.',
+      },
+    ],
+  },
+  {
+    id: 'hand-cimarron-tooth',
+    deckType: 'cimarron',
+    title: 'Beneath the Tooth of Time',
+    subtitle: 'Cimarron · Standard 52 · Four-Card High-Desert Night',
+    epigraph: 'When midday mirage melts the brass dial, four watchers steer the mesa by starfield and piñon smoke.',
+    beats: [
+      {
+        cardId: 'cim-diamonds-a',
+        heading: 'I · Cerrillos Turquoise',
+        beat: 'Faceted turquoise opens onto the Tooth of Time beneath a peeled starfield sky and drifting sage sprigs.',
+      },
+      {
+        cardId: 'cim-spades-j',
+        heading: 'II · Tin Canteen River',
+        beat: 'Pronghorn Scout rings his brass trail bells and pours starry water across red-mesa slabs to mark the switchback.',
+      },
+      {
+        cardId: 'cim-hearts-j',
+        heading: 'III · Piñon & Camp Wick',
+        beat: 'Lantern Runner raises a warm brass camp wick beside golden aspen leaves so the draw stays clear past moonset.',
+      },
+      {
+        cardId: 'cim-diamonds-k',
+        heading: 'IV · The Canyon Halo',
+        beat: 'Canyon Horologist turns his bighorn compass-rose timepiece, holding thin-air midnight steady over sandstone shelves.',
+      },
+    ],
+  },
+  {
+    id: 'hand-tarija-carnaval',
+    deckType: 'tarija',
+    title: 'From Illimani to the Plaza',
+    subtitle: 'Tarija · Baraja 48 · Four-Card Cordillera & Valley Sequence',
+    epigraph: 'What begins in starlight and backstrap indigo ends in sweet basil, peaches, and cow-horn song.',
+    beats: [
+      {
+        cardId: 'tar-oros-12',
+        heading: 'I · The Southern Cross',
+        beat: 'From terraced highland stone, Pachakuti Apaza charts the winter Chakana turning clear above the frost line.',
+      },
+      {
+        cardId: 'tar-espadas-11',
+        heading: 'II · Indigo & Cochineal',
+        beat: 'Killa Quispe counts stepped mountain ridges across her backstrap loom, binding glacier trails into heirloom wool.',
+      },
+      {
+        cardId: 'tar-copas-11',
+        heading: 'III · Basket of Sweet Basil',
+        beat: 'In tilted chapaca hat and embroidered shawl, Valeria Castellanos carries ribboned peaches through Tarija’s sunny plaza.',
+      },
+      {
+        cardId: 'tar-copas-12',
+        heading: 'IV · Erke & Caja',
+        beat: 'Don Lisandro balances the sweeping cow-horn erke across his shoulder and calls the whole Guadalquivir valley into song.',
+      },
+    ],
+  },
+  {
+    id: 'hand-la-tigra-ridge',
+    deckType: 'la-tigra',
+    title: 'When Fog Parts Over El Hatillo',
+    subtitle: 'La Tigra · Standard 52 · Four-Card Cloud-Forest Study',
+    epigraph: 'For three brief minutes in late afternoon, volcanic light drops straight through the mahogany canopy.',
+    beats: [
+      {
+        cardId: 'ltg-spades-a',
+        heading: 'I · Twin Plumes in Mist',
+        beat: 'A Resplendent Quetzal settles along mossy mahogany while twin emerald tail plumes trail into El Hatillo ridge fog.',
+      },
+      {
+        cardId: 'ltg-spades-q',
+        heading: 'II · The Linen Herbarium',
+        beat: 'Doña Marisol presses damp tree-fern fronds beneath strangler figs, cataloging bromeliads before the light shifts.',
+      },
+      {
+        cardId: 'ltg-diamonds-q',
+        heading: 'III · The Cobalt Prism',
+        beat: 'Elena Suazo turns her faceted brass-and-cobalt rain prism into the sun-shaft breaking over woven canopy vines.',
+      },
+      {
+        cardId: 'ltg-clubs-k',
+        heading: 'IV · Sovereign of the Mist',
+        beat: 'Crowned in living moss and ancient stone, El Sisimite keeps the untouched upper grove silent as fog closes again.',
+      },
+    ],
+  },
 ] as const;
 
 /**
@@ -1245,6 +2980,7 @@ export function isCourtCard(card: PlayingCard): boolean {
     card.deckType === 'adirondack' ||
     card.deckType === 'thousand-islands' ||
     card.deckType === 'la-tigra' ||
+    card.deckType === 'cimarron' ||
     card.deckType === 'euchre'
   ) {
     return card.numericValue >= 11 && card.numericValue <= 13;
