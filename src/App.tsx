@@ -19,6 +19,7 @@ import {
 } from './components/Overlays';
 import { soundEngine } from './engine/soundEngine';
 import { hapticsEngine } from './engine/hapticsEngine';
+import { resolveDocumentTitle } from './engine/documentTitle';
 import { loadHistoryEntries, saveHistoryEntries } from './engine/sessionStorage';
 import {
   getDeckDefaultSurfaceId,
@@ -1776,20 +1777,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    document.title =
-      route === 'privacy'
-        ? 'Privacy Policy — Riffleroller'
-        : route === 'gallery'
-          ? 'The Woodblock Gallery — Riffleroller'
-          : route === 'table' && mode === 'golf'
-            ? '9-Card Golf — Riffleroller'
-            : route === 'table' && mode === 'euchre'
-              ? 'Euchre Parlor Table — Riffleroller'
-              : route === 'table' && mode === 'truco'
-                ? 'Truco Parlor Table — Riffleroller'
-                : route === 'table' && mode === 'dominoes'
-                  ? 'Domino Table — Riffleroller'
-                  : 'Riffleroller — The art of chance.';
+    document.title = resolveDocumentTitle(route, mode);
   }, [mode, route]);
 
   const headroomRef = useRef(createNavHeadroomState(0));
@@ -2155,12 +2143,6 @@ export default function App() {
       document.head.appendChild(meta);
     }
     meta.content = color;
-    document.title =
-      route === 'privacy'
-        ? 'Privacy Policy — Riffleroller'
-        : route === 'gallery'
-          ? 'The Woodblock Gallery — Riffleroller'
-          : 'Riffleroller';
   }, [route, activeTheme.pageBg]);
 
   // Quietly warm all 4 deck backs during browser idle when online so deck switches feel instant
