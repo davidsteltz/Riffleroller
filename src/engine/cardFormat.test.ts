@@ -80,10 +80,10 @@ test('Tarot 78 seal tokens use blind-debossed wax palettes, bespoke maker marks,
   assert.equal(getTarotWaxMarkId('ben-day'), 'benday-sunburst');
   assert.equal(getTarotWaxMarkId('sweetgrass'), 'sweetgrass-braid');
   assert.equal(getTarotWaxMarkId('harvey'), 'harvey-star');
+  assert.equal(getTarotWaxMarkId('masorah'), 'masorah-star');
 
   // Other / future Tarot decks fall back cleanly to the plain blind-debossed rosette ring
   assert.equal(getTarotWaxMarkId('grimm'), 'rosette');
-  assert.equal(getTarotWaxMarkId('masorah'), 'rosette');
   assert.equal(getTarotWaxMarkId('future-tarot-deck'), 'rosette');
   assert.equal(getTarotSealTokens(undefined), DEFAULT_TAROT_SEAL_TOKEN);
   assert.equal(getTarotSealTokens('masorah').sealColor.toLowerCase(), '#7a2228');
@@ -180,6 +180,10 @@ test('getCardBackPlateSpec returns edge-matched grounds, stock flags, and balanc
   assert.equal(tarotBack.groundColor, '#F7EFDD');
   assert.equal(tarotBack.paddingXPercent, TAROT_78_BACK_SAFE_HORIZONTAL_PCT);
   assert.equal(tarotBack.paddingYPercent, TAROT_78_CARD_FORMAT.backVerticalMarginPct);
+
+  const masorahBack = getCardBackPlateSpec('masorah', 'masorah');
+  assert.equal(masorahBack.groundColor, '#F6E8C9');
+  assert.equal(masorahBack.clipPlateCorners, false);
 
   const fallback = getCardBackPlateSpec('unknown-back-id', 'standard');
   assert.equal(fallback.groundColor, '#F6EFE0');

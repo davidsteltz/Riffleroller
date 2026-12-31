@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { createDeck, createJokerCard } from '../engine/decks';
+import { createDeck, createJokerCard, DECK_DEFINITIONS } from '../engine/decks';
 import { EXHIBITION_WALKS } from './exhibitions';
 import { BACK_LORE, CARD_LORE } from './lore';
 import {
@@ -8,6 +8,8 @@ import {
   JOKER_INTERRUPTIONS,
   MARKED_HANDS,
   findActiveTablePairings,
+  formatCardFallbackTitle,
+  getCardDisplayName,
   getMarkedHands,
   getRelationshipsByFilter,
   getRelationshipsForCard,
@@ -506,7 +508,7 @@ describe('findActiveTablePairings', () => {
       { deck: 'tarija', courtId: 'tar-copas-11', j1: /El Diablo Chapaco/, j2: /La Alpaca T’ika/ },
       { deck: 'la-tigra', courtId: 'ltg-spades-q', j1: /El Mono Araña/, j2: /El Colibrí Esmeralda/ },
       { deck: 'mizan', courtId: 'miz-oros-12', j1: /Brass Astrolabe/, j2: /Alidade Arm/ },
-      { deck: 'masorah', courtId: 'mas-spades-k', j1: /Master Sofer/, j2: /Keeper of the Rimonim/ },
+      { deck: 'masorah', courtId: 'mas-swords-k', j1: /Master Sofer/, j2: /Keeper of the Rimonim/ },
       { deck: 'harvey', courtId: 'hrv-wands-q', j1: /Quilt Piecer/, j2: /Silk Dyer/ },
       { deck: 'quiet-hours', courtId: 'qhr-spades-q', j1: /Lantern Keeper/, j2: /Night Vine/ },
       { deck: 'wilder', courtId: 'wld-hearts-q', j1: /Fawn of Bramble/, j2: /Forest Piper/ },
@@ -542,4 +544,42 @@ describe('findActiveTablePairings', () => {
       assert.match(j2Res.jokerNotes[0].title, check.j2);
     }
   });
+
+  it('guarantees every referenced card has a non-slug human display name and disambiguates generic ranks', () => {
+    const allReferencedCardIds = new Set<string>();
+    for (const rel of CARD_RELATIONSHIPS) {
+      allReferencedCardIds.add(rel.cards[0]);
+      allReferencedCardIds.add(rel.cards[1]);
+    }
+
+    for (const cardId of allReferencedCardIds) {
+      const name = getCardDisplayName(cardId);
+      assert.ok(name && name.trim().length > 0, `Empty display name for ${cardId}`);
+      // Must not be a raw hyphenated slug like wld-spades-a or amn-clubs-a
+      assert.doesNotMatch(
+        name,
+        /^[a-z0-9]+-[a-z0-9]+-[a-z0-9]+$/i,
+        `Raw slug leaked as display name for ${cardId}: "${name}"`
+      );
+    }
+
+    // Explicit checks for the previously leaking cards
+    const wldSpadesA = getCardDisplayName('wld-spades-a', undefined, { disambiguate: true });
+    assert.match(wldSpadesA, /Wilder/);
+    assert.match(wldSpadesA, /Ace of Spades/);
+
+    const amnClubsA = getCardDisplayName('amn-clubs-a', undefined, { disambiguate: true });
+    assert.match(amnClubsA, /Amenhotep/);
+    assert.match(amnClubsA, /Ace of Clubs/);
+
+    // Verify all 27 deck definitions have at least 1 relationship in CARD_RELATIONSHIPS
+    const decksWithTies = new Set(CARD_RELATIONSHIPS.map((r) => r.deckType));
+    for (const def of DECK_DEFINITIONS) {
+      assert.ok(
+        decksWithTies.has(def.id),
+        `Live deck ${def.id} (${def.label}) has 0 Ledger ties in CARD_RELATIONSHIPS`
+      );
+    }
+  });
 });
+

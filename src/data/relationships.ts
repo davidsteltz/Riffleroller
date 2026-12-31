@@ -1,4 +1,5 @@
-import { isTarotDeck, type DeckType, type PlayingCard } from '../engine/decks';
+import { getDeckDefinition, isTarotDeck, type DeckType, type PlayingCard } from '../engine/decks';
+import { getCardLore } from './lore';
 
 export type RelationshipCategory = 'debt' | 'vow' | 'rival' | 'unspoken' | 'instrument';
 
@@ -6767,7 +6768,6 @@ export function isCourtCard(card: PlayingCard): boolean {
     card.deckType === 'thousand-islands' ||
     card.deckType === 'la-tigra' ||
     card.deckType === 'cimarron' ||
-    card.deckType === 'masorah' ||
     card.deckType === 'quiet-hours' ||
     card.deckType === 'wilder' ||
     card.deckType === 'grimm' ||
@@ -6788,6 +6788,7 @@ export function isCourtCard(card: PlayingCard): boolean {
   }
   if (
     isTarotDeck(card.deckType) ||
+    card.deckType === 'masorah' ||
     card.deckType === 'harvey' ||
     card.deckType === 'sweetgrass'
   ) {
@@ -6877,3 +6878,238 @@ export function findActiveTablePairings(
     totalCount: pairings.length + jokerNotes.length,
   };
 }
+
+/**
+ * Maps known Riffleroller card ID prefixes to their corresponding DeckType.
+ */
+export const PREFIX_TO_DECK: Readonly<Record<string, DeckType>> = {
+  std: 'standard',
+  euc: 'euchre',
+  esp: 'spanish',
+  tarot: 'tarot',
+  thoth: 'thoth',
+  bauta: 'venetia',
+  adk: 'adirondack',
+  ti: 'thousand-islands',
+  cim: 'cimarron',
+  tar: 'tarija',
+  ltg: 'la-tigra',
+  miz: 'mizan',
+  bnd: 'ben-day',
+  mas: 'masorah',
+  hrv: 'harvey',
+  swg: 'sweetgrass',
+  qhr: 'quiet-hours',
+  wld: 'wilder',
+  grm: 'grimm',
+  wnd: 'wonderland',
+  edo: 'edo',
+  prov: 'providence',
+  obs: 'observatory-52',
+  enc: 'encore',
+  aud: 'audubon',
+  amn: 'amenhotep',
+  urn: 'urnes',
+};
+
+const SUIT_NAME_MAP: Readonly<Record<string, string>> = {
+  spades: 'Spades',
+  hearts: 'Hearts',
+  diamonds: 'Diamonds',
+  clubs: 'Clubs',
+  oros: 'Oros',
+  copas: 'Copas',
+  espadas: 'Espadas',
+  bastos: 'Bastos',
+  wands: 'Wands',
+  cups: 'Cups',
+  swords: 'Swords',
+  pentacles: 'Pentacles',
+};
+
+const RANK_NAME_MAP: Readonly<Record<string, string>> = {
+  a: 'Ace',
+  '1': 'Ace',
+  '2': 'Two',
+  '3': 'Three',
+  '4': 'Four',
+  '5': 'Five',
+  '6': 'Six',
+  '7': 'Seven',
+  '8': 'Eight',
+  '9': 'Nine',
+  '10': 'Ten',
+  '11': 'Page',
+  '12': 'Knight',
+  '13': 'Queen',
+  '14': 'King',
+  j: 'Jack',
+  kn: 'Knight',
+  p: 'Page',
+  q: 'Queen',
+  k: 'King',
+};
+
+const BAUTA_MAJOR_TITLES: Readonly<Record<string, string>> = {
+  '0': 'Il Matto',
+  '1': 'Il Bagatto',
+  '2': 'La Papessa',
+  '3': 'L’Imperatrice',
+  '4': 'L’Imperatore',
+  '5': 'Il Papa',
+  '6': 'Gli Amanti',
+  '7': 'Il Carro',
+  '8': 'La Forza',
+  '9': 'L’Eremita',
+  '10': 'Ruota della Fortuna',
+  '11': 'La Giustizia',
+  '12': 'L’Appeso',
+  '13': 'La Morte',
+  '14': 'La Temperanza',
+  '15': 'Il Diavolo',
+  '16': 'La Torre',
+  '17': 'La Stella',
+  '18': 'La Luna',
+  '19': 'Il Sole',
+  '20': 'Il Giudizio',
+  '21': 'Il Mondo',
+};
+
+const STANDARD_MAJOR_TITLES: Readonly<Record<string, string>> = {
+  '0': 'The Fool',
+  '1': 'The Magician',
+  '2': 'The High Priestess',
+  '3': 'The Empress',
+  '4': 'The Emperor',
+  '5': 'The Hierophant',
+  '6': 'The Lovers',
+  '7': 'The Chariot',
+  '8': 'Strength',
+  '9': 'The Hermit',
+  '10': 'Wheel of Fortune',
+  '11': 'Justice',
+  '12': 'The Hanged Man',
+  '13': 'Death',
+  '14': 'Temperance',
+  '15': 'The Devil',
+  '16': 'The Tower',
+  '17': 'The Star',
+  '18': 'The Moon',
+  '19': 'The Sun',
+  '20': 'Judgement',
+  '21': 'The World',
+};
+
+export interface CardFallbackDetails {
+  cardId: string;
+  title: string;
+  character?: string;
+  deckType: DeckType;
+  deckName: string;
+  editionSubtitle?: string;
+  isGenericTitle: boolean;
+  disambiguatedTitle: string;
+}
+
+/**
+ * Resolves comprehensive human-readable title metadata for any card ID,
+ * guaranteeing raw hyphenated slug identifiers never leak into the UI.
+ */
+export function formatCardFallbackTitle(cardId: string, card?: PlayingCard): CardFallbackDetails {
+  const lore = getCardLore(cardId);
+  const character = lore?.character;
+  const explicitLoreName = lore?.name;
+  const explicitCardName = card?.name;
+
+  // Resolve deckType
+  let deckType: DeckType = card?.deckType ?? 'standard';
+  const parts = cardId.split('-');
+  const prefix = parts[0];
+
+  if (!card?.deckType) {
+    if (cardId.startsWith('joker-')) {
+      const candidate = parts.slice(1, -1).join('-') as DeckType;
+      deckType = candidate in PREFIX_TO_DECK ? candidate : (PREFIX_TO_DECK[candidate] ?? 'standard');
+    } else if (prefix in PREFIX_TO_DECK) {
+      deckType = PREFIX_TO_DECK[prefix];
+    }
+  }
+
+  let deckName = 'Standard';
+  let editionSubtitle: string | undefined;
+  try {
+    const def = getDeckDefinition(deckType);
+    deckName = def.label;
+    editionSubtitle = def.contextSubtitle;
+  } catch {
+    deckName = deckType;
+  }
+
+  // Synthesize readable title if explicit name is missing
+  let title = character ?? explicitLoreName ?? explicitCardName;
+
+  if (!title) {
+    if (cardId.startsWith('joker-')) {
+      title = cardId.endsWith('-2') ? 'The Harlequin Joker' : 'The Grand Joker';
+    } else if (parts[1] === 'major' && parts[2]) {
+      const trumpNum = parts[2];
+      title =
+        deckType === 'venetia' || prefix === 'bauta'
+          ? (BAUTA_MAJOR_TITLES[trumpNum] ?? `Trump ${trumpNum}`)
+          : (STANDARD_MAJOR_TITLES[trumpNum] ?? `Trump ${trumpNum}`);
+    } else if (parts.length >= 3) {
+      const suitRaw = parts[1];
+      const rankRaw = parts[2];
+      const suit = SUIT_NAME_MAP[suitRaw.toLowerCase()] ?? suitRaw;
+      const isSpanishStyle = deckType === 'spanish' || deckType === 'tarija' || deckType === 'mizan';
+      const rank =
+        isSpanishStyle && (rankRaw === 'a' || rankRaw === '1')
+          ? 'As'
+          : (RANK_NAME_MAP[rankRaw.toLowerCase()] ?? rankRaw);
+
+      title = isSpanishStyle ? `${rank} de ${suit}` : `${rank} of ${suit}`;
+    } else {
+      title = cardId
+        .replace(/[-_]+/g, ' ')
+        .replace(/\b\w/g, (c) => c.toUpperCase());
+    }
+  }
+
+  const isGeneric = /^((ace|as|two|three|four|five|six|seven|eight|nine|ten|jack|knight|queen|king|sota|caballo|rey|page)\b)/i.test(
+    title
+  );
+
+  const disambiguatedTitle = isGeneric
+    ? `${deckName} · ${title}`
+    : character
+    ? `${character} (${deckName})`
+    : `${deckName} · ${title}`;
+
+  return {
+    cardId,
+    title,
+    character,
+    deckType,
+    deckName,
+    editionSubtitle,
+    isGenericTitle: isGeneric,
+    disambiguatedTitle,
+  };
+}
+
+/**
+ * Returns a clean, human-readable display name for any card ID, with optional
+ * edition disambiguation for generic titles. Never returns a raw hyphenated slug.
+ */
+export function getCardDisplayName(
+  cardId: string,
+  card?: PlayingCard,
+  options?: { disambiguate?: boolean }
+): string {
+  const details = formatCardFallbackTitle(cardId, card);
+  if (options?.disambiguate) {
+    return details.disambiguatedTitle;
+  }
+  return details.title;
+}
+

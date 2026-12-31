@@ -1,12 +1,19 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowUpRight, Eye, RotateCcw } from 'lucide-react';
-import { getDeckDefinition, type DeckType, type PlayingCard } from '../engine/decks';
-import { getCardFormat } from '../engine/cardFormat';
-import { getCardLore } from '../data/lore';
+import { ArrowUpRight, ChevronDown, Eye, Layers, RotateCcw } from 'lucide-react';
 import {
+  DECK_DEFINITIONS,
+  createDeck,
+  getDeckDefinition,
+  type DeckType,
+  type PlayingCard,
+} from '../engine/decks';
+import { getCardFormat } from '../engine/cardFormat';
+import {
+  CARD_RELATIONSHIPS,
   MARKED_HANDS,
   RELATIONSHIP_CATEGORIES,
   RELATIONSHIP_CATEGORY_LABELS,
+  getCardDisplayName,
   getRelationshipsByFilter,
   type CardRelationship,
   type RelationshipCategory,
@@ -20,14 +27,75 @@ interface ParlorLedgerSectionProps {
   onInspectCardId: (cardId: string) => void;
 }
 
-const LEDGER_DECK_ORDER: ReadonlyArray<DeckType> = ['euchre', 'standard', 'spanish', 'tarot', 'thoth'];
+const DECK_TIE_COUNTS: Record<string, number> = {};
+for (const rel of CARD_RELATIONSHIPS) {
+  DECK_TIE_COUNTS[rel.deckType] = (DECK_TIE_COUNTS[rel.deckType] ?? 0) + 1;
+}
+const TOTAL_LEDGER_TIES = CARD_RELATIONSHIPS.length;
 
-const DECK_TABS: Array<{ id: DeckType | 'all'; label: string; subtitle?: string }> = [
-  ...LEDGER_DECK_ORDER.map((id) => {
-    const def = getDeckDefinition(id);
-    return { id, label: def.label, subtitle: def.contextSubtitle };
-  }),
-  { id: 'all', label: 'All Editions' },
+export interface FormatGroupOption {
+  format: 'all' | 'euchre' | 'spanish' | 'standard' | 'tarot';
+  title: string;
+  countLabel: string;
+  decks: Array<{ id: DeckType; label: string; subtitle: string; count: number }>;
+}
+
+const FORMAT_SECTIONS: FormatGroupOption[] = [
+  {
+    format: 'all',
+    title: 'All Editions',
+    countLabel: `${TOTAL_LEDGER_TIES} ties`,
+    decks: DECK_DEFINITIONS.map((d) => ({
+      id: d.id,
+      label: d.label,
+      subtitle: d.contextSubtitle,
+      count: DECK_TIE_COUNTS[d.id] ?? 0,
+    })),
+  },
+  {
+    format: 'euchre',
+    title: 'Euchre 24',
+    countLabel: '3 editions',
+    decks: DECK_DEFINITIONS.filter((d) => d.cardCount === 24).map((d) => ({
+      id: d.id,
+      label: d.label,
+      subtitle: d.contextSubtitle,
+      count: DECK_TIE_COUNTS[d.id] ?? 0,
+    })),
+  },
+  {
+    format: 'spanish',
+    title: 'Baraja 48',
+    countLabel: '4 editions',
+    decks: DECK_DEFINITIONS.filter((d) => d.cardCount === 48).map((d) => ({
+      id: d.id,
+      label: d.label,
+      subtitle: d.contextSubtitle,
+      count: DECK_TIE_COUNTS[d.id] ?? 0,
+    })),
+  },
+  {
+    format: 'standard',
+    title: 'Standard 52',
+    countLabel: '12 editions',
+    decks: DECK_DEFINITIONS.filter((d) => d.cardCount === 52).map((d) => ({
+      id: d.id,
+      label: d.label,
+      subtitle: d.contextSubtitle,
+      count: DECK_TIE_COUNTS[d.id] ?? 0,
+    })),
+  },
+  {
+    format: 'tarot',
+    title: 'Tarot 78',
+    countLabel: '8 editions',
+    decks: DECK_DEFINITIONS.filter((d) => d.cardCount === 78).map((d) => ({
+      id: d.id,
+      label: d.label,
+      subtitle: d.contextSubtitle,
+      count: DECK_TIE_COUNTS[d.id] ?? 0,
+    })),
+  },
 ];
 
 const MiniCardPlate: React.FC<{
@@ -62,10 +130,8 @@ const MiniCardPlate: React.FC<{
   );
 };
 
-function getDisplayName(cardId: string, card?: PlayingCard): string {
-  const lore = getCardLore(cardId);
-  if (lore?.character) return lore.character;
-  return card?.name ?? cardId;
+function getDisplayName(cardId: string, card?: PlayingCard, disambiguate = false): string {
+  return getCardDisplayName(cardId, card, { disambiguate });
 }
 
 export const ParlorLedgerSection: React.FC<ParlorLedgerSectionProps> = ({
@@ -73,9 +139,34 @@ export const ParlorLedgerSection: React.FC<ParlorLedgerSectionProps> = ({
   onInspectCardId,
 }) => {
   const [deckFilter, setDeckFilter] = useState<DeckType | 'all'>('euchre');
+  const [formatFilter, setFormatFilter] = useState<'all' | 'euchre' | 'spanish' | 'standard' | 'tarot'>('all');
   const [categoryFilter, setCategoryFilter] = useState<RelationshipCategory | 'all'>('all');
   const [selectedTieId, setSelectedTieId] = useState<string>('euc-black-bowers');
   const [ledgerView, setLedgerView] = useState<'index' | 'constellation'>('index');
+
+  // Complete cards lookup map so cards from in-development editions are never missing
+  const completeCardsById = useMemo(() => {
+    const map = new Map<string, PlayingCard>(cardsById);
+    for (const def of DECK_DEFINITIONS) {
+      const deckCards = createDeck(def.id, 2);
+      for (const card of deckCards) {
+        if (!map.has(card.id)) {
+          map.set(card.id, card);
+        }
+      }
+    }
+    return map;
+  }, [cardsById]);
+
+  // Console warning check for live decks with 0 ledger ties
+  useEffect(() => {
+    for (const def of DECK_DEFINITIONS) {
+      const count = DECK_TIE_COUNTS[def.id] ?? 0;
+      if (count === 0) {
+        console.warn(`[Parlor Ledger] Live deck "${def.id}" (${def.label}) has 0 Ledger ties.`);
+      }
+    }
+  }, []);
 
   // Marked Hands state
   const [activeHandId, setActiveHandId] = useState<string>(MARKED_HANDS[0].id);
@@ -127,16 +218,18 @@ export const ParlorLedgerSection: React.FC<ParlorLedgerSectionProps> = ({
     }
   };
 
-  const cardA = activeRelationship ? cardsById.get(activeRelationship.cards[0]) : undefined;
-  const cardB = activeRelationship ? cardsById.get(activeRelationship.cards[1]) : undefined;
+  const cardA = activeRelationship ? completeCardsById.get(activeRelationship.cards[0]) : undefined;
+  const cardB = activeRelationship ? completeCardsById.get(activeRelationship.cards[1]) : undefined;
   const focusedBeat = activeHand.beats[Math.min(focusedBeatIdx, Math.max(0, revealedCount - 1))];
-  const focusedBeatCard = focusedBeat ? cardsById.get(focusedBeat.cardId) : undefined;
+  const focusedBeatCard = focusedBeat ? completeCardsById.get(focusedBeat.cardId) : undefined;
+
+  const activeDef = deckFilter !== 'all' ? getDeckDefinition(deckFilter) : null;
 
   return (
     <div className="mt-10 space-y-16" data-testid="parlor-ledger-section">
       {/* PART A: THE PARLOR LEDGER */}
-      <div className="space-y-6">
-        <div className="flex flex-col gap-4 border-b border-[#FAF5E8]/12 pb-5 lg:flex-row lg:items-end lg:justify-between">
+      <div className="space-y-5">
+        <div className="flex flex-col gap-4 border-b border-[#FAF5E8]/12 pb-5 lg:flex-row lg:items-start lg:justify-between">
           <div>
             <h3 className="font-display text-xl font-medium text-[#EFE6D2]">
               The Parlor Ledger
@@ -144,43 +237,123 @@ export const ParlorLedgerSection: React.FC<ParlorLedgerSectionProps> = ({
             <p className="mt-1 max-w-2xl text-xs sm:text-sm text-[#B9B0A0] leading-relaxed">
               Cross-referenced debts, vows, rivals, and concealed instruments shared between court plates. Select any entry to examine both figures side by side.
             </p>
+            <div className="mt-2.5 flex items-center gap-2 text-[11px] text-[#A69C89]">
+              <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#C89B54]" />
+              <span>
+                {deckFilter === 'all'
+                  ? `All Editions · ${TOTAL_LEDGER_TIES} ties across all 27 editions`
+                  : `${activeDef?.label} (${activeDef?.contextSubtitle}) · ${DECK_TIE_COUNTS[deckFilter] ?? 0} ties recorded`}
+              </span>
+            </div>
           </div>
 
-          {/* Deck Filter Tabs */}
-          <div
-            role="tablist"
-            aria-label="Filter ledger by deck edition"
-            className="flex flex-wrap items-center gap-x-4 gap-y-2"
-          >
-            {DECK_TABS.map((tab) => {
-              const active = deckFilter === tab.id;
+          {/* Dynamic Edition Switcher Controls */}
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+            {/* All Editions Button */}
+            <button
+              type="button"
+              role="tab"
+              aria-selected={deckFilter === 'all'}
+              onClick={() => setDeckFilter('all')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-medium tracking-[0.04em] uppercase transition-all whitespace-nowrap shrink-0 border flex items-center justify-between sm:justify-start gap-2 ${
+                deckFilter === 'all'
+                  ? 'bg-[#C89B54]/25 border-[#D4AB60] text-[#F3D89A] shadow-[0_0_12px_rgba(200,155,84,0.18)]'
+                  : 'bg-[#181410] border-[#FAF5E8]/12 text-[#A9A091] hover:text-[#F5EFE2] hover:border-[#FAF5E8]/25'
+              }`}
+            >
+              <span>All Editions</span>
+              <span className="font-mono text-[10px] opacity-80 rounded bg-[#FAF5E8]/10 px-1.5 py-0.5">
+                {TOTAL_LEDGER_TIES}
+              </span>
+            </button>
+
+            {/* Compact Responsive Dropdown / Select */}
+            <div className="relative">
+              <select
+                aria-label="Filter ledger by deck edition"
+                value={deckFilter}
+                onChange={(e) => setDeckFilter(e.target.value as DeckType | 'all')}
+                className="appearance-none w-full sm:w-[260px] bg-[#181410] border border-[#FAF5E8]/18 text-[#EFE6D2] hover:border-[#C89B54]/60 focus:border-[#D4AB60] rounded-lg px-3.5 py-1.5 pr-8 text-xs font-medium tracking-[0.02em] transition-colors focus:outline-none focus:ring-1 focus:ring-[#D4AB60]"
+              >
+                <option value="all">All Editions ({TOTAL_LEDGER_TIES} ties)</option>
+                {FORMAT_SECTIONS.filter((s) => s.format !== 'all').map((section) => (
+                  <optgroup key={section.format} label={`${section.title} (${section.decks.length} decks)`}>
+                    {section.decks.map((deck) => (
+                      <option key={deck.id} value={deck.id}>
+                        {deck.label} ({deck.subtitle}) — {deck.count} ties
+                      </option>
+                    ))}
+                  </optgroup>
+                ))}
+              </select>
+              <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#C89B54]/80" />
+            </div>
+          </div>
+        </div>
+
+        {/* Hairline Edition Strip: Silhouette Format Filter & Scrollable Chips */}
+        <div className="space-y-2 pt-0.5 pb-1">
+          {/* Format Pills */}
+          <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pb-0.5 text-[11px]">
+            <span className="text-[#877E6F] font-mono text-[10px] uppercase tracking-wider mr-1 shrink-0">
+              Silhouette:
+            </span>
+            {FORMAT_SECTIONS.map((sec) => {
+              const isSecActive = formatFilter === sec.format;
               return (
                 <button
-                  key={tab.id}
+                  key={sec.format}
                   type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => setDeckFilter(tab.id)}
-                  className={`relative pb-1.5 text-left transition-colors whitespace-nowrap shrink-0 ${
-                    active
-                      ? 'text-[#F0D18D]'
-                      : 'text-[#A9A091] hover:text-[#F5EFE2]'
+                  onClick={() => {
+                    setFormatFilter(sec.format);
+                    if (sec.format !== 'all' && deckFilter !== 'all') {
+                      const matching = sec.decks.find((d) => d.id === deckFilter);
+                      if (!matching && sec.decks.length > 0) {
+                        setDeckFilter(sec.decks[0].id);
+                      }
+                    }
+                  }}
+                  className={`px-2.5 py-0.5 rounded-full transition-colors whitespace-nowrap shrink-0 text-[10.5px] ${
+                    isSecActive
+                      ? 'bg-[#FAF5E8]/14 text-[#F3D89A] font-medium'
+                      : 'text-[#968D7D] hover:text-[#EDE5D6]'
                   }`}
                 >
-                  <span className="block text-xs font-medium tracking-[0.06em] uppercase leading-tight">
-                    {tab.label}
+                  {sec.title} ({sec.countLabel})
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Scrollable hairline chips for the active format */}
+          <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none py-1 border-t border-[#FAF5E8]/08">
+            {(formatFilter === 'all'
+              ? DECK_DEFINITIONS
+              : DECK_DEFINITIONS.filter((d) => {
+                  if (formatFilter === 'euchre') return d.cardCount === 24;
+                  if (formatFilter === 'spanish') return d.cardCount === 48;
+                  if (formatFilter === 'standard') return d.cardCount === 52;
+                  if (formatFilter === 'tarot') return d.cardCount === 78;
+                  return true;
+                })
+            ).map((def) => {
+              const isSelected = deckFilter === def.id;
+              const count = DECK_TIE_COUNTS[def.id] ?? 0;
+              return (
+                <button
+                  key={def.id}
+                  type="button"
+                  onClick={() => setDeckFilter(def.id)}
+                  className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-all whitespace-nowrap shrink-0 border flex items-center gap-1.5 ${
+                    isSelected
+                      ? 'bg-[#C89B54]/20 border-[#D4AB60]/70 text-[#F5DFAD]'
+                      : 'bg-[#15120F]/80 border-[#FAF5E8]/08 text-[#A89F90] hover:text-[#F0EBE1] hover:border-[#FAF5E8]/20'
+                  }`}
+                >
+                  <span>{def.label}</span>
+                  <span className={`font-mono text-[9.5px] tabular-nums opacity-75 ${count === 0 ? 'text-red-400' : ''}`}>
+                    {count}
                   </span>
-                  {tab.subtitle && (
-                    <span className="block font-mono text-[9.5px] tracking-[0.04em] opacity-75 leading-tight">
-                      {tab.subtitle}
-                    </span>
-                  )}
-                  {active && (
-                    <span
-                      aria-hidden="true"
-                      className="absolute inset-x-0 bottom-0 h-[1.5px] bg-[#D4AB60]"
-                    />
-                  )}
                 </button>
               );
             })}
@@ -268,9 +441,12 @@ export const ParlorLedgerSection: React.FC<ParlorLedgerSectionProps> = ({
               <div className="lg:col-span-12">
                 <LedgerConstellation
                   relationships={filteredRelationships}
-                  cardsById={cardsById}
+                  cardsById={completeCardsById}
                   selectedTieId={activeRelationship?.id}
                   onSelectTie={(id) => setSelectedTieId(id)}
+                  isAllEditions={deckFilter === 'all'}
+                  deckFilter={deckFilter}
+                  onSelectDeck={(d) => setDeckFilter(d)}
                 />
               </div>
             ) : (
@@ -278,10 +454,10 @@ export const ParlorLedgerSection: React.FC<ParlorLedgerSectionProps> = ({
             <div className="scrollbar-quiet lg:col-span-5 max-h-[540px] overflow-y-auto pr-1 divide-y divide-[#FAF5E8]/10 border-t border-b border-[#FAF5E8]/12">
               {filteredRelationships.map((rel) => {
                 const isSelected = activeRelationship?.id === rel.id;
-                const aCard = cardsById.get(rel.cards[0]);
-                const bCard = cardsById.get(rel.cards[1]);
-                const nameA = getDisplayName(rel.cards[0], aCard);
-                const nameB = getDisplayName(rel.cards[1], bCard);
+                const aCard = completeCardsById.get(rel.cards[0]);
+                const bCard = completeCardsById.get(rel.cards[1]);
+                const nameA = getDisplayName(rel.cards[0], aCard, deckFilter === 'all');
+                const nameB = getDisplayName(rel.cards[1], bCard, deckFilter === 'all');
                 return (
                   <button
                     key={rel.id}

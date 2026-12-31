@@ -37,6 +37,7 @@ const DECK_LABELS: Record<string, DeckLabelMeta> = {
   tarot: {label: 'Virgil', subtitle: 'Tarot 78 · House Edition'},
   thoth: {label: 'Ferriss', subtitle: 'Tarot 78 · Signature Edition'},
   venetia: {label: 'Bauta', subtitle: 'Tarot 78 · Signature Edition'},
+  masorah: {label: 'דוד', subtitle: 'Tarot 78 · Signature Edition'},
   'ben-day': {label: 'Ben-Day', subtitle: 'Tarot 78 · Signature Edition'},
 };
 

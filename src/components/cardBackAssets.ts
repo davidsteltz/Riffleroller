@@ -23,7 +23,6 @@ import adirondackCardBack from '../assets/images/adk_card_back.svg';
 import tarijaCardBack from '../assets/images/tarija_alpaca_back_v2.svg';
 import laTigraCardBack from '../assets/images/la_tigra_card_back.svg';
 import venetiaCardBack from '../assets/images/venetia_card_back.svg';
-import masorahCardBack from '../assets/images/masorah_card_back.svg';
 import observatory52CardBack from '../assets/images/observatory_card_back.svg';
 import grimmCardBack from '../assets/images/grimm_card_back.svg';
 import wonderlandCardBack from '../assets/images/wonderland_card_back.svg';
@@ -37,7 +36,6 @@ import thumbAdirondack from '../assets/images/thumbs/thumb_adirondack.webp';
 import thumbTarija from '../assets/images/thumbs/thumb_tarija.webp';
 import thumbLaTigra from '../assets/images/thumbs/thumb_la-tigra.webp';
 import thumbVenetia from '../assets/images/thumbs/thumb_venetia.webp';
-import thumbMasorah from '../assets/images/thumbs/thumb_masorah.webp';
 import thumbObservatory52 from '../assets/images/thumbs/thumb_observatory-52.webp';
 import thumbGrimm from '../assets/images/thumbs/thumb_grimm.webp';
 import thumbWonderland from '../assets/images/thumbs/thumb_wonderland.webp';
@@ -51,7 +49,7 @@ export const EDO_CARD_BACK = '/assets/aistudio/Card_Back_afb34b71.png';
 export const VENETIA_CARD_BACK = venetiaCardBack;
 export const PROVIDENCE_CARD_BACK = '/assets/aistudio/Card_Back_0ed1c878.png';
 export const CIMARRON_CARD_BACK = '/assets/aistudio/Card_Back_180_FIXED_5c7b8e6a.png';
-export const MASORAH_CARD_BACK = masorahCardBack;
+export const MASORAH_CARD_BACK = '/assets/aistudio/Masorah_Carpet_Seal_Extended_T78_4680de21.png';
 export const OBSERVATORY_52_CARD_BACK = observatory52CardBack;
 export const GRIMM_CARD_BACK = grimmCardBack;
 export const WONDERLAND_CARD_BACK = wonderlandCardBack;
@@ -460,7 +458,7 @@ const CARD_BACK_THUMB_SRC: Partial<Record<CardBackId, string>> = {
   venetia: thumbVenetia,
   providence: PROVIDENCE_CARD_BACK,
   cimarron: CIMARRON_CARD_BACK,
-  masorah: thumbMasorah,
+  masorah: '/assets/aistudio/thumbs/Masorah_Carpet_Seal_Extended_T78_4680de21.webp',
   'observatory-52': thumbObservatory52,
   grimm: thumbGrimm,
   wonderland: thumbWonderland,

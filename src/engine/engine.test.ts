@@ -1013,17 +1013,20 @@ test('Cimarron · Standard 52 is live and gallery-visible with Espresso Mahogany
   assert.ok(getBackLore('cimarron'));
 });
 
-test('Masorah · Standard 52 registers 52 placeholder cards, exposes Carpet & Seal back for parlor play, and keeps deck hidden in development', async () => {
+test('Masorah · Tarot 78 registers 78 Tarot cards, exposes Carpet & Seal back, and keeps deck in development while face batches arrive', async () => {
   const { isInDevelopmentDeck, PUBLIC_DECK_DEFINITIONS } = await import('./decks');
   assert.equal(isInDevelopmentDeck('masorah'), true);
   assert.equal(PUBLIC_DECK_DEFINITIONS.some((d) => d.id === 'masorah'), false);
 
   const masorah = createDeck('masorah');
-  assert.equal(masorah.length, 52);
-  assert.equal(new Set(masorah.map((c) => c.id)).size, 52);
+  assert.equal(masorah.length, 78);
+  assert.equal(new Set(masorah.map((c) => c.id)).size, 78);
   assert.ok(masorah.every((c) => c.deckType === 'masorah'));
-  assert.ok(masorah.filter((c) => c.suit === 'Hearts' || c.suit === 'Diamonds').every((c) => c.colorTone === 'crimson'));
-  assert.ok(masorah.filter((c) => c.suit === 'Spades' || c.suit === 'Clubs').every((c) => c.colorTone === 'dark'));
+  assert.equal(masorah.filter((c) => c.isMajorArcana).length, 22);
+  assert.equal(masorah.filter((c) => c.suit === 'Wands').length, 14);
+  assert.equal(masorah.filter((c) => c.suit === 'Cups').length, 14);
+  assert.equal(masorah.filter((c) => c.suit === 'Swords').length, 14);
+  assert.equal(masorah.filter((c) => c.suit === 'Pentacles').length, 14);
 
   const { DECK_DEFAULT_CARD_BACKS, isValidCardBackId, PUBLIC_CARD_BACK_LIST, resolvePublicCardBackId } = await import('./cardBacks');
   assert.equal(DECK_DEFAULT_CARD_BACKS.masorah, 'masorah');

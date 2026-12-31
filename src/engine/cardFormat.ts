@@ -32,6 +32,7 @@ export type TarotWaxMarkId =
   | 'benday-sunburst'
   | 'sweetgrass-braid'
   | 'harvey-star'
+  | 'masorah-star'
   | 'rosette';
 
 export interface TarotSealToken {
@@ -216,7 +217,7 @@ export const TAROT_SEAL_TOKENS: Record<string, TarotSealToken> = {
     cardstockBorder: '#C2AD88',
   },
   masorah: {
-    markId: 'rosette',
+    markId: 'masorah-star',
     sealColor: '#7A2228',
     sealRimColor: '#4F1418',
     sealCatchlight: '#B55E64',
@@ -464,7 +465,6 @@ export const CORNER_CLIP_CARD_BACK_IDS = new Set<string>([
   'tarija',
   'venetia',
   'cimarron',
-  'masorah',
   'observatory-52',
   'rose',
 ]);

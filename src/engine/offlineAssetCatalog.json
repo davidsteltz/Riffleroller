@@ -3378,5 +3378,67 @@
         "bytes": 1155998
       }
     ]
+  },
+  "masorah": {
+    "shared": [],
+    "tableLod": [
+      {
+        "sourceFile": "Masorah_Carpet_Seal_Extended_T78_4680de21.png",
+        "publicPath": "assets/aistudio/Masorah_Carpet_Seal_Extended_T78_4680de21.png",
+        "lodFile": "masorah_carpet_seal_4680de21.webp",
+        "bytes": 53726
+      },
+      {
+        "sourceFile": "00_The_Fool_7ed17ee5.jpg",
+        "publicPath": "assets/aistudio/00_The_Fool_7ed17ee5.jpg",
+        "lodFile": "masorah_00_the_fool_7ed17ee5.webp",
+        "bytes": 37644
+      },
+      {
+        "sourceFile": "01_The_Magician_b793be34.jpg",
+        "publicPath": "assets/aistudio/01_The_Magician_b793be34.jpg",
+        "lodFile": "masorah_01_the_magician_b793be34.webp",
+        "bytes": 42786
+      },
+      {
+        "sourceFile": "02_The_High_Priestess_c3c33902.jpg",
+        "publicPath": "assets/aistudio/02_The_High_Priestess_c3c33902.jpg",
+        "lodFile": "masorah_02_the_high_priestess_c3c33902.webp",
+        "bytes": 40976
+      },
+      {
+        "sourceFile": "03_The_Empress_bd04fc75.jpg",
+        "publicPath": "assets/aistudio/03_The_Empress_bd04fc75.jpg",
+        "lodFile": "masorah_03_the_empress_bd04fc75.webp",
+        "bytes": 35326
+      }
+    ],
+    "hero": [
+      {
+        "sourceFile": "Masorah_Carpet_Seal_Extended_T78_4680de21.png",
+        "publicPath": "assets/aistudio/Masorah_Carpet_Seal_Extended_T78_4680de21.png",
+        "bytes": 2541597
+      },
+      {
+        "sourceFile": "00_The_Fool_7ed17ee5.jpg",
+        "publicPath": "assets/aistudio/00_The_Fool_7ed17ee5.jpg",
+        "bytes": 1128503
+      },
+      {
+        "sourceFile": "01_The_Magician_b793be34.jpg",
+        "publicPath": "assets/aistudio/01_The_Magician_b793be34.jpg",
+        "bytes": 1229354
+      },
+      {
+        "sourceFile": "02_The_High_Priestess_c3c33902.jpg",
+        "publicPath": "assets/aistudio/02_The_High_Priestess_c3c33902.jpg",
+        "bytes": 1161660
+      },
+      {
+        "sourceFile": "03_The_Empress_bd04fc75.jpg",
+        "publicPath": "assets/aistudio/03_The_Empress_bd04fc75.jpg",
+        "bytes": 1040663
+      }
+    ]
   }
 }

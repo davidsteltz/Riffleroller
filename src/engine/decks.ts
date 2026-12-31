@@ -1149,9 +1149,26 @@ export function createDeck(deckType: DeckType, jokerCount = 0): PlayingCard[] {
 
   if (deckType === 'masorah') {
     const cards: PlayingCard[] = [];
-    for (const suit of STANDARD_SUITS) {
-      const isRedSuit = suit.name === 'Hearts' || suit.name === 'Diamonds';
-      for (const rank of STANDARD_RANKS) {
+    MAJOR_ARCANA.forEach((arc, index) => {
+      cards.push({
+        id: `mas-major-${index}`,
+        deckType: 'masorah',
+        name: arc.name,
+        shortRank: arc.numeral,
+        suit: 'Major Arcana',
+        suitSymbol: '✧',
+        colorTone: 'gold',
+        numericValue: index,
+        isMajorArcana: true,
+        arcanaNumeral: arc.numeral,
+        uprightMeaning: arc.upright,
+        reversedMeaning: arc.reversed,
+        reversed: false,
+      });
+    });
+
+    for (const suit of TAROT_MINOR_SUITS) {
+      for (const rank of TAROT_MINOR_RANKS) {
         cards.push({
           id: `mas-${suit.name.toLowerCase()}-${rank.short.toLowerCase()}`,
           deckType: 'masorah',
@@ -1159,8 +1176,10 @@ export function createDeck(deckType: DeckType, jokerCount = 0): PlayingCard[] {
           shortRank: rank.short,
           suit: suit.name,
           suitSymbol: suit.symbol,
-          colorTone: isRedSuit ? 'crimson' : 'dark',
+          colorTone: suit.tone,
           numericValue: rank.value,
+          isMajorArcana: false,
+          reversed: false,
         });
       }
     }

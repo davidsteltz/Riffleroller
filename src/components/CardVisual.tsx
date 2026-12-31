@@ -23,6 +23,10 @@ import {
   MizanCardPlate,
   getMizanRasterPlate,
 } from './MizanCardPlate';
+import {
+  MasorahCardPlate,
+  getMasorahRasterPlate,
+} from './MasorahCardPlate';
 import { CardPlateImage } from './CardPlateImage';
 import { getTarotCardPlateFullRes } from './TarotArt';
 import { getThothCardPlateFullRes } from './ThothArt';
@@ -33,6 +37,7 @@ import {
   getTarotSealTokens,
   getTarot78BackAccentToken,
   isTarot78BackLayout,
+  isTarot78Format,
   shouldSuppressBackMonogram,
 } from '../engine/cardFormat';
 import {
@@ -4093,6 +4098,9 @@ export function getCardFacePlateFullResUrl(card: PlayingCard): string | null {
   if (card.deckType === 'mizan') {
     return getMizanRasterPlate(card);
   }
+  if (card.deckType === 'masorah') {
+    return getMasorahRasterPlate(card);
+  }
   if (card.isJoker) {
     const variantKey = card.jokerVariant === 'harlequin' || card.numericValue === 2 ? 'harlequin' : 'grand';
     const plate = DECK_JOKER_PLATES[card.deckType]?.[variantKey] ?? DECK_JOKER_PLATES.standard[variantKey];
@@ -4156,6 +4164,7 @@ export const CardFacePlate: React.FC<{
   const cimarronPlateSrc = getCimarronRasterPlate(card);
   const benDayPlateSrc = getBenDayRasterPlate(card);
   const mizanPlateSrc = getMizanRasterPlate(card);
+  const masorahPlateSrc = getMasorahRasterPlate(card);
 
   const spanishBreaks =
     card.suit === 'Oros' ? 0 : card.suit === 'Copas' ? 1 : card.suit === 'Espadas' ? 2 : 3;
@@ -4294,7 +4303,7 @@ export const CardFacePlate: React.FC<{
       : '#4E1E6B'
     : suitInkHex;
 
-  const isTarot78Shell = isTarotDeck(card.deckType);
+  const isTarot78Shell = isTarotDeck(card.deckType) || isTarot78Format(card.deckType);
   const tarotShellToken = isTarot78Shell ? getTarotSealTokens(card.deckType) : null;
   const faceGroundBg = getDeckFaceGroundColor(card.deckType);
   const isNumberCard = isProgrammaticNumberCard(card);
@@ -4349,6 +4358,12 @@ export const CardFacePlate: React.FC<{
         <MizanCardPlate
           card={card}
           plateSrc={mizanPlateSrc}
+          jumboIndex={jumboIndex}
+        />
+      ) : !isJoker && card.deckType === 'masorah' ? (
+        <MasorahCardPlate
+          card={card}
+          plateSrc={masorahPlateSrc}
           jumboIndex={jumboIndex}
         />
       ) : isTarot78Shell ? (

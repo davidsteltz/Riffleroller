@@ -122,6 +122,36 @@ const WaxMarkGeometry: React.FC<WaxMarkGeometryProps> = ({
         </g>
       );
 
+    case 'masorah-star':
+      // Fine blind-debossed six-pointed seal star framed inside a delicate ring
+      return (
+        <g>
+          <circle
+            cx="12"
+            cy="12"
+            r="9.0"
+            fill="none"
+            stroke={color}
+            strokeWidth="0.95"
+          />
+          <polygon
+            points="12,4.5 18.5,15.75 5.5,15.75"
+            fill="none"
+            stroke={color}
+            strokeWidth="1.45"
+            strokeLinejoin="round"
+          />
+          <polygon
+            points="12,19.5 18.5,8.25 5.5,8.25"
+            fill="none"
+            stroke={color}
+            strokeWidth="1.45"
+            strokeLinejoin="round"
+          />
+          <circle cx="12" cy="12" r="1.45" fill={color} />
+        </g>
+      );
+
     case 'rosette':
     default:
       // Quiet blind-stamped rosette ring fallback (no letters or monograms)

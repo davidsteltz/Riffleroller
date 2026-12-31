@@ -3,6 +3,7 @@ import type { DeckType } from '../engine/decks';
 export interface CardLoreEntry {
   lore: string;
   character?: string;
+  name?: string;
 }
 
 export const ARCHIVE_EPIGRAPH =
@@ -440,11 +441,11 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
   // ── Euchre 24 · The Stolen Hour ──────────────────────────────────────────
   // Spades — The Clock
   'euc-spades-9': { lore: 'At nine the mantel clock cleared its throat like a witness ready to deal.' },
-  'euc-spades-10': { lore: 'At ten a narrow brass key slipped quietly into the sugar bowl.' },
+  'euc-spades-10': { name: 'Ten of Spades', lore: 'At ten a narrow brass key slipped quietly into the sugar bowl.' },
   'euc-spades-j': { character: 'Silas Pike', lore: 'When Clubs is trump, Silas slips next door holding the spare key to midnight.' },
   'euc-spades-q': { character: 'Mrs. Vale', lore: 'Behind her black silk fan she counts the chimes. She has always been waiting on thirteen.' },
   'euc-spades-k': { character: 'Doctor Bell', lore: 'He certified the hour dead at eleven. His pocket watch has kept mourning since.' },
-  'euc-spades-a': { lore: 'The minute hand stood upright in the keyhole, ticking half a beat slow.' },
+  'euc-spades-a': { name: 'Ace of Spades', lore: 'The minute hand stood upright in the keyhole, ticking half a beat slow.' },
 
   // Hearts — The Last Waltz
   'euc-hearts-9': { lore: 'Nine bars into the waltz, a familiar boot heel caught the edge of the rug.' },
@@ -452,7 +453,7 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
   'euc-hearts-j': { character: 'Kit Lark', lore: 'Call Diamonds and Kit shifts keys. His father gets one unhurried turn across the floor.' },
   'euc-hearts-q': { character: 'Mrs. Lark', lore: 'She keeps her teacup level while the absent ask to cut in.' },
   'euc-hearts-k': { character: 'August Lark', lore: 'He raises rye to his widow. For the length of one trick, she can see the glass.' },
-  'euc-hearts-a': { lore: 'One pale water ring on the mahogany lid outlasted the entire affair.' },
+  'euc-hearts-a': { name: 'Ace of Hearts', lore: 'One pale water ring on the mahogany lid outlasted the entire affair.' },
 
   // Clubs — The Remedy
   'euc-clubs-9': { lore: 'Nine dry trefoils clipped where the belfry shadow cuts the stone.' },
@@ -486,7 +487,7 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
   'esp-oros-12': { character: 'Don Baltasar', lore: 'He financed the mortar to shut the harbor out. Now he pays double for dispatches.' },
 
   // Copas — One Opening
-  'esp-copas-1': { lore: 'One gap left in the limestone—measured to the width of a poured glass.' },
+  'esp-copas-1': { name: 'As de Copas', lore: 'One gap left in the limestone—measured to the width of a poured glass.' },
   'esp-copas-2': { lore: 'Two strangers drank in turn and learned the cut of each other’s voice.' },
   'esp-copas-3': { lore: 'On the third night the cup slid back with a bruised sprig of mint.' },
   'esp-copas-4': { lore: 'Four words scratched under the silver rim: “My table misses you.”' },
@@ -529,28 +530,28 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
 
   // ── Tarot 78 · The Sky Beneath the Table ─────────────────────────────────
   // Major Arcana — The Long Way Home
-  'tarot-major-0': { lore: 'I left a weighted chip to hold my chair and stepped off the ledger.' },
-  'tarot-major-1': { lore: 'From two cufflinks, a watch glass, and a strike of flint he built a workable dawn.' },
-  'tarot-major-2': { lore: 'She read the sheet I had sworn I filed blank.' },
-  'tarot-major-3': { lore: 'She sheltered the lamp flame inside her coat until the glass cleared.' },
-  'tarot-major-4': { lore: 'He set the cornerstone himself. His thumbprint still anchors the seal.' },
-  'tarot-major-5': { lore: 'My mentor taught me to listen for the breath left between two recorded rulings.' },
-  'tarot-major-6': { lore: 'At the landing we chose each other. The manifest took longer to convince.' },
-  'tarot-major-7': { lore: 'I gave each shaft a different tension and held the brass bar dead level.' },
-  'tarot-major-8': { lore: 'She waited out the gale with her gloved hand resting steady on the collar.' },
-  'tarot-major-9': { lore: 'All winter he trimmed the wick of one unfiled question.' },
-  'tarot-major-10': { lore: 'For one click of the ratchet, the lowest seat looked straight past the head of the table.' },
-  'tarot-major-11': { lore: 'She weighed the promise against the ledger and sent downstairs for brass weights.' },
-  'tarot-major-12': { lore: 'Inverted in the cellar light, the copper conduit read like a star chart.' },
-  'tarot-major-13': { lore: 'The tailor took my measurements in chalk, nodded once, and let the whole seam out.' },
-  'tarot-major-14': { lore: 'Between her two measures, the rye poured slow enough to quiet the room.' },
-  'tarot-major-15': { lore: 'He slid the pen across and let me name my terms. I was proud of that signature.' },
-  'tarot-major-16': { lore: 'The strike split the observatory dome. From the back bar you could finally see the bay.' },
-  'tarot-major-17': { lore: 'One vacuum filament survived the blackout. We set our watches to it for years.' },
-  'tarot-major-18': { lore: 'Something wearing my coat reached the far pier half a minute ahead of me.' },
-  'tarot-major-19': { lore: 'At noon we laid the wet wool across the railing and stopped checking the clock.' },
-  'tarot-major-20': { lore: 'Someone tapped my old callsign twice against the steam pipe. Every year of me stood up.' },
-  'tarot-major-21': { lore: 'I recovered my chip. Underneath it lay the blueprint of every room we had missed.' },
+  'tarot-major-0': { name: 'The Fool', lore: 'I left a weighted chip to hold my chair and stepped off the ledger.' },
+  'tarot-major-1': { name: 'The Magician', lore: 'From two cufflinks, a watch glass, and a strike of flint he built a workable dawn.' },
+  'tarot-major-2': { name: 'The High Priestess', lore: 'She read the sheet I had sworn I filed blank.' },
+  'tarot-major-3': { name: 'The Empress', lore: 'She sheltered the lamp flame inside her coat until the glass cleared.' },
+  'tarot-major-4': { name: 'The Emperor', lore: 'He set the cornerstone himself. His thumbprint still anchors the seal.' },
+  'tarot-major-5': { name: 'The Hierophant', lore: 'My mentor taught me to listen for the breath left between two recorded rulings.' },
+  'tarot-major-6': { name: 'The Lovers', lore: 'At the landing we chose each other. The manifest took longer to convince.' },
+  'tarot-major-7': { name: 'The Chariot', lore: 'I gave each shaft a different tension and held the brass bar dead level.' },
+  'tarot-major-8': { name: 'Strength', lore: 'She waited out the gale with her gloved hand resting steady on the collar.' },
+  'tarot-major-9': { name: 'The Hermit', lore: 'All winter he trimmed the wick of one unfiled question.' },
+  'tarot-major-10': { name: 'Wheel of Fortune', lore: 'For one click of the ratchet, the lowest seat looked straight past the head of the table.' },
+  'tarot-major-11': { name: 'Justice', lore: 'She weighed the promise against the ledger and sent downstairs for brass weights.' },
+  'tarot-major-12': { name: 'The Hanged Man', lore: 'Inverted in the cellar light, the copper conduit read like a star chart.' },
+  'tarot-major-13': { name: 'Death', lore: 'The tailor took my measurements in chalk, nodded once, and let the whole seam out.' },
+  'tarot-major-14': { name: 'Temperance', lore: 'Between her two measures, the rye poured slow enough to quiet the room.' },
+  'tarot-major-15': { name: 'The Devil', lore: 'He slid the pen across and let me name my terms. I was proud of that signature.' },
+  'tarot-major-16': { name: 'The Tower', lore: 'The strike split the observatory dome. From the back bar you could finally see the bay.' },
+  'tarot-major-17': { name: 'The Star', lore: 'One vacuum filament survived the blackout. We set our watches to it for years.' },
+  'tarot-major-18': { name: 'The Moon', lore: 'Something wearing my coat reached the far pier half a minute ahead of me.' },
+  'tarot-major-19': { name: 'The Sun', lore: 'At noon we laid the wet wool across the railing and stopped checking the clock.' },
+  'tarot-major-20': { name: 'Judgement', lore: 'Someone tapped my old callsign twice against the steam pipe. Every year of me stood up.' },
+  'tarot-major-21': { name: 'The World', lore: 'I recovered my chip. Underneath it lay the blueprint of every room we had missed.' },
 
   // Wands — The House of Footlights
   'tarot-wands-a': { lore: 'The first copper arc spat clean into the palm of a stagehand.' },
@@ -718,6 +719,7 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
 
   // Spades — High Peaks & Deep Winter
   'adk-spades-a': {
+    name: 'Ace of Spades',
     lore: 'Western Abenaki speakers call the white granite and quartz-lit peaks Wawôbadenik—“at the white mountains.” (By contrast, “Tahawus” as “cloud-splitter” for Mount Marcy arose largely in 19th-century survey romanticism rather than documented Indigenous naming.)',
   },
   'adk-spades-j': {
@@ -769,6 +771,7 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
 
   // Diamonds — Rivers, Ice & Angling
   'adk-diamonds-a': {
+    name: 'Ace of Diamonds',
     lore: 'A brick-crimson carved diamond set inside a surveyor’s antique-brass compass bezel above Saranac lake ripples and delicate spruce tips.',
   },
   'adk-diamonds-j': {
@@ -797,6 +800,7 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
 
   // Spades (Pique) — The Channel & Bridge
   'ti-spades-a': {
+    name: 'Ace of Spades',
     lore: 'A sculpted river-slate and antique brass Spade cut over the steel-arch Thousand Islands span, swirling St. Lawrence channel currents, a carved cedar skiff oar, and a crimson maple leaf collar.',
   },
   'ti-spades-j': {
@@ -814,6 +818,7 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
 
   // Hearts (Cœur) — River Rat Heritage
   'ti-hearts-a': {
+    name: 'Ace of Hearts',
     lore: 'A warm crimson-amber Heart framed by intertwined sugar maple branches, a glowing antique brass boathouse lantern, coiled hemp mooring line, and weathered cedar shingle craft along the narrows.',
   },
   'ti-hearts-j': {
@@ -831,6 +836,7 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
 
   // Clubs (Trèfle) — Shoals & Maple
   'ti-clubs-a': {
+    name: 'Ace of Clubs',
     lore: 'A dark river-slate Club formed of layered engraved maple leaves over Canadian granite island shoals, subtle nautical compass ticks, crossed cedar skiff oars, and a hand-carved wooden duck decoy.',
   },
   'ti-clubs-j': {
@@ -848,6 +854,7 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
 
   // Diamonds (Carreau) — Canadian Limestone & Martello
   'ti-diamonds-a': {
+    name: 'Ace of Diamonds',
     lore: 'A faceted antique-brass and crimson Diamond inset inside a weathered Kingston limestone Martello tower medallion, flanked by Wolfe Island ferry wake ripples, red and green channel buoys, and silver maple leaves.',
   },
   'ti-diamonds-j': {
@@ -873,15 +880,19 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
     lore: 'A hand-tooled floral saddle-leather cowboy boot hovering mid-mirage with a melting welt, overflowing with sunset prickly-pear blooms, sage sprigs, a fluttering Milky Way ribbon, and a diamondback skeleton wearing a tiny brass jester-bell collar beside a silver rowel spur.',
   },
   'cim-spades-a': {
+    name: 'Ace of Spades',
     lore: 'A desert bighorn ram skull cradled inside an ink-black cosmic Spade brimming with cactus blossoms, Milky Way stardust, drifting topographic contour lines, and a brass rowel spur suspended below.',
   },
   'cim-hearts-a': {
+    name: 'Ace of Hearts',
     lore: 'Layered red-sandstone mesa ridges cleft into a beating canyon Heart revealing deep Milky Way starlight, wisps of piñon smoke, sagebrush, golden aspen leaves, and a knapped obsidian arrow.',
   },
   'cim-clubs-a': {
+    name: 'Ace of Clubs',
     lore: 'Three blooming prickly-pear pads crowned with golden blossoms and turquoise buds rooting down through swirling desert twilight rings and gnarled juniper bark.',
   },
   'cim-diamonds-a': {
+    name: 'Ace of Diamonds',
     lore: 'A faceted Cerrillos turquoise and sandstone Diamond opening onto the Tooth of Time beneath a peeled starfield sky, drifted with sage sprigs and melting antique-brass timepiece gears.',
   },
   'cim-spades-j': {
@@ -946,6 +957,7 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
 
   // Oros — Inti Sun, Coins & Silver (Andean Sky & Craft)
   'tar-oros-1': {
+    name: 'As de Oros',
     lore: 'A hammered antique-brass Andean Inti sunburst medallion sits encircled by stitched saddle-leather, four matched Bolivian cabochons (lapis, turquoise, crimson, amber), and embroidered golden mountain-condor rays.',
   },
   'tar-oros-10': {
@@ -963,6 +975,7 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
 
   // Copas — Tarija Vineyards & Festivals (La Chura Tarija)
   'tar-copas-1': {
+    name: 'As de Copas',
     lore: 'A colonial hammered-silver and antique-brass ceremonial goblet draped in embroidered Tarija valley grape vines, deep-plum clusters, and magenta aguayo streamers rises from a woven stepped chakana pedestal.',
   },
   'tar-copas-10': {
@@ -980,6 +993,7 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
 
   // Espadas — High Peaks & Condors (Cordillera Real & Altiplano)
   'tar-espadas-1': {
+    name: 'As de Espadas',
     lore: 'An upright forged-steel colonial and Andean broadsword with engraved brass guard and saddle-leather hilt rises between needle-felted snow-capped Cordillera peaks, soaring embroidered condors, and woven wool banners.',
   },
   'tar-espadas-10': {
@@ -997,6 +1011,7 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
 
   // Bastos — Valley Harvest & Highland Flora (Tarija Vineyards & Highlands)
   'tar-bastos-1': {
+    name: 'As de Bastos',
     lore: 'A carved Andean highland hardwood staff bound in hammered brass bands sprouts emerald valley leaves, crimson t’ika wool tassels, and stitched highland wildflowers above a saddle-leather chakana medallion.',
   },
   'tar-bastos-10': {
@@ -1025,6 +1040,7 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
 
   // Spades — Cloud Canopy & Hardwood
   'ltg-spades-a': {
+    name: 'Ace of Spades',
     lore: 'A regal Resplendent Quetzal perches along a mossy mahogany bough of La Tigra, its sweeping emerald-and-brass twin tail plumes curving symmetrically down through swirling El Hatillo ridge mist.',
   },
   'ltg-spades-j': {
@@ -1042,6 +1058,7 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
 
   // Hearts — Winged Jewels & Orchids
   'ltg-hearts-a': {
+    name: 'Ace of Hearts',
     lore: 'Honduras’s national bird, the commanding Scarlet Macaw (guacamaya roja), spreads dazzling vermilion, saffron, and wing-tip cobalt plumage through mist-laced cloud-forest orchids and bromeliads.',
   },
   'ltg-hearts-j': {
@@ -1059,6 +1076,7 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
 
   // Clubs — Jaguar & Forest Myth
   'ltg-clubs-a': {
+    name: 'Ace of Clubs',
     lore: 'A stalking highland Jaguar (balam) emerges silently between mossy Copán-inspired carved limestone framing and giant tree ferns—amber coat dappled by filtered cloud-forest light.',
   },
   'ltg-clubs-j': {
@@ -1076,6 +1094,7 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
 
   // Diamonds — Mist, Amber & Gold
   'ltg-diamonds-a': {
+    name: 'Ace of Diamonds',
     lore: 'Sun shafts pierce the high fog above an El Hatillo cloud-forest waterfall, refracting liquidambar amber droplets and mist-jade spray across carved hardwood diamond geometry.',
   },
   'ltg-diamonds-j': {
@@ -1100,32 +1119,32 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
     character: 'The Canal Courier',
     lore: 'Punting silently through morning fog with wax-sealed parchment letters balanced on his oar blade, he delivers dispatches whose ink dries salt-cured.',
   },
-  'bauta-major-0': { lore: 'At the stone footbridge above the quiet lagoon, he steps out with velvet domino and lute while every bell tower sleeps.' },
-  'bauta-major-1': { lore: 'Beneath a marbled portico arch he spreads chalice, iron dagger, laurel rod, and stamped ducat across red brocade.' },
-  'bauta-major-2': { lore: 'Seated between twin porphyry columns draped in oxblood damask, she guards the unsealed folio behind a Venetian curtain.' },
-  'bauta-major-3': { lore: 'Beneath lemon trellises overlooking the Adriatic, she wears brocade gold and cradles the carved Venetian heraldic shield.' },
-  'bauta-major-4': { lore: 'Enthroned in crimson velvet before sculpted palazzo travertine, he holds the orb and wrought-iron scepter of the lagoon republic.' },
-  'bauta-major-5': { lore: 'In mitered gold embroidery above checkered marble, he lifts two crossed brass keys where guildhall vows are witnessed.' },
-  'bauta-major-6': { lore: 'Under gilded fresco clouds, two masked figures clasp palms beside a garlanded Venetian pergola.' },
-  'bauta-major-7': { lore: 'Drawn past triumphal canal arches by paired bays, he guides his gilded canopy with a laurel-wreathed baton.' },
-  'bauta-major-8': { lore: 'Calm in crimson and antique gold, she steadies the winged marble lion beside a quiet courtyard fountain.' },
-  'bauta-major-9': { lore: 'Cloaked along misty flagstones at twilight, he holds a wrought-iron glass lantern beside an olive-crowned walking staff.' },
-  'bauta-major-10': { lore: 'Cast in burnished bronze and oxblood enamel, the four-spoked fortune wheel turns between marbled loggia pilasters.' },
-  'bauta-major-11': { lore: 'Holding an upright Milanese broadsword and balanced brass scales, she presides in quiet scarlet robes.' },
-  'bauta-major-12': { lore: 'Suspended calmly between cypress poles over gold-leafed fresco plaster, he reads the inverted horizon.' },
-  'bauta-major-13': { lore: 'Wrapped in heraldic bone-ivory parchment beneath a gilded scythe, he clears the dry orchard before spring tide.' },
-  'bauta-major-14': { lore: 'Beside cypress-lined water basins, a winged figure pours slow wine from silver pitcher into an antique bronze amphora.' },
-  'bauta-major-15': { lore: 'Upon an obsidian pedestal flanked by bronze oil lamps, horned masks gaze calmly down at slack chains.' },
-  'bauta-major-16': { lore: 'Crimson storm-fire parts the crenellated campanile crown while sea mist rises around the brick parapet.' },
-  'bauta-major-17': { lore: 'Kneeling on the pebbled lagoon shore under an eight-rayed compass star, she returns fresh water to sea and stone.' },
-  'bauta-major-18': { lore: 'Twin watchtowers frame the midnight canal path where amber crescent light shimmers across quiet ripples.' },
-  'bauta-major-19': { lore: 'A gilded sunburst radiates sixteen alternate straight and flame rays over walled garden trellises.' },
-  'bauta-major-20': { lore: 'From fresco clouds of vermilion and gold leaf, a winged herald lifts an engraved Venetian brass trumpet.' },
-  'bauta-major-21': { lore: 'Within a woven oval laurel garland anchored at the four corners, movement completes its circle above the lagoon.' },
-  'bauta-ace-wands': { lore: 'A turned walnut baton inlaid with brass collars erupts in fresh olive and gold-leaf shoots above a tiled courtyard.' },
-  'bauta-ace-cups': { lore: 'A fluted verdigris-bronze and antique-gold ceremonial chalice rests beneath warm cloister light.' },
-  'bauta-ace-swords': { lore: 'An upright forged Italian blade pierces a laurel-and-silk garland beneath bright fresco plaster.' },
-  'bauta-ace-pentacles': { lore: 'An octagonal compass-star ducat rests framed inside carved Venetian greenery and antique gold.' },
+  'bauta-major-0': { name: 'Il Matto', lore: 'At the stone footbridge above the quiet lagoon, he steps out with velvet domino and lute while every bell tower sleeps.' },
+  'bauta-major-1': { name: 'Il Bagatto', lore: 'Beneath a marbled portico arch he spreads chalice, iron dagger, laurel rod, and stamped ducat across red brocade.' },
+  'bauta-major-2': { name: 'La Papessa', lore: 'Seated between twin porphyry columns draped in oxblood damask, she guards the unsealed folio behind a Venetian curtain.' },
+  'bauta-major-3': { name: 'L’Imperatrice', lore: 'Beneath lemon trellises overlooking the Adriatic, she wears brocade gold and cradles the carved Venetian heraldic shield.' },
+  'bauta-major-4': { name: 'L’Imperatore', lore: 'Enthroned in crimson velvet before sculpted palazzo travertine, he holds the orb and wrought-iron scepter of the lagoon republic.' },
+  'bauta-major-5': { name: 'Il Papa', lore: 'In mitered gold embroidery above checkered marble, he lifts two crossed brass keys where guildhall vows are witnessed.' },
+  'bauta-major-6': { name: 'Gli Amanti', lore: 'Under gilded fresco clouds, two masked figures clasp palms beside a garlanded Venetian pergola.' },
+  'bauta-major-7': { name: 'Il Carro', lore: 'Drawn past triumphal canal arches by paired bays, he guides his gilded canopy with a laurel-wreathed baton.' },
+  'bauta-major-8': { name: 'La Forza', lore: 'Calm in crimson and antique gold, she steadies the winged marble lion beside a quiet courtyard fountain.' },
+  'bauta-major-9': { name: 'L’Eremita', lore: 'Cloaked along misty flagstones at twilight, he holds a wrought-iron glass lantern beside an olive-crowned walking staff.' },
+  'bauta-major-10': { name: 'Ruota della Fortuna', lore: 'Cast in burnished bronze and oxblood enamel, the four-spoked fortune wheel turns between marbled loggia pilasters.' },
+  'bauta-major-11': { name: 'La Giustizia', lore: 'Holding an upright Milanese broadsword and balanced brass scales, she presides in quiet scarlet robes.' },
+  'bauta-major-12': { name: 'L’Appeso', lore: 'Suspended calmly between cypress poles over gold-leafed fresco plaster, he reads the inverted horizon.' },
+  'bauta-major-13': { name: 'La Morte', lore: 'Wrapped in heraldic bone-ivory parchment beneath a gilded scythe, he clears the dry orchard before spring tide.' },
+  'bauta-major-14': { name: 'La Temperanza', lore: 'Beside cypress-lined water basins, a winged figure pours slow wine from silver pitcher into an antique bronze amphora.' },
+  'bauta-major-15': { name: 'Il Diavolo', lore: 'Upon an obsidian pedestal flanked by bronze oil lamps, horned masks gaze calmly down at slack chains.' },
+  'bauta-major-16': { name: 'La Torre', lore: 'Crimson storm-fire parts the crenellated campanile crown while sea mist rises around the brick parapet.' },
+  'bauta-major-17': { name: 'La Stella', lore: 'Kneeling on the pebbled lagoon shore under an eight-rayed compass star, she returns fresh water to sea and stone.' },
+  'bauta-major-18': { name: 'La Luna', lore: 'Twin watchtowers frame the midnight canal path where amber crescent light shimmers across quiet ripples.' },
+  'bauta-major-19': { name: 'Il Sole', lore: 'A gilded sunburst radiates sixteen alternate straight and flame rays over walled garden trellises.' },
+  'bauta-major-20': { name: 'Il Giudizio', lore: 'From fresco clouds of vermilion and gold leaf, a winged herald lifts an engraved Venetian brass trumpet.' },
+  'bauta-major-21': { name: 'Il Mondo', lore: 'Within a woven oval laurel garland anchored at the four corners, movement completes its circle above the lagoon.' },
+  'bauta-ace-wands': { name: 'Ace of Wands', lore: 'A turned walnut baton inlaid with brass collars erupts in fresh olive and gold-leaf shoots above a tiled courtyard.' },
+  'bauta-ace-cups': { name: 'Ace of Cups', lore: 'A fluted verdigris-bronze and antique-gold ceremonial chalice rests beneath warm cloister light.' },
+  'bauta-ace-swords': { name: 'Ace of Swords', lore: 'An upright forged Italian blade pierces a laurel-and-silk garland beneath bright fresco plaster.' },
+  'bauta-ace-pentacles': { name: 'Ace of Pentacles', lore: 'An octagonal compass-star ducat rests framed inside carved Venetian greenery and antique gold.' },
   'bauta-page-wands': { character: 'The Guild Apprentice', lore: 'Reading fresh grain along a sprouting walnut rod, he pauses beside sunlit masonry steps.' },
   'bauta-knight-wands': { character: 'Courier of the Piazza', lore: 'Galloping past terraced battlements with flame-tipped baton raised against the afternoon sky.' },
   'bauta-queen-wands': { character: 'Lady of the Loggia', lore: 'Seated calmly in saffron brocade with walnut staff and sunflower heraldry.' },
@@ -1153,6 +1172,7 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
     lore: 'Turned smoothly over chalk-white plaster and weathered lapis, the dry-point sighting rule traces fellowship and balance across every quarter.',
   },
   'miz-oros-1': {
+    name: 'As de Oros',
     lore: 'A struck gold dinar rests centered inside twelve-fold girih strapwork—measure weighed against calm plaster and Persian turquoise.',
   },
   'miz-oros-10': {
@@ -1168,6 +1188,7 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
     lore: 'Beneath stepped muqarnas arches washed in chalk-white lime, the master die strikes each dinar only when the beam hangs level.',
   },
   'miz-copas-1': {
+    name: 'As de Copas',
     lore: 'A tin-glazed turquoise goblet rises from an eight-pointed geometric basin, catching courtyard reflection without a single figural line.',
   },
   'miz-copas-10': {
@@ -1183,6 +1204,7 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
     lore: 'An octagonal lapis-tiled basin divides one rising spring into four quiet channels mirroring the vaults overhead.',
   },
   'miz-espadas-1': {
+    name: 'As de Espadas',
     lore: 'Where chance meets measure: wrought steel and carved stone trace the architecture of wisdom across Abbasid Baghdad.',
   },
   'miz-espadas-10': {
@@ -1198,6 +1220,7 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
     lore: 'A pointed limestone portal frames the meridian line at noon, dividing shadow from courtyard glare with quiet discipline.',
   },
   'miz-bastos-1': {
+    name: 'As de Bastos',
     lore: 'A turned ash polo-stick wrapped in oiled saddle leather anchors four interlocking girih ribbons of fellowship and order.',
   },
   'miz-bastos-10': {
@@ -1268,10 +1291,10 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
     character: 'Keeper of the Rimonim',
     lore: 'When chased silver bells chime softly against cedar rollers, even the busiest scriptorium pauses to count the lines.',
   },
-  'mas-spades-a': { lore: 'A dry-point crown and ruled klaf sheet wait beneath a sharpened reed, where every letter’s spacing is measured first.' },
-  'mas-hearts-a': { lore: 'A split gilded pomegranate and seven-branched flame warm the scraped vellum margin with quiet orchard light.' },
-  'mas-clubs-a': { lore: 'Turned cedar rollers of the Etz Chaim anchor the stitched parchment seam against centuries of turning palms.' },
-  'mas-diamonds-a': { lore: 'Twelve cut stones and concentric calendar wheels balance tekhelet lapis without inscribing a single sacred Name.' },
+  'mas-spades-a': { name: 'Crown of Klaf', lore: 'A dry-point crown and ruled klaf sheet wait beneath a sharpened reed, where every letter’s spacing is measured first.' },
+  'mas-hearts-a': { name: 'Pomegranate & Flame', lore: 'A split gilded pomegranate and seven-branched flame warm the scraped vellum margin with quiet orchard light.' },
+  'mas-clubs-a': { name: 'Rollers of the Etz Chaim', lore: 'Turned cedar rollers of the Etz Chaim anchor the stitched parchment seam against centuries of turning palms.' },
+  'mas-diamonds-a': { name: 'Twelve Stones of the Calendar', lore: 'Twelve cut stones and concentric calendar wheels balance tekhelet lapis without inscribing a single sacred Name.' },
   'mas-spades-j': { character: 'The Quill-Cutter', lore: 'Testing feather barrels against his thumbnail, he keeps twelve sharp nibs ready before the morning light hits the desk.' },
   'mas-spades-q': { character: 'Mistress of the Klaf', lore: 'She inspects stretched parchment against the north window, rejecting any skin with a hidden pinprick or uneven grain.' },
   'mas-spades-k': { character: 'Chief Masorete', lore: 'Counting every word and marginal note across columns of iron-gall ink, he guards transmission against the smallest slip.' },
@@ -1318,10 +1341,10 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
     character: 'The Bound Heirloom',
     lore: 'Finished in chevron quilt-binding and fine hand-quilted diamonds, the textile folds away ready to outlast a century.',
   },
-  'hrv-wands-a': { lore: 'A single bias strip of vermilion and marigold twill warms dark slubbed linen like embers under hearth cloth.' },
-  'hrv-cups-a': { lore: 'Rose-pink and muted turquoise silk ribbons cross smoothly, still carrying the clean scent of rinsed rainwater.' },
-  'hrv-swords-a': { lore: 'Forged tailoring shears rest along midnight-indigo cloth, parting clean mitered seams without fraying the weft.' },
-  'hrv-pentacles-a': { lore: 'An ivory-and-gold compass-prism hub sits stitched tight at the center—no monogram, only needlework holding true.' },
+  'hrv-wands-a': { name: 'Ace of Wands', lore: 'A single bias strip of vermilion and marigold twill warms dark slubbed linen like embers under hearth cloth.' },
+  'hrv-cups-a': { name: 'Ace of Cups', lore: 'Rose-pink and muted turquoise silk ribbons cross smoothly, still carrying the clean scent of rinsed rainwater.' },
+  'hrv-swords-a': { name: 'Ace of Swords', lore: 'Forged tailoring shears rest along midnight-indigo cloth, parting clean mitered seams without fraying the weft.' },
+  'hrv-pentacles-a': { name: 'Ace of Pentacles', lore: 'An ivory-and-gold compass-prism hub sits stitched tight at the center—no monogram, only needlework holding true.' },
   'hrv-wands-p': { character: 'Madder', lore: 'Weighing dried roots beside the simmering kettle, he coaxes warm brick-vermilion out of cold rainwater.' },
   'hrv-wands-kn': { character: 'Saffron', lore: 'Carrying folded silk bolts across steep neighborhood hills, he keeps the upper-floor workroom supplied before noon.' },
   'hrv-wands-q': { character: 'Marigold', lore: 'Pressing burnt-marigold triangles along crisp creases, she builds the sunburst points that warm the charcoal ground.' },
@@ -1348,10 +1371,10 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
     character: 'The Night Vine',
     lore: 'Gilt tendrils slip beneath the conservatory door while the house sleeps, tying loose teacups to the trellis.',
   },
-  'qhr-spades-a': { lore: 'An ink-dark spade holds still beneath pinprick starlight, where the house breath slows past eleven.' },
-  'qhr-hearts-a': { lore: 'One amber lumenfruit glows softly inside curled gilt leaves, warming the slate table without casting harsh glare.' },
-  'qhr-clubs-a': { lore: 'A single night-blooming vine unfurls three dark leaves across brushed midnight linen.' },
-  'qhr-diamonds-a': { lore: 'Small white blossoms catch faint starlight inside a brass-rimmed conservatory pane.' },
+  'qhr-spades-a': { name: 'Ace of Spades', lore: 'An ink-dark spade holds still beneath pinprick starlight, where the house breath slows past eleven.' },
+  'qhr-hearts-a': { name: 'Ace of Hearts', lore: 'One amber lumenfruit glows softly inside curled gilt leaves, warming the slate table without casting harsh glare.' },
+  'qhr-clubs-a': { name: 'Ace of Clubs', lore: 'A single night-blooming vine unfurls three dark leaves across brushed midnight linen.' },
+  'qhr-diamonds-a': { name: 'Ace of Diamonds', lore: 'Small white blossoms catch faint starlight inside a brass-rimmed conservatory pane.' },
   'qhr-spades-j': { character: 'Wick-Snuffer', lore: 'Moving softly in felt slippers, he trims every parlor candle down to a steady bead before midnight fog arrives.' },
   'qhr-spades-q': { character: 'Lady Vesper', lore: 'Seated by the indigo window with cool slate tea, she reads the hour when garden stones finally yield their warmth.' },
   'qhr-spades-k': { character: 'Warden of Ink', lore: 'Dipping a broad nib into midnight indigo, he records only what the conservatory says once the guests depart.' },
@@ -1374,10 +1397,10 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
     character: 'The Forest Piper',
     lore: 'Piping low reed notes from a fallen alder bridge, he calls stray fledglings back toward the hedge before dusk.',
   },
-  'wld-spades-a': { lore: 'An ancient oak crown rises from deep thicket shade, its engraved acorns weighting the quiet meadow edge.' },
-  'wld-hearts-a': { lore: 'Wild briar roses curl around a mossy woven nest where warm speckled eggs rest clear of rain.' },
-  'wld-clubs-a': { lore: 'Three clover leaves and fern fronds lean across a cold meadow brook lined with smooth slate stones.' },
-  'wld-diamonds-a': { lore: 'Ripe wild blackberries hang heavy above a clearing where spotted fawns sleep through warm afternoon.' },
+  'wld-spades-a': { name: 'Ace of Spades', lore: 'An ancient oak crown rises from deep thicket shade, its engraved acorns weighting the quiet meadow edge.' },
+  'wld-hearts-a': { name: 'Ace of Hearts', lore: 'Wild briar roses curl around a mossy woven nest where warm speckled eggs rest clear of rain.' },
+  'wld-clubs-a': { name: 'Ace of Clubs', lore: 'Three clover leaves and fern fronds lean across a cold meadow brook lined with smooth slate stones.' },
+  'wld-diamonds-a': { name: 'Ace of Diamonds', lore: 'Ripe wild blackberries hang heavy above a clearing where spotted fawns sleep through warm afternoon.' },
   'wld-spades-j': { character: 'Acorn-Jay', lore: 'Tucking bright acorns beneath oak leaf-litter, he plants half the meadow’s future thickets by honest forgetfulness.' },
   'wld-spades-q': { character: 'Vixen of the Hollow', lore: 'Watching from an ancient oak root den, she tests every breeze off the bramble before letting her kits step outside.' },
   'wld-spades-k': { character: 'The Old Oak Stag', lore: 'Carrying mossy antlers beneath tangled boughs, he guards the deep thicket paths where winter winds lose their bite.' },
@@ -1400,10 +1423,10 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
     character: 'The Hollow Key',
     lore: 'Cast in dark iron with a hollowed barrel, it turns inside garden lockplates whose original doors burned down a century ago.',
   },
-  'grm-spades-a': { lore: 'Forged iron thorns and a carved Gothic lockplate clamp shut across dark Black Forest timber.' },
-  'grm-hearts-a': { lore: 'An oxblood wild rose blooms beside a dripping tallow taper, drawing death’s-head moths out of wet spruce.' },
-  'grm-clubs-a': { lore: 'Curled oak leaves and tall spruce spires interlock over a moss-covered forest boundary stone.' },
-  'grm-diamonds-a': { lore: 'An iron skeleton key rests across smoked glass beneath a thin crescent moon and faint sky glyphs.' },
+  'grm-spades-a': { name: 'Ace of Spades', lore: 'Forged iron thorns and a carved Gothic lockplate clamp shut across dark Black Forest timber.' },
+  'grm-hearts-a': { name: 'Ace of Hearts', lore: 'An oxblood wild rose blooms beside a dripping tallow taper, drawing death’s-head moths out of wet spruce.' },
+  'grm-clubs-a': { name: 'Ace of Clubs', lore: 'Curled oak leaves and tall spruce spires interlock over a moss-covered forest boundary stone.' },
+  'grm-diamonds-a': { name: 'Ace of Diamonds', lore: 'An iron skeleton key rests across smoked glass beneath a thin crescent moon and faint sky glyphs.' },
   'grm-spades-j': { character: 'The Thorn-Cutter', lore: 'With leather gloves scarred by blackthorn, he clears narrow winter paths through hedges that grow back by sunrise.' },
   'grm-spades-q': { character: 'Mistress of the Lockplate', lore: 'Filing fresh tumblers into cold iron by candlelight, she knows which bolt opens inward and which keeps secrets fast.' },
   'grm-spades-k': { character: 'Blacksmith of the Mire', lore: 'Quenching dark iron nails in peat-stained bog water, he forges clasps meant to outlast oak coffers and bone.' },
@@ -1472,10 +1495,10 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
   'swg-pentacles-k': { character: 'The Archive Elder', lore: 'Cataloging regional basket weaves and family seed lineages in cedar drawers, he ensures young hands inherit living technique.' },
 
   // ── Wonderland · Victorian Pen & Ink, Standard 52 ───────────────────────
-  'wnd-spades-a': { lore: 'A brass keyhole set in cross-hatched boxwood opens onto a winding stone stair steeped in iron-gall ink.' },
-  'wnd-hearts-a': { lore: 'Half-painted carmine roses lean beside a bone-china teacup whose amber rim still holds parlor steam.' },
-  'wnd-clubs-a': { lore: 'Clipped boxwood arches and unfurling hart’s-tongue ferns frame a narrow gravel walk past the hedge.' },
-  'wnd-diamonds-a': { lore: 'An engraved brass pocket watch rests across a checkered lawn tile, its balance wheel ticking counter-clockwise.' },
+  'wnd-spades-a': { name: 'Ace of Spades', lore: 'A brass keyhole set in cross-hatched boxwood opens onto a winding stone stair steeped in iron-gall ink.' },
+  'wnd-hearts-a': { name: 'Ace of Hearts', lore: 'Half-painted carmine roses lean beside a bone-china teacup whose amber rim still holds parlor steam.' },
+  'wnd-clubs-a': { name: 'Ace of Clubs', lore: 'Clipped boxwood arches and unfurling hart’s-tongue ferns frame a narrow gravel walk past the hedge.' },
+  'wnd-diamonds-a': { name: 'Ace of Diamonds', lore: 'An engraved brass pocket watch rests across a checkered lawn tile, its balance wheel ticking counter-clockwise.' },
   'wnd-spades-j': { character: 'The Keyhole Locksmith', lore: 'Filing tiny warded brass keys by gaslight, he keeps three doors locked to every staircase he opens.' },
   'wnd-spades-q': { character: 'The Proof-Reader', lore: 'Examining damp galley proofs through a brass magnifier, she circles every reversed numeral in crisp vermilion pencil.' },
   'wnd-spades-k': { character: 'The Boxwood Master', lore: 'Seasoning end-grain Turkish boxwood blocks in linen wraps, he cuts cross-hatching fine enough to hold parlor shadow.' },
@@ -1498,10 +1521,10 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
     character: 'Rain-Eave Lantern',
     lore: 'Hung on a curved bamboo hook over canal pilings, its oiled washi glow turns black water into flickering mother-of-pearl.',
   },
-  'edo-spades-a': { lore: 'A pierced iron sword-guard rests on mirror-black urushi lacquer, edged in cold rainwater and pine soot.' },
-  'edo-hearts-a': { lore: 'A vermilion paper lantern sways over stone bridge rails as warm wick-light stains the canal mist.' },
-  'edo-clubs-a': { lore: 'Cut abalone cranes bank across dark bamboo groves, their inlaid wings flashing silver-green under midnight rain.' },
-  'edo-diamonds-a': { lore: 'Sprinkled maki-e gold dust traces a crescent moon and Silk Road pack-seal across polished cypress.' },
+  'edo-spades-a': { name: 'Ace of Spades', lore: 'A pierced iron sword-guard rests on mirror-black urushi lacquer, edged in cold rainwater and pine soot.' },
+  'edo-hearts-a': { name: 'Ace of Hearts', lore: 'A vermilion paper lantern sways over stone bridge rails as warm wick-light stains the canal mist.' },
+  'edo-clubs-a': { name: 'Ace of Clubs', lore: 'Cut abalone cranes bank across dark bamboo groves, their inlaid wings flashing silver-green under midnight rain.' },
+  'edo-diamonds-a': { name: 'Ace of Diamonds', lore: 'Sprinkled maki-e gold dust traces a crescent moon and Silk Road pack-seal across polished cypress.' },
   'edo-spades-j': { character: 'The Tsuba Chaser', lore: 'Cutting fine wave lines into dark forged iron with a cold chisel, he leaves no burr where a thumb might catch.' },
   'edo-spades-q': { character: 'The Sumi Block-Cutter', lore: 'Driving a narrow knife through seasoned cherrywood, she carves rain-slanted lines crisp enough for a thousand pulls.' },
   'edo-spades-k': { character: 'The Urushi Master', lore: 'Curing layered tree-sap lacquer inside a cedar humidity cabinet, he polishes black panels with charcoal till they mirror lamps.' },
@@ -1524,10 +1547,10 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
     character: 'The Weir-Keeper',
     lore: 'Checking cedar stakes in Narragansett cordgrass at slack tide, he reads bay weather long before Newport bells chime.',
   },
-  'prov-spades-a': { lore: 'Chiseled dark slate and wrought-iron fence spears mark the coastal boundary where mill stone meets tidewater.' },
-  'prov-hearts-a': { lore: 'Polished purple-and-white quahog wampum beads sit strung in tight sinew rows, holding civic memory across the bay.' },
-  'prov-clubs-a': { lore: 'Lead printer’s type, red kiln brick, and a wooden loom shuttle rest together on a salt-scented workbench.' },
-  'prov-diamonds-a': { lore: 'Leaded conservatory glass and gilded carousel bulbs glow warm gold through rolling Atlantic fog.' },
+  'prov-spades-a': { name: 'Ace of Spades', lore: 'Chiseled dark slate and wrought-iron fence spears mark the coastal boundary where mill stone meets tidewater.' },
+  'prov-hearts-a': { name: 'Ace of Hearts', lore: 'Polished purple-and-white quahog wampum beads sit strung in tight sinew rows, holding civic memory across the bay.' },
+  'prov-clubs-a': { name: 'Ace of Clubs', lore: 'Lead printer’s type, red kiln brick, and a wooden loom shuttle rest together on a salt-scented workbench.' },
+  'prov-diamonds-a': { name: 'Ace of Diamonds', lore: 'Leaded conservatory glass and gilded carousel bulbs glow warm gold through rolling Atlantic fog.' },
   'prov-spades-j': { character: 'The Slate-Cutter', lore: 'Splitting blue-gray quarry slabs with wedge and mallet, he chisels crisp dates and narrow serif borders.' },
   'prov-spades-q': { character: 'The Tide-Chart Clerk', lore: 'Entering harbor depths and barometric drops in an oiled-cloth register, she warns coasters before southeasters blow.' },
   'prov-spades-k': { character: 'The Harbor Master', lore: 'Walking the granite seawall in a salt-stiff wool coat, he assigns moorings and settles wharf boundary disputes.' },
@@ -1550,10 +1573,10 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
     character: 'Echoes on the Dish',
     lore: 'A quiet radio return ripples across the green cathode grid while breeze-block shadows lengthen over alkali dust.',
   },
-  'obs-spades-a': { lore: 'A white parabolic dish tilts into indigo desert zenith beside a ground-glass lens and ruled meridian crosshairs.' },
-  'obs-hearts-a': { lore: 'An amber desert range-beacon pulses above stepped mesa ridges as dusk cools the concrete apron.' },
-  'obs-clubs-a': { lore: 'Layered red sandstone strata and stiff Joshua-tree blooms border a brass surveyor’s clinometer.' },
-  'obs-diamonds-a': { lore: 'A malachite brass transit and cobalt halftone orbital chart lie pinned under lead drafting weights.' },
+  'obs-spades-a': { name: 'Ace of Spades', lore: 'A white parabolic dish tilts into indigo desert zenith beside a ground-glass lens and ruled meridian crosshairs.' },
+  'obs-hearts-a': { name: 'Ace of Hearts', lore: 'An amber desert range-beacon pulses above stepped mesa ridges as dusk cools the concrete apron.' },
+  'obs-clubs-a': { name: 'Ace of Clubs', lore: 'Layered red sandstone strata and stiff Joshua-tree blooms border a brass surveyor’s clinometer.' },
+  'obs-diamonds-a': { name: 'Ace of Diamonds', lore: 'A malachite brass transit and cobalt halftone orbital chart lie pinned under lead drafting weights.' },
   'obs-spades-j': { character: 'The Mirror-Grinder', lore: 'Testing paraboloid glass with a Foucault knife-edge in a cellar bay, he polishes rouge dust off telescope blanks.' },
   'obs-spades-q': { character: 'The Parabolic Engineer', lore: 'Calibrating steel azimuth gears at dusk, she keeps the sixty-foot dish steady against canyon gusts.' },
   'obs-spades-k': { character: 'The Dome Director', lore: 'Opening the aluminum shutter once dry desert air steadies, he assigns glass-plate exposures by sidereal clock.' },
@@ -1576,10 +1599,10 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
     character: 'The Silk Norigae',
     lore: 'A knotted jade-and-crimson tassel sways beside translucent mulberry paper right before the midnight curtain rises.',
   },
-  'enc-spades-a': { lore: 'Twin engraved ceremonial blades cross on dark lacquer inlaid with star-pale abalone shell.' },
-  'enc-hearts-a': { lore: 'Full crimson peonies and pale hibiscus petals unfold in foil-stamped relief above backstage footlights.' },
-  'enc-clubs-a': { lore: 'Curved dark-clay giwa roof tiles shelter glowing changhoji latticework as cool night air drifts through the wings.' },
-  'enc-diamonds-a': { lore: 'A silver ribbon of Eunhasu starlight threads through braided silk maedeup knots and mother-of-pearl stars.' },
+  'enc-spades-a': { name: 'Ace of Spades', lore: 'Twin engraved ceremonial blades cross on dark lacquer inlaid with star-pale abalone shell.' },
+  'enc-hearts-a': { name: 'Ace of Hearts', lore: 'Full crimson peonies and pale hibiscus petals unfold in foil-stamped relief above backstage footlights.' },
+  'enc-clubs-a': { name: 'Ace of Clubs', lore: 'Curved dark-clay giwa roof tiles shelter glowing changhoji latticework as cool night air drifts through the wings.' },
+  'enc-diamonds-a': { name: 'Ace of Diamonds', lore: 'A silver ribbon of Eunhasu starlight threads through braided silk maedeup knots and mother-of-pearl stars.' },
   'enc-spades-j': { character: 'The Rigging Grip', lore: 'Hauling hemp fly-lines in soft canvas shoes, he drops lacquered backdrop screens silently on the downbeat.' },
   'enc-spades-q': { character: 'The Sword-Dance Choreographer', lore: 'Chalking arcs along dark pine stage boards, she drills every turn until twin blades chime in unison.' },
   'enc-spades-k': { character: 'The Stage Armor-Smith', lore: 'Etching lotus scrollwork into lightweight silvered steel, he balances ceremonial blades for long midnight performances.' },
@@ -1602,10 +1625,10 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
     character: 'The Plumage Keeper',
     lore: 'Arranging shed flight feathers and pine cones on laid cotton rag, she matches translucent watercolor washes to dawn light.',
   },
-  'aud-spades-a': { lore: 'A broad trumpeter swan pinion cuts across slate marsh ripples etched in fine copperplate hatching.' },
-  'aud-hearts-a': { lore: 'One waxy white southern magnolia opens beside a resin-beaded loblolly pine cone on cream laid stock.' },
-  'aud-clubs-a': { lore: 'Velvet brown cattail reeds and fine maidenhair fern fronds lean over still, tannin-dark bayou water.' },
-  'aud-diamonds-a': { lore: 'A song sparrow perches on a ruled compass-chart line, its inked notes trailing across a double-elephant folio margin.' },
+  'aud-spades-a': { name: 'Ace of Spades', lore: 'A broad trumpeter swan pinion cuts across slate marsh ripples etched in fine copperplate hatching.' },
+  'aud-hearts-a': { name: 'Ace of Hearts', lore: 'One waxy white southern magnolia opens beside a resin-beaded loblolly pine cone on cream laid stock.' },
+  'aud-clubs-a': { name: 'Ace of Clubs', lore: 'Velvet brown cattail reeds and fine maidenhair fern fronds lean over still, tannin-dark bayou water.' },
+  'aud-diamonds-a': { name: 'Ace of Diamonds', lore: 'A song sparrow perches on a ruled compass-chart line, its inked notes trailing across a double-elephant folio margin.' },
   'aud-spades-j': { character: 'The Skiff Poler', lore: 'Guiding a cypress flatboat through reed channels without splashing an oar, he holds the stern steady for field sketches.' },
   'aud-spades-q': { character: 'The Copperplate Etcher', lore: 'Biting fine aquatint grain into smoked copper sheets, she translates marsh mist into crisp gradations of slate gray.' },
   'aud-spades-k': { character: 'The Swan Biographer', lore: 'Logging winter migration arrivals by lantern light, he records every trumpeter flock lifting off the backwater.' },
@@ -1628,10 +1651,10 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
     character: 'Keeper of the Nilometer',
     lore: 'Descending wet limestone stairs at first light, he chalks the cubit mark that decides the year’s grain tax and irrigation.',
   },
-  'amn-spades-a': { lore: 'A winged lapis-lazuli scarab spans a dark indigo ceiling studded with five-pointed temple stars.' },
-  'amn-hearts-a': { lore: 'Polished red carnelian set inside a hammered gold sun-disk warms carved sandstone pillars at noon.' },
-  'amn-clubs-a': { lore: 'Bound blue-lotus blossoms and crisp papyrus sedge stalks rise from calm flood-plain silt.' },
-  'amn-diamonds-a': { lore: 'Glazed turquoise faience tiles and gold wire bezels catch dry desert sunlight inside a colonnaded court.' },
+  'amn-spades-a': { name: 'Ace of Spades', lore: 'A winged lapis-lazuli scarab spans a dark indigo ceiling studded with five-pointed temple stars.' },
+  'amn-hearts-a': { name: 'Ace of Hearts', lore: 'Polished red carnelian set inside a hammered gold sun-disk warms carved sandstone pillars at noon.' },
+  'amn-clubs-a': { name: 'Ace of Clubs', lore: 'Bound blue-lotus blossoms and crisp papyrus sedge stalks rise from calm flood-plain silt.' },
+  'amn-diamonds-a': { name: 'Ace of Diamonds', lore: 'Glazed turquoise faience tiles and gold wire bezels catch dry desert sunlight inside a colonnaded court.' },
   'amn-spades-j': { character: 'The Ostracon Apprentice', lore: 'Practicing bold hieratic brush strokes on discarded limestone flakes, he keeps reed pens trimmed for senior scribes.' },
   'amn-spades-q': { character: 'The Star-Clock Watcher', lore: 'Sighting decan stars through a notched palm-rib merkhet on the temple roof, she calls the twelve hours of the night.' },
   'amn-spades-k': { character: 'The Chief Temple Scribe', lore: 'Holding a cedar palette of lampblack and red ochre, he seals royal construction decrees with an intact clay impression.' },
@@ -1654,10 +1677,10 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
     character: 'The Iron Riveter',
     lore: 'Hammering glowing bog-iron shanks through heavy oak door straps, he clinches every corner plate tight against fjord gales.',
   },
-  'urn-spades-a': { lore: 'Riveted black iron hinge-straps and a spread raven wing lock across pine-tarred timber planks.' },
-  'urn-hearts-a': { lore: 'A pale carved-bone stag leaps clear over biting stave-church serpents on smoked dark wood.' },
-  'urn-clubs-a': { lore: 'Swaying pine staves and slender carved leaf-vines climb from sill beam to steep shingled gable.' },
-  'urn-diamonds-a': { lore: 'An interlaced bronze-and-bone knotwork ring loops over and under itself without a loose end.' },
+  'urn-spades-a': { name: 'Ace of Spades', lore: 'Riveted black iron hinge-straps and a spread raven wing lock across pine-tarred timber planks.' },
+  'urn-hearts-a': { name: 'Ace of Hearts', lore: 'A pale carved-bone stag leaps clear over biting stave-church serpents on smoked dark wood.' },
+  'urn-clubs-a': { name: 'Ace of Clubs', lore: 'Swaying pine staves and slender carved leaf-vines climb from sill beam to steep shingled gable.' },
+  'urn-diamonds-a': { name: 'Ace of Diamonds', lore: 'An interlaced bronze-and-bone knotwork ring loops over and under itself without a loose end.' },
   'urn-spades-j': { character: 'The Bellows Boy', lore: 'Pumping twin goatskin bellows to a steady orange roar, he keeps charcoal beds even for hinge-strap welding.' },
   'urn-spades-q': { character: 'The Hinge-Strap Smith', lore: 'Drawing hot bog-iron bars into scrolled dragon-head tendrils, she quenches black hardware in linseed oil.' },
   'urn-spades-k': { character: 'The Bog-Iron Master', lore: 'Smelting rust-red marsh ore in clay shaft furnaces, he breaks glowing blooms clean on a scarred granite anvil.' },
