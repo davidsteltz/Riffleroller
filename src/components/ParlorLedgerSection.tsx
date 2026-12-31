@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUpRight, ChevronDown, Eye, Layers, RotateCcw } from 'lucide-react';
 import {
   DECK_DEFINITIONS,
@@ -22,6 +22,7 @@ import {
 import { CardBackArt, CardFacePlate } from './CardVisual';
 import { DeckFullLabel } from './DeckTitle';
 import { LedgerConstellation } from './LedgerConstellation';
+import { BrassLozengeSeparator, useLineEndSeparatorVisibility } from './BrassLozengeSeparator';
 
 interface ParlorLedgerSectionProps {
   cardsById: Map<string, PlayingCard>;
@@ -179,6 +180,8 @@ export const ParlorLedgerSection: React.FC<ParlorLedgerSectionProps> = ({
   const [activeHandId, setActiveHandId] = useState<string>(MARKED_HANDS[0].id);
   const [revealedCount, setRevealedCount] = useState<number>(1);
   const [focusedBeatIdx, setFocusedBeatIdx] = useState<number>(0);
+  const markedHandsNavRef = useRef<HTMLDivElement>(null);
+  useLineEndSeparatorVisibility(markedHandsNavRef, activeHandId);
 
   const filteredRelationships = useMemo(
     () => getRelationshipsByFilter(deckFilter, categoryFilter),
@@ -674,31 +677,43 @@ export const ParlorLedgerSection: React.FC<ParlorLedgerSectionProps> = ({
         </div>
 
         {/* Hand Selector Strip */}
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-[#FAF5E8]/10 pb-3">
-          {MARKED_HANDS.map((hand) => {
+        <div
+          ref={markedHandsNavRef}
+          className="flex flex-wrap items-center gap-x-3 sm:gap-x-3.5 gap-y-2 border-b border-[#FAF5E8]/10 pb-3"
+        >
+          {MARKED_HANDS.map((hand, idx) => {
             const active = hand.id === activeHand.id;
             return (
-              <button
+              <span
                 key={hand.id}
-                type="button"
-                onClick={() => handleSelectHand(hand.id)}
-                aria-pressed={active}
-                data-testid={`marked-hand-tab-${hand.id}`}
-                className={`relative pb-1.5 text-left transition-colors ${
-                  active ? 'text-[#F0D18D]' : 'text-[#A9A091] hover:text-[#FAF5E8]'
-                }`}
+                role="none"
+                data-lozenge-slot="true"
+                className="inline-flex items-center gap-x-3 sm:gap-x-3.5"
               >
-                <span className="font-display text-sm font-medium">{hand.title}</span>
-                <span className="ml-2 font-mono text-[10px] uppercase tracking-[0.1em] text-[#8E8575]">
-                  <DeckFullLabel deck={hand.deckType} />
-                </span>
-                {active && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute inset-x-0 bottom-0 h-[1.5px] bg-[#D4AB60]"
-                  />
+                <button
+                  type="button"
+                  onClick={() => handleSelectHand(hand.id)}
+                  aria-pressed={active}
+                  data-testid={`marked-hand-tab-${hand.id}`}
+                  className={`relative pb-1.5 text-left transition-colors ${
+                    active ? 'text-[#F0D18D]' : 'text-[#A9A091] hover:text-[#FAF5E8]'
+                  }`}
+                >
+                  <span className="font-display text-sm font-medium">{hand.title}</span>
+                  <span className="ml-2 font-mono text-[10px] uppercase tracking-[0.1em] text-[#8E8575]">
+                    <DeckFullLabel deck={hand.deckType} />
+                  </span>
+                  {active && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-x-0 bottom-0 h-[1.5px] bg-[#D4AB60]"
+                    />
+                  )}
+                </button>
+                {idx < MARKED_HANDS.length - 1 && (
+                  <BrassLozengeSeparator className="pb-1.5" size={4} />
                 )}
-              </button>
+              </span>
             );
           })}
         </div>

@@ -61,6 +61,7 @@ import {
 } from '../engine/mizanLayout';
 import { BidiName } from './BidiName';
 import { DeckFullLabel, DeckPersonaName } from './DeckTitle';
+import { BrassLozengeSeparator, useLineEndSeparatorVisibility } from './BrassLozengeSeparator';
 import { HESSE_OVERTURE_SPEC, HesseOverturePanel } from './HesseOvertureSpec';
 import {
   ARCHIVE_EPIGRAPH,
@@ -1386,63 +1387,78 @@ const GalleryGroupedDeckNav = <T extends DeckType>({
   activeId: T;
   testIdPrefix: string;
   onSelect: (id: T) => void;
-}) => (
-  <div
-    role="tablist"
-    aria-label={ariaLabel}
-    className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2.5 border-b border-[#FAF5E8]/12 pb-2"
-  >
-    {groups.map((group, groupIdx) => (
-      <React.Fragment key={group.formatCode}>
-        {groupIdx > 0 && (
-          <span
-            aria-hidden="true"
-            className="hidden sm:inline-block h-4 w-px shrink-0 self-center bg-[#FAF5E8]/16"
-          />
-        )}
-        <div
-          role="group"
-          aria-label={group.formatLabel}
-          className="inline-flex flex-wrap items-baseline gap-x-4 gap-y-1.5"
-        >
-          <span
-            aria-hidden="true"
-            className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-[#9E9484]/75 select-none self-center"
+}) => {
+  const listRef = useRef<HTMLDivElement>(null);
+  useLineEndSeparatorVisibility(listRef, activeId);
+
+  return (
+    <div
+      ref={listRef}
+      role="tablist"
+      aria-label={ariaLabel}
+      className="mt-4 flex flex-wrap items-center gap-x-3.5 sm:gap-x-4 gap-y-2.5 border-b border-[#FAF5E8]/12 pb-2"
+    >
+      {groups.map((group, groupIdx) => (
+        <React.Fragment key={group.formatCode}>
+          {groupIdx > 0 && (
+            <span
+              aria-hidden="true"
+              className="hidden sm:inline-block h-4 w-px shrink-0 self-center bg-[#FAF5E8]/16"
+            />
+          )}
+          <div
+            role="group"
+            aria-label={group.formatLabel}
+            className="inline-flex flex-wrap items-center gap-x-2.5 sm:gap-x-3 gap-y-1.5"
           >
-            {group.formatCode}
-          </span>
-          {group.rooms.map((room) => {
-            const selected = activeId === room.id;
-            return (
-              <button
-                key={room.id}
-                type="button"
-                role="tab"
-                aria-selected={selected}
-                aria-label={`${room.title} (${room.subtitle})`}
-                data-testid={`${testIdPrefix}-${room.id}`}
-                onClick={() => onSelect(room.id)}
-                className={`group relative pb-1.5 text-left whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] rounded ${
-                  selected ? 'text-[#FAF5E8]' : 'text-[#A69C8C] hover:text-[#EFE6D2]'
-                }`}
-              >
-                <span className="font-display text-[17px] sm:text-[18.5px] font-semibold">
-                  <DeckPersonaName deck={room.id} />
+            <span
+              aria-hidden="true"
+              className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-[#9E9484]/75 select-none self-center pb-1.5"
+            >
+              {group.formatCode}
+            </span>
+            {group.rooms.map((room, roomIdx) => {
+              const selected = activeId === room.id;
+              return (
+                <span
+                  key={room.id}
+                  role="none"
+                  data-lozenge-slot="true"
+                  className="inline-flex items-center gap-x-2.5 sm:gap-x-3"
+                >
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={selected}
+                    aria-label={`${room.title} (${room.subtitle})`}
+                    data-testid={`${testIdPrefix}-${room.id}`}
+                    onClick={() => onSelect(room.id)}
+                    className={`group relative pb-1.5 text-left whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] rounded ${
+                      selected ? 'text-[#FAF5E8]' : 'text-[#A69C8C] hover:text-[#EFE6D2]'
+                    }`}
+                  >
+                    <span className="font-display text-[17px] sm:text-[18.5px] font-semibold">
+                      <DeckPersonaName deck={room.id} />
+                    </span>
+                    {selected && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute inset-x-0 bottom-0 h-[2px] bg-[#D4AB60]"
+                      />
+                    )}
+                  </button>
+                  {roomIdx < group.rooms.length - 1 && (
+                    <BrassLozengeSeparator className="pb-1.5" />
+                  )}
                 </span>
-                {selected && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute inset-x-0 bottom-0 h-[2px] bg-[#D4AB60]"
-                  />
-                )}
-              </button>
-            );
-          })}
-        </div>
-      </React.Fragment>
-    ))}
-  </div>
-);
+              );
+            })}
+          </div>
+        </React.Fragment>
+      ))}
+    </div>
+  );
+};
 
 const SectionHeader: React.FC<{
   id: string;
@@ -3517,12 +3533,18 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
     return () => window.cancelAnimationFrame(rafId);
   }, [focusBroadsideSignal]);
 
+  const curationsNavRef = useRef<HTMLDivElement>(null);
+  const walksNavRef = useRef<HTMLDivElement>(null);
+
   const activeWingIdx = GALLERY_WINGS.findIndex((w) => w.id === activeWing);
   const prevWing = activeWingIdx > 0 ? GALLERY_WINGS[activeWingIdx - 1] : null;
   const nextWing =
     activeWingIdx >= 0 && activeWingIdx < GALLERY_WINGS.length - 1
       ? GALLERY_WINGS[activeWingIdx + 1]
       : null;
+
+  useLineEndSeparatorVisibility(curationsNavRef, `${activeWing}-${activeCurationRoom}`);
+  useLineEndSeparatorVisibility(walksNavRef, `${activeWing}-${activeCurationRoom}-${activeWalkId}`);
 
   return (
     <GalleryInspectDeckContext.Provider value={openInspectDeckInGallery}>
@@ -3566,24 +3588,26 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
 
           <nav
             aria-label="Museum wings"
-            className="hidden md:flex items-center gap-6 lg:gap-7"
+            className="hidden md:flex items-center gap-3 lg:gap-3.5"
           >
-            {GALLERY_WINGS.map((wing) => {
+            {GALLERY_WINGS.map((wing, idx) => {
               const isCurrent = activeWing === wing.id;
               return (
-                <button
-                  key={wing.id}
-                  type="button"
-                  onClick={() => enterWing(wing.id)}
-                  aria-current={isCurrent ? 'page' : undefined}
-                  data-active={isCurrent ? 'true' : 'false'}
-                  className="rr-nav-link"
-                >
-                  {wing.id !== 'lobby' && (
-                    <span className="mr-1.5 font-mono text-[10px] opacity-60">{wing.numeral}</span>
-                  )}
-                  {wing.label}
-                </button>
+                <React.Fragment key={wing.id}>
+                  {idx > 0 && <BrassLozengeSeparator />}
+                  <button
+                    type="button"
+                    onClick={() => enterWing(wing.id)}
+                    aria-current={isCurrent ? 'page' : undefined}
+                    data-active={isCurrent ? 'true' : 'false'}
+                    className="rr-nav-link"
+                  >
+                    {wing.id !== 'lobby' && (
+                      <span className="mr-1.5 font-mono text-[10px] opacity-60">{wing.numeral}</span>
+                    )}
+                    {wing.label}
+                  </button>
+                </React.Fragment>
               );
             })}
           </nav>
@@ -3602,21 +3626,23 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         {/* Compact single-row museum wing strip on narrow mobile viewports */}
         <nav
           aria-label="Museum wings mobile"
-          className="scrollbar-none flex md:hidden items-center justify-between gap-2 overflow-x-auto border-t border-[#C89B54]/14 px-4 py-1.5"
+          className="scrollbar-none flex md:hidden items-center justify-between gap-1.5 overflow-x-auto border-t border-[#C89B54]/14 px-4 py-1.5"
         >
-          {GALLERY_WINGS.map((wing) => {
+          {GALLERY_WINGS.map((wing, idx) => {
             const isCurrent = activeWing === wing.id;
             return (
-              <button
-                key={wing.id}
-                type="button"
-                onClick={() => enterWing(wing.id)}
-                aria-current={isCurrent ? 'page' : undefined}
-                data-active={isCurrent ? 'true' : 'false'}
-                className="rr-nav-link !min-h-[30px] !text-[10px] !tracking-[0.12em] shrink-0"
-              >
-                {wing.shortLabel}
-              </button>
+              <React.Fragment key={wing.id}>
+                {idx > 0 && <BrassLozengeSeparator size={4} />}
+                <button
+                  type="button"
+                  onClick={() => enterWing(wing.id)}
+                  aria-current={isCurrent ? 'page' : undefined}
+                  data-active={isCurrent ? 'true' : 'false'}
+                  className="rr-nav-link !min-h-[30px] !text-[10px] !tracking-[0.12em] shrink-0"
+                >
+                  {wing.shortLabel}
+                </button>
+              </React.Fragment>
             );
           })}
         </nav>
@@ -4188,35 +4214,45 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
 
             {activeWing === 'curations' && (
               <div
+                ref={curationsNavRef}
                 role="tablist"
                 aria-label="Curations rooms"
-                className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-[#FAF5E8]/12 pb-2"
+                className="mt-4 flex flex-wrap items-center gap-x-3 sm:gap-x-3.5 gap-y-2 border-b border-[#FAF5E8]/12 pb-2"
               >
-                {CURATION_ROOMS.map((room) => {
+                {CURATION_ROOMS.map((room, idx) => {
                   const selected = activeCurationRoom === room.id;
                   return (
-                    <button
+                    <span
                       key={room.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={selected}
-                      aria-label={`${room.title} (${room.subtitle})`}
-                      data-testid={`curation-room-${room.id}`}
-                      onClick={() => enterWing('curations', { curationRoom: room.id, skipScroll: true })}
-                      className={`group relative pb-1.5 text-left whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] rounded ${
-                        selected ? 'text-[#FAF5E8]' : 'text-[#A69C8C] hover:text-[#EFE6D2]'
-                      }`}
+                      role="none"
+                      data-lozenge-slot="true"
+                      className="inline-flex items-center gap-x-3 sm:gap-x-3.5"
                     >
-                      <span className="font-display text-[17px] sm:text-[18.5px] font-semibold">
-                        {room.title}
-                      </span>
-                      {selected && (
-                        <span
-                          aria-hidden="true"
-                          className="absolute inset-x-0 bottom-0 h-[2px] bg-[#D4AB60]"
-                        />
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={selected}
+                        aria-label={`${room.title} (${room.subtitle})`}
+                        data-testid={`curation-room-${room.id}`}
+                        onClick={() => enterWing('curations', { curationRoom: room.id, skipScroll: true })}
+                        className={`group relative pb-1.5 text-left whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] rounded ${
+                          selected ? 'text-[#FAF5E8]' : 'text-[#A69C8C] hover:text-[#EFE6D2]'
+                        }`}
+                      >
+                        <span className="font-display text-[17px] sm:text-[18.5px] font-semibold">
+                          {room.title}
+                        </span>
+                        {selected && (
+                          <span
+                            aria-hidden="true"
+                            className="absolute inset-x-0 bottom-0 h-[2px] bg-[#D4AB60]"
+                          />
+                        )}
+                      </button>
+                      {idx < CURATION_ROOMS.length - 1 && (
+                        <BrassLozengeSeparator className="pb-1.5" />
                       )}
-                    </button>
+                    </span>
                   );
                 })}
               </div>
@@ -6497,32 +6533,42 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
 
           <div className="mt-8 space-y-6">
             <div
+              ref={walksNavRef}
               role="tablist"
               aria-label="Curator's Walks"
-              className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-[#FAF5E8]/12 pb-3"
+              className="flex flex-wrap items-center gap-x-3 sm:gap-x-3.5 gap-y-2.5 border-b border-[#FAF5E8]/12 pb-3"
             >
-              {EXHIBITION_WALKS.map((walk) => {
+              {EXHIBITION_WALKS.map((walk, idx) => {
                 const active = walk.id === activeWalk.id;
                 return (
-                  <button
+                  <span
                     key={walk.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => setActiveWalkId(walk.id)}
-                    className={`relative pb-1.5 text-xs font-medium tracking-[0.06em] uppercase transition-colors whitespace-nowrap shrink-0 ${
-                      active ? 'text-[#F0D18D]' : 'text-[#A9A091] hover:text-[#F5EFE2]'
-                    }`}
+                    role="none"
+                    data-lozenge-slot="true"
+                    className="inline-flex items-center gap-x-3 sm:gap-x-3.5"
                   >
-                    <span className="mr-1.5 font-mono text-[10px] opacity-75">{walk.roman}.</span>
-                    {walk.title}
-                    {active && (
-                      <span
-                        aria-hidden="true"
-                        className="absolute inset-x-0 -bottom-[13px] h-[1.5px] bg-[#D4AB60]"
-                      />
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => setActiveWalkId(walk.id)}
+                      className={`relative pb-1.5 text-xs font-medium tracking-[0.06em] uppercase transition-colors whitespace-nowrap shrink-0 ${
+                        active ? 'text-[#F0D18D]' : 'text-[#A9A091] hover:text-[#F5EFE2]'
+                      }`}
+                    >
+                      <span className="mr-1.5 font-mono text-[10px] opacity-75">{walk.roman}.</span>
+                      {walk.title}
+                      {active && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute inset-x-0 -bottom-[13px] h-[1.5px] bg-[#D4AB60]"
+                        />
+                      )}
+                    </button>
+                    {idx < EXHIBITION_WALKS.length - 1 && (
+                      <BrassLozengeSeparator className="pb-1.5" size={4} />
                     )}
-                  </button>
+                  </span>
                 );
               })}
             </div>

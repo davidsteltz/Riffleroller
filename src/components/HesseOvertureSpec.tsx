@@ -1,288 +1,188 @@
 import React from 'react';
 
 export interface HessePaletteToken {
-  hex: string;
   name: string;
   role: string;
-  borderHex: string;
+  hex: string;
+  textDark: boolean;
 }
 
 export interface HesseSuitGlyphSpec {
   suit: 'Wands' | 'Cups' | 'Swords' | 'Pentacles';
-  spec: string;
+  summary: string;
 }
 
 export const HESSE_OVERTURE_SPEC = {
-  slug: 'hesse',
   title: 'Hesse — Cotton & Line',
-  formatCode: 'T78',
-  formatLabel: 'Tarot 78',
-  status: 'In Development · Stage I (Overture Locked)',
+  slug: 'hesse',
+  format: 'Tarot 78 (T78)',
+  statusLabel: 'In Development · Stage I (Overture Locked)',
   shortBadge: 'Stage I · Overture Locked',
-  cardBackSpec: '1024 × 1536 px (2:3) · Strict 180° symmetry · Full-bleed square corners',
-  conceptLead:
-    'A pure-symbol letterpress and blind-deboss tarot with no figurative illustration — oversized cotton-rag margins, tactile relief geometry, and restrained metallic hairlines.',
-  conceptBookPrefix: "Echoes Hermann Hesse's ",
-  conceptBookTitle: 'The Glass Bead Game',
-  conceptBookSuffix: " and Eva Hesse's minimalist line and fiber.",
-  paletteTokens: [
-    {
-      hex: '#F4F0E6',
-      name: 'Stock / Ground',
-      role: 'Warm bone cotton rag',
-      borderHex: '#DCD5C7',
-    },
-    {
-      hex: '#DCD5C7',
-      name: 'Blind-Deboss Shadow',
-      role: 'Pressed relief furrow',
-      borderHex: '#B8AF9F',
-    },
-    {
-      hex: '#24221F',
-      name: 'Ink / Numerals & Indices',
-      role: 'Matte charcoal-graphite',
-      borderHex: '#4B4742',
-    },
-    {
-      hex: '#B6985C',
-      name: 'Foil Accent',
-      role: 'Satin champagne brass',
-      borderHex: '#8C7341',
-    },
-  ] as readonly HessePaletteToken[],
-  suitGlyphs: [
-    {
-      suit: 'Wands',
-      spec: 'Tapered vertical stem + single upward chevron',
-    },
-    {
-      suit: 'Cups',
-      spec: 'Open crescent arc over a crisp horizontal water line',
-    },
-    {
-      suit: 'Swords',
-      spec: 'Vertical needle + sharp geometric diamond crossguard',
-    },
-    {
-      suit: 'Pentacles',
-      spec: 'Concentric double ring + centered compass dot and cross',
-    },
-  ] as readonly HesseSuitGlyphSpec[],
+  backAssetPath: '/assets/aistudio/Card_Back_Final_8022a550.png',
+  backDimensions: '1024 × 1536 px (2:3 · strict 180° symmetry · full-bleed square corners)',
+  palette: [
+    { name: 'Stock / Ground', role: 'Warm bone cotton rag', hex: '#F4F0E6', textDark: true },
+    { name: 'Blind-Deboss', role: 'Tactile relief shadow', hex: '#DCD5C7', textDark: true },
+    { name: 'Charcoal Ink', role: 'Numerals & indices', hex: '#24221F', textDark: false },
+    { name: 'Foil Accent', role: 'Satin champagne brass', hex: '#B6985C', textDark: true },
+  ] as ReadonlyArray<HessePaletteToken>,
+  suits: [
+    { suit: 'Wands', summary: 'Tapered vertical stem + single upward chevron' },
+    { suit: 'Cups', summary: 'Open crescent arc over crisp horizontal water line' },
+    { suit: 'Swords', summary: 'Vertical needle + sharp geometric diamond crossguard' },
+    { suit: 'Pentacles', summary: 'Concentric double ring + centered compass dot and cross' },
+  ] as ReadonlyArray<HesseSuitGlyphSpec>,
 } as const;
 
 export const HesseSuitGlyph: React.FC<{
   suit: HesseSuitGlyphSpec['suit'];
   className?: string;
 }> = ({ suit, className = 'h-7 w-7' }) => {
-  const ink = '#24221F';
-  const foil = '#B6985C';
+  const stroke = '#24221F';
+  const accent = '#B6985C';
 
-  switch (suit) {
-    case 'Wands':
-      return (
-        <svg viewBox="0 0 24 24" aria-hidden="true" className={className} fill="none">
-          {/* Tapered vertical stem */}
-          <path
-            d="M 11.45 20.6 L 12 4.1 L 12.55 20.6 Z"
-            stroke={ink}
-            strokeWidth="1.25"
-            strokeLinejoin="miter"
-          />
-          {/* Single upward chevron */}
-          <path
-            d="M 8.1 8.8 L 12 4.1 L 15.9 8.8"
-            stroke={foil}
-            strokeWidth="1.25"
-            strokeLinecap="square"
-            strokeLinejoin="miter"
-          />
-          {/* Restrained base foot hairline */}
-          <line
-            x1="10.2"
-            y1="20.6"
-            x2="13.8"
-            y2="20.6"
-            stroke={ink}
-            strokeWidth="1.25"
-            strokeLinecap="square"
-          />
-        </svg>
-      );
-
-    case 'Cups':
-      return (
-        <svg viewBox="0 0 24 24" aria-hidden="true" className={className} fill="none">
-          {/* Open crescent arc */}
-          <path
-            d="M 5.4 7.6 A 6.6 6.6 0 0 0 18.6 7.6 A 8.4 7.2 0 0 1 5.4 7.6 Z"
-            stroke={ink}
-            strokeWidth="1.25"
-            strokeLinejoin="round"
-          />
-          {/* Crisp horizontal water line */}
-          <line
-            x1="5.2"
-            y1="17.8"
-            x2="18.8"
-            y2="17.8"
-            stroke={foil}
-            strokeWidth="1.25"
-            strokeLinecap="square"
-          />
-        </svg>
-      );
-
-    case 'Swords':
-      return (
-        <svg viewBox="0 0 24 24" aria-hidden="true" className={className} fill="none">
-          {/* Vertical needle */}
-          <line
-            x1="12"
-            y1="3.4"
-            x2="12"
-            y2="20.6"
-            stroke={ink}
-            strokeWidth="1.25"
-            strokeLinecap="square"
-          />
-          {/* Sharp geometric diamond crossguard */}
-          <polygon
-            points="12,13.4 16.5,15.9 12,18.4 7.5,15.9"
-            fill="#F4F0E6"
-            stroke={foil}
-            strokeWidth="1.25"
-            strokeLinejoin="miter"
-          />
-          <line
-            x1="6.4"
-            y1="15.9"
-            x2="17.6"
-            y2="15.9"
-            stroke={ink}
-            strokeWidth="1.15"
-            strokeLinecap="square"
-          />
-        </svg>
-      );
-
-    case 'Pentacles':
-      return (
-        <svg viewBox="0 0 24 24" aria-hidden="true" className={className} fill="none">
-          {/* Concentric double ring */}
-          <circle cx="12" cy="12" r="8.2" stroke={ink} strokeWidth="1.25" />
-          <circle cx="12" cy="12" r="5.3" stroke={ink} strokeWidth="1.25" />
-          {/* Compass cross */}
-          <line x1="12" y1="2.4" x2="12" y2="21.6" stroke={ink} strokeWidth="1.2" />
-          <line x1="2.4" y1="12" x2="21.6" y2="12" stroke={ink} strokeWidth="1.2" />
-          {/* Centered compass dot */}
-          <circle cx="12" cy="12" r="1.4" fill={foil} />
-        </svg>
-      );
+  if (suit === 'Wands') {
+    return (
+      <svg viewBox="0 0 32 32" fill="none" className={className} aria-hidden="true">
+        <path
+          d="M16 4.5 L16.85 26.5 L15.15 26.5 Z"
+          stroke={stroke}
+          strokeWidth="1.15"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M10.5 11.5 L16 5.5 L21.5 11.5"
+          stroke={accent}
+          strokeWidth="1.25"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    );
   }
-};
 
-export const HesseOverturePanel: React.FC = () => {
+  if (suit === 'Cups') {
+    return (
+      <svg viewBox="0 0 32 32" fill="none" className={className} aria-hidden="true">
+        <path
+          d="M8 10.5 C8 18.2 12.2 21.5 16 21.5 C19.8 21.5 24 18.2 24 10.5"
+          stroke={stroke}
+          strokeWidth="1.2"
+          strokeLinecap="round"
+        />
+        <line
+          x1="7.5"
+          y1="25"
+          x2="24.5"
+          y2="25"
+          stroke={accent}
+          strokeWidth="1.25"
+          strokeLinecap="round"
+        />
+      </svg>
+    );
+  }
+
+  if (suit === 'Swords') {
+    return (
+      <svg viewBox="0 0 32 32" fill="none" className={className} aria-hidden="true">
+        <line
+          x1="16"
+          y1="4"
+          x2="16"
+          y2="27.5"
+          stroke={stroke}
+          strokeWidth="1.2"
+          strokeLinecap="round"
+        />
+        <polygon
+          points="16,17 22,20.5 16,24 10,20.5"
+          stroke={accent}
+          strokeWidth="1.15"
+          strokeLinejoin="round"
+        />
+      </svg>
+    );
+  }
+
   return (
-    <div
-      data-testid="hesse-overture-spec"
-      className="mt-5 space-y-5 border-t border-[#C89B54]/24 pt-5"
-    >
-      {/* Status & Format Header */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span
-          data-testid="hesse-stage-status"
-          className="inline-flex items-center gap-1.5 rounded border border-[#B6985C]/55 bg-[#B6985C]/12 px-2.5 py-1 font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#E6CE9A]"
-        >
-          <span aria-hidden="true" className="h-1.5 w-1.5 rotate-45 bg-[#B6985C]" />
-          <span>{HESSE_OVERTURE_SPEC.status}</span>
-        </span>
-        <span className="font-mono text-[10.5px] tracking-[0.1em] text-[#B9B0A0]">
-          {HESSE_OVERTURE_SPEC.cardBackSpec}
-        </span>
-      </div>
-
-      {/* Stage I Concept Blurb */}
-      <div className="rounded-xl border border-[#FAF5E8]/12 bg-[#161310] p-4">
-        <h3 className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-[#CFA962]">
-          Stage I Overture · Concept &amp; Press Discipline
-        </h3>
-        <p className="mt-2 text-xs sm:text-[13px] leading-relaxed text-[#E7DEC8]">
-          {HESSE_OVERTURE_SPEC.conceptLead}{' '}
-          <span>
-            {HESSE_OVERTURE_SPEC.conceptBookPrefix}
-            <em className="font-display italic text-[#FAF5E8]">
-              {HESSE_OVERTURE_SPEC.conceptBookTitle}
-            </em>
-            {HESSE_OVERTURE_SPEC.conceptBookSuffix}
-          </span>
-        </p>
-        <p className="mt-2 font-mono text-[10.5px] text-[#9F9584]">
-          Reverse proof locked only — no face illustrations or Ledger ties are generated until Stage II press plates arrive.
-        </p>
-      </div>
-
-      {/* Palette Tokens */}
-      <div>
-        <h3 className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-[#CFA962]">
-          Palette Tokens
-        </h3>
-        <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
-          {HESSE_OVERTURE_SPEC.paletteTokens.map((token) => (
-            <div
-              key={token.hex}
-              className="flex items-center gap-3 rounded-lg border border-[#FAF5E8]/10 bg-[#14110E] px-3 py-2"
-            >
-              <span
-                aria-hidden="true"
-                className="h-7 w-7 shrink-0 rounded border"
-                style={{
-                  backgroundColor: token.hex,
-                  borderColor: token.borderHex,
-                }}
-              />
-              <div className="min-w-0 flex-1">
-                <div className="flex items-baseline justify-between gap-2">
-                  <span className="truncate text-xs font-medium text-[#F5EFE2]">
-                    {token.name}
-                  </span>
-                  <code className="shrink-0 font-mono text-[10.5px] text-[#CFA962]">
-                    {token.hex}
-                  </code>
-                </div>
-                <p className="truncate text-[11px] text-[#9F9584]">{token.role}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Uniform-Hairline Suit Glyph Specs */}
-      <div>
-        <h3 className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-[#CFA962]">
-          Suit Glyph Specs · Uniform Hairline Stroke Weight
-        </h3>
-        <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
-          {HESSE_OVERTURE_SPEC.suitGlyphs.map((glyph) => (
-            <div
-              key={glyph.suit}
-              className="flex items-center gap-3 rounded-lg border border-[#FAF5E8]/10 bg-[#14110E] p-2.5"
-            >
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded border border-[#DCD5C7] bg-[#F4F0E6] shadow-inner">
-                <HesseSuitGlyph suit={glyph.suit} className="h-7 w-7" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="font-display text-sm font-medium text-[#FAF5E8]">
-                  {glyph.suit}
-                </p>
-                <p className="mt-0.5 text-[11px] leading-snug text-[#B9B0A0]">
-                  {glyph.spec}
-                </p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
+    <svg viewBox="0 0 32 32" fill="none" className={className} aria-hidden="true">
+      <circle cx="16" cy="16" r="10.2" stroke={stroke} strokeWidth="1.15" />
+      <circle cx="16" cy="16" r="6.8" stroke={accent} strokeWidth="1.1" />
+      <line x1="16" y1="12" x2="16" y2="20" stroke={stroke} strokeWidth="1.05" strokeLinecap="round" />
+      <line x1="12" y1="16" x2="20" y2="16" stroke={stroke} strokeWidth="1.05" strokeLinecap="round" />
+      <circle cx="16" cy="16" r="1.25" fill={accent} />
+    </svg>
   );
 };
+
+export const HesseOverturePanel: React.FC = () => (
+  <div
+    data-testid="hesse-overture-spec"
+    className="mt-5 space-y-4 rounded-xl border border-[#B6985C]/30 bg-[#14110D] p-4"
+  >
+    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#FAF5E8]/10 pb-2.5">
+      <span
+        data-testid="hesse-stage-status"
+        className="inline-flex items-center rounded border border-[#B6985C]/45 bg-[#B6985C]/15 px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em] text-[#E6CE9A]"
+      >
+        {HESSE_OVERTURE_SPEC.statusLabel}
+      </span>
+      <span className="font-mono text-[10px] tracking-[0.06em] text-[#A89E8E]">
+        {HESSE_OVERTURE_SPEC.backDimensions}
+      </span>
+    </div>
+
+    <p className="text-xs leading-relaxed text-[#D8CEBC]">
+      A pure-symbol letterpress and blind-deboss tarot with no figurative illustration — oversized
+      cotton-rag margins, tactile relief geometry, and restrained metallic hairlines. Echoes Hermann
+      Hesse’s <em>The Glass Bead Game</em> and Eva Hesse’s minimalist line and fiber.
+    </p>
+
+    <div>
+      <h3 className="font-mono text-[10px] uppercase tracking-[0.15em] text-[#CFA962]">
+        Stock &amp; Foil Palette
+      </h3>
+      <div className="mt-2 grid grid-cols-2 gap-2">
+        {HESSE_OVERTURE_SPEC.palette.map((token) => (
+          <div
+            key={token.hex}
+            className="flex items-center gap-2.5 rounded-lg border border-[#FAF5E8]/10 bg-[#0D0B08] px-2.5 py-2"
+          >
+            <span
+              aria-hidden="true"
+              className="h-6 w-6 shrink-0 rounded border border-black/25 shadow-inner"
+              style={{ backgroundColor: token.hex }}
+            />
+            <div className="min-w-0">
+              <p className="truncate text-[11px] font-medium text-[#EFE6D2]">{token.name}</p>
+              <p className="truncate font-mono text-[10px] text-[#9E9484]">
+                {token.hex} · {token.role}
+              </p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div>
+      <h3 className="font-mono text-[10px] uppercase tracking-[0.15em] text-[#CFA962]">
+        Uniform-Hairline Suit Glyphs
+      </h3>
+      <div className="mt-2 grid grid-cols-2 gap-2">
+        {HESSE_OVERTURE_SPEC.suits.map((item) => (
+          <div
+            key={item.suit}
+            className="flex items-center gap-2.5 rounded-lg border border-[#DCD5C7]/40 bg-[#F4F0E6] px-2.5 py-2 text-[#24221F]"
+          >
+            <HesseSuitGlyph suit={item.suit} className="h-7 w-7 shrink-0" />
+            <div className="min-w-0">
+              <p className="text-[11px] font-semibold tracking-tight text-[#24221F]">{item.suit}</p>
+              <p className="text-[10px] leading-snug text-[#4B463F]">{item.summary}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+);

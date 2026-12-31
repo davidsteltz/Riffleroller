@@ -41,6 +41,7 @@ import { CardFacePlate } from './CardVisual';
 import { RRMonogramMark } from './RRMonogramMark';
 import { AlmanacWatermark } from './AlmanacWatermark';
 import { SurfaceTexture } from './SurfaceTexture';
+import { BrassLozengeSeparator } from './BrassLozengeSeparator';
 import { useDialogFocus } from '../hooks/useDialogFocus';
 import tableFeltTexture from '../assets/images/table_baize_felt_1797437003642.webp';
 
@@ -476,17 +477,20 @@ export const BroadsidePressModal: React.FC<BroadsidePressModalProps> = ({
 
               {/* Top Dark-Parlor Toolbar */}
               <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 border-b border-[#C89B54]/24 bg-[#080B09]/40 px-4 py-3 sm:px-6 backdrop-blur-sm print:hidden">
-                <div className="flex items-center gap-5">
+                <div className="flex items-center gap-2.5 sm:gap-3.5">
                   {(vignette || source === 'daily' || initialView === 'proof') && (
-                    <button
-                      type="button"
-                      onClick={() => setView('proof')}
-                      data-testid="broadside-proof-tab-btn"
-                      data-active={view === 'proof' ? 'true' : 'false'}
-                      className="rr-nav-link whitespace-nowrap shrink-0"
-                    >
-                      Broadside Proof
-                    </button>
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => setView('proof')}
+                        data-testid="broadside-proof-tab-btn"
+                        data-active={view === 'proof' ? 'true' : 'false'}
+                        className="rr-nav-link whitespace-nowrap shrink-0"
+                      >
+                        Broadside Proof
+                      </button>
+                      <BrassLozengeSeparator size={4} />
+                    </>
                   )}
                   <button
                     type="button"
@@ -498,16 +502,19 @@ export const BroadsidePressModal: React.FC<BroadsidePressModalProps> = ({
                     Chapbook ({chapbook.length})
                   </button>
                   {onOpenArchive && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        onClose();
-                        onOpenArchive();
-                      }}
-                      className="hidden sm:inline-flex rr-nav-link whitespace-nowrap shrink-0 text-[#D6C39A] hover:text-[#FAF7F0]"
-                    >
-                      Gallery Hall →
-                    </button>
+                    <>
+                      <BrassLozengeSeparator size={4} className="hidden sm:inline-flex" />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onClose();
+                          onOpenArchive();
+                        }}
+                        className="hidden sm:inline-flex rr-nav-link whitespace-nowrap shrink-0 text-[#D6C39A] hover:text-[#FAF7F0]"
+                      >
+                        Gallery Hall →
+                      </button>
+                    </>
                   )}
                 </div>
 
