@@ -1,6 +1,6 @@
 import type { TableThemeId } from './tableThemes';
 
-export type DeckType = 'standard' | 'adirondack' | 'thousand-islands' | 'tarija' | 'la-tigra' | 'mizan' | 'edo' | 'venetia' | 'providence' | 'cimarron' | 'masorah' | 'observatory-52' | 'grimm' | 'wonderland' | 'encore' | 'wilder' | 'ben-day' | 'quiet-hours' | 'audubon' | 'amenhotep' | 'urnes' | 'sweetgrass' | 'harvey' | 'hesse' | 'spanish' | 'tarot' | 'thoth' | 'euchre';
+export type DeckType = 'standard' | 'adirondack' | 'thousand-islands' | 'tarija' | 'la-tigra' | 'mizan' | 'edo' | 'venetia' | 'providence' | 'cimarron' | 'masorah' | 'observatory-52' | 'grimm' | 'wonderland' | 'encore' | 'wilder' | 'ben-day' | 'quiet-hours' | 'audubon' | 'amenhotep' | 'urnes' | 'sweetgrass' | 'harvey' | 'hesse' | 'north-country' | 'spanish' | 'tarot' | 'thoth' | 'euchre';
 
 export const IN_DEVELOPMENT_DECK_IDS: ReadonlySet<DeckType> = new Set<DeckType>([
   'la-tigra',
@@ -17,9 +17,10 @@ export const IN_DEVELOPMENT_DECK_IDS: ReadonlySet<DeckType> = new Set<DeckType>(
   'sweetgrass',
   'harvey',
   'hesse',
+  'north-country',
 ]);
 
-export const STAGE_I_DECK_IDS: ReadonlySet<DeckType> = new Set<DeckType>(['hesse']);
+export const STAGE_I_DECK_IDS: ReadonlySet<DeckType> = new Set<DeckType>(['hesse', 'north-country']);
 
 export function isStageIDeck(deckType: DeckType): boolean {
   return STAGE_I_DECK_IDS.has(deckType);
@@ -47,7 +48,7 @@ export function isBarajaDeck(deckType: DeckType): boolean {
 }
 
 export function isEuchreDeck(deckType: DeckType): boolean {
-  return deckType === 'euchre' || deckType === 'adirondack' || deckType === 'providence';
+  return deckType === 'euchre' || deckType === 'adirondack' || deckType === 'providence' || deckType === 'north-country';
 }
 
 export type CardColorTone = 'dark' | 'red' | 'gold' | 'emerald' | 'indigo' | 'crimson';
@@ -551,6 +552,22 @@ export const DECK_DEFINITIONS: DeckDefinition[] = [
     defaultSurfaceId: 'emerald',
   },
   {
+    id: 'north-country',
+    slug: 'north-country',
+    label: 'North Country',
+    originName: 'Midnight Winter Cartography',
+    formatSubtitle: 'Euchre 24',
+    contextSubtitle: 'North Country · Euchre 24',
+    fullLabel: 'North Country · Midnight Winter Cartography, Euchre 24',
+    ariaLabel: 'North Country — Midnight Winter Cartography, Euchre 24',
+    editionTier: 'Signature Edition',
+    cardCount: 24,
+    subtitle: 'Black River Valley, Tug Hill bluffs, Adirondack foothills & midnight copperplate',
+    backStyle: 'north-country',
+    supportsReversal: false,
+    defaultSurfaceId: 'midnight',
+  },
+  {
     id: 'providence',
     slug: 'looff',
     label: 'Looff',
@@ -972,6 +989,27 @@ export function createDeck(deckType: DeckType, jokerCount = 0): PlayingCard[] {
         cards.push({
           id: `adk-${suit.name.toLowerCase()}-${rank.short.toLowerCase()}`,
           deckType: 'adirondack',
+          name: `${rank.label} of ${suit.name}`,
+          shortRank: rank.short,
+          suit: suit.name,
+          suitSymbol: suit.symbol,
+          colorTone: isRedSuit ? 'red' : 'dark',
+          numericValue: rank.value,
+        });
+      }
+    }
+    return withJokers(cards);
+  }
+
+  if (deckType === 'north-country') {
+    const euchreRanks = STANDARD_RANKS.filter((r) => r.value === 1 || r.value >= 9);
+    const cards: PlayingCard[] = [];
+    for (const suit of STANDARD_SUITS) {
+      const isRedSuit = suit.name === 'Hearts' || suit.name === 'Diamonds';
+      for (const rank of euchreRanks) {
+        cards.push({
+          id: `nc-${suit.name.toLowerCase()}-${rank.short.toLowerCase()}`,
+          deckType: 'north-country',
           name: `${rank.label} of ${suit.name}`,
           shortRank: rank.short,
           suit: suit.name,

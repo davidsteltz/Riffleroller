@@ -475,8 +475,8 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
     id: 'north-country',
     label: 'North Country',
     shortName: 'North Country',
-    deckOrigin: 'adirondack',
-    originLabel: buildOriginLabel('adirondack', 'Signature Edition'),
+    deckOrigin: 'north-country',
+    originLabel: buildOriginLabel('north-country', 'Signature Edition'),
     tier: 'Signature Edition',
     subtitle: 'Midnight Winter Cartography: Black River Valley, Tug Hill bluffs, Adirondack foothills, S-curve river spine, sugar maple & pinecone medallion, 16-point brass compass rose',
     swatchHex: '#0C1422',
@@ -545,6 +545,8 @@ export const PREVIEW_EDITION_CARD_BACK_ORDER: ReadonlyArray<CardBackId> = [
   'urnes',
   // Baraja 48
   'la-tigra',
+  // Euchre 24
+  'north-country',
   // Tarot 78
   'grimm',
   'masorah',
@@ -595,6 +597,7 @@ export const DECK_DEFAULT_CARD_BACKS: Record<DeckType, CardBackId> = {
   sweetgrass: 'sweetgrass',
   harvey: 'harvey',
   hesse: 'hesse',
+  'north-country': 'north-country',
   spanish: 'spanish',
   tarot: 'tarot',
   thoth: 'thoth',

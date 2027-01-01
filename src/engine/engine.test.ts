@@ -1157,7 +1157,7 @@ test('Deck persona roster enforces canonical names, ASCII slugs, Hebrew & Arabic
   const { DECK_DEFINITIONS, getDeckBySlug, getDeckDefinition } = await import('./decks');
   const { CARD_BACK_LIST } = await import('./cardBacks');
 
-  assert.equal(DECK_DEFINITIONS.length, 28);
+  assert.equal(DECK_DEFINITIONS.length, 29);
 
   const expectedRoster: Record<string, { label: string; slug: string; originName: string; formatSubtitle: string; editionTier: string }> = {
     standard: { label: 'Lyon', slug: 'lyon', originName: 'French', formatSubtitle: 'Standard 52', editionTier: 'House Edition' },
@@ -1184,13 +1184,14 @@ test('Deck persona roster enforces canonical names, ASCII slugs, Hebrew & Arabic
     mizan: { label: 'Mīzān', slug: 'mizan', originName: 'Abbasid Baghdad', formatSubtitle: 'Baraja 48', editionTier: 'Signature Edition' },
     adirondack: { label: 'Barkeater', slug: 'barkeater', originName: 'Adirondack', formatSubtitle: 'Euchre 24', editionTier: 'Signature Edition' },
     providence: { label: 'Looff', slug: 'looff', originName: 'Providence', formatSubtitle: 'Euchre 24', editionTier: 'Signature Edition' },
+    'north-country': { label: 'North Country', slug: 'north-country', originName: 'Midnight Winter Cartography', formatSubtitle: 'Euchre 24', editionTier: 'Signature Edition' },
     venetia: { label: 'Bauta', slug: 'bauta', originName: 'Venetia', formatSubtitle: 'Tarot 78', editionTier: 'Signature Edition' },
     grimm: { label: 'Grimm', slug: 'grimm', originName: 'Folklore', formatSubtitle: 'Tarot 78', editionTier: 'Signature Edition' },
     masorah: { label: 'דוד', slug: 'david', originName: 'Masorah', formatSubtitle: 'Tarot 78', editionTier: 'Signature Edition' },
     thoth: { label: 'Ferriss', slug: 'ferriss', originName: 'Meridian', formatSubtitle: 'Tarot 78', editionTier: 'Signature Edition' },
   };
 
-  assert.equal(Object.keys(expectedRoster).length, 28);
+  assert.equal(Object.keys(expectedRoster).length, 29);
 
   const slugs = new Set<string>();
   for (const def of DECK_DEFINITIONS) {
@@ -1206,7 +1207,7 @@ test('Deck persona roster enforces canonical names, ASCII slugs, Hebrew & Arabic
     assert.equal(getDeckBySlug(def.slug)?.id, def.id);
     assert.equal(getDeckBySlug(def.id)?.id, def.id);
   }
-  assert.equal(slugs.size, 28);
+  assert.equal(slugs.size, 29);
 
   // Hebrew typography & discoverability guarantees for דוד (Masorah)
   const masorah = getDeckDefinition('masorah');
@@ -1548,6 +1549,50 @@ test('Hesse — Cotton & Line · Stage I (Overture Locked) registers Tarot 78 pl
     'Stage I Hesse deck must not contain fabricated CARD_RELATIONSHIPS entries'
   );
 });
+
+test('North Country joins the dev shelf cleanly as a Stage I Euchre 24 edition with Midnight Winter Cartography preview back', async () => {
+  const { createDeck, getDeckDefinition, isInDevelopmentDeck, isStageIDeck, isEuchreDeck, PUBLIC_DECK_DEFINITIONS } = await import('./decks');
+  const {
+    CARD_BACKS,
+    DECK_DEFAULT_CARD_BACKS,
+    isValidCardBackId,
+    PREVIEW_EDITION_CARD_BACK_ORDER,
+    PUBLIC_CARD_BACK_LIST,
+    resolvePublicCardBackId,
+  } = await import('./cardBacks');
+  const { DECK_LORE_META, getBackLore } = await import('../data/lore');
+
+  const def = getDeckDefinition('north-country');
+  assert.equal(def.label, 'North Country');
+  assert.equal(def.slug, 'north-country');
+  assert.equal(def.originName, 'Midnight Winter Cartography');
+  assert.equal(def.formatSubtitle, 'Euchre 24');
+  assert.equal(def.cardCount, 24);
+  assert.equal(def.editionTier, 'Signature Edition');
+  assert.equal(isInDevelopmentDeck('north-country'), true);
+  assert.equal(isStageIDeck('north-country'), true);
+  assert.equal(isEuchreDeck('north-country'), true);
+  assert.equal(PUBLIC_DECK_DEFINITIONS.some((d) => d.id === 'north-country'), false);
+
+  const deck = createDeck('north-country');
+  assert.equal(deck.length, 24);
+  assert.equal(new Set(deck.map((c) => c.id)).size, 24);
+  assert.ok(deck.every((c) => c.deckType === 'north-country' && c.id.startsWith('nc-')));
+
+  assert.equal(DECK_DEFAULT_CARD_BACKS['north-country'], 'north-country');
+  assert.equal(isValidCardBackId('north-country'), true);
+  assert.equal(CARD_BACKS['north-country'].label, 'North Country');
+  assert.equal(CARD_BACKS['north-country'].shortName, 'North Country');
+  assert.equal(CARD_BACKS['north-country'].swatchHex, '#0C1422');
+  assert.equal(PREVIEW_EDITION_CARD_BACK_ORDER.includes('north-country'), true);
+  assert.equal(PUBLIC_CARD_BACK_LIST.some((b) => b.id === 'north-country'), true);
+  assert.equal(resolvePublicCardBackId('north-country'), 'north-country');
+
+  assert.ok(DECK_LORE_META['north-country']);
+  assert.equal(DECK_LORE_META['north-country'].cycleTitle, 'North Country · Midnight Winter Cartography');
+  assert.ok(getBackLore('north-country').length > 0);
+});
+
 
 
 

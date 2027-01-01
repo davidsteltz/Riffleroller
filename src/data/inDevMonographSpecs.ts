@@ -14,7 +14,8 @@ export type InDevDeckType =
   | 'masorah'
   | 'sweetgrass'
   | 'harvey'
-  | 'hesse';
+  | 'hesse'
+  | 'north-country';
 
 export interface MonographPaletteToken {
   name: string;
@@ -407,6 +408,33 @@ export const IN_DEV_MONOGRAPH_SPECS: Record<InDevDeckType, InDevMonographSpec> =
       { suit: 'Cups', summary: 'Crescent arc + water line' },
       { suit: 'Swords', summary: 'Needle + diamond crossguard' },
       { suit: 'Pentacles', summary: 'Double ring + compass cross' },
+    ],
+  },
+  'north-country': {
+    deckType: 'north-country',
+    slug: 'north-country',
+    title: 'North Country — Midnight Winter Cartography',
+    format: 'Euchre 24 (E24)',
+    stage: 'I',
+    statusLabel: 'In Development · Stage I (Overture Locked)',
+    shortBadge: 'Stage I · Overture Locked',
+    backAssetPath: '/assets/aistudio/Card_Back_Final_04b3057b.png',
+    backDimensions: '1024×1536 (2:3) · 180° Symmetrical · Midnight Indigo',
+    conceptBlurb:
+      'A love letter to the Black River Valley between Tug Hill and the Adirondacks — copperplate topographic engraving on midnight navy-indigo with frost white, glacier silver, balsam green, and barn red.',
+    suitSectionHeading: 'Topographic & Valley Suit Glyphs',
+    palette: [
+      { name: 'Midnight Indigo', role: 'Ground & river water', hex: '#0C1422', textDark: false },
+      { name: 'Frost White', role: 'Snowdrifts & contours', hex: '#F4F8FC', textDark: true },
+      { name: 'Glacier Silver', role: 'Hoarfrost linework', hex: '#B8CDE0', textDark: true },
+      { name: 'Balsam Green', role: 'Evergreens & foothills', hex: '#1C3124', textDark: false },
+      { name: 'Barn Red', role: 'Dairy barns & silos', hex: '#A83226', textDark: false },
+    ],
+    suits: [
+      { suit: 'Spades', summary: 'Black River S-curve & Tug Hill bluffs' },
+      { suit: 'Hearts', summary: 'Stone-wall pasture & red dairy silo' },
+      { suit: 'Clubs', summary: 'Balsam sprig & sugar maple leaf' },
+      { suit: 'Diamonds', summary: 'Brass compass rose & frost rosette' },
     ],
   },
 };

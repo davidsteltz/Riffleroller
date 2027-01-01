@@ -237,6 +237,15 @@ export const DECK_LORE_META: Record<
       Pentacles: 'Concentric Ring & Compass Cross',
     },
   },
+  'north-country': {
+    cycleTitle: 'North Country · Midnight Winter Cartography',
+    suitSubtitles: {
+      Spades: 'Black River S-curve & Tug Hill Bluffs',
+      Hearts: 'Stone-Wall Pasture & Dairy Silos',
+      Clubs: 'Balsam Sprig & Sugar Maple Leaf',
+      Diamonds: 'Brass Compass Rose & Frost Rosette',
+    },
+  },
   euchre: {
     cycleTitle: 'The Stolen Hour',
     suitSubtitles: {
@@ -332,6 +341,8 @@ export const BACK_LORE: Record<DeckType, string> = {
     'Eight silk stripes radiate across charcoal linen from a stitched compass-prism hub.',
   hesse:
     'Blind-deboss compass circles and satin champagne-brass hairlines rest deep inside warm bone cotton rag.',
+  'north-country':
+    'Sweeping Black River S-curve dividing Tug Hill bluffs from Adirondack foothills beneath an engraved brass compass rose.',
   spanish: 'A mason hid a narrow road in the crimson tiles. Walk it barefoot at dusk.',
   tarot: 'The heavens as charted from the bottom of an unmapped well.',
   thoth: 'Two mirrored sun-dials locked along one axis; turn it half a circle and noon answers noon.',
