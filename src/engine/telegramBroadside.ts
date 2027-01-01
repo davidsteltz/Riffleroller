@@ -257,10 +257,10 @@ function validateHttpUrl(raw: string, label: string): string {
  *
  * - Default: single `sendMessage` with `parse_mode: "HTML"` and large link preview
  *   above text pointing to `BROADSIDE_URL`.
- * - Optional `TELEGRAM_BANNER_URL`:
- *   - By default, routes `link_preview_options.url` to `TELEGRAM_BANNER_URL` so the
+ * - Optional `bannerUrl`:
+ *   - By default, routes `link_preview_options.url` to `bannerUrl` so the
  *     decorative banner renders above the full broadside without hitting `sendPhoto`'s
- *     1,024-character caption limit, while keeping the footer link on `BROADSIDE_URL`.
+ *     1,024-character caption limit, while keeping the footer link on `broadsideUrl`.
  *   - With `bannerAsPhoto: true`, sends `sendPhoto` directly (single request if visible
  *     text <= 1,024 chars, or photo + quiet `sendMessage` otherwise).
  */
@@ -270,15 +270,15 @@ export function buildTelegramPublishPlan(
 ): TelegramApiRequest[] {
   const chatId = options.chatId.trim();
   if (!chatId) {
-    throw new Error('TELEGRAM_CHAT_ID is required.');
+    throw new Error('chatId is required.');
   }
 
   const broadsideUrl = validateHttpUrl(
     options.broadsideUrl?.trim() || DEFAULT_BROADSIDE_URL,
-    'BROADSIDE_URL'
+    'broadsideUrl'
   );
   const bannerUrl = options.bannerUrl?.trim()
-    ? validateHttpUrl(options.bannerUrl, 'TELEGRAM_BANNER_URL')
+    ? validateHttpUrl(options.bannerUrl, 'bannerUrl')
     : undefined;
 
   if (bannerUrl && options.bannerAsPhoto) {

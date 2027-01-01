@@ -133,7 +133,7 @@ describe('telegramBroadside formatter and publisher helpers', () => {
     assert.equal(occurrences, 1, 'Expected repeated sentence between instrument summary and coda to appear once');
   });
 
-  it('builds default sendMessage and optional TELEGRAM_BANNER_URL fallback plans cleanly', () => {
+  it('builds default sendMessage and optional bannerUrl fallback plans cleanly', () => {
     const { vignette } = generateDailyBroadsideForNewYorkDate(new Date(), '2027-01-01');
     const html = formatBroadsideTelegramHtml(vignette);
 

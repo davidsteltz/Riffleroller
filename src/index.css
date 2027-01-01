@@ -552,6 +552,85 @@
   animation: dealIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
+/* Foyer parlor space engraved emblems (muted antique brass at rest, burnished gold on interaction) */
+.foyer-emblem-svg {
+  color: rgba(207, 169, 98, 0.84);
+  transition: color 240ms ease, filter 240ms ease;
+}
+
+.foyer-doorway:is(:hover, :focus-within, :focus-visible, [data-selected="true"]) .foyer-emblem-svg {
+  color: #e6c580;
+}
+
+.foyer-emblem-part {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    transform 340ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 280ms ease;
+}
+
+.foyer-gallery-glow {
+  opacity: 0.3;
+}
+
+.foyer-doorway:is(:hover, :focus-within, :focus-visible, [data-selected="true"]) .foyer-gallery-glow {
+  opacity: 0.96;
+}
+
+.foyer-doorway:is(:hover, :focus-within, :focus-visible, [data-selected="true"]) .foyer-gallery-lantern {
+  transform: translateY(-1.5px);
+}
+
+.foyer-doorway:is(:hover, :focus-within, :focus-visible, [data-selected="true"]) .foyer-gallery-rays {
+  transform: scale(1.08);
+  opacity: 0.95;
+}
+
+.foyer-doorway:is(:hover, :focus-within, :focus-visible, [data-selected="true"]) .foyer-gallery-folio {
+  transform: translateY(-1px);
+}
+
+.foyer-doorway:is(:hover, :focus-within, :focus-visible, [data-selected="true"]) .foyer-card-left {
+  transform: translate(-3px, -1px) rotate(-2deg);
+}
+
+.foyer-doorway:is(:hover, :focus-within, :focus-visible, [data-selected="true"]) .foyer-card-right {
+  transform: translate(3px, -1px) rotate(2deg);
+}
+
+.foyer-doorway:is(:hover, :focus-within, :focus-visible, [data-selected="true"]) .foyer-card-bridge {
+  transform: scale(1.04);
+}
+
+.foyer-doorway:is(:hover, :focus-within, :focus-visible, [data-selected="true"]) .foyer-dice-ring {
+  transform: rotate(8deg);
+}
+
+.foyer-doorway:is(:hover, :focus-within, :focus-visible, [data-selected="true"]) .foyer-dice-hero {
+  transform: translateY(-2px) scale(1.03);
+}
+
+.foyer-doorway:is(:hover, :focus-within, :focus-visible, [data-selected="true"]) .foyer-dice-left {
+  transform: translate(-2.5px, -1px);
+}
+
+.foyer-doorway:is(:hover, :focus-within, :focus-visible, [data-selected="true"]) .foyer-dice-right {
+  transform: translate(2.5px, -1px);
+}
+
+.foyer-doorway:is(:hover, :focus-within, :focus-visible, [data-selected="true"]) .foyer-domino-hero {
+  transform: translateY(-2px);
+}
+
+.foyer-doorway:is(:hover, :focus-within, :focus-visible, [data-selected="true"]) .foyer-domino-left {
+  transform: translateX(-2.5px) rotate(-1.5deg);
+}
+
+.foyer-doorway:is(:hover, :focus-within, :focus-visible, [data-selected="true"]) .foyer-domino-arc {
+  transform: translateX(2.5px) rotate(1.5deg);
+}
+
 /* Reduced motion & high-contrast accessibility modes */
 @media (prefers-reduced-motion: reduce) {
   .foyer-mist-a,
@@ -560,6 +639,11 @@
   .rr-foil-glint-rule {
     animation: none !important;
   }
+
+  .foyer-emblem-part {
+    transition: opacity 160ms ease !important;
+    transform: none !important;
+  }
 }
 
 html[data-reduced-motion="true"] .foyer-mist-a,
@@ -567,6 +651,11 @@ html[data-reduced-motion="true"] .foyer-mist-b,
 html[data-reduced-motion="true"] .foyer-mist-c,
 html[data-reduced-motion="true"] .rr-foil-glint-rule {
   animation: none !important;
+}
+
+html[data-reduced-motion="true"] .foyer-emblem-part {
+  transition: opacity 160ms ease !important;
+  transform: none !important;
 }
 
 html[data-contrast="high"] {
