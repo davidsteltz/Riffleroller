@@ -25,12 +25,14 @@ import {
   hasPendingScopeChanges,
   inspectDeckBundleIntegrity,
   isDeckReadyOffline,
+  normalizeAssetMetadataRegistry,
   normalizeOfflinePreferences,
   reconcileManifestRefresh,
   resolveDeckPlateFetchAction,
   resolveInstalledCacheNames,
   resolveNavigationShellWriteTarget,
   shouldBackgroundCheckOfflineManifest,
+  verifyCachedAssetByMetadata,
   verifyCachedCoreShell,
   verifyCachedDeckBundle,
   type OfflineDeckBundle,
@@ -882,4 +884,37 @@ test('public/sw.js atomic upgrade simulation preserves prior Full Folio install 
   assert.equal(await offlineV2Nav.text(), '<html>v2-shell</html>');
   const offlineV2Hero = await dispatchFetch('https://parlor.test/assets/thoth_fool.jpg');
   assert.equal(await offlineV2Hero.text(), 'v2-full-folio-hero');
+});
+
+test('asset metadata registry normalization and fast fingerprint verification avoid heavy blob re-reads', () => {
+  const sampleRaw = {
+    './assets/thoth_fool.jpg': {
+      url: './assets/thoth_fool.jpg',
+      key: 'thoth_fool.jpg',
+      size: 1_200_000,
+      digest: 'sha256-fp-test',
+      verifiedAt: '2026-12-31T12:00:00.000Z',
+    },
+    invalid: { size: -1 },
+  };
+
+  const registry = normalizeAssetMetadataRegistry(sampleRaw);
+  assert.equal(Object.keys(registry).length, 1);
+  assert.equal(registry['./assets/thoth_fool.jpg'].size, 1_200_000);
+
+  const assetEntry = { url: './assets/thoth_fool.jpg', bytes: 1_200_000, key: 'thoth_fool.jpg' };
+  const checkOk = verifyCachedAssetByMetadata({
+    entry: assetEntry,
+    cachedSize: 1_200_000,
+    registryEntry: registry['./assets/thoth_fool.jpg'],
+  });
+  assert.equal(checkOk.verified, true);
+
+  const checkSizeMismatch = verifyCachedAssetByMetadata({
+    entry: assetEntry,
+    cachedSize: 500_000,
+    registryEntry: registry['./assets/thoth_fool.jpg'],
+  });
+  assert.equal(checkSizeMismatch.verified, false);
+  assert.match(checkSizeMismatch.reason ?? '', /Size mismatch/i);
 });

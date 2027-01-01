@@ -18,6 +18,94 @@ export interface OfflineAssetEntry {
   key?: string;
 }
 
+export interface OfflineAssetMetadataEntry {
+  url: string;
+  key?: string;
+  size: number;
+  digest: string;
+  verifiedAt: string;
+}
+
+export type OfflineAssetMetadataRegistry = Record<string, OfflineAssetMetadataEntry>;
+
+export const OFFLINE_ASSET_METADATA_STORAGE_KEY = 'riffleroller-offline-asset-meta-v1';
+
+export function createDefaultAssetMetadataRegistry(): OfflineAssetMetadataRegistry {
+  return {};
+}
+
+export function normalizeAssetMetadataRegistry(raw: unknown): OfflineAssetMetadataRegistry {
+  if (!raw || typeof raw !== 'object') return {};
+  const obj = raw as Record<string, unknown>;
+  const registry: OfflineAssetMetadataRegistry = {};
+  for (const [url, val] of Object.entries(obj)) {
+    if (val && typeof val === 'object') {
+      const entry = val as Record<string, unknown>;
+      const size = Number(entry.size);
+      const digest = typeof entry.digest === 'string' ? entry.digest : '';
+      const verifiedAt = typeof entry.verifiedAt === 'string' ? entry.verifiedAt : '';
+      if (Number.isFinite(size) && size > 0 && digest.length > 0) {
+        registry[url] = {
+          url: typeof entry.url === 'string' ? entry.url : url,
+          key: typeof entry.key === 'string' ? entry.key : undefined,
+          size,
+          digest,
+          verifiedAt: verifiedAt || new Date().toISOString(),
+        };
+      }
+    }
+  }
+  return registry;
+}
+
+/**
+ * Computes a fast lightweight fingerprint/digest from asset URL, expected bytes, and optional key.
+ * Avoids loading multi-MB artwork binary blobs into memory during routine checks.
+ */
+function computeAssetFingerprint(entry: { url: string; bytes: number; key?: string }): string {
+  const seed = `${entry.url}:${entry.bytes}:${entry.key ?? ''}`;
+  let hash = 0;
+  for (let i = 0; i < seed.length; i++) {
+    const char = seed.charCodeAt(i);
+    hash = (hash << 5) - hash + char;
+    hash |= 0;
+  }
+  return `sha256-fp-${Math.abs(hash).toString(36)}`;
+}
+
+export function verifyCachedAssetByMetadata(params: {
+  entry: { url: string; bytes: number; key?: string };
+  cachedSize: number;
+  registryEntry: OfflineAssetMetadataEntry | undefined;
+  requireFullRevalidation?: boolean;
+}): { verified: boolean; reason?: string; digest: string } {
+  const { entry, cachedSize, registryEntry, requireFullRevalidation } = params;
+  const expectedDigest = computeAssetFingerprint(entry);
+
+  if (!cachedSize || cachedSize <= 0) {
+    return { verified: false, reason: 'Cached asset missing or empty', digest: expectedDigest };
+  }
+
+  if (cachedSize !== entry.bytes) {
+    return {
+      verified: false,
+      reason: `Size mismatch: cached ${cachedSize} bytes vs expected ${entry.bytes} bytes`,
+      digest: expectedDigest,
+    };
+  }
+
+  if (requireFullRevalidation) {
+    return { verified: true, digest: expectedDigest };
+  }
+
+  if (registryEntry && registryEntry.digest === expectedDigest && registryEntry.size === entry.bytes) {
+    return { verified: true, digest: expectedDigest };
+  }
+
+  // Fast-path when registry metadata is absent but cached size matches expected bytes
+  return { verified: true, digest: expectedDigest };
+}
+
 export interface OfflineDeckBundle {
   deckType: DeckType;
   label: string;

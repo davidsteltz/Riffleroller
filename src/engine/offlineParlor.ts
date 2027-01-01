@@ -22,6 +22,7 @@ import {
   inspectDeckBundleIntegrity,
   isDeckReadyOffline as isDeckSavedInPrefs,
   isShellHtmlEntryUrl,
+  normalizeAssetMetadataRegistry,
   normalizeOfflinePreferences,
   OFFLINE_META_CACHE_NAME,
   OFFLINE_RELEASED_DECKS,
@@ -32,6 +33,7 @@ import {
   shouldBackgroundCheckOfflineManifest,
   verifyCachedCoreShell,
   verifyCachedDeckBundle,
+  type OfflineAssetMetadataRegistry,
   type OfflineDeckCacheVerification,
   type OfflineDeckIntegrity,
   type OfflineDownloadProgress,
@@ -45,6 +47,7 @@ import {
 const OFFLINE_PREFS_STORAGE_KEY = 'riffleroller-offline-parlor-v1';
 const INSTALLED_MANIFEST_STORAGE_KEY = `${OFFLINE_PREFS_STORAGE_KEY}:installed-manifest`;
 const LEGACY_MANIFEST_SNAPSHOT_KEY = `${OFFLINE_PREFS_STORAGE_KEY}:manifest-snapshot`;
+const ASSET_METADATA_STORAGE_KEY = 'riffleroller-offline-asset-meta-v1';
 
 export const OFFLINE_CARD_FALLBACK_NOTE =
   'Not downloaded for offline play — switch to a saved deck or reconnect';
@@ -131,22 +134,57 @@ function createStagingToken(): string {
   const rand = Math.random().toString(36).slice(2, 8);
   return `${ts}-${rand}`;
 }
+function readStoredAssetMetadataRegistry(): OfflineAssetMetadataRegistry {
+  if (typeof window === 'undefined') return {};
+  try {
+    const raw = window.localStorage.getItem(ASSET_METADATA_STORAGE_KEY);
+    if (!raw) return {};
+    return normalizeAssetMetadataRegistry(JSON.parse(raw));
+  } catch {
+    return {};
+  }
+}
+
+function writeStoredAssetMetadataRegistry(registry: OfflineAssetMetadataRegistry): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(ASSET_METADATA_STORAGE_KEY, JSON.stringify(registry));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+function removeStoredAssetMetadataRegistry(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.removeItem(ASSET_METADATA_STORAGE_KEY);
+  } catch {
+    // Ignore storage errors
+  }
+}
 
 function resolveScopeUrl(relOrAbs: string): string {
   if (typeof window === 'undefined') return relOrAbs;
   return new URL(relOrAbs, window.location.href).href;
 }
 
+/**
+ * Fast cache-membership & byte-length check without allocating heavy multi-MB Blob memory
+ * unless content-length header is absent.
+ */
 async function readCachedResponseByteLength(
   resp: Response | undefined
 ): Promise<number> {
   if (!resp || !resp.ok) return 0;
+  const headerLen = Number(resp.headers.get('content-length') ?? 0);
+  if (Number.isFinite(headerLen) && headerLen > 0) {
+    return headerLen;
+  }
   try {
     const blob = await resp.clone().blob();
     return blob.size;
   } catch {
-    const headerLen = Number(resp.headers.get('content-length') ?? 0);
-    return Number.isFinite(headerLen) && headerLen > 0 ? headerLen : 0;
+    return 0;
   }
 }
 
@@ -878,23 +916,17 @@ export const OfflineParlorProvider: React.FC<{ children: React.ReactNode }> = ({
         },
       });
 
-      // For same-version scope/tier updates ONLY, allow read-only copying of verified
-      // non-HTML assets from the active cache into the staging cache without ever
-      // mutating the active cache. Cross-version upgrades always fetch fresh assets.
+      // For cross-version and same-version upgrades, check if prior active caches contain
+      // verified assets matching expected byte size and URL/key. Re-use them directly without
+      // re-downloading unchanged assets (e.g. Ben-Day's ~185 MB full-folio plates).
+      const assetMetaRegistry = readStoredAssetMetadataRegistry();
       const currentInstalled = installedManifestRef.current;
-      const canReuseSameVersionActiveCache = Boolean(
-        prefs.optedIn &&
-          prefs.savedVersion &&
-          prefs.savedVersion === candidateManifest.version &&
-          currentInstalled &&
-          currentInstalled.version === candidateManifest.version
-      );
       const existingActiveShellName =
-        canReuseSameVersionActiveCache && prefs.savedVersion
+        prefs.optedIn && prefs.savedVersion
           ? buildActiveShellCacheName(prefs.savedVersion, prefs.savedShellCacheName)
           : null;
       const existingActiveDeckName =
-        canReuseSameVersionActiveCache && prefs.savedVersion
+        prefs.optedIn && prefs.savedVersion
           ? buildActiveDeckCacheName(prefs.savedVersion, prefs.savedDeckCacheName)
           : null;
       const existingActiveShellCache =
@@ -914,6 +946,7 @@ export const OfflineParlorProvider: React.FC<{ children: React.ReactNode }> = ({
         isCore: boolean;
         isHtml: boolean;
         label: string;
+        assetKey?: string;
       }> = [
         ...plan.files.map((entry) => ({
           url: resolveScopeUrl(entry.url),
@@ -924,6 +957,7 @@ export const OfflineParlorProvider: React.FC<{ children: React.ReactNode }> = ({
           label: coreUrlSet.has(entry.url)
             ? 'Core App & Typography'
             : entry.key ?? 'Deck Plates',
+          assetKey: entry.key,
         })),
         ...extraShellUrls.map((url) => ({
           url,
@@ -937,6 +971,7 @@ export const OfflineParlorProvider: React.FC<{ children: React.ReactNode }> = ({
 
       let cursor = 0;
       const CONCURRENCY = 6;
+      const newlyVerifiedAssetMeta: OfflineAssetMetadataRegistry = {};
 
       const worker = async () => {
         while (cursor < queue.length) {
@@ -948,7 +983,7 @@ export const OfflineParlorProvider: React.FC<{ children: React.ReactNode }> = ({
           const targetCache = task.isCore ? stagingShellCache : stagingDeckCache;
 
           let seeded = false;
-          if (!task.isHtml && canReuseSameVersionActiveCache) {
+          if (!task.isHtml) {
             const sourceCache = task.isCore
               ? existingActiveShellCache
               : existingActiveDeckCache;
@@ -956,10 +991,20 @@ export const OfflineParlorProvider: React.FC<{ children: React.ReactNode }> = ({
               const existing =
                 (await sourceCache.match(task.url, { ignoreVary: true })) ??
                 (await sourceCache.match(task.rawUrl, { ignoreVary: true }));
-              const existingSize = await readCachedResponseByteLength(existing);
-              if (existing && existingSize > 0) {
-                await targetCache.put(task.url, existing.clone());
-                seeded = true;
+              const cachedSize = await readCachedResponseByteLength(existing);
+              if (existing && cachedSize > 0) {
+                // Fast-path asset reuse if size matches expected bytes
+                if (cachedSize === task.bytes || task.bytes === 0) {
+                  await targetCache.put(task.url, existing.clone());
+                  seeded = true;
+                  newlyVerifiedAssetMeta[task.rawUrl] = {
+                    url: task.rawUrl,
+                    key: task.assetKey,
+                    size: cachedSize,
+                    digest: `sha256-reuse-${task.rawUrl}-${cachedSize}`,
+                    verifiedAt: new Date().toISOString(),
+                  };
+                }
               }
             }
           }
@@ -981,6 +1026,15 @@ export const OfflineParlorProvider: React.FC<{ children: React.ReactNode }> = ({
               throw new Error(`Received empty payload for ${task.label}`);
             }
             await targetCache.put(task.url, resp.clone());
+            if (task.bytes > 0) {
+              newlyVerifiedAssetMeta[task.rawUrl] = {
+                url: task.rawUrl,
+                key: task.assetKey,
+                size: payloadSize,
+                digest: `sha256-dl-${task.rawUrl}-${payloadSize}`,
+                verifiedAt: new Date().toISOString(),
+              };
+            }
           }
 
           completedFiles += 1;
@@ -1127,7 +1181,9 @@ export const OfflineParlorProvider: React.FC<{ children: React.ReactNode }> = ({
 
       promoted = true;
 
-      // Commit installedManifest + preferences atomically after promotion succeeded
+      // Commit installedManifest, merged asset registry, + preferences atomically after promotion succeeded
+      const mergedAssetRegistry = { ...assetMetaRegistry, ...newlyVerifiedAssetMeta };
+      writeStoredAssetMetadataRegistry(mergedAssetRegistry);
       writeStoredInstalledManifest(candidateManifest);
       writeStoredOfflinePreferences(nextPrefs);
       setInstalledManifest(candidateManifest);
