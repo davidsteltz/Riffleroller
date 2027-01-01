@@ -225,6 +225,16 @@ import {
   EmeraldFiligreeOuterChrome,
   EmeraldFiligreeSheenOverlay,
 } from './EmeraldFiligreeFaceLayers';
+import {
+  MajoInnerPipChrome,
+  MajoOuterChrome,
+  MajoSheenOverlay,
+} from './MajoFaceLayers';
+import {
+  VictoriaInnerFrameChrome,
+  VictoriaOuterChrome,
+  VictoriaSheenOverlay,
+} from './VictoriaFaceLayers';
 
 export { ThousandIslandsSuitGlyph, TarijaSuitGlyph, LaTigraSuitGlyph, WonderlandSuitGlyph };
 
@@ -2942,12 +2952,20 @@ const JokerCardFace: React.FC<{ card: PlayingCard }> = ({ card }) => {
 
   return (
     <div
-      data-deck-framework={card.deckType === 'standard' ? '5-layer' : undefined}
+      data-deck-framework={
+        card.deckType === 'standard' ||
+        card.deckType === 'spanish' ||
+        card.deckType === 'euchre'
+          ? '5-layer'
+          : undefined
+      }
       className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-[7px] border border-[#9E7835]/62 bg-[#F6EFE0] px-2 py-1.5"
     >
       <PaperStockTint />
       <OrnateCornerFlourishes stroke={plate.flourishStroke} opacity={0.55} />
       {card.deckType === 'standard' && <EmeraldFiligreeOuterChrome variant="joker" />}
+      {card.deckType === 'spanish' && <MajoOuterChrome variant="joker" />}
+      {card.deckType === 'euchre' && <VictoriaOuterChrome variant="joker" />}
 
       {/* Top printed margin header (zero opaque pill stickers over art) */}
       <div className="relative z-10 flex items-center justify-between border-b border-[#B88D42]/38 px-0.5 pb-1 leading-none">
@@ -3012,6 +3030,8 @@ const JokerCardFace: React.FC<{ card: PlayingCard }> = ({ card }) => {
         )}
       </div>
       {card.deckType === 'standard' && <EmeraldFiligreeSheenOverlay />}
+      {card.deckType === 'spanish' && <MajoSheenOverlay />}
+      {card.deckType === 'euchre' && <VictoriaSheenOverlay />}
     </div>
   );
 };
@@ -3516,6 +3536,7 @@ const AceCenterpiece: React.FC<{ card: PlayingCard }> = ({ card }) => {
           />
         )}
         {card.deckType === 'standard' && <EmeraldFiligreeInnerFrameChrome variant="ace" />}
+        {card.deckType === 'euchre' && <VictoriaInnerFrameChrome variant="ace" />}
       </div>
     );
   }
@@ -4035,6 +4056,7 @@ const SpanishPipField: React.FC<{ suit: string; value: number }> = ({ suit, valu
       <div className="rr-pip-cluster absolute inset-0">
         <MinorCardWatermark variant="spanish" suit={suit} />
         <div className="pointer-events-none absolute inset-[2px] rounded-[2px] border border-[#B0873D]/20" />
+        <MajoInnerPipChrome />
         {layout.map(([x, y, inv], idx) => (
           <div
             key={idx}
@@ -4705,8 +4727,14 @@ export const CardFacePlate: React.FC<{
         ) : isSpanish ? (
           <div className="relative h-full w-full">
             {/* Inner card face with overflow-hidden so la pinta breaks on the outer border are NEVER clipped */}
-            <div className="rr-spanish-inner-shell relative flex h-full flex-col justify-between overflow-hidden rounded-[7px] border-[2px] border-[#3C2F23]/78 bg-[#F6EFE0] px-1.5 py-1.5 @[200px]:px-2 @[200px]:py-2">
+            <div
+              data-deck-framework="5-layer"
+              className="rr-spanish-inner-shell relative flex h-full flex-col justify-between overflow-hidden rounded-[7px] border-[2px] border-[#3C2F23]/78 bg-[#F6EFE0] px-1.5 py-1.5 @[200px]:px-2 @[200px]:py-2"
+            >
               <PaperStockTint />
+              <MajoOuterChrome
+                variant={card.numericValue >= 10 ? 'court' : card.numericValue === 1 ? 'ace' : 'pip'}
+              />
 
               {/* Clean Integrated Spanish Header (Numeral + Miniature Suit Seal, or Jumbo Gameplay Index) */}
               <div className="rr-compact-index-header relative z-10 flex items-center justify-between px-0.5 leading-none">
@@ -4814,6 +4842,7 @@ export const CardFacePlate: React.FC<{
                   </span>
                 </div>
               )}
+              <MajoSheenOverlay />
             </div>
 
             {/* Authentic Iberian 'la pinta' border breaks rendered ABOVE overflow-hidden (0 Oros, 1 Copas, 2 Espadas, 3 Bastos) */}
@@ -4842,7 +4871,7 @@ export const CardFacePlate: React.FC<{
         ) : (
           /* Standard 52, Adirondack Euchre 24, Thousand Islands 52, Tarija Baraja 48, La Tigra 52 & Bespoke Euchre 24 */
           <div
-            data-deck-framework={isStandard ? '5-layer' : undefined}
+            data-deck-framework={isStandard || isEuchre ? '5-layer' : undefined}
             className={`relative flex h-full w-full flex-col justify-between overflow-hidden rounded-[7px] border ${
               isWonderland
                 ? 'bg-[#F5EED8] ring-1 ring-inset ring-[#B68B37]/42'
@@ -5165,6 +5194,7 @@ export const CardFacePlate: React.FC<{
                       />
                     )}
                     {isStandard && <EmeraldFiligreeInnerFrameChrome variant="pip" />}
+                    {isEuchre && <VictoriaInnerFrameChrome variant="pip" />}
                     {pipCoords.map(([x, y, inv], idx) => (
                       <div
                         key={idx}
@@ -5399,6 +5429,14 @@ export const CardFacePlate: React.FC<{
                   variant={card.numericValue === 1 ? 'ace' : card.numericValue >= 11 ? 'court' : 'pip'}
                 />
                 <EmeraldFiligreeSheenOverlay />
+              </>
+            )}
+            {isEuchre && (
+              <>
+                <VictoriaOuterChrome
+                  variant={card.numericValue === 1 ? 'ace' : card.numericValue >= 11 ? 'court' : 'pip'}
+                />
+                <VictoriaSheenOverlay />
               </>
             )}
           </div>
