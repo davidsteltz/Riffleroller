@@ -96,6 +96,7 @@ const TABLE_DOORWAYS: TableDoorway[] = [
       { id: 'tarot', label: `${getDeckDefinition('tarot').label} Tarot` },
       { id: 'thoth', label: `${getDeckDefinition('thoth').label} Tarot` },
       { id: 'venetia', label: `${getDeckDefinition('venetia').label} Tarot` },
+      { id: 'ben-day', label: `${getDeckDefinition('ben-day').label} Tarot` },
       { id: 'golf', label: '9-Card Golf' },
       { id: 'euchre', label: 'Euchre' },
       { id: 'truco', label: 'Truco' },

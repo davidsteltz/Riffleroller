@@ -158,6 +158,7 @@ function AppShell() {
     deckType: DeckType;
     nonce: number;
   } | null>(null);
+  const deckSwitchNonceRef = useRef(0);
   const [cardBack, setCardBack] = useState<CardBackId>('standard');
   const [matchDeckCardBack, setMatchDeckCardBack] = useState(true);
   const [tableTheme, setTableTheme] = useState<TableThemeId>('emerald');
@@ -483,7 +484,8 @@ function AppShell() {
     (nextDeck: DeckType, targetMode?: ActiveTableMode) => {
       const resolved = resolvePublicDeckType(nextDeck);
       setDeckType(resolved);
-      setDeckSwitchRequest({ deckType: resolved, nonce: Date.now() });
+      deckSwitchNonceRef.current += 1;
+      setDeckSwitchRequest({ deckType: resolved, nonce: deckSwitchNonceRef.current });
       if (targetMode) {
         setTableMode(targetMode);
       }
@@ -521,7 +523,8 @@ function AppShell() {
         } else if (
           subMode === 'tarot' ||
           subMode === 'thoth' ||
-          subMode === 'venetia'
+          subMode === 'venetia' ||
+          subMode === 'ben-day'
         ) {
           switchDeckAndTable(subMode, 'cards');
           return;
@@ -633,7 +636,8 @@ function AppShell() {
       const resolved = resolvePublicDeckType(nextDeck);
       setDeckType(resolved);
       if (tableMode === 'cards') {
-        setDeckSwitchRequest({ deckType: resolved, nonce: Date.now() });
+        deckSwitchNonceRef.current += 1;
+        setDeckSwitchRequest({ deckType: resolved, nonce: deckSwitchNonceRef.current });
       }
       if (options?.resetDeal) {
         setResetDealSignal((s) => s + 1);

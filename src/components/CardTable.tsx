@@ -1,4 +1,4 @@
-import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { BookOpen, ChevronDown, ChevronLeft, ChevronRight, Eye, Layers, RotateCcw, Scissors, ScrollText, Shuffle, Sparkles } from 'lucide-react';
 import {
   countJokers,
@@ -204,28 +204,29 @@ export const CardTable: React.FC<CardTableProps> = ({
     initialTableMode ?? 'shuffle'
   );
 
-  const [deckType, setDeckType] = useState<DeckType>(
-    () => initialDeckType ?? initialCardSession?.deckType ?? 'standard'
-  );
+  const effectiveInitialDeckType: DeckType =
+    initialDeckType ?? initialCardSession?.deckType ?? 'standard';
+  const matchingInitialSession =
+    initialCardSession && initialCardSession.deckType === effectiveInitialDeckType
+      ? initialCardSession
+      : null;
+
+  const [deckType, setDeckType] = useState<DeckType>(effectiveInitialDeckType);
   const [canonicalDeck, setCanonicalDeck] = useState<PlayingCard[]>(() =>
-    initialDeckType
-      ? createDeck(initialDeckType)
-      : initialCardSession
-        ? initialCardSession.canonicalDeck
-        : createDeck('standard')
+    matchingInitialSession
+      ? matchingInitialSession.canonicalDeck
+      : createDeck(effectiveInitialDeckType)
   );
   const [deck, setDeck] = useState<PlayingCard[]>(() =>
-    initialDeckType
-      ? createDeck(initialDeckType)
-      : initialCardSession
-        ? initialCardSession.deck
-        : createDeck('standard')
+    matchingInitialSession
+      ? matchingInitialSession.deck
+      : createDeck(effectiveInitialDeckType)
   );
   const [drawn, setDrawn] = useState<DrawnCardItem[]>(() =>
-    initialCardSession ? initialCardSession.drawn : []
+    matchingInitialSession ? matchingInitialSession.drawn : []
   );
   const [selectedCardId, setSelectedCardId] = useState<string | null>(() =>
-    initialCardSession?.drawn[0]?.card.id ?? null
+    matchingInitialSession?.drawn[0]?.card.id ?? null
   );
   const [hoveredCardId, setHoveredCardId] = useState<string | null>(null);
   const [lastMarkedCardId, setLastMarkedCardId] = useState<string | null>(null);
@@ -521,9 +522,9 @@ export const CardTable: React.FC<CardTableProps> = ({
     );
   }, [deckType]);
 
-  // Sync restored deck type upward once on mount so paired table themes match immediately
+  // Sync restored deck type upward once on mount only when caller did not provide initialDeckType
   useEffect(() => {
-    if (initialCardSession?.deckType) {
+    if (initialDeckType === undefined && initialCardSession?.deckType) {
       onDeckTypeChange?.(initialCardSession.deckType);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1435,7 +1436,7 @@ export const CardTable: React.FC<CardTableProps> = ({
   }, [examineSignal, initialDeckType, handleSelectDeck]);
 
   const lastDeckSwitchNonceRef = useRef<number>(0);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!deckSwitchRequest || deckSwitchRequest.nonce === lastDeckSwitchNonceRef.current) return;
     lastDeckSwitchNonceRef.current = deckSwitchRequest.nonce;
     if (deckSwitchRequest.deckType !== deckTypeRef.current) {

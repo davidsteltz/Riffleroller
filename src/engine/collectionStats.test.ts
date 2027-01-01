@@ -1,6 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { computeCollectionStats, EXHIBITION_JOKERS_PER_DECK } from './collectionStats';
+import {
+  computeCollectionStats,
+  DECKS_WITHOUT_EXHIBITION_JOKERS,
+  EXHIBITION_JOKERS_PER_DECK,
+} from './collectionStats';
 import { PUBLIC_DECK_DEFINITIONS, IN_DEVELOPMENT_DECK_IDS, isTarotDeck } from './decks';
 import { PUBLIC_CARD_BACK_LIST, STANDARD_CARD_BACK_LIST, PREVIEW_CARD_BACK_LIST } from './cardBacks';
 import { getCompatibleDeckGroups, getGroupedCardBacks } from './deckSwitchModel';
@@ -39,7 +43,10 @@ test('face and plate counts reconcile cleanly without drift', () => {
 
   assert.equal(stats.playingDeckCardFaces, expectedPlaying);
   assert.equal(stats.tarotDeckCardFaces, expectedTarot);
-  assert.equal(stats.jokers, stats.playableDecks * EXHIBITION_JOKERS_PER_DECK);
+  const expectedJokerDecks = PUBLIC_DECK_DEFINITIONS.filter(
+    (d) => !DECKS_WITHOUT_EXHIBITION_JOKERS.has(d.id)
+  ).length;
+  assert.equal(stats.jokers, expectedJokerDecks * EXHIBITION_JOKERS_PER_DECK);
   assert.equal(
     stats.uniqueFaces,
     stats.playingDeckCardFaces + stats.tarotDeckCardFaces + stats.jokers

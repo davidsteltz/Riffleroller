@@ -15,6 +15,7 @@ import {
   createDeck,
   isBarajaDeck,
   isTarotDeck,
+  type DeckType,
   type PlayingCard,
 } from './decks';
 import {
@@ -23,6 +24,16 @@ import {
 } from './deckSwitchModel';
 
 export const EXHIBITION_JOKERS_PER_DECK = 2;
+
+/**
+ * Playable editions excluded from Wing I exhibition Joker counts:
+ * - 'ben-day': pure 78-card edition with no Jokers (verified in relationships.test.ts)
+ * - 'mizan': lore/interruptions exist, but no Joker raster plate assets exist on disk yet
+ */
+export const DECKS_WITHOUT_EXHIBITION_JOKERS: ReadonlySet<DeckType> = new Set<DeckType>([
+  'mizan',
+  'ben-day',
+]);
 
 export interface CollectionStats {
   /** Selectable, fully playable editions available at the Card Table */
@@ -138,7 +149,10 @@ export function computeCollectionStats(): CollectionStats {
   const bespokeAces = playingAces + tarotAces;
   const uniqueCourts = playingCourts + tarotCourts;
   const majorArcana = tarotMajors;
-  const jokers = playableDecks * EXHIBITION_JOKERS_PER_DECK;
+  const jokerBearingDecks = playableOptions.filter(
+    (o) => !DECKS_WITHOUT_EXHIBITION_JOKERS.has(o.deck.id)
+  ).length;
+  const jokers = jokerBearingDecks * EXHIBITION_JOKERS_PER_DECK;
 
   const uniqueFaces = playingDeckCardFaces + tarotDeckCardFaces + jokers;
   const bespokeFrontPlates = bespokeAces + uniqueCourts + majorArcana + jokers;
