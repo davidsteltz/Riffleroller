@@ -342,7 +342,7 @@ export function subscribeLiveTrucoRoom(
     doc(db, 'trucoRooms', roomCode),
     (snap) => {
       if (closed) return;
-      if (!snap.exists() && snap.metadata.fromCache) return;
+      if (!snap.exists() && (snap as any).metadata.fromCache) return;
       const room = snap.exists() ? (snap.data() as LiveTrucoRoomDoc) : null;
       syncSeatListeners(room);
       callbacks.onRoom(room);

@@ -403,7 +403,7 @@ export function subscribeLiveEuchreRoom(
     (snap) => {
       if (closed) return;
       // Do not kick players out on a transient empty cache snapshot before server responds
-      if (!snap.exists() && snap.metadata.fromCache) return;
+      if (!snap.exists() && (snap as any).metadata.fromCache) return;
       const room = snap.exists() ? (snap.data() as LiveEuchreRoomDoc) : null;
       syncSeatListeners(room);
       callbacks.onRoom(room);

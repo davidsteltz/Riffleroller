@@ -334,7 +334,7 @@ export function subscribeLiveDominoRoom(
     (snap) => {
       if (disposed) return;
       // Ignore transient empty cache snapshot before the server confirms deletion
-      if (!snap.exists() && snap.metadata.fromCache) return;
+      if (!snap.exists() && (snap as any).metadata.fromCache) return;
       if (!snap.exists()) {
         lastRoom = null;
         cleanupSeats();

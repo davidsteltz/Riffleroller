@@ -44,7 +44,8 @@ export type CardBackId =
   | 'ziggurat'
   | 'sweetgrass'
   | 'harvey'
-  | 'hesse';
+  | 'hesse'
+  | 'north-country';
 
 export type CardBackTier = 'House Edition' | 'Signature Edition' | 'Alternate Plate';
 
@@ -470,6 +471,16 @@ export const CARD_BACKS: Record<CardBackId, CardBackConfig> = {
     subtitle: 'Strict 180° blind-deboss compass geometry, champagne-brass hairlines & diamond corner crosses on warm bone cotton rag',
     swatchHex: '#F4F0E6',
   },
+  'north-country': {
+    id: 'north-country',
+    label: 'North Country',
+    shortName: 'North Country',
+    deckOrigin: 'adirondack',
+    originLabel: buildOriginLabel('adirondack', 'Signature Edition'),
+    tier: 'Signature Edition',
+    subtitle: 'Midnight Winter Cartography: Black River Valley, Tug Hill bluffs, Adirondack foothills, S-curve river spine, sugar maple & pinecone medallion, 16-point brass compass rose',
+    swatchHex: '#0C1422',
+  },
 };
 
 export const CARD_BACK_LIST: CardBackConfig[] = [
@@ -503,6 +514,7 @@ export const CARD_BACK_LIST: CardBackConfig[] = [
   CARD_BACKS.damask,
   CARD_BACKS.adirondack,
   CARD_BACKS.providence,
+  CARD_BACKS['north-country'],
 
   // Tarot 78: House Edition, Alternate Plates, Signature Editions
   CARD_BACKS.tarot,

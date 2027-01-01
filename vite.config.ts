@@ -1,4 +1,3 @@
-import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import crypto from 'crypto';
 import fs from 'fs';
@@ -451,7 +450,6 @@ export default defineConfig(() => {
     base: './',
     plugins: [
       react(),
-      tailwindcss(),
       // Emit ONLY the lightweight ~420px WebP Gallery thumbnails that correspond
       // to Vite-emitted raster plates into dist/assets/thumbs/<stem>.webp.
       // Full-resolution masters are already emitted once by Vite into dist/assets/

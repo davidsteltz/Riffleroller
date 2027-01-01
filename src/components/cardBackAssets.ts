@@ -66,6 +66,7 @@ export const MIZAN_CARD_BACK = '/assets/aistudio/Card_Back_Depth_Final_9cab7306.
 export const SWEETGRASS_CARD_BACK = '/assets/aistudio/Card_Back_BASE_LOCKED_c3778d17.png';
 export const HARVEY_CARD_BACK = '/assets/aistudio/Quilt_Silk_Card_Back_T78_Final_87a0d255.png';
 export const HESSE_CARD_BACK = hesseCardBack;
+export const NORTH_COUNTRY_CARD_BACK = '/assets/aistudio/Card_Back_Final_04b3057b.png';
 export const SPANISH_CARD_BACK = spanishCardBack;
 export const PASTORAL_CARD_BACK = pastoralCardBack;
 export const ASTRAL_CARD_BACK = astralCardBack;
@@ -454,6 +455,15 @@ export const CARD_BACK_ART_META: Record<CardBackId, CardBackArtMeta> = {
     medallionSurface: 'paper',
     medallionSizeClass: 'h-[7.8%]',
   },
+  'north-country': {
+    src: NORTH_COUNTRY_CARD_BACK,
+    bgClass: 'bg-[#0C1422]',
+    scaleClass: 'scale-100',
+    thumbScaleClass: 'scale-100',
+    fallbackClass: 'from-[#142238] to-[#0C1422]',
+    medallionBacking: '#0C1422',
+    medallionSizeClass: 'h-[7.8%]',
+  },
 };
 
 const CARD_BACK_THUMB_SRC: Partial<Record<CardBackId, string>> = {
@@ -486,6 +496,7 @@ const CARD_BACK_THUMB_SRC: Partial<Record<CardBackId, string>> = {
   sweetgrass: SWEETGRASS_CARD_BACK,
   harvey: HARVEY_CARD_BACK,
   hesse: thumbHesse,
+  'north-country': NORTH_COUNTRY_CARD_BACK,
 };
 
 export function getCardBackAssetSrc(backId: CardBackId): string {

@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 import { getApp, getApps, initializeApp } from 'firebase/app';
 import { GoogleAuthProvider, getAuth } from 'firebase/auth';
 import {
