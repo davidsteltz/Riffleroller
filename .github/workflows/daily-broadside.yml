@@ -1,4 +1,4 @@
-name: Publish Daily Broadside to Telegram
+name: Publish Daily Broadside
 
 on:
   schedule:
@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       dry_run:
-        description: "Print formatted HTML without posting to Telegram"
+        description: "Print formatted Telegram HTML and Discord embed JSON without posting"
         type: boolean
         required: false
         default: false
@@ -21,7 +21,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: "daily-broadside-telegram"
+  group: "daily-broadside"
   cancel-in-progress: false
 
 jobs:
@@ -31,6 +31,7 @@ jobs:
       TZ: America/New_York
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
       TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
       TELEGRAM_BANNER_URL: ${{ vars.TELEGRAM_BANNER_URL }}
       TELEGRAM_BANNER_AS_PHOTO: ${{ vars.TELEGRAM_BANNER_AS_PHOTO }}
     steps:

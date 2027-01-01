@@ -9,6 +9,12 @@ import {
   redactTelegramToken,
   type TelegramApiRequest,
 } from '../src/engine/telegramBroadside';
+import {
+  buildBroadsideDiscordPayload,
+  deliverBroadsideIndependently,
+  redactBroadsideSecrets,
+  type DiscordWebhookPayload,
+} from '../src/engine/discordBroadside';
 
 interface CliOptions {
   dryRun: boolean;
@@ -59,17 +65,18 @@ function printUsage(): void {
       'Usage: npx tsx scripts/post-daily-broadside.ts [options]',
       '',
       'Options:',
-      '  --dry-run           Print the exact Telegram HTML payload to stdout without posting',
+      '  --dry-run           Print both Telegram HTML and Discord JSON payloads without posting',
       '  --date=YYYY-MM-DD   Override the America/New_York calendar date',
-      '  --no-header         Omit the optional top bold title/serial header',
-      '  --banner-as-photo   When TELEGRAM_BANNER_URL is set, post via sendPhoto instead of link preview',
+      '  --no-header         Omit the optional top bold title/serial header in Telegram HTML',
+      '  --banner-as-photo   When TELEGRAM_BANNER_URL is set, post Telegram via sendPhoto',
       '  -h, --help          Show this help message',
       '',
-      'Environment variables:',
-      '  TELEGRAM_BOT_TOKEN        Required for live posting (GitHub Actions Secret)',
-      '  TELEGRAM_CHAT_ID          Required for live posting (GitHub Actions Secret)',
+      'Environment variables (GitHub Actions Secrets / Variables):',
+      '  TELEGRAM_BOT_TOKEN        Telegram bot token (optional if Discord is configured)',
+      '  TELEGRAM_CHAT_ID          Telegram target chat ID (paired with TELEGRAM_BOT_TOKEN)',
+      '  DISCORD_WEBHOOK_URL       Discord channel webhook URL (skipped silently if unset)',
       `  BROADSIDE_URL             Optional override (default: ${DEFAULT_BROADSIDE_URL})`,
-      '  TELEGRAM_BANNER_URL       Optional decorative banner image URL fallback',
+      '  TELEGRAM_BANNER_URL       Optional public banner image URL (used by Telegram & Discord)',
       '  TELEGRAM_BANNER_AS_PHOTO  Optional "true" to post TELEGRAM_BANNER_URL via sendPhoto',
     ].join('\n')
   );
@@ -123,6 +130,37 @@ async function sendTelegramRequest(
   return parsed;
 }
 
+async function sendDiscordWebhook(
+  webhookUrl: string,
+  payload: DiscordWebhookPayload
+): Promise<number> {
+  let response: Response;
+  try {
+    response = await fetch(webhookUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(payload),
+    });
+  } catch (err) {
+    const rawMsg = err instanceof Error ? err.message : String(err);
+    throw new Error(
+      `Network error calling Discord webhook: ${redactBroadsideSecrets(rawMsg, { discordWebhookUrl: webhookUrl })}`
+    );
+  }
+
+  if (!response.ok) {
+    const rawBody = await response.text();
+    const detail = rawBody.slice(0, 400) || response.statusText;
+    throw new Error(
+      `Discord webhook failed with HTTP ${response.status}: ${redactBroadsideSecrets(detail, { discordWebhookUrl: webhookUrl })}`
+    );
+  }
+
+  return response.status;
+}
+
 async function main(): Promise<void> {
   const cli = parseCliArgs(process.argv.slice(2));
   if (cli.help) {
@@ -138,6 +176,10 @@ async function main(): Promise<void> {
     broadsideUrl,
     includeHeader: cli.includeHeader,
   });
+  const discordPayload = buildBroadsideDiscordPayload(vignette, {
+    broadsideUrl,
+    bannerUrl,
+  });
 
   const visibleLength = measureTelegramVisibleLength(html);
   if (visibleLength > TELEGRAM_MESSAGE_MAX_CHARS) {
@@ -147,42 +189,76 @@ async function main(): Promise<void> {
   }
 
   if (cli.dryRun) {
-    process.stdout.write(`${html}\n`);
+    process.stdout.write(
+      [
+        '=== TELEGRAM HTML ===',
+        html,
+        '',
+        '=== DISCORD WEBHOOK JSON ===',
+        JSON.stringify(discordPayload, null, 2),
+        '',
+      ].join('\n')
+    );
     return;
   }
 
-  const botToken = process.env.TELEGRAM_BOT_TOKEN?.trim();
-  const chatId = process.env.TELEGRAM_CHAT_ID?.trim();
-
-  if (!botToken) {
-    throw new Error('Missing required environment variable TELEGRAM_BOT_TOKEN.');
-  }
-  if (!chatId) {
-    throw new Error('Missing required environment variable TELEGRAM_CHAT_ID.');
-  }
-
   const photoHeaderCaption = `<b>${escapeTelegramHtml(vignette.title.toUpperCase())} — ${escapeTelegramHtml(vignette.serial)}</b>`;
-  const requests = buildTelegramPublishPlan(html, {
-    chatId,
-    broadsideUrl,
-    bannerUrl,
-    bannerAsPhoto: cli.bannerAsPhoto,
-    photoHeaderCaption,
+
+  const result = await deliverBroadsideIndependently({
+    telegramBotToken: process.env.TELEGRAM_BOT_TOKEN,
+    telegramChatId: process.env.TELEGRAM_CHAT_ID,
+    discordWebhookUrl: process.env.DISCORD_WEBHOOK_URL,
+    sendTelegram: async (botToken, chatId) => {
+      const requests = buildTelegramPublishPlan(html, {
+        chatId,
+        broadsideUrl,
+        bannerUrl,
+        bannerAsPhoto: cli.bannerAsPhoto,
+        photoHeaderCaption,
+      });
+
+      const details: string[] = [];
+      for (const request of requests) {
+        const res = await sendTelegramRequest(botToken, request);
+        const messageId = res.result?.message_id;
+        details.push(
+          `${request.method}${messageId !== undefined ? ` (message_id=${messageId})` : ''}`
+        );
+      }
+      return details.join(', ');
+    },
+    sendDiscord: async (webhookUrl) => {
+      const status = await sendDiscordWebhook(webhookUrl, discordPayload);
+      return `HTTP ${status}`;
+    },
   });
 
-  for (const request of requests) {
-    const res = await sendTelegramRequest(botToken, request);
-    const messageId = res.result?.message_id;
-    console.log(
-      `Published Today's Broadside (${dateKey}, ${vignette.serial}) via ${request.method}${
-        messageId !== undefined ? ` (message_id=${messageId})` : ''
-      }.`
-    );
+  for (const outcome of result.outcomes) {
+    if (outcome.status === 'sent') {
+      const target = outcome.destination === 'telegram' ? 'Telegram' : 'Discord';
+      console.log(
+        `Published Today's Broadside (${dateKey}, ${vignette.serial}) to ${target}${
+          outcome.detail ? ` via ${outcome.detail}` : ''
+        }.`
+      );
+    } else if (outcome.status === 'failed') {
+      const target = outcome.destination === 'telegram' ? 'Telegram' : 'Discord';
+      console.error(`[${target}] Error: ${outcome.error ?? 'Unknown error'}`);
+    }
+  }
+
+  if (!result.ok) {
+    process.exit(1);
   }
 }
 
 main().catch((err) => {
   const message = err instanceof Error ? err.message : String(err);
-  console.error(`Error: ${redactTelegramToken(message, process.env.TELEGRAM_BOT_TOKEN)}`);
+  console.error(
+    `Error: ${redactBroadsideSecrets(message, {
+      telegramBotToken: process.env.TELEGRAM_BOT_TOKEN,
+      discordWebhookUrl: process.env.DISCORD_WEBHOOK_URL,
+    })}`
+  );
   process.exit(1);
 });
