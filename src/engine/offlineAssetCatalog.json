@@ -27,7 +27,7 @@
       },
       {
         "sourceFile": "standard_filigree_back.svg",
-        "bytes": 469888
+        "bytes": 472900
       }
     ],
     "tableLod": [
@@ -1559,12 +1559,12 @@
       {
         "sourceFile": "ferriss_v2_major_00_fool.webp",
         "lodFile": "ferriss_v2_major_00_fool.webp",
-        "bytes": 24688
+        "bytes": 27486
       },
       {
         "sourceFile": "ferriss_v2_major_01_magus.webp",
         "lodFile": "ferriss_v2_major_01_magus.webp",
-        "bytes": 34528
+        "bytes": 39674
       },
       {
         "sourceFile": "ferriss_v2_major_02_priestess.webp",
@@ -1639,7 +1639,7 @@
       {
         "sourceFile": "ferriss_v2_major_16_tower.webp",
         "lodFile": "ferriss_v2_major_16_tower.webp",
-        "bytes": 38262
+        "bytes": 31820
       },
       {
         "sourceFile": "ferriss_v2_major_17_star.webp",
@@ -1664,7 +1664,7 @@
       {
         "sourceFile": "ferriss_v2_major_21_universe.webp",
         "lodFile": "ferriss_v2_major_21_universe.webp",
-        "bytes": 55038
+        "bytes": 57154
       },
       {
         "sourceFile": "thoth_card_back_engraved.webp",
@@ -1777,11 +1777,11 @@
       },
       {
         "sourceFile": "ferriss_v2_major_00_fool.webp",
-        "bytes": 436368
+        "bytes": 357380
       },
       {
         "sourceFile": "ferriss_v2_major_01_magus.webp",
-        "bytes": 585712
+        "bytes": 496780
       },
       {
         "sourceFile": "ferriss_v2_major_02_priestess.webp",
@@ -1841,7 +1841,7 @@
       },
       {
         "sourceFile": "ferriss_v2_major_16_tower.webp",
-        "bytes": 685524
+        "bytes": 459216
       },
       {
         "sourceFile": "ferriss_v2_major_17_star.webp",
@@ -1861,7 +1861,7 @@
       },
       {
         "sourceFile": "ferriss_v2_major_21_universe.webp",
-        "bytes": 753002
+        "bytes": 625438
       },
       {
         "sourceFile": "thoth_card_back_engraved.webp",
