@@ -271,6 +271,7 @@ export const BACK_IDS_WITH_INTEGRATED_CENTER_SEAL = new Set<string>([
   'sweetgrass',
   'harvey',
   'hesse',
+  'north-country',
 ]);
 
 export function isTarot78BackLayout(
@@ -454,6 +455,7 @@ export const CARD_BACK_EDGE_GROUNDS: Record<string, string> = {
   sweetgrass: '#F5DDBC',
   harvey: '#E2CCAE',
   hesse: '#F4F0E6',
+  'north-country': '#0C1422',
   'quiet-hours': '#F6EEDB',
   audubon: '#FAE4C1',
   amenhotep: '#DAC5A7',
@@ -474,7 +476,7 @@ export const CARD_BACK_EDGE_GROUNDS: Record<string, string> = {
 };
 
 /** Dark lacquer / indigo / carved-timber card backs that should skip warm ivory PaperStockTint. */
-export const DARK_BLEED_CARD_BACK_IDS = new Set<string>(['edo', 'encore', 'urnes']);
+export const DARK_BLEED_CARD_BACK_IDS = new Set<string>(['edo', 'encore', 'urnes', 'north-country']);
 
 /** Card back raster plates carrying small rounded-card corner triangles outside their artwork frame. */
 export const CORNER_CLIP_CARD_BACK_IDS = new Set<string>([

@@ -253,7 +253,7 @@ export interface DeckDefinition {
   editionTier: DeckEditionTier;
   cardCount: number;
   subtitle: string;
-  backStyle: 'filigree' | 'adirondack' | 'thousand-islands' | 'tarija' | 'la-tigra' | 'mizan' | 'edo' | 'venetia' | 'providence' | 'cimarron' | 'masorah' | 'observatory-52' | 'grimm' | 'wonderland' | 'encore' | 'wilder' | 'ben-day' | 'quiet-hours' | 'audubon' | 'amenhotep' | 'urnes' | 'sweetgrass' | 'harvey' | 'hesse' | 'tarot' | 'thoth' | 'spanish' | 'euchre';
+  backStyle: 'filigree' | 'adirondack' | 'thousand-islands' | 'tarija' | 'la-tigra' | 'mizan' | 'edo' | 'venetia' | 'providence' | 'cimarron' | 'masorah' | 'observatory-52' | 'grimm' | 'wonderland' | 'encore' | 'wilder' | 'ben-day' | 'quiet-hours' | 'audubon' | 'amenhotep' | 'urnes' | 'sweetgrass' | 'harvey' | 'hesse' | 'north-country' | 'tarot' | 'thoth' | 'spanish' | 'euchre';
   supportsReversal: boolean;
   /** Recommended Table Surface ID for this deck; falls back to global parlor default when omitted. */
   defaultSurfaceId?: TableThemeId;

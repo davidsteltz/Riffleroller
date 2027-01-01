@@ -46,12 +46,14 @@ test('getCompatibleDecksForTable filters strictly by game format and marks playa
   const euchre = getCompatibleDecksForTable('euchre');
   assert.deepEqual(
     euchre.map((o) => o.deck.id),
-    ['euchre', 'adirondack', 'providence']
+    ['euchre', 'adirondack', 'providence', 'north-country']
   );
   assert.equal(euchre[0].playable, true);
   assert.equal(euchre[1].playable, true);
   assert.equal(euchre[2].playable, true);
   assert.equal(euchre[2].inDevelopment, false);
+  assert.equal(euchre[3].playable, false);
+  assert.equal(euchre[3].inDevelopment, true);
 
   const truco = getCompatibleDecksForTable('truco');
   assert.deepEqual(

@@ -432,6 +432,7 @@ test('tableThemes exposes 8 dark-to-light textured surfaces, light-surface flags
     sweetgrass: 'emerald',
     harvey: 'emerald',
     hesse: 'emerald',
+    'north-country': 'midnight',
     spanish: 'leather',
     tarot: 'midnight',
     thoth: 'smoked',
@@ -1591,6 +1592,12 @@ test('North Country joins the dev shelf cleanly as a Stage I Euchre 24 edition w
   assert.ok(DECK_LORE_META['north-country']);
   assert.equal(DECK_LORE_META['north-country'].cycleTitle, 'North Country · Midnight Winter Cartography');
   assert.ok(getBackLore('north-country').length > 0);
+
+  const { getCardBackPlateSpec, shouldSuppressBackMonogram } = await import('./cardFormat');
+  const plateSpec = getCardBackPlateSpec('north-country', 'north-country');
+  assert.equal(plateSpec.groundColor, '#0C1422');
+  assert.equal(plateSpec.isDarkStock, true);
+  assert.equal(shouldSuppressBackMonogram('north-country', 'north-country'), true);
 });
 
 

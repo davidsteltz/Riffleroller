@@ -472,6 +472,7 @@ export const CardBackArt: React.FC<CardBackProps> = ({
   const isSweetgrassBack = effectiveBackId === 'sweetgrass';
   const isHarveyBack = effectiveBackId === 'harvey';
   const isHesseBack = effectiveBackId === 'hesse';
+  const isNorthCountryBack = effectiveBackId === 'north-country';
   const isTarot78Back = isTarot78BackLayout(effectiveBackId, deckType);
   const showCenterMonogram =
     !offlineBlocked && !imgError && !shouldSuppressBackMonogram(effectiveBackId, deckType);
@@ -617,7 +618,9 @@ export const CardBackArt: React.FC<CardBackProps> = ({
                                           ? 'border-[#F6F0DF]/92'
                                           : isHesseBack
                                             ? 'border-[#DCD5C7]/94'
-                                            : 'border-[#EDE4CF]/88'
+                                            : isNorthCountryBack
+                                              ? 'border-[#1C2C46]/95'
+                                              : 'border-[#EDE4CF]/88'
       } shadow-[0_1.5px_0_rgba(18,13,8,0.52),0_8px_22px_rgba(0,0,0,0.48)] ${className}`}
     >
       {offlineBlocked ? (
@@ -733,7 +736,9 @@ export const CardBackArt: React.FC<CardBackProps> = ({
             ? 'bg-[linear-gradient(135deg,rgba(232,199,127,0.055)_0%,transparent_44%,rgba(0,0,0,0.22)_100%)]'
             : isEncoreBack
               ? 'bg-[linear-gradient(135deg,rgba(248,226,176,0.045)_0%,transparent_42%,rgba(6,4,14,0.18)_100%)]'
-              : 'bg-[linear-gradient(135deg,rgba(255,250,235,0.10)_0%,transparent_44%,rgba(22,16,10,0.12)_100%)]'
+              : isNorthCountryBack
+                ? 'bg-[linear-gradient(135deg,rgba(184,205,224,0.06)_0%,transparent_44%,rgba(6,12,24,0.22)_100%)]'
+                : 'bg-[linear-gradient(135deg,rgba(255,250,235,0.10)_0%,transparent_44%,rgba(22,16,10,0.12)_100%)]'
         }`}
       />
       <div
@@ -744,7 +749,9 @@ export const CardBackArt: React.FC<CardBackProps> = ({
               ? 'ring-[#E2C282]/16'
               : isUrnesBack
                 ? 'ring-[#B7B0A4]/16'
-                : 'ring-[#FFFFFF]/28'
+                : isNorthCountryBack
+                  ? 'ring-[#B8CDE0]/18'
+                  : 'ring-[#FFFFFF]/28'
         }`}
       />
     </div>
@@ -2606,6 +2613,27 @@ const DECK_JOKER_PLATES: Record<DeckType, Record<'grand' | 'harlequin', JokerPla
       imgClass:
         'h-full w-full object-cover scale-[1.07] [clip-path:inset(1.8%_2%_1.8%_2%_round_3px)] select-none pointer-events-none',
       deckSubtitle: 'THE RAG RULE · STAGE I',
+    },
+  },
+  'north-country': {
+    grand: {
+      src: jokerGrandArt,
+      ink: '#0C1422',
+      borderColor: 'rgba(184,205,224,0.58)',
+      flourishStroke: '#C89B54',
+      bgColor: '#F4F8FC',
+      imgClass: 'h-full w-full object-contain scale-[1.02] mix-blend-multiply select-none pointer-events-none',
+      deckSubtitle: 'THE SURVEYOR · STAGE I',
+    },
+    harlequin: {
+      src: jokerHarlequinArt,
+      ink: '#0C1422',
+      borderColor: 'rgba(168,50,38,0.58)',
+      flourishStroke: '#C89B54',
+      bgColor: '#0C1422',
+      imgClass:
+        'h-full w-full object-cover scale-[1.07] [clip-path:inset(1.8%_2%_1.8%_2%_round_3px)] select-none pointer-events-none',
+      deckSubtitle: 'THE BLACK-ICE LANTERN · STAGE I',
     },
   },
   euchre: {

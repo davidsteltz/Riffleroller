@@ -536,6 +536,13 @@ const ALL_BACK_SPECIMENS: Array<{
     subtitle: formatBackSpecimenSubtitle('hesse', 'Tarot 78 (T78)'),
     note: 'Locked Stage I proof (1024×1536 px, 180° symmetrical, square full-bleed) in warm bone cotton rag, blind-deboss relief, charcoal ink, and champagne brass.',
   },
+  {
+    deckType: 'north-country',
+    backId: 'north-country',
+    title: 'North Country',
+    subtitle: formatBackSpecimenSubtitle('north-country', 'Euchre 24 (E24)'),
+    note: 'Locked Stage I proof (1024×1536 px, 180° symmetrical) in midnight navy-indigo copperplate topographic engraving: sweeping S-curve Black River spine dividing snow-blanketed Tug Hill plateau bluffs from balsam-forested Adirondack foothills, frozen black-ice basins, oxide-red dairy barns and stone-wall pastures, sugar maple and pinecone corner medallions, and a 16-point burnished brass compass rose over an etched silver frost rosette.',
+  },
 ];
 
 const BACK_SPECIMENS = ALL_BACK_SPECIMENS.filter(
@@ -554,6 +561,8 @@ const IN_DEVELOPMENT_TEASER_BACK_ORDER: ReadonlyArray<CardBackId> = [
   'urnes',
   // Baraja 48: Signature Editions
   'la-tigra',
+  // Euchre 24: Signature Editions
+  'north-country',
   // Tarot 78: Signature Editions
   'grimm',
   'masorah',
