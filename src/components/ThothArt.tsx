@@ -3,48 +3,48 @@ import { useCardFaceHidden } from './ImageLoadingContext';
 import { useOfflineParlor } from '../engine/offlineParlor';
 import { OfflineFallbackPlate } from './OfflineFallbackPlate';
 import { CardPlateImage } from './CardPlateImage';
-import foolPlate from '../assets/images/thoth_major_fool_1798187145676.jpg';
-import magusPlate from '../assets/images/thoth_major_01_magus_v2_1798200492847.jpg';
-import priestessPlate from '../assets/images/thoth_major_02_priestess_1798179437635.jpg';
-import empressPlate from '../assets/images/thoth_major_empress_1798185397354.jpg';
-import emperorPlate from '../assets/images/thoth_major_emperor_1798185397331.jpg';
-import hierophantPlate from '../assets/images/thoth_major_hierophant_1798186034119.jpg';
-import loversPlate from '../assets/images/thoth_major_06_lovers_1798179436946.jpg';
-import chariotPlate from '../assets/images/thoth_major_chariot_v2_1798200493922.jpg';
-import adjustmentPlate from '../assets/images/thoth_major_adjustment_1798187144300.jpg';
-import hermitPlate from '../assets/images/thoth_major_hermit_1798186035963.jpg';
-import fortunePlate from '../assets/images/thoth_major_fortune_v2_1798200497411.jpg';
-import lustPlate from '../assets/images/thoth_major_lust_v2_1798200498414.jpg';
-import hangedPlate from '../assets/images/thoth_major_hanged_1798186035346.jpg';
-import deathPlate from '../assets/images/thoth_major_13_death_1798179432030.jpg';
-import artPlate from '../assets/images/thoth_major_art_1798187148254.jpg';
-import devilPlate from '../assets/images/thoth_major_devil_1798185400058.jpg';
-import towerPlate from '../assets/images/thoth_major_tower_1798185399235.jpg';
-import starPlate from '../assets/images/thoth_major_17_star_1798179439454.jpg';
-import moonPlate from '../assets/images/thoth_major_moon_1798185400262.jpg';
-import sunPlate from '../assets/images/thoth_major_sun_1798185399789.jpg';
-import aeonPlate from '../assets/images/thoth_major_aeon_1798187147202.jpg';
-import universePlate from '../assets/images/thoth_major_21_universe_1798179431328.jpg';
-import wandsPrincessPlate from '../assets/images/wands_princess_cinder_1798196059108.jpg';
-import wandsPrincePlate from '../assets/images/wands_prince_helios_1798196060584.jpg';
-import wandsQueenPlate from '../assets/images/wands_queen_saffra_1798196061615.jpg';
-import wandsKnightPlate from '../assets/images/wands_knight_vaelor_1798196063764.jpg';
-import cupsPrincessPlate from '../assets/images/cups_princess_lirien_1798196474048.jpg';
-import cupsPrincePlate from '../assets/images/cups_prince_tidewright_1798196474381.jpg';
-import cupsQueenPlate from '../assets/images/cups_queen_nerine_1798196475391.jpg';
-import cupsKnightPlate from '../assets/images/cups_knight_calder_1798196475544.jpg';
-import swordsPrincessPlate from '../assets/images/swords_princess_vespera_1798197413734.jpg';
-import swordsPrincePlate from '../assets/images/swords_prince_zephyr_1798197415456.jpg';
-import swordsQueenPlate from '../assets/images/swords_queen_clarity_1798197418304.jpg';
-import swordsKnightPlate from '../assets/images/swords_knight_aurex_v2_1798223478547.jpg';
-import disksPrincessPlate from '../assets/images/disks_princess_ochre_1798199221594.jpg';
-import disksPrincePlate from '../assets/images/disks_prince_bramwell_1798199224334.jpg';
-import disksQueenPlate from '../assets/images/disks_queen_terracina_1798199229053.jpg';
-import disksKnightPlate from '../assets/images/disks_knight_garrick_1798199229050.jpg';
-import aceWandsPlate from '../assets/images/ace_wands_kiln_1798199564653.jpg';
-import aceCupsPlate from '../assets/images/ace_cups_cistern_1798199567024.jpg';
-import aceSwordsPlate from '../assets/images/ace_swords_gale_1798199574720.jpg';
-import aceDisksPlate from '../assets/images/ace_disks_mint_clean_1798199594527.jpg';
+import foolPlate from '../assets/images/ferriss_v2_major_00_fool.webp';
+import magusPlate from '../assets/images/ferriss_v2_major_01_magus.webp';
+import priestessPlate from '../assets/images/ferriss_v2_major_02_priestess.webp';
+import empressPlate from '../assets/images/ferriss_v2_major_03_empress.webp';
+import emperorPlate from '../assets/images/ferriss_v2_major_04_emperor.webp';
+import hierophantPlate from '../assets/images/ferriss_v2_major_05_hierophant.webp';
+import loversPlate from '../assets/images/ferriss_v2_major_06_lovers.webp';
+import chariotPlate from '../assets/images/ferriss_v2_major_07_chariot.webp';
+import adjustmentPlate from '../assets/images/ferriss_v2_major_08_adjustment.webp';
+import hermitPlate from '../assets/images/ferriss_v2_major_09_hermit.webp';
+import fortunePlate from '../assets/images/ferriss_v2_major_10_fortune.webp';
+import lustPlate from '../assets/images/ferriss_v2_major_11_lust.webp';
+import hangedPlate from '../assets/images/ferriss_v2_major_12_hanged_man.webp';
+import deathPlate from '../assets/images/ferriss_v2_major_13_death.webp';
+import artPlate from '../assets/images/ferriss_v2_major_14_art.webp';
+import devilPlate from '../assets/images/ferriss_v2_major_15_devil.webp';
+import towerPlate from '../assets/images/ferriss_v2_major_16_tower.webp';
+import starPlate from '../assets/images/ferriss_v2_major_17_star.webp';
+import moonPlate from '../assets/images/ferriss_v2_major_18_moon.webp';
+import sunPlate from '../assets/images/ferriss_v2_major_19_sun.webp';
+import aeonPlate from '../assets/images/ferriss_v2_major_20_aeon.webp';
+import universePlate from '../assets/images/ferriss_v2_major_21_universe.webp';
+import wandsPrincessPlate from '../assets/images/ferriss_v2_court_wands_princess.webp';
+import wandsPrincePlate from '../assets/images/ferriss_v2_court_wands_prince.webp';
+import wandsQueenPlate from '../assets/images/ferriss_v2_court_wands_queen.webp';
+import wandsKnightPlate from '../assets/images/ferriss_v2_court_wands_knight.webp';
+import cupsPrincessPlate from '../assets/images/ferriss_v2_court_cups_princess.webp';
+import cupsPrincePlate from '../assets/images/ferriss_v2_court_cups_prince.webp';
+import cupsQueenPlate from '../assets/images/ferriss_v2_court_cups_queen.webp';
+import cupsKnightPlate from '../assets/images/ferriss_v2_court_cups_knight.webp';
+import swordsPrincessPlate from '../assets/images/ferriss_v2_court_swords_princess.webp';
+import swordsPrincePlate from '../assets/images/ferriss_v2_court_swords_prince.webp';
+import swordsQueenPlate from '../assets/images/ferriss_v2_court_swords_queen.webp';
+import swordsKnightPlate from '../assets/images/ferriss_v2_court_swords_knight.webp';
+import disksPrincessPlate from '../assets/images/ferriss_v2_court_disks_princess.webp';
+import disksPrincePlate from '../assets/images/ferriss_v2_court_disks_prince.webp';
+import disksQueenPlate from '../assets/images/ferriss_v2_court_disks_queen.webp';
+import disksKnightPlate from '../assets/images/ferriss_v2_court_disks_knight.webp';
+import aceWandsPlate from '../assets/images/ferriss_v2_ace_wands.webp';
+import aceCupsPlate from '../assets/images/ferriss_v2_ace_cups.webp';
+import aceSwordsPlate from '../assets/images/ferriss_v2_ace_swords.webp';
+import aceDisksPlate from '../assets/images/ferriss_v2_ace_disks.webp';
 import { ThothMajorLithoPlate } from './thoth/ThothMajorsPlates';
 import { ThothCourtLithoPlate } from './thoth/ThothCourtPlates';
 import { ThothAceLithoPlate } from './thoth/ThothAcePlates';
@@ -113,27 +113,21 @@ export const THOTH_MAJOR_PLATES: Record<number, string> = {
 };
 
 /**
- * Most Major Arcana plates carry a lithograph paper margin around the field;
- * cropping via MAJOR_SCALE_OVERRIDES (or default scale-[1.06]) keeps them
- * edge-to-edge inside the brass hairline card frame.
+ * Rebuild_v2 plates are uniform 941x1672 full-bleed architectural compositions
+ * with no outer paper margins, so they fill the brass card frame cleanly at 1:1.
  */
-const RASTER_BLEED_INDICES = new Set(Array.from({ length: 22 }, (_, i) => i));
-const MAJOR_SCALE_OVERRIDES: Record<number, string> = {
-  1: '', // Magus v2 is full-bleed edge-to-edge
-  7: '', // Chariot v2 is full-bleed edge-to-edge
-  10: 'scale-[1.11]', // Fortune v2 crops outer cream margin flush
-  11: '', // Lust v2 is full-bleed edge-to-edge
-};
+const RASTER_BLEED_INDICES = new Set<number>();
+const MAJOR_SCALE_OVERRIDES: Record<number, string> = {};
 
 export const THOTH_COURT_PLATES: Record<string, { src: string; scaleClass?: string; alt: string }> = {
   'Wands-11': {
     src: wandsPrincessPlate,
-    scaleClass: 'scale-[1.12]',
+    scaleClass: '',
     alt: 'Meridian Princess of Wands — Cinder',
   },
   'Wands-12': {
     src: wandsPrincePlate,
-    scaleClass: 'scale-[1.12]',
+    scaleClass: '',
     alt: 'Meridian Prince of Wands — Helios',
   },
   'Wands-13': {
@@ -148,7 +142,7 @@ export const THOTH_COURT_PLATES: Record<string, { src: string; scaleClass?: stri
   },
   'Cups-11': {
     src: cupsPrincessPlate,
-    scaleClass: 'scale-[1.11]',
+    scaleClass: '',
     alt: 'Meridian Princess of Cups — Lirien',
   },
   'Cups-12': {
@@ -203,7 +197,7 @@ export const THOTH_COURT_PLATES: Record<string, { src: string; scaleClass?: stri
   },
   'Disks-14': {
     src: disksKnightPlate,
-    scaleClass: 'scale-[1.11]',
+    scaleClass: '',
     alt: 'Meridian Knight of Disks — Garrick',
   },
 };

@@ -1442,26 +1442,6 @@
     ],
     "tableLod": [
       {
-        "sourceFile": "ace_cups_cistern_1798199567024.jpg",
-        "lodFile": "ace_cups_cistern_1798199567024.webp",
-        "bytes": 34810
-      },
-      {
-        "sourceFile": "ace_disks_mint_clean_1798199594527.jpg",
-        "lodFile": "ace_disks_mint_clean_1798199594527.webp",
-        "bytes": 34926
-      },
-      {
-        "sourceFile": "ace_swords_gale_1798199574720.jpg",
-        "lodFile": "ace_swords_gale_1798199574720.webp",
-        "bytes": 28188
-      },
-      {
-        "sourceFile": "ace_wands_kiln_1798199564653.jpg",
-        "lodFile": "ace_wands_kiln_1798199564653.webp",
-        "bytes": 30744
-      },
-      {
         "sourceFile": "back_alchemical_armillary_v3_1798208952806.jpg",
         "lodFile": "back_alchemical_armillary_v3_1798208952806.webp",
         "bytes": 34376
@@ -1477,64 +1457,214 @@
         "bytes": 37242
       },
       {
-        "sourceFile": "cups_knight_calder_1798196475544.jpg",
-        "lodFile": "cups_knight_calder_1798196475544.webp",
-        "bytes": 39626
+        "sourceFile": "ferriss_v2_ace_cups.webp",
+        "lodFile": "ferriss_v2_ace_cups.webp",
+        "bytes": 54582
       },
       {
-        "sourceFile": "cups_prince_tidewright_1798196474381.jpg",
-        "lodFile": "cups_prince_tidewright_1798196474381.webp",
-        "bytes": 35020
+        "sourceFile": "ferriss_v2_ace_disks.webp",
+        "lodFile": "ferriss_v2_ace_disks.webp",
+        "bytes": 56054
       },
       {
-        "sourceFile": "cups_princess_lirien_1798196474048.jpg",
-        "lodFile": "cups_princess_lirien_1798196474048.webp",
-        "bytes": 35212
+        "sourceFile": "ferriss_v2_ace_swords.webp",
+        "lodFile": "ferriss_v2_ace_swords.webp",
+        "bytes": 40038
       },
       {
-        "sourceFile": "cups_queen_nerine_1798196475391.jpg",
-        "lodFile": "cups_queen_nerine_1798196475391.webp",
-        "bytes": 33424
+        "sourceFile": "ferriss_v2_ace_wands.webp",
+        "lodFile": "ferriss_v2_ace_wands.webp",
+        "bytes": 44968
       },
       {
-        "sourceFile": "disks_knight_garrick_1798199229050.jpg",
-        "lodFile": "disks_knight_garrick_1798199229050.webp",
-        "bytes": 41384
+        "sourceFile": "ferriss_v2_court_cups_knight.webp",
+        "lodFile": "ferriss_v2_court_cups_knight.webp",
+        "bytes": 51944
       },
       {
-        "sourceFile": "disks_prince_bramwell_1798199224334.jpg",
-        "lodFile": "disks_prince_bramwell_1798199224334.webp",
-        "bytes": 33758
+        "sourceFile": "ferriss_v2_court_cups_prince.webp",
+        "lodFile": "ferriss_v2_court_cups_prince.webp",
+        "bytes": 53400
       },
       {
-        "sourceFile": "disks_princess_ochre_1798199221594.jpg",
-        "lodFile": "disks_princess_ochre_1798199221594.webp",
-        "bytes": 35752
+        "sourceFile": "ferriss_v2_court_cups_princess.webp",
+        "lodFile": "ferriss_v2_court_cups_princess.webp",
+        "bytes": 35320
       },
       {
-        "sourceFile": "disks_queen_terracina_1798199229053.jpg",
-        "lodFile": "disks_queen_terracina_1798199229053.webp",
-        "bytes": 35272
+        "sourceFile": "ferriss_v2_court_cups_queen.webp",
+        "lodFile": "ferriss_v2_court_cups_queen.webp",
+        "bytes": 44994
       },
       {
-        "sourceFile": "swords_knight_aurex_v2_1798223478547.jpg",
-        "lodFile": "swords_knight_aurex_v2_1798223478547.webp",
-        "bytes": 34992
+        "sourceFile": "ferriss_v2_court_disks_knight.webp",
+        "lodFile": "ferriss_v2_court_disks_knight.webp",
+        "bytes": 55856
       },
       {
-        "sourceFile": "swords_prince_zephyr_1798197415456.jpg",
-        "lodFile": "swords_prince_zephyr_1798197415456.webp",
-        "bytes": 36390
+        "sourceFile": "ferriss_v2_court_disks_prince.webp",
+        "lodFile": "ferriss_v2_court_disks_prince.webp",
+        "bytes": 50982
       },
       {
-        "sourceFile": "swords_princess_vespera_1798197413734.jpg",
-        "lodFile": "swords_princess_vespera_1798197413734.webp",
-        "bytes": 38382
+        "sourceFile": "ferriss_v2_court_disks_princess.webp",
+        "lodFile": "ferriss_v2_court_disks_princess.webp",
+        "bytes": 45504
       },
       {
-        "sourceFile": "swords_queen_clarity_1798197418304.jpg",
-        "lodFile": "swords_queen_clarity_1798197418304.webp",
-        "bytes": 34108
+        "sourceFile": "ferriss_v2_court_disks_queen.webp",
+        "lodFile": "ferriss_v2_court_disks_queen.webp",
+        "bytes": 58706
+      },
+      {
+        "sourceFile": "ferriss_v2_court_swords_knight.webp",
+        "lodFile": "ferriss_v2_court_swords_knight.webp",
+        "bytes": 45202
+      },
+      {
+        "sourceFile": "ferriss_v2_court_swords_prince.webp",
+        "lodFile": "ferriss_v2_court_swords_prince.webp",
+        "bytes": 40360
+      },
+      {
+        "sourceFile": "ferriss_v2_court_swords_princess.webp",
+        "lodFile": "ferriss_v2_court_swords_princess.webp",
+        "bytes": 36454
+      },
+      {
+        "sourceFile": "ferriss_v2_court_swords_queen.webp",
+        "lodFile": "ferriss_v2_court_swords_queen.webp",
+        "bytes": 36400
+      },
+      {
+        "sourceFile": "ferriss_v2_court_wands_knight.webp",
+        "lodFile": "ferriss_v2_court_wands_knight.webp",
+        "bytes": 45718
+      },
+      {
+        "sourceFile": "ferriss_v2_court_wands_prince.webp",
+        "lodFile": "ferriss_v2_court_wands_prince.webp",
+        "bytes": 49310
+      },
+      {
+        "sourceFile": "ferriss_v2_court_wands_princess.webp",
+        "lodFile": "ferriss_v2_court_wands_princess.webp",
+        "bytes": 37966
+      },
+      {
+        "sourceFile": "ferriss_v2_court_wands_queen.webp",
+        "lodFile": "ferriss_v2_court_wands_queen.webp",
+        "bytes": 46108
+      },
+      {
+        "sourceFile": "ferriss_v2_major_00_fool.webp",
+        "lodFile": "ferriss_v2_major_00_fool.webp",
+        "bytes": 24688
+      },
+      {
+        "sourceFile": "ferriss_v2_major_01_magus.webp",
+        "lodFile": "ferriss_v2_major_01_magus.webp",
+        "bytes": 34528
+      },
+      {
+        "sourceFile": "ferriss_v2_major_02_priestess.webp",
+        "lodFile": "ferriss_v2_major_02_priestess.webp",
+        "bytes": 38508
+      },
+      {
+        "sourceFile": "ferriss_v2_major_03_empress.webp",
+        "lodFile": "ferriss_v2_major_03_empress.webp",
+        "bytes": 70584
+      },
+      {
+        "sourceFile": "ferriss_v2_major_04_emperor.webp",
+        "lodFile": "ferriss_v2_major_04_emperor.webp",
+        "bytes": 37554
+      },
+      {
+        "sourceFile": "ferriss_v2_major_05_hierophant.webp",
+        "lodFile": "ferriss_v2_major_05_hierophant.webp",
+        "bytes": 48586
+      },
+      {
+        "sourceFile": "ferriss_v2_major_06_lovers.webp",
+        "lodFile": "ferriss_v2_major_06_lovers.webp",
+        "bytes": 40666
+      },
+      {
+        "sourceFile": "ferriss_v2_major_07_chariot.webp",
+        "lodFile": "ferriss_v2_major_07_chariot.webp",
+        "bytes": 38374
+      },
+      {
+        "sourceFile": "ferriss_v2_major_08_adjustment.webp",
+        "lodFile": "ferriss_v2_major_08_adjustment.webp",
+        "bytes": 46318
+      },
+      {
+        "sourceFile": "ferriss_v2_major_09_hermit.webp",
+        "lodFile": "ferriss_v2_major_09_hermit.webp",
+        "bytes": 36450
+      },
+      {
+        "sourceFile": "ferriss_v2_major_10_fortune.webp",
+        "lodFile": "ferriss_v2_major_10_fortune.webp",
+        "bytes": 57036
+      },
+      {
+        "sourceFile": "ferriss_v2_major_11_lust.webp",
+        "lodFile": "ferriss_v2_major_11_lust.webp",
+        "bytes": 54612
+      },
+      {
+        "sourceFile": "ferriss_v2_major_12_hanged_man.webp",
+        "lodFile": "ferriss_v2_major_12_hanged_man.webp",
+        "bytes": 41984
+      },
+      {
+        "sourceFile": "ferriss_v2_major_13_death.webp",
+        "lodFile": "ferriss_v2_major_13_death.webp",
+        "bytes": 38980
+      },
+      {
+        "sourceFile": "ferriss_v2_major_14_art.webp",
+        "lodFile": "ferriss_v2_major_14_art.webp",
+        "bytes": 48230
+      },
+      {
+        "sourceFile": "ferriss_v2_major_15_devil.webp",
+        "lodFile": "ferriss_v2_major_15_devil.webp",
+        "bytes": 41174
+      },
+      {
+        "sourceFile": "ferriss_v2_major_16_tower.webp",
+        "lodFile": "ferriss_v2_major_16_tower.webp",
+        "bytes": 38262
+      },
+      {
+        "sourceFile": "ferriss_v2_major_17_star.webp",
+        "lodFile": "ferriss_v2_major_17_star.webp",
+        "bytes": 49064
+      },
+      {
+        "sourceFile": "ferriss_v2_major_18_moon.webp",
+        "lodFile": "ferriss_v2_major_18_moon.webp",
+        "bytes": 38092
+      },
+      {
+        "sourceFile": "ferriss_v2_major_19_sun.webp",
+        "lodFile": "ferriss_v2_major_19_sun.webp",
+        "bytes": 52646
+      },
+      {
+        "sourceFile": "ferriss_v2_major_20_aeon.webp",
+        "lodFile": "ferriss_v2_major_20_aeon.webp",
+        "bytes": 44130
+      },
+      {
+        "sourceFile": "ferriss_v2_major_21_universe.webp",
+        "lodFile": "ferriss_v2_major_21_universe.webp",
+        "bytes": 55038
       },
       {
         "sourceFile": "thoth_card_back_engraved.webp",
@@ -1550,155 +1680,9 @@
         "sourceFile": "thoth_joker_meridian_jester_1798218406120.jpg",
         "lodFile": "thoth_joker_meridian_jester_1798218406120.webp",
         "bytes": 26416
-      },
-      {
-        "sourceFile": "thoth_major_01_magus_v2_1798200492847.jpg",
-        "lodFile": "thoth_major_01_magus_v2_1798200492847.webp",
-        "bytes": 41530
-      },
-      {
-        "sourceFile": "thoth_major_02_priestess_1798179437635.jpg",
-        "lodFile": "thoth_major_02_priestess_1798179437635.webp",
-        "bytes": 38084
-      },
-      {
-        "sourceFile": "thoth_major_06_lovers_1798179436946.jpg",
-        "lodFile": "thoth_major_06_lovers_1798179436946.webp",
-        "bytes": 46146
-      },
-      {
-        "sourceFile": "thoth_major_13_death_1798179432030.jpg",
-        "lodFile": "thoth_major_13_death_1798179432030.webp",
-        "bytes": 28148
-      },
-      {
-        "sourceFile": "thoth_major_17_star_1798179439454.jpg",
-        "lodFile": "thoth_major_17_star_1798179439454.webp",
-        "bytes": 32706
-      },
-      {
-        "sourceFile": "thoth_major_21_universe_1798179431328.jpg",
-        "lodFile": "thoth_major_21_universe_1798179431328.webp",
-        "bytes": 45300
-      },
-      {
-        "sourceFile": "thoth_major_adjustment_1798187144300.jpg",
-        "lodFile": "thoth_major_adjustment_1798187144300.webp",
-        "bytes": 41490
-      },
-      {
-        "sourceFile": "thoth_major_aeon_1798187147202.jpg",
-        "lodFile": "thoth_major_aeon_1798187147202.webp",
-        "bytes": 30888
-      },
-      {
-        "sourceFile": "thoth_major_art_1798187148254.jpg",
-        "lodFile": "thoth_major_art_1798187148254.webp",
-        "bytes": 39750
-      },
-      {
-        "sourceFile": "thoth_major_chariot_v2_1798200493922.jpg",
-        "lodFile": "thoth_major_chariot_v2_1798200493922.webp",
-        "bytes": 36594
-      },
-      {
-        "sourceFile": "thoth_major_devil_1798185400058.jpg",
-        "lodFile": "thoth_major_devil_1798185400058.webp",
-        "bytes": 34338
-      },
-      {
-        "sourceFile": "thoth_major_emperor_1798185397331.jpg",
-        "lodFile": "thoth_major_emperor_1798185397331.webp",
-        "bytes": 37884
-      },
-      {
-        "sourceFile": "thoth_major_empress_1798185397354.jpg",
-        "lodFile": "thoth_major_empress_1798185397354.webp",
-        "bytes": 41520
-      },
-      {
-        "sourceFile": "thoth_major_fool_1798187145676.jpg",
-        "lodFile": "thoth_major_fool_1798187145676.webp",
-        "bytes": 41952
-      },
-      {
-        "sourceFile": "thoth_major_fortune_v2_1798200497411.jpg",
-        "lodFile": "thoth_major_fortune_v2_1798200497411.webp",
-        "bytes": 39462
-      },
-      {
-        "sourceFile": "thoth_major_hanged_1798186035346.jpg",
-        "lodFile": "thoth_major_hanged_1798186035346.webp",
-        "bytes": 21334
-      },
-      {
-        "sourceFile": "thoth_major_hermit_1798186035963.jpg",
-        "lodFile": "thoth_major_hermit_1798186035963.webp",
-        "bytes": 33468
-      },
-      {
-        "sourceFile": "thoth_major_hierophant_1798186034119.jpg",
-        "lodFile": "thoth_major_hierophant_1798186034119.webp",
-        "bytes": 38608
-      },
-      {
-        "sourceFile": "thoth_major_lust_v2_1798200498414.jpg",
-        "lodFile": "thoth_major_lust_v2_1798200498414.webp",
-        "bytes": 38054
-      },
-      {
-        "sourceFile": "thoth_major_moon_1798185400262.jpg",
-        "lodFile": "thoth_major_moon_1798185400262.webp",
-        "bytes": 24062
-      },
-      {
-        "sourceFile": "thoth_major_sun_1798185399789.jpg",
-        "lodFile": "thoth_major_sun_1798185399789.webp",
-        "bytes": 34708
-      },
-      {
-        "sourceFile": "thoth_major_tower_1798185399235.jpg",
-        "lodFile": "thoth_major_tower_1798185399235.webp",
-        "bytes": 37582
-      },
-      {
-        "sourceFile": "wands_knight_vaelor_1798196063764.jpg",
-        "lodFile": "wands_knight_vaelor_1798196063764.webp",
-        "bytes": 46064
-      },
-      {
-        "sourceFile": "wands_prince_helios_1798196060584.jpg",
-        "lodFile": "wands_prince_helios_1798196060584.webp",
-        "bytes": 43206
-      },
-      {
-        "sourceFile": "wands_princess_cinder_1798196059108.jpg",
-        "lodFile": "wands_princess_cinder_1798196059108.webp",
-        "bytes": 39412
-      },
-      {
-        "sourceFile": "wands_queen_saffra_1798196061615.jpg",
-        "lodFile": "wands_queen_saffra_1798196061615.webp",
-        "bytes": 36630
       }
     ],
     "hero": [
-      {
-        "sourceFile": "ace_cups_cistern_1798199567024.jpg",
-        "bytes": 1379179
-      },
-      {
-        "sourceFile": "ace_disks_mint_clean_1798199594527.jpg",
-        "bytes": 1440911
-      },
-      {
-        "sourceFile": "ace_swords_gale_1798199574720.jpg",
-        "bytes": 1337732
-      },
-      {
-        "sourceFile": "ace_wands_kiln_1798199564653.jpg",
-        "bytes": 1367688
-      },
       {
         "sourceFile": "back_alchemical_armillary_v3_1798208952806.jpg",
         "bytes": 1085591
@@ -1712,52 +1696,172 @@
         "bytes": 1806689
       },
       {
-        "sourceFile": "cups_knight_calder_1798196475544.jpg",
-        "bytes": 1157398
+        "sourceFile": "ferriss_v2_ace_cups.webp",
+        "bytes": 669090
       },
       {
-        "sourceFile": "cups_prince_tidewright_1798196474381.jpg",
-        "bytes": 1126159
+        "sourceFile": "ferriss_v2_ace_disks.webp",
+        "bytes": 704306
       },
       {
-        "sourceFile": "cups_princess_lirien_1798196474048.jpg",
-        "bytes": 1127249
+        "sourceFile": "ferriss_v2_ace_swords.webp",
+        "bytes": 632146
       },
       {
-        "sourceFile": "cups_queen_nerine_1798196475391.jpg",
-        "bytes": 1111945
+        "sourceFile": "ferriss_v2_ace_wands.webp",
+        "bytes": 682702
       },
       {
-        "sourceFile": "disks_knight_garrick_1798199229050.jpg",
-        "bytes": 1411185
+        "sourceFile": "ferriss_v2_court_cups_knight.webp",
+        "bytes": 747786
       },
       {
-        "sourceFile": "disks_prince_bramwell_1798199224334.jpg",
-        "bytes": 1306872
+        "sourceFile": "ferriss_v2_court_cups_prince.webp",
+        "bytes": 686728
       },
       {
-        "sourceFile": "disks_princess_ochre_1798199221594.jpg",
-        "bytes": 1317110
+        "sourceFile": "ferriss_v2_court_cups_princess.webp",
+        "bytes": 565350
       },
       {
-        "sourceFile": "disks_queen_terracina_1798199229053.jpg",
-        "bytes": 1320689
+        "sourceFile": "ferriss_v2_court_cups_queen.webp",
+        "bytes": 626556
       },
       {
-        "sourceFile": "swords_knight_aurex_v2_1798223478547.jpg",
-        "bytes": 1275097
+        "sourceFile": "ferriss_v2_court_disks_knight.webp",
+        "bytes": 706700
       },
       {
-        "sourceFile": "swords_prince_zephyr_1798197415456.jpg",
-        "bytes": 1253446
+        "sourceFile": "ferriss_v2_court_disks_prince.webp",
+        "bytes": 649000
       },
       {
-        "sourceFile": "swords_princess_vespera_1798197413734.jpg",
-        "bytes": 1261891
+        "sourceFile": "ferriss_v2_court_disks_princess.webp",
+        "bytes": 584970
       },
       {
-        "sourceFile": "swords_queen_clarity_1798197418304.jpg",
-        "bytes": 1242407
+        "sourceFile": "ferriss_v2_court_disks_queen.webp",
+        "bytes": 669014
+      },
+      {
+        "sourceFile": "ferriss_v2_court_swords_knight.webp",
+        "bytes": 661314
+      },
+      {
+        "sourceFile": "ferriss_v2_court_swords_prince.webp",
+        "bytes": 455276
+      },
+      {
+        "sourceFile": "ferriss_v2_court_swords_princess.webp",
+        "bytes": 567732
+      },
+      {
+        "sourceFile": "ferriss_v2_court_swords_queen.webp",
+        "bytes": 416606
+      },
+      {
+        "sourceFile": "ferriss_v2_court_wands_knight.webp",
+        "bytes": 643306
+      },
+      {
+        "sourceFile": "ferriss_v2_court_wands_prince.webp",
+        "bytes": 645988
+      },
+      {
+        "sourceFile": "ferriss_v2_court_wands_princess.webp",
+        "bytes": 606442
+      },
+      {
+        "sourceFile": "ferriss_v2_court_wands_queen.webp",
+        "bytes": 630594
+      },
+      {
+        "sourceFile": "ferriss_v2_major_00_fool.webp",
+        "bytes": 436368
+      },
+      {
+        "sourceFile": "ferriss_v2_major_01_magus.webp",
+        "bytes": 585712
+      },
+      {
+        "sourceFile": "ferriss_v2_major_02_priestess.webp",
+        "bytes": 638966
+      },
+      {
+        "sourceFile": "ferriss_v2_major_03_empress.webp",
+        "bytes": 780788
+      },
+      {
+        "sourceFile": "ferriss_v2_major_04_emperor.webp",
+        "bytes": 632878
+      },
+      {
+        "sourceFile": "ferriss_v2_major_05_hierophant.webp",
+        "bytes": 591698
+      },
+      {
+        "sourceFile": "ferriss_v2_major_06_lovers.webp",
+        "bytes": 589430
+      },
+      {
+        "sourceFile": "ferriss_v2_major_07_chariot.webp",
+        "bytes": 596486
+      },
+      {
+        "sourceFile": "ferriss_v2_major_08_adjustment.webp",
+        "bytes": 621274
+      },
+      {
+        "sourceFile": "ferriss_v2_major_09_hermit.webp",
+        "bytes": 355128
+      },
+      {
+        "sourceFile": "ferriss_v2_major_10_fortune.webp",
+        "bytes": 665732
+      },
+      {
+        "sourceFile": "ferriss_v2_major_11_lust.webp",
+        "bytes": 717712
+      },
+      {
+        "sourceFile": "ferriss_v2_major_12_hanged_man.webp",
+        "bytes": 546258
+      },
+      {
+        "sourceFile": "ferriss_v2_major_13_death.webp",
+        "bytes": 661270
+      },
+      {
+        "sourceFile": "ferriss_v2_major_14_art.webp",
+        "bytes": 612566
+      },
+      {
+        "sourceFile": "ferriss_v2_major_15_devil.webp",
+        "bytes": 617794
+      },
+      {
+        "sourceFile": "ferriss_v2_major_16_tower.webp",
+        "bytes": 685524
+      },
+      {
+        "sourceFile": "ferriss_v2_major_17_star.webp",
+        "bytes": 604074
+      },
+      {
+        "sourceFile": "ferriss_v2_major_18_moon.webp",
+        "bytes": 545678
+      },
+      {
+        "sourceFile": "ferriss_v2_major_19_sun.webp",
+        "bytes": 629700
+      },
+      {
+        "sourceFile": "ferriss_v2_major_20_aeon.webp",
+        "bytes": 641638
+      },
+      {
+        "sourceFile": "ferriss_v2_major_21_universe.webp",
+        "bytes": 753002
       },
       {
         "sourceFile": "thoth_card_back_engraved.webp",
@@ -1770,110 +1874,6 @@
       {
         "sourceFile": "thoth_joker_meridian_jester_1798218406120.jpg",
         "bytes": 1470252
-      },
-      {
-        "sourceFile": "thoth_major_01_magus_v2_1798200492847.jpg",
-        "bytes": 1163089
-      },
-      {
-        "sourceFile": "thoth_major_02_priestess_1798179437635.jpg",
-        "bytes": 1224649
-      },
-      {
-        "sourceFile": "thoth_major_06_lovers_1798179436946.jpg",
-        "bytes": 1261489
-      },
-      {
-        "sourceFile": "thoth_major_13_death_1798179432030.jpg",
-        "bytes": 1081754
-      },
-      {
-        "sourceFile": "thoth_major_17_star_1798179439454.jpg",
-        "bytes": 1121474
-      },
-      {
-        "sourceFile": "thoth_major_21_universe_1798179431328.jpg",
-        "bytes": 1343684
-      },
-      {
-        "sourceFile": "thoth_major_adjustment_1798187144300.jpg",
-        "bytes": 1327343
-      },
-      {
-        "sourceFile": "thoth_major_aeon_1798187147202.jpg",
-        "bytes": 1265723
-      },
-      {
-        "sourceFile": "thoth_major_art_1798187148254.jpg",
-        "bytes": 1275684
-      },
-      {
-        "sourceFile": "thoth_major_chariot_v2_1798200493922.jpg",
-        "bytes": 1133537
-      },
-      {
-        "sourceFile": "thoth_major_devil_1798185400058.jpg",
-        "bytes": 1277697
-      },
-      {
-        "sourceFile": "thoth_major_emperor_1798185397331.jpg",
-        "bytes": 1285187
-      },
-      {
-        "sourceFile": "thoth_major_empress_1798185397354.jpg",
-        "bytes": 1317990
-      },
-      {
-        "sourceFile": "thoth_major_fool_1798187145676.jpg",
-        "bytes": 1412875
-      },
-      {
-        "sourceFile": "thoth_major_fortune_v2_1798200497411.jpg",
-        "bytes": 1148887
-      },
-      {
-        "sourceFile": "thoth_major_hanged_1798186035346.jpg",
-        "bytes": 1052663
-      },
-      {
-        "sourceFile": "thoth_major_hermit_1798186035963.jpg",
-        "bytes": 1187231
-      },
-      {
-        "sourceFile": "thoth_major_hierophant_1798186034119.jpg",
-        "bytes": 1286490
-      },
-      {
-        "sourceFile": "thoth_major_lust_v2_1798200498414.jpg",
-        "bytes": 1170684
-      },
-      {
-        "sourceFile": "thoth_major_moon_1798185400262.jpg",
-        "bytes": 1088755
-      },
-      {
-        "sourceFile": "thoth_major_sun_1798185399789.jpg",
-        "bytes": 1214255
-      },
-      {
-        "sourceFile": "thoth_major_tower_1798185399235.jpg",
-        "bytes": 1249291
-      },
-      {
-        "sourceFile": "wands_knight_vaelor_1798196063764.jpg",
-        "bytes": 1154402
-      },
-      {
-        "sourceFile": "wands_prince_helios_1798196060584.jpg",
-        "bytes": 1144974
-      },
-      {
-        "sourceFile": "wands_princess_cinder_1798196059108.jpg",
-        "bytes": 1128896
-      },
-      {
-        "sourceFile": "wands_queen_saffra_1798196061615.jpg",
-        "bytes": 1103522
       }
     ]
   },
