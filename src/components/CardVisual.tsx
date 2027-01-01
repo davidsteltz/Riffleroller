@@ -220,6 +220,11 @@ import {
   LaTigraSuitGlyph,
 } from './LaTigraArt';
 import { WonderlandPipFrame, WonderlandSuitGlyph } from './WonderlandArt';
+import {
+  EmeraldFiligreeInnerFrameChrome,
+  EmeraldFiligreeOuterChrome,
+  EmeraldFiligreeSheenOverlay,
+} from './EmeraldFiligreeFaceLayers';
 
 export { ThousandIslandsSuitGlyph, TarijaSuitGlyph, LaTigraSuitGlyph, WonderlandSuitGlyph };
 
@@ -2936,9 +2941,13 @@ const JokerCardFace: React.FC<{ card: PlayingCard }> = ({ card }) => {
   }
 
   return (
-    <div className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-[7px] border border-[#9E7835]/62 bg-[#F6EFE0] px-2 py-1.5">
+    <div
+      data-deck-framework={card.deckType === 'standard' ? '5-layer' : undefined}
+      className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-[7px] border border-[#9E7835]/62 bg-[#F6EFE0] px-2 py-1.5"
+    >
       <PaperStockTint />
       <OrnateCornerFlourishes stroke={plate.flourishStroke} opacity={0.55} />
+      {card.deckType === 'standard' && <EmeraldFiligreeOuterChrome variant="joker" />}
 
       {/* Top printed margin header (zero opaque pill stickers over art) */}
       <div className="relative z-10 flex items-center justify-between border-b border-[#B88D42]/38 px-0.5 pb-1 leading-none">
@@ -3002,6 +3011,7 @@ const JokerCardFace: React.FC<{ card: PlayingCard }> = ({ card }) => {
           </span>
         )}
       </div>
+      {card.deckType === 'standard' && <EmeraldFiligreeSheenOverlay />}
     </div>
   );
 };
@@ -3505,6 +3515,7 @@ const AceCenterpiece: React.FC<{ card: PlayingCard }> = ({ card }) => {
             }}
           />
         )}
+        {card.deckType === 'standard' && <EmeraldFiligreeInnerFrameChrome variant="ace" />}
       </div>
     );
   }
@@ -4211,6 +4222,7 @@ export const CardFacePlate: React.FC<{
   const isTarija = card.deckType === 'tarija';
   const isLaTigra = card.deckType === 'la-tigra';
   const isWonderland = card.deckType === 'wonderland';
+  const isStandard = card.deckType === 'standard';
   const isCimarron = card.deckType === 'cimarron';
   const isJoker = Boolean(card.isJoker);
   const bautaSpec = isVenetia && !isJoker ? findBautaPlateForPlayingCard(card) : undefined;
@@ -4830,6 +4842,7 @@ export const CardFacePlate: React.FC<{
         ) : (
           /* Standard 52, Adirondack Euchre 24, Thousand Islands 52, Tarija Baraja 48, La Tigra 52 & Bespoke Euchre 24 */
           <div
+            data-deck-framework={isStandard ? '5-layer' : undefined}
             className={`relative flex h-full w-full flex-col justify-between overflow-hidden rounded-[7px] border ${
               isWonderland
                 ? 'bg-[#F5EED8] ring-1 ring-inset ring-[#B68B37]/42'
@@ -5151,6 +5164,7 @@ export const CardFacePlate: React.FC<{
                         suit={card.suit}
                       />
                     )}
+                    {isStandard && <EmeraldFiligreeInnerFrameChrome variant="pip" />}
                     {pipCoords.map(([x, y, inv], idx) => (
                       <div
                         key={idx}
@@ -5377,6 +5391,14 @@ export const CardFacePlate: React.FC<{
                 </div>
               </div>
             )}
+              </>
+            )}
+            {isStandard && (
+              <>
+                <EmeraldFiligreeOuterChrome
+                  variant={card.numericValue === 1 ? 'ace' : card.numericValue >= 11 ? 'court' : 'pip'}
+                />
+                <EmeraldFiligreeSheenOverlay />
               </>
             )}
           </div>
