@@ -342,20 +342,17 @@ export const ParlorFoyer: React.FC<ParlorFoyerProps> = ({
   return (
     <div
       data-testid="parlor-foyer"
-      className="relative flex min-h-screen flex-col justify-between overflow-hidden bg-[#081510] text-[#F5F1E6]"
+      className="relative flex min-h-screen flex-col justify-between overflow-x-clip bg-[#081510] text-[#F5F1E6]"
     >
       {/* Quiet macro baize texture & directional parlor lamplight */}
       <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
         <img
-          {...({
-            src: tableFeltTexture,
-            alt: "",
-            "aria-hidden": "true",
-            decoding: "async",
-            fetchPriority: "high",
-            referrerPolicy: "no-referrer",
-            className: "h-full w-full scale-[1.03] object-cover opacity-[0.22] blur-[1px]",
-          } as any)}
+          src={tableFeltTexture}
+          alt=""
+          aria-hidden="true"
+          decoding="async"
+          referrerPolicy="no-referrer"
+          className="h-full w-full scale-[1.03] object-cover opacity-[0.22] blur-[1px]"
         />
         <div
           className="absolute inset-0"

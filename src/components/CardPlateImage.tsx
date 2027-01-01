@@ -65,22 +65,19 @@ export const CardPlateImage: React.FC<CardPlateImageProps> = ({
 
   return (
     <img
-      {...({
-        src: activeSrc,
-        alt: alt,
-        loading: explicitLoading ?? hints.loading,
-        decoding: explicitDecoding ?? hints.decoding,
-        fetchPriority: explicitPriority ?? hints.fetchPriority,
-        referrerPolicy: 'no-referrer',
-        onError: handleError,
-        onLoad: handleLoad,
-        className: `transition-opacity duration-200 ${isDecoded ? 'opacity-100' : 'opacity-90'} ${className}`,
-        style: {
-          backgroundColor: '#F5EFE0',
-          ...style,
-        },
-        ...rest,
-      } as any)}
+      src={activeSrc}
+      alt={alt}
+      loading={explicitLoading ?? hints.loading}
+      decoding={explicitDecoding ?? hints.decoding}
+      referrerPolicy="no-referrer"
+      onError={handleError}
+      onLoad={handleLoad}
+      className={`transition-opacity duration-200 ${isDecoded ? 'opacity-100' : 'opacity-90'} ${className}`}
+      style={{
+        backgroundColor: '#F5EFE0',
+        ...style,
+      }}
+      {...rest}
     />
   );
 };
