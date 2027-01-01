@@ -465,6 +465,11 @@ export const TableContextMenuProvider: React.FC<TableContextMenuProviderProps> =
       config: Omit<TableContextMenuPayload, 'scope' | 'x' | 'y'>
     ) => {
       if (e.shiftKey) return;
+      if (typeof document !== 'undefined' && document.querySelector('[data-testid="quick-inspect-loupe"]')) {
+        e.preventDefault();
+        e.stopPropagation();
+        return;
+      }
       e.preventDefault();
       e.stopPropagation();
       setMenu({

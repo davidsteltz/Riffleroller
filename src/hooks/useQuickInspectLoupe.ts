@@ -289,6 +289,8 @@ export function useQuickInspectLoupe(hookOptions?: UseQuickInspectLoupeOptions) 
           : undefined,
         onContextMenu: (e: React.MouseEvent<HTMLElement>) => {
           e.preventDefault();
+          e.stopPropagation();
+          if (loupeItemRef.current) return;
           openPinned(card, options);
         },
         onDoubleClick: enableDblClick

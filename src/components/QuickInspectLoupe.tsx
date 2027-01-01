@@ -98,13 +98,20 @@ export const QuickInspectLoupe: React.FC<QuickInspectLoupeProps> = ({
           : undefined
       }
       onContextMenu={(e) => {
-        if (isPinned || isHold) e.preventDefault();
+        e.preventDefault();
+        e.stopPropagation();
       }}
+      onPointerDown={(e) => e.stopPropagation()}
+      onPointerMove={(e) => e.stopPropagation()}
+      onPointerUp={(e) => e.stopPropagation()}
+      onTouchStart={(e) => e.stopPropagation()}
+      onTouchMove={(e) => e.stopPropagation()}
+      onTouchEnd={(e) => e.stopPropagation()}
       className={`fixed inset-0 z-[75] flex flex-col items-center justify-center p-4 sm:p-6 transition-opacity duration-150 ease-out motion-reduce:transition-none ${
         isHover
-          ? 'pointer-events-none bg-[#060709]/48'
+          ? 'pointer-events-auto bg-[#060709]/48'
           : isHold
-            ? 'pointer-events-none select-none bg-[#060709]/68 backdrop-blur-[3px]'
+            ? 'pointer-events-auto select-none bg-[#060709]/68 backdrop-blur-[3px]'
             : 'bg-[#060709]/76 backdrop-blur-[4px]'
       } ${entered ? 'opacity-100' : 'opacity-0'}`}
     >
