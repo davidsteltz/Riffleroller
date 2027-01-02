@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronDown, ChevronUp, Dices, Minus, Plus, RotateCcw, Trash2, Unlock, X } from 'lucide-react';
+import { ChevronDown, ChevronUp, Dices, DoorOpen, Minus, Plus, RotateCcw, Trash2, Unlock, Users, X } from 'lucide-react';
 import {
   DICE_PRESETS,
   DIE_TYPES,
@@ -47,7 +47,21 @@ import {
   type YachtRuleset,
   type YachtState,
 } from '../engine/yachtEngine';
+import {
+  submitLiveYachtCommitCategory,
+  submitLiveYachtReleaseAllHolds,
+  submitLiveYachtRoll,
+  submitLiveYachtToggleHold,
+} from '../engine/liveYacht';
+import {
+  computeLiveYachtStandings,
+  findYachtUserPlayer,
+  getPlayerYachtState,
+  type LiveYachtRoomDoc,
+} from '../engine/liveYachtModel';
+import type { ParlorUserIdentity } from '../engine/parlorAuth';
 import type { DeckType } from '../engine/decks';
+import { BidiName } from './BidiName';
 
 type DiceTrayMode = 'free-roll' | 'yacht';
 
@@ -140,6 +154,12 @@ interface DiceTrayProps {
   onMaterialPresetChange?: (next: DiceMaterialPreset) => void;
   requestedTrayMode?: { mode: DiceTrayMode; nonce: number } | null;
   onTrayModeChange?: (mode: DiceTrayMode) => void;
+  parlorIdentity?: ParlorUserIdentity | null;
+  liveYachtRoomCode?: string | null;
+  liveYachtRoom?: LiveYachtRoomDoc | null;
+  liveYachtSyncError?: string | null;
+  onOpenLiveYachtLobby?: () => void;
+  onLeaveLiveYachtRoom?: () => void;
   gamepadFrameRef: React.MutableRefObject<GamepadAnalogFrame>;
   controllerName: string | null;
   onOpenControls?: () => void;
@@ -163,6 +183,12 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
   onMaterialPresetChange,
   requestedTrayMode = null,
   onTrayModeChange,
+  parlorIdentity = null,
+  liveYachtRoomCode = null,
+  liveYachtRoom = null,
+  liveYachtSyncError = null,
+  onOpenLiveYachtLobby,
+  onLeaveLiveYachtRoom,
   gamepadFrameRef,
   controllerName,
   onOpenControls,
@@ -230,14 +256,98 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
   const diceArenaRef = useRef<HTMLDivElement | null>(null);
   const yachtLedgerAnchorRef = useRef<HTMLDivElement | null>(null);
 
+  const [liveDicePool, setLiveDicePool] = useState<DieInstance[]>(() => createYachtDicePool());
+  const [liveRollGen, setLiveRollGen] = useState(0);
+  const [viewedLivePlayerId, setViewedLivePlayerId] = useState<string | null>(null);
+  const [liveActionError, setLiveActionError] = useState<string | null>(null);
+  const liveActionBusyRef = useRef(false);
+  const prevLiveMetaRef = useRef<{
+    roomCode: string | null;
+    version: number;
+    rollsUsed: number;
+    turnIndex: number;
+  }>({ roomCode: null, version: 0, rollsUsed: 0, turnIndex: -1 });
+  const prevLiveRoomCodeRef = useRef<string | null>(null);
+  const prevWasMyLiveTurnRef = useRef(false);
+
   const isYacht = trayMode === 'yacht';
-  const activeDice = isYacht ? yachtDice : dice;
+  const isLiveYacht = Boolean(isYacht && liveYachtRoomCode && liveYachtRoom);
+
+  const myLivePlayer = useMemo(
+    () =>
+      liveYachtRoom && parlorIdentity
+        ? findYachtUserPlayer(liveYachtRoom.players, parlorIdentity.uid)
+        : null,
+    [liveYachtRoom, parlorIdentity]
+  );
+
+  const activeLivePlayer = useMemo(
+    () => (liveYachtRoom ? liveYachtRoom.players[liveYachtRoom.publicState.turnIndex] ?? null : null),
+    [liveYachtRoom]
+  );
+
+  const isMyLiveTurn = Boolean(
+    isLiveYacht &&
+      liveYachtRoom?.status === 'active' &&
+      myLivePlayer &&
+      activeLivePlayer &&
+      myLivePlayer.id === activeLivePlayer.id
+  );
+
+  const liveStandings = useMemo(
+    () =>
+      liveYachtRoom
+        ? computeLiveYachtStandings(
+            liveYachtRoom.publicState,
+            liveYachtRoom.players,
+            liveYachtRoom.status === 'finished'
+          )
+        : [],
+    [liveYachtRoom]
+  );
+
+  const effectiveViewedLivePlayerId = useMemo(() => {
+    if (!liveYachtRoom) return null;
+    if (viewedLivePlayerId && liveYachtRoom.players.some((p) => p.id === viewedLivePlayerId)) {
+      return viewedLivePlayerId;
+    }
+    return myLivePlayer?.id ?? activeLivePlayer?.id ?? liveYachtRoom.players[0]?.id ?? null;
+  }, [activeLivePlayer, liveYachtRoom, myLivePlayer, viewedLivePlayerId]);
+
+  const liveDisplayedYachtState = useMemo(() => {
+    if (!liveYachtRoom) return yachtState;
+    const targetId =
+      effectiveViewedLivePlayerId ?? myLivePlayer?.id ?? liveYachtRoom.players[0]?.id ?? '';
+    const base = getPlayerYachtState(liveYachtRoom.publicState, targetId);
+    return {
+      ...base,
+      rollsUsed:
+        liveYachtRoom.status === 'active' && targetId === activeLivePlayer?.id
+          ? liveYachtRoom.publicState.rollsUsed
+          : 0,
+    };
+  }, [activeLivePlayer, effectiveViewedLivePlayerId, liveYachtRoom, myLivePlayer, yachtState]);
+
+  const shownYachtDice = isLiveYacht ? liveDicePool : yachtDice;
+  const shownYachtState = isLiveYacht ? liveDisplayedYachtState : yachtState;
+  const shownRollsUsed = isLiveYacht
+    ? (liveYachtRoom?.publicState.rollsUsed ?? 0)
+    : yachtState.rollsUsed;
+  const shownYachtCompleted = isLiveYacht
+    ? liveYachtRoom?.status === 'finished'
+    : yachtState.completed;
+
+  const activeDice = isYacht ? shownYachtDice : dice;
   const activeDiceRef = useRef(activeDice);
   activeDiceRef.current = activeDice;
   const diceRef = useRef(dice);
   diceRef.current = dice;
   const yachtDiceRef = useRef(yachtDice);
   yachtDiceRef.current = yachtDice;
+  const shownYachtDiceRef = useRef(shownYachtDice);
+  shownYachtDiceRef.current = shownYachtDice;
+  const liveDicePoolRef = useRef(liveDicePool);
+  liveDicePoolRef.current = liveDicePool;
   const yachtStateRef = useRef(yachtState);
   yachtStateRef.current = yachtState;
   const yachtHighScoresRef = useRef(yachtHighScores);
@@ -246,6 +356,14 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
   isNewYachtBestRef.current = isNewYachtBest;
   const trayModeRef = useRef(trayMode);
   trayModeRef.current = trayMode;
+  const isLiveYachtRef = useRef(isLiveYacht);
+  isLiveYachtRef.current = isLiveYacht;
+  const liveYachtRoomRef = useRef(liveYachtRoom);
+  liveYachtRoomRef.current = liveYachtRoom;
+  const isMyLiveTurnRef = useRef(isMyLiveTurn);
+  isMyLiveTurnRef.current = isMyLiveTurn;
+  const parlorIdentityRef = useRef(parlorIdentity);
+  parlorIdentityRef.current = parlorIdentity;
   const materialRef = useRef(materialPreset);
   materialRef.current = materialPreset;
   const shakeEnergyRef = useRef(shakeEnergy);
@@ -283,20 +401,26 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
   const summary = useMemo(
     () =>
       isYacht
-        ? summarizeDicePool(yachtDice, { rule: 'sum', modifier: 0 })
+        ? summarizeDicePool(shownYachtDice, { rule: 'sum', modifier: 0 })
         : summarizeDicePool(dice, { rule: rollRule, modifier }),
-    [isYacht, yachtDice, dice, rollRule, modifier]
+    [isYacht, shownYachtDice, dice, rollRule, modifier]
   );
   const droppedSet = useMemo(
     () => (isYacht ? new Set<string>() : new Set(summary.droppedIds)),
     [isYacht, summary.droppedIds]
   );
-  const yachtDiceValues = useMemo(() => yachtDice.map((d) => d.value), [yachtDice]);
-  const yachtHeldCount = useMemo(() => yachtDice.filter((d) => d.held).length, [yachtDice]);
-  const yachtCanRoll =
-    !yachtState.completed &&
-    yachtState.rollsUsed < 3 &&
-    (yachtState.rollsUsed === 0 || yachtHeldCount < 5);
+  const yachtDiceValues = useMemo(() => shownYachtDice.map((d) => d.value), [shownYachtDice]);
+  const yachtHeldCount = useMemo(() => shownYachtDice.filter((d) => d.held).length, [shownYachtDice]);
+  const yachtCanRoll = isLiveYacht
+    ? Boolean(
+        isMyLiveTurn &&
+          liveYachtRoom?.status === 'active' &&
+          shownRollsUsed < 3 &&
+          (shownRollsUsed === 0 || yachtHeldCount < 5)
+      )
+    : !yachtState.completed &&
+      yachtState.rollsUsed < 3 &&
+      (yachtState.rollsUsed === 0 || yachtHeldCount < 5);
   const themeConfig = TABLE_THEMES[tableTheme];
   const isLightSurface = themeConfig.isLightSurface;
   const { openFeltContextMenu } = useTableContextMenu();
@@ -327,6 +451,103 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
     tumbleTimersRef.current.forEach((id) => window.clearTimeout(id));
     tumbleTimersRef.current = [];
   }, []);
+
+  // Auto-switch into Yacht mode when entering a new Live Yacht room
+  useEffect(() => {
+    if (liveYachtRoomCode && liveYachtRoomCode !== prevLiveRoomCodeRef.current) {
+      setTrayMode('yacht');
+      setLiveActionError(null);
+    }
+    prevLiveRoomCodeRef.current = liveYachtRoomCode ?? null;
+  }, [liveYachtRoomCode]);
+
+  // Snap viewed scorecard back to your own sheet when your live turn begins
+  useEffect(() => {
+    if (isMyLiveTurn && !prevWasMyLiveTurnRef.current && myLivePlayer) {
+      setViewedLivePlayerId(myLivePlayer.id);
+    }
+    prevWasMyLiveTurnRef.current = isMyLiveTurn;
+  }, [isMyLiveTurn, myLivePlayer]);
+
+  // Project authoritative Firestore dice into the felt arena & animate on live rolls
+  useEffect(() => {
+    if (!liveYachtRoom) {
+      prevLiveMetaRef.current = { roomCode: null, version: 0, rollsUsed: 0, turnIndex: -1 };
+      return;
+    }
+    const prev = prevLiveMetaRef.current;
+    const pub = liveYachtRoom.publicState;
+    const isSameRoom = prev.roomCode === liveYachtRoom.roomCode;
+    const didRoll =
+      isSameRoom &&
+      liveYachtRoom.version > prev.version &&
+      pub.rollsUsed > 0 &&
+      (pub.rollsUsed > prev.rollsUsed || pub.turnIndex !== prev.turnIndex);
+
+    prevLiveMetaRef.current = {
+      roomCode: liveYachtRoom.roomCode,
+      version: liveYachtRoom.version,
+      rollsUsed: pub.rollsUsed,
+      turnIndex: pub.turnIndex,
+    };
+
+    const currentPool =
+      liveDicePoolRef.current.length === 5 ? liveDicePoolRef.current : createYachtDicePool();
+
+    if (didRoll) {
+      const prepared = currentPool.map((die, idx) => ({
+        ...die,
+        held: pub.rollsUsed === 1 ? false : Boolean(pub.dice[idx]?.held),
+      }));
+      const scattered = castDicePool(prepared, 0.72).map((die, idx) => ({
+        ...die,
+        value: pub.dice[idx]?.value ?? die.value,
+        held: Boolean(pub.dice[idx]?.held),
+      }));
+
+      clearTumbleTimers();
+      setIsShaking(false);
+      setIsRolling(true);
+      setShakeEnergy(0);
+      setLiveDicePool(scattered);
+      setLiveRollGen((g) => g + 1);
+
+      const unheldDice = scattered.filter((d) => !d.held);
+      const diePans = unheldDice.map((d) =>
+        Math.max(-0.75, Math.min(0.75, ((d.x - 50) / 50) * 0.78))
+      );
+      soundEngine.playDiceCast(Math.max(1, unheldDice.length), 0.7, materialRef.current, diePans);
+      hapticsEngine.pulseDiceCast(0.65);
+
+      const tumbleDelays = [0, 75, 165, 275];
+      tumbleDelays.forEach((delayMs) => {
+        const timerId = window.setTimeout(() => {
+          const transient: Record<string, number> = {};
+          scattered.forEach((d) => {
+            if (!d.held) transient[d.id] = randomFaceForSides(6);
+          });
+          setTumbleValues(transient);
+        }, delayMs);
+        tumbleTimersRef.current.push(timerId);
+      });
+
+      const settleTimerId = window.setTimeout(() => {
+        setTumbleValues({});
+        setIsRolling(false);
+      }, 450);
+      tumbleTimersRef.current.push(settleTimerId);
+      setAnnouncement(pub.statusNote);
+      return;
+    }
+
+    setLiveDicePool(
+      currentPool.map((die, idx) => ({
+        ...die,
+        value: pub.dice[idx]?.value ?? die.value,
+        held: Boolean(pub.dice[idx]?.held),
+      }))
+    );
+  }, [clearTumbleTimers, liveYachtRoom]);
 
   useEffect(() => {
     return () => {
@@ -429,6 +650,44 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
 
   const handleCommitYachtCategory = useCallback(
     (category: YachtCategoryId) => {
+      if (isLiveYachtRef.current) {
+        const room = liveYachtRoomRef.current;
+        const id = parlorIdentityRef.current;
+        if (!room || !id || room.status !== 'active' || !isMyLiveTurnRef.current) return;
+        if (room.publicState.rollsUsed === 0 || liveActionBusyRef.current) return;
+        const catMeta = getYachtCategories(room.publicState.ruleset).find(
+          (c) => c.id === category
+        );
+        const label = catMeta?.label ?? category;
+        const values = room.publicState.dice.map((d) => d.value);
+
+        liveActionBusyRef.current = true;
+        setLiveActionError(null);
+        void submitLiveYachtCommitCategory(room.roomCode, id.uid, category)
+          .then(({ points, earnedYachtBonus, matchFinished }) => {
+            soundEngine.playDieHold(true, 0);
+            hapticsEngine.pulseCardTap();
+            const bonusNote = earnedYachtBonus ? ' (+100 Yacht Bonus!)' : '';
+            setAnnouncement(
+              matchFinished
+                ? `Scored ${points} in ${label}${bonusNote}. Live Yacht match complete!`
+                : `Scored ${points} in ${label}${bonusNote}.`
+            );
+            onLogEvent(
+              'Dice Roll',
+              `Live Yacht · ${label}: ${points} pts${bonusNote}`,
+              `Room ${room.roomCode} · Dice [${values.join(', ')}]`
+            );
+          })
+          .catch((err) => {
+            setLiveActionError(err instanceof Error ? err.message : 'Unable to record score.');
+          })
+          .finally(() => {
+            liveActionBusyRef.current = false;
+          });
+        return;
+      }
+
       const curState = yachtStateRef.current;
       const curDice = yachtDiceRef.current;
       if (curState.completed || curState.rollsUsed === 0) return;
@@ -506,6 +765,49 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
   const executeCast = useCallback(
     (energyOverride?: number) => {
       const inYacht = trayModeRef.current === 'yacht';
+
+      if (inYacht && isLiveYachtRef.current) {
+        const room = liveYachtRoomRef.current;
+        const id = parlorIdentityRef.current;
+        setIsShaking(false);
+        setShakeEnergy(0);
+        if (!room || !id) return;
+        if (room.status === 'lobby') {
+          setAnnouncement('Open the Live Yacht lobby and start the match first.');
+          return;
+        }
+        if (room.status === 'finished') {
+          setAnnouncement('Live Yacht match complete.');
+          return;
+        }
+        if (!isMyLiveTurnRef.current) {
+          setAnnouncement('Wait for your turn to cast.');
+          return;
+        }
+        if (room.publicState.rollsUsed >= 3) {
+          setAnnouncement('All 3 rolls used this turn. Choose an open box on the Yacht Ledger to score.');
+          return;
+        }
+        if (
+          room.publicState.rollsUsed > 0 &&
+          room.publicState.dice.every((d) => d.held)
+        ) {
+          setAnnouncement('All five dice are held. Release a die to roll again or ink a ledger box.');
+          return;
+        }
+        if (liveActionBusyRef.current) return;
+
+        liveActionBusyRef.current = true;
+        setLiveActionError(null);
+        void submitLiveYachtRoll(room.roomCode, id.uid)
+          .catch((err) => {
+            setLiveActionError(err instanceof Error ? err.message : 'Unable to cast live roll.');
+          })
+          .finally(() => {
+            liveActionBusyRef.current = false;
+          });
+        return;
+      }
 
       if (inYacht) {
         const yState = yachtStateRef.current;
@@ -796,6 +1098,40 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
   }, []);
 
   const handleToggleHold = useCallback((id: string) => {
+    if (trayModeRef.current === 'yacht' && isLiveYachtRef.current) {
+      const room = liveYachtRoomRef.current;
+      const identity = parlorIdentityRef.current;
+      if (!room || !identity || room.status !== 'active') return;
+      if (!isMyLiveTurnRef.current) {
+        setAnnouncement('Only the active player can hold dice.');
+        return;
+      }
+      if (room.publicState.rollsUsed === 0) {
+        setAnnouncement('Cast Roll 1 first before holding dice.');
+        hapticsEngine.pulseCardTap();
+        return;
+      }
+      const dieIndex = liveDicePoolRef.current.findIndex((d) => d.id === id);
+      if (dieIndex === -1 || liveActionBusyRef.current) return;
+      const targetDie = liveDicePoolRef.current[dieIndex];
+      const nextHeld = !targetDie.held;
+      const pan = Math.max(-0.72, Math.min(0.72, ((targetDie.x - 50) / 50) * 0.72));
+      soundEngine.playDieHold(nextHeld, pan);
+      hapticsEngine.pulseCardTap();
+      setAnnouncement(`d6: ${targetDie.value} · ${nextHeld ? 'held' : 'open'}`);
+
+      liveActionBusyRef.current = true;
+      setLiveActionError(null);
+      void submitLiveYachtToggleHold(room.roomCode, identity.uid, dieIndex)
+        .catch((err) => {
+          setLiveActionError(err instanceof Error ? err.message : 'Unable to toggle hold.');
+        })
+        .finally(() => {
+          liveActionBusyRef.current = false;
+        });
+      return;
+    }
+
     if (trayModeRef.current === 'yacht') {
       const yState = yachtStateRef.current;
       if (yState.completed) return;
@@ -838,6 +1174,34 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
   }, []);
 
   const handleReleaseAllHolds = useCallback(() => {
+    if (trayModeRef.current === 'yacht' && isLiveYachtRef.current) {
+      const room = liveYachtRoomRef.current;
+      const identity = parlorIdentityRef.current;
+      if (
+        !room ||
+        !identity ||
+        room.status !== 'active' ||
+        !isMyLiveTurnRef.current ||
+        room.publicState.rollsUsed === 0 ||
+        liveActionBusyRef.current
+      ) {
+        return;
+      }
+      soundEngine.playDieHold(false, 0);
+      hapticsEngine.pulseCardTap();
+      setAnnouncement('Released all held dice.');
+      liveActionBusyRef.current = true;
+      setLiveActionError(null);
+      void submitLiveYachtReleaseAllHolds(room.roomCode, identity.uid)
+        .catch((err) => {
+          setLiveActionError(err instanceof Error ? err.message : 'Unable to release holds.');
+        })
+        .finally(() => {
+          liveActionBusyRef.current = false;
+        });
+      return;
+    }
+
     if (trayModeRef.current === 'yacht') {
       setYachtDice((prev) => prev.map((d) => ({ ...d, held: false })));
     } else {
@@ -884,7 +1248,7 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
     if (!isActive) return;
     registerGamepadActions({
       primary: () => {
-        if (trayModeRef.current === 'yacht' && yachtStateRef.current.completed) {
+        if (trayModeRef.current === 'yacht' && !isLiveYachtRef.current && yachtStateRef.current.completed) {
           handleNewYachtLedger();
           return;
         }
@@ -900,7 +1264,9 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
       },
       reset: () => {
         if (trayModeRef.current === 'yacht') {
-          handleNewYachtLedger();
+          if (!isLiveYachtRef.current) {
+            handleNewYachtLedger();
+          }
         } else {
           handleApplyPreset([6, 6, 20], 'Default 2d6 + d20');
         }
@@ -932,6 +1298,15 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
 
     const canShakeNow = () => {
       if (trayModeRef.current === 'yacht') {
+        if (isLiveYachtRef.current) {
+          const room = liveYachtRoomRef.current;
+          if (!room || room.status !== 'active' || !isMyLiveTurnRef.current) return false;
+          if (room.publicState.rollsUsed >= 3) return false;
+          if (room.publicState.rollsUsed > 0 && room.publicState.dice.every((d) => d.held)) {
+            return false;
+          }
+          return true;
+        }
         const yState = yachtStateRef.current;
         if (yState.completed || yState.rollsUsed >= 3) return false;
         if (yState.rollsUsed > 0 && yachtDiceRef.current.every((d) => d.held)) return false;
@@ -993,6 +1368,15 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
 
     const canShakeNow = () => {
       if (trayModeRef.current === 'yacht') {
+        if (isLiveYachtRef.current) {
+          const room = liveYachtRoomRef.current;
+          if (!room || room.status !== 'active' || !isMyLiveTurnRef.current) return false;
+          if (room.publicState.rollsUsed >= 3) return false;
+          if (room.publicState.rollsUsed > 0 && room.publicState.dice.every((d) => d.held)) {
+            return false;
+          }
+          return true;
+        }
         const yState = yachtStateRef.current;
         if (yState.completed || yState.rollsUsed >= 3) return false;
         if (yState.rollsUsed > 0 && yachtDiceRef.current.every((d) => d.held)) return false;
@@ -1016,7 +1400,7 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
         e.key <= '5'
       ) {
         const idx = Number(e.key) - 1;
-        const targetDie = yachtDiceRef.current[idx];
+        const targetDie = shownYachtDiceRef.current[idx];
         if (targetDie) {
           e.preventDefault();
           handleToggleHold(targetDie.id);
@@ -1407,6 +1791,26 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
               </button>
             </div>
 
+            {/* Live Yacht Multiplayer Button (visible in both Free Roll and Yacht modes) */}
+            {onOpenLiveYachtLobby && (
+              <button
+                type="button"
+                data-testid="dice-live-yacht-btn"
+                onClick={(e) => {
+                  if (e.detail > 0) e.currentTarget.blur();
+                  onOpenLiveYachtLobby();
+                }}
+                className={
+                  liveYachtRoomCode
+                    ? 'inline-flex items-center gap-1.5 rounded-lg border border-[#E6C580]/70 bg-[#C89B54]/22 px-3 py-1.5 text-xs font-semibold text-[#FAF0D7] shadow-xs hover:bg-[#C89B54]/30 transition-colors shrink-0'
+                    : 'rr-btn-secondary px-3 py-1.5 text-xs shrink-0'
+                }
+              >
+                <Users className="h-3.5 w-3.5 text-[#E6C580]" aria-hidden="true" />
+                <span>{liveYachtRoomCode ? `Live ${liveYachtRoomCode}` : 'Live Yacht'}</span>
+              </button>
+            )}
+
             {/* Selectable Dice Material Finishes */}
             <div
               role="group"
@@ -1440,6 +1844,83 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
             </div>
           </div>
         </div>
+
+        {/* Live Yacht Turn & Room Status Strip */}
+        {isYacht && (liveYachtRoom || liveYachtSyncError || liveActionError) && (
+          <div
+            data-testid="live-yacht-status-bar"
+            className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#C89B54]/38 bg-black/35 px-3.5 py-2.5 text-xs text-[#F4ECDC] backdrop-blur-[2px]"
+          >
+            <div className="flex flex-wrap items-center gap-2 min-w-0">
+              {liveYachtRoom && (
+                <span className="inline-flex items-center gap-1.5 rounded bg-[#C89B54]/20 px-2 py-0.5 font-mono text-[10.5px] font-semibold uppercase tracking-[0.1em] text-[#F0CE84]">
+                  <span
+                    aria-hidden="true"
+                    className={`h-1.5 w-1.5 rounded-full ${
+                      liveYachtRoom.status === 'active'
+                        ? 'bg-[#6ED99B]'
+                        : liveYachtRoom.status === 'lobby'
+                          ? 'bg-[#E6C580]'
+                          : 'bg-[#A8B8AF]'
+                    }`}
+                  />
+                  Live · {liveYachtRoom.roomCode}
+                </span>
+              )}
+              {liveYachtRoom && (
+                <span className="font-medium text-[#FAF7F0]">
+                  {liveYachtRoom.status === 'lobby' ? (
+                    `Lobby (${liveYachtRoom.players.length} seated)`
+                  ) : liveYachtRoom.status === 'finished' ? (
+                    'Match Complete'
+                  ) : isMyLiveTurn ? (
+                    'Your Turn'
+                  ) : activeLivePlayer ? (
+                    <>
+                      <BidiName name={activeLivePlayer.displayName} />
+                      {activeLivePlayer.isBot ? ' (Bot)' : ''}’s Turn
+                    </>
+                  ) : (
+                    'Live Turn'
+                  )}
+                </span>
+              )}
+              {liveYachtRoom?.publicState.statusNote && (
+                <span className="text-[#C8D4CE] truncate">
+                  · {liveYachtRoom.publicState.statusNote}
+                </span>
+              )}
+              {(liveYachtSyncError || liveActionError) && (
+                <span role="alert" className="font-medium text-[#F5B096]">
+                  {liveActionError ?? liveYachtSyncError}
+                </span>
+              )}
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0">
+              {onOpenLiveYachtLobby && (
+                <button
+                  type="button"
+                  onClick={onOpenLiveYachtLobby}
+                  className="rr-btn-secondary px-2.5 py-1 text-[11px]"
+                >
+                  <Users className="h-3 w-3 text-[#E6C580]" aria-hidden="true" />
+                  <span>{liveYachtRoom?.status === 'lobby' ? 'Open Lobby' : 'Lobby'}</span>
+                </button>
+              )}
+              {onLeaveLiveYachtRoom && liveYachtRoomCode && (
+                <button
+                  type="button"
+                  onClick={onLeaveLiveYachtRoom}
+                  className="rr-btn-ghost px-2.5 py-1 text-[11px] text-[#E8C8B8]"
+                >
+                  <DoorOpen className="h-3 w-3" aria-hidden="true" />
+                  <span>Leave</span>
+                </button>
+              )}
+            </div>
+          </div>
+        )}
 
         <div
           className={
@@ -1512,7 +1993,7 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
               }`}
             >
               {isYacht
-                ? yachtState.rollsUsed === 0
+                ? shownRollsUsed === 0
                   ? 'Roll 1 of 3'
                   : `5d6 · ${summary.finalTotal}`
                 : `Tally ${summary.finalTotal}`}
@@ -1592,9 +2073,9 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
                     isShaking={isShaking}
                     isRolling={isRolling}
                     shakeEnergy={shakeEnergy}
-                    rollGeneration={rollCount}
+                    rollGeneration={isLiveYacht ? liveRollGen : rollCount}
                     dropped={droppedSet.has(die.id)}
-                    unrolled={!isShaking && !isRolling && (isYacht ? yachtState.rollsUsed === 0 : rollCount === 0)}
+                    unrolled={!isShaking && !isRolling && (isYacht ? shownRollsUsed === 0 : rollCount === 0)}
                     onToggleHold={() => handleToggleHold(die.id)}
                     onReroll={isYacht ? undefined : () => handleRerollSingleDie(die.id)}
                   />
@@ -1624,8 +2105,8 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
               >
                 <div className="flex items-center gap-1.5" aria-hidden="true">
                   {[1, 2, 3].map((step) => {
-                    const spent = yachtState.rollsUsed >= step;
-                    const nextUp = !yachtState.completed && yachtState.rollsUsed + 1 === step;
+                    const spent = shownRollsUsed >= step;
+                    const nextUp = !shownYachtCompleted && shownRollsUsed + 1 === step;
                     return (
                       <span
                         key={step}
@@ -1641,19 +2122,25 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
                   })}
                 </div>
                 <span className="font-mono text-xs font-medium text-[#F4E6C8] tabular-nums">
-                  {yachtState.completed
-                    ? 'Ledger Complete'
-                    : yachtState.rollsUsed === 0
-                      ? 'Roll 1 of 3'
-                      : yachtState.rollsUsed === 1
-                        ? 'Roll 1 of 3 cast · 2 left'
-                        : yachtState.rollsUsed === 2
-                          ? 'Roll 2 of 3 cast · 1 left'
-                          : 'Roll 3 of 3 · Score a box'}
+                  {isLiveYacht && liveYachtRoom?.status === 'lobby'
+                    ? 'Waiting in Lobby'
+                    : shownYachtCompleted
+                      ? isLiveYacht
+                        ? 'Match Complete'
+                        : 'Ledger Complete'
+                      : isLiveYacht && !isMyLiveTurn && activeLivePlayer
+                        ? `${activeLivePlayer.displayName} · Roll ${Math.min(3, shownRollsUsed + 1)}/3`
+                        : shownRollsUsed === 0
+                          ? 'Roll 1 of 3'
+                          : shownRollsUsed === 1
+                            ? 'Roll 1 of 3 cast · 2 left'
+                            : shownRollsUsed === 2
+                              ? 'Roll 2 of 3 cast · 1 left'
+                              : 'Roll 3 of 3 · Score a box'}
                 </span>
               </div>
 
-              {yachtHeldCount > 0 && !yachtState.completed && (
+              {yachtHeldCount > 0 && !shownYachtCompleted && (
                 <span className="font-mono text-xs text-[#E6C584] tabular-nums">
                   · {yachtHeldCount} held
                 </span>
@@ -1695,11 +2182,15 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
                 className="rr-btn-primary px-5 py-2.5 text-sm shadow-sm"
               >
                 <Dices className="h-4 w-4 shrink-0" aria-hidden="true" />
-                {yachtState.rollsUsed === 0
-                  ? 'Shake & Cast'
-                  : yachtState.rollsUsed < 3
-                    ? `Cast Roll ${yachtState.rollsUsed + 1}`
-                    : 'Choose Box'}
+                {isLiveYacht && liveYachtRoom?.status === 'lobby'
+                  ? 'Lobby Waiting'
+                  : isLiveYacht && liveYachtRoom?.status === 'active' && !isMyLiveTurn
+                    ? 'Opponent Turn'
+                    : shownRollsUsed === 0
+                      ? 'Shake & Cast'
+                      : shownRollsUsed < 3
+                        ? `Cast Roll ${shownRollsUsed + 1}`
+                        : 'Choose Box'}
               </button>
 
               {yachtCanRoll && (
@@ -1748,7 +2239,7 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
                 </div>
               )}
 
-              {yachtHeldCount > 0 && !yachtState.completed && (
+              {yachtHeldCount > 0 && !shownYachtCompleted && (!isLiveYacht || isMyLiveTurn) && (
                 <button
                   type="button"
                   onClick={handleReleaseAllHolds}
@@ -2013,18 +2504,40 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
           {isYacht && (
             <div ref={yachtLedgerAnchorRef} className="scroll-mt-4">
               <YachtLedger
-                state={yachtState}
+                state={shownYachtState}
                 diceValues={yachtDiceValues}
                 isRollingOrShaking={isRolling || isShaking}
                 highScores={yachtHighScores}
-                isNewBest={isNewYachtBest}
+                isNewBest={isLiveYacht ? false : isNewYachtBest}
                 lastUndo={
-                  yachtUndo ? { label: yachtUndo.label, points: yachtUndo.points } : null
+                  !isLiveYacht && yachtUndo
+                    ? { label: yachtUndo.label, points: yachtUndo.points }
+                    : null
                 }
-                onUndoLastScore={handleUndoYachtCommit}
+                onUndoLastScore={isLiveYacht ? undefined : handleUndoYachtCommit}
                 onCommitCategory={handleCommitYachtCategory}
                 onSwitchRuleset={(nextRuleset) => handleNewYachtLedger(nextRuleset)}
                 onNewLedger={() => handleNewYachtLedger()}
+                liveContext={
+                  isLiveYacht && liveYachtRoom
+                    ? {
+                        roomCode: liveYachtRoom.roomCode,
+                        status: liveYachtRoom.status,
+                        standings: liveStandings,
+                        myPlayerId: myLivePlayer?.id ?? null,
+                        activePlayerId: activeLivePlayer?.id ?? null,
+                        viewedPlayerId: effectiveViewedLivePlayerId,
+                        onSelectViewedPlayer: setViewedLivePlayerId,
+                        isMyTurn: isMyLiveTurn,
+                        statusNote: liveYachtRoom.publicState.statusNote,
+                        winnerNames: liveStandings
+                          .filter((s) => s.isWinner)
+                          .map((s) => s.player.displayName),
+                        onOpenLiveLobby: onOpenLiveYachtLobby,
+                        onLeaveLiveRoom: onLeaveLiveYachtRoom,
+                      }
+                    : undefined
+                }
               />
             </div>
           )}

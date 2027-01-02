@@ -421,6 +421,81 @@
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["id", "roomId", "playerId", "actorUid", "kind", "slotIndex", "processed", "createdAt"]
+    },
+    "YachtRoom": {
+      "title": "YachtRoom",
+      "description": "Live multiplayer Yacht room supporting 2-6 players (humans + Parlor Bots) for Classic (12-box) and Modern (13-box) rulesets. All dice and scorecards are public.",
+      "type": "object",
+      "properties": {
+        "roomCode": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 8,
+          "pattern": "^[A-Z0-9]+$",
+          "description": "Uppercase alphanumeric invite code matching roomId."
+        },
+        "gameType": {
+          "type": "string",
+          "enum": ["yacht"],
+          "description": "Game identifier."
+        },
+        "hostUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Current room host Firebase Auth UID."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["lobby", "active", "finished"],
+          "description": "Lifecycle status of the room."
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["private", "open"],
+          "description": "Whether the room appears in open parlor discovery."
+        },
+        "memberUids": {
+          "type": "array",
+          "description": "Bounded list (max 6) of unique human Firebase Auth UIDs seated in the room."
+        },
+        "players": {
+          "type": "array",
+          "description": "Ordered roster of up to 6 seated human and Parlor Bot player descriptors."
+        },
+        "version": {
+          "type": "integer",
+          "description": "Monotonically incremented state version counter preventing conflicting writes."
+        },
+        "publicState": {
+          "type": "object",
+          "description": "Shared public Yacht ruleset, turnIndex, roundNumber, rollsUsed, 5 dice, scorecards, modernYachtBonuses, winnerIds, and statusNote."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "roomCode",
+        "gameType",
+        "hostUid",
+        "status",
+        "visibility",
+        "memberUids",
+        "players",
+        "version",
+        "publicState",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -467,6 +542,10 @@
     "/golfRooms/{roomId}/actions/{actionId}": {
       "schema": { "$ref": "#/entities/GolfAction" },
       "description": "Seated player action relay queue processed atomically by the room host."
+    },
+    "/yachtRooms/{roomId}": {
+      "schema": { "$ref": "#/entities/YachtRoom" },
+      "description": "Live multiplayer Yacht dice rooms keyed by uppercase room code."
     }
   }
 }

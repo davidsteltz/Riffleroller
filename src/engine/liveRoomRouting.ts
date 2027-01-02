@@ -3,7 +3,7 @@ import {
   normalizeRoomCode,
 } from './liveEuchreModel';
 
-export type LiveInviteGameId = 'euchre' | 'golf' | 'truco' | 'dominoes';
+export type LiveInviteGameId = 'euchre' | 'golf' | 'truco' | 'dominoes' | 'yacht';
 
 export interface ParsedLiveRoomInvite {
   game: LiveInviteGameId;
@@ -12,7 +12,7 @@ export interface ParsedLiveRoomInvite {
 
 /**
  * Parses URL location hashes such as `#/euchre/ABCD12`, `#/golf/ABCD12`,
- * `#/truco/ABCD12`, `#/dominoes/ABCD12`, or `#/mexican-train/ABCD12`.
+ * `#/truco/ABCD12`, `#/dominoes/ABCD12`, `#/mexican-train/ABCD12`, or `#/yacht/ABCD12`.
  */
 export function parseLiveRoomInviteHash(rawHash: string): ParsedLiveRoomInvite | null {
   if (!rawHash) return null;
@@ -36,6 +36,8 @@ export function parseLiveRoomInviteHash(rawHash: string): ParsedLiveRoomInvite |
     case 'dominoes':
     case 'mexican-train':
       return { game: 'dominoes', roomCode: code };
+    case 'yacht':
+      return { game: 'yacht', roomCode: code };
     default:
       return null;
   }

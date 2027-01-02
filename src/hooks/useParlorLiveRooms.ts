@@ -53,6 +53,13 @@ import type {
   LiveDominoRoomDoc,
   LiveDominoSeatDoc,
 } from '../engine/liveMexicanTrainModel';
+import {
+  leaveLiveYachtRoom,
+  stepLiveYachtBotAsHost,
+  subscribeLiveYachtRoom,
+  syncIdentityInLiveYachtRoom,
+} from '../engine/liveYacht';
+import type { LiveYachtRoomDoc } from '../engine/liveYachtModel';
 
 export function useParlorLiveRooms() {
   const [parlorIdentity, setParlorIdentity] = useState<ParlorUserIdentity | null>(null);
@@ -71,6 +78,9 @@ export function useParlorLiveRooms() {
 
   const [dominoModalOpen, setDominoModalOpen] = useState(false);
   const [dominoInviteCode, setDominoInviteCode] = useState<string | null>(null);
+
+  const [yachtModalOpen, setYachtModalOpen] = useState(false);
+  const [yachtInviteCode, setYachtInviteCode] = useState<string | null>(null);
 
   // Active Euchre Room state
   const [euchreRoomCode, setEuchreRoomCode] = useState<string | null>(null);
@@ -111,6 +121,12 @@ export function useParlorLiveRooms() {
   const [dominoSyncError, setDominoSyncError] = useState<string | null>(null);
   const [dominoRetryNonce, setDominoRetryNonce] = useState(0);
 
+  // Active Yacht Room state
+  const [yachtRoomCode, setYachtRoomCode] = useState<string | null>(null);
+  const [yachtRoom, setYachtRoom] = useState<LiveYachtRoomDoc | null>(null);
+  const [yachtSyncError, setYachtSyncError] = useState<string | null>(null);
+  const yachtBotBusyRef = useRef(false);
+
   // 1. Subscribe to Firebase Parlor Auth
   useEffect(() => {
     return subscribeParlorAuth((identity, ready) => {
@@ -121,7 +137,7 @@ export function useParlorLiveRooms() {
 
   // Ensure an authenticated session exists whenever a live room is active
   const anyActiveRoomCode =
-    euchreRoomCode ?? golfRoomCode ?? trucoRoomCode ?? dominoRoomCode;
+    euchreRoomCode ?? golfRoomCode ?? trucoRoomCode ?? dominoRoomCode ?? yachtRoomCode;
   useEffect(() => {
     if (!authReady || parlorIdentity || !anyActiveRoomCode) return;
     void ensureGuestSession().catch(() => {
@@ -144,12 +160,16 @@ export function useParlorLiveRooms() {
     if (dominoRoomCode) {
       void syncSeatIdentityInLiveDominoRoom(dominoRoomCode, parlorIdentity).catch(() => {});
     }
+    if (yachtRoomCode) {
+      void syncIdentityInLiveYachtRoom(yachtRoomCode, parlorIdentity).catch(() => {});
+    }
   }, [
     dominoRoomCode,
     euchreRoomCode,
     golfRoomCode,
     parlorIdentity,
     trucoRoomCode,
+    yachtRoomCode,
   ]);
 
   // 2. Euchre Room Firestore Listener
@@ -304,6 +324,54 @@ export function useParlorLiveRooms() {
     });
   }, [authReady, dominoRetryNonce, dominoRoomCode, parlorIdentity]);
 
+  // 6. Live Yacht Room Firestore Listener
+  useEffect(() => {
+    if (!yachtRoomCode || !authReady || !parlorIdentity) {
+      setYachtRoom(null);
+      return;
+    }
+    setYachtSyncError(null);
+    return subscribeLiveYachtRoom(yachtRoomCode, {
+      onRoom: (room) => {
+        setYachtRoom(room);
+        if (!room) {
+          setYachtSyncError(`Room ${yachtRoomCode} is no longer available.`);
+        } else {
+          setYachtSyncError(null);
+        }
+      },
+      onError: (msg) => setYachtSyncError(msg),
+    });
+  }, [authReady, parlorIdentity, yachtRoomCode]);
+
+  // Yacht Host: Step Parlor Bot turns automatically
+  useEffect(() => {
+    if (
+      !yachtRoom ||
+      !parlorIdentity ||
+      yachtRoom.hostUid !== parlorIdentity.uid ||
+      yachtRoom.status !== 'active'
+    ) {
+      return;
+    }
+    const activePlayer = yachtRoom.players[yachtRoom.publicState.turnIndex];
+    if (!activePlayer || !activePlayer.isBot) return;
+
+    const timer = window.setTimeout(() => {
+      if (yachtBotBusyRef.current) return;
+      yachtBotBusyRef.current = true;
+      void stepLiveYachtBotAsHost(yachtRoom.roomCode, parlorIdentity.uid)
+        .catch((err) => {
+          console.warn('Unable to advance live Yacht bot:', err);
+        })
+        .finally(() => {
+          yachtBotBusyRef.current = false;
+        });
+    }, 950);
+
+    return () => window.clearTimeout(timer);
+  }, [parlorIdentity, yachtRoom]);
+
   // Openers & actions
   const openEuchreLobby = useCallback((tab: 'table' | 'account' = 'table') => {
     setEuchreModalTab(tab);
@@ -325,6 +393,10 @@ export function useParlorLiveRooms() {
 
   const openDominoLobby = useCallback(() => {
     setDominoModalOpen(true);
+  }, []);
+
+  const openYachtLobby = useCallback(() => {
+    setYachtModalOpen(true);
   }, []);
 
   const clearRoomHashIfMatching = useCallback((slug: string) => {
@@ -393,6 +465,18 @@ export function useParlorLiveRooms() {
       void leaveLiveDominoRoom(code, uid).catch(() => {});
     }
   }, [clearRoomHashIfMatching, dominoRoomCode, parlorIdentity?.uid]);
+
+  const leaveYachtRoom = useCallback(() => {
+    const code = yachtRoomCode;
+    const uid = parlorIdentity?.uid;
+    setYachtRoomCode(null);
+    setYachtRoom(null);
+    setYachtSyncError(null);
+    clearRoomHashIfMatching('yacht');
+    if (code && uid) {
+      void leaveLiveYachtRoom(code, uid).catch(() => {});
+    }
+  }, [clearRoomHashIfMatching, parlorIdentity?.uid, yachtRoomCode]);
 
   const submitLiveGolfAction = useCallback(
     async (kind: LiveGolfActionKind, slotIndex?: number) => {
@@ -490,5 +574,17 @@ export function useParlorLiveRooms() {
     dominoSyncError,
     retryDominoSync: () => setDominoRetryNonce((n) => n + 1),
     leaveDominoRoom,
+
+    // Yacht
+    yachtModalOpen,
+    setYachtModalOpen,
+    yachtInviteCode,
+    setYachtInviteCode,
+    openYachtLobby,
+    yachtRoomCode,
+    setYachtRoomCode,
+    yachtRoom,
+    yachtSyncError,
+    leaveYachtRoom,
   };
 }

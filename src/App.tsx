@@ -33,6 +33,7 @@ import { LiveEuchreModal } from './components/LiveEuchreModal';
 import { LiveGolfModal } from './components/LiveGolfModal';
 import { LiveTrucoModal } from './components/LiveTrucoModal';
 import { LiveDominoModal } from './components/LiveDominoModal';
+import { LiveYachtModal } from './components/LiveYachtModal';
 import { CardBackPreferenceProvider } from './components/cardBackAssets';
 import { OfflineParlorProvider } from './engine/offlineParlor';
 import {
@@ -82,6 +83,7 @@ import {
   loadTrucoSession,
   saveHistoryEntries,
 } from './engine/sessionStorage';
+import { loadYachtSession } from './engine/yachtEngine';
 import type { DominoScoringMode } from './engine/dominoEngine';
 import { soundEngine } from './engine/soundEngine';
 import { hapticsEngine } from './engine/hapticsEngine';
@@ -200,7 +202,8 @@ function AppShell() {
     liveRooms.euchreModalOpen ||
     liveRooms.golfModalOpen ||
     liveRooms.trucoModalOpen ||
-    liveRooms.dominoModalOpen;
+    liveRooms.dominoModalOpen ||
+    liveRooms.yachtModalOpen;
 
   // Table Log history & Card Table drawer counts
   const [historyEntries, setHistoryEntries] = useState<HistoryEntry[]>(() =>
@@ -597,6 +600,10 @@ function AppShell() {
         handleEnterRoom('dominoes', 'mexican-train');
         liveRooms.setDominoInviteCode(invite.roomCode);
         liveRooms.openDominoLobby();
+      } else if (invite.game === 'yacht') {
+        handleEnterRoom('dice', 'yacht');
+        liveRooms.setYachtInviteCode(invite.roomCode);
+        liveRooms.openYachtLobby();
       }
       return true;
     },
@@ -606,10 +613,12 @@ function AppShell() {
       liveRooms.openEuchreLobby,
       liveRooms.openGolfLobby,
       liveRooms.openTrucoLobby,
+      liveRooms.openYachtLobby,
       liveRooms.setDominoInviteCode,
       liveRooms.setEuchreInviteCode,
       liveRooms.setGolfInviteCode,
       liveRooms.setTrucoInviteCode,
+      liveRooms.setYachtInviteCode,
     ]
   );
 
@@ -1058,6 +1067,12 @@ function AppShell() {
                     activeDeckType={deckType}
                     requestedTrayMode={requestedDiceMode}
                     onTrayModeChange={setDiceTrayMode}
+                    parlorIdentity={liveRooms.parlorIdentity}
+                    liveYachtRoomCode={liveRooms.yachtRoomCode}
+                    liveYachtRoom={liveRooms.yachtRoom}
+                    liveYachtSyncError={liveRooms.yachtSyncError}
+                    onOpenLiveYachtLobby={liveRooms.openYachtLobby}
+                    onLeaveLiveYachtRoom={liveRooms.leaveYachtRoom}
                     gamepadFrameRef={gamepadFrameRef}
                     controllerName={controllerName}
                     onOpenControls={() => setControlsOpen(true)}
@@ -1278,6 +1293,21 @@ function AppShell() {
             }}
             onClearInviteCode={() => liveRooms.setDominoInviteCode(null)}
             onClose={() => liveRooms.setDominoModalOpen(false)}
+          />
+
+          <LiveYachtModal
+            open={liveRooms.yachtModalOpen}
+            identity={liveRooms.parlorIdentity}
+            activeRoom={liveRooms.yachtRoom}
+            initialInviteCode={liveRooms.yachtInviteCode}
+            defaultRuleset={loadYachtSession()?.state.ruleset ?? 'classic'}
+            onEnterRoom={(code) => {
+              liveRooms.setYachtRoomCode(code);
+              handleEnterRoom('dice', 'yacht');
+            }}
+            onLeaveRoom={liveRooms.leaveYachtRoom}
+            onClearInviteCode={() => liveRooms.setYachtInviteCode(null)}
+            onClose={() => liveRooms.setYachtModalOpen(false)}
           />
         </div>
       </TableContextMenuProvider>

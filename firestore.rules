@@ -1168,5 +1168,210 @@ service cloud.firestore {
         allow delete: if false;
       }
     }
+
+    function isValidYachtRoom(data, roomId) {
+      return data.keys().hasAll([
+          'roomCode',
+          'gameType',
+          'hostUid',
+          'status',
+          'visibility',
+          'memberUids',
+          'players',
+          'version',
+          'publicState',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'roomCode',
+          'gameType',
+          'hostUid',
+          'status',
+          'visibility',
+          'memberUids',
+          'players',
+          'version',
+          'publicState',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidRoomCode(data.roomCode)
+        && data.roomCode == roomId
+        && data.gameType == 'yacht'
+        && isValidId(data.hostUid)
+        && data.status in ['lobby', 'active', 'finished']
+        && data.visibility in ['private', 'open']
+        && data.memberUids is list
+        && data.memberUids.size() <= 6
+        && (data.memberUids.size() == 0 || isValidId(data.memberUids[0]))
+        && data.players is list
+        && data.players.size() <= 6
+        && (data.players.size() == 0 || data.players[0] is map)
+        && data.version is int
+        && data.version >= 1
+        && data.publicState is map
+        && data.publicState.keys().hasAll([
+          'ruleset',
+          'turnIndex',
+          'roundNumber',
+          'rollsUsed',
+          'dice',
+          'scorecards',
+          'modernYachtBonuses',
+          'winnerIds',
+          'lastScoredPlayerId',
+          'lastScoredCategory',
+          'lastScoredPoints',
+          'statusNote'
+        ])
+        && data.publicState.keys().hasOnly([
+          'ruleset',
+          'turnIndex',
+          'roundNumber',
+          'rollsUsed',
+          'dice',
+          'scorecards',
+          'modernYachtBonuses',
+          'winnerIds',
+          'lastScoredPlayerId',
+          'lastScoredCategory',
+          'lastScoredPoints',
+          'statusNote'
+        ])
+        && data.publicState.ruleset in ['classic', 'modern']
+        && data.publicState.turnIndex is int
+        && data.publicState.turnIndex >= 0
+        && (
+          (data.players.size() == 0 && data.publicState.turnIndex == 0)
+          || (data.players.size() > 0 && data.publicState.turnIndex < data.players.size())
+        )
+        && data.publicState.roundNumber is int
+        && data.publicState.roundNumber >= 1
+        && data.publicState.roundNumber <= 13
+        && data.publicState.rollsUsed is int
+        && data.publicState.rollsUsed >= 0
+        && data.publicState.rollsUsed <= 3
+        && data.publicState.dice is list
+        && data.publicState.dice.size() == 5
+        && data.publicState.dice[0] is map
+        && data.publicState.scorecards is map
+        && data.publicState.modernYachtBonuses is map
+        && data.publicState.winnerIds is list
+        && data.publicState.winnerIds.size() <= 6
+        && (data.publicState.winnerIds.size() == 0 || data.publicState.winnerIds[0] is string)
+        && (
+          data.publicState.lastScoredPlayerId == null
+          || (data.publicState.lastScoredPlayerId is string && data.publicState.lastScoredPlayerId.size() <= 24)
+        )
+        && (
+          data.publicState.lastScoredCategory == null
+          || (data.publicState.lastScoredCategory is string && data.publicState.lastScoredCategory.size() <= 24)
+        )
+        && (
+          data.publicState.lastScoredPoints == null
+          || (
+            data.publicState.lastScoredPoints is int
+            && data.publicState.lastScoredPoints >= 0
+            && data.publicState.lastScoredPoints <= 100
+          )
+        )
+        && data.publicState.statusNote is string
+        && data.publicState.statusNote.size() <= 180
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Collection: /yachtRooms/{roomId} (Shared public Live Yacht room state — 2 to 6 seats)
+    match /yachtRooms/{roomId} {
+      allow get: if isSignedIn() && isValidRoomCode(roomId);
+      allow list: if isSignedIn() && (
+        resource.data.visibility == 'open' ||
+        request.auth.uid in resource.data.memberUids
+      );
+      allow create: if isSignedIn()
+        && isValidRoomCode(roomId)
+        && isValidYachtRoom(incoming(), roomId)
+        && incoming().hostUid == request.auth.uid
+        && request.auth.uid in incoming().memberUids
+        && incoming().version == 1
+        && incoming().status == 'lobby'
+        && incoming().players.size() >= 1
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isSignedIn()
+        && isValidRoomCode(roomId)
+        && isValidYachtRoom(incoming(), roomId)
+        && existing().status != 'finished'
+        && incoming().roomCode == existing().roomCode
+        && incoming().gameType == existing().gameType
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().version == existing().version + 1
+        && (
+          // Action 1: Host manages lobby roster, ruleset, visibility, or starts match (min 2 players)
+          (
+            existing().status == 'lobby'
+            && existing().hostUid == request.auth.uid
+            && incoming().hostUid == existing().hostUid
+            && incoming().status in ['lobby', 'active']
+            && (incoming().status == 'lobby' || incoming().players.size() >= 2)
+            && incoming().diff(existing()).affectedKeys().hasOnly(['players', 'memberUids', 'status', 'visibility', 'publicState', 'version', 'updatedAt'])
+          )
+          // Action 2: Host toggles visibility during active match
+          || (
+            existing().hostUid == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly(['visibility', 'version', 'updatedAt'])
+          )
+          // Action 3: Active gameplay turn move (turn owner rolls/holds/scores, or host steps a bot turn)
+          || (
+            existing().status == 'active'
+            && incoming().status in ['active', 'finished']
+            && incoming().diff(existing()).affectedKeys().hasOnly(['publicState', 'status', 'version', 'updatedAt'])
+            && request.auth.uid in existing().memberUids
+            && (
+              existing().players[existing().publicState.turnIndex].uid == request.auth.uid
+              || (
+                existing().hostUid == request.auth.uid
+                && existing().players[existing().publicState.turnIndex].isBot == true
+              )
+            )
+          )
+          // Action 4: Join lobby, take bot seat, sync own display name, or leave/forfeit cleanly
+          || (
+            incoming().diff(existing()).affectedKeys().hasOnly(['players', 'memberUids', 'hostUid', 'status', 'publicState', 'version', 'updatedAt'])
+            && (
+              (
+                request.auth.uid in incoming().memberUids
+                && incoming().hostUid == existing().hostUid
+                && incoming().status == existing().status
+                && incoming().publicState.ruleset == existing().publicState.ruleset
+                && incoming().publicState.turnIndex == existing().publicState.turnIndex
+                && incoming().publicState.rollsUsed == existing().publicState.rollsUsed
+                && incoming().publicState.dice == existing().publicState.dice
+              )
+              || (
+                request.auth.uid in existing().memberUids
+                && !(request.auth.uid in incoming().memberUids)
+                && (
+                  (incoming().memberUids.size() == 0 && incoming().status == 'finished')
+                  || (
+                    incoming().memberUids.size() > 0
+                    && incoming().hostUid in incoming().memberUids
+                    && incoming().status == existing().status
+                  )
+                )
+              )
+            )
+          )
+          // Action 5: Seated human host takeover
+          || (
+            incoming().diff(existing()).affectedKeys().hasOnly(['hostUid', 'version', 'updatedAt'])
+            && request.auth.uid in existing().memberUids
+            && incoming().hostUid == request.auth.uid
+          )
+        );
+      allow delete: if false;
+    }
   }
 }

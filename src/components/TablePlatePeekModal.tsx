@@ -17,6 +17,10 @@ import {
   getRelationshipsForCard,
 } from '../data/relationships';
 import { getTarotCardReading } from '../engine/tarotMeanings';
+import {
+  computeGalleryLightboxFrame,
+  resolveGalleryLightboxViewportClass,
+} from '../engine/galleryInspection';
 import { CardBackArt, CardFacePlate } from './CardVisual';
 import { LoupePanZoomStage } from './LoupePanZoomStage';
 import { DeckFullLabel } from './DeckTitle';
@@ -44,6 +48,11 @@ export const TablePlatePeekModal: React.FC<TablePlatePeekModalProps> = ({
   const [flipped, setFlipped] = useState(false);
   const [rotated180, setRotated180] = useState(false);
   const [expandedTieId, setExpandedTieId] = useState<string | null>(null);
+  const [viewport, setViewport] = useState<{ width: number; height: number }>(() =>
+    typeof window !== 'undefined'
+      ? { width: window.innerWidth, height: window.innerHeight }
+      : { width: 1280, height: 800 }
+  );
 
   const dialogRef = useRef<HTMLDivElement | null>(null);
 
@@ -80,7 +89,7 @@ export const TablePlatePeekModal: React.FC<TablePlatePeekModalProps> = ({
     [canStepFaceUp, currentFaceUpIndex, faceUpCards, onSelectCard]
   );
 
-  // Keyboard navigation shortcuts (zoom shortcuts are handled by LoupePanZoomStage)
+  // Keyboard navigation shortcuts & viewport tracking (zoom shortcuts are handled by LoupePanZoomStage)
   useEffect(() => {
     if (!isOpen) return;
     const prevOverflow = document.body.style.overflow;
@@ -110,10 +119,24 @@ export const TablePlatePeekModal: React.FC<TablePlatePeekModalProps> = ({
         stepFaceUpCard(1);
       }
     };
+
+    const syncViewport = () => {
+      setViewport((prev) =>
+        prev.width === window.innerWidth && prev.height === window.innerHeight
+          ? prev
+          : { width: window.innerWidth, height: window.innerHeight }
+      );
+    };
+    syncViewport();
+
     window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('resize', syncViewport);
+    window.addEventListener('orientationchange', syncViewport);
     return () => {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('resize', syncViewport);
+      window.removeEventListener('orientationchange', syncViewport);
     };
   }, [isOpen, canStepFaceUp, stepFaceUpCard]);
 
@@ -145,6 +168,18 @@ export const TablePlatePeekModal: React.FC<TablePlatePeekModalProps> = ({
     ? DECK_LORE_META.jokers
     : DECK_LORE_META[inspectCard.deckType];
   const isJumped = inspectCard.id !== card.id;
+  const isTarot = isTarot78Format(inspectCard.deckType);
+  const fmt = getCardFormat(inspectCard.deckType);
+  const viewportClassName = resolveGalleryLightboxViewportClass({
+    isBack: false,
+    isTarot78: isTarot,
+  });
+  const inspectFrame = computeGalleryLightboxFrame({
+    viewportWidth: viewport.width,
+    viewportHeight: viewport.height,
+    isBack: false,
+    isTarot78: isTarot,
+  });
 
   return createPortal(
     <div
@@ -152,45 +187,44 @@ export const TablePlatePeekModal: React.FC<TablePlatePeekModalProps> = ({
       aria-modal="true"
       aria-labelledby="table-peek-title"
       data-testid="table-plate-peek-modal"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#060504]/85 p-3 sm:p-6 backdrop-blur-md"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#060504]/86 p-1.5 sm:p-4 backdrop-blur-md"
       onClick={onClose}
     >
       <div
         ref={dialogRef}
         tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
-        className="scrollbar-quiet relative flex max-h-[92vh] w-full max-w-4xl flex-col gap-6 overflow-y-auto rounded-2xl border border-[#C89B54]/42 bg-[#0E0C09]/[0.96] p-4 sm:p-7 shadow-[0_32px_80px_rgba(0,0,0,0.88)] focus:outline-none md:flex-row md:items-start md:gap-9"
+        className="relative flex max-h-[94dvh] w-full max-w-[1240px] flex-col overflow-hidden rounded-2xl border border-[#C89B54]/42 bg-[#0E0C09]/[0.96] shadow-[0_32px_80px_rgba(0,0,0,0.88)] focus:outline-none"
       >
         <button
           type="button"
           onClick={onClose}
           aria-label="Close plate peek"
           data-testid="table-peek-close-btn"
-          className="absolute right-3.5 top-3.5 flex h-9 w-9 items-center justify-center rounded-lg text-[#C9C0B0] hover:bg-[#FAF5E8]/10 hover:text-[#FAF5E8] transition-colors"
+          className="absolute right-2.5 top-2 z-30 flex h-10 w-10 items-center justify-center rounded-lg bg-[#0E0C09]/85 text-[#C9C0B0] backdrop-blur-sm hover:bg-[#FAF5E8]/12 hover:text-[#FAF5E8] transition-colors sm:right-3.5 sm:top-3.5"
         >
           <X className="h-5 w-5" aria-hidden="true" />
         </button>
 
+        <div className="scrollbar-quiet flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overflow-x-hidden px-2.5 pt-12 pb-5 sm:px-6 sm:pt-12 sm:pb-6 md:flex-row md:items-start md:gap-8 md:p-6 lg:gap-10 lg:p-7">
         {/* Magnified Card Column (Solid, Opaque Cardstock Plate) */}
-        {(() => {
-          const isTarot = isTarot78Format(inspectCard.deckType);
-          const fmt = getCardFormat(inspectCard.deckType);
-          return (
-        <div className="flex flex-col items-center shrink-0 md:sticky md:top-0">
+        <div className="flex flex-col items-center justify-center shrink-0 md:sticky md:top-0">
           <LoupePanZoomStage
             resetKey={inspectCard.id}
             isOpen={isOpen}
             rotated180={rotated180}
             reducedMotion={reducedMotion}
-            viewportClassName={
-              isTarot
-                ? 'h-[395px] w-[228px] sm:h-[474px] sm:w-[275px] lg:h-[532px] lg:w-[308px]'
-                : 'h-[322px] w-[228px] sm:h-[387px] sm:w-[275px] lg:h-[434px] lg:w-[308px]'
-            }
+            viewportClassName={viewportClassName}
+            viewportStyle={{ width: inspectFrame.width, height: inspectFrame.height }}
+            roundedClassName="rounded-[12px]"
           >
             <div
-              style={{ width: fmt.baseWidth, height: fmt.baseHeight }}
-              className="relative origin-top-left scale-[1.3] sm:scale-[1.56] lg:scale-[1.75] pointer-events-none select-none"
+              style={{
+                width: fmt.baseWidth,
+                height: fmt.baseHeight,
+                transform: `scale(${inspectFrame.scale})`,
+              }}
+              className="relative origin-top-left pointer-events-none select-none"
             >
               {flipped ? (
                 <CardBackArt deckType={inspectCard.deckType} alt="Face-down card" className="h-full w-full" />
@@ -252,11 +286,9 @@ export const TablePlatePeekModal: React.FC<TablePlatePeekModalProps> = ({
             </p>
           )}
         </div>
-          );
-        })()}
 
         {/* Dossier Details Column */}
-        <div className="flex-1 min-w-0 pr-3">
+        <div className="flex-1 min-w-0 pr-1 md:pr-10">
           {isJumped && (
             <button
               type="button"
@@ -414,6 +446,7 @@ export const TablePlatePeekModal: React.FC<TablePlatePeekModalProps> = ({
           <p className="mt-5 font-mono text-[10px] text-[#8E8575]">
             Your active table spread stays untouched behind this plate · {canStepFaceUp ? '← / → step · ' : ''}Double-click or +/- zoom (up to 500%) · Space/F flip · R rotate 180° · 0 reset · Esc close
           </p>
+        </div>
         </div>
       </div>
     </div>,

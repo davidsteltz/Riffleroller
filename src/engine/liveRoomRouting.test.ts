@@ -23,6 +23,10 @@ test('parseLiveRoomInviteHash parses valid Euchre, Golf, Truco, and Domino invit
     game: 'dominoes',
     roomCode: 'MT1234',
   });
+  assert.deepEqual(parseLiveRoomInviteHash('#/yacht/ycht99'), {
+    game: 'yacht',
+    roomCode: 'YCHT99',
+  });
 });
 
 test('parseLiveRoomInviteHash ignores non-invite hashes and invalid room codes', () => {
