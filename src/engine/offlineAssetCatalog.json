@@ -1179,7 +1179,7 @@
     "shared": [
       {
         "sourceFile": "astral_card_back.svg",
-        "bytes": 641602
+        "bytes": 651296
       },
       {
         "sourceFile": "tarot_ace_cups_1797925059353.webp",
@@ -2712,7 +2712,7 @@
         "sourceFile": "Ben_Day_Card_Back_Extended_T78_9e33e333.png",
         "publicPath": "assets/aistudio/Ben_Day_Card_Back_Extended_T78_9e33e333.png",
         "lodFile": "Ben_Day_Card_Back_Extended_T78_9e33e333.webp",
-        "bytes": 57588
+        "bytes": 63030
       },
       {
         "sourceFile": "00_The_Fool_d73d65a2.png",
@@ -2971,7 +2971,7 @@
       {
         "sourceFile": "Ben_Day_Card_Back_Extended_T78_9e33e333.png",
         "publicPath": "assets/aistudio/Ben_Day_Card_Back_Extended_T78_9e33e333.png",
-        "bytes": 2687187
+        "bytes": 2690805
       },
       {
         "sourceFile": "00_The_Fool_d73d65a2.png",
@@ -3386,7 +3386,7 @@
         "sourceFile": "Masorah_Carpet_Seal_Extended_T78_4680de21.png",
         "publicPath": "assets/aistudio/Masorah_Carpet_Seal_Extended_T78_4680de21.png",
         "lodFile": "masorah_carpet_seal_4680de21.webp",
-        "bytes": 53726
+        "bytes": 58422
       },
       {
         "sourceFile": "00_The_Fool_7ed17ee5.jpg",
@@ -3417,7 +3417,7 @@
       {
         "sourceFile": "Masorah_Carpet_Seal_Extended_T78_4680de21.png",
         "publicPath": "assets/aistudio/Masorah_Carpet_Seal_Extended_T78_4680de21.png",
-        "bytes": 2541597
+        "bytes": 2557982
       },
       {
         "sourceFile": "00_The_Fool_7ed17ee5.jpg",

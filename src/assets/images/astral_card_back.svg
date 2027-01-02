@@ -463,6 +463,98 @@
       <path d="M -25.0 0 A 25.0 25.0 0 0 1 25.0 0" fill="none" stroke="#C8A04E" stroke-width="0.24" opacity="0.09" stroke-dasharray="1.8 2.0" />
     </g>
 
+    <!-- Strictly 180°-symmetrical half-assembly for outer warm-ivory folio border trim -->
+    <!-- Rotated 180° around (424, 732.5) to populate right rail and right corners with 0.000 symmetry error -->
+    <g id="ast-folio-trim-half" stroke-linecap="round" stroke-linejoin="round">
+      <!-- Centered left antique-brass diamond compass mark at (24, 732.5), balancing top/bottom Tarot78BackFrame diamonds -->
+      <g>
+        <polygon points="24,719 31.6,732.5 24,746 16.4,732.5" fill="none" stroke="#9F7A36" stroke-width="1.65" opacity="0.54" />
+        <polygon points="24,727.2 27.0,732.5 24,737.8 21.0,732.5" fill="#9F7A36" stroke="none" opacity="0.48" />
+        <line x1="24" y1="690" x2="24" y2="712.5" stroke="#9F7A36" stroke-width="1.25" opacity="0.44" />
+        <circle cx="24" cy="683" r="2.0" fill="#9F7A36" stroke="none" opacity="0.48" />
+        <line x1="24" y1="752.5" x2="24" y2="775" stroke="#9F7A36" stroke-width="1.25" opacity="0.44" />
+        <circle cx="24" cy="782" r="2.0" fill="#9F7A36" stroke="none" opacity="0.48" />
+        <line x1="10.4" y1="732.5" x2="13.6" y2="732.5" stroke="#9F7A36" stroke-width="1.15" opacity="0.40" />
+        <line x1="34.4" y1="732.5" x2="37.6" y2="732.5" stroke="#9F7A36" stroke-width="1.15" opacity="0.40" />
+      </g>
+
+      <!-- Fine engraved meridian scale spines cleanly clearing indigo plate trap (x=47.4) -->
+      <line x1="40.5" y1="102.5" x2="40.5" y2="642.5" stroke="#2E3A54" stroke-width="1.05" opacity="0.22" />
+      <line x1="40.5" y1="822.5" x2="40.5" y2="1362.5" stroke="#2E3A54" stroke-width="1.05" opacity="0.22" />
+
+      <!-- Upper-left astrolabe degree/meridian ticks (dy = -90 .. -630, step 30) -->
+      <line x1="40.5" y1="642.5" x2="25.5" y2="642.5" stroke="#9F7A36" stroke-width="1.65" opacity="0.52" />
+      <circle cx="21.5" cy="642.5" r="1.55" fill="#9F7A36" stroke="none" opacity="0.46" />
+      <line x1="40.5" y1="612.5" x2="34.8" y2="612.5" stroke="#2E3A54" stroke-width="1.0" opacity="0.26" />
+      <line x1="40.5" y1="582.5" x2="34.8" y2="582.5" stroke="#2E3A54" stroke-width="1.0" opacity="0.26" />
+      <line x1="40.5" y1="552.5" x2="30.5" y2="552.5" stroke="#8A692C" stroke-width="1.3" opacity="0.40" />
+      <line x1="40.5" y1="522.5" x2="34.8" y2="522.5" stroke="#2E3A54" stroke-width="1.0" opacity="0.26" />
+      <line x1="40.5" y1="492.5" x2="34.8" y2="492.5" stroke="#2E3A54" stroke-width="1.0" opacity="0.26" />
+      <line x1="40.5" y1="462.5" x2="25.5" y2="462.5" stroke="#9F7A36" stroke-width="1.65" opacity="0.52" />
+      <circle cx="21.5" cy="462.5" r="1.55" fill="#9F7A36" stroke="none" opacity="0.46" />
+      <line x1="40.5" y1="432.5" x2="34.8" y2="432.5" stroke="#2E3A54" stroke-width="1.0" opacity="0.26" />
+      <line x1="40.5" y1="402.5" x2="34.8" y2="402.5" stroke="#2E3A54" stroke-width="1.0" opacity="0.26" />
+      <line x1="40.5" y1="372.5" x2="30.5" y2="372.5" stroke="#8A692C" stroke-width="1.3" opacity="0.40" />
+      <line x1="40.5" y1="342.5" x2="34.8" y2="342.5" stroke="#2E3A54" stroke-width="1.0" opacity="0.26" />
+      <line x1="40.5" y1="312.5" x2="34.8" y2="312.5" stroke="#2E3A54" stroke-width="1.0" opacity="0.26" />
+      <line x1="40.5" y1="282.5" x2="25.5" y2="282.5" stroke="#9F7A36" stroke-width="1.65" opacity="0.52" />
+      <circle cx="21.5" cy="282.5" r="1.55" fill="#9F7A36" stroke="none" opacity="0.46" />
+      <line x1="40.5" y1="252.5" x2="34.8" y2="252.5" stroke="#2E3A54" stroke-width="1.0" opacity="0.26" />
+      <line x1="40.5" y1="222.5" x2="34.8" y2="222.5" stroke="#2E3A54" stroke-width="1.0" opacity="0.26" />
+      <line x1="40.5" y1="192.5" x2="30.5" y2="192.5" stroke="#8A692C" stroke-width="1.3" opacity="0.40" />
+      <line x1="40.5" y1="162.5" x2="34.8" y2="162.5" stroke="#2E3A54" stroke-width="1.0" opacity="0.26" />
+      <line x1="40.5" y1="132.5" x2="34.8" y2="132.5" stroke="#2E3A54" stroke-width="1.0" opacity="0.26" />
+      <line x1="40.5" y1="102.5" x2="25.5" y2="102.5" stroke="#9F7A36" stroke-width="1.65" opacity="0.52" />
+      <circle cx="21.5" cy="102.5" r="1.55" fill="#9F7A36" stroke="none" opacity="0.46" />
+
+      <!-- Lower-left astrolabe degree/meridian ticks (dy = +90 .. +630, step 30) -->
+      <line x1="40.5" y1="822.5" x2="25.5" y2="822.5" stroke="#9F7A36" stroke-width="1.65" opacity="0.52" />
+      <circle cx="21.5" cy="822.5" r="1.55" fill="#9F7A36" stroke="none" opacity="0.46" />
+      <line x1="40.5" y1="852.5" x2="34.8" y2="852.5" stroke="#2E3A54" stroke-width="1.0" opacity="0.26" />
+      <line x1="40.5" y1="882.5" x2="34.8" y2="882.5" stroke="#2E3A54" stroke-width="1.0" opacity="0.26" />
+      <line x1="40.5" y1="912.5" x2="30.5" y2="912.5" stroke="#8A692C" stroke-width="1.3" opacity="0.40" />
+      <line x1="40.5" y1="942.5" x2="34.8" y2="942.5" stroke="#2E3A54" stroke-width="1.0" opacity="0.26" />
+      <line x1="40.5" y1="972.5" x2="34.8" y2="972.5" stroke="#2E3A54" stroke-width="1.0" opacity="0.26" />
+      <line x1="40.5" y1="1002.5" x2="25.5" y2="1002.5" stroke="#9F7A36" stroke-width="1.65" opacity="0.52" />
+      <circle cx="21.5" cy="1002.5" r="1.55" fill="#9F7A36" stroke="none" opacity="0.46" />
+      <line x1="40.5" y1="1032.5" x2="34.8" y2="1032.5" stroke="#2E3A54" stroke-width="1.0" opacity="0.26" />
+      <line x1="40.5" y1="1062.5" x2="34.8" y2="1062.5" stroke="#2E3A54" stroke-width="1.0" opacity="0.26" />
+      <line x1="40.5" y1="1092.5" x2="30.5" y2="1092.5" stroke="#8A692C" stroke-width="1.3" opacity="0.40" />
+      <line x1="40.5" y1="1122.5" x2="34.8" y2="1122.5" stroke="#2E3A54" stroke-width="1.0" opacity="0.26" />
+      <line x1="40.5" y1="1152.5" x2="34.8" y2="1152.5" stroke="#2E3A54" stroke-width="1.0" opacity="0.26" />
+      <line x1="40.5" y1="1182.5" x2="25.5" y2="1182.5" stroke="#9F7A36" stroke-width="1.65" opacity="0.52" />
+      <circle cx="21.5" cy="1182.5" r="1.55" fill="#9F7A36" stroke="none" opacity="0.46" />
+      <line x1="40.5" y1="1212.5" x2="34.8" y2="1212.5" stroke="#2E3A54" stroke-width="1.0" opacity="0.26" />
+      <line x1="40.5" y1="1242.5" x2="34.8" y2="1242.5" stroke="#2E3A54" stroke-width="1.0" opacity="0.26" />
+      <line x1="40.5" y1="1272.5" x2="30.5" y2="1272.5" stroke="#8A692C" stroke-width="1.3" opacity="0.40" />
+      <line x1="40.5" y1="1302.5" x2="34.8" y2="1302.5" stroke="#2E3A54" stroke-width="1.0" opacity="0.26" />
+      <line x1="40.5" y1="1332.5" x2="34.8" y2="1332.5" stroke="#2E3A54" stroke-width="1.0" opacity="0.26" />
+      <line x1="40.5" y1="1362.5" x2="25.5" y2="1362.5" stroke="#9F7A36" stroke-width="1.65" opacity="0.52" />
+      <circle cx="21.5" cy="1362.5" r="1.55" fill="#9F7A36" stroke="none" opacity="0.46" />
+
+      <!-- Top-left delicate 4-point star fleck & milled corner pin nestled inside corner L-tick -->
+      <g>
+        <circle cx="24" cy="23" r="11.2" fill="none" stroke="#2E3A54" stroke-width="0.95" opacity="0.25" />
+        <path d="M 24 14.4 Q 24.9 21.8 32.6 23 Q 24.9 24.2 24 31.6 Q 23.1 24.2 15.4 23 Q 23.1 21.8 24 14.4 Z" fill="#9F7A36" stroke="none" opacity="0.48" />
+        <circle cx="24" cy="23" r="1.45" fill="#F7EFDD" stroke="none" opacity="0.92" />
+        <line x1="40.5" y1="23" x2="72" y2="23" stroke="#9F7A36" stroke-width="1.05" opacity="0.30" />
+        <circle cx="76.5" cy="23" r="1.35" fill="#9F7A36" stroke="none" opacity="0.38" />
+        <line x1="24" y1="39.5" x2="24" y2="71" stroke="#9F7A36" stroke-width="1.05" opacity="0.30" />
+        <circle cx="24" cy="75.5" r="1.35" fill="#9F7A36" stroke="none" opacity="0.38" />
+      </g>
+
+      <!-- Bottom-left delicate 4-point star fleck & milled corner pin nestled inside corner L-tick -->
+      <g>
+        <circle cx="24" cy="1442" r="11.2" fill="none" stroke="#2E3A54" stroke-width="0.95" opacity="0.25" />
+        <path d="M 24 1433.4 Q 24.9 1440.8 32.6 1442 Q 24.9 1443.2 24 1450.6 Q 23.1 1443.2 15.4 1442 Q 23.1 1440.8 24 1433.4 Z" fill="#9F7A36" stroke="none" opacity="0.48" />
+        <circle cx="24" cy="1442" r="1.45" fill="#F7EFDD" stroke="none" opacity="0.92" />
+        <line x1="40.5" y1="1442" x2="72" y2="1442" stroke="#9F7A36" stroke-width="1.05" opacity="0.30" />
+        <circle cx="76.5" cy="1442" r="1.35" fill="#9F7A36" stroke="none" opacity="0.38" />
+        <line x1="24" y1="1425.5" x2="24" y2="1394" stroke="#9F7A36" stroke-width="1.05" opacity="0.30" />
+        <circle cx="24" cy="1389.5" r="1.35" fill="#9F7A36" stroke="none" opacity="0.38" />
+      </g>
+    </g>
+
     <!-- BASE ARTWORK: ASTRAL INDIGO PRESERVED 100% VERBATIM -->
     <image
       id="ast-base-art"
@@ -479,6 +571,30 @@
   <!-- LAYER 1: UNTOUCHED WARM-IVORY CARDSTOCK BORDER                          -->
   <!-- ======================================================================= -->
   <use href="#ast-base-art" />
+
+  <!-- ======================================================================= -->
+  <!-- LAYER 1B: OUTER MARGIN CREAM-TONE UNIFICATION & SEAM CLEANUP            -->
+  <!-- Strictly outside indigo plate (47.4..800.6 x 45.4..1418.6 untouched)    -->
+  <!-- Aligns #F6EFDC margin with card stock #F7EFDD while keeping paper tooth -->
+  <!-- ======================================================================= -->
+  <path
+    d="M 0 0 H 848 V 1465 H 0 Z M 47.4 45.4 V 1418.6 H 800.6 V 45.4 Z"
+    fill-rule="evenodd"
+    fill="#F7EFDD"
+    opacity="0.56"
+    pointer-events="none"
+  />
+  <rect
+    x="46.2"
+    y="44.2"
+    width="755.6"
+    height="1375.6"
+    fill="none"
+    stroke="#F7EFDD"
+    stroke-width="2.4"
+    opacity="0.82"
+    pointer-events="none"
+  />
 
   <!-- ======================================================================= -->
   <!-- LAYER 2: DEEPENED NOCTURNAL-INDIGO PLATE & OPTICAL-SCALE HIERARCHY      -->
@@ -510,6 +626,15 @@
     <rect x="62.2" y="58.1" width="723.6" height="1346.8" fill="none" stroke="#030715" stroke-width="6.4" opacity="0.52" />
     <rect x="62.2" y="58.1" width="723.6" height="1346.8" fill="none" stroke="url(#ast-border-brass)" stroke-width="3.0" opacity="0.82" />
     <rect x="62.2" y="58.1" width="723.6" height="1346.8" fill="none" stroke="#FFF2BC" stroke-width="0.75" opacity="0.46" />
+  </g>
+
+  <!-- ======================================================================= -->
+  <!-- LAYER 3: SUBTLE 180°-SYMMETRICAL CELESTIAL FOLIO BORDER TRIM            -->
+  <!-- Strictly inside outer warm-ivory margin bridging plate to Tarot78Frame  -->
+  <!-- ======================================================================= -->
+  <g id="ast-folio-border-trim" pointer-events="none">
+    <use href="#ast-folio-trim-half" />
+    <use href="#ast-folio-trim-half" transform="rotate(180 424 732.5)" />
   </g>
 
   <!-- ======================================================================= -->
