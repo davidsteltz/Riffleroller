@@ -35,6 +35,11 @@ import { CardBackArt, CardFacePlate } from './CardVisual';
 import { LoupePanZoomStage } from './LoupePanZoomStage';
 import { getCardLore } from '../data/lore';
 import { getRelationshipsForCard } from '../data/relationships';
+import {
+  computeGalleryLightboxFrame,
+  resolveGalleryLightboxViewportClass,
+  type GalleryLightboxFrame,
+} from '../engine/galleryInspection';
 import { TABLE_THEMES, type TableThemeId } from '../engine/tableThemes';
 import { DeckBackShortName, DeckPersonaName } from './DeckTitle';
 
@@ -57,29 +62,35 @@ const FolioScaledCard: React.FC<{
   rotated180: boolean;
   reducedMotion: boolean;
   mode: 'stack' | 'loupe';
-}> = ({ item, deckType, backId, flipped, rotated180, reducedMotion, mode }) => {
+  frameOverride?: GalleryLightboxFrame;
+}> = ({ item, deckType, backId, flipped, rotated180, reducedMotion, mode, frameOverride }) => {
   const isBackSpecimen = item.kind === 'back';
   const showBack = isBackSpecimen || flipped;
   const isTarot = isTarotDeck(deckType);
   const fmt = getCardFormat(deckType);
   const baseWidth = fmt.baseWidth;
   const baseHeight = fmt.baseHeight;
+  const useDynamicFrame = mode === 'loupe' && Boolean(frameOverride);
 
-  const outerSizeClass = isTarot
-    ? mode === 'loupe'
-      ? 'w-[229px] h-[395px] sm:w-[275px] sm:h-[474px] lg:w-[299px] lg:h-[517px]'
-      : 'w-[201px] h-[347px] sm:w-[229px] sm:h-[395px] lg:w-[246px] lg:h-[426px]'
-    : mode === 'loupe'
-      ? 'w-[243px] h-[342px] sm:w-[308px] sm:h-[434px] lg:w-[334px] lg:h-[471px]'
-      : 'w-[218px] h-[307px] sm:w-[254px] sm:h-[357px] lg:w-[271px] lg:h-[382px]';
+  const outerSizeClass = useDynamicFrame
+    ? ''
+    : isTarot
+      ? mode === 'loupe'
+        ? 'w-[229px] h-[395px] sm:w-[275px] sm:h-[474px] lg:w-[299px] lg:h-[517px]'
+        : 'w-[201px] h-[347px] sm:w-[229px] sm:h-[395px] lg:w-[246px] lg:h-[426px]'
+      : mode === 'loupe'
+        ? 'w-[243px] h-[342px] sm:w-[308px] sm:h-[434px] lg:w-[334px] lg:h-[471px]'
+        : 'w-[218px] h-[307px] sm:w-[254px] sm:h-[357px] lg:w-[271px] lg:h-[382px]';
 
-  const innerScaleClass = isTarot
-    ? mode === 'loupe'
-      ? 'scale-[1.30] sm:scale-[1.56] lg:scale-[1.70]'
-      : 'scale-[1.14] sm:scale-[1.30] lg:scale-[1.40]'
-    : mode === 'loupe'
-      ? 'scale-[1.38] sm:scale-[1.75] lg:scale-[1.90]'
-      : 'scale-[1.24] sm:scale-[1.44] lg:scale-[1.54]';
+  const innerScaleClass = useDynamicFrame
+    ? ''
+    : isTarot
+      ? mode === 'loupe'
+        ? 'scale-[1.30] sm:scale-[1.56] lg:scale-[1.70]'
+        : 'scale-[1.14] sm:scale-[1.30] lg:scale-[1.40]'
+      : mode === 'loupe'
+        ? 'scale-[1.38] sm:scale-[1.75] lg:scale-[1.90]'
+        : 'scale-[1.24] sm:scale-[1.44] lg:scale-[1.54]';
 
   const backConfig = CARD_BACKS[backId] ?? CARD_BACKS.standard;
 
@@ -96,11 +107,20 @@ const FolioScaledCard: React.FC<{
         reducedMotion ? 'duration-0' : 'duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]'
       }`}
       style={{
+        ...(useDynamicFrame && frameOverride
+          ? { width: frameOverride.width, height: frameOverride.height }
+          : undefined),
         transform: rotated180 ? 'rotate(180deg)' : 'rotate(0deg)',
       }}
     >
       <div
-        style={{ width: baseWidth, height: baseHeight }}
+        style={{
+          width: baseWidth,
+          height: baseHeight,
+          ...(useDynamicFrame && frameOverride
+            ? { transform: `scale(${frameOverride.scale})` }
+            : undefined),
+        }}
         className={`perspective-1200 origin-top-left ${innerScaleClass}`}
       >
         {isBackSpecimen ? (
@@ -179,8 +199,14 @@ export const DeckExamineFolio: React.FC<DeckExamineFolioProps> = ({
   const backSwitcherRef = useRef<HTMLDivElement | null>(null);
   const loupeBackSwitcherRef = useRef<HTMLDivElement | null>(null);
   const loupeDialogRef = useRef<HTMLDivElement | null>(null);
+  const loupeScrollRef = useRef<HTMLDivElement | null>(null);
   const loupeBackdropRef = useRef<HTMLDivElement | null>(null);
   const loupeZoomRef = useRef<number>(1.0);
+  const [loupeViewport, setLoupeViewport] = useState<{ width: number; height: number }>(() =>
+    typeof window !== 'undefined'
+      ? { width: window.innerWidth, height: window.innerHeight }
+      : { width: 1280, height: 800 }
+  );
   const handleLoupeZoomChange = useCallback((nextZoom: number) => {
     loupeZoomRef.current = nextZoom;
   }, []);
@@ -274,7 +300,7 @@ export const DeckExamineFolio: React.FC<DeckExamineFolioProps> = ({
   useSwipeDownToClose({
     isOpen: isLoupeOpen,
     dialogRef: loupeDialogRef,
-    scrollContainerRef: loupeDialogRef,
+    scrollContainerRef: loupeScrollRef,
     backdropRef: loupeBackdropRef,
     zoomRef: loupeZoomRef,
     reducedMotion: prefersReducedMotion,
@@ -285,10 +311,42 @@ export const DeckExamineFolio: React.FC<DeckExamineFolioProps> = ({
     if (!isLoupeOpen) return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+
+    const syncViewport = () => {
+      setLoupeViewport((prev) =>
+        prev.width === window.innerWidth && prev.height === window.innerHeight
+          ? prev
+          : { width: window.innerWidth, height: window.innerHeight }
+      );
+    };
+    syncViewport();
+
+    window.addEventListener('resize', syncViewport);
+    window.addEventListener('orientationchange', syncViewport);
     return () => {
       document.body.style.overflow = prevOverflow;
+      window.removeEventListener('resize', syncViewport);
+      window.removeEventListener('orientationchange', syncViewport);
     };
   }, [isLoupeOpen]);
+
+  const loupeIsTarot78 = isTarotDeck(deckType);
+  // FolioScaledCard always renders inside fmt.baseWidth × fmt.baseHeight (176×248 or 176×304),
+  // so pass isBack: false to preserve exact aspect ratio with zero edge clipping.
+  const loupeFrame = useMemo(
+    () =>
+      computeGalleryLightboxFrame({
+        viewportWidth: loupeViewport.width,
+        viewportHeight: loupeViewport.height,
+        isBack: false,
+        isTarot78: loupeIsTarot78,
+      }),
+    [loupeViewport.width, loupeViewport.height, loupeIsTarot78]
+  );
+  const loupeViewportClass = resolveGalleryLightboxViewportClass({
+    isBack: false,
+    isTarot78: loupeIsTarot78,
+  });
 
   const safeIndex = Math.max(0, Math.min(items.length - 1, currentIndex));
   const currentItem = items[safeIndex] ?? items[0];
@@ -946,7 +1004,7 @@ export const DeckExamineFolio: React.FC<DeckExamineFolioProps> = ({
             aria-modal="true"
             aria-labelledby="folio-loupe-title"
             data-testid="folio-loupe-modal"
-            className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6"
+            className="fixed inset-0 z-50 flex items-center justify-center p-1.5 sm:p-4"
             onClick={closeLoupe}
           >
             <div
@@ -958,217 +1016,222 @@ export const DeckExamineFolio: React.FC<DeckExamineFolioProps> = ({
               ref={loupeDialogRef}
               tabIndex={-1}
               onClick={(e) => e.stopPropagation()}
-              className="scrollbar-quiet relative z-10 flex max-h-[94vh] w-full max-w-2xl flex-col items-center overflow-y-auto rounded-2xl border border-[#C89B54]/42 bg-[#0E0C09] p-4 sm:p-7 shadow-[0_32px_80px_rgba(0,0,0,0.92)] focus:outline-none will-change-transform"
+              className="relative z-10 flex max-h-[94dvh] w-full max-w-2xl flex-col items-center overflow-hidden rounded-2xl border border-[#C89B54]/42 bg-[#0E0C09] shadow-[0_32px_80px_rgba(0,0,0,0.92)] focus:outline-none will-change-transform"
             >
               <button
                 type="button"
                 aria-label="Close card inspector"
                 onClick={closeLoupe}
-                className="absolute right-3.5 top-3.5 flex h-10 w-10 items-center justify-center rounded-lg text-[#C9C0B0] hover:bg-[#FAF5E8]/10 hover:text-[#FAF5E8] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72]"
+                className="absolute right-2.5 top-2 z-30 flex h-10 w-10 items-center justify-center rounded-lg bg-[#0E0C09]/80 text-[#C9C0B0] backdrop-blur-sm hover:bg-[#FAF5E8]/10 hover:text-[#FAF5E8] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BE72] sm:right-3.5 sm:top-3.5"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>
 
-              {/* Loupe Metadata Header */}
-              <div className="flex flex-col items-center text-center mb-4 pr-8 pl-8">
-                <div className="flex items-center gap-2 font-mono text-[11px] text-[#E6BE72] tabular-nums">
-                  <span>
-                    {safeIndex + 1} / {items.length}
-                  </span>
-                  <span aria-hidden="true" className="text-[#C89B54]/50">·</span>
-                  <span className="uppercase tracking-[0.14em]">{currentItem.groupLabel}</span>
-                  {isRotated180 && (
-                    <>
-                      <span aria-hidden="true" className="text-[#C89B54]/50">·</span>
-                      <span>180°</span>
-                    </>
-                  )}
-                </div>
-                <h3
-                  id="folio-loupe-title"
-                  className="mt-1 font-display text-2xl sm:text-[1.75rem] font-semibold text-[#FAF7F0]"
-                >
-                  {currentItem.title}
-                </h3>
-                <p className="mt-0.5 text-xs text-[#C4BAA8]">{currentItem.subtitle}</p>
-              </div>
-
-              {/* Full-Scale Unobstructed Card Plate with 100%–500% Pan & Zoom */}
-              <div className="my-1 flex items-center justify-center">
-                <LoupePanZoomStage
-                  resetKey={`${deckType}:${currentItem.id}`}
-                  isOpen={isLoupeOpen}
-                  rotated180={isRotated180}
-                  reducedMotion={prefersReducedMotion}
-                  viewportClassName={
-                    isTarotDeck(deckType)
-                      ? 'w-[229px] h-[395px] sm:w-[275px] sm:h-[474px] lg:w-[299px] lg:h-[517px]'
-                      : 'w-[243px] h-[342px] sm:w-[308px] sm:h-[434px] lg:w-[334px] lg:h-[471px]'
-                  }
-                  roundedClassName="rounded-[12px] sm:rounded-[14px]"
-                  onSwipePrev={items.length > 1 ? () => stepIndex(-1, true) : undefined}
-                  onSwipeNext={items.length > 1 ? () => stepIndex(1, true) : undefined}
-                  canSwipePrev={safeIndex > 0}
-                  canSwipeNext={safeIndex < items.length - 1}
-                  onZoomChange={handleLoupeZoomChange}
-                  prevSlide={
-                    prevFolioItem ? (
-                      <FolioScaledCard
-                        item={prevFolioItem}
-                        deckType={deckType}
-                        backId={selectedBackId}
-                        flipped={false}
-                        rotated180={false}
-                        reducedMotion={prefersReducedMotion}
-                        mode="loupe"
-                      />
-                    ) : undefined
-                  }
-                  nextSlide={
-                    nextFolioItem ? (
-                      <FolioScaledCard
-                        item={nextFolioItem}
-                        deckType={deckType}
-                        backId={selectedBackId}
-                        flipped={false}
-                        rotated180={false}
-                        reducedMotion={prefersReducedMotion}
-                        mode="loupe"
-                      />
-                    ) : undefined
-                  }
-                >
-                  <FolioScaledCard
-                    item={currentItem}
-                    deckType={deckType}
-                    backId={selectedBackId}
-                    flipped={isFlipped}
-                    rotated180={false}
+              <div
+                ref={loupeScrollRef}
+                className="scrollbar-quiet flex min-h-0 w-full flex-1 flex-col items-center overflow-y-auto overflow-x-hidden px-2.5 pt-11 pb-5 sm:px-6 sm:pt-12 sm:pb-6"
+              >
+                {/* Full-Scale Unobstructed Card Plate with 100%–500% Pan & Zoom */}
+                <div className="my-0.5 flex items-center justify-center">
+                  <LoupePanZoomStage
+                    resetKey={`${deckType}:${currentItem.id}`}
+                    isOpen={isLoupeOpen}
+                    rotated180={isRotated180}
                     reducedMotion={prefersReducedMotion}
-                    mode="loupe"
-                  />
-                </LoupePanZoomStage>
-              </div>
-
-              {/* Unobtrusive Loupe Controls */}
-              <div className="mt-2.5 flex flex-wrap items-center justify-center gap-2">
-                <button
-                  type="button"
-                  aria-label="Previous plate"
-                  disabled={safeIndex <= 0}
-                  onClick={() => stepIndex(-1)}
-                  className="rr-btn-secondary min-h-[38px] px-3 py-1.5 text-xs disabled:opacity-30"
-                >
-                  <ChevronLeft className="h-4 w-4 text-[#E6C580]" aria-hidden="true" />
-                  <span>Prev</span>
-                </button>
-
-                {currentItem.kind === 'card' && (
-                  <button
-                    type="button"
-                    data-testid="loupe-flip-btn"
-                    onClick={toggleFlip}
-                    className="rr-btn-secondary min-h-[38px] px-3.5 py-1.5 text-xs"
+                    viewportClassName={loupeViewportClass}
+                    viewportStyle={{ width: loupeFrame.width, height: loupeFrame.height }}
+                    roundedClassName="rounded-[12px]"
+                    onSwipePrev={items.length > 1 ? () => stepIndex(-1, true) : undefined}
+                    onSwipeNext={items.length > 1 ? () => stepIndex(1, true) : undefined}
+                    canSwipePrev={safeIndex > 0}
+                    canSwipeNext={safeIndex < items.length - 1}
+                    onZoomChange={handleLoupeZoomChange}
+                    prevSlide={
+                      prevFolioItem ? (
+                        <FolioScaledCard
+                          item={prevFolioItem}
+                          deckType={deckType}
+                          backId={selectedBackId}
+                          flipped={false}
+                          rotated180={false}
+                          reducedMotion={prefersReducedMotion}
+                          mode="loupe"
+                          frameOverride={loupeFrame}
+                        />
+                      ) : undefined
+                    }
+                    nextSlide={
+                      nextFolioItem ? (
+                        <FolioScaledCard
+                          item={nextFolioItem}
+                          deckType={deckType}
+                          backId={selectedBackId}
+                          flipped={false}
+                          rotated180={false}
+                          reducedMotion={prefersReducedMotion}
+                          mode="loupe"
+                          frameOverride={loupeFrame}
+                        />
+                      ) : undefined
+                    }
                   >
-                    <RotateCcw className="h-3.5 w-3.5 text-[#E6C580]" aria-hidden="true" />
-                    <span>{isFlipped ? 'Show Front' : 'Flip Back'}</span>
-                  </button>
-                )}
+                    <FolioScaledCard
+                      item={currentItem}
+                      deckType={deckType}
+                      backId={selectedBackId}
+                      flipped={isFlipped}
+                      rotated180={false}
+                      reducedMotion={prefersReducedMotion}
+                      mode="loupe"
+                      frameOverride={loupeFrame}
+                    />
+                  </LoupePanZoomStage>
+                </div>
 
-                <button
-                  type="button"
-                  data-testid="loupe-rotate-btn"
-                  aria-pressed={isRotated180}
-                  onClick={toggleRotate}
-                  className={`rr-btn-secondary min-h-[38px] px-3.5 py-1.5 text-xs ${
-                    isRotated180 ? '!border-[#D4AB60] !bg-[#C89B54]/22 !text-[#FAF7F0]' : ''
-                  }`}
-                >
-                  <RotateCw className="h-3.5 w-3.5 text-[#E6C580]" aria-hidden="true" />
-                  <span>Rotate 180°</span>
-                </button>
-
-                {/* Live Back Switcher inside Loupe */}
-                <div ref={loupeBackSwitcherRef} className="relative">
+                {/* Unobtrusive Loupe Controls */}
+                <div className="mt-2.5 flex flex-wrap items-center justify-center gap-2">
                   <button
                     type="button"
-                    aria-haspopup="listbox"
-                    aria-expanded={loupeBackSwitcherOpen}
-                    onClick={() => setLoupeBackSwitcherOpen((o) => !o)}
+                    aria-label="Previous plate"
+                    disabled={safeIndex <= 0}
+                    onClick={() => stepIndex(-1)}
+                    className="rr-btn-secondary min-h-[38px] px-3 py-1.5 text-xs disabled:opacity-30"
+                  >
+                    <ChevronLeft className="h-4 w-4 text-[#E6C580]" aria-hidden="true" />
+                    <span>Prev</span>
+                  </button>
+
+                  {currentItem.kind === 'card' && (
+                    <button
+                      type="button"
+                      data-testid="loupe-flip-btn"
+                      onClick={toggleFlip}
+                      className="rr-btn-secondary min-h-[38px] px-3.5 py-1.5 text-xs"
+                    >
+                      <RotateCcw className="h-3.5 w-3.5 text-[#E6C580]" aria-hidden="true" />
+                      <span>{isFlipped ? 'Show Front' : 'Flip Back'}</span>
+                    </button>
+                  )}
+
+                  <button
+                    type="button"
+                    data-testid="loupe-rotate-btn"
+                    aria-pressed={isRotated180}
+                    onClick={toggleRotate}
+                    className={`rr-btn-secondary min-h-[38px] px-3.5 py-1.5 text-xs ${
+                      isRotated180 ? '!border-[#D4AB60] !bg-[#C89B54]/22 !text-[#FAF7F0]' : ''
+                    }`}
+                  >
+                    <RotateCw className="h-3.5 w-3.5 text-[#E6C580]" aria-hidden="true" />
+                    <span>Rotate 180°</span>
+                  </button>
+
+                  {/* Live Back Switcher inside Loupe */}
+                  <div ref={loupeBackSwitcherRef} className="relative">
+                    <button
+                      type="button"
+                      aria-haspopup="listbox"
+                      aria-expanded={loupeBackSwitcherOpen}
+                      onClick={() => setLoupeBackSwitcherOpen((o) => !o)}
+                      className="rr-btn-secondary min-h-[38px] px-3 py-1.5 text-xs"
+                    >
+                      <span
+                        className="h-2.5 w-2.5 rounded-full border border-white/30 shrink-0"
+                        style={{ backgroundColor: activeBackConfig.swatchHex }}
+                        aria-hidden="true"
+                      />
+                      <span className="truncate max-w-[110px]">
+                        <DeckBackShortName back={activeBackConfig} />
+                      </span>
+                      <ChevronDown className="h-3.5 w-3.5 text-[#E6C580]" aria-hidden="true" />
+                    </button>
+                    {loupeBackSwitcherOpen && renderBackSwitcherPopover(true)}
+                  </div>
+
+                  <button
+                    type="button"
+                    aria-label="Next plate"
+                    disabled={safeIndex >= items.length - 1}
+                    onClick={() => stepIndex(1)}
+                    className="rr-btn-secondary min-h-[38px] px-3 py-1.5 text-xs disabled:opacity-30"
+                  >
+                    <span>Next</span>
+                    <ChevronRight className="h-4 w-4 text-[#E6C580]" aria-hidden="true" />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={closeLoupe}
                     className="rr-btn-secondary min-h-[38px] px-3 py-1.5 text-xs"
                   >
-                    <span
-                      className="h-2.5 w-2.5 rounded-full border border-white/30 shrink-0"
-                      style={{ backgroundColor: activeBackConfig.swatchHex }}
-                      aria-hidden="true"
-                    />
-                    <span className="truncate max-w-[110px]">
-                      <DeckBackShortName back={activeBackConfig} />
-                    </span>
-                    <ChevronDown className="h-3.5 w-3.5 text-[#E6C580]" aria-hidden="true" />
+                    <Minimize2 className="h-3.5 w-3.5 text-[#E6C580]" aria-hidden="true" />
+                    <span>Done</span>
                   </button>
-                  {loupeBackSwitcherOpen && renderBackSwitcherPopover(true)}
                 </div>
 
-                <button
-                  type="button"
-                  aria-label="Next plate"
-                  disabled={safeIndex >= items.length - 1}
-                  onClick={() => stepIndex(1)}
-                  className="rr-btn-secondary min-h-[38px] px-3 py-1.5 text-xs disabled:opacity-30"
-                >
-                  <span>Next</span>
-                  <ChevronRight className="h-4 w-4 text-[#E6C580]" aria-hidden="true" />
-                </button>
+                {/* Loupe Metadata Header (below card + controls to match Gallery flow) */}
+                <div className="mt-4 flex flex-col items-center text-center px-2">
+                  <div className="flex items-center gap-2 font-mono text-[11px] text-[#E6BE72] tabular-nums">
+                    <span>
+                      {safeIndex + 1} / {items.length}
+                    </span>
+                    <span aria-hidden="true" className="text-[#C89B54]/50">·</span>
+                    <span className="uppercase tracking-[0.14em]">{currentItem.groupLabel}</span>
+                    {isRotated180 && (
+                      <>
+                        <span aria-hidden="true" className="text-[#C89B54]/50">·</span>
+                        <span>180°</span>
+                      </>
+                    )}
+                  </div>
+                  <h3
+                    id="folio-loupe-title"
+                    className="mt-1 font-display text-2xl sm:text-[1.75rem] font-semibold text-[#FAF7F0]"
+                  >
+                    {currentItem.title}
+                  </h3>
+                  <p className="mt-0.5 text-xs text-[#C4BAA8]">{currentItem.subtitle}</p>
+                </div>
 
-                <button
-                  type="button"
-                  onClick={closeLoupe}
-                  className="rr-btn-secondary min-h-[38px] px-3 py-1.5 text-xs"
-                >
-                  <Minimize2 className="h-3.5 w-3.5 text-[#E6C580]" aria-hidden="true" />
-                  <span>Done</span>
-                </button>
-              </div>
+                <p className="mt-3 text-center font-mono text-[10px] text-[#9A9080] [@media(pointer:coarse)]:hidden">
+                  Scroll, pinch, double-click, or <span className="text-[#E6C580]">+ / −</span> to zoom up to 500% · Drag to pan · <span className="text-[#E6C580]">0</span> reset · <span className="text-[#E6C580]">← / →</span> riffle · <span className="text-[#E6C580]">Space</span> flip · <span className="text-[#E6C580]">R</span> rotate
+                </p>
 
-              <p className="mt-3 text-center font-mono text-[10px] text-[#9A9080]">
-                Scroll, pinch, double-click, or <span className="text-[#E6C580]">+ / −</span> to zoom up to 500% · Drag to pan · <span className="text-[#E6C580]">0</span> reset · <span className="text-[#E6C580]">← / →</span> riffle · <span className="text-[#E6C580]">Space</span> flip · <span className="text-[#E6C580]">R</span> rotate
-              </p>
-
-              {/* Archival Lore & Parlor Ties */}
-              {(cardLore || cardTies.length > 0) && (
-                <div className="mt-5 w-full max-w-lg border-t border-[#FAF5E8]/12 pt-4 text-left">
-                  {cardLore && (
-                    <div>
-                      {cardLore.character && (
-                        <p className="font-display text-sm font-semibold text-[#E6BE72]">
-                          {cardLore.character}
+                {/* Archival Lore & Parlor Ties */}
+                {(cardLore || cardTies.length > 0) && (
+                  <div className="mt-4 w-full max-w-lg border-t border-[#FAF5E8]/12 pt-4 text-left">
+                    {cardLore && (
+                      <div>
+                        {cardLore.character && (
+                          <p className="font-display text-sm font-semibold text-[#E6BE72]">
+                            {cardLore.character}
+                          </p>
+                        )}
+                        <p className="mt-1 text-xs leading-relaxed text-[#D8CEBC]">
+                          {cardLore.lore}
                         </p>
-                      )}
-                      <p className="mt-1 text-xs leading-relaxed text-[#D8CEBC]">
-                        {cardLore.lore}
-                      </p>
-                    </div>
-                  )}
-                  {cardTies.length > 0 && (
-                    <div className="mt-3 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs">
-                      <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#A89F91]">
-                        Parlor Ledger:
-                      </span>
-                      {cardTies.map((tie, idx) => (
-                        <React.Fragment key={tie.relationship.id}>
-                          {idx > 0 && (
-                            <span aria-hidden="true" className="text-[#C89B54]/50">·</span>
-                          )}
-                          <span className="text-[#E6C580] font-medium">
-                            {tie.relationship.title}
-                          </span>
-                        </React.Fragment>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              )}
+                      </div>
+                    )}
+                    {cardTies.length > 0 && (
+                      <div className="mt-3 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs">
+                        <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#A89F91]">
+                          Parlor Ledger:
+                        </span>
+                        {cardTies.map((tie, idx) => (
+                          <React.Fragment key={tie.relationship.id}>
+                            {idx > 0 && (
+                              <span aria-hidden="true" className="text-[#C89B54]/50">·</span>
+                            )}
+                            <span className="text-[#E6C580] font-medium">
+                              {tie.relationship.title}
+                            </span>
+                          </React.Fragment>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
             </div>
           </div>,
           document.body

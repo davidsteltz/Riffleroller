@@ -639,9 +639,9 @@
 
   <!-- ======================================================================= -->
   <!-- ENGRAVED, PIERCED ANTIQUE-BRASS CELESTIAL ASTROLABE / PLANISPHERE BEZEL -->
-  <!-- Centered dead-on at (424.5, 732.5), strictly 180° symmetrical           -->
+  <!-- Centered dead-on at (424, 732), strictly 180° symmetrical           -->
   <!-- ======================================================================= -->
-  <g transform="translate(424.5, 732.5)" pointer-events="none">
+  <g transform="translate(424, 732)" pointer-events="none">
     <!-- 1. Deep feathered midnight-indigo contact shadow seating bezel cleanly onto compass rays -->
     <circle cx="0" cy="0" r="67.0" fill="url(#ast-seat-shadow)" />
 
