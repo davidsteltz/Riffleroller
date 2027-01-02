@@ -432,6 +432,34 @@
   animation: rrFoilRasterSweep 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
+/* Tarot Arcana stamped antique-gold foil hairline wireframe overlay */
+.rr-foil-wireframe-deboss :is(path, line, circle, ellipse, polygon, polyline, rect) {
+  fill: none !important;
+  stroke: #2c1e0c !important;
+  stroke-width: 0.72px !important;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.rr-foil-wireframe-gold :is(path, line, circle, ellipse, polygon, polyline, rect) {
+  fill: none !important;
+  stroke: var(--foil-stroke) !important;
+  stroke-width: 0.65px !important;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.rr-foil-wireframe-sheen :is(path, line, circle, ellipse, polygon, polyline, rect) {
+  fill: none !important;
+  stroke: var(--foil-stroke) !important;
+  stroke-width: 0.4px !important;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
 @keyframes rrFoilRuleSweep {
   0% {
     opacity: 0;

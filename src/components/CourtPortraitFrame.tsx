@@ -132,15 +132,6 @@ export const CourtPortraitFrame: React.FC<CourtPortraitFrameProps> = ({
                 strokeWidth="0.65"
                 strokeDasharray="2.5 1.8"
               />
-              {/* Subtle corner rosette ticks in the upper arch spandrels */}
-              <path d="M9 14 L14 9 M111 14 L106 9" stroke={accentInk} strokeOpacity="0.32" strokeWidth="0.7" />
-              <circle cx="15" cy="15" r="1.4" fill="none" stroke={accentInk} strokeOpacity="0.32" strokeWidth="0.65" />
-              <circle cx="105" cy="15" r="1.4" fill="none" stroke={accentInk} strokeOpacity="0.32" strokeWidth="0.65" />
-              {/* Quiet horizon & grounded lower baseline wash so figures and mounts never float */}
-              <line x1="6" y1="126" x2="114" y2="126" stroke={accentInk} strokeOpacity="0.18" strokeWidth="0.6" />
-              <rect x="0" y="130" width="120" height="26" fill="#3E2D1A" fillOpacity="0.105" />
-              <rect x="0" y="140" width="120" height="16" fill={accentInk} fillOpacity="0.085" />
-              <line x1="4" y1="145" x2="116" y2="145" stroke={accentInk} strokeOpacity="0.24" strokeWidth="0.65" />
             </g>
           )}
         </svg>
@@ -149,9 +140,6 @@ export const CourtPortraitFrame: React.FC<CourtPortraitFrameProps> = ({
         <div className="relative h-full w-full overflow-hidden">
           {children}
         </div>
-
-        {/* Optional upper-right suit seal (rotates with the portrait) */}
-        {seal}
       </div>
 
       {/* Optional top-lit foil wireframe overlay seated outside rotation so lighting stays overhead */}
@@ -206,6 +194,17 @@ export const CourtPortraitFrame: React.FC<CourtPortraitFrameProps> = ({
         {/* Bottom-right */}
         <path d="M90 100 H100 V90" fill="none" stroke={accentInk} strokeOpacity="0.68" strokeWidth="1.4" vectorEffect="non-scaling-stroke" />
       </svg>
+
+      {/* Optional upper-right suit seal seated above vignette, foil overlay, and border hairlines (rotates with the portrait) */}
+      {seal && (
+        <div
+          className={`pointer-events-none absolute inset-0 z-20 ${
+            reversed ? 'rotate-180' : ''
+          }`}
+        >
+          {seal}
+        </div>
+      )}
     </div>
   );
 };
