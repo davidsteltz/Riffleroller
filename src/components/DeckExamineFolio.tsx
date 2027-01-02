@@ -295,14 +295,16 @@ export const DeckExamineFolio: React.FC<DeckExamineFolioProps> = ({
   );
 
   const stepIndex = useCallback(
-    (delta: number) => {
+    (delta: number, silentFeedback = false) => {
       if (items.length === 0) return;
       setCurrentIndex((prev) => {
         const next = Math.max(0, Math.min(items.length - 1, prev + delta));
         if (next !== prev) {
           const side = next % 2 === 0 ? 'left' : 'right';
-          soundEngine.playRiffleTick(side, next / Math.max(1, items.length - 1));
-          hapticsEngine.pulseCardLeaf(side);
+          if (!silentFeedback) {
+            soundEngine.playRiffleTick(side, next / Math.max(1, items.length - 1));
+            hapticsEngine.pulseCardLeaf(side);
+          }
           triggerStepPulse(delta > 0 ? 1 : -1);
           setAnnouncement(formatFolioAnnouncement(next, items));
           setIsFlipped(false);
@@ -982,8 +984,8 @@ export const DeckExamineFolio: React.FC<DeckExamineFolioProps> = ({
                       : 'w-[243px] h-[342px] sm:w-[308px] sm:h-[434px] lg:w-[334px] lg:h-[471px]'
                   }
                   roundedClassName="rounded-[12px] sm:rounded-[14px]"
-                  onSwipePrev={items.length > 1 ? () => stepIndex(-1) : undefined}
-                  onSwipeNext={items.length > 1 ? () => stepIndex(1) : undefined}
+                  onSwipePrev={items.length > 1 ? () => stepIndex(-1, true) : undefined}
+                  onSwipeNext={items.length > 1 ? () => stepIndex(1, true) : undefined}
                   canSwipePrev={safeIndex > 0}
                   canSwipeNext={safeIndex < items.length - 1}
                 >

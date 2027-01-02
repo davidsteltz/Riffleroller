@@ -99,15 +99,25 @@ export function formatLoupeZoomPercentage(zoom: number): string {
 }
 
 export const LOUPE_SWIPE_THRESHOLD_PX = 55;
+export const LOUPE_SWIPE_FLICK_MIN_PX = 28;
+export const LOUPE_SWIPE_FLICK_VELOCITY_PX_PER_MS = 0.45;
 export const LOUPE_SWIPE_DIRECTION_RATIO = 1.5;
 export const LOUPE_SWIPE_LOCK_PX = 12;
-export const LOUPE_SWIPE_FOLLOW_FACTOR = 0.35;
-export const LOUPE_SWIPE_MAX_FOLLOW_PX = 72;
-export const LOUPE_SWIPE_BLOCKED_FACTOR = 0.12;
-export const LOUPE_SWIPE_BLOCKED_MAX_PX = 20;
+export const LOUPE_SWIPE_TILT_DEG_PER_PX = 0.025;
+export const LOUPE_SWIPE_MAX_TILT_DEG = 5;
+export const LOUPE_SWIPE_BLOCKED_MAX_PX = 42;
+export const LOUPE_SWIPE_BLOCKED_RESISTANCE = 0.35;
+export const LOUPE_SWIPE_MIN_OPACITY = 0.68;
 
 export type LoupeSwipeDirection = 'prev' | 'next';
 export type LoupeSwipeLockAxis = 'undecided' | 'horizontal' | 'vertical';
+
+export interface LoupeSwipeDragState {
+  offsetX: number;
+  tiltDeg: number;
+  opacity: number;
+  blocked: boolean;
+}
 
 export function resolveLoupeSwipeLock(
   dx: number,
@@ -123,22 +133,42 @@ export function resolveLoupeSwipeLock(
   return 'undecided';
 }
 
-export function computeLoupeSwipeFollowOffset(params: {
+export function computeLoupeSwipeDragState(params: {
   dx: number;
   canSwipePrev: boolean;
   canSwipeNext: boolean;
-}): number {
+}): LoupeSwipeDragState {
   const { dx, canSwipePrev, canSwipeNext } = params;
-  if (!Number.isFinite(dx) || dx === 0) return 0;
+  if (!Number.isFinite(dx) || dx === 0) {
+    return { offsetX: 0, tiltDeg: 0, opacity: 1, blocked: false };
+  }
   const blocked = (dx > 0 && !canSwipePrev) || (dx < 0 && !canSwipeNext);
-  const factor = blocked ? LOUPE_SWIPE_BLOCKED_FACTOR : LOUPE_SWIPE_FOLLOW_FACTOR;
-  const maxPx = blocked ? LOUPE_SWIPE_BLOCKED_MAX_PX : LOUPE_SWIPE_MAX_FOLLOW_PX;
-  return Math.max(-maxPx, Math.min(maxPx, dx * factor));
+  const absDx = Math.abs(dx);
+  const sign = dx < 0 ? -1 : 1;
+
+  // Free drag follows 1:1 with finger; blocked bounds apply soft asymptotic rubber-band resistance
+  const offsetX = blocked
+    ? sign *
+      LOUPE_SWIPE_BLOCKED_MAX_PX *
+      (1 - 1 / ((absDx * LOUPE_SWIPE_BLOCKED_RESISTANCE) / LOUPE_SWIPE_BLOCKED_MAX_PX + 1))
+    : dx;
+
+  const tiltDeg = Math.max(
+    -LOUPE_SWIPE_MAX_TILT_DEG,
+    Math.min(LOUPE_SWIPE_MAX_TILT_DEG, offsetX * LOUPE_SWIPE_TILT_DEG_PER_PX)
+  );
+
+  const opacity = blocked
+    ? Math.max(0.86, 1 - Math.abs(offsetX) / 360)
+    : Math.max(LOUPE_SWIPE_MIN_OPACITY, 1 - Math.abs(offsetX) / 520);
+
+  return { offsetX, tiltDeg, opacity, blocked };
 }
 
 export function evaluateLoupeSwipe(params: {
   dx: number;
   dy: number;
+  durationMs?: number;
   zoom: number;
   multiTouchOccurred: boolean;
   cancelled?: boolean;
@@ -146,11 +176,14 @@ export function evaluateLoupeSwipe(params: {
   canSwipePrev?: boolean;
   canSwipeNext?: boolean;
   thresholdPx?: number;
+  flickMinPx?: number;
+  flickVelocity?: number;
   ratio?: number;
 }): LoupeSwipeDirection | null {
   const {
     dx,
     dy,
+    durationMs,
     zoom,
     multiTouchOccurred,
     cancelled = false,
@@ -158,6 +191,8 @@ export function evaluateLoupeSwipe(params: {
     canSwipePrev = true,
     canSwipeNext = true,
     thresholdPx = LOUPE_SWIPE_THRESHOLD_PX,
+    flickMinPx = LOUPE_SWIPE_FLICK_MIN_PX,
+    flickVelocity = LOUPE_SWIPE_FLICK_VELOCITY_PX_PER_MS,
     ratio = LOUPE_SWIPE_DIRECTION_RATIO,
   } = params;
   if (cancelled || multiTouchOccurred) return null;
@@ -167,9 +202,37 @@ export function evaluateLoupeSwipe(params: {
 
   const absX = Math.abs(dx);
   const absY = Math.abs(dy);
-  if (absX < thresholdPx || absX <= absY * ratio) return null;
+  if (absX <= absY * ratio) return null;
+
+  const passedDistance = absX >= thresholdPx;
+  const validDuration = typeof durationMs === 'number' && Number.isFinite(durationMs) && durationMs > 0;
+  const velocity = validDuration ? absX / durationMs : 0;
+  const passedFlick = absX >= flickMinPx && velocity >= flickVelocity;
+
+  if (!passedDistance && !passedFlick) return null;
 
   if (dx < 0) return canSwipeNext ? 'next' : null;
   return canSwipePrev ? 'prev' : null;
 }
 
+export function didLoupeSwipeHitBoundary(params: {
+  dx: number;
+  dy: number;
+  durationMs?: number;
+  zoom: number;
+  multiTouchOccurred: boolean;
+  cancelled?: boolean;
+  lockAxis?: LoupeSwipeLockAxis;
+  canSwipePrev: boolean;
+  canSwipeNext: boolean;
+}): boolean {
+  const { canSwipePrev, canSwipeNext, ...rest } = params;
+  const intended = evaluateLoupeSwipe({
+    ...rest,
+    canSwipePrev: true,
+    canSwipeNext: true,
+  });
+  if (intended === 'prev' && !canSwipePrev) return true;
+  if (intended === 'next' && !canSwipeNext) return true;
+  return false;
+}

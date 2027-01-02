@@ -11,8 +11,9 @@ import {
   computeDoubleTapLoupeZoom,
   formatLoupeZoomPercentage,
   resolveLoupeSwipeLock,
-  computeLoupeSwipeFollowOffset,
+  computeLoupeSwipeDragState,
   evaluateLoupeSwipe,
+  didLoupeSwipeHitBoundary,
 } from './cardPanZoom';
 
 test('clampLoupeZoom enforces 100% (1.0x) to 500% (5.0x) range', () => {
@@ -169,18 +170,45 @@ test('resolveLoupeSwipeLock distinguishes horizontal swipes from vertical scroll
   assert.equal(resolveLoupeSwipeLock(18, 13), 'undecided');
 });
 
-test('computeLoupeSwipeFollowOffset damps drags and adds extra resistance at blocked bounds', () => {
-  assert.equal(computeLoupeSwipeFollowOffset({ dx: 0, canSwipePrev: true, canSwipeNext: true }), 0);
-  assert.equal(computeLoupeSwipeFollowOffset({ dx: -100, canSwipePrev: true, canSwipeNext: true }), -35);
-  assert.equal(computeLoupeSwipeFollowOffset({ dx: 400, canSwipePrev: true, canSwipeNext: true }), 72);
-  assert.equal(computeLoupeSwipeFollowOffset({ dx: 100, canSwipePrev: false, canSwipeNext: true }), 12);
-  assert.equal(computeLoupeSwipeFollowOffset({ dx: -300, canSwipePrev: true, canSwipeNext: false }), -20);
+test('computeLoupeSwipeDragState computes 1:1 drag, ±5° tilt clamp, edge fade, and soft rubber-band resistance', () => {
+  assert.deepEqual(
+    computeLoupeSwipeDragState({ dx: 0, canSwipePrev: true, canSwipeNext: true }),
+    { offsetX: 0, tiltDeg: 0, opacity: 1, blocked: false }
+  );
+
+  const mid = computeLoupeSwipeDragState({ dx: -100, canSwipePrev: true, canSwipeNext: true });
+  assert.equal(mid.offsetX, -100);
+  assert.equal(mid.tiltDeg, -2.5);
+  assert.equal(mid.blocked, false);
+  assert.ok(mid.opacity < 1 && mid.opacity > 0.68);
+
+  const far = computeLoupeSwipeDragState({ dx: 400, canSwipePrev: true, canSwipeNext: true });
+  assert.equal(far.offsetX, 400);
+  assert.equal(far.tiltDeg, 5);
+  assert.equal(far.opacity, 0.68);
+
+  const blocked = computeLoupeSwipeDragState({ dx: 180, canSwipePrev: false, canSwipeNext: true });
+  assert.equal(blocked.blocked, true);
+  assert.ok(blocked.offsetX > 0 && blocked.offsetX < 42);
+  assert.ok(blocked.tiltDeg > 0 && blocked.tiltDeg < 1.5);
+  assert.ok(blocked.opacity >= 0.86 && blocked.opacity < 1);
 });
 
-test('evaluateLoupeSwipe enforces 1x zoom, single touch, threshold, ratio, and bounds', () => {
+test('evaluateLoupeSwipe enforces 1x zoom, single touch, distance/velocity thresholds, ratio, and bounds', () => {
   // Deliberate swipe left -> next; swipe right -> prev
   assert.equal(evaluateLoupeSwipe({ dx: -60, dy: 10, zoom: 1.0, multiTouchOccurred: false }), 'next');
   assert.equal(evaluateLoupeSwipe({ dx: 60, dy: -12, zoom: 1.0, multiTouchOccurred: false }), 'prev');
+
+  // Quick flick velocity triggers even below 55px (as long as >= 28px and horizontal ratio holds)
+  assert.equal(
+    evaluateLoupeSwipe({ dx: -36, dy: 4, durationMs: 60, zoom: 1.0, multiTouchOccurred: false }),
+    'next'
+  );
+  // Slow short drag does NOT trigger
+  assert.equal(
+    evaluateLoupeSwipe({ dx: -36, dy: 4, durationMs: 300, zoom: 1.0, multiTouchOccurred: false }),
+    null
+  );
 
   // Short or diagonal / vertical drags never flip cards
   assert.equal(evaluateLoupeSwipe({ dx: -54, dy: 0, zoom: 1.0, multiTouchOccurred: false }), null);
@@ -193,7 +221,7 @@ test('evaluateLoupeSwipe enforces 1x zoom, single touch, threshold, ratio, and b
   assert.equal(evaluateLoupeSwipe({ dx: -120, dy: 0, zoom: 1.0, multiTouchOccurred: true }), null);
   assert.equal(evaluateLoupeSwipe({ dx: -120, dy: 0, zoom: 1.0, multiTouchOccurred: false, cancelled: true }), null);
 
-  // Respects non-wrapping bounds
+  // Respects non-wrapping bounds and detects hard boundary bumps
   assert.equal(
     evaluateLoupeSwipe({ dx: 90, dy: 0, zoom: 1.0, multiTouchOccurred: false, canSwipePrev: false, canSwipeNext: true }),
     null
@@ -201,6 +229,14 @@ test('evaluateLoupeSwipe enforces 1x zoom, single touch, threshold, ratio, and b
   assert.equal(
     evaluateLoupeSwipe({ dx: -90, dy: 0, zoom: 1.0, multiTouchOccurred: false, canSwipePrev: true, canSwipeNext: false }),
     null
+  );
+  assert.equal(
+    didLoupeSwipeHitBoundary({ dx: 90, dy: 0, zoom: 1.0, multiTouchOccurred: false, canSwipePrev: false, canSwipeNext: true }),
+    true
+  );
+  assert.equal(
+    didLoupeSwipeHitBoundary({ dx: -90, dy: 0, zoom: 1.0, multiTouchOccurred: false, canSwipePrev: false, canSwipeNext: true }),
+    false
   );
 });
 

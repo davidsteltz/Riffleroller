@@ -131,6 +131,30 @@ class TactileHapticsEngine {
   public pulseDominoTopple() {
     this.trigger(15, 0.28, 0.1);
   }
+
+  /** Ultra-light 8ms haptic tick on inspect-view card swipe advance */
+  public pulseSwipeTick() {
+    if (!this.enabled || this.intensity <= 0.01 || typeof navigator === 'undefined') return;
+    if (typeof navigator.vibrate === 'function') {
+      try {
+        navigator.vibrate(8);
+      } catch {
+        // Ignore unsupported vibration environments
+      }
+    }
+  }
+
+  /** Soft 12ms bump when a deliberate swipe hits a hard first/last boundary */
+  public pulseBoundaryBump() {
+    if (!this.enabled || this.intensity <= 0.01 || typeof navigator === 'undefined') return;
+    if (typeof navigator.vibrate === 'function') {
+      try {
+        navigator.vibrate(12);
+      } catch {
+        // Ignore unsupported vibration environments
+      }
+    }
+  }
 }
 
 export const hapticsEngine = new TactileHapticsEngine();

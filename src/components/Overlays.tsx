@@ -439,6 +439,7 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
     startY: number;
     lastY: number;
     lastTime: number;
+    currentOffsetY: number;
     velocityY: number;
     moved: boolean;
   } | null>(null);
@@ -515,11 +516,16 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
       startY: e.clientY,
       lastY: e.clientY,
       lastTime: now,
+      currentOffsetY: 0,
       velocityY: 0,
       moved: false,
     };
     suppressNextClickRef.current = false;
-    e.currentTarget.setPointerCapture(e.pointerId);
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // Ignore capture errors on synthetic/unsupported pointers
+    }
   };
 
   const handlePullPointerMove = (e: React.PointerEvent<HTMLElement>) => {
@@ -544,6 +550,7 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
 
     // 1:1 upward travel to slide shut; subtle oak-stop resistance if pulled further down
     const nextOffset = dyTotal <= 0 ? dyTotal : Math.min(14, dyTotal * 0.16);
+    session.currentOffsetY = nextOffset;
     setDragOffsetY(nextOffset);
   };
 
@@ -564,13 +571,19 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
       return;
     }
 
+    // Clear click-suppression after the immediate pointerup->click turn so later keyboard activation still works
+    window.setTimeout(() => {
+      suppressNextClickRef.current = false;
+    }, 0);
+
     const drawerHeight = drawerRef.current?.getBoundingClientRect().height ?? 480;
-    const distanceRatio = -dragOffsetY / Math.max(1, drawerHeight);
+    const latestOffsetY = session.currentOffsetY;
+    const distanceRatio = -latestOffsetY / Math.max(1, drawerHeight);
     const shouldShut =
       !canceled &&
-      (dragOffsetY <= -84 ||
+      (latestOffsetY <= -84 ||
         distanceRatio >= 0.2 ||
-        (session.velocityY < -0.36 && dragOffsetY < -16));
+        (session.velocityY < -0.36 && latestOffsetY < -16));
 
     setIsDragging(false);
 
@@ -706,7 +719,8 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
                 onPointerMove={handlePullPointerMove}
                 onPointerUp={(e) => finishPullDrag(e, false)}
                 onPointerCancel={(e) => finishPullDrag(e, true)}
-                className="relative z-10 flex touch-none select-none items-center justify-between gap-4 border-b border-[#C89B54]/22 bg-[#080B09]/35 px-4 py-2.5 sm:px-6"
+                onDragStart={(e) => e.preventDefault()}
+                className="relative z-10 flex touch-none select-none cursor-grab active:cursor-grabbing items-center justify-between gap-4 border-b border-[#C89B54]/22 bg-[#080B09]/35 px-4 py-2.5 sm:px-6"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <RRMonogramMark
@@ -1601,6 +1615,7 @@ export const ParlorMenuDrawer: React.FC<ParlorMenuDrawerProps> = ({
         onPointerMove={handlePullPointerMove}
         onPointerUp={(e) => finishPullDrag(e, false)}
         onPointerCancel={(e) => finishPullDrag(e, true)}
+        onDragStart={(e) => e.preventDefault()}
         onClick={() => {
           if (suppressNextClickRef.current) {
             suppressNextClickRef.current = false;
