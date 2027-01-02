@@ -21,6 +21,8 @@ export interface LoupePanZoomStageProps {
   reducedMotion: boolean;
   /** Responsive width & height classes for the outer card silhouette viewport. */
   viewportClassName: string;
+  /** Optional explicit width/height style override matching dynamic viewport-fitted framing. */
+  viewportStyle?: React.CSSProperties;
   /** Optional rounded corner class matching the card silhouette. */
   roundedClassName?: string;
   /** Children rendered at full native card resolution inside the GPU transform layer. */
@@ -40,6 +42,7 @@ export const LoupePanZoomStage: React.FC<LoupePanZoomStageProps> = ({
   rotated180,
   reducedMotion,
   viewportClassName,
+  viewportStyle,
   roundedClassName = 'rounded-[14px]',
   children,
 }) => {
@@ -420,6 +423,7 @@ export const LoupePanZoomStage: React.FC<LoupePanZoomStageProps> = ({
       <div
         ref={viewportRef}
         data-testid="loupe-card-viewport"
+        style={viewportStyle}
         className={`relative ${viewportClassName} overflow-hidden ${roundedClassName} bg-transparent shadow-[0_20px_48px_rgba(0,0,0,0.76)] select-none touch-none ${
           isZoomed ? (isDragging ? 'cursor-grabbing' : 'cursor-grab') : 'cursor-zoom-in'
         }`}

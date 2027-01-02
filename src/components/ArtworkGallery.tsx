@@ -31,8 +31,10 @@ import {
 import {
   buildGalleryDeckSequence,
   buildTarotGalleryDeckSequence,
+  computeGalleryLightboxFrame,
   dedupeExhibitionItems,
   resolveGalleryLightboxViewportClass,
+  type GalleryLightboxFrame,
 } from '../engine/galleryInspection';
 import {
   AdirondackSuitGlyph,
@@ -1112,19 +1114,23 @@ const ScaledCardPlate: React.FC<{
   item: ExhibitionItem;
   scale?: number;
   responsiveMode?: 'tile' | 'tile-compact' | 'lightbox';
+  frameOverride?: GalleryLightboxFrame;
   flipped?: boolean;
-}> = ({ item, scale = 1, responsiveMode, flipped = false }) => {
+}> = ({ item, scale = 1, responsiveMode, frameOverride, flipped = false }) => {
   const isBack = item.kind === 'back';
   const isTarot78 = isBack
     ? isTarot78Format(item.deckType) || isTarot78BackId(item.backId)
     : isTarot78Format(item.card.deckType);
   const baseWidth = 176;
   const baseHeight = isTarot78 ? getCardFormat('tarot').baseHeight : isBack ? 262 : 248;
-  const width = Math.round(baseWidth * scale);
-  const height = Math.round(baseHeight * scale);
+  const effectiveScale = frameOverride ? frameOverride.scale : scale;
+  const width = frameOverride ? frameOverride.width : Math.round(baseWidth * scale);
+  const height = frameOverride ? frameOverride.height : Math.round(baseHeight * scale);
+  const useExplicitFrame = Boolean(frameOverride) || !responsiveMode;
 
-  const outerClass =
-    responsiveMode === 'tile'
+  const outerClass = frameOverride
+    ? ''
+    : responsiveMode === 'tile'
       ? isTarot78
         ? 'h-[285px] w-[165px] sm:h-[316px] sm:w-[183px] xl:h-[353px] xl:w-[204px]'
         : isBack
@@ -1137,20 +1143,17 @@ const ScaledCardPlate: React.FC<{
             ? 'h-[225px] w-[151px] sm:h-[231px] sm:w-[155px] xl:h-[241px] xl:w-[162px]'
             : 'h-[213px] w-[151px] sm:h-[218px] sm:w-[155px] xl:h-[228px] xl:w-[162px]'
         : responsiveMode === 'lightbox'
-          ? isTarot78
-            ? 'h-[359px] w-[208px] sm:h-[474px] sm:w-[275px] lg:h-[547px] lg:w-[317px]'
-            : isBack
-              ? 'h-[309px] w-[208px] sm:h-[409px] sm:w-[275px] lg:h-[472px] lg:w-[317px]'
-              : 'h-[293px] w-[208px] sm:h-[387px] sm:w-[275px] lg:h-[446px] lg:w-[317px]'
+          ? resolveGalleryLightboxViewportClass({ isBack, isTarot78 })
           : '';
 
-  const innerScaleClass =
-    responsiveMode === 'tile'
+  const innerScaleClass = frameOverride
+    ? ''
+    : responsiveMode === 'tile'
       ? 'scale-[0.938] sm:scale-[1.04] xl:scale-[1.16]'
       : responsiveMode === 'tile-compact'
         ? 'scale-[0.858] sm:scale-[0.88] xl:scale-[0.92]'
         : responsiveMode === 'lightbox'
-          ? 'scale-[1.18] sm:scale-[1.56] lg:scale-[1.80]'
+          ? 'scale-[1.80] sm:scale-[2.00] lg:scale-[2.22]'
           : '';
 
   const isLightbox = responsiveMode === 'lightbox';
@@ -1166,18 +1169,18 @@ const ScaledCardPlate: React.FC<{
           <ImageDecodingContext.Provider value={decodingMode}>
             <div
               className={`relative shrink-0 ${outerClass}`}
-              style={responsiveMode ? undefined : { width, height }}
+              style={useExplicitFrame ? { width, height } : undefined}
             >
               <div
                 style={
-                  responsiveMode
-                    ? { width: baseWidth, height: baseHeight }
-                    : {
+                  useExplicitFrame
+                    ? {
                         width: baseWidth,
                         height: baseHeight,
-                        transform: `scale(${scale})`,
+                        transform: `scale(${effectiveScale})`,
                         transformOrigin: 'top left',
                       }
+                    : { width: baseWidth, height: baseHeight }
                 }
                 className={`perspective-1200 origin-top-left ${innerScaleClass}`}
               >
@@ -1588,6 +1591,11 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
   const [customSequence, setCustomSequence] = useState<ExhibitionItem[] | null>(null);
   const [lightboxFlipped, setLightboxFlipped] = useState(false);
   const [lightboxRotated180, setLightboxRotated180] = useState(false);
+  const [lightboxViewport, setLightboxViewport] = useState<{ width: number; height: number }>(() =>
+    typeof window !== 'undefined'
+      ? { width: window.innerWidth, height: window.innerHeight }
+      : { width: 1280, height: 800 }
+  );
   const prefersReducedMotion = usePrefersReducedMotion();
   const progressBarRef = useRef<HTMLDivElement | null>(null);
   const dialogRef = useRef<HTMLDivElement | null>(null);
@@ -3506,10 +3514,23 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
       }
     };
 
+    const syncViewport = () => {
+      setLightboxViewport((prev) =>
+        prev.width === window.innerWidth && prev.height === window.innerHeight
+          ? prev
+          : { width: window.innerWidth, height: window.innerHeight }
+      );
+    };
+    syncViewport();
+
     window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('resize', syncViewport);
+    window.addEventListener('orientationchange', syncViewport);
     return () => {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('resize', syncViewport);
+      window.removeEventListener('orientationchange', syncViewport);
     };
   }, [activeItem, closeLightbox, stepLightbox]);
 
@@ -6805,45 +6826,54 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
           ? isTarot78Format(activeItem.deckType) || isTarot78BackId(activeItem.backId)
           : isTarot78Format(activeItem.card.deckType);
         const viewportClassName = resolveGalleryLightboxViewportClass({ isBack, isTarot78 });
+        const lightboxFrame = computeGalleryLightboxFrame({
+          viewportWidth: lightboxViewport.width,
+          viewportHeight: lightboxViewport.height,
+          isBack,
+          isTarot78,
+        });
         return (
         <div
           role="dialog"
           aria-modal="true"
           aria-labelledby="lightbox-title"
           data-testid="gallery-lightbox"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#060504]/86 p-4 backdrop-blur-md"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#060504]/86 p-1.5 sm:p-4 backdrop-blur-md"
           onClick={closeLightbox}
         >
           <div
             ref={dialogRef}
             tabIndex={-1}
             onClick={(e) => e.stopPropagation()}
-            className="scrollbar-quiet relative flex max-h-[92vh] w-full max-w-5xl flex-col gap-6 overflow-y-auto rounded-2xl border border-[#C89B54]/42 bg-[#0E0C09]/[0.96] p-5 sm:p-8 shadow-[0_32px_80px_rgba(0,0,0,0.88)] focus:outline-none md:flex-row md:items-start md:gap-10"
+            className="relative flex max-h-[94dvh] w-full max-w-[1240px] flex-col overflow-hidden rounded-2xl border border-[#C89B54]/42 bg-[#0E0C09]/[0.96] shadow-[0_32px_80px_rgba(0,0,0,0.88)] focus:outline-none"
           >
             <button
               type="button"
               onClick={closeLightbox}
               aria-label="Close plate inspector"
               data-testid="gallery-lightbox-close-btn"
-              className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-lg text-[#C9C0B0] hover:bg-[#FAF5E8]/10 hover:text-[#FAF5E8] transition-colors"
+              className="absolute right-2.5 top-2 z-30 flex h-10 w-10 items-center justify-center rounded-lg bg-[#0E0C09]/85 text-[#C9C0B0] backdrop-blur-sm hover:bg-[#FAF5E8]/12 hover:text-[#FAF5E8] transition-colors sm:right-3.5 sm:top-3.5"
             >
               <X className="h-5 w-5" aria-hidden="true" />
             </button>
 
+            <div className="scrollbar-quiet flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overflow-x-hidden px-2.5 pt-12 pb-5 sm:px-6 sm:pt-12 sm:pb-6 md:flex-row md:items-start md:gap-8 md:p-6 lg:gap-10 lg:p-7">
             {/* Magnified Pan-and-Zoom Plate Column */}
-            <div className="flex flex-col items-center justify-center shrink-0 md:min-w-[320px] md:sticky md:top-0">
+            <div className="flex flex-col items-center justify-center shrink-0 md:sticky md:top-0">
               <LoupePanZoomStage
                 resetKey={activeItem.id}
                 isOpen={Boolean(activeItem)}
                 rotated180={lightboxRotated180}
                 reducedMotion={prefersReducedMotion}
                 viewportClassName={viewportClassName}
+                viewportStyle={{ width: lightboxFrame.width, height: lightboxFrame.height }}
                 roundedClassName="rounded-[12px]"
               >
                 <div className="pointer-events-none select-none">
                   <ScaledCardPlate
                     item={activeItem}
                     responsiveMode="lightbox"
+                    frameOverride={lightboxFrame}
                     flipped={lightboxFlipped}
                   />
                 </div>
@@ -6879,7 +6909,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
             </div>
 
             {/* Accession Details Column */}
-            <div className="flex-1 min-w-0 pr-2">
+            <div className="flex-1 min-w-0 pr-1 md:pr-10">
               <p className="font-mono text-[11px] tracking-[0.16em] text-[#CFA962] uppercase tabular-nums">
                 {activeItem.sectionLabel}
                 {activeIndex !== -1 && (
@@ -7121,6 +7151,7 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                   ← / → step · Double-click or +/- zoom (up to 500%) · Space/F flip · R rotate 180° · 0 reset · Esc close
                 </span>
               </div>
+            </div>
             </div>
           </div>
         </div>

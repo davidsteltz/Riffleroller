@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   buildGalleryDeckSequence,
   buildTarotGalleryDeckSequence,
+  computeGalleryLightboxFrame,
   dedupeExhibitionItems,
   resolveGalleryLightboxViewportClass,
 } from './galleryInspection';
@@ -64,10 +65,64 @@ describe('galleryInspection', () => {
     );
   });
 
-  it('resolves exact silhouette viewport dimensions for Tarot, card back, and standard plates', () => {
-    assert.ok(resolveGalleryLightboxViewportClass({ isBack: false, isTarot78: true }).includes('lg:h-[547px]'));
-    assert.ok(resolveGalleryLightboxViewportClass({ isBack: true, isTarot78: true }).includes('lg:h-[547px]'));
-    assert.ok(resolveGalleryLightboxViewportClass({ isBack: true, isTarot78: false }).includes('lg:h-[472px]'));
-    assert.ok(resolveGalleryLightboxViewportClass({ isBack: false, isTarot78: false }).includes('lg:h-[446px]'));
+  it('resolves fallback silhouette viewport classes for Tarot, card back, and standard plates', () => {
+    assert.ok(resolveGalleryLightboxViewportClass({ isBack: false, isTarot78: true }).includes('lg:h-[675px]'));
+    assert.ok(resolveGalleryLightboxViewportClass({ isBack: true, isTarot78: true }).includes('lg:h-[675px]'));
+    assert.ok(resolveGalleryLightboxViewportClass({ isBack: true, isTarot78: false }).includes('lg:w-[453px]'));
+    assert.ok(resolveGalleryLightboxViewportClass({ isBack: false, isTarot78: false }).includes('lg:w-[479px]'));
+  });
+
+  it('computes larger mobile portrait and desktop inspect frames without overflow or aspect distortion', () => {
+    // Mobile portrait (390x844): Tarot hits ~72vh, standard fills safe width with zero horizontal overflow
+    const mobileTarot = computeGalleryLightboxFrame({
+      viewportWidth: 390,
+      viewportHeight: 844,
+      isBack: false,
+      isTarot78: true,
+    });
+    assert.ok(mobileTarot.height >= 844 * 0.68 && mobileTarot.height <= 844 * 0.75);
+    assert.ok(mobileTarot.width <= 390 - 36);
+    assert.ok(Math.abs(mobileTarot.width / mobileTarot.height - 176 / 304) < 0.01);
+
+    const mobileFace = computeGalleryLightboxFrame({
+      viewportWidth: 375,
+      viewportHeight: 667,
+      isBack: false,
+      isTarot78: false,
+    });
+    assert.ok(mobileFace.height >= 667 * 0.68 && mobileFace.height <= 667 * 0.75);
+    assert.ok(mobileFace.width <= 375 - 36);
+    assert.ok(Math.abs(mobileFace.width / mobileFace.height - 176 / 248) < 0.01);
+
+    // Narrow mobile (320x568): zero horizontal overflow
+    const narrowMobile = computeGalleryLightboxFrame({
+      viewportWidth: 320,
+      viewportHeight: 568,
+      isBack: true,
+      isTarot78: false,
+    });
+    assert.ok(narrowMobile.width <= 320 - 36);
+    assert.ok(narrowMobile.height <= 568 * 0.75);
+
+    // Desktop (1440x900): fills ~75vh and leaves ample width for metadata column
+    const desktopFace = computeGalleryLightboxFrame({
+      viewportWidth: 1440,
+      viewportHeight: 900,
+      isBack: false,
+      isTarot78: false,
+    });
+    assert.ok(desktopFace.height >= 900 * 0.72 && desktopFace.height <= 900 * 0.76);
+    assert.ok(desktopFace.width <= 540);
+    assert.ok(Math.abs(desktopFace.width / desktopFace.height - 176 / 248) < 0.01);
+
+    // Compact laptop (1280x720): fits card + controls inside 94vh modal
+    const laptopTarot = computeGalleryLightboxFrame({
+      viewportWidth: 1280,
+      viewportHeight: 720,
+      isBack: false,
+      isTarot78: true,
+    });
+    assert.ok(laptopTarot.height <= 720 * 0.94 - 135);
+    assert.ok(laptopTarot.height >= 520);
   });
 });

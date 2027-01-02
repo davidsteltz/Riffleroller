@@ -63,19 +63,71 @@ export function buildTarotGalleryDeckSequence<T extends IdentifiablePlate>(param
   return dedupeExhibitionItems(raw);
 }
 
+export interface GalleryLightboxFrame {
+  width: number;
+  height: number;
+  scale: number;
+}
+
 /**
- * Matches ScaledCardPlate's responsiveMode="lightbox" pixel frame so LoupePanZoomStage
- * bounds the card silhouette tightly with zero letterboxing or border clipping.
+ * Computes the exact pixel frame and native-coordinate scale factor for the
+ * Artwork Gallery Inspect modal so the initial card fills ~68–75vh on mobile
+ * and proportionally larger on desktop while strictly preserving card aspect
+ * ratio (176:248 face, 176:262 back, 176:304 Tarot 78) with zero horizontal
+ * overflow or edge cropping at 100% zoom.
+ */
+export function computeGalleryLightboxFrame(params: {
+  viewportWidth: number;
+  viewportHeight: number;
+  isBack: boolean;
+  isTarot78: boolean;
+}): GalleryLightboxFrame {
+  const vw = Math.max(280, Math.floor(params.viewportWidth));
+  const vh = Math.max(320, Math.floor(params.viewportHeight));
+  const baseWidth = 176;
+  const baseHeight = params.isTarot78 ? 304 : params.isBack ? 262 : 248;
+
+  let maxWidth: number;
+  let maxHeight: number;
+
+  if (vw < 768) {
+    // Stacked mobile/portrait modal: backdrop padding + modal border + inner horizontal padding + safety margin
+    const horizontalChrome = vw < 640 ? 36 : 84;
+    maxWidth = Math.max(180, vw - horizontalChrome);
+    // Target ~72vh on mobile portrait (right in the 68–75vh band), capped cleanly on tall tablets
+    maxHeight = Math.min(vh * 0.72, 720);
+  } else {
+    // Side-by-side desktop modal (max-w-[1240px]) with sticky plate column and metadata column alongside
+    const modalWidth = Math.min(1240, vw - 32);
+    const horizontalPadding = vw >= 1024 ? 58 : 50;
+    const columnGap = vw >= 1024 ? 40 : 32;
+    const modalInnerWidth = Math.max(560, modalWidth - horizontalPadding);
+    maxWidth = Math.min(540, Math.floor((modalInnerWidth - columnGap) * 0.48));
+    // Target ~74–75vh on desktop while leaving room inside 94vh modal for zoom pill + Flip/Rotate controls
+    maxHeight = Math.min(vh * 0.75, Math.max(260, vh * 0.94 - 140), 760);
+  }
+
+  const rawScale = Math.min(maxHeight / baseHeight, maxWidth / baseWidth);
+  const scale = Math.max(0.5, Math.round(rawScale * 10000) / 10000);
+  const width = Math.round(baseWidth * scale);
+  const height = Math.round(baseHeight * scale);
+
+  return { width, height, scale };
+}
+
+/**
+ * Matches ScaledCardPlate's responsiveMode="lightbox" fallback pixel frame so
+ * LoupePanZoomStage bounds the card silhouette tightly before dynamic sizing.
  */
 export function resolveGalleryLightboxViewportClass(params: {
   isBack: boolean;
   isTarot78: boolean;
 }): string {
   if (params.isTarot78) {
-    return 'h-[359px] w-[208px] sm:h-[474px] sm:w-[275px] lg:h-[547px] lg:w-[317px]';
+    return 'h-[547px] w-[317px] sm:h-[608px] sm:w-[352px] lg:h-[675px] lg:w-[391px]';
   }
   if (params.isBack) {
-    return 'h-[309px] w-[208px] sm:h-[409px] sm:w-[275px] lg:h-[472px] lg:w-[317px]';
+    return 'h-[472px] w-[317px] sm:h-[524px] sm:w-[352px] lg:h-[675px] lg:w-[453px]';
   }
-  return 'h-[293px] w-[208px] sm:h-[387px] sm:w-[275px] lg:h-[446px] lg:w-[317px]';
+  return 'h-[446px] w-[317px] sm:h-[496px] sm:w-[352px] lg:h-[675px] lg:w-[479px]';
 }
