@@ -6892,6 +6892,8 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                 viewportClassName={viewportClassName}
                 viewportStyle={{ width: lightboxFrame.width, height: lightboxFrame.height }}
                 roundedClassName="rounded-[12px]"
+                onSwipePrev={sequence.length > 1 ? () => stepLightbox(-1) : undefined}
+                onSwipeNext={sequence.length > 1 ? () => stepLightbox(1) : undefined}
               >
                 <div className="pointer-events-none select-none">
                   <ScaledCardPlate

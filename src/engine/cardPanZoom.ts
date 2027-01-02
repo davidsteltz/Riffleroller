@@ -97,3 +97,79 @@ export function computeDoubleTapLoupeZoom(params: {
 export function formatLoupeZoomPercentage(zoom: number): string {
   return `${Math.round(zoom * 100)}%`;
 }
+
+export const LOUPE_SWIPE_THRESHOLD_PX = 55;
+export const LOUPE_SWIPE_DIRECTION_RATIO = 1.5;
+export const LOUPE_SWIPE_LOCK_PX = 12;
+export const LOUPE_SWIPE_FOLLOW_FACTOR = 0.35;
+export const LOUPE_SWIPE_MAX_FOLLOW_PX = 72;
+export const LOUPE_SWIPE_BLOCKED_FACTOR = 0.12;
+export const LOUPE_SWIPE_BLOCKED_MAX_PX = 20;
+
+export type LoupeSwipeDirection = 'prev' | 'next';
+export type LoupeSwipeLockAxis = 'undecided' | 'horizontal' | 'vertical';
+
+export function resolveLoupeSwipeLock(
+  dx: number,
+  dy: number,
+  lockPx = LOUPE_SWIPE_LOCK_PX,
+  ratio = LOUPE_SWIPE_DIRECTION_RATIO
+): LoupeSwipeLockAxis {
+  const absX = Math.abs(dx);
+  const absY = Math.abs(dy);
+  if (absX < lockPx && absY < lockPx) return 'undecided';
+  if (absX >= lockPx && absX > absY * ratio) return 'horizontal';
+  if (absY >= lockPx && absY >= absX) return 'vertical';
+  return 'undecided';
+}
+
+export function computeLoupeSwipeFollowOffset(params: {
+  dx: number;
+  canSwipePrev: boolean;
+  canSwipeNext: boolean;
+}): number {
+  const { dx, canSwipePrev, canSwipeNext } = params;
+  if (!Number.isFinite(dx) || dx === 0) return 0;
+  const blocked = (dx > 0 && !canSwipePrev) || (dx < 0 && !canSwipeNext);
+  const factor = blocked ? LOUPE_SWIPE_BLOCKED_FACTOR : LOUPE_SWIPE_FOLLOW_FACTOR;
+  const maxPx = blocked ? LOUPE_SWIPE_BLOCKED_MAX_PX : LOUPE_SWIPE_MAX_FOLLOW_PX;
+  return Math.max(-maxPx, Math.min(maxPx, dx * factor));
+}
+
+export function evaluateLoupeSwipe(params: {
+  dx: number;
+  dy: number;
+  zoom: number;
+  multiTouchOccurred: boolean;
+  cancelled?: boolean;
+  lockAxis?: LoupeSwipeLockAxis;
+  canSwipePrev?: boolean;
+  canSwipeNext?: boolean;
+  thresholdPx?: number;
+  ratio?: number;
+}): LoupeSwipeDirection | null {
+  const {
+    dx,
+    dy,
+    zoom,
+    multiTouchOccurred,
+    cancelled = false,
+    lockAxis = 'horizontal',
+    canSwipePrev = true,
+    canSwipeNext = true,
+    thresholdPx = LOUPE_SWIPE_THRESHOLD_PX,
+    ratio = LOUPE_SWIPE_DIRECTION_RATIO,
+  } = params;
+  if (cancelled || multiTouchOccurred) return null;
+  if (!Number.isFinite(dx) || !Number.isFinite(dy)) return null;
+  if (zoom > 1.001) return null;
+  if (lockAxis === 'vertical') return null;
+
+  const absX = Math.abs(dx);
+  const absY = Math.abs(dy);
+  if (absX < thresholdPx || absX <= absY * ratio) return null;
+
+  if (dx < 0) return canSwipeNext ? 'next' : null;
+  return canSwipePrev ? 'prev' : null;
+}
+

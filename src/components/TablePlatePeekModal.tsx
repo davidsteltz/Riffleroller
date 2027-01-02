@@ -217,6 +217,8 @@ export const TablePlatePeekModal: React.FC<TablePlatePeekModalProps> = ({
             viewportClassName={viewportClassName}
             viewportStyle={{ width: inspectFrame.width, height: inspectFrame.height }}
             roundedClassName="rounded-[12px]"
+            onSwipePrev={canStepFaceUp ? () => stepFaceUpCard(-1) : undefined}
+            onSwipeNext={canStepFaceUp ? () => stepFaceUpCard(1) : undefined}
           >
             <div
               style={{

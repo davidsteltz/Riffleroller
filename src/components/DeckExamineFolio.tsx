@@ -982,6 +982,10 @@ export const DeckExamineFolio: React.FC<DeckExamineFolioProps> = ({
                       : 'w-[243px] h-[342px] sm:w-[308px] sm:h-[434px] lg:w-[334px] lg:h-[471px]'
                   }
                   roundedClassName="rounded-[12px] sm:rounded-[14px]"
+                  onSwipePrev={items.length > 1 ? () => stepIndex(-1) : undefined}
+                  onSwipeNext={items.length > 1 ? () => stepIndex(1) : undefined}
+                  canSwipePrev={safeIndex > 0}
+                  canSwipeNext={safeIndex < items.length - 1}
                 >
                   <FolioScaledCard
                     item={currentItem}

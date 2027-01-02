@@ -10,6 +10,9 @@ import {
   computeAnchoredLoupePan,
   computeDoubleTapLoupeZoom,
   formatLoupeZoomPercentage,
+  resolveLoupeSwipeLock,
+  computeLoupeSwipeFollowOffset,
+  evaluateLoupeSwipe,
 } from './cardPanZoom';
 
 test('clampLoupeZoom enforces 100% (1.0x) to 500% (5.0x) range', () => {
@@ -156,3 +159,48 @@ test('formatLoupeZoomPercentage formats clean percentages', () => {
   assert.equal(formatLoupeZoomPercentage(2.5), '250%');
   assert.equal(formatLoupeZoomPercentage(5.0), '500%');
 });
+
+test('resolveLoupeSwipeLock distinguishes horizontal swipes from vertical scrolling', () => {
+  assert.equal(resolveLoupeSwipeLock(4, 3), 'undecided');
+  assert.equal(resolveLoupeSwipeLock(-24, 6), 'horizontal');
+  assert.equal(resolveLoupeSwipeLock(24, -6), 'horizontal');
+  assert.equal(resolveLoupeSwipeLock(8, 22), 'vertical');
+  assert.equal(resolveLoupeSwipeLock(16, 16), 'vertical');
+  assert.equal(resolveLoupeSwipeLock(18, 13), 'undecided');
+});
+
+test('computeLoupeSwipeFollowOffset damps drags and adds extra resistance at blocked bounds', () => {
+  assert.equal(computeLoupeSwipeFollowOffset({ dx: 0, canSwipePrev: true, canSwipeNext: true }), 0);
+  assert.equal(computeLoupeSwipeFollowOffset({ dx: -100, canSwipePrev: true, canSwipeNext: true }), -35);
+  assert.equal(computeLoupeSwipeFollowOffset({ dx: 400, canSwipePrev: true, canSwipeNext: true }), 72);
+  assert.equal(computeLoupeSwipeFollowOffset({ dx: 100, canSwipePrev: false, canSwipeNext: true }), 12);
+  assert.equal(computeLoupeSwipeFollowOffset({ dx: -300, canSwipePrev: true, canSwipeNext: false }), -20);
+});
+
+test('evaluateLoupeSwipe enforces 1x zoom, single touch, threshold, ratio, and bounds', () => {
+  // Deliberate swipe left -> next; swipe right -> prev
+  assert.equal(evaluateLoupeSwipe({ dx: -60, dy: 10, zoom: 1.0, multiTouchOccurred: false }), 'next');
+  assert.equal(evaluateLoupeSwipe({ dx: 60, dy: -12, zoom: 1.0, multiTouchOccurred: false }), 'prev');
+
+  // Short or diagonal / vertical drags never flip cards
+  assert.equal(evaluateLoupeSwipe({ dx: -54, dy: 0, zoom: 1.0, multiTouchOccurred: false }), null);
+  assert.equal(evaluateLoupeSwipe({ dx: -70, dy: 50, zoom: 1.0, multiTouchOccurred: false }), null);
+  assert.equal(evaluateLoupeSwipe({ dx: -90, dy: 5, zoom: 1.0, multiTouchOccurred: false, lockAxis: 'vertical' }), null);
+
+  // Zoomed-in, pinch multi-touch, or cancelled touches never flip cards
+  assert.equal(evaluateLoupeSwipe({ dx: -120, dy: 0, zoom: 1.25, multiTouchOccurred: false }), null);
+  assert.equal(evaluateLoupeSwipe({ dx: -120, dy: 0, zoom: 2.5, multiTouchOccurred: false }), null);
+  assert.equal(evaluateLoupeSwipe({ dx: -120, dy: 0, zoom: 1.0, multiTouchOccurred: true }), null);
+  assert.equal(evaluateLoupeSwipe({ dx: -120, dy: 0, zoom: 1.0, multiTouchOccurred: false, cancelled: true }), null);
+
+  // Respects non-wrapping bounds
+  assert.equal(
+    evaluateLoupeSwipe({ dx: 90, dy: 0, zoom: 1.0, multiTouchOccurred: false, canSwipePrev: false, canSwipeNext: true }),
+    null
+  );
+  assert.equal(
+    evaluateLoupeSwipe({ dx: -90, dy: 0, zoom: 1.0, multiTouchOccurred: false, canSwipePrev: true, canSwipeNext: false }),
+    null
+  );
+});
+
