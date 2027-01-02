@@ -371,8 +371,8 @@ export const CARD_BACK_ART_META: Record<CardBackId, CardBackArtMeta> = {
     scaleClass: 'scale-100',
     thumbScaleClass: 'scale-100',
     fallbackClass: 'from-[#0D244D] to-[#061229]',
-    medallionBacking: '#070E20',
-    medallionSizeClass: 'h-[5.0%]',
+    medallionBacking: '#222742',
+    medallionSizeClass: 'h-[8.8%]',
   },
   armillary: {
     src: cardBackArmillary,
