@@ -14,6 +14,9 @@ import {
   computeLoupeSwipeDragState,
   evaluateLoupeSwipe,
   didLoupeSwipeHitBoundary,
+  resolveSwipeCloseLock,
+  computeSwipeCloseDragState,
+  evaluateSwipeClose,
 } from './cardPanZoom';
 
 test('clampLoupeZoom enforces 100% (1.0x) to 500% (5.0x) range', () => {
@@ -170,28 +173,57 @@ test('resolveLoupeSwipeLock distinguishes horizontal swipes from vertical scroll
   assert.equal(resolveLoupeSwipeLock(18, 13), 'undecided');
 });
 
-test('computeLoupeSwipeDragState computes 1:1 drag, ±5° tilt clamp, edge fade, and soft rubber-band resistance', () => {
-  assert.deepEqual(
-    computeLoupeSwipeDragState({ dx: 0, canSwipePrev: true, canSwipeNext: true }),
-    { offsetX: 0, tiltDeg: 0, opacity: 1, blocked: false }
-  );
+test('computeLoupeSwipeDragState computes full-opacity stack-reveal physics and rubber-band bounds', () => {
+  const idle = computeLoupeSwipeDragState({ dx: 0, canSwipePrev: true, canSwipeNext: true });
+  assert.equal(idle.direction, null);
+  assert.equal(idle.offsetX, 0);
+  assert.equal(idle.tiltDeg, 0);
+  assert.equal(idle.opacity, 1);
+  assert.equal(idle.underlayScale, 0.95);
+  assert.equal(idle.underlayScrimOpacity, 0.36);
 
-  const mid = computeLoupeSwipeDragState({ dx: -100, canSwipePrev: true, canSwipeNext: true });
-  assert.equal(mid.offsetX, -100);
-  assert.equal(mid.tiltDeg, -2.5);
-  assert.equal(mid.blocked, false);
-  assert.ok(mid.opacity < 1 && mid.opacity > 0.68);
+  // Next (swipe left): top card stays full opacity; underlay scales 0.95 -> 1.0 as scrim clears
+  const nextMid = computeLoupeSwipeDragState({
+    dx: -100,
+    canSwipePrev: true,
+    canSwipeNext: true,
+    cardWidth: 280,
+  });
+  assert.equal(nextMid.direction, 'next');
+  assert.equal(nextMid.offsetX, -100);
+  assert.equal(nextMid.tiltDeg, -2.5);
+  assert.equal(nextMid.opacity, 1);
+  assert.equal(nextMid.blocked, false);
+  assert.ok(nextMid.underlayScale > 0.95 && nextMid.underlayScale < 1);
+  assert.ok(nextMid.underlayScrimOpacity > 0 && nextMid.underlayScrimOpacity < 0.36);
 
+  // Prev (swipe right): top card rests beneath (scale 1 -> 0.96, scrim 0 -> 0.28) as prev slides in
+  const prevMid = computeLoupeSwipeDragState({
+    dx: 140,
+    canSwipePrev: true,
+    canSwipeNext: true,
+    cardWidth: 280,
+  });
+  assert.equal(prevMid.direction, 'prev');
+  assert.equal(prevMid.opacity, 1);
+  assert.ok(prevMid.currentScale < 1 && prevMid.currentScale >= 0.96);
+  assert.ok(prevMid.currentScrimOpacity > 0 && prevMid.currentScrimOpacity <= 0.28);
+  assert.equal(prevMid.prevOverlayX, -140);
+  assert.ok(prevMid.prevOverlayTiltDeg > -3.5 && prevMid.prevOverlayTiltDeg < 0);
+
+  // Tilt clamps at +/- 5° while opacity stays 1
   const far = computeLoupeSwipeDragState({ dx: 400, canSwipePrev: true, canSwipeNext: true });
   assert.equal(far.offsetX, 400);
   assert.equal(far.tiltDeg, 5);
-  assert.equal(far.opacity, 0.68);
+  assert.equal(far.opacity, 1);
 
+  // Non-wrapping boundary rubber-band stays gentle and full opacity
   const blocked = computeLoupeSwipeDragState({ dx: 180, canSwipePrev: false, canSwipeNext: true });
   assert.equal(blocked.blocked, true);
   assert.ok(blocked.offsetX > 0 && blocked.offsetX < 42);
   assert.ok(blocked.tiltDeg > 0 && blocked.tiltDeg < 1.5);
-  assert.ok(blocked.opacity >= 0.86 && blocked.opacity < 1);
+  assert.equal(blocked.opacity, 1);
+  assert.equal(blocked.progress, 0);
 });
 
 test('evaluateLoupeSwipe enforces 1x zoom, single touch, distance/velocity thresholds, ratio, and bounds', () => {
@@ -239,4 +271,137 @@ test('evaluateLoupeSwipe enforces 1x zoom, single touch, distance/velocity thres
     false
   );
 });
+
+test('resolveSwipeCloseLock arms only at 100% zoom, top scroll position, and downward axis', () => {
+  assert.equal(
+    resolveSwipeCloseLock({ dx: 2, dy: 6, zoom: 1.0, startedAtTop: true, currentScrollTop: 0 }),
+    'undecided'
+  );
+  assert.equal(
+    resolveSwipeCloseLock({ dx: 5, dy: 24, zoom: 1.0, startedAtTop: true, currentScrollTop: 1 }),
+    'dismiss'
+  );
+  // Upward drag = scrolling metadata/controls
+  assert.equal(
+    resolveSwipeCloseLock({ dx: 0, dy: -20, zoom: 1.0, startedAtTop: true, currentScrollTop: 0 }),
+    'ignore'
+  );
+  // Horizontal drag = card stack reveal
+  assert.equal(
+    resolveSwipeCloseLock({ dx: -24, dy: 8, zoom: 1.0, startedAtTop: true, currentScrollTop: 0 }),
+    'ignore'
+  );
+  // Zoomed or scrolled down -> disarmed
+  assert.equal(
+    resolveSwipeCloseLock({ dx: 0, dy: 40, zoom: 1.25, startedAtTop: true, currentScrollTop: 0 }),
+    'ignore'
+  );
+  assert.equal(
+    resolveSwipeCloseLock({ dx: 0, dy: 40, zoom: 1.0, startedAtTop: false, currentScrollTop: 0 }),
+    'ignore'
+  );
+  assert.equal(
+    resolveSwipeCloseLock({ dx: 0, dy: 40, zoom: 1.0, startedAtTop: true, currentScrollTop: 8 }),
+    'ignore'
+  );
+});
+
+test('computeSwipeCloseDragState interpolates translate3d, scale (1 -> 0.94), and backdrop dim', () => {
+  assert.deepEqual(computeSwipeCloseDragState(0), { offsetY: 0, scale: 1, backdropOpacity: 1 });
+  assert.deepEqual(computeSwipeCloseDragState(-30), { offsetY: 0, scale: 1, backdropOpacity: 1 });
+
+  const mid = computeSwipeCloseDragState(160);
+  assert.equal(mid.offsetY, 160);
+  assert.equal(mid.scale, 0.97);
+  assert.ok(mid.backdropOpacity < 1 && mid.backdropOpacity > 0.22);
+
+  const far = computeSwipeCloseDragState(500);
+  assert.equal(far.offsetY, 500);
+  assert.equal(far.scale, 0.94);
+  assert.equal(far.backdropOpacity, 0.22);
+});
+
+test('evaluateSwipeClose requires deliberate downward pull >= 90px at 100% zoom and top scroll', () => {
+  assert.equal(
+    evaluateSwipeClose({
+      dx: 10,
+      dy: 90,
+      zoom: 1.0,
+      startedAtTop: true,
+      currentScrollTop: 0,
+      multiTouchOccurred: false,
+    }),
+    true
+  );
+  assert.equal(
+    evaluateSwipeClose({
+      dx: 10,
+      dy: 89,
+      zoom: 1.0,
+      startedAtTop: true,
+      currentScrollTop: 0,
+      multiTouchOccurred: false,
+    }),
+    false
+  );
+  // Diagonal fails 1.5x ratio
+  assert.equal(
+    evaluateSwipeClose({
+      dx: 70,
+      dy: 100,
+      zoom: 1.0,
+      startedAtTop: true,
+      currentScrollTop: 0,
+      multiTouchOccurred: false,
+    }),
+    false
+  );
+  // Multi-touch, zoomed, cancelled, or scrolled down fail safely
+  assert.equal(
+    evaluateSwipeClose({
+      dx: 0,
+      dy: 140,
+      zoom: 2.0,
+      startedAtTop: true,
+      currentScrollTop: 0,
+      multiTouchOccurred: false,
+    }),
+    false
+  );
+  assert.equal(
+    evaluateSwipeClose({
+      dx: 0,
+      dy: 140,
+      zoom: 1.0,
+      startedAtTop: true,
+      currentScrollTop: 0,
+      multiTouchOccurred: true,
+    }),
+    false
+  );
+  assert.equal(
+    evaluateSwipeClose({
+      dx: 0,
+      dy: 140,
+      zoom: 1.0,
+      startedAtTop: true,
+      currentScrollTop: 0,
+      multiTouchOccurred: false,
+      cancelled: true,
+    }),
+    false
+  );
+  assert.equal(
+    evaluateSwipeClose({
+      dx: 0,
+      dy: 140,
+      zoom: 1.0,
+      startedAtTop: true,
+      currentScrollTop: 4,
+      multiTouchOccurred: false,
+    }),
+    false
+  );
+});
+
 

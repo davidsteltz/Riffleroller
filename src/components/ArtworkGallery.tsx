@@ -103,6 +103,7 @@ import { lazyWithRetry } from '../engine/lazyWithRetry';
 import { ParlorLedgerSection } from './ParlorLedgerSection';
 import { LoupePanZoomStage } from './LoupePanZoomStage';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
+import { useSwipeDownToClose } from '../hooks/useSwipeDownToClose';
 
 const BroadsidePressModal = lazyWithRetry(() =>
   import('./BroadsidePressModal').then((m) => ({ default: m.BroadsidePressModal }))
@@ -1599,6 +1600,12 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
   const prefersReducedMotion = usePrefersReducedMotion();
   const progressBarRef = useRef<HTMLDivElement | null>(null);
   const dialogRef = useRef<HTMLDivElement | null>(null);
+  const lightboxBackdropRef = useRef<HTMLDivElement | null>(null);
+  const lightboxScrollRef = useRef<HTMLDivElement | null>(null);
+  const lightboxZoomRef = useRef<number>(1.0);
+  const handleLightboxZoomChange = useCallback((nextZoom: number) => {
+    lightboxZoomRef.current = nextZoom;
+  }, []);
 
   // Build deterministic deck collections once
   const archive = useMemo(() => {
@@ -3493,6 +3500,16 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
       if (rafId) window.cancelAnimationFrame(rafId);
     };
   }, [activeWing, activePlayingDeck, activeTarotDeck, activeCurationRoom]);
+
+  useSwipeDownToClose({
+    isOpen: Boolean(activeItem),
+    dialogRef,
+    scrollContainerRef: lightboxScrollRef,
+    backdropRef: lightboxBackdropRef,
+    zoomRef: lightboxZoomRef,
+    reducedMotion: prefersReducedMotion,
+    onClose: closeLightbox,
+  });
 
   // Lightbox keyboard navigation & focus management (zoom +/-/0 shortcuts handled by LoupePanZoomStage)
   useEffect(() => {
@@ -6856,20 +6873,54 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
           isBack,
           isTarot78,
         });
+        const baseIdx = activeIndex === -1 ? 0 : activeIndex;
+        const prevItem =
+          sequence.length > 1 ? sequence[(baseIdx - 1 + sequence.length) % sequence.length] : null;
+        const nextItem =
+          sequence.length > 1 ? sequence[(baseIdx + 1) % sequence.length] : null;
+
+        const renderLightboxSlide = (slideItem: ExhibitionItem) => {
+          const slideIsBack = slideItem.kind === 'back';
+          const slideIsTarot78 = slideIsBack
+            ? isTarot78Format(slideItem.deckType) || isTarot78BackId(slideItem.backId)
+            : isTarot78Format(slideItem.card.deckType);
+          const slideFrame = computeGalleryLightboxFrame({
+            viewportWidth: lightboxViewport.width,
+            viewportHeight: lightboxViewport.height,
+            isBack: slideIsBack,
+            isTarot78: slideIsTarot78,
+          });
+          return (
+            <div className="pointer-events-none select-none">
+              <ScaledCardPlate
+                item={slideItem}
+                responsiveMode="lightbox"
+                frameOverride={slideFrame}
+                flipped={false}
+              />
+            </div>
+          );
+        };
+
         return (
         <div
           role="dialog"
           aria-modal="true"
           aria-labelledby="lightbox-title"
           data-testid="gallery-lightbox"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#060504]/86 p-1.5 sm:p-4 backdrop-blur-md"
+          className="fixed inset-0 z-50 flex items-center justify-center p-1.5 sm:p-4"
           onClick={closeLightbox}
         >
+          <div
+            ref={lightboxBackdropRef}
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-[#060504]/86 backdrop-blur-md"
+          />
           <div
             ref={dialogRef}
             tabIndex={-1}
             onClick={(e) => e.stopPropagation()}
-            className="relative flex max-h-[94dvh] w-full max-w-[1240px] flex-col overflow-hidden rounded-2xl border border-[#C89B54]/42 bg-[#0E0C09]/[0.96] shadow-[0_32px_80px_rgba(0,0,0,0.88)] focus:outline-none"
+            className="relative z-10 flex max-h-[94dvh] w-full max-w-[1240px] flex-col overflow-hidden rounded-2xl border border-[#C89B54]/42 bg-[#0E0C09]/[0.96] shadow-[0_32px_80px_rgba(0,0,0,0.88)] focus:outline-none will-change-transform"
           >
             <button
               type="button"
@@ -6881,7 +6932,10 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
               <X className="h-5 w-5" aria-hidden="true" />
             </button>
 
-            <div className="scrollbar-quiet flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overflow-x-hidden px-2.5 pt-12 pb-5 sm:px-6 sm:pt-12 sm:pb-6 md:flex-row md:items-start md:gap-8 md:p-6 lg:gap-10 lg:p-7">
+            <div
+              ref={lightboxScrollRef}
+              className="scrollbar-quiet flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overflow-x-hidden px-2.5 pt-12 pb-5 sm:px-6 sm:pt-12 sm:pb-6 md:flex-row md:items-start md:gap-8 md:p-6 lg:gap-10 lg:p-7"
+            >
             {/* Magnified Pan-and-Zoom Plate Column */}
             <div className="flex flex-col items-center justify-center shrink-0 md:sticky md:top-0">
               <LoupePanZoomStage
@@ -6894,6 +6948,9 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
                 roundedClassName="rounded-[12px]"
                 onSwipePrev={sequence.length > 1 ? () => stepLightbox(-1) : undefined}
                 onSwipeNext={sequence.length > 1 ? () => stepLightbox(1) : undefined}
+                onZoomChange={handleLightboxZoomChange}
+                prevSlide={prevItem ? renderLightboxSlide(prevItem) : undefined}
+                nextSlide={nextItem ? renderLightboxSlide(nextItem) : undefined}
               >
                 <div className="pointer-events-none select-none">
                   <ScaledCardPlate

@@ -1,6 +1,10 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Minus, Plus } from 'lucide-react';
 import {
+  LOUPE_STACK_NEXT_START_SCALE,
+  LOUPE_STACK_NEXT_START_SCRIM,
+  LOUPE_STACK_PREV_END_SCALE,
+  LOUPE_STACK_PREV_END_SCRIM,
   clampLoupePan,
   clampLoupeZoom,
   computeAnchoredLoupePan,
@@ -41,9 +45,18 @@ export interface LoupePanZoomStageProps {
   canSwipePrev?: boolean;
   /** Whether swiping left to the next card is currently allowed (defaults to Boolean(onSwipeNext)). */
   canSwipeNext?: boolean;
+  /** Optional previous card plate rendered face-up for the physical stack-reveal swipe-right overlay. */
+  prevSlide?: React.ReactNode;
+  /** Optional next card plate rendered face-up for the physical stack-reveal swipe-left underlay. */
+  nextSlide?: React.ReactNode;
+  /** Optional callback notifying the host modal of the current live zoom level (used by swipe-down-to-close). */
+  onZoomChange?: (zoom: number) => void;
   /** Children rendered at full native card resolution inside the GPU transform layer. */
   children: React.ReactNode;
 }
+
+const STACK_REVEAL_MS = 240;
+const STACK_REVEAL_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
 
 /**
  * GPU-accelerated 100%–500% pan-and-zoom stage for Inspect / Loupe Views across
@@ -64,6 +77,9 @@ export const LoupePanZoomStage: React.FC<LoupePanZoomStageProps> = ({
   onSwipeNext,
   canSwipePrev,
   canSwipeNext,
+  prevSlide,
+  nextSlide,
+  onZoomChange,
   children,
 }) => {
   const [zoom, setZoom] = useState(1.0);
@@ -76,16 +92,20 @@ export const LoupePanZoomStage: React.FC<LoupePanZoomStageProps> = ({
   const hasSwipeHandlers = Boolean(onSwipePrev || onSwipeNext);
 
   const viewportRef = useRef<HTMLDivElement | null>(null);
+  const nextLayerRef = useRef<HTMLDivElement | null>(null);
+  const nextScrimRef = useRef<HTMLDivElement | null>(null);
+  const currentScrimRef = useRef<HTMLDivElement | null>(null);
+  const prevLayerRef = useRef<HTMLDivElement | null>(null);
+
   const zoomRef = useRef(zoom);
   zoomRef.current = zoom;
   const panRef = useRef(pan);
   panRef.current = pan;
   const zoomIndicatorTimerRef = useRef<number | null>(null);
   const lastTapRef = useRef<{ time: number; x: number; y: number } | null>(null);
-  const swipeExitTimerRef = useRef<number | null>(null);
-  const swipeEnterTimerRef = useRef<number | null>(null);
-  const swipeRafRef = useRef<number | null>(null);
-  const pendingEnterDirRef = useRef<LoupeSwipeDirection | null>(null);
+  const swipeCommitTimerRef = useRef<number | null>(null);
+  const swipeSettleTimerRef = useRef<number | null>(null);
+  const isCommittingSwipeRef = useRef(false);
 
   const dragStartRef = useRef<{
     pointerId: number;
@@ -115,47 +135,105 @@ export const LoupePanZoomStage: React.FC<LoupePanZoomStageProps> = ({
   } | null>(null);
   const hadMultiTouchRef = useRef(false);
 
+  useEffect(() => {
+    onZoomChange?.(isOpen ? zoom : 1.0);
+  }, [isOpen, onZoomChange, zoom]);
+
   const clearSwipeTimers = useCallback(() => {
-    if (swipeExitTimerRef.current !== null) {
-      window.clearTimeout(swipeExitTimerRef.current);
-      swipeExitTimerRef.current = null;
+    if (swipeCommitTimerRef.current !== null) {
+      window.clearTimeout(swipeCommitTimerRef.current);
+      swipeCommitTimerRef.current = null;
     }
-    if (swipeEnterTimerRef.current !== null) {
-      window.clearTimeout(swipeEnterTimerRef.current);
-      swipeEnterTimerRef.current = null;
-    }
-    if (swipeRafRef.current !== null) {
-      window.cancelAnimationFrame(swipeRafRef.current);
-      swipeRafRef.current = null;
+    if (swipeSettleTimerRef.current !== null) {
+      window.clearTimeout(swipeSettleTimerRef.current);
+      swipeSettleTimerRef.current = null;
     }
   }, []);
 
-  const resetViewportSwipeStyle = useCallback((animate: boolean) => {
-    const el = viewportRef.current;
-    if (!el) return;
-    if (animate && !reducedMotion) {
-      el.style.transition =
-        'transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms cubic-bezier(0.22, 1, 0.36, 1)';
-      el.style.transform = 'translate3d(0px, 0px, 0px) rotate(0deg)';
-      el.style.opacity = '1';
-      if (swipeEnterTimerRef.current !== null) {
-        window.clearTimeout(swipeEnterTimerRef.current);
-      }
-      swipeEnterTimerRef.current = window.setTimeout(() => {
-        const node = viewportRef.current;
-        if (node) {
-          node.style.transition = '';
-          node.style.transform = '';
-          node.style.opacity = '';
-        }
-        swipeEnterTimerRef.current = null;
-      }, 240);
-    } else {
-      el.style.transition = '';
-      el.style.transform = '';
-      el.style.opacity = '';
+  const hideAdjacentLayers = useCallback(() => {
+    const nextEl = nextLayerRef.current;
+    if (nextEl) {
+      nextEl.style.transition = 'none';
+      nextEl.style.visibility = 'hidden';
+      nextEl.style.transform = `scale(${LOUPE_STACK_NEXT_START_SCALE})`;
     }
-  }, [reducedMotion]);
+    const nextScrim = nextScrimRef.current;
+    if (nextScrim) {
+      nextScrim.style.transition = 'none';
+      nextScrim.style.opacity = `${LOUPE_STACK_NEXT_START_SCRIM}`;
+    }
+    const currentScrim = currentScrimRef.current;
+    if (currentScrim) {
+      currentScrim.style.transition = 'none';
+      currentScrim.style.visibility = 'hidden';
+      currentScrim.style.opacity = '0';
+    }
+    const prevEl = prevLayerRef.current;
+    if (prevEl) {
+      prevEl.style.transition = 'none';
+      prevEl.style.visibility = 'hidden';
+      prevEl.style.transform = 'translate3d(-110%, 0px, 0px) rotate(-3.5deg)';
+    }
+  }, []);
+
+  const resetViewportSwipeStyle = useCallback(
+    (animate: boolean, activeDirection: LoupeSwipeDirection | null = null) => {
+      const el = viewportRef.current;
+      const nextEl = nextLayerRef.current;
+      const nextScrim = nextScrimRef.current;
+      const currentScrim = currentScrimRef.current;
+      const prevEl = prevLayerRef.current;
+
+      if (animate && !reducedMotion && el) {
+        const width = el.getBoundingClientRect().width || 280;
+        const transition = `transform ${STACK_REVEAL_MS}ms ${STACK_REVEAL_EASE}`;
+        const opacityTransition = `opacity ${STACK_REVEAL_MS}ms ${STACK_REVEAL_EASE}`;
+
+        el.style.transition = transition;
+        el.style.transform = 'translate3d(0px, 0px, 0px) scale(1) rotate(0deg)';
+        el.style.opacity = '1';
+
+        if (activeDirection === 'next' && nextEl) {
+          nextEl.style.transition = transition;
+          nextEl.style.transform = `scale(${LOUPE_STACK_NEXT_START_SCALE})`;
+          if (nextScrim) {
+            nextScrim.style.transition = opacityTransition;
+            nextScrim.style.opacity = `${LOUPE_STACK_NEXT_START_SCRIM}`;
+          }
+        }
+        if (activeDirection === 'prev' && prevEl) {
+          prevEl.style.transition = transition;
+          prevEl.style.transform = `translate3d(${-width - 40}px, 0px, 0px) rotate(-3.5deg)`;
+          if (currentScrim) {
+            currentScrim.style.transition = opacityTransition;
+            currentScrim.style.opacity = '0';
+          }
+        }
+
+        if (swipeSettleTimerRef.current !== null) {
+          window.clearTimeout(swipeSettleTimerRef.current);
+        }
+        swipeSettleTimerRef.current = window.setTimeout(() => {
+          const node = viewportRef.current;
+          if (node) {
+            node.style.transition = '';
+            node.style.transform = '';
+            node.style.opacity = '';
+          }
+          hideAdjacentLayers();
+          swipeSettleTimerRef.current = null;
+        }, STACK_REVEAL_MS + 20);
+      } else {
+        if (el) {
+          el.style.transition = '';
+          el.style.transform = '';
+          el.style.opacity = '';
+        }
+        hideAdjacentLayers();
+      }
+    },
+    [hideAdjacentLayers, reducedMotion]
+  );
 
   const triggerZoomIndicator = useCallback((durationMs = 2400) => {
     setShowZoomIndicator(true);
@@ -177,49 +255,12 @@ export const LoupePanZoomStage: React.FC<LoupePanZoomStageProps> = ({
     };
   }, [clearSwipeTimers]);
 
-  // Animate incoming card cleanly from the opposite edge right after a swipe card switch
+  // Clear all stack-reveal inline transforms cleanly on the exact frame the new card mounts
   useLayoutEffect(() => {
-    const dir = pendingEnterDirRef.current;
-    if (!dir) return;
-    pendingEnterDirRef.current = null;
-
-    const el = viewportRef.current;
-    if (!el || reducedMotion || !isOpen) {
-      resetViewportSwipeStyle(false);
-      return;
-    }
-
-    const width = el.getBoundingClientRect().width || 280;
-    const enterX = dir === 'next' ? Math.min(180, width * 0.52) : -Math.min(180, width * 0.52);
-    const enterTilt = dir === 'next' ? 3.5 : -3.5;
-
-    el.style.transition = 'none';
-    el.style.transform = `translate3d(${enterX}px, 0px, 0px) rotate(${enterTilt}deg)`;
-    el.style.opacity = '0.18';
-    void el.offsetWidth;
-
-    swipeRafRef.current = window.requestAnimationFrame(() => {
-      swipeRafRef.current = null;
-      const node = viewportRef.current;
-      if (!node) return;
-      node.style.transition =
-        'transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms cubic-bezier(0.22, 1, 0.36, 1)';
-      node.style.transform = 'translate3d(0px, 0px, 0px) rotate(0deg)';
-      node.style.opacity = '1';
-      if (swipeEnterTimerRef.current !== null) {
-        window.clearTimeout(swipeEnterTimerRef.current);
-      }
-      swipeEnterTimerRef.current = window.setTimeout(() => {
-        const target = viewportRef.current;
-        if (target) {
-          target.style.transition = '';
-          target.style.transform = '';
-          target.style.opacity = '';
-        }
-        swipeEnterTimerRef.current = null;
-      }, 240);
-    });
-  }, [resetKey, isOpen, reducedMotion, resetViewportSwipeStyle]);
+    isCommittingSwipeRef.current = false;
+    clearSwipeTimers();
+    resetViewportSwipeStyle(false);
+  }, [resetKey, clearSwipeTimers, resetViewportSwipeStyle]);
 
   // Reset zoom/pan when opening or switching to another card, and briefly show the quiet pill
   useEffect(() => {
@@ -231,10 +272,10 @@ export const LoupePanZoomStage: React.FC<LoupePanZoomStageProps> = ({
     touchSwipeRef.current = null;
     hadMultiTouchRef.current = false;
     if (!isOpen) {
+      isCommittingSwipeRef.current = false;
       clearSwipeTimers();
-      pendingEnterDirRef.current = null;
       resetViewportSwipeStyle(false);
-    } else if (!pendingEnterDirRef.current) {
+    } else {
       triggerZoomIndicator(2800);
     }
   }, [resetKey, isOpen, triggerZoomIndicator, clearSwipeTimers, resetViewportSwipeStyle]);
@@ -467,8 +508,8 @@ export const LoupePanZoomStage: React.FC<LoupePanZoomStageProps> = ({
     if (e.touches.length >= 2) {
       hadMultiTouchRef.current = true;
       touchSwipeRef.current = null;
+      isCommittingSwipeRef.current = false;
       clearSwipeTimers();
-      pendingEnterDirRef.current = null;
       resetViewportSwipeStyle(false);
     }
 
@@ -506,18 +547,20 @@ export const LoupePanZoomStage: React.FC<LoupePanZoomStageProps> = ({
         e.preventDefault();
         lastTapRef.current = null;
         touchSwipeRef.current = null;
+        isCommittingSwipeRef.current = false;
         clearSwipeTimers();
-        pendingEnterDirRef.current = null;
         resetViewportSwipeStyle(false);
         applyDoubleTapAtClientPoint(t.clientX, t.clientY);
       } else {
         lastTapRef.current = { time: now, x: t.clientX, y: t.clientY };
         triggerZoomIndicator();
-        if (hasSwipeHandlers && zoomRef.current <= 1.001 && !hadMultiTouchRef.current) {
+        if (
+          hasSwipeHandlers &&
+          zoomRef.current <= 1.001 &&
+          !hadMultiTouchRef.current &&
+          !isCommittingSwipeRef.current
+        ) {
           clearSwipeTimers();
-          if (pendingEnterDirRef.current) {
-            pendingEnterDirRef.current = null;
-          }
           resetViewportSwipeStyle(false);
           touchSwipeRef.current = {
             identifier: t.identifier,
@@ -591,15 +634,68 @@ export const LoupePanZoomStage: React.FC<LoupePanZoomStageProps> = ({
     if (!el) return;
 
     if (swipe.lockAxis === 'horizontal') {
+      const width = el.getBoundingClientRect().width || 280;
       const drag = computeLoupeSwipeDragState({
         dx,
         canSwipePrev: allowSwipePrev,
         canSwipeNext: allowSwipeNext,
+        cardWidth: width,
       });
-      // Direct GPU-only DOM update: zero React state re-renders per touchmove
+
+      const nextEl = nextLayerRef.current;
+      const nextScrim = nextScrimRef.current;
+      const currentScrim = currentScrimRef.current;
+      const prevEl = prevLayerRef.current;
+
+      // Direct GPU-only DOM updates: zero React re-renders per touchmove, zero fade-out on top card
       el.style.transition = 'none';
-      el.style.transform = `translate3d(${drag.offsetX}px, 0px, 0px) rotate(${drag.tiltDeg}deg)`;
-      el.style.opacity = `${drag.opacity}`;
+      el.style.opacity = '1';
+
+      if (drag.direction === 'next' && !drag.blocked) {
+        // Swipe left: top card glides laterally at full opacity; next card beneath rises 0.95 -> 1.0
+        el.style.transform = `translate3d(${drag.offsetX}px, 0px, 0px) rotate(${drag.tiltDeg}deg)`;
+        if (nextEl && nextSlide) {
+          nextEl.style.transition = 'none';
+          nextEl.style.visibility = 'visible';
+          nextEl.style.transform = `scale(${drag.underlayScale})`;
+          if (nextScrim) {
+            nextScrim.style.transition = 'none';
+            nextScrim.style.opacity = `${drag.underlayScrimOpacity}`;
+          }
+        }
+        if (prevEl) {
+          prevEl.style.visibility = 'hidden';
+        }
+        if (currentScrim) {
+          currentScrim.style.visibility = 'hidden';
+          currentScrim.style.opacity = '0';
+        }
+      } else if (drag.direction === 'prev' && !drag.blocked && prevSlide) {
+        // Swipe right: previous card slides back in over current card from the left edge
+        el.style.transform = `translate3d(0px, 0px, 0px) scale(${drag.currentScale}) rotate(0deg)`;
+        if (currentScrim) {
+          currentScrim.style.transition = 'none';
+          currentScrim.style.visibility = 'visible';
+          currentScrim.style.opacity = `${drag.currentScrimOpacity}`;
+        }
+        if (prevEl) {
+          prevEl.style.transition = 'none';
+          prevEl.style.visibility = 'visible';
+          prevEl.style.transform = `translate3d(${drag.prevOverlayX}px, 0px, 0px) rotate(${drag.prevOverlayTiltDeg}deg)`;
+        }
+        if (nextEl) {
+          nextEl.style.visibility = 'hidden';
+        }
+      } else {
+        // Boundary rubber-band resistance or fallback when no adjacent preview node is mounted
+        el.style.transform = `translate3d(${drag.offsetX}px, 0px, 0px) rotate(${drag.tiltDeg}deg)`;
+        if (nextEl) nextEl.style.visibility = 'hidden';
+        if (prevEl) prevEl.style.visibility = 'hidden';
+        if (currentScrim) {
+          currentScrim.style.visibility = 'hidden';
+          currentScrim.style.opacity = '0';
+        }
+      }
     } else if (swipe.lockAxis === 'vertical') {
       resetViewportSwipeStyle(false);
     }
@@ -648,8 +744,8 @@ export const LoupePanZoomStage: React.FC<LoupePanZoomStageProps> = ({
       touchSwipeRef.current = null;
 
       if (direction === 'next' || direction === 'prev') {
-        const pan = direction === 'next' ? -0.32 : 0.32;
-        soundEngine.playCardSlide(pan, 0.38);
+        const audioPan = direction === 'next' ? -0.32 : 0.32;
+        soundEngine.playCardSlide(audioPan, 0.38);
         hapticsEngine.pulseSwipeTick();
 
         const triggerAdvance = () => {
@@ -666,26 +762,69 @@ export const LoupePanZoomStage: React.FC<LoupePanZoomStageProps> = ({
           triggerAdvance();
         } else {
           const width = el.getBoundingClientRect().width || 280;
-          const outX =
-            direction === 'next' ? -Math.min(340, width * 1.05) : Math.min(340, width * 1.05);
-          const outTilt = direction === 'next' ? -5 : 5;
-          el.style.transition =
-            'transform 115ms cubic-bezier(0.4, 0, 1, 1), opacity 115ms ease-out';
-          el.style.transform = `translate3d(${outX}px, 0px, 0px) rotate(${outTilt}deg)`;
-          el.style.opacity = '0';
+          const transition = `transform ${STACK_REVEAL_MS}ms ${STACK_REVEAL_EASE}`;
+          const opacityTransition = `opacity ${STACK_REVEAL_MS}ms ${STACK_REVEAL_EASE}`;
 
           clearSwipeTimers();
-          swipeExitTimerRef.current = window.setTimeout(() => {
-            swipeExitTimerRef.current = null;
-            pendingEnterDirRef.current = direction;
+          isCommittingSwipeRef.current = true;
+
+          if (direction === 'next') {
+            const nextEl = nextLayerRef.current;
+            const nextScrim = nextScrimRef.current;
+            if (nextEl && nextSlide) {
+              nextEl.style.visibility = 'visible';
+              nextEl.style.transition = transition;
+              nextEl.style.transform = 'scale(1)';
+              if (nextScrim) {
+                nextScrim.style.transition = opacityTransition;
+                nextScrim.style.opacity = '0';
+              }
+            }
+            const outX = -Math.max(width + 52, width * 1.18);
+            el.style.transition = transition;
+            el.style.transform = `translate3d(${outX}px, 0px, 0px) rotate(-5deg)`;
+            el.style.opacity = '1';
+          } else {
+            const prevEl = prevLayerRef.current;
+            const currentScrim = currentScrimRef.current;
+            if (prevEl && prevSlide) {
+              // Ensure starting edge is primed if user performed a very quick flick before move locked
+              if (prevEl.style.visibility !== 'visible') {
+                prevEl.style.transition = 'none';
+                prevEl.style.visibility = 'visible';
+                prevEl.style.transform = `translate3d(${-width}px, 0px, 0px) rotate(-3.5deg)`;
+                void prevEl.offsetWidth;
+              }
+              prevEl.style.transition = transition;
+              prevEl.style.transform = 'translate3d(0px, 0px, 0px) rotate(0deg)';
+              el.style.transition = transition;
+              el.style.transform = `translate3d(0px, 0px, 0px) scale(${LOUPE_STACK_PREV_END_SCALE}) rotate(0deg)`;
+              el.style.opacity = '1';
+              if (currentScrim) {
+                currentScrim.style.visibility = 'visible';
+                currentScrim.style.transition = opacityTransition;
+                currentScrim.style.opacity = `${LOUPE_STACK_PREV_END_SCRIM}`;
+              }
+            } else {
+              const outX = Math.max(width + 52, width * 1.18);
+              el.style.transition = transition;
+              el.style.transform = `translate3d(${outX}px, 0px, 0px) rotate(5deg)`;
+              el.style.opacity = '1';
+            }
+          }
+
+          swipeCommitTimerRef.current = window.setTimeout(() => {
+            swipeCommitTimerRef.current = null;
             triggerAdvance();
-          }, 110);
+          }, STACK_REVEAL_MS);
         }
       } else {
         if (hitBoundary) {
           hapticsEngine.pulseBoundaryBump();
         }
-        resetViewportSwipeStyle(swipe.lockAxis === 'horizontal');
+        const cancelDir: LoupeSwipeDirection | null =
+          swipe.lockAxis === 'horizontal' ? (dx < 0 ? 'next' : dx > 0 ? 'prev' : null) : null;
+        resetViewportSwipeStyle(swipe.lockAxis === 'horizontal', cancelDir);
       }
     }
 
@@ -702,45 +841,96 @@ export const LoupePanZoomStage: React.FC<LoupePanZoomStageProps> = ({
       onMouseEnter={() => triggerZoomIndicator()}
       onMouseMove={() => triggerZoomIndicator()}
     >
-      {/* Card Silhouette Viewport (100% unobstructed — zero overlay on top diamond tick or cartouche) */}
+      {/* Physical Stack Frame (100% unobstructed — zero overlay on top diamond tick or cartouche) */}
       <div
-        ref={viewportRef}
-        data-testid="loupe-card-viewport"
+        className={`relative ${viewportClassName}`}
         style={viewportStyle}
-        className={`relative ${viewportClassName} overflow-hidden ${roundedClassName} bg-transparent shadow-[0_20px_48px_rgba(0,0,0,0.76)] select-none will-change-transform ${
-          isZoomed || !hasSwipeHandlers ? 'touch-none' : 'touch-pan-y'
-        } ${
-          isZoomed ? (isDragging ? 'cursor-grabbing' : 'cursor-grab') : 'cursor-zoom-in'
-        }`}
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerUp}
-        onPointerCancel={handlePointerUp}
-        onDoubleClick={handleDoubleClick}
-        onTouchStart={handleTouchStart}
-        onTouchMove={handleTouchMove}
-        onTouchEnd={handleTouchEnd}
-        onTouchCancel={handleTouchEnd}
-        onDragStart={(e) => e.preventDefault()}
       >
-        {/* GPU-Accelerated 5-Layer Card Transform Container */}
+        {/* Underlay: incoming Next card revealed beneath as current card slides left */}
+        {nextSlide && (
+          <div
+            ref={nextLayerRef}
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-0 z-0 flex items-center justify-center overflow-hidden ${roundedClassName} shadow-[0_14px_34px_rgba(0,0,0,0.64)] will-change-transform`}
+            style={{
+              visibility: 'hidden',
+              transform: `scale(${LOUPE_STACK_NEXT_START_SCALE})`,
+              transformOrigin: 'center center',
+            }}
+          >
+            {nextSlide}
+            <div
+              ref={nextScrimRef}
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-[#040302]"
+              style={{ opacity: LOUPE_STACK_NEXT_START_SCRIM }}
+            />
+          </div>
+        )}
+
+        {/* Active Card Silhouette Viewport */}
         <div
-          data-testid="loupe-transform-container"
-          data-loupe-zoom={formatLoupeZoomPercentage(zoom)}
-          className="relative h-full w-full select-none will-change-transform"
-          style={{
-            transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoom}) rotate(${
-              rotated180 ? 180 : 0
-            }deg)`,
-            transformOrigin: 'center center',
-            transition:
-              isDragging || reducedMotion
-                ? 'none'
-                : 'transform 200ms cubic-bezier(0.16, 1, 0.3, 1)',
-          }}
+          ref={viewportRef}
+          data-testid="loupe-card-viewport"
+          className={`relative z-10 h-full w-full overflow-hidden ${roundedClassName} bg-transparent shadow-[0_20px_48px_rgba(0,0,0,0.76)] select-none will-change-transform ${
+            isZoomed || !hasSwipeHandlers ? 'touch-none' : 'touch-pan-y'
+          } ${
+            isZoomed ? (isDragging ? 'cursor-grabbing' : 'cursor-grab') : 'cursor-zoom-in'
+          }`}
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
+          onPointerCancel={handlePointerUp}
+          onDoubleClick={handleDoubleClick}
+          onTouchStart={handleTouchStart}
+          onTouchMove={handleTouchMove}
+          onTouchEnd={handleTouchEnd}
+          onTouchCancel={handleTouchEnd}
+          onDragStart={(e) => e.preventDefault()}
         >
-          {children}
+          {/* GPU-Accelerated 5-Layer Card Transform Container */}
+          <div
+            data-testid="loupe-transform-container"
+            data-loupe-zoom={formatLoupeZoomPercentage(zoom)}
+            className="relative h-full w-full select-none will-change-transform"
+            style={{
+              transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoom}) rotate(${
+                rotated180 ? 180 : 0
+              }deg)`,
+              transformOrigin: 'center center',
+              transition:
+                isDragging || reducedMotion
+                  ? 'none'
+                  : 'transform 200ms cubic-bezier(0.16, 1, 0.3, 1)',
+            }}
+          >
+            {children}
+          </div>
+
+          {/* Dimming scrim active only while previous card slides back over this card */}
+          <div
+            ref={currentScrimRef}
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-30 bg-[#040302]"
+            style={{ visibility: 'hidden', opacity: 0 }}
+          />
         </div>
+
+        {/* Overlay: incoming Previous card sliding back over current card from the left edge */}
+        {prevSlide && (
+          <div
+            ref={prevLayerRef}
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-0 z-20 flex items-center justify-center overflow-hidden ${roundedClassName} shadow-[18px_0_46px_rgba(0,0,0,0.74)] will-change-transform`}
+            style={{
+              visibility: 'hidden',
+              transform: 'translate3d(-110%, 0px, 0px) rotate(-3.5deg)',
+              transformOrigin: 'center center',
+            }}
+          >
+            {prevSlide}
+          </div>
+        )}
       </div>
 
       {/* Loupe Zoom Pill — positioned cleanly outside the card edge in the bottom control zone */}

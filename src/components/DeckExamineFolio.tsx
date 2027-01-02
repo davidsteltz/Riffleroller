@@ -30,6 +30,7 @@ import { soundEngine } from '../engine/soundEngine';
 import { hapticsEngine } from '../engine/hapticsEngine';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { useDialogFocus } from '../hooks/useDialogFocus';
+import { useSwipeDownToClose } from '../hooks/useSwipeDownToClose';
 import { CardBackArt, CardFacePlate } from './CardVisual';
 import { LoupePanZoomStage } from './LoupePanZoomStage';
 import { getCardLore } from '../data/lore';
@@ -178,6 +179,11 @@ export const DeckExamineFolio: React.FC<DeckExamineFolioProps> = ({
   const backSwitcherRef = useRef<HTMLDivElement | null>(null);
   const loupeBackSwitcherRef = useRef<HTMLDivElement | null>(null);
   const loupeDialogRef = useRef<HTMLDivElement | null>(null);
+  const loupeBackdropRef = useRef<HTMLDivElement | null>(null);
+  const loupeZoomRef = useRef<number>(1.0);
+  const handleLoupeZoomChange = useCallback((nextZoom: number) => {
+    loupeZoomRef.current = nextZoom;
+  }, []);
 
   useEffect(() => {
     setSelectedBackId(defaultBackId);
@@ -265,6 +271,15 @@ export const DeckExamineFolio: React.FC<DeckExamineFolioProps> = ({
   }, []);
 
   useDialogFocus(isLoupeOpen, loupeDialogRef, closeLoupe, true);
+  useSwipeDownToClose({
+    isOpen: isLoupeOpen,
+    dialogRef: loupeDialogRef,
+    scrollContainerRef: loupeDialogRef,
+    backdropRef: loupeBackdropRef,
+    zoomRef: loupeZoomRef,
+    reducedMotion: prefersReducedMotion,
+    onClose: closeLoupe,
+  });
 
   useEffect(() => {
     if (!isLoupeOpen) return;
@@ -277,6 +292,8 @@ export const DeckExamineFolio: React.FC<DeckExamineFolioProps> = ({
 
   const safeIndex = Math.max(0, Math.min(items.length - 1, currentIndex));
   const currentItem = items[safeIndex] ?? items[0];
+  const prevFolioItem = safeIndex > 0 ? items[safeIndex - 1] : null;
+  const nextFolioItem = safeIndex < items.length - 1 ? items[safeIndex + 1] : null;
   const activeGroup = currentItem?.group ?? 'back';
 
   const triggerStepPulse = useCallback(
@@ -929,14 +946,19 @@ export const DeckExamineFolio: React.FC<DeckExamineFolioProps> = ({
             aria-modal="true"
             aria-labelledby="folio-loupe-title"
             data-testid="folio-loupe-modal"
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[#060504]/88 p-3 sm:p-6 backdrop-blur-md"
+            className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6"
             onClick={closeLoupe}
           >
+            <div
+              ref={loupeBackdropRef}
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-[#060504]/88 backdrop-blur-md"
+            />
             <div
               ref={loupeDialogRef}
               tabIndex={-1}
               onClick={(e) => e.stopPropagation()}
-              className="scrollbar-quiet relative flex max-h-[94vh] w-full max-w-2xl flex-col items-center overflow-y-auto rounded-2xl border border-[#C89B54]/42 bg-[#0E0C09] p-4 sm:p-7 shadow-[0_32px_80px_rgba(0,0,0,0.92)] focus:outline-none"
+              className="scrollbar-quiet relative z-10 flex max-h-[94vh] w-full max-w-2xl flex-col items-center overflow-y-auto rounded-2xl border border-[#C89B54]/42 bg-[#0E0C09] p-4 sm:p-7 shadow-[0_32px_80px_rgba(0,0,0,0.92)] focus:outline-none will-change-transform"
             >
               <button
                 type="button"
@@ -988,6 +1010,33 @@ export const DeckExamineFolio: React.FC<DeckExamineFolioProps> = ({
                   onSwipeNext={items.length > 1 ? () => stepIndex(1, true) : undefined}
                   canSwipePrev={safeIndex > 0}
                   canSwipeNext={safeIndex < items.length - 1}
+                  onZoomChange={handleLoupeZoomChange}
+                  prevSlide={
+                    prevFolioItem ? (
+                      <FolioScaledCard
+                        item={prevFolioItem}
+                        deckType={deckType}
+                        backId={selectedBackId}
+                        flipped={false}
+                        rotated180={false}
+                        reducedMotion={prefersReducedMotion}
+                        mode="loupe"
+                      />
+                    ) : undefined
+                  }
+                  nextSlide={
+                    nextFolioItem ? (
+                      <FolioScaledCard
+                        item={nextFolioItem}
+                        deckType={deckType}
+                        backId={selectedBackId}
+                        flipped={false}
+                        rotated180={false}
+                        reducedMotion={prefersReducedMotion}
+                        mode="loupe"
+                      />
+                    ) : undefined
+                  }
                 >
                   <FolioScaledCard
                     item={currentItem}

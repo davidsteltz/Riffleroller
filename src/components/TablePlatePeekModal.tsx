@@ -25,6 +25,7 @@ import { CardBackArt, CardFacePlate } from './CardVisual';
 import { LoupePanZoomStage } from './LoupePanZoomStage';
 import { DeckFullLabel } from './DeckTitle';
 import { useDialogFocus } from '../hooks/useDialogFocus';
+import { useSwipeDownToClose } from '../hooks/useSwipeDownToClose';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 
 export interface TablePlatePeekModalProps {
@@ -55,11 +56,26 @@ export const TablePlatePeekModal: React.FC<TablePlatePeekModalProps> = ({
   );
 
   const dialogRef = useRef<HTMLDivElement | null>(null);
+  const backdropRef = useRef<HTMLDivElement | null>(null);
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+  const zoomRef = useRef<number>(1.0);
+  const handleZoomChange = useCallback((nextZoom: number) => {
+    zoomRef.current = nextZoom;
+  }, []);
 
   const reducedMotion = usePrefersReducedMotion();
   const isOpen = Boolean(card && inspectCard);
 
   useDialogFocus(isOpen, dialogRef, onClose, true);
+  useSwipeDownToClose({
+    isOpen,
+    dialogRef,
+    scrollContainerRef,
+    backdropRef,
+    zoomRef,
+    reducedMotion,
+    onClose,
+  });
 
   useEffect(() => {
     setInspectCard(card);
@@ -181,20 +197,60 @@ export const TablePlatePeekModal: React.FC<TablePlatePeekModalProps> = ({
     isTarot78: isTarot,
   });
 
+  const prevFaceUpCard = canStepFaceUp
+    ? faceUpCards[(currentFaceUpIndex - 1 + faceUpCards.length) % faceUpCards.length]
+    : null;
+  const nextFaceUpCard = canStepFaceUp
+    ? faceUpCards[(currentFaceUpIndex + 1) % faceUpCards.length]
+    : null;
+
+  const renderSlideCard = (slideCard: PlayingCard) => {
+    const slideIsTarot = isTarot78Format(slideCard.deckType);
+    const slideFmt = getCardFormat(slideCard.deckType);
+    const slideFrame = computeGalleryLightboxFrame({
+      viewportWidth: viewport.width,
+      viewportHeight: viewport.height,
+      isBack: false,
+      isTarot78: slideIsTarot,
+    });
+    return (
+      <div
+        style={{ width: slideFrame.width, height: slideFrame.height }}
+        className="relative overflow-hidden rounded-[12px] pointer-events-none select-none"
+      >
+        <div
+          style={{
+            width: slideFmt.baseWidth,
+            height: slideFmt.baseHeight,
+            transform: `scale(${slideFrame.scale})`,
+          }}
+          className="relative origin-top-left pointer-events-none select-none"
+        >
+          <CardFacePlate card={slideCard} className="h-full w-full" />
+        </div>
+      </div>
+    );
+  };
+
   return createPortal(
     <div
       role="dialog"
       aria-modal="true"
       aria-labelledby="table-peek-title"
       data-testid="table-plate-peek-modal"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#060504]/86 p-1.5 sm:p-4 backdrop-blur-md"
+      className="fixed inset-0 z-50 flex items-center justify-center p-1.5 sm:p-4"
       onClick={onClose}
     >
+      <div
+        ref={backdropRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[#060504]/86 backdrop-blur-md"
+      />
       <div
         ref={dialogRef}
         tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
-        className="relative flex max-h-[94dvh] w-full max-w-[1240px] flex-col overflow-hidden rounded-2xl border border-[#C89B54]/42 bg-[#0E0C09]/[0.96] shadow-[0_32px_80px_rgba(0,0,0,0.88)] focus:outline-none"
+        className="relative z-10 flex max-h-[94dvh] w-full max-w-[1240px] flex-col overflow-hidden rounded-2xl border border-[#C89B54]/42 bg-[#0E0C09]/[0.96] shadow-[0_32px_80px_rgba(0,0,0,0.88)] focus:outline-none will-change-transform"
       >
         <button
           type="button"
@@ -206,7 +262,10 @@ export const TablePlatePeekModal: React.FC<TablePlatePeekModalProps> = ({
           <X className="h-5 w-5" aria-hidden="true" />
         </button>
 
-        <div className="scrollbar-quiet flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overflow-x-hidden px-2.5 pt-12 pb-5 sm:px-6 sm:pt-12 sm:pb-6 md:flex-row md:items-start md:gap-8 md:p-6 lg:gap-10 lg:p-7">
+        <div
+          ref={scrollContainerRef}
+          className="scrollbar-quiet flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overflow-x-hidden px-2.5 pt-12 pb-5 sm:px-6 sm:pt-12 sm:pb-6 md:flex-row md:items-start md:gap-8 md:p-6 lg:gap-10 lg:p-7"
+        >
         {/* Magnified Card Column (Solid, Opaque Cardstock Plate) */}
         <div className="flex flex-col items-center justify-center shrink-0 md:sticky md:top-0">
           <LoupePanZoomStage
@@ -219,6 +278,9 @@ export const TablePlatePeekModal: React.FC<TablePlatePeekModalProps> = ({
             roundedClassName="rounded-[12px]"
             onSwipePrev={canStepFaceUp ? () => stepFaceUpCard(-1) : undefined}
             onSwipeNext={canStepFaceUp ? () => stepFaceUpCard(1) : undefined}
+            onZoomChange={handleZoomChange}
+            prevSlide={prevFaceUpCard ? renderSlideCard(prevFaceUpCard) : undefined}
+            nextSlide={nextFaceUpCard ? renderSlideCard(nextFaceUpCard) : undefined}
           >
             <div
               style={{
