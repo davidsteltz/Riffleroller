@@ -33,6 +33,7 @@ import thumbTarot from '../assets/images/thumbs/thumb_tarot.webp';
 import thumbBotanical from '../assets/images/thumbs/thumb_botanical.webp';
 import thumbThoth from '../assets/images/thumbs/thumb_thoth.webp';
 import thumbAdirondack from '../assets/images/thumbs/thumb_adirondack.webp';
+import thumbThousandIslands from '../assets/images/thumbs/thumb_thousand-islands.webp';
 import thumbTarija from '../assets/images/thumbs/thumb_tarija.webp';
 import thumbLaTigra from '../assets/images/thumbs/thumb_la-tigra.webp';
 import thumbVenetia from '../assets/images/thumbs/thumb_venetia.webp';
@@ -474,7 +475,7 @@ const CARD_BACK_THUMB_SRC: Partial<Record<CardBackId, string>> = {
   botanical: thumbBotanical,
   thoth: thumbThoth,
   adirondack: thumbAdirondack,
-  'thousand-islands': THOUSAND_ISLANDS_CARD_BACK,
+  'thousand-islands': thumbThousandIslands,
   tarija: thumbTarija,
   'la-tigra': thumbLaTigra,
   edo: EDO_CARD_BACK,

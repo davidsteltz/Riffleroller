@@ -192,7 +192,7 @@
     "shared": [
       {
         "sourceFile": "wonderland_card_back.svg",
-        "bytes": 783086
+        "bytes": 786540
       }
     ],
     "tableLod": [
@@ -449,7 +449,7 @@
         "sourceFile": "Card_Back_f7862e74.png",
         "publicPath": "assets/aistudio/Card_Back_f7862e74.png",
         "lodFile": "Card_Back_f7862e74.webp",
-        "bytes": 30806
+        "bytes": 37352
       },
       {
         "sourceFile": "Jack_of_Diamonds_NoPips_7b73ee77.jpg",
@@ -532,7 +532,7 @@
       {
         "sourceFile": "Card_Back_f7862e74.png",
         "publicPath": "assets/aistudio/Card_Back_f7862e74.png",
-        "bytes": 2035501
+        "bytes": 2100979
       },
       {
         "sourceFile": "Jack_of_Diamonds_NoPips_7b73ee77.jpg",
