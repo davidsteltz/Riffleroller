@@ -1817,13 +1817,13 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         deckType: 'thoth',
         index: 1,
         caption: 'Meridian · Tarot 78 · The Counterfeit Sun',
-        note: 'A grinning sunburst cut directly from the Solar Lithograph back—twin bell-tipped rays and a pleated collar waking the card back itself to life.',
+        note: 'Suspended brass parhelion and twin-ringed solar dial split down the meridian by a faceted emerald-and-cinnabar glass prism, casting two offset phantom mock-suns over Prussian indigo.',
       },
       {
         deckType: 'thoth',
         index: 2,
         caption: 'Meridian · Tarot 78 · The Meridian Jester',
-        note: 'A constructivist architectural harlequin built solely of diamond lozenges and chevrons, crowned by a radial sunburst ruff with a gleaming brass dot for an eye.',
+        note: 'Stepped Art Deco obelisk rising from grand cream-limestone stage stairs, clad in faceted cinnabar, emerald, indigo, and cream diamond lozenges and crowned by a three-pointed burnished-brass jester finial tipped with three spheres.',
       },
       {
         deckType: 'venetia',
@@ -1836,6 +1836,30 @@ export const ArtworkGallery: React.FC<ArtworkGalleryProps> = ({
         index: 2,
         caption: 'Bauta · Tarot 78 · The Canal Courier',
         note: 'Verona-marble and verdigris harlequin carrying wax-sealed folded broadsides beneath Murano lantern light along the water steps.',
+      },
+      {
+        deckType: 'mizan',
+        index: 1,
+        caption: 'Mīzān · Baraja 48 · Al-Jabr’s Paradox',
+        note: 'Strictly aniconic brass balance scale tipped off-level by a hovering lapis-and-emerald eight-point star above cobalt girih tilework.',
+      },
+      {
+        deckType: 'mizan',
+        index: 2,
+        caption: 'Mīzān · Baraja 48 · The Eccentric Shamsa',
+        note: 'Pierced-brass astronomical rosette slipped just off its center pin over turquoise and cream strapwork.',
+      },
+      {
+        deckType: 'ben-day',
+        index: 1,
+        caption: 'Ben-Day · Tarot 78 · The Wild Panel',
+        note: 'Faceless diamond-check jester mask with bells and bowtie floating inside shattered comic-panel lightning borders over CMYK halftone shockwaves.',
+      },
+      {
+        deckType: 'ben-day',
+        index: 2,
+        caption: 'Ben-Day · Tarot 78 · Plot Twist!',
+        note: 'Tilted yellow exclamation mark with CMYK offset shadow beside a tipped vintage ink bottle splashing black ink across comic speed-lines.',
       },
     ];
     const jokerSpecs = allJokerSpecs.filter(

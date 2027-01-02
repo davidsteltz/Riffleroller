@@ -71,6 +71,10 @@ import tarotJokerGrandArt from '../assets/images/tarot_joker_grand_1797926941461
 import tarotJokerHarlequinArt from '../assets/images/tarot_joker_harlequin_1797926941765.webp';
 import thothJokerGrandArt from '../assets/images/ferriss_v2_joker_counterfeit_sun.webp';
 import thothJokerHarlequinArt from '../assets/images/ferriss_v2_joker_meridian_jester.webp';
+import mizanJokerGrandArt from '../assets/images/mizan_joker_al_jabrs_paradox.webp';
+import mizanJokerHarlequinArt from '../assets/images/mizan_joker_eccentric_shamsa.webp';
+import benDayJokerGrandArt from '../assets/images/ben_day_joker_wild_panel.webp';
+import benDayJokerHarlequinArt from '../assets/images/ben_day_joker_plot_twist.webp';
 import { RRMonogramMark } from './RRMonogramMark';
 import kingDiamondsUprightArt from '../assets/images/king_diamonds_upright_1797901130660.webp';
 import courtQueenArt from '../assets/images/court_queen_woodcut_1797871496684.webp';
@@ -2441,27 +2445,6 @@ const DECK_JOKER_PLATES: Record<DeckType, Record<'grand' | 'harlequin', JokerPla
       deckSubtitle: 'THE FOREST PIPER · PLACEHOLDER',
     },
   },
-  'ben-day': {
-    grand: {
-      src: jokerGrandArt,
-      ink: '#B63B6C',
-      borderColor: 'rgba(182,59,108,0.55)',
-      flourishStroke: '#D8B256',
-      bgColor: '#F2EBD9',
-      imgClass: 'h-full w-full object-contain scale-[1.02] mix-blend-multiply select-none pointer-events-none',
-      deckSubtitle: 'THE WINGED SENTINEL · PLACEHOLDER',
-    },
-    harlequin: {
-      src: jokerHarlequinArt,
-      ink: '#2E93B8',
-      borderColor: 'rgba(46,147,184,0.58)',
-      flourishStroke: '#D8B256',
-      bgColor: '#192030',
-      imgClass:
-        'h-full w-full object-cover scale-[1.07] [clip-path:inset(1.8%_2%_1.8%_2%_round_3px)] select-none pointer-events-none',
-      deckSubtitle: 'THE HALFTONE COURIER · PLACEHOLDER',
-    },
-  },
   'quiet-hours': {
     grand: {
       src: jokerGrandArt,
@@ -2481,27 +2464,6 @@ const DECK_JOKER_PLATES: Record<DeckType, Record<'grand' | 'harlequin', JokerPla
       imgClass:
         'h-full w-full object-cover scale-[1.07] [clip-path:inset(1.8%_2%_1.8%_2%_round_3px)] select-none pointer-events-none',
       deckSubtitle: 'THE NIGHT VINE · PLACEHOLDER',
-    },
-  },
-  mizan: {
-    grand: {
-      src: jokerGrandArt,
-      ink: '#2B5B6E',
-      borderColor: 'rgba(116,86,49,0.52)',
-      flourishStroke: '#2B5B6E',
-      bgColor: '#EFE6D2',
-      imgClass: 'h-full w-full object-contain scale-[1.02] mix-blend-multiply select-none pointer-events-none',
-      deckSubtitle: 'THE BRASS ASTROLABE · PLACEHOLDER',
-    },
-    harlequin: {
-      src: jokerHarlequinArt,
-      ink: '#182E59',
-      borderColor: 'rgba(43,91,110,0.58)',
-      flourishStroke: '#7A542E',
-      bgColor: '#142342',
-      imgClass:
-        'h-full w-full object-cover scale-[1.07] [clip-path:inset(1.8%_2%_1.8%_2%_round_3px)] select-none pointer-events-none',
-      deckSubtitle: 'THE ALIDADE ARM · PLACEHOLDER',
     },
   },
   audubon: {
@@ -2737,6 +2699,50 @@ const DECK_JOKER_PLATES: Record<DeckType, Record<'grand' | 'harlequin', JokerPla
       imgClass:
         'h-full w-full object-cover object-center scale-[1.01] contrast-[1.03] select-none pointer-events-none',
       deckSubtitle: 'MERIDIAN JESTER',
+    },
+  },
+  mizan: {
+    grand: {
+      src: mizanJokerGrandArt,
+      ink: '#173A6B',
+      borderColor: 'rgba(182,144,68,0.75)',
+      flourishStroke: '#B69044',
+      bgColor: '#12294F',
+      imgClass:
+        'h-full w-full object-contain object-center select-none pointer-events-none',
+      deckSubtitle: "AL-JABR’S PARADOX",
+    },
+    harlequin: {
+      src: mizanJokerHarlequinArt,
+      ink: '#14585A',
+      borderColor: 'rgba(182,144,68,0.75)',
+      flourishStroke: '#B69044',
+      bgColor: '#12294F',
+      imgClass:
+        'h-full w-full object-contain object-center select-none pointer-events-none',
+      deckSubtitle: 'THE ECCENTRIC SHAMSA',
+    },
+  },
+  'ben-day': {
+    grand: {
+      src: benDayJokerGrandArt,
+      ink: '#1F3A5C',
+      borderColor: 'rgba(31,58,92,0.82)',
+      flourishStroke: '#D9434E',
+      bgColor: '#152A47',
+      imgClass:
+        'h-full w-full object-contain object-center select-none pointer-events-none',
+      deckSubtitle: 'THE WILD PANEL',
+    },
+    harlequin: {
+      src: benDayJokerHarlequinArt,
+      ink: '#B8333D',
+      borderColor: 'rgba(31,58,92,0.82)',
+      flourishStroke: '#1F6FA8',
+      bgColor: '#152A47',
+      imgClass:
+        'h-full w-full object-contain object-center select-none pointer-events-none',
+      deckSubtitle: 'PLOT TWIST!',
     },
   },
 };
@@ -4173,7 +4179,7 @@ export function getCardFacePlateFullResUrl(card: PlayingCard): string | null {
     if (card.isJoker) return null;
     return findBautaPlateForPlayingCard(card)?.src ?? null;
   }
-  if (card.deckType === 'ben-day') {
+  if (card.deckType === 'ben-day' && !card.isJoker) {
     return getBenDayRasterPlate(card);
   }
   if (card.deckType === 'providence') {
@@ -4182,7 +4188,7 @@ export function getCardFacePlateFullResUrl(card: PlayingCard): string | null {
   if (card.deckType === 'cimarron') {
     return getCimarronRasterPlate(card);
   }
-  if (card.deckType === 'mizan') {
+  if (card.deckType === 'mizan' && !card.isJoker) {
     return getMizanRasterPlate(card);
   }
   if (card.deckType === 'masorah') {
@@ -4436,13 +4442,13 @@ export const CardFacePlate: React.FC<{
           plateSrc={cimarronPlateSrc}
           jumboIndex={jumboIndex}
         />
-      ) : card.deckType === 'ben-day' ? (
+      ) : !isJoker && card.deckType === 'ben-day' ? (
         <BenDayCardPlate
           card={card}
           plateSrc={benDayPlateSrc}
           jumboIndex={jumboIndex}
         />
-      ) : card.deckType === 'mizan' ? (
+      ) : !isJoker && card.deckType === 'mizan' ? (
         <MizanCardPlate
           card={card}
           plateSrc={mizanPlateSrc}

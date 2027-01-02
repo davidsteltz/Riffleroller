@@ -386,10 +386,10 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
     lore: 'He sets a low lantern beneath the baize and stacks every reversed star neatly behind the curtain until dawn.',
   },
   'joker-thoth-1': {
-    lore: 'Flip him face down and he vanishes into the Solar Lithograph; flip him back and the sunburst is already grinning at your hand.',
+    lore: 'Split down its meridian by a faceted emerald-and-cinnabar prism, the brass parhelion dial casts two phantom mock-suns across Prussian indigo.',
   },
   'joker-thoth-2': {
-    lore: 'Cut entirely from drafting lozenges and a sunburst ruff, he sights the table’s vertical axis through one gleaming brass-dot eye.',
+    lore: 'From grand cream-limestone stairs, a stepped obelisk of cinnabar, emerald, indigo, and cream lozenges lifts a three-pointed brass finial tipped with three spheres.',
   },
   'joker-wonderland-1': {
     character: 'The Engraver',
@@ -1187,12 +1187,12 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
 
   // ── Mīzān (ميزان) · Abbasid Baghdad, Baraja 48 (Strictly Aniconic) ───────
   'joker-mizan-1': {
-    character: 'The Brass Astrolabe',
-    lore: 'Where chance meets measure: twelve pierced bronze points hold the courtyard’s hidden proportions steady without image or letter.',
+    character: 'Al-Jabr’s Paradox',
+    lore: 'An aniconic brass balance hangs tipped off-level beneath a hovering lapis-and-emerald eight-point star—weightless geometry outweighing the empty pan over cobalt girih tilework.',
   },
   'joker-mizan-2': {
-    character: 'The Alidade Arm',
-    lore: 'Turned smoothly over chalk-white plaster and weathered lapis, the dry-point sighting rule traces fellowship and balance across every quarter.',
+    character: 'The Eccentric Shamsa',
+    lore: 'A pierced-brass astronomical rosette slips slightly off its center pin over turquoise and cream strapwork, proving even pure symmetry keeps one playful fraction of drift.',
   },
   'miz-oros-1': {
     name: 'As de Oros',
@@ -1259,7 +1259,15 @@ export const CARD_LORE: Record<string, CardLoreEntry> = {
     lore: 'Fluted brick and carved plaster carry the vaulted reading shelves where translated astronomical tables rest in leather cases.',
   },
 
-  // ── Ben-Day · Golden Age, Tarot 78 (Pure 78-Card Edition, No Jokers) ────
+  // ── Ben-Day · Golden Age, Tarot 78 ──────────────────────────────────────
+  'joker-ben-day-1': {
+    character: 'The Wild Panel',
+    lore: 'A faceless diamond-check jester mask with curled brass bells and bowtie floats inside shattered lightning borders, spilling CMYK halftone shockwaves across the newsprint gutter.',
+  },
+  'joker-ben-day-2': {
+    character: 'Plot Twist!',
+    lore: 'A tilted yellow exclamation mark throws its CMYK offset shadow beside a tipped glass ink bottle splashing black plumes across racing comic speed-lines.',
+  },
   'bnd-major-0': {
     character: 'The Leap Between Panels',
     lore: 'Stepping clean off the gutter margin in primary ink, he trusts the next halftone frame to catch his boot heel.',

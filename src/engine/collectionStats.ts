@@ -26,14 +26,10 @@ import {
 export const EXHIBITION_JOKERS_PER_DECK = 2;
 
 /**
- * Playable editions excluded from Wing I exhibition Joker counts:
- * - 'ben-day': pure 78-card edition with no Jokers (verified in relationships.test.ts)
- * - 'mizan': lore/interruptions exist, but no Joker raster plate assets exist on disk yet
+ * Playable editions excluded from Wing I exhibition Joker counts.
+ * All 14 public decks now ship with 2 illustrated deck-specific Joker plates (28 total).
  */
-export const DECKS_WITHOUT_EXHIBITION_JOKERS: ReadonlySet<DeckType> = new Set<DeckType>([
-  'mizan',
-  'ben-day',
-]);
+export const DECKS_WITHOUT_EXHIBITION_JOKERS: ReadonlySet<DeckType> = new Set<DeckType>([]);
 
 export interface CollectionStats {
   /** Selectable, fully playable editions available at the Card Table */

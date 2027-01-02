@@ -280,7 +280,7 @@ const DECK_JOKER_NAMES: Record<DeckType, { grand: string; harlequin: string }> =
   'thousand-islands': { grand: 'The River Skiff', harlequin: 'The Channel Light' },
   tarija: { grand: 'El Diablo Chapaco', harlequin: "La Alpaca T’ika" },
   'la-tigra': { grand: 'El Mono Araña', harlequin: 'El Colibrí Esmeralda' },
-  mizan: { grand: 'The Brass Astrolabe', harlequin: 'The Alidade Arm' },
+  mizan: { grand: "Al-Jabr’s Paradox", harlequin: 'The Eccentric Shamsa' },
   edo: { grand: 'Midnight Watchman', harlequin: 'Rain-Eave Lantern' },
   venetia: { grand: 'The Unmasked Prompter', harlequin: 'The Canal Courier' },
   providence: { grand: 'The Broadsheet Devil', harlequin: 'The Weir-Keeper' },
@@ -291,7 +291,7 @@ const DECK_JOKER_NAMES: Record<DeckType, { grand: string; harlequin: string }> =
   wonderland: { grand: 'The Brass Watchman', harlequin: 'The Crimson Gardener' },
   encore: { grand: 'The Spotlight Blade', harlequin: 'The Silk Norigae' },
   wilder: { grand: 'The Fawn of Bramble', harlequin: 'The Forest Piper' },
-  'ben-day': { grand: 'The Winged Sentinel', harlequin: 'The Halftone Courier' },
+  'ben-day': { grand: 'The Wild Panel', harlequin: 'Plot Twist!' },
   'quiet-hours': { grand: 'The Lantern Keeper', harlequin: 'The Night Vine' },
   audubon: { grand: 'The Marsh Naturalist', harlequin: 'The Plumage Keeper' },
   amenhotep: { grand: 'The Scarab Carver', harlequin: 'Keeper of the Nilometer' },
@@ -328,8 +328,8 @@ const DECK_JOKER_INTRUSIONS: Record<DeckType, { grand: string; harlequin: string
     harlequin: 'An emerald hummingbird hovers inside a shaft of cloud-forest rainlight, flashing like struck brass before vanishing.',
   },
   mizan: {
-    grand: 'A pierced smoked-bronze astrolabe plate clicks into true noon alignment over chalk-white plaster and lapis tiles.',
-    harlequin: 'The dry-point girih compass scribes one steady twelfth arc across bone-ivory cotton rag.',
+    grand: 'A hovering lapis-and-emerald star tips the suspended brass scale off-level against cobalt girih tilework.',
+    harlequin: 'A pierced-brass rosette slips slightly off its center pin over turquoise and cream strapwork.',
   },
   edo: {
     grand: 'A lacquered iron tsuba rings softly beneath rain-dark cedar eaves as the midnight watch passes without footsteps.',
@@ -372,8 +372,8 @@ const DECK_JOKER_INTRUSIONS: Record<DeckType, { grand: string; harlequin: string
     harlequin: 'A carved elderberry reed pipe sounds twice through damp ferns, answering a breeze that carries wild rose scent.',
   },
   'ben-day': {
-    grand: 'A winged brass seal catches the studio lamp as tiny halftone dots shift across magenta and cyan columns.',
-    harlequin: 'Two parchment scrolls unfurl beside a mirrored staircase while four suit cards drift out of sequence.',
+    grand: 'A faceless diamond-check mask snaps out of shattered panel lightning as CMYK halftone shockwaves shake the margin.',
+    harlequin: 'A tipped ink bottle flings wet black arcs past a skewed yellow exclamation mark across comic speed-lines.',
   },
   'quiet-hours': {
     grand: 'A warm amber lantern bud brightens inside curling gold vines long after the rest of the parlor has gone dark.',

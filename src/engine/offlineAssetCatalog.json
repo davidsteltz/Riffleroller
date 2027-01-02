@@ -1444,17 +1444,17 @@
       {
         "sourceFile": "back_alchemical_armillary_v3_1798208952806.jpg",
         "lodFile": "back_alchemical_armillary_v3_1798208952806.webp",
-        "bytes": 34376
+        "bytes": 47326
       },
       {
         "sourceFile": "back_draftsmans_ziggurat_det.jpg",
         "lodFile": "back_draftsmans_ziggurat_det.webp",
-        "bytes": 26940
+        "bytes": 39810
       },
       {
         "sourceFile": "back_stained_glass_rose_v3_1798208599006.jpg",
         "lodFile": "back_stained_glass_rose_v3_1798208599006.webp",
-        "bytes": 37242
+        "bytes": 49832
       },
       {
         "sourceFile": "ferriss_v2_ace_cups.webp",
@@ -1685,15 +1685,15 @@
     "hero": [
       {
         "sourceFile": "back_alchemical_armillary_v3_1798208952806.jpg",
-        "bytes": 1085591
+        "bytes": 849180
       },
       {
         "sourceFile": "back_draftsmans_ziggurat_det.jpg",
-        "bytes": 534544
+        "bytes": 719084
       },
       {
         "sourceFile": "back_stained_glass_rose_v3_1798208599006.jpg",
-        "bytes": 1806689
+        "bytes": 930932
       },
       {
         "sourceFile": "ferriss_v2_ace_cups.webp",
@@ -2965,6 +2965,16 @@
         "publicPath": "assets/aistudio/King_of_Pentacles_e9f801e4.png",
         "lodFile": "King_of_Pentacles_e9f801e4.webp",
         "bytes": 66098
+      },
+      {
+        "sourceFile": "ben_day_joker_wild_panel.webp",
+        "lodFile": "ben_day_joker_wild_panel.webp",
+        "bytes": 76776
+      },
+      {
+        "sourceFile": "ben_day_joker_plot_twist.webp",
+        "lodFile": "ben_day_joker_plot_twist.webp",
+        "bytes": 73158
       }
     ],
     "hero": [
@@ -3182,6 +3192,14 @@
         "sourceFile": "King_of_Pentacles_e9f801e4.png",
         "publicPath": "assets/aistudio/King_of_Pentacles_e9f801e4.png",
         "bytes": 4293750
+      },
+      {
+        "sourceFile": "ben_day_joker_wild_panel.webp",
+        "bytes": 954740
+      },
+      {
+        "sourceFile": "ben_day_joker_plot_twist.webp",
+        "bytes": 860912
       }
     ]
   },
@@ -3289,6 +3307,16 @@
         "publicPath": "assets/aistudio/Sota_of_Polo_Sticks_10_8f0371d8.jpg",
         "lodFile": "mizan_sota_polo_sticks_8f0371d8.webp",
         "bytes": 43886
+      },
+      {
+        "sourceFile": "mizan_joker_al_jabrs_paradox.webp",
+        "lodFile": "mizan_joker_al_jabrs_paradox.webp",
+        "bytes": 60566
+      },
+      {
+        "sourceFile": "mizan_joker_eccentric_shamsa.webp",
+        "lodFile": "mizan_joker_eccentric_shamsa.webp",
+        "bytes": 66488
       }
     ],
     "hero": [
@@ -3376,6 +3404,14 @@
         "sourceFile": "Sota_of_Polo_Sticks_10_8f0371d8.jpg",
         "publicPath": "assets/aistudio/Sota_of_Polo_Sticks_10_8f0371d8.jpg",
         "bytes": 1155998
+      },
+      {
+        "sourceFile": "mizan_joker_al_jabrs_paradox.webp",
+        "bytes": 733826
+      },
+      {
+        "sourceFile": "mizan_joker_eccentric_shamsa.webp",
+        "bytes": 732488
       }
     ]
   },

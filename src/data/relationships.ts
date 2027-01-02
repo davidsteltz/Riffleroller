@@ -2574,7 +2574,7 @@ export const CARD_RELATIONSHIPS: readonly CardRelationship[] = [
       'Forged in the same Abbasid furnace, the Scimitar Ace guards the courtyard gate while the Sighting Rule turns identical steel to dividing plaster stars.',
   },
 
-  // ── Ben-Day · Golden Age, Tarot 78 (Pure 78-Card Edition, No Jokers) ────
+  // ── Ben-Day · Golden Age, Tarot 78 ──────────────────────────────────────
   {
     id: 'bnd-rose-salamander',
     deckType: 'ben-day',
@@ -5571,14 +5571,14 @@ export const JOKER_INTERRUPTIONS: readonly JokerInterruptionRule[] = [
     jokerId: 'joker-standard-1',
     deckType: 'thoth',
     title: 'Grand Joker I · The Counterfeit Sun',
-    line: 'The Solar Lithograph back blinks open across the felt, throwing a wicked brass grin straight across the drafting axis.',
+    line: 'A faceted emerald-and-cinnabar prism splits the twin-ringed brass dial down the meridian, throwing two offset mock-suns across the Prussian-indigo cloth.',
   },
   {
     id: 'joker2-thoth',
     jokerId: 'joker-standard-2',
     deckType: 'thoth',
     title: 'Harlequin Joker II · The Meridian Jester',
-    line: 'He aligns his diamond lozenges with the plumbline and sights the court’s quietest debt through one gleaming brass-dot eye.',
+    line: 'Clad in faceted diamond lozenges above cream-limestone stage stairs, the stepped obelisk marks the plumbline with its three-pointed burnished-brass finial.',
   },
   {
     id: 'joker1-venetia',
@@ -5668,15 +5668,29 @@ export const JOKER_INTERRUPTIONS: readonly JokerInterruptionRule[] = [
     id: 'joker1-mizan',
     jokerId: 'joker-standard-1',
     deckType: 'mizan',
-    title: 'Grand Joker I · The Brass Astrolabe',
-    line: 'Twelve pierced bronze points settle over the chalk table, weighing every court balance cleanly without image or letter.',
+    title: 'Grand Joker I · Al-Jabr’s Paradox',
+    line: 'A hovering lapis-and-emerald star tips the brass balance off-level over cobalt girih tilework, weighing pure proportion against the empty pan.',
   },
   {
     id: 'joker2-mizan',
     jokerId: 'joker-standard-2',
     deckType: 'mizan',
-    title: 'Harlequin Joker II · The Alidade Arm',
-    line: 'A dry-point bronze rule pivots calmly across weathered lapis, sighting straight through every unmeasured claim on the felt.',
+    title: 'Harlequin Joker II · The Eccentric Shamsa',
+    line: 'The pierced-brass rosette slips slightly off its center pin above turquoise strapwork, bending rigid symmetry around a quiet drift.',
+  },
+  {
+    id: 'joker1-ben-day',
+    jokerId: 'joker-standard-1',
+    deckType: 'ben-day',
+    title: 'Grand Joker I · The Wild Panel',
+    line: 'A faceless diamond-check mask and bowtie burst through jagged comic-panel borders, trailing halftone shockwaves across the deal.',
+  },
+  {
+    id: 'joker2-ben-day',
+    jokerId: 'joker-standard-2',
+    deckType: 'ben-day',
+    title: 'Harlequin Joker II · Plot Twist!',
+    line: 'A tilted exclamation mark drops beside an overturned ink bottle, splashing glossy black ink across the table’s speed-lines.',
   },
   {
     id: 'joker1-masorah',

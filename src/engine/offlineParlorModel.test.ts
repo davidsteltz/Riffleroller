@@ -380,7 +380,7 @@ test('live offlineAssetCatalog.json audit: every shipped deck has complete non-e
   assert.equal(catalog.cimarron.tableLod.length, 19);
   assert.equal(catalog.providence.tableLod.length, 19);
   assert.equal(catalog['thousand-islands'].tableLod.length, 19);
-  assert.equal(catalog['ben-day'].tableLod.length, 43);
+  assert.equal(catalog['ben-day'].tableLod.length, 45);
 });
 
 test('shouldBackgroundCheckOfflineManifest only runs on boot for users with saved offline decks', () => {

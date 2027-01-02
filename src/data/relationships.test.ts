@@ -390,12 +390,12 @@ const URNES_COURT_IDS = [
       );
     }
 
-    // Ben-Day is a pure 78-card edition with no Jokers or deck-specific Joker interruptions
-    assert.equal(CARD_LORE['joker-ben-day-1'], undefined);
-    assert.equal(CARD_LORE['joker-ben-day-2'], undefined);
+    // Ben-Day now includes 2 deck-specific Jokers and interruptions
+    assert.ok(CARD_LORE['joker-ben-day-1']);
+    assert.ok(CARD_LORE['joker-ben-day-2']);
     assert.equal(
       JOKER_INTERRUPTIONS.filter((rule) => rule.deckType === 'ben-day').length,
-      0
+      2
     );
 
     // Audubon edition must remain strictly heron-free across lore, relationships, jokers, and hands
@@ -507,7 +507,8 @@ describe('findActiveTablePairings', () => {
       { deck: 'cimarron', courtId: 'cim-diamonds-k', j1: /Hourglass Raven/, j2: /Mirage Boot/ },
       { deck: 'tarija', courtId: 'tar-copas-11', j1: /El Diablo Chapaco/, j2: /La Alpaca T’ika/ },
       { deck: 'la-tigra', courtId: 'ltg-spades-q', j1: /El Mono Araña/, j2: /El Colibrí Esmeralda/ },
-      { deck: 'mizan', courtId: 'miz-oros-12', j1: /Brass Astrolabe/, j2: /Alidade Arm/ },
+      { deck: 'mizan', courtId: 'miz-oros-12', j1: /Al-Jabr’s Paradox/, j2: /Eccentric Shamsa/ },
+      { deck: 'ben-day', courtId: 'bnd-swords-k', j1: /The Wild Panel/, j2: /Plot Twist!/ },
       { deck: 'masorah', courtId: 'mas-swords-k', j1: /Master Sofer/, j2: /Keeper of the Rimonim/ },
       { deck: 'harvey', courtId: 'hrv-wands-q', j1: /Quilt Piecer/, j2: /Silk Dyer/ },
       { deck: 'quiet-hours', courtId: 'qhr-spades-q', j1: /Lantern Keeper/, j2: /Night Vine/ },
