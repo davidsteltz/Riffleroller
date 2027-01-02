@@ -69,8 +69,8 @@ import spanishJokerGrandArt from '../assets/images/spanish_joker_grand_179792693
 import spanishJokerHarlequinArt from '../assets/images/spanish_joker_harlequin_1797926938933.webp';
 import tarotJokerGrandArt from '../assets/images/tarot_joker_grand_1797926941461.webp';
 import tarotJokerHarlequinArt from '../assets/images/tarot_joker_harlequin_1797926941765.webp';
-import thothJokerGrandArt from '../assets/images/thoth_joker_counterfeit_sun_1798218403867.jpg';
-import thothJokerHarlequinArt from '../assets/images/thoth_joker_meridian_jester_1798218406120.jpg';
+import thothJokerGrandArt from '../assets/images/ferriss_v2_joker_counterfeit_sun.webp';
+import thothJokerHarlequinArt from '../assets/images/ferriss_v2_joker_meridian_jester.webp';
 import { RRMonogramMark } from './RRMonogramMark';
 import kingDiamondsUprightArt from '../assets/images/king_diamonds_upright_1797901130660.webp';
 import courtQueenArt from '../assets/images/court_queen_woodcut_1797871496684.webp';
@@ -2725,7 +2725,7 @@ const DECK_JOKER_PLATES: Record<DeckType, Record<'grand' | 'harlequin', JokerPla
       flourishStroke: '#B8964A',
       bgColor: '#082B41',
       imgClass:
-        'h-full w-full object-cover scale-[1.09] contrast-[1.03] select-none pointer-events-none',
+        'h-full w-full object-cover object-center scale-[1.01] contrast-[1.03] select-none pointer-events-none',
       deckSubtitle: 'COUNTERFEIT SUN',
     },
     harlequin: {
@@ -2735,7 +2735,7 @@ const DECK_JOKER_PLATES: Record<DeckType, Record<'grand' | 'harlequin', JokerPla
       flourishStroke: '#B8964A',
       bgColor: '#1B2A38',
       imgClass:
-        'h-full w-full object-cover scale-[1.01] contrast-[1.03] select-none pointer-events-none',
+        'h-full w-full object-cover object-center scale-[1.01] contrast-[1.03] select-none pointer-events-none',
       deckSubtitle: 'MERIDIAN JESTER',
     },
   },

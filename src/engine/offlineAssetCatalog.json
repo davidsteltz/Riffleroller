@@ -1672,14 +1672,14 @@
         "bytes": 37156
       },
       {
-        "sourceFile": "thoth_joker_counterfeit_sun_1798218403867.jpg",
-        "lodFile": "thoth_joker_counterfeit_sun_1798218403867.webp",
-        "bytes": 37720
+        "sourceFile": "ferriss_v2_joker_counterfeit_sun.webp",
+        "lodFile": "ferriss_v2_joker_counterfeit_sun.webp",
+        "bytes": 74818
       },
       {
-        "sourceFile": "thoth_joker_meridian_jester_1798218406120.jpg",
-        "lodFile": "thoth_joker_meridian_jester_1798218406120.webp",
-        "bytes": 26416
+        "sourceFile": "ferriss_v2_joker_meridian_jester.webp",
+        "lodFile": "ferriss_v2_joker_meridian_jester.webp",
+        "bytes": 43964
       }
     ],
     "hero": [
@@ -1868,12 +1868,12 @@
         "bytes": 398878
       },
       {
-        "sourceFile": "thoth_joker_counterfeit_sun_1798218403867.jpg",
-        "bytes": 1060985
+        "sourceFile": "ferriss_v2_joker_counterfeit_sun.webp",
+        "bytes": 583774
       },
       {
-        "sourceFile": "thoth_joker_meridian_jester_1798218406120.jpg",
-        "bytes": 1470252
+        "sourceFile": "ferriss_v2_joker_meridian_jester.webp",
+        "bytes": 433472
       }
     ]
   },

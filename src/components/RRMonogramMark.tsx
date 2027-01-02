@@ -353,7 +353,7 @@ export const RRMonogramMark: React.FC<RRMonogramMarkProps> = ({
               className="rr-foil-glint-raster absolute -inset-y-4 left-0 w-[56%]"
               style={{
                 background:
-                  'linear-gradient(90deg, rgba(255,248,220,0) 0%, rgba(255,246,214,0.68) 50%, rgba(255,248,220,0) 100%)',
+                  'linear-gradient(90deg, rgba(255,248,220,0) 0%, rgba(244,224,168,0.24) 50%, rgba(255,248,220,0) 100%)',
               }}
             />
           </span>
@@ -422,7 +422,7 @@ export const RRMonogramMark: React.FC<RRMonogramMarkProps> = ({
               className="rr-foil-glint-raster absolute -inset-y-4 left-0 w-[56%]"
               style={{
                 background:
-                  'linear-gradient(90deg, rgba(255,248,220,0) 0%, rgba(255,246,214,0.72) 50%, rgba(255,248,220,0) 100%)',
+                  'linear-gradient(90deg, rgba(255,248,220,0) 0%, rgba(244,224,168,0.28) 50%, rgba(255,248,220,0) 100%)',
               }}
             />
           </span>

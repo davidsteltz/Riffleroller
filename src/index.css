@@ -423,6 +423,15 @@
   animation: rrFoilRuleSweep 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
+.rr-foil-glint-raster {
+  opacity: 0;
+  transform: translateX(-125%) skewX(-20deg);
+}
+
+.group\/wm:hover .rr-foil-glint-raster {
+  animation: rrFoilRasterSweep 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
 @keyframes rrFoilRuleSweep {
   0% {
     opacity: 0;
@@ -434,6 +443,20 @@
   100% {
     opacity: 0;
     transform: translateX(520px) skewX(-22deg);
+  }
+}
+
+@keyframes rrFoilRasterSweep {
+  0% {
+    opacity: 0;
+    transform: translateX(-125%) skewX(-20deg);
+  }
+  25% {
+    opacity: 0.72;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(260%) skewX(-20deg);
   }
 }
 
@@ -636,7 +659,8 @@
   .foyer-mist-a,
   .foyer-mist-b,
   .foyer-mist-c,
-  .rr-foil-glint-rule {
+  .rr-foil-glint-rule,
+  .rr-foil-glint-raster {
     animation: none !important;
   }
 
@@ -649,7 +673,8 @@
 html[data-reduced-motion="true"] .foyer-mist-a,
 html[data-reduced-motion="true"] .foyer-mist-b,
 html[data-reduced-motion="true"] .foyer-mist-c,
-html[data-reduced-motion="true"] .rr-foil-glint-rule {
+html[data-reduced-motion="true"] .rr-foil-glint-rule,
+html[data-reduced-motion="true"] .rr-foil-glint-raster {
   animation: none !important;
 }
 
