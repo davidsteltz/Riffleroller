@@ -597,12 +597,12 @@
       {
         "sourceFile": "back_azulejo_tile.webp",
         "lodFile": "back_azulejo_tile.webp",
-        "bytes": 35996
+        "bytes": 50458
       },
       {
         "sourceFile": "back_courtyard_iron.webp",
         "lodFile": "back_courtyard_iron.webp",
-        "bytes": 34518
+        "bytes": 53032
       },
       {
         "sourceFile": "caballo_espadas_woodcut_1797877336123.webp",
@@ -648,11 +648,11 @@
     "hero": [
       {
         "sourceFile": "back_azulejo_tile.webp",
-        "bytes": 236494
+        "bytes": 325776
       },
       {
         "sourceFile": "back_courtyard_iron.webp",
-        "bytes": 344630
+        "bytes": 523756
       },
       {
         "sourceFile": "caballo_espadas_woodcut_1797877336123.webp",
