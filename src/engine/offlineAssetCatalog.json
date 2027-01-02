@@ -19,7 +19,7 @@
       },
       {
         "sourceFile": "pastoral_card_back.svg",
-        "bytes": 477138
+        "bytes": 698810
       },
       {
         "sourceFile": "queen_hearts_woodcut_1797877304086.webp",
@@ -39,7 +39,7 @@
       {
         "sourceFile": "back_botanical_knotwork.webp",
         "lodFile": "back_botanical_knotwork.webp",
-        "bytes": 37276
+        "bytes": 54110
       },
       {
         "sourceFile": "back_guilloche_banknote.webp",
@@ -54,7 +54,7 @@
       {
         "sourceFile": "back_parlor_damask.webp",
         "lodFile": "back_parlor_damask.webp",
-        "bytes": 30854
+        "bytes": 46772
       },
       {
         "sourceFile": "court_jack_woodcut_1797871499963.webp",
@@ -124,7 +124,7 @@
       },
       {
         "sourceFile": "back_botanical_knotwork.webp",
-        "bytes": 310134
+        "bytes": 476202
       },
       {
         "sourceFile": "back_guilloche_banknote.webp",
@@ -136,7 +136,7 @@
       },
       {
         "sourceFile": "back_parlor_damask.webp",
-        "bytes": 319582
+        "bytes": 445002
       },
       {
         "sourceFile": "court_jack_woodcut_1797871499963.webp",
@@ -1342,12 +1342,12 @@
       {
         "sourceFile": "back_armillary_astrolabe.webp",
         "lodFile": "back_armillary_astrolabe.webp",
-        "bytes": 29498
+        "bytes": 42408
       },
       {
         "sourceFile": "back_observatory_starchart.webp",
         "lodFile": "back_observatory_starchart.webp",
-        "bytes": 32774
+        "bytes": 45230
       },
       {
         "sourceFile": "tarot_ace_pentacles_1797925059853.webp",
@@ -1393,11 +1393,11 @@
     "hero": [
       {
         "sourceFile": "back_armillary_astrolabe.webp",
-        "bytes": 316844
+        "bytes": 486186
       },
       {
         "sourceFile": "back_observatory_starchart.webp",
-        "bytes": 302114
+        "bytes": 402734
       },
       {
         "sourceFile": "tarot_ace_pentacles_1797925059853.webp",
