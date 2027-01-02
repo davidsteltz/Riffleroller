@@ -2,8 +2,8 @@ name: Publish Daily Broadside
 
 on:
   schedule:
-    # 12:00 UTC = 7:00 AM EST / 8:00 AM EDT
-    - cron: "0 12 * * *"
+        # 11:47 UTC = 6:47 AM EST / 7:47 AM EDT
+    - cron: "47 11 * * *"
   workflow_dispatch:
     inputs:
       dry_run:
