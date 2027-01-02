@@ -37,6 +37,7 @@ import thumbThousandIslands from '../assets/images/thumbs/thumb_thousand-islands
 import thumbTarija from '../assets/images/thumbs/thumb_tarija.webp';
 import thumbLaTigra from '../assets/images/thumbs/thumb_la-tigra.webp';
 import thumbVenetia from '../assets/images/thumbs/thumb_venetia.webp';
+import thumbCimarron from '../assets/images/thumbs/thumb_cimarron.webp';
 import thumbObservatory52 from '../assets/images/thumbs/thumb_observatory-52.webp';
 import thumbGrimm from '../assets/images/thumbs/thumb_grimm.webp';
 import thumbWonderland from '../assets/images/thumbs/thumb_wonderland.webp';
@@ -481,7 +482,7 @@ const CARD_BACK_THUMB_SRC: Partial<Record<CardBackId, string>> = {
   edo: EDO_CARD_BACK,
   venetia: thumbVenetia,
   providence: PROVIDENCE_CARD_BACK,
-  cimarron: CIMARRON_CARD_BACK,
+  cimarron: thumbCimarron,
   masorah: '/assets/aistudio/thumbs/Masorah_Carpet_Seal_Extended_T78_4680de21.webp',
   'observatory-52': thumbObservatory52,
   grimm: thumbGrimm,
