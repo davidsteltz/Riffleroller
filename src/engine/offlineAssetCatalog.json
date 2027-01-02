@@ -19,7 +19,7 @@
       },
       {
         "sourceFile": "pastoral_card_back.svg",
-        "bytes": 471180
+        "bytes": 477138
       },
       {
         "sourceFile": "queen_hearts_woodcut_1797877304086.webp",
@@ -692,7 +692,7 @@
     "shared": [
       {
         "sourceFile": "tarija_alpaca_back_v2.svg",
-        "bytes": 696177
+        "bytes": 701386
       }
     ],
     "tableLod": [
@@ -1005,7 +1005,7 @@
     "shared": [
       {
         "sourceFile": "adk_card_back.svg",
-        "bytes": 531567
+        "bytes": 536954
       }
     ],
     "tableLod": [
@@ -1437,7 +1437,7 @@
     "shared": [
       {
         "sourceFile": "deco_card_back.svg",
-        "bytes": 748581
+        "bytes": 753003
       }
     ],
     "tableLod": [

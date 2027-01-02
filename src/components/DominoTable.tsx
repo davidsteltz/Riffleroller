@@ -1766,53 +1766,58 @@ export const DominoTable: React.FC<DominoTableProps> = ({
           </div>
         </div>
 
-        {/* Unboxed Status Readout (hidden during active scored match boards so inner match counts never conflict) */}
-        {!showMtRulesBoard && !showClassicRulesBoard && (
+        {/* Unboxed Status Readout & Live Table Trigger (sandbox counts hidden during active scored match boards) */}
+        {!showMtRulesBoard && (
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[#DED6C6] tabular-nums">
-            <span>Boneyard: {tableState.boneyard.length}</span>
-            <span aria-hidden="true" className="text-[#C89B54]/45">·</span>
-            <span>On Table: {tableState.board.length}</span>
-            {tableState.scoringMode !== 'freeform' && chainAnalysis.connectedCount > 0 && (
+            {!showClassicRulesBoard && (
               <>
+                <span>Boneyard: {tableState.boneyard.length}</span>
                 <span aria-hidden="true" className="text-[#C89B54]/45">·</span>
-                <span className="text-[#F4D898]">
-                  Open Ends: {chainAnalysis.openPipSum}{' '}
-                  <span className="text-[#C9C0B0]">
-                    ({chainAnalysis.endValues.join(' · ')})
-                  </span>
-                </span>
+                <span>On Table: {tableState.board.length}</span>
+                {tableState.scoringMode !== 'freeform' && chainAnalysis.connectedCount > 0 && (
+                  <>
+                    <span aria-hidden="true" className="text-[#C89B54]/45">·</span>
+                    <span className="text-[#F4D898]">
+                      Open Ends: {chainAnalysis.openPipSum}{' '}
+                      <span className="text-[#C9C0B0]">
+                        ({chainAnalysis.endValues.join(' · ')})
+                      </span>
+                    </span>
+                  </>
+                )}
+                {tableState.scoringMode === 'all-fives' && chainAnalysis.allFivesScore > 0 && (
+                  <button
+                    type="button"
+                    onClick={handleAwardAllFives}
+                    className="rr-btn-primary min-h-[32px] px-2.5 py-1 text-xs"
+                  >
+                    +Score {chainAnalysis.allFivesScore}
+                  </button>
+                )}
+                {tableState.scoringMode === 'mexican-train' && !mtRulesView && !liveDominoRoom && (
+                  <button
+                    type="button"
+                    onClick={() => setMtRulesView(true)}
+                    className="rr-btn-secondary min-h-[32px] whitespace-nowrap px-2.5 py-1 text-xs"
+                  >
+                    Mexican Train Rules
+                  </button>
+                )}
+                {isClassicMode && !classicRulesView && !showMtRulesBoard && (
+                  <button
+                    type="button"
+                    onClick={() => setClassicRulesView(true)}
+                    className="rr-btn-secondary min-h-[32px] whitespace-nowrap px-2.5 py-1 text-xs"
+                  >
+                    Back to Game
+                  </button>
+                )}
               </>
             )}
-            {tableState.scoringMode === 'all-fives' && chainAnalysis.allFivesScore > 0 && (
-              <button
-                type="button"
-                onClick={handleAwardAllFives}
-                className="rr-btn-primary min-h-[32px] px-2.5 py-1 text-xs"
-              >
-                +Score {chainAnalysis.allFivesScore}
-              </button>
-            )}
-          {tableState.scoringMode === 'mexican-train' && !mtRulesView && !liveDominoRoom && (
-            <button
-              type="button"
-              onClick={() => setMtRulesView(true)}
-              className="rr-btn-secondary min-h-[32px] whitespace-nowrap px-2.5 py-1 text-xs"
-            >
-              Mexican Train Rules
-            </button>
-          )}
-          {isClassicMode && !classicRulesView && !showMtRulesBoard && (
-            <button
-              type="button"
-              onClick={() => setClassicRulesView(true)}
-              className="rr-btn-secondary min-h-[32px] whitespace-nowrap px-2.5 py-1 text-xs"
-            >
-              Back to Game
-            </button>
-          )}
             {onOpenLiveDominoLobby && (
               <button
                 type="button"
+                data-testid="domino-live-table-btn"
                 onClick={onOpenLiveDominoLobby}
                 className="rr-btn-primary inline-flex min-h-[32px] items-center gap-1.5 whitespace-nowrap px-3 py-1 text-xs font-medium"
               >

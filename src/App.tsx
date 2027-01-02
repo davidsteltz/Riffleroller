@@ -29,6 +29,10 @@ import {
 } from './components/DeckBackSwitcher';
 import { StandaloneDailyBroadside } from './components/StandaloneDailyBroadside';
 import { PrivacyPolicy } from './components/PrivacyPolicy';
+import { LiveEuchreModal } from './components/LiveEuchreModal';
+import { LiveGolfModal } from './components/LiveGolfModal';
+import { LiveTrucoModal } from './components/LiveTrucoModal';
+import { LiveDominoModal } from './components/LiveDominoModal';
 import { CardBackPreferenceProvider } from './components/cardBackAssets';
 import { OfflineParlorProvider } from './engine/offlineParlor';
 import {
@@ -89,7 +93,9 @@ import {
   useGamepadInput,
   type GamepadAnalogFrame,
 } from './hooks/useGamepadInput';
+import { useParlorLiveRooms } from './hooks/useParlorLiveRooms';
 import { setUserReducedMotionPreference } from './hooks/usePrefersReducedMotion';
+import { parseLiveRoomInviteHash } from './engine/liveRoomRouting';
 
 type AppRoute = 'foyer' | 'table' | 'gallery' | 'privacy';
 type ActiveTableMode = 'cards' | 'golf' | 'euchre' | 'truco' | 'dominoes' | 'dice';
@@ -111,6 +117,7 @@ function readInitialRoute(): AppRoute {
   const params = new URLSearchParams(window.location.search);
   if (params.get('autostart') === '1') return 'table';
   if (window.location.hash === '#/privacy') return 'privacy';
+  if (parseLiveRoomInviteHash(window.location.hash)) return 'table';
   return 'foyer';
 }
 
@@ -188,6 +195,12 @@ function AppShell() {
   const [broadsideOpen, setBroadsideOpen] = useState(readInitialBroadsideOpen);
   const [previousRouteBeforePrivacy, setPreviousRouteBeforePrivacy] =
     useState<AppRoute>('foyer');
+  const liveRooms = useParlorLiveRooms();
+  const anyLiveModalOpen =
+    liveRooms.euchreModalOpen ||
+    liveRooms.golfModalOpen ||
+    liveRooms.trucoModalOpen ||
+    liveRooms.dominoModalOpen;
 
   // Table Log history & Card Table drawer counts
   const [historyEntries, setHistoryEntries] = useState<HistoryEntry[]>(() =>
@@ -305,27 +318,19 @@ function AppShell() {
     document.title = resolveDocumentTitle(route, tableMode);
   }, [route, tableMode]);
 
-  // Listen for footer hash routes (#/broadside, #/privacy)
-  useEffect(() => {
-    const onHashChange = () => {
-      if (window.location.hash === '#/broadside') {
-        setBroadsideOpen(true);
-      } else if (window.location.hash === '#/privacy') {
-        setPreviousRouteBeforePrivacy(route);
-        setRoute('privacy');
-      }
-    };
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
-  }, [route]);
-
   // Sticky table header scroll headroom
   useEffect(() => {
     if (route !== 'table') {
       setNavHeadroom(createNavHeadroomState(0));
       return;
     }
-    const pinned = menuOpen || historyOpen || controlsOpen || deckBackOpen || broadsideOpen;
+    const pinned =
+      menuOpen ||
+      historyOpen ||
+      controlsOpen ||
+      deckBackOpen ||
+      broadsideOpen ||
+      anyLiveModalOpen;
     if (pinned) {
       setNavHeadroom((prev) =>
         stepNavHeadroom(prev, window.scrollY, { pinned: true })
@@ -339,7 +344,15 @@ function AppShell() {
     };
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
-  }, [route, menuOpen, historyOpen, controlsOpen, deckBackOpen, broadsideOpen]);
+  }, [
+    route,
+    menuOpen,
+    historyOpen,
+    controlsOpen,
+    deckBackOpen,
+    broadsideOpen,
+    anyLiveModalOpen,
+  ]);
 
   const isCardMode =
     tableMode === 'cards' ||
@@ -563,6 +576,65 @@ function AppShell() {
     },
     [switchDeckAndTable]
   );
+
+  const routeLiveInviteFromHash = useCallback(
+    (hash: string): boolean => {
+      const invite = parseLiveRoomInviteHash(hash);
+      if (!invite) return false;
+      if (invite.game === 'euchre') {
+        handleEnterRoom('cards', 'euchre');
+        liveRooms.setEuchreInviteCode(invite.roomCode);
+        liveRooms.openEuchreLobby('table');
+      } else if (invite.game === 'golf') {
+        handleEnterRoom('cards', 'golf');
+        liveRooms.setGolfInviteCode(invite.roomCode);
+        liveRooms.openGolfLobby();
+      } else if (invite.game === 'truco') {
+        handleEnterRoom('cards', 'truco');
+        liveRooms.setTrucoInviteCode(invite.roomCode);
+        liveRooms.openTrucoLobby();
+      } else if (invite.game === 'dominoes') {
+        handleEnterRoom('dominoes', 'mexican-train');
+        liveRooms.setDominoInviteCode(invite.roomCode);
+        liveRooms.openDominoLobby();
+      }
+      return true;
+    },
+    [
+      handleEnterRoom,
+      liveRooms.openDominoLobby,
+      liveRooms.openEuchreLobby,
+      liveRooms.openGolfLobby,
+      liveRooms.openTrucoLobby,
+      liveRooms.setDominoInviteCode,
+      liveRooms.setEuchreInviteCode,
+      liveRooms.setGolfInviteCode,
+      liveRooms.setTrucoInviteCode,
+    ]
+  );
+
+  const handledInitialInviteRef = useRef(false);
+  useEffect(() => {
+    if (handledInitialInviteRef.current || typeof window === 'undefined') return;
+    handledInitialInviteRef.current = true;
+    routeLiveInviteFromHash(window.location.hash);
+  }, [routeLiveInviteFromHash]);
+
+  // Listen for hash routes (#/broadside, #/privacy, and live room invite links)
+  useEffect(() => {
+    const onHashChange = () => {
+      if (window.location.hash === '#/broadside') {
+        setBroadsideOpen(true);
+      } else if (window.location.hash === '#/privacy') {
+        setPreviousRouteBeforePrivacy(route);
+        setRoute('privacy');
+      } else {
+        routeLiveInviteFromHash(window.location.hash);
+      }
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, [route, routeLiveInviteFromHash]);
 
   const handleResumeTable = useCallback(
     (snapshot: ResumeTableSnapshot) => {
@@ -844,8 +916,10 @@ function AppShell() {
               onResumeTable={handleResumeTable}
               onOpenTodayBroadside={() => setBroadsideOpen(true)}
               onOpenControls={() => setControlsOpen(true)}
+              parlorIdentity={liveRooms.parlorIdentity}
+              onOpenAccount={liveRooms.openAccountModal}
               onOpenPrivacy={handleOpenPrivacy}
-              controlsOpen={controlsOpen || broadsideOpen}
+              controlsOpen={controlsOpen || broadsideOpen || anyLiveModalOpen}
               controllerName={controllerName}
               gamepadFrameRef={gamepadFrameRef}
               registerGamepadActions={registerGamepadActions}
@@ -893,6 +967,16 @@ function AppShell() {
                     resetDealSignal={resetDealSignal}
                     confirmToPlay={confirmToPlay}
                     onHandInProgressChange={setHandInProgress}
+                    parlorIdentity={liveRooms.parlorIdentity}
+                    liveRoomCode={liveRooms.golfRoomCode}
+                    liveRoom={liveRooms.golfRoom}
+                    livePrivatePlayer={liveRooms.golfPrivatePlayer}
+                    livePrivateShoe={liveRooms.golfPrivateShoe}
+                    liveSyncError={liveRooms.golfSyncError}
+                    onOpenLiveLobby={liveRooms.openGolfLobby}
+                    onLeaveLiveRoom={liveRooms.leaveGolfRoom}
+                    onSubmitLiveAction={liveRooms.submitLiveGolfAction}
+                    onStartLiveRoom={liveRooms.startLiveGolfRoom}
                     onOpenFreeShuffle={() => handleEnterRoom('cards', 'cards')}
                     onLogEvent={handleLogEvent}
                     registerGamepadActions={registerGamepadActions}
@@ -910,6 +994,14 @@ function AppShell() {
                     resetDealSignal={resetDealSignal}
                     confirmToPlay={confirmToPlay}
                     onHandInProgressChange={setHandInProgress}
+                    parlorIdentity={liveRooms.parlorIdentity}
+                    liveRoomCode={liveRooms.euchreRoomCode}
+                    liveRoom={liveRooms.euchreRoom}
+                    liveSeatDocs={liveRooms.euchreSeatDocs}
+                    liveSyncError={liveRooms.euchreSyncError}
+                    onRetryLiveSync={liveRooms.retryEuchreSync}
+                    onOpenLiveLobby={() => liveRooms.openEuchreLobby('table')}
+                    onLeaveLiveRoom={liveRooms.leaveEuchreRoom}
                     onLogEvent={handleLogEvent}
                     registerGamepadActions={registerGamepadActions}
                   />
@@ -926,6 +1018,13 @@ function AppShell() {
                     resetDealSignal={resetDealSignal}
                     confirmToPlay={confirmToPlay}
                     onHandInProgressChange={setHandInProgress}
+                    parlorIdentity={liveRooms.parlorIdentity}
+                    liveRoomCode={liveRooms.trucoRoomCode}
+                    liveRoom={liveRooms.trucoRoom}
+                    liveSeatDocs={liveRooms.trucoSeatDocs}
+                    liveSyncError={liveRooms.trucoSyncError}
+                    onOpenLiveLobby={liveRooms.openTrucoLobby}
+                    onLeaveLiveRoom={liveRooms.leaveTrucoRoom}
                     onOpenSpanishDeck={() => switchDeckAndTable('spanish', 'cards')}
                     onLogEvent={handleLogEvent}
                     registerGamepadActions={registerGamepadActions}
@@ -936,8 +1035,17 @@ function AppShell() {
                   <DominoTable
                     isActive={true}
                     tableTheme={effectiveTableTheme}
+                    parlorIdentity={liveRooms.parlorIdentity}
+                    liveDominoRoomCode={liveRooms.dominoRoomCode}
+                    liveDominoRoom={liveRooms.dominoRoom}
+                    liveDominoSeatDocs={liveRooms.dominoSeatDocs}
+                    liveDominoBoneyard={liveRooms.dominoBoneyard}
+                    liveDominoSyncError={liveRooms.dominoSyncError}
                     requestedScoringMode={requestedDominoMode}
                     onScoringModeChange={setDominoScoringMode}
+                    onRetryLiveDominoSync={liveRooms.retryDominoSync}
+                    onOpenLiveDominoLobby={liveRooms.openDominoLobby}
+                    onLeaveLiveDominoRoom={liveRooms.leaveDominoRoom}
                     onLogEvent={handleLogEvent}
                     registerGamepadActions={registerGamepadActions}
                   />
@@ -1039,6 +1147,11 @@ function AppShell() {
               window.setTimeout(() => cardDrawersRef.current?.openChapbook(), 40);
             }}
             onOpenControls={() => setControlsOpen(true)}
+            parlorIdentity={liveRooms.parlorIdentity}
+            onOpenAccount={() => {
+              setMenuOpen(false);
+              liveRooms.openAccountModal();
+            }}
             onOpenPrivacy={handleOpenPrivacy}
             onSelectTableTheme={handleSelectTableTheme}
             recommendedTableTheme={recommendedSurface}
@@ -1101,6 +1214,70 @@ function AppShell() {
           <StandaloneDailyBroadside
             open={broadsideOpen}
             onClose={handleCloseBroadside}
+          />
+
+          <LiveEuchreModal
+            open={liveRooms.euchreModalOpen}
+            initialTab={liveRooms.euchreModalTab}
+            identity={liveRooms.parlorIdentity}
+            activeRoom={liveRooms.euchreRoom}
+            initialInviteCode={liveRooms.euchreInviteCode}
+            defaultStickTheDealer={loadEuchreSession()?.options?.stickTheDealer ?? true}
+            onEnterRoom={(code) => {
+              liveRooms.setEuchreRoomCode(code);
+              handleEnterRoom('cards', 'euchre');
+            }}
+            onLeaveRoom={liveRooms.leaveEuchreRoom}
+            onClearInviteCode={() => liveRooms.setEuchreInviteCode(null)}
+            onClose={() => liveRooms.setEuchreModalOpen(false)}
+          />
+
+          <LiveGolfModal
+            open={liveRooms.golfModalOpen}
+            identity={liveRooms.parlorIdentity}
+            activeRoom={liveRooms.golfRoom}
+            initialInviteCode={liveRooms.golfInviteCode}
+            onEnterRoom={(code) => {
+              liveRooms.setGolfRoomCode(code);
+              handleEnterRoom('cards', 'golf');
+            }}
+            onLeaveRoom={liveRooms.leaveGolfRoom}
+            onClearInviteCode={() => liveRooms.setGolfInviteCode(null)}
+            onClose={() => liveRooms.setGolfModalOpen(false)}
+          />
+
+          <LiveTrucoModal
+            open={liveRooms.trucoModalOpen}
+            identity={liveRooms.parlorIdentity}
+            activeRoom={liveRooms.trucoRoom}
+            initialInviteCode={liveRooms.trucoInviteCode}
+            onEnterRoom={(code) => {
+              liveRooms.setTrucoRoomCode(code);
+              handleEnterRoom('cards', 'truco');
+            }}
+            onLeaveRoom={liveRooms.leaveTrucoRoom}
+            onClearInviteCode={() => liveRooms.setTrucoInviteCode(null)}
+            onClose={() => liveRooms.setTrucoModalOpen(false)}
+          />
+
+          <LiveDominoModal
+            open={liveRooms.dominoModalOpen}
+            authReady={liveRooms.authReady}
+            identity={liveRooms.parlorIdentity}
+            activeRoom={liveRooms.dominoRoom}
+            initialInviteCode={liveRooms.dominoInviteCode}
+            defaultSetId={loadDominoSession()?.setId ?? 'double-12'}
+            onEnterRoom={(code) => {
+              liveRooms.setDominoRoomCode(code);
+              handleEnterRoom('dominoes', 'mexican-train');
+            }}
+            onLeaveRoom={liveRooms.leaveDominoRoom}
+            onOpenAccount={() => {
+              liveRooms.setDominoModalOpen(false);
+              liveRooms.openAccountModal();
+            }}
+            onClearInviteCode={() => liveRooms.setDominoInviteCode(null)}
+            onClose={() => liveRooms.setDominoModalOpen(false)}
           />
         </div>
       </TableContextMenuProvider>

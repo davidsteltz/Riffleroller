@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
-import { ChevronDown, SlidersHorizontal } from 'lucide-react';
+import { ChevronDown, SlidersHorizontal, Users } from 'lucide-react';
 import {
   shouldCollapseHudOnKey,
   type GameplayHudMetric,
@@ -39,6 +39,10 @@ export interface GameplayTableHudProps {
   rulesOpen?: boolean;
   /** Optional data-testid on the quiet Rules trigger. */
   rulesTestId?: string;
+  /** Optional Live Table lobby trigger surfaced directly on the collapsed utility rail. */
+  onOpenLive?: () => void;
+  /** Optional data-testid on the collapsed rail Live button. */
+  liveTestId?: string;
   /** Preserve existing data-testid on the toggle button. */
   toggleTestId?: string;
   /** Optional data-testid on the root HUD container. */
@@ -150,6 +154,8 @@ export const GameplayTableHud: React.FC<GameplayTableHudProps> = ({
   onOpenRules,
   rulesOpen = false,
   rulesTestId,
+  onOpenLive,
+  liveTestId,
   toggleTestId,
   containerTestId,
   summaryTestId,
@@ -247,6 +253,32 @@ export const GameplayTableHud: React.FC<GameplayTableHudProps> = ({
 
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           {inlineAction}
+
+          {onOpenLive && (
+            <button
+              type="button"
+              data-testid={liveTestId}
+              aria-haspopup="dialog"
+              aria-label={
+                liveRoomCode
+                  ? `Open Live room ${liveRoomCode} lobby`
+                  : gameLabel
+                    ? `Open ${gameLabel} Live multiplayer lobby`
+                    : 'Open Live multiplayer lobby'
+              }
+              onClick={onOpenLive}
+              className={`inline-flex min-h-[38px] sm:min-h-[36px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border px-2.5 py-1 font-sans text-xs font-medium leading-none transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C89B54] motion-reduce:transition-none ${
+                liveRoomCode
+                  ? 'border-[#C89B54]/65 bg-[#C89B54]/18 text-[#F4D99A] hover:border-[#DFB870] hover:bg-[#C89B54]/26'
+                  : 'border-[#D4AE66]/55 bg-[#C89B54]/14 text-[#FAF5E9] hover:border-[#E4C27D] hover:bg-[#C89B54]/24'
+              }`}
+            >
+              <Users className="h-3.5 w-3.5 shrink-0 text-[#E6C580]" aria-hidden="true" />
+              <span className="tabular-nums">
+                {liveRoomCode ? `Live ${liveRoomCode}` : 'Live'}
+              </span>
+            </button>
+          )}
 
           {onOpenRules && (
             <button

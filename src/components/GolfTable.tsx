@@ -1222,6 +1222,8 @@ export const GolfTable: React.FC<GolfTableProps> = ({
         onOpenRules={() => setRulesFolioOpen(true)}
         rulesOpen={rulesFolioOpen}
         rulesTestId="golf-rules-folio-btn"
+        onOpenLive={onOpenLiveLobby}
+        liveTestId="golf-hud-live-btn"
         collapsedSummary={
           <div className="flex min-w-0 items-center gap-x-2 overflow-hidden">
             <span className="shrink-0 font-sans text-xs sm:text-[13px] font-semibold text-[#E8C987] tabular-nums">

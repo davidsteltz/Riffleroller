@@ -1133,6 +1133,8 @@ export const TrucoTable: React.FC<TrucoTableProps> = ({
         onOpenRules={() => setRulesOpen(true)}
         rulesOpen={rulesOpen}
         rulesTestId="truco-rules-folio-btn"
+        onOpenLive={onOpenLiveLobby}
+        liveTestId="truco-hud-live-btn"
         collapsedSummary={
           <div className="flex min-w-0 items-center gap-x-2 overflow-hidden">
             <span className="shrink-0 font-sans text-xs sm:text-[13px] font-medium text-[#E8ECEE] tabular-nums">
